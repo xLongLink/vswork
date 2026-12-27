@@ -26,7 +26,14 @@ CommandsRegistry.registerCommand('_executeStructuralDiffProvider', async (access
 	try {
 		const original = references.add(await modelService.createModelReference(originalResource));
 		const modified = references.add(await modelService.createModelReference(modifiedResource));
-		return await StructuralDiffs.compute(workerService, configurationService, languageFeaturesService.structuralDiffProvider, original.object.textEditorModel, modified.object.textEditorModel, CancellationToken.None);
+		return await StructuralDiffs.compute(
+			workerService,
+			configurationService,
+			languageFeaturesService.structuralDiffProvider,
+			original.object.textEditorModel,
+			modified.object.textEditorModel,
+			CancellationToken.None
+		);
 	} finally {
 		references.dispose();
 	}

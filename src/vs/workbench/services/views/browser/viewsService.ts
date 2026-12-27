@@ -36,7 +36,6 @@ import { IEditorService } from '../../editor/common/editorService.js';
 import { IViewsService } from '../common/viewsService.js';
 
 export class ViewsService extends Disposable implements IViewsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly viewDisposable: Map<IViewDescriptor, IDisposable>;
@@ -70,18 +69,32 @@ export class ViewsService extends Disposable implements IViewsService {
 		this.visibleViewContextKeys = new Map<string, IContextKey<boolean>>();
 		this.viewPaneContainers = new Map<string, ViewPaneContainer>();
 
-		this._register(toDisposable(() => {
-			this.viewDisposable.forEach(disposable => disposable.dispose());
-			this.viewDisposable.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				this.viewDisposable.forEach(disposable => disposable.dispose());
+				this.viewDisposable.clear();
+			})
+		);
 
-		this.viewDescriptorService.viewContainers.forEach(viewContainer => this.onDidRegisterViewContainer(viewContainer, this.viewDescriptorService.getViewContainerLocation(viewContainer)!));
+		this.viewDescriptorService.viewContainers.forEach(viewContainer =>
+			this.onDidRegisterViewContainer(viewContainer, this.viewDescriptorService.getViewContainerLocation(viewContainer)!)
+		);
 		this._register(this.viewDescriptorService.onDidChangeViewContainers(({ added, removed }) => this.onDidChangeContainers(added, removed)));
-		this._register(this.viewDescriptorService.onDidChangeContainerLocation(({ viewContainer, from, to }) => this.onDidChangeContainerLocation(viewContainer, from, to)));
+		this._register(
+			this.viewDescriptorService.onDidChangeContainerLocation(({ viewContainer, from, to }) => this.onDidChangeContainerLocation(viewContainer, from, to))
+		);
 
 		// View Container Visibility
-		this._register(this.paneCompositeService.onDidPaneCompositeOpen(e => this._onDidChangeViewContainerVisibility.fire({ id: e.composite.getId(), visible: true, location: e.viewContainerLocation })));
-		this._register(this.paneCompositeService.onDidPaneCompositeClose(e => this._onDidChangeViewContainerVisibility.fire({ id: e.composite.getId(), visible: false, location: e.viewContainerLocation })));
+		this._register(
+			this.paneCompositeService.onDidPaneCompositeOpen(e =>
+				this._onDidChangeViewContainerVisibility.fire({ id: e.composite.getId(), visible: true, location: e.viewContainerLocation })
+			)
+		);
+		this._register(
+			this.paneCompositeService.onDidPaneCompositeClose(e =>
+				this._onDidChangeViewContainerVisibility.fire({ id: e.composite.getId(), visible: false, location: e.viewContainerLocation })
+			)
+		);
 
 		this.focusedViewContextKey = FocusedViewContext.bindTo(contextKeyService);
 	}
@@ -113,7 +126,10 @@ export class ViewsService extends Disposable implements IViewsService {
 		return contextKey;
 	}
 
-	private onDidChangeContainers(added: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>, removed: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>): void {
+	private onDidChangeContainers(
+		added: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>,
+		removed: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>
+	): void {
 		for (const { container, location } of removed) {
 			this.onDidDeregisterViewContainer(container, location);
 		}
@@ -128,10 +144,12 @@ export class ViewsService extends Disposable implements IViewsService {
 
 		const viewContainerModel = this.viewDescriptorService.getViewContainerModel(viewContainer);
 		this.onViewDescriptorsAdded(viewContainerModel.allViewDescriptors, viewContainer);
-		disposables.add(viewContainerModel.onDidChangeAllViewDescriptors(({ added, removed }) => {
-			this.onViewDescriptorsAdded(added, viewContainer);
-			this.onViewDescriptorsRemoved(removed);
-		}));
+		disposables.add(
+			viewContainerModel.onDidChangeAllViewDescriptors(({ added, removed }) => {
+				this.onViewDescriptorsAdded(added, viewContainer);
+				this.onViewDescriptorsRemoved(removed);
+			})
+		);
 		this.updateViewContainerEnablementContextKey(viewContainer);
 		disposables.add(viewContainerModel.onDidChangeActiveViewDescriptors(() => this.updateViewContainerEnablementContextKey(viewContainer)));
 		disposables.add(this.registerOpenViewContainerAction(viewContainer));
@@ -295,7 +313,7 @@ export class ViewsService extends Disposable implements IViewsService {
 	}
 
 	getFocusedViewName(): string {
-		const textEditorFocused = this.editorService.activeTextEditorControl?.hasTextFocus() ? localize('editor', "Text Editor") : undefined;
+		const textEditorFocused = this.editorService.activeTextEditorControl?.hasTextFocus() ? localize('editor', 'Text Editor') : undefined;
 		return this.getFocusedView()?.name?.value ?? textEditorFocused ?? '';
 	}
 
@@ -312,7 +330,7 @@ export class ViewsService extends Disposable implements IViewsService {
 		const location = this.viewDescriptorService.getViewContainerLocation(viewContainer);
 		const compositeDescriptor = this.getComposite(viewContainer.id, location!);
 		if (compositeDescriptor) {
-			const paneComposite = await this.openComposite(compositeDescriptor.id, location!) as IPaneComposite | undefined;
+			const paneComposite = (await this.openComposite(compositeDescriptor.id, location!)) as IPaneComposite | undefined;
 			if (paneComposite?.openView) {
 				return paneComposite.openView<T>(id, focus) || null;
 			} else if (focus) {
@@ -404,65 +422,82 @@ export class ViewsService extends Disposable implements IViewsService {
 			const { id, mnemonicTitle, keybindings, order } = viewContainer.openCommandActionDescriptor ?? { id: viewContainer.id };
 			const title = viewContainer.openCommandActionDescriptor.title ?? viewContainer.title;
 			const that = this;
-			disposables.add(registerAction2(class OpenViewContainerAction extends Action2 {
-				constructor() {
-					super({
-						id,
-						get title(): ICommandActionTitle {
-							const viewContainerLocation = that.viewDescriptorService.getViewContainerLocation(viewContainer);
-							const localizedTitle = typeof title === 'string' ? title : title.value;
-							const originalTitle = typeof title === 'string' ? title : title.original;
-							if (viewContainerLocation === ViewContainerLocation.Sidebar) {
-								return { value: localize('show view', "Show {0}", localizedTitle), original: `Show ${originalTitle}` };
-							} else {
-								return { value: localize('toggle view', "Toggle {0}", localizedTitle), original: `Toggle ${originalTitle}` };
-							}
-						},
-						category: Categories.View,
-						precondition: ContextKeyExpr.has(getEnabledViewContainerContextKey(viewContainer.id)),
-						keybinding: keybindings ? { ...keybindings, weight: KeybindingWeight.WorkbenchContrib, when: ContextKeyExpr.and(keybindings.when, LayoutModeContext.negate()) } : undefined,
-						f1: true
-					});
-				}
-				public async run(serviceAccessor: ServicesAccessor): Promise<void> {
-					const editorGroupService = serviceAccessor.get(IEditorGroupsService);
-					const viewDescriptorService = serviceAccessor.get(IViewDescriptorService);
-					const layoutService = serviceAccessor.get(IWorkbenchLayoutService);
-					const viewsService = serviceAccessor.get(IViewsService);
-					const viewContainerLocation = viewDescriptorService.getViewContainerLocation(viewContainer);
-					switch (viewContainerLocation) {
-						case ViewContainerLocation.AuxiliaryBar:
-						case ViewContainerLocation.Sidebar: {
-							const part = viewContainerLocation === ViewContainerLocation.Sidebar ? Parts.SIDEBAR_PART : Parts.AUXILIARYBAR_PART;
-							if (!viewsService.isViewContainerVisible(viewContainer.id) || !layoutService.hasFocus(part)) {
-								await viewsService.openViewContainer(viewContainer.id, true);
-							} else {
-								editorGroupService.activeGroup.focus();
-							}
-							break;
+			disposables.add(
+				registerAction2(
+					class OpenViewContainerAction extends Action2 {
+						constructor() {
+							super({
+								id,
+								get title(): ICommandActionTitle {
+									const viewContainerLocation = that.viewDescriptorService.getViewContainerLocation(viewContainer);
+									const localizedTitle = typeof title === 'string' ? title : title.value;
+									const originalTitle = typeof title === 'string' ? title : title.original;
+									if (viewContainerLocation === ViewContainerLocation.Sidebar) {
+										return { value: localize('show view', 'Show {0}', localizedTitle), original: `Show ${originalTitle}` };
+									} else {
+										return { value: localize('toggle view', 'Toggle {0}', localizedTitle), original: `Toggle ${originalTitle}` };
+									}
+								},
+								category: Categories.View,
+								precondition: ContextKeyExpr.has(getEnabledViewContainerContextKey(viewContainer.id)),
+								keybinding: keybindings
+									? {
+											...keybindings,
+											weight: KeybindingWeight.WorkbenchContrib,
+											when: ContextKeyExpr.and(keybindings.when, LayoutModeContext.negate())
+										}
+									: undefined,
+								f1: true
+							});
 						}
-						case ViewContainerLocation.Panel:
-							if (!viewsService.isViewContainerVisible(viewContainer.id) || !layoutService.hasFocus(Parts.PANEL_PART)) {
-								await viewsService.openViewContainer(viewContainer.id, true);
-							} else {
-								viewsService.closeViewContainer(viewContainer.id);
+						public async run(serviceAccessor: ServicesAccessor): Promise<void> {
+							const editorGroupService = serviceAccessor.get(IEditorGroupsService);
+							const viewDescriptorService = serviceAccessor.get(IViewDescriptorService);
+							const layoutService = serviceAccessor.get(IWorkbenchLayoutService);
+							const viewsService = serviceAccessor.get(IViewsService);
+							const viewContainerLocation = viewDescriptorService.getViewContainerLocation(viewContainer);
+							switch (viewContainerLocation) {
+								case ViewContainerLocation.AuxiliaryBar:
+								case ViewContainerLocation.Sidebar: {
+									const part = viewContainerLocation === ViewContainerLocation.Sidebar ? Parts.SIDEBAR_PART : Parts.AUXILIARYBAR_PART;
+									if (!viewsService.isViewContainerVisible(viewContainer.id) || !layoutService.hasFocus(part)) {
+										await viewsService.openViewContainer(viewContainer.id, true);
+									} else {
+										editorGroupService.activeGroup.focus();
+									}
+									break;
+								}
+								case ViewContainerLocation.Panel:
+									if (!viewsService.isViewContainerVisible(viewContainer.id) || !layoutService.hasFocus(Parts.PANEL_PART)) {
+										await viewsService.openViewContainer(viewContainer.id, true);
+									} else {
+										viewsService.closeViewContainer(viewContainer.id);
+									}
+									break;
 							}
-							break;
+						}
 					}
-				}
-			}));
+				)
+			);
 
 			if (mnemonicTitle) {
 				const defaultLocation = this.viewDescriptorService.getDefaultViewContainerLocation(viewContainer);
-				disposables.add(MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
-					command: {
-						id,
-						title: mnemonicTitle,
-					},
-					group: defaultLocation === ViewContainerLocation.Sidebar ? '3_sidebar' : defaultLocation === ViewContainerLocation.AuxiliaryBar ? '4_auxbar' : '5_panel',
-					when: ContextKeyExpr.has(getEnabledViewContainerContextKey(viewContainer.id)),
-					order: order ?? Number.MAX_VALUE
-				}));
+				disposables.add(
+					MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
+						command: {
+							id,
+							title: mnemonicTitle
+						},
+						group:
+							defaultLocation === ViewContainerLocation.Sidebar
+								? '3_sidebar'
+								: defaultLocation === ViewContainerLocation.AuxiliaryBar
+									? '4_auxbar'
+									: '5_panel',
+						when: ContextKeyExpr.has(getEnabledViewContainerContextKey(viewContainer.id)),
+						order: order ?? Number.MAX_VALUE
+					})
+				);
 			}
 		}
 
@@ -474,167 +509,191 @@ export class ViewsService extends Disposable implements IViewsService {
 		const title = viewDescriptor.openCommandActionDescriptor?.title ?? viewDescriptor.name;
 		const commandId = viewDescriptor.openCommandActionDescriptor?.id ?? `${viewDescriptor.id}.open`;
 		const that = this;
-		disposables.add(registerAction2(class OpenViewAction extends Action2 {
-			constructor() {
-				super({
-					id: commandId,
-					get title(): ICommandActionTitle {
-						const viewContainerLocation = that.viewDescriptorService.getViewLocationById(viewDescriptor.id);
-						const localizedTitle = typeof title === 'string' ? title : title.value;
-						const originalTitle = typeof title === 'string' ? title : title.original;
-						if (viewContainerLocation === ViewContainerLocation.Sidebar) {
-							return { value: localize('show view', "Show {0}", localizedTitle), original: `Show ${originalTitle}` };
-						} else {
-							return { value: localize('toggle view', "Toggle {0}", localizedTitle), original: `Toggle ${originalTitle}` };
-						}
-					},
-					category: Categories.View,
-					precondition: ContextKeyExpr.has(`${viewDescriptor.id}.active`),
-					keybinding: viewDescriptor.openCommandActionDescriptor?.keybindings ? { ...viewDescriptor.openCommandActionDescriptor.keybindings, weight: KeybindingWeight.WorkbenchContrib } : undefined,
-					f1: viewDescriptor.openCommandActionDescriptor ? true : undefined,
-					metadata: {
-						description: localize('open view', "Opens view {0}", viewDescriptor.name.value),
-						args: [
-							{
-								name: 'options',
-								schema: {
-									type: 'object',
-									properties: {
-										'preserveFocus': {
-											type: 'boolean',
-											default: false,
-											description: localize('preserveFocus', "Whether to preserve the existing focus when opening the view.")
-										}
-									},
+		disposables.add(
+			registerAction2(
+				class OpenViewAction extends Action2 {
+					constructor() {
+						super({
+							id: commandId,
+							get title(): ICommandActionTitle {
+								const viewContainerLocation = that.viewDescriptorService.getViewLocationById(viewDescriptor.id);
+								const localizedTitle = typeof title === 'string' ? title : title.value;
+								const originalTitle = typeof title === 'string' ? title : title.original;
+								if (viewContainerLocation === ViewContainerLocation.Sidebar) {
+									return { value: localize('show view', 'Show {0}', localizedTitle), original: `Show ${originalTitle}` };
+								} else {
+									return { value: localize('toggle view', 'Toggle {0}', localizedTitle), original: `Toggle ${originalTitle}` };
 								}
+							},
+							category: Categories.View,
+							precondition: ContextKeyExpr.has(`${viewDescriptor.id}.active`),
+							keybinding: viewDescriptor.openCommandActionDescriptor?.keybindings
+								? { ...viewDescriptor.openCommandActionDescriptor.keybindings, weight: KeybindingWeight.WorkbenchContrib }
+								: undefined,
+							f1: viewDescriptor.openCommandActionDescriptor ? true : undefined,
+							metadata: {
+								description: localize('open view', 'Opens view {0}', viewDescriptor.name.value),
+								args: [
+									{
+										name: 'options',
+										schema: {
+											type: 'object',
+											properties: {
+												'preserveFocus': {
+													type: 'boolean',
+													default: false,
+													description: localize('preserveFocus', 'Whether to preserve the existing focus when opening the view.')
+												}
+											}
+										}
+									}
+								]
 							}
-						]
+						});
 					}
-				});
-			}
-			public async run(serviceAccessor: ServicesAccessor, options?: { preserveFocus?: boolean }): Promise<void> {
-				const editorGroupService = serviceAccessor.get(IEditorGroupsService);
-				const viewDescriptorService = serviceAccessor.get(IViewDescriptorService);
-				const layoutService = serviceAccessor.get(IWorkbenchLayoutService);
-				const viewsService = serviceAccessor.get(IViewsService);
-				const contextKeyService = serviceAccessor.get(IContextKeyService);
+					public async run(serviceAccessor: ServicesAccessor, options?: { preserveFocus?: boolean }): Promise<void> {
+						const editorGroupService = serviceAccessor.get(IEditorGroupsService);
+						const viewDescriptorService = serviceAccessor.get(IViewDescriptorService);
+						const layoutService = serviceAccessor.get(IWorkbenchLayoutService);
+						const viewsService = serviceAccessor.get(IViewsService);
+						const contextKeyService = serviceAccessor.get(IContextKeyService);
 
-				const focusedViewId = FocusedViewContext.getValue(contextKeyService);
-				if (focusedViewId === viewDescriptor.id && !options?.preserveFocus) {
-
-					const viewLocation = viewDescriptorService.getViewLocationById(viewDescriptor.id);
-					if (viewDescriptorService.getViewLocationById(viewDescriptor.id) === ViewContainerLocation.Sidebar) {
-						// focus the editor if the view is focused and in the side bar
-						editorGroupService.activeGroup.focus();
-					} else if (viewLocation !== null) {
-						// otherwise hide the part where the view lives if focused
-						layoutService.setPartHidden(true, that.paneCompositeService.getPartId(viewLocation));
+						const focusedViewId = FocusedViewContext.getValue(contextKeyService);
+						if (focusedViewId === viewDescriptor.id && !options?.preserveFocus) {
+							const viewLocation = viewDescriptorService.getViewLocationById(viewDescriptor.id);
+							if (viewDescriptorService.getViewLocationById(viewDescriptor.id) === ViewContainerLocation.Sidebar) {
+								// focus the editor if the view is focused and in the side bar
+								editorGroupService.activeGroup.focus();
+							} else if (viewLocation !== null) {
+								// otherwise hide the part where the view lives if focused
+								layoutService.setPartHidden(true, that.paneCompositeService.getPartId(viewLocation));
+							}
+						} else {
+							await viewsService.openView(viewDescriptor.id, !options?.preserveFocus);
+						}
 					}
-				} else {
-					await viewsService.openView(viewDescriptor.id, !options?.preserveFocus);
 				}
-			}
-		}));
+			)
+		);
 
 		if (viewDescriptor.openCommandActionDescriptor?.mnemonicTitle) {
 			const defaultViewContainer = this.viewDescriptorService.getDefaultContainerById(viewDescriptor.id);
 			if (defaultViewContainer) {
 				const defaultLocation = this.viewDescriptorService.getDefaultViewContainerLocation(defaultViewContainer);
-				disposables.add(MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
-					command: {
-						id: commandId,
-						title: viewDescriptor.openCommandActionDescriptor.mnemonicTitle,
-					},
-					group: defaultLocation === ViewContainerLocation.Sidebar ? '3_sidebar' : defaultLocation === ViewContainerLocation.AuxiliaryBar ? '4_auxbar' : '5_panel',
-					when: ContextKeyExpr.has(`${viewDescriptor.id}.active`),
-					order: viewDescriptor.openCommandActionDescriptor.order ?? Number.MAX_VALUE
-				}));
+				disposables.add(
+					MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
+						command: {
+							id: commandId,
+							title: viewDescriptor.openCommandActionDescriptor.mnemonicTitle
+						},
+						group:
+							defaultLocation === ViewContainerLocation.Sidebar
+								? '3_sidebar'
+								: defaultLocation === ViewContainerLocation.AuxiliaryBar
+									? '4_auxbar'
+									: '5_panel',
+						when: ContextKeyExpr.has(`${viewDescriptor.id}.active`),
+						order: viewDescriptor.openCommandActionDescriptor.order ?? Number.MAX_VALUE
+					})
+				);
 			}
 		}
 		return disposables;
 	}
 
 	private registerFocusViewAction(viewDescriptor: IViewDescriptor, category?: string | ILocalizedString): IDisposable {
-		return registerAction2(class FocusViewAction extends Action2 {
-			constructor() {
-				const title = localize2({ key: 'focus view', comment: ['{0} indicates the name of the view to be focused.'] }, "Focus on {0} View", viewDescriptor.name.value);
-				super({
-					id: viewDescriptor.focusCommand ? viewDescriptor.focusCommand.id : `${viewDescriptor.id}.focus`,
-					title,
-					category,
-					menu: [{
-						id: MenuId.CommandPalette,
-						when: viewDescriptor.when,
-					}],
-					keybinding: {
-						when: ContextKeyExpr.has(`${viewDescriptor.id}.active`),
-						weight: KeybindingWeight.WorkbenchContrib,
-						primary: viewDescriptor.focusCommand?.keybindings?.primary,
-						secondary: viewDescriptor.focusCommand?.keybindings?.secondary,
-						linux: viewDescriptor.focusCommand?.keybindings?.linux,
-						mac: viewDescriptor.focusCommand?.keybindings?.mac,
-						win: viewDescriptor.focusCommand?.keybindings?.win
-					},
-					metadata: {
-						description: title.value,
-						args: [
+		return registerAction2(
+			class FocusViewAction extends Action2 {
+				constructor() {
+					const title = localize2(
+						{ key: 'focus view', comment: ['{0} indicates the name of the view to be focused.'] },
+						'Focus on {0} View',
+						viewDescriptor.name.value
+					);
+					super({
+						id: viewDescriptor.focusCommand ? viewDescriptor.focusCommand.id : `${viewDescriptor.id}.focus`,
+						title,
+						category,
+						menu: [
 							{
-								name: 'focusOptions',
-								description: 'Focus Options',
-								schema: {
-									type: 'object',
-									properties: {
-										'preserveFocus': {
-											type: 'boolean',
-											default: false
-										}
-									},
-								}
+								id: MenuId.CommandPalette,
+								when: viewDescriptor.when
 							}
-						]
-					}
-				});
+						],
+						keybinding: {
+							when: ContextKeyExpr.has(`${viewDescriptor.id}.active`),
+							weight: KeybindingWeight.WorkbenchContrib,
+							primary: viewDescriptor.focusCommand?.keybindings?.primary,
+							secondary: viewDescriptor.focusCommand?.keybindings?.secondary,
+							linux: viewDescriptor.focusCommand?.keybindings?.linux,
+							mac: viewDescriptor.focusCommand?.keybindings?.mac,
+							win: viewDescriptor.focusCommand?.keybindings?.win
+						},
+						metadata: {
+							description: title.value,
+							args: [
+								{
+									name: 'focusOptions',
+									description: 'Focus Options',
+									schema: {
+										type: 'object',
+										properties: {
+											'preserveFocus': {
+												type: 'boolean',
+												default: false
+											}
+										}
+									}
+								}
+							]
+						}
+					});
+				}
+				run(accessor: ServicesAccessor, options?: { preserveFocus?: boolean }): void {
+					accessor.get(IViewsService).openView(viewDescriptor.id, !options?.preserveFocus);
+				}
 			}
-			run(accessor: ServicesAccessor, options?: { preserveFocus?: boolean }): void {
-				accessor.get(IViewsService).openView(viewDescriptor.id, !options?.preserveFocus);
-			}
-		});
+		);
 	}
 
 	private registerResetViewLocationAction(viewDescriptor: IViewDescriptor): IDisposable {
-		return registerAction2(class ResetViewLocationAction extends Action2 {
-			constructor() {
-				super({
-					id: `${viewDescriptor.id}.resetViewLocation`,
-					title: localize2('resetViewLocation', "Reset Location"),
-					menu: [{
-						id: MenuId.ViewTitleContext,
-						when: ContextKeyExpr.or(
-							ContextKeyExpr.and(
-								ContextKeyExpr.equals('view', viewDescriptor.id),
-								ContextKeyExpr.equals(`${viewDescriptor.id}.defaultViewLocation`, false)
-							)
-						),
-						group: '1_hide',
-						order: 2
-					}],
-				});
-			}
-			run(accessor: ServicesAccessor): void {
-				const viewDescriptorService = accessor.get(IViewDescriptorService);
-				const defaultContainer = viewDescriptorService.getDefaultContainerById(viewDescriptor.id)!;
-				const containerModel = viewDescriptorService.getViewContainerModel(defaultContainer)!;
-
-				// The default container is hidden so we should try to reset its location first
-				if (defaultContainer.hideIfEmpty && containerModel.visibleViewDescriptors.length === 0) {
-					const defaultLocation = viewDescriptorService.getDefaultViewContainerLocation(defaultContainer)!;
-					viewDescriptorService.moveViewContainerToLocation(defaultContainer, defaultLocation, undefined, this.desc.id);
+		return registerAction2(
+			class ResetViewLocationAction extends Action2 {
+				constructor() {
+					super({
+						id: `${viewDescriptor.id}.resetViewLocation`,
+						title: localize2('resetViewLocation', 'Reset Location'),
+						menu: [
+							{
+								id: MenuId.ViewTitleContext,
+								when: ContextKeyExpr.or(
+									ContextKeyExpr.and(
+										ContextKeyExpr.equals('view', viewDescriptor.id),
+										ContextKeyExpr.equals(`${viewDescriptor.id}.defaultViewLocation`, false)
+									)
+								),
+								group: '1_hide',
+								order: 2
+							}
+						]
+					});
 				}
+				run(accessor: ServicesAccessor): void {
+					const viewDescriptorService = accessor.get(IViewDescriptorService);
+					const defaultContainer = viewDescriptorService.getDefaultContainerById(viewDescriptor.id)!;
+					const containerModel = viewDescriptorService.getViewContainerModel(defaultContainer)!;
 
-				viewDescriptorService.moveViewsToContainer([viewDescriptor], defaultContainer, undefined, this.desc.id);
-				accessor.get(IViewsService).openView(viewDescriptor.id, true);
+					// The default container is hidden so we should try to reset its location first
+					if (defaultContainer.hideIfEmpty && containerModel.visibleViewDescriptors.length === 0) {
+						const defaultLocation = viewDescriptorService.getDefaultViewContainerLocation(defaultContainer)!;
+						viewDescriptorService.moveViewContainerToLocation(defaultContainer, defaultLocation, undefined, this.desc.id);
+					}
+
+					viewDescriptorService.moveViewsToContainer([viewDescriptor], defaultContainer, undefined, this.desc.id);
+					accessor.get(IViewsService).openView(viewDescriptor.id, true);
+				}
 			}
-		});
+		);
 	}
 
 	private registerPaneComposite(viewContainer: ViewContainer, viewContainerLocation: ViewContainerLocation): void {
@@ -647,68 +706,107 @@ export class ViewsService extends Disposable implements IViewsService {
 				@IInstantiationService instantiationService: IInstantiationService,
 				@IThemeService themeService: IThemeService,
 				@IContextMenuService contextMenuService: IContextMenuService,
-				@IExtensionService extensionService: IExtensionService,
+				@IExtensionService extensionService: IExtensionService
 			) {
-				super(viewContainer.id, telemetryService, storageService, instantiationService, themeService, contextMenuService, extensionService, contextService);
+				super(
+					viewContainer.id,
+					telemetryService,
+					storageService,
+					instantiationService,
+					themeService,
+					contextMenuService,
+					extensionService,
+					contextService
+				);
 			}
 
 			protected createViewPaneContainer(element: HTMLElement): ViewPaneContainer {
 				const viewPaneContainerDisposables = this._register(new DisposableStore());
 
 				// Use composite's instantiation service to get the editor progress service for any editors instantiated within the composite
-				const viewPaneContainer = that.createViewPaneContainer(element, viewContainer, viewContainerLocation, viewPaneContainerDisposables, this.instantiationService);
+				const viewPaneContainer = that.createViewPaneContainer(
+					element,
+					viewContainer,
+					viewContainerLocation,
+					viewPaneContainerDisposables,
+					this.instantiationService
+				);
 
 				// Only updateTitleArea for non-filter views: microsoft/vscode-remote-release#3676
 				// `PaneComposite` already forwards `onTitleAreaUpdate`; forwarding it here too rebuilt the title actions twice.
 				if (!(viewPaneContainer instanceof FilterViewPaneContainer)) {
-					viewPaneContainerDisposables.add(Event.any(viewPaneContainer.onDidAddViews, viewPaneContainer.onDidRemoveViews)(() => {
-						// Update title area since there is no better way to update secondary actions
-						this.updateTitleArea();
-					}));
+					viewPaneContainerDisposables.add(
+						Event.any(
+							viewPaneContainer.onDidAddViews,
+							viewPaneContainer.onDidRemoveViews
+						)(() => {
+							// Update title area since there is no better way to update secondary actions
+							this.updateTitleArea();
+						})
+					);
 				}
 
 				return viewPaneContainer;
 			}
 		}
 
-		Registry.as<PaneCompositeRegistry>(this.paneCompositeService.getRegistryId(viewContainerLocation)).registerPaneComposite(PaneCompositeDescriptor.create(
-			PaneContainer,
-			viewContainer.id,
-			typeof viewContainer.title === 'string' ? viewContainer.title : viewContainer.title.value,
-			isString(viewContainer.icon) ? viewContainer.icon : undefined,
-			viewContainer.order,
-			viewContainer.requestedIndex,
-			viewContainer.icon instanceof URI ? viewContainer.icon : undefined
-		));
+		Registry.as<PaneCompositeRegistry>(this.paneCompositeService.getRegistryId(viewContainerLocation)).registerPaneComposite(
+			PaneCompositeDescriptor.create(
+				PaneContainer,
+				viewContainer.id,
+				typeof viewContainer.title === 'string' ? viewContainer.title : viewContainer.title.value,
+				isString(viewContainer.icon) ? viewContainer.icon : undefined,
+				viewContainer.order,
+				viewContainer.requestedIndex,
+				viewContainer.icon instanceof URI ? viewContainer.icon : undefined
+			)
+		);
 	}
 
 	private deregisterPaneComposite(viewContainer: ViewContainer, viewContainerLocation: ViewContainerLocation): void {
 		Registry.as<PaneCompositeRegistry>(this.paneCompositeService.getRegistryId(viewContainerLocation)).deregisterPaneComposite(viewContainer.id);
 	}
 
-	private createViewPaneContainer(element: HTMLElement, viewContainer: ViewContainer, viewContainerLocation: ViewContainerLocation, disposables: DisposableStore, instantiationService: IInstantiationService): ViewPaneContainer {
-		const viewPaneContainer: ViewPaneContainer = instantiationService.createInstance(viewContainer.ctorDescriptor.ctor, ...(viewContainer.ctorDescriptor.staticArguments || []));
+	private createViewPaneContainer(
+		element: HTMLElement,
+		viewContainer: ViewContainer,
+		viewContainerLocation: ViewContainerLocation,
+		disposables: DisposableStore,
+		instantiationService: IInstantiationService
+	): ViewPaneContainer {
+		const viewPaneContainer: ViewPaneContainer = instantiationService.createInstance(
+			viewContainer.ctorDescriptor.ctor,
+			...(viewContainer.ctorDescriptor.staticArguments || [])
+		);
 
 		this.viewPaneContainers.set(viewPaneContainer.getId(), viewPaneContainer);
 		disposables.add(toDisposable(() => this.viewPaneContainers.delete(viewPaneContainer.getId())));
 		disposables.add(viewPaneContainer.onDidAddViews(views => this.onViewsAdded(views)));
 		disposables.add(viewPaneContainer.onDidChangeViewVisibility(view => this.onViewsVisibilityChanged(view, view.isBodyVisible())));
 		disposables.add(viewPaneContainer.onDidRemoveViews(views => this.onViewsRemoved(views)));
-		disposables.add(viewPaneContainer.onDidFocusView(view => {
-			if (this.focusedViewContextKey.get() !== view.id) {
-				this.focusedViewContextKey.set(view.id);
-				this._onDidChangeFocusedView.fire();
-			}
-		}));
-		disposables.add(viewPaneContainer.onDidBlurView(view => {
-			if (this.focusedViewContextKey.get() === view.id) {
-				this.focusedViewContextKey.reset();
-				this._onDidChangeFocusedView.fire();
-			}
-		}));
+		disposables.add(
+			viewPaneContainer.onDidFocusView(view => {
+				if (this.focusedViewContextKey.get() !== view.id) {
+					this.focusedViewContextKey.set(view.id);
+					this._onDidChangeFocusedView.fire();
+				}
+			})
+		);
+		disposables.add(
+			viewPaneContainer.onDidBlurView(view => {
+				if (this.focusedViewContextKey.get() === view.id) {
+					this.focusedViewContextKey.reset();
+					this._onDidChangeFocusedView.fire();
+				}
+			})
+		);
 
 		return viewPaneContainer;
 	}
 }
 
-registerSingleton(IViewsService, ViewsService, InstantiationType.Eager /* Eager because it registers viewlets and panels in the constructor which are required during workbench layout */);
+registerSingleton(
+	IViewsService,
+	ViewsService,
+	InstantiationType.Eager /* Eager because it registers viewlets and panels in the constructor which are required during workbench layout */
+);

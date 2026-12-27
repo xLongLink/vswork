@@ -17,7 +17,7 @@ export const enum SessionArtifactType {
 	Commit = 'commit',
 	Website = 'website',
 	File = 'file',
-	Resource = 'resource',
+	Resource = 'resource'
 }
 
 export const SESSION_ARTIFACT_TYPES: readonly SessionArtifactType[] = [
@@ -26,7 +26,7 @@ export const SESSION_ARTIFACT_TYPES: readonly SessionArtifactType[] = [
 	SessionArtifactType.Commit,
 	SessionArtifactType.Website,
 	SessionArtifactType.File,
-	SessionArtifactType.Resource,
+	SessionArtifactType.Resource
 ];
 
 /**
@@ -111,15 +111,27 @@ function parseSessionArtifact(value: unknown): ISessionArtifact | undefined {
 		...(typeof raw.chat === 'string' ? { chat: raw.chat } : {}),
 		type: raw.type,
 		label: raw.label,
-		isArtifact: isArtifact ?? true,
+		isArtifact: isArtifact ?? true
 	};
 
-	if (typeof raw.link === 'string') { artifact.link = raw.link; }
-	if (typeof raw.uri === 'string') { artifact.uri = raw.uri; }
-	if (typeof raw.commitHash === 'string') { artifact.commitHash = raw.commitHash; }
-	if (typeof raw.isGitHub === 'boolean') { artifact.isGitHub = raw.isGitHub; }
-	if (isSessionArtifactMode(raw.mode)) { artifact.mode = raw.mode; }
-	if (typeof raw.modeRevision === 'number' && Number.isSafeInteger(raw.modeRevision) && raw.modeRevision > 0) { artifact.modeRevision = raw.modeRevision; }
+	if (typeof raw.link === 'string') {
+		artifact.link = raw.link;
+	}
+	if (typeof raw.uri === 'string') {
+		artifact.uri = raw.uri;
+	}
+	if (typeof raw.commitHash === 'string') {
+		artifact.commitHash = raw.commitHash;
+	}
+	if (typeof raw.isGitHub === 'boolean') {
+		artifact.isGitHub = raw.isGitHub;
+	}
+	if (isSessionArtifactMode(raw.mode)) {
+		artifact.mode = raw.mode;
+	}
+	if (typeof raw.modeRevision === 'number' && Number.isSafeInteger(raw.modeRevision) && raw.modeRevision > 0) {
+		artifact.modeRevision = raw.modeRevision;
+	}
 	const origin = raw.origin;
 	if (origin && typeof origin === 'object') {
 		const rawOrigin = origin as Record<string, unknown>;

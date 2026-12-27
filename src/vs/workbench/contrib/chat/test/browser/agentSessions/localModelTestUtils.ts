@@ -7,18 +7,38 @@ import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { IDisposable } from '../../../../../../base/common/lifecycle.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
-import { LOCAL_MODEL_REQUEST_KEY, LOCAL_MODEL_STATUS_KEY, type ILocalModelFamilyV1, type ILocalModelRequest, type ILocalModelStatusV1 } from '../../../../../../platform/agentHost/common/localModel.js';
+import {
+	LOCAL_MODEL_REQUEST_KEY,
+	LOCAL_MODEL_STATUS_KEY,
+	type ILocalModelFamilyV1,
+	type ILocalModelRequest,
+	type ILocalModelStatusV1
+} from '../../../../../../platform/agentHost/common/localModel.js';
 import { IAgentSubscription } from '../../../../../../platform/agentHost/common/state/agentSubscription.js';
 import type { IRootConfigChangedAction } from '../../../../../../platform/agentHost/common/state/sessionActions.js';
 import type { RootState } from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { IConfirmation, IConfirmationResult, IPrompt, IPromptBaseButton, IPromptResult, IPromptResultWithCancel, IPromptWithCustomCancel, IPromptWithDefaultCancel } from '../../../../../../platform/dialogs/common/dialogs.js';
+import {
+	IConfirmation,
+	IConfirmationResult,
+	IPrompt,
+	IPromptBaseButton,
+	IPromptResult,
+	IPromptResultWithCancel,
+	IPromptWithCustomCancel,
+	IPromptWithDefaultCancel
+} from '../../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../../platform/dialogs/test/common/testDialogService.js';
 import { getSingletonServiceDescriptors } from '../../../../../../platform/instantiation/common/extensions.js';
 import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { ChatInputNotificationActionKind, IChatInputNotification, IChatInputNotificationService, IChatInputNotificationSetOptions } from '../../../browser/widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	IChatInputNotification,
+	IChatInputNotificationService,
+	IChatInputNotificationSetOptions
+} from '../../../browser/widget/input/chatInputNotificationService.js';
 
 /** The local agent host connection, publishing status and recording requests (nonce dropped). */
 export class TestLocalModelConnection extends mock<IAgentConnection>() {
@@ -31,11 +51,15 @@ export class TestLocalModelConnection extends mock<IAgentConnection>() {
 	override readonly rootState: IAgentSubscription<RootState> = (() => {
 		const self = this;
 		return {
-			get value() { return self._value; },
-			get verifiedValue() { return self._value; },
+			get value() {
+				return self._value;
+			},
+			get verifiedValue() {
+				return self._value;
+			},
 			onDidChange: this._onDidChange.event,
 			onWillApplyAction: Event.None,
-			onDidApplyAction: Event.None,
+			onDidApplyAction: Event.None
 		};
 	})();
 
@@ -64,10 +88,17 @@ export const offeredFamily: ILocalModelFamilyV1 = {
 	capiId: 'mai-code-1.1-flash-local',
 	autoCapable: true,
 	displayName: 'Example Flash 1.0',
-	offer: { fit: 'full', requiredGpuBytes: 60 * GiB, downloadBytes: Math.round(56.7 * GiB), peakDiskBytes: Math.round(57.2 * GiB), licenseName: 'MIT', licenseUrl: 'https://example.com/license' },
+	offer: {
+		fit: 'full',
+		requiredGpuBytes: 60 * GiB,
+		downloadBytes: Math.round(56.7 * GiB),
+		peakDiskBytes: Math.round(57.2 * GiB),
+		licenseName: 'MIT',
+		licenseUrl: 'https://example.com/license'
+	},
 	entry: { modelFilesPresent: false, disk: { volume: 'C:', availableBytes: 400 * GiB, requiredBytes: Math.round(57.2 * GiB) } },
 	usage: { runningStreams: 0, boundDirectChats: 0, liveAutoRoutes: 0 },
-	consentGiven: false,
+	consentGiven: false
 };
 
 /** The same family once installed and loaded. */
@@ -79,7 +110,7 @@ export const installedFamily: ILocalModelFamilyV1 = {
 	install: { contentId: 'c1', adopted: false, owned: true, modelId: 'MAI-Code-1.1-Flash' },
 	usage: { runningStreams: 0, boundDirectChats: 0, liveAutoRoutes: 0 },
 	readyOfferId: `${offeredFamily.familyId}:c1`,
-	consentGiven: true,
+	consentGiven: true
 };
 
 /** A second, smaller family. */
@@ -91,7 +122,7 @@ export const otherFamily: ILocalModelFamilyV1 = {
 	install: { contentId: 'q1', adopted: false, owned: true, modelId: 'Example-Coder' },
 	usage: { runningStreams: 0, boundDirectChats: 2, liveAutoRoutes: 1 },
 	readyOfferId: 'example-coder-local:q1',
-	consentGiven: true,
+	consentGiven: true
 };
 
 /** Status of an NVIDIA device with no llama.cpp found yet, and `families`. */
@@ -103,7 +134,7 @@ export function createStatus(families: readonly ILocalModelFamilyV1[], overrides
 		catalog: { state: 'ready', registries: { azureml: 'ready' } },
 		families,
 		useInAuto: true,
-		...overrides,
+		...overrides
 	};
 }
 
@@ -122,7 +153,13 @@ export class ScriptedDialogService extends TestDialogService {
 	readonly answers: (string | boolean | undefined)[] = [];
 
 	override async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
-		this.shown.push({ kind: 'confirm', message: confirmation.message, detail: typeof confirmation.detail === 'string' ? confirmation.detail : confirmation.detail?.value, buttons: [confirmation.primaryButton ?? 'Yes'], markdown: [] });
+		this.shown.push({
+			kind: 'confirm',
+			message: confirmation.message,
+			detail: typeof confirmation.detail === 'string' ? confirmation.detail : confirmation.detail?.value,
+			buttons: [confirmation.primaryButton ?? 'Yes'],
+			markdown: []
+		});
 		return { confirmed: this.answers.shift() === true };
 	}
 
@@ -137,7 +174,7 @@ export class ScriptedDialogService extends TestDialogService {
 			message: prompt.message,
 			detail: typeof prompt.detail === 'string' ? prompt.detail : prompt.detail?.value,
 			buttons: buttons.map(button => button.label),
-			markdown: custom?.markdownDetails?.map(detail => detail.markdown.value) ?? [],
+			markdown: custom?.markdownDetails?.map(detail => detail.markdown.value) ?? []
 		});
 		const answer = this.answers.shift();
 		const button = buttons.find(candidate => candidate.label === answer);
@@ -219,7 +256,7 @@ export function describeNotice(notification: IChatInputNotification | undefined)
 	const severity = ['Info', 'Warning', 'Error'][notification.severity];
 	const message = typeof notification.message === 'string' ? notification.message : notification.message.value;
 	const progress = notification.progress ? ` (${notification.progress.percent === undefined ? 'indeterminate' : `${notification.progress.percent}%`})` : '';
-	return `${severity}: ${message}${progress} [${notification.actions.map(action => action.disabled ? `(${action.label})` : `${action.label}${action.primary ? '*' : ''}`).join(', ')}]`;
+	return `${severity}: ${message}${progress} [${notification.actions.map(action => (action.disabled ? `(${action.label})` : `${action.label}${action.primary ? '*' : ''}`)).join(', ')}]`;
 }
 
 /** Selects the action labelled `label`: runs internal commands (`_`-prefixed) and records the others. */
@@ -230,6 +267,6 @@ export function runNoticeAction(notification: IChatInputNotification | undefined
 	}
 	const internal = action.commandId.startsWith('_') ? CommandsRegistry.getCommand(action.commandId) : undefined;
 	return internal
-		? internal.handler(new class extends mock<ServicesAccessor>() { }(), ...(action.commandArgs ?? []))
+		? internal.handler(new (class extends mock<ServicesAccessor>() {})(), ...(action.commandArgs ?? []))
 		: commands.executeCommand(action.commandId, ...(action.commandArgs ?? []));
 }

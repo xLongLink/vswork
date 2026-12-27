@@ -14,9 +14,19 @@ import { InMemoryFileSystemProvider } from '../../../../../platform/files/common
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { observeChatResourceExists } from '../../browser/chatResources/chatResourceExistence.js';
-import { ChatResourceContributionEntries, IChatResourceContribution, IChatResourceSessionIds, resolveChatResourceTemplate } from '../../browser/chatResources/chatResourceContributions.js';
+import {
+	ChatResourceContributionEntries,
+	IChatResourceContribution,
+	IChatResourceSessionIds,
+	resolveChatResourceTemplate
+} from '../../browser/chatResources/chatResourceContributions.js';
 import { getShownChatResource } from '../../browser/chatResources/chatResourcesControl.js';
-import { defaultChatEmbeddedResourceSize, getChatEmbeddedResourceHeight, IChatEmbeddedResourceSize, resizeChatEmbeddedResource } from '../../browser/chatResources/chatResourceSizing.js';
+import {
+	defaultChatEmbeddedResourceSize,
+	getChatEmbeddedResourceHeight,
+	IChatEmbeddedResourceSize,
+	resizeChatEmbeddedResource
+} from '../../browser/chatResources/chatResourceSizing.js';
 
 suite('ChatResources', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -33,34 +43,55 @@ suite('ChatResources', () => {
 		const beforeRegistration = appLink.get();
 		// Like an extension that registers its file system after activating.
 		const appLinks = store.add(new InMemoryFileSystemProvider());
-		await appLinks.writeFile(URI.parse('app-link:/a.cdp.link'), VSBuffer.fromString('{}').buffer, { create: true, overwrite: true, unlock: false, atomic: false });
+		await appLinks.writeFile(URI.parse('app-link:/a.cdp.link'), VSBuffer.fromString('{}').buffer, {
+			create: true,
+			overwrite: true,
+			unlock: false,
+			atomic: false
+		});
 		store.add(fileService.registerProvider('app-link', appLinks));
 		await waitForState(appLink, value => value);
 
-		assert.deepStrictEqual({ existing: existing.get(), missing: missing.get(), beforeRegistration, afterRegistration: appLink.get() }, {
-			existing: true, missing: false, beforeRegistration: false, afterRegistration: true,
-		});
+		assert.deepStrictEqual(
+			{ existing: existing.get(), missing: missing.get(), beforeRegistration, afterRegistration: appLink.get() },
+			{
+				existing: true,
+				missing: false,
+				beforeRegistration: false,
+				afterRegistration: true
+			}
+		);
 	});
 
-	test('resolves resource templates with the chat\'s and the agent\'s session id', () => {
+	test(`resolves resource templates with the chat's and the agent's session id`, () => {
 		const ids: IChatResourceSessionIds = { chatSessionId: 'chat 1', agentSessionId: 'cli-42' };
-		assert.deepStrictEqual([
-			resolveChatResourceTemplate('chat-todos:/${chatSessionId}.todo.json', ids)?.toString(true),
-			resolveChatResourceTemplate('chat-todos:/${agentSessionId}.todo.json', ids)?.toString(true),
-			resolveChatResourceTemplate('chat-todos:/${agentSessionId}.todo.json', { chatSessionId: 'chat 1', agentSessionId: undefined }),
-			resolveChatResourceTemplate('chat-todos:/${chatSessionId}.todo.json', { chatSessionId: 'a#b?c', agentSessionId: undefined })?.path,
-		], ['chat-todos:/chat 1.todo.json', 'chat-todos:/cli-42.todo.json', undefined, '/a#b?c.todo.json']);
+		assert.deepStrictEqual(
+			[
+				resolveChatResourceTemplate('chat-todos:/${chatSessionId}.todo.json', ids)?.toString(true),
+				resolveChatResourceTemplate('chat-todos:/${agentSessionId}.todo.json', ids)?.toString(true),
+				resolveChatResourceTemplate('chat-todos:/${agentSessionId}.todo.json', { chatSessionId: 'chat 1', agentSessionId: undefined }),
+				resolveChatResourceTemplate('chat-todos:/${chatSessionId}.todo.json', { chatSessionId: 'a#b?c', agentSessionId: undefined })?.path
+			],
+			['chat-todos:/chat 1.todo.json', 'chat-todos:/cli-42.todo.json', undefined, '/a#b?c.todo.json']
+		);
 	});
 
 	test('lists a contributed resource while its file exists for the chat', async () => {
 		const fileService = store.add(new FileService(new NullLogService()));
 		store.add(fileService.registerProvider('chat-status', store.add(new InMemoryFileSystemProvider())));
-		const contribution: IChatResourceContribution = { extensionId: new ExtensionIdentifier('pub.ext'), id: 'status', label: 'Status', icon: undefined, resource: 'chat-status:/${agentSessionId}.md', mode: 'aboveInput' };
+		const contribution: IChatResourceContribution = {
+			extensionId: new ExtensionIdentifier('pub.ext'),
+			id: 'status',
+			label: 'Status',
+			icon: undefined,
+			resource: 'chat-status:/${agentSessionId}.md',
+			mode: 'aboveInput'
+		};
 		const ids = observableValue<IChatResourceSessionIds | undefined>('ids', { chatSessionId: 'chat-1', agentSessionId: 'cli-42' });
-		const entries = store.add(new ChatResourceContributionEntries(observableValue('contributions', [contribution]), ids, () => { }, fileService));
+		const entries = store.add(new ChatResourceContributionEntries(observableValue('contributions', [contribution]), ids, () => {}, fileService));
 		const listed = () => [
 			...entries.sections.get().flatMap(section => section.entries.map(entry => `${entry.id} ${entry.label} ${entry.resource?.toString()}`)),
-			...[...entries.getModes(undefined)].map(([id, mode]) => `${id} asks ${mode}`),
+			...[...entries.getModes(undefined)].map(([id, mode]) => `${id} asks ${mode}`)
 		];
 		// Like the pill that reads them, an observer keeps the entries and their file watchers alive.
 		store.add(autorun(reader => entries.sections.read(reader)));
@@ -72,17 +103,34 @@ suite('ChatResources', () => {
 		await fileService.del(URI.parse('chat-status:/cli-42.md'));
 		await waitForState(entries.sections, sections => sections.length === 0);
 
-		assert.deepStrictEqual({ before, created, deleted: listed() }, {
-			before: [],
-			created: ['contributed:pub.ext/status Status chat-status:/cli-42.md', 'contributed:pub.ext/status asks aboveInput'],
-			deleted: [],
-		});
+		assert.deepStrictEqual(
+			{ before, created, deleted: listed() },
+			{
+				before: [],
+				created: ['contributed:pub.ext/status Status chat-status:/cli-42.md', 'contributed:pub.ext/status asks aboveInput'],
+				deleted: []
+			}
+		);
 	});
 
 	test('watches a resource whose file system provider registers later', async () => {
 		const fileService = store.add(new FileService(new NullLogService()));
-		const contribution: IChatResourceContribution = { extensionId: new ExtensionIdentifier('pub.ext'), id: 'status', label: 'Status', icon: undefined, resource: 'chat-status:/${chatSessionId}.md', mode: undefined };
-		const entries = store.add(new ChatResourceContributionEntries(observableValue('contributions', [contribution]), observableValue('ids', { chatSessionId: 'chat-1', agentSessionId: undefined }), () => { }, fileService));
+		const contribution: IChatResourceContribution = {
+			extensionId: new ExtensionIdentifier('pub.ext'),
+			id: 'status',
+			label: 'Status',
+			icon: undefined,
+			resource: 'chat-status:/${chatSessionId}.md',
+			mode: undefined
+		};
+		const entries = store.add(
+			new ChatResourceContributionEntries(
+				observableValue('contributions', [contribution]),
+				observableValue('ids', { chatSessionId: 'chat-1', agentSessionId: undefined }),
+				() => {},
+				fileService
+			)
+		);
 		store.add(autorun(reader => entries.sections.read(reader)));
 		const provider = store.add(new InMemoryFileSystemProvider());
 		const watched: string[] = [];
@@ -103,20 +151,26 @@ suite('ChatResources', () => {
 		const automatic = (maxAutomaticHeight: number): IChatEmbeddedResourceSize => ({ fixedHeight: undefined, maxAutomaticHeight });
 
 		test('follows the content height up to the maximum, within the available space', () => {
-			assert.deepStrictEqual([
-				getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 200, 1000),
-				getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 600, 1000),
-				getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 600, 250),
-				getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 10, 1000),
-				getChatEmbeddedResourceHeight({ fixedHeight: 500, maxAutomaticHeight: 320 }, 100, 1000),
-			], [200, 320, 250, 40, 500]);
+			assert.deepStrictEqual(
+				[
+					getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 200, 1000),
+					getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 600, 1000),
+					getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 600, 250),
+					getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 10, 1000),
+					getChatEmbeddedResourceHeight({ fixedHeight: 500, maxAutomaticHeight: 320 }, 100, 1000)
+				],
+				[200, 320, 250, 40, 500]
+			);
 		});
 
 		test('leaves the transcript its room even below the minimum height', () => {
-			assert.deepStrictEqual([
-				getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 10, 24),
-				getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 200, -5),
-			], [24, 0]);
+			assert.deepStrictEqual(
+				[
+					getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 10, 24),
+					getChatEmbeddedResourceHeight(defaultChatEmbeddedResourceSize, 200, -5)
+				],
+				[24, 0]
+			);
 		});
 
 		test('dragging to another height fixes it', () => {
@@ -136,21 +190,30 @@ suite('ChatResources', () => {
 		});
 
 		test('heights are clamped', () => {
-			assert.deepStrictEqual([
-				resizeChatEmbeddedResource(defaultChatEmbeddedResourceSize, 200, 5, undefined),
-				resizeChatEmbeddedResource(defaultChatEmbeddedResourceSize, 200, 5000, undefined),
-			], [{ fixedHeight: 40, maxAutomaticHeight: 320 }, { fixedHeight: 1000, maxAutomaticHeight: 320 }]);
+			assert.deepStrictEqual(
+				[
+					resizeChatEmbeddedResource(defaultChatEmbeddedResourceSize, 200, 5, undefined),
+					resizeChatEmbeddedResource(defaultChatEmbeddedResourceSize, 200, 5000, undefined)
+				],
+				[
+					{ fixedHeight: 40, maxAutomaticHeight: 320 },
+					{ fixedHeight: 1000, maxAutomaticHeight: 320 }
+				]
+			);
 		});
 	});
 
 	test('an area shows its first resource until the user chooses, then only the chosen one', () => {
 		const resources = [{ id: 'todos' }, { id: 'plan' }];
-		assert.deepStrictEqual([
-			getShownChatResource(resources, undefined)?.id,
-			getShownChatResource(resources, 'plan')?.id,
-			getShownChatResource(resources, null)?.id,
-			// The chosen resource left the area, for example because the user showed it at the top: no other one takes its place.
-			getShownChatResource(resources, 'notes')?.id,
-		], ['todos', 'plan', undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				getShownChatResource(resources, undefined)?.id,
+				getShownChatResource(resources, 'plan')?.id,
+				getShownChatResource(resources, null)?.id,
+				// The chosen resource left the area, for example because the user showed it at the top: no other one takes its place.
+				getShownChatResource(resources, 'notes')?.id
+			],
+			['todos', 'plan', undefined, undefined]
+		);
 	});
 });

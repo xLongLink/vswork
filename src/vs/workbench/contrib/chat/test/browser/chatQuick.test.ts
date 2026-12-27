@@ -32,7 +32,15 @@ import { IChatEntitlementService } from '../../../../services/chat/common/chatEn
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { AccountPolicyGateState, IAccountPolicyGateService } from '../../../../services/policies/common/accountPolicyService.js';
 import { TestContextService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { ChatViewPaneTarget, IChatAcceptInputOptions, IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, IChatWidgetViewOptions, IQuickChatOpenOptions } from '../../browser/chat.js';
+import {
+	ChatViewPaneTarget,
+	IChatAcceptInputOptions,
+	IChatWidget,
+	IChatWidgetService,
+	IChatWidgetViewModelChangeEvent,
+	IChatWidgetViewOptions,
+	IQuickChatOpenOptions
+} from '../../browser/chat.js';
 import { ChatWidget } from '../../browser/widget/chatWidget.js';
 import { ChatInputPart } from '../../browser/widget/input/chatInputPart.js';
 import { QuickChat, QuickChatService } from '../../browser/widgetHosts/chatQuick.js';
@@ -55,7 +63,7 @@ suite('Quick Chat session routing', () => {
 		const configuration = new TestConfigurationService({
 			[ChatConfiguration.DefaultToCopilotHarness]: true,
 			[ChatConfiguration.EditorPreferCopilotHarness]: true,
-			...settings,
+			...settings
 		});
 		const storage = store.add(new TestStorageService());
 		const stateUpdates: Partial<IChatModelInputState>[] = [];
@@ -66,18 +74,18 @@ suite('Quick Chat session routing', () => {
 		const onDidChangeViewModel = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
 		let disposed = false;
 		let inputState: Partial<IChatModelInputState> = { inputText: 'draft', selections: [] };
-		const model = new class extends mock<IChatModel>() {
+		const model = new (class extends mock<IChatModel>() {
 			override readonly sessionResource = getNewChatSessionResource(SessionType.AgentHostCopilot);
 			override readonly hasActiveRequest = constObservable(false);
 			override readonly requestInProgress = constObservable(false);
 			override readonly requestNeedsInput = constObservable(undefined);
-			override readonly inputModel = new class extends mock<IInputModel>() {
+			override readonly inputModel = new (class extends mock<IInputModel>() {
 				override setState(state: Partial<IChatModelInputState>): void {
 					stateUpdates.push(state);
 				}
-			}();
-		}();
-		const reference = Object.assign(store.add(toDisposable(() => disposed = true)), { object: model });
+			})();
+		})();
+		const reference = Object.assign(store.add(toDisposable(() => (disposed = true))), { object: model });
 		let acquire: () => Promise<IChatModelReference | undefined> = async () => reference;
 		let acquisitionToken: CancellationToken | undefined;
 		const chatService = instantiationService.stub(IChatService, {
@@ -89,7 +97,7 @@ suite('Quick Chat session routing', () => {
 				acquired.push({ type: getChatSessionType(resource), reason });
 				acquisitionToken = token;
 				return acquire();
-			},
+			}
 		});
 		instantiationService.stub(IConfigurationService, configuration);
 		instantiationService.stub(IChatSessionsService, { getChatSessionContribution: () => undefined, getAllChatSessionContributions: () => [] });
@@ -98,16 +106,23 @@ suite('Quick Chat session routing', () => {
 		instantiationService.stub(IAgentHostEnablementService, { enabled: constObservable(true), managedSandboxEnforced: constObservable(false) });
 		instantiationService.stub(ILocalChatAvailabilityService, upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(localHidden) }));
 		instantiationService.stub(IManagedSettingsService, managedSettings);
-		instantiationService.stub(IAccountPolicyGateService, { gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { } });
+		instantiationService.stub(IAccountPolicyGateService, {
+			gateInfo: { state: AccountPolicyGateState.Inactive },
+			onDidChangeGateInfo: Event.None,
+			whenInitialized: async () => {}
+		});
 		instantiationService.stub(IContextKeyService, store.add(new MockContextKeyService()));
 		instantiationService.stub(IWorkbenchLayoutService, { mainContainerDimension: { width: 800, height: 600 }, onDidLayoutMainContainer: Event.None });
 		const chatWidgetService = instantiationService.stub(IChatWidgetService, {});
-		instantiationService.stub(IChatEntitlementService, { sentimentObs: constObservable(upcastPartial<IChatEntitlementService['sentiment']>({ completed: true })), anonymousObs: constObservable(false) });
+		instantiationService.stub(IChatEntitlementService, {
+			sentimentObs: constObservable(upcastPartial<IChatEntitlementService['sentiment']>({ completed: true })),
+			anonymousObs: constObservable(false)
+		});
 		Object.assign(chatService, { requestInProgressObs: constObservable(false) });
 		instantiationService.stub(IMarkdownRendererService, {});
 		const beforeChatDisposal = store.add(new DisposableStore());
 		const chat = store.add(instantiationService.createInstance(QuickChat));
-		const widget = Object.assign(store.add(toDisposable(() => { })), {
+		const widget = Object.assign(store.add(toDisposable(() => {})), {
 			viewModel: undefined as ChatWidget['viewModel'],
 			getInputState: () => upcastPartial<IChatModelInputState>(inputState),
 			setModel: (value: IChatModel): void => {
@@ -117,43 +132,56 @@ suite('Quick Chat session routing', () => {
 				onDidChangeViewModel.fire({ previousSessionResource, currentSessionResource: value.sessionResource });
 			},
 			inputEditor: upcastPartial<ChatWidget['inputEditor']>({
-				setValue: (inputText: string) => inputState = { ...inputState, inputText },
+				setValue: (inputText: string) => (inputState = { ...inputState, inputText }),
 				getValue: () => inputState.inputText ?? '',
-				setSelection: () => { },
+				setSelection: () => {}
 			}),
 			input: upcastPartial<ChatInputPart>({
-				currentChatModesObs: constObservable(upcastPartial<IChatModes>({ waitForPendingUpdates: async () => { } })),
+				currentChatModesObs: constObservable(upcastPartial<IChatModes>({ waitForPendingUpdates: async () => {} })),
 				currentModeObs: constObservable(ChatMode.Ask),
 				onDidChangeCurrentChatMode: Event.None,
-				setChatMode: () => { },
+				setChatMode: () => {}
 			}),
-			attachmentModel: upcastPartial<ChatWidget['attachmentModel']>({ clear: () => inputState = { ...inputState, attachments: [] } }),
+			attachmentModel: upcastPartial<ChatWidget['attachmentModel']>({ clear: () => (inputState = { ...inputState, attachments: [] }) }),
 			onDidChangeViewModel: onDidChangeViewModel.event,
 			onDidChangeHeight: Event.None,
-			focusInput: () => { },
+			focusInput: () => {},
 			acceptInput: async (): Promise<IChatResponseModel | undefined> => {
 				submissions.push(inputState.inputText ?? '');
 				return undefined;
 			},
-			render: () => { },
-			setVisible: () => { },
-			setDynamicChatTreeItemLayout: () => { },
-			layoutDynamicChatTreeItemMode: () => { },
+			render: () => {},
+			setVisible: () => {},
+			setDynamicChatTreeItemLayout: () => {},
+			layoutDynamicChatTreeItemMode: () => {}
 		});
 		Object.assign(chat, { widget });
 		const updateModel = Reflect.get(chat, 'updateModel') as (this: QuickChat, currentSessionType?: string) => Promise<void>;
 		const clear = Reflect.get(chat, 'clear') as (this: QuickChat) => Promise<void>;
 		const modelHost = {
 			updateModel: (currentSessionType?: string) => updateModel.call(chat, currentSessionType),
-			clear: () => clear.call(chat),
+			clear: () => clear.call(chat)
 		};
 		return {
-			chat, modelHost, widget, instantiationService, chatService, chatWidgetService, configuration, beforeChatDisposal,
-			acquired, localCalls, stateUpdates, boundModels, storage, reference, submissions,
-			setAcquisition: (value: typeof acquire) => acquire = value,
-			setInputState: (value: Partial<IChatModelInputState>) => inputState = value,
+			chat,
+			modelHost,
+			widget,
+			instantiationService,
+			chatService,
+			chatWidgetService,
+			configuration,
+			beforeChatDisposal,
+			acquired,
+			localCalls,
+			stateUpdates,
+			boundModels,
+			storage,
+			reference,
+			submissions,
+			setAcquisition: (value: typeof acquire) => (acquire = value),
+			setInputState: (value: Partial<IChatModelInputState>) => (inputState = value),
 			isDisposed: () => disposed,
-			getAcquisitionToken: () => acquisitionToken,
+			getAcquisitionToken: () => acquisitionToken
 		};
 	}
 
@@ -170,7 +198,10 @@ suite('Quick Chat session routing', () => {
 	function createQuickChatService(fixture: ReturnType<typeof createQuickChat>) {
 		fixture.beforeChatDisposal.add(toDisposable(() => service.close()));
 		const onDidHide = store.add(new Emitter<IQuickInputHideEvent>());
-		const input = Object.assign(store.add(toDisposable(() => onDidHide.fire({ reason: QuickInputHideReason.Other }))), { onDidHide: onDidHide.event, show: () => { } });
+		const input = Object.assign(store.add(toDisposable(() => onDidHide.fire({ reason: QuickInputHideReason.Other }))), {
+			onDidHide: onDidHide.event,
+			show: () => {}
+		});
 		fixture.instantiationService.stub(IQuickInputService, { createQuickWidget: () => upcastPartial<IQuickWidget>(input) });
 		fixture.instantiationService.stub(INotificationService, {});
 		const service = store.add(fixture.instantiationService.createInstance(QuickChatService));
@@ -212,9 +243,13 @@ suite('Quick Chat session routing', () => {
 		const partial = service.open({ query: 'still typing', isPartialQuery: true });
 		await acquisition.complete(fixture.reference);
 		await Promise.all([first, partial]);
-		assert.deepStrictEqual({ submitted: fixture.submissions, input: fixture.widget.getInputState().inputText }, {
-			submitted: [], input: 'still typing',
-		});
+		assert.deepStrictEqual(
+			{ submitted: fixture.submissions, input: fixture.widget.getInputState().inputText },
+			{
+				submitted: [],
+				input: 'still typing'
+			}
+		);
 	});
 
 	test('opens the actual first-send session in Chat without copying its transcript to another harness', async () => {
@@ -225,11 +260,13 @@ suite('Quick Chat session routing', () => {
 		const model = upcastPartial<IChatModel>({
 			sessionResource: materializedResource,
 			getRequests: () => requests,
-			inputModel: upcastPartial<IInputModel>({ setState: state => panelState.push(state) }),
+			inputModel: upcastPartial<IInputModel>({ setState: state => panelState.push(state) })
 		});
 		let materializedDisposed = false;
-		const materializedReference = Object.assign(store.add(toDisposable(() => materializedDisposed = true)), { object: model });
-		fixture.instantiationService.stub(IChatService, 'acquireExistingSession', (resource: URI) => resource.toString() === materializedResource.toString() ? materializedReference : undefined);
+		const materializedReference = Object.assign(store.add(toDisposable(() => (materializedDisposed = true))), { object: model });
+		fixture.instantiationService.stub(IChatService, 'acquireExistingSession', (resource: URI) =>
+			resource.toString() === materializedResource.toString() ? materializedReference : undefined
+		);
 		let copiedRequests = 0;
 		fixture.instantiationService.stub(IChatService, 'addCompleteRequest', () => copiedRequests++);
 		const opened: { resource: URI; target: typeof ChatViewPaneTarget | undefined }[] = [];
@@ -239,7 +276,7 @@ suite('Quick Chat session routing', () => {
 			fixture.setInputState({ inputText: '' });
 			return upcastPartial<IChatWidget>({
 				viewModel: upcastPartial<IChatWidget['viewModel']>({ sessionResource: materializedResource, model }),
-				focusInput: () => focused = true,
+				focusInput: () => (focused = true)
 			});
 		});
 		renderQuickChat(fixture);
@@ -249,21 +286,38 @@ suite('Quick Chat session routing', () => {
 			return undefined;
 		};
 		await fixture.chat.acceptInput();
-		const draft = { inputText: 'follow-up', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }], selections: [] };
+		const draft = {
+			inputText: 'follow-up',
+			attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }],
+			selections: []
+		};
 		fixture.setInputState(draft);
 		const currentResource = fixture.chat.sessionResource;
 		const retainedAfterSend = !materializedDisposed;
 		await fixture.chat.openChatView();
 		fixture.chat.dispose();
-		assert.deepStrictEqual({
-			currentResource, opened, copiedRequests, panelState, focused,
-			retainedAfterSend, releasedDraft: fixture.isDisposed(), releasedMaterialized: materializedDisposed,
-		}, {
-			currentResource: materializedResource,
-			opened: [{ resource: materializedResource, target: ChatViewPaneTarget }],
-			copiedRequests: 0, panelState: [draft], focused: true,
-			retainedAfterSend: true, releasedDraft: true, releasedMaterialized: true,
-		});
+		assert.deepStrictEqual(
+			{
+				currentResource,
+				opened,
+				copiedRequests,
+				panelState,
+				focused,
+				retainedAfterSend,
+				releasedDraft: fixture.isDisposed(),
+				releasedMaterialized: materializedDisposed
+			},
+			{
+				currentResource: materializedResource,
+				opened: [{ resource: materializedResource, target: ChatViewPaneTarget }],
+				copiedRequests: 0,
+				panelState: [draft],
+				focused: true,
+				retainedAfterSend: true,
+				releasedDraft: true,
+				releasedMaterialized: true
+			}
+		);
 	});
 
 	test('reports a failed panel handoff instead of opening another conversation', async () => {
@@ -284,19 +338,21 @@ suite('Quick Chat session routing', () => {
 			isBuiltin: false,
 			name: constObservable('Ask'),
 			uri: constObservable(agentUri),
-			modeInstructions: constObservable({ content: '', toolReferences: [] }),
+			modeInstructions: constObservable({ content: '', toolReferences: [] })
 		});
 		let customModes: readonly IChatMode[] = [];
 		const modes: IChatModes = {
 			builtin: [ChatMode.Agent, ChatMode.Ask],
-			get custom() { return customModes; },
+			get custom() {
+				return customModes;
+			},
 			onDidChange: Event.None,
 			findModeById: id => [...customModes, ChatMode.Agent, ChatMode.Ask].find(mode => mode.id === id),
 			findModeByName: name => [...customModes, ChatMode.Agent, ChatMode.Ask].find(mode => mode.name.get() === name),
 			waitForPendingUpdates: () => {
 				void modesStarted.complete();
 				return modesReady.p;
-			},
+			}
 		};
 		const onDidChangeCurrentChatMode = store.add(new Emitter<{ isUserInitiated: boolean }>());
 		const input: ChatInputPart = Object.assign(Object.create(ChatInputPart.prototype), {
@@ -310,13 +366,13 @@ suite('Quick Chat session routing', () => {
 			configurationService: fixture.configuration,
 			agentService: { hasToolsAgent: false },
 			toolService: { toToolReferences: () => [] },
-			getAttachedContext: () => new ChatRequestVariableSet(),
+			getAttachedContext: () => new ChatRequestVariableSet()
 		});
 		fixture.widget.input = input;
 		const viewOptions = renderQuickChat(fixture);
 		Object.assign(input, { options: viewOptions });
 		let ready = false;
-		const readiness = fixture.chat.whenReady().then(() => ready = true);
+		const readiness = fixture.chat.whenReady().then(() => (ready = true));
 		await modesStarted.p;
 		const readyBeforeModes = ready;
 		customModes = [ask];
@@ -336,7 +392,7 @@ suite('Quick Chat session routing', () => {
 			location: ChatAgentLocation.Chat,
 			configurationService: fixture.configuration,
 			chatService: fixture.chatService,
-			listWidget: { setScrollLock: () => { } },
+			listWidget: { setScrollLock: () => {} },
 			isSubmissionBlockedByManagedSettingsRefresh: () => false,
 			_getAttachedContextForConcurrentSlashCommand: () => [],
 			_executeSlashCommandDuringRequest: async () => false,
@@ -344,16 +400,23 @@ suite('Quick Chat session routing', () => {
 			_resolveDirectoryImageAttachments: async () => [],
 			getSelectedModelRequestOptions: () => ({}),
 			getModeRequestOptions: () => ({}),
-			_getInstructionRouting: () => ({}),
+			_getInstructionRouting: () => ({})
 		});
-		const acceptInput = Reflect.get(ChatWidget.prototype, '_acceptInput') as (this: ChatWidget, query: { query: string }, options: IChatAcceptInputOptions) => Promise<IChatResponseModel | undefined>;
+		const acceptInput = Reflect.get(ChatWidget.prototype, '_acceptInput') as (
+			this: ChatWidget,
+			query: { query: string },
+			options: IChatAcceptInputOptions
+		) => Promise<IChatResponseModel | undefined>;
 		fixture.widget.acceptInput = () => acceptInput.call(upcastPartial<ChatWidget>(fixture.widget), { query: 'Explain this code' }, { preserveInput: true });
 		await fixture.chat.acceptInput();
-		assert.deepStrictEqual({ readyBeforeModes, renderStyle: viewOptions.renderStyle, submitted }, {
-			readyBeforeModes: false,
-			renderStyle: 'compact',
-			submitted: [{ resource: fixture.reference.object.sessionResource, query: 'Explain this code', mode: ChatModeKind.Ask, agentUri }],
-		});
+		assert.deepStrictEqual(
+			{ readyBeforeModes, renderStyle: viewOptions.renderStyle, submitted },
+			{
+				readyBeforeModes: false,
+				renderStyle: 'compact',
+				submitted: [{ resource: fixture.reference.object.sessionResource, query: 'Explain this code', mode: ChatModeKind.Ask, agentUri }]
+			}
+		);
 	});
 
 	test('acquires the default harness while preserving the compact Ask draft', async () => {
@@ -366,25 +429,32 @@ suite('Quick Chat session routing', () => {
 		});
 		const ready = fixture.modelHost.updateModel();
 		await started.p;
-		const draft = { inputText: 'typed while starting', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }], selections: [] };
+		const draft = {
+			inputText: 'typed while starting',
+			attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }],
+			selections: []
+		};
 		fixture.setInputState({
 			...draft,
 			selectedModel: { identifier: 'local-model', metadata: upcastPartial<ILanguageModelChatMetadata>({ id: 'local-model' }) },
-			modelConfiguration: { reasoningEffort: 'low' },
+			modelConfiguration: { reasoningEffort: 'low' }
 		});
 		await acquisition.complete(fixture.reference);
 		await ready;
-		assert.deepStrictEqual({
-			acquired: fixture.acquired,
-			localCalls: fixture.localCalls,
-			state: fixture.stateUpdates,
-			bound: fixture.boundModels.length,
-		}, {
-			acquired: [{ type: SessionType.AgentHostCopilot, reason: 'computedDefault' }],
-			localCalls: [],
-			state: [{ ...draft, mode: { id: 'ask', kind: ChatModeKind.Ask } }],
-			bound: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				acquired: fixture.acquired,
+				localCalls: fixture.localCalls,
+				state: fixture.stateUpdates,
+				bound: fixture.boundModels.length
+			},
+			{
+				acquired: [{ type: SessionType.AgentHostCopilot, reason: 'computedDefault' }],
+				localCalls: [],
+				state: [{ ...draft, mode: { id: 'ask', kind: ChatModeKind.Ask } }],
+				bound: 1
+			}
+		);
 	});
 
 	test('show reuses initialization while the initial session is still loading', async () => {
@@ -401,9 +471,14 @@ suite('Quick Chat session routing', () => {
 		const sameInitialization = ready === fixture.chat.whenReady();
 		await acquisition.complete(fixture.reference);
 		await ready;
-		assert.deepStrictEqual({ sameInitialization, acquired: fixture.acquired.length, bound: fixture.boundModels.length }, {
-			sameInitialization: true, acquired: 1, bound: 1,
-		});
+		assert.deepStrictEqual(
+			{ sameInitialization, acquired: fixture.acquired.length, bound: fixture.boundModels.length },
+			{
+				sameInitialization: true,
+				acquired: 1,
+				bound: 1
+			}
+		);
 	});
 
 	test('preserves current and remembered Claude and Codex choices', async () => {
@@ -418,10 +493,13 @@ suite('Quick Chat session routing', () => {
 				results.push(fixture.acquired);
 			}
 		}
-		assert.deepStrictEqual(results, [SessionType.AgentHostClaude, SessionType.AgentHostCodex].flatMap(type => [
-			[{ type, reason: 'currentSession' }],
-			[{ type, reason: 'rememberedSelection' }],
-		]));
+		assert.deepStrictEqual(
+			results,
+			[SessionType.AgentHostClaude, SessionType.AgentHostCodex].flatMap(type => [
+				[{ type, reason: 'currentSession' }],
+				[{ type, reason: 'rememberedSelection' }]
+			])
+		);
 	});
 
 	test('clearing does not erase input typed while the replacement session starts', async () => {
@@ -445,28 +523,41 @@ suite('Quick Chat session routing', () => {
 		const fixture = createQuickChat({ [ChatConfiguration.EditorPreferCopilotHarness]: false });
 		storeUserSelectedSessionType(fixture.storage, SessionType.Local);
 		await fixture.modelHost.updateModel();
-		assert.deepStrictEqual({
-			acquired: fixture.acquired,
-			local: fixture.localCalls.map(options => ({ keepAlive: options?.disableBackgroundKeepAlive, reason: options?.sessionTypeSelectionReason })),
-			mode: fixture.stateUpdates[0].mode,
-		}, {
-			acquired: [],
-			local: [{ keepAlive: true, reason: 'rememberedSelection' }],
-			mode: { id: 'ask', kind: ChatModeKind.Ask },
-		});
+		assert.deepStrictEqual(
+			{
+				acquired: fixture.acquired,
+				local: fixture.localCalls.map(options => ({ keepAlive: options?.disableBackgroundKeepAlive, reason: options?.sessionTypeSelectionReason })),
+				mode: fixture.stateUpdates[0].mode
+			},
+			{
+				acquired: [],
+				local: [{ keepAlive: true, reason: 'rememberedSelection' }],
+				mode: { id: 'ask', kind: ChatModeKind.Ask }
+			}
+		);
 	});
 
 	test('managed restrictions override a remembered Local opt-out', async () => {
-		const fixture = createQuickChat({ [ChatConfiguration.EditorPreferCopilotHarness]: false }, new class extends NullManagedSettingsService {
-			override getManagedSettings() { return { 'permissions.deny': '["Shell"]' }; }
-			override getManagedSettingValue(key: string) { return key === 'permissions.deny' ? '["Shell"]' : undefined; }
-		}());
+		const fixture = createQuickChat(
+			{ [ChatConfiguration.EditorPreferCopilotHarness]: false },
+			new (class extends NullManagedSettingsService {
+				override getManagedSettings() {
+					return { 'permissions.deny': '["Shell"]' };
+				}
+				override getManagedSettingValue(key: string) {
+					return key === 'permissions.deny' ? '["Shell"]' : undefined;
+				}
+			})()
+		);
 		storeUserSelectedSessionType(fixture.storage, SessionType.Local);
 		await fixture.modelHost.updateModel();
-		assert.deepStrictEqual({ acquired: fixture.acquired, local: fixture.localCalls }, {
-			acquired: [{ type: SessionType.AgentHostCopilot, reason: 'copilotPreference' }],
-			local: [],
-		});
+		assert.deepStrictEqual(
+			{ acquired: fixture.acquired, local: fixture.localCalls },
+			{
+				acquired: [{ type: SessionType.AgentHostCopilot, reason: 'copilotPreference' }],
+				local: []
+			}
+		);
 	});
 
 	test('failed non-local acquisition reports failure without creating Local', async () => {
@@ -477,20 +568,27 @@ suite('Quick Chat session routing', () => {
 	});
 
 	test('while Local chats are hidden, no other agent available reports failure instead of creating Local; otherwise Local is the fallback', async () => {
-		const settings = { [ChatConfiguration.DefaultToCopilotHarness]: false, [ChatConfiguration.EditorPreferCopilotHarness]: false, [ChatConfiguration.EditorLocalAgentEnabled]: false };
+		const settings = {
+			[ChatConfiguration.DefaultToCopilotHarness]: false,
+			[ChatConfiguration.EditorPreferCopilotHarness]: false,
+			[ChatConfiguration.EditorLocalAgentEnabled]: false
+		};
 		const hidden = createQuickChat(settings, undefined, true);
 		hidden.setAcquisition(async () => undefined);
 		await assert.rejects(hidden.modelHost.updateModel(), /Could not start the selected chat session/);
 		const shown = createQuickChat(settings);
 		await shown.modelHost.updateModel();
 
-		assert.deepStrictEqual({
-			hidden: { acquired: hidden.acquired.map(({ type }) => type), local: hidden.localCalls.length },
-			shown: { acquired: shown.acquired.map(({ type }) => type), local: shown.localCalls.length },
-		}, {
-			hidden: { acquired: [SessionType.AgentHostCopilot], local: 0 },
-			shown: { acquired: [], local: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				hidden: { acquired: hidden.acquired.map(({ type }) => type), local: hidden.localCalls.length },
+				shown: { acquired: shown.acquired.map(({ type }) => type), local: shown.localCalls.length }
+			},
+			{
+				hidden: { acquired: [SessionType.AgentHostCopilot], local: 0 },
+				shown: { acquired: [], local: 1 }
+			}
+		);
 	});
 
 	test('disposal cancels acquisition and releases a late reference', async () => {
@@ -506,10 +604,13 @@ suite('Quick Chat session routing', () => {
 		fixture.chat.dispose();
 		await acquisition.complete(fixture.reference);
 		await assert.rejects(ready, isCancellationError);
-		assert.deepStrictEqual({
-			cancelled: fixture.getAcquisitionToken()?.isCancellationRequested,
-			disposed: fixture.isDisposed(),
-			bound: fixture.boundModels,
-		}, { cancelled: true, disposed: true, bound: [] });
+		assert.deepStrictEqual(
+			{
+				cancelled: fixture.getAcquisitionToken()?.isCancellationRequested,
+				disposed: fixture.isDisposed(),
+				bound: fixture.boundModels
+			},
+			{ cancelled: true, disposed: true, bound: [] }
+		);
 	});
 });

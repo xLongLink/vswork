@@ -16,7 +16,6 @@ import { ISideChatPlacementService } from '../sideChatPlacement.js';
  * entries that open one, such as Automations.
  */
 export class EditorWindowCustomViewService implements ICustomViewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly activeCustomView: IObservable<ICustomViewDescriptor | undefined> = constObservable(undefined);
@@ -27,61 +26,67 @@ export class EditorWindowCustomViewService implements ICustomViewService {
 		return Disposable.None;
 	}
 
-	showCustomView(): void { }
+	showCustomView(): void {}
 
-	hideCustomView(): void { }
+	hideCustomView(): void {}
 }
 
 /** The pinned canvases of an editor window: it has none, so the sessions list shows none. */
 /** An editor window has no side pane: side chats show where they did before. */
 export class EditorWindowSideChatPlacementService implements ISideChatPlacementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly inSidePane: IObservable<boolean> = constObservable(false);
 }
 
 export class EditorWindowPinnedCanvasService implements IPinnedCanvasService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly enabled: IObservable<boolean> = constObservable(false);
 	readonly entries: IObservable<readonly IPinnedCanvas[]> = constObservable([]);
 	readonly selected: IObservable<IPinnedCanvas | undefined> = constObservable(undefined);
 
-	getEntry(): IPinnedCanvas | undefined { return undefined; }
-	isPinned(): boolean { return false; }
-	isShown(): boolean { return false; }
-	getTrackedCanvas(): undefined { return undefined; }
-	pin(): boolean { return false; }
-	unpin(): void { }
-	async show(): Promise<void> { }
-	reconnect(): void { }
-	async goToChat(): Promise<void> { }
-	async closeCanvas(): Promise<void> { }
+	getEntry(): IPinnedCanvas | undefined {
+		return undefined;
+	}
+	isPinned(): boolean {
+		return false;
+	}
+	isShown(): boolean {
+		return false;
+	}
+	getTrackedCanvas(): undefined {
+		return undefined;
+	}
+	pin(): boolean {
+		return false;
+	}
+	unpin(): void {}
+	async show(): Promise<void> {}
+	reconnect(): void {}
+	async goToChat(): Promise<void> {}
+	async closeCanvas(): Promise<void> {}
 }
 
 /** The aquarium of an editor window: it has none, as only the Agents window shows it. */
 export class EditorWindowAquariumService implements IAquariumService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly actionVisible: IObservable<boolean> = constObservable(false);
 
 	mountToggle(): IMountedToggleHandle {
-		return { setHostVisible: () => { }, dispose: () => { } };
+		return { setHostVisible: () => {}, dispose: () => {} };
 	}
 
 	toggleActionVisibility(): boolean {
 		return false;
 	}
 
-	simulateStreak(): void { }
+	simulateStreak(): void {}
 }
 
 /** The pull request reviews of agent sessions in an editor window: it loads none, as only the Agents window does. */
 export class EditorWindowCodeReviewService implements ICodeReviewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _none: IObservable<IPRReviewState> = constObservable({ kind: PRReviewStateKind.None });
@@ -102,13 +107,13 @@ export class EditorWindowCodeReviewService implements ICodeReviewService {
 		return [];
 	}
 
-	prefetchPRReviewCommentTargets(): void { }
+	prefetchPRReviewCommentTargets(): void {}
 
 	createPRReviewComment(): Promise<void> {
 		return Promise.reject(new Error('Pull request reviews are not available in this window'));
 	}
 
-	async resolvePRReviewThread(): Promise<void> { }
-	markPRReviewCommentConverted(): void { }
-	dismissPRReviewComment(): void { }
+	async resolvePRReviewThread(): Promise<void> {}
+	markPRReviewCommentConverted(): void {}
+	dismissPRReviewComment(): void {}
 }

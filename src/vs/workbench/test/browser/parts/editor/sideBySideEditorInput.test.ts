@@ -7,13 +7,18 @@ import assert from 'assert';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { EditorResourceAccessor, IResourceSideBySideEditorInput, isResourceSideBySideEditorInput, isSideBySideEditorInput, IUntypedEditorInput } from '../../../../common/editor.js';
+import {
+	EditorResourceAccessor,
+	IResourceSideBySideEditorInput,
+	isResourceSideBySideEditorInput,
+	isSideBySideEditorInput,
+	IUntypedEditorInput
+} from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
 import { TestFileEditorInput, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
 suite('SideBySideEditorInput', () => {
-
 	const disposables = new DisposableStore();
 
 	teardown(() => {
@@ -21,7 +26,6 @@ suite('SideBySideEditorInput', () => {
 	});
 
 	class MyEditorInput extends EditorInput {
-
 		constructor(public resource: URI | undefined = undefined) {
 			super();
 		}
@@ -38,8 +42,12 @@ suite('SideBySideEditorInput', () => {
 			this._onDidChangeLabel.fire();
 		}
 
-		override get typeId(): string { return 'myEditorInput'; }
-		override resolve(): any { return null; }
+		override get typeId(): string {
+			return 'myEditorInput';
+		}
+		override resolve(): any {
+			return null;
+		}
 
 		override toUntyped() {
 			return { resource: this.resource, options: { override: this.typeId } };
@@ -60,16 +68,20 @@ suite('SideBySideEditorInput', () => {
 
 		let counter = 0;
 		const input = disposables.add(new MyEditorInput(URI.file('/fake')));
-		disposables.add(input.onWillDispose(() => {
-			assert(true);
-			counter++;
-		}));
+		disposables.add(
+			input.onWillDispose(() => {
+				assert(true);
+				counter++;
+			})
+		);
 
 		const otherInput = disposables.add(new MyEditorInput(URI.file('/fake2')));
-		disposables.add(otherInput.onWillDispose(() => {
-			assert(true);
-			counter++;
-		}));
+		disposables.add(
+			otherInput.onWillDispose(() => {
+				assert(true);
+				counter++;
+			})
+		);
 
 		const sideBySideInput = disposables.add(instantiationService.createInstance(SideBySideEditorInput, 'name', 'description', input, otherInput));
 		assert.strictEqual(sideBySideInput.getName(), 'name');
@@ -133,7 +145,9 @@ suite('SideBySideEditorInput', () => {
 		const primaryInput = disposables.add(new MyEditorInput(URI.file('/fake')));
 		const secondaryInput = disposables.add(new MyEditorInput(URI.file('/fake2')));
 
-		const sideBySideInput = disposables.add(instantiationService.createInstance(SideBySideEditorInput, 'Side By Side Test', undefined, secondaryInput, primaryInput));
+		const sideBySideInput = disposables.add(
+			instantiationService.createInstance(SideBySideEditorInput, 'Side By Side Test', undefined, secondaryInput, primaryInput)
+		);
 
 		const untypedSideBySideInput = sideBySideInput.toUntyped();
 		assert.ok(isResourceSideBySideEditorInput(untypedSideBySideInput));
@@ -144,7 +158,9 @@ suite('SideBySideEditorInput', () => {
 
 		const primaryInput = disposables.add(new TestFileEditorInput(URI.file('/fake'), 'primaryId'));
 		const secondaryInput = disposables.add(new TestFileEditorInput(URI.file('/fake2'), 'secondaryId'));
-		const sideBySideInput = disposables.add(instantiationService.createInstance(SideBySideEditorInput, 'Side By Side Test', undefined, secondaryInput, primaryInput));
+		const sideBySideInput = disposables.add(
+			instantiationService.createInstance(SideBySideEditorInput, 'Side By Side Test', undefined, secondaryInput, primaryInput)
+		);
 
 		const primaryUntypedInput = { resource: URI.file('/fake'), options: { override: 'primaryId' } };
 		const secondaryUntypedInput = { resource: URI.file('/fake2'), options: { override: 'secondaryId' } };

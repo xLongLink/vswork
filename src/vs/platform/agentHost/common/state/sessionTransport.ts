@@ -13,7 +13,14 @@
 import { Event } from '../../../../base/common/event.js';
 import { IDisposable } from '../../../../base/common/lifecycle.js';
 import type { AgentHostClientConnectionKind, AgentHostTransportKind } from '../agentHostTelemetry.js';
-import type { ProtocolMessage, AhpServerNotification, JsonRpcNotification, JsonRpcParseErrorResponse, JsonRpcResponse, JsonRpcRequest } from './sessionProtocol.js';
+import type {
+	ProtocolMessage,
+	AhpServerNotification,
+	JsonRpcNotification,
+	JsonRpcParseErrorResponse,
+	JsonRpcResponse,
+	JsonRpcRequest
+} from './sessionProtocol.js';
 import type { AuthenticateParams } from '../agent.js';
 import type { ConnectionCloseReason } from '../connectionDiagnostics.js';
 
@@ -41,12 +48,15 @@ export const enum AgentHostTransportFailureReason {
 	Unknown = 'unknown',
 	HostNotRunning = 'hostNotRunning',
 	AuthenticationFailed = 'authenticationFailed',
-	SSHAuthenticationFailed = 'sshAuthenticationFailed',
+	SSHAuthenticationFailed = 'sshAuthenticationFailed'
 }
 
 /** Signals that reconnecting the transport cannot recover the connection. */
 export class NonReconnectableTransportError extends Error {
-	constructor(message: string, readonly reason: AgentHostTransportFailureReason = AgentHostTransportFailureReason.Unknown) {
+	constructor(
+		message: string,
+		readonly reason: AgentHostTransportFailureReason = AgentHostTransportFailureReason.Unknown
+	) {
 		super(message);
 	}
 }

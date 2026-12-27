@@ -93,7 +93,7 @@ export interface IAppWindowScreenshotService {
 
 /** Names a window of another app by its title. */
 export function getAppWindowLabel(window: INativeAppWindow): string {
-	return window.title.trim() || localize('untitledAppWindow', "Untitled Window");
+	return window.title.trim() || localize('untitledAppWindow', 'Untitled Window');
 }
 
 /** Lets a capture keep the resolution of windows on large displays, which Chromium would otherwise scale down to 2880×1800. */
@@ -132,7 +132,6 @@ interface IAppWindowPickItem extends IQuickPickItem {
 }
 
 export class AppWindowScreenshotService extends Disposable implements IAppWindowScreenshotService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeHasCaptured = this._register(new Emitter<void>());
@@ -150,10 +149,12 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@ILogService private readonly logService: ILogService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, CAPTURED_STORAGE_KEY, this._store)(() => this._onDidChangeHasCaptured.fire()));
+		this._register(
+			this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, CAPTURED_STORAGE_KEY, this._store)(() => this._onDidChangeHasCaptured.fire())
+		);
 	}
 
 	async getPermission(): Promise<AppWindowScreenshotPermission> {
@@ -161,9 +162,12 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 			return 'notRequired';
 		}
 		switch (await this.nativeHostService.getMediaAccessStatus('screen')) {
-			case 'granted': return 'granted';
-			case 'restricted': return 'restricted';
-			default: return 'notGranted';
+			case 'granted':
+				return 'granted';
+			case 'restricted':
+				return 'restricted';
+			default:
+				return 'notGranted';
 		}
 	}
 
@@ -263,7 +267,10 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 		// What changed lays out in the frames that follow, like the chat input, which grows with an attachment. A window
 		// behind other windows may not render, hence the timeout.
 		const targetWindow = getWindow(destination.element);
-		await raceTimeout(new Promise<void>(resolve => scheduleAtNextAnimationFrame(targetWindow, () => scheduleAtNextAnimationFrame(targetWindow, resolve))), FEEDBACK_LAYOUT_TIMEOUT);
+		await raceTimeout(
+			new Promise<void>(resolve => scheduleAtNextAnimationFrame(targetWindow, () => scheduleAtNextAnimationFrame(targetWindow, resolve))),
+			FEEDBACK_LAYOUT_TIMEOUT
+		);
 		const rect = destination.element.getBoundingClientRect();
 		if (!rect.width || !rect.height) {
 			return this.nativeHostService.endAppWindowCaptureFeedback();
@@ -272,25 +279,36 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 		const height = Math.max(Math.min(FEEDBACK_THUMBNAIL_HEIGHT, rect.height - 2 * FEEDBACK_THUMBNAIL_INSET), 1);
 		const box = whole
 			? { x: rect.left, y: rect.top, width: rect.width, height: rect.height }
-			: { x: rect.left + FEEDBACK_THUMBNAIL_INSET, y: rect.top + FEEDBACK_THUMBNAIL_INSET, width: Math.max(Math.min(height * 1.5, rect.width - 2 * FEEDBACK_THUMBNAIL_INSET), 1), height };
+			: {
+					x: rect.left + FEEDBACK_THUMBNAIL_INSET,
+					y: rect.top + FEEDBACK_THUMBNAIL_INSET,
+					width: Math.max(Math.min(height * 1.5, rect.width - 2 * FEEDBACK_THUMBNAIL_INSET), 1),
+					height
+				};
 		const radius = whole ? parseFloat(getComputedStyle(destination.element).borderTopLeftRadius) || 0 : FEEDBACK_THUMBNAIL_RADIUS;
 		// The overlay that shows the feedback measures in device-independent pixels, which zoom in the window scales.
 		const zoom = getZoomFactor(targetWindow);
-		return this.nativeHostService.endAppWindowCaptureFeedback({
-			image: feedback.revealed ? undefined : destination.image.dataUrl,
-			destination: { x: box.x * zoom, y: box.y * zoom, width: box.width * zoom, height: box.height * zoom },
-			radius: radius * zoom,
-		}, { targetWindowId: targetWindow.vscodeWindowId });
+		return this.nativeHostService.endAppWindowCaptureFeedback(
+			{
+				image: feedback.revealed ? undefined : destination.image.dataUrl,
+				destination: { x: box.x * zoom, y: box.y * zoom, width: box.width * zoom, height: box.height * zoom },
+				radius: radius * zoom
+			},
+			{ targetWindowId: targetWindow.vscodeWindowId }
+		);
 	}
 
 	private async pick(windows: readonly INativeAppWindow[]): Promise<INativeAppWindow | undefined> {
-		const picked = await this.quickInputService.pick<IAppWindowPickItem>(windows.map(window => ({
-			label: getAppWindowLabel(window),
-			iconPath: window.iconDataUrl ? { dark: URI.parse(window.iconDataUrl) } : undefined,
-			window,
-		})), {
-			placeHolder: localize('pickAppWindow', "Select the window of the app to capture"),
-		});
+		const picked = await this.quickInputService.pick<IAppWindowPickItem>(
+			windows.map(window => ({
+				label: getAppWindowLabel(window),
+				iconPath: window.iconDataUrl ? { dark: URI.parse(window.iconDataUrl) } : undefined,
+				window
+			})),
+			{
+				placeHolder: localize('pickAppWindow', 'Select the window of the app to capture')
+			}
+		);
 		return picked?.window;
 	}
 
@@ -301,7 +319,10 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 	private async captureScreenshot(window: INativeAppWindow, feedback: boolean): Promise<IScreenshotToolImage | undefined> {
 		let data: VSBuffer | undefined;
 		try {
-			data = await this.nativeHostService.captureAppWindow(window, feedback ? { feedback: { reduceMotion: this.accessibilityService.isMotionReduced() } } : undefined);
+			data = await this.nativeHostService.captureAppWindow(
+				window,
+				feedback ? { feedback: { reduceMotion: this.accessibilityService.isMotionReduced() } } : undefined
+			);
 		} catch (error) {
 			this.logService.error('[AppWindowScreenshot] Capturing a screenshot of a window failed:', error);
 			return undefined;
@@ -317,8 +338,8 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 				chromeMediaSource: 'desktop',
 				chromeMediaSourceId: window.sourceId,
 				maxWidth: MAX_CAPTURE_SIZE,
-				maxHeight: MAX_CAPTURE_SIZE,
-			},
+				maxHeight: MAX_CAPTURE_SIZE
+			}
 		};
 		const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video });
 		try {
@@ -329,7 +350,10 @@ export class AppWindowScreenshotService extends Disposable implements IAppWindow
 			const grab = new ImageCapture(track).grabFrame();
 			// A frame that arrives after the timeout holds the full image until it is closed.
 			const frame = await raceTimeout(grab, FRAME_TIMEOUT, () => {
-				void grab.then(late => late.close(), () => { });
+				void grab.then(
+					late => late.close(),
+					() => {}
+				);
 			});
 			if (!frame) {
 				return undefined;

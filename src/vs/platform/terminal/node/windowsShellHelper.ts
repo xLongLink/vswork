@@ -34,12 +34,10 @@ const SHELL_EXECUTABLES = [
 	'julia.exe',
 	'nu.exe',
 	'node.exe',
-	'xonsh.exe',
+	'xonsh.exe'
 ];
 
-const SHELL_EXECUTABLE_REGEXES = [
-	/^python(\d(\.\d{0,2})?)?\.exe$/,
-];
+const SHELL_EXECUTABLE_REGEXES = [/^python(\d(\.\d{0,2})?)?\.exe$/];
 
 /**
  * npm-installed agent CLIs appear in the process tree as plain `node.exe`, so we identify
@@ -50,7 +48,7 @@ const NODE_AGENT_CLI_PATTERNS: ReadonlyArray<{ regex: RegExp; executable: string
 	{ regex: /[\\/]codex[\\/]/i, executable: 'codex.exe' },
 	{ regex: /[\\/]command-code[\\/]/i, executable: 'commandcode.exe' },
 	{ regex: /[\\/]copilot[\\/]/i, executable: 'copilot.exe' },
-	{ regex: /[\\/]gemini-cli[\\/]/i, executable: 'gemini.exe' },
+	{ regex: /[\\/]gemini-cli[\\/]/i, executable: 'gemini.exe' }
 ];
 
 let windowsProcessTree: typeof WindowsProcessTreeType;
@@ -58,17 +56,23 @@ let windowsProcessTree: typeof WindowsProcessTreeType;
 export class WindowsShellHelper extends Disposable implements IWindowsShellHelper {
 	private _currentRequest: Promise<string> | undefined;
 	private _shellType: TerminalShellType | undefined;
-	get shellType(): TerminalShellType | undefined { return this._shellType; }
+	get shellType(): TerminalShellType | undefined {
+		return this._shellType;
+	}
 	private _shellTitle: string = '';
-	get shellTitle(): string { return this._shellTitle; }
+	get shellTitle(): string {
+		return this._shellTitle;
+	}
 	private readonly _onShellNameChanged = this._register(new Emitter<string>());
-	get onShellNameChanged(): Event<string> { return this._onShellNameChanged.event; }
+	get onShellNameChanged(): Event<string> {
+		return this._onShellNameChanged.event;
+	}
 	private readonly _onShellTypeChanged = this._register(new Emitter<TerminalShellType | undefined>());
-	get onShellTypeChanged(): Event<TerminalShellType | undefined> { return this._onShellTypeChanged.event; }
+	get onShellTypeChanged(): Event<TerminalShellType | undefined> {
+		return this._onShellTypeChanged.event;
+	}
 
-	constructor(
-		private _rootProcessId: number
-	) {
+	constructor(private _rootProcessId: number) {
 		super();
 
 		if (!isWindows) {
@@ -159,11 +163,15 @@ export class WindowsShellHelper extends Disposable implements IWindowsShellHelpe
 			windowsProcessTree = await import('@vscode/windows-process-tree');
 		}
 		this._currentRequest = new Promise<string>(resolve => {
-			windowsProcessTree.getProcessTree(this._rootProcessId, tree => {
-				const name = this.traverseTree(tree);
-				this._currentRequest = undefined;
-				resolve(name);
-			}, windowsProcessTree.ProcessDataFlag.CommandLine);
+			windowsProcessTree.getProcessTree(
+				this._rootProcessId,
+				tree => {
+					const name = this.traverseTree(tree);
+					this._currentRequest = undefined;
+					resolve(name);
+				},
+				windowsProcessTree.ProcessDataFlag.CommandLine
+			);
 		});
 		return this._currentRequest;
 	}

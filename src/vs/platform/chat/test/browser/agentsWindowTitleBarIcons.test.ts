@@ -33,13 +33,13 @@ suite('Agents window title bar icon exposure', () => {
 
 	for (const useCodicons of [false, true]) {
 		test(`waits until a hidden button is shown after resetting to ${useCodicons}`, async () => {
-			const configuration = new class extends TestConfigurationService {
+			const configuration = new (class extends TestConfigurationService {
 				usingDefault = false;
 				override inspect<T>(key: string) {
 					const inspected = super.inspect<T>(key);
 					return key === setting && this.usingDefault ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 				}
-			}({ [setting]: !useCodicons });
+			})({ [setting]: !useCodicons });
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const telemetry = new TestExperimentTriggerTelemetryService();
 			const root = append(mainWindow.document.body, $('div'));
@@ -55,11 +55,11 @@ suite('Agents window title bar icon exposure', () => {
 			assert.strictEqual(await waitForObservation(icon), false);
 			await configuration.setUserConfiguration(setting, useCodicons);
 			configuration.usingDefault = true;
-			const change = new class extends mock<IConfigurationChangeEvent>() {
+			const change = new (class extends mock<IConfigurationChangeEvent>() {
 				override affectsConfiguration(section: string): boolean {
 					return section === setting;
 				}
-			}();
+			})();
 			configuration.onDidChangeConfigurationEmitter.fire(change);
 			assert.strictEqual(await waitForObservation(icon), false);
 			assert.strictEqual(telemetry.triggers.length, 0);
@@ -75,12 +75,12 @@ suite('Agents window title bar icon exposure', () => {
 	}
 
 	test('stops observing when disposed', async () => {
-		const configuration = new class extends TestConfigurationService {
+		const configuration = new (class extends TestConfigurationService {
 			override inspect<T>(key: string) {
 				const inspected = super.inspect<T>(key);
 				return key === setting ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 			}
-		}({ [setting]: true });
+		})({ [setting]: true });
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const telemetry = new TestExperimentTriggerTelemetryService();
 		const root = append(mainWindow.document.body, $('div'));

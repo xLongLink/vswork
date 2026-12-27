@@ -64,12 +64,21 @@ export function readLoadedChatChangesStats(chat: IChat, reader: IReader | undefi
 	return stats;
 }
 
-function selectChangeset(changesets: readonly ISessionChangeset[] | undefined, reader: IReader | undefined, preferredChangesetId?: string): ISessionChangeset | undefined {
+function selectChangeset(
+	changesets: readonly ISessionChangeset[] | undefined,
+	reader: IReader | undefined,
+	preferredChangesetId?: string
+): ISessionChangeset | undefined {
 	const preferredChangeset = preferredChangesetId ? changesets?.find(changeset => changeset.id === preferredChangesetId) : undefined;
 	return preferredChangeset ?? changesets?.find(changeset => changeset.isDefault.read(reader));
 }
 
-function readChangesStats(changesets: readonly ISessionChangeset[] | undefined, fallbackChanges: readonly ISessionFileChange[], reader: IReader | undefined, preferredChangesetId?: string): ISessionChangesStats | undefined {
+function readChangesStats(
+	changesets: readonly ISessionChangeset[] | undefined,
+	fallbackChanges: readonly ISessionFileChange[],
+	reader: IReader | undefined,
+	preferredChangesetId?: string
+): ISessionChangesStats | undefined {
 	const defaultChangeset = selectChangeset(changesets, reader, preferredChangesetId);
 	const changes = defaultChangeset?.changes.read(reader) ?? fallbackChanges;
 	if (changesets === undefined && fallbackChanges.length === 0) {
@@ -79,7 +88,8 @@ function readChangesStats(changesets: readonly ISessionChangeset[] | undefined, 
 }
 
 function readFileChangesStats(changes: readonly ISessionFileChange[]): ISessionChangesStats {
-	let insertions = 0, deletions = 0;
+	let insertions = 0,
+		deletions = 0;
 	for (const change of changes) {
 		insertions += change.insertions;
 		deletions += change.deletions;
@@ -132,25 +142,28 @@ interface IStoredEntry {
 
 /** Exported for direct instantiation in tests; consumers should depend on {@link ISessionChangesStatsCache}. */
 export class SessionChangesStatsCache extends Disposable implements ISessionChangesStatsCache {
-
 	declare readonly _serviceBrand: undefined;
 
 	/** Insertion ordered, oldest entry first. */
 	private readonly _entries: ISettableObservable<ReadonlyMap<string, ISessionChangesStats>>;
 
-	constructor(
-		@IStorageService private readonly _storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly _storageService: IStorageService) {
 		super();
 
 		this._entries = observableValue<ReadonlyMap<string, ISessionChangesStats>>(this, this._load());
 
 		// Every window shares the cache, so pick up what another window recorded.
-		this._register(this._storageService.onDidChangeValue(StorageScope.APPLICATION, STORAGE_KEY, this._store)(e => {
-			if (e.external) {
-				this._entries.set(this._load(), undefined);
-			}
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				STORAGE_KEY,
+				this._store
+			)(e => {
+				if (e.external) {
+					this._entries.set(this._load(), undefined);
+				}
+			})
+		);
 	}
 
 	get(sessionId: string, reader: IReader | undefined): ISessionChangesStats | undefined {
@@ -201,7 +214,12 @@ export class SessionChangesStatsCache extends Disposable implements ISessionChan
 				return entries;
 			}
 			for (const entry of stored.slice(-MAX_CACHED_SESSION_CHANGES_STATS)) {
-				if (typeof entry?.sessionId === 'string' && typeof entry.files === 'number' && typeof entry.insertions === 'number' && typeof entry.deletions === 'number') {
+				if (
+					typeof entry?.sessionId === 'string' &&
+					typeof entry.files === 'number' &&
+					typeof entry.insertions === 'number' &&
+					typeof entry.deletions === 'number'
+				) {
 					entries.set(entry.sessionId, { files: entry.files, insertions: entry.insertions, deletions: entry.deletions });
 				}
 			}
@@ -218,7 +236,7 @@ export class SessionChangesStatsCache extends Disposable implements ISessionChan
 			return;
 		}
 
-		const stored = [...entries].map(([sessionId, stats]) => ({ sessionId, ...stats } satisfies IStoredEntry));
+		const stored = [...entries].map(([sessionId, stats]) => ({ sessionId, ...stats }) satisfies IStoredEntry);
 		this._storageService.store(STORAGE_KEY, JSON.stringify(stored), StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
 }

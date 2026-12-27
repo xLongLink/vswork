@@ -15,9 +15,7 @@ import { CodeCellViewModel } from '../../browser/viewModel/codeCellViewModel.js'
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IListView } from '../../../../../base/browser/ui/list/listView.js';
 
-
 suite('NotebookCellAnchor', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let focusedCell: CodeCellViewModel;
 	let config: TestConfigurationService;
@@ -33,7 +31,9 @@ suite('NotebookCellAnchor', () => {
 		onDidStopExecution = new Emitter<void>();
 
 		const executionService = {
-			getCellExecution: () => { return { state: NotebookCellExecutionState.Executing }; },
+			getCellExecution: () => {
+				return { state: NotebookCellExecutionState.Executing };
+			}
 		} as unknown as INotebookExecutionStateService;
 
 		resizingCell = {
@@ -55,14 +55,21 @@ suite('NotebookCellAnchor', () => {
 		focusedCellHeight = 50;
 		renderTop = 0;
 		renderHeight = 150;
-		element(_index: number) { return focusedCell; }
-		elementTop(_index: number) { return this.focusedCellTop; }
-		elementHeight(_index: number) { return this.focusedCellHeight; }
-		getScrollTop() { return this.renderTop; }
+		element(_index: number) {
+			return focusedCell;
+		}
+		elementTop(_index: number) {
+			return this.focusedCellTop;
+		}
+		elementHeight(_index: number) {
+			return this.focusedCellHeight;
+		}
+		getScrollTop() {
+			return this.renderTop;
+		}
 	}
 
 	test('Basic anchoring', async function () {
-
 		focusedCell.focusMode = CellFocusMode.Editor;
 		const listView = new MockListView() as unknown as IListView<CodeCellViewModel>;
 		assert(cellAnchor.shouldAnchor(listView, 1, -10, resizingCell), 'should anchor if cell editor is focused');

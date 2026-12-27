@@ -7,15 +7,32 @@ import { IListAccessibilityProvider } from '../../../../../base/browser/ui/list/
 import * as DOM from '../../../../../base/browser/dom.js';
 import * as glob from '../../../../../base/common/glob.js';
 import { IListVirtualDelegate, ListDragOverEffectPosition, ListDragOverEffectType } from '../../../../../base/browser/ui/list/list.js';
-import { IProgressService, ProgressLocation, } from '../../../../../platform/progress/common/progress.js';
+import { IProgressService, ProgressLocation } from '../../../../../platform/progress/common/progress.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { IFileService, FileKind, FileOperationError, FileOperationResult, FileChangesEvent, FileChangeType, FileSystemProviderCapabilities } from '../../../../../platform/files/common/files.js';
+import {
+	IFileService,
+	FileKind,
+	FileOperationError,
+	FileOperationResult,
+	FileChangesEvent,
+	FileChangeType,
+	FileSystemProviderCapabilities
+} from '../../../../../platform/files/common/files.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { isTemporaryWorkspace, IWorkspaceContextService, WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
 import { IDisposable, Disposable, dispose, toDisposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { IFileLabelOptions, IResourceLabel, ResourceLabels } from '../../../../browser/labels.js';
-import { ITreeNode, ITreeFilter, TreeVisibility, IAsyncDataSource, ITreeSorter, ITreeDragAndDrop, ITreeDragOverReaction, TreeDragOverBubble } from '../../../../../base/browser/ui/tree/tree.js';
+import {
+	ITreeNode,
+	ITreeFilter,
+	TreeVisibility,
+	IAsyncDataSource,
+	ITreeSorter,
+	ITreeDragAndDrop,
+	ITreeDragOverReaction,
+	TreeDragOverBubble
+} from '../../../../../base/browser/ui/tree/tree.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ExplorerFindProviderActive, IFilesConfiguration, UndoConfirmLevel } from '../../common/files.js';
@@ -25,13 +42,27 @@ import { IKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { equals, deepClone } from '../../../../../base/common/objects.js';
 import { posix, relative, sep } from '../../../../../base/common/path.js';
 import { ExplorerItem, NewExplorerItem } from '../../common/explorerModel.js';
-import { compareFileExtensionsDefault, compareFileNamesDefault, compareFileNamesUpper, compareFileExtensionsUpper, compareFileNamesLower, compareFileExtensionsLower, compareFileNamesUnicode, compareFileExtensionsUnicode } from '../../../../../base/common/comparers.js';
+import {
+	compareFileExtensionsDefault,
+	compareFileNamesDefault,
+	compareFileNamesUpper,
+	compareFileExtensionsUpper,
+	compareFileNamesLower,
+	compareFileExtensionsLower,
+	compareFileNamesUnicode,
+	compareFileExtensionsUnicode
+} from '../../../../../base/common/comparers.js';
 import { CodeDataTransfers, containsDragType } from '../../../../../platform/dnd/browser/dnd.js';
 import { fillEditorsDragData } from '../../../../browser/dnd.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IDragAndDropData, DataTransfers } from '../../../../../base/browser/dnd.js';
 import { Schemas } from '../../../../../base/common/network.js';
-import { NativeDragAndDropData, ExternalElementsDragAndDropData, ElementsDragAndDropData, ListViewTargetSector } from '../../../../../base/browser/ui/list/listView.js';
+import {
+	NativeDragAndDropData,
+	ExternalElementsDragAndDropData,
+	ElementsDragAndDropData,
+	ListViewTargetSector
+} from '../../../../../base/browser/ui/list/listView.js';
 import { isMacintosh, isWeb } from '../../../../../base/common/platform.js';
 import { IDialogService, getFileNamesMessage } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
@@ -41,7 +72,13 @@ import { IWorkspaceFolderCreationData } from '../../../../../platform/workspaces
 import { findValidPasteFileTarget } from '../fileActions.js';
 import { FuzzyScore, createMatches } from '../../../../../base/common/filters.js';
 import { Emitter, Event, EventMultiplexer } from '../../../../../base/common/event.js';
-import { IAsyncDataTreeViewState, IAsyncFindProvider, IAsyncFindResult, IAsyncFindToggles, ITreeCompressionDelegate } from '../../../../../base/browser/ui/tree/asyncDataTree.js';
+import {
+	IAsyncDataTreeViewState,
+	IAsyncFindProvider,
+	IAsyncFindResult,
+	IAsyncFindToggles,
+	ITreeCompressionDelegate
+} from '../../../../../base/browser/ui/tree/asyncDataTree.js';
 import { ICompressibleTreeRenderer } from '../../../../../base/browser/ui/tree/objectTree.js';
 import { ICompressedTreeNode } from '../../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
@@ -52,7 +89,15 @@ import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { ResourceFileEdit } from '../../../../../editor/browser/services/bulkEditService.js';
 import { IExplorerService } from '../files.js';
-import { BrowserFileUpload, canMergeFolders, confirmMergeOrReplace, ExternalFileImport, FolderConflictChoice, getMergeFileEdits, getMultipleFilesOverwriteConfirm } from '../fileImportExport.js';
+import {
+	BrowserFileUpload,
+	canMergeFolders,
+	confirmMergeOrReplace,
+	ExternalFileImport,
+	FolderConflictChoice,
+	getMergeFileEdits,
+	getMultipleFilesOverwriteConfirm
+} from '../fileImportExport.js';
 import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 import { WebFileSystemAccess } from '../../../../../platform/files/browser/webFileSystemAccess.js';
 import { IgnoreFile } from '../../../../services/search/common/ignoreFile.js';
@@ -73,7 +118,6 @@ import { listFilterMatchHighlight, listFilterMatchHighlightBorder } from '../../
 import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
 
 export class ExplorerDelegate implements IListVirtualDelegate<ExplorerItem> {
-
 	static readonly ITEM_HEIGHT = 22;
 
 	getHeight(element: ExplorerItem): number {
@@ -87,7 +131,6 @@ export class ExplorerDelegate implements IListVirtualDelegate<ExplorerItem> {
 
 export const explorerRootErrorEmitter = new Emitter<URI>();
 export class ExplorerDataSource implements IAsyncDataSource<ExplorerItem | ExplorerItem[], ExplorerItem> {
-
 	constructor(
 		private readonly fileFilter: FilesFilter,
 		private readonly findProvider: ExplorerFindProvider,
@@ -99,7 +142,7 @@ export class ExplorerDataSource implements IAsyncDataSource<ExplorerItem | Explo
 		@IExplorerService private readonly explorerService: IExplorerService,
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IFilesConfigurationService private readonly filesConfigService: IFilesConfigurationService
-	) { }
+	) {}
 
 	getParent(element: ExplorerItem): ExplorerItem {
 		if (element.parent) {
@@ -111,7 +154,7 @@ export class ExplorerDataSource implements IAsyncDataSource<ExplorerItem | Explo
 
 	hasChildren(element: ExplorerItem | ExplorerItem[]): boolean {
 		// don't render nest parents as containing children when all the children are filtered out
-		return Array.isArray(element) || element.hasChildren((stat) => this.fileFilter.filter(stat, TreeVisibility.Visible));
+		return Array.isArray(element) || element.hasChildren(stat => this.fileFilter.filter(stat, TreeVisibility.Visible));
 	}
 
 	getChildren(element: ExplorerItem | ExplorerItem[]): ExplorerItem[] | Promise<ExplorerItem[]> {
@@ -133,17 +176,30 @@ export class ExplorerDataSource implements IAsyncDataSource<ExplorerItem | Explo
 		const promise = children.then(
 			children => {
 				// Clear previous error decoration on root folder
-				if (element instanceof ExplorerItem && element.isRoot && !element.error && hasError && this.contextService.getWorkbenchState() !== WorkbenchState.FOLDER) {
+				if (
+					element instanceof ExplorerItem &&
+					element.isRoot &&
+					!element.error &&
+					hasError &&
+					this.contextService.getWorkbenchState() !== WorkbenchState.FOLDER
+				) {
 					explorerRootErrorEmitter.fire(element.resource);
 				}
 				return children;
-			}
-			, e => {
-
+			},
+			e => {
 				if (element instanceof ExplorerItem && element.isRoot) {
 					if (this.contextService.getWorkbenchState() === WorkbenchState.FOLDER) {
 						// Single folder create a dummy explorer item to show error
-						const placeholder = new ExplorerItem(element.resource, this.fileService, this.configService, this.filesConfigService, undefined, undefined, false);
+						const placeholder = new ExplorerItem(
+							element.resource,
+							this.fileService,
+							this.configService,
+							this.filesConfigService,
+							undefined,
+							undefined,
+							false
+						);
 						placeholder.error = e;
 						return [placeholder];
 					} else {
@@ -155,20 +211,22 @@ export class ExplorerDataSource implements IAsyncDataSource<ExplorerItem | Explo
 				}
 
 				return []; // we could not resolve any children because of an error
-			});
+			}
+		);
 
-		this.progressService.withProgress({
-			location: ProgressLocation.Explorer,
-			delay: this.layoutService.isRestored() ? 800 : 1500 // reduce progress visibility when still restoring
-		}, _progress => promise);
+		this.progressService.withProgress(
+			{
+				location: ProgressLocation.Explorer,
+				delay: this.layoutService.isRestored() ? 800 : 1500 // reduce progress visibility when still restoring
+			},
+			_progress => promise
+		);
 
 		return promise;
 	}
 }
 
-export class PhantomExplorerItem extends ExplorerItem {
-
-}
+export class PhantomExplorerItem extends ExplorerItem {}
 
 interface FindHighlightLayer {
 	childMatches: number;
@@ -184,7 +242,6 @@ interface IExplorerFindHighlightTree {
 }
 
 class ExplorerFindHighlightTree implements IExplorerFindHighlightTree {
-
 	private readonly _tree = new Map<string, FindHighlightLayer>();
 	private readonly _highlightedItems = new Map<string, ExplorerItem>();
 	get highlightedItems(): ExplorerItem[] {
@@ -270,13 +327,12 @@ class ExplorerFindHighlightTree implements IExplorerFindHighlightTree {
 	clear(): void {
 		this._tree.clear();
 	}
-
 }
 
 export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
-
 	private sessionId: number = 0;
-	private filterSessionStartState: { viewState: IAsyncDataTreeViewState; input: ExplorerItem[] | ExplorerItem; rootsWithProviders: Set<ExplorerItem> } | undefined;
+	private filterSessionStartState:
+		{ viewState: IAsyncDataTreeViewState; input: ExplorerItem[] | ExplorerItem; rootsWithProviders: Set<ExplorerItem> } | undefined;
 	private highlightSessionStartState: { rootsWithProviders: Set<ExplorerItem> } | undefined;
 	private explorerFindActiveContextKey: IContextKey<boolean>;
 	private phantomParents = new Set<ExplorerItem>();
@@ -333,10 +389,13 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
 	async find(pattern: string, toggles: IAsyncFindToggles, token: CancellationToken): Promise<IAsyncFindResult<ExplorerItem> | undefined> {
 		const promise = this.doFind(pattern, toggles, token);
 
-		return await this.progressService.withProgress({
-			location: ProgressLocation.Explorer,
-			delay: 750,
-		}, _progress => promise);
+		return await this.progressService.withProgress(
+			{
+				location: ProgressLocation.Explorer,
+				delay: 750
+			},
+			_progress => promise
+		);
 	}
 
 	async doFind(pattern: string, toggles: IAsyncFindToggles, token: CancellationToken): Promise<IAsyncFindResult<ExplorerItem> | undefined> {
@@ -402,7 +461,12 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
 		return {
 			isMatch: (item: ExplorerItem) => item.isMarkedAsFiltered(),
 			matchCount: searchResults.reduce((acc, { files, directories }) => acc + files.length + directories.length, 0),
-			warningMessage: hitMaxResults ? localize('searchMaxResultsWarning', "The result set only contains a subset of all matches. Be more specific in your search to narrow down the results.") : undefined
+			warningMessage: hitMaxResults
+				? localize(
+						'searchMaxResultsWarning',
+						'The result set only contains a subset of all matches. Be more specific in your search to narrow down the results.'
+					)
+				: undefined
 		};
 	}
 
@@ -454,7 +518,14 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
 			let child = currentItem.getChild(stat);
 			if (!child) {
 				const isDirectory = pathSegments[pathSegments.length - 1] === stat ? resourceIsDirectory : true;
-				child = new PhantomExplorerItem(currentResource, this.fileService, this.configurationService, this.filesConfigService, currentItem, isDirectory);
+				child = new PhantomExplorerItem(
+					currentResource,
+					this.fileService,
+					this.configurationService,
+					this.filesConfigService,
+					currentItem,
+					isDirectory
+				);
 				currentItem.addChild(child);
 				phantomElements.push(child as PhantomExplorerItem);
 			}
@@ -517,9 +588,15 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
 
 		const hitMaxResults = searchResults.some(({ hitMaxResults }) => hitMaxResults);
 		return {
-			isMatch: (item: ExplorerItem) => this.findHighlightTree.isMatch(item) || (this.findHighlightTree.get(item) > 0 && this.treeProvider().isCollapsed(item)),
+			isMatch: (item: ExplorerItem) =>
+				this.findHighlightTree.isMatch(item) || (this.findHighlightTree.get(item) > 0 && this.treeProvider().isCollapsed(item)),
 			matchCount: searchResults.reduce((acc, { files, directories }) => acc + files.length + directories.length, 0),
-			warningMessage: hitMaxResults ? localize('searchMaxResultsWarning', "The result set only contains a subset of all matches. Be more specific in your search to narrow down the results.") : undefined
+			warningMessage: hitMaxResults
+				? localize(
+						'searchMaxResultsWarning',
+						'The result set only contains a subset of all matches. Be more specific in your search to narrow down the results.'
+					)
+				: undefined
 		};
 	}
 
@@ -581,26 +658,39 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
 		return this.searchService.schemeHasFileSearchProvider(scheme);
 	}
 
-	private async getSearchResults(pattern: string, roots: ExplorerItem[], matchType: TreeFindMatchType, token: CancellationToken): Promise<{ explorerRoot: ExplorerItem; files: URI[]; directories: URI[]; hitMaxResults: boolean }[]> {
+	private async getSearchResults(
+		pattern: string,
+		roots: ExplorerItem[],
+		matchType: TreeFindMatchType,
+		token: CancellationToken
+	): Promise<{ explorerRoot: ExplorerItem; files: URI[]; directories: URI[]; hitMaxResults: boolean }[]> {
 		const patternLowercase = pattern.toLowerCase();
 		const isFuzzyMatch = matchType === TreeFindMatchType.Fuzzy;
 		return await Promise.all(roots.map((root, index) => this.searchInWorkspace(patternLowercase, root, index, isFuzzyMatch, token)));
 	}
 
-	private async searchInWorkspace(patternLowercase: string, root: ExplorerItem, rootIndex: number, isFuzzyMatch: boolean, token: CancellationToken): Promise<{ explorerRoot: ExplorerItem; files: URI[]; directories: URI[]; hitMaxResults: boolean }> {
+	private async searchInWorkspace(
+		patternLowercase: string,
+		root: ExplorerItem,
+		rootIndex: number,
+		isFuzzyMatch: boolean,
+		token: CancellationToken
+	): Promise<{ explorerRoot: ExplorerItem; files: URI[]; directories: URI[]; hitMaxResults: boolean }> {
 		const segmentMatchPattern = isFuzzyMatch ? fuzzyMatchingGlobPattern(patternLowercase) : continousMatchingGlobPattern(patternLowercase);
 
 		const searchExcludePattern = getExcludes(this.configurationService.getValue<ISearchConfiguration>({ resource: root.resource })) || {};
 		const searchOptions: IFileQuery = {
-			folderQueries: [{
-				folder: root.resource,
-				disregardIgnoreFiles: !this.configurationService.getValue<boolean>('explorer.excludeGitIgnore'),
-			}],
+			folderQueries: [
+				{
+					folder: root.resource,
+					disregardIgnoreFiles: !this.configurationService.getValue<boolean>('explorer.excludeGitIgnore')
+				}
+			],
 			type: QueryType.File,
 			shouldGlobMatchFilePattern: true,
 			cacheKey: `explorerfindprovider:${root.name}:${rootIndex}:${this.sessionId}`,
 			excludePattern: searchExcludePattern,
-			ignoreGlobCase: true,
+			ignoreGlobCase: true
 		};
 
 		let fileResults: ISearchComplete | undefined;
@@ -621,12 +711,21 @@ export class ExplorerFindProvider implements IAsyncFindProvider<ExplorerItem> {
 		}
 
 		const fileResultResources = fileResults.results.map(result => result.resource);
-		const directoryResources = getMatchingDirectoriesFromFiles(folderResults.results.map(result => result.resource), root, segmentMatchPattern);
+		const directoryResources = getMatchingDirectoriesFromFiles(
+			folderResults.results.map(result => result.resource),
+			root,
+			segmentMatchPattern
+		);
 
 		const filteredFileResources = fileResultResources.filter(resource => !this.filesFilter.isIgnored(resource, root.resource, false));
 		const filteredDirectoryResources = directoryResources.filter(resource => !this.filesFilter.isIgnored(resource, root.resource, true));
 
-		return { explorerRoot: root, files: filteredFileResources, directories: filteredDirectoryResources, hitMaxResults: !!fileResults.limitHit || !!folderResults.limitHit };
+		return {
+			explorerRoot: root,
+			files: filteredFileResources,
+			directories: filteredDirectoryResources,
+			hitMaxResults: !!fileResults.limitHit || !!folderResults.limitHit
+		};
 	}
 }
 
@@ -713,23 +812,38 @@ export interface ICompressedNavigationController {
 }
 
 export class CompressedNavigationController implements ICompressedNavigationController, IDisposable {
-
 	static ID = 0;
 
 	private _index: number;
 	private _labels!: HTMLElement[];
 	private _updateLabelDisposable: IDisposable;
 
-	get index(): number { return this._index; }
-	get count(): number { return this.items.length; }
-	get current(): ExplorerItem { return this.items[this._index]; }
-	get currentId(): string { return `${this.id}_${this.index}`; }
-	get labels(): HTMLElement[] { return this._labels; }
+	get index(): number {
+		return this._index;
+	}
+	get count(): number {
+		return this.items.length;
+	}
+	get current(): ExplorerItem {
+		return this.items[this._index];
+	}
+	get currentId(): string {
+		return `${this.id}_${this.index}`;
+	}
+	get labels(): HTMLElement[] {
+		return this._labels;
+	}
 
 	private _onDidChange = new Emitter<void>();
 	readonly onDidChange = this._onDidChange.event;
 
-	constructor(private id: string, readonly items: ExplorerItem[], templateData: IFileTemplateData, private depth: number, private collapsed: boolean) {
+	constructor(
+		private id: string,
+		readonly items: ExplorerItem[],
+		templateData: IFileTemplateData,
+		private depth: number,
+		private collapsed: boolean
+	) {
 		this._index = items.length - 1;
 
 		this.updateLabels(templateData);
@@ -819,7 +933,9 @@ export interface IFileTemplateData {
 	currentContext?: ExplorerItem;
 }
 
-export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, FuzzyScore, IFileTemplateData>, IListAccessibilityProvider<ExplorerItem>, IDisposable {
+export class FilesRenderer
+	implements ICompressibleTreeRenderer<ExplorerItem, FuzzyScore, IFileTemplateData>, IListAccessibilityProvider<ExplorerItem>, IDisposable
+{
 	static readonly ID = 'file';
 
 	private config: IFilesConfiguration;
@@ -862,7 +978,7 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 	}
 
 	getWidgetAriaLabel(): string {
-		return localize('treeAriaLabel', "Files Explorer");
+		return localize('treeAriaLabel', 'Files Explorer');
 	}
 
 	get templateId(): string {
@@ -872,27 +988,37 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 	renderTemplate(container: HTMLElement): IFileTemplateData {
 		const templateDisposables = new DisposableStore();
 		const label = templateDisposables.add(this.labels.create(container, { supportHighlights: true }));
-		templateDisposables.add(label.onDidRender(() => {
-			// schedule this on the next animation frame to avoid rendering reentry
-			DOM.scheduleAtNextAnimationFrame(DOM.getWindow(templateData.container), () => {
-				try {
-					if (templateData.currentContext) {
-						this.updateWidth(templateData.currentContext);
+		templateDisposables.add(
+			label.onDidRender(() => {
+				// schedule this on the next animation frame to avoid rendering reentry
+				DOM.scheduleAtNextAnimationFrame(DOM.getWindow(templateData.container), () => {
+					try {
+						if (templateData.currentContext) {
+							this.updateWidth(templateData.currentContext);
+						}
+					} catch (e) {
+						// noop since the element might no longer be in the tree, no update of width necessary
 					}
-				} catch (e) {
-					// noop since the element might no longer be in the tree, no update of width necessary
-				}
-			});
-		}));
+				});
+			})
+		);
 
 		const contribs = explorerFileContribRegistry.create(this.instantiationService, container, templateDisposables);
-		templateDisposables.add(explorerFileContribRegistry.onDidRegisterDescriptor(d => {
-			const contr = d.create(this.instantiationService, container);
-			contribs.push(templateDisposables.add(contr));
-			contr.setResource(templateData.currentContext?.resource);
-		}));
+		templateDisposables.add(
+			explorerFileContribRegistry.onDidRegisterDescriptor(d => {
+				const contr = d.create(this.instantiationService, container);
+				contribs.push(templateDisposables.add(contr));
+				contr.setResource(templateData.currentContext?.resource);
+			})
+		);
 
-		const templateData: IFileTemplateData = { templateDisposables, elementDisposables: templateDisposables.add(new DisposableStore()), label, container, contribs };
+		const templateData: IFileTemplateData = {
+			templateDisposables,
+			elementDisposables: templateDisposables.add(new DisposableStore()),
+			label,
+			container,
+			contribs
+		};
 		return templateData;
 	}
 
@@ -952,28 +1078,32 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 			// accessibility
 			templateData.elementDisposables.add(this._onDidChangeActiveDescendant.add(compressedNavigationController.onDidChange));
 
-			templateData.elementDisposables.add(DOM.addDisposableListener(templateData.container, 'mousedown', e => {
-				const result = getIconLabelNameFromHTMLElement(e.target);
+			templateData.elementDisposables.add(
+				DOM.addDisposableListener(templateData.container, 'mousedown', e => {
+					const result = getIconLabelNameFromHTMLElement(e.target);
 
-				if (result) {
-					compressedNavigationController.setIndex(result.index);
-				}
-			}));
+					if (result) {
+						compressedNavigationController.setIndex(result.index);
+					}
+				})
+			);
 
-			templateData.elementDisposables.add(toDisposable(() => {
-				const nodeControllers = this.compressedNavigationControllers.get(stat) ?? [];
-				const renderedIndex = nodeControllers.findIndex(controller => controller === compressedNavigationController);
+			templateData.elementDisposables.add(
+				toDisposable(() => {
+					const nodeControllers = this.compressedNavigationControllers.get(stat) ?? [];
+					const renderedIndex = nodeControllers.findIndex(controller => controller === compressedNavigationController);
 
-				if (renderedIndex < 0) {
-					throw new Error('Disposing unknown navigation controller');
-				}
+					if (renderedIndex < 0) {
+						throw new Error('Disposing unknown navigation controller');
+					}
 
-				if (nodeControllers.length === 1) {
-					this.compressedNavigationControllers.delete(stat);
-				} else {
-					nodeControllers.splice(renderedIndex, 1);
-				}
-			}));
+					if (nodeControllers.length === 1) {
+						this.compressedNavigationControllers.delete(stat);
+					} else {
+						nodeControllers.splice(renderedIndex, 1);
+					}
+				})
+			);
 		}
 
 		// Input Box
@@ -985,7 +1115,13 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 		}
 	}
 
-	private renderStat(stat: ExplorerItem, label: string | string[], domId: string | undefined, filterData: FuzzyScore | undefined, templateData: IFileTemplateData): void {
+	private renderStat(
+		stat: ExplorerItem,
+		label: string | string[],
+		domId: string | undefined,
+		filterData: FuzzyScore | undefined,
+		templateData: IFileTemplateData
+	): void {
 		templateData.label.element.style.display = 'flex';
 		const extraClasses = ['explorer-item'];
 		if (this.explorerService.isCut(stat)) {
@@ -1005,20 +1141,31 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 		const themeIsUnhappyWithNesting = theme.hasFileIcons && (theme.hidesExplorerArrows || !theme.hasFolderIcons);
 		const realignNestedChildren = stat.nestedParent && themeIsUnhappyWithNesting;
 		templateData.contribs.forEach(c => c.setResource(stat.resource));
-		templateData.label.setResource({ resource: stat.resource, name: label }, {
-			fileKind: stat.isRoot ? FileKind.ROOT_FOLDER : stat.isDirectory ? FileKind.FOLDER : FileKind.FILE,
-			extraClasses: realignNestedChildren ? [...extraClasses, 'align-nest-icon-with-parent-icon'] : extraClasses,
-			fileDecorations: this.config.explorer.decorations,
-			matches: createMatches(filterData),
-			separator: this.labelService.getSeparator(stat.resource.scheme, stat.resource.authority),
-			domId
-		});
+		templateData.label.setResource(
+			{ resource: stat.resource, name: label },
+			{
+				fileKind: stat.isRoot ? FileKind.ROOT_FOLDER : stat.isDirectory ? FileKind.FOLDER : FileKind.FILE,
+				extraClasses: realignNestedChildren ? [...extraClasses, 'align-nest-icon-with-parent-icon'] : extraClasses,
+				fileDecorations: this.config.explorer.decorations,
+				matches: createMatches(filterData),
+				separator: this.labelService.getSeparator(stat.resource.scheme, stat.resource.authority),
+				domId
+			}
+		);
 
 		const highlightResults = stat.isDirectory ? this.highlightTree.get(stat) : 0;
 		if (highlightResults > 0) {
-			const badge = new CountBadge(templateData.label.element.lastElementChild as HTMLElement, {}, { ...defaultCountBadgeStyles, badgeBackground: asCssVariable(listFilterMatchHighlight), badgeBorder: asCssVariable(listFilterMatchHighlightBorder) });
+			const badge = new CountBadge(
+				templateData.label.element.lastElementChild as HTMLElement,
+				{},
+				{
+					...defaultCountBadgeStyles,
+					badgeBackground: asCssVariable(listFilterMatchHighlight),
+					badgeBorder: asCssVariable(listFilterMatchHighlightBorder)
+				}
+			);
 			badge.setCount(highlightResults);
-			badge.setTitleFormat(localize('explorerHighlightFolderBadgeTitle', "Directory contains {0} matches", highlightResults));
+			badge.setTitleFormat(localize('explorerHighlightFolderBadgeTitle', 'Directory contains {0} matches', highlightResults));
 			templateData.elementDisposables.add(badge);
 		}
 		templateData.label.element.classList.toggle('highlight-badge', highlightResults > 0);
@@ -1041,9 +1188,8 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 			hidePath: true,
 			hideLabel: true,
 			fileKind,
-			extraClasses: realignNestedChildren ? [...extraClasses, 'align-nest-icon-with-parent-icon'] : extraClasses,
+			extraClasses: realignNestedChildren ? [...extraClasses, 'align-nest-icon-with-parent-icon'] : extraClasses
 		};
-
 
 		const parent = stat.name ? dirname(stat.resource) : stat.resource;
 		const value = stat.name || '';
@@ -1055,42 +1201,53 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 
 		// Input field for name
 		const lastDot = value.lastIndexOf('.');
-		const inputBox = disposables.add(this.instantiationService.createInstance(InlineEditInputBox, label.element, {
-			...editableData,
-			onFinish: (value, success) => {
-				// Remove the file icon together with the input box
-				disposables.dispose();
-				return editableData.onFinish(value, success);
-			}
-		}, {
-			value,
-			ariaLabel: localize('fileInputAriaLabel', "Type file name. Press Enter to confirm or Escape to cancel."),
-			selection: { start: 0, end: lastDot > 0 && !stat.isDirectory ? lastDot : value.length }
-		})).inputBox;
+		const inputBox = disposables.add(
+			this.instantiationService.createInstance(
+				InlineEditInputBox,
+				label.element,
+				{
+					...editableData,
+					onFinish: (value, success) => {
+						// Remove the file icon together with the input box
+						disposables.dispose();
+						return editableData.onFinish(value, success);
+					}
+				},
+				{
+					value,
+					ariaLabel: localize('fileInputAriaLabel', 'Type file name. Press Enter to confirm or Escape to cancel.'),
+					selection: { start: 0, end: lastDot > 0 && !stat.isDirectory ? lastDot : value.length }
+				}
+			)
+		).inputBox;
 
 		let currentSelectionState = 'prefix';
 
-		disposables.add(inputBox.onDidChange(value => {
-			label.setFile(joinPath(parent, value || ' '), labelOptions); // update label icon while typing!
-		}));
-		disposables.add(DOM.addStandardDisposableListener(inputBox.inputElement, DOM.EventType.KEY_DOWN, (e: IKeyboardEvent) => {
-			if (e.equals(KeyCode.F2)) {
-				const dotIndex = inputBox.value.lastIndexOf('.');
-				if (stat.isDirectory || dotIndex === -1) {
-					return;
+		disposables.add(
+			inputBox.onDidChange(value => {
+				label.setFile(joinPath(parent, value || ' '), labelOptions); // update label icon while typing!
+			})
+		);
+		disposables.add(
+			DOM.addStandardDisposableListener(inputBox.inputElement, DOM.EventType.KEY_DOWN, (e: IKeyboardEvent) => {
+				if (e.equals(KeyCode.F2)) {
+					const dotIndex = inputBox.value.lastIndexOf('.');
+					if (stat.isDirectory || dotIndex === -1) {
+						return;
+					}
+					if (currentSelectionState === 'prefix') {
+						currentSelectionState = 'all';
+						inputBox.select({ start: 0, end: inputBox.value.length });
+					} else if (currentSelectionState === 'all') {
+						currentSelectionState = 'suffix';
+						inputBox.select({ start: dotIndex + 1, end: inputBox.value.length });
+					} else {
+						currentSelectionState = 'prefix';
+						inputBox.select({ start: 0, end: dotIndex });
+					}
 				}
-				if (currentSelectionState === 'prefix') {
-					currentSelectionState = 'all';
-					inputBox.select({ start: 0, end: inputBox.value.length });
-				} else if (currentSelectionState === 'all') {
-					currentSelectionState = 'suffix';
-					inputBox.select({ start: dotIndex + 1, end: inputBox.value.length });
-				} else {
-					currentSelectionState = 'prefix';
-					inputBox.select({ start: 0, end: dotIndex });
-				}
-			}
-		}));
+			})
+		);
 
 		return disposables;
 	}
@@ -1121,7 +1278,7 @@ export class FilesRenderer implements ICompressibleTreeRenderer<ExplorerItem, Fu
 
 	private getRootLabel(stat: ExplorerItem): string {
 		const location = stat.isRoot ? this.labelService.getFolderLocationLabel(stat.resource) : undefined;
-		return location ? localize('explorerRootAtLocation', "{0} ({1})", stat.name, location) : stat.name;
+		return location ? localize('explorerRootAtLocation', '{0} ({1})', stat.name, location) : stat.name;
 	}
 
 	getAriaLevel(element: ExplorerItem): number {
@@ -1206,42 +1363,46 @@ export class FilesFilter implements ITreeFilter<ExplorerItem, FuzzyScore> {
 		this.toDispose.push(this.contextService.onDidChangeWorkspaceFolders(() => this.updateConfiguration()));
 		this.toDispose.push(this.fileService.onDidChangeFileSystemProviderRegistrations(e => this.updateConfiguration(e.scheme, !e.added)));
 		this.toDispose.push(this.fileService.onDidChangeFileSystemProviderCapabilities(e => this.updateConfiguration(e.scheme)));
-		this.toDispose.push(this.configurationService.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration('files.exclude') || e.affectsConfiguration('explorer.excludeGitIgnore')) {
-				this.updateConfiguration();
-			}
-		}));
+		this.toDispose.push(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('files.exclude') || e.affectsConfiguration('explorer.excludeGitIgnore')) {
+					this.updateConfiguration();
+				}
+			})
+		);
 		this.toDispose.push(this.fileService.onDidFilesChange(e => this.onDidFilesChange(e)));
-		this.toDispose.push(this.editorService.onDidVisibleEditorsChange(() => {
-			const editors = this.editorService.visibleEditors;
-			let shouldFire = false;
+		this.toDispose.push(
+			this.editorService.onDidVisibleEditorsChange(() => {
+				const editors = this.editorService.visibleEditors;
+				let shouldFire = false;
 
-			for (const e of editors) {
-				if (!e.resource) {
-					continue;
+				for (const e of editors) {
+					if (!e.resource) {
+						continue;
+					}
+
+					const stat = this.explorerService.findClosest(e.resource);
+					if (stat?.isExcluded) {
+						// A filtered resource suddenly became visible since user opened an editor
+						shouldFire = true;
+						break;
+					}
 				}
 
-				const stat = this.explorerService.findClosest(e.resource);
-				if (stat?.isExcluded) {
-					// A filtered resource suddenly became visible since user opened an editor
-					shouldFire = true;
-					break;
+				for (const e of this.editorsAffectingFilter) {
+					if (!editors.includes(e)) {
+						// Editor that was affecting filtering is no longer visible
+						shouldFire = true;
+						break;
+					}
 				}
-			}
 
-			for (const e of this.editorsAffectingFilter) {
-				if (!editors.includes(e)) {
-					// Editor that was affecting filtering is no longer visible
-					shouldFire = true;
-					break;
+				if (shouldFire) {
+					this.editorsAffectingFilter.clear();
+					this._onDidChange.fire();
 				}
-			}
-
-			if (shouldFire) {
-				this.editorsAffectingFilter.clear();
-				this._onDidChange.fire();
-			}
-		}));
+			})
+		);
 		this.updateConfiguration();
 	}
 
@@ -1302,7 +1463,10 @@ export class FilesFilter implements ITreeFilter<ExplorerItem, FuzzyScore> {
 			if (parseIgnoreFile && !this.ignoreTreesPerRoot.has(folder.uri.toString())) {
 				updatedGitIgnoreSetting = true;
 				this.ignoreFileReadsPerRoot.set(folder.uri.toString(), new ResourceMap(uri => this.uriIdentityService.extUri.getComparisonKey(uri)));
-				this.ignoreTreesPerRoot.set(folder.uri.toString(), TernarySearchTree.forUris((uri) => this.uriIdentityService.extUri.ignorePathCasing(uri)));
+				this.ignoreTreesPerRoot.set(
+					folder.uri.toString(),
+					TernarySearchTree.forUris(uri => this.uriIdentityService.extUri.ignorePathCasing(uri))
+				);
 			}
 
 			// If we shouldn't be parsing ignore files but have an ignore tree, clear the ignore tree
@@ -1313,11 +1477,18 @@ export class FilesFilter implements ITreeFilter<ExplorerItem, FuzzyScore> {
 			}
 
 			// The removal event fires before the file service drops the provider.
-			const ignoreCase = !providerRemoved && this.fileService.hasProvider(folder.uri) && !this.fileService.hasCapability(folder.uri, FileSystemProviderCapabilities.PathCaseSensitive);
+			const ignoreCase =
+				!providerRemoved &&
+				this.fileService.hasProvider(folder.uri) &&
+				!this.fileService.hasCapability(folder.uri, FileSystemProviderCapabilities.PathCaseSensitive);
 			const cached = this.hiddenExpressionPerRoot.get(folder.uri.toString());
 			if (!cached || cached.ignoreCase !== ignoreCase || !equals(cached.original, excludesConfig)) {
 				const original = deepClone(excludesConfig); // do not keep the config, as it gets mutated under our hoods
-				this.hiddenExpressionPerRoot.set(folder.uri.toString(), { original, ignoreCase, parsed: glob.parseExcludeExpression(original, { ignoreCase }) });
+				this.hiddenExpressionPerRoot.set(folder.uri.toString(), {
+					original,
+					ignoreCase,
+					parsed: glob.parseExcludeExpression(original, { ignoreCase })
+				});
 				shouldFire = true;
 			}
 		});
@@ -1390,14 +1561,17 @@ export class FilesFilter implements ITreeFilter<ExplorerItem, FuzzyScore> {
 		}
 
 		const parent = stat.parent;
-		const { isExcluded, isVisited } = glob.evaluateExcludeTreeEntry(this.hiddenExpressionPerRoot.get(stat.root.resource.toString())?.parsed ?? NO_EXCLUDES, {
-			path: getRootRelativePath(stat.root.resource, stat.resource),
-			basename: stat.name,
-			isDirectory: stat.isDirectory,
-			isParentExcluded: !!parent && (parent.isExcluded || this.foldersLeadingToExceptions.has(parent)),
-			isHidden: () => this.isGitIgnored(stat.resource, stat.root.resource, stat.isDirectory),
-			hasSibling: name => !!parent?.getChild(name),
-		});
+		const { isExcluded, isVisited } = glob.evaluateExcludeTreeEntry(
+			this.hiddenExpressionPerRoot.get(stat.root.resource.toString())?.parsed ?? NO_EXCLUDES,
+			{
+				path: getRootRelativePath(stat.root.resource, stat.resource),
+				basename: stat.name,
+				isDirectory: stat.isDirectory,
+				isParentExcluded: !!parent && (parent.isExcluded || this.foldersLeadingToExceptions.has(parent)),
+				isHidden: () => this.isGitIgnored(stat.resource, stat.root.resource, stat.isDirectory),
+				hasSibling: name => !!parent?.getChild(name)
+			}
+		);
 		if (!isExcluded) {
 			return true;
 		}
@@ -1447,11 +1621,10 @@ export class FilesFilter implements ITreeFilter<ExplorerItem, FuzzyScore> {
 
 // Explorer Sorter
 export class FileSorter implements ITreeSorter<ExplorerItem> {
-
 	constructor(
 		@IExplorerService private readonly explorerService: IExplorerService,
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService
-	) { }
+	) {}
 
 	compare(statA: ExplorerItem, statB: ExplorerItem): number {
 		// Do not sort roots
@@ -1459,7 +1632,7 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 			if (statB.isRoot) {
 				const workspaceA = this.contextService.getWorkspaceFolder(statA.resource);
 				const workspaceB = this.contextService.getWorkspaceFolder(statB.resource);
-				return workspaceA && workspaceB ? (workspaceA.index - workspaceB.index) : -1;
+				return workspaceA && workspaceB ? workspaceA.index - workspaceB.index : -1;
 			}
 
 			return -1;
@@ -1566,7 +1739,7 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 
 			case 'modified':
 				if (statA.mtime !== statB.mtime) {
-					return (statA.mtime && statB.mtime && statA.mtime < statB.mtime) ? 1 : -1;
+					return statA.mtime && statB.mtime && statA.mtime < statB.mtime ? 1 : -1;
 				}
 
 				return compareFileNames(statA.name, statB.name);
@@ -1607,7 +1780,13 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 		this.disposables.add(this.configurationService.onDidChangeConfiguration(e => updateDropEnablement(e)));
 	}
 
-	onDragOver(data: IDragAndDropData, target: ExplorerItem | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean | ITreeDragOverReaction {
+	onDragOver(
+		data: IDragAndDropData,
+		target: ExplorerItem | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean | ITreeDragOverReaction {
 		if (!this.dropEnabled) {
 			return false;
 		}
@@ -1647,10 +1826,16 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 		return this.handleDragOver(data, target, targetIndex, targetSector, originalEvent);
 	}
 
-	private handleDragOver(data: IDragAndDropData, target: ExplorerItem | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean | ITreeDragOverReaction {
+	private handleDragOver(
+		data: IDragAndDropData,
+		target: ExplorerItem | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean | ITreeDragOverReaction {
 		const isCopy = originalEvent && ((originalEvent.ctrlKey && !isMacintosh) || (originalEvent.altKey && isMacintosh));
 		const isNative = data instanceof NativeDragAndDropData;
-		const effectType = (isNative || isCopy) ? ListDragOverEffectType.Copy : ListDragOverEffectType.Move;
+		const effectType = isNative || isCopy ? ListDragOverEffectType.Copy : ListDragOverEffectType.Move;
 		const effect = { type: effectType, position: ListDragOverEffectPosition.Over };
 
 		// Native DND
@@ -1689,29 +1874,31 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 				return false;
 			}
 
-			if (!isCopy && items.every((source) => source.isReadonly)) {
+			if (!isCopy && items.every(source => source.isReadonly)) {
 				return false; // Cannot move readonly items unless we copy
 			}
 
-			if (items.some((source) => {
-				if (source.isRoot) {
-					return false; // Root folders are handled seperately
-				}
+			if (
+				items.some(source => {
+					if (source.isRoot) {
+						return false; // Root folders are handled seperately
+					}
 
-				if (this.uriIdentityService.extUri.isEqual(source.resource, target.resource)) {
-					return true; // Can not move anything onto itself excpet for root folders
-				}
+					if (this.uriIdentityService.extUri.isEqual(source.resource, target.resource)) {
+						return true; // Can not move anything onto itself excpet for root folders
+					}
 
-				if (!isCopy && this.uriIdentityService.extUri.isEqual(dirname(source.resource), target.resource)) {
-					return true; // Can not move a file to the same parent unless we copy
-				}
+					if (!isCopy && this.uriIdentityService.extUri.isEqual(dirname(source.resource), target.resource)) {
+						return true; // Can not move a file to the same parent unless we copy
+					}
 
-				if (this.uriIdentityService.extUri.isEqualOrParent(target.resource, source.resource)) {
-					return true; // Can not move a parent folder into one of its children
-				}
+					if (this.uriIdentityService.extUri.isEqualOrParent(target.resource, source.resource)) {
+						return true; // Can not move a parent folder into one of its children
+					}
 
-				return false;
-			})) {
+					return false;
+				})
+			) {
 				return false;
 			}
 
@@ -1725,10 +1912,12 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 				switch (targetSector) {
 					case ListViewTargetSector.TOP:
 					case ListViewTargetSector.CENTER_TOP:
-						dropEffectPosition = ListDragOverEffectPosition.Before; break;
+						dropEffectPosition = ListDragOverEffectPosition.Before;
+						break;
 					case ListViewTargetSector.CENTER_BOTTOM:
 					case ListViewTargetSector.BOTTOM:
-						dropEffectPosition = ListDragOverEffectPosition.After; break;
+						dropEffectPosition = ListDragOverEffectPosition.After;
+						break;
 				}
 				return { accept: true, effect: { type: ListDragOverEffectType.Move, position: dropEffectPosition } };
 			}
@@ -1789,7 +1978,13 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 		}
 	}
 
-	async drop(data: IDragAndDropData, target: ExplorerItem | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): Promise<void> {
+	async drop(
+		data: IDragAndDropData,
+		target: ExplorerItem | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): Promise<void> {
 		this.compressedDropTargetDisposable.dispose();
 
 		// Find compressed target
@@ -1818,7 +2013,6 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 		}
 
 		try {
-
 			// External file DND (Import/Upload file)
 			if (data instanceof NativeDragAndDropData) {
 				// Use local file import when supported
@@ -1835,14 +2029,26 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 
 			// In-Explorer DND (Move/Copy file)
 			else {
-				await this.handleExplorerDrop(data as ElementsDragAndDropData<ExplorerItem, ExplorerItem[]>, resolvedTarget, targetIndex, targetSector, originalEvent);
+				await this.handleExplorerDrop(
+					data as ElementsDragAndDropData<ExplorerItem, ExplorerItem[]>,
+					resolvedTarget,
+					targetIndex,
+					targetSector,
+					originalEvent
+				);
 			}
 		} catch (error) {
 			this.dialogService.error(toErrorMessage(error));
 		}
 	}
 
-	private async handleExplorerDrop(data: ElementsDragAndDropData<ExplorerItem, ExplorerItem[]>, target: ExplorerItem, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): Promise<void> {
+	private async handleExplorerDrop(
+		data: ElementsDragAndDropData<ExplorerItem, ExplorerItem[]>,
+		target: ExplorerItem,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): Promise<void> {
 		const elementsData = FileDragAndDrop.getStatsFromDragAndDropData(data);
 		const distinctItems = new Map(elementsData.map(element => [element, this.isCollapsed(element)]));
 
@@ -1865,19 +2071,23 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 		// Handle confirm setting
 		const confirmDragAndDrop = !isCopy && this.configurationService.getValue<boolean>(FileDragAndDrop.CONFIRM_DND_SETTING_KEY);
 		if (confirmDragAndDrop) {
-			const message = items.length > 1 && items.every(s => s.isRoot) ? localize('confirmRootsMove', "Are you sure you want to change the order of multiple root folders in your workspace?")
-				: items.length > 1 ? localize('confirmMultiMove', "Are you sure you want to move the following {0} files into '{1}'?", items.length, target.name)
-					: items[0].isRoot ? localize('confirmRootMove', "Are you sure you want to change the order of root folder '{0}' in your workspace?", items[0].name)
-						: localize('confirmMove', "Are you sure you want to move '{0}' into '{1}'?", items[0].name, target.name);
+			const message =
+				items.length > 1 && items.every(s => s.isRoot)
+					? localize('confirmRootsMove', 'Are you sure you want to change the order of multiple root folders in your workspace?')
+					: items.length > 1
+						? localize('confirmMultiMove', "Are you sure you want to move the following {0} files into '{1}'?", items.length, target.name)
+						: items[0].isRoot
+							? localize('confirmRootMove', "Are you sure you want to change the order of root folder '{0}' in your workspace?", items[0].name)
+							: localize('confirmMove', "Are you sure you want to move '{0}' into '{1}'?", items[0].name, target.name);
 			const detail = items.length > 1 && !items.every(s => s.isRoot) ? getFileNamesMessage(items.map(i => i.resource)) : undefined;
 
 			const confirmation = await this.dialogService.confirm({
 				message,
 				detail,
 				checkbox: {
-					label: localize('doNotAskAgain', "Do not ask me again")
+					label: localize('doNotAskAgain', 'Do not ask me again')
 				},
-				primaryButton: localize({ key: 'moveButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Move")
+				primaryButton: localize({ key: 'moveButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Move')
 			});
 
 			if (!confirmation.confirmed) {
@@ -1890,7 +2100,11 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 			}
 		}
 
-		await this.doHandleRootDrop(items.filter(s => s.isRoot), target, targetSector);
+		await this.doHandleRootDrop(
+			items.filter(s => s.isRoot),
+			target,
+			targetSector
+		);
 
 		const sources = items.filter(s => !s.isRoot);
 		if (isCopy) {
@@ -1960,13 +2174,13 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 	}
 
 	private async doHandleExplorerDropOnCopy(sources: ExplorerItem[], target: ExplorerItem): Promise<void> {
-
 		// Reuse duplicate action when user copies
 		const explorerConfig = this.configurationService.getValue<IFilesConfiguration>().explorer;
 		const resourceFileEdits: ResourceFileEdit[] = [];
 		for (const { resource, isDirectory } of sources) {
 			const allowOverwrite = explorerConfig.incrementalNaming === 'disabled';
-			const newResource = await findValidPasteFileTarget(this.explorerService,
+			const newResource = await findValidPasteFileTarget(
+				this.explorerService,
 				this.fileService,
 				this.dialogService,
 				target,
@@ -1982,41 +2196,40 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 		const labelSuffix = getFileOrFolderLabelSuffix(sources);
 		await this.explorerService.applyBulkEdit(resourceFileEdits, {
 			confirmBeforeUndo: explorerConfig.confirmUndo === UndoConfirmLevel.Default || explorerConfig.confirmUndo === UndoConfirmLevel.Verbose,
-			undoLabel: localize('copy', "Copy {0}", labelSuffix),
-			progressLabel: localize('copying', "Copying {0}", labelSuffix),
+			undoLabel: localize('copy', 'Copy {0}', labelSuffix),
+			progressLabel: localize('copying', 'Copying {0}', labelSuffix)
 		});
 
-		const editors = resourceFileEdits.filter(edit => {
-			const item = edit.newResource ? this.explorerService.findClosest(edit.newResource) : undefined;
-			return item && !item.isDirectory;
-		}).map(edit => ({ resource: edit.newResource, options: { pinned: true } }));
+		const editors = resourceFileEdits
+			.filter(edit => {
+				const item = edit.newResource ? this.explorerService.findClosest(edit.newResource) : undefined;
+				return item && !item.isDirectory;
+			})
+			.map(edit => ({ resource: edit.newResource, options: { pinned: true } }));
 
 		await this.editorService.openEditors(editors);
 	}
 
 	private async doHandleExplorerDropOnMove(sources: ExplorerItem[], target: ExplorerItem): Promise<void> {
-
 		// Do not allow moving readonly items
 		const movableSources = sources.filter(source => !source.isReadonly);
 		const resourceFileEdits = movableSources.map(source => new ResourceFileEdit(source.resource, joinPath(target.resource, source.name)));
 		const labelSuffix = getFileOrFolderLabelSuffix(sources);
 		const options = {
 			confirmBeforeUndo: this.configurationService.getValue<IFilesConfiguration>().explorer.confirmUndo === UndoConfirmLevel.Verbose,
-			undoLabel: localize('move', "Move {0}", labelSuffix),
-			progressLabel: localize('moving', "Moving {0}", labelSuffix)
+			undoLabel: localize('move', 'Move {0}', labelSuffix),
+			progressLabel: localize('moving', 'Moving {0}', labelSuffix)
 		};
 
 		try {
 			await this.explorerService.applyBulkEdit(resourceFileEdits, options);
 		} catch (error) {
-
 			// Conflict
 			if ((<FileOperationError>error).fileOperationResult === FileOperationResult.FILE_MOVE_CONFLICT) {
-
 				const overwrites: URI[] = [];
 				let canMerge = false;
 				for (const edit of resourceFileEdits) {
-					if (edit.oldResource && edit.newResource && await this.fileService.exists(edit.newResource)) {
+					if (edit.oldResource && edit.newResource && (await this.fileService.exists(edit.newResource))) {
 						overwrites.push(edit.newResource);
 						canMerge ||= await canMergeFolders(this.fileService, edit.oldResource, edit.newResource);
 					}
@@ -2032,10 +2245,18 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 				}
 
 				if (choice === FolderConflictChoice.Merge) {
-					const mergeFileEdits = await getMergeFileEdits(this.fileService, movableSources.map(source => source.resource), target.resource, false);
+					const mergeFileEdits = await getMergeFileEdits(
+						this.fileService,
+						movableSources.map(source => source.resource),
+						target.resource,
+						false
+					);
 					await this.explorerService.applyBulkEdit(mergeFileEdits, options);
 				} else if (choice === FolderConflictChoice.Replace) {
-					await this.explorerService.applyBulkEdit(resourceFileEdits.map(re => new ResourceFileEdit(re.oldResource, re.newResource, { overwrite: true })), options);
+					await this.explorerService.applyBulkEdit(
+						resourceFileEdits.map(re => new ResourceFileEdit(re.oldResource, re.newResource, { overwrite: true })),
+						options
+					);
 				}
 			}
 
@@ -2090,7 +2311,7 @@ export class FileDragAndDrop implements ITreeDragAndDrop<ExplorerItem> {
 }
 
 function getIconLabelNameFromHTMLElement(target: HTMLElement | EventTarget | Element | null): { element: HTMLElement; count: number; index: number } | null {
-	if (!(DOM.isHTMLElement(target))) {
+	if (!DOM.isHTMLElement(target)) {
 		return null;
 	}
 
@@ -2117,9 +2338,8 @@ export function isCompressedFolderName(target: HTMLElement | EventTarget | Eleme
 }
 
 export class ExplorerCompressionDelegate implements ITreeCompressionDelegate<ExplorerItem> {
-
 	isIncompressible(stat: ExplorerItem): boolean {
-		return stat.isRoot || !stat.isDirectory || stat instanceof NewExplorerItem || (!stat.parent || stat.parent.isRoot);
+		return stat.isRoot || !stat.isDirectory || stat instanceof NewExplorerItem || !stat.parent || stat.parent.isRoot;
 	}
 }
 
@@ -2129,10 +2349,10 @@ function getFileOrFolderLabelSuffix(items: ExplorerItem[]): string {
 	}
 
 	if (items.every(i => i.isDirectory)) {
-		return localize('numberOfFolders', "{0} folders", items.length);
+		return localize('numberOfFolders', '{0} folders', items.length);
 	}
 	if (items.every(i => !i.isDirectory)) {
-		return localize('numberOfFiles', "{0} files", items.length);
+		return localize('numberOfFiles', '{0} files', items.length);
 	}
 
 	return `${items.length} files and folders`;

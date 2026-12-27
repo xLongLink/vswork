@@ -11,7 +11,16 @@ import * as path from '../../../../../base/common/path.js';
 import { isWindows } from '../../../../../base/common/platform.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { flakySuite, getRandomTestPath } from '../../../../../base/test/node/testUtils.js';
-import { IFileQuery, IFileSearchStats, IFolderQuery, ISearchEngineStats, ISerializedFileMatch, ISerializedSearchProgressItem, isProgressMessage, QueryType } from '../../common/search.js';
+import {
+	IFileQuery,
+	IFileSearchStats,
+	IFolderQuery,
+	ISearchEngineStats,
+	ISerializedFileMatch,
+	ISerializedSearchProgressItem,
+	isProgressMessage,
+	QueryType
+} from '../../common/search.js';
 import { SearchService } from '../../node/rawSearchService.js';
 
 const TEST_FIXTURES = path.normalize(FileAccess.asFileUri('vs/workbench/services/search/test/node/fixtures').fsPath);
@@ -19,14 +28,9 @@ const TEST_FIXTURES2 = path.normalize(FileAccess.asFileUri('vs/workbench/service
 const EXAMPLES_FIXTURES = path.join(TEST_FIXTURES, 'examples');
 const MORE_FIXTURES = path.join(TEST_FIXTURES, 'more');
 const TEST_ROOT_FOLDER: IFolderQuery = { folder: URI.file(TEST_FIXTURES) };
-const ROOT_FOLDER_QUERY: IFolderQuery[] = [
-	TEST_ROOT_FOLDER
-];
+const ROOT_FOLDER_QUERY: IFolderQuery[] = [TEST_ROOT_FOLDER];
 
-const MULTIROOT_QUERIES: IFolderQuery[] = [
-	{ folder: URI.file(EXAMPLES_FIXTURES), folderName: 'examples_folder' },
-	{ folder: URI.file(MORE_FIXTURES) }
-];
+const MULTIROOT_QUERIES: IFolderQuery[] = [{ folder: URI.file(EXAMPLES_FIXTURES), folderName: 'examples_folder' }, { folder: URI.file(MORE_FIXTURES) }];
 
 const numThreads = undefined;
 
@@ -58,7 +62,6 @@ async function getRelativePaths(query: IFileQuery, folder: string): Promise<stri
 }
 
 flakySuite('FileSearch-integration', function () {
-
 	test('File - simple', () => {
 		const config: IFileQuery = {
 			type: QueryType.File,
@@ -113,10 +116,7 @@ flakySuite('FileSearch-integration', function () {
 	test('File - multiroot with folder name and sibling exclude', () => {
 		const config: IFileQuery = {
 			type: QueryType.File,
-			folderQueries: [
-				{ folder: URI.file(TEST_FIXTURES), folderName: 'folder1' },
-				{ folder: URI.file(TEST_FIXTURES2) }
-			],
+			folderQueries: [{ folder: URI.file(TEST_FIXTURES), folderName: 'folder1' }, { folder: URI.file(TEST_FIXTURES2) }],
 			filePattern: 'folder1 site',
 			excludePattern: { '*.css': { when: '$(basename).less' } }
 		};
@@ -132,16 +132,23 @@ flakySuite('FileSearch-integration', function () {
 		};
 
 		const paths = await getRelativePaths(config, TEST_FIXTURES);
-		assert.deepStrictEqual(paths.filter(p => p.startsWith('examples/')), ['examples/subfolder/anotherfolder/anotherfile.txt']);
+		assert.deepStrictEqual(
+			paths.filter(p => p.startsWith('examples/')),
+			['examples/subfolder/anotherfolder/anotherfile.txt']
+		);
 		assert.strictEqual(paths.length, 9);
 	});
 
 	test('File - exclude exception run is reported in the stats', async () => {
-		const complete = await new SearchService().doFileSearch({
-			type: QueryType.File,
-			folderQueries: ROOT_FOLDER_QUERY,
-			excludePattern: { 'examples': true, '!examples/subfolder/anotherfolder': true }
-		}, numThreads, () => { });
+		const complete = await new SearchService().doFileSearch(
+			{
+				type: QueryType.File,
+				folderQueries: ROOT_FOLDER_QUERY,
+				excludePattern: { 'examples': true, '!examples/subfolder/anotherfolder': true }
+			},
+			numThreads,
+			() => {}
+		);
 		const stats = (complete.stats as IFileSearchStats).detailStats as ISearchEngineStats;
 
 		assert.deepStrictEqual({ runs: stats.excludeExceptionRuns, hasTime: stats.excludeExceptionTime! > 0 }, { runs: 1, hasTime: true });
@@ -160,19 +167,25 @@ flakySuite('FileSearch-integration', function () {
 			await fs.promises.writeFile(path.join(root, 'node_modules', 'react', 'index.js'), '');
 			await fs.promises.writeFile(path.join(root, 'index.js'), '');
 
-			const paths = await getRelativePaths({
-				type: QueryType.File,
-				folderQueries: [{ folder: URI.file(root), disregardIgnoreFiles: false }],
-				excludePattern: { 'node_modules': true, '!node_modules/@types': true, '!build/keep.txt': true }
-			}, root);
+			const paths = await getRelativePaths(
+				{
+					type: QueryType.File,
+					folderQueries: [{ folder: URI.file(root), disregardIgnoreFiles: false }],
+					excludePattern: { 'node_modules': true, '!node_modules/@types': true, '!build/keep.txt': true }
+				},
+				root
+			);
 
 			assert.deepStrictEqual(paths, ['.gitignore', 'build/keep.txt', 'index.js', 'node_modules/@types/node/index.d.ts']);
 
-			const pathsWithUnanchoredException = await getRelativePaths({
-				type: QueryType.File,
-				folderQueries: [{ folder: URI.file(root), disregardIgnoreFiles: false }],
-				excludePattern: { 'node_modules': true, '!**/keep.txt': true, '!**/@types': true }
-			}, root);
+			const pathsWithUnanchoredException = await getRelativePaths(
+				{
+					type: QueryType.File,
+					folderQueries: [{ folder: URI.file(root), disregardIgnoreFiles: false }],
+					excludePattern: { 'node_modules': true, '!**/keep.txt': true, '!**/@types': true }
+				},
+				root
+			);
 
 			assert.deepStrictEqual(pathsWithUnanchoredException, ['.gitignore', 'build/keep.txt', 'index.js', 'node_modules/@types/node/index.d.ts']);
 		} finally {
@@ -181,34 +194,47 @@ flakySuite('FileSearch-integration', function () {
 	});
 
 	test('File - exclude exception results respect folder includes and nested root folders', async () => {
-		const withFolderInclude = await getRelativePaths({
-			type: QueryType.File,
-			folderQueries: [{ folder: URI.file(TEST_FIXTURES), includePattern: { 'more/**': true } }],
-			excludePattern: { 'examples': true, '!examples/subfolder/anotherfolder': true }
-		}, TEST_FIXTURES);
+		const withFolderInclude = await getRelativePaths(
+			{
+				type: QueryType.File,
+				folderQueries: [{ folder: URI.file(TEST_FIXTURES), includePattern: { 'more/**': true } }],
+				excludePattern: { 'examples': true, '!examples/subfolder/anotherfolder': true }
+			},
+			TEST_FIXTURES
+		);
 
-		const withNestedRoot = await getRelativePaths({
-			type: QueryType.File,
-			folderQueries: [{ folder: URI.file(TEST_FIXTURES) }, { folder: URI.file(EXAMPLES_FIXTURES) }],
-			filePattern: 'small',
-			excludePattern: { '!**/small.js': true }
-		}, TEST_FIXTURES);
+		const withNestedRoot = await getRelativePaths(
+			{
+				type: QueryType.File,
+				folderQueries: [{ folder: URI.file(TEST_FIXTURES) }, { folder: URI.file(EXAMPLES_FIXTURES) }],
+				filePattern: 'small',
+				excludePattern: { '!**/small.js': true }
+			},
+			TEST_FIXTURES
+		);
 
-		assert.deepStrictEqual({ withFolderInclude, withNestedRoot }, {
-			withFolderInclude: ['more/file.txt'],
-			withNestedRoot: ['examples/small.js'],
-		});
+		assert.deepStrictEqual(
+			{ withFolderInclude, withNestedRoot },
+			{
+				withFolderInclude: ['more/file.txt'],
+				withNestedRoot: ['examples/small.js']
+			}
+		);
 	});
 
 	test('File - exists queries only count exclude exception results that pass the includes', async () => {
 		const exists = async (includePattern: string) => {
 			const svc = new SearchService();
-			const complete = await svc.doFileSearch({
-				type: QueryType.File,
-				folderQueries: [{ folder: URI.file(TEST_FIXTURES), includePattern: { [includePattern]: true } }],
-				excludePattern: { 'examples': true, '!examples/small.js': true },
-				exists: true
-			}, numThreads, () => { });
+			const complete = await svc.doFileSearch(
+				{
+					type: QueryType.File,
+					folderQueries: [{ folder: URI.file(TEST_FIXTURES), includePattern: { [includePattern]: true } }],
+					excludePattern: { 'examples': true, '!examples/small.js': true },
+					exists: true
+				},
+				numThreads,
+				() => {}
+			);
 			return complete.limitHit;
 		};
 
@@ -216,13 +242,16 @@ flakySuite('FileSearch-integration', function () {
 	});
 
 	test('File - exclude exception with different casing reports each file once with its casing on disk', async () => {
-		const paths = await getRelativePaths({
-			type: QueryType.File,
-			folderQueries: ROOT_FOLDER_QUERY,
-			filePattern: 'small',
-			ignoreGlobCase: true,
-			excludePattern: { '!EXAMPLES/small.js': true }
-		}, TEST_FIXTURES);
+		const paths = await getRelativePaths(
+			{
+				type: QueryType.File,
+				folderQueries: ROOT_FOLDER_QUERY,
+				filePattern: 'small',
+				ignoreGlobCase: true,
+				excludePattern: { '!EXAMPLES/small.js': true }
+			},
+			TEST_FIXTURES
+		);
 
 		assert.deepStrictEqual(paths, ['examples/small.js']);
 	});
@@ -235,11 +264,14 @@ flakySuite('FileSearch-integration', function () {
 			await fs.promises.writeFile(path.join(root, 'secret.txt'), '');
 
 			const folder = path.join(root, 'folder');
-			const paths = await getRelativePaths({
-				type: QueryType.File,
-				folderQueries: [{ folder: URI.file(folder) }],
-				excludePattern: { '*.txt': true, '!../secret.txt': true }
-			}, folder);
+			const paths = await getRelativePaths(
+				{
+					type: QueryType.File,
+					folderQueries: [{ folder: URI.file(folder) }],
+					excludePattern: { '*.txt': true, '!../secret.txt': true }
+				},
+				folder
+			);
 
 			assert.deepStrictEqual(paths, []);
 		} finally {
@@ -254,11 +286,14 @@ flakySuite('FileSearch-integration', function () {
 			await fs.promises.writeFile(path.join(root, 'target', 'file.txt'), '');
 			await fs.promises.symlink(path.join(root, 'target'), path.join(root, 'link'));
 
-			const paths = await getRelativePaths({
-				type: QueryType.File,
-				folderQueries: [{ folder: URI.file(root), ignoreSymlinks: true }],
-				excludePattern: { 'target': true, '!link': true }
-			}, root);
+			const paths = await getRelativePaths(
+				{
+					type: QueryType.File,
+					folderQueries: [{ folder: URI.file(root), ignoreSymlinks: true }],
+					excludePattern: { 'target': true, '!link': true }
+				},
+				root
+			);
 
 			assert.deepStrictEqual(paths, []);
 		} finally {

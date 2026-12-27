@@ -10,7 +10,17 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST, CHAT_DEBUG_HAS_ACTIVE_SESSION, ChatDebugLogLevel, IChatDebugEvent, IChatDebugGenericEvent, IChatDebugLogProvider, IChatDebugModelTurnEvent, IChatDebugResolvedEventContent, IChatDebugToolCallEvent } from '../../common/chatDebugService.js';
+import {
+	CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST,
+	CHAT_DEBUG_HAS_ACTIVE_SESSION,
+	ChatDebugLogLevel,
+	IChatDebugEvent,
+	IChatDebugGenericEvent,
+	IChatDebugLogProvider,
+	IChatDebugModelTurnEvent,
+	IChatDebugResolvedEventContent,
+	IChatDebugToolCallEvent
+} from '../../common/chatDebugService.js';
 import { ChatDebugServiceImpl } from '../../common/chatDebugServiceImpl.js';
 import { LocalChatSessionUri } from '../../common/model/chatUri.js';
 
@@ -35,31 +45,33 @@ suite('ChatDebugServiceImpl', () => {
 	});
 
 	test('updates the active session context key', () => {
-		const states = [[
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key),
-		]];
+		const states = [
+			[
+				contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
+				contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key)
+			]
+		];
 		service.activeSessionResource = session1;
 		states.push([
 			contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key),
+			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key)
 		]);
 		service.activeSessionResource = agentHostSession;
 		states.push([
 			contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key),
+			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key)
 		]);
 		service.activeSessionResource = undefined;
 		states.push([
 			contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key),
+			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key)
 		]);
 
 		assert.deepStrictEqual(states, [
 			[false, false],
 			[true, false],
 			[true, true],
-			[false, false],
+			[false, false]
 		]);
 	});
 
@@ -67,10 +79,13 @@ suite('ChatDebugServiceImpl', () => {
 		service.activeSessionResource = agentHostSession;
 		service.dispose();
 
-		assert.deepStrictEqual([
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
-			contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key),
-		], [false, false]);
+		assert.deepStrictEqual(
+			[
+				contextKeyService.getContextKeyValue(CHAT_DEBUG_HAS_ACTIVE_SESSION.key),
+				contextKeyService.getContextKeyValue(CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.key)
+			],
+			[false, false]
+		);
 	});
 
 	suite('addEvent and getEvents', () => {
@@ -80,7 +95,7 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date(),
 				name: 'test-event',
-				level: ChatDebugLogLevel.Info,
+				level: ChatDebugLogLevel.Info
 			};
 
 			service.addEvent(event);
@@ -94,14 +109,14 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date(),
 				name: 'event-1',
-				level: ChatDebugLogLevel.Info,
+				level: ChatDebugLogLevel.Info
 			};
 			const event2: IChatDebugGenericEvent = {
 				kind: 'generic',
 				sessionResource: session2,
 				created: new Date(),
 				name: 'event-2',
-				level: ChatDebugLogLevel.Warning,
+				level: ChatDebugLogLevel.Warning
 			};
 
 			service.addEvent(event1);
@@ -121,7 +136,7 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date(),
 				name: 'test',
-				level: ChatDebugLogLevel.Info,
+				level: ChatDebugLogLevel.Info
 			};
 			service.addEvent(event);
 
@@ -138,7 +153,7 @@ suite('ChatDebugServiceImpl', () => {
 				input: '{"path": "/foo.ts"}',
 				output: 'file contents',
 				result: 'success',
-				durationInMillis: 42,
+				durationInMillis: 42
 			};
 			const modelTurn: IChatDebugModelTurnEvent = {
 				kind: 'modelTurn',
@@ -149,7 +164,7 @@ suite('ChatDebugServiceImpl', () => {
 				outputTokens: 50,
 				totalTokens: 150,
 				copilotUsageNanoAiu: 5_000_000_000,
-				durationInMillis: 1200,
+				durationInMillis: 1200
 			};
 
 			service.addEvent(toolCall);
@@ -186,7 +201,7 @@ suite('ChatDebugServiceImpl', () => {
 			service.log(session1, 'warning-event', 'oh no', ChatDebugLogLevel.Warning, {
 				id: 'my-id',
 				category: 'testing',
-				parentEventId: 'parent-1',
+				parentEventId: 'parent-1'
 			});
 
 			const event = firedEvents[0] as IChatDebugGenericEvent;
@@ -215,7 +230,6 @@ suite('ChatDebugServiceImpl', () => {
 			assert.strictEqual(firedEvents.length, 1);
 			assert.strictEqual(service.getEvents(copilotCliSession).length, 1);
 		});
-
 	});
 
 	suite('getSessionResources', () => {
@@ -256,7 +270,10 @@ suite('ChatDebugServiceImpl', () => {
 			// The first event should have been evicted
 			assert.ok(!(events as IChatDebugGenericEvent[]).find(e => e.name === 'event-0'), 'Event-0 should have been evicted');
 			// The last event should be present
-			assert.ok((events as IChatDebugGenericEvent[]).find(e => e.name === 'event-10000'), 'Last event should be present');
+			assert.ok(
+				(events as IChatDebugGenericEvent[]).find(e => e.name === 'event-10000'),
+				'Last event should be present'
+			);
 		});
 
 		test('should evict oldest session when exceeding MAX_SESSIONS', () => {
@@ -274,7 +291,10 @@ suite('ChatDebugServiceImpl', () => {
 			assert.ok(!resources.some(r => r.toString() === sessions[0].toString()), 'Session-0 should have been evicted');
 			assert.strictEqual(service.getEvents(sessions[0]).length, 0, 'Events from evicted session should be gone');
 			// The last session should be present
-			assert.ok(resources.some(r => r.toString() === sessions[5].toString()), 'Session-5 should be present');
+			assert.ok(
+				resources.some(r => r.toString() === sessions[5].toString()),
+				'Session-5 should be present'
+			);
 		});
 
 		test('should use LRU eviction — recently-used sessions are kept', () => {
@@ -295,9 +315,15 @@ suite('ChatDebugServiceImpl', () => {
 
 			const resources = service.getSessionResources();
 			assert.strictEqual(resources.length, 5);
-			assert.ok(resources.some(r => r.toString() === sessions[0].toString()), 'Session-0 should be kept (recently used)');
+			assert.ok(
+				resources.some(r => r.toString() === sessions[0].toString()),
+				'Session-0 should be kept (recently used)'
+			);
 			assert.ok(!resources.some(r => r.toString() === sessions[1].toString()), 'Session-1 should be evicted (LRU)');
-			assert.ok(resources.some(r => r.toString() === session6.toString()), 'Session-5 should be present');
+			assert.ok(
+				resources.some(r => r.toString() === session6.toString()),
+				'Session-5 should be present'
+			);
 		});
 	});
 
@@ -317,13 +343,15 @@ suite('ChatDebugServiceImpl', () => {
 		test('should register and unregister a provider', async () => {
 			const extSession = URI.parse('vscode-chat-session://local/ext-session');
 			const provider: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => [{
-					kind: 'generic',
-					sessionResource: extSession,
-					created: new Date(),
-					name: 'from-provider',
-					level: ChatDebugLogLevel.Info,
-				}],
+				provideChatDebugLog: async () => [
+					{
+						kind: 'generic',
+						sessionResource: extSession,
+						created: new Date(),
+						name: 'from-provider',
+						level: ChatDebugLogLevel.Info
+					}
+				]
 			};
 
 			const reg = service.registerProvider(provider);
@@ -338,7 +366,7 @@ suite('ChatDebugServiceImpl', () => {
 		test('provider returning undefined should not add events', async () => {
 			const emptySession = URI.parse('vscode-chat-session://local/empty-session');
 			const provider: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => undefined,
+				provideChatDebugLog: async () => undefined
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -350,13 +378,15 @@ suite('ChatDebugServiceImpl', () => {
 		test('provider errors should be handled gracefully', async () => {
 			const errorSession = URI.parse('vscode-chat-session://local/error-session');
 			const provider: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => { throw new Error('boom'); },
+				provideChatDebugLog: async () => {
+					throw new Error('boom');
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
 			// Suppress the expected onUnexpectedError from _invokeProvider
 			const origHandler = errorHandler.getUnexpectedErrorHandler();
-			errorHandler.setUnexpectedErrorHandler(() => { });
+			errorHandler.setUnexpectedErrorHandler(() => {});
 			try {
 				await service.invokeProviders(errorSession);
 			} finally {
@@ -373,13 +403,18 @@ suite('ChatDebugServiceImpl', () => {
 			// CLI) must not wipe the events currently shown.
 			let succeed = true;
 			const provider: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => succeed ? [{
-					kind: 'generic',
-					sessionResource: sessionGeneric,
-					created: new Date(),
-					name: 'provider-event',
-					level: ChatDebugLogLevel.Info,
-				}] : undefined,
+				provideChatDebugLog: async () =>
+					succeed
+						? [
+								{
+									kind: 'generic',
+									sessionResource: sessionGeneric,
+									created: new Date(),
+									name: 'provider-event',
+									level: ChatDebugLogLevel.Info
+								}
+							]
+						: undefined
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -395,22 +430,26 @@ suite('ChatDebugServiceImpl', () => {
 
 		test('should invoke multiple providers and merge events', async () => {
 			const providerA: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => [{
-					kind: 'generic',
-					sessionResource: sessionGeneric,
-					created: new Date(),
-					name: 'from-A',
-					level: ChatDebugLogLevel.Info,
-				}],
+				provideChatDebugLog: async () => [
+					{
+						kind: 'generic',
+						sessionResource: sessionGeneric,
+						created: new Date(),
+						name: 'from-A',
+						level: ChatDebugLogLevel.Info
+					}
+				]
 			};
 			const providerB: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => [{
-					kind: 'generic',
-					sessionResource: sessionGeneric,
-					created: new Date(),
-					name: 'from-B',
-					level: ChatDebugLogLevel.Info,
-				}],
+				provideChatDebugLog: async () => [
+					{
+						kind: 'generic',
+						sessionResource: sessionGeneric,
+						created: new Date(),
+						name: 'from-B',
+						level: ChatDebugLogLevel.Info
+					}
+				]
 			};
 
 			disposables.add(service.registerProvider(providerA));
@@ -429,7 +468,7 @@ suite('ChatDebugServiceImpl', () => {
 				provideChatDebugLog: async (_sessionResource, token) => {
 					cancelledToken = token;
 					return [];
-				},
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -448,13 +487,15 @@ suite('ChatDebugServiceImpl', () => {
 			disposables.add(service.onDidClearProviderEvents(sessionResource => clearedSessions.push(sessionResource)));
 
 			const provider: IChatDebugLogProvider = {
-				provideChatDebugLog: async (sessionResource) => [{
-					kind: 'generic',
-					sessionResource,
-					created: new Date(),
-					name: 'provider-event',
-					level: ChatDebugLogLevel.Info,
-				}],
+				provideChatDebugLog: async sessionResource => [
+					{
+						kind: 'generic',
+						sessionResource,
+						created: new Date(),
+						name: 'provider-event',
+						level: ChatDebugLogLevel.Info
+					}
+				]
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -476,7 +517,7 @@ suite('ChatDebugServiceImpl', () => {
 				provideChatDebugLog: async (sessionResource, token) => {
 					tokens.set(sessionResource.toString(), token);
 					return [];
-				},
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -494,14 +535,16 @@ suite('ChatDebugServiceImpl', () => {
 			const provider: IChatDebugLogProvider = {
 				provideChatDebugLog: async () => {
 					providerCalled = true;
-					return [{
-						kind: 'generic',
-						sessionResource: nonLocalSession,
-						created: new Date(),
-						name: 'should-not-appear',
-						level: ChatDebugLogLevel.Info,
-					}];
-				},
+					return [
+						{
+							kind: 'generic',
+							sessionResource: nonLocalSession,
+							created: new Date(),
+							name: 'should-not-appear',
+							level: ChatDebugLogLevel.Info
+						}
+					];
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -517,14 +560,16 @@ suite('ChatDebugServiceImpl', () => {
 			const provider: IChatDebugLogProvider = {
 				provideChatDebugLog: async () => {
 					providerCalled = true;
-					return [{
-						kind: 'generic',
-						sessionResource: copilotCliSession,
-						created: new Date(),
-						name: 'cli-provider-event',
-						level: ChatDebugLogLevel.Info,
-					}];
-				},
+					return [
+						{
+							kind: 'generic',
+							sessionResource: copilotCliSession,
+							created: new Date(),
+							name: 'cli-provider-event',
+							level: ChatDebugLogLevel.Info
+						}
+					];
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -537,7 +582,7 @@ suite('ChatDebugServiceImpl', () => {
 		test('newly registered provider should be invoked for active sessions', async () => {
 			// Start an invocation before the provider is registered
 			const firstProvider: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => [],
+				provideChatDebugLog: async () => []
 			};
 			disposables.add(service.registerProvider(firstProvider));
 			await service.invokeProviders(sessionGeneric);
@@ -551,11 +596,11 @@ suite('ChatDebugServiceImpl', () => {
 						sessionResource: sessionGeneric,
 						created: new Date(),
 						name: 'late-provider-event',
-						level: ChatDebugLogLevel.Info,
+						level: ChatDebugLogLevel.Info
 					};
 					lateEvents.push(event);
 					return [event];
-				},
+				}
 			};
 
 			disposables.add(service.registerProvider(lateProvider));
@@ -571,17 +616,17 @@ suite('ChatDebugServiceImpl', () => {
 		test('should delegate to provider with resolveChatDebugLogEvent', async () => {
 			const resolved: IChatDebugResolvedEventContent = {
 				kind: 'text',
-				value: 'resolved detail text',
+				value: 'resolved detail text'
 			};
 
 			const provider: IChatDebugLogProvider = {
 				provideChatDebugLog: async () => undefined,
-				resolveChatDebugLogEvent: async (eventId) => {
+				resolveChatDebugLogEvent: async eventId => {
 					if (eventId === 'my-event') {
 						return resolved;
 					}
 					return undefined;
-				},
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -593,7 +638,7 @@ suite('ChatDebugServiceImpl', () => {
 		test('should return undefined if no provider resolves the event', async () => {
 			const provider: IChatDebugLogProvider = {
 				provideChatDebugLog: async () => undefined,
-				resolveChatDebugLogEvent: async () => undefined,
+				resolveChatDebugLogEvent: async () => undefined
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -610,11 +655,11 @@ suite('ChatDebugServiceImpl', () => {
 		test('should return first non-undefined resolution from multiple providers', async () => {
 			const provider1: IChatDebugLogProvider = {
 				provideChatDebugLog: async () => undefined,
-				resolveChatDebugLogEvent: async () => undefined,
+				resolveChatDebugLogEvent: async () => undefined
 			};
 			const provider2: IChatDebugLogProvider = {
 				provideChatDebugLog: async () => undefined,
-				resolveChatDebugLogEvent: async () => ({ kind: 'text', value: 'from provider 2' }),
+				resolveChatDebugLogEvent: async () => ({ kind: 'text', value: 'from provider 2' })
 			};
 
 			disposables.add(service.registerProvider(provider1));
@@ -633,7 +678,7 @@ suite('ChatDebugServiceImpl', () => {
 				provideChatDebugLog: async (_sessionResource, token) => {
 					capturedToken = token;
 					return [];
-				},
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -654,7 +699,7 @@ suite('ChatDebugServiceImpl', () => {
 
 		test('late provider should not be invoked for ended session', async () => {
 			const firstProvider: IChatDebugLogProvider = {
-				provideChatDebugLog: async () => [],
+				provideChatDebugLog: async () => []
 			};
 			disposables.add(service.registerProvider(firstProvider));
 			await service.invokeProviders(sessionGeneric);
@@ -666,7 +711,7 @@ suite('ChatDebugServiceImpl', () => {
 				provideChatDebugLog: async () => {
 					lateCalled = true;
 					return [];
-				},
+				}
 			};
 			disposables.add(service.registerProvider(lateProvider));
 
@@ -683,7 +728,7 @@ suite('ChatDebugServiceImpl', () => {
 				provideChatDebugLog: async (_sessionResource, token) => {
 					capturedToken = token;
 					return [];
-				},
+				}
 			};
 
 			disposables.add(service.registerProvider(provider));
@@ -707,14 +752,14 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:00Z'),
 				message: 'hello',
-				sections: [],
+				sections: []
 			};
 			const subagent: IChatDebugEvent = {
 				kind: 'subagentInvocation',
 				id: 'shared-id-1',
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:01Z'),
-				agentName: 'Explore',
+				agentName: 'Explore'
 			};
 			service.addEvent(userMsg);
 			service.addEvent(subagent);
@@ -730,7 +775,7 @@ suite('ChatDebugServiceImpl', () => {
 				id: 'shared-id-2',
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:00Z'),
-				agentName: 'Explore',
+				agentName: 'Explore'
 			};
 			const userMsg: IChatDebugEvent = {
 				kind: 'userMessage',
@@ -738,7 +783,7 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:01Z'),
 				message: 'hello',
-				sections: [],
+				sections: []
 			};
 			service.addEvent(subagent);
 			service.addEvent(userMsg);
@@ -757,7 +802,7 @@ suite('ChatDebugServiceImpl', () => {
 				id: 'shared-id-3',
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:00Z'),
-				agentName: 'Explore',
+				agentName: 'Explore'
 			};
 			const userMsg: IChatDebugEvent = {
 				kind: 'userMessage',
@@ -765,7 +810,7 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:01Z'),
 				message: 'hello',
-				sections: [],
+				sections: []
 			};
 			service.addEvent(subagent);
 			service.addEvent(userMsg); // should be skipped
@@ -779,14 +824,14 @@ suite('ChatDebugServiceImpl', () => {
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:00Z'),
 				name: 'a',
-				level: ChatDebugLogLevel.Info,
+				level: ChatDebugLogLevel.Info
 			};
 			const event2: IChatDebugGenericEvent = {
 				kind: 'generic',
 				sessionResource: session1,
 				created: new Date('2026-01-01T00:00:01Z'),
 				name: 'b',
-				level: ChatDebugLogLevel.Info,
+				level: ChatDebugLogLevel.Info
 			};
 			service.addEvent(event1);
 			service.addEvent(event2);

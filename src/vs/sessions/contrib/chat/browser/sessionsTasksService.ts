@@ -131,13 +131,25 @@ export interface ISessionsTasksService {
 	 * Creates a new shell task with `inAgents: true` and writes it to
 	 * the appropriate tasks.json (user or workspace).
 	 */
-	createAndAddTask(label: string | undefined, command: string, session: ISession | IChat, target: TaskStorageTarget, options?: ITaskRunOptions): Promise<ITaskEntry | undefined>;
+	createAndAddTask(
+		label: string | undefined,
+		command: string,
+		session: ISession | IChat,
+		target: TaskStorageTarget,
+		options?: ITaskRunOptions
+	): Promise<ITaskEntry | undefined>;
 
 	/**
 	 * Updates an existing task entry, optionally moving it between user and
 	 * workspace storage.
 	 */
-	updateTask(originalTaskLabel: string, updatedTask: ITaskEntry, session: ISession | IChat, currentTarget: TaskStorageTarget, newTarget: TaskStorageTarget): Promise<void>;
+	updateTask(
+		originalTaskLabel: string,
+		updatedTask: ITaskEntry,
+		session: ISession | IChat,
+		currentTarget: TaskStorageTarget,
+		newTarget: TaskStorageTarget
+	): Promise<void>;
 
 	/**
 	 * Removes an existing task entry from its tasks.json.
@@ -188,7 +200,6 @@ export interface ISessionsTasksService {
 export const ISessionsTasksService = createDecorator<ISessionsTasksService>('sessionsTasksService');
 
 export class SessionsTasksService extends Disposable implements ISessionsTasksService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly _PINNED_TASK_LABELS_KEY = 'agentSessions.pinnedTaskLabels';
@@ -218,14 +229,16 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 		@IPreferencesService private readonly _preferencesService: IPreferencesService,
 		@ISessionTaskRunnerRegistry private readonly _taskRunnerRegistry: ISessionTaskRunnerRegistry,
 		@IStorageService private readonly _storageService: IStorageService,
-		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
+		@IUserDataProfileService userDataProfileService: IUserDataProfileService
 	) {
 		super();
-		this._register(userDataProfileService.onDidChangeCurrentProfile(() => {
-			if (this._userTasks) {
-				this._watchUserTasks(this._userTasks);
-			}
-		}));
+		this._register(
+			userDataProfileService.onDidChangeCurrentProfile(() => {
+				if (this._userTasks) {
+					this._watchUserTasks(this._userTasks);
+				}
+			})
+		);
 		this._pinnedTaskLabels = this._loadPinnedTaskLabels();
 		this._browserUrls = this._loadBrowserUrls();
 		this._pinnedBrowsers = this._loadPinnedBrowsers();
@@ -302,21 +315,25 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 			return;
 		}
 
-		const edits: { path: (string | number)[]; value: unknown }[] = [
-			{ path: ['tasks', index, 'inAgents'], value: true },
-		];
+		const edits: { path: (string | number)[]; value: unknown }[] = [{ path: ['tasks', index, 'inAgents'], value: true }];
 
 		if (options) {
 			edits.push({
 				path: ['tasks', index, 'runOptions'],
-				value: options.runOn && options.runOn !== 'default' ? { runOn: options.runOn } : undefined,
+				value: options.runOn && options.runOn !== 'default' ? { runOn: options.runOn } : undefined
 			});
 		}
 
 		await this._jsonEditingService.write(tasksJsonUri, edits, true);
 	}
 
-	async createAndAddTask(label: string | undefined, command: string, session: ISession | IChat, target: TaskStorageTarget, options?: ITaskRunOptions): Promise<ITaskEntry | undefined> {
+	async createAndAddTask(
+		label: string | undefined,
+		command: string,
+		session: ISession | IChat,
+		target: TaskStorageTarget,
+		options?: ITaskRunOptions
+	): Promise<ITaskEntry | undefined> {
 		const tasksJsonUri = this._getTasksJsonUri(session, target);
 		if (!tasksJsonUri) {
 			return undefined;
@@ -330,18 +347,28 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 			type: 'shell',
 			command,
 			inAgents: true,
-			...(options?.runOn && options.runOn !== 'default' ? { runOptions: { runOn: options.runOn } } : {}),
+			...(options?.runOn && options.runOn !== 'default' ? { runOptions: { runOn: options.runOn } } : {})
 		};
 
-		await this._jsonEditingService.write(tasksJsonUri, [
-			{ path: ['version'], value: tasksJson.version ?? '2.0.0' },
-			{ path: ['tasks'], value: [...tasks, newTask] }
-		], true);
+		await this._jsonEditingService.write(
+			tasksJsonUri,
+			[
+				{ path: ['version'], value: tasksJson.version ?? '2.0.0' },
+				{ path: ['tasks'], value: [...tasks, newTask] }
+			],
+			true
+		);
 
 		return newTask;
 	}
 
-	async updateTask(originalTaskLabel: string, updatedTask: ITaskEntry, session: ISession | IChat, currentTarget: TaskStorageTarget, newTarget: TaskStorageTarget): Promise<void> {
+	async updateTask(
+		originalTaskLabel: string,
+		updatedTask: ITaskEntry,
+		session: ISession | IChat,
+		currentTarget: TaskStorageTarget,
+		newTarget: TaskStorageTarget
+	): Promise<void> {
 		const currentTasksJsonUri = this._getTasksJsonUri(session, currentTarget);
 		const newTasksJsonUri = this._getTasksJsonUri(session, newTarget);
 		if (!currentTasksJsonUri || !newTasksJsonUri) {
@@ -356,22 +383,26 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 		}
 
 		if (currentTasksJsonUri.toString() === newTasksJsonUri.toString()) {
-			const updatedTasks = currentTasks.map((task, i) => i === currentIndex ? updatedTask : task);
-			await this._jsonEditingService.write(currentTasksJsonUri, [
-				{ path: ['tasks'], value: updatedTasks },
-			], true);
+			const updatedTasks = currentTasks.map((task, i) => (i === currentIndex ? updatedTask : task));
+			await this._jsonEditingService.write(currentTasksJsonUri, [{ path: ['tasks'], value: updatedTasks }], true);
 		} else {
 			const newTasksJson = await this._readTasksJson(newTasksJsonUri);
 			const newTasks = newTasksJson.tasks ?? [];
 
-			await this._jsonEditingService.write(currentTasksJsonUri, [
-				{ path: ['tasks'], value: currentTasks.filter((_, taskIndex) => taskIndex !== currentIndex) },
-			], true);
+			await this._jsonEditingService.write(
+				currentTasksJsonUri,
+				[{ path: ['tasks'], value: currentTasks.filter((_, taskIndex) => taskIndex !== currentIndex) }],
+				true
+			);
 
-			await this._jsonEditingService.write(newTasksJsonUri, [
-				{ path: ['version'], value: newTasksJson.version ?? '2.0.0' },
-				{ path: ['tasks'], value: [...newTasks, updatedTask] },
-			], true);
+			await this._jsonEditingService.write(
+				newTasksJsonUri,
+				[
+					{ path: ['version'], value: newTasksJson.version ?? '2.0.0' },
+					{ path: ['tasks'], value: [...newTasks, updatedTask] }
+				],
+				true
+			);
 		}
 
 		const repoUri = this._getSessionRepo(session)?.root;
@@ -396,9 +427,7 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 			return;
 		}
 
-		await this._jsonEditingService.write(tasksJsonUri, [
-			{ path: ['tasks'], value: tasks.filter((_, taskIndex) => taskIndex !== index) },
-		], true);
+		await this._jsonEditingService.write(tasksJsonUri, [{ path: ['tasks'], value: tasks.filter((_, taskIndex) => taskIndex !== index) }], true);
 
 		const repoUri = this._getSessionRepo(session)?.root;
 		if (repoUri) {
@@ -558,11 +587,13 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 		const tasksUri = this._getWorkspaceTasksJsonUri(folder);
 		if (tasksUri) {
 			store.add(this._fileService.watch(tasksUri));
-			store.add(this._fileService.onDidFilesChange(e => {
-				if (e.affects(tasksUri)) {
-					this._readTasks(tasksUri, 'workspace').then(tasks => transaction(tx => workspaceTasks.set(tasks, tx)));
-				}
-			}));
+			store.add(
+				this._fileService.onDidFilesChange(e => {
+					if (e.affects(tasksUri)) {
+						this._readTasks(tasksUri, 'workspace').then(tasks => transaction(tx => workspaceTasks.set(tasks, tx)));
+					}
+				})
+			);
 			this._readTasks(tasksUri, 'workspace').then(tasks => transaction(tx => workspaceTasks.set(tasks, tx)));
 		}
 		return { tasks: derived(this, reader => [...workspaceTasks.read(reader), ...userTasks.read(reader)]), store };
@@ -577,24 +608,27 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 	}
 
 	private _watchUserTasks(userTasks: ISettableObservable<readonly ISessionTaskWithTarget[]>): void {
-		const store = this._userTasksWatcher.value = new DisposableStore();
+		const store = (this._userTasksWatcher.value = new DisposableStore());
 		const userUri = this._getUserTasksJsonUri();
 		if (!userUri) {
 			transaction(tx => userTasks.set([], tx));
 			return;
 		}
-		const refresh = () => this._readTasks(userUri, 'user').then(tasks => {
-			// Ignore reads of a previous profile's tasks.json that complete after a profile switch
-			if (!store.isDisposed) {
-				transaction(tx => userTasks.set(tasks, tx));
-			}
-		});
+		const refresh = () =>
+			this._readTasks(userUri, 'user').then(tasks => {
+				// Ignore reads of a previous profile's tasks.json that complete after a profile switch
+				if (!store.isDisposed) {
+					transaction(tx => userTasks.set(tasks, tx));
+				}
+			});
 		store.add(this._fileService.watch(userUri));
-		store.add(this._fileService.onDidFilesChange(e => {
-			if (e.affects(userUri)) {
-				refresh();
-			}
-		}));
+		store.add(
+			this._fileService.onDidFilesChange(e => {
+				if (e.affects(userUri)) {
+					refresh();
+				}
+			})
+		);
 		refresh();
 	}
 
@@ -606,9 +640,7 @@ export class SessionsTasksService extends Disposable implements ISessionsTasksSe
 
 	private async _readTasks(uri: URI, target: TaskStorageTarget): Promise<readonly ISessionTaskWithTarget[]> {
 		const json = await this._readTasksJson(uri);
-		return (json.tasks ?? [])
-			.filter(t => t.inAgents && this._isSupportedTask(t))
-			.map(t => ({ task: t, target }));
+		return (json.tasks ?? []).filter(t => t.inAgents && this._isSupportedTask(t)).map(t => ({ task: t, target }));
 	}
 
 	private _loadPinnedTaskLabels(): Map<string, string> {

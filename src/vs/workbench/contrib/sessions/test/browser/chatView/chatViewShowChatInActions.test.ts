@@ -9,7 +9,14 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { isICommandActionToggleInfo } from '../../../../../../platform/action/common/action.js';
 import { isIMenuItem, isISubmenuItem, MenuId, MenuRegistry } from '../../../../../../platform/actions/common/actions.js';
 import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationService, IConfigurationUpdateOverrides, IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationChangeEvent,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationUpdateOverrides,
+	IConfigurationValue
+} from '../../../../../../platform/configuration/common/configuration.js';
 import { Extensions, IConfigurationRegistry } from '../../../../../../platform/configuration/common/configurationRegistry.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
@@ -31,8 +38,12 @@ suite('Show Chat In', () => {
 
 	function setup(location?: ChatViewSessionsOpenChatIn, orientation = 'sideBySide', workspaceKeys: readonly ChatConfiguration[] = [], agentsMode = false) {
 		const updates: { key: string; value: unknown; target: ConfigurationTarget | undefined }[] = [];
-		const configuration = new class extends TestConfigurationService {
-			override async updateValue(key: string, value: unknown, target?: ConfigurationTarget | IConfigurationOverrides | IConfigurationUpdateOverrides): Promise<void> {
+		const configuration = new (class extends TestConfigurationService {
+			override async updateValue(
+				key: string,
+				value: unknown,
+				target?: ConfigurationTarget | IConfigurationOverrides | IConfigurationUpdateOverrides
+			): Promise<void> {
 				updates.push({ key, value, target: typeof target === 'number' ? target : undefined });
 			}
 
@@ -40,10 +51,10 @@ suite('Show Chat In', () => {
 				const inspected = super.inspect<T>(key);
 				return workspaceKeys.some(workspaceKey => workspaceKey === key) ? { ...inspected, workspaceValue: inspected.value } : inspected;
 			}
-		}({
+		})({
 			[locationSetting]: location ?? Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties()[locationSetting].default,
 			[orientationSetting]: orientation,
-			[ChatConfiguration.AgentEnabled]: true,
+			[ChatConfiguration.AgentEnabled]: true
 		});
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const instantiation = store.add(new TestInstantiationService());
@@ -59,7 +70,7 @@ suite('Show Chat In', () => {
 				const command = CommandsRegistry.getCommand(`workbench.action.chat.showChatIn.${target}`);
 				assert.ok(command);
 				await command.handler(instantiation);
-			},
+			}
 		};
 	}
 
@@ -74,14 +85,18 @@ suite('Show Chat In', () => {
 		quality.set('insider');
 		enabled.set(true);
 		chatPart.set(true);
-		const submenu = MenuRegistry.getMenuItems(MenuId.ViewTitle).filter(isISubmenuItem).find(item => item.submenu === MenuId.ChatViewShowChatIn);
+		const submenu = MenuRegistry.getMenuItems(MenuId.ViewTitle)
+			.filter(isISubmenuItem)
+			.find(item => item.submenu === MenuId.ChatViewShowChatIn);
 		assert.ok(submenu);
 		const choices = MenuRegistry.getMenuItems(MenuId.ChatViewShowChatIn).filter(isIMenuItem);
-		const palette = MenuRegistry.getMenuItems(MenuId.CommandPalette).filter(isIMenuItem).filter(item => item.command.id.startsWith('workbench.action.chat.showChatIn.'));
+		const palette = MenuRegistry.getMenuItems(MenuId.CommandPalette)
+			.filter(isIMenuItem)
+			.filter(item => item.command.id.startsWith('workbench.action.chat.showChatIn.'));
 		const gates = () => ({
 			submenu: context.contextMatchesRules(submenu.when),
 			choices: choices.map(item => context.contextMatchesRules(item.when) && context.contextMatchesRules(item.command.precondition)),
-			palette: palette.map(item => context.contextMatchesRules(item.when) && context.contextMatchesRules(item.command.precondition)),
+			palette: palette.map(item => context.contextMatchesRules(item.when) && context.contextMatchesRules(item.command.precondition))
 		});
 		const insiders = gates();
 		view.set('otherView');
@@ -100,30 +115,41 @@ suite('Show Chat In', () => {
 		const inAgentsMode = gates();
 		agentsMode.set(false);
 		await configuration.setUserConfiguration(ChatConfiguration.AgentEnabled, false);
-		configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-			affectedKeys: new Set([ChatConfiguration.AgentEnabled]),
-			affectsConfiguration: key => key === ChatConfiguration.AgentEnabled,
-		}));
+		configuration.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({
+				affectedKeys: new Set([ChatConfiguration.AgentEnabled]),
+				affectsConfiguration: key => key === ChatConfiguration.AgentEnabled
+			})
+		);
 		const agentsOff = gates();
 
 		const all = (show: boolean) => ({ submenu: show, choices: [show, show, show], palette: [show, show, show] });
-		assert.deepStrictEqual({
-			submenu: [typeof submenu.title === 'string' ? submenu.title : submenu.title.value, submenu.group, submenu.order],
-			choices: choices.map(item => [typeof item.command.title === 'string' ? item.command.title : item.command.title.value, item.group, item.order]),
-			palette: palette.map(item => typeof item.command.title === 'string' ? item.command.title : item.command.title.value),
-			insiders, otherView, stable, aiOff, noChatPart, inAgentsMode, agentsOff,
-		}, {
-			submenu: ['Show Chat In', '3_configure', 13],
-			choices: ['Chat Panel', 'Chat Area', 'Editor Area'].map((title, order) => [title, 'navigation', order]),
-			palette: ['Show Chat in Chat Panel', 'Show Chat in Chat Area', 'Show Chat in Editor Area'],
-			insiders: all(true),
-			otherView: { ...all(true), submenu: false },
-			stable: all(false),
-			aiOff: all(false),
-			noChatPart: all(false),
-			inAgentsMode: all(true),
-			agentsOff: all(false),
-		});
+		assert.deepStrictEqual(
+			{
+				submenu: [typeof submenu.title === 'string' ? submenu.title : submenu.title.value, submenu.group, submenu.order],
+				choices: choices.map(item => [typeof item.command.title === 'string' ? item.command.title : item.command.title.value, item.group, item.order]),
+				palette: palette.map(item => (typeof item.command.title === 'string' ? item.command.title : item.command.title.value)),
+				insiders,
+				otherView,
+				stable,
+				aiOff,
+				noChatPart,
+				inAgentsMode,
+				agentsOff
+			},
+			{
+				submenu: ['Show Chat In', '3_configure', 13],
+				choices: ['Chat Panel', 'Chat Area', 'Editor Area'].map((title, order) => [title, 'navigation', order]),
+				palette: ['Show Chat in Chat Panel', 'Show Chat in Chat Area', 'Show Chat in Editor Area'],
+				insiders: all(true),
+				otherView: { ...all(true), submenu: false },
+				stable: all(false),
+				aiOff: all(false),
+				noChatPart: all(false),
+				inAgentsMode: all(true),
+				agentsOff: all(false)
+			}
+		);
 	});
 
 	test('checks exactly the effective location, including the default', () => {
@@ -135,17 +161,20 @@ suite('Show Chat In', () => {
 				return context.contextMatchesRules(isICommandActionToggleInfo(toggled) ? toggled.condition : toggled);
 			});
 		};
-		assert.deepStrictEqual([
-			checked(),
-			checked(ChatViewSessionsOpenChatIn.ChatPanel),
-			checked(ChatViewSessionsOpenChatIn.ChatArea),
-			checked(ChatViewSessionsOpenChatIn.EditorArea),
-		], [
-			[true, false, false],
-			[true, false, false],
-			[false, true, false],
-			[false, false, true],
-		]);
+		assert.deepStrictEqual(
+			[
+				checked(),
+				checked(ChatViewSessionsOpenChatIn.ChatPanel),
+				checked(ChatViewSessionsOpenChatIn.ChatArea),
+				checked(ChatViewSessionsOpenChatIn.EditorArea)
+			],
+			[
+				[true, false, false],
+				[true, false, false],
+				[false, true, false],
+				[false, false, true]
+			]
+		);
 	});
 
 	test('checks Chat Panel when the layout stacks, and rechecks Chat Area when side by side returns', async () => {
@@ -155,19 +184,22 @@ suite('Show Chat In', () => {
 		ProductQualityContext.bindTo(context).set('insider');
 		ChatContextKeys.enabled.bindTo(context).set(true);
 		ChatPartEnabledContext.bindTo(context).set(true);
-		const state = () => choices.map(item => {
-			const toggled = item.command.toggled;
-			return {
-				checked: context.contextMatchesRules(isICommandActionToggleInfo(toggled) ? toggled.condition : toggled),
-				enabled: context.contextMatchesRules(item.command.precondition),
-			};
-		});
+		const state = () =>
+			choices.map(item => {
+				const toggled = item.command.toggled;
+				return {
+					checked: context.contextMatchesRules(isICommandActionToggleInfo(toggled) ? toggled.condition : toggled),
+					enabled: context.contextMatchesRules(item.command.precondition)
+				};
+			});
 		const setOrientation = async (value: string) => {
 			await configuration.setUserConfiguration(orientationSetting, value);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectedKeys: new Set([orientationSetting]),
-				affectsConfiguration: key => key === orientationSetting,
-			}));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectedKeys: new Set([orientationSetting]),
+					affectsConfiguration: key => key === orientationSetting
+				})
+			);
 		};
 		const sideBySide = state();
 		await setOrientation('stacked');
@@ -177,12 +209,15 @@ suite('Show Chat In', () => {
 		await setOrientation('sideBySide');
 		const selected = { checked: true, enabled: true };
 		const unselected = { checked: false, enabled: true };
-		assert.deepStrictEqual({ sideBySide, stacked, restored: state(), updates }, {
-			sideBySide: [unselected, selected, unselected],
-			stacked: [selected, { checked: false, enabled: false }, unselected],
-			restored: [unselected, selected, unselected],
-			updates: [],
-		});
+		assert.deepStrictEqual(
+			{ sideBySide, stacked, restored: state(), updates },
+			{
+				sideBySide: [unselected, selected, unselected],
+				stacked: [selected, { checked: false, enabled: false }, unselected],
+				restored: [unselected, selected, unselected],
+				updates: []
+			}
+		);
 	});
 
 	test('in Agents mode, a stacked orientation applies as outside it: Chat Area is unavailable and picking it keeps the Chat Panel', async () => {
@@ -198,18 +233,26 @@ suite('Show Chat In', () => {
 					const toggled = item.command.toggled;
 					return {
 						checked: context.contextMatchesRules(isICommandActionToggleInfo(toggled) ? toggled.condition : toggled),
-						enabled: context.contextMatchesRules(item.command.precondition),
+						enabled: context.contextMatchesRules(item.command.precondition)
 					};
 				});
 			};
 			const chatAreaPicked = setup(ChatViewSessionsOpenChatIn.ChatPanel, 'stacked', [], agentsMode);
 			await chatAreaPicked.pick(ChatViewSessionsOpenChatIn.ChatArea);
-			return { chatArea: state(ChatViewSessionsOpenChatIn.ChatArea), chatPanel: state(ChatViewSessionsOpenChatIn.ChatPanel), chatAreaPicked: chatAreaPicked.updates };
+			return {
+				chatArea: state(ChatViewSessionsOpenChatIn.ChatArea),
+				chatPanel: state(ChatViewSessionsOpenChatIn.ChatPanel),
+				chatAreaPicked: chatAreaPicked.updates
+			};
 		};
 
 		const inMode = await run(true);
 		assert.deepStrictEqual(inMode, await run(false));
-		assert.deepStrictEqual(inMode.chatArea, [{ checked: true, enabled: true }, { checked: false, enabled: false }, { checked: false, enabled: true }]);
+		assert.deepStrictEqual(inMode.chatArea, [
+			{ checked: true, enabled: true },
+			{ checked: false, enabled: false },
+			{ checked: false, enabled: true }
+		]);
 	});
 
 	test('writes only changed preferences at their effective targets without changing layout', async () => {
@@ -221,11 +264,14 @@ suite('Show Chat In', () => {
 		await workspace.pick(ChatViewSessionsOpenChatIn.ChatArea);
 		await stacked.pick(ChatViewSessionsOpenChatIn.ChatArea);
 		await unchanged.pick(ChatViewSessionsOpenChatIn.ChatPanel);
-		assert.deepStrictEqual({ user: user.updates, workspace: workspace.updates, stacked: stacked.updates, unchanged: unchanged.updates }, {
-			user: [{ key: locationSetting, value: 'editorArea', target: ConfigurationTarget.USER }],
-			workspace: [{ key: locationSetting, value: 'chatArea', target: ConfigurationTarget.WORKSPACE }],
-			stacked: [],
-			unchanged: [],
-		});
+		assert.deepStrictEqual(
+			{ user: user.updates, workspace: workspace.updates, stacked: stacked.updates, unchanged: unchanged.updates },
+			{
+				user: [{ key: locationSetting, value: 'editorArea', target: ConfigurationTarget.USER }],
+				workspace: [{ key: locationSetting, value: 'chatArea', target: ConfigurationTarget.WORKSPACE }],
+				stacked: [],
+				unchanged: []
+			}
+		);
 	});
 });

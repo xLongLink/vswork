@@ -13,7 +13,15 @@ import { IChatSlashData } from '../participants/chatSlashCommands.js';
 import { IChatRequestProblemsVariable, IChatRequestVariableValue } from '../attachments/chatVariables.js';
 import { ChatAgentLocation } from '../constants.js';
 import { IToolData } from '../tools/languageModelToolsService.js';
-import { ChatSessionReferenceVariableId, IChatRequestToolEntry, IChatRequestToolSetEntry, IChatRequestVariableEntry, IDiagnosticVariableEntryFilterData, chatReferenceVariableEntryFromDynamicValue, isChatReferenceDynamicVariableValue } from '../attachments/chatVariableEntries.js';
+import {
+	ChatSessionReferenceVariableId,
+	IChatRequestToolEntry,
+	IChatRequestToolSetEntry,
+	IChatRequestVariableEntry,
+	IDiagnosticVariableEntryFilterData,
+	chatReferenceVariableEntryFromDynamicValue,
+	isChatReferenceDynamicVariableValue
+} from '../attachments/chatVariableEntries.js';
 import { arrayEquals } from '../../../../../base/common/equals.js';
 
 // These are in a separate file to avoid circular dependencies with the dependencies of the parser
@@ -25,11 +33,14 @@ export interface IParsedChatRequest {
 
 export namespace IParsedChatRequest {
 	export function equals(a: IParsedChatRequest, b: IParsedChatRequest): boolean {
-		return a.text === b.text && arrayEquals(a.parts, b.parts, (p1, p2) =>
-			p1.kind === p2.kind &&
-			OffsetRange.equals(p1.range, p2.range) &&
-			Range.equalsRange(p1.editorRange, p2.editorRange) &&
-			p1.text === p2.text
+		return (
+			a.text === b.text &&
+			arrayEquals(
+				a.parts,
+				b.parts,
+				(p1, p2) =>
+					p1.kind === p2.kind && OffsetRange.equals(p1.range, p2.range) && Range.equalsRange(p1.editorRange, p2.editorRange) && p1.text === p2.text
+			)
 		);
 	}
 }
@@ -54,19 +65,19 @@ export function getPromptText(request: IParsedChatRequest): IChatPromptText {
 	const untrimmedMessage = request.parts.map(r => r.promptText).join('');
 	const message = untrimmedMessage.trimStart();
 	const diff = request.text.length - message.length;
-	const rangeEdits = request.parts
-		.filter(part => part.promptText !== part.text)
-		.map(part => ({ range: part.range, newLength: part.promptText.length }));
+	const rangeEdits = request.parts.filter(part => part.promptText !== part.text).map(part => ({ range: part.range, newLength: part.promptText.length }));
 
-	return rangeEdits.length
-		? { message, diff, leadingTrim: untrimmedMessage.length - message.length, rangeEdits }
-		: { message, diff };
+	return rangeEdits.length ? { message, diff, leadingTrim: untrimmedMessage.length - message.length, rangeEdits } : { message, diff };
 }
 
 export class ChatRequestTextPart implements IParsedChatRequestPart {
 	static readonly Kind = 'text';
 	readonly kind = ChatRequestTextPart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly text: string) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly text: string
+	) {}
 
 	get promptText(): string {
 		return this.text;
@@ -85,7 +96,13 @@ export const chatSubcommandLeader = '/';
 class ChatRequestVariablePart implements IParsedChatRequestPart {
 	static readonly Kind = 'var';
 	readonly kind = ChatRequestVariablePart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly variableName: string, readonly variableArg: string, readonly variableId: string) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly variableName: string,
+		readonly variableArg: string,
+		readonly variableId: string
+	) {}
 
 	get text(): string {
 		const argPart = this.variableArg ? `:${this.variableArg}` : '';
@@ -103,7 +120,14 @@ class ChatRequestVariablePart implements IParsedChatRequestPart {
 export class ChatRequestToolPart implements IParsedChatRequestPart {
 	static readonly Kind = 'tool';
 	readonly kind = ChatRequestToolPart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly toolName: string, readonly toolId: string, readonly displayName?: string, readonly icon?: IToolData['icon']) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly toolName: string,
+		readonly toolId: string,
+		readonly displayName?: string,
+		readonly icon?: IToolData['icon']
+	) {}
 
 	get text(): string {
 		return `${chatVariableLeader}${this.toolName}`;
@@ -114,7 +138,15 @@ export class ChatRequestToolPart implements IParsedChatRequestPart {
 	}
 
 	toVariableEntry(): IChatRequestToolEntry {
-		return { kind: 'tool', id: this.toolId, name: this.toolName, range: this.range, value: undefined, icon: ThemeIcon.isThemeIcon(this.icon) ? this.icon : undefined, fullName: this.displayName };
+		return {
+			kind: 'tool',
+			id: this.toolId,
+			name: this.toolName,
+			range: this.range,
+			value: undefined,
+			icon: ThemeIcon.isThemeIcon(this.icon) ? this.icon : undefined,
+			fullName: this.displayName
+		};
 	}
 }
 
@@ -124,7 +156,14 @@ export class ChatRequestToolPart implements IParsedChatRequestPart {
 export class ChatRequestToolSetPart implements IParsedChatRequestPart {
 	static readonly Kind = 'toolset';
 	readonly kind = ChatRequestToolSetPart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly id: string, readonly name: string, readonly icon: ThemeIcon, readonly tools: IChatRequestToolEntry[]) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly id: string,
+		readonly name: string,
+		readonly icon: ThemeIcon,
+		readonly tools: IChatRequestToolEntry[]
+	) {}
 
 	get text(): string {
 		return `${chatVariableLeader}${this.name}`;
@@ -145,10 +184,13 @@ export class ChatRequestToolSetPart implements IParsedChatRequestPart {
 export class ChatRequestAgentPart implements IParsedChatRequestPart {
 	static readonly Kind = 'agent';
 	readonly kind = ChatRequestAgentPart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly agent: IChatAgentData) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly agent: IChatAgentData
+	) {}
 
 	get text(): string {
-
 		return `${chatAgentLeader}${this.agent.name}`;
 	}
 
@@ -163,7 +205,11 @@ export class ChatRequestAgentPart implements IParsedChatRequestPart {
 export class ChatRequestAgentSubcommandPart implements IParsedChatRequestPart {
 	static readonly Kind = 'subcommand';
 	readonly kind = ChatRequestAgentSubcommandPart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly command: IChatAgentCommand) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly command: IChatAgentCommand
+	) {}
 
 	get text(): string {
 		return `${chatSubcommandLeader}${this.command.name}`;
@@ -180,7 +226,11 @@ export class ChatRequestAgentSubcommandPart implements IParsedChatRequestPart {
 export class ChatRequestSlashCommandPart implements IParsedChatRequestPart {
 	static readonly Kind = 'slash';
 	readonly kind = ChatRequestSlashCommandPart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly slashCommand: IChatSlashData) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly slashCommand: IChatSlashData
+	) {}
 
 	get text(): string {
 		return `${chatSubcommandLeader}${this.slashCommand.command}`;
@@ -198,7 +248,12 @@ export class ChatRequestSlashPromptPart implements IParsedChatRequestPart {
 	static readonly Kind = 'prompt';
 	readonly kind = ChatRequestSlashPromptPart.Kind;
 	readonly displayText?: string;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly name: string, displayText?: string) {
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly name: string,
+		displayText?: string
+	) {
 		// Only set the own property when provided so the canonical
 		// form (no `displayText` field) stays compatible with snapshots
 		// and existing serialization.
@@ -222,7 +277,21 @@ export class ChatRequestSlashPromptPart implements IParsedChatRequestPart {
 export class ChatRequestDynamicVariablePart implements IParsedChatRequestPart {
 	static readonly Kind = 'dynamic';
 	readonly kind = ChatRequestDynamicVariablePart.Kind;
-	constructor(readonly range: OffsetRange, readonly editorRange: IRange, readonly text: string, readonly id: string, readonly modelDescription: string | undefined, readonly data: IChatRequestVariableValue, readonly fullName?: string, readonly icon?: ThemeIcon, readonly isFile?: boolean, readonly isDirectory?: boolean, readonly _meta?: Record<string, unknown>, readonly isAttachmentReference?: boolean, readonly promptTextOverride?: string) { }
+	constructor(
+		readonly range: OffsetRange,
+		readonly editorRange: IRange,
+		readonly text: string,
+		readonly id: string,
+		readonly modelDescription: string | undefined,
+		readonly data: IChatRequestVariableValue,
+		readonly fullName?: string,
+		readonly icon?: ThemeIcon,
+		readonly isFile?: boolean,
+		readonly isDirectory?: boolean,
+		readonly _meta?: Record<string, unknown>,
+		readonly isAttachmentReference?: boolean,
+		readonly promptTextOverride?: string
+	) {}
 
 	get referenceText(): string {
 		return this.text.replace(chatVariableLeader, '');
@@ -238,7 +307,15 @@ export class ChatRequestDynamicVariablePart implements IParsedChatRequestPart {
 		}
 
 		if (this.id === ChatSessionReferenceVariableId && URI.isUri(this.data)) {
-			return { kind: 'sessionReference', id: this.data.toString(), name: this.fullName ?? this.referenceText, value: this.data, range: this.range, icon: this.icon, _meta: this._meta };
+			return {
+				kind: 'sessionReference',
+				id: this.data.toString(),
+				name: this.fullName ?? this.referenceText,
+				value: this.data,
+				range: this.range,
+				icon: this.icon,
+				_meta: this._meta
+			};
 		}
 
 		if (isChatReferenceDynamicVariableValue(this.data)) {
@@ -248,7 +325,16 @@ export class ChatRequestDynamicVariablePart implements IParsedChatRequestPart {
 			}
 		}
 
-		return { kind: this.isDirectory ? 'directory' : this.isFile ? 'file' : 'generic', id: this.id, name: this.referenceText, range: this.range, value: this.data, fullName: this.fullName, icon: this.icon, _meta: this._meta };
+		return {
+			kind: this.isDirectory ? 'directory' : this.isFile ? 'file' : 'generic',
+			id: this.id,
+			name: this.referenceText,
+			range: this.range,
+			value: this.data,
+			fullName: this.fullName,
+			icon: this.icon,
+			_meta: this._meta
+		};
 	}
 }
 
@@ -257,18 +343,14 @@ export function reviveParsedChatRequest(serialized: IParsedChatRequest): IParsed
 		text: serialized.text,
 		parts: serialized.parts.map(part => {
 			if (part.kind === ChatRequestTextPart.Kind) {
-				return new ChatRequestTextPart(
-					new OffsetRange(part.range.start, part.range.endExclusive),
-					part.editorRange,
-					part.text
-				);
+				return new ChatRequestTextPart(new OffsetRange(part.range.start, part.range.endExclusive), part.editorRange, part.text);
 			} else if (part.kind === ChatRequestVariablePart.Kind) {
 				return new ChatRequestVariablePart(
 					new OffsetRange(part.range.start, part.range.endExclusive),
 					part.editorRange,
 					(part as ChatRequestVariablePart).variableName,
 					(part as ChatRequestVariablePart).variableArg,
-					(part as ChatRequestVariablePart).variableId || '',
+					(part as ChatRequestVariablePart).variableId || ''
 				);
 			} else if (part.kind === ChatRequestToolPart.Kind) {
 				return new ChatRequestToolPart(
@@ -277,7 +359,7 @@ export function reviveParsedChatRequest(serialized: IParsedChatRequest): IParsed
 					(part as ChatRequestToolPart).toolName,
 					(part as ChatRequestToolPart).toolId,
 					(part as ChatRequestToolPart).displayName,
-					(part as ChatRequestToolPart).icon,
+					(part as ChatRequestToolPart).icon
 				);
 			} else if (part.kind === ChatRequestToolSetPart.Kind) {
 				return new ChatRequestToolSetPart(
@@ -286,17 +368,13 @@ export function reviveParsedChatRequest(serialized: IParsedChatRequest): IParsed
 					(part as ChatRequestToolSetPart).id,
 					(part as ChatRequestToolSetPart).name,
 					(part as ChatRequestToolSetPart).icon,
-					(part as ChatRequestToolSetPart).tools ?? [],
+					(part as ChatRequestToolSetPart).tools ?? []
 				);
 			} else if (part.kind === ChatRequestAgentPart.Kind) {
 				let agent = (part as ChatRequestAgentPart).agent;
 				agent = reviveSerializedAgent(agent);
 
-				return new ChatRequestAgentPart(
-					new OffsetRange(part.range.start, part.range.endExclusive),
-					part.editorRange,
-					agent
-				);
+				return new ChatRequestAgentPart(new OffsetRange(part.range.start, part.range.endExclusive), part.editorRange, agent);
 			} else if (part.kind === ChatRequestAgentSubcommandPart.Kind) {
 				return new ChatRequestAgentSubcommandPart(
 					new OffsetRange(part.range.start, part.range.endExclusive),
@@ -339,13 +417,22 @@ export function reviveParsedChatRequest(serialized: IParsedChatRequest): IParsed
 	};
 }
 
-export function extractAgentAndCommand(parsed: IParsedChatRequest): { agentPart: ChatRequestAgentPart | undefined; commandPart: ChatRequestAgentSubcommandPart | undefined } {
+export function extractAgentAndCommand(parsed: IParsedChatRequest): {
+	agentPart: ChatRequestAgentPart | undefined;
+	commandPart: ChatRequestAgentSubcommandPart | undefined;
+} {
 	const agentPart = parsed.parts.find((r): r is ChatRequestAgentPart => r instanceof ChatRequestAgentPart);
 	const commandPart = parsed.parts.find((r): r is ChatRequestAgentSubcommandPart => r instanceof ChatRequestAgentSubcommandPart);
 	return { agentPart, commandPart };
 }
 
-export function formatChatQuestion(chatAgentService: IChatAgentService, location: ChatAgentLocation, prompt: string, participant: string | null = null, command: string | null = null): string | undefined {
+export function formatChatQuestion(
+	chatAgentService: IChatAgentService,
+	location: ChatAgentLocation,
+	prompt: string,
+	participant: string | null = null,
+	command: string | null = null
+): string | undefined {
 	let question = '';
 	if (participant && participant !== chatAgentService.getDefaultAgent(location)?.id) {
 		const agent = chatAgentService.getAgent(participant);

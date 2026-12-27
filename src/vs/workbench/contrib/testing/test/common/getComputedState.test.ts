@@ -22,13 +22,13 @@ suite('Testing computed state and duration', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 	let childVisits: number;
 	const accessor: IComputedStateAndDurationAccessor<TestNode> = {
-		getCache: node => node.computedStateCache ??= new ComputedStateCache(),
+		getCache: node => (node.computedStateCache ??= new ComputedStateCache()),
 		getOwnState: node => node.ownState,
 		getCurrentComputedState: node => node.state,
-		setComputedState: (node, state) => node.state = state,
+		setComputedState: (node, state) => (node.state = state),
 		getOwnDuration: node => node.ownDuration,
 		getCurrentComputedDuration: node => node.duration,
-		setComputedDuration: (node, duration) => node.duration = duration,
+		setComputedDuration: (node, duration) => (node.duration = duration),
 		*getChildren(node) {
 			for (const child of node.children) {
 				childVisits++;
@@ -39,7 +39,7 @@ suite('Testing computed state and duration', () => {
 			for (let parent = node.parent; parent; parent = parent.parent) {
 				yield parent;
 			}
-		},
+		}
 	};
 
 	const createNode = (parent?: TestNode): TestNode => {
@@ -53,7 +53,7 @@ suite('Testing computed state and duration', () => {
 		return refreshComputedState(accessor, node);
 	};
 
-	setup(() => childVisits = 0);
+	setup(() => (childVisits = 0));
 
 	test('sequential test states do not rescan a large suite', () => {
 		const suite = createNode();

@@ -8,7 +8,15 @@ import { ModelDecorationOptions } from '../../../../../../editor/common/model/te
 import { FindDecorations } from '../../../../../../editor/contrib/find/browser/findDecorations.js';
 import { Range } from '../../../../../../editor/common/core/range.js';
 import { overviewRulerSelectionHighlightForeground, overviewRulerFindMatchForeground } from '../../../../../../platform/theme/common/colorRegistry.js';
-import { CellFindMatchWithIndex, ICellModelDecorations, ICellModelDeltaDecorations, ICellViewModel, INotebookDeltaDecoration, INotebookEditor, NotebookOverviewRulerLane, } from '../../notebookBrowser.js';
+import {
+	CellFindMatchWithIndex,
+	ICellModelDecorations,
+	ICellModelDeltaDecorations,
+	ICellViewModel,
+	INotebookDeltaDecoration,
+	INotebookEditor,
+	NotebookOverviewRulerLane
+} from '../../notebookBrowser.js';
 
 export class FindMatchDecorationModel extends Disposable {
 	private _allMatchesDecorations: ICellModelDecorations[] = [];
@@ -18,7 +26,7 @@ export class FindMatchDecorationModel extends Disposable {
 
 	constructor(
 		private readonly _notebookEditor: INotebookEditor,
-		private readonly ownerID: string,
+		private readonly ownerID: string
 	) {
 		super();
 	}
@@ -32,9 +40,7 @@ export class FindMatchDecorationModel extends Disposable {
 		this.setAllFindMatchesDecorations([]);
 	}
 
-
 	public async highlightCurrentFindMatchDecorationInCell(cell: ICellViewModel, cellRange: Range): Promise<number | null> {
-
 		this.clearCurrentFindMatchDecoration();
 
 		// match is an editor FindMatch, we update find match decoration in the editor
@@ -42,9 +48,7 @@ export class FindMatchDecorationModel extends Disposable {
 		this._notebookEditor.changeModelDecorations(accessor => {
 			const findMatchesOptions: ModelDecorationOptions = FindDecorations._CURRENT_FIND_MATCH_DECORATION;
 
-			const decorations: IModelDeltaDecoration[] = [
-				{ range: cellRange, options: findMatchesOptions }
-			];
+			const decorations: IModelDeltaDecoration[] = [{ range: cellRange, options: findMatchesOptions }];
 			const deltaDecoration: ICellModelDeltaDecorations = {
 				ownerId: cell.handle,
 				decorations: decorations
@@ -52,43 +56,48 @@ export class FindMatchDecorationModel extends Disposable {
 
 			this._currentMatchDecorations = {
 				kind: 'input',
-				decorations: accessor.deltaDecorations(this._currentMatchDecorations?.kind === 'input' ? this._currentMatchDecorations.decorations : [], [deltaDecoration])
+				decorations: accessor.deltaDecorations(this._currentMatchDecorations?.kind === 'input' ? this._currentMatchDecorations.decorations : [], [
+					deltaDecoration
+				])
 			};
 		});
 
-		this._currentMatchCellDecorations = this._notebookEditor.deltaCellDecorations(this._currentMatchCellDecorations, [{
-			handle: cell.handle,
-			options: {
-				overviewRuler: {
-					color: overviewRulerSelectionHighlightForeground,
-					modelRanges: [cellRange],
-					includeOutput: false,
-					position: NotebookOverviewRulerLane.Center
+		this._currentMatchCellDecorations = this._notebookEditor.deltaCellDecorations(this._currentMatchCellDecorations, [
+			{
+				handle: cell.handle,
+				options: {
+					overviewRuler: {
+						color: overviewRulerSelectionHighlightForeground,
+						modelRanges: [cellRange],
+						includeOutput: false,
+						position: NotebookOverviewRulerLane.Center
+					}
 				}
 			}
-		}]);
+		]);
 
 		return null;
 	}
 
 	public async highlightCurrentFindMatchDecorationInWebview(cell: ICellViewModel, index: number): Promise<number | null> {
-
 		this.clearCurrentFindMatchDecoration();
 
 		const offset = await this._notebookEditor.findHighlightCurrent(index, this.ownerID);
 		this._currentMatchDecorations = { kind: 'output', index: index };
 
-		this._currentMatchCellDecorations = this._notebookEditor.deltaCellDecorations(this._currentMatchCellDecorations, [{
-			handle: cell.handle,
-			options: {
-				overviewRuler: {
-					color: overviewRulerSelectionHighlightForeground,
-					modelRanges: [],
-					includeOutput: true,
-					position: NotebookOverviewRulerLane.Center
+		this._currentMatchCellDecorations = this._notebookEditor.deltaCellDecorations(this._currentMatchCellDecorations, [
+			{
+				handle: cell.handle,
+				options: {
+					overviewRuler: {
+						color: overviewRulerSelectionHighlightForeground,
+						modelRanges: [],
+						includeOutput: true,
+						position: NotebookOverviewRulerLane.Center
+					}
 				}
-			}
-		} satisfies INotebookDeltaDecoration]);
+			} satisfies INotebookDeltaDecoration
+		]);
 
 		return offset;
 	}
@@ -107,8 +116,7 @@ export class FindMatchDecorationModel extends Disposable {
 	}
 
 	public setAllFindMatchesDecorations(cellFindMatches: CellFindMatchWithIndex[]) {
-		this._notebookEditor.changeModelDecorations((accessor) => {
-
+		this._notebookEditor.changeModelDecorations(accessor => {
 			const findMatchesOptions: ModelDecorationOptions = FindDecorations._FIND_MATCH_DECORATION;
 
 			const deltaDecorations: ICellModelDeltaDecorations[] = cellFindMatches.map(cellFindMatch => {
@@ -127,20 +135,23 @@ export class FindMatchDecorationModel extends Disposable {
 			this._allMatchesDecorations = accessor.deltaDecorations(this._allMatchesDecorations, deltaDecorations);
 		});
 
-		this._allMatchesCellDecorations = this._notebookEditor.deltaCellDecorations(this._allMatchesCellDecorations, cellFindMatches.map(cellFindMatch => {
-			return {
-				ownerId: cellFindMatch.cell.handle,
-				handle: cellFindMatch.cell.handle,
-				options: {
-					overviewRuler: {
-						color: overviewRulerFindMatchForeground,
-						modelRanges: cellFindMatch.contentMatches.map(match => match.range),
-						includeOutput: cellFindMatch.webviewMatches.length > 0,
-						position: NotebookOverviewRulerLane.Center
+		this._allMatchesCellDecorations = this._notebookEditor.deltaCellDecorations(
+			this._allMatchesCellDecorations,
+			cellFindMatches.map(cellFindMatch => {
+				return {
+					ownerId: cellFindMatch.cell.handle,
+					handle: cellFindMatch.cell.handle,
+					options: {
+						overviewRuler: {
+							color: overviewRulerFindMatchForeground,
+							modelRanges: cellFindMatch.contentMatches.map(match => match.range),
+							includeOutput: cellFindMatch.webviewMatches.length > 0,
+							position: NotebookOverviewRulerLane.Center
+						}
 					}
-				}
-			};
-		}));
+				};
+			})
+		);
 	}
 
 	stopWebviewFind() {
@@ -151,5 +162,4 @@ export class FindMatchDecorationModel extends Disposable {
 		this.clearDecorations();
 		super.dispose();
 	}
-
 }

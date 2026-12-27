@@ -116,4 +116,3 @@ export function findHookCommandSelection(content: string, hookType: string, inde
 		endColumn: end.column
 	};
 }
-

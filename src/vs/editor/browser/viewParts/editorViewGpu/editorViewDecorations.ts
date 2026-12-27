@@ -124,7 +124,7 @@ export function parseContentStrings(content: string): string | undefined {
 			// Alternative text for assistive technology follows.
 			break;
 		}
-		if (quote !== '"' && quote !== '\'') {
+		if (quote !== '"' && quote !== `'`) {
 			return undefined;
 		}
 		i++;
@@ -160,7 +160,6 @@ export function parseContentStrings(content: string): string | undefined {
  * narrow typed paint vocabulary supported by `@vscode/editor-view`.
  */
 export class EditorViewDecorationResolver {
-
 	/** Resolved paint by class name, without and with focus (see {@link setFocused}). */
 	private readonly _caches = [new Map<string, IResolvedDecorationPaint | null>(), new Map<string, IResolvedDecorationPaint | null>()];
 	/** A class keeps its style id when focus changes, so its paint order and merging stay the same. */
@@ -361,7 +360,7 @@ export class EditorViewDecorationResolver {
 				marginRight: Number.parseFloat(style.marginRight) || 0,
 				collapsesWhiteSpace: whiteSpaceCollapse
 					? whiteSpaceCollapse === 'collapse' || whiteSpaceCollapse === 'preserve-breaks'
-					: style.whiteSpace === 'normal' || style.whiteSpace === 'nowrap' || style.whiteSpace === 'pre-line',
+					: style.whiteSpace === 'normal' || style.whiteSpace === 'nowrap' || style.whiteSpace === 'pre-line'
 			};
 		} finally {
 			this._labelContainer.remove();
@@ -372,29 +371,35 @@ export class EditorViewDecorationResolver {
 	/** Paint or geometry of the span holding before/after content that a label can't reproduce. */
 	private _spanMovesContent(span: CSSStyleDeclaration): boolean {
 		const sides = ['top', 'right', 'bottom', 'left'];
-		return span.display !== 'inline'
-			|| span.position !== 'static'
-			|| this._visibleColor(span.backgroundColor) !== undefined
-			|| span.backgroundImage !== 'none'
-			|| this._hasVisibleBorder(span)
-			|| this._hasVisibleOutline(span)
-			|| span.transform !== 'none'
-			|| sides.some(side => Number.parseFloat(span.getPropertyValue(`padding-${side}`)) !== 0
-				|| (Number.parseFloat(span.getPropertyValue(`margin-${side}`)) || 0) !== 0);
+		return (
+			span.display !== 'inline' ||
+			span.position !== 'static' ||
+			this._visibleColor(span.backgroundColor) !== undefined ||
+			span.backgroundImage !== 'none' ||
+			this._hasVisibleBorder(span) ||
+			this._hasVisibleOutline(span) ||
+			span.transform !== 'none' ||
+			sides.some(
+				side =>
+					Number.parseFloat(span.getPropertyValue(`padding-${side}`)) !== 0 || (Number.parseFloat(span.getPropertyValue(`margin-${side}`)) || 0) !== 0
+			)
+		);
 	}
 
 	/** Pseudo-element paint the renderer can't draw as a label. */
 	private _hasUnsupportedLabelPaint(style: CSSStyleDeclaration, baseline: CSSStyleDeclaration): boolean {
-		if (style.position !== 'static'
-			|| style.float !== 'none'
-			|| this._visibleColor(style.backgroundColor) !== undefined
-			|| style.backgroundImage !== 'none'
-			|| style.boxShadow !== 'none'
-			|| style.textShadow !== 'none'
-			|| style.textDecorationLine !== 'none'
-			|| this._hasVisibleBorder(style)
-			|| this._hasVisibleOutline(style)
-			|| ['top', 'right', 'bottom', 'left'].some(side => Number.parseFloat(style.getPropertyValue(`padding-${side}`)) !== 0)) {
+		if (
+			style.position !== 'static' ||
+			style.float !== 'none' ||
+			this._visibleColor(style.backgroundColor) !== undefined ||
+			style.backgroundImage !== 'none' ||
+			style.boxShadow !== 'none' ||
+			style.textShadow !== 'none' ||
+			style.textDecorationLine !== 'none' ||
+			this._hasVisibleBorder(style) ||
+			this._hasVisibleOutline(style) ||
+			['top', 'right', 'bottom', 'left'].some(side => Number.parseFloat(style.getPropertyValue(`padding-${side}`)) !== 0)
+		) {
 			return true;
 		}
 		return [
@@ -410,7 +415,7 @@ export class EditorViewDecorationResolver {
 			'vertical-align',
 			'transform',
 			'filter',
-			'mix-blend-mode',
+			'mix-blend-mode'
 		].some(property => style.getPropertyValue(property) !== baseline.getPropertyValue(property));
 	}
 
@@ -564,7 +569,17 @@ export class EditorViewDecorationResolver {
 			const fontSize = ownFont && style.fontSize !== baseline.fontSize && size > 0 ? size : undefined;
 			// Last: it reads the probe's style without a box.
 			const block = this._inlineBoxes && this._inlineBlocks && style.display === 'inline-block' ? this._readInlineBlock(window, box) : undefined;
-			if (foreground === undefined && !(opacity < 1) && !italic && !bold && !lines && !box && fontFamily === undefined && fontSize === undefined && !block) {
+			if (
+				foreground === undefined &&
+				!(opacity < 1) &&
+				!italic &&
+				!bold &&
+				!lines &&
+				!box &&
+				fontFamily === undefined &&
+				fontSize === undefined &&
+				!block
+			) {
 				return undefined;
 			}
 			return {
@@ -577,7 +592,7 @@ export class EditorViewDecorationResolver {
 				...(box ? { box } : {}),
 				...(fontFamily !== undefined ? { fontFamily } : {}),
 				...(fontSize !== undefined ? { fontSize } : {}),
-				...(block ? { block } : {}),
+				...(block ? { block } : {})
 			};
 		} finally {
 			this._inlineContainer.remove();
@@ -604,12 +619,18 @@ export class EditorViewDecorationResolver {
 			// The computed width of a side with no border style is 0.
 			const borderWidths = sides.map(side => length(`border-${side}-width`)) as [number, number, number, number];
 			// An inline-block's `auto` margins are 0.
-			const [marginLeft, marginRight] = ['margin-left', 'margin-right'].map(property => style.getPropertyValue(property) === 'auto' ? 0 : length(property));
+			const [marginLeft, marginRight] = ['margin-left', 'margin-right'].map(property =>
+				style.getPropertyValue(property) === 'auto' ? 0 : length(property)
+			);
 			const width = length('width');
 			const height = length('height');
 			const lineHeight = length('line-height');
-			if (style.verticalAlign !== 'baseline'
-				|| ![paddingTop, paddingRight, paddingBottom, paddingLeft, ...borderWidths, marginLeft, marginRight, width, height, lineHeight].every(Number.isFinite)) {
+			if (
+				style.verticalAlign !== 'baseline' ||
+				![paddingTop, paddingRight, paddingBottom, paddingLeft, ...borderWidths, marginLeft, marginRight, width, height, lineHeight].every(
+					Number.isFinite
+				)
+			) {
 				return undefined;
 			}
 			const borderBox = style.boxSizing === 'border-box';
@@ -628,9 +649,9 @@ export class EditorViewDecorationResolver {
 					...(borderWidths.some(borderWidth => borderWidth > 0) ? { borderWidths } : {}),
 					...(paint?.borderColor !== undefined ? { borderColor: paint.borderColor } : {}),
 					height: borderBox ? Math.max(height, verticalInsets) : height + verticalInsets,
-					lineHeight,
+					lineHeight
 				},
-				...(marginLeft > 0 || marginRight > 0 ? { margins: [Math.max(0, marginLeft), Math.max(0, marginRight)] as const } : {}),
+				...(marginLeft > 0 || marginRight > 0 ? { margins: [Math.max(0, marginLeft), Math.max(0, marginRight)] as const } : {})
 			};
 		} finally {
 			this._inlineProbe.style.display = '';
@@ -689,11 +710,12 @@ export class EditorViewDecorationResolver {
 		const underline = kinds.includes('underline');
 		const strikethrough = kinds.includes('line-through');
 		const dotted = style.textDecorationStyle === 'dotted';
-		if (kinds.some(kind => kind !== 'underline' && kind !== 'line-through')
-			|| (style.textDecorationStyle !== 'solid' && !dotted)
-			|| style.getPropertyValue('text-decoration-thickness') !== 'auto'
-			|| (underline && (style.getPropertyValue('text-underline-position') !== 'under'
-				|| style.getPropertyValue('text-underline-offset') !== 'auto'))) {
+		if (
+			kinds.some(kind => kind !== 'underline' && kind !== 'line-through') ||
+			(style.textDecorationStyle !== 'solid' && !dotted) ||
+			style.getPropertyValue('text-decoration-thickness') !== 'auto' ||
+			(underline && (style.getPropertyValue('text-underline-position') !== 'under' || style.getPropertyValue('text-underline-offset') !== 'auto'))
+		) {
 			return null;
 		}
 		const lineStyle = dotted ? { style: 'dotted' as const } : {};
@@ -702,9 +724,7 @@ export class EditorViewDecorationResolver {
 			return { underline, strikethrough, ...lineStyle };
 		}
 		const color = this._visibleColor(style.textDecorationColor);
-		return color
-			? { underline, strikethrough, color: this._packColor(color), ...lineStyle }
-			: { underline: false, strikethrough: false };
+		return color ? { underline, strikethrough, color: this._packColor(color), ...lineStyle } : { underline: false, strikethrough: false };
 	}
 
 	/**
@@ -719,20 +739,20 @@ export class EditorViewDecorationResolver {
 			const value = style.getPropertyValue(property);
 			return value.endsWith('px') ? Math.max(0, Number.parseFloat(value) || 0) : 0;
 		};
-		const fade = (color: Color | undefined) => opacity > 0 && color
-			? this._packColor(new Color(new RGBA(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a * opacity)))
-			: undefined;
+		const fade = (color: Color | undefined) =>
+			opacity > 0 && color ? this._packColor(new Color(new RGBA(color.rgba.r, color.rgba.g, color.rgba.b, color.rgba.a * opacity))) : undefined;
 		const background = fade(this._visibleColor(style.backgroundColor));
 		const sides = ['top', 'right', 'bottom', 'left'];
 		// The computed width of a side with no border style is 0.
 		const borderWidths = sides.map(side => length(`border-${side}-width`)) as [number, number, number, number];
 		const bordered = sides.filter((_, index) => borderWidths[index] > 0);
 		const borderColors = bordered.map(side => style.getPropertyValue(`border-${side}-color`));
-		const borderColor = bordered.length > 0
-			&& bordered.every(side => style.getPropertyValue(`border-${side}-style`) === 'solid')
-			&& borderColors.every(color => color === borderColors[0])
-			? fade(this._visibleColor(borderColors[0]))
-			: undefined;
+		const borderColor =
+			bordered.length > 0 &&
+			bordered.every(side => style.getPropertyValue(`border-${side}-style`) === 'solid') &&
+			borderColors.every(color => color === borderColors[0])
+				? fade(this._visibleColor(borderColors[0]))
+				: undefined;
 		const paddingLeft = length('padding-left');
 		const paddingRight = length('padding-right');
 		const middle = style.verticalAlign === 'middle';
@@ -749,11 +769,11 @@ export class EditorViewDecorationResolver {
 				length('border-top-left-radius'),
 				length('border-top-right-radius'),
 				length('border-bottom-right-radius'),
-				length('border-bottom-left-radius'),
+				length('border-bottom-left-radius')
 			],
 			...(middle ? { verticalAlign: 'middle' } : {}),
 			...(bordered.length > 0 ? { borderWidths } : {}),
-			...(borderColor !== undefined ? { borderColor } : {}),
+			...(borderColor !== undefined ? { borderColor } : {})
 		};
 	}
 
@@ -793,12 +813,12 @@ export class EditorViewDecorationResolver {
 			// This is the classic DOM renderer's existing geometry exception:
 			// `linesVisibleRangesForRange(range, className === 'findMatch')`.
 			includeNewLines: className === 'findMatch',
-			showIfCollapsed: decoration.options.showIfCollapsed,
+			showIfCollapsed: decoration.options.showIfCollapsed
 		};
 		return paint.kinds.map((kind, index) => ({
 			id: firstId + index,
 			...range,
-			kind: this._drawableKind(kind, strokeStyles),
+			kind: this._drawableKind(kind, strokeStyles)
 		}));
 	}
 
@@ -849,8 +869,7 @@ export class EditorViewDecorationResolver {
 			const before = window.getComputedStyle(this._probe, '::before');
 			const after = window.getComputedStyle(this._probe, '::after');
 
-			if (this._hasUnsupportedPaint(style, baseline)
-				|| this._pseudoElementPaints(after)) {
+			if (this._hasUnsupportedPaint(style, baseline) || this._pseudoElementPaints(after)) {
 				return undefined;
 			}
 			const boxFill = this._readBoxFill(style, before, window.getComputedStyle(this._baseline, '::before'));
@@ -877,7 +896,7 @@ export class EditorViewDecorationResolver {
 					color: this._packColor(waveColor),
 					style: 'wavy',
 					width: 3,
-					inside: true,
+					inside: true
 				});
 			}
 			const stroke = this._readBorderPaint(style);
@@ -914,28 +933,28 @@ export class EditorViewDecorationResolver {
 			'clip-path',
 			'mask-image',
 			'border-radius',
-			'text-decoration-line',
+			'text-decoration-line'
 		];
-		if (properties.some(property =>
-			style.getPropertyValue(property) !== baseline.getPropertyValue(property)
-		)) {
+		if (properties.some(property => style.getPropertyValue(property) !== baseline.getPropertyValue(property))) {
 			return true;
 		}
-		const paddingChanged = ['top', 'right', 'bottom', 'left'].some(side =>
-			style.getPropertyValue(`padding-${side}`) !== baseline.getPropertyValue(`padding-${side}`)
+		const paddingChanged = ['top', 'right', 'bottom', 'left'].some(
+			side => style.getPropertyValue(`padding-${side}`) !== baseline.getPropertyValue(`padding-${side}`)
 		);
 		return paddingChanged && style.boxSizing !== 'border-box';
 	}
 
 	private _pseudoElementPaints(style: CSSStyleDeclaration): boolean {
 		const content = style.content;
-		const hasText = content !== 'none' && content !== 'normal' && content !== '""' && content !== '\'\'';
-		return hasText
-			|| this._visibleColor(style.backgroundColor) !== undefined
-			|| style.backgroundImage !== 'none'
-			|| style.boxShadow !== 'none'
-			|| this._hasVisibleBorder(style)
-			|| this._hasVisibleOutline(style);
+		const hasText = content !== 'none' && content !== 'normal' && content !== '""' && content !== `''`;
+		return (
+			hasText ||
+			this._visibleColor(style.backgroundColor) !== undefined ||
+			style.backgroundImage !== 'none' ||
+			style.boxShadow !== 'none' ||
+			this._hasVisibleBorder(style) ||
+			this._hasVisibleOutline(style)
+		);
 	}
 
 	/**
@@ -960,22 +979,24 @@ export class EditorViewDecorationResolver {
 			'border-radius',
 			'background-clip',
 			...sides.map(side => `padding-${side}`),
-			...sides.map(side => `margin-${side}`),
+			...sides.map(side => `margin-${side}`)
 		];
 		// Its resolved size is the decoration's, so it covers the line box: a
 		// border or padding inside a `border-box` decoration shrinks it.
-		if (!fill
-			|| (before.content !== '""' && before.content !== '\'\'')
-			|| before.display !== 'block'
-			|| before.position !== 'static'
-			|| before.float !== 'none'
-			|| before.width !== style.width
-			|| before.height !== style.height
-			|| before.backgroundImage !== 'none'
-			|| before.boxShadow !== 'none'
-			|| this._hasVisibleBorder(before)
-			|| this._hasVisibleOutline(before)
-			|| unchanged.some(property => before.getPropertyValue(property) !== baselineBefore.getPropertyValue(property))) {
+		if (
+			!fill ||
+			(before.content !== '""' && before.content !== `''`) ||
+			before.display !== 'block' ||
+			before.position !== 'static' ||
+			before.float !== 'none' ||
+			before.width !== style.width ||
+			before.height !== style.height ||
+			before.backgroundImage !== 'none' ||
+			before.boxShadow !== 'none' ||
+			this._hasVisibleBorder(before) ||
+			this._hasVisibleOutline(before) ||
+			unchanged.some(property => before.getPropertyValue(property) !== baselineBefore.getPropertyValue(property))
+		) {
 			return null;
 		}
 		return fill;
@@ -1005,23 +1026,26 @@ export class EditorViewDecorationResolver {
 				color: this._packColor(bottom.color),
 				style: bottom.style,
 				width: bottom.width,
-				inside: style.boxSizing === 'border-box',
+				inside: style.boxSizing === 'border-box'
 			};
 		}
 
 		const first = sides[0];
-		if (visibleCount !== 4 || !first || style.boxSizing !== 'border-box' || first.style === 'dashed' || first.style === 'double'
-			|| sides.some(side => !side
-				|| side.width !== first.width
-				|| side.style !== first.style
-				|| !side.color.equals(first.color))) {
+		if (
+			visibleCount !== 4 ||
+			!first ||
+			style.boxSizing !== 'border-box' ||
+			first.style === 'dashed' ||
+			first.style === 'double' ||
+			sides.some(side => !side || side.width !== first.width || side.style !== first.style || !side.color.equals(first.color))
+		) {
 			return null;
 		}
 		return {
 			kind: 'border',
 			color: this._packColor(first.color),
 			style: first.style,
-			width: first.width,
+			width: first.width
 		};
 	}
 
@@ -1032,23 +1056,21 @@ export class EditorViewDecorationResolver {
 		}
 		const width = Number.parseFloat(style.getPropertyValue(`border-${side}-width`));
 		const color = this._visibleColor(style.getPropertyValue(`border-${side}-color`));
-		return Number.isFinite(width) && width > 0 && color
-			? { color, width, style: borderStyle }
-			: undefined;
+		return Number.isFinite(width) && width > 0 && color ? { color, width, style: borderStyle } : undefined;
 	}
 
 	private _hasVisibleOutline(style: CSSStyleDeclaration): boolean {
 		const width = Number.parseFloat(style.outlineWidth);
-		return style.outlineStyle !== 'none'
-			&& width > 0
-			&& this._visibleColor(style.outlineColor) !== undefined;
+		return style.outlineStyle !== 'none' && width > 0 && this._visibleColor(style.outlineColor) !== undefined;
 	}
 
 	private _readWaveColor(style: CSSStyleDeclaration): Color | undefined {
-		if (style.backgroundRepeat !== 'repeat-x'
-			|| style.backgroundPositionX !== '0%'
-			|| style.backgroundPositionY !== '100%'
-			|| style.backgroundSize !== 'auto') {
+		if (
+			style.backgroundRepeat !== 'repeat-x' ||
+			style.backgroundPositionX !== '0%' ||
+			style.backgroundPositionY !== '100%' ||
+			style.backgroundSize !== 'auto'
+		) {
 			return undefined;
 		}
 
@@ -1070,21 +1092,19 @@ export class EditorViewDecorationResolver {
 
 		const svgTag = svgText.match(/<svg\b(?<attributes>[^>]*)>/)?.groups?.attributes;
 		const groupTag = svgText.match(/<g\b(?<attributes>[^>]*)>/)?.groups?.attributes;
-		if (!svgTag
-			|| this._readAttribute(svgTag, 'viewBox') !== '0 0 6 3'
-			|| this._readAttribute(svgTag, 'width') !== '6'
-			|| this._readAttribute(svgTag, 'height') !== '3') {
+		if (
+			!svgTag ||
+			this._readAttribute(svgTag, 'viewBox') !== '0 0 6 3' ||
+			this._readAttribute(svgTag, 'width') !== '6' ||
+			this._readAttribute(svgTag, 'height') !== '3'
+		) {
 			return undefined;
 		}
 
 		const points = Array.from(svgText.matchAll(/<polygon\b[^>]*\bpoints=(?<quote>["'])(?<points>.*?)\k<quote>[^>]*\/?>/g))
 			.map(match => match.groups?.points)
 			.sort();
-		const expected = [
-			'0,2 1,3 2.4,3 0,0.6',
-			'4,0 6,2 6,0.6 5.4,0',
-			'5.5,0 2.5,3 1.1,3 4.1,0',
-		].sort();
+		const expected = ['0,2 1,3 2.4,3 0,0.6', '4,0 6,2 6,0.6 5.4,0', '5.5,0 2.5,3 1.1,3 4.1,0'].sort();
 		if (points.length !== expected.length || points.some((point, index) => point !== expected[index])) {
 			return undefined;
 		}

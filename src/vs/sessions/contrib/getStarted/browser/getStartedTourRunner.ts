@@ -62,7 +62,6 @@ interface ISessionWithChanges {
 
 /** Runs the Show Me tours of the Get Started checklist, adapted to the user's sessions and projects. */
 export class GetStartedTourRunner extends Disposable {
-
 	/** Resources that the current tour keeps, like a revealed row in the sessions list. Disposing it ends the tour. */
 	private readonly _runStore = this._register(new MutableDisposable<DisposableStore>());
 	private _current: IGetStartedTourRun | undefined;
@@ -80,7 +79,7 @@ export class GetStartedTourRunner extends Disposable {
 		@IWorkbenchLayoutService private readonly _layoutService: IWorkbenchLayoutService,
 		@ICustomViewService private readonly _customViewService: ICustomViewService,
 		@ISessionsRecentWorkspacesService private readonly _recentWorkspacesService: ISessionsRecentWorkspacesService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 	}
@@ -97,11 +96,13 @@ export class GetStartedTourRunner extends Disposable {
 		this._runStore.value = store;
 		const cancellation = new CancellationTokenSource();
 		store.add(toDisposable(() => cancellation.dispose(true)));
-		store.add(registerOnboardingTargetProvider(GetStartedTourTarget.ChangesEditor, () => {
-			const pane = this._editorService.activeEditorPane;
-			const element = pane instanceof EditorPane && this._isChangesEditorShowing() ? pane.getContainer() : undefined;
-			return element ? { element } : undefined;
-		}));
+		store.add(
+			registerOnboardingTargetProvider(GetStartedTourTarget.ChangesEditor, () => {
+				const pane = this._editorService.activeEditorPane;
+				const element = pane instanceof EditorPane && this._isChangesEditorShowing() ? pane.getContainer() : undefined;
+				return element ? { element } : undefined;
+			})
+		);
 		const id = `${SHOW_ME_SCENARIO_PREFIX}${item}`;
 		const scenario: IOnboardingScenario<ISpotlightPayload> = {
 			id,
@@ -111,8 +112,8 @@ export class GetStartedTourRunner extends Disposable {
 			trigger: { kind: 'command', commandId: id },
 			presentation: {
 				kind: SPOTLIGHT_PRESENTATION_KIND,
-				payload: { steps: [], resolveSteps: () => this._resolveSteps(item, store) },
-			},
+				payload: { steps: [], resolveSteps: () => this._resolveSteps(item, store) }
+			}
 		};
 		store.add(onboardingScenarioRegistry.register(scenario));
 		const current: IGetStartedTourRun = {
@@ -122,7 +123,7 @@ export class GetStartedTourRunner extends Disposable {
 					this._current = undefined;
 					this._runStore.clear();
 				}
-			}),
+			})
 		};
 		this._current = current;
 		return current.outcome;
@@ -139,7 +140,8 @@ export class GetStartedTourRunner extends Disposable {
 	}
 
 	private async _createContext(item: GetStartedItemId, store: DisposableStore): Promise<IGetStartedTourContext> {
-		const sessions = this._sessionsManagementService.getSessions()
+		const sessions = this._sessionsManagementService
+			.getSessions()
 			.filter(session => !session.isArchived.get() && !session.isAutomation?.get() && session.status.get() !== SessionStatus.Untitled)
 			.sort((a, b) => b.updatedAt.get().getTime() - a.updatedAt.get().getTime());
 		const sessionWithChanges = item === GetStartedItemId.KeepChanges ? this._findSessionWithChanges(sessions) : undefined;
@@ -168,14 +170,14 @@ export class GetStartedTourRunner extends Disposable {
 			showAutomations: async () => {
 				// Opens Automations the way the sidebar does, in the layout the user has, which logs the modal experiment's trigger.
 				await this._commandService.executeCommand('sessionsView.manageAutomations');
-			},
+			}
 		};
 		return {
 			onNewSessionView: !isSessionCreated(this._focusedSessionHostService.focusedHost.get().session.get()),
 			currentProject: item === GetStartedItemId.SecondProject ? await this._revealCurrentProject(sessions, store) : undefined,
 			suggestedProjects: item === GetStartedItemId.SecondProject ? await this._getSuggestedProjects(sessions) : [],
 			sessionWithChanges: sessionWithChanges && { fileCount: sessionWithChanges.fileCount },
-			navigation,
+			navigation
 		};
 	}
 
@@ -203,12 +205,20 @@ export class GetStartedTourRunner extends Disposable {
 	private async _getSuggestedProjects(sessions: readonly ISession[]): Promise<string[]> {
 		const history = this._recentWorkspacesService.historyLoadState;
 		if (history.get() === 'loading') {
-			await raceTimeout(waitForState(history, state => state !== 'loading'), RECENT_PROJECTS_TIMEOUT_MS);
+			await raceTimeout(
+				waitForState(history, state => state !== 'loading'),
+				RECENT_PROJECTS_TIMEOUT_MS
+			);
 		}
 		const extUri = this._uriIdentityService.extUri;
 		const usedWorkspaces = sessions.map(session => session.workspace.get()).filter(isDefined);
-		const candidates = this._recentWorkspacesService.getRecentWorkspaces(true, true).filter(recent =>
-			!!recent.workspace.label && !usedWorkspaces.some(used => used.label === recent.workspace.label || extUri.isEqual(used.uri, recent.workspace.uri)));
+		const candidates = this._recentWorkspacesService
+			.getRecentWorkspaces(true, true)
+			.filter(
+				recent =>
+					!!recent.workspace.label &&
+					!usedWorkspaces.some(used => used.label === recent.workspace.label || extUri.isEqual(used.uri, recent.workspace.uri))
+			);
 		const fromEditor = candidates.filter(recent => recent.source !== 'agents');
 		const fromAgentsWindow = candidates.filter(recent => recent.source === 'agents');
 		return distinct([...fromEditor, ...fromAgentsWindow].map(recent => recent.workspace.label)).slice(0, 2);

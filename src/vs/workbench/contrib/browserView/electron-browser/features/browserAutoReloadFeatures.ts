@@ -65,7 +65,7 @@ export class BrowserAutoReloadWatcher extends Disposable {
 		input: BrowserEditorInput,
 		enabled: boolean,
 		private readonly _fileService: IFileService,
-		private readonly _browserViewWorkbenchService: IBrowserViewWorkbenchService,
+		private readonly _browserViewWorkbenchService: IBrowserViewWorkbenchService
 	) {
 		super();
 		this._enabled = enabled;
@@ -86,18 +86,22 @@ export class BrowserAutoReloadWatcher extends Disposable {
 		const listeners = new DisposableStore();
 		this._modelListeners.value = listeners;
 		this._model = model;
-		listeners.add(model.onDidNavigate(() => {
-			this._hasPendingChange = false;
-			this._updateWatcher();
-		}));
-		listeners.add(model.onDidChangeVisibility(() => this._reloadPendingChange()));
-		listeners.add(model.onWillDispose(() => {
-			if (this._model === model) {
-				this._model = undefined;
+		listeners.add(
+			model.onDidNavigate(() => {
 				this._hasPendingChange = false;
-				this._watcher.clear();
-			}
-		}));
+				this._updateWatcher();
+			})
+		);
+		listeners.add(model.onDidChangeVisibility(() => this._reloadPendingChange()));
+		listeners.add(
+			model.onWillDispose(() => {
+				if (this._model === model) {
+					this._model = undefined;
+					this._hasPendingChange = false;
+					this._watcher.clear();
+				}
+			})
+		);
 		this._updateWatcher();
 	}
 
@@ -114,19 +118,25 @@ export class BrowserAutoReloadWatcher extends Disposable {
 			return;
 		}
 		// Sessions on a remote network serve `file:` URLs from the remote's file system, which the window reads by remote or agent host URI.
-		const uri = model.network ? fileUrlToRemoteUri(model.network, this._browserViewWorkbenchService.getNetworkFileSystem(model.network).scheme, fileUri) : fileUri;
+		const uri = model.network
+			? fileUrlToRemoteUri(model.network, this._browserViewWorkbenchService.getNetworkFileSystem(model.network).scheme, fileUri)
+			: fileUri;
 
 		const store = new DisposableStore();
-		const scheduler = store.add(new RunOnceScheduler(() => {
-			this._hasPendingChange = true;
-			this._reloadPendingChange();
-		}, 300));
+		const scheduler = store.add(
+			new RunOnceScheduler(() => {
+				this._hasPendingChange = true;
+				this._reloadPendingChange();
+			}, 300)
+		);
 		const watcher = store.add(this._fileService.createWatcher(uri, { recursive: false, excludes: [] }));
-		store.add(watcher.onDidChange(event => {
-			if (event.contains(uri, FileChangeType.UPDATED) || event.contains(uri, FileChangeType.ADDED)) {
-				scheduler.schedule();
-			}
-		}));
+		store.add(
+			watcher.onDidChange(event => {
+				if (event.contains(uri, FileChangeType.UPDATED) || event.contains(uri, FileChangeType.ADDED)) {
+					scheduler.schedule();
+				}
+			})
+		);
 		this._watcher.value = store;
 	}
 
@@ -152,15 +162,17 @@ export class BrowserAutoReloadService extends Disposable implements IBrowserAuto
 	constructor(
 		@IBrowserViewWorkbenchService private readonly _browserViewWorkbenchService: IBrowserViewWorkbenchService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IFileService private readonly _fileService: IFileService,
+		@IFileService private readonly _fileService: IFileService
 	) {
 		super();
 		this._register(this._browserViewWorkbenchService.onDidChangeBrowserViews(() => this._updateBrowserViews()));
-		this._register(this._configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(BrowserAutoReloadOnFileChangeSettingId)) {
-				this._updateDefault();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(BrowserAutoReloadOnFileChangeSettingId)) {
+					this._updateDefault();
+				}
+			})
+		);
 		this._updateBrowserViews();
 	}
 
@@ -222,9 +234,7 @@ export class BrowserAutoReloadService extends Disposable implements IBrowserAuto
 class BrowserAutoReloadWorkbenchContribution implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.browserAutoReload';
 
-	constructor(
-		@IBrowserAutoReloadService _browserAutoReloadService: IBrowserAutoReloadService,
-	) { }
+	constructor(@IBrowserAutoReloadService _browserAutoReloadService: IBrowserAutoReloadService) {}
 }
 
 class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
@@ -235,15 +245,17 @@ class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
 
 	constructor(
 		editor: BrowserEditor,
-		@IBrowserAutoReloadService private readonly _browserAutoReloadService: IBrowserAutoReloadService,
+		@IBrowserAutoReloadService private readonly _browserAutoReloadService: IBrowserAutoReloadService
 	) {
 		super(editor);
 
-		this._register(this._browserAutoReloadService.onDidChangeState(event => {
-			if (event.browserId === this._model?.id) {
-				this._actionViewItemsUpdateScheduler.schedule();
-			}
-		}));
+		this._register(
+			this._browserAutoReloadService.onDidChangeState(event => {
+				if (event.browserId === this._model?.id) {
+					this._actionViewItemsUpdateScheduler.schedule();
+				}
+			})
+		);
 	}
 
 	get isLiveReloadEnabled(): boolean {
@@ -261,17 +273,17 @@ class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
 
 		const primaryAction = this.isLiveReloadEnabled
 			? instantiationService.createInstance(
-				MenuItemAction,
-				{
-					...action.item,
-					icon: Codicon.sync,
-					title: localize('browser.reloadAutomaticRefreshEnabled', "Reload (Automatic Refresh Enabled)"),
-				},
-				action.alt?.item,
-				{ shouldForwardArgs: true },
-				action.hideActions,
-				action.menuKeybinding,
-			)
+					MenuItemAction,
+					{
+						...action.item,
+						icon: Codicon.sync,
+						title: localize('browser.reloadAutomaticRefreshEnabled', 'Reload (Automatic Refresh Enabled)')
+					},
+					action.alt?.item,
+					{ shouldForwardArgs: true },
+					action.hideActions,
+					action.menuKeybinding
+				)
 			: action;
 
 		return instantiationService.createInstance(
@@ -279,8 +291,8 @@ class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
 			primaryAction,
 			toAction({
 				id: 'workbench.browser.reloadMenu',
-				label: localize('browser.reloadMenu', "More Reload Actions"),
-				run: () => { },
+				label: localize('browser.reloadMenu', 'More Reload Actions'),
+				run: () => {}
 			}),
 			this._getLiveReloadMenuActions(),
 			'',
@@ -291,9 +303,11 @@ class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		this._model = model;
 		this._onDidChangeActionViewItems.fire();
-		store.add(model.onDidNavigate(() => {
-			this._onDidChangeActionViewItems.fire();
-		}));
+		store.add(
+			model.onDidNavigate(() => {
+				this._onDidChangeActionViewItems.fire();
+			})
+		);
 	}
 
 	override onModelDetached(): void {
@@ -305,17 +319,21 @@ class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
 		const contribution = this;
 		const toggleAction: IAction = {
 			id: 'workbench.browser.toggleAutoReload',
-			label: localize('browser.refreshAutomatically', "Refresh Automatically"),
+			label: localize('browser.refreshAutomatically', 'Refresh Automatically'),
 			tooltip: '',
 			class: undefined,
-			get enabled() { return contribution.isFile; },
-			get checked() { return contribution.isLiveReloadEnabled; },
+			get enabled() {
+				return contribution.isFile;
+			},
+			get checked() {
+				return contribution.isLiveReloadEnabled;
+			},
 			run: () => {
 				const model = this._model;
 				if (model) {
 					this._browserAutoReloadService.setEnabled(model.id, !this.isLiveReloadEnabled);
 				}
-			},
+			}
 		};
 
 		return [toggleAction];
@@ -335,7 +353,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			markdownDescription: localize(
 				{ comment: ['This is the description for a setting.'], key: 'browser.autoReloadOnFileChange' },
 				'Controls whether the Integrated Browser automatically reloads by default when displaying local `file://` resources that change on disk.'
-			),
+			)
 		}
 	}
 });

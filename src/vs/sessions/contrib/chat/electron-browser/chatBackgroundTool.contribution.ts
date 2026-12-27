@@ -22,7 +22,6 @@ import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../wor
  * need a local folder that the window may load images of every supported format from.
  */
 export class SetChatBackgroundToolContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.setChatBackgroundTool';
 
 	constructor(
@@ -30,7 +29,7 @@ export class SetChatBackgroundToolContribution extends Disposable implements IWo
 		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
 		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 		// The window loads any file below the default profile's global storage. One folder per profile keeps
@@ -39,11 +38,13 @@ export class SetChatBackgroundToolContribution extends Disposable implements IWo
 		const importRoot = joinPath(userDataProfilesService.defaultProfile.globalStorageHome.with({ scheme: Schemas.file }), 'agentsChatBackgrounds');
 		const tool = instantiationService.createInstance(SetChatBackgroundTool, () => joinPath(importRoot, userDataProfileService.currentProfile.id));
 		const enabled = observableConfigValue(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, false, configurationService);
-		this._register(autorun(reader => {
-			if (enabled.read(reader)) {
-				reader.store.add(toolsService.registerTool(tool.getToolData(), tool));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (enabled.read(reader)) {
+					reader.store.add(toolsService.registerTool(tool.getToolData(), tool));
+				}
+			})
+		);
 	}
 }
 

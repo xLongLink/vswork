@@ -25,7 +25,6 @@ import { IViewsService } from '../../../../../workbench/services/views/common/vi
 import { ActiveSessionChatRevealerContribution } from '../../browser/activeSessionChatRevealer.js';
 
 suite('ActiveSessionChatRevealer', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const activeResource = URI.parse('test:/active');
 
@@ -38,13 +37,16 @@ suite('ActiveSessionChatRevealer', () => {
 		const log = { focused: [] as string[], chatViewReveals: 0 };
 		instantiationService.stub(IEditorGroupsService, upcastPartial<IEditorGroupsService>({ groups: [] }));
 		instantiationService.stub(IViewsService, {});
-		instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({
-			revealIfShowing: async () => undefined,
-			reveal: async () => {
-				log.chatViewReveals++;
-				return undefined;
-			},
-		}));
+		instantiationService.stub(
+			IChatViewHostService,
+			upcastPartial<IChatViewHostService>({
+				revealIfShowing: async () => undefined,
+				reveal: async () => {
+					log.chatViewReveals++;
+					return undefined;
+				}
+			})
+		);
 		instantiationService.stub(IQuickChatService, {});
 		instantiationService.stub(ILayoutService, {});
 		instantiationService.stub(IEditorService, {});
@@ -54,9 +56,12 @@ suite('ActiveSessionChatRevealer', () => {
 		instantiationService.stub(IChatWidgetService, chatWidgetService);
 
 		const shownChat = observableValue<IChat | undefined>('shownChat', upcastPartial<IChat>({ resource: activeResource }));
-		instantiationService.stub(IFocusedSessionHostService, upcastPartial<IFocusedSessionHostService>({
-			getFocusedHost: () => upcastPartial<ISessionHost>({ chat: shownChat }),
-		}));
+		instantiationService.stub(
+			IFocusedSessionHostService,
+			upcastPartial<IFocusedSessionHostService>({
+				getFocusedHost: () => upcastPartial<ISessionHost>({ chat: shownChat })
+			})
+		);
 		const contribution = store.add(instantiationService.createInstance(ActiveSessionChatRevealerContribution));
 
 		/** Registers a widget that shows the chat of `sessionResource`, or none until it loads one. */
@@ -66,12 +71,16 @@ suite('ActiveSessionChatRevealer', () => {
 			const widget = upcastPartial<IChatWidget>({
 				supportsInputRequests,
 				viewContext: {},
-				get viewModel() { return viewModel; },
-				focusInput: () => { log.focused.push(name); },
+				get viewModel() {
+					return viewModel;
+				},
+				focusInput: () => {
+					log.focused.push(name);
+				},
 				onDidFocus: Event.None,
 				onDidShow: Event.None,
 				onDidHide: Event.None,
-				onDidChangeViewModel: onDidChangeViewModel.event,
+				onDidChangeViewModel: onDidChangeViewModel.event
 			});
 			store.add(chatWidgetService.register(widget));
 			return {
@@ -79,7 +88,7 @@ suite('ActiveSessionChatRevealer', () => {
 				load: (resource: URI) => {
 					viewModel = upcastPartial<IChatViewModel>({ sessionResource: resource });
 					onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: resource });
-				},
+				}
 			};
 		};
 
@@ -101,20 +110,23 @@ suite('ActiveSessionChatRevealer', () => {
 		contribution.dispose();
 		const afterDispose = await chatWidgetService.revealWidget();
 
-		assert.deepStrictEqual({
-			revealed: revealed === active,
-			revealedPreservingFocus: revealedPreservingFocus === active,
-			withoutShownChat,
-			afterDispose,
-			...log,
-		}, {
-			revealed: true,
-			revealedPreservingFocus: true,
-			withoutShownChat: undefined,
-			afterDispose: undefined,
-			focused: ['active'],
-			chatViewReveals: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				revealed: revealed === active,
+				revealedPreservingFocus: revealedPreservingFocus === active,
+				withoutShownChat,
+				afterDispose,
+				...log
+			},
+			{
+				revealed: true,
+				revealedPreservingFocus: true,
+				withoutShownChat: undefined,
+				afterDispose: undefined,
+				focused: ['active'],
+				chatViewReveals: 2
+			}
+		);
 	});
 
 	test('waits for the view of the focused host to load its chat rather than revealing its row in the Inbox', async () => {
@@ -128,4 +140,3 @@ suite('ActiveSessionChatRevealer', () => {
 		assert.deepStrictEqual({ revealed: (await revealing) === active.widget, ...log }, { revealed: true, focused: ['active'], chatViewReveals: 0 });
 	});
 });
-

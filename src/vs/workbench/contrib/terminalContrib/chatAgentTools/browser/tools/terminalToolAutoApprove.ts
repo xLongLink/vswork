@@ -21,7 +21,7 @@ export function isSessionAutoApproveLevel(
 	chatSessionResource: URI,
 	configurationService: IConfigurationService,
 	chatWidgetService: IChatWidgetService,
-	chatService: IChatService,
+	chatService: IChatService
 ): boolean {
 	const inspected = configurationService.inspect<boolean>(ChatConfiguration.GlobalAutoApprove);
 	if (inspected.policyValue === false) {
@@ -30,8 +30,7 @@ export function isSessionAutoApproveLevel(
 	// Check the live widget picker level (handles mid-session switches).
 	// Fall back to lastFocusedWidget if the session-specific widget isn't found
 	// (e.g., widget was backgrounded or URI mismatch).
-	const widget = chatWidgetService.getWidgetBySessionResource(chatSessionResource)
-		?? chatWidgetService.lastFocusedWidget;
+	const widget = chatWidgetService.getWidgetBySessionResource(chatSessionResource) ?? chatWidgetService.lastFocusedWidget;
 	if (widget && isAutoApproveLevel(widget.input.currentModeInfo.permissionLevel)) {
 		return true;
 	}
@@ -49,7 +48,7 @@ export function isSessionAutoApproveLevel(
 export function isToolEligibleForTerminalAutoApproval(
 	toolReferenceName: string,
 	configurationService: IConfigurationService,
-	legacyToolReferenceFullNames?: string[],
+	legacyToolReferenceFullNames?: string[]
 ): boolean {
 	const config = configurationService.getValue<Record<string, boolean>>(ChatConfiguration.EligibleForAutoApproval);
 	if (config && typeof config === 'object') {
@@ -76,10 +75,14 @@ export function isTerminalAutoApproveAllowed(
 	toolReferenceName: string,
 	configurationService: IConfigurationService,
 	storageService: IStorageService,
-	legacyToolReferenceFullNames?: string[],
+	legacyToolReferenceFullNames?: string[]
 ): boolean {
 	const isEligible = isToolEligibleForTerminalAutoApproval(toolReferenceName, configurationService, legacyToolReferenceFullNames);
 	const isAutoApproveEnabled = configurationService.getValue(TerminalChatAgentToolsSettingId.EnableAutoApprove) === true;
-	const isAutoApproveWarningAccepted = storageService.getBoolean(TerminalToolConfirmationStorageKeys.TerminalAutoApproveWarningAccepted, StorageScope.APPLICATION, false);
+	const isAutoApproveWarningAccepted = storageService.getBoolean(
+		TerminalToolConfirmationStorageKeys.TerminalAutoApproveWarningAccepted,
+		StorageScope.APPLICATION,
+		false
+	);
 	return isEligible && isAutoApproveEnabled && isAutoApproveWarningAccepted;
 }

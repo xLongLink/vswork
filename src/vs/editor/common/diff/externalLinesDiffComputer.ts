@@ -64,7 +64,7 @@ export function getPackageDiffComputer(): Promise<IPackageDiffComputer> {
 	if (!packageDiffComputer) {
 		packageDiffComputer = getExternalDiffComputer(true).then(
 			computer => ({ computer, wasm: true }),
-			async () => ({ computer: await getExternalDiffComputer(false), wasm: false }),
+			async () => ({ computer: await getExternalDiffComputer(false), wasm: false })
 		);
 	}
 	return packageDiffComputer;
@@ -78,7 +78,7 @@ export async function createExternalLinesDiffComputer(externalModule: ExternalDi
  * Adapts the offset-based string edit of `@vscode/diff` to line range mappings.
  */
 export class ExternalLinesDiffComputer implements ILinesDiffComputer {
-	constructor(private readonly _computer: IExternalDiffComputer) { }
+	constructor(private readonly _computer: IExternalDiffComputer) {}
 
 	computeDiff(originalLines: string[], modifiedLines: string[], options: ILinesDiffComputerOptions): LinesDiff {
 		ensureDependenciesAreSet();
@@ -91,7 +91,7 @@ export class ExternalLinesDiffComputer implements ILinesDiffComputer {
 		const result = this._computer.computeDiff(originalText.value, modifiedText.value, {
 			maxComputationTimeMs: options.maxComputationTimeMs,
 			computeMoves: options.computeMoves,
-			extendToSubwords: options.extendToSubwords,
+			extendToSubwords: options.extendToSubwords
 		});
 
 		const originalTransformer = originalText.getTransformer();
@@ -123,15 +123,20 @@ export class ExternalLinesDiffComputer implements ILinesDiffComputer {
 				let innerDelta = 0;
 				for (const r of move.innerEdit.replacements) {
 					const innerOriginal = new OffsetRange(original.start + r.range.start, original.start + r.range.endExclusive);
-					const innerModified = new OffsetRange(modified.start + r.range.start + innerDelta, modified.start + r.range.start + innerDelta + r.newText.length);
+					const innerModified = new OffsetRange(
+						modified.start + r.range.start + innerDelta,
+						modified.start + r.range.start + innerDelta + r.newText.length
+					);
 					innerDelta += r.newText.length - innerOriginal.length;
 					innerMappings.push(new RangeMapping(originalTransformer.getRange(innerOriginal), modifiedTransformer.getRange(innerModified)));
 				}
 
-				moves.push(new MovedText(
-					new LineRangeMapping(toLineRange(originalTransformer, original), toLineRange(modifiedTransformer, modified)),
-					lineRangeMappingFromRangeMappings(innerMappings, originalText, modifiedText, true),
-				));
+				moves.push(
+					new MovedText(
+						new LineRangeMapping(toLineRange(originalTransformer, original), toLineRange(modifiedTransformer, modified)),
+						lineRangeMappingFromRangeMappings(innerMappings, originalText, modifiedText, true)
+					)
+				);
 			}
 		}
 

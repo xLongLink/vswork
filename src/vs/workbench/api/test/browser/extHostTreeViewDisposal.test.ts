@@ -23,21 +23,41 @@ suite('ExtHostTreeViews registration lifetime', () => {
 	let registration: Promise<void>;
 
 	class Provider implements TreeDataProvider<string> {
-		getChildren(): string[] { return ['item']; }
-		getTreeItem(label: string): TreeItem { return { label }; }
+		getChildren(): string[] {
+			return ['item'];
+		}
+		getTreeItem(label: string): TreeItem {
+			return { label };
+		}
 	}
 
 	setup(() => {
 		removed = [];
 		registration = Promise.resolve();
-		const commands = new ExtHostCommands(SingleProxyRPCProtocol(new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand(): void { }
-			override $unregisterCommand(): void { }
-		}), new NullLogService(), new class extends mock<IExtHostTelemetry>() { });
-		service = disposables.add(new ExtHostTreeViews(new class extends mock<MainThreadTreeViewsShape>() {
-			override $registerTreeViewDataProvider(): Promise<void> { return registration; }
-			override async $disposeTree(id: string): Promise<void> { removed.push(id); }
-		}, commands, new NullLogService()));
+		const commands = new ExtHostCommands(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadCommandsShape>() {
+					override $registerCommand(): void {}
+					override $unregisterCommand(): void {}
+				})()
+			),
+			new NullLogService(),
+			new (class extends mock<IExtHostTelemetry>() {})()
+		);
+		service = disposables.add(
+			new ExtHostTreeViews(
+				new (class extends mock<MainThreadTreeViewsShape>() {
+					override $registerTreeViewDataProvider(): Promise<void> {
+						return registration;
+					}
+					override async $disposeTree(id: string): Promise<void> {
+						removed.push(id);
+					}
+				})(),
+				commands,
+				new NullLogService()
+			)
+		);
 	});
 
 	async function disposeView(): Promise<WeakRef<Provider>> {
@@ -63,10 +83,13 @@ suite('ExtHostTreeViews registration lifetime', () => {
 		const children = await service.$getChildren('remaining');
 		const group = children?.[0];
 		const item = Array.isArray(group) ? group[1] : undefined;
-		assert.deepStrictEqual({
-			removed,
-			label: typeof item === 'object' ? item.label?.label : undefined
-		}, { removed: ['disposed'], label: 'item' });
+		assert.deepStrictEqual(
+			{
+				removed,
+				label: typeof item === 'object' ? item.label?.label : undefined
+			},
+			{ removed: ['disposed'], label: 'item' }
+		);
 	});
 
 	test('registered data providers can still be disposed repeatedly', async () => {
@@ -96,9 +119,12 @@ suite('ExtHostTreeViews registration lifetime', () => {
 		const children = await service.$getChildren('replaced');
 		const group = children?.[0];
 		const item = Array.isArray(group) ? group[1] : undefined;
-		assert.deepStrictEqual({
-			removed,
-			label: typeof item === 'object' ? item.label?.label : undefined
-		}, { removed: [], label: 'item' });
+		assert.deepStrictEqual(
+			{
+				removed,
+				label: typeof item === 'object' ? item.label?.label : undefined
+			},
+			{ removed: [], label: 'item' }
+		);
 	});
 });

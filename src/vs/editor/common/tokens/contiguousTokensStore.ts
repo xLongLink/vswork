@@ -52,14 +52,17 @@ export class ContiguousTokensStore {
 		return new LineTokens(lineTokens, lineText, this._languageIdCodec);
 	}
 
-	private static _massageTokens(topLevelLanguageId: LanguageId, lineTextLength: number, _tokens: Uint32Array | ArrayBuffer | null): Uint32Array | ArrayBuffer {
-
+	private static _massageTokens(
+		topLevelLanguageId: LanguageId,
+		lineTextLength: number,
+		_tokens: Uint32Array | ArrayBuffer | null
+	): Uint32Array | ArrayBuffer {
 		const tokens = _tokens ? toUint32Array(_tokens) : null;
 
 		if (lineTextLength === 0) {
 			let hasDifferentLanguageId = false;
 			if (tokens && tokens.length > 1) {
-				hasDifferentLanguageId = (TokenMetadata.getLanguageId(tokens[1]) !== topLevelLanguageId);
+				hasDifferentLanguageId = TokenMetadata.getLanguageId(tokens[1]) !== topLevelLanguageId;
 			}
 
 			if (!hasDifferentLanguageId) {
@@ -114,7 +117,13 @@ export class ContiguousTokensStore {
 		this._len += insertCount;
 	}
 
-	public setTokens(topLevelLanguageId: string, lineIndex: number, lineTextLength: number, _tokens: Uint32Array | ArrayBuffer | null, checkEquality: boolean): boolean {
+	public setTokens(
+		topLevelLanguageId: string,
+		lineIndex: number,
+		lineTextLength: number,
+		_tokens: Uint32Array | ArrayBuffer | null,
+		checkEquality: boolean
+	): boolean {
 		const tokens = ContiguousTokensStore._massageTokens(this._languageIdCodec.encodeLanguageId(topLevelLanguageId), lineTextLength, _tokens);
 		this._ensureLine(lineIndex);
 		const oldTokens = this._lineTokens[lineIndex];
@@ -153,7 +162,6 @@ export class ContiguousTokensStore {
 	}
 
 	private _acceptDeleteRange(range: IRange): void {
-
 		const firstLineIndex = range.startLineNumber - 1;
 		if (firstLineIndex >= this._len) {
 			return;
@@ -185,7 +193,6 @@ export class ContiguousTokensStore {
 	}
 
 	private _acceptInsertText(position: Position, eolCount: number, firstLineLength: number): void {
-
 		if (eolCount === 0 && firstLineLength === 0) {
 			// Nothing to insert
 			return;
@@ -227,7 +234,13 @@ export class ContiguousTokensStore {
 					this.setTokens(textModel.getLanguageId(), lineNumber - 1, textModel.getLineLength(lineNumber), element.getLineTokens(lineNumber), false);
 					maxChangedLineNumber = lineNumber;
 				} else {
-					const lineHasChange = this.setTokens(textModel.getLanguageId(), lineNumber - 1, textModel.getLineLength(lineNumber), element.getLineTokens(lineNumber), true);
+					const lineHasChange = this.setTokens(
+						textModel.getLanguageId(),
+						lineNumber - 1,
+						textModel.getLineLength(lineNumber),
+						element.getLineTokens(lineNumber),
+						true
+					);
 					if (lineHasChange) {
 						hasChange = true;
 						minChangedLineNumber = lineNumber;
@@ -236,7 +249,7 @@ export class ContiguousTokensStore {
 				}
 			}
 			if (hasChange) {
-				ranges.push({ fromLineNumber: minChangedLineNumber, toLineNumber: maxChangedLineNumber, });
+				ranges.push({ fromLineNumber: minChangedLineNumber, toLineNumber: maxChangedLineNumber });
 			}
 		}
 
@@ -246,12 +259,13 @@ export class ContiguousTokensStore {
 
 function getDefaultMetadata(topLevelLanguageId: LanguageId): number {
 	return (
-		(topLevelLanguageId << MetadataConsts.LANGUAGEID_OFFSET)
-		| (StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET)
-		| (FontStyle.None << MetadataConsts.FONT_STYLE_OFFSET)
-		| (ColorId.DefaultForeground << MetadataConsts.FOREGROUND_OFFSET)
-		| (ColorId.DefaultBackground << MetadataConsts.BACKGROUND_OFFSET)
-		// If there is no grammar, we just take a guess and try to match brackets.
-		| (MetadataConsts.BALANCED_BRACKETS_MASK)
-	) >>> 0;
+		((topLevelLanguageId << MetadataConsts.LANGUAGEID_OFFSET) |
+			(StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET) |
+			(FontStyle.None << MetadataConsts.FONT_STYLE_OFFSET) |
+			(ColorId.DefaultForeground << MetadataConsts.FOREGROUND_OFFSET) |
+			(ColorId.DefaultBackground << MetadataConsts.BACKGROUND_OFFSET) |
+			// If there is no grammar, we just take a guess and try to match brackets.
+			MetadataConsts.BALANCED_BRACKETS_MASK) >>>
+		0
+	);
 }

@@ -9,11 +9,11 @@ import type { IConfigurationPropertySchema } from '../../../../../platform/confi
 
 export const enum TerminalAccessibilitySettingId {
 	AccessibleViewPreserveCursorPosition = 'terminal.integrated.accessibleViewPreserveCursorPosition',
-	AccessibleViewFocusOnCommandExecution = 'terminal.integrated.accessibleViewFocusOnCommandExecution',
+	AccessibleViewFocusOnCommandExecution = 'terminal.integrated.accessibleViewFocusOnCommandExecution'
 }
 
 export const enum TerminalAccessibleViewPreserveCursorPosition {
-	Always = 'always',
+	Always = 'always'
 }
 
 export interface ITerminalAccessibilityConfiguration {
@@ -23,19 +23,31 @@ export interface ITerminalAccessibilityConfiguration {
 
 export const terminalAccessibilityConfiguration: IStringDictionary<IConfigurationPropertySchema> = {
 	[TerminalAccessibilitySettingId.AccessibleViewPreserveCursorPosition]: {
-		markdownDescription: localize('terminal.integrated.accessibleViewPreserveCursorPosition', "Controls whether the cursor position is preserved in the terminal's accessible view."),
+		markdownDescription: localize(
+			'terminal.integrated.accessibleViewPreserveCursorPosition',
+			"Controls whether the cursor position is preserved in the terminal's accessible view."
+		),
 		type: ['boolean', 'string'],
 		enum: [false, true, TerminalAccessibleViewPreserveCursorPosition.Always],
 		enumDescriptions: [
-			localize('terminal.integrated.accessibleViewPreserveCursorPosition.false', "Always position the cursor at the bottom of the buffer."),
-			localize('terminal.integrated.accessibleViewPreserveCursorPosition.true', "Preserve the cursor position on reopen until new terminal content arrives."),
-			localize('terminal.integrated.accessibleViewPreserveCursorPosition.always', "Always preserve the cursor position, including when new terminal content arrives.")
+			localize('terminal.integrated.accessibleViewPreserveCursorPosition.false', 'Always position the cursor at the bottom of the buffer.'),
+			localize(
+				'terminal.integrated.accessibleViewPreserveCursorPosition.true',
+				'Preserve the cursor position on reopen until new terminal content arrives.'
+			),
+			localize(
+				'terminal.integrated.accessibleViewPreserveCursorPosition.always',
+				'Always preserve the cursor position, including when new terminal content arrives.'
+			)
 		],
-		default: false,
-	},
-	[TerminalAccessibilitySettingId.AccessibleViewFocusOnCommandExecution]: {
-		markdownDescription: localize('terminal.integrated.accessibleViewFocusOnCommandExecution', "Focus the terminal accessible view when a command is executed."),
-		type: 'boolean',
 		default: false
 	},
+	[TerminalAccessibilitySettingId.AccessibleViewFocusOnCommandExecution]: {
+		markdownDescription: localize(
+			'terminal.integrated.accessibleViewFocusOnCommandExecution',
+			'Focus the terminal accessible view when a command is executed.'
+		),
+		type: 'boolean',
+		default: false
+	}
 };

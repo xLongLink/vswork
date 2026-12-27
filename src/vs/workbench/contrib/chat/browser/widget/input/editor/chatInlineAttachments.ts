@@ -14,7 +14,13 @@ import { URI } from '../../../../../../../base/common/uri.js';
 import { IMarkdownString, MarkdownString } from '../../../../../../../base/common/htmlContent.js';
 import { KeyCode, KeyMod } from '../../../../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition, MouseTargetType } from '../../../../../../../editor/browser/editorBrowser.js';
+import {
+	ContentWidgetPositionPreference,
+	ICodeEditor,
+	IContentWidget,
+	IContentWidgetPosition,
+	MouseTargetType
+} from '../../../../../../../editor/browser/editorBrowser.js';
 import { EditorContextKeys } from '../../../../../../../editor/common/editorContextKeys.js';
 import { IClipboardCopyEvent } from '../../../../../../../editor/browser/controller/editContext/clipboardUtils.js';
 import { ICodeEditorService } from '../../../../../../../editor/browser/services/codeEditorService.js';
@@ -41,11 +47,37 @@ import { ILogService } from '../../../../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../../../../platform/product/common/productService.js';
 import { AccessibilityVerbositySettingId } from '../../../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
-import { canOpenAttachment, canShowAttachmentInline, getAttachmentLabel, getAttachmentMention, getAttachmentPromptText, GITHUB_CONTEXT_ATTACHMENT_ID_PREFIX, IInlineAttachmentAnchor, IInlineAttachmentProjection, INLINE_ATTACHMENT_ANCHOR, isInlineAttachmentCandidate, projectInlineAttachments, toRelativeRange } from '../../../../common/attachments/chatInlineAttachments.js';
-import { IChatRequestSessionLinkVariableEntry, IChatRequestVariableEntry, isSessionLinkVariableEntry } from '../../../../common/attachments/chatVariableEntries.js';
+import {
+	canOpenAttachment,
+	canShowAttachmentInline,
+	getAttachmentLabel,
+	getAttachmentMention,
+	getAttachmentPromptText,
+	GITHUB_CONTEXT_ATTACHMENT_ID_PREFIX,
+	IInlineAttachmentAnchor,
+	IInlineAttachmentProjection,
+	INLINE_ATTACHMENT_ANCHOR,
+	isInlineAttachmentCandidate,
+	projectInlineAttachments,
+	toRelativeRange
+} from '../../../../common/attachments/chatInlineAttachments.js';
+import {
+	IChatRequestSessionLinkVariableEntry,
+	IChatRequestVariableEntry,
+	isSessionLinkVariableEntry
+} from '../../../../common/attachments/chatVariableEntries.js';
 import { IDynamicVariable, toAttachedContextDynamicVariable } from '../../../../common/attachments/chatVariables.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
-import { ChatRequestDynamicVariablePart, ChatRequestToolPart, ChatRequestToolSetPart, IParsedChatRequest, IParsedChatRequestPart, chatAgentLeader, chatSubcommandLeader, chatVariableLeader } from '../../../../common/requestParser/chatParserTypes.js';
+import {
+	ChatRequestDynamicVariablePart,
+	ChatRequestToolPart,
+	ChatRequestToolSetPart,
+	IParsedChatRequest,
+	IParsedChatRequestPart,
+	chatAgentLeader,
+	chatSubcommandLeader,
+	chatVariableLeader
+} from '../../../../common/requestParser/chatParserTypes.js';
 import { IChatWidget } from '../../../chat.js';
 import { ChatAttachmentModel } from '../../../attachments/chatAttachmentModel.js';
 import { IChatAttachmentWidgetInstance, IChatAttachmentWidgetRegistry } from '../../../attachments/chatAttachmentWidgetRegistry.js';
@@ -113,7 +145,11 @@ export interface IChatInlineAttachmentsHost {
 	readonly widget: IChatWidget | undefined;
 	readonly sessionResource?: URI;
 	/** Creates a pill with the widget that the attachments above the input use for the attachment. */
-	createAttachmentWidget(attachment: IChatRequestVariableEntry, container: HTMLElement, options: { shouldFocusClearButton: boolean; supportsDeletion: boolean; gitHubResourceDetailsResolver?: GitHubResourceDetailsResolver }): IChatAttachmentWidgetInstance;
+	createAttachmentWidget(
+		attachment: IChatRequestVariableEntry,
+		container: HTMLElement,
+		options: { shouldFocusClearButton: boolean; supportsDeletion: boolean; gitHubResourceDetailsResolver?: GitHubResourceDetailsResolver }
+	): IChatAttachmentWidgetInstance;
 	/**
 	 * Removes the attachments of pills that were removed from the input, as
 	 * removing them from above the input does.
@@ -148,7 +184,6 @@ const sessionLinkKind: IChatRequestSessionLinkVariableEntry['kind'] = 'sessionLi
  * every pill expanded back to the text it stands for, see {@link project}.
  */
 export class ChatInlineAttachments extends Disposable {
-
 	private static readonly _byEditor = new WeakMap<ICodeEditor, ChatInlineAttachments>();
 
 	/** The controller of the pills in a chat input editor. */
@@ -234,109 +269,123 @@ export class ChatInlineAttachments extends Disposable {
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IChatAttachmentWidgetRegistry private readonly _attachmentWidgetRegistry: IChatAttachmentWidgetRegistry,
 		@IProductService productService: IProductService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
 		this._sessionLinkDetector = new ChatInputSessionLinkDetector(productService.urlProtocol, logService);
 		ChatInlineAttachments._byEditor.set(this._editor, this);
-		this._register(toDisposable(() => {
-			if (ChatInlineAttachments._byEditor.get(this._editor) === this) {
-				ChatInlineAttachments._byEditor.delete(this._editor);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (ChatInlineAttachments._byEditor.get(this._editor) === this) {
+					ChatInlineAttachments._byEditor.delete(this._editor);
+				}
+			})
+		);
 		// The key is scoped to the editor, so it only applies while the editor has focus.
-		this._activePillContextKey = this._editor.invokeWithinContext(accessor => ChatContextKeys.inputInlineAttachmentActive.bindTo(accessor.get(IContextKeyService)));
+		this._activePillContextKey = this._editor.invokeWithinContext(accessor =>
+			ChatContextKeys.inputInlineAttachmentActive.bindTo(accessor.get(IContextKeyService))
+		);
 		this._register(toDisposable(() => this._activePillContextKey.reset()));
 		this._dropTarget = this._editor.createDecorationsCollection();
 		this._register(toDisposable(() => this._endDrag()));
 
 		this._isEnabled = this._configurationService.getValue<boolean>(ChatConfiguration.InlineAttachmentsEnabled) === true;
 		this._version = this._editor.getModel()?.getAlternativeVersionId();
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.InlineAttachmentsEnabled)) {
-				this._endDrag();
-				this._isEnabled = this._configurationService.getValue<boolean>(ChatConfiguration.InlineAttachmentsEnabled) === true;
-				this._attachmentsShownAbove.clear();
-				this._scheduleReconcile();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.InlineAttachmentsEnabled)) {
+					this._endDrag();
+					this._isEnabled = this._configurationService.getValue<boolean>(ChatConfiguration.InlineAttachmentsEnabled) === true;
+					this._attachmentsShownAbove.clear();
+					this._scheduleReconcile();
+				}
+			})
+		);
 
-		this._register(this._editor.onDidChangeModel(() => {
-			this._clearPills();
-			this._removedPills.length = 0;
-			this._attachmentsShownAbove.clear();
-			this._expandedByUndoRedo.clear();
-			this._version = this._editor.getModel()?.getAlternativeVersionId();
-			this._isCursorPlacedByEdit = true;
-			this._scheduleReconcile();
-		}));
-
-		this._register(this._editor.onDidChangeModelContent(e => {
-			this._endDrag();
-			// Content widgets stay where they were laid out, so the pills follow their anchors explicitly.
-			for (const pill of this._pills) {
-				pill.followAnchor();
-			}
-			if (!e.isUndoing && !e.isRedoing && this._removedPills.some(removed => removed.removedByUndo)) {
-				// Any other edit, including this controller's, leaves nothing to redo.
-				this._removedPills = this._removedPills.filter(removed => !removed.removedByUndo);
-			}
-			if (this._isApplyingEdits) {
-				return;
-			}
-			if (e.isFlush) {
+		this._register(
+			this._editor.onDidChangeModel(() => {
+				this._clearPills();
 				this._removedPills.length = 0;
-			}
-			if (!e.isUndoing && !e.isRedoing) {
+				this._attachmentsShownAbove.clear();
 				this._expandedByUndoRedo.clear();
-			}
-			let insertedAnchors = this._change?.insertedAnchors ?? 0;
-			for (const change of e.changes) {
-				insertedAnchors += countAnchors(change.text);
-			}
-			const mapEventOffset = createOffsetMapper(e.changes);
-			const mapChangeOffset = this._change?.mapOffset;
-			this._change = {
-				flush: !!this._change?.flush || e.isFlush,
-				undoRedo: !!this._change?.undoRedo || e.isUndoing || e.isRedoing,
-				redo: !!this._change?.redo || e.isRedoing,
-				versionBefore: this._change ? this._change.versionBefore : this._version,
-				insertedAnchors,
-				mapOffset: mapChangeOffset ? offset => mapEventOffset(mapChangeOffset(offset)) : mapEventOffset,
-			};
-			// Text inserted at once, as when pasted, is not being typed.
-			this._lastInsertedTexts = e.changes.map(change => change.text).filter(text => text.length > 1);
-			this._scheduleReconcile();
-		}));
+				this._version = this._editor.getModel()?.getAlternativeVersionId();
+				this._isCursorPlacedByEdit = true;
+				this._scheduleReconcile();
+			})
+		);
 
-		this._register(this._editor.onDidChangeCursorSelection(e => {
-			// An edit of this controller, as when what a completion inserted becomes a pill, moves the cursor
-			// that the user or the edit before it placed, which tells whether the pill before it is active.
-			if (!this._isApplyingEdits) {
-				this._isCursorPlacedByEdit = e.source === 'api' || (e.reason !== CursorChangeReason.Explicit && e.reason !== CursorChangeReason.NotSet);
-				this._lastCursorChange = { source: e.source, reason: e.reason };
-			}
-			this._updateSelectedPills();
-			const previousActive = this._activePill;
-			this._updateActivePill();
-			if (e.source === 'keyboard' && previousActive !== this._activePill && this._editor.hasTextFocus()) {
-				this._activePill?.widget?.previewHover?.show(false);
-			}
-			// The cursor crosses a pill when it is moved, rather than when an edit, such as deleting the pill, moves it.
-			this._announcePillAtCursor(e.reason === CursorChangeReason.Explicit, previousActive);
-			// Typed text that stands for an attachment becomes a pill once the cursor leaves it.
-			this._scheduleReconcile();
-		}));
-
-		this._register(this._editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.readOnly)) {
+		this._register(
+			this._editor.onDidChangeModelContent(e => {
 				this._endDrag();
-			}
-			if (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.lineHeight)) {
-				this.refresh();
-			}
-		}));
+				// Content widgets stay where they were laid out, so the pills follow their anchors explicitly.
+				for (const pill of this._pills) {
+					pill.followAnchor();
+				}
+				if (!e.isUndoing && !e.isRedoing && this._removedPills.some(removed => removed.removedByUndo)) {
+					// Any other edit, including this controller's, leaves nothing to redo.
+					this._removedPills = this._removedPills.filter(removed => !removed.removedByUndo);
+				}
+				if (this._isApplyingEdits) {
+					return;
+				}
+				if (e.isFlush) {
+					this._removedPills.length = 0;
+				}
+				if (!e.isUndoing && !e.isRedoing) {
+					this._expandedByUndoRedo.clear();
+				}
+				let insertedAnchors = this._change?.insertedAnchors ?? 0;
+				for (const change of e.changes) {
+					insertedAnchors += countAnchors(change.text);
+				}
+				const mapEventOffset = createOffsetMapper(e.changes);
+				const mapChangeOffset = this._change?.mapOffset;
+				this._change = {
+					flush: !!this._change?.flush || e.isFlush,
+					undoRedo: !!this._change?.undoRedo || e.isUndoing || e.isRedoing,
+					redo: !!this._change?.redo || e.isRedoing,
+					versionBefore: this._change ? this._change.versionBefore : this._version,
+					insertedAnchors,
+					mapOffset: mapChangeOffset ? offset => mapEventOffset(mapChangeOffset(offset)) : mapEventOffset
+				};
+				// Text inserted at once, as when pasted, is not being typed.
+				this._lastInsertedTexts = e.changes.map(change => change.text).filter(text => text.length > 1);
+				this._scheduleReconcile();
+			})
+		);
+
+		this._register(
+			this._editor.onDidChangeCursorSelection(e => {
+				// An edit of this controller, as when what a completion inserted becomes a pill, moves the cursor
+				// that the user or the edit before it placed, which tells whether the pill before it is active.
+				if (!this._isApplyingEdits) {
+					this._isCursorPlacedByEdit = e.source === 'api' || (e.reason !== CursorChangeReason.Explicit && e.reason !== CursorChangeReason.NotSet);
+					this._lastCursorChange = { source: e.source, reason: e.reason };
+				}
+				this._updateSelectedPills();
+				const previousActive = this._activePill;
+				this._updateActivePill();
+				if (e.source === 'keyboard' && previousActive !== this._activePill && this._editor.hasTextFocus()) {
+					this._activePill?.widget?.previewHover?.show(false);
+				}
+				// The cursor crosses a pill when it is moved, rather than when an edit, such as deleting the pill, moves it.
+				this._announcePillAtCursor(e.reason === CursorChangeReason.Explicit, previousActive);
+				// Typed text that stands for an attachment becomes a pill once the cursor leaves it.
+				this._scheduleReconcile();
+			})
+		);
+
+		this._register(
+			this._editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.readOnly)) {
+					this._endDrag();
+				}
+				if (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.lineHeight)) {
+					this.refresh();
+				}
+			})
+		);
 
 		this._register(this._attachmentModel.onDidChange(() => this._scheduleReconcile()));
 		this._register(toDisposable(() => this._clearPills()));
@@ -351,12 +400,19 @@ export class ChatInlineAttachments extends Disposable {
 		this._register(dom.addDisposableListener(container, dom.EventType.DRAG_OVER, e => this._dragOver(e), true));
 		this._register(dom.addDisposableListener(container, dom.EventType.DROP, e => this._drop(e), true));
 		this._register(dom.addDisposableListener(container, dom.EventType.DRAG_LEAVE, () => this._dropTarget.clear(), true));
-		this._register(dom.addDisposableListener(container, dom.EventType.DRAG_END, () => {
-			if (this._draggedPill) {
-				this._endDrag();
-				this._editor.focus();
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				container,
+				dom.EventType.DRAG_END,
+				() => {
+					if (this._draggedPill) {
+						this._endDrag();
+						this._editor.focus();
+					}
+				},
+				true
+			)
+		);
 
 		// Copied text stands for the pills it contains, so it reads as the prompt wherever it is pasted.
 		const copyPrompt = (e: IClipboardCopyEvent) => this._copyPrompt(e);
@@ -378,8 +434,12 @@ export class ChatInlineAttachments extends Disposable {
 	 * not inserted the pill yet, shows the attachment above it.
 	 */
 	isShownInline(attachment: IChatRequestVariableEntry): boolean {
-		return this._isEnabled && canShowAttachmentInline(attachment) && !this._attachmentsShownAbove.has(attachment.id)
-			&& (this._hasPillFor(attachment.id) || this._expandedByUndoRedo.has(attachment.id));
+		return (
+			this._isEnabled &&
+			canShowAttachmentInline(attachment) &&
+			!this._attachmentsShownAbove.has(attachment.id) &&
+			(this._hasPillFor(attachment.id) || this._expandedByUndoRedo.has(attachment.id))
+		);
 	}
 
 	/**
@@ -421,7 +481,8 @@ export class ChatInlineAttachments extends Disposable {
 		}
 		return projection.text.slice(
 			projection.toPromptOffset(model.getOffsetAt(Range.getStartPosition(range))),
-			projection.toPromptOffset(model.getOffsetAt(Range.getEndPosition(range))));
+			projection.toPromptOffset(model.getOffsetAt(Range.getEndPosition(range)))
+		);
 	}
 
 	/**
@@ -473,15 +534,24 @@ export class ChatInlineAttachments extends Disposable {
 		}
 		return {
 			text: parsed.text,
-			parts: parsed.parts.map(part => withEditorRange(part, projection.toInputRange(part.editorRange))),
+			parts: parsed.parts.map(part => withEditorRange(part, projection.toInputRange(part.editorRange)))
 		};
 	}
 
 	/** Projects selections in the input onto the prompt. */
 	static projectSelections(selections: readonly ISelection[], projection: IInlineAttachmentProjection): ISelection[] {
 		return selections.map(selection => {
-			const start = projection.toPromptRange(new Range(selection.selectionStartLineNumber, selection.selectionStartColumn, selection.selectionStartLineNumber, selection.selectionStartColumn));
-			const end = projection.toPromptRange(new Range(selection.positionLineNumber, selection.positionColumn, selection.positionLineNumber, selection.positionColumn));
+			const start = projection.toPromptRange(
+				new Range(
+					selection.selectionStartLineNumber,
+					selection.selectionStartColumn,
+					selection.selectionStartLineNumber,
+					selection.selectionStartColumn
+				)
+			);
+			const end = projection.toPromptRange(
+				new Range(selection.positionLineNumber, selection.positionColumn, selection.positionLineNumber, selection.positionColumn)
+			);
 			return new Selection(start.startLineNumber, start.startColumn, end.startLineNumber, end.startColumn);
 		});
 	}
@@ -494,7 +564,10 @@ export class ChatInlineAttachments extends Disposable {
 	 *
 	 * @returns `undefined` when inline attachments are off, or when several ranges are copied.
 	 */
-	getCopiedPrompt(ranges: readonly IRange[], references: readonly IDynamicVariable[]): { readonly text: string; readonly references: IDynamicVariable[]; readonly excludedAttachmentIds: ReadonlySet<string> } | undefined {
+	getCopiedPrompt(
+		ranges: readonly IRange[],
+		references: readonly IDynamicVariable[]
+	): { readonly text: string; readonly references: IDynamicVariable[]; readonly excludedAttachmentIds: ReadonlySet<string> } | undefined {
 		const model = this._editor.getModel();
 		if (!model || !this._isEnabled || ranges.length !== 1) {
 			return undefined;
@@ -510,9 +583,11 @@ export class ChatInlineAttachments extends Disposable {
 		return {
 			text,
 			references: copiedReferences.map(reference => ({ ...reference, range: toRelativeRange(reference.range, origin) })),
-			excludedAttachmentIds: new Set(this._attachmentModel.attachments
-				.filter(attachment => this.isShownInline(attachment) && !copiedIds.has(attachment.id))
-				.map(attachment => attachment.id)),
+			excludedAttachmentIds: new Set(
+				this._attachmentModel.attachments
+					.filter(attachment => this.isShownInline(attachment) && !copiedIds.has(attachment.id))
+					.map(attachment => attachment.id)
+			)
 		};
 	}
 
@@ -561,7 +636,7 @@ export class ChatInlineAttachments extends Disposable {
 						widget.previewHover?.hide();
 						return widget.getPreviewHoverContent?.();
 					},
-					onDidChange: widget.onDidChangePreview ?? Event.None,
+					onDidChange: widget.onDidChangePreview ?? Event.None
 				};
 			}
 		}
@@ -637,10 +712,12 @@ export class ChatInlineAttachments extends Disposable {
 			e.dataTransfer.dropEffect = position ? 'move' : 'none';
 		}
 		if (position) {
-			this._dropTarget.set([{
-				range: Range.fromPositions(position),
-				options: { description: 'chat-inline-attachment-drop-target', className: 'chat-inline-attachment-drop-target' },
-			}]);
+			this._dropTarget.set([
+				{
+					range: Range.fromPositions(position),
+					options: { description: 'chat-inline-attachment-drop-target', className: 'chat-inline-attachment-drop-target' }
+				}
+			]);
 			this._editor.revealPosition(position, ScrollType.Immediate);
 		} else {
 			this._dropTarget.clear();
@@ -681,16 +758,20 @@ export class ChatInlineAttachments extends Disposable {
 
 		this._isCursorPlacedByEdit = true;
 		this._editor.pushUndoStop();
-		this._applyEdits([
-			{ range, text: '' },
-			{ range: Range.fromPositions(position), text: INLINE_ATTACHMENT_ANCHOR },
-		], () => [Selection.fromPositions(model.getPositionAt(offset + 1))], [toAnchor(pill.data, offset)]);
+		this._applyEdits(
+			[
+				{ range, text: '' },
+				{ range: Range.fromPositions(position), text: INLINE_ATTACHMENT_ANCHOR }
+			],
+			() => [Selection.fromPositions(model.getPositionAt(offset + 1))],
+			[toAnchor(pill.data, offset)]
+		);
 		this._editor.pushUndoStop();
 		const start = model.getPositionAt(offset);
 		pill.moveTo(Range.fromPositions(start, model.getPositionAt(offset + 1)), offset, model.getLineContent(start.lineNumber));
 		this._scheduleReconcile();
 		if (this._accessibilityService.isScreenReaderOptimized()) {
-			status(localize('chat.inlineAttachment.moved', "Moved {0}", this._getPillLabel(pill)));
+			status(localize('chat.inlineAttachment.moved', 'Moved {0}', this._getPillLabel(pill)));
 		}
 	}
 
@@ -844,7 +925,11 @@ export class ChatInlineAttachments extends Disposable {
 				changed = restored.size > 0;
 			}
 			for (const [pill, offset] of matchMovedAnchors(model, stale, anchors, insertedAnchors)) {
-				pill.moveTo(Range.fromPositions(model.getPositionAt(offset), model.getPositionAt(offset + 1)), offset, model.getLineContent(model.getPositionAt(offset).lineNumber));
+				pill.moveTo(
+					Range.fromPositions(model.getPositionAt(offset), model.getPositionAt(offset + 1)),
+					offset,
+					model.getLineContent(model.getPositionAt(offset).lineNumber)
+				);
 				this._pills.add(pill);
 				stale.splice(stale.indexOf(pill), 1);
 				anchors = anchors.filter(anchor => anchor !== offset);
@@ -882,9 +967,13 @@ export class ChatInlineAttachments extends Disposable {
 	private _restoreRemovedPills(model: ITextModel, anchors: readonly number[], change: IInputChange): Set<number> {
 		const version = model.getAlternativeVersionId();
 		const versionBefore = change.versionBefore;
-		const candidates = this._removedPills.filter(removed => versionBefore === undefined || (change.redo
-			? removed.removedByUndo && removed.version === versionBefore
-			: !removed.removedByUndo && removed.version > version && removed.version <= versionBefore));
+		const candidates = this._removedPills.filter(
+			removed =>
+				versionBefore === undefined ||
+				(change.redo
+					? removed.removedByUndo && removed.version === versionBefore
+					: !removed.removedByUndo && removed.version > version && removed.version <= versionBefore)
+		);
 		const matches = new Map<number, IRemovedInlineAttachmentPill>();
 		// Anchors come back where they were, unless what was redone moved them.
 		for (const offset of anchors) {
@@ -916,7 +1005,13 @@ export class ChatInlineAttachments extends Disposable {
 	}
 
 	/** Records pills that were removed, so that undo can bring them back, and removes the attachments that they took with them. */
-	private _recordRemovedPills(model: ITextModel, dynamicVariableModel: ChatDynamicVariableModel | undefined, removed: readonly InlineAttachmentPill[], change: IInputChange, version: number): void {
+	private _recordRemovedPills(
+		model: ITextModel,
+		dynamicVariableModel: ChatDynamicVariableModel | undefined,
+		removed: readonly InlineAttachmentPill[],
+		change: IInputChange,
+		version: number
+	): void {
 		const attachmentsToDelete = new Map<string, IChatRequestVariableEntry>();
 		for (const pill of removed) {
 			const expandedRange = change.undoRedo ? getExpandedRange(model, pill, change.mapOffset) : undefined;
@@ -939,7 +1034,7 @@ export class ChatInlineAttachments extends Disposable {
 			this._host.removeAttachments([...attachmentsToDelete.values()], !change.undoRedo);
 		}
 		if (removed.length === 1 && this._accessibilityService.isScreenReaderOptimized()) {
-			status(localize('chat.inlineAttachment.removed', "Removed {0}", this._getPillLabel(removed[0])));
+			status(localize('chat.inlineAttachment.removed', 'Removed {0}', this._getPillLabel(removed[0])));
 		}
 	}
 
@@ -948,7 +1043,12 @@ export class ChatInlineAttachments extends Disposable {
 	 * references, tool references, attachments without a pill, and anchors that
 	 * undo or redo brought back.
 	 */
-	private _collapseInput(model: ITextModel, widget: IChatWidget, dynamicVariableModel: ChatDynamicVariableModel | undefined, change: IInputChange | undefined): boolean {
+	private _collapseInput(
+		model: ITextModel,
+		widget: IChatWidget,
+		dynamicVariableModel: ChatDynamicVariableModel | undefined,
+		change: IInputChange | undefined
+	): boolean {
 		const pending: IPendingInlineAttachmentPill[] = [];
 		const claimed: Range[] = [];
 		for (const pill of this._pills) {
@@ -1009,7 +1109,7 @@ export class ChatInlineAttachments extends Disposable {
 			// A pill right after a link ends the link, rather than being read as part of it.
 			const text: ILinkComputerTarget = {
 				getLineCount: () => model.getLineCount(),
-				getLineContent: lineNumber => model.getLineContent(lineNumber).replaceAll(INLINE_ATTACHMENT_ANCHOR, ' '),
+				getLineContent: lineNumber => model.getLineContent(lineNumber).replaceAll(INLINE_ATTACHMENT_ANCHOR, ' ')
 			};
 			for (const { range, link } of this._sessionLinkDetector.detect(text)) {
 				const id = `${sessionLinkKind}:${link.toString()}`;
@@ -1017,7 +1117,12 @@ export class ChatInlineAttachments extends Disposable {
 					continue;
 				}
 				// The widget names the pill after the session that it finds for the link.
-				const entry: IChatRequestSessionLinkVariableEntry = { kind: sessionLinkKind, id, name: localize('chat.inlineAttachment.sessionLink', "Session"), value: link };
+				const entry: IChatRequestSessionLinkVariableEntry = {
+					kind: sessionLinkKind,
+					id,
+					name: localize('chat.inlineAttachment.sessionLink', 'Session'),
+					value: link
+				};
 				pending.push({ data: { id, text: model.getValueInRange(range), reference: undefined, entry, verbatim: true }, range });
 			}
 		}
@@ -1131,7 +1236,7 @@ export class ChatInlineAttachments extends Disposable {
 	private _replaceWithPills(model: ITextModel, pending: readonly IPendingInlineAttachmentPill[], orphans: readonly Range[], undoable: boolean): void {
 		const edits = [
 			...pending.map(item => ({ item, range: item.range, text: INLINE_ATTACHMENT_ANCHOR })),
-			...orphans.map(range => ({ item: undefined, range, text: '' })),
+			...orphans.map(range => ({ item: undefined, range, text: '' }))
 		].sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
 
 		// Edits are applied together, so each anchor moves by what the edits before it changed.
@@ -1146,13 +1251,15 @@ export class ChatInlineAttachments extends Disposable {
 			delta += edit.text.length - (end - start);
 		}
 
-		this._applyEdits(edits
-			// An anchor restored by undo or redo needs no edit, which would clear the redo stack.
-			.filter(edit => model.getValueInRange(edit.range) !== edit.text)
-			.map(edit => ({ range: edit.range, text: edit.text })),
+		this._applyEdits(
+			edits
+				// An anchor restored by undo or redo needs no edit, which would clear the redo stack.
+				.filter(edit => model.getValueInRange(edit.range) !== edit.text)
+				.map(edit => ({ range: edit.range, text: edit.text })),
 			undefined,
 			pending.map(item => toAnchor(item.data, anchorOffsets.get(item)!)),
-			undoable);
+			undoable
+		);
 		for (const item of pending) {
 			this._addPill(model, item.data, anchorOffsets.get(item)!);
 		}
@@ -1184,16 +1291,19 @@ export class ChatInlineAttachments extends Disposable {
 		this._applyEdits(
 			[{ range: Range.fromPositions(position), text }],
 			() => [Selection.fromPositions(model.getPositionAt(offset + text.length))],
-			pills.map((pill, i) => toAnchor(pill, anchorOffsets[i])));
+			pills.map((pill, i) => toAnchor(pill, anchorOffsets[i]))
+		);
 		this._editor.pushUndoStop();
 		for (let i = 0; i < pills.length; i++) {
 			this._addPill(model, pills[i], anchorOffsets[i]);
 		}
 
 		if (this._accessibilityService.isScreenReaderOptimized()) {
-			status(pills.length === 1
-				? localize('chat.inlineAttachment.added', "Added {0} to the prompt", getAttachmentLabel(pills[0].entry))
-				: localize('chat.inlineAttachment.addedMultiple', "Added {0} attachments to the prompt", pills.length));
+			status(
+				pills.length === 1
+					? localize('chat.inlineAttachment.added', 'Added {0} to the prompt', getAttachmentLabel(pills[0].entry))
+					: localize('chat.inlineAttachment.addedMultiple', 'Added {0} attachments to the prompt', pills.length)
+			);
 		}
 	}
 
@@ -1270,16 +1380,22 @@ export class ChatInlineAttachments extends Disposable {
 		const anchorWidth = measureAnchorWidth(`${fontInfo.fontWeight} ${fontInfo.fontSize}px ${fontInfo.fontFamily}`);
 		for (const pill of this._pills) {
 			const entry = this._resolveEntry(pill.data);
-			pill.render(entry, lineHeight, container => this._host.createAttachmentWidget(entry, container, {
-				shouldFocusClearButton: false,
-				supportsDeletion: true,
-				gitHubResourceDetailsResolver: references.length ? this._gitHubResourceDetailsResolver.value : undefined,
-			}), {
-				getClassName: width => this._widthStyles.getClassName(width),
-				// Line wrapping measures the anchor in the editor font rather than at its widened width.
-				getWrapWidthInEm: width => Math.max(0, width - anchorWidth) / fontInfo.fontSize,
-				hoverMessage: this._getHoverMessage(pill.data, entry),
-			});
+			pill.render(
+				entry,
+				lineHeight,
+				container =>
+					this._host.createAttachmentWidget(entry, container, {
+						shouldFocusClearButton: false,
+						supportsDeletion: true,
+						gitHubResourceDetailsResolver: references.length ? this._gitHubResourceDetailsResolver.value : undefined
+					}),
+				{
+					getClassName: width => this._widthStyles.getClassName(width),
+					// Line wrapping measures the anchor in the editor font rather than at its widened width.
+					getWrapWidthInEm: width => Math.max(0, width - anchorWidth) / fontInfo.fontSize,
+					hoverMessage: this._getHoverMessage(pill.data, entry)
+				}
+			);
 		}
 		this._updateSelectedPills();
 	}
@@ -1338,7 +1454,11 @@ export class ChatInlineAttachments extends Disposable {
 	 *
 	 * @returns `'typing'` when the text is still being typed.
 	 */
-	private _findAttachmentText(model: ITextModel, attachment: IChatRequestVariableEntry, claimed: readonly Range[]): { range: Range; text: string } | 'typing' | undefined {
+	private _findAttachmentText(
+		model: ITextModel,
+		attachment: IChatRequestVariableEntry,
+		claimed: readonly Range[]
+	): { range: Range; text: string } | 'typing' | undefined {
 		const value = model.getValue();
 		const toFreeRange = (start: number, end: number) => {
 			const range = Range.fromPositions(model.getPositionAt(start), model.getPositionAt(end));
@@ -1377,8 +1497,10 @@ export class ChatInlineAttachments extends Disposable {
 			return false;
 		}
 		const text = model.getValueInRange(range);
-		return !this._lastInsertedTexts.some(inserted => inserted.includes(text))
-			&& (this._editor.getSelections() ?? []).some(selection => selection.isEmpty() && selection.getPosition().equals(range.getEndPosition()));
+		return (
+			!this._lastInsertedTexts.some(inserted => inserted.includes(text)) &&
+			(this._editor.getSelections() ?? []).some(selection => selection.isEmpty() && selection.getPosition().equals(range.getEndPosition()))
+		);
 	}
 
 	/**
@@ -1392,8 +1514,14 @@ export class ChatInlineAttachments extends Disposable {
 		const change = this._lastCursorChange;
 		const selections = this._editor.getSelections() ?? [];
 		// Pasted, restored, and undone text is not completed, nor is text that the API inserted.
-		if (!change || change.source === 'api' || (change.reason !== CursorChangeReason.NotSet && change.reason !== CursorChangeReason.RecoverFromMarkers)
-			|| selections.length !== 1 || !selections[0].isEmpty() || !this._lastInsertedTexts.some(inserted => inserted.includes(text))) {
+		if (
+			!change ||
+			change.source === 'api' ||
+			(change.reason !== CursorChangeReason.NotSet && change.reason !== CursorChangeReason.RecoverFromMarkers) ||
+			selections.length !== 1 ||
+			!selections[0].isEmpty() ||
+			!this._lastInsertedTexts.some(inserted => inserted.includes(text))
+		) {
 			return undefined;
 		}
 		const position = selections[0].getPosition();
@@ -1401,7 +1529,9 @@ export class ChatInlineAttachments extends Disposable {
 			return range;
 		}
 		const withSpace = range.setEndPosition(range.endLineNumber, range.endColumn + 1);
-		return position.equals(withSpace.getEndPosition()) && model.getValueInRange(withSpace) === `${text} ` && this._lastInsertedTexts.some(inserted => inserted.endsWith(`${text} `))
+		return position.equals(withSpace.getEndPosition()) &&
+			model.getValueInRange(withSpace) === `${text} ` &&
+			this._lastInsertedTexts.some(inserted => inserted.endsWith(`${text} `))
 			? withSpace
 			: undefined;
 	}
@@ -1488,26 +1618,30 @@ export class ChatInlineAttachments extends Disposable {
 		}
 		const label = this._getPillLabel(pill);
 		if (!selection.isEmpty()) {
-			status(localize('chat.inlineAttachment.selected', "{0}, attachment, selected", label));
+			status(localize('chat.inlineAttachment.selected', '{0}, attachment, selected', label));
 		} else if (pill === active) {
-			status(localize('chat.inlineAttachment.open', "{0}, attachment, press Enter to open", label));
+			status(localize('chat.inlineAttachment.open', '{0}, attachment, press Enter to open', label));
 		} else if (pill.isUnavailable) {
-			status(localize('chat.inlineAttachment.unavailable', "{0}, attachment, unavailable", label));
+			status(localize('chat.inlineAttachment.unavailable', '{0}, attachment, unavailable', label));
 		} else {
-			status(localize('chat.inlineAttachment.cursor', "{0}, attachment", label));
+			status(localize('chat.inlineAttachment.cursor', '{0}, attachment', label));
 		}
 	}
 
 	/** Whether to announce that Enter opens the active pill, which is when it can be opened. */
 	private _shouldAnnounceActivePill(): boolean {
-		return !!this._activePill?.canOpen && this._accessibilityService.isScreenReaderOptimized() && !!this._configurationService.getValue<boolean>(AccessibilityVerbositySettingId.Chat);
+		return (
+			!!this._activePill?.canOpen &&
+			this._accessibilityService.isScreenReaderOptimized() &&
+			!!this._configurationService.getValue<boolean>(AccessibilityVerbositySettingId.Chat)
+		);
 	}
 
 	/** Announces the pill that became active without the cursor moving, as when a completion became a pill. */
 	private _announceActivatedPill(previousActive: InlineAttachmentPill | undefined): void {
 		const pill = this._activePill;
 		if (pill && pill !== previousActive && this._shouldAnnounceActivePill()) {
-			status(localize('chat.inlineAttachment.open', "{0}, attachment, press Enter to open", this._getPillLabel(pill)));
+			status(localize('chat.inlineAttachment.open', '{0}, attachment, press Enter to open', this._getPillLabel(pill)));
 		}
 	}
 
@@ -1524,7 +1658,7 @@ export class ChatInlineAttachments extends Disposable {
 		}
 		const resource = IChatRequestVariableEntry.toUri(entry);
 		// The full name of a dropped image is its path, as the path of a file is.
-		const label = resource ? this._labelService.getUriLabel(resource, { relative: true }) : entry.fullName ?? entry.name;
+		const label = resource ? this._labelService.getUriLabel(resource, { relative: true }) : (entry.fullName ?? entry.name);
 		return new MarkdownString().appendText(label);
 	}
 
@@ -1536,7 +1670,12 @@ export class ChatInlineAttachments extends Disposable {
 	 * must only be applied when there is nothing to undo, since undoing earlier
 	 * edits afterwards would apply them to text they were not made to.
 	 */
-	private _applyEdits(edits: IIdentifiedSingleEditOperation[], endCursorState?: () => Selection[], pendingAnchors: readonly IInlineAttachmentAnchor[] = [], undoable = true): void {
+	private _applyEdits(
+		edits: IIdentifiedSingleEditOperation[],
+		endCursorState?: () => Selection[],
+		pendingAnchors: readonly IInlineAttachmentAnchor[] = [],
+		undoable = true
+	): void {
 		if (!edits.length) {
 			return;
 		}
@@ -1586,7 +1725,6 @@ interface IInlineAttachmentPillDecorationOptions {
 
 /** A pill, laid out over its anchor, whose decoration widens the anchor to the pill's width and tracks its position. */
 class InlineAttachmentPill extends Disposable implements IContentWidget {
-
 	private static _idPool = 0;
 
 	readonly allowEditorOverflow = false;
@@ -1602,7 +1740,9 @@ class InlineAttachmentPill extends Disposable implements IContentWidget {
 	private _decorationKey: string | undefined;
 	private _width = 0;
 	private _widget: IChatAttachmentWidgetInstance | undefined;
-	get widget(): IChatAttachmentWidgetInstance | undefined { return this._widget; }
+	get widget(): IChatAttachmentWidgetInstance | undefined {
+		return this._widget;
+	}
 	private _displayName: string | undefined;
 	/** The position that the pill was last laid out at. */
 	private _layoutPosition: Position | undefined;
@@ -1619,7 +1759,7 @@ class InlineAttachmentPill extends Disposable implements IContentWidget {
 		readonly data: IInlineAttachmentPillData,
 		range: Range,
 		offset: number,
-		private readonly _onRemove: () => void,
+		private readonly _onRemove: () => void
 	) {
 		super();
 		this.lastOffset = offset;
@@ -1630,10 +1770,12 @@ class InlineAttachmentPill extends Disposable implements IContentWidget {
 		this._updateMaxWidth();
 		this._register(this._editor.onDidLayoutChange(() => this._updateMaxWidth()));
 		this._editor.addContentWidget(this);
-		this._register(toDisposable(() => {
-			this._editor.removeContentWidget(this);
-			this._decorations.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._editor.removeContentWidget(this);
+				this._decorations.clear();
+			})
+		);
 	}
 
 	get range(): Range | undefined {
@@ -1676,7 +1818,12 @@ class InlineAttachmentPill extends Disposable implements IContentWidget {
 		return !this._renderedEntry || !isSameEntry(entry, this._renderedEntry);
 	}
 
-	render(entry: IChatRequestVariableEntry, lineHeight: number, createWidget: (container: HTMLElement) => IChatAttachmentWidgetInstance, decorationOptions: IInlineAttachmentPillDecorationOptions): void {
+	render(
+		entry: IChatRequestVariableEntry,
+		lineHeight: number,
+		createWidget: (container: HTMLElement) => IChatAttachmentWidgetInstance,
+		decorationOptions: IInlineAttachmentPillDecorationOptions
+	): void {
 		const store = new DisposableStore();
 		this._renderDisposables.value = store;
 		this._renderedEntry = entry;
@@ -1686,38 +1833,50 @@ class InlineAttachmentPill extends Disposable implements IContentWidget {
 
 		const widget = store.add(createWidget(this._container));
 		this._widget = widget;
-		store.add(toDisposable(() => {
-			// The pill's removal is announced once the pill is gone.
-			this._displayName = widget.displayName;
-			this._widget = undefined;
-		}));
+		store.add(
+			toDisposable(() => {
+				// The pill's removal is announced once the pill is gone.
+				this._displayName = widget.displayName;
+				this._widget = undefined;
+			})
+		);
 		// The cursor reaches the pill as a character, so the pill itself is not a tab stop.
 		widget.element.tabIndex = -1;
 		widget.element.draggable = true;
-		store.add(dom.addDisposableListener(widget.element, dom.EventType.MOUSE_DOWN, e => {
-			if (dom.isHTMLElement(e.target) && e.target.closest('.monaco-button')) {
-				e.preventDefault();
-			}
-		}));
+		store.add(
+			dom.addDisposableListener(widget.element, dom.EventType.MOUSE_DOWN, e => {
+				if (dom.isHTMLElement(e.target) && e.target.closest('.monaco-button')) {
+					e.preventDefault();
+				}
+			})
+		);
 		// Redirecting pointer focus before mouseup prevents the browser from starting a native drag.
-		store.add(dom.addDisposableListener(widget.element, dom.EventType.FOCUS, () => {
-			if (!widget.element.matches(':active')) {
-				this._editor.focus();
-			}
-		}));
+		store.add(
+			dom.addDisposableListener(widget.element, dom.EventType.FOCUS, () => {
+				if (!widget.element.matches(':active')) {
+					this._editor.focus();
+				}
+			})
+		);
 		store.add(dom.addDisposableListener(widget.element, dom.EventType.CLICK, () => this._editor.focus()));
 		store.add(widget.onDidDelete(() => this._onRemove()));
 
 		this._width = this._measure();
 		this._updateDecoration();
 
-		const resizeObserver = store.add(new dom.DisposableResizeObserver('ChatInlineAttachmentPill', () => {
-			const width = this._measure();
-			if (width > 0 && width !== this._width) {
-				this._width = width;
-				this._updateDecoration();
-			}
-		}, dom.getWindow(this._domNode)));
+		const resizeObserver = store.add(
+			new dom.DisposableResizeObserver(
+				'ChatInlineAttachmentPill',
+				() => {
+					const width = this._measure();
+					if (width > 0 && width !== this._width) {
+						this._width = width;
+						this._updateDecoration();
+					}
+				},
+				dom.getWindow(this._domNode)
+			)
+		);
 		store.add(resizeObserver.observe(this._domNode));
 	}
 
@@ -1820,14 +1979,12 @@ function getAnchorDecorationOptions(className: string | undefined, wrapWidthInEm
 		// the anchor and a reservation after it would leave the widened anchor at the end of the line.
 		before: { content: '', inlineClassName: 'chat-inline-attachment-wrap-width', widthInEm: Math.max(wrapWidthInEm, minWrapWidthInEm) },
 		// Being the last part of a line that ends with a pill, this places the cursor after the pill.
-		after: { content: '', inlineClassName: 'chat-inline-attachment-wrap-width', widthInEm: minWrapWidthInEm },
+		after: { content: '', inlineClassName: 'chat-inline-attachment-wrap-width', widthInEm: minWrapWidthInEm }
 	};
 }
 
-
 /** The classes that widen anchors to the width of their pill. */
 class InlineAttachmentWidthStyles extends Disposable {
-
 	private readonly _widths = new Set<number>();
 	private _styleSheet: HTMLStyleElement | undefined;
 
@@ -1836,7 +1993,9 @@ class InlineAttachmentWidthStyles extends Disposable {
 		if (!this._widths.has(value)) {
 			this._widths.add(value);
 			this._styleSheet ??= createStyleSheet(undefined, undefined, this._store);
-			this._styleSheet.textContent = [...this._widths].map(w => `.monaco-editor .chat-inline-attachment-anchor.chat-inline-attachment-width-${w} { width: ${w}px; }`).join('\n');
+			this._styleSheet.textContent = [...this._widths]
+				.map(w => `.monaco-editor .chat-inline-attachment-anchor.chat-inline-attachment-width-${w} { width: ${w}px; }`)
+				.join('\n');
 		}
 		return `chat-inline-attachment-width-${value}`;
 	}
@@ -1883,9 +2042,9 @@ function createOffsetMapper(changes: readonly IModelContentChange[]): (offset: n
 }
 
 function isAnchorRange(model: ITextModel, range: IRange): boolean {
-	return range.startLineNumber === range.endLineNumber
-		&& range.endColumn === range.startColumn + 1
-		&& model.getValueInRange(range) === INLINE_ATTACHMENT_ANCHOR;
+	return (
+		range.startLineNumber === range.endLineNumber && range.endColumn === range.startColumn + 1 && model.getValueInRange(range) === INLINE_ATTACHMENT_ANCHOR
+	);
 }
 
 function countAnchors(text: string): number {
@@ -1905,7 +2064,12 @@ function countAnchors(text: string): number {
  * @param limit How many anchors the edit inserted, which keeps a pill that the
  * edit removed from taking over an anchor that it did not insert.
  */
-function matchMovedAnchors(model: ITextModel, pills: readonly InlineAttachmentPill[], anchors: readonly number[], limit: number): Map<InlineAttachmentPill, number> {
+function matchMovedAnchors(
+	model: ITextModel,
+	pills: readonly InlineAttachmentPill[],
+	anchors: readonly number[],
+	limit: number
+): Map<InlineAttachmentPill, number> {
 	const matches = new Map<InlineAttachmentPill, number>();
 	if (!pills.length || !anchors.length || limit <= 0) {
 		return matches;
@@ -1934,7 +2098,12 @@ function matchMovedAnchors(model: ITextModel, pills: readonly InlineAttachmentPi
  *
  * @param limit How many anchors the edit inserted.
  */
-function matchCopiedAnchors(model: ITextModel, pills: Iterable<InlineAttachmentPill>, anchors: readonly number[], limit: number): Map<number, InlineAttachmentPill> {
+function matchCopiedAnchors(
+	model: ITextModel,
+	pills: Iterable<InlineAttachmentPill>,
+	anchors: readonly number[],
+	limit: number
+): Map<number, InlineAttachmentPill> {
 	const matches = new Map<number, InlineAttachmentPill>();
 	if (!anchors.length || limit <= 0) {
 		return matches;
@@ -1963,7 +2132,11 @@ function matchCopiedAnchors(model: ITextModel, pills: Iterable<InlineAttachmentP
  * as when a request that an agent host's history restored is edited.
  */
 function isReferenceText(text: string, reference: IDynamicVariable): boolean {
-	return !!text && !text.includes(INLINE_ATTACHMENT_ANCHOR) && ([chatVariableLeader, chatAgentLeader, chatSubcommandLeader].includes(text.charAt(0)) || !!reference.isAttachmentReference);
+	return (
+		!!text &&
+		!text.includes(INLINE_ATTACHMENT_ANCHOR) &&
+		([chatVariableLeader, chatAgentLeader, chatSubcommandLeader].includes(text.charAt(0)) || !!reference.isAttachmentReference)
+	);
 }
 
 /** The range to delete along with a pill: its anchor, and a following space that would otherwise double up. */
@@ -1999,7 +2172,21 @@ function toAttachmentPillData(attachment: IChatRequestVariableEntry): IInlineAtt
 
 /** The attachment that the chat widget derives from a reference, which its pill shows. */
 function toVariableEntry(reference: IDynamicVariable, text: string, offset: number, range: Range): IChatRequestVariableEntry {
-	const part = new ChatRequestDynamicVariablePart(new OffsetRange(offset, offset + text.length), range, text, reference.id, reference.modelDescription, reference.data, reference.fullName, reference.icon, reference.isFile, reference.isDirectory, reference._meta, reference.isAttachmentReference, reference.promptText);
+	const part = new ChatRequestDynamicVariablePart(
+		new OffsetRange(offset, offset + text.length),
+		range,
+		text,
+		reference.id,
+		reference.modelDescription,
+		reference.data,
+		reference.fullName,
+		reference.icon,
+		reference.isFile,
+		reference.isDirectory,
+		reference._meta,
+		reference.isAttachmentReference,
+		reference.promptText
+	);
 	const entry = part.toVariableEntry();
 	return { ...entry, range: undefined };
 }
@@ -2043,20 +2230,19 @@ function measureAnchorWidth(font: string): number {
 
 /** Opens the attachment of the pill right before the cursor in a chat input, see {@link ChatInlineAttachments.openActivePill}. */
 class OpenInlineAttachmentAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.openInlineAttachment';
 
 	constructor() {
 		super({
 			id: OpenInlineAttachmentAction.ID,
-			title: localize2('chat.openInlineAttachment', "Open Inline Attachment"),
+			title: localize2('chat.openInlineAttachment', 'Open Inline Attachment'),
 			precondition: ChatContextKeys.enabled,
 			keybinding: {
 				when: ContextKeyExpr.and(ChatContextKeys.inChatInput, ChatContextKeys.inputInlineAttachmentActive, EditorContextKeys.hoverFocused.negate()),
 				primary: KeyCode.Enter,
 				// Above sending the request, below accepting a suggestion.
-				weight: KeybindingWeight.EditorContrib + 10,
-			},
+				weight: KeybindingWeight.EditorContrib + 10
+			}
 		});
 	}
 

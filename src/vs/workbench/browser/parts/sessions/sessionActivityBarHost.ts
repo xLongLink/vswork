@@ -23,7 +23,6 @@ const COLUMN_GAP = 2;
  */
 export const SESSION_ACTIVITY_BAR_COLUMN_WIDTH = COLUMN_GAP + STRIP_WIDTH + COLUMN_GAP;
 
-
 /**
  * A place outside the chat where the active strip shows instead, such as a column of its own at the right of the
  * window. See {@link registerSessionActivityBarExternalHost}.
@@ -57,7 +56,6 @@ export interface ISessionActivityBarExternalHost {
 
 /** Whether any strip is in an {@link ISessionActivityBarExternalHost}, whatever order they enter and leave it in. */
 export class SessionActivityBarHostOccupancy {
-
 	private readonly occupants = new Set<object>();
 	private readonly _occupied = observableValue<boolean>(this, false);
 	readonly occupied: IObservable<boolean> = this._occupied;
@@ -100,7 +98,9 @@ const SESSION_ACTIVITY_BAR_SIZE_STORAGE_KEY = 'workbench.sessions.sessionActivit
 
 /** The size of the Session Activity Bar in the main window's column: compact unless the normal size was chosen. */
 export function getSessionActivityBarSize(storageService: IStorageService): MenuActivityBarSize {
-	return storageService.get(SESSION_ACTIVITY_BAR_SIZE_STORAGE_KEY, StorageScope.PROFILE) === MenuActivityBarSize.Normal ? MenuActivityBarSize.Normal : MenuActivityBarSize.Compact;
+	return storageService.get(SESSION_ACTIVITY_BAR_SIZE_STORAGE_KEY, StorageScope.PROFILE) === MenuActivityBarSize.Normal
+		? MenuActivityBarSize.Normal
+		: MenuActivityBarSize.Compact;
 }
 
 export function setSessionActivityBarSize(storageService: IStorageService, size: MenuActivityBarSize): void {
@@ -109,7 +109,9 @@ export function setSessionActivityBarSize(storageService: IStorageService, size:
 
 /** {@link getSessionActivityBarSize}, as it changes. */
 export function observeSessionActivityBarSize(owner: object, storageService: IStorageService, store: DisposableStore): IObservable<MenuActivityBarSize> {
-	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, SESSION_ACTIVITY_BAR_SIZE_STORAGE_KEY, store), () => getSessionActivityBarSize(storageService));
+	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, SESSION_ACTIVITY_BAR_SIZE_STORAGE_KEY, store), () =>
+		getSessionActivityBarSize(storageService)
+	);
 }
 
 /**
@@ -119,7 +121,6 @@ export function observeSessionActivityBarSize(owner: object, storageService: ISt
  * between those cards; see {@link setGap}.
  */
 export class SessionActivityBarColumn implements ISerializableView, ISessionActivityBarExternalHost {
-
 	static readonly ID = 'workbench.parts.sessionActivityBarColumn';
 
 	readonly element = $('.session-activity-bar-column.session-activity-bar-host');
@@ -156,8 +157,8 @@ export class SessionActivityBarColumn implements ISerializableView, ISessionActi
 	constructor(
 		readonly active: IObservable<boolean>,
 		readonly enabled: IObservable<boolean> = constObservable(true),
-		private readonly onDidOffer?: () => void,
-	) { }
+		private readonly onDidOffer?: () => void
+	) {}
 
 	offer(): void {
 		this.onDidOffer?.();
@@ -184,7 +185,7 @@ export class SessionActivityBarColumn implements ISerializableView, ISessionActi
 		this._onDidChange.dispose();
 	}
 
-	layout(): void { }
+	layout(): void {}
 
 	toJSON(): object {
 		return { type: SessionActivityBarColumn.ID };

@@ -15,18 +15,23 @@ import { ExtHostTextEditor, ExtHostTextEditorOptions } from '../../common/extHos
 import { Range, TextEditorLineNumbersStyle } from '../../common/extHostTypes.js';
 
 suite('ExtHostTextEditor', () => {
-
 	let editor: ExtHostTextEditor;
-	const doc = new ExtHostDocumentData(undefined!, URI.file(''), [
-		'aaaa bbbb+cccc abc'
-	], '\n', 1, 'text', false, 'utf8');
+	const doc = new ExtHostDocumentData(undefined!, URI.file(''), ['aaaa bbbb+cccc abc'], '\n', 1, 'text', false, 'utf8');
 
 	setup(() => {
-		editor = new ExtHostTextEditor('fake', null!, new NullLogService(), new Lazy(() => doc.document), [], { cursorStyle: TextEditorCursorStyle.Line, insertSpaces: true, lineNumbers: 1, tabSize: 4, indentSize: 4, originalIndentSize: 'tabSize' }, [], 1);
+		editor = new ExtHostTextEditor(
+			'fake',
+			null!,
+			new NullLogService(),
+			new Lazy(() => doc.document),
+			[],
+			{ cursorStyle: TextEditorCursorStyle.Line, insertSpaces: true, lineNumbers: 1, tabSize: 4, indentSize: 4, originalIndentSize: 'tabSize' },
+			[],
+			1
+		);
 	});
 
 	test('disposed editor', () => {
-
 		assert.ok(editor.value.document);
 		editor._acceptViewColumn(3);
 		assert.strictEqual(3, editor.value.viewColumn);
@@ -43,21 +48,33 @@ suite('ExtHostTextEditor', () => {
 
 	test('API [bug]: registerTextEditorCommand clears redo stack even if no edits are made #55163', async function () {
 		let applyCount = 0;
-		const editor = new ExtHostTextEditor('edt1',
-			new class extends mock<MainThreadTextEditorsShape>() {
+		const editor = new ExtHostTextEditor(
+			'edt1',
+			new (class extends mock<MainThreadTextEditorsShape>() {
 				override $tryApplyEdits(): Promise<boolean> {
 					applyCount += 1;
 					return Promise.resolve(true);
 				}
-			}, new NullLogService(), new Lazy(() => doc.document), [], { cursorStyle: TextEditorCursorStyle.Line, insertSpaces: true, lineNumbers: 1, tabSize: 4, indentSize: 4, originalIndentSize: 'tabSize' }, [], 1);
+			})(),
+			new NullLogService(),
+			new Lazy(() => doc.document),
+			[],
+			{ cursorStyle: TextEditorCursorStyle.Line, insertSpaces: true, lineNumbers: 1, tabSize: 4, indentSize: 4, originalIndentSize: 'tabSize' },
+			[],
+			1
+		);
 
-		await editor.value.edit(edit => { });
+		await editor.value.edit(edit => {});
 		assert.strictEqual(applyCount, 0);
 
-		await editor.value.edit(edit => { edit.setEndOfLine(1); });
+		await editor.value.edit(edit => {
+			edit.setEndOfLine(1);
+		});
 		assert.strictEqual(applyCount, 1);
 
-		await editor.value.edit(edit => { edit.delete(new Range(0, 0, 1, 1)); });
+		await editor.value.edit(edit => {
+			edit.delete(new Range(0, 0, 1, 1));
+		});
 		assert.strictEqual(applyCount, 2);
 	});
 
@@ -65,7 +82,6 @@ suite('ExtHostTextEditor', () => {
 });
 
 suite('ExtHostTextEditorOptions', () => {
-
 	let opts: ExtHostTextEditorOptions;
 	let calls: ITextEditorConfigurationUpdate[] = [];
 
@@ -91,14 +107,19 @@ suite('ExtHostTextEditorOptions', () => {
 			$tryInsertSnippet: undefined!,
 			$getDiffInformation: undefined!
 		};
-		opts = new ExtHostTextEditorOptions(mockProxy, '1', {
-			tabSize: 4,
-			indentSize: 4,
-			originalIndentSize: 'tabSize',
-			insertSpaces: false,
-			cursorStyle: TextEditorCursorStyle.Line,
-			lineNumbers: RenderLineNumbersType.On
-		}, new NullLogService());
+		opts = new ExtHostTextEditorOptions(
+			mockProxy,
+			'1',
+			{
+				tabSize: 4,
+				indentSize: 4,
+				originalIndentSize: 'tabSize',
+				insertSpaces: false,
+				cursorStyle: TextEditorCursorStyle.Line,
+				lineNumbers: RenderLineNumbersType.On
+			},
+			new NullLogService()
+		);
 	});
 
 	teardown(() => {

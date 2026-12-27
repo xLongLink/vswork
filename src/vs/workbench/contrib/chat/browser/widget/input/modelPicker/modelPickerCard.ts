@@ -23,8 +23,28 @@ import { IOpenerService } from '../../../../../../../platform/opener/common/open
 import { getModelContextWindowTotal, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../../../../common/languageModels.js';
 import { formatModelCost, getCreditsPerMillionTokensLabel, getMaxContextLabel, getModelCostMetrics, renderModelDescription } from './modelPickerDetails.js';
 import { createMessageBanner, HYDRA_FUSION_LEARN_MORE_URL, repeatsMessageBanner } from './modelPickerHover.js';
-import { getChangedModelConfigProperties, getModelConfigChoices, getModelConfigProperty, getModelConfigValueLabel, IModelConfigProperty, IModelConfigurationAccess, isExtendedContext, MODEL_CONFIG_GROUP_CONTEXT, MODEL_CONFIG_GROUP_EFFORT, ModelConfigChangeListener, setModelConfigValues } from './modelPickerModelConfig.js';
-import { getCategoryLabel, getPriceCategoryLabel, getRoutingModelBadge, isAutoModel, isHighCostCategory, isHydraFusionModel, isMultiplierPricing } from './modelPickerPresentation.js';
+import {
+	getChangedModelConfigProperties,
+	getModelConfigChoices,
+	getModelConfigProperty,
+	getModelConfigValueLabel,
+	IModelConfigProperty,
+	IModelConfigurationAccess,
+	isExtendedContext,
+	MODEL_CONFIG_GROUP_CONTEXT,
+	MODEL_CONFIG_GROUP_EFFORT,
+	ModelConfigChangeListener,
+	setModelConfigValues
+} from './modelPickerModelConfig.js';
+import {
+	getCategoryLabel,
+	getPriceCategoryLabel,
+	getRoutingModelBadge,
+	isAutoModel,
+	isHighCostCategory,
+	isHydraFusionModel,
+	isMultiplierPricing
+} from './modelPickerPresentation.js';
 import { IModelSpeedVariants } from './modelPickerVariants.js';
 import { getOrganizationDefaultDescription, IOrganizationDefaultModel } from './modelPickerBadges.js';
 import { IModelPickerComparisonVariant } from './modelPickerComparison.js';
@@ -57,10 +77,10 @@ export function createModelCardChoiceControl(title: string, choices: readonly IM
 		items: choices.map(({ label, description, checked, readOnly }) => ({
 			text: label,
 			tooltip: description,
-			ariaLabel: description ? localize('chat.modelPicker.optionDescription', "{0}, {1}", label, description) : label,
+			ariaLabel: description ? localize('chat.modelPicker.optionDescription', '{0}, {1}', label, description) : label,
 			isActive: checked,
-			disabled: readOnly,
-		})),
+			disabled: readOnly
+		}))
 	});
 }
 
@@ -118,7 +138,7 @@ export interface IModelCardComparisonVariants {
 	readonly onAdd: (
 		configuration: Readonly<Record<string, string | number | boolean | null>>,
 		label: string,
-		baseConfiguration?: Readonly<Record<string, string | number | boolean | null>>,
+		baseConfiguration?: Readonly<Record<string, string | number | boolean | null>>
 	) => void;
 	readonly onRemove: (index: number) => void;
 }
@@ -154,14 +174,25 @@ export interface IModelCardModelChoices {
 }
 
 function modelChoicesEqual(a: IModelCardModelChoices | undefined, b: IModelCardModelChoices | undefined): boolean {
-	return a?.ariaLabel === b?.ariaLabel && (a?.choices.length ?? 0) === (b?.choices.length ?? 0)
-		&& (a?.choices ?? []).every((choice, index) => choice.model === b?.choices[index].model && choice.label === b.choices[index].label);
+	return (
+		a?.ariaLabel === b?.ariaLabel &&
+		(a?.choices.length ?? 0) === (b?.choices.length ?? 0) &&
+		(a?.choices ?? []).every((choice, index) => choice.model === b?.choices[index].model && choice.label === b.choices[index].label)
+	);
 }
 
 function routingAlternativesEqual(a: readonly IModelCardRoutingAlternative[] | undefined, b: readonly IModelCardRoutingAlternative[] | undefined): boolean {
-	return (a?.length ?? 0) === (b?.length ?? 0)
-		&& (a ?? []).every((alternative, index) => alternative.model === b?.[index].model && alternative.selected === b[index].selected
-			&& alternative.label === b[index].label && alternative.replacesTier === b[index].replacesTier && alternative.selectsTier === b[index].selectsTier);
+	return (
+		(a?.length ?? 0) === (b?.length ?? 0) &&
+		(a ?? []).every(
+			(alternative, index) =>
+				alternative.model === b?.[index].model &&
+				alternative.selected === b[index].selected &&
+				alternative.label === b[index].label &&
+				alternative.replacesTier === b[index].replacesTier &&
+				alternative.selectsTier === b[index].selectsTier
+		)
+	);
 }
 
 /**
@@ -185,7 +216,6 @@ export function renderModelCardSection(card: HTMLElement, title: string | undefi
  * Configuration changes are written through and preserve keyboard focus.
  */
 export class ModelCard extends DisposableStore {
-
 	readonly element = dom.$('.chat-model-card');
 	readonly headerElement = dom.$('.chat-model-card-header');
 
@@ -216,8 +246,18 @@ export class ModelCard extends DisposableStore {
 	update(options: IModelCardOptions): void {
 		const disclosureChanged = options.pricingDisclosure !== this._options.pricingDisclosure;
 		const alternativeChanged = !routingAlternativesEqual(options.routingAlternatives, this._options.routingAlternatives);
-		const choicesChanged = !modelChoicesEqual(options.modelChoices, this._options.modelChoices) || options.name !== this._options.name || options.description !== this._options.description;
-		const changed = options.model !== this._options.model || options.isPinned !== this._options.isPinned || options.organizationDefault !== this._options.organizationDefault || options.externalHeader !== this._options.externalHeader || disclosureChanged || alternativeChanged || choicesChanged;
+		const choicesChanged =
+			!modelChoicesEqual(options.modelChoices, this._options.modelChoices) ||
+			options.name !== this._options.name ||
+			options.description !== this._options.description;
+		const changed =
+			options.model !== this._options.model ||
+			options.isPinned !== this._options.isPinned ||
+			options.organizationDefault !== this._options.organizationDefault ||
+			options.externalHeader !== this._options.externalHeader ||
+			disclosureChanged ||
+			alternativeChanged ||
+			choicesChanged;
 		if (options.model.identifier !== this._options.model.identifier) {
 			this._configurationChangeVersion++;
 		}
@@ -262,7 +302,13 @@ export class ModelCard extends DisposableStore {
 		}
 		const selectionMotion = this._whenSelectionMotionEnds(this._groupControls.values());
 		try {
-			await setModelConfigValues(options.model, options.configurationAccess, values, options.onDidChangeConfiguration, options.useModelConfigurationSchema);
+			await setModelConfigValues(
+				options.model,
+				options.configurationAccess,
+				values,
+				options.onDidChangeConfiguration,
+				options.useModelConfigurationSchema
+			);
 			if (!this.isDisposed && version === this._configurationChangeVersion) {
 				if (options.selectModelOnConfigurationChange !== false) {
 					options.onSelect?.(options.model);
@@ -285,7 +331,7 @@ export class ModelCard extends DisposableStore {
 	 * refresh when a saved change is reported, wait for it: a replaced control would make the selection jump.
 	 */
 	private _whenSelectionMotionEnds(controls: Iterable<Radio>): Promise<unknown> {
-		const motion = this._selectionMotion = Promise.all(Array.from(controls, control => control.whenSelectionAnimationSettles()));
+		const motion = (this._selectionMotion = Promise.all(Array.from(controls, control => control.whenSelectionAnimationSettles())));
 		const end = () => {
 			if (this._selectionMotion === motion) {
 				this._selectionMotion = undefined;
@@ -365,7 +411,14 @@ export class ModelCard extends DisposableStore {
 
 		this._renderHeader();
 		if (this._options.organizationDefault) {
-			dom.append(this.element, dom.$('.chat-model-card-description.chat-model-card-org-default', undefined, getOrganizationDefaultDescription(this._options.organizationDefault)));
+			dom.append(
+				this.element,
+				dom.$(
+					'.chat-model-card-description.chat-model-card-org-default',
+					undefined,
+					getOrganizationDefaultDescription(this._options.organizationDefault)
+				)
+			);
 		}
 		const tooltip = this._options.description ?? metadata.tooltip;
 		if (tooltip) {
@@ -383,7 +436,9 @@ export class ModelCard extends DisposableStore {
 
 		if (!isAuto) {
 			for (const message of Object.values(metadata.warningText ?? {})) {
-				this.element.appendChild(createMessageBanner(message, 'chat-model-hover-warning-text', Codicon.warningCompact, this._contentDisposables, openerService));
+				this.element.appendChild(
+					createMessageBanner(message, 'chat-model-hover-warning-text', Codicon.warningCompact, this._contentDisposables, openerService)
+				);
 			}
 			for (const message of Object.values(metadata.infoText ?? {})) {
 				this.element.appendChild(createMessageBanner(message, 'chat-model-hover-info-text', Codicon.info, this._contentDisposables, openerService));
@@ -418,7 +473,7 @@ export class ModelCard extends DisposableStore {
 		if (!isAuto && isUBB) {
 			this._renderCost(context);
 		} else if (!isAuto && metadata.pricing && isMultiplierPricing(model)) {
-			this._renderSection(localize('models.cost', "Cost: {0}", metadata.pricing));
+			this._renderSection(localize('models.cost', 'Cost: {0}', metadata.pricing));
 		}
 		if (this._options.renderAdditionalSections) {
 			this._contentDisposables.add(this._options.renderAdditionalSections(this.element));
@@ -448,7 +503,7 @@ export class ModelCard extends DisposableStore {
 				? metadata.detail
 				: this._showsPriceBadgeInPricing()
 					? undefined
-					: getPriceCategoryLabel(metadata.priceCategory) ?? getCategoryLabel(metadata.category);
+					: (getPriceCategoryLabel(metadata.priceCategory) ?? getCategoryLabel(metadata.category));
 			if (badgeLabel) {
 				this._renderBadge(header, badgeLabel, !isRoutingModel && isHighCostCategory(metadata.priceCategory));
 			}
@@ -459,47 +514,51 @@ export class ModelCard extends DisposableStore {
 			return;
 		}
 		const container = dom.append(header, dom.$('.chat-model-card-actions'));
-		const actions = this._contentDisposables.add(new ActionBar(container, {
-			ariaLabel: localize('chat.modelPicker.modelActions', "Model Actions"),
-		}));
+		const actions = this._contentDisposables.add(
+			new ActionBar(container, {
+				ariaLabel: localize('chat.modelPicker.modelActions', 'Model Actions')
+			})
+		);
 		this._headerActions = actions;
-		this._contentDisposables.add(actions.onDidRun(event => {
-			if (event.error) {
-				onUnexpectedError(event.error);
-			}
-		}));
+		this._contentDisposables.add(
+			actions.onDidRun(event => {
+				if (event.error) {
+					onUnexpectedError(event.error);
+				}
+			})
+		);
 		if (changed.length) {
-			const reset = this._contentDisposables.add(new Action(
-				'chat.modelPicker.resetToDefault',
-				localize('chat.modelPicker.resetToDefault', "Reset to Default"),
-				ThemeIcon.asClassName(Codicon.discard),
-				true,
-				() => this._resetToDefaults().catch(onUnexpectedError),
-			));
+			const reset = this._contentDisposables.add(
+				new Action(
+					'chat.modelPicker.resetToDefault',
+					localize('chat.modelPicker.resetToDefault', 'Reset to Default'),
+					ThemeIcon.asClassName(Codicon.discard),
+					true,
+					() => this._resetToDefaults().catch(onUnexpectedError)
+				)
+			);
 			actions.push(reset, { icon: true, label: false });
 		}
 		if (this._options.onTogglePin) {
 			const pinned = !!this._options.isPinned;
-			const label = pinned
-				? localize('chat.modelPicker.unpin', "Unpin Model")
-				: localize('chat.modelPicker.pin', "Pin Model");
-			const pin = this._contentDisposables.add(new Action(
-				'chat.modelPicker.pin',
-				label,
-				ThemeIcon.asClassName(pinned ? Codicon.pinned : Codicon.pin),
-				true,
-				async () => this._options.onTogglePin?.(!pinned),
-			));
+			const label = pinned ? localize('chat.modelPicker.unpin', 'Unpin Model') : localize('chat.modelPicker.pin', 'Pin Model');
+			const pin = this._contentDisposables.add(
+				new Action('chat.modelPicker.pin', label, ThemeIcon.asClassName(pinned ? Codicon.pinned : Codicon.pin), true, async () =>
+					this._options.onTogglePin?.(!pinned)
+				)
+			);
 			pin.checked = pinned;
 			actions.push(pin, { icon: true, label: false });
 		}
 	}
 
 	private async _resetToDefaults(): Promise<void> {
-		const values = Object.fromEntries([...this._groupControls.keys()].flatMap(group => {
-			const property = this._configProperty(group);
-			return property && !property.schema.readOnly ? [[property.key, property.schema.default]] : [];
-		}));
+		const values = Object.fromEntries(
+			[...this._groupControls.keys()].flatMap(group => {
+				const property = this._configProperty(group);
+				return property && !property.schema.readOnly ? [[property.key, property.schema.default]] : [];
+			})
+		);
 		await this._setValues(values);
 	}
 
@@ -525,9 +584,11 @@ export class ModelCard extends DisposableStore {
 	}
 
 	private _renderEffortSection(effort: IModelConfigProperty, isAuto: boolean): void {
-		this._renderChoiceSection(effort, MODEL_CONFIG_GROUP_EFFORT, effort.schema.title ?? (isAuto
-			? localize('models.optimizeFor', "Optimize for")
-			: localize('chat.effort.header', "Effort Level")));
+		this._renderChoiceSection(
+			effort,
+			MODEL_CONFIG_GROUP_EFFORT,
+			effort.schema.title ?? (isAuto ? localize('models.optimizeFor', 'Optimize for') : localize('chat.effort.header', 'Effort Level'))
+		);
 		if (this._options.comparisonVariants) {
 			this._renderComparisonVariantsSection(effort, this._options.comparisonVariants);
 		}
@@ -545,19 +606,29 @@ export class ModelCard extends DisposableStore {
 		if (!addable.length && !variants.list.length) {
 			return;
 		}
-		const section = this._renderSection(localize('chat.modelPicker.compareEffort', "Compare at another effort"));
+		const section = this._renderSection(localize('chat.modelPicker.compareEffort', 'Compare at another effort'));
 		const chips = dom.append(section, dom.$('.chat-model-card-comparison-variant-chips'));
 		for (const variant of variants.list) {
 			const chip = dom.append(chips, dom.$('span.chat-model-card-comparison-variant-chip.added', undefined, variant.label));
-			const remove = dom.append(chip, dom.$<HTMLButtonElement>('button.chat-model-card-comparison-variant-remove' + ThemeIcon.asCSSSelector(Codicon.close)));
+			const remove = dom.append(
+				chip,
+				dom.$<HTMLButtonElement>('button.chat-model-card-comparison-variant-remove' + ThemeIcon.asCSSSelector(Codicon.close))
+			);
 			remove.type = 'button';
-			remove.setAttribute('aria-label', localize('chat.modelPicker.removeVariant', "Remove the {0} attempt", variant.label));
+			remove.setAttribute('aria-label', localize('chat.modelPicker.removeVariant', 'Remove the {0} attempt', variant.label));
 			this._contentDisposables.add(dom.addDisposableListener(remove, dom.EventType.CLICK, () => variants.onRemove(variants.list.indexOf(variant))));
 		}
 		for (const choice of addable) {
-			const chip = dom.append(chips, dom.$('button.chat-model-card-comparison-variant-chip.addable', { 'aria-label': localize('chat.modelPicker.addVariant', "Also compare at {0}", choice.label) }));
+			const chip = dom.append(
+				chips,
+				dom.$('button.chat-model-card-comparison-variant-chip.addable', {
+					'aria-label': localize('chat.modelPicker.addVariant', 'Also compare at {0}', choice.label)
+				})
+			);
 			dom.reset(chip, ...renderLabelWithIcons(`$(${Codicon.add.id}) ${choice.label}`));
-			this._contentDisposables.add(dom.addDisposableListener(chip, dom.EventType.CLICK, () => variants.onAdd({ [effort.key]: choice.value }, choice.label, baseConfiguration)));
+			this._contentDisposables.add(
+				dom.addDisposableListener(chip, dom.EventType.CLICK, () => variants.onAdd({ [effort.key]: choice.value }, choice.label, baseConfiguration))
+			);
 		}
 	}
 
@@ -567,7 +638,7 @@ export class ModelCard extends DisposableStore {
 	 * neither window is "off", and it would hide the one being chosen between.
 	 */
 	private _renderContextSection(context: IModelConfigProperty): void {
-		this._renderChoiceSection(context, MODEL_CONFIG_GROUP_CONTEXT, context.schema.title ?? localize('chat.context.header', "Context"));
+		this._renderChoiceSection(context, MODEL_CONFIG_GROUP_CONTEXT, context.schema.title ?? localize('chat.context.header', 'Context'));
 	}
 
 	/**
@@ -578,27 +649,28 @@ export class ModelCard extends DisposableStore {
 	private _renderChoiceSection(property: IModelConfigProperty, group: string, title: string): void {
 		const choices = getModelConfigChoices(property);
 		const isAuto = isAutoModel(this._options.model);
-		const alternatives = isAuto && group === MODEL_CONFIG_GROUP_EFFORT ? this._options.routingAlternatives ?? [] : [];
+		const alternatives = isAuto && group === MODEL_CONFIG_GROUP_EFFORT ? (this._options.routingAlternatives ?? []) : [];
 		const selectedAlternative = alternatives.find(alternative => alternative.selected);
-		const replaces = (alternative: IModelCardRoutingAlternative, choice: typeof choices[number]) => alternative.replacesTier !== undefined && alternative.replacesTier === choice.value;
-		const entries: { readonly choice?: typeof choices[number]; readonly alternative?: IModelCardRoutingAlternative }[] = [
+		const replaces = (alternative: IModelCardRoutingAlternative, choice: (typeof choices)[number]) =>
+			alternative.replacesTier !== undefined && alternative.replacesTier === choice.value;
+		const entries: { readonly choice?: (typeof choices)[number]; readonly alternative?: IModelCardRoutingAlternative }[] = [
 			...choices.map(choice => ({ choice, alternative: alternatives.find(alternative => replaces(alternative, choice)) })),
-			...alternatives.filter(alternative => !choices.some(choice => replaces(alternative, choice))).map(alternative => ({ alternative })),
+			...alternatives.filter(alternative => !choices.some(choice => replaces(alternative, choice))).map(alternative => ({ alternative }))
 		];
 		const followingAlternatives = entries.length - choices.length;
 		const fusion = !!this._options.model.metadata.autoModelFusion;
 		// Copilot Fusion's tiers describe themselves below the control, so a hover would only repeat it.
 		const describesTiersBelow = isAuto && fusion && group === MODEL_CONFIG_GROUP_EFFORT;
-		const tooltip = (description: string | undefined) => describesTiersBelow ? undefined : description;
+		const tooltip = (description: string | undefined) => (describesTiersBelow ? undefined : description);
 		const items = entries.map(({ choice, alternative }, index): IRadioOptionItem => {
 			if (!alternative) {
 				const { label, description, checked, readOnly, unavailable } = choice!;
 				return {
 					text: label,
 					tooltip: unavailable ? description : tooltip(description),
-					ariaLabel: description ? localize('chat.modelPicker.optionDescription', "{0}, {1}", label, description) : label,
+					ariaLabel: description ? localize('chat.modelPicker.optionDescription', '{0}, {1}', label, description) : label,
 					isActive: checked && !selectedAlternative,
-					disabled: readOnly,
+					disabled: readOnly
 				};
 			}
 			const label = alternative.label ?? choice?.label ?? alternative.model.metadata.name;
@@ -608,21 +680,21 @@ export class ModelCard extends DisposableStore {
 				return {
 					text: label,
 					tooltip: tooltip(choice.description),
-					ariaLabel: choice.description ? localize('chat.modelPicker.optionDescription', "{0}, {1}", label, choice.description) : label,
+					ariaLabel: choice.description ? localize('chat.modelPicker.optionDescription', '{0}, {1}', label, choice.description) : label,
 					isActive: true,
-					disabled: choice.readOnly,
+					disabled: choice.readOnly
 				};
 			}
 			return {
 				text: label,
 				tooltip: tooltip(alternative.tooltip ?? alternative.description),
 				ariaLabel: alternative.tooltip
-					? localize('chat.modelPicker.alternativeDescription', "{0}, {1} {2}", label, alternative.description, alternative.tooltip)
-					: localize('chat.modelPicker.optionDescription', "{0}, {1}", label, alternative.description),
+					? localize('chat.modelPicker.alternativeDescription', '{0}, {1} {2}', label, alternative.description, alternative.tooltip)
+					: localize('chat.modelPicker.optionDescription', '{0}, {1}', label, alternative.description),
 				isActive: alternative.selected,
 				disabled: !!choice?.readOnly,
 				// More than one alternative won't fit beside the tiers, so they start a row of their own.
-				startsRow: index === choices.length && followingAlternatives > 1,
+				startsRow: index === choices.length && followingAlternatives > 1
 			};
 		});
 		const section = this._renderSection(title);
@@ -630,23 +702,26 @@ export class ModelCard extends DisposableStore {
 		if (usesModelDefault && dom.isHTMLElement(section.firstElementChild)) {
 			dom.append(section.firstElementChild, dom.$('span.chat-model-card-section-value', undefined, getModelConfigValueLabel(property.schema, undefined)));
 		}
-		const control = this._contentDisposables.add(new Radio({
-			ariaLabel: usesModelDefault ? localize('chat.modelPicker.defaultEffortAria', "{0}: model default", title) : title,
-			className: 'segmented',
-			allowNoSelection: usesModelDefault,
-			// Arrow keys move focus without changing the model's configuration.
-			arrowKeyBehavior: 'focus',
-			items,
-		}));
+		const control = this._contentDisposables.add(
+			new Radio({
+				ariaLabel: usesModelDefault ? localize('chat.modelPicker.defaultEffortAria', '{0}: model default', title) : title,
+				className: 'segmented',
+				allowNoSelection: usesModelDefault,
+				// Arrow keys move focus without changing the model's configuration.
+				arrowKeyBehavior: 'focus',
+				items
+			})
+		);
 		const alternativeDescriptions = new Map<IModelCardRoutingAlternative, HTMLElement>();
 		// Copilot Fusion describes the selected tier, whose discount its badge shows. Auto describes the tier's discount.
-		const tierDescriptionFor = (choice: typeof choices[number] | undefined): string | undefined => {
+		const tierDescriptionFor = (choice: (typeof choices)[number] | undefined): string | undefined => {
 			if (describesTiersBelow) {
 				return choice && !choice.unavailable ? choice.description : undefined;
 			}
-			const discountPercent = isAuto && group === MODEL_CONFIG_GROUP_EFFORT
-				? ILanguageModelChatMetadata.getAutoTierDiscountPercent(this._options.model.metadata, choice?.value)
-				: undefined;
+			const discountPercent =
+				isAuto && group === MODEL_CONFIG_GROUP_EFFORT
+					? ILanguageModelChatMetadata.getAutoTierDiscountPercent(this._options.model.metadata, choice?.value)
+					: undefined;
 			return discountPercent === undefined ? undefined : ILanguageModelChatMetadata.getAutoModelDiscountDescription(discountPercent, choice?.label);
 		};
 		let tierDescription: HTMLElement | undefined;
@@ -654,7 +729,7 @@ export class ModelCard extends DisposableStore {
 		const tierDescriptionStore = this._contentDisposables.add(new MutableDisposable<DisposableStore>());
 		// Describes the tier shown as selected, which a click changes before its value saves.
 		// A failed save re-renders the card, which puts back the saved tier.
-		const renderTierDescription = (choice: typeof choices[number] | undefined, hidden: boolean) => {
+		const renderTierDescription = (choice: (typeof choices)[number] | undefined, hidden: boolean) => {
 			const text = tierDescriptionFor(choice);
 			if (!text) {
 				if (tierDescription) {
@@ -668,7 +743,10 @@ export class ModelCard extends DisposableStore {
 			}
 			const store = new DisposableStore();
 			const next = renderModelDescription(text, this._options.openerService, store).element;
-			next.classList.add('chat-model-card-description', describesTiersBelow ? 'chat-model-card-tier-description' : 'chat-model-card-discount-description');
+			next.classList.add(
+				'chat-model-card-description',
+				describesTiersBelow ? 'chat-model-card-tier-description' : 'chat-model-card-discount-description'
+			);
 			next.hidden = hidden;
 			if (tierDescription) {
 				tierDescription.replaceWith(next);
@@ -680,30 +758,35 @@ export class ModelCard extends DisposableStore {
 			tierDescriptionStore.value = store;
 		};
 		const onDidChoose = isAuto ? control.onDidActivate : control.onDidSelect;
-		this._contentDisposables.add(onDidChoose(index => {
-			const { choice, alternative: entryAlternative } = entries[index] ?? {};
-			const alternative = entryAlternative?.selectsTier && choice ? undefined : entryAlternative;
-			if (alternative) {
-				this._selectVariant(alternative.model, control).catch(onUnexpectedError);
-			} else if (choice) {
-				this._setValues({ [property.key]: choice.value }, group).catch(onUnexpectedError);
-			}
-			for (const [candidate, element] of alternativeDescriptions) {
-				element.hidden = candidate !== alternative;
-			}
-			if (choice && !alternative) {
-				renderTierDescription(choice, false);
-				if (isAuto && group === MODEL_CONFIG_GROUP_EFFORT) {
-					this._routingBadgeTier = choice.value;
-					this._showRoutingBadge(getRoutingModelBadge(this._options.model.metadata, choice.value));
+		this._contentDisposables.add(
+			onDidChoose(index => {
+				const { choice, alternative: entryAlternative } = entries[index] ?? {};
+				const alternative = entryAlternative?.selectsTier && choice ? undefined : entryAlternative;
+				if (alternative) {
+					this._selectVariant(alternative.model, control).catch(onUnexpectedError);
+				} else if (choice) {
+					this._setValues({ [property.key]: choice.value }, group).catch(onUnexpectedError);
 				}
-			} else if (tierDescription) {
-				tierDescription.hidden = true;
-			}
-		}));
+				for (const [candidate, element] of alternativeDescriptions) {
+					element.hidden = candidate !== alternative;
+				}
+				if (choice && !alternative) {
+					renderTierDescription(choice, false);
+					if (isAuto && group === MODEL_CONFIG_GROUP_EFFORT) {
+						this._routingBadgeTier = choice.value;
+						this._showRoutingBadge(getRoutingModelBadge(this._options.model.metadata, choice.value));
+					}
+				} else if (tierDescription) {
+					tierDescription.hidden = true;
+				}
+			})
+		);
 		this._groupControls.set(group, control);
 		section.appendChild(control.domNode);
-		renderTierDescription(choices.find(choice => choice.checked), !!selectedAlternative);
+		renderTierDescription(
+			choices.find(choice => choice.checked),
+			!!selectedAlternative
+		);
 		if (isAuto && group === MODEL_CONFIG_GROUP_EFFORT) {
 			this._routingBadgeTier = choices.find(choice => choice.checked)?.value;
 			this._updateRoutingBadge();
@@ -716,9 +799,13 @@ export class ModelCard extends DisposableStore {
 			alternativeDescriptions.set(alternative, element);
 		}
 		// Unavailable options show their reason on hover. They can't take focus, so the group also describes them for screen readers.
-		const unavailableReasons = choices.filter(choice => choice.unavailable).map(choice => choice.description
-			? localize('chat.modelPicker.unavailableOption', "{0}: {1}", choice.label, choice.description)
-			: localize('chat.modelPicker.unavailableOptionNoReason', "{0} is not available.", choice.label));
+		const unavailableReasons = choices
+			.filter(choice => choice.unavailable)
+			.map(choice =>
+				choice.description
+					? localize('chat.modelPicker.unavailableOption', '{0}: {1}', choice.label, choice.description)
+					: localize('chat.modelPicker.unavailableOptionNoReason', '{0} is not available.', choice.label)
+			);
 		if (unavailableReasons.length) {
 			control.domNode.setAttribute('aria-description', unavailableReasons.join(' '));
 		} else {
@@ -735,28 +822,37 @@ export class ModelCard extends DisposableStore {
 		if (!variants) {
 			return;
 		}
-		const speed = localize('models.speed', "Speed");
-		this._renderModelChoiceSection(speed, [
-			{ label: localize('models.speed.standard', "Standard"), model: variants.standard },
-			{ label: localize('models.speed.fast', "Fast"), model: variants.fast },
-		], 'speed', speed);
+		const speed = localize('models.speed', 'Speed');
+		this._renderModelChoiceSection(
+			speed,
+			[
+				{ label: localize('models.speed.standard', 'Standard'), model: variants.standard },
+				{ label: localize('models.speed.fast', 'Fast'), model: variants.fast }
+			],
+			'speed',
+			speed
+		);
 	}
 
 	/** A setting whose choices are separate models. Picking one selects that model. Without a title, it shows no heading. */
 	private _renderModelChoiceSection(ariaLabel: string, choices: IModelCardModelChoices['choices'], group: string, title?: string): void {
 		const section = this._renderSection(title);
-		const control = this._contentDisposables.add(new Radio({
-			ariaLabel,
-			className: 'segmented',
-			arrowKeyBehavior: 'focus',
-			items: choices.map(choice => ({
-				text: choice.label,
-				isActive: choice.model.identifier === this._options.model.identifier,
-			})),
-		}));
-		this._contentDisposables.add(control.onDidSelect(index => {
-			this._selectVariant(choices[index].model, control).catch(onUnexpectedError);
-		}));
+		const control = this._contentDisposables.add(
+			new Radio({
+				ariaLabel,
+				className: 'segmented',
+				arrowKeyBehavior: 'focus',
+				items: choices.map(choice => ({
+					text: choice.label,
+					isActive: choice.model.identifier === this._options.model.identifier
+				}))
+			})
+		);
+		this._contentDisposables.add(
+			control.onDidSelect(index => {
+				this._selectVariant(choices[index].model, control).catch(onUnexpectedError);
+			})
+		);
 		this._groupControls.set(group, control);
 		section.appendChild(control.domNode);
 	}
@@ -781,7 +877,10 @@ export class ModelCard extends DisposableStore {
 	private _setSelectedRoutingAlternative(model: ILanguageModelChatMetadataAndIdentifier | undefined): void {
 		const alternatives = this._options.routingAlternatives;
 		if (alternatives?.some(alternative => alternative.selected !== (alternative.model === model))) {
-			this._options = { ...this._options, routingAlternatives: alternatives.map(alternative => ({ ...alternative, selected: alternative.model === model })) };
+			this._options = {
+				...this._options,
+				routingAlternatives: alternatives.map(alternative => ({ ...alternative, selected: alternative.model === model }))
+			};
 			this._updateRoutingBadge();
 		}
 	}
@@ -834,7 +933,7 @@ export class ModelCard extends DisposableStore {
 		const metrics = getModelCostMetrics(metadata);
 		if (!metrics.length) {
 			if (metadata.pricing) {
-				this._renderSection(localize('models.cost', "Cost: {0}", metadata.pricing));
+				this._renderSection(localize('models.cost', 'Cost: {0}', metadata.pricing));
 			}
 			return;
 		}
@@ -853,12 +952,14 @@ export class ModelCard extends DisposableStore {
 			heading.setAttribute('aria-controls', bodyId);
 			this._pricingChevron = dom.append(heading, dom.$('span.chat-model-card-pricing-chevron', { 'aria-hidden': 'true' }));
 			this._pricingToggle = heading;
-			this._contentDisposables.add(dom.addDisposableListener(heading, dom.EventType.CLICK, e => {
-				dom.EventHelper.stop(e, true);
-				disclosure.setExpanded(!disclosure.isExpanded());
-			}));
+			this._contentDisposables.add(
+				dom.addDisposableListener(heading, dom.EventType.CLICK, e => {
+					dom.EventHelper.stop(e, true);
+					disclosure.setExpanded(!disclosure.isExpanded());
+				})
+			);
 		}
-		dom.append(heading, dom.$('span.chat-model-card-section-title', undefined, localize('models.pricingDetails', "Pricing details")));
+		dom.append(heading, dom.$('span.chat-model-card-section-title', undefined, localize('models.pricingDetails', 'Pricing details')));
 		const priceBadgeLabel = getPriceCategoryLabel(metadata.priceCategory);
 		if (priceBadgeLabel) {
 			this._renderBadge(heading, priceBadgeLabel, isHighCostCategory(metadata.priceCategory));
@@ -871,7 +972,7 @@ export class ModelCard extends DisposableStore {
 		// The unit is stated once, so each row can be read as a plain name and number.
 		dom.append(content, dom.$('.chat-model-card-pricing-caption', undefined, getCreditsPerMillionTokensLabel()));
 		for (const metric of metrics) {
-			const cost = useExtended ? metric.extended ?? metric.standard : metric.standard;
+			const cost = useExtended ? (metric.extended ?? metric.standard) : metric.standard;
 			const row = dom.append(content, dom.$('.chat-model-card-pricing-row'));
 			dom.append(row, dom.$('span.chat-model-card-pricing-label', undefined, metric.label));
 			dom.append(row, dom.$('span.chat-model-card-pricing-value', undefined, formatModelCost(cost)));
@@ -891,5 +992,4 @@ export class ModelCard extends DisposableStore {
 			this._pricingBody.setAttribute('aria-hidden', String(!expanded));
 		}
 	}
-
 }

@@ -99,7 +99,7 @@ export function resolveOnboardingTarget(targetWindow: Window, id: string, scope?
 				return undefined;
 			},
 			close: target.close,
-			additionalElements: target.additionalElements,
+			additionalElements: target.additionalElements
 		};
 	}
 	const element = findOnboardingTarget(targetWindow, id, scope);

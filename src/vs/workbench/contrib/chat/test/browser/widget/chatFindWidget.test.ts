@@ -15,7 +15,15 @@ import { workbenchInstantiationService } from '../../../../../test/browser/workb
 import { ChatTreeItem } from '../../../browser/chat.js';
 import { IChatListItemTemplate } from '../../../browser/widget/chatListRenderer.js';
 import { ChatFindModel } from '../../../browser/widget/chatFind/chatFindModel.js';
-import { ChatFindWidget, computeRevealScrollTop, findMatchRangesInDom, IChatFindHost, openAncestorDisclosures, rangesEqual, shouldCaptureFocusBeforeShow } from '../../../browser/widget/chatFind/chatFindWidget.js';
+import {
+	ChatFindWidget,
+	computeRevealScrollTop,
+	findMatchRangesInDom,
+	IChatFindHost,
+	openAncestorDisclosures,
+	rangesEqual,
+	shouldCaptureFocusBeforeShow
+} from '../../../browser/widget/chatFind/chatFindWidget.js';
 import { IChatModel } from '../../../common/model/chatModel.js';
 import { IChatRequestViewModel } from '../../../common/model/chatViewModel.js';
 
@@ -31,16 +39,16 @@ suite('ChatFindWidget', () => {
 			transcriptDomNode,
 			getItems: () => items,
 			onDidChangeContent: BaseEvent.None,
-			reveal: () => { },
+			reveal: () => {},
 			getTemplateDataForRequestId: () => undefined,
 			onDidRerenderRow: BaseEvent.None,
 			editorsInUse: () => [],
 			getCodeBlockInfoForEditor: () => undefined,
 			getScrollTop: () => 0,
-			setScrollTop: () => { },
+			setScrollTop: () => {},
 			getRenderHeight: () => 0,
 			getViewportAnchorItemId: () => undefined,
-			...overrides,
+			...overrides
 		};
 		const widget = disposables.add(instantiationService.createInstance(ChatFindWidget, host));
 		const model = Reflect.get(widget, '_model') as ChatFindModel;
@@ -64,21 +72,24 @@ suite('ChatFindWidget', () => {
 		input.dispatchEvent(new Event('input'));
 		await timeout(200);
 
-		assert.deepStrictEqual({
-			duringComposition,
-			afterComposition: model.query,
-		}, {
-			duringComposition: '',
-			afterComposition: '你好',
-		});
+		assert.deepStrictEqual(
+			{
+				duringComposition,
+				afterComposition: model.query
+			},
+			{
+				duringComposition: '',
+				afterComposition: '你好'
+			}
+		);
 	});
 
 	test('next and previous reopen the hidden widget and continue from the active match without focusing it', async () => {
 		const item = { id: 'request', message: {}, messageText: 'needle needle needle' } as unknown as ChatTreeItem;
 		const next = createWidget([item]);
 		const previous = createWidget([item]);
-		Reflect.set(next.widget, '_navigateToActive', () => { });
-		Reflect.set(previous.widget, '_navigateToActive', () => { });
+		Reflect.set(next.widget, '_navigateToActive', () => {});
+		Reflect.set(previous.widget, '_navigateToActive', () => {});
 		const focusedElement = document.activeElement;
 
 		next.widget.show('needle', false);
@@ -93,27 +104,30 @@ suite('ChatFindWidget', () => {
 		previous.widget.previous();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			nextQuery: next.model.query,
-			nextActiveIndex: next.model.activeIndex,
-			nextVisible: next.widget.visible,
-			nextRendered: next.widget.getDomNode().querySelector('.simple-find-part')?.classList.contains('visible'),
-			previousQuery: previous.model.query,
-			previousActiveIndex: previous.model.activeIndex,
-			previousVisible: previous.widget.visible,
-			previousRendered: previous.widget.getDomNode().querySelector('.simple-find-part')?.classList.contains('visible'),
-			focusedElement: document.activeElement,
-		}, {
-			nextQuery: 'needle',
-			nextActiveIndex: 2,
-			nextVisible: true,
-			nextRendered: true,
-			previousQuery: 'needle',
-			previousActiveIndex: 0,
-			previousVisible: true,
-			previousRendered: true,
-			focusedElement,
-		});
+		assert.deepStrictEqual(
+			{
+				nextQuery: next.model.query,
+				nextActiveIndex: next.model.activeIndex,
+				nextVisible: next.widget.visible,
+				nextRendered: next.widget.getDomNode().querySelector('.simple-find-part')?.classList.contains('visible'),
+				previousQuery: previous.model.query,
+				previousActiveIndex: previous.model.activeIndex,
+				previousVisible: previous.widget.visible,
+				previousRendered: previous.widget.getDomNode().querySelector('.simple-find-part')?.classList.contains('visible'),
+				focusedElement: document.activeElement
+			},
+			{
+				nextQuery: 'needle',
+				nextActiveIndex: 2,
+				nextVisible: true,
+				nextRendered: true,
+				previousQuery: 'needle',
+				previousActiveIndex: 0,
+				previousVisible: true,
+				previousRendered: true,
+				focusedElement
+			}
+		);
 		next.disposables.dispose();
 		previous.disposables.dispose();
 	});
@@ -144,17 +158,20 @@ suite('ChatFindWidget', () => {
 				}
 				return pending.p;
 			}
-			const activeModel = observableValue<IChatModel | undefined>('active model', upcastPartial<IChatModel>({ olderHistoryCursor: cursor, olderHistoryUnavailable: unavailable, loadOlderHistory }));
+			const activeModel = observableValue<IChatModel | undefined>(
+				'active model',
+				upcastPartial<IChatModel>({ olderHistoryCursor: cursor, olderHistoryUnavailable: unavailable, loadOlderHistory })
+			);
 			const fixture = createWidget(items, {
 				activeModel,
 				transcriptVisible,
-				getTemplateDataForRequestId: id => id ? templates.get(id) : undefined,
+				getTemplateDataForRequestId: id => (id ? templates.get(id) : undefined),
 				onDidChangeContent: content.event,
 				hasElement: item => !notInTree.has(item.id),
 				reveal: item => {
 					assert.ok(!notInTree.has(item.id), 'cannot reveal an element before the list refresh');
 					reveals.push(item.id);
-				},
+				}
 			});
 			const count = fixture.widget.getDomNode().querySelector<HTMLElement>('.matchesCount')!;
 			async function finish(next: string | undefined, text?: string, error?: Error) {
@@ -174,7 +191,21 @@ suite('ChatFindWidget', () => {
 				await timeout(0);
 			}
 			const label = (expected: string) => retry(async () => assert.strictEqual(count.textContent, expected), 10, 100);
-			return { ...fixture, activeModel, transcriptVisible, cursor, unavailable, notInTree, content, reads, reveals, prepend, loadOlderHistory, finish, label };
+			return {
+				...fixture,
+				activeModel,
+				transcriptVisible,
+				cursor,
+				unavailable,
+				notInTree,
+				content,
+				reads,
+				reveals,
+				prepend,
+				loadOlderHistory,
+				finish,
+				label
+			};
 		}
 
 		test('searches pages in order with the current options and stops at the first matching page', async () => {
@@ -213,9 +244,14 @@ suite('ChatFindWidget', () => {
 			widget.find(false);
 			await finish(undefined);
 			await label('1 of 4');
-			assert.deepStrictEqual({ reads, reveals, focused: document.activeElement === widget.getDomNode().querySelector('input') }, {
-				reads: ['p1', 'p2', 'p3'], reveals: ['recent', 'recent', 'p2', 'p2', 'recent'], focused: true,
-			});
+			assert.deepStrictEqual(
+				{ reads, reveals, focused: document.activeElement === widget.getDomNode().querySelector('input') },
+				{
+					reads: ['p1', 'p2', 'p3'],
+					reveals: ['recent', 'recent', 'p2', 'p2', 'recent'],
+					focused: true
+				}
+			);
 		});
 
 		test('a new query can reuse a shared pending page without continuing the released search', async () => {
@@ -486,9 +522,13 @@ suite('ChatFindWidget DOM highlighting', () => {
 	test('excludes marked preview chrome without shifting response matches', () => {
 		const root = document.createElement('div');
 		root.innerHTML = '<div data-chat-find-ignore><button>Show Source</button><div hidden>Show Source</div></div><p>Show Source in the response.</p>';
-		assert.deepStrictEqual(findMatchRangesInDom(root, regex('Show Source'), 100).map(range => ({
-			text: range.toString(), parent: range.startContainer.parentElement?.tagName,
-		})), [{ text: 'Show Source', parent: 'P' }]);
+		assert.deepStrictEqual(
+			findMatchRangesInDom(root, regex('Show Source'), 100).map(range => ({
+				text: range.toString(),
+				parent: range.startContainer.parentElement?.tagName
+			})),
+			[{ text: 'Show Source', parent: 'P' }]
+		);
 	});
 
 	test('returns no ranges when there is no text content', () => {
@@ -507,7 +547,7 @@ suite('ChatFindWidget DOM highlighting', () => {
 		assert.strictEqual(rangesEqual(a, b), true);
 	});
 
-	test('uses the root element\'s own document, not the global document', () => {
+	test(`uses the root element's own document, not the global document`, () => {
 		// Simulates a node owned by another window/document (e.g. an
 		// auxiliary window), which must not be scanned/ranged via globals.
 		const otherDocument = document.implementation.createHTMLDocument('');
@@ -595,7 +635,10 @@ suite('ChatFindWidget match reveal', () => {
 suite('ChatFindWidget scroll wiring', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const scrollRectIntoView = Reflect.get(ChatFindWidget.prototype, '_scrollRectIntoView') as (this: IScrollHarness, rect: { top: number; bottom: number } | undefined) => boolean;
+	const scrollRectIntoView = Reflect.get(ChatFindWidget.prototype, '_scrollRectIntoView') as (
+		this: IScrollHarness,
+		rect: { top: number; bottom: number } | undefined
+	) => boolean;
 
 	interface IScrollHarness {
 		host: {
@@ -615,8 +658,8 @@ suite('ChatFindWidget scroll wiring', () => {
 				transcriptDomNode: { getBoundingClientRect: () => ({ top: 100 }) },
 				getScrollTop: () => scrollTop,
 				setScrollTop: (value: number) => writes.push(value),
-				getRenderHeight: () => 400,
-			},
+				getRenderHeight: () => 400
+			}
 		};
 		const scrolled = scrollRectIntoView.call(harness, rect);
 		return { writes, scrolled };
@@ -661,14 +704,14 @@ suite('ChatFindWidget unlocatable match walk', () => {
 		const harness: IWalkHarness = {
 			_unlocatableSkips: 0,
 			_lastNavigationWasPrevious: previous,
-			_completeSettle() { },
+			_completeSettle() {},
 			_advanceActiveMatch(wasPrevious: boolean) {
 				directions.push(wasPrevious);
 				index = (index + (wasPrevious ? -1 : 1) + locatable.length) % locatable.length;
 				if (!locatable[index]) {
 					skipUnlocatableMatch.call(harness);
 				}
-			},
+			}
 		};
 
 		harness._advanceActiveMatch(previous);
@@ -718,7 +761,9 @@ suite('ChatFindWidget settled result count', () => {
 		beginSettle.call(harness);
 
 		let settled = false;
-		const waiting = whenSettled.call(harness).then(() => { settled = true; });
+		const waiting = whenSettled.call(harness).then(() => {
+			settled = true;
+		});
 
 		await Promise.resolve();
 		assert.strictEqual(settled, false, 'still locating, so the count must not be read yet');
@@ -733,7 +778,9 @@ suite('ChatFindWidget settled result count', () => {
 		const harness: ISettleHarness = { _pendingSearch: search.p, _settleBarrier: undefined };
 
 		let settled = false;
-		const waiting = whenSettled.call(harness).then(() => { settled = true; });
+		const waiting = whenSettled.call(harness).then(() => {
+			settled = true;
+		});
 
 		await Promise.resolve();
 		assert.strictEqual(settled, false, 'the query has not been searched yet');
@@ -750,7 +797,9 @@ suite('ChatFindWidget settled result count', () => {
 		const harness: ISettleHarness = { _pendingSearch: first.p, _settleBarrier: undefined };
 
 		let settled = false;
-		const waiting = whenSettled.call(harness).then(() => { settled = true; });
+		const waiting = whenSettled.call(harness).then(() => {
+			settled = true;
+		});
 
 		// Typing again while the first search was pending.
 		harness._pendingSearch = second.p;

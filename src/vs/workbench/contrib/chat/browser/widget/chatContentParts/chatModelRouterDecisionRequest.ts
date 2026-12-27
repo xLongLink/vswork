@@ -10,8 +10,16 @@ import { getDurationString } from '../../../../../../base/common/date.js';
 import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
 import { localize } from '../../../../../../nls.js';
 import { IClipboardService } from '../../../../../../platform/clipboard/common/clipboardService.js';
-import { ChatModelRouterDecisionInstruction, IChatModelRouterDecisionQuestion, IChatModelRouterDecisionRequest } from '../../../common/chatService/chatService.js';
-import { IRenderedChatSystemNotificationDisclosure, renderChatSystemNotificationDisclosure, transparentButtonStyles } from './chatSystemNotificationDisclosure.js';
+import {
+	ChatModelRouterDecisionInstruction,
+	IChatModelRouterDecisionQuestion,
+	IChatModelRouterDecisionRequest
+} from '../../../common/chatService/chatService.js';
+import {
+	IRenderedChatSystemNotificationDisclosure,
+	renderChatSystemNotificationDisclosure,
+	transparentButtonStyles
+} from './chatSystemNotificationDisclosure.js';
 
 const $ = dom.$;
 
@@ -38,31 +46,38 @@ export function getChatModelRouterDecisionRequestJson(request: IChatModelRouterD
 			// What was sent as JSON and does not read as it is copied as the text it is.
 		}
 	}
-	return JSON.stringify({
-		model: request.model,
-		context,
-		questions: request.questions.map(question => {
-			const options = question.routesAreOptions ? request.routes.map(route => ({ value: route.id, description: route.description })) : question.options;
-			return {
-				kind: question.kind,
-				name: question.name,
-				instructions: question.instructions.map(piece => piece.kind === 'text' ? piece.text : included(piece.kind)).join(''),
-				...(question.kind === 'score' ? { levels: options.map(option => ({ label: option.value, description: option.description })) } : { options }),
-			};
-		}),
-	}, undefined, 2);
+	return JSON.stringify(
+		{
+			model: request.model,
+			context,
+			questions: request.questions.map(question => {
+				const options = question.routesAreOptions
+					? request.routes.map(route => ({ value: route.id, description: route.description }))
+					: question.options;
+				return {
+					kind: question.kind,
+					name: question.name,
+					instructions: question.instructions.map(piece => (piece.kind === 'text' ? piece.text : included(piece.kind))).join(''),
+					...(question.kind === 'score' ? { levels: options.map(option => ({ label: option.value, description: option.description })) } : { options })
+				};
+			})
+		},
+		undefined,
+		2
+	);
 }
 
 /** The numbers of the questions that have a part of the router's file, in their instructions or as their options. */
 function questionsWith(request: IChatModelRouterDecisionRequest, part: FromRouter): number[] {
 	return request.questions.flatMap((question, index) =>
-		(part === 'options' ? question.routesAreOptions : question.instructions.some(piece => piece.kind === part)) ? [index + 1] : []);
+		(part === 'options' ? question.routesAreOptions : question.instructions.some(piece => piece.kind === part)) ? [index + 1] : []
+	);
 }
 
 function sentWith(numbers: readonly number[]): string {
 	return numbers.length === 1
-		? localize('modelRouterDecisionRequest.sentWith.one', "sent with question {0}", numbers[0])
-		: localize('modelRouterDecisionRequest.sentWith', "sent with questions {0}", numbers.join(', '));
+		? localize('modelRouterDecisionRequest.sentWith.one', 'sent with question {0}', numbers[0])
+		: localize('modelRouterDecisionRequest.sentWith', 'sent with questions {0}', numbers.join(', '));
 }
 
 /**
@@ -108,39 +123,55 @@ function renderPairs(pairs: readonly { readonly name: string; readonly descripti
  * was sent. A question names what it has of the router's file, and that name opens it. The request can be
  * copied as it was sent.
  */
-export function renderChatModelRouterDecisionRequest(request: IChatModelRouterDecisionRequest, clipboardService: IClipboardService, store: DisposableStore): HTMLElement {
+export function renderChatModelRouterDecisionRequest(
+	request: IChatModelRouterDecisionRequest,
+	clipboardService: IClipboardService,
+	store: DisposableStore
+): HTMLElement {
 	const element = $('.chat-model-router-decision-request');
 	const duration = getDurationString(request.durationMs);
 
 	const meta = dom.append(element, $('.chat-model-router-decision-request-meta'));
-	dom.append(meta, $('span', undefined, request.answered
-		? localize('modelRouterDecisionRequest.answered', "{0} · answered in {1}", request.model, duration)
-		: localize('modelRouterDecisionRequest.noAnswer', "{0} · no answer after {1}", request.model, duration)));
-	const copy = link(meta, localize('modelRouterDecisionRequest.copy', "Copy as JSON"), store);
-	store.add(copy.onDidClick(async () => {
-		await clipboardService.writeText(getChatModelRouterDecisionRequestJson(request));
-		status(localize('modelRouterDecisionRequest.copied', "Copied the request"));
-	}));
+	dom.append(
+		meta,
+		$(
+			'span',
+			undefined,
+			request.answered
+				? localize('modelRouterDecisionRequest.answered', '{0} · answered in {1}', request.model, duration)
+				: localize('modelRouterDecisionRequest.noAnswer', '{0} · no answer after {1}', request.model, duration)
+		)
+	);
+	const copy = link(meta, localize('modelRouterDecisionRequest.copy', 'Copy as JSON'), store);
+	store.add(
+		copy.onDidClick(async () => {
+			await clipboardService.writeText(getChatModelRouterDecisionRequestJson(request));
+			status(localize('modelRouterDecisionRequest.copied', 'Copied the request'));
+		})
+	);
 
 	const fold = (name: string, hint: string | undefined, body: HTMLElement, expanded?: boolean): IRenderedChatSystemNotificationDisclosure => {
 		const summary = $('span', undefined, $('span.chat-model-router-decision-request-name', undefined, name));
 		if (hint) {
 			dom.append(summary, $('span.chat-model-router-decision-request-hint', undefined, hint));
 		}
-		const rendered = renderChatSystemNotificationDisclosure({ summary, summaryText: hint ? localize('modelRouterDecisionRequest.foldLabel', "{0}: {1}", name, hint) : name, body, expanded }, store);
+		const rendered = renderChatSystemNotificationDisclosure(
+			{ summary, summaryText: hint ? localize('modelRouterDecisionRequest.foldLabel', '{0}: {1}', name, hint) : name, body, expanded },
+			store
+		);
 		element.appendChild(rendered.element);
 		return rendered;
 	};
 
 	const input = $('pre.chat-model-router-decision-request-input', undefined, request.input);
-	fold(localize('modelRouterDecisionRequest.input', "Input"), localize('modelRouterDecisionRequest.input.hint', "what the model read"), input, true);
+	fold(localize('modelRouterDecisionRequest.input', 'Input'), localize('modelRouterDecisionRequest.input.hint', 'what the model read'), input, true);
 
 	// The folds of what the router's file says come after the questions, which name them before they are drawn.
 	const fromRouter = new Map<FromRouter, IRenderedChatSystemNotificationDisclosure>();
 	const labels: Record<FromRouter, string> = {
-		guidance: localize('modelRouterDecisionRequest.guidance', "Your guidance"),
-		options: localize('modelRouterDecisionRequest.routes', "Your routes"),
-		routes: localize('modelRouterDecisionRequest.routesText', "Your routes, as instructions"),
+		guidance: localize('modelRouterDecisionRequest.guidance', 'Your guidance'),
+		options: localize('modelRouterDecisionRequest.routes', 'Your routes'),
+		routes: localize('modelRouterDecisionRequest.routesText', 'Your routes, as instructions')
 	};
 	const includeLink = (container: HTMLElement, part: FromRouter): void => {
 		const button = link(container, labels[part], store);
@@ -148,23 +179,38 @@ export function renderChatModelRouterDecisionRequest(request: IChatModelRouterDe
 	};
 
 	request.questions.forEach((question, index) => {
-		fold(localize('modelRouterDecisionRequest.question', "Question {0} · {1}", index + 1, question.name), question.title, renderQuestion(question, includeLink));
+		fold(
+			localize('modelRouterDecisionRequest.question', 'Question {0} · {1}', index + 1, question.name),
+			question.title,
+			renderQuestion(question, includeLink)
+		);
 	});
 
 	const guidanceWith = request.guidance ? questionsWith(request, 'guidance') : [];
 	const optionsWith = request.routes.length ? questionsWith(request, 'options') : [];
 	const routesWith = request.routesText ? questionsWith(request, 'routes') : [];
 	if (guidanceWith.length || optionsWith.length || routesWith.length) {
-		dom.append(element, $('.chat-model-router-decision-request-label', undefined, localize('modelRouterDecisionRequest.fromRouter', "From your router")));
+		dom.append(element, $('.chat-model-router-decision-request-label', undefined, localize('modelRouterDecisionRequest.fromRouter', 'From your router')));
 	}
 	if (request.guidance && guidanceWith.length) {
 		fromRouter.set('guidance', fold(labels.guidance, sentWith(guidanceWith), $('.chat-model-router-decision-request-text', undefined, request.guidance)));
 	}
 	if (optionsWith.length) {
-		const hint = request.routes.length === 1
-			? localize('modelRouterDecisionRequest.routes.one', "1 route, the options of question {0}", optionsWith.join(', '))
-			: localize('modelRouterDecisionRequest.routes.count', "{0} routes, the options of question {1}", request.routes.length, optionsWith.join(', '));
-		fromRouter.set('options', fold(labels.options, hint, renderPairs(request.routes.map(route => ({ name: route.id, description: route.description })), labels.options)));
+		const hint =
+			request.routes.length === 1
+				? localize('modelRouterDecisionRequest.routes.one', '1 route, the options of question {0}', optionsWith.join(', '))
+				: localize('modelRouterDecisionRequest.routes.count', '{0} routes, the options of question {1}', request.routes.length, optionsWith.join(', '));
+		fromRouter.set(
+			'options',
+			fold(
+				labels.options,
+				hint,
+				renderPairs(
+					request.routes.map(route => ({ name: route.id, description: route.description })),
+					labels.options
+				)
+			)
+		);
 	}
 	if (request.routesText && routesWith.length) {
 		fromRouter.set('routes', fold(labels.routes, sentWith(routesWith), $('.chat-model-router-decision-request-text', undefined, request.routesText)));
@@ -174,7 +220,7 @@ export function renderChatModelRouterDecisionRequest(request: IChatModelRouterDe
 
 function renderQuestion(question: IChatModelRouterDecisionQuestion, includeLink: (container: HTMLElement, part: FromRouter) => void): HTMLElement {
 	const body = $('.chat-model-router-decision-request-question');
-	dom.append(body, $('.chat-model-router-decision-request-label', undefined, localize('modelRouterDecisionRequest.instructions', "Instructions")));
+	dom.append(body, $('.chat-model-router-decision-request-label', undefined, localize('modelRouterDecisionRequest.instructions', 'Instructions')));
 	const instructions = dom.append(body, $('.chat-model-router-decision-request-instructions'));
 	for (const paragraph of toParagraphs(question.instructions)) {
 		const line = dom.append(instructions, $('p'));
@@ -186,16 +232,27 @@ function renderQuestion(question: IChatModelRouterDecisionQuestion, includeLink:
 			}
 		}
 	}
-	const optionsLabel = question.kind === 'score'
-		? localize('modelRouterDecisionRequest.levels', "Levels")
-		: localize('modelRouterDecisionRequest.options', "Options");
+	const optionsLabel =
+		question.kind === 'score' ? localize('modelRouterDecisionRequest.levels', 'Levels') : localize('modelRouterDecisionRequest.options', 'Options');
 	dom.append(body, $('.chat-model-router-decision-request-label', undefined, optionsLabel));
 	if (question.routesAreOptions) {
 		const line = dom.append(body, $('p'));
 		includeLink(line, 'options');
-		dom.append(line, $('span.chat-model-router-decision-request-hint', undefined, localize('modelRouterDecisionRequest.routesAreOptions', "each with its model and when to use it")));
+		dom.append(
+			line,
+			$(
+				'span.chat-model-router-decision-request-hint',
+				undefined,
+				localize('modelRouterDecisionRequest.routesAreOptions', 'each with its model and when to use it')
+			)
+		);
 	} else {
-		body.appendChild(renderPairs(question.options.map(option => ({ name: option.value, description: option.description })), optionsLabel));
+		body.appendChild(
+			renderPairs(
+				question.options.map(option => ({ name: option.value, description: option.description })),
+				optionsLabel
+			)
+		);
 	}
 	return body;
 }

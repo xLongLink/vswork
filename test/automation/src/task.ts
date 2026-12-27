@@ -28,17 +28,23 @@ export enum TaskCommandId {
 }
 
 export class Task {
-
-	constructor(private code: Code, private editor: Editor, private editors: Editors, private quickaccess: QuickAccess, private quickinput: QuickInput, private terminal: Terminal) {
-
-	}
+	constructor(
+		private code: Code,
+		private editor: Editor,
+		private editors: Editors,
+		private quickaccess: QuickAccess,
+		private quickinput: QuickInput,
+		private terminal: Terminal
+	) {}
 
 	async assertTasks(filter: string, expected: ITaskConfigurationProperties[], type: 'run' | 'configure') {
 		// TODO https://github.com/microsoft/vscode/issues/242535
 		// Artificial delay before running non hidden tasks
 		// so that entries from configureTask show up in the quick access.
 		await wait(1000);
-		type === 'run' ? await this.quickaccess.runCommand('workbench.action.tasks.runTask', { keepOpen: true }) : await this.quickaccess.runCommand('workbench.action.tasks.configureTask', { keepOpen: true });
+		type === 'run'
+			? await this.quickaccess.runCommand('workbench.action.tasks.runTask', { keepOpen: true })
+			: await this.quickaccess.runCommand('workbench.action.tasks.configureTask', { keepOpen: true });
 		if (expected.length === 0) {
 			await this.quickinput.waitForQuickInputElements(e => e.length > 1 && e.every(label => label.trim() !== filter.trim()));
 		}

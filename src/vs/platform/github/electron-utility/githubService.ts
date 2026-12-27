@@ -22,18 +22,27 @@ export class SharedProcessGitHubService extends GitHubService {
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
 		@IProductService productService: IProductService,
 		@ILogService logService: ILogService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
-		super({
-			fetch: createFetch(nativeHostService, configurationService, environmentService, logService),
-			connectorsApiBaseUri: productService.defaultChatAgent?.mcpConnectorsUrl,
-			telemetrySource: 'sharedProcess',
-			clientMetadata: createGitHubClientMetadata(productService, 'shared-process', 'node'),
-			onDidChangeTelemetryLevel: Event.map(Event.filter(configurationService.onDidChangeConfiguration, event =>
-				event.affectsConfiguration(TELEMETRY_SETTING_ID)
-				|| event.affectsConfiguration(TELEMETRY_OLD_SETTING_ID)
-				|| event.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID)
-			), () => getTelemetryLevel(configurationService)),
-		}, logService, telemetryService);
+		super(
+			{
+				fetch: createFetch(nativeHostService, configurationService, environmentService, logService),
+				connectorsApiBaseUri: productService.defaultChatAgent?.mcpConnectorsUrl,
+				telemetrySource: 'sharedProcess',
+				clientMetadata: createGitHubClientMetadata(productService, 'shared-process', 'node'),
+				onDidChangeTelemetryLevel: Event.map(
+					Event.filter(
+						configurationService.onDidChangeConfiguration,
+						event =>
+							event.affectsConfiguration(TELEMETRY_SETTING_ID) ||
+							event.affectsConfiguration(TELEMETRY_OLD_SETTING_ID) ||
+							event.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID)
+					),
+					() => getTelemetryLevel(configurationService)
+				)
+			},
+			logService,
+			telemetryService
+		);
 	}
 }

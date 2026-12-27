@@ -63,11 +63,7 @@ export class AccountClient extends Disposable implements IGitHubAccountClient {
 	readonly reviews: IGitHubAccountClient['reviews'];
 	readonly users: IGitHubAccountClient['users'];
 
-	constructor(
-		authorization: GitHubAuthorizationContext,
-		providers: AccountClientProviders,
-		lifetime: IDisposable,
-	) {
+	constructor(authorization: GitHubAuthorizationContext, providers: AccountClientProviders, lifetime: IDisposable) {
 		super();
 		this._register(lifetime);
 		if (providers.onDidInvalidate) {

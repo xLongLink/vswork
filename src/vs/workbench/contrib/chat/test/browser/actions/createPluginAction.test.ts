@@ -25,7 +25,7 @@ import {
 	serializeMcpLaunch,
 	writePluginToDisk,
 	updateMarketplaceIfNeeded,
-	type IResourceTreeItem,
+	type IResourceTreeItem
 } from '../../../browser/actions/createPluginAction.js';
 
 function makePromptPath(overrides: Partial<IPromptPath> & { uri: URI; storage: PromptsStorage; type: PromptsType }): IPromptPath {
@@ -37,11 +37,9 @@ function makeResourceItem(overrides: Partial<IResourceTreeItem> & Pick<IResource
 }
 
 suite('CreatePluginAction helpers', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('validatePluginName', () => {
-
 		test('rejects empty name', () => {
 			assert.ok(validatePluginName(''));
 		});
@@ -82,13 +80,12 @@ suite('CreatePluginAction helpers', () => {
 	});
 
 	suite('getResourceLabel', () => {
-
 		test('returns name if set', () => {
 			const path = makePromptPath({
 				uri: URI.file('/foo/bar.instructions.md'),
 				storage: PromptsStorage.local,
 				type: PromptsType.instructions,
-				name: 'my-instructions',
+				name: 'my-instructions'
 			});
 			assert.strictEqual(getResourceLabel(path), 'my-instructions');
 		});
@@ -97,7 +94,7 @@ suite('CreatePluginAction helpers', () => {
 			const path = makePromptPath({
 				uri: URI.file('/foo/bar.instructions.md'),
 				storage: PromptsStorage.local,
-				type: PromptsType.instructions,
+				type: PromptsType.instructions
 			});
 			assert.strictEqual(getResourceLabel(path), 'bar.instructions.md');
 		});
@@ -106,7 +103,7 @@ suite('CreatePluginAction helpers', () => {
 			const path = makePromptPath({
 				uri: URI.file('/workspace/.github/skills/my-skill/SKILL.md'),
 				storage: PromptsStorage.local,
-				type: PromptsType.skill,
+				type: PromptsType.skill
 			});
 			assert.strictEqual(getResourceLabel(path), 'my-skill');
 		});
@@ -115,20 +112,19 @@ suite('CreatePluginAction helpers', () => {
 			const path = makePromptPath({
 				uri: URI.file('/workspace/.github/skills/custom.md'),
 				storage: PromptsStorage.local,
-				type: PromptsType.skill,
+				type: PromptsType.skill
 			});
 			assert.strictEqual(getResourceLabel(path), 'custom.md');
 		});
 	});
 
 	suite('getResourceFileName', () => {
-
 		test('strips namespace prefix', () => {
 			const path = makePromptPath({
 				uri: URI.file('/foo/SKILL.md'),
 				storage: PromptsStorage.plugin,
 				type: PromptsType.skill,
-				name: 'hookify:writing-rules',
+				name: 'hookify:writing-rules'
 			});
 			assert.strictEqual(getResourceFileName(path), 'writing-rules');
 		});
@@ -137,7 +133,7 @@ suite('CreatePluginAction helpers', () => {
 			const path = makePromptPath({
 				uri: URI.file('/foo/my-skill/SKILL.md'),
 				storage: PromptsStorage.local,
-				type: PromptsType.skill,
+				type: PromptsType.skill
 			});
 			assert.strictEqual(getResourceFileName(path), 'my-skill');
 		});
@@ -147,18 +143,17 @@ suite('CreatePluginAction helpers', () => {
 				uri: URI.file('/foo/bar.md'),
 				storage: PromptsStorage.plugin,
 				type: PromptsType.agent,
-				name: 'ns:sub:name',
+				name: 'ns:sub:name'
 			});
 			assert.strictEqual(getResourceFileName(path), 'sub:name');
 		});
 	});
 
 	suite('serializeHookCommand', () => {
-
 		test('serializes basic command', () => {
 			assert.deepStrictEqual(serializeHookCommand({ type: 'command', command: 'echo hello' }), {
 				type: 'command',
-				command: 'echo hello',
+				command: 'echo hello'
 			});
 		});
 
@@ -169,14 +164,14 @@ suite('CreatePluginAction helpers', () => {
 					command: 'echo hello',
 					windows: 'echo.exe hello',
 					linux: '/bin/echo hello',
-					osx: '/bin/echo hello',
+					osx: '/bin/echo hello'
 				}),
 				{
 					type: 'command',
 					command: 'echo hello',
 					windows: 'echo.exe hello',
 					linux: '/bin/echo hello',
-					osx: '/bin/echo hello',
+					osx: '/bin/echo hello'
 				}
 			);
 		});
@@ -187,13 +182,13 @@ suite('CreatePluginAction helpers', () => {
 					type: 'command',
 					command: 'test',
 					env: { FOO: 'bar' },
-					timeout: 5000,
+					timeout: 5000
 				}),
 				{
 					type: 'command',
 					command: 'test',
 					env: { FOO: 'bar' },
-					timeout: 5000,
+					timeout: 5000
 				}
 			);
 		});
@@ -216,7 +211,6 @@ suite('CreatePluginAction helpers', () => {
 	});
 
 	suite('serializeMcpLaunch', () => {
-
 		test('serializes stdio launch', () => {
 			assert.deepStrictEqual(
 				serializeMcpLaunch({
@@ -226,14 +220,14 @@ suite('CreatePluginAction helpers', () => {
 					cwd: '${PLUGIN_ROOT}',
 					env: { NODE_ENV: 'production' },
 					envFile: undefined,
-					sandbox: undefined,
+					sandbox: undefined
 				}),
 				{
 					type: 'stdio',
 					command: 'node',
 					args: ['server.js'],
 					cwd: '${PLUGIN_ROOT}',
-					env: { NODE_ENV: 'production' },
+					env: { NODE_ENV: 'production' }
 				}
 			);
 		});
@@ -247,22 +241,27 @@ suite('CreatePluginAction helpers', () => {
 					cwd: undefined,
 					env: {},
 					envFile: undefined,
-					sandbox: undefined,
+					sandbox: undefined
 				}),
 				{
 					type: 'stdio',
-					command: 'server',
+					command: 'server'
 				}
 			);
 		});
 
 		test('rejects HTTP headers', () => {
-			assert.throws(() => serializeMcpLaunch({
-				type: McpServerTransportType.HTTP,
-				transport: 'streamable-http',
-				uri: URI.parse('http://localhost:3000'),
-				headers: [['Authorization', 'Bearer token']],
-			}, 'server'),
+			assert.throws(
+				() =>
+					serializeMcpLaunch(
+						{
+							type: McpServerTransportType.HTTP,
+							transport: 'streamable-http',
+							uri: URI.parse('http://localhost:3000'),
+							headers: [['Authorization', 'Bearer token']]
+						},
+						'server'
+					),
 				/server.*HTTP headers/
 			);
 		});
@@ -273,11 +272,11 @@ suite('CreatePluginAction helpers', () => {
 					type: McpServerTransportType.HTTP,
 					transport: 'sse',
 					uri: URI.parse('http://localhost:3000'),
-					headers: [],
+					headers: []
 				}),
 				{
 					type: 'sse',
-					url: 'http://localhost:3000/',
+					url: 'http://localhost:3000/'
 				}
 			);
 		});
@@ -288,11 +287,11 @@ suite('CreatePluginAction helpers', () => {
 					type: McpServerTransportType.HTTP,
 					transport: 'streamable-http',
 					uri: URI.parse('http://localhost:3000'),
-					headers: [],
+					headers: []
 				}),
 				{
 					type: 'streamable-http',
-					url: 'http://localhost:3000/',
+					url: 'http://localhost:3000/'
 				}
 			);
 		});
@@ -303,33 +302,38 @@ suite('CreatePluginAction helpers', () => {
 					type: McpServerTransportType.HTTP,
 					transport: 'sse',
 					uri: URI.parse('http://localhost:3000'),
-					headers: [],
+					headers: []
 				}),
 				{
 					type: 'http',
 					transport: 'sse',
-					url: 'http://localhost:3000/',
+					url: 'http://localhost:3000/'
 				}
 			);
 		});
 
 		test('rejects non-portable stdio configuration', () => {
-			assert.throws(() => serializeMcpLaunch({
-				type: McpServerTransportType.Stdio,
-				command: '/usr/bin/server',
-				args: [],
-				cwd: '/workspace',
-				env: { PORT: 3000 },
-				envFile: undefined,
-				sandbox: undefined,
-			}, 'server'), /server.*command/);
+			assert.throws(
+				() =>
+					serializeMcpLaunch(
+						{
+							type: McpServerTransportType.Stdio,
+							command: '/usr/bin/server',
+							args: [],
+							cwd: '/workspace',
+							env: { PORT: 3000 },
+							envFile: undefined,
+							sandbox: undefined
+						},
+						'server'
+					),
+				/server.*command/
+			);
 		});
-
 	});
 });
 
 suite('writePluginToDisk', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let fileService: IFileService;
 	const root = URI.from({ scheme: Schemas.inMemory, path: '/test' });
@@ -348,18 +352,21 @@ suite('writePluginToDisk', () => {
 		const pluginRoot = URI.joinPath(root, 'my-plugin');
 		await writePluginToDisk(fileService, pluginRoot, 'my-plugin', []);
 
-		assert.deepStrictEqual({
-			manifest: await readJson(URI.joinPath(pluginRoot, 'plugin.json')),
-			format: (await detectPluginFormat(pluginRoot, fileService)).format,
-		}, {
-			manifest: {
-				$schema: AGENT_PLUGIN_SCHEMA,
-				name: 'my-plugin',
-				version: '1.0.0',
-				description: '',
+		assert.deepStrictEqual(
+			{
+				manifest: await readJson(URI.joinPath(pluginRoot, 'plugin.json')),
+				format: (await detectPluginFormat(pluginRoot, fileService)).format
 			},
-			format: PluginFormat.AgentPlugin,
-		});
+			{
+				manifest: {
+					$schema: AGENT_PLUGIN_SCHEMA,
+					name: 'my-plugin',
+					version: '1.0.0',
+					description: ''
+				},
+				format: PluginFormat.AgentPlugin
+			}
+		);
 	});
 
 	test('copies instructions to the Copilot rules extension directory', async () => {
@@ -375,9 +382,9 @@ suite('writePluginToDisk', () => {
 					uri: sourceUri,
 					storage: PromptsStorage.local,
 					type: PromptsType.instructions,
-					name: 'coding',
-				}),
-			}),
+					name: 'coding'
+				})
+			})
 		]);
 
 		const content = await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'rules', 'coding.instructions.md'));
@@ -397,9 +404,9 @@ suite('writePluginToDisk', () => {
 					uri: sourceUri,
 					storage: PromptsStorage.local,
 					type: PromptsType.instructions,
-					name: 'prefer-const.mdc',
-				}),
-			}),
+					name: 'prefer-const.mdc'
+				})
+			})
 		]);
 
 		const content = await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'rules', 'prefer-const.mdc'));
@@ -419,9 +426,9 @@ suite('writePluginToDisk', () => {
 					uri: sourceUri,
 					storage: PromptsStorage.local,
 					type: PromptsType.prompt,
-					name: 'review',
-				}),
-			}),
+					name: 'review'
+				})
+			})
 		]);
 
 		const content = await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'commands', 'review.md'));
@@ -441,9 +448,9 @@ suite('writePluginToDisk', () => {
 					uri: sourceUri,
 					storage: PromptsStorage.local,
 					type: PromptsType.agent,
-					name: 'reviewer',
-				}),
-			}),
+					name: 'reviewer'
+				})
+			})
 		]);
 
 		const content = await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'agents', 'reviewer.md'));
@@ -463,9 +470,9 @@ suite('writePluginToDisk', () => {
 				promptPath: makePromptPath({
 					uri: URI.joinPath(skillDir, 'SKILL.md'),
 					storage: PromptsStorage.local,
-					type: PromptsType.skill,
-				}),
-			}),
+					type: PromptsType.skill
+				})
+			})
 		]);
 
 		const skillMd = await fileService.readFile(URI.joinPath(pluginRoot, 'skills', 'my-skill', 'SKILL.md'));
@@ -476,12 +483,17 @@ suite('writePluginToDisk', () => {
 
 	test('merges hooks into the Copilot hooks extension directory', async () => {
 		const hooksUri = URI.joinPath(root, 'source', 'hooks.json');
-		await fileService.writeFile(hooksUri, VSBuffer.fromString(JSON.stringify({
-			hooks: {
-				SessionStart: [{ type: 'command', command: 'echo start' }],
-				PreToolUse: [{ type: 'command', command: 'echo pre' }],
-			}
-		})));
+		await fileService.writeFile(
+			hooksUri,
+			VSBuffer.fromString(
+				JSON.stringify({
+					hooks: {
+						SessionStart: [{ type: 'command', command: 'echo start' }],
+						PreToolUse: [{ type: 'command', command: 'echo pre' }]
+					}
+				})
+			)
+		);
 
 		const pluginRoot = URI.joinPath(root, 'test-plugin');
 		await writePluginToDisk(fileService, pluginRoot, 'test-plugin', [
@@ -491,15 +503,15 @@ suite('writePluginToDisk', () => {
 				promptPath: makePromptPath({
 					uri: hooksUri,
 					storage: PromptsStorage.local,
-					type: PromptsType.hook,
-				}),
-			}),
+					type: PromptsType.hook
+				})
+			})
 		]);
 
 		assert.deepStrictEqual(await readJson(URI.joinPath(pluginRoot, 'com.github.copilot', 'hooks', 'hooks.json')), {
 			hooks: {
 				SessionStart: [{ type: 'command', command: 'echo start' }],
-				PreToolUse: [{ type: 'command', command: 'echo pre' }],
+				PreToolUse: [{ type: 'command', command: 'echo pre' }]
 			}
 		});
 	});
@@ -514,7 +526,7 @@ suite('writePluginToDisk', () => {
 					collection: {
 						id: 'col1',
 						label: 'Test Collection',
-						order: McpCollectionSortOrder.User,
+						order: McpCollectionSortOrder.User
 					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['collection'],
 					definition: {
 						id: 'def1',
@@ -526,12 +538,12 @@ suite('writePluginToDisk', () => {
 							cwd: undefined,
 							env: {},
 							envFile: undefined,
-							sandbox: undefined,
+							sandbox: undefined
 						},
-						cacheNonce: '1',
-					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['definition'],
-				},
-			}),
+						cacheNonce: '1'
+					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['definition']
+				}
+			})
 		]);
 
 		assert.deepStrictEqual(await readJson(URI.joinPath(pluginRoot, 'mcp.json')), {
@@ -540,7 +552,7 @@ suite('writePluginToDisk', () => {
 				'my-server': {
 					type: 'stdio',
 					command: 'npx',
-					args: ['-y', 'my-mcp-server'],
+					args: ['-y', 'my-mcp-server']
 				}
 			}
 		});
@@ -555,54 +567,60 @@ suite('writePluginToDisk', () => {
 			fileService.writeFile(instructionUri, VSBuffer.fromString('# Instructions')),
 			fileService.writeFile(promptUri, VSBuffer.fromString('# Command')),
 			fileService.writeFile(agentUri, VSBuffer.fromString('# Agent')),
-			fileService.writeFile(hookUri, VSBuffer.fromString(JSON.stringify({ hooks: { Stop: [{ type: 'command', command: 'echo stop' }] } }))),
+			fileService.writeFile(hookUri, VSBuffer.fromString(JSON.stringify({ hooks: { Stop: [{ type: 'command', command: 'echo stop' }] } })))
 		]);
 
 		const pluginRoot = URI.joinPath(root, 'compat-plugin');
-		await writePluginToDisk(fileService, pluginRoot, 'compat-plugin', [
-			makeResourceItem({
-				label: 'coding',
-				resourceType: 'instruction',
-				promptPath: makePromptPath({ uri: instructionUri, storage: PromptsStorage.local, type: PromptsType.instructions, name: 'coding' }),
-			}),
-			makeResourceItem({
-				label: 'review',
-				resourceType: 'prompt',
-				promptPath: makePromptPath({ uri: promptUri, storage: PromptsStorage.local, type: PromptsType.prompt, name: 'review' }),
-			}),
-			makeResourceItem({
-				label: 'reviewer',
-				resourceType: 'agent',
-				promptPath: makePromptPath({ uri: agentUri, storage: PromptsStorage.local, type: PromptsType.agent, name: 'reviewer' }),
-			}),
-			makeResourceItem({
-				label: 'hooks',
-				resourceType: 'hook',
-				promptPath: makePromptPath({ uri: hookUri, storage: PromptsStorage.local, type: PromptsType.hook }),
-			}),
-			makeResourceItem({
-				label: 'my-server',
-				resourceType: 'mcp',
-				mcpServer: {
-					collection: {
-						id: 'col1',
-						label: 'Test Collection',
-						order: McpCollectionSortOrder.User,
-					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['collection'],
-					definition: {
-						id: 'def1',
-						label: 'my-server',
-						launch: {
-							type: McpServerTransportType.HTTP,
-							transport: 'sse',
-							uri: URI.parse('http://localhost:3000'),
-							headers: [],
-						},
-						cacheNonce: '1',
-					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['definition'],
-				},
-			}),
-		], PluginCreationFormat.AgentPluginWithLegacyCompatibility);
+		await writePluginToDisk(
+			fileService,
+			pluginRoot,
+			'compat-plugin',
+			[
+				makeResourceItem({
+					label: 'coding',
+					resourceType: 'instruction',
+					promptPath: makePromptPath({ uri: instructionUri, storage: PromptsStorage.local, type: PromptsType.instructions, name: 'coding' })
+				}),
+				makeResourceItem({
+					label: 'review',
+					resourceType: 'prompt',
+					promptPath: makePromptPath({ uri: promptUri, storage: PromptsStorage.local, type: PromptsType.prompt, name: 'review' })
+				}),
+				makeResourceItem({
+					label: 'reviewer',
+					resourceType: 'agent',
+					promptPath: makePromptPath({ uri: agentUri, storage: PromptsStorage.local, type: PromptsType.agent, name: 'reviewer' })
+				}),
+				makeResourceItem({
+					label: 'hooks',
+					resourceType: 'hook',
+					promptPath: makePromptPath({ uri: hookUri, storage: PromptsStorage.local, type: PromptsType.hook })
+				}),
+				makeResourceItem({
+					label: 'my-server',
+					resourceType: 'mcp',
+					mcpServer: {
+						collection: {
+							id: 'col1',
+							label: 'Test Collection',
+							order: McpCollectionSortOrder.User
+						} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['collection'],
+						definition: {
+							id: 'def1',
+							label: 'my-server',
+							launch: {
+								type: McpServerTransportType.HTTP,
+								transport: 'sse',
+								uri: URI.parse('http://localhost:3000'),
+								headers: []
+							},
+							cacheNonce: '1'
+						} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['definition']
+					}
+				})
+			],
+			PluginCreationFormat.AgentPluginWithLegacyCompatibility
+		);
 
 		const legacyRoot = URI.joinPath(root, 'legacy-only-plugin');
 		await Promise.all([
@@ -611,124 +629,136 @@ suite('writePluginToDisk', () => {
 			fileService.copy(URI.joinPath(pluginRoot, 'commands'), URI.joinPath(legacyRoot, 'commands')),
 			fileService.copy(URI.joinPath(pluginRoot, 'agents'), URI.joinPath(legacyRoot, 'agents')),
 			fileService.copy(URI.joinPath(pluginRoot, 'hooks'), URI.joinPath(legacyRoot, 'hooks')),
-			fileService.copy(URI.joinPath(pluginRoot, '.mcp.json'), URI.joinPath(legacyRoot, '.mcp.json')),
+			fileService.copy(URI.joinPath(pluginRoot, '.mcp.json'), URI.joinPath(legacyRoot, '.mcp.json'))
 		]);
 		const canonicalParsed = await parsePlugin(pluginRoot, fileService, undefined, root);
 		const legacyParsed = await parsePlugin(legacyRoot, fileService, undefined, root);
 
-		assert.deepStrictEqual({
-			format: (await detectPluginFormat(pluginRoot, fileService)).format,
-			canonicalParsed: {
-				format: canonicalParsed.format,
-				agents: canonicalParsed.agents.map(agent => agent.name),
-				instructions: canonicalParsed.instructions.map(instruction => instruction.name),
-				hooks: canonicalParsed.hooks.map(hook => hook.type),
-				mcpServers: canonicalParsed.mcpServers.map(server => server.name),
+		assert.deepStrictEqual(
+			{
+				format: (await detectPluginFormat(pluginRoot, fileService)).format,
+				canonicalParsed: {
+					format: canonicalParsed.format,
+					agents: canonicalParsed.agents.map(agent => agent.name),
+					instructions: canonicalParsed.instructions.map(instruction => instruction.name),
+					hooks: canonicalParsed.hooks.map(hook => hook.type),
+					mcpServers: canonicalParsed.mcpServers.map(server => server.name)
+				},
+				legacyParsed: {
+					format: legacyParsed.format,
+					agents: legacyParsed.agents.map(agent => agent.name),
+					instructions: legacyParsed.instructions.map(instruction => instruction.name),
+					hooks: legacyParsed.hooks.map(hook => hook.type),
+					mcpServers: legacyParsed.mcpServers.map(server => server.name)
+				},
+				agentManifest: await readJson(URI.joinPath(pluginRoot, 'plugin.json')),
+				legacyManifest: await readJson(URI.joinPath(pluginRoot, '.plugin', 'plugin.json')),
+				agentRule: (await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'rules', 'coding.instructions.md'))).value.toString(),
+				legacyRule: (await fileService.readFile(URI.joinPath(pluginRoot, 'rules', 'coding.instructions.md'))).value.toString(),
+				agentCommand: (await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'commands', 'review.md'))).value.toString(),
+				legacyCommand: (await fileService.readFile(URI.joinPath(pluginRoot, 'commands', 'review.md'))).value.toString(),
+				agent: (await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'agents', 'reviewer.md'))).value.toString(),
+				legacyAgent: (await fileService.readFile(URI.joinPath(pluginRoot, 'agents', 'reviewer.md'))).value.toString(),
+				agentHooks: await readJson(URI.joinPath(pluginRoot, 'com.github.copilot', 'hooks', 'hooks.json')),
+				legacyHooks: await readJson(URI.joinPath(pluginRoot, 'hooks', 'hooks.json')),
+				agentMcp: await readJson(URI.joinPath(pluginRoot, 'mcp.json')),
+				legacyMcp: await readJson(URI.joinPath(pluginRoot, '.mcp.json'))
 			},
-			legacyParsed: {
-				format: legacyParsed.format,
-				agents: legacyParsed.agents.map(agent => agent.name),
-				instructions: legacyParsed.instructions.map(instruction => instruction.name),
-				hooks: legacyParsed.hooks.map(hook => hook.type),
-				mcpServers: legacyParsed.mcpServers.map(server => server.name),
-			},
-			agentManifest: await readJson(URI.joinPath(pluginRoot, 'plugin.json')),
-			legacyManifest: await readJson(URI.joinPath(pluginRoot, '.plugin', 'plugin.json')),
-			agentRule: (await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'rules', 'coding.instructions.md'))).value.toString(),
-			legacyRule: (await fileService.readFile(URI.joinPath(pluginRoot, 'rules', 'coding.instructions.md'))).value.toString(),
-			agentCommand: (await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'commands', 'review.md'))).value.toString(),
-			legacyCommand: (await fileService.readFile(URI.joinPath(pluginRoot, 'commands', 'review.md'))).value.toString(),
-			agent: (await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'agents', 'reviewer.md'))).value.toString(),
-			legacyAgent: (await fileService.readFile(URI.joinPath(pluginRoot, 'agents', 'reviewer.md'))).value.toString(),
-			agentHooks: await readJson(URI.joinPath(pluginRoot, 'com.github.copilot', 'hooks', 'hooks.json')),
-			legacyHooks: await readJson(URI.joinPath(pluginRoot, 'hooks', 'hooks.json')),
-			agentMcp: await readJson(URI.joinPath(pluginRoot, 'mcp.json')),
-			legacyMcp: await readJson(URI.joinPath(pluginRoot, '.mcp.json')),
-		}, {
-			format: PluginFormat.AgentPlugin,
-			canonicalParsed: {
+			{
 				format: PluginFormat.AgentPlugin,
-				agents: ['reviewer'],
-				instructions: ['coding'],
-				hooks: ['Stop'],
-				mcpServers: ['my-server'],
-			},
-			legacyParsed: {
-				format: PluginFormat.OpenPlugin,
-				agents: ['reviewer'],
-				instructions: ['coding'],
-				hooks: ['Stop'],
-				mcpServers: ['my-server'],
-			},
-			agentManifest: {
-				$schema: AGENT_PLUGIN_SCHEMA,
-				name: 'compat-plugin',
-				version: '1.0.0',
-				description: '',
-			},
-			legacyManifest: {
-				name: 'compat-plugin',
-				version: '1.0.0',
-				description: '',
-			},
-			agentRule: '# Instructions',
-			legacyRule: '# Instructions',
-			agentCommand: '# Command',
-			legacyCommand: '# Command',
-			agent: '# Agent',
-			legacyAgent: '# Agent',
-			agentHooks: { hooks: { Stop: [{ type: 'command', command: 'echo stop' }] } },
-			legacyHooks: { hooks: { Stop: [{ type: 'command', command: 'echo stop' }] } },
-			agentMcp: {
-				$schema: AGENT_PLUGIN_MCP_SCHEMA,
-				mcpServers: {
-					'my-server': {
-						type: 'sse',
-						url: 'http://localhost:3000/',
-					},
+				canonicalParsed: {
+					format: PluginFormat.AgentPlugin,
+					agents: ['reviewer'],
+					instructions: ['coding'],
+					hooks: ['Stop'],
+					mcpServers: ['my-server']
 				},
-			},
-			legacyMcp: {
-				mcpServers: {
-					'my-server': {
-						type: 'http',
-						transport: 'sse',
-						url: 'http://localhost:3000/',
-					},
+				legacyParsed: {
+					format: PluginFormat.OpenPlugin,
+					agents: ['reviewer'],
+					instructions: ['coding'],
+					hooks: ['Stop'],
+					mcpServers: ['my-server']
 				},
-			},
-		});
+				agentManifest: {
+					$schema: AGENT_PLUGIN_SCHEMA,
+					name: 'compat-plugin',
+					version: '1.0.0',
+					description: ''
+				},
+				legacyManifest: {
+					name: 'compat-plugin',
+					version: '1.0.0',
+					description: ''
+				},
+				agentRule: '# Instructions',
+				legacyRule: '# Instructions',
+				agentCommand: '# Command',
+				legacyCommand: '# Command',
+				agent: '# Agent',
+				legacyAgent: '# Agent',
+				agentHooks: { hooks: { Stop: [{ type: 'command', command: 'echo stop' }] } },
+				legacyHooks: { hooks: { Stop: [{ type: 'command', command: 'echo stop' }] } },
+				agentMcp: {
+					$schema: AGENT_PLUGIN_MCP_SCHEMA,
+					mcpServers: {
+						'my-server': {
+							type: 'sse',
+							url: 'http://localhost:3000/'
+						}
+					}
+				},
+				legacyMcp: {
+					mcpServers: {
+						'my-server': {
+							type: 'http',
+							transport: 'sse',
+							url: 'http://localhost:3000/'
+						}
+					}
+				}
+			}
+		);
 	});
 
 	test('validates MCP servers before creating the plugin', async () => {
 		const pluginRoot = URI.joinPath(root, 'test-plugin');
-		await assert.rejects(writePluginToDisk(fileService, pluginRoot, 'test-plugin', [
-			makeResourceItem({
-				label: 'unsafe-server',
-				resourceType: 'mcp',
-				mcpServer: {
-					collection: {
-						id: 'col1',
-						label: 'Test Collection',
-						order: McpCollectionSortOrder.User,
-					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['collection'],
-					definition: {
-						id: 'def1',
+		await assert.rejects(
+			writePluginToDisk(
+				fileService,
+				pluginRoot,
+				'test-plugin',
+				[
+					makeResourceItem({
 						label: 'unsafe-server',
-						launch: {
-							type: McpServerTransportType.Stdio,
-							command: 'node',
-							args: [],
-							cwd: '/workspace',
-							env: {},
-							envFile: undefined,
-							sandbox: undefined,
-						},
-						cacheNonce: '1',
-					} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['definition'],
-				},
-			}),
-		], PluginCreationFormat.AgentPluginWithLegacyCompatibility), /unsafe-server.*working directory/);
+						resourceType: 'mcp',
+						mcpServer: {
+							collection: {
+								id: 'col1',
+								label: 'Test Collection',
+								order: McpCollectionSortOrder.User
+							} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['collection'],
+							definition: {
+								id: 'def1',
+								label: 'unsafe-server',
+								launch: {
+									type: McpServerTransportType.Stdio,
+									command: 'node',
+									args: [],
+									cwd: '/workspace',
+									env: {},
+									envFile: undefined,
+									sandbox: undefined
+								},
+								cacheNonce: '1'
+							} as IResourceTreeItem['mcpServer'] extends undefined ? never : NonNullable<IResourceTreeItem['mcpServer']>['definition']
+						}
+					})
+				],
+				PluginCreationFormat.AgentPluginWithLegacyCompatibility
+			),
+			/unsafe-server.*working directory/
+		);
 
 		assert.strictEqual(await fileService.exists(pluginRoot), false);
 	});
@@ -746,9 +776,9 @@ suite('writePluginToDisk', () => {
 					uri: sourceUri,
 					storage: PromptsStorage.plugin,
 					type: PromptsType.instructions,
-					name: 'hookify:writing-rules',
-				}),
-			}),
+					name: 'hookify:writing-rules'
+				})
+			})
 		]);
 
 		const content = await fileService.readFile(URI.joinPath(pluginRoot, 'com.github.copilot', 'rules', 'writing-rules.instructions.md'));
@@ -769,7 +799,6 @@ suite('writePluginToDisk', () => {
 });
 
 suite('updateMarketplaceIfNeeded', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let fileService: IFileService;
 	const root = URI.from({ scheme: Schemas.inMemory, path: '/marketplace-test' });
@@ -789,7 +818,7 @@ suite('updateMarketplaceIfNeeded', () => {
 		const result = JSON.parse(content.value.toString());
 		assert.deepStrictEqual(result.plugins, [
 			{ name: 'existing', source: './existing/' },
-			{ name: 'new-plugin', source: './new-plugin/' },
+			{ name: 'new-plugin', source: './new-plugin/' }
 		]);
 	});
 
@@ -800,9 +829,7 @@ suite('updateMarketplaceIfNeeded', () => {
 
 		const content = await fileService.readFile(URI.joinPath(root, 'marketplace.json'));
 		const result = JSON.parse(content.value.toString());
-		assert.deepStrictEqual(result.plugins, [
-			{ name: 'my-plugin', source: './my-plugin/' },
-		]);
+		assert.deepStrictEqual(result.plugins, [{ name: 'my-plugin', source: './my-plugin/' }]);
 	});
 
 	test('detects .plugin/marketplace.json', async () => {
@@ -813,9 +840,7 @@ suite('updateMarketplaceIfNeeded', () => {
 
 		const content = await fileService.readFile(URI.joinPath(root, '.plugin', 'marketplace.json'));
 		const result = JSON.parse(content.value.toString());
-		assert.deepStrictEqual(result.plugins, [
-			{ name: 'my-plugin', source: './my-plugin/' },
-		]);
+		assert.deepStrictEqual(result.plugins, [{ name: 'my-plugin', source: './my-plugin/' }]);
 	});
 
 	test('does nothing when no marketplace.json exists', async () => {
@@ -831,8 +856,6 @@ suite('updateMarketplaceIfNeeded', () => {
 
 		const content = await fileService.readFile(URI.joinPath(root, 'marketplace.json'));
 		const result = JSON.parse(content.value.toString());
-		assert.deepStrictEqual(result.plugins, [
-			{ name: 'my-plugin', source: './my-plugin/' },
-		]);
+		assert.deepStrictEqual(result.plugins, [{ name: 'my-plugin', source: './my-plugin/' }]);
 	});
 });

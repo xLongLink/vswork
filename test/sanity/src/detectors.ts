@@ -12,13 +12,7 @@ import { webkit } from 'playwright';
  * The capabilities of the current environment.
  */
 export type Capability =
-	| 'linux' | 'darwin' | 'windows' | 'alpine'
-	| 'x64' | 'arm64' | 'arm32'
-	| 'deb' | 'rpm' | 'snap'
-	| 'desktop'
-	| 'browser'
-	| 'wsl'
-	| 'github-account';
+	'linux' | 'darwin' | 'windows' | 'alpine' | 'x64' | 'arm64' | 'arm32' | 'deb' | 'rpm' | 'snap' | 'desktop' | 'browser' | 'wsl' | 'github-account';
 
 /**
  * Detect the capabilities of the current environment.
@@ -134,9 +128,7 @@ function detectBrowser(capabilities: Set<Capability>) {
 			break;
 		}
 		case 'win32': {
-			const path =
-				process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ??
-				`${process.env['ProgramFiles(x86)']}\\Microsoft\\Edge\\Application\\msedge.exe`;
+			const path = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?? `${process.env['ProgramFiles(x86)']}\\Microsoft\\Edge\\Application\\msedge.exe`;
 
 			if (fs.existsSync(path)) {
 				capabilities.add('browser');
@@ -175,4 +167,3 @@ function detectGitHubAccount(capabilities: Set<Capability>) {
 		capabilities.add('github-account');
 	}
 }
-

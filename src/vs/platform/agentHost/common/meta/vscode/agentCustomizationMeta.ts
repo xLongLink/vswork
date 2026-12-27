@@ -99,10 +99,12 @@ export function withCustomizationSourceUri(child: ChildCustomization, materializ
 	}
 	const resource = URI.parse(child.uri);
 	const path = isEqualOrParent(resource, materializedRoot) ? relativePath(materializedRoot, resource) : undefined;
-	return path === undefined ? child : {
-		...child,
-		_meta: { ...child._meta, 'vscode.sourceUri': joinPath(sourceRoot, path).toString() },
-	};
+	return path === undefined
+		? child
+		: {
+				...child,
+				_meta: { ...child._meta, 'vscode.sourceUri': joinPath(sourceRoot, path).toString() }
+			};
 }
 
 /**

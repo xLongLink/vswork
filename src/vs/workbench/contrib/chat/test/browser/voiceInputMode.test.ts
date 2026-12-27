@@ -40,18 +40,23 @@ import { createChatInputToolbarContext } from '../../browser/actions/chatExecute
 import { ChatInputPart } from '../../browser/widget/input/chatInputPart.js';
 
 suite('VoiceInputModeService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createDictationService(configured: boolean): IChatSpeechToTextService {
 		return {
 			onDidChangeState: store.add(new Emitter<ChatSpeechToTextState>()).event,
-			get state() { return ChatSpeechToTextState.Idle; },
-			get isConfigured() { return configured; },
+			get state() {
+				return ChatSpeechToTextState.Idle;
+			},
+			get isConfigured() {
+				return configured;
+			}
 		} as IChatSpeechToTextService;
 	}
 
-	function createService(options: { voiceEnabled?: boolean; voiceButtonShown?: boolean; dictationConfigured?: boolean; dictationButtonShown?: boolean } = {}) {
+	function createService(
+		options: { voiceEnabled?: boolean; voiceButtonShown?: boolean; dictationConfigured?: boolean; dictationButtonShown?: boolean } = {}
+	) {
 		const storageService = store.add(new TestStorageService());
 		const configurationService = new TestConfigurationService();
 		configurationService.setUserConfiguration('agents.voice.enabled', options.voiceEnabled ?? false);
@@ -77,10 +82,7 @@ suite('VoiceInputModeService', () => {
 
 	test('reflects mode availability from config and dictation service', () => {
 		const { service } = createService({ voiceEnabled: true, dictationConfigured: true });
-		assert.deepStrictEqual(
-			{ voice: service.voiceAvailable.get(), dictation: service.dictationAvailable.get() },
-			{ voice: true, dictation: true }
-		);
+		assert.deepStrictEqual({ voice: service.voiceAvailable.get(), dictation: service.dictationAvailable.get() }, { voice: true, dictation: true });
 
 		const { service: unavailable } = createService({ voiceEnabled: false, dictationConfigured: false });
 		assert.deepStrictEqual(
@@ -94,13 +96,10 @@ suite('VoiceInputModeService', () => {
 			voiceEnabled: true,
 			voiceButtonShown: false,
 			dictationConfigured: true,
-			dictationButtonShown: false,
+			dictationButtonShown: false
 		});
 
-		assert.deepStrictEqual(
-			{ voice: service.voiceAvailable.get(), dictation: service.dictationAvailable.get() },
-			{ voice: false, dictation: false }
-		);
+		assert.deepStrictEqual({ voice: service.voiceAvailable.get(), dictation: service.dictationAvailable.get() }, { voice: false, dictation: false });
 	});
 
 	test('shows the segmented pill only when it has multiple active controls', () => {
@@ -112,11 +111,12 @@ suite('VoiceInputModeService', () => {
 			'config.agents.voice.showButton': true,
 			'config.dictation.showButton': true,
 			'config.agents.voice.handsFree': true,
-			[AGENTS_VOICE_CONNECTED.key]: false,
+			[AGENTS_VOICE_CONNECTED.key]: false
 		};
-		const matches = (expression: ContextKeyExpression) => expression.evaluate({
-			getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T,
-		});
+		const matches = (expression: ContextKeyExpression) =>
+			expression.evaluate({
+				getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T
+			});
 
 		assert.strictEqual(matches(SegmentedVoiceInputModePillActive), true);
 		assert.strictEqual(matches(SegmentedVoiceInputModePillInactive), false);
@@ -146,33 +146,35 @@ suite('VoiceInputModeService', () => {
 			{ overrides: { [ChatContextKeys.speechToTextConfigured.key]: false }, pill: false },
 			{ overrides: { [AGENTS_VOICE_CONNECTED.key]: true, [ChatContextKeys.speechToTextConfigured.key]: false }, pill: true },
 			{ overrides: { [AGENTS_VOICE_CONNECTED.key]: true, 'config.dictation.showButton': false }, pill: true },
-			{ overrides: { [AGENTS_VOICE_CONNECTED.key]: true, 'config.agents.voice.showButton': false }, pill: false },
+			{ overrides: { [AGENTS_VOICE_CONNECTED.key]: true, 'config.agents.voice.showButton': false }, pill: false }
 		];
 
-		assert.deepStrictEqual(cases.map(({ overrides }) => {
-			const values: Record<string, ContextKeyValue> = {
-				[ChatContextKeys.enabled.key]: true,
-				[AGENTS_VOICE_ENTITLED.key]: true,
-				[ChatContextKeys.speechToTextConfigured.key]: true,
-				'config.agents.voice.enabled': true,
-				'config.agents.voice.showButton': true,
-				'config.dictation.showButton': true,
-				'config.agents.voice.useBYOKVoiceModel': '',
-				...overrides,
-			};
-			const context = {
-				getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T,
-			};
-			return {
-				pill: SegmentedVoiceInputModePillActive.evaluate(context),
-				standalone: SegmentedVoiceInputModePillInactive.evaluate(context),
-			};
-		}), cases.map(({ pill }) => ({ pill, standalone: !pill })));
+		assert.deepStrictEqual(
+			cases.map(({ overrides }) => {
+				const values: Record<string, ContextKeyValue> = {
+					[ChatContextKeys.enabled.key]: true,
+					[AGENTS_VOICE_ENTITLED.key]: true,
+					[ChatContextKeys.speechToTextConfigured.key]: true,
+					'config.agents.voice.enabled': true,
+					'config.agents.voice.showButton': true,
+					'config.dictation.showButton': true,
+					'config.agents.voice.useBYOKVoiceModel': '',
+					...overrides
+				};
+				const context = {
+					getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T
+				};
+				return {
+					pill: SegmentedVoiceInputModePillActive.evaluate(context),
+					standalone: SegmentedVoiceInputModePillInactive.evaluate(context)
+				};
+			}),
+			cases.map(({ pill }) => ({ pill, standalone: !pill }))
+		);
 	});
 });
 
 suite('VoiceInputModeActionViewItem', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	teardown(() => sinon.restore());
@@ -188,7 +190,7 @@ suite('VoiceInputModeActionViewItem', () => {
 			simulatedHandsFree: observableValue('simulatedHandsFree', undefined),
 			simulatedVersion: observableValue('simulatedVersion', undefined),
 			simulatedHover: observableValue('simulatedHover', false),
-			setSelectedMode: mode => selectedMode.set(mode, undefined),
+			setSelectedMode: mode => selectedMode.set(mode, undefined)
 		});
 		const isConnected = observableValue('isConnected', true);
 		const isMuted = observableValue('isMuted', false);
@@ -205,7 +207,10 @@ suite('VoiceInputModeActionViewItem', () => {
 			setTargetSession: resource => events.push(`target:${resource}`),
 			setDraftTarget: () => events.push('draft'),
 			activateSession: resource => events.push(`activate:${resource}`),
-			connect: async () => { events.push('connect'); isConnected.set(true, undefined); },
+			connect: async () => {
+				events.push('connect');
+				isConnected.set(true, undefined);
+			}
 		});
 		const chatSpeechToTextService = upcastPartial<IChatSpeechToTextService>({
 			onDidChangeState: Event.None,
@@ -214,33 +219,43 @@ suite('VoiceInputModeActionViewItem', () => {
 			state: ChatSpeechToTextState.Idle,
 			currentSurface: undefined,
 			isPreparingModel: false,
-			isDownloadingModel: false,
+			isDownloadingModel: false
 		});
 		const action = store.add(new Action('voiceInputMode', 'Voice Input Mode'));
-		const viewItem = store.add(new VoiceInputModeActionViewItem(
-			action,
-			options,
-			voiceInputModeService,
-			voiceSessionController,
-			commandService,
-			new TestConfigurationService(),
-			new MockKeybindingService() as IKeybindingService,
-			upcastPartial<IContextMenuService>({
-				showContextMenu: delegate => {
-					contextMenuActionIds = delegate.getActions!().map(action => action.id);
-				},
-			}),
-			NullHoverService as IHoverService,
-			upcastPartial<IMicCaptureService>({ analyserNode: undefined }),
-			upcastPartial<ITtsPlaybackService>({ analyserNode: undefined }),
-			chatSpeechToTextService,
-			new TestAccessibilityService() as IAccessibilityService,
-			new TestThemeService() as IThemeService,
-		));
+		const viewItem = store.add(
+			new VoiceInputModeActionViewItem(
+				action,
+				options,
+				voiceInputModeService,
+				voiceSessionController,
+				commandService,
+				new TestConfigurationService(),
+				new MockKeybindingService() as IKeybindingService,
+				upcastPartial<IContextMenuService>({
+					showContextMenu: delegate => {
+						contextMenuActionIds = delegate.getActions!().map(action => action.id);
+					}
+				}),
+				NullHoverService as IHoverService,
+				upcastPartial<IMicCaptureService>({ analyserNode: undefined }),
+				upcastPartial<ITtsPlaybackService>({ analyserNode: undefined }),
+				chatSpeechToTextService,
+				new TestAccessibilityService() as IAccessibilityService,
+				new TestThemeService() as IThemeService
+			)
+		);
 		const container = dom.append(document.body, dom.$('.action-item'));
 		store.add({ dispose: () => container.remove() });
 		viewItem.render(container);
-		return { container, viewItem, isConnected, events, get contextMenuActionIds() { return contextMenuActionIds; } };
+		return {
+			container,
+			viewItem,
+			isConnected,
+			events,
+			get contextMenuActionIds() {
+				return contextMenuActionIds;
+			}
+		};
 	}
 
 	for (const activation of ['click', 'Enter', 'Space']) {
@@ -250,7 +265,7 @@ suite('VoiceInputModeActionViewItem', () => {
 				executeCommand: async <T>(id: string, ...args: unknown[]): Promise<T> => {
 					commands.push({ id, args });
 					return 'vscode-chat:/focused' as T;
-				},
+				}
 			});
 			const ownsVoice = observableValue('ownsVoice', false);
 			const pill = createPill({ isVoiceActive: ownsVoice }, commandService);
@@ -259,7 +274,7 @@ suite('VoiceInputModeActionViewItem', () => {
 			const widget = upcastPartial<IChatWidget>({
 				resolveVoiceTarget: () => resource,
 				input: upcastPartial<ChatInputPart>({ element: pill.container }),
-				focusInput: () => pill.events.push('focus'),
+				focusInput: () => pill.events.push('focus')
 			});
 			const context = createChatInputToolbarContext(widget);
 			pill.viewItem.setActionContext(context);
@@ -287,14 +302,22 @@ suite('VoiceInputModeActionViewItem', () => {
 			// A click leaves focus outside the input and moves it there after retargeting;
 			// keyboard activation is already inside. Dictation's command focuses on its own.
 			const focus = activation === 'click' ? ['focus'] : [];
-			assert.deepStrictEqual({ commands, events: pill.events }, {
-				commands: [{ id: 'workbench.action.chat.toggleSpeechToText', args: [context] }],
-				events: [
-					'target:vscode-chat:/clicked', 'activate:vscode-chat:/clicked', ...focus, 'connect',
-					'target:vscode-chat:/rebound', 'activate:vscode-chat:/rebound', ...focus,
-					'disconnect',
-				],
-			});
+			assert.deepStrictEqual(
+				{ commands, events: pill.events },
+				{
+					commands: [{ id: 'workbench.action.chat.toggleSpeechToText', args: [context] }],
+					events: [
+						'target:vscode-chat:/clicked',
+						'activate:vscode-chat:/clicked',
+						...focus,
+						'connect',
+						'target:vscode-chat:/rebound',
+						'activate:vscode-chat:/rebound',
+						...focus,
+						'disconnect'
+					]
+				}
+			);
 		});
 	}
 
@@ -304,14 +327,16 @@ suite('VoiceInputModeActionViewItem', () => {
 			ignoredTargets.add(element);
 			return { dispose: () => ignoredTargets.delete(element) };
 		});
-		sinon.stub(Gesture, 'addTarget').callsFake(element => dom.addDisposableListener(element, 'touchend', event => {
-			const target = event.target;
-			if (target instanceof Node && [...ignoredTargets].some(ignoredTarget => ignoredTarget.contains(target))) {
-				return;
-			}
-			element.dispatchEvent(new CustomEvent(TouchEventType.Tap));
-			event.preventDefault();
-		}));
+		sinon.stub(Gesture, 'addTarget').callsFake(element =>
+			dom.addDisposableListener(element, 'touchend', event => {
+				const target = event.target;
+				if (target instanceof Node && [...ignoredTargets].some(ignoredTarget => ignoredTarget.contains(target))) {
+					return;
+				}
+				element.dispatchEvent(new CustomEvent(TouchEventType.Tap));
+				event.preventDefault();
+			})
+		);
 		const pill = createPill();
 		const { container, isConnected } = pill;
 		// The fake touch events below must not reach a global `Gesture` instance that other tests may have created
@@ -347,8 +372,8 @@ suite('VoiceInputModeActionViewItem', () => {
 				connectedVoiceAction: 'configureKeybinding/agentsVoice.disconnect',
 				disconnectedVoiceAction: 'configureKeybinding/agentsVoice.startVoiceInChat',
 				listenAction: 'configureKeybinding/workbench.action.chat.voiceInputMode.holdToTalk',
-				muteAction: `configureKeybinding/${AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID}`,
-			},
+				muteAction: `configureKeybinding/${AGENTS_VOICE_TOGGLE_MUTE_COMMAND_ID}`
+			}
 		);
 	});
 });

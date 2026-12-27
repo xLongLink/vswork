@@ -57,7 +57,7 @@ suite('Getting started focus styles', () => {
 					topLeft: style.borderTopLeftRadius,
 					topRight: style.borderTopRightRadius,
 					bottomLeft: style.borderBottomLeftRadius,
-					bottomRight: style.borderBottomRightRadius,
+					bottomRight: style.borderBottomRightRadius
 				};
 			};
 			const states = [readOutline()];
@@ -92,15 +92,25 @@ suite('Getting started focus styles', () => {
 				topLeft: '0px',
 				topRight: '0px',
 				bottomLeft: left,
-				bottomRight: right,
+				bottomRight: right
 			});
-			assert.deepStrictEqual({ states, unfocused }, {
-				states: [
-					['7px', '7px'], ['15px', '15px'], ['0px', '0px'], ['0px', '0px'],
-					['11px', '0px'], ['11px', '11px'], ['0px', '0px'], ['0px', '0px'], ['0px', '0px'],
-				].map(([left, right]) => ({ focusVisible: true, outline: 'solid', ...outline(left, right) })),
-				unfocused: { focusVisible: false, outline: 'none', ...outline('0px', '0px') },
-			});
+			assert.deepStrictEqual(
+				{ states, unfocused },
+				{
+					states: [
+						['7px', '7px'],
+						['15px', '15px'],
+						['0px', '0px'],
+						['0px', '0px'],
+						['11px', '0px'],
+						['11px', '11px'],
+						['0px', '0px'],
+						['0px', '0px'],
+						['0px', '0px']
+					].map(([left, right]) => ({ focusVisible: true, outline: 'solid', ...outline(left, right) })),
+					unfocused: { focusVisible: false, outline: 'none', ...outline('0px', '0px') }
+				}
+			);
 		});
 
 		test(`document focus outline only rounds exposed corners in ${theme}`, () => {
@@ -119,30 +129,28 @@ suite('Getting started focus styles', () => {
 				document.focus();
 				updateGettingStartedFocusOutlineRadius(document);
 				const computed = mainWindow.getComputedStyle(document, '::after');
-				const radius = [
-					computed.borderTopLeftRadius,
-					computed.borderTopRightRadius,
-					computed.borderBottomRightRadius,
-					computed.borderBottomLeftRadius,
-				];
+				const radius = [computed.borderTopLeftRadius, computed.borderTopRightRadius, computed.borderBottomRightRadius, computed.borderBottomLeftRadius];
 				const elementRadius = mainWindow.getComputedStyle(document).borderRadius;
 				document.remove();
 				return { elementRadius, radius };
 			};
 
-			assert.deepStrictEqual([
-				readRadius('position: absolute; top: 32px; bottom: 3px; left: 0; width: 198px;'),
-				readRadius('position: absolute; top: 32px; right: 0; bottom: 3px; left: 200px; width: auto;'),
-				readRadius('position: absolute; top: 32px; right: 99px; bottom: 3px; left: 99px;'),
-				readRadius('position: absolute; top: 32px; right: 0; bottom: 150px; left: 0;'),
-				readRadius('position: absolute; top: 150px; right: 0; bottom: 3px; left: 0;'),
-			], [
-				{ elementRadius: '0px', radius: ['0px', '0px', '0px', '7px 4px'] },
-				{ elementRadius: '0px', radius: ['0px', '0px', '7px 4px', '0px'] },
-				{ elementRadius: '0px', radius: ['0px', '0px', '0px', '0px'] },
-				{ elementRadius: '0px', radius: ['0px', '0px', '0px', '0px'] },
-				{ elementRadius: '0px', radius: ['0px', '0px', '7px 4px', '7px 4px'] },
-			]);
+			assert.deepStrictEqual(
+				[
+					readRadius('position: absolute; top: 32px; bottom: 3px; left: 0; width: 198px;'),
+					readRadius('position: absolute; top: 32px; right: 0; bottom: 3px; left: 200px; width: auto;'),
+					readRadius('position: absolute; top: 32px; right: 99px; bottom: 3px; left: 99px;'),
+					readRadius('position: absolute; top: 32px; right: 0; bottom: 150px; left: 0;'),
+					readRadius('position: absolute; top: 150px; right: 0; bottom: 3px; left: 0;')
+				],
+				[
+					{ elementRadius: '0px', radius: ['0px', '0px', '0px', '7px 4px'] },
+					{ elementRadius: '0px', radius: ['0px', '0px', '7px 4px', '0px'] },
+					{ elementRadius: '0px', radius: ['0px', '0px', '0px', '0px'] },
+					{ elementRadius: '0px', radius: ['0px', '0px', '0px', '0px'] },
+					{ elementRadius: '0px', radius: ['0px', '0px', '7px 4px', '7px 4px'] }
+				]
+			);
 		});
 
 		test(`document focus outline refreshes when sizes or themes change in ${theme}`, () => {
@@ -169,11 +177,7 @@ suite('Getting started focus styles', () => {
 			themeService.fireThemeChange();
 			states.push(readRadius());
 
-			assert.deepStrictEqual(states, [
-				'0px 0px 0px 0px / 0px 0px 0px 0px',
-				'0px 0px 15px 15px / 0px 0px 12px 12px',
-				'0px 0px 7px 7px / 0px 0px 4px 4px',
-			]);
+			assert.deepStrictEqual(states, ['0px 0px 0px 0px / 0px 0px 0px 0px', '0px 0px 15px 15px / 0px 0px 12px 12px', '0px 0px 7px 7px / 0px 0px 4px 4px']);
 		});
 
 		test(`document has a keyboard focus outline in ${theme}`, () => {
@@ -201,28 +205,32 @@ suite('Getting started focus styles', () => {
 				outlineWidth: style.outlineWidth,
 				outlineColor: style.outlineColor,
 				outlineOffset: style.outlineOffset,
-				outlineContained: documentBounds.top - outlineExtent >= contentBounds.top
-					&& documentBounds.bottom + outlineExtent <= contentBounds.bottom
-					&& documentBounds.left - outlineExtent >= contentBounds.left
-					&& documentBounds.right + outlineExtent <= contentBounds.right,
+				outlineContained:
+					documentBounds.top - outlineExtent >= contentBounds.top &&
+					documentBounds.bottom + outlineExtent <= contentBounds.bottom &&
+					documentBounds.left - outlineExtent >= contentBounds.left &&
+					documentBounds.right + outlineExtent <= contentBounds.right
 			};
 			button.focus();
 
-			assert.deepStrictEqual({
-				...focusedStyle,
-				childFocused: mainWindow.document.activeElement === button,
-				outlineStyleWithChildFocused: mainWindow.getComputedStyle(document).outlineStyle,
-			}, {
-				focused: true,
-				focusVisible: true,
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-				outlineColor: 'rgb(0, 120, 212)',
-				outlineOffset: '-1px',
-				outlineContained: true,
-				childFocused: true,
-				outlineStyleWithChildFocused: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					...focusedStyle,
+					childFocused: mainWindow.document.activeElement === button,
+					outlineStyleWithChildFocused: mainWindow.getComputedStyle(document).outlineStyle
+				},
+				{
+					focused: true,
+					focusVisible: true,
+					outlineStyle: 'solid',
+					outlineWidth: '1px',
+					outlineColor: 'rgb(0, 120, 212)',
+					outlineOffset: '-1px',
+					outlineContained: true,
+					childFocused: true,
+					outlineStyleWithChildFocused: 'none'
+				}
+			);
 		});
 
 		for (const section of ['recent', 'walkthrough']) {
@@ -234,14 +242,15 @@ suite('Getting started focus styles', () => {
 				container.style.backgroundColor = '#fafafd';
 				const content = append(append(container, $('.part.editor')), $('.content'));
 				const slide = append(append(content, $('.gettingStartedContainer')), $('.gettingStartedSlide.gettingStartedSlideCategories'));
-				const parent = section === 'recent'
-					? append(append(slide, $('ul.recently-opened')), $('li'))
-					: append(slide, $('.getting-started-category'));
-				const button = append(parent, $('a.codicon.codicon-close.hide-category-button', {
-					tabindex: 0,
-					role: 'button',
-					'aria-label': 'Hide',
-				}));
+				const parent = section === 'recent' ? append(append(slide, $('ul.recently-opened')), $('li')) : append(slide, $('.getting-started-category'));
+				const button = append(
+					parent,
+					$('a.codicon.codicon-close.hide-category-button', {
+						tabindex: 0,
+						role: 'button',
+						'aria-label': 'Hide'
+					})
+				);
 				button.classList.toggle('recently-opened-delete-button', section === 'recent');
 				parent.tabIndex = 0;
 				parent.focus();
@@ -249,23 +258,26 @@ suite('Getting started focus styles', () => {
 
 				const style = mainWindow.getComputedStyle(button);
 				const outlineColor = Color.Format.CSS.parse(style.outlineColor)!;
-				assert.deepStrictEqual({
-					focused: mainWindow.document.activeElement === button,
-					visibility: style.visibility,
-					outlineStyle: style.outlineStyle,
-					outlineWidth: style.outlineWidth,
-					outlineColor: outlineColor.toString(),
-					outlineOffset: style.outlineOffset,
-					sufficientContrast: outlineColor.getContrastRatio(Color.fromHex('#fafafd')) >= 3,
-				}, {
-					focused: true,
-					visibility: 'visible',
-					outlineStyle: 'solid',
-					outlineWidth: '1px',
-					outlineColor: '#0078d4',
-					outlineOffset: '-1px',
-					sufficientContrast: true,
-				});
+				assert.deepStrictEqual(
+					{
+						focused: mainWindow.document.activeElement === button,
+						visibility: style.visibility,
+						outlineStyle: style.outlineStyle,
+						outlineWidth: style.outlineWidth,
+						outlineColor: outlineColor.toString(),
+						outlineOffset: style.outlineOffset,
+						sufficientContrast: outlineColor.getContrastRatio(Color.fromHex('#fafafd')) >= 3
+					},
+					{
+						focused: true,
+						visibility: 'visible',
+						outlineStyle: 'solid',
+						outlineWidth: '1px',
+						outlineColor: '#0078d4',
+						outlineOffset: '-1px',
+						sufficientContrast: true
+					}
+				);
 			});
 		}
 
@@ -285,13 +297,15 @@ suite('Getting started focus styles', () => {
 				const categories = append(slide, $('.gettingStartedCategoriesContainer'));
 				const footer = append(categories, $('.footer'));
 				const startup = append(footer, $('p.showOnStartup'));
-				const toggle = store.add(new Toggle({
-					icon: Codicon.check,
-					actionClassName: 'getting-started-checkbox',
-					isChecked: checked,
-					title: 'Show welcome page on startup',
-					...defaultToggleStyles
-				}));
+				const toggle = store.add(
+					new Toggle({
+						icon: Codicon.check,
+						actionClassName: 'getting-started-checkbox',
+						isChecked: checked,
+						title: 'Show welcome page on startup',
+						...defaultToggleStyles
+					})
+				);
 				append(startup, toggle.domNode);
 				append(startup, $('label', {}, 'Show welcome page on startup'));
 				const input = append(container, $('input', { type: 'text' }));
@@ -302,28 +316,32 @@ suite('Getting started focus styles', () => {
 				const checkboxBounds = toggle.domNode.getBoundingClientRect();
 				const footerBounds = footer.getBoundingClientRect();
 				const outlineExtent = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
-				assert.deepStrictEqual({
-					focused: mainWindow.document.activeElement === toggle.domNode,
-					focusVisible: toggle.domNode.matches(':focus-visible'),
-					outlineStyle: style.outlineStyle,
-					outlineWidth: style.outlineWidth,
-					outlineColor: style.outlineColor,
-					outlineOffset: style.outlineOffset,
-					outlineContained: checkboxBounds.top - outlineExtent >= footerBounds.top
-						&& checkboxBounds.bottom + outlineExtent <= footerBounds.bottom
-						&& checkboxBounds.left - outlineExtent >= footerBounds.left
-						&& checkboxBounds.right + outlineExtent <= footerBounds.right,
-					checked: toggle.domNode.getAttribute('aria-checked'),
-				}, {
-					focused: true,
-					focusVisible: true,
-					outlineStyle: 'solid',
-					outlineWidth: '1px',
-					outlineColor: 'rgb(0, 120, 212)',
-					outlineOffset: '2px',
-					outlineContained: true,
-					checked: String(checked),
-				});
+				assert.deepStrictEqual(
+					{
+						focused: mainWindow.document.activeElement === toggle.domNode,
+						focusVisible: toggle.domNode.matches(':focus-visible'),
+						outlineStyle: style.outlineStyle,
+						outlineWidth: style.outlineWidth,
+						outlineColor: style.outlineColor,
+						outlineOffset: style.outlineOffset,
+						outlineContained:
+							checkboxBounds.top - outlineExtent >= footerBounds.top &&
+							checkboxBounds.bottom + outlineExtent <= footerBounds.bottom &&
+							checkboxBounds.left - outlineExtent >= footerBounds.left &&
+							checkboxBounds.right + outlineExtent <= footerBounds.right,
+						checked: toggle.domNode.getAttribute('aria-checked')
+					},
+					{
+						focused: true,
+						focusVisible: true,
+						outlineStyle: 'solid',
+						outlineWidth: '1px',
+						outlineColor: 'rgb(0, 120, 212)',
+						outlineOffset: '2px',
+						outlineContained: true,
+						checked: String(checked)
+					}
+				);
 			});
 		}
 	}
@@ -340,11 +358,16 @@ suite('Getting started slide focus', () => {
 		content.style.height = '400px';
 		const container = append(content, $('.gettingStartedContainer'));
 		const slideManager = append(container, $('.gettingStarted'));
-		const categoriesSlide = append(slideManager, $('.gettingStartedSlideCategories.gettingStartedSlide', {},
-			$('a', { href: '#welcome' }, 'Welcome link')));
-		const detailsSlide = append(slideManager, $('.gettingStartedSlideDetails.gettingStartedSlide', {},
-			$('button.prev-button.button-link', {}, $('span.moreText')),
-			$('a', { href: '#walkthrough' }, 'Walkthrough link')));
+		const categoriesSlide = append(slideManager, $('.gettingStartedSlideCategories.gettingStartedSlide', {}, $('a', { href: '#welcome' }, 'Welcome link')));
+		const detailsSlide = append(
+			slideManager,
+			$(
+				'.gettingStartedSlideDetails.gettingStartedSlide',
+				{},
+				$('button.prev-button.button-link', {}, $('span.moreText')),
+				$('a', { href: '#walkthrough' }, 'Walkthrough link')
+			)
+		);
 		const page = Object.create(GettingStartedPage.prototype) as {
 			container: HTMLElement;
 			categoriesSlide: HTMLElement;
@@ -357,7 +380,7 @@ suite('Getting started slide focus', () => {
 		page.container = container;
 		page.categoriesSlide = categoriesSlide;
 		page.stepsSlide = detailsSlide;
-		page.categoriesSlideShown = { set: () => { } };
+		page.categoriesSlideShown = { set: () => {} };
 		page._input = { showWelcome: false, returnToCommand: false };
 		page.prevWalkthrough = undefined;
 
@@ -373,13 +396,16 @@ suite('Getting started slide focus', () => {
 		visibleLink.focus();
 		hiddenLink.focus();
 
-		assert.deepStrictEqual({
-			hiddenSlideOpacity: mainWindow.getComputedStyle(categoriesSlide).opacity,
-			focusStayedOnVisibleSlide: mainWindow.document.activeElement === visibleLink,
-		}, {
-			hiddenSlideOpacity: '0',
-			focusStayedOnVisibleSlide: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenSlideOpacity: mainWindow.getComputedStyle(categoriesSlide).opacity,
+				focusStayedOnVisibleSlide: mainWindow.document.activeElement === visibleLink
+			},
+			{
+				hiddenSlideOpacity: '0',
+				focusStayedOnVisibleSlide: true
+			}
+		);
 	});
 
 	test('hidden walkthrough slide does not take focus when showing categories', () => {
@@ -391,12 +417,15 @@ suite('Getting started slide focus', () => {
 		visibleLink.focus();
 		hiddenLink.focus();
 
-		assert.deepStrictEqual({
-			hiddenSlideOpacity: mainWindow.getComputedStyle(detailsSlide).opacity,
-			focusStayedOnVisibleSlide: mainWindow.document.activeElement === visibleLink,
-		}, {
-			hiddenSlideOpacity: '0',
-			focusStayedOnVisibleSlide: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenSlideOpacity: mainWindow.getComputedStyle(detailsSlide).opacity,
+				focusStayedOnVisibleSlide: mainWindow.document.activeElement === visibleLink
+			},
+			{
+				hiddenSlideOpacity: '0',
+				focusStayedOnVisibleSlide: true
+			}
+		);
 	});
 });

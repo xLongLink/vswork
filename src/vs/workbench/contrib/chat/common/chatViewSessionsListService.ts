@@ -41,7 +41,6 @@ export interface IChatViewSessionsListService {
 }
 
 export class ChatViewSessionsListService implements IChatViewSessionsListService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly enabled: IObservable<boolean>;
@@ -51,12 +50,14 @@ export class ChatViewSessionsListService implements IChatViewSessionsListService
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
-		@IAgentsModeService agentsModeService: IAgentsModeService,
+		@IAgentsModeService agentsModeService: IAgentsModeService
 	) {
 		this.enabled = observeOnInAgentsMode(ChatConfiguration.ChatViewSessionsListEnabled, configurationService, agentsModeService);
 		this.surfacesAllLocalAgentHostAgents = environmentService.isSessionsWindow
 			? constObservable(true)
-			: environmentService.remoteAuthority ? constObservable(false) : this.enabled;
+			: environmentService.remoteAuthority
+				? constObservable(false)
+				: this.enabled;
 		// Not in remote windows, where the Chat view keeps its own list, which relies on the providers' filtering
 		this.listsAllSessions = environmentService.remoteAuthority ? constObservable(false) : this.enabled;
 	}

@@ -20,7 +20,7 @@ export class ExtensionsContributions extends Disposable {
 		@IGlobalExtensionEnablementService private readonly extensionEnablementService: IGlobalExtensionEnablementService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IStorageService storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -32,8 +32,14 @@ export class ExtensionsContributions extends Disposable {
 
 	private async migrateUnsupportedExtensions(): Promise<void> {
 		for (const profile of this.userDataProfilesService.profiles) {
-			await migrateUnsupportedExtensions(profile, this.extensionManagementService, this.extensionGalleryService, this.extensionStorageService, this.extensionEnablementService, this.logService);
+			await migrateUnsupportedExtensions(
+				profile,
+				this.extensionManagementService,
+				this.extensionGalleryService,
+				this.extensionStorageService,
+				this.extensionEnablementService,
+				this.logService
+			);
 		}
 	}
-
 }

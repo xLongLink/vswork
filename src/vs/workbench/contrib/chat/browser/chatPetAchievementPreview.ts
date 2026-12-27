@@ -11,7 +11,13 @@ import { foreground } from '../../../../platform/theme/common/colorRegistry.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { ChatPetColor, getChatPetColorVariant, setChatPetImageSource } from './chatPetColors.js';
 import { IChatPetAccessory } from './chatPetAchievements.js';
-import { drawChatPetAccessory, drawChatPetComposite, getChatPetAccessoryImageSource, hasChatPetAccessoryImageDimensions, hasChatPetBodyImageDimensions } from './widget/chatPetAccessoryRenderer.js';
+import {
+	drawChatPetAccessory,
+	drawChatPetComposite,
+	getChatPetAccessoryImageSource,
+	hasChatPetAccessoryImageDimensions,
+	hasChatPetBodyImageDimensions
+} from './widget/chatPetAccessoryRenderer.js';
 
 export const CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE = 96;
 
@@ -26,13 +32,15 @@ export function renderChatPetAchievementPreview(
 	unlocked: boolean,
 	color: ChatPetColor,
 	themeService: IThemeService,
-	logService: ILogService,
+	logService: ILogService
 ): IDisposable {
 	const store = new DisposableStore();
 	const bodyImage = DOM.$('img') as HTMLImageElement;
-	const accessoryImage = accessory ? DOM.$('img') as HTMLImageElement : undefined;
+	const accessoryImage = accessory ? (DOM.$('img') as HTMLImageElement) : undefined;
 	const accessorySource = accessory ? getChatPetAccessoryImageSource(accessory) : undefined;
-	const bodySource = FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-idle-${getChatPetColorVariant(color)}-96.png`).toString(true);
+	const bodySource = FileAccess.asBrowserUri(
+		`vs/workbench/contrib/chat/browser/widget/media/chatPet/buddy-idle-${getChatPetColorVariant(color)}-96.png`
+	).toString(true);
 	const showBody = unlocked || accessory === undefined;
 	let bodyLoaded = !showBody;
 	let accessoryLoaded = accessory === undefined;
@@ -54,7 +62,7 @@ export function renderChatPetAchievementPreview(
 				true,
 				accessory?.eyeAccessoryMirrorsWithFacing !== false,
 				accessory?.coversAntennae === true,
-				color,
+				color
 			);
 			return;
 		}
@@ -88,31 +96,39 @@ export function renderChatPetAchievementPreview(
 	};
 
 	if (showBody) {
-		store.add(DOM.addDisposableListener(bodyImage, 'load', () => {
-			if (!hasChatPetBodyImageDimensions(bodyImage, CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE, CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE, 1)) {
-				logService.error(`[ChatPetAchievementPreview] Invalid preview body dimensions: ${bodySource}`);
-				return;
-			}
-			bodyLoaded = true;
-			draw();
-		}));
-		store.add(DOM.addDisposableListener(bodyImage, 'error', () => {
-			logService.error(`[ChatPetAchievementPreview] Failed to load preview body: ${bodySource}`);
-		}));
+		store.add(
+			DOM.addDisposableListener(bodyImage, 'load', () => {
+				if (!hasChatPetBodyImageDimensions(bodyImage, CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE, CHAT_PET_ACHIEVEMENT_PREVIEW_SIZE, 1)) {
+					logService.error(`[ChatPetAchievementPreview] Invalid preview body dimensions: ${bodySource}`);
+					return;
+				}
+				bodyLoaded = true;
+				draw();
+			})
+		);
+		store.add(
+			DOM.addDisposableListener(bodyImage, 'error', () => {
+				logService.error(`[ChatPetAchievementPreview] Failed to load preview body: ${bodySource}`);
+			})
+		);
 		setChatPetImageSource(bodyImage, bodySource);
 	}
 	if (accessoryImage && accessorySource) {
-		store.add(DOM.addDisposableListener(accessoryImage, 'load', () => {
-			if (!hasChatPetAccessoryImageDimensions(accessoryImage, accessorySource)) {
-				logService.error(`[ChatPetAchievementPreview] Invalid preview accessory dimensions: ${accessorySource.url}`);
-				return;
-			}
-			accessoryLoaded = true;
-			draw();
-		}));
-		store.add(DOM.addDisposableListener(accessoryImage, 'error', () => {
-			logService.error(`[ChatPetAchievementPreview] Failed to load preview accessory: ${accessorySource.url}`);
-		}));
+		store.add(
+			DOM.addDisposableListener(accessoryImage, 'load', () => {
+				if (!hasChatPetAccessoryImageDimensions(accessoryImage, accessorySource)) {
+					logService.error(`[ChatPetAchievementPreview] Invalid preview accessory dimensions: ${accessorySource.url}`);
+					return;
+				}
+				accessoryLoaded = true;
+				draw();
+			})
+		);
+		store.add(
+			DOM.addDisposableListener(accessoryImage, 'error', () => {
+				logService.error(`[ChatPetAchievementPreview] Failed to load preview accessory: ${accessorySource.url}`);
+			})
+		);
 		setChatPetImageSource(accessoryImage, accessorySource.url);
 	}
 

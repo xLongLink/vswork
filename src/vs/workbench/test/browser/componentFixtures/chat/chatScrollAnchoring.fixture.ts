@@ -19,8 +19,9 @@ async function waitForListToSettle(container: HTMLElement, listWidget: IChatWidg
 	for (let frame = 0; frame < 120; frame++) {
 		await new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => resolve()));
 		const layout = JSON.stringify([listWidget.contentHeight, listWidget.scrollHeight, listWidget.scrollTop, listWidget.renderHeight]);
-		const animating = container.getAnimations({ subtree: true }).some(animation =>
-			(animation.playState === 'running' || animation.pending) && animation.effect?.getComputedTiming().endTime !== Infinity);
+		const animating = container
+			.getAnimations({ subtree: true })
+			.some(animation => (animation.playState === 'running' || animation.pending) && animation.effect?.getComputedTiming().endTime !== Infinity);
 		stableFrames = layout === previousLayout && !animating ? stableFrames + 1 : 0;
 		previousLayout = layout;
 		if (stableFrames >= 3) {
@@ -30,7 +31,12 @@ async function waitForListToSettle(container: HTMLElement, listWidget: IChatWidg
 	throw new Error(`The scroll anchoring fixture did not settle: ${previousLayout}`);
 }
 
-async function renderScrollAnchoring(context: ComponentFixtureContext, completed: boolean, offscreen: boolean, kind: 'tools' | 'thinking' = 'tools'): Promise<void> {
+async function renderScrollAnchoring(
+	context: ComponentFixtureContext,
+	completed: boolean,
+	offscreen: boolean,
+	kind: 'tools' | 'thinking' = 'tools'
+): Promise<void> {
 	const { container, disposableStore } = context;
 	container.style.width = '720px';
 	container.style.display = 'flex';
@@ -42,39 +48,49 @@ async function renderScrollAnchoring(context: ComponentFixtureContext, completed
 	const measurements = dom.append(container, dom.$('div.scroll-anchoring-measurements'));
 	const preview = dom.append(container, dom.$('div'));
 	let handle: IChatWidgetFixtureHandle | undefined;
-	await renderChatWidget({ ...context, container: preview }, {
-		width: 720,
-		height: 480,
-		listHeight: 480,
-		stickyScroll: true,
-		inputVisible: false,
-		persistentContentHeight: 32,
-		persistentProgress: ChatProgressAnimation.Draw,
-		thinkingPhrases: ['Working'],
-		persistentProgressVerbosity: completed ? ChatProgressVerbosity.Verbose : ChatProgressVerbosity.Compact,
-		collapseCompletedResponses: completed,
-		messages: [{
-			user: 'Review the earlier results',
-			assistant: [{ kind: 'markdown', text: Array.from({ length: 16 }, (_, index) => `Earlier result ${index + 1}.`).join('\n\n') }],
-		}, {
-			user: kind === 'thinking' ? 'Keep investigating please' : 'Review a long sequence of tool calls without leaving empty scroll space',
-			responseComplete: completed,
-			assistant: [
-				...(kind === 'thinking' ? [{
-					kind: 'thinking' as const,
-					text: '**Exploring session components**\n\nInspect the component explorer to find the session and available fixtures. Compare the collapsed and expanded reasoning while keeping the surrounding content stationary.',
-				}] : Array.from({ length: 48 }, (_, index) => ({
-					kind: 'tool' as const,
-					toolId: 'read_file',
-					displayName: 'Read file',
-					invocationMessage: `Read progress renderer ${index + 1}`,
-					complete: true,
-				}))),
-				...(completed ? [{ kind: 'markdown' as const, text: 'The review is complete. All 48 tool calls have finished.' }] : []),
+	await renderChatWidget(
+		{ ...context, container: preview },
+		{
+			width: 720,
+			height: 480,
+			listHeight: 480,
+			stickyScroll: true,
+			inputVisible: false,
+			persistentContentHeight: 32,
+			persistentProgress: ChatProgressAnimation.Draw,
+			thinkingPhrases: ['Working'],
+			persistentProgressVerbosity: completed ? ChatProgressVerbosity.Verbose : ChatProgressVerbosity.Compact,
+			collapseCompletedResponses: completed,
+			messages: [
+				{
+					user: 'Review the earlier results',
+					assistant: [{ kind: 'markdown', text: Array.from({ length: 16 }, (_, index) => `Earlier result ${index + 1}.`).join('\n\n') }]
+				},
+				{
+					user: kind === 'thinking' ? 'Keep investigating please' : 'Review a long sequence of tool calls without leaving empty scroll space',
+					responseComplete: completed,
+					assistant: [
+						...(kind === 'thinking'
+							? [
+									{
+										kind: 'thinking' as const,
+										text: '**Exploring session components**\n\nInspect the component explorer to find the session and available fixtures. Compare the collapsed and expanded reasoning while keeping the surrounding content stationary.'
+									}
+								]
+							: Array.from({ length: 48 }, (_, index) => ({
+									kind: 'tool' as const,
+									toolId: 'read_file',
+									displayName: 'Read file',
+									invocationMessage: `Read progress renderer ${index + 1}`,
+									complete: true
+								}))),
+						...(completed ? [{ kind: 'markdown' as const, text: 'The review is complete. All 48 tool calls have finished.' }] : [])
+					]
+				}
 			],
-		}],
-		onRendered: rendered => handle = rendered,
-	});
+			onRendered: rendered => (handle = rendered)
+		}
+	);
 	if (!handle) {
 		throw new Error('The scroll anchoring fixture did not initialize');
 	}
@@ -84,7 +100,11 @@ async function renderScrollAnchoring(context: ComponentFixtureContext, completed
 	if (!request || !response) {
 		throw new Error('The scroll anchoring fixture requires a response');
 	}
-	const headerSelector = completed ? '.completed-response-summary' : kind === 'thinking' ? '.chat-persistent-reasoning > .chat-used-context-label' : '.chat-tool-chain-collapsible > .chat-used-context-label';
+	const headerSelector = completed
+		? '.completed-response-summary'
+		: kind === 'thinking'
+			? '.chat-persistent-reasoning > .chat-used-context-label'
+			: '.chat-tool-chain-collapsible > .chat-used-context-label';
 	const getHeader = () => {
 		const header = preview.querySelector<HTMLElement>(headerSelector);
 		if (!header) {
@@ -106,7 +126,13 @@ async function renderScrollAnchoring(context: ComponentFixtureContext, completed
 			viewportHeight: listWidget.renderHeight,
 			extraPadding: listWidget.scrollHeight - listWidget.contentHeight - 32,
 			headerTop: header ? Math.round(header.getBoundingClientRect().top - listWidget.domNode.getBoundingClientRect().top) : null,
-			stickyHeight: Math.round(Math.max(0, (sticky?.bottom ?? 0) - listWidget.domNode.getBoundingClientRect().top, (shadow?.bottom ?? 0) - listWidget.domNode.getBoundingClientRect().top)),
+			stickyHeight: Math.round(
+				Math.max(
+					0,
+					(sticky?.bottom ?? 0) - listWidget.domNode.getBoundingClientRect().top,
+					(shadow?.bottom ?? 0) - listWidget.domNode.getBoundingClientRect().top
+				)
+			)
 		};
 		measurements.dataset.metrics = JSON.stringify(metrics);
 		measurements.textContent = `${metrics.canceled ? 'Stopped' : metrics.complete ? 'Completed' : 'Streaming'} | Extra collapse padding: ${metrics.extraPadding}px | Header: ${metrics.headerTop === null ? 'offscreen' : `${metrics.headerTop}px`} | Viewport: ${metrics.viewportHeight}px`;
@@ -117,13 +143,15 @@ async function renderScrollAnchoring(context: ComponentFixtureContext, completed
 		const button = disposableStore.add(new Button(controls, { ...defaultButtonStyles, secondary: true }));
 		button.label = label;
 		button.element.style.width = 'auto';
-		updateControls.push(() => button.enabled = enabled());
-		disposableStore.add(button.onDidClick(async () => {
-			action();
-			await settle();
-			measure();
-			measurements.dataset.step = String(++step);
-		}));
+		updateControls.push(() => (button.enabled = enabled()));
+		disposableStore.add(
+			button.onDidClick(async () => {
+				action();
+				await settle();
+				measure();
+				measurements.dataset.step = String(++step);
+			})
+		);
 	};
 	disposableStore.add(listWidget.onDidScroll(measure));
 	disposableStore.add(listWidget.onDidChangeContentHeight(measure));
@@ -138,11 +166,25 @@ async function renderScrollAnchoring(context: ComponentFixtureContext, completed
 			}
 			button.click();
 		});
-		addControl('Resume Response', () => model.acceptResponseProgress(request, {
-			kind: 'markdownContent', content: new MarkdownString('The next response follows the collapsed tools.'),
-		}), () => !response.isComplete);
-		addControl('Complete Response', () => response.complete(), () => !response.isComplete);
-		addControl('Stop Response', () => response.cancel(), () => !response.isComplete);
+		addControl(
+			'Resume Response',
+			() =>
+				model.acceptResponseProgress(request, {
+					kind: 'markdownContent',
+					content: new MarkdownString('The next response follows the collapsed tools.')
+				}),
+			() => !response.isComplete
+		);
+		addControl(
+			'Complete Response',
+			() => response.complete(),
+			() => !response.isComplete
+		);
+		addControl(
+			'Stop Response',
+			() => response.cancel(),
+			() => !response.isComplete
+		);
 	}
 	updateControls.forEach(update => update());
 	addControl('Scroll to Bottom', () => listWidget.scrollToEnd());
@@ -182,22 +224,37 @@ async function renderReasoningExpansion(context: ComponentFixtureContext): Promi
 		thinkingPhrases: ['Working'],
 		persistentProgressVerbosity: ChatProgressVerbosity.Compact,
 		collapseCompletedResponses: false,
-		messages: [{
-			user: 'Investigate the renderer',
-			assistant: [{ kind: 'markdown', text: Array.from({ length: 16 }, (_, index) => `Earlier result ${index + 1}.`).join('\n\n') }],
-		}, {
-			user: 'Keep investigating please',
-			responseComplete: false,
-			assistant: [
-				{ kind: 'tool', toolId: 'read_file', displayName: 'Read file', invocationMessage: 'Reviewed the chat renderer and ran git commands', complete: true },
-				{ kind: 'markdown', text: 'The code history points to two separate changes. Check the earlier results and the rendering fixtures before making changes.' },
-				{ kind: 'tool', toolId: 'skill', displayName: 'Read skill', invocationMessage: 'Read the component fixtures guide', complete: true },
-				{ kind: 'thinking', text: '**Exploring session components**\n\nInspect the component explorer to find the session and available fixtures.\n\nCompare the collapsed and expanded reasoning while keeping the surrounding content stationary.' },
-				{ kind: 'tool', toolId: 'mcp_sessions', displayName: 'Sessions', invocationMessage: 'List component explorer sessions', complete: true },
-				{ kind: 'tool', toolId: 'mcp_list_fixtures', displayName: 'List fixtures', invocationMessage: 'List component fixtures', complete: true },
-			],
-		}],
-		onRendered: rendered => handle = rendered,
+		messages: [
+			{
+				user: 'Investigate the renderer',
+				assistant: [{ kind: 'markdown', text: Array.from({ length: 16 }, (_, index) => `Earlier result ${index + 1}.`).join('\n\n') }]
+			},
+			{
+				user: 'Keep investigating please',
+				responseComplete: false,
+				assistant: [
+					{
+						kind: 'tool',
+						toolId: 'read_file',
+						displayName: 'Read file',
+						invocationMessage: 'Reviewed the chat renderer and ran git commands',
+						complete: true
+					},
+					{
+						kind: 'markdown',
+						text: 'The code history points to two separate changes. Check the earlier results and the rendering fixtures before making changes.'
+					},
+					{ kind: 'tool', toolId: 'skill', displayName: 'Read skill', invocationMessage: 'Read the component fixtures guide', complete: true },
+					{
+						kind: 'thinking',
+						text: '**Exploring session components**\n\nInspect the component explorer to find the session and available fixtures.\n\nCompare the collapsed and expanded reasoning while keeping the surrounding content stationary.'
+					},
+					{ kind: 'tool', toolId: 'mcp_sessions', displayName: 'Sessions', invocationMessage: 'List component explorer sessions', complete: true },
+					{ kind: 'tool', toolId: 'mcp_list_fixtures', displayName: 'List fixtures', invocationMessage: 'List component fixtures', complete: true }
+				]
+			}
+		],
+		onRendered: rendered => (handle = rendered)
 	});
 	if (!handle) {
 		throw new Error('The reasoning expansion fixture did not initialize');
@@ -218,22 +275,31 @@ async function renderBottomProgress(context: ComponentFixtureContext): Promise<v
 	measurements.textContent = 'Progress movement: 0px';
 	const preview = dom.append(container, dom.$('div'));
 	let handle: IChatWidgetFixtureHandle | undefined;
-	await renderChatWidget({ ...context, container: preview }, {
-		width: 500, height: 420, listHeight: 420, inputVisible: false,
-		persistentProgress: ChatProgressAnimation.Draw,
-		persistentProgressVerbosity: ChatProgressVerbosity.Verbose,
-		thinkingPhrases: ['Evaluating'],
-		collapseCompletedResponses: false,
-		messages: [{
-			user: 'Review the earlier results',
-			assistant: [{ kind: 'markdown', text: Array.from({ length: 20 }, (_, index) => `Earlier paragraph ${index}.`).join('\n\n') }],
-		}, {
-			user: 'Continue the response',
-			responseComplete: false,
-			assistant: [{ kind: 'markdown', text: 'Starting response.' }],
-		}],
-		onRendered: rendered => handle = rendered,
-	});
+	await renderChatWidget(
+		{ ...context, container: preview },
+		{
+			width: 500,
+			height: 420,
+			listHeight: 420,
+			inputVisible: false,
+			persistentProgress: ChatProgressAnimation.Draw,
+			persistentProgressVerbosity: ChatProgressVerbosity.Verbose,
+			thinkingPhrases: ['Evaluating'],
+			collapseCompletedResponses: false,
+			messages: [
+				{
+					user: 'Review the earlier results',
+					assistant: [{ kind: 'markdown', text: Array.from({ length: 20 }, (_, index) => `Earlier paragraph ${index}.`).join('\n\n') }]
+				},
+				{
+					user: 'Continue the response',
+					responseComplete: false,
+					assistant: [{ kind: 'markdown', text: 'Starting response.' }]
+				}
+			],
+			onRendered: rendered => (handle = rendered)
+		}
+	);
 	if (!handle) {
 		throw new Error('The bottom progress fixture did not initialize');
 	}
@@ -254,43 +320,54 @@ async function renderBottomProgress(context: ComponentFixtureContext): Promise<v
 			label: label.getBoundingClientRect().top,
 			icon: icon.getBoundingClientRect().top,
 			scrollTop: listWidget.scrollTop,
-			atBottom: listWidget.isScrolledToBottom,
+			atBottom: listWidget.isScrolledToBottom
 		};
 	};
 	let paragraph = 0;
-	for (const { label, run } of [{
-		label: 'Stream Paragraphs',
-		run: async () => {
-			const samples = [measure()];
-			for (let step = 0; step < 8; step++) {
-				const text = `Streamed paragraph ${++paragraph}.`;
-				model.acceptResponseProgress(request, {
-					kind: 'markdownContent', content: new MarkdownString(`\n\n${text}\n\n`),
-				});
-				await waitForFixtureCondition(() => preview.textContent?.includes(text) === true, 'The streamed paragraph did not render');
-				await waitForListToSettle(preview, listWidget);
-				samples.push(measure());
+	for (const { label, run } of [
+		{
+			label: 'Stream Paragraphs',
+			run: async () => {
+				const samples = [measure()];
+				for (let step = 0; step < 8; step++) {
+					const text = `Streamed paragraph ${++paragraph}.`;
+					model.acceptResponseProgress(request, {
+						kind: 'markdownContent',
+						content: new MarkdownString(`\n\n${text}\n\n`)
+					});
+					await waitForFixtureCondition(() => preview.textContent?.includes(text) === true, 'The streamed paragraph did not render');
+					await waitForListToSettle(preview, listWidget);
+					samples.push(measure());
+				}
+				measurements.dataset.samples = JSON.stringify(samples);
+				measurements.textContent = `Progress movement: ${Math.max(...samples.map(sample => sample.top)) - Math.min(...samples.map(sample => sample.top))}px`;
 			}
-			measurements.dataset.samples = JSON.stringify(samples);
-			measurements.textContent = `Progress movement: ${Math.max(...samples.map(sample => sample.top)) - Math.min(...samples.map(sample => sample.top))}px`;
 		},
-	}, {
-		label: 'Scroll Up',
-		run: async () => { listWidget.scrollTop -= 100; },
-	}, {
-		label: 'Scroll to Bottom',
-		run: async () => { listWidget.scrollToEnd(); },
-	}]) {
+		{
+			label: 'Scroll Up',
+			run: async () => {
+				listWidget.scrollTop -= 100;
+			}
+		},
+		{
+			label: 'Scroll to Bottom',
+			run: async () => {
+				listWidget.scrollToEnd();
+			}
+		}
+	]) {
 		const button = disposableStore.add(new Button(controls, { ...defaultButtonStyles, secondary: true }));
 		button.label = label;
-		disposableStore.add(button.onDidClick(async () => {
-			button.enabled = false;
-			try {
-				await run();
-			} finally {
-				button.enabled = true;
-			}
-		}));
+		disposableStore.add(
+			button.onDidClick(async () => {
+				button.enabled = false;
+				try {
+					await run();
+				} finally {
+					button.enabled = true;
+				}
+			})
+		);
 	}
 	await waitForListToSettle(preview, listWidget);
 	listWidget.scrollToEnd();
@@ -298,12 +375,35 @@ async function renderBottomProgress(context: ComponentFixtureContext): Promise<v
 	measurements.dataset.initial = JSON.stringify(measure());
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/scrollAnchoring/' }, {
-	BottomProgress: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: renderBottomProgress }),
-	StreamingVisibleHeader: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: context => renderScrollAnchoring(context, false, false) }),
-	StreamingOffscreenHeader: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: context => renderScrollAnchoring(context, false, true) }),
-	CompletedVisibleHeader: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: context => renderScrollAnchoring(context, true, false) }),
-	CompletedOffscreenHeader: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: context => renderScrollAnchoring(context, true, true) }),
-	ReasoningExpansion: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: renderReasoningExpansion }),
-	StreamingReasoningHeader: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: context => renderScrollAnchoring(context, false, false, 'thinking') }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/scrollAnchoring/' },
+	{
+		BottomProgress: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: renderBottomProgress }),
+		StreamingVisibleHeader: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: context => renderScrollAnchoring(context, false, false)
+		}),
+		StreamingOffscreenHeader: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: context => renderScrollAnchoring(context, false, true)
+		}),
+		CompletedVisibleHeader: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: context => renderScrollAnchoring(context, true, false)
+		}),
+		CompletedOffscreenHeader: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: context => renderScrollAnchoring(context, true, true)
+		}),
+		ReasoningExpansion: defineComponentFixture({ deferPaint: true, virtualTime: { enabled: false }, render: renderReasoningExpansion }),
+		StreamingReasoningHeader: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: context => renderScrollAnchoring(context, false, false, 'thinking')
+		})
+	}
+);

@@ -13,7 +13,6 @@ import { Event } from '../../../../base/common/event.js';
  * Desktop implementation of IPowerService using Electron's powerMonitor.
  */
 export class NativePowerService extends Disposable implements IPowerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidSuspend: Event<void>;
@@ -25,9 +24,7 @@ export class NativePowerService extends Disposable implements IPowerService {
 	readonly onDidLockScreen: Event<void>;
 	readonly onDidUnlockScreen: Event<void>;
 
-	constructor(
-		@INativeHostService private readonly nativeHostService: INativeHostService,
-	) {
+	constructor(@INativeHostService private readonly nativeHostService: INativeHostService) {
 		super();
 
 		// Forward events from native host service

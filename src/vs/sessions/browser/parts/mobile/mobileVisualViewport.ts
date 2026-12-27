@@ -114,24 +114,18 @@ export interface IMobileVisualViewport {
  * never need to check for the API themselves.
  */
 export class MobileVisualViewport extends Disposable implements IMobileVisualViewport {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _keyboardHeight = observableValue<number>(this, 0);
 
 	readonly keyboardHeight: IObservable<number> = this._keyboardHeight;
 
-	readonly isKeyboardVisible: IObservable<boolean> = derived(this, reader =>
-		this._keyboardHeight.read(reader) > KEYBOARD_VISIBLE_THRESHOLD_PX
-	);
+	readonly isKeyboardVisible: IObservable<boolean> = derived(this, reader => this._keyboardHeight.read(reader) > KEYBOARD_VISIBLE_THRESHOLD_PX);
 
 	private readonly _keyboardVisibleCtx: IContextKey<boolean>;
 	private readonly mainContainer: HTMLElement;
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@ILayoutService layoutService: ILayoutService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @ILayoutService layoutService: ILayoutService) {
 		super();
 
 		this.mainContainer = layoutService.mainContainer;

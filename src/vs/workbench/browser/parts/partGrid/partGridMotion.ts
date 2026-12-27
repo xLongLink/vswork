@@ -74,7 +74,12 @@ interface IMoving {
 }
 
 function sameRect(a: IPartGridRect, b: IPartGridRect): boolean {
-	return Math.round(a.left) === Math.round(b.left) && Math.round(a.top) === Math.round(b.top) && Math.round(a.width) === Math.round(b.width) && Math.round(a.height) === Math.round(b.height);
+	return (
+		Math.round(a.left) === Math.round(b.left) &&
+		Math.round(a.top) === Math.round(b.top) &&
+		Math.round(a.width) === Math.round(b.width) &&
+		Math.round(a.height) === Math.round(b.height)
+	);
 }
 
 /**
@@ -86,7 +91,6 @@ function sameRect(a: IPartGridRect, b: IPartGridRect): boolean {
  * where they go at once.
  */
 export class PartGridMotion extends Disposable {
-
 	private layer: HTMLElement | undefined;
 	private readonly moving = new Map<string, IMoving>();
 	private settleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -134,7 +138,10 @@ export class PartGridMotion extends Disposable {
 			return;
 		}
 
-		this.unclipped.value = unclipCells(this.host.container, glides.map(({ moving }) => moving.cell));
+		this.unclipped.value = unclipCells(
+			this.host.container,
+			glides.map(({ moving }) => moving.cell)
+		);
 
 		// Each starts where it was, then, with one style flush for all, goes where it is
 		for (const { moving, origin, target } of glides) {

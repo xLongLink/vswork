@@ -26,7 +26,6 @@ export interface IGlobalShortcutRegistry {
 export const IGlobalKeybindingsMainService = createDecorator<IGlobalKeybindingsMainService>('globalKeybindingsMainService');
 
 export interface IGlobalKeybindingsMainService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -39,7 +38,6 @@ export interface IGlobalKeybindingsMainService {
 }
 
 export class GlobalKeybindingsMainService extends Disposable implements IGlobalKeybindingsMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	/** Per-window desired bindings, keyed by window id then by accelerator. */
@@ -99,8 +97,12 @@ export class GlobalKeybindingsMainService extends Disposable implements IGlobalK
 	}
 
 	private isValid(keybinding: INativeSystemWideKeybinding): boolean {
-		return typeof keybinding.accelerator === 'string' && keybinding.accelerator.length > 0
-			&& typeof keybinding.commandId === 'string' && keybinding.commandId.length > 0;
+		return (
+			typeof keybinding.accelerator === 'string' &&
+			keybinding.accelerator.length > 0 &&
+			typeof keybinding.commandId === 'string' &&
+			keybinding.commandId.length > 0
+		);
 	}
 
 	/**

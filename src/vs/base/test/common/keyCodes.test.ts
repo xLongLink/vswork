@@ -4,13 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EVENT_KEY_CODE_MAP, IMMUTABLE_CODE_TO_KEY_CODE, IMMUTABLE_KEY_CODE_TO_CODE, KeyChord, KeyCode, KeyCodeUtils, KeyMod, NATIVE_WINDOWS_KEY_CODE_TO_KEY_CODE, ScanCode, ScanCodeUtils } from '../../common/keyCodes.js';
+import {
+	EVENT_KEY_CODE_MAP,
+	IMMUTABLE_CODE_TO_KEY_CODE,
+	IMMUTABLE_KEY_CODE_TO_CODE,
+	KeyChord,
+	KeyCode,
+	KeyCodeUtils,
+	KeyMod,
+	NATIVE_WINDOWS_KEY_CODE_TO_KEY_CODE,
+	ScanCode,
+	ScanCodeUtils
+} from '../../common/keyCodes.js';
 import { decodeKeybinding, KeyCodeChord, Keybinding } from '../../common/keybindings.js';
 import { OperatingSystem } from '../../common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('keyCodes', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function testBinaryEncoding(expected: Keybinding | null, k: number, OS: OperatingSystem): void {
@@ -53,7 +63,6 @@ suite('keyCodes', () => {
 	});
 
 	test('MAC binary encoding', () => {
-
 		function test(expected: Keybinding | null, k: number): void {
 			testBinaryEncoding(expected, k, OperatingSystem.Macintosh);
 		}
@@ -74,28 +83,23 @@ suite('keyCodes', () => {
 		test(new KeyCodeChord(false, true, false, true, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter);
 		test(new KeyCodeChord(true, true, false, true, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.WinCtrl | KeyCode.Enter);
 		test(new KeyCodeChord(false, true, true, true, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.Enter);
-		test(new KeyCodeChord(true, true, true, true, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.Enter);
+		test(
+			new KeyCodeChord(true, true, true, true, KeyCode.Enter).toKeybinding(),
+			KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.Enter
+		);
 
 		test(
-			new Keybinding([
-				new KeyCodeChord(false, false, false, false, KeyCode.Enter),
-				new KeyCodeChord(false, false, false, false, KeyCode.Tab)
-			]),
+			new Keybinding([new KeyCodeChord(false, false, false, false, KeyCode.Enter), new KeyCodeChord(false, false, false, false, KeyCode.Tab)]),
 			KeyChord(KeyCode.Enter, KeyCode.Tab)
 		);
 		test(
-			new Keybinding([
-				new KeyCodeChord(false, false, false, true, KeyCode.KeyY),
-				new KeyCodeChord(false, false, false, false, KeyCode.KeyZ)
-			]),
+			new Keybinding([new KeyCodeChord(false, false, false, true, KeyCode.KeyY), new KeyCodeChord(false, false, false, false, KeyCode.KeyZ)]),
 			KeyChord(KeyMod.CtrlCmd | KeyCode.KeyY, KeyCode.KeyZ)
 		);
 	});
 
 	test('WINDOWS & LINUX binary encoding', () => {
-
-		[OperatingSystem.Linux, OperatingSystem.Windows].forEach((OS) => {
-
+		[OperatingSystem.Linux, OperatingSystem.Windows].forEach(OS => {
 			function test(expected: Keybinding | null, k: number): void {
 				testBinaryEncoding(expected, k, OS);
 			}
@@ -116,23 +120,19 @@ suite('keyCodes', () => {
 			test(new KeyCodeChord(true, true, false, false, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter);
 			test(new KeyCodeChord(true, true, false, true, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.WinCtrl | KeyCode.Enter);
 			test(new KeyCodeChord(true, true, true, false, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.Enter);
-			test(new KeyCodeChord(true, true, true, true, KeyCode.Enter).toKeybinding(), KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.Enter);
+			test(
+				new KeyCodeChord(true, true, true, true, KeyCode.Enter).toKeybinding(),
+				KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.Enter
+			);
 
 			test(
-				new Keybinding([
-					new KeyCodeChord(false, false, false, false, KeyCode.Enter),
-					new KeyCodeChord(false, false, false, false, KeyCode.Tab)
-				]),
+				new Keybinding([new KeyCodeChord(false, false, false, false, KeyCode.Enter), new KeyCodeChord(false, false, false, false, KeyCode.Tab)]),
 				KeyChord(KeyCode.Enter, KeyCode.Tab)
 			);
 			test(
-				new Keybinding([
-					new KeyCodeChord(true, false, false, false, KeyCode.KeyY),
-					new KeyCodeChord(false, false, false, false, KeyCode.KeyZ)
-				]),
+				new Keybinding([new KeyCodeChord(true, false, false, false, KeyCode.KeyY), new KeyCodeChord(false, false, false, false, KeyCode.KeyZ)]),
 				KeyChord(KeyMod.CtrlCmd | KeyCode.KeyY, KeyCode.KeyZ)
 			);
-
 		});
 	});
 });

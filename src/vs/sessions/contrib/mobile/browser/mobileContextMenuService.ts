@@ -30,7 +30,6 @@ import { IMobilePickerSheetItem, showMobilePickerSheet } from '../../../../workb
  * cascade.
  */
 export class MobileContextMenuService extends Disposable implements IContextMenuService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidShowContextMenu = this._register(new Emitter<void>());
@@ -44,7 +43,7 @@ export class MobileContextMenuService extends Disposable implements IContextMenu
 	constructor(
 		@ILayoutService private readonly layoutService: ILayoutService,
 		@IMenuService private readonly menuService: IMenuService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 	}
@@ -64,26 +63,27 @@ export class MobileContextMenuService extends Disposable implements IContextMenu
 		this._showing = true;
 		this._onDidShowContextMenu.fire();
 
-		showMobilePickerSheet(this.layoutService.mainContainer, localize('mobileContextMenu.title', "Actions"), items, {
-			doneLabel: localize('mobileContextMenu.cancel', "Cancel"),
-		}).then(pickedId => {
-			this._showing = false;
-			const action = pickedId ? actions.get(pickedId) : undefined;
-			resolved.onHide?.(!action);
-			this._onDidHideContextMenu.fire();
+		showMobilePickerSheet(this.layoutService.mainContainer, localize('mobileContextMenu.title', 'Actions'), items, {
+			doneLabel: localize('mobileContextMenu.cancel', 'Cancel')
+		}).then(
+			pickedId => {
+				this._showing = false;
+				const action = pickedId ? actions.get(pickedId) : undefined;
+				resolved.onHide?.(!action);
+				this._onDidHideContextMenu.fire();
 
-			if (action) {
-				const context = resolved.getActionsContext?.();
-				const run = resolved.actionRunner
-					? resolved.actionRunner.run(action, context)
-					: action.run(context);
-				Promise.resolve(run).catch(onUnexpectedError);
+				if (action) {
+					const context = resolved.getActionsContext?.();
+					const run = resolved.actionRunner ? resolved.actionRunner.run(action, context) : action.run(context);
+					Promise.resolve(run).catch(onUnexpectedError);
+				}
+			},
+			error => {
+				this._showing = false;
+				this._onDidHideContextMenu.fire();
+				onUnexpectedError(error);
 			}
-		}, error => {
-			this._showing = false;
-			this._onDidHideContextMenu.fire();
-			onUnexpectedError(error);
-		});
+		);
 	}
 
 	private toSheetItems(actions: readonly IAction[], byId: Map<string, IAction>, sectionTitle?: string): IMobilePickerSheetItem[] {
@@ -116,7 +116,7 @@ export class MobileContextMenuService extends Disposable implements IContextMenu
 				icon,
 				checked: action.checked || undefined,
 				disabled: !action.enabled,
-				sectionTitle: pendingSectionTitle,
+				sectionTitle: pendingSectionTitle
 			});
 			pendingSectionTitle = undefined;
 		}

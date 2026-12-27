@@ -47,14 +47,16 @@ class SessionCanvasAddTabContribution extends Disposable implements IWorkbenchCo
 		@IMenuService menuService: IMenuService,
 		@INotificationService notificationService: INotificationService,
 		@IEditorService editorService: IEditorService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		const activeEditor = observableFromEvent(this, editorService.onDidActiveEditorChange, () => editorService.activeEditor);
-		this._register(bindContextKey(ActiveSessionCanvasReferenceContext, contextKeyService, reader => {
-			const input = activeEditor.read(reader);
-			return input instanceof CanvasInput ? getCanvasReferenceKey(input.reference) : '';
-		}));
+		this._register(
+			bindContextKey(ActiveSessionCanvasReferenceContext, contextKeyService, reader => {
+				const input = activeEditor.read(reader);
+				return input instanceof CanvasInput ? getCanvasReferenceKey(input.reference) : '';
+			})
+		);
 		this._register(registerSessionCanvasActions(canvasService, registryService, contextService));
 		this._register(registerCanvasContextPicker(contextPickService, menuService, notificationService, AgentsWindowMenus.SessionsEditorTabsBarAddTabCanvas));
 	}

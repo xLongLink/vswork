@@ -45,7 +45,7 @@ export function aggregateChatUsage(usages: readonly (IChatUsage | undefined)[]):
 					model: total.model,
 					inputTokens: (current?.inputTokens ?? 0) + total.inputTokens,
 					cachedTokens: (current?.cachedTokens ?? 0) + total.cachedTokens,
-					outputTokens: (current?.outputTokens ?? 0) + total.outputTokens,
+					outputTokens: (current?.outputTokens ?? 0) + total.outputTokens
 				});
 			}
 			continue;
@@ -59,22 +59,22 @@ export function aggregateChatUsage(usages: readonly (IChatUsage | undefined)[]):
 		}
 	}
 
-	return hasUsage ? {
-		inputTokens,
-		...(isComplete ? { cachedTokens } : {}),
-		outputTokens,
-		models: [...models.values()],
-		isComplete,
-	} : undefined;
+	return hasUsage
+		? {
+				inputTokens,
+				...(isComplete ? { cachedTokens } : {}),
+				outputTokens,
+				models: [...models.values()],
+				isComplete
+			}
+		: undefined;
 }
 
 /** Output tokens per second of the latest model call, or `undefined` when the provider did not time it. */
 export function getLatestModelCallTokensPerSecond(usage: IChatUsage | undefined): number | undefined {
 	const durationMs = usage?.latestModelCall?.duration;
 	const outputTokens = usage?.latestModelCall?.outputTokens ?? usage?.completionTokens;
-	return isPositive(durationMs) && isPositive(outputTokens)
-		? outputTokens * 1000 / durationMs
-		: undefined;
+	return isPositive(durationMs) && isPositive(outputTokens) ? (outputTokens * 1000) / durationMs : undefined;
 }
 
 function isPositive(value: number | undefined): value is number {
@@ -82,10 +82,7 @@ function isPositive(value: number | undefined): value is number {
 }
 
 function isValidModelTotal(total: IChatUsageModelSummary): boolean {
-	return !!total.model
-		&& isTokenCount(total.inputTokens)
-		&& isTokenCount(total.cachedTokens)
-		&& isTokenCount(total.outputTokens);
+	return !!total.model && isTokenCount(total.inputTokens) && isTokenCount(total.cachedTokens) && isTokenCount(total.outputTokens);
 }
 
 function isTokenCount(value: number): boolean {

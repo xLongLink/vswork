@@ -30,7 +30,6 @@ export interface Commands {
 }
 
 export class Workbench {
-
 	readonly quickaccess: QuickAccess;
 	readonly quickinput: QuickInput;
 	readonly editors: Editors;

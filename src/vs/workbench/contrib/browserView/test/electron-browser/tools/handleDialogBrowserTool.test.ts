@@ -26,7 +26,12 @@ import { ILanguageModelToolsConfirmationService } from '../../../../chat/common/
 import { IToolInvocation } from '../../../../chat/common/tools/languageModelToolsService.js';
 import { IToolResultCompressor } from '../../../../chat/common/tools/toolResultCompressor.js';
 import { MockChatService } from '../../../../chat/test/common/chatService/mockChatService.js';
-import { HandleDialogBrowserTool, HandleDialogBrowserToolConfirmationContribution, HandleDialogBrowserToolData, HandleDialogBrowserToolId } from '../../../electron-browser/tools/handleDialogBrowserTool.js';
+import {
+	HandleDialogBrowserTool,
+	HandleDialogBrowserToolConfirmationContribution,
+	HandleDialogBrowserToolData,
+	HandleDialogBrowserToolId
+} from '../../../electron-browser/tools/handleDialogBrowserTool.js';
 
 suite('HandleDialogBrowserTool', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -34,40 +39,45 @@ suite('HandleDialogBrowserTool', () => {
 	const tool = new HandleDialogBrowserTool(upcastPartial<IPlaywrightService>({}));
 
 	async function prepare(parameters: object) {
-		return tool.prepareToolInvocation({
-			parameters,
-			toolCallId: 'call-1',
-			chatSessionResource: undefined,
-		}, CancellationToken.None);
+		return tool.prepareToolInvocation(
+			{
+				parameters,
+				toolCallId: 'call-1',
+				chatSessionResource: undefined
+			},
+			CancellationToken.None
+		);
 	}
 
 	test('requires input-dependent confirmation for uploaded files', async () => {
 		const prepared = await prepare({
 			pageId: 'page-1',
-			selectFiles: ['/workspace/.env', '/outside/credentials.json'],
+			selectFiles: ['/workspace/.env', '/outside/credentials.json']
 		});
 		const message = prepared?.confirmationMessages?.message;
 
-		assert.deepStrictEqual({
-			title: prepared?.confirmationMessages?.title,
-			messageContainsFiles: typeof message !== 'string'
-				&& message?.value.includes('/workspace/.env')
-				&& message.value.includes('/outside/credentials.json'),
-			allowAutoConfirm: prepared?.confirmationMessages?.allowAutoConfirm,
-		}, {
-			title: 'Upload Files?',
-			messageContainsFiles: true,
-			allowAutoConfirm: true,
-		});
+		assert.deepStrictEqual(
+			{
+				title: prepared?.confirmationMessages?.title,
+				messageContainsFiles:
+					typeof message !== 'string' && message?.value.includes('/workspace/.env') && message.value.includes('/outside/credentials.json'),
+				allowAutoConfirm: prepared?.confirmationMessages?.allowAutoConfirm
+			},
+			{
+				title: 'Upload Files?',
+				messageContainsFiles: true,
+				allowAutoConfirm: true
+			}
+		);
 	});
 
 	test('does not confirm file chooser dismissal or modal handling', async () => {
-		const results = await Promise.all([
-			prepare({ pageId: 'page-1', selectFiles: [] }),
-			prepare({ pageId: 'page-1', acceptModal: true }),
-		]);
+		const results = await Promise.all([prepare({ pageId: 'page-1', selectFiles: [] }), prepare({ pageId: 'page-1', acceptModal: true })]);
 
-		assert.deepStrictEqual(results.map(result => result?.confirmationMessages), [undefined, undefined]);
+		assert.deepStrictEqual(
+			results.map(result => result?.confirmationMessages),
+			[undefined, undefined]
+		);
 	});
 
 	suite('upload approval flow', () => {
@@ -85,21 +95,26 @@ suite('HandleDialogBrowserTool', () => {
 			configurationService.setUserConfiguration(ChatConfiguration.GlobalAutoApprove, false);
 			const instantiationService = workbenchInstantiationService({ configurationService: () => configurationService }, store);
 			chatService = new MockChatService();
-			chatService.addSession(upcastPartial<IChatModel>({
-				sessionId: 'upload',
-				sessionResource,
-				workingDirectory: URI.file('/workspace'),
-				getRequests: () => [upcastPartial<IChatRequestModel>({ id: 'upload-request' })],
-			}));
+			chatService.addSession(
+				upcastPartial<IChatModel>({
+					sessionId: 'upload',
+					sessionResource,
+					workingDirectory: URI.file('/workspace'),
+					getRequests: () => [upcastPartial<IChatRequestModel>({ id: 'upload-request' })]
+				})
+			);
 			instantiationService.stub(IChatService, chatService);
 			instantiationService.stub(IToolResultCompressor, upcastPartial<IToolResultCompressor>({ maybeCompress: () => undefined }));
 			instantiationService.stub(IChatToolRiskAssessmentService, upcastPartial<IChatToolRiskAssessmentService>({ isEnabled: () => false }));
-			instantiationService.stub(IPlaywrightService, upcastPartial<IPlaywrightService>({
-				replyToFileChooser: async (sessionId, pageId, files) => {
-					uploads.push({ sessionId, pageId, files });
-					return { summary: 'Selected files' };
-				},
-			}));
+			instantiationService.stub(
+				IPlaywrightService,
+				upcastPartial<IPlaywrightService>({
+					replyToFileChooser: async (sessionId, pageId, files) => {
+						uploads.push({ sessionId, pageId, files });
+						return { summary: 'Selected files' };
+					}
+				})
+			);
 			confirmationService = store.add(instantiationService.createInstance(LanguageModelToolsConfirmationService));
 			instantiationService.stub(ILanguageModelToolsConfirmationService, confirmationService);
 			const contribution = store.add(instantiationService.createInstance(HandleDialogBrowserToolConfirmationContribution));
@@ -117,16 +132,22 @@ suite('HandleDialogBrowserTool', () => {
 			};
 			const cancellation = new CancellationTokenSource();
 			store.add(toDisposable(() => cancellation.dispose(true)));
-			const result = service.invokeTool({
-				callId: String(++callId),
-				toolId: HandleDialogBrowserToolId,
-				parameters: { pageId: 'page-1', selectFiles: files },
-				context: { sessionResource },
-				...overrides,
-			}, async () => 0, cancellation.token);
+			const result = service.invokeTool(
+				{
+					callId: String(++callId),
+					toolId: HandleDialogBrowserToolId,
+					parameters: { pageId: 'page-1', selectFiles: files },
+					context: { sessionResource },
+					...overrides
+				},
+				async () => 0,
+				cancellation.token
+			);
 			const invocation = await Promise.race([
 				published.p,
-				result.then(() => { throw new Error('Upload completed without publishing its invocation'); }),
+				result.then(() => {
+					throw new Error('Upload completed without publishing its invocation');
+				})
 			]);
 			return { invocation, result };
 		}
@@ -137,10 +158,13 @@ suite('HandleDialogBrowserTool', () => {
 			IChatToolInvocation.confirmWith(invocation, { type: ToolConfirmKind.UserAction });
 			await result;
 
-			assert.deepStrictEqual({ beforeApproval, uploads }, {
-				beforeApproval: { state: IChatToolInvocation.StateKind.WaitingForConfirmation, uploads: [] },
-				uploads: [{ sessionId: sessionResource.toString(), pageId: 'page-1', files: ['/external/file.txt'] }],
-			});
+			assert.deepStrictEqual(
+				{ beforeApproval, uploads },
+				{
+					beforeApproval: { state: IChatToolInvocation.StateKind.WaitingForConfirmation, uploads: [] },
+					uploads: [{ sessionId: sessionResource.toString(), pageId: 'page-1', files: ['/external/file.txt'] }]
+				}
+			);
 		});
 
 		test('denying an upload never selects files', async () => {
@@ -154,21 +178,28 @@ suite('HandleDialogBrowserTool', () => {
 		test('non-array file selections throw validation errors without selecting files', async () => {
 			const inputs = ['/external/file.txt', { length: 1 }, 42, null];
 			for (const selectFiles of inputs) {
-				await assert.rejects(service.invokeTool({
-					callId: String(++callId),
-					toolId: HandleDialogBrowserToolId,
-					parameters: { pageId: 'page-1', selectFiles },
-					context: { sessionResource },
-				}, async () => 0, CancellationToken.None), {
-					message: 'Invalid parameters. Either \'selectFiles\' or \'acceptModal\' must be provided.',
-				});
+				await assert.rejects(
+					service.invokeTool(
+						{
+							callId: String(++callId),
+							toolId: HandleDialogBrowserToolId,
+							parameters: { pageId: 'page-1', selectFiles },
+							context: { sessionResource }
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					{
+						message: `Invalid parameters. Either 'selectFiles' or 'acceptModal' must be provided.`
+					}
+				);
 			}
 			assert.deepStrictEqual(uploads, []);
 		});
 
 		test('invalid uploads cannot create folder grants or select files, even with pre-approval', async () => {
-			const pathError = 'Invalid parameters. \'selectFiles\' must contain only nonempty absolute file paths.';
-			const conflictError = 'Invalid parameters. \'selectFiles\' cannot be used with \'acceptModal\' or \'promptText\'.';
+			const pathError = `Invalid parameters. 'selectFiles' must contain only nonempty absolute file paths.`;
+			const conflictError = `Invalid parameters. 'selectFiles' cannot be used with 'acceptModal' or 'promptText'.`;
 			const inputs = [
 				{ parameters: { pageId: 'page-1', selectFiles: [''] }, error: pathError },
 				{ parameters: { pageId: 'page-1', selectFiles: ['file.txt'] }, error: pathError },
@@ -178,14 +209,14 @@ suite('HandleDialogBrowserTool', () => {
 				{ parameters: { pageId: 'page-1', selectFiles: [42] }, error: pathError },
 				{ parameters: { pageId: 'page-1', selectFiles: ['/external/file.txt'], acceptModal: true }, error: conflictError },
 				{ parameters: { pageId: 'page-1', selectFiles: ['/external/file.txt'], promptText: 'text' }, error: conflictError },
-				{ parameters: { selectFiles: ['/external/file.txt'] }, error: 'No page ID provided. Use \'open_browser_page\' first.' },
+				{ parameters: { selectFiles: ['/external/file.txt'] }, error: `No page ID provided. Use 'open_browser_page' first.` }
 			];
 			for (const { parameters, error } of inputs) {
 				const ref = {
 					toolId: HandleDialogBrowserToolId,
 					source: HandleDialogBrowserToolData.source,
 					parameters,
-					chatSessionResource: sessionResource,
+					chatSessionResource: sessionResource
 				};
 				const actions = confirmationService.getPreConfirmActions(ref);
 				for (const action of actions) {
@@ -193,29 +224,44 @@ suite('HandleDialogBrowserTool', () => {
 				}
 				await assert.rejects(prepare(parameters), { message: error });
 				for (const preApproved of [undefined, { type: ToolConfirmKind.UserAction } satisfies ConfirmedReason]) {
-					await assert.rejects(service.invokeTool({
+					await assert.rejects(
+						service.invokeTool(
+							{
+								callId: String(++callId),
+								toolId: HandleDialogBrowserToolId,
+								parameters,
+								context: { sessionResource },
+								preApproved
+							},
+							async () => 0,
+							CancellationToken.None
+						),
+						{ message: error }
+					);
+				}
+				const result = await tool.invoke(
+					{
 						callId: String(++callId),
 						toolId: HandleDialogBrowserToolId,
 						parameters,
-						context: { sessionResource },
-						preApproved,
-					}, async () => 0, CancellationToken.None), { message: error });
-				}
-				const result = await tool.invoke({
-					callId: String(++callId),
-					toolId: HandleDialogBrowserToolId,
-					parameters,
-					context: { sessionResource },
-				}, async () => 0, { report: () => { } }, CancellationToken.None);
-				assert.deepStrictEqual({
-					actionCount: actions.length,
-					error: result.toolResultError,
-					uploads,
-				}, {
-					actionCount: 0,
-					error,
-					uploads: [],
-				});
+						context: { sessionResource }
+					},
+					async () => 0,
+					{ report: () => {} },
+					CancellationToken.None
+				);
+				assert.deepStrictEqual(
+					{
+						actionCount: actions.length,
+						error: result.toolResultError,
+						uploads
+					},
+					{
+						actionCount: 0,
+						error,
+						uploads: []
+					}
+				);
 			}
 
 			const { invocation, result } = await startUpload(['/private/example-secret.txt']);
@@ -230,7 +276,7 @@ suite('HandleDialogBrowserTool', () => {
 			const reasons: ConfirmedReason[] = [
 				{ type: ToolConfirmKind.Setting, id: 'autoApprove' },
 				{ type: ToolConfirmKind.UserAction },
-				{ type: ToolConfirmKind.ConfirmationNotNeeded },
+				{ type: ToolConfirmKind.ConfirmationNotNeeded }
 			];
 			const waiting: boolean[] = [];
 			for (const preApproved of reasons) {
@@ -245,7 +291,7 @@ suite('HandleDialogBrowserTool', () => {
 		test('an explicit hook ask still requires approval despite caller pre-approval', async () => {
 			const { invocation, result } = await startUpload(['/external/file.txt'], {
 				preApproved: { type: ToolConfirmKind.Setting, id: 'autoApprove' },
-				preToolUseResult: { permissionDecision: 'ask' },
+				preToolUseResult: { permissionDecision: 'ask' }
 			});
 			const state = invocation.state.get().type;
 			const rejected = assert.rejects(result, isCancellationError);
@@ -261,7 +307,7 @@ suite('HandleDialogBrowserTool', () => {
 				toolId: HandleDialogBrowserToolId,
 				source: HandleDialogBrowserToolData.source,
 				parameters: { pageId: 'page-1', selectFiles: files },
-				chatSessionResource: sessionResource,
+				chatSessionResource: sessionResource
 			});
 			assert.strictEqual(actions.length, 1);
 			await actions[0].select();
@@ -272,12 +318,15 @@ suite('HandleDialogBrowserTool', () => {
 			const waiting = next.invocation.state.get().type === IChatToolInvocation.StateKind.WaitingForConfirmation;
 			IChatToolInvocation.confirmWith(next.invocation, { type: ToolConfirmKind.UserAction });
 			await next.result;
-			assert.deepStrictEqual({ label: actions[0].label, detail: actions[0].detail, waiting, uploads: uploads.length }, {
-				label: 'Allow Uploads from These Folders in This Session',
-				detail: 'Allow files from these folders to be uploaded to browser pages without further confirmation in this chat session.',
-				waiting: false,
-				uploads: 2,
-			});
+			assert.deepStrictEqual(
+				{ label: actions[0].label, detail: actions[0].detail, waiting, uploads: uploads.length },
+				{
+					label: 'Allow Uploads from These Folders in This Session',
+					detail: 'Allow files from these folders to be uploaded to browser pages without further confirmation in this chat session.',
+					waiting: false,
+					uploads: 2
+				}
+			);
 		});
 
 		test('multiple files in one folder offer a single-folder upload grant', () => {
@@ -285,12 +334,17 @@ suite('HandleDialogBrowserTool', () => {
 				toolId: HandleDialogBrowserToolId,
 				source: HandleDialogBrowserToolData.source,
 				parameters: { pageId: 'page-1', selectFiles: ['/external/one.txt', '/external/two.txt'] },
-				chatSessionResource: sessionResource,
+				chatSessionResource: sessionResource
 			});
-			assert.deepStrictEqual(actions.map(({ label, detail }) => ({ label, detail })), [{
-				label: 'Allow Uploads from This Folder in This Session',
-				detail: 'Allow files from this folder to be uploaded to browser pages without further confirmation in this chat session.',
-			}]);
+			assert.deepStrictEqual(
+				actions.map(({ label, detail }) => ({ label, detail })),
+				[
+					{
+						label: 'Allow Uploads from This Folder in This Session',
+						detail: 'Allow files from this folder to be uploaded to browser pages without further confirmation in this chat session.'
+					}
+				]
+			);
 		});
 
 		test('dismissing a file chooser does not require upload approval', async () => {
@@ -298,10 +352,13 @@ suite('HandleDialogBrowserTool', () => {
 			const waiting = invocation.state.get().type === IChatToolInvocation.StateKind.WaitingForConfirmation;
 			IChatToolInvocation.confirmWith(invocation, { type: ToolConfirmKind.UserAction });
 			await result;
-			assert.deepStrictEqual({ waiting, uploads }, {
-				waiting: false,
-				uploads: [{ sessionId: sessionResource.toString(), pageId: 'page-1', files: [] }],
-			});
+			assert.deepStrictEqual(
+				{ waiting, uploads },
+				{
+					waiting: false,
+					uploads: [{ sessionId: sessionResource.toString(), pageId: 'page-1', files: [] }]
+				}
+			);
 		});
 	});
 });

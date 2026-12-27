@@ -16,7 +16,13 @@ import { DateTimeout, InfiniteTimeout, ITimeout, SequenceDiff } from './algorith
 import { DynamicProgrammingDiffing } from './algorithms/dynamicProgrammingDiffing.js';
 import { MyersDiffAlgorithm } from './algorithms/myersDiffAlgorithm.js';
 import { computeMovedLines } from './computeMovedLines.js';
-import { extendDiffsToEntireWordIfAppropriate, optimizeSequenceDiffs, removeShortMatches, removeVeryShortMatchingLinesBetweenDiffs, removeVeryShortMatchingTextBetweenLongDiffs } from './heuristicSequenceOptimizations.js';
+import {
+	extendDiffsToEntireWordIfAppropriate,
+	optimizeSequenceDiffs,
+	removeShortMatches,
+	removeVeryShortMatchingLinesBetweenDiffs,
+	removeVeryShortMatchingTextBetweenLongDiffs
+} from './heuristicSequenceOptimizations.js';
 import { LineSequence } from './lineSequence.js';
 import { LinesSliceCharSequence } from './linesSliceCharSequence.js';
 
@@ -29,7 +35,11 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 	}
 
 	/** Also returns unweighted character changes, reusing the character diff for large slices. */
-	computeDiffWithRawChanges(originalLines: string[], modifiedLines: string[], options: ILinesDiffComputerOptions): { diff: LinesDiff; rawChanges: readonly RangeMapping[] } {
+	computeDiffWithRawChanges(
+		originalLines: string[],
+		modifiedLines: string[],
+		options: ILinesDiffComputerOptions
+	): { diff: LinesDiff; rawChanges: readonly RangeMapping[] } {
 		const rawChanges: RangeMapping[] = [];
 		const diff = this._computeDiff(originalLines, modifiedLines, options, rawChanges);
 		return { diff, rawChanges };
@@ -40,19 +50,17 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 			return new LinesDiff([], [], false);
 		}
 
-		if (originalLines.length === 1 && originalLines[0].length === 0 || modifiedLines.length === 1 && modifiedLines[0].length === 0) {
+		if ((originalLines.length === 1 && originalLines[0].length === 0) || (modifiedLines.length === 1 && modifiedLines[0].length === 0)) {
 			const rangeMapping = new RangeMapping(
 				new Range(1, 1, originalLines.length, originalLines[originalLines.length - 1].length + 1),
-				new Range(1, 1, modifiedLines.length, modifiedLines[modifiedLines.length - 1].length + 1),
+				new Range(1, 1, modifiedLines.length, modifiedLines[modifiedLines.length - 1].length + 1)
 			);
 			rawChanges?.push(rangeMapping);
-			return new LinesDiff([
-				new DetailedLineRangeMapping(
-					new LineRange(1, originalLines.length + 1),
-					new LineRange(1, modifiedLines.length + 1),
-					[rangeMapping]
-				)
-			], [], false);
+			return new LinesDiff(
+				[new DetailedLineRangeMapping(new LineRange(1, originalLines.length + 1), new LineRange(1, modifiedLines.length + 1), [rangeMapping])],
+				[],
+				false
+			);
 		}
 
 		const timeout = options.maxComputationTimeMs === 0 ? InfiniteTimeout.instance : new DateTimeout(options.maxComputationTimeMs);
@@ -68,8 +76,8 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 			return hash;
 		}
 
-		const originalLinesHashes = originalLines.map((l) => getOrCreateHash(l.trim()));
-		const modifiedLinesHashes = modifiedLines.map((l) => getOrCreateHash(l.trim()));
+		const originalLinesHashes = originalLines.map(l => getOrCreateHash(l.trim()));
+		const modifiedLinesHashes = modifiedLines.map(l => getOrCreateHash(l.trim()));
 
 		const sequence1 = new LineSequence(originalLinesHashes, originalLines);
 		const sequence2 = new LineSequence(modifiedLinesHashes, modifiedLines);
@@ -77,24 +85,16 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 		const lineAlignmentResult = (() => {
 			if (sequence1.length + sequence2.length < 1700) {
 				// Use the improved algorithm for small files
-				return this.dynamicProgrammingDiffing.compute(
-					sequence1,
-					sequence2,
-					timeout,
-					(offset1, offset2) =>
-						originalLines[offset1] === modifiedLines[offset2]
-							? modifiedLines[offset2].length === 0
-								? 0.1
-								: 1 + Math.log(1 + modifiedLines[offset2].length)
-							: 0.99
+				return this.dynamicProgrammingDiffing.compute(sequence1, sequence2, timeout, (offset1, offset2) =>
+					originalLines[offset1] === modifiedLines[offset2]
+						? modifiedLines[offset2].length === 0
+							? 0.1
+							: 1 + Math.log(1 + modifiedLines[offset2].length)
+						: 0.99
 				);
 			}
 
-			return this.myersDiffingAlgorithm.compute(
-				sequence1,
-				sequence2,
-				timeout
-			);
+			return this.myersDiffingAlgorithm.compute(sequence1, sequence2, timeout);
 		})();
 
 		let lineAlignments = lineAlignmentResult.diffs;
@@ -114,10 +114,15 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 				const seq2Offset = seq2LastStart + i;
 				if (originalLines[seq1Offset] !== modifiedLines[seq2Offset]) {
 					// This is because of whitespace changes, diff these lines
-					const characterDiffs = this.refineDiff(originalLines, modifiedLines, new SequenceDiff(
-						new OffsetRange(seq1Offset, seq1Offset + 1),
-						new OffsetRange(seq2Offset, seq2Offset + 1),
-					), timeout, considerWhitespaceChanges, options, rawChanges);
+					const characterDiffs = this.refineDiff(
+						originalLines,
+						modifiedLines,
+						new SequenceDiff(new OffsetRange(seq1Offset, seq1Offset + 1), new OffsetRange(seq2Offset, seq2Offset + 1)),
+						timeout,
+						considerWhitespaceChanges,
+						options,
+						rawChanges
+					);
 					for (const a of characterDiffs.mappings) {
 						alignments.push(a);
 					}
@@ -159,29 +164,51 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 
 		let moves: MovedText[] = [];
 		if (options.computeMoves) {
-			moves = this.computeMoves(changes, originalLines, modifiedLines, originalLinesHashes, modifiedLinesHashes, timeout, considerWhitespaceChanges, options);
+			moves = this.computeMoves(
+				changes,
+				originalLines,
+				modifiedLines,
+				originalLinesHashes,
+				modifiedLinesHashes,
+				timeout,
+				considerWhitespaceChanges,
+				options
+			);
 		}
 
 		// Make sure all ranges are valid
 		assertFn(() => {
 			function validatePosition(pos: Position, lines: string[]): boolean {
-				if (pos.lineNumber < 1 || pos.lineNumber > lines.length) { return false; }
+				if (pos.lineNumber < 1 || pos.lineNumber > lines.length) {
+					return false;
+				}
 				const line = lines[pos.lineNumber - 1];
-				if (pos.column < 1 || pos.column > line.length + 1) { return false; }
+				if (pos.column < 1 || pos.column > line.length + 1) {
+					return false;
+				}
 				return true;
 			}
 
 			function validateRange(range: LineRange, lines: string[]): boolean {
-				if (range.startLineNumber < 1 || range.startLineNumber > lines.length + 1) { return false; }
-				if (range.endLineNumberExclusive < 1 || range.endLineNumberExclusive > lines.length + 1) { return false; }
+				if (range.startLineNumber < 1 || range.startLineNumber > lines.length + 1) {
+					return false;
+				}
+				if (range.endLineNumberExclusive < 1 || range.endLineNumberExclusive > lines.length + 1) {
+					return false;
+				}
 				return true;
 			}
 
 			for (const c of changes) {
-				if (!c.innerChanges) { return false; }
+				if (!c.innerChanges) {
+					return false;
+				}
 				for (const ic of c.innerChanges) {
-					const valid = validatePosition(ic.modifiedRange.getStartPosition(), modifiedLines) && validatePosition(ic.modifiedRange.getEndPosition(), modifiedLines) &&
-						validatePosition(ic.originalRange.getStartPosition(), originalLines) && validatePosition(ic.originalRange.getEndPosition(), originalLines);
+					const valid =
+						validatePosition(ic.modifiedRange.getStartPosition(), modifiedLines) &&
+						validatePosition(ic.modifiedRange.getEndPosition(), modifiedLines) &&
+						validatePosition(ic.originalRange.getStartPosition(), originalLines) &&
+						validatePosition(ic.originalRange.getEndPosition(), originalLines);
 					if (!valid) {
 						return false;
 					}
@@ -204,28 +231,33 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 		hashedModifiedLines: number[],
 		timeout: ITimeout,
 		considerWhitespaceChanges: boolean,
-		options: ILinesDiffComputerOptions,
+		options: ILinesDiffComputerOptions
 	): MovedText[] {
-		const moves = computeMovedLines(
-			changes,
-			originalLines,
-			modifiedLines,
-			hashedOriginalLines,
-			hashedModifiedLines,
-			timeout,
-		);
+		const moves = computeMovedLines(changes, originalLines, modifiedLines, hashedOriginalLines, hashedModifiedLines, timeout);
 		const movesWithDiffs = moves.map(m => {
-			const moveChanges = this.refineDiff(originalLines, modifiedLines, new SequenceDiff(
-				m.original.toOffsetRange(),
-				m.modified.toOffsetRange(),
-			), timeout, considerWhitespaceChanges, options);
+			const moveChanges = this.refineDiff(
+				originalLines,
+				modifiedLines,
+				new SequenceDiff(m.original.toOffsetRange(), m.modified.toOffsetRange()),
+				timeout,
+				considerWhitespaceChanges,
+				options
+			);
 			const mappings = lineRangeMappingFromRangeMappings(moveChanges.mappings, new ArrayText(originalLines), new ArrayText(modifiedLines), true);
 			return new MovedText(m, mappings);
 		});
 		return movesWithDiffs;
 	}
 
-	private refineDiff(originalLines: string[], modifiedLines: string[], diff: SequenceDiff, timeout: ITimeout, considerWhitespaceChanges: boolean, options: ILinesDiffComputerOptions, rawChanges?: RangeMapping[]): { mappings: RangeMapping[]; hitTimeout: boolean } {
+	private refineDiff(
+		originalLines: string[],
+		modifiedLines: string[],
+		diff: SequenceDiff,
+		timeout: ITimeout,
+		considerWhitespaceChanges: boolean,
+		options: ILinesDiffComputerOptions,
+		rawChanges?: RangeMapping[]
+	): { mappings: RangeMapping[]; hitTimeout: boolean } {
 		const lineRangeMapping = toLineRangeMapping(diff);
 		const rangeMapping = lineRangeMapping.toRangeMapping2(originalLines, modifiedLines);
 
@@ -250,37 +282,45 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 		const check = false;
 
 		let diffs = diffResult.diffs;
-		if (check) { SequenceDiff.assertSorted(diffs); }
+		if (check) {
+			SequenceDiff.assertSorted(diffs);
+		}
 		diffs = optimizeSequenceDiffs(slice1, slice2, diffs);
-		if (check) { SequenceDiff.assertSorted(diffs); }
+		if (check) {
+			SequenceDiff.assertSorted(diffs);
+		}
 		diffs = extendDiffsToEntireWordIfAppropriate(slice1, slice2, diffs, (seq, idx) => seq.findWordContaining(idx));
-		if (check) { SequenceDiff.assertSorted(diffs); }
+		if (check) {
+			SequenceDiff.assertSorted(diffs);
+		}
 
 		if (options.extendToSubwords) {
 			diffs = extendDiffsToEntireWordIfAppropriate(slice1, slice2, diffs, (seq, idx) => seq.findSubWordContaining(idx), true);
-			if (check) { SequenceDiff.assertSorted(diffs); }
+			if (check) {
+				SequenceDiff.assertSorted(diffs);
+			}
 		}
 
 		diffs = removeShortMatches(slice1, slice2, diffs);
-		if (check) { SequenceDiff.assertSorted(diffs); }
+		if (check) {
+			SequenceDiff.assertSorted(diffs);
+		}
 		diffs = removeVeryShortMatchingTextBetweenLongDiffs(slice1, slice2, diffs);
-		if (check) { SequenceDiff.assertSorted(diffs); }
+		if (check) {
+			SequenceDiff.assertSorted(diffs);
+		}
 
-		const result = diffs.map(
-			(d) =>
-				new RangeMapping(
-					slice1.translateRange(d.seq1Range),
-					slice2.translateRange(d.seq2Range)
-				)
-		);
+		const result = diffs.map(d => new RangeMapping(slice1.translateRange(d.seq1Range), slice2.translateRange(d.seq2Range)));
 
-		if (check) { RangeMapping.assertSorted(result); }
+		if (check) {
+			RangeMapping.assertSorted(result);
+		}
 
 		// Assert: result applied on original should be the same as diff applied to original
 
 		return {
 			mappings: result,
-			hitTimeout,
+			hitTimeout
 		};
 	}
 }
@@ -288,6 +328,6 @@ export class DefaultLinesDiffComputer implements ILinesDiffComputer {
 function toLineRangeMapping(sequenceDiff: SequenceDiff) {
 	return new LineRangeMapping(
 		new LineRange(sequenceDiff.seq1Range.start + 1, sequenceDiff.seq1Range.endExclusive + 1),
-		new LineRange(sequenceDiff.seq2Range.start + 1, sequenceDiff.seq2Range.endExclusive + 1),
+		new LineRange(sequenceDiff.seq2Range.start + 1, sequenceDiff.seq2Range.endExclusive + 1)
 	);
 }

@@ -32,7 +32,17 @@ import { IContextMenuService } from '../../../../platform/contextview/browser/co
 import { ContextKeyExpr, IContextKeyService, RawContextKey, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IConfigurationService, IConfigurationChangeEvent } from '../../../../platform/configuration/common/configuration.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { ITimelineService, TimelineChangeEvent, TimelineItem, TimelineItemIdentifier, TimelineOptions, TimelineProvidersChangeEvent, TimelineRequest, Timeline, TimelineTriggerKind } from '../common/timeline.js';
+import {
+	ITimelineService,
+	TimelineChangeEvent,
+	TimelineItem,
+	TimelineItemIdentifier,
+	TimelineOptions,
+	TimelineProvidersChangeEvent,
+	TimelineRequest,
+	Timeline,
+	TimelineTriggerKind
+} from '../common/timeline.js';
 import { TimelineHasWorkspaceProviderContext } from '../common/timelineService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { SideBySideEditor, EditorResourceAccessor } from '../../../common/editor.js';
@@ -84,7 +94,7 @@ function getLabelResource(element: TreeElement): URI | undefined {
 
 function getLabel(element: TreeElement): string {
 	const resource = getLabelResource(element);
-	return resource ? basenameOrAuthority(resource) : element.label ?? '';
+	return resource ? basenameOrAuthority(resource) : (element.label ?? '');
 }
 
 function updateRelativeTime(item: TimelineItem, lastRelativeTime: string | undefined): string | undefined {
@@ -158,8 +168,7 @@ class TimelineAggregate {
 			for (const item of timeline.items) {
 				if (item.id === undefined) {
 					timestamps.add(item.timestamp);
-				}
-				else {
+				} else {
 					ids.add(item.id);
 				}
 			}
@@ -190,10 +199,14 @@ class TimelineAggregate {
 		if (updated) {
 			this.items.sort(
 				(a, b) =>
-					(b.timestamp - a.timestamp) ||
+					b.timestamp - a.timestamp ||
 					(a.source === undefined
-						? b.source === undefined ? 0 : 1
-						: b.source === undefined ? -1 : b.source.localeCompare(a.source, undefined, { numeric: true, sensitivity: 'base' }))
+						? b.source === undefined
+							? 0
+							: 1
+						: b.source === undefined
+							? -1
+							: b.source.localeCompare(a.source, undefined, { numeric: true, sensitivity: 'base' }))
 			);
 		}
 
@@ -242,7 +255,7 @@ class LoadMoreCommand {
 	}
 
 	get label() {
-		return this.loading ? localize('timeline.loadingMore', "Loading...") : localize('timeline.loadMore', "Load more");
+		return this.loading ? localize('timeline.loadingMore', 'Loading...') : localize('timeline.loadMore', 'Load more');
 	}
 
 	get themeIcon(): ThemeIcon | undefined {
@@ -253,7 +266,11 @@ class LoadMoreCommand {
 export const TimelineFollowActiveEditorContext = new RawContextKey<boolean>('timelineFollowActiveEditor', true, true);
 export const TimelineExcludeSources = new RawContextKey<string>('timelineExcludeSources', '[]', true);
 export const TimelineViewFocusedContext = new RawContextKey<boolean>('timelineFocused', true);
-export const TimelineForWorkspaceContext = new RawContextKey<boolean>('timelineForWorkspace', false, localize('timelineForWorkspace', "Whether the Timeline view shows the workspace timeline instead of the timeline of a file or folder."));
+export const TimelineForWorkspaceContext = new RawContextKey<boolean>(
+	'timelineForWorkspace',
+	false,
+	localize('timelineForWorkspace', 'Whether the Timeline view shows the workspace timeline instead of the timeline of a file or folder.')
+);
 const TimelineCanCompareSelectionContext = new RawContextKey<boolean>('timelineCanCompareSelection', false);
 
 interface IPendingRequest extends IDisposable {
@@ -261,7 +278,7 @@ interface IPendingRequest extends IDisposable {
 }
 
 export class TimelinePane extends ViewPane {
-	static readonly TITLE: ILocalizedString = localize2('timeline', "Timeline");
+	static readonly TITLE: ILocalizedString = localize2('timeline', 'Timeline');
 
 	private $container!: HTMLElement;
 	private $message!: HTMLDivElement;
@@ -309,9 +326,20 @@ export class TimelinePane extends ViewPane {
 		@IHoverService hoverService: IHoverService,
 		@ILabelService private readonly labelService: ILabelService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@IExtensionService private readonly extensionService: IExtensionService,
+		@IExtensionService private readonly extensionService: IExtensionService
 	) {
-		super({ ...options, titleMenuId: MenuId.TimelineTitle }, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			{ ...options, titleMenuId: MenuId.TimelineTitle },
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
 		this.commands = this._register(this.instantiationService.createInstance(TimelinePaneCommands, this));
 
@@ -363,7 +391,7 @@ export class TimelinePane extends ViewPane {
 		let pageSize = this.configurationService.getValue<number | null | undefined>('timeline.pageSize');
 		if (pageSize === undefined || pageSize === null) {
 			// If we are paging when scrolling, then add an extra item to the end to make sure the "Load more" item is out of view
-			pageSize = Math.max(20, Math.floor(((this.tree?.renderHeight ?? 0) / ItemHeight) + (this.pageOnScroll ? 1 : -1)));
+			pageSize = Math.max(20, Math.floor((this.tree?.renderHeight ?? 0) / ItemHeight + (this.pageOnScroll ? 1 : -1)));
 		}
 		return pageSize;
 	}
@@ -405,7 +433,7 @@ export class TimelinePane extends ViewPane {
 
 	private getTargetLabel(): string | undefined {
 		if (this.workspace) {
-			return localize('timeline.workspace', "Workspace");
+			return localize('timeline.workspace', 'Workspace');
 		}
 		return this.uri ? this.labelService.getUriBasenameLabel(this.uri) : undefined;
 	}
@@ -419,10 +447,12 @@ export class TimelinePane extends ViewPane {
 		this.timelineExcludeSourcesContext.set(excludedSourcesString);
 		this.excludedSources = new Set(JSON.parse(excludedSourcesString));
 
-		const missing = this.timelineService.getSources()
-			.filter(({ id }) => !this.excludedSources.has(id) && !this.timelinesBySource.has(id));
+		const missing = this.timelineService.getSources().filter(({ id }) => !this.excludedSources.has(id) && !this.timelinesBySource.has(id));
 		if (missing.length !== 0) {
-			this.loadTimeline(true, missing.map(({ id }) => id));
+			this.loadTimeline(
+				true,
+				missing.map(({ id }) => id)
+			);
 		} else {
 			this.refresh();
 		}
@@ -459,11 +489,15 @@ export class TimelinePane extends ViewPane {
 		// Without a resource, show the workspace timeline if there is one
 		const workspace = uri === undefined && this.timelineService.hasWorkspaceProviders();
 
-		if ((uri === undefined && workspace && this.workspace) ||
+		if (
+			(uri === undefined && workspace && this.workspace) ||
 			(this.uriIdentityService.extUri.isEqual(uri, this.uri) && uri !== undefined) ||
 			// Fallback to match on fsPath if we are dealing with files or git schemes
-			(uri !== undefined && uri.fsPath === this.uri?.fsPath && (uri.scheme === Schemas.file || uri.scheme === 'git') && (this.uri.scheme === Schemas.file || this.uri.scheme === 'git'))) {
-
+			(uri !== undefined &&
+				uri.fsPath === this.uri?.fsPath &&
+				(uri.scheme === Schemas.file || uri.scheme === 'git') &&
+				(this.uri.scheme === Schemas.file || this.uri.scheme === 'git'))
+		) {
 			// If the uri hasn't changed, make sure we have valid caches
 			for (const source of this.timelineService.getSources()) {
 				if (this.excludedSources.has(source.id)) {
@@ -712,7 +746,13 @@ export class TimelinePane extends ViewPane {
 	/**
 	 * @param uri The file or folder to load the timeline for, `undefined` for the workspace timeline.
 	 */
-	private loadTimelineForSource(source: string, uri: URI | undefined, reset: boolean, options?: TimelineOptions, triggerKind = TimelineTriggerKind.Automatic) {
+	private loadTimelineForSource(
+		source: string,
+		uri: URI | undefined,
+		reset: boolean,
+		options?: TimelineOptions,
+		triggerKind = TimelineTriggerKind.Automatic
+	) {
 		if (this.excludedSources.has(source)) {
 			return false;
 		}
@@ -731,12 +771,7 @@ export class TimelinePane extends ViewPane {
 		}
 
 		if (options === undefined) {
-			if (
-				!reset &&
-				timeline !== undefined &&
-				timeline.items.length > 0 &&
-				!timeline.more
-			) {
+			if (!reset && timeline !== undefined && timeline.items.length > 0 && !timeline.more) {
 				// If we are not resetting, have item(s), and already know there are no more to fetch, we're done here
 				return false;
 			}
@@ -767,11 +802,13 @@ export class TimelinePane extends ViewPane {
 		const disposables = new DisposableStore();
 		this.pendingRequests.set(source, { request: newRequest, dispose: () => disposables.dispose() });
 		disposables.add(tokenSource);
-		disposables.add(tokenSource.token.onCancellationRequested(() => {
-			if (this.pendingRequests.get(source)?.request === newRequest) {
-				this.pendingRequests.delete(source);
-			}
-		}));
+		disposables.add(
+			tokenSource.token.onCancellationRequested(() => {
+				if (this.pendingRequests.get(source)?.request === newRequest) {
+					this.pendingRequests.delete(source);
+				}
+			})
+		);
 
 		this.handleRequest(newRequest);
 
@@ -781,7 +818,10 @@ export class TimelinePane extends ViewPane {
 	private reloadTimeline(timeline: TimelineAggregate) {
 		this.timelinesBySource.delete(timeline.source);
 		// Re-query for at least all our existing cached (possibly visible) items to keep visual continuity
-		this.loadTimelineForSource(timeline.source, this.uri, true, { limit: Math.max(timeline.items.length, this.pageSize), triggerKind: TimelineTriggerKind.Automatic });
+		this.loadTimelineForSource(timeline.source, this.uri, true, {
+			limit: Math.max(timeline.items.length, this.pageSize),
+			triggerKind: TimelineTriggerKind.Automatic
+		});
 	}
 
 	private _pendingRefresh = false;
@@ -820,8 +860,7 @@ export class TimelinePane extends ViewPane {
 		if (timeline === undefined) {
 			this.timelinesBySource.set(source, new TimelineAggregate(response));
 			updated = true;
-		}
-		else {
+		} else {
 			updated = timeline.add(response);
 		}
 
@@ -889,8 +928,7 @@ export class TimelinePane extends ViewPane {
 			}
 
 			timeline.lastRenderedIndex = count - 1;
-		}
-		else {
+		} else {
 			const sources: { timeline: TimelineAggregate; iterator: IterableIterator<TimelineItem>; nextItem: IteratorResult<TimelineItem, undefined> }[] = [];
 
 			let hasAnyItems = false;
@@ -925,12 +963,16 @@ export class TimelinePane extends ViewPane {
 			function getNextMostRecentSource() {
 				return sources
 					.filter(source => !source.nextItem.done)
-					.reduce((previous, current) => (previous === undefined || current.nextItem.value!.timestamp >= previous.nextItem.value!.timestamp) ? current : previous, undefined!);
+					.reduce(
+						(previous, current) =>
+							previous === undefined || current.nextItem.value!.timestamp >= previous.nextItem.value!.timestamp ? current : previous,
+						undefined!
+					);
 			}
 
 			let lastRelativeTime: string | undefined;
 			let nextSource;
-			while (nextSource = getNextMostRecentSource()) {
+			while ((nextSource = getNextMostRecentSource())) {
 				nextSource.timeline.lastRenderedIndex++;
 
 				const item = nextSource.nextItem.value!;
@@ -982,7 +1024,7 @@ export class TimelinePane extends ViewPane {
 
 		if (!this.hasTarget) {
 			this.updateFilename(undefined);
-			this.message = localize('timeline.editorCannotProvideTimeline', "The active editor cannot provide timeline information.");
+			this.message = localize('timeline.editorCannotProvideTimeline', 'The active editor cannot provide timeline information.');
 		} else if (this._isEmpty) {
 			if (this.pendingRequests.size !== 0) {
 				this.setLoadingUriMessage();
@@ -991,16 +1033,23 @@ export class TimelinePane extends ViewPane {
 				const scmProviderCount = this.contextKeyService.getContextKeyValue<number>('scm.providerCount');
 				const sources = this.timelineService.getSources();
 				if (sources.length !== 0 && sources.every(({ id }) => this.excludedSources.has(id))) {
-					this.message = localize('timeline.noTimelineSourcesEnabled', "All timeline sources have been filtered out.");
-				} else if (!this.workspace && this.configurationService.getValue('workbench.localHistory.enabled') && !this.excludedSources.has('timeline.localHistory')) {
-					this.message = localize('timeline.noLocalHistoryYet', "Local History will track recent changes as you save them unless the file has been excluded or is too large.");
+					this.message = localize('timeline.noTimelineSourcesEnabled', 'All timeline sources have been filtered out.');
+				} else if (
+					!this.workspace &&
+					this.configurationService.getValue('workbench.localHistory.enabled') &&
+					!this.excludedSources.has('timeline.localHistory')
+				) {
+					this.message = localize(
+						'timeline.noLocalHistoryYet',
+						'Local History will track recent changes as you save them unless the file has been excluded or is too large.'
+					);
 				} else if (sources.some(({ id }) => this.excludedSources.has(id))) {
-					this.message = localize('timeline.noTimelineInfoFromEnabledSources', "No filtered timeline information was provided.");
+					this.message = localize('timeline.noTimelineInfoFromEnabledSources', 'No filtered timeline information was provided.');
 				} else {
-					this.message = localize('timeline.noTimelineInfo', "No timeline information was provided.");
+					this.message = localize('timeline.noTimelineInfo', 'No timeline information was provided.');
 				}
 				if (!scmProviderCount || scmProviderCount === 0) {
-					this.message += ' ' + localize('timeline.noSCM', "Source Control has not been configured.");
+					this.message += ' ' + localize('timeline.noSCM', 'Source Control has not been configured.');
 				}
 			}
 		} else {
@@ -1075,43 +1124,62 @@ export class TimelinePane extends ViewPane {
 		this.$message = DOM.append(this.$container, DOM.$('.message'));
 		this.$message.classList.add('timeline-subtle');
 
-		this.message = localize('timeline.editorCannotProvideTimeline', "The active editor cannot provide timeline information.");
+		this.message = localize('timeline.editorCannotProvideTimeline', 'The active editor cannot provide timeline information.');
 
 		this.$tree = document.createElement('div');
 		this.$tree.classList.add('customview-tree', 'file-icon-themable-tree', 'show-file-icons', 'hide-arrows');
 		container.appendChild(this.$tree);
 
 		const labels = this._register(this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this.onDidChangeBodyVisibility }));
-		this.treeRenderer = this._register(this.instantiationService.createInstance(TimelineTreeRenderer, this.commands, labels, this.viewDescriptorService.getViewLocationById(this.id), this.$tree, () => this.tree.getSelection()));
-		this._register(this.treeRenderer.onDidScrollToEnd(item => {
-			if (this.pageOnScroll) {
-				this.loadMore(item);
-			}
-		}));
-
-		this.tree = this.instantiationService.createInstance(WorkbenchObjectTree<TreeElement, FuzzyScore>, 'TimelinePane',
-			this.$tree, new TimelineListVirtualDelegate(), [this.treeRenderer], {
-			identityProvider: new TimelineIdentityProvider(),
-			accessibilityProvider: {
-				getAriaLabel(element: TreeElement): string {
-					if (isLoadMoreCommand(element)) {
-						return element.ariaLabel;
-					}
-					return element.accessibilityInformation ? element.accessibilityInformation.label : localize('timeline.aria.item', "{0}: {1}", element.relativeTimeFullWord ?? '', getLabel(element));
-				},
-				getRole(element: TreeElement): AriaRole {
-					if (isLoadMoreCommand(element)) {
-						return 'treeitem';
-					}
-					return element.accessibilityInformation && element.accessibilityInformation.role ? element.accessibilityInformation.role : 'treeitem';
-				},
-				getWidgetAriaLabel(): string {
-					return localize('timeline', "Timeline");
+		this.treeRenderer = this._register(
+			this.instantiationService.createInstance(
+				TimelineTreeRenderer,
+				this.commands,
+				labels,
+				this.viewDescriptorService.getViewLocationById(this.id),
+				this.$tree,
+				() => this.tree.getSelection()
+			)
+		);
+		this._register(
+			this.treeRenderer.onDidScrollToEnd(item => {
+				if (this.pageOnScroll) {
+					this.loadMore(item);
 				}
-			},
-			keyboardNavigationLabelProvider: new TimelineKeyboardNavigationLabelProvider(),
-			overrideStyles: this.getLocationBasedColors().listOverrideStyles,
-		});
+			})
+		);
+
+		this.tree = this.instantiationService.createInstance(
+			WorkbenchObjectTree<TreeElement, FuzzyScore>,
+			'TimelinePane',
+			this.$tree,
+			new TimelineListVirtualDelegate(),
+			[this.treeRenderer],
+			{
+				identityProvider: new TimelineIdentityProvider(),
+				accessibilityProvider: {
+					getAriaLabel(element: TreeElement): string {
+						if (isLoadMoreCommand(element)) {
+							return element.ariaLabel;
+						}
+						return element.accessibilityInformation
+							? element.accessibilityInformation.label
+							: localize('timeline.aria.item', '{0}: {1}', element.relativeTimeFullWord ?? '', getLabel(element));
+					},
+					getRole(element: TreeElement): AriaRole {
+						if (isLoadMoreCommand(element)) {
+							return 'treeitem';
+						}
+						return element.accessibilityInformation && element.accessibilityInformation.role ? element.accessibilityInformation.role : 'treeitem';
+					},
+					getWidgetAriaLabel(): string {
+						return localize('timeline', 'Timeline');
+					}
+				},
+				keyboardNavigationLabelProvider: new TimelineKeyboardNavigationLabelProvider(),
+				overrideStyles: this.getLocationBasedColors().listOverrideStyles
+			}
+		);
 
 		TimelineViewFocusedContext.bindTo(this.tree.contextKeyService);
 
@@ -1120,37 +1188,38 @@ export class TimelinePane extends ViewPane {
 
 		this._register(this.tree.onContextMenu(e => this.onContextMenu(this.commands, e)));
 		this._register(this.tree.onDidChangeSelection(() => this.onSelectionChanged()));
-		this._register(this.tree.onDidOpen(e => {
-			if (!e.browserEvent || !this.ensureValidItems()) {
-				return;
-			}
-
-			const selection = this.tree.getSelection();
-			let item;
-			if (selection.length === 1) {
-				item = selection[0];
-			}
-
-			if (item === null) {
-				return;
-			}
-
-			if (isTimelineItem(item)) {
-				if (item.command) {
-					let args = item.command.arguments ?? [];
-					if (item.command.id === API_OPEN_EDITOR_COMMAND_ID || item.command.id === API_OPEN_DIFF_EDITOR_COMMAND_ID) {
-						// Some commands owned by us should receive the
-						// `IOpenEvent` as context to open properly
-						args = [...args, e];
-					}
-
-					this.commandService.executeCommand(item.command.id, ...args);
+		this._register(
+			this.tree.onDidOpen(e => {
+				if (!e.browserEvent || !this.ensureValidItems()) {
+					return;
 				}
-			}
-			else if (isLoadMoreCommand(item)) {
-				this.loadMore(item);
-			}
-		}));
+
+				const selection = this.tree.getSelection();
+				let item;
+				if (selection.length === 1) {
+					item = selection[0];
+				}
+
+				if (item === null) {
+					return;
+				}
+
+				if (isTimelineItem(item)) {
+					if (item.command) {
+						let args = item.command.arguments ?? [];
+						if (item.command.id === API_OPEN_EDITOR_COMMAND_ID || item.command.id === API_OPEN_DIFF_EDITOR_COMMAND_ID) {
+							// Some commands owned by us should receive the
+							// `IOpenEvent` as context to open properly
+							args = [...args, e];
+						}
+
+						this.commandService.executeCommand(item.command.id, ...args);
+					}
+				} else if (isLoadMoreCommand(item)) {
+					this.loadMore(item);
+				}
+			})
+		);
 	}
 
 	private loadMore(item: LoadMoreCommand) {
@@ -1187,9 +1256,9 @@ export class TimelinePane extends ViewPane {
 		const label = this.getTargetLabel();
 		this.updateFilename(label);
 		if (this.workspace) {
-			this.message = localize('timeline.loadingWorkspace', "Loading workspace timeline...");
+			this.message = localize('timeline.loadingWorkspace', 'Loading workspace timeline...');
 		} else {
-			this.message = label ? localize('timeline.loading', "Loading timeline for {0}...", label) : '';
+			this.message = label ? localize('timeline.loading', 'Loading timeline for {0}...', label) : '';
 		}
 	}
 
@@ -1213,7 +1282,14 @@ export class TimelinePane extends ViewPane {
 		await this.editorService.openEditor({
 			original: { resource: older.resourceUri },
 			modified: { resource: newer.resourceUri },
-			label: localize('timeline.compareSelectedLabel', "{0} ({1}) ↔ {2} ({3})", this.labelService.getUriBasenameLabel(older.resourceUri), describe(older), this.labelService.getUriBasenameLabel(newer.resourceUri), describe(newer))
+			label: localize(
+				'timeline.compareSelectedLabel',
+				'{0} ({1}) ↔ {2} ({3})',
+				this.labelService.getUriBasenameLabel(older.resourceUri),
+				describe(older),
+				this.labelService.getUriBasenameLabel(newer.resourceUri),
+				describe(newer)
+			)
 		});
 	}
 
@@ -1241,7 +1317,7 @@ export class TimelinePane extends ViewPane {
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => treeEvent.anchor,
 			getActions: () => actions,
-			getActionViewItem: (action) => {
+			getActionViewItem: action => {
 				const keybinding = this.keybindingService.lookupKeybinding(action.id);
 				if (keybinding) {
 					return new ActionViewItem(action, action, { label: true, keybinding: keybinding.getLabel() });
@@ -1269,12 +1345,7 @@ class TimelineElementTemplate implements IDisposable {
 	readonly timestamp: HTMLSpanElement;
 	readonly elementDisposables = new DisposableStore();
 
-	constructor(
-		container: HTMLElement,
-		labels: ResourceLabels,
-		actionViewItemProvider: IActionViewItemProvider,
-		hoverDelegate: IHoverDelegate,
-	) {
+	constructor(container: HTMLElement, labels: ResourceLabels, actionViewItemProvider: IActionViewItemProvider, hoverDelegate: IHoverDelegate) {
 		this.container = container;
 		container.classList.add('custom-view-tree-node-item');
 		this.icon = DOM.append(container, DOM.$('.custom-view-tree-node-item-icon'));
@@ -1312,7 +1383,6 @@ export class TimelineIdentityProvider implements IIdentityProvider<TreeElement> 
  * Runs commands on timeline items with `(item, uri, source, selectedItems?)`, see `vscode.TimelineItem.contextValue`.
  */
 export class TimelineActionRunner extends ActionRunner {
-
 	constructor(private readonly getSelection: () => readonly (TreeElement | null)[]) {
 		super();
 	}
@@ -1331,7 +1401,7 @@ export class TimelineActionRunner extends ActionRunner {
 			toActionContext(item, uri),
 			uri,
 			item.source,
-			selection?.map(selected => toActionContext(selected, uri)),
+			selection?.map(selected => toActionContext(selected, uri))
 		);
 	}
 }
@@ -1380,23 +1450,27 @@ export class TimelineTreeRenderer extends Disposable implements ITreeRenderer<Tr
 		@IInstantiationService protected readonly instantiationService: IInstantiationService,
 		@IThemeService private themeService: IThemeService,
 		@ITimelineService private readonly timelineService: ITimelineService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		this.actionViewItemProvider = createActionViewItem.bind(undefined, this.instantiationService);
 
-		this._hoverDelegate = this._register(this.instantiationService.createInstance(
-			WorkbenchHoverDelegate,
-			this.viewContainerLocation === ViewContainerLocation.Panel ? 'mouse' : 'element',
-			{
-				instantHover: this.viewContainerLocation !== ViewContainerLocation.Panel
-			}, {
-			position: {
-				hoverPosition: HoverPosition.RIGHT, // Will flip when there's no space
-				// Rows can be wider than the view when list horizontal scrolling is enabled
-				clippingElement
-			}
-		}));
+		this._hoverDelegate = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchHoverDelegate,
+				this.viewContainerLocation === ViewContainerLocation.Panel ? 'mouse' : 'element',
+				{
+					instantHover: this.viewContainerLocation !== ViewContainerLocation.Panel
+				},
+				{
+					position: {
+						hoverPosition: HoverPosition.RIGHT, // Will flip when there's no space
+						// Rows can be wider than the view when list horizontal scrolling is enabled
+						clippingElement
+					}
+				}
+			)
+		);
 	}
 
 	private uri: URI | undefined;
@@ -1408,11 +1482,7 @@ export class TimelineTreeRenderer extends Disposable implements ITreeRenderer<Tr
 		return new TimelineElementTemplate(container, this.labels, this.actionViewItemProvider, this._hoverDelegate);
 	}
 
-	renderElement(
-		node: ITreeNode<TreeElement, FuzzyScore>,
-		index: number,
-		template: TimelineElementTemplate
-	): void {
+	renderElement(node: ITreeNode<TreeElement, FuzzyScore>, index: number, template: TimelineElementTemplate): void {
 		template.reset();
 
 		const { element: item } = node;
@@ -1455,21 +1525,27 @@ export class TimelineTreeRenderer extends Disposable implements ITreeRenderer<Tr
 
 		const matches = createMatches(node.filterData);
 		if (resource) {
-			template.resourceLabel.setResource({ name: getLabel(item), description: item.description, resource }, {
-				fileKind,
-				hideIcon: !hasFileIcon,
-				fileDecorations: this.configurationService.getValue<{ colors: boolean; badges: boolean }>('explorer.decorations'),
-				title: tooltip,
-				matches,
-				// File names are shown as is, e.g. `$(check).txt` is not rendered as an icon
-				supportIcons: false
-			});
+			template.resourceLabel.setResource(
+				{ name: getLabel(item), description: item.description, resource },
+				{
+					fileKind,
+					hideIcon: !hasFileIcon,
+					fileDecorations: this.configurationService.getValue<{ colors: boolean; badges: boolean }>('explorer.decorations'),
+					title: tooltip,
+					matches,
+					// File names are shown as is, e.g. `$(check).txt` is not rendered as an icon
+					supportIcons: false
+				}
+			);
 		} else {
-			template.resourceLabel.setResource({ name: item.label, description: item.description }, {
-				hideIcon: true,
-				title: tooltip,
-				matches
-			});
+			template.resourceLabel.setResource(
+				{ name: item.label, description: item.description },
+				{
+					hideIcon: true,
+					title: tooltip,
+					matches
+				}
+			);
 		}
 
 		template.timestamp.textContent = item.relativeTime ?? '';
@@ -1478,15 +1554,20 @@ export class TimelineTreeRenderer extends Disposable implements ITreeRenderer<Tr
 
 		template.actionBar.context = { uri: this.uri, item } satisfies TimelineActionContext;
 		template.actionBar.actionRunner = new TimelineActionRunner(this.getSelection);
-		template.actionBar.push(this.commands.getItemActions(item, isTimelineItem(item) ? getMultiSelection(item, this.getSelection()) : undefined), { icon: true, label: false });
+		template.actionBar.push(this.commands.getItemActions(item, isTimelineItem(item) ? getMultiSelection(item, this.getSelection()) : undefined), {
+			icon: true,
+			label: false
+		});
 
 		const editable = this.timelineService.editable;
 		const editableData = isTimelineItem(item) && editable?.item.source === item.source && editable.item.handle === item.handle ? editable.data : undefined;
 		template.container.classList.toggle('timeline-item-editing', !!editableData);
 		if (editableData) {
-			template.elementDisposables.add(this.instantiationService.createInstance(InlineEditInputBox, template.container, editableData, {
-				ariaLabel: localize('timelineInputAriaLabel', "Type timeline item name. Press Enter to confirm or Escape to cancel.")
-			}));
+			template.elementDisposables.add(
+				this.instantiationService.createInstance(InlineEditInputBox, template.container, editableData, {
+					ariaLabel: localize('timelineInputAriaLabel', 'Type timeline item name. Press Enter to confirm or Escape to cancel.')
+				})
+			);
 		}
 
 		// If we are rendering the load more item, we've scrolled to the end, so trigger an event
@@ -1505,7 +1586,6 @@ export class TimelineTreeRenderer extends Disposable implements ITreeRenderer<Tr
 	}
 }
 
-
 const timelineRefresh = registerIcon('timeline-refresh', Codicon.refresh, localize('timelineRefresh', 'Icon for the refresh timeline action.'));
 const timelinePin = registerIcon('timeline-pin', Codicon.pin, localize('timelinePin', 'Icon for the pin timeline action.'));
 const timelineUnpin = registerIcon('timeline-unpin', Codicon.pinned, localize('timelineUnpin', 'Icon for the unpin timeline action.'));
@@ -1518,94 +1598,113 @@ export class TimelinePaneCommands extends Disposable {
 		@ITimelineService private readonly timelineService: ITimelineService,
 		@IStorageService private readonly storageService: IStorageService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IMenuService private readonly menuService: IMenuService,
+		@IMenuService private readonly menuService: IMenuService
 	) {
 		super();
 
-		this._register(this.sourceDisposables = new DisposableStore());
+		this._register((this.sourceDisposables = new DisposableStore()));
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'timeline.refresh',
-					title: localize2('refresh', "Refresh"),
-					icon: timelineRefresh,
-					category: localize2('timeline', "Timeline"),
-					menu: {
-						id: MenuId.TimelineTitle,
-						group: 'navigation',
-						order: 99,
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'timeline.refresh',
+							title: localize2('refresh', 'Refresh'),
+							icon: timelineRefresh,
+							category: localize2('timeline', 'Timeline'),
+							menu: {
+								id: MenuId.TimelineTitle,
+								group: 'navigation',
+								order: 99
+							}
+						});
 					}
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				pane.reset();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'timeline.showWorkspaceTimeline',
-					title: localize2('timeline.showWorkspaceTimeline', "Pin Workspace Timeline"),
-					category: localize2('timeline', "Timeline"),
-					menu: {
-						id: MenuId.TimelineTitle,
-						group: '1_workspace',
-						when: ContextKeyExpr.and(TimelineHasWorkspaceProviderContext, TimelineForWorkspaceContext.toNegated())
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						pane.reset();
 					}
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				pane.showWorkspaceTimeline();
-			}
-		}));
+				}
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'timeline.compareSelected',
-					title: localize2('timeline.compareSelected', "Compare Selected"),
-					menu: {
-						id: MenuId.TimelineItemContext,
-						group: '3_compare',
-						order: 0,
-						when: TimelineCanCompareSelectionContext
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'timeline.showWorkspaceTimeline',
+							title: localize2('timeline.showWorkspaceTimeline', 'Pin Workspace Timeline'),
+							category: localize2('timeline', 'Timeline'),
+							menu: {
+								id: MenuId.TimelineTitle,
+								group: '1_workspace',
+								when: ContextKeyExpr.and(TimelineHasWorkspaceProviderContext, TimelineForWorkspaceContext.toNegated())
+							}
+						});
 					}
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				return pane.compareSelected();
-			}
-		}));
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						pane.showWorkspaceTimeline();
+					}
+				}
+			)
+		);
 
-		this._register(CommandsRegistry.registerCommand('timeline.toggleFollowActiveEditor',
-			(accessor: ServicesAccessor, ...args: unknown[]) => pane.followActiveEditor = !pane.followActiveEditor
-		));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'timeline.compareSelected',
+							title: localize2('timeline.compareSelected', 'Compare Selected'),
+							menu: {
+								id: MenuId.TimelineItemContext,
+								group: '3_compare',
+								order: 0,
+								when: TimelineCanCompareSelectionContext
+							}
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						return pane.compareSelected();
+					}
+				}
+			)
+		);
 
-		this._register(MenuRegistry.appendMenuItem(MenuId.TimelineTitle, ({
-			command: {
-				id: 'timeline.toggleFollowActiveEditor',
-				title: localize2('timeline.toggleFollowActiveEditorCommand.follow', "Pin Current Timeline"),
-				icon: timelinePin,
-				category: localize2('timeline', "Timeline"),
-			},
-			group: 'navigation',
-			order: 98,
-			when: TimelineFollowActiveEditorContext
-		})));
+		this._register(
+			CommandsRegistry.registerCommand(
+				'timeline.toggleFollowActiveEditor',
+				(accessor: ServicesAccessor, ...args: unknown[]) => (pane.followActiveEditor = !pane.followActiveEditor)
+			)
+		);
 
-		this._register(MenuRegistry.appendMenuItem(MenuId.TimelineTitle, ({
-			command: {
-				id: 'timeline.toggleFollowActiveEditor',
-				title: localize2('timeline.toggleFollowActiveEditorCommand.unfollow', "Unpin Current Timeline"),
-				icon: timelineUnpin,
-				category: localize2('timeline', "Timeline"),
-			},
-			group: 'navigation',
-			order: 98,
-			when: TimelineFollowActiveEditorContext.toNegated()
-		})));
+		this._register(
+			MenuRegistry.appendMenuItem(MenuId.TimelineTitle, {
+				command: {
+					id: 'timeline.toggleFollowActiveEditor',
+					title: localize2('timeline.toggleFollowActiveEditorCommand.follow', 'Pin Current Timeline'),
+					icon: timelinePin,
+					category: localize2('timeline', 'Timeline')
+				},
+				group: 'navigation',
+				order: 98,
+				when: TimelineFollowActiveEditorContext
+			})
+		);
+
+		this._register(
+			MenuRegistry.appendMenuItem(MenuId.TimelineTitle, {
+				command: {
+					id: 'timeline.toggleFollowActiveEditor',
+					title: localize2('timeline.toggleFollowActiveEditorCommand.unfollow', 'Unpin Current Timeline'),
+					icon: timelineUnpin,
+					category: localize2('timeline', 'Timeline')
+				},
+				group: 'navigation',
+				order: 98,
+				when: TimelineFollowActiveEditorContext.toNegated()
+			})
+		);
 
 		this._register(timelineService.onDidChangeProviders(() => this.updateTimelineSourceFilters()));
 		this.updateTimelineSourceFilters();
@@ -1633,15 +1732,12 @@ export class TimelinePaneCommands extends Disposable {
 			['timelineItem', element.contextValue],
 			[WorkbenchListMultiSelection.key, selection !== undefined],
 			[WorkbenchListDoubleSelection.key, selection?.length === 2],
-			[TimelineCanCompareSelectionContext.key, selection?.length === 2 && selection.every(item => item.resourceUri !== undefined)],
+			[TimelineCanCompareSelectionContext.key, selection?.length === 2 && selection.every(item => item.resourceUri !== undefined)]
 		];
 	}
 
 	private getActions(menuId: MenuId, context: [string, unknown][]): { primary: IAction[]; secondary: IAction[] } {
-		const contextKeyService = this.contextKeyService.createOverlay([
-			['view', this.pane.id],
-			...context,
-		]);
+		const contextKeyService = this.contextKeyService.createOverlay([['view', this.pane.id], ...context]);
 
 		const menu = this.menuService.getMenuActions(menuId, contextKeyService, { shouldForwardArgs: true });
 		return getContextMenuActions(menu, 'inline');
@@ -1652,27 +1748,31 @@ export class TimelinePaneCommands extends Disposable {
 
 		const excluded = new Set(JSON.parse(this.storageService.get('timeline.excludeSources', StorageScope.PROFILE, '[]')));
 		for (const source of this.timelineService.getSources()) {
-			this.sourceDisposables.add(registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id: `timeline.toggleExcludeSource:${source.id}`,
-						title: source.label,
-						menu: {
-							id: MenuId.TimelineFilterSubMenu,
-							group: 'navigation',
-						},
-						toggled: ContextKeyExpr.regex(`timelineExcludeSources`, new RegExp(`\\b${escapeRegExpCharacters(source.id)}\\b`)).negate()
-					});
-				}
-				run(accessor: ServicesAccessor, ...args: unknown[]) {
-					if (!excluded.delete(source.id)) {
-						excluded.add(source.id);
-					}
+			this.sourceDisposables.add(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: `timeline.toggleExcludeSource:${source.id}`,
+								title: source.label,
+								menu: {
+									id: MenuId.TimelineFilterSubMenu,
+									group: 'navigation'
+								},
+								toggled: ContextKeyExpr.regex(`timelineExcludeSources`, new RegExp(`\\b${escapeRegExpCharacters(source.id)}\\b`)).negate()
+							});
+						}
+						run(accessor: ServicesAccessor, ...args: unknown[]) {
+							if (!excluded.delete(source.id)) {
+								excluded.add(source.id);
+							}
 
-					const storageService = accessor.get(IStorageService);
-					storageService.store('timeline.excludeSources', JSON.stringify([...excluded.keys()]), StorageScope.PROFILE, StorageTarget.USER);
-				}
-			}));
+							const storageService = accessor.get(IStorageService);
+							storageService.store('timeline.excludeSources', JSON.stringify([...excluded.keys()]), StorageScope.PROFILE, StorageTarget.USER);
+						}
+					}
+				)
+			);
 		}
 	}
 }

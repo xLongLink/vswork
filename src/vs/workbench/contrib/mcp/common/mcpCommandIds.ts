@@ -35,5 +35,5 @@ export const enum McpCommandIds {
 	SkipCurrentAutostart = 'workbench.mcp.skipAutostart',
 	StartPromptForServer = 'workbench.mcp.startPromptForServer',
 	StartServer = 'workbench.mcp.startServer',
-	StopServer = 'workbench.mcp.stopServer',
+	StopServer = 'workbench.mcp.stopServer'
 }

@@ -57,7 +57,7 @@ const pullRequestIconPriority = new Map<string, number>([
 	[Codicon.gitPullRequest.id, 4],
 	[Codicon.gitPullRequestDraft.id, 3],
 	[Codicon.gitPullRequestDone.id, 2],
-	[Codicon.gitPullRequestClosed.id, 1],
+	[Codicon.gitPullRequestClosed.id, 1]
 ]);
 
 /** Returns the most important status icon across a set of pull requests. */

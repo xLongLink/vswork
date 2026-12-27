@@ -15,7 +15,22 @@ import { ModelService } from '../../../../../editor/common/services/modelService
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IAITextQuery, IFileMatch, IFileQuery, IFileSearchStats, IFolderQuery, ISearchComplete, ISearchProgressItem, ISearchQuery, ISearchService, ITextQuery, ITextSearchMatch, OneLineRange, QueryType, TextSearchMatch } from '../../../../services/search/common/search.js';
+import {
+	IAITextQuery,
+	IFileMatch,
+	IFileQuery,
+	IFileSearchStats,
+	IFolderQuery,
+	ISearchComplete,
+	ISearchProgressItem,
+	ISearchQuery,
+	ISearchService,
+	ITextQuery,
+	ITextSearchMatch,
+	OneLineRange,
+	QueryType,
+	TextSearchMatch
+} from '../../../../services/search/common/search.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { SearchModelImpl } from '../../browser/searchTreeModel/searchModel.js';
@@ -31,7 +46,12 @@ import { IEditorGroupsService } from '../../../../services/editor/common/editorG
 import { TestEditorGroupsService, TestEditorService } from '../../../../test/browser/workbenchTestServices.js';
 import { NotebookEditorWidgetService } from '../../../notebook/browser/services/notebookEditorServiceImpl.js';
 import { createFileUriFromPathFromRoot, getRootName } from './searchTestCommon.js';
-import { INotebookCellMatchWithModel, INotebookFileMatchWithModel, contentMatchesToTextSearchMatches, webviewMatchesToTextSearchMatches } from '../../browser/notebookSearch/searchNotebookHelpers.js';
+import {
+	INotebookCellMatchWithModel,
+	INotebookFileMatchWithModel,
+	contentMatchesToTextSearchMatches,
+	webviewMatchesToTextSearchMatches
+} from '../../browser/notebookSearch/searchNotebookHelpers.js';
 import { CellKind } from '../../../notebook/common/notebookCommon.js';
 import { ICellViewModel } from '../../../notebook/browser/notebookBrowser.js';
 import { FindMatch, IReadonlyTextBuffer } from '../../../../../editor/common/model.js';
@@ -44,7 +64,7 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { CellMatch, MatchInNotebook } from '../../browser/notebookSearch/notebookSearchModel.js';
 
-const nullEvent = new class {
+const nullEvent = new (class {
 	id: number = -1;
 	topic!: string;
 	name!: string;
@@ -61,12 +81,11 @@ const nullEvent = new class {
 	timeTaken(): number {
 		return -1;
 	}
-};
+})();
 
 const lineOneRange = new OneLineRange(1, 0, 1);
 
 suite('SearchModel', () => {
-
 	let instantiationService: TestInstantiationService;
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -83,9 +102,7 @@ suite('SearchModel', () => {
 		}
 	};
 
-	const folderQueries: IFolderQuery[] = [
-		{ folder: createFileUriFromPathFromRoot() }
-	];
+	const folderQueries: IFolderQuery[] = [{ folder: createFileUriFromPathFromRoot() }];
 
 	setup(() => {
 		instantiationService = new TestInstantiationService();
@@ -108,7 +125,12 @@ suite('SearchModel', () => {
 
 	function searchServiceWithResults(results: IFileMatch[], complete: ISearchComplete | null = null): ISearchService {
 		return <ISearchService>{
-			textSearch(query: ISearchQuery, token?: CancellationToken, onProgress?: (result: ISearchProgressItem) => void, notebookURIs?: ResourceSet): Promise<ISearchComplete> {
+			textSearch(
+				query: ISearchQuery,
+				token?: CancellationToken,
+				onProgress?: (result: ISearchProgressItem) => void,
+				notebookURIs?: ResourceSet
+			): Promise<ISearchComplete> {
 				return new Promise(resolve => {
 					queueMicrotask(() => {
 						results.forEach(onProgress!);
@@ -121,10 +143,14 @@ suite('SearchModel', () => {
 					queueMicrotask(() => {
 						resolve({ results: results, messages: [] });
 					});
-
 				});
 			},
-			aiTextSearch(query: ISearchQuery, token?: CancellationToken, onProgress?: (result: ISearchProgressItem) => void, notebookURIs?: ResourceSet): Promise<ISearchComplete> {
+			aiTextSearch(
+				query: ISearchQuery,
+				token?: CancellationToken,
+				onProgress?: (result: ISearchProgressItem) => void,
+				notebookURIs?: ResourceSet
+			): Promise<ISearchComplete> {
 				return new Promise(resolve => {
 					queueMicrotask(() => {
 						results.forEach(onProgress!);
@@ -132,7 +158,11 @@ suite('SearchModel', () => {
 					});
 				});
 			},
-			textSearchSplitSyncAsync(query: ITextQuery, token?: CancellationToken | undefined, onProgress?: ((result: ISearchProgressItem) => void) | undefined): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
+			textSearchSplitSyncAsync(
+				query: ITextQuery,
+				token?: CancellationToken | undefined,
+				onProgress?: ((result: ISearchProgressItem) => void) | undefined
+			): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
 				return {
 					syncResults: {
 						results: [],
@@ -163,12 +193,21 @@ suite('SearchModel', () => {
 					});
 				});
 			},
-			aiTextSearch(query: ISearchQuery, token?: CancellationToken, onProgress?: (result: ISearchProgressItem) => void, notebookURIs?: ResourceSet): Promise<ISearchComplete> {
+			aiTextSearch(
+				query: ISearchQuery,
+				token?: CancellationToken,
+				onProgress?: (result: ISearchProgressItem) => void,
+				notebookURIs?: ResourceSet
+			): Promise<ISearchComplete> {
 				return new Promise((resolve, reject) => {
 					reject(error);
 				});
 			},
-			textSearchSplitSyncAsync(query: ITextQuery, token?: CancellationToken | undefined, onProgress?: ((result: ISearchProgressItem) => void) | undefined): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
+			textSearchSplitSyncAsync(
+				query: ITextQuery,
+				token?: CancellationToken | undefined,
+				onProgress?: ((result: ISearchProgressItem) => void) | undefined
+			): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
 				return {
 					syncResults: {
 						results: [],
@@ -204,7 +243,12 @@ suite('SearchModel', () => {
 					});
 				});
 			},
-			aiTextSearch(query: IAITextQuery, token?: CancellationToken, onProgress?: (result: ISearchProgressItem) => void, notebookURIs?: ResourceSet): Promise<ISearchComplete> {
+			aiTextSearch(
+				query: IAITextQuery,
+				token?: CancellationToken,
+				onProgress?: (result: ISearchProgressItem) => void,
+				notebookURIs?: ResourceSet
+			): Promise<ISearchComplete> {
 				const disposable = token?.onCancellationRequested(() => tokenSource.cancel());
 				if (disposable) {
 					store.add(disposable);
@@ -215,7 +259,11 @@ suite('SearchModel', () => {
 					messages: []
 				});
 			},
-			textSearchSplitSyncAsync(query: ITextQuery, token?: CancellationToken | undefined, onProgress?: ((result: ISearchProgressItem) => void) | undefined): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
+			textSearchSplitSyncAsync(
+				query: ITextQuery,
+				token?: CancellationToken | undefined,
+				onProgress?: ((result: ISearchProgressItem) => void) | undefined
+			): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
 				const disposable = token?.onCancellationRequested(() => tokenSource.cancel());
 				if (disposable) {
 					store.add(disposable);
@@ -241,23 +289,31 @@ suite('SearchModel', () => {
 
 	function searchServiceWithDeferredPromise(p: Promise<ISearchComplete>): ISearchService {
 		return <ISearchService>{
-			textSearchSplitSyncAsync(query: ITextQuery, token?: CancellationToken | undefined, onProgress?: ((result: ISearchProgressItem) => void) | undefined): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
+			textSearchSplitSyncAsync(
+				query: ITextQuery,
+				token?: CancellationToken | undefined,
+				onProgress?: ((result: ISearchProgressItem) => void) | undefined
+			): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> } {
 				return {
 					syncResults: {
 						results: [],
 						messages: []
 					},
-					asyncResults: p,
+					asyncResults: p
 				};
 			}
 		};
 	}
 
-
 	function notebookSearchServiceWithInfo(results: INotebookFileMatchWithModel[], tokenSource: CancellationTokenSource | undefined): INotebookSearchService {
 		return <INotebookSearchService>{
 			_serviceBrand: undefined,
-			notebookSearch(query: ITextQuery, token: CancellationToken | undefined, searchInstanceID: string, onProgress?: (result: ISearchProgressItem) => void): {
+			notebookSearch(
+				query: ITextQuery,
+				token: CancellationToken | undefined,
+				searchInstanceID: string,
+				onProgress?: (result: ISearchProgressItem) => void
+			): {
 				openFilesToScan: ResourceSet;
 				completeData: Promise<ISearchComplete>;
 				allScannedFiles: Promise<ResourceSet>;
@@ -282,7 +338,7 @@ suite('SearchModel', () => {
 						results: arrays.coalesce([...localResults.values()]),
 						limitHit: false
 					}),
-					allScannedFiles: Promise.resolve(new ResourceSet()),
+					allScannedFiles: Promise.resolve(new ResourceSet())
 				};
 			}
 		};
@@ -302,7 +358,10 @@ suite('SearchModel', () => {
 		}
 
 		model.dispose();
-		assert.deepStrictEqual(disposals.map(dispose => dispose.callCount), [1, 1, 1]);
+		assert.deepStrictEqual(
+			disposals.map(dispose => dispose.callCount),
+			[1, 1, 1]
+		);
 	});
 
 	for (const ai of [false, true]) {
@@ -331,20 +390,22 @@ suite('SearchModel', () => {
 				}
 				model.dispose();
 
-				assert.deepStrictEqual({ before, after: disposals.map(dispose => dispose.callCount) }, {
-					before: disposals.map(() => 0),
-					after: disposals.map(() => 1)
-				});
+				assert.deepStrictEqual(
+					{ before, after: disposals.map(dispose => dispose.callCount) },
+					{
+						before: disposals.map(() => 0),
+						after: disposals.map(() => 1)
+					}
+				);
 			});
 		}
 	}
 
 	test('Search Model: Search adds to results', async () => {
 		const results = [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
-			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))];
+			aRawMatch('/1', new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)), new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		];
 		instantiationService.stub(ISearchService, searchServiceWithResults(results, { limitHit: false, messages: [], results }));
 		instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([], undefined));
 
@@ -370,18 +431,17 @@ suite('SearchModel', () => {
 		assert.ok(new Range(2, 1, 2, 2).equalsRange(actuaMatches[0].range()));
 	});
 
-
 	test('Search Model: Search can return notebook results', async () => {
 		const results = [
-			aRawMatch('/2',
-				new TextSearchMatch('test', new OneLineRange(1, 1, 5)),
-				new TextSearchMatch('this is a test', new OneLineRange(1, 11, 15))),
-			aRawMatch('/3', new TextSearchMatch('test', lineOneRange))];
+			aRawMatch('/2', new TextSearchMatch('test', new OneLineRange(1, 1, 5)), new TextSearchMatch('this is a test', new OneLineRange(1, 11, 15))),
+			aRawMatch('/3', new TextSearchMatch('test', lineOneRange))
+		];
 		instantiationService.stub(ISearchService, searchServiceWithResults(results, { limitHit: false, messages: [], results }));
 		sinon.stub(CellMatch.prototype, 'addContext');
 
 		const mdInputCell = {
-			cellKind: CellKind.Markup, textBuffer: <IReadonlyTextBuffer>{
+			cellKind: CellKind.Markup,
+			textBuffer: <IReadonlyTextBuffer>{
 				getLineContent(lineNumber: number): string {
 					if (lineNumber === 1) {
 						return '# Test';
@@ -396,7 +456,8 @@ suite('SearchModel', () => {
 		const findMatchMds = [new FindMatch(new Range(1, 3, 1, 7), ['Test'])];
 
 		const codeCell = {
-			cellKind: CellKind.Code, textBuffer: <IReadonlyTextBuffer>{
+			cellKind: CellKind.Code,
+			textBuffer: <IReadonlyTextBuffer>{
 				getLineContent(lineNumber: number): string {
 					if (lineNumber === 1) {
 						return 'print("test! testing!!")';
@@ -408,30 +469,28 @@ suite('SearchModel', () => {
 			id: 'codeCell'
 		} as ICellViewModel;
 
-		const findMatchCodeCells =
-			[new FindMatch(new Range(1, 8, 1, 12), ['test']),
-			new FindMatch(new Range(1, 14, 1, 18), ['test']),
-			];
-		const webviewMatches = [{
-			index: 0,
-			searchPreviewInfo: {
-				line: 'test! testing!!',
-				range: {
-					start: 1,
-					end: 5
+		const findMatchCodeCells = [new FindMatch(new Range(1, 8, 1, 12), ['test']), new FindMatch(new Range(1, 14, 1, 18), ['test'])];
+		const webviewMatches = [
+			{
+				index: 0,
+				searchPreviewInfo: {
+					line: 'test! testing!!',
+					range: {
+						start: 1,
+						end: 5
+					}
+				}
+			},
+			{
+				index: 1,
+				searchPreviewInfo: {
+					line: 'test! testing!!',
+					range: {
+						start: 7,
+						end: 11
+					}
 				}
 			}
-		},
-		{
-			index: 1,
-			searchPreviewInfo: {
-				line: 'test! testing!!',
-				range: {
-					start: 7,
-					end: 11
-				}
-			}
-		}
 		];
 		const cellMatchMd: INotebookCellMatchWithModel = {
 			cell: mdInputCell,
@@ -444,10 +503,13 @@ suite('SearchModel', () => {
 			cell: codeCell,
 			index: 1,
 			contentResults: contentMatchesToTextSearchMatches(findMatchCodeCells, codeCell),
-			webviewResults: webviewMatchesToTextSearchMatches(webviewMatches),
+			webviewResults: webviewMatchesToTextSearchMatches(webviewMatches)
 		};
 
-		const notebookSearchService = instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([aRawMatchWithCells('/1', cellMatchMd, cellMatchCode)], undefined));
+		const notebookSearchService = instantiationService.stub(
+			INotebookSearchService,
+			notebookSearchServiceWithInfo([aRawMatchWithCells('/1', cellMatchMd, cellMatchCode)], undefined)
+		);
 		const notebookSearch = sinon.spy(notebookSearchService, 'notebookSearch');
 		const model: SearchModelImpl = instantiationService.createInstance(SearchModelImpl);
 		store.add(model);
@@ -493,11 +555,9 @@ suite('SearchModel', () => {
 	test('Search Model: Search reports telemetry on search completed', async () => {
 		const target = instantiationService.spy(ITelemetryService, 'publicLog');
 		const results = [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
-			aRawMatch('/2',
-				new TextSearchMatch('preview 2', lineOneRange))];
+			aRawMatch('/1', new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)), new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		];
 		instantiationService.stub(ISearchService, searchServiceWithResults(results, { limitHit: false, messages: [], results }));
 		instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([], undefined));
 
@@ -575,9 +635,14 @@ suite('SearchModel', () => {
 		const target1 = sinon.stub().returns(nullEvent);
 		instantiationService.stub(ITelemetryService, 'publicLog', target1);
 
-		instantiationService.stub(ISearchService, searchServiceWithResults(
-			[aRawMatch('/1', new TextSearchMatch('some preview', lineOneRange))],
-			{ results: [], stats: testSearchStats, messages: [] }));
+		instantiationService.stub(
+			ISearchService,
+			searchServiceWithResults([aRawMatch('/1', new TextSearchMatch('some preview', lineOneRange))], {
+				results: [],
+				stats: testSearchStats,
+				messages: []
+			})
+		);
 		instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([], undefined));
 
 		const testObject = instantiationService.createInstance(SearchModelImpl);
@@ -608,12 +673,15 @@ suite('SearchModel', () => {
 		store.add(testObject);
 		const result = testObject.search({ contentPattern: { pattern: 'somestring' }, type: QueryType.Text, folderQueries }).asyncResults;
 
-		return result.then(() => { }, () => {
-			return timeout(1).then(() => {
-				assert.ok(target1.calledWith('searchResultsFirstRender'));
-				assert.ok(target1.calledWith('searchResultsFinished'));
-			});
-		});
+		return result.then(
+			() => {},
+			() => {
+				return timeout(1).then(() => {
+					assert.ok(target1.calledWith('searchResultsFirstRender'));
+					assert.ok(target1.calledWith('searchResultsFinished'));
+				});
+			}
+		);
 	});
 
 	test('Search Model: Search reports timed telemetry on search when error is cancelled error', () => {
@@ -633,22 +701,23 @@ suite('SearchModel', () => {
 
 		deferredPromise.cancel();
 
-		return result.then(() => { }, async () => {
-			return timeout(1).then(() => {
-				assert.ok(target1.calledWith('searchResultsFirstRender'));
-				assert.ok(target1.calledWith('searchResultsFinished'));
-				// assert.ok(target2.calledOnce);
-			});
-		});
+		return result.then(
+			() => {},
+			async () => {
+				return timeout(1).then(() => {
+					assert.ok(target1.calledWith('searchResultsFirstRender'));
+					assert.ok(target1.calledWith('searchResultsFinished'));
+					// assert.ok(target2.calledOnce);
+				});
+			}
+		);
 	});
 
 	test('Search Model: Search results are cleared during search', async () => {
 		const results = [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
-			aRawMatch('/2',
-				new TextSearchMatch('preview 2', lineOneRange))];
+			aRawMatch('/1', new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)), new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		];
 		instantiationService.stub(ISearchService, searchServiceWithResults(results, { limitHit: false, messages: [], results: [] }));
 		instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([], undefined));
 		const testObject: SearchModelImpl = instantiationService.createInstance(SearchModelImpl);
@@ -685,22 +754,26 @@ suite('SearchModel', () => {
 				const previousProgress = new DeferredPromise<void>();
 				const previousMatch = aRawMatch('/old.txt', new TextSearchMatch('old', new OneLineRange(0, 0, 3)));
 				const currentMatch = aRawMatch('/new.txt', new TextSearchMatch('new', new OneLineRange(0, 0, 3)));
-				instantiationService.stub(ISearchService, 'textSearchSplitSyncAsync', (query: ITextQuery, token: CancellationToken = CancellationToken.None, onProgress?: (result: ISearchProgressItem) => void) => {
-					if (query.contentPattern.pattern === 'old') {
-						queueMicrotask(() => {
-							onProgress?.(previousMatch);
-							previousProgress.complete();
-						});
+				instantiationService.stub(
+					ISearchService,
+					'textSearchSplitSyncAsync',
+					(query: ITextQuery, token: CancellationToken = CancellationToken.None, onProgress?: (result: ISearchProgressItem) => void) => {
+						if (query.contentPattern.pattern === 'old') {
+							queueMicrotask(() => {
+								onProgress?.(previousMatch);
+								previousProgress.complete();
+							});
+							return {
+								syncResults: { results: [], messages: [] },
+								asyncResults: raceCancellationError(previousCompletion.p, token)
+							};
+						}
 						return {
-							syncResults: { results: [], messages: [] },
-							asyncResults: raceCancellationError(previousCompletion.p, token)
+							syncResults: { results: hasSyncResults ? [currentMatch] : [], messages: [] },
+							asyncResults: Promise.resolve({ results: [], messages: [] })
 						};
 					}
-					return {
-						syncResults: { results: hasSyncResults ? [currentMatch] : [], messages: [] },
-						asyncResults: Promise.resolve({ results: [], messages: [] })
-					};
-				});
+				);
 				instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([], undefined));
 				const model = store.add(instantiationService.createInstance(SearchModelImpl));
 				const previousSearch = model.search({ contentPattern: { pattern: 'old' }, type: QueryType.Text, folderQueries });
@@ -724,9 +797,8 @@ suite('SearchModel', () => {
 
 	test('getReplaceString returns proper replace string for regExpressions', async () => {
 		const results = [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)))];
+			aRawMatch('/1', new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)), new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)))
+		];
 		instantiationService.stub(ISearchService, searchServiceWithResults(results, { limitHit: false, messages: [], results }));
 		instantiationService.stub(INotebookSearchService, notebookSearchServiceWithInfo([], undefined));
 

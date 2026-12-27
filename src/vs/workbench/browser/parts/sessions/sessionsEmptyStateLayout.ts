@@ -17,7 +17,7 @@ export class SessionsEmptyStateLayout extends Disposable {
 		private readonly container: HTMLElement,
 		private readonly elements: readonly HTMLElement[],
 		private readonly anchor: HTMLElement = elements[0],
-		ResizeObserverCtor: typeof ResizeObserver = getWindow(container).ResizeObserver,
+		ResizeObserverCtor: typeof ResizeObserver = getWindow(container).ResizeObserver
 	) {
 		super();
 		this.reference = container.closest<HTMLElement>('.editor-group-container') ?? container;
@@ -36,12 +36,14 @@ export class SessionsEmptyStateLayout extends Disposable {
 		for (const element of observed) {
 			observer.observe(element);
 		}
-		this._register(toDisposable(() => {
-			for (const element of elements) {
-				element.classList.remove('sessions-empty-state-aligned');
-				element.style.removeProperty('translate');
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const element of elements) {
+					element.classList.remove('sessions-empty-state-aligned');
+					element.style.removeProperty('translate');
+				}
+			})
+		);
 		this.layout();
 	}
 

@@ -44,7 +44,6 @@ interface Modifiers {
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });
 
 suite('KeybindingsEditing', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let instantiationService: TestInstantiationService;
 	let fileService: IFileService;
@@ -53,7 +52,6 @@ suite('KeybindingsEditing', () => {
 	let testObject: KeybindingsEditingService;
 
 	setup(async () => {
-
 		environmentService = TestEnvironmentService;
 
 		const logService = new NullLogService();
@@ -70,13 +68,30 @@ suite('KeybindingsEditing', () => {
 		const uriIdentityService = disposables.add(new UriIdentityService(fileService));
 		const userDataProfilesService = disposables.add(new UserDataProfilesService(environmentService, fileService, uriIdentityService, logService));
 		userDataProfileService = disposables.add(new UserDataProfileService(userDataProfilesService.defaultProfile));
-		disposables.add(fileService.registerProvider(Schemas.vscodeUserData, disposables.add(new FileUserDataProvider(ROOT.scheme, fileSystemProvider, Schemas.vscodeUserData, userDataProfilesService, uriIdentityService, new NullLogService()))));
+		disposables.add(
+			fileService.registerProvider(
+				Schemas.vscodeUserData,
+				disposables.add(
+					new FileUserDataProvider(
+						ROOT.scheme,
+						fileSystemProvider,
+						Schemas.vscodeUserData,
+						userDataProfilesService,
+						uriIdentityService,
+						new NullLogService()
+					)
+				)
+			)
+		);
 
-		instantiationService = workbenchInstantiationService({
-			fileService: () => fileService,
-			configurationService: () => configService,
-			environmentService: () => environmentService
-		}, disposables);
+		instantiationService = workbenchInstantiationService(
+			{
+				fileService: () => fileService,
+				configurationService: () => configService,
+				environmentService: () => environmentService
+			},
+			disposables
+		);
 
 		instantiationService.stub(IKeybindingService, 'resolveUserBinding', (key: string) => {
 			const parsed = KeybindingParser.parseKeybinding(key);
@@ -91,7 +106,10 @@ suite('KeybindingsEditing', () => {
 			await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape } }), 'alt+c', undefined);
 			assert.fail('Should fail with parse errors');
 		} catch (error) {
-			assert.strictEqual(error.message, 'Unable to write to the keybindings configuration file. Please open it to correct errors/warnings in the file and try again.');
+			assert.strictEqual(
+				error.message,
+				'Unable to write to the keybindings configuration file. Please open it to correct errors/warnings in the file and try again.'
+			);
 		}
 	});
 
@@ -101,15 +119,23 @@ suite('KeybindingsEditing', () => {
 			await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape } }), 'alt+c', undefined);
 			assert.fail('Should fail with parse errors');
 		} catch (error) {
-			assert.strictEqual(error.message, 'Unable to write to the keybindings configuration file. Please open it to correct errors/warnings in the file and try again.');
+			assert.strictEqual(
+				error.message,
+				'Unable to write to the keybindings configuration file. Please open it to correct errors/warnings in the file and try again.'
+			);
 		}
 	});
 
 	test('errors cases - dirty', () => {
 		instantiationService.stub(ITextFileService, 'isDirty', true);
-		return testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape } }), 'alt+c', undefined)
-			.then(() => assert.fail('Should fail with dirty error'),
-				error => assert.strictEqual(error.message, 'Unable to write because the keybindings configuration file has unsaved changes. Please save it first and then try again.'));
+		return testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape } }), 'alt+c', undefined).then(
+			() => assert.fail('Should fail with dirty error'),
+			error =>
+				assert.strictEqual(
+					error.message,
+					'Unable to write because the keybindings configuration file has unsaved changes. Please save it first and then try again.'
+				)
+		);
 	});
 
 	test('errors cases - did not find an array', async () => {
@@ -118,27 +144,40 @@ suite('KeybindingsEditing', () => {
 			await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape } }), 'alt+c', undefined);
 			assert.fail('Should fail');
 		} catch (error) {
-			assert.strictEqual(error.message, 'Unable to write to the keybindings configuration file. It has an object which is not of type Array. Please open the file to clean up and try again.');
+			assert.strictEqual(
+				error.message,
+				'Unable to write to the keybindings configuration file. It has an object which is not of type Array. Please open the file to clean up and try again.'
+			);
 		}
 	});
 
 	test('edit a default keybinding to an empty file', async () => {
 		await fileService.writeFile(userDataProfileService.currentProfile.keybindingsResource, VSBuffer.fromString(''));
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: 'a' }, { key: 'escape', command: '-a' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: 'a' },
+			{ key: 'escape', command: '-a' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'a' }), 'alt+c', undefined);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('edit a default keybinding to an empty array', async () => {
 		await writeToKeybindingsFile();
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: 'a' }, { key: 'escape', command: '-a' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: 'a' },
+			{ key: 'escape', command: '-a' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'a' }), 'alt+c', undefined);
 		return assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('edit a default keybinding in an existing array', async () => {
 		await writeToKeybindingsFile({ command: 'b', key: 'shift+c' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'shift+c', command: 'b' }, { key: 'alt+c', command: 'a' }, { key: 'escape', command: '-a' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'shift+c', command: 'b' },
+			{ key: 'alt+c', command: 'a' },
+			{ key: 'escape', command: '-a' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'a' }), 'alt+c', undefined);
 		return assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
@@ -150,12 +189,14 @@ suite('KeybindingsEditing', () => {
 	});
 
 	test('add a keybinding preserves command arguments and the system-wide flag', async () => {
-		const expected: IUserFriendlyKeybinding[] = [{
-			key: 'ctrl+cmd+a',
-			command: 'workbench.action.openAgentsWindow',
-			args: { source: 'keyboardShortcut' },
-			systemWide: true,
-		}];
+		const expected: IUserFriendlyKeybinding[] = [
+			{
+				key: 'ctrl+cmd+a',
+				command: 'workbench.action.openAgentsWindow',
+				args: { source: 'keyboardShortcut' },
+				systemWide: true
+			}
+		];
 		const keybinding = new ResolvedKeybindingItem(
 			undefined,
 			'workbench.action.openAgentsWindow',
@@ -164,7 +205,7 @@ suite('KeybindingsEditing', () => {
 			false,
 			null,
 			false,
-			true,
+			true
 		);
 
 		await testObject.addKeybinding(keybinding, 'ctrl+cmd+a', undefined);
@@ -187,51 +228,87 @@ suite('KeybindingsEditing', () => {
 	test('edit an user keybinding', async () => {
 		await writeToKeybindingsFile({ key: 'escape', command: 'b' });
 		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: 'b' }];
-		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'b', isDefault: false }), 'alt+c', undefined);
+		await testObject.editKeybinding(
+			aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'b', isDefault: false }),
+			'alt+c',
+			undefined
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('edit an user keybinding with more than one element', async () => {
 		await writeToKeybindingsFile({ key: 'escape', command: 'b' }, { key: 'alt+shift+g', command: 'c' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: 'b' }, { key: 'alt+shift+g', command: 'c' }];
-		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'b', isDefault: false }), 'alt+c', undefined);
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: 'b' },
+			{ key: 'alt+shift+g', command: 'c' }
+		];
+		await testObject.editKeybinding(
+			aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'b', isDefault: false }),
+			'alt+c',
+			undefined
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('edit a default system-wide keybinding adds a user keybinding that is not system-wide', async () => {
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: 'a' }, { key: 'escape', command: '-a' }];
-		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'a', systemWide: true }), 'alt+c', undefined);
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: 'a' },
+			{ key: 'escape', command: '-a' }
+		];
+		await testObject.editKeybinding(
+			aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'a', systemWide: true }),
+			'alt+c',
+			undefined
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('edit a user keybinding preserves systemWide on other entries', async () => {
 		await writeToKeybindingsFile({ key: 'escape', command: 'b' }, { key: 'alt+shift+g', command: 'c', systemWide: true });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: 'b' }, { key: 'alt+shift+g', command: 'c', systemWide: true }];
-		await testObject.editKeybinding(aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'b', isDefault: false }), 'alt+c', undefined);
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: 'b' },
+			{ key: 'alt+shift+g', command: 'c', systemWide: true }
+		];
+		await testObject.editKeybinding(
+			aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape }, command: 'b', isDefault: false }),
+			'alt+c',
+			undefined
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	for (const operation of ['edit', 'remove', 'reset'] as const) {
 		test(`${operation} the last matching binding preserves siblings with different keys, arguments, conditions, or scope`, async () => {
 			const selected: IUserFriendlyKeybinding = {
-				key: 'escape', command: 'a', when: 'editorTextFocus', args: { value: 1 }, systemWide: true,
+				key: 'escape',
+				command: 'a',
+				when: 'editorTextFocus',
+				args: { value: 1 },
+				systemWide: true
 			};
 			const siblings: IUserFriendlyKeybinding[] = [
 				{ ...selected, key: 'alt+c' },
 				{ ...selected, args: { value: 2 } },
 				{ ...selected, when: 'terminalFocus' },
 				{ ...selected, systemWide: false },
-				{ ...selected },
+				{ ...selected }
 			];
-			const laterSibling = operation === 'edit'
-				? { ...selected, key: 'alt+c' }
-				: operation === 'remove'
-					? { ...selected, args: { value: 2 } }
-					: { ...selected, systemWide: false };
+			const laterSibling =
+				operation === 'edit'
+					? { ...selected, key: 'alt+c' }
+					: operation === 'remove'
+						? { ...selected, args: { value: 2 } }
+						: { ...selected, systemWide: false };
 			await writeToKeybindingsFile(...siblings, selected, laterSibling);
 			const binding = new ResolvedKeybindingItem(
 				aResolvedKeybindingItem({ firstChord: { keyCode: KeyCode.Escape } }).resolvedKeybinding,
-				'a', { value: 1 }, ContextKeyExpr.has('editorTextFocus'), false, null, false, true,
+				'a',
+				{ value: 1 },
+				ContextKeyExpr.has('editorTextFocus'),
+				false,
+				null,
+				false,
+				true
 			);
 			if (operation === 'edit') {
 				await testObject.editKeybinding(binding, 'alt+x', 'terminalFocus');
@@ -243,7 +320,7 @@ suite('KeybindingsEditing', () => {
 			assert.deepStrictEqual(await getUserKeybindings(), [
 				...siblings,
 				...(operation === 'edit' ? [{ ...selected, key: 'alt+x', when: 'terminalFocus' }] : []),
-				laterSibling,
+				laterSibling
 			]);
 		});
 	}
@@ -266,13 +343,17 @@ suite('KeybindingsEditing', () => {
 
 	test('remove a user keybinding', async () => {
 		await writeToKeybindingsFile({ key: 'alt+c', command: 'b' });
-		await testObject.removeKeybinding(aResolvedKeybindingItem({ command: 'b', firstChord: { keyCode: KeyCode.KeyC, modifiers: { altKey: true } }, isDefault: false }));
+		await testObject.removeKeybinding(
+			aResolvedKeybindingItem({ command: 'b', firstChord: { keyCode: KeyCode.KeyC, modifiers: { altKey: true } }, isDefault: false })
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), []);
 	});
 
 	test('reset an edited keybinding', async () => {
 		await writeToKeybindingsFile({ key: 'alt+c', command: 'b' });
-		await testObject.resetKeybinding(aResolvedKeybindingItem({ command: 'b', firstChord: { keyCode: KeyCode.KeyC, modifiers: { altKey: true } }, isDefault: false }));
+		await testObject.resetKeybinding(
+			aResolvedKeybindingItem({ command: 'b', firstChord: { keyCode: KeyCode.KeyC, modifiers: { altKey: true } }, isDefault: false })
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), []);
 	});
 
@@ -292,35 +373,57 @@ suite('KeybindingsEditing', () => {
 
 	test('add a new keybinding to unassigned keybinding', async () => {
 		await writeToKeybindingsFile({ key: 'alt+c', command: '-a' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: '-a' }, { key: 'shift+alt+c', command: 'a' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: '-a' },
+			{ key: 'shift+alt+c', command: 'a' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ command: 'a', isDefault: false }), 'shift+alt+c', undefined);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('add when expression', async () => {
 		await writeToKeybindingsFile({ key: 'alt+c', command: '-a' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: '-a' }, { key: 'shift+alt+c', command: 'a', when: 'editorTextFocus' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: '-a' },
+			{ key: 'shift+alt+c', command: 'a', when: 'editorTextFocus' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ command: 'a', isDefault: false }), 'shift+alt+c', 'editorTextFocus');
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('update command and when expression', async () => {
 		await writeToKeybindingsFile({ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' }, { key: 'shift+alt+c', command: 'a', when: 'editorTextFocus' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' },
+			{ key: 'shift+alt+c', command: 'a', when: 'editorTextFocus' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ command: 'a', isDefault: false }), 'shift+alt+c', 'editorTextFocus');
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('update when expression', async () => {
-		await writeToKeybindingsFile({ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' }, { key: 'shift+alt+c', command: 'a', when: 'editorTextFocus && !editorReadonly' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' }, { key: 'shift+alt+c', command: 'a', when: 'editorTextFocus' }];
-		await testObject.editKeybinding(aResolvedKeybindingItem({ command: 'a', isDefault: false, when: 'editorTextFocus && !editorReadonly' }), 'shift+alt+c', 'editorTextFocus');
+		await writeToKeybindingsFile(
+			{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' },
+			{ key: 'shift+alt+c', command: 'a', when: 'editorTextFocus && !editorReadonly' }
+		);
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' },
+			{ key: 'shift+alt+c', command: 'a', when: 'editorTextFocus' }
+		];
+		await testObject.editKeybinding(
+			aResolvedKeybindingItem({ command: 'a', isDefault: false, when: 'editorTextFocus && !editorReadonly' }),
+			'shift+alt+c',
+			'editorTextFocus'
+		);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
 
 	test('remove when expression', async () => {
 		await writeToKeybindingsFile({ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' });
-		const expected: IUserFriendlyKeybinding[] = [{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' }, { key: 'shift+alt+c', command: 'a' }];
+		const expected: IUserFriendlyKeybinding[] = [
+			{ key: 'alt+c', command: '-a', when: 'editorTextFocus && !editorReadonly' },
+			{ key: 'shift+alt+c', command: 'a' }
+		];
 		await testObject.editKeybinding(aResolvedKeybindingItem({ command: 'a', isDefault: false }), 'shift+alt+c', undefined);
 		assert.deepStrictEqual(await getUserKeybindings(), expected);
 	});
@@ -333,7 +436,21 @@ suite('KeybindingsEditing', () => {
 		return json.parse((await fileService.readFile(userDataProfileService.currentProfile.keybindingsResource)).value.toString());
 	}
 
-	function aResolvedKeybindingItem({ command, when, isDefault, firstChord, secondChord, systemWide }: { command?: string; when?: string; isDefault?: boolean; firstChord?: { keyCode: KeyCode; modifiers?: Modifiers }; secondChord?: { keyCode: KeyCode; modifiers?: Modifiers }; systemWide?: boolean }): ResolvedKeybindingItem {
+	function aResolvedKeybindingItem({
+		command,
+		when,
+		isDefault,
+		firstChord,
+		secondChord,
+		systemWide
+	}: {
+		command?: string;
+		when?: string;
+		isDefault?: boolean;
+		firstChord?: { keyCode: KeyCode; modifiers?: Modifiers };
+		secondChord?: { keyCode: KeyCode; modifiers?: Modifiers };
+		systemWide?: boolean;
+	}): ResolvedKeybindingItem {
 		const aSimpleKeybinding = function (chord: { keyCode: KeyCode; modifiers?: Modifiers }): KeyCodeChord {
 			const { ctrlKey, shiftKey, altKey, metaKey } = chord.modifiers || { ctrlKey: false, shiftKey: false, altKey: false, metaKey: false };
 			return new KeyCodeChord(ctrlKey!, shiftKey!, altKey!, metaKey!, chord.keyCode);
@@ -346,6 +463,15 @@ suite('KeybindingsEditing', () => {
 			}
 		}
 		const keybinding = chords.length > 0 ? new USLayoutResolvedKeybinding(chords, OS) : undefined;
-		return new ResolvedKeybindingItem(keybinding, command || 'some command', null, when ? ContextKeyExpr.deserialize(when) : undefined, isDefault === undefined ? true : isDefault, null, false, systemWide);
+		return new ResolvedKeybindingItem(
+			keybinding,
+			command || 'some command',
+			null,
+			when ? ContextKeyExpr.deserialize(when) : undefined,
+			isDefault === undefined ? true : isDefault,
+			null,
+			false,
+			systemWide
+		);
 	}
 });

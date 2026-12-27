@@ -25,7 +25,6 @@ import { InstantiationService } from '../../../../../platform/instantiation/comm
 import { IChatWindowLook } from '../../browser/chatWindow.js';
 
 suite('Chat window: part factory', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('creates parts like the main part of the window, each with its own id and name, which close with the window', async () => {
@@ -39,19 +38,24 @@ suite('Chat window: part factory', () => {
 		const onBeforeUnload = disposables.add(new Emitter<BeforeAuxiliaryWindowUnloadEvent>());
 		const windowContainer = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		disposables.add({ dispose: () => windowContainer.remove() });
-		const window = new class extends mock<IAuxiliaryWindow>() {
+		const window = new (class extends mock<IAuxiliaryWindow>() {
 			override readonly window = mainWindow as IAuxiliaryWindow['window'];
 			override readonly container = windowContainer;
 			override readonly onUnload = onUnload.event;
 			override readonly onBeforeUnload = onBeforeUnload.event;
-		}();
+		})();
 		const look: IChatWindowLook = { gap: constObservable(0), mainPartOptions: constObservable({ showTabs: 'single' }) };
 		const factory = disposables.add(instantiationService.createInstance(ChatWindowPartFactory, window, new ServiceCollection(), look, () => false));
 
-		const isRegistered = (part: IEditorPart) => parts.parts.some(candidate => (candidate as IEditorPart) === part) ? 1 : 0;
+		const isRegistered = (part: IEditorPart) => (parts.parts.some(candidate => (candidate as IEditorPart) === part) ? 1 : 0);
 		const first = factory.createPart();
 		const second = factory.createPart();
-		const created = { ids: [first.id, second.id], names: [getPartName(first.part), getPartName(second.part)], showTabs: first.part.partOptions.showTabs, registered: isRegistered(first.part) + isRegistered(second.part) };
+		const created = {
+			ids: [first.id, second.id],
+			names: [getPartName(first.part), getPartName(second.part)],
+			showTabs: first.part.partOptions.showTabs,
+			registered: isRegistered(first.part) + isRegistered(second.part)
+		};
 
 		let closed = 0;
 		disposables.add(first.part.onWillClose(() => closed++));
@@ -59,11 +63,14 @@ suite('Chat window: part factory', () => {
 		second.part.close();
 		onUnload.fire();
 
-		assert.deepStrictEqual({ created, closed, registeredAfter: isRegistered(first.part) + isRegistered(second.part) }, {
-			created: { ids: ['chatWindow.part.1', 'chatWindow.part.2'], names: ['Editor 2', 'Editor 3'], showTabs: 'single', registered: 2 },
-			closed: 2,
-			registeredAfter: 0
-		});
+		assert.deepStrictEqual(
+			{ created, closed, registeredAfter: isRegistered(first.part) + isRegistered(second.part) },
+			{
+				created: { ids: ['chatWindow.part.1', 'chatWindow.part.2'], names: ['Editor 2', 'Editor 3'], showTabs: 'single', registered: 2 },
+				closed: 2,
+				registeredAfter: 0
+			}
+		);
 	});
 
 	test('a part that closes leaves the services of the window, created from the same services, working', async () => {
@@ -77,12 +84,12 @@ suite('Chat window: part factory', () => {
 
 		const windowContainer = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		disposables.add({ dispose: () => windowContainer.remove() });
-		const window = new class extends mock<IAuxiliaryWindow>() {
+		const window = new (class extends mock<IAuxiliaryWindow>() {
 			override readonly window = mainWindow as IAuxiliaryWindow['window'];
 			override readonly container = windowContainer;
 			override readonly onUnload = disposables.add(new Emitter<void>()).event;
 			override readonly onBeforeUnload = disposables.add(new Emitter<BeforeAuxiliaryWindowUnloadEvent>()).event;
-		}();
+		})();
 		// The services of the window, which its own and every part of it are created with
 		const services = new ServiceCollection();
 		const windowInstantiationService = disposables.add(instantiationService.createChild(services));
@@ -110,12 +117,12 @@ suite('Chat window: part factory', () => {
 		const onBeforeUnload = disposables.add(new Emitter<BeforeAuxiliaryWindowUnloadEvent>());
 		const windowContainer = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		disposables.add({ dispose: () => windowContainer.remove() });
-		const window = new class extends mock<IAuxiliaryWindow>() {
+		const window = new (class extends mock<IAuxiliaryWindow>() {
 			override readonly window = mainWindow as IAuxiliaryWindow['window'];
 			override readonly container = windowContainer;
 			override readonly onUnload = onUnload.event;
 			override readonly onBeforeUnload = onBeforeUnload.event;
-		}();
+		})();
 		const chat = disposables.add(new TestFileEditorInput(URI.file('/chat'), 'chatWindowPartFactoryTestInput'));
 		chat.canMove = () => 'cannot leave';
 		const look: IChatWindowLook = { gap: constObservable(0) };
@@ -127,7 +134,13 @@ suite('Chat window: part factory', () => {
 		const { part } = factory.createPart();
 		await part.activeGroup.openEditor(chat, { pinned: true });
 		const vetoes: string[] = [];
-		onBeforeUnload.fire({ veto: (reason: string | true) => { if (typeof reason === 'string') { vetoes.push(reason); } } } as never);
+		onBeforeUnload.fire({
+			veto: (reason: string | true) => {
+				if (typeof reason === 'string') {
+					vetoes.push(reason);
+				}
+			}
+		} as never);
 		onUnload.fire();
 
 		assert.deepStrictEqual({ vetoes, registered: parts.parts.some(candidate => (candidate as IEditorPart) === part) }, { vetoes: [], registered: false });

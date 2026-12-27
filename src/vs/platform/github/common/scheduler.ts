@@ -19,7 +19,7 @@ export interface IRequestScheduler {
 export const systemRequestScheduler: IRequestScheduler = {
 	now: () => Date.now(),
 	schedule: (callback, delay) => disposableLongTimeout(callback, delay),
-	jitter: maximum => Math.floor(Math.random() * (Math.max(0, maximum) + 1)),
+	jitter: maximum => Math.floor(Math.random() * (Math.max(0, maximum) + 1))
 };
 
 export function schedulerDelay(scheduler: IRequestScheduler, delay: number, token: CancellationToken): Promise<void> {
@@ -29,13 +29,18 @@ export function schedulerDelay(scheduler: IRequestScheduler, delay: number, toke
 	return new Promise<void>((resolve, reject) => {
 		const lifetime = new DisposableStore();
 		const timer = lifetime.add(new MutableDisposable());
-		lifetime.add(token.onCancellationRequested(() => {
-			lifetime.dispose();
-			reject(new CancellationError());
-		}));
-		timer.value = scheduler.schedule(() => {
-			lifetime.dispose();
-			resolve();
-		}, Math.max(0, delay));
+		lifetime.add(
+			token.onCancellationRequested(() => {
+				lifetime.dispose();
+				reject(new CancellationError());
+			})
+		);
+		timer.value = scheduler.schedule(
+			() => {
+				lifetime.dispose();
+				resolve();
+			},
+			Math.max(0, delay)
+		);
 	});
 }

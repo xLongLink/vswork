@@ -18,7 +18,7 @@ const stream = run({
 	files,
 	timeout: 60000,
 	argv: process.argv.slice(2),
-	...(process.env.MOCHA_GREP ? { testNamePatterns: [process.env.MOCHA_GREP] } : {}),
+	...(process.env.MOCHA_GREP ? { testNamePatterns: [process.env.MOCHA_GREP] } : {})
 });
 
 stream.on('test:fail', () => {
@@ -31,7 +31,10 @@ if (ciOutputDir) {
 	const xmlPath = path.join(ciOutputDir, `test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, '-')}-results.xml`);
 	fs.mkdirSync(path.dirname(xmlPath), { recursive: true });
 
-	stream.pipe(new PassThrough({ objectMode: true })).compose(junit).pipe(fs.createWriteStream(xmlPath));
+	stream
+		.pipe(new PassThrough({ objectMode: true }))
+		.compose(junit)
+		.pipe(fs.createWriteStream(xmlPath));
 }
 
 stream.compose(spec).pipe(process.stdout);

@@ -16,7 +16,13 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { IActivityService, NumberBadge } from '../../activity/common/activity.js';
 import { IAuthenticationMcpAccessService } from './authenticationMcpAccessService.js';
 import { IAuthenticationMcpUsageService } from './authenticationMcpUsageService.js';
-import { AuthenticationSession, IAuthenticationProvider, IAuthenticationService, AuthenticationSessionAccount, IAuthenticationProviderSessionOptions } from '../common/authentication.js';
+import {
+	AuthenticationSession,
+	IAuthenticationProvider,
+	IAuthenticationService,
+	AuthenticationSessionAccount,
+	IAuthenticationProviderSessionOptions
+} from '../common/authentication.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { CancellationError } from '../../../../base/common/errors.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
@@ -87,8 +93,21 @@ export interface IAuthenticationMcpService {
 	 * @param scopes
 	 */
 	removeSessionPreference(providerId: string, mcpServerId: string, scopes: string[]): void;
-	selectSession(providerId: string, mcpServerId: string, mcpServerName: string, scopes: string[], possibleSessions: readonly AuthenticationSession[], options?: IAuthenticationProviderSessionOptions): Promise<AuthenticationSession>;
-	requestSessionAccess(providerId: string, mcpServerId: string, mcpServerName: string, scopes: string[], possibleSessions: readonly AuthenticationSession[]): void;
+	selectSession(
+		providerId: string,
+		mcpServerId: string,
+		mcpServerName: string,
+		scopes: string[],
+		possibleSessions: readonly AuthenticationSession[],
+		options?: IAuthenticationProviderSessionOptions
+	): Promise<AuthenticationSession>;
+	requestSessionAccess(
+		providerId: string,
+		mcpServerId: string,
+		mcpServerName: string,
+		scopes: string[],
+		possibleSessions: readonly AuthenticationSession[]
+	): void;
 	requestNewSession(providerId: string, scopes: string[], mcpServerId: string, mcpServerName: string): Promise<void>;
 }
 
@@ -96,10 +115,15 @@ export interface IAuthenticationMcpService {
 export class AuthenticationMcpService extends Disposable implements IAuthenticationMcpService {
 	declare readonly _serviceBrand: undefined;
 	private _signInRequestItems = new Map<string, SessionRequestInfo>();
-	private _sessionAccessRequestItems = new Map<string, { [mcpServerId: string]: { disposables: IDisposable[]; possibleSessions: AuthenticationSession[] } }>();
+	private _sessionAccessRequestItems = new Map<
+		string,
+		{ [mcpServerId: string]: { disposables: IDisposable[]; possibleSessions: AuthenticationSession[] } }
+	>();
 	private readonly _accountBadgeDisposable = this._register(new MutableDisposable());
 
-	private _onDidAccountPreferenceChange: Emitter<{ providerId: string; mcpServerIds: string[] }> = this._register(new Emitter<{ providerId: string; mcpServerIds: string[] }>());
+	private _onDidAccountPreferenceChange: Emitter<{ providerId: string; mcpServerIds: string[] }> = this._register(
+		new Emitter<{ providerId: string; mcpServerIds: string[] }>()
+	);
 	readonly onDidChangeAccountPreference = this._onDidAccountPreferenceChange.event;
 
 	private _inheritAuthAccountPreferenceParentToChildren: Record<string, string[]>;
@@ -117,7 +141,9 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 	) {
 		super();
 		this._inheritAuthAccountPreferenceParentToChildren = this._productService.inheritAuthAccountPreference || {};
-		this._inheritAuthAccountPreferenceChildToParent = Object.entries(this._inheritAuthAccountPreferenceParentToChildren).reduce<{ [mcpServerId: string]: string }>((acc, [parent, children]) => {
+		this._inheritAuthAccountPreferenceChildToParent = Object.entries(this._inheritAuthAccountPreferenceParentToChildren).reduce<{
+			[mcpServerId: string]: string;
+		}>((acc, [parent, children]) => {
 			children.forEach((child: string) => {
 				acc[child] = parent;
 			});
@@ -127,22 +153,26 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 	}
 
 	private registerListeners() {
-		this._register(this._authenticationService.onDidChangeSessions(async e => {
-			if (e.event.added?.length) {
-				await this.updateNewSessionRequests(e.providerId, e.event.added);
-			}
-			if (e.event.removed?.length) {
-				await this.updateAccessRequests(e.providerId, e.event.removed);
-			}
-			this.updateBadgeCount();
-		}));
+		this._register(
+			this._authenticationService.onDidChangeSessions(async e => {
+				if (e.event.added?.length) {
+					await this.updateNewSessionRequests(e.providerId, e.event.added);
+				}
+				if (e.event.removed?.length) {
+					await this.updateAccessRequests(e.providerId, e.event.removed);
+				}
+				this.updateBadgeCount();
+			})
+		);
 
-		this._register(this._authenticationService.onDidUnregisterAuthenticationProvider(e => {
-			const accessRequests = this._sessionAccessRequestItems.get(e.id) || {};
-			Object.keys(accessRequests).forEach(mcpServerId => {
-				this.removeAccessRequest(e.id, mcpServerId);
-			});
-		}));
+		this._register(
+			this._authenticationService.onDidUnregisterAuthenticationProvider(e => {
+				const accessRequests = this._sessionAccessRequestItems.get(e.id) || {};
+				Object.keys(accessRequests).forEach(mcpServerId => {
+					this.removeAccessRequest(e.id, mcpServerId);
+				});
+			})
+		);
 	}
 
 	private async updateNewSessionRequests(providerId: string, addedSessions: readonly AuthenticationSession[]): Promise<void> {
@@ -203,7 +233,7 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 		});
 
 		if (numberOfRequests > 0) {
-			const badge = new NumberBadge(numberOfRequests, () => nls.localize('sign in', "Sign in requested"));
+			const badge = new NumberBadge(numberOfRequests, () => nls.localize('sign in', 'Sign in requested'));
 			this._accountBadgeDisposable.value = this.activityService.showAccountsActivity({ badge });
 		}
 	}
@@ -313,14 +343,20 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 		}
 		const { result } = await this.dialogService.prompt<SessionPromptChoice>({
 			type: Severity.Info,
-			message: nls.localize('confirmAuthenticationAccess', "The MCP server '{0}' wants to access the {1} account '{2}'.", mcpServerName, provider.label, accountName),
+			message: nls.localize(
+				'confirmAuthenticationAccess',
+				"The MCP server '{0}' wants to access the {1} account '{2}'.",
+				mcpServerName,
+				provider.label,
+				accountName
+			),
 			buttons: [
 				{
-					label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, "&&Allow"),
+					label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, '&&Allow'),
 					run: () => SessionPromptChoice.Allow
 				},
 				{
-					label: nls.localize({ key: 'deny', comment: ['&& denotes a mnemonic'] }, "&&Deny"),
+					label: nls.localize({ key: 'deny', comment: ['&& denotes a mnemonic'] }, '&&Deny'),
 					run: () => SessionPromptChoice.Deny
 				}
 			],
@@ -330,7 +366,9 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 		});
 
 		if (result !== SessionPromptChoice.Cancel) {
-			this._authenticationAccessService.updateAllowedMcpServers(provider.id, accountName, [{ id: mcpServerId, name: mcpServerName, allowed: result === SessionPromptChoice.Allow }]);
+			this._authenticationAccessService.updateAllowedMcpServers(provider.id, accountName, [
+				{ id: mcpServerId, name: mcpServerName, allowed: result === SessionPromptChoice.Allow }
+			]);
 			this.removeAccessRequest(provider.id, mcpServerId);
 		}
 
@@ -340,13 +378,22 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 	/**
 	 * This function should be used only when there are sessions to disambiguate.
 	 */
-	async selectSession(providerId: string, mcpServerId: string, mcpServerName: string, scopes: string[], availableSessions: readonly AuthenticationSession[], options: IAuthenticationProviderSessionOptions = {}): Promise<AuthenticationSession> {
+	async selectSession(
+		providerId: string,
+		mcpServerId: string,
+		mcpServerName: string,
+		scopes: string[],
+		availableSessions: readonly AuthenticationSession[],
+		options: IAuthenticationProviderSessionOptions = {}
+	): Promise<AuthenticationSession> {
 		const allAccounts = await this._authenticationService.getAccounts(providerId);
 		if (!allAccounts.length) {
 			throw new Error('No accounts available');
 		}
 		const disposables = new DisposableStore();
-		const quickPick = disposables.add(this.quickInputService.createQuickPick<{ label: string; session?: AuthenticationSession; account?: AuthenticationSessionAccount }>());
+		const quickPick = disposables.add(
+			this.quickInputService.createQuickPick<{ label: string; session?: AuthenticationSession; account?: AuthenticationSessionAccount }>()
+		);
 		quickPick.ignoreFocusOut = true;
 		const accountsWithSessions = new Set<string>();
 		const items: { label: string; session?: AuthenticationSession; account?: AuthenticationSessionAccount }[] = availableSessions
@@ -366,7 +413,7 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 				items.push({ label: account.label, account });
 			}
 		});
-		items.push({ label: nls.localize('useOtherAccount', "Sign in to another account") });
+		items.push({ label: nls.localize('useOtherAccount', 'Sign in to another account') });
 		quickPick.items = items;
 		quickPick.title = nls.localize(
 			{
@@ -380,33 +427,39 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 		quickPick.placeholder = nls.localize('getSessionPlateholder', "Select an account for '{0}' to use or Esc to cancel", mcpServerName);
 
 		return await new Promise((resolve, reject) => {
-			disposables.add(quickPick.onDidAccept(async _ => {
-				quickPick.dispose();
-				let session = quickPick.selectedItems[0].session;
-				if (!session) {
-					const account = quickPick.selectedItems[0].account;
-					try {
-						session = await this._authenticationService.createSession(providerId, scopes, { ...options, account });
-					} catch (e) {
-						reject(e);
-						return;
+			disposables.add(
+				quickPick.onDidAccept(async _ => {
+					quickPick.dispose();
+					let session = quickPick.selectedItems[0].session;
+					if (!session) {
+						const account = quickPick.selectedItems[0].account;
+						try {
+							session = await this._authenticationService.createSession(providerId, scopes, { ...options, account });
+						} catch (e) {
+							reject(e);
+							return;
+						}
 					}
-				}
-				const accountName = session.account.label;
+					const accountName = session.account.label;
 
-				this._authenticationAccessService.updateAllowedMcpServers(providerId, accountName, [{ id: mcpServerId, name: mcpServerName, allowed: true }]);
-				this._updateAccountAndSessionPreferences(providerId, mcpServerId, session);
-				this.removeAccessRequest(providerId, mcpServerId);
+					this._authenticationAccessService.updateAllowedMcpServers(providerId, accountName, [
+						{ id: mcpServerId, name: mcpServerName, allowed: true }
+					]);
+					this._updateAccountAndSessionPreferences(providerId, mcpServerId, session);
+					this.removeAccessRequest(providerId, mcpServerId);
 
-				resolve(session);
-			}));
+					resolve(session);
+				})
+			);
 
-			disposables.add(quickPick.onDidHide(_ => {
-				if (!quickPick.selectedItems[0]) {
-					reject(new CancellationError());
-				}
-				disposables.dispose();
-			}));
+			disposables.add(
+				quickPick.onDidHide(_ => {
+					if (!quickPick.selectedItems[0]) {
+						reject(new CancellationError());
+					}
+					disposables.dispose();
+				})
+			);
 
 			quickPick.show();
 		});
@@ -455,19 +508,23 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 			group: '3_accessRequests',
 			command: {
 				id: `${providerId}${mcpServerId}Access`,
-				title: nls.localize({
-					key: 'accessRequest',
-					comment: [`The placeholder {0} will be replaced with an authentication provider''s label. {1} will be replaced with a MCP server name. (1) is to indicate that this menu item contributes to a badge count`]
-				},
-					"Grant access to {0} for {1}... (1)",
+				title: nls.localize(
+					{
+						key: 'accessRequest',
+						comment: [
+							`The placeholder {0} will be replaced with an authentication provider''s label. {1} will be replaced with a MCP server name. (1) is to indicate that this menu item contributes to a badge count`
+						]
+					},
+					'Grant access to {0} for {1}... (1)',
 					provider.label,
-					mcpServerName)
+					mcpServerName
+				)
 			}
 		});
 
 		const accessCommand = CommandsRegistry.registerCommand({
 			id: `${providerId}${mcpServerId}Access`,
-			handler: async (accessor) => {
+			handler: async accessor => {
 				this.completeSessionAccessRequest(provider, mcpServerId, mcpServerName, scopes);
 			}
 		});
@@ -501,9 +558,8 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 
 		const providerRequests = this._signInRequestItems.get(providerId);
 		const scopesList = scopes.join(SCOPESLIST_SEPARATOR);
-		const mcpServerHasExistingRequest = providerRequests
-			&& providerRequests[scopesList]
-			&& providerRequests[scopesList].requestingMcpServerIds.includes(mcpServerId);
+		const mcpServerHasExistingRequest =
+			providerRequests && providerRequests[scopesList] && providerRequests[scopesList].requestingMcpServerIds.includes(mcpServerId);
 
 		if (mcpServerHasExistingRequest) {
 			return;
@@ -515,27 +571,32 @@ export class AuthenticationMcpService extends Disposable implements IAuthenticat
 			group: '2_signInRequests',
 			command: {
 				id: commandId,
-				title: nls.localize({
-					key: 'signInRequest',
-					comment: [`The placeholder {0} will be replaced with an authentication provider's label. {1} will be replaced with a MCP server name. (1) is to indicate that this menu item contributes to a badge count.`]
-				},
-					"Sign in with {0} to use {1} (1)",
+				title: nls.localize(
+					{
+						key: 'signInRequest',
+						comment: [
+							`The placeholder {0} will be replaced with an authentication provider's label. {1} will be replaced with a MCP server name. (1) is to indicate that this menu item contributes to a badge count.`
+						]
+					},
+					'Sign in with {0} to use {1} (1)',
 					provider.label,
-					mcpServerName)
+					mcpServerName
+				)
 			}
 		});
 
 		const signInCommand = CommandsRegistry.registerCommand({
 			id: commandId,
-			handler: async (accessor) => {
+			handler: async accessor => {
 				const authenticationService = accessor.get(IAuthenticationService);
 				const session = await authenticationService.createSession(providerId, scopes);
 
-				this._authenticationAccessService.updateAllowedMcpServers(providerId, session.account.label, [{ id: mcpServerId, name: mcpServerName, allowed: true }]);
+				this._authenticationAccessService.updateAllowedMcpServers(providerId, session.account.label, [
+					{ id: mcpServerId, name: mcpServerName, allowed: true }
+				]);
 				this._updateAccountAndSessionPreferences(providerId, mcpServerId, session);
 			}
 		});
-
 
 		if (providerRequests) {
 			const existingRequest = providerRequests[scopesList] || { disposables: [], requestingMcpServerIds: [] };

@@ -32,7 +32,6 @@ import { ACTION_START, ACTION_ASK_IN_CHAT } from '../common/inlineChat.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 
 class QuickFixActionViewItem extends MenuEntryActionViewItem {
-
 	readonly #lightBulbStore = this._store.add(new MutableDisposable<DisposableStore>());
 	#currentTitle: string | undefined;
 	readonly #editor: ICodeEditor;
@@ -48,7 +47,7 @@ class QuickFixActionViewItem extends MenuEntryActionViewItem {
 		@IAccessibilityService accessibilityService: IAccessibilityService,
 		@ICommandService commandService: ICommandService
 	) {
-		const wrappedAction = new class extends MenuItemAction {
+		const wrappedAction = new (class extends MenuItemAction {
 			constructor() {
 				super(action.item, action.alt?.item, {}, action.hideActions, action.menuKeybinding, contextKeyService, commandService);
 			}
@@ -64,9 +63,18 @@ class QuickFixActionViewItem extends MenuEntryActionViewItem {
 					await controller.showCodeActions(info.trigger, info.actions, { x: left, y: bottom });
 				}
 			}
-		};
+		})();
 
-		super(wrappedAction, { draggable: false }, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService);
+		super(
+			wrappedAction,
+			{ draggable: false },
+			keybindingService,
+			notificationService,
+			contextKeyService,
+			themeService,
+			contextMenuService,
+			accessibilityService
+		);
 
 		this.#editor = editor;
 		wrappedAction.elementGetter = () => this.element;
@@ -90,25 +98,26 @@ class QuickFixActionViewItem extends MenuEntryActionViewItem {
 		const store = new DisposableStore();
 		this.#lightBulbStore.value = store;
 
-		store.add(autorun(reader => {
-			const info = controller.lightBulbState.read(reader);
-			if (this.label) {
-				// Update icon
-				const icon = info?.icon ?? Codicon.lightBulb;
-				const iconClasses = ThemeIcon.asClassNameArray(icon);
-				this.label.className = '';
-				this.label.classList.add('codicon', 'action-label', ...iconClasses);
-			}
+		store.add(
+			autorun(reader => {
+				const info = controller.lightBulbState.read(reader);
+				if (this.label) {
+					// Update icon
+					const icon = info?.icon ?? Codicon.lightBulb;
+					const iconClasses = ThemeIcon.asClassNameArray(icon);
+					this.label.className = '';
+					this.label.classList.add('codicon', 'action-label', ...iconClasses);
+				}
 
-			// Update tooltip
-			this.#currentTitle = info?.title;
-			this.updateTooltip();
-		}));
+				// Update tooltip
+				this.#currentTitle = info?.title;
+				this.updateTooltip();
+			})
+		);
 	}
 }
 
 class LabelWithKeybindingActionViewItem extends MenuEntryActionViewItem {
-
 	readonly #kbLabel: string | undefined;
 
 	constructor(
@@ -128,10 +137,7 @@ class LabelWithKeybindingActionViewItem extends MenuEntryActionViewItem {
 
 	protected override updateLabel(): void {
 		if (this.label) {
-			dom.reset(this.label,
-				this.action.label,
-				...(this.#kbLabel ? [dom.$('span.inline-chat-keybinding', undefined, this.#kbLabel)] : [])
-			);
+			dom.reset(this.label, this.action.label, ...(this.#kbLabel ? [dom.$('span.inline-chat-keybinding', undefined, this.#kbLabel)] : []));
 		}
 	}
 }
@@ -141,7 +147,6 @@ class LabelWithKeybindingActionViewItem extends MenuEntryActionViewItem {
  * When clicked, it shows the overlay widget for inline chat.
  */
 export class InlineChatAffordanceWidget extends Disposable implements IContentWidget {
-
 	static #idPool = 0;
 
 	readonly #id = `inline-chat-content-widget-${InlineChatAffordanceWidget.#idPool++}`;
@@ -157,11 +162,7 @@ export class InlineChatAffordanceWidget extends Disposable implements IContentWi
 
 	readonly #editor: ICodeEditor;
 
-	constructor(
-		editor: ICodeEditor,
-		selection: IObservable<Selection | undefined>,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(editor: ICodeEditor, selection: IObservable<Selection | undefined>, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this.#editor = editor;
@@ -170,51 +171,61 @@ export class InlineChatAffordanceWidget extends Disposable implements IContentWi
 		this.#domNode = dom.$('.inline-chat-content-widget');
 
 		// Create toolbar with the inline chat start action
-		const toolbar = this._store.add(instantiationService.createInstance(MenuWorkbenchToolBar, this.#domNode, MenuId.InlineChatEditorAffordance, {
-			telemetrySource: 'inlineChatEditorAffordance',
-			hiddenItemStrategy: HiddenItemStrategy.Ignore,
-			menuOptions: { renderShortTitle: true },
-			toolbarOptions: { primaryGroup: () => true, useSeparatorsInPrimaryActions: true },
-			actionViewItemProvider: (action: IAction) => {
-				if (action instanceof MenuItemAction && action.id === quickFixCommandId) {
-					return instantiationService.createInstance(QuickFixActionViewItem, action, this.#editor);
+		const toolbar = this._store.add(
+			instantiationService.createInstance(MenuWorkbenchToolBar, this.#domNode, MenuId.InlineChatEditorAffordance, {
+				telemetrySource: 'inlineChatEditorAffordance',
+				hiddenItemStrategy: HiddenItemStrategy.Ignore,
+				menuOptions: { renderShortTitle: true },
+				toolbarOptions: { primaryGroup: () => true, useSeparatorsInPrimaryActions: true },
+				actionViewItemProvider: (action: IAction) => {
+					if (action instanceof MenuItemAction && action.id === quickFixCommandId) {
+						return instantiationService.createInstance(QuickFixActionViewItem, action, this.#editor);
+					}
+					if (
+						action instanceof MenuItemAction &&
+						(action.id === ACTION_START || action.id === ACTION_ASK_IN_CHAT || action.id === 'inlineChat.fixDiagnostics')
+					) {
+						return instantiationService.createInstance(LabelWithKeybindingActionViewItem, action);
+					}
+					return undefined;
 				}
-				if (action instanceof MenuItemAction && (action.id === ACTION_START || action.id === ACTION_ASK_IN_CHAT || action.id === 'inlineChat.fixDiagnostics')) {
-					return instantiationService.createInstance(LabelWithKeybindingActionViewItem, action);
+			})
+		);
+		this._store.add(
+			toolbar.actionRunner.onDidRun(e => {
+				this.#onDidRunAction.fire(e.action.id);
+				this.#hide();
+			})
+		);
+
+		this._store.add(
+			autorun(r => {
+				const sel = selection.read(r);
+				if (sel) {
+					this.#show(sel);
+				} else {
+					this.#hide();
 				}
-				return undefined;
-			}
-		}));
-		this._store.add(toolbar.actionRunner.onDidRun((e) => {
-			this.#onDidRunAction.fire(e.action.id);
-			this.#hide();
-		}));
+			})
+		);
 
-		this._store.add(autorun(r => {
-			const sel = selection.read(r);
-			if (sel) {
-				this.#show(sel);
-			} else {
-				this.#hide();
-			}
-		}));
-
-		this._store.add(this.#editor.onDidScrollChange(() => {
-			const sel = selection.get();
-			if (!sel) {
-				return;
-			}
-			const isInViewport = this.#isPositionInViewport();
-			if (isInViewport && !this.#isVisible) {
-				this.#show(sel);
-			} else if (!isInViewport && this.#isVisible) {
-				this.#hide();
-			}
-		}));
+		this._store.add(
+			this.#editor.onDidScrollChange(() => {
+				const sel = selection.get();
+				if (!sel) {
+					return;
+				}
+				const isInViewport = this.#isPositionInViewport();
+				if (isInViewport && !this.#isVisible) {
+					this.#show(sel);
+				} else if (!isInViewport && this.#isVisible) {
+					this.#hide();
+				}
+			})
+		);
 	}
 
 	#show(selection: Selection): void {
-
 		if (selection.isEmpty()) {
 			this.#showAtLineStart(selection.getPosition().lineNumber);
 		} else {
@@ -233,13 +244,11 @@ export class InlineChatAffordanceWidget extends Disposable implements IContentWi
 		const cursorPosition = selection.getPosition();
 		const direction = selection.getDirection();
 
-		const preference = direction === SelectionDirection.RTL
-			? ContentWidgetPositionPreference.ABOVE
-			: ContentWidgetPositionPreference.BELOW;
+		const preference = direction === SelectionDirection.RTL ? ContentWidgetPositionPreference.ABOVE : ContentWidgetPositionPreference.BELOW;
 
 		this.#position = {
 			position: cursorPosition,
-			preference: [preference],
+			preference: [preference]
 		};
 	}
 
@@ -275,7 +284,7 @@ export class InlineChatAffordanceWidget extends Disposable implements IContentWi
 
 		this.#position = {
 			position: { lineNumber: effectiveLineNumber, column: effectiveColumnNumber },
-			preference: [ContentWidgetPositionPreference.EXACT],
+			preference: [ContentWidgetPositionPreference.EXACT]
 		};
 	}
 
@@ -287,8 +296,8 @@ export class InlineChatAffordanceWidget extends Disposable implements IContentWi
 
 		// Check vertical visibility
 		const visibleRanges = this.#editor.getVisibleRanges();
-		const isLineVisible = visibleRanges.some(range =>
-			widgetPosition.lineNumber >= range.startLineNumber && widgetPosition.lineNumber <= range.endLineNumber
+		const isLineVisible = visibleRanges.some(
+			range => widgetPosition.lineNumber >= range.startLineNumber && widgetPosition.lineNumber <= range.endLineNumber
 		);
 		if (!isLineVisible) {
 			return false;

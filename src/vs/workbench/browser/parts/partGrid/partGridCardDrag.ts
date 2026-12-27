@@ -80,7 +80,6 @@ export interface IPartGridCardDragHost {
  * goes (see {@link CardDragSession}). Escape cancels.
  */
 export class PartGridCardDrag extends Disposable {
-
 	private readonly session = this._register(new MutableDisposable<CardDragSession>());
 
 	constructor(private readonly host: IPartGridCardDragHost) {
@@ -123,9 +122,7 @@ export class PartGridCardDrag extends Disposable {
 	}
 }
 
-type Resolved =
-	{ readonly kind: 'keep' } |
-	{ readonly kind: 'drop'; readonly key: string; readonly drop: PartGridCardDrop };
+type Resolved = { readonly kind: 'keep' } | { readonly kind: 'drop'; readonly key: string; readonly drop: PartGridCardDrop };
 
 const NONE = 'none';
 
@@ -149,7 +146,6 @@ function keyOf(drop: PartGridCardDrop): string {
  * slot, and the drop moves the part at once.
  */
 class CardDragSession extends Disposable {
-
 	private readonly targetWindow: Window;
 	private readonly startX: number;
 	private readonly startY: number;
@@ -200,7 +196,7 @@ class CardDragSession extends Disposable {
 
 		// From the press, a layer over the window takes the pointer: the first move can otherwise go into what draws over
 		// the window, such as a webview beside the card, which takes the pointer from the window before its capture applies
-		const cursor = this.cursor = append(host.container, $('.part-grid-drag-cursor.part-grid-drag-pending'));
+		const cursor = (this.cursor = append(host.container, $('.part-grid-drag-cursor.part-grid-drag-pending')));
 		this._register(toDisposable(() => cursor.remove()));
 
 		this._register(addDisposableListener(this.targetWindow, EventType.POINTER_MOVE, e => this.onPointerMove(e), true));
@@ -208,21 +204,34 @@ class CardDragSession extends Disposable {
 		this._register(addDisposableListener(this.targetWindow, 'pointercancel', () => this.cancel(), true));
 		if (target) {
 			// Losing the pointer before it lifted, such as to another window, is a press that ends there
-			this._register(addDisposableListener(target, 'lostpointercapture', () => this.isDragging ? this.cancel() : this.phase === 'pending' ? this.onDidEnd() : undefined));
+			this._register(
+				addDisposableListener(target, 'lostpointercapture', () =>
+					this.isDragging ? this.cancel() : this.phase === 'pending' ? this.onDidEnd() : undefined
+				)
+			);
 		}
-		this._register(addDisposableListener(this.targetWindow, EventType.KEY_DOWN, e => {
-			if (this.phase !== 'settling' && new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
-				EventHelper.stop(e, true);
-				this.cancel();
-			}
-		}, true));
+		this._register(
+			addDisposableListener(
+				this.targetWindow,
+				EventType.KEY_DOWN,
+				e => {
+					if (this.phase !== 'settling' && new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
+						EventHelper.stop(e, true);
+						this.cancel();
+					}
+				},
+				true
+			)
+		);
 		// The window losing focus, such as to another window, cancels the drag: the pointer goes on elsewhere
-		this._register(addDisposableListener(this.targetWindow, EventType.BLUR, () => this.isDragging ? this.cancel() : undefined));
+		this._register(addDisposableListener(this.targetWindow, EventType.BLUR, () => (this.isDragging ? this.cancel() : undefined)));
 		// Disposed, such as with its grid, a drop that still settles is dropped: nothing moves into a grid that goes
-		this._register(toDisposable(() => {
-			this.pendingDrop = undefined;
-			this.cleanUp();
-		}));
+		this._register(
+			toDisposable(() => {
+				this.pendingDrop = undefined;
+				this.cleanUp();
+			})
+		);
 	}
 
 	get isDragging(): boolean {
@@ -276,7 +285,8 @@ class CardDragSession extends Disposable {
 		this.retarget(e.clientX, e.clientY);
 
 		const bounds = this.reflow!.containerRect;
-		const inside = e.clientX >= bounds.left && e.clientX <= bounds.left + bounds.width && e.clientY >= bounds.top && e.clientY <= bounds.top + bounds.height;
+		const inside =
+			e.clientX >= bounds.left && e.clientX <= bounds.left + bounds.width && e.clientY >= bounds.top && e.clientY <= bounds.top + bounds.height;
 		const drop = this.current.drop;
 		if (!drop || !inside) {
 			this.cancel();
@@ -291,8 +301,8 @@ class CardDragSession extends Disposable {
 	private lift(): void {
 		this.phase = 'dragging';
 		const motion = this.host.isMotionEnabled();
-		const reflow = this.reflow = new PartGridReflow(this.host.container, this.host.getVisibleCells(), motion, this.draggedCell.id);
-		const dragged = this.dragged = reflow.states.get(this.draggedCell.id);
+		const reflow = (this.reflow = new PartGridReflow(this.host.container, this.host.getVisibleCells(), motion, this.draggedCell.id));
+		const dragged = (this.dragged = reflow.states.get(this.draggedCell.id));
 		if (motion && dragged) {
 			const start = dragged.start;
 			this.centerOffset = { x: (start.left + start.width / 2 - this.startX) * LIFT_SCALE, y: (start.top + start.height / 2 - this.startY) * LIFT_SCALE };
@@ -303,7 +313,12 @@ class CardDragSession extends Disposable {
 		const cursor = this.cursor;
 		cursor.classList.remove('part-grid-drag-pending');
 		container.classList.add('part-grid-card-dragging');
-		this.visuals.add(toDisposable(() => { cursor.remove(); container.classList.remove('part-grid-card-dragging'); }));
+		this.visuals.add(
+			toDisposable(() => {
+				cursor.remove();
+				container.classList.remove('part-grid-card-dragging');
+			})
+		);
 
 		if (!motion || !dragged) {
 			this.indicator = append(this.host.container, $('.part-grid-drop-indicator.part'));
@@ -320,11 +335,13 @@ class CardDragSession extends Disposable {
 		element.classList.add('part-grid-lifted');
 
 		// The card lifts in the next frame, from where it is
-		this.visuals.add(scheduleAtNextAnimationFrame(this.targetWindow, () => {
-			if (this.phase === 'dragging') {
-				this.getLifted().style.scale = `${LIFT_SCALE}`;
-			}
-		}));
+		this.visuals.add(
+			scheduleAtNextAnimationFrame(this.targetWindow, () => {
+				if (this.phase === 'dragging') {
+					this.getLifted().style.scale = `${LIFT_SCALE}`;
+				}
+			})
+		);
 	}
 
 	/**
@@ -380,7 +397,9 @@ class CardDragSession extends Disposable {
 		// An edge of the window, where the pointer pushes the card; over itself, only once it first left where it started, as it lifts there
 		const atPointer = getPartGridDropAt(x, y, reflow.containerRect, rects);
 		if (atPointer && hasKey(atPointer, { location: true }) && hasKey(atPointer.location, { edge: true })) {
-			return this.isOverSlot(x, y) && !this.leftStart ? { kind: 'keep' } : { kind: 'drop', key: keyOf({ location: atPointer.location }), drop: { location: atPointer.location } };
+			return this.isOverSlot(x, y) && !this.leftStart
+				? { kind: 'keep' }
+				: { kind: 'drop', key: keyOf({ location: atPointer.location }), drop: { location: atPointer.location } };
 		}
 
 		// Beside or into a part: where the center of the card is
@@ -429,7 +448,12 @@ class CardDragSession extends Disposable {
 			return;
 		}
 
-		if (isNearZone(reflow.containerRect, x, y, (nx, ny) => { const near = this.resolve(nx, ny); return near.kind === 'drop' && near.key === this.current.key; })) {
+		if (
+			isNearZone(reflow.containerRect, x, y, (nx, ny) => {
+				const near = this.resolve(nx, ny);
+				return near.kind === 'drop' && near.key === this.current.key;
+			})
+		) {
 			return;
 		}
 
@@ -607,5 +631,10 @@ class CardDragSession extends Disposable {
 export function isNearZone(bounds: IPartGridRect, x: number, y: number, inZone: (x: number, y: number) => boolean): boolean {
 	const clamp = (value: number, min: number, size: number) => Math.min(Math.max(value, min), min + size);
 	const h = PART_GRID_DROP_HYSTERESIS;
-	return [[h, 0], [-h, 0], [0, h], [0, -h]].some(([dx, dy]) => inZone(clamp(x + dx, bounds.left, bounds.width), clamp(y + dy, bounds.top, bounds.height)));
+	return [
+		[h, 0],
+		[-h, 0],
+		[0, h],
+		[0, -h]
+	].some(([dx, dy]) => inZone(clamp(x + dx, bounds.left, bounds.width), clamp(y + dy, bounds.top, bounds.height)));
 }

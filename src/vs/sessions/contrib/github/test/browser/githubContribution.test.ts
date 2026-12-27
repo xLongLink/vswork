@@ -20,10 +20,30 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
 import '../../../../../workbench/contrib/chat/browser/agentSessionsConfiguration.js';
-import { AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING, AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING, GitHubPullRequestPollingContribution } from '../../browser/github.contribution.js';
-import { AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY, AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_TAG } from '../../../../../workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
+import {
+	AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING,
+	AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING,
+	GitHubPullRequestPollingContribution
+} from '../../browser/github.contribution.js';
+import {
+	AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY,
+	AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_TAG
+} from '../../../../../workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
 import { IGitHubService, IGitHubSessionPullRequestObservables } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { ChatInteractivity, IChat, IGitHubInfo, ISession, ISessionArtifact, ISessionCapabilities, ISessionChangeset, IChatCheckpoints, ISessionFileChange, ISessionWorkspace, SessionArtifactKind, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	IChat,
+	IGitHubInfo,
+	ISession,
+	ISessionArtifact,
+	ISessionCapabilities,
+	ISessionChangeset,
+	IChatCheckpoints,
+	ISessionFileChange,
+	ISessionWorkspace,
+	SessionArtifactKind,
+	SessionStatus
+} from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { ISessionHost, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
@@ -32,7 +52,6 @@ import { IChangesViewService } from '../../../../../workbench/contrib/sessions/c
 import { IChangesRepository } from '../../../../../workbench/contrib/sessions/common/changesRepositories.js';
 
 suite('GitHubPullRequestPollingContribution', () => {
-
 	// Capture registrations before configuration registry tests clear the global registry.
 	const automaticCleanupSettings = Object.entries(Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties())
 		.filter(([, property]) => property.tags?.includes(AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_TAG))
@@ -62,10 +81,13 @@ suite('GitHubPullRequestPollingContribution', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('tags only the two automatic cleanup settings for the settings query', () => {
-		assert.deepStrictEqual({ query: AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY, settings: automaticCleanupSettings }, {
-			query: '@tag:agentSessionCleanup',
-			settings: [AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING, AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING],
-		});
+		assert.deepStrictEqual(
+			{ query: AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY, settings: automaticCleanupSettings },
+			{
+				query: '@tag:agentSessionCleanup',
+				settings: [AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING, AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING]
+			}
+		);
 	});
 
 	test('starts polling existing and added pull request sessions', () => {
@@ -78,7 +100,7 @@ suite('GitHubPullRequestPollingContribution', () => {
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
 			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
-			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 		assert.strictEqual(existingSession.isArchived.get(), false);
 	});
@@ -87,15 +109,18 @@ suite('GitHubPullRequestPollingContribution', () => {
 		test(`polls only references on ${enterpriseHost ?? 'github.com'}`, () => {
 			gitHubService.enterpriseHost = enterpriseHost;
 			sessionsManagementService.addSession('session', {
-				owner: 'owner', repo: 'repo',
+				owner: 'owner',
+				repo: 'repo',
 				pullRequests: ['github.com', 'ghe.example.com'].map((host, index) => ({
-					owner: 'owner', repo: 'repo', number: index + 1,
-					uri: URI.parse(`https://${host}/owner/repo/pull/${index + 1}`),
-				})),
+					owner: 'owner',
+					repo: 'repo',
+					number: index + 1,
+					uri: URI.parse(`https://${host}/owner/repo/pull/${index + 1}`)
+				}))
 			});
 			store.add(createContribution());
 			assert.deepStrictEqual(gitHubService.snapshot(), {
-				[`owner/repo/${enterpriseHost ? 2 : 1}`]: { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+				[`owner/repo/${enterpriseHost ? 2 : 1}`]: { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 			});
 		});
 	}
@@ -108,15 +133,15 @@ suite('GitHubPullRequestPollingContribution', () => {
 				owner: 'owner',
 				repo: 'repo',
 				number,
-				uri: URI.parse(`https://github.com/owner/repo/pull/${number}`),
-			})),
+				uri: URI.parse(`https://github.com/owner/repo/pull/${number}`)
+			}))
 		});
 
 		store.add(createContribution());
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
 			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
-			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 		assert.strictEqual(session.isArchived.get(), false);
 	});
@@ -131,7 +156,7 @@ suite('GitHubPullRequestPollingContribution', () => {
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
 			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
-			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 	});
 
@@ -143,8 +168,12 @@ suite('GitHubPullRequestPollingContribution', () => {
 			}
 			store.add(createContribution());
 			const entry: ISessionArtifact = {
-				id: 'pr', kind: SessionArtifactKind.PullRequest, label: 'PR', isArtifact: true, isGitHub: true,
-				link: URI.parse('https://github.com/owner/repo/pull/1'),
+				id: 'pr',
+				kind: SessionArtifactKind.PullRequest,
+				label: 'PR',
+				isArtifact: true,
+				isGitHub: true,
+				link: URI.parse('https://github.com/owner/repo/pull/1')
 			};
 			const foreign: ISessionArtifact = { ...entry, id: 'foreign', link: URI.parse('https://github.com/other/project/pull/2') };
 			session.artifacts.set([entry, { ...entry, id: 'reference', isArtifact: false }, foreign], undefined);
@@ -155,24 +184,27 @@ suite('GitHubPullRequestPollingContribution', () => {
 			const removed = gitHubService.snapshot();
 			session.isArchived.set(true, undefined);
 
-			assert.deepStrictEqual({ recorded, duplicateRemoved, removed, archived: gitHubService.snapshot() }, {
-				recorded: {
-					'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
-					'other/project/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
-				},
-				duplicateRemoved: {
-					'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
-					'other/project/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
-				},
-				removed: {
-					'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
-					'other/project/2': { startPollingCalls: 2, stopPollingCalls: 1, disposeCalls: 0 },
-				},
-				archived: {
-					'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
-					'other/project/2': { startPollingCalls: 2, stopPollingCalls: 2, disposeCalls: 0 },
-				},
-			});
+			assert.deepStrictEqual(
+				{ recorded, duplicateRemoved, removed, archived: gitHubService.snapshot() },
+				{
+					recorded: {
+						'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+						'other/project/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
+					},
+					duplicateRemoved: {
+						'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+						'other/project/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
+					},
+					removed: {
+						'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
+						'other/project/2': { startPollingCalls: 2, stopPollingCalls: 1, disposeCalls: 0 }
+					},
+					archived: {
+						'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
+						'other/project/2': { startPollingCalls: 2, stopPollingCalls: 2, disposeCalls: 0 }
+					}
+				}
+			);
 		});
 	}
 
@@ -180,21 +212,25 @@ suite('GitHubPullRequestPollingContribution', () => {
 		const session = sessionsManagementService.addSession('recorded', undefined);
 		session.workspace.set(undefined, undefined);
 		const entry: ISessionArtifact = {
-			id: 'pr', kind: SessionArtifactKind.PullRequest, label: 'PR', isArtifact: true, isGitHub: true,
-			link: URI.parse('https://github.com/owner/repo/pull/1'),
+			id: 'pr',
+			kind: SessionArtifactKind.PullRequest,
+			label: 'PR',
+			isArtifact: true,
+			isGitHub: true,
+			link: URI.parse('https://github.com/owner/repo/pull/1')
 		};
 		session.artifacts.set([entry], undefined);
 		store.add(createContribution());
 		const replacement: ISession = {
 			...session,
-			artifacts: observableValue('replacementArtifacts', [{ ...entry, link: URI.parse('https://github.com/owner/repo/pull/2') }]),
+			artifacts: observableValue('replacementArtifacts', [{ ...entry, link: URI.parse('https://github.com/owner/repo/pull/2') }])
 		};
 		sessionsManagementService.fireSessionsChanged({ changed: [replacement] });
 		sessionsManagementService.fireSessionsChanged({ removed: [session] });
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
 			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
-			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/2': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 	});
 
@@ -206,14 +242,14 @@ suite('GitHubPullRequestPollingContribution', () => {
 		sessionsManagementService.fireSessionsChanged({ changed: [session] });
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 }
 		});
 
 		sessionsManagementService.setArchived(session, false);
 		sessionsManagementService.fireSessionsChanged({ changed: [session] });
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 2, stopPollingCalls: 1, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 2, stopPollingCalls: 1, disposeCalls: 0 }
 		});
 	});
 
@@ -227,7 +263,7 @@ suite('GitHubPullRequestPollingContribution', () => {
 		sessionsManagementService.fireSessionsChanged({ changed: [session] });
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 	});
 
@@ -238,7 +274,7 @@ suite('GitHubPullRequestPollingContribution', () => {
 		contribution.dispose();
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 }
 		});
 		assert.strictEqual(session.isArchived.get(), false);
 	});
@@ -254,7 +290,7 @@ suite('GitHubPullRequestPollingContribution', () => {
 
 		assert.deepStrictEqual(gitHubService.statusModelSnapshot(), {
 			ci: { 'owner/repo/1/sha1': { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 1 } },
-			reviewThreads: { 'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 1 } },
+			reviewThreads: { 'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 1 } }
 		});
 	});
 
@@ -278,15 +314,18 @@ suite('GitHubPullRequestPollingContribution', () => {
 		shownByHosts.set([other], undefined);
 		steps.noLongerShown = snapshot();
 
-		assert.deepStrictEqual({ steps, reviewThreads: gitHubService.statusModelSnapshot().reviewThreads }, {
-			steps: {
-				notShown: { startPollingCalls: 0, stopPollingCalls: 0, refreshCalls: 1 },
-				shownByTwoHosts: { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 2 },
-				shownByOneHost: { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 2 },
-				noLongerShown: { startPollingCalls: 1, stopPollingCalls: 1, refreshCalls: 2 },
-			},
-			reviewThreads: {},
-		});
+		assert.deepStrictEqual(
+			{ steps, reviewThreads: gitHubService.statusModelSnapshot().reviewThreads },
+			{
+				steps: {
+					notShown: { startPollingCalls: 0, stopPollingCalls: 0, refreshCalls: 1 },
+					shownByTwoHosts: { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 2 },
+					shownByOneHost: { startPollingCalls: 1, stopPollingCalls: 0, refreshCalls: 2 },
+					noLongerShown: { startPollingCalls: 1, stopPollingCalls: 1, refreshCalls: 2 }
+				},
+				reviewThreads: {}
+			}
+		);
 	});
 
 	test('starts polling once an asynchronously resolved PR number appears', () => {
@@ -302,7 +341,7 @@ suite('GitHubPullRequestPollingContribution', () => {
 		sessionsManagementService.setGitHubInfo(session, makeGitHubInfo(1));
 
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 	});
 
@@ -313,24 +352,24 @@ suite('GitHubPullRequestPollingContribution', () => {
 		// Open PR → polling.
 		gitHubService.setPullRequestDetails('owner', 'repo', 1, { state: GitHubPullRequestState.Open, isDraft: false, headSha: 'sha1' });
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 0, disposeCalls: 0 }
 		});
 
 		// Merges while no host shows it → the repeating poll loop stops (the
 		// single initial fetch already produced the merged icon).
 		gitHubService.setPullRequestDetails('owner', 'repo', 1, { state: GitHubPullRequestState.Merged, isDraft: false, headSha: 'sha1' });
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 1, stopPollingCalls: 1, disposeCalls: 0 }
 		});
 
 		// A chat window shows it → polling resumes even though it is merged.
 		shownByHosts.set([session], undefined);
 		assert.deepStrictEqual(gitHubService.snapshot(), {
-			'owner/repo/1': { startPollingCalls: 2, stopPollingCalls: 1, disposeCalls: 0 },
+			'owner/repo/1': { startPollingCalls: 2, stopPollingCalls: 1, disposeCalls: 0 }
 		});
 	});
 
-	test('keeps the pull request of the repository the main window\'s Changes show current while the main window shows a session that is not archived', () => {
+	test(`keeps the pull request of the repository the main window's Changes show current while the main window shows a session that is not archived`, () => {
 		const session = sessionsManagementService.addSession('session', makeGitHubInfo(1));
 		store.add(createContribution());
 		const events = () => gitHubService.selectionEvents.slice(1);
@@ -345,15 +384,18 @@ suite('GitHubPullRequestPollingContribution', () => {
 		mainWindowSession.set(undefined, undefined);
 		steps.noLongerShown = events();
 
-		assert.deepStrictEqual({ selection: gitHubService.selectionEvents[0], steps }, {
-			selection: 'pull request of the selection',
-			steps: {
-				noSession: [],
-				shown: ['kept current'],
-				archived: ['kept current', 'no longer kept current'],
-				noLongerShown: ['kept current', 'no longer kept current', 'kept current', 'no longer kept current'],
-			},
-		});
+		assert.deepStrictEqual(
+			{ selection: gitHubService.selectionEvents[0], steps },
+			{
+				selection: 'pull request of the selection',
+				steps: {
+					noSession: [],
+					shown: ['kept current'],
+					archived: ['kept current', 'no longer kept current'],
+					noLongerShown: ['kept current', 'no longer kept current', 'kept current', 'no longer kept current']
+				}
+			}
+		);
 	});
 
 	function createContribution(): GitHubPullRequestPollingContribution {
@@ -362,16 +404,15 @@ suite('GitHubPullRequestPollingContribution', () => {
 			sessionsManagementService,
 			upcastPartial<ISessionHostService>({
 				isShown: (resource, reader) => shownByHosts.read(reader).some(session => isEqual(session.resource, resource)),
-				getHostOfWindow: () => upcastPartial<ISessionHost>({ session: mainWindowSession }),
+				getHostOfWindow: () => upcastPartial<ISessionHost>({ session: mainWindowSession })
 			}),
 			logService,
-			upcastPartial<IChangesViewService>({ activeSessionRepositoryObs: selectedRepository }),
+			upcastPartial<IChangesViewService>({ activeSessionRepositoryObs: selectedRepository })
 		);
 	}
 });
 
 class TestSessionsManagementService extends mock<ISessionsManagementService>() {
-
 	private readonly _onDidChangeSessions: Emitter<ISessionsChangeEvent>;
 	private readonly _sessions = new Map<string, ISession>();
 
@@ -413,13 +454,12 @@ class TestSessionsManagementService extends mock<ISessionsManagementService>() {
 		this._onDidChangeSessions.fire({
 			added: event?.added ?? [],
 			removed: event?.removed ?? [],
-			changed: event?.changed ?? [],
+			changed: event?.changed ?? []
 		});
 	}
 }
 
 class TestSession implements ISession {
-
 	readonly sessionId: string;
 	readonly resource: URI;
 	readonly providerId = 'test';
@@ -461,15 +501,17 @@ class TestSession implements ISession {
 			uri: workspaceUri,
 			label: id,
 			icon: Codicon.folder,
-			folders: [{
-				root: workspaceUri,
-				workingDirectory: workspaceUri,
-				name: id,
-				description: undefined,
-				gitRepository: { uri: workspaceUri, workTreeUri: undefined, baseBranchName: undefined, gitHubInfo: gitHubInfoObs },
-			}],
+			folders: [
+				{
+					root: workspaceUri,
+					workingDirectory: workspaceUri,
+					name: id,
+					description: undefined,
+					gitRepository: { uri: workspaceUri, workTreeUri: undefined, baseBranchName: undefined, gitHubInfo: gitHubInfoObs }
+				}
+			],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		});
 		this.modelId = observableValue<string | undefined>(`test.modelId.${id}`, undefined);
 		this.mode = observableValue<{ readonly id: string; readonly kind: string } | undefined>(`test.mode.${id}`, undefined);
@@ -498,7 +540,7 @@ class TestSession implements ISession {
 			isRead: this.isRead,
 			interactivity: constObservable(ChatInteractivity.Full),
 			description: this.description,
-			lastTurnEnd: this.lastTurnEnd,
+			lastTurnEnd: this.lastTurnEnd
 		};
 		this.mainChat = constObservable(mainChat);
 		this.chats = observableValue<readonly IChat[]>(`test.chats.${id}`, [mainChat]);
@@ -506,7 +548,6 @@ class TestSession implements ISession {
 }
 
 class TestGitHubService extends mock<IGitHubService>() {
-
 	override enterpriseHost: string | undefined;
 	private readonly _models = new Map<string, TestPullRequestModel>();
 	private readonly _ciModels = new Map<string, TestStatusModel>();
@@ -519,7 +560,10 @@ class TestGitHubService extends mock<IGitHubService>() {
 	readonly selectionEvents: string[] = [];
 	private readonly _selectedPullRequest = upcastPartial<IGitHubSessionPullRequestObservables>({});
 
-	override getSessionPullRequest(_sessionObs: IObservable<ISession | undefined>, repositoryObs?: IObservable<IChangesRepository | undefined>): IGitHubSessionPullRequestObservables {
+	override getSessionPullRequest(
+		_sessionObs: IObservable<ISession | undefined>,
+		repositoryObs?: IObservable<IChangesRepository | undefined>
+	): IGitHubSessionPullRequestObservables {
 		this.selectionEvents.push(repositoryObs ? 'pull request of the selection' : 'pull request of the first folder');
 		return this._selectedPullRequest;
 	}
@@ -559,30 +603,50 @@ class TestGitHubService extends mock<IGitHubService>() {
 		return new ImmortalReference(model as unknown as GitHubPullRequestReviewThreadsModel);
 	}
 
-	setPullRequestDetails(owner: string, repo: string, prNumber: number, details: { readonly state: GitHubPullRequestState; readonly isDraft: boolean; readonly headSha: string }): void {
+	setPullRequestDetails(
+		owner: string,
+		repo: string,
+		prNumber: number,
+		details: { readonly state: GitHubPullRequestState; readonly isDraft: boolean; readonly headSha: string }
+	): void {
 		const model = this._models.get(`${owner}/${repo}/${prNumber}`);
 		model?.setPullRequest(makePullRequest(details));
 	}
 
 	snapshot(): Record<string, { startPollingCalls: number; stopPollingCalls: number; disposeCalls: number }> {
-		const entries = [...this._models.entries()].map(([key, model]) => [key, {
-			startPollingCalls: model.startPollingCalls,
-			stopPollingCalls: model.stopPollingCalls,
-			disposeCalls: model.disposeCalls,
-		}] as const);
+		const entries = [...this._models.entries()].map(
+			([key, model]) =>
+				[
+					key,
+					{
+						startPollingCalls: model.startPollingCalls,
+						stopPollingCalls: model.stopPollingCalls,
+						disposeCalls: model.disposeCalls
+					}
+				] as const
+		);
 		return Object.fromEntries(entries);
 	}
 
-	statusModelSnapshot(): { ci: Record<string, { startPollingCalls: number; stopPollingCalls: number; refreshCalls: number }>; reviewThreads: Record<string, { startPollingCalls: number; stopPollingCalls: number; refreshCalls: number }> } {
-		const toRecord = (models: Map<string, TestStatusModel>) => Object.fromEntries(
-			[...models.entries()].map(([key, model]) => [key, { startPollingCalls: model.startPollingCalls, stopPollingCalls: model.stopPollingCalls, refreshCalls: model.refreshCalls }] as const)
-		);
+	statusModelSnapshot(): {
+		ci: Record<string, { startPollingCalls: number; stopPollingCalls: number; refreshCalls: number }>;
+		reviewThreads: Record<string, { startPollingCalls: number; stopPollingCalls: number; refreshCalls: number }>;
+	} {
+		const toRecord = (models: Map<string, TestStatusModel>) =>
+			Object.fromEntries(
+				[...models.entries()].map(
+					([key, model]) =>
+						[
+							key,
+							{ startPollingCalls: model.startPollingCalls, stopPollingCalls: model.stopPollingCalls, refreshCalls: model.refreshCalls }
+						] as const
+				)
+			);
 		return { ci: toRecord(this._ciModels), reviewThreads: toRecord(this._threadModels) };
 	}
 }
 
 class TestPullRequestModel implements IDisposable {
-
 	startPollingCalls = 0;
 	stopPollingCalls = 0;
 	disposeCalls = 0;
@@ -609,7 +673,6 @@ class TestPullRequestModel implements IDisposable {
 }
 
 class TestStatusModel implements IDisposable {
-
 	startPollingCalls = 0;
 	stopPollingCalls = 0;
 	refreshCalls = 0;
@@ -624,7 +687,7 @@ class TestStatusModel implements IDisposable {
 		return toDisposable(() => this.stopPollingCalls++);
 	}
 
-	dispose(): void { }
+	dispose(): void {}
 }
 
 function makePullRequest(overrides: { readonly state: GitHubPullRequestState; readonly isDraft: boolean; readonly headSha: string }): IGitHubPullRequest {
@@ -643,7 +706,7 @@ function makePullRequest(overrides: { readonly state: GitHubPullRequestState; re
 		updatedAt: '',
 		mergedAt: undefined,
 		mergeable: undefined,
-		mergeableState: '',
+		mergeableState: ''
 	};
 }
 
@@ -653,7 +716,7 @@ function makeGitHubInfo(prNumber: number): IGitHubInfo {
 		repo: 'repo',
 		pullRequest: {
 			number: prNumber,
-			uri: URI.parse(`https://github.com/owner/repo/pull/${prNumber}`),
-		},
+			uri: URI.parse(`https://github.com/owner/repo/pull/${prNumber}`)
+		}
 	};
 }

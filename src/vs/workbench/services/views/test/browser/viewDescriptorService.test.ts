@@ -5,7 +5,15 @@
 
 import * as nls from '../../../../../nls.js';
 import assert from 'assert';
-import { IViewsRegistry, IViewDescriptor, IViewContainersRegistry, Extensions as ViewContainerExtensions, ViewContainerLocation, ViewContainer, ViewContainerLocationToString } from '../../../../common/views.js';
+import {
+	IViewsRegistry,
+	IViewDescriptor,
+	IViewContainersRegistry,
+	Extensions as ViewContainerExtensions,
+	ViewContainerLocation,
+	ViewContainer,
+	ViewContainerLocationToString
+} from '../../../../common/views.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
@@ -22,18 +30,23 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 const ViewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry);
 const ViewContainersRegistry = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry);
 const viewContainerIdPrefix = 'testViewContainer';
-// eslint-disable-next-line local/code-no-any-casts
-const sidebarContainer = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
-// eslint-disable-next-line local/code-no-any-casts
-const panelContainer = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Panel);
+const sidebarContainer = ViewContainersRegistry.registerViewContainer(
+	// eslint-disable-next-line local/code-no-any-casts
+	{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+	ViewContainerLocation.Sidebar
+);
+const panelContainer = ViewContainersRegistry.registerViewContainer(
+	// eslint-disable-next-line local/code-no-any-casts
+	{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+	ViewContainerLocation.Panel
+);
 
 suite('ViewDescriptorService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let instantiationService: TestInstantiationService;
 
 	setup(() => {
-		disposables.add(instantiationService = workbenchInstantiationService(undefined, disposables));
+		disposables.add((instantiationService = workbenchInstantiationService(undefined, disposables)));
 		instantiationService.stub(IContextKeyService, disposables.add(instantiationService.createInstance(ContextKeyService)));
 	});
 
@@ -177,14 +190,38 @@ suite('ViewDescriptorService', () => {
 		const generatedPanel = assertReturnsDefined(testObject.getViewContainerByViewId(viewDescriptors[0].id));
 		const generatedSidebar = assertReturnsDefined(testObject.getViewContainerByViewId(viewDescriptors[2].id));
 
-		assert.strictEqual(testObject.getViewContainerLocation(generatedPanel), ViewContainerLocation.Panel, 'Generated Panel should be in located in the panel');
-		assert.strictEqual(testObject.getViewContainerLocation(generatedSidebar), ViewContainerLocation.Sidebar, 'Generated Sidebar should be in located in the sidebar');
+		assert.strictEqual(
+			testObject.getViewContainerLocation(generatedPanel),
+			ViewContainerLocation.Panel,
+			'Generated Panel should be in located in the panel'
+		);
+		assert.strictEqual(
+			testObject.getViewContainerLocation(generatedSidebar),
+			ViewContainerLocation.Sidebar,
+			'Generated Sidebar should be in located in the sidebar'
+		);
 
-		assert.strictEqual(testObject.getViewContainerLocation(generatedPanel), testObject.getViewLocationById(viewDescriptors[0].id), 'Panel view location and container location should match');
-		assert.strictEqual(testObject.getViewContainerLocation(generatedSidebar), testObject.getViewLocationById(viewDescriptors[2].id), 'Sidebar view location and container location should match');
+		assert.strictEqual(
+			testObject.getViewContainerLocation(generatedPanel),
+			testObject.getViewLocationById(viewDescriptors[0].id),
+			'Panel view location and container location should match'
+		);
+		assert.strictEqual(
+			testObject.getViewContainerLocation(generatedSidebar),
+			testObject.getViewLocationById(viewDescriptors[2].id),
+			'Sidebar view location and container location should match'
+		);
 
-		assert.strictEqual(testObject.getDefaultContainerById(viewDescriptors[2].id), panelContainer, `${viewDescriptors[2].name.value} has wrong default container`);
-		assert.strictEqual(testObject.getDefaultContainerById(viewDescriptors[0].id), sidebarContainer, `${viewDescriptors[0].name.value} has wrong default container`);
+		assert.strictEqual(
+			testObject.getDefaultContainerById(viewDescriptors[2].id),
+			panelContainer,
+			`${viewDescriptors[2].name.value} has wrong default container`
+		);
+		assert.strictEqual(
+			testObject.getDefaultContainerById(viewDescriptors[0].id),
+			sidebarContainer,
+			`${viewDescriptors[0].name.value} has wrong default container`
+		);
 
 		testObject.moveViewToLocation(viewDescriptors[0], ViewContainerLocation.Sidebar);
 		testObject.moveViewToLocation(viewDescriptors[2], ViewContainerLocation.Panel);
@@ -232,17 +269,21 @@ suite('ViewDescriptorService', () => {
 		const locationMoveString = (view: IViewDescriptor, from: ViewContainerLocation, to: ViewContainerLocation) => {
 			return `Moved ${view.id} from ${from === ViewContainerLocation.Sidebar ? 'Sidebar' : 'Panel'} to ${to === ViewContainerLocation.Sidebar ? 'Sidebar' : 'Panel'}\n`;
 		};
-		disposables.add(testObject.onDidChangeContainer(({ views, from, to }) => {
-			views.forEach(view => {
-				actualSequence += containerMoveString(view, from, to);
-			});
-		}));
+		disposables.add(
+			testObject.onDidChangeContainer(({ views, from, to }) => {
+				views.forEach(view => {
+					actualSequence += containerMoveString(view, from, to);
+				});
+			})
+		);
 
-		disposables.add(testObject.onDidChangeLocation(({ views, from, to }) => {
-			views.forEach(view => {
-				actualSequence += locationMoveString(view, from, to);
-			});
-		}));
+		disposables.add(
+			testObject.onDidChangeLocation(({ views, from, to }) => {
+				views.forEach(view => {
+					actualSequence += locationMoveString(view, from, to);
+				});
+			})
+		);
 
 		ViewsRegistry.registerViews(viewDescriptors.slice(0, 2), sidebarContainer);
 		ViewsRegistry.registerViews(viewDescriptors.slice(2), panelContainer);
@@ -319,9 +360,15 @@ suite('ViewDescriptorService', () => {
 		testObject.reset();
 
 		const sidebarViews = testObject.getViewContainerModel(sidebarContainer);
-		assert.deepStrictEqual(sidebarViews.allViewDescriptors.map(v => v.id), ['view1', 'view2']);
+		assert.deepStrictEqual(
+			sidebarViews.allViewDescriptors.map(v => v.id),
+			['view1', 'view2']
+		);
 		const panelViews = testObject.getViewContainerModel(panelContainer);
-		assert.deepStrictEqual(panelViews.allViewDescriptors.map(v => v.id), ['view3']);
+		assert.deepStrictEqual(
+			panelViews.allViewDescriptors.map(v => v.id),
+			['view3']
+		);
 
 		const actual = JSON.parse(instantiationService.get(IStorageService).get('views.customizations', StorageScope.PROFILE)!);
 		assert.deepStrictEqual(actual, { viewContainerLocations: {}, viewLocations: {}, viewContainerBadgeEnablementStates: {} });
@@ -332,8 +379,11 @@ suite('ViewDescriptorService', () => {
 
 	test('initialize with custom locations', async function () {
 		const storageService = instantiationService.get(IStorageService);
-		// eslint-disable-next-line local/code-no-any-casts
-		const viewContainer1 = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const generateViewContainer1 = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.Sidebar)}.${generateUuid()}`;
 		const viewsCustomizations = {
 			viewContainerLocations: {
@@ -379,21 +429,33 @@ suite('ViewDescriptorService', () => {
 		const testObject = aViewDescriptorService();
 
 		const sidebarViews = testObject.getViewContainerModel(sidebarContainer);
-		assert.deepStrictEqual(sidebarViews.allViewDescriptors.map(v => v.id), ['view2', 'view3']);
+		assert.deepStrictEqual(
+			sidebarViews.allViewDescriptors.map(v => v.id),
+			['view2', 'view3']
+		);
 
 		const generatedViewContainerViews = testObject.getViewContainerModel(testObject.getViewContainerById(generateViewContainer1)!);
-		assert.deepStrictEqual(generatedViewContainerViews.allViewDescriptors.map(v => v.id), ['view1']);
+		assert.deepStrictEqual(
+			generatedViewContainerViews.allViewDescriptors.map(v => v.id),
+			['view1']
+		);
 
 		const viewContainer1Views = testObject.getViewContainerModel(viewContainer1);
 		assert.deepStrictEqual(testObject.getViewContainerLocation(viewContainer1), ViewContainerLocation.AuxiliaryBar);
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id), ['view4']);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id),
+			['view4']
+		);
 	});
 
 	test('storage change', async function () {
 		const testObject = aViewDescriptorService();
 
-		// eslint-disable-next-line local/code-no-any-casts
-		const viewContainer1 = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const generateViewContainer1 = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.Sidebar)}.${generateUuid()}`;
 
 		const viewDescriptors: IViewDescriptor[] = [
@@ -438,14 +500,23 @@ suite('ViewDescriptorService', () => {
 		instantiationService.get(IStorageService).store('views.customizations', JSON.stringify(viewsCustomizations), StorageScope.PROFILE, StorageTarget.USER);
 
 		const sidebarViews = testObject.getViewContainerModel(sidebarContainer);
-		assert.deepStrictEqual(sidebarViews.allViewDescriptors.map(v => v.id), ['view2', 'view3']);
+		assert.deepStrictEqual(
+			sidebarViews.allViewDescriptors.map(v => v.id),
+			['view2', 'view3']
+		);
 
 		const generatedViewContainerViews = testObject.getViewContainerModel(testObject.getViewContainerById(generateViewContainer1)!);
-		assert.deepStrictEqual(generatedViewContainerViews.allViewDescriptors.map(v => v.id), ['view1']);
+		assert.deepStrictEqual(
+			generatedViewContainerViews.allViewDescriptors.map(v => v.id),
+			['view1']
+		);
 
 		const viewContainer1Views = testObject.getViewContainerModel(viewContainer1);
 		assert.deepStrictEqual(testObject.getViewContainerLocation(viewContainer1), ViewContainerLocation.AuxiliaryBar);
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id), ['view4']);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id),
+			['view4']
+		);
 	});
 
 	test('orphan views', async function () {
@@ -487,10 +558,16 @@ suite('ViewDescriptorService', () => {
 		const testObject = aViewDescriptorService();
 
 		const sidebarViews = testObject.getViewContainerModel(sidebarContainer);
-		assert.deepStrictEqual(sidebarViews.allViewDescriptors.map(v => v.id), ['view2', 'view3']);
+		assert.deepStrictEqual(
+			sidebarViews.allViewDescriptors.map(v => v.id),
+			['view2', 'view3']
+		);
 
 		testObject.whenExtensionsRegistered();
-		assert.deepStrictEqual(sidebarViews.allViewDescriptors.map(v => v.id), ['view1', 'view2', 'view3']);
+		assert.deepStrictEqual(
+			sidebarViews.allViewDescriptors.map(v => v.id),
+			['view1', 'view2', 'view3']
+		);
 	});
 
 	test('orphan view containers', async function () {
@@ -528,8 +605,11 @@ suite('ViewDescriptorService', () => {
 
 	test('custom locations take precedence when default view container of views change', async function () {
 		const storageService = instantiationService.get(IStorageService);
-		// eslint-disable-next-line local/code-no-any-casts
-		const viewContainer1 = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const generateViewContainer1 = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.Sidebar)}.${generateUuid()}`;
 		const viewsCustomizations = {
 			viewContainerLocations: {
@@ -576,23 +656,38 @@ suite('ViewDescriptorService', () => {
 		ViewsRegistry.moveViews([viewDescriptors[0], viewDescriptors[1]], panelContainer);
 
 		const sidebarViews = testObject.getViewContainerModel(sidebarContainer);
-		assert.deepStrictEqual(sidebarViews.allViewDescriptors.map(v => v.id), ['view3']);
+		assert.deepStrictEqual(
+			sidebarViews.allViewDescriptors.map(v => v.id),
+			['view3']
+		);
 
 		const panelViews = testObject.getViewContainerModel(panelContainer);
-		assert.deepStrictEqual(panelViews.allViewDescriptors.map(v => v.id), ['view2']);
+		assert.deepStrictEqual(
+			panelViews.allViewDescriptors.map(v => v.id),
+			['view2']
+		);
 
 		const generatedViewContainerViews = testObject.getViewContainerModel(testObject.getViewContainerById(generateViewContainer1)!);
-		assert.deepStrictEqual(generatedViewContainerViews.allViewDescriptors.map(v => v.id), ['view1']);
+		assert.deepStrictEqual(
+			generatedViewContainerViews.allViewDescriptors.map(v => v.id),
+			['view1']
+		);
 
 		const viewContainer1Views = testObject.getViewContainerModel(viewContainer1);
 		assert.deepStrictEqual(testObject.getViewContainerLocation(viewContainer1), ViewContainerLocation.AuxiliaryBar);
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id), ['view4']);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id),
+			['view4']
+		);
 	});
 
 	test('view containers with not existing views are not removed from customizations', async function () {
 		const storageService = instantiationService.get(IStorageService);
-		// eslint-disable-next-line local/code-no-any-casts
-		const viewContainer1 = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		const viewContainer1 = ViewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const generateViewContainer1 = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.Sidebar)}.${generateUuid()}`;
 		const viewsCustomizations = {
 			viewContainerLocations: {
@@ -621,7 +716,10 @@ suite('ViewDescriptorService', () => {
 
 		const viewContainer1Views = testObject.getViewContainerModel(viewContainer1);
 		assert.deepStrictEqual(testObject.getViewContainerLocation(viewContainer1), ViewContainerLocation.AuxiliaryBar);
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id), ['view1']);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id),
+			['view1']
+		);
 
 		const actual = JSON.parse(storageService.get('views.customizations', StorageScope.PROFILE)!);
 		assert.deepStrictEqual(actual, viewsCustomizations);
@@ -634,7 +732,7 @@ suite('ViewDescriptorService', () => {
 		const generateViewContainerId = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.AuxiliaryBar)}.${generateUuid()}`;
 		const viewsCustomizations = {
 			viewContainerLocations: {
-				[generateViewContainerId]: ViewContainerLocation.AuxiliaryBar,
+				[generateViewContainerId]: ViewContainerLocation.AuxiliaryBar
 			},
 			viewLocations: {
 				'view1': generateViewContainerId
@@ -642,8 +740,11 @@ suite('ViewDescriptorService', () => {
 		};
 		storageService.store('views.customizations', JSON.stringify(viewsCustomizations), StorageScope.PROFILE, StorageTarget.USER);
 
-		// eslint-disable-next-line local/code-no-any-casts
-		const viewContainer = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		const viewContainer = ViewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const viewDescriptors: IViewDescriptor[] = [
 			{
 				id: 'view1',
@@ -663,20 +764,29 @@ suite('ViewDescriptorService', () => {
 		testObject.whenExtensionsRegistered();
 
 		const viewContainer1Views = testObject.getViewContainerModel(viewContainer);
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id), ['view2']);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id),
+			['view2']
+		);
 
 		const generateViewContainer = testObject.getViewContainerById(generateViewContainerId)!;
 		assert.deepStrictEqual(testObject.getViewContainerLocation(generateViewContainer), ViewContainerLocation.AuxiliaryBar);
 		const generatedViewContainerModel = testObject.getViewContainerModel(generateViewContainer);
-		assert.deepStrictEqual(generatedViewContainerModel.allViewDescriptors.map(v => v.id), ['view1']);
+		assert.deepStrictEqual(
+			generatedViewContainerModel.allViewDescriptors.map(v => v.id),
+			['view1']
+		);
 	});
 
 	test('storage change move views and retain visibility state', async function () {
 		const storageService = instantiationService.get(IStorageService);
 		const testObject = aViewDescriptorService();
 
-		// eslint-disable-next-line local/code-no-any-casts
-		const viewContainer = ViewContainersRegistry.registerViewContainer({ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		const viewContainer = ViewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: `${viewContainerIdPrefix}-${generateUuid()}`, title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const viewDescriptors: IViewDescriptor[] = [
 			{
 				id: 'view1',
@@ -702,7 +812,7 @@ suite('ViewDescriptorService', () => {
 		const generateViewContainerId = `workbench.views.service.${ViewContainerLocationToString(ViewContainerLocation.AuxiliaryBar)}.${generateUuid()}`;
 		const viewsCustomizations = {
 			viewContainerLocations: {
-				[generateViewContainerId]: ViewContainerLocation.AuxiliaryBar,
+				[generateViewContainerId]: ViewContainerLocation.AuxiliaryBar
 			},
 			viewLocations: {
 				'view1': generateViewContainerId
@@ -713,15 +823,29 @@ suite('ViewDescriptorService', () => {
 		const generateViewContainer = testObject.getViewContainerById(generateViewContainerId)!;
 		const generatedViewContainerModel = testObject.getViewContainerModel(generateViewContainer);
 
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id), ['view2']);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id),
+			['view2']
+		);
 		assert.deepStrictEqual(testObject.getViewContainerLocation(generateViewContainer), ViewContainerLocation.AuxiliaryBar);
-		assert.deepStrictEqual(generatedViewContainerModel.allViewDescriptors.map(v => v.id), ['view1']);
+		assert.deepStrictEqual(
+			generatedViewContainerModel.allViewDescriptors.map(v => v.id),
+			['view1']
+		);
 
 		storageService.store('views.customizations', JSON.stringify({}), StorageScope.PROFILE, StorageTarget.USER);
 
-		assert.deepStrictEqual(viewContainer1Views.allViewDescriptors.map(v => v.id).sort((a, b) => compare(a, b)), ['view1', 'view2']);
-		assert.deepStrictEqual(viewContainer1Views.visibleViewDescriptors.map(v => v.id), ['view2']);
-		assert.deepStrictEqual(generatedViewContainerModel.allViewDescriptors.map(v => v.id), []);
+		assert.deepStrictEqual(
+			viewContainer1Views.allViewDescriptors.map(v => v.id).sort((a, b) => compare(a, b)),
+			['view1', 'view2']
+		);
+		assert.deepStrictEqual(
+			viewContainer1Views.visibleViewDescriptors.map(v => v.id),
+			['view2']
+		);
+		assert.deepStrictEqual(
+			generatedViewContainerModel.allViewDescriptors.map(v => v.id),
+			[]
+		);
 	});
-
 });

@@ -23,22 +23,27 @@ suite('ModifiedFilesConfirmationTool', () => {
 	test('prepareToolInvocation parses file data and disables auto confirm', async () => {
 		const tool = new ModifiedFilesConfirmationTool();
 
-		const result = await tool.prepareToolInvocation({
-			parameters: {
-				title: 'Review modified files',
-				message: 'Choose how to continue.',
-				options: ['Copy Changes', 'Move Changes'],
-				modifiedFiles: [{
-					uri: 'file:///workspace/src/file1.ts',
-					originalUri: 'file:///workspace/src/file1.original.ts',
-					insertions: 10,
-					deletions: 3,
-					title: 'File 1'
-				}]
+		const result = await tool.prepareToolInvocation(
+			{
+				parameters: {
+					title: 'Review modified files',
+					message: 'Choose how to continue.',
+					options: ['Copy Changes', 'Move Changes'],
+					modifiedFiles: [
+						{
+							uri: 'file:///workspace/src/file1.ts',
+							originalUri: 'file:///workspace/src/file1.original.ts',
+							insertions: 10,
+							deletions: 3,
+							title: 'File 1'
+						}
+					]
+				},
+				toolCallId: 'call-1',
+				chatSessionResource: URI.parse('vscode-chat://session')
 			},
-			toolCallId: 'call-1',
-			chatSessionResource: URI.parse('vscode-chat://session'),
-		}, CancellationToken.None);
+			CancellationToken.None
+		);
 
 		assert.ok(result);
 		assert.strictEqual(result?.confirmationMessages?.allowAutoConfirm, false);
@@ -46,7 +51,10 @@ suite('ModifiedFilesConfirmationTool', () => {
 
 		assert.deepStrictEqual(result.toolSpecificData.options, ['Copy Changes', 'Move Changes']);
 		assert.strictEqual(URI.revive(result.toolSpecificData.modifiedFiles[0].uri).toString(), 'file:///workspace/src/file1.ts');
-		assert.strictEqual(result.toolSpecificData.modifiedFiles[0].originalUri ? URI.revive(result.toolSpecificData.modifiedFiles[0].originalUri).toString() : undefined, 'file:///workspace/src/file1.original.ts');
+		assert.strictEqual(
+			result.toolSpecificData.modifiedFiles[0].originalUri ? URI.revive(result.toolSpecificData.modifiedFiles[0].originalUri).toString() : undefined,
+			'file:///workspace/src/file1.original.ts'
+		);
 		assert.strictEqual(result.toolSpecificData.modifiedFiles[0].insertions, 10);
 		assert.strictEqual(result.toolSpecificData.modifiedFiles[0].deletions, 3);
 	});
@@ -54,13 +62,18 @@ suite('ModifiedFilesConfirmationTool', () => {
 	test('invoke returns the selected option', async () => {
 		const tool = new ModifiedFilesConfirmationTool();
 
-		const result = await tool.invoke({
-			callId: 'call-1',
-			toolId: 'vscode_get_modified_files_confirmation',
-			parameters: {},
-			selectedCustomButton: 'Move Changes',
-			context: undefined,
-		}, async () => 0, { report: () => undefined }, CancellationToken.None);
+		const result = await tool.invoke(
+			{
+				callId: 'call-1',
+				toolId: 'vscode_get_modified_files_confirmation',
+				parameters: {},
+				selectedCustomButton: 'Move Changes',
+				context: undefined
+			},
+			async () => 0,
+			{ report: () => undefined },
+			CancellationToken.None
+		);
 
 		assert.deepStrictEqual(result.content, [{ kind: 'text', value: 'Move Changes' }]);
 	});

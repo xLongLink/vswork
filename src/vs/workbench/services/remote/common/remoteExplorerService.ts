@@ -79,7 +79,7 @@ const getStartedWalkthrough: IJSONSchema = {
 		id: {
 			description: nls.localize('getStartedWalkthrough.id', 'The ID of a Get Started walkthrough to open.'),
 			type: 'string'
-		},
+		}
 	}
 };
 
@@ -90,23 +90,32 @@ const remoteHelpExtPoint = ExtensionsRegistry.registerExtensionPoint<HelpInforma
 		type: 'object',
 		properties: {
 			'getStarted': {
-				description: nls.localize('RemoteHelpInformationExtPoint.getStarted', "The url, or a command that returns the url, to your project's Getting Started page, or a walkthrough ID contributed by your project's extension"),
-				oneOf: [
-					{ type: 'string' },
-					getStartedWalkthrough
-				]
+				description: nls.localize(
+					'RemoteHelpInformationExtPoint.getStarted',
+					"The url, or a command that returns the url, to your project's Getting Started page, or a walkthrough ID contributed by your project's extension"
+				),
+				oneOf: [{ type: 'string' }, getStartedWalkthrough]
 			},
 			'documentation': {
-				description: nls.localize('RemoteHelpInformationExtPoint.documentation', "The url, or a command that returns the url, to your project's documentation page"),
+				description: nls.localize(
+					'RemoteHelpInformationExtPoint.documentation',
+					"The url, or a command that returns the url, to your project's documentation page"
+				),
 				type: 'string'
 			},
 			'feedback': {
-				description: nls.localize('RemoteHelpInformationExtPoint.feedback', "The url, or a command that returns the url, to your project's feedback reporter"),
+				description: nls.localize(
+					'RemoteHelpInformationExtPoint.feedback',
+					"The url, or a command that returns the url, to your project's feedback reporter"
+				),
 				type: 'string',
-				markdownDeprecationMessage: nls.localize('RemoteHelpInformationExtPoint.feedback.deprecated', "Use {0} instead", '`reportIssue`')
+				markdownDeprecationMessage: nls.localize('RemoteHelpInformationExtPoint.feedback.deprecated', 'Use {0} instead', '`reportIssue`')
 			},
 			'reportIssue': {
-				description: nls.localize('RemoteHelpInformationExtPoint.reportIssue', "The url, or a command that returns the url, to your project's issue reporter"),
+				description: nls.localize(
+					'RemoteHelpInformationExtPoint.reportIssue',
+					"The url, or a command that returns the url, to your project's issue reporter"
+				),
 				type: 'string'
 			},
 			'issues': {
@@ -165,11 +174,11 @@ class RemoteExplorerService implements IRemoteExplorerService {
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@ITunnelService private readonly tunnelService: ITunnelService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		this._tunnelModel = instantiationService.createInstance(TunnelModel);
 
-		remoteHelpExtPoint.setHandler((extensions) => {
+		remoteHelpExtPoint.setHandler(extensions => {
 			this._helpInformation.push(...extensions);
 			this._onDidChangeHelpInformation.fire(extensions);
 		});
@@ -223,17 +232,20 @@ class RemoteExplorerService implements IRemoteExplorerService {
 	}
 
 	getEditableData(tunnelItem: ITunnelItem | undefined, editId: TunnelEditId): IEditableData | undefined {
-		return (this._editable &&
-			((!tunnelItem && (tunnelItem === this._editable.tunnelItem)) ||
-				(tunnelItem && (this._editable.tunnelItem?.remotePort === tunnelItem.remotePort) && (this._editable.tunnelItem.remoteHost === tunnelItem.remoteHost)
-					&& (this._editable.editId === editId)))) ?
-			this._editable.data : undefined;
+		return this._editable &&
+			((!tunnelItem && tunnelItem === this._editable.tunnelItem) ||
+				(tunnelItem &&
+					this._editable.tunnelItem?.remotePort === tunnelItem.remotePort &&
+					this._editable.tunnelItem.remoteHost === tunnelItem.remoteHost &&
+					this._editable.editId === editId))
+			? this._editable.data
+			: undefined;
 	}
 
 	setCandidateFilter(filter: (candidates: CandidatePort[]) => Promise<CandidatePort[]>): IDisposable {
 		if (!filter) {
 			return {
-				dispose: () => { }
+				dispose: () => {}
 			};
 		}
 		this.tunnelModel.setCandidateFilter(filter);

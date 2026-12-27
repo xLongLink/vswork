@@ -19,7 +19,12 @@ import { ISessionWorkspace } from '../../../../../../workbench/services/sessions
 import { registerAction2 } from '../../../../../../platform/actions/common/actions.js';
 import { ISessionsNavigationService } from '../../../browser/sessionsNavigationService.js';
 import { IRecentWorkspace, ISessionsRecentWorkspacesService } from '../../../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
-import { buildFolderQuickPickItems, IFolderQuickPickItem, NEW_SESSION_PICK_FOLDER_COMMAND_ID, NewSessionPickFolderQuickPickAction } from '../../../browser/chat/newSessionFolderQuickPickAction.js';
+import {
+	buildFolderQuickPickItems,
+	IFolderQuickPickItem,
+	NEW_SESSION_PICK_FOLDER_COMMAND_ID,
+	NewSessionPickFolderQuickPickAction
+} from '../../../browser/chat/newSessionFolderQuickPickAction.js';
 
 function isSeparator(item: IFolderQuickPickItem | IQuickPickSeparator): item is IQuickPickSeparator {
 	return (item as IQuickPickSeparator).type === 'separator';
@@ -33,7 +38,7 @@ function createResolvedRecent(uri: URI, providerId = 'local-1', checked = false)
 		icon: Codicon.folder,
 		folders: [{ root: uri, workingDirectory: uri, name, description: undefined }],
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 	return { workspace, providerId, checked, source: 'agents' };
 }
@@ -42,14 +47,13 @@ function createRecentWorkspacesService(recent: IRecentWorkspace[]): ISessionsRec
 	return upcastPartial<ISessionsRecentWorkspacesService>({
 		_serviceBrand: undefined,
 		onDidChangeRecentWorkspaces: Event.None,
-		getRecentWorkspaces: () => recent,
+		getRecentWorkspaces: () => recent
 	});
 }
 
 const labelService = upcastPartial<ILabelService>({ getUriLabel: (uri: URI) => uri.fsPath });
 
 suite('New Session Folder Quick Pick', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	setup(() => {
@@ -65,7 +69,7 @@ suite('New Session Folder Quick Pick', () => {
 			const providerId = source === 'remote' ? 'remote-provider' : 'local-provider';
 			const picked: IFolderQuickPickItem = {
 				label: 'repo-a',
-				...(source === 'browse' ? { browse: true } : { folderUri, providerId }),
+				...(source === 'browse' ? { browse: true } : { folderUri, providerId })
 			};
 			const run = async (activeWindow: IChatWindow | undefined) => {
 				const calls: unknown[] = [];
@@ -74,41 +78,61 @@ suite('New Session Folder Quick Pick', () => {
 				instantiationService.stub(ILabelService, labelService);
 				instantiationService.stub(IFileDialogService, upcastPartial<IFileDialogService>({ showOpenDialog: async () => [folderUri] }));
 				instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({ pick: async () => picked as never }));
-				instantiationService.stub(ISessionsNavigationService, upcastPartial<ISessionsNavigationService>({
-					openNewSessionInFolder: async (folderUri, providerId) => { calls.push({ openNewSessionInFolder: folderUri, providerId }); },
-				}));
-				instantiationService.stub(IChatWindowService, upcastPartial<IChatWindowService>({
-					activeWindow,
-					openNewChat: async (window, options) => { calls.push({ chatWindow: window.windowId, options }); },
-				}));
+				instantiationService.stub(
+					ISessionsNavigationService,
+					upcastPartial<ISessionsNavigationService>({
+						openNewSessionInFolder: async (folderUri, providerId) => {
+							calls.push({ openNewSessionInFolder: folderUri, providerId });
+						}
+					})
+				);
+				instantiationService.stub(
+					IChatWindowService,
+					upcastPartial<IChatWindowService>({
+						activeWindow,
+						openNewChat: async (window, options) => {
+							calls.push({ chatWindow: window.windowId, options });
+						}
+					})
+				);
 				await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(NEW_SESSION_PICK_FOLDER_COMMAND_ID)!.handler(accessor));
 				return calls;
 			};
 
-			assert.deepStrictEqual({
-				chatWindow: await run(upcastPartial<IChatWindow>({ windowId: 7 })),
-				mainWindow: await run(undefined),
-			}, {
-				chatWindow: [{ chatWindow: 7, options: { folder: { uri: folderUri, ...(source === 'browse' ? {} : { providerId }) } } }],
-				mainWindow: [{ openNewSessionInFolder: folderUri, providerId: source === 'browse' ? undefined : providerId }],
-			});
+			assert.deepStrictEqual(
+				{
+					chatWindow: await run(upcastPartial<IChatWindow>({ windowId: 7 })),
+					mainWindow: await run(undefined)
+				},
+				{
+					chatWindow: [{ chatWindow: 7, options: { folder: { uri: folderUri, ...(source === 'browse' ? {} : { providerId }) } } }],
+					mainWindow: [{ openNewSessionInFolder: folderUri, providerId: source === 'browse' ? undefined : providerId }]
+				}
+			);
 		});
 	}
 
-	test('lists the sessions\' own recents followed by VS Code\'s recents, then a Browse entry', () => {
+	test(`lists the sessions' own recents followed by VS Code's recents, then a Browse entry`, () => {
 		const ownRecentUri = URI.file('/repo-a');
 		const vsCodeRecentUri = URI.file('/repo-b');
 
 		const recentWorkspacesService = createRecentWorkspacesService([
 			createResolvedRecent(ownRecentUri, 'provider-a'),
-			createResolvedRecent(vsCodeRecentUri, 'provider-b'),
+			createResolvedRecent(vsCodeRecentUri, 'provider-b')
 		]);
 
 		const items = buildFolderQuickPickItems(recentWorkspacesService, labelService);
 
 		const folderItems = items.filter((i): i is IFolderQuickPickItem => !isSeparator(i) && !i.browse);
-		assert.deepStrictEqual(folderItems.map(i => i.folderUri?.toString()), [ownRecentUri.toString(), vsCodeRecentUri.toString()]);
-		assert.deepStrictEqual(folderItems.map(i => i.providerId), ['provider-a', 'provider-b'], 'each item carries its recent entry\'s provider ID');
+		assert.deepStrictEqual(
+			folderItems.map(i => i.folderUri?.toString()),
+			[ownRecentUri.toString(), vsCodeRecentUri.toString()]
+		);
+		assert.deepStrictEqual(
+			folderItems.map(i => i.providerId),
+			['provider-a', 'provider-b'],
+			`each item carries its recent entry's provider ID`
+		);
 
 		const separators = items.filter(isSeparator);
 		assert.strictEqual(separators.length, 2);

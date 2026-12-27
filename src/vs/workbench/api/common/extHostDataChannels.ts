@@ -41,9 +41,7 @@ export class ExtHostDataChannels implements IExtHostDataChannels {
 	private static _linkPresentationProviderHandlePool = 0;
 	private readonly _proxy: MainThreadDataChannelsShape;
 
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService) {
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadDataChannels);
 	}
 
@@ -74,7 +72,7 @@ export class ExtHostDataChannels implements IExtHostDataChannels {
 		const cachedPresentation = this._getCachedLinkPresentation(cacheKey, rule.kind);
 		const initialPresentation: vscode.LinkPresentationData = {
 			...(cachedPresentation ?? { kind: rule.kind }),
-			isLoading: true,
+			isLoading: true
 		};
 		const handle = ExtHostDataChannels._linkPresentationWatcherHandlePool++;
 		const watcher = new LinkPresentationWatcherImpl(
@@ -82,18 +80,14 @@ export class ExtHostDataChannels implements IExtHostDataChannels {
 			initialPresentation,
 			this._proxy,
 			disposedHandle => this._linkPresentationWatchers.delete(disposedHandle),
-			presentation => this._cacheLinkPresentation(cacheKey, presentation),
+			presentation => this._cacheLinkPresentation(cacheKey, presentation)
 		);
 		this._linkPresentationWatchers.set(handle, watcher);
 		this._proxy.$createLinkPresentationWatcher(handle, providerId, rule.kind, resource);
 		return watcher;
 	}
 
-	registerLinkPresentationProvider(
-		extension: IExtensionDescription,
-		id: string,
-		provider: vscode.LinkPresentationProvider,
-	): vscode.Disposable {
+	registerLinkPresentationProvider(extension: IExtensionDescription, id: string, provider: vscode.LinkPresentationProvider): vscode.Disposable {
 		checkProposedApiEnabled(extension, 'linkPresentation');
 		if (!id.trim()) {
 			throw new Error('Link presentation provider id must not be empty.');
@@ -122,7 +116,7 @@ export class ExtHostDataChannels implements IExtHostDataChannels {
 		this._linkPresentationRules = rules.map(rule => ({
 			id: rule.id,
 			uriPattern: new RegExp(rule.source, rule.flags),
-			kind: rule.kind,
+			kind: rule.kind
 		}));
 		this._onDidChangeLinkPresentationRules.fire();
 	}
@@ -140,9 +134,11 @@ export class ExtHostDataChannels implements IExtHostDataChannels {
 		const watcher = provider.provideLinkPresentationWatcher(URI.revive(resource), CancellationToken.None);
 		const store = new DisposableStore();
 		store.add(watcher);
-		store.add(watcher.onDidChangePresentation(() => {
-			this._proxy.$acceptLinkPresentationProviderData(handle, watcher.presentation);
-		}));
+		store.add(
+			watcher.onDidChangePresentation(() => {
+				this._proxy.$acceptLinkPresentationProviderData(handle, watcher.presentation);
+			})
+		);
 		this._providedLinkPresentationWatchers.set(handle, { providerHandle, store });
 		return watcher.presentation;
 	}
@@ -216,7 +212,7 @@ class LinkPresentationWatcherImpl extends Disposable implements vscode.LinkPrese
 		initialPresentation: vscode.LinkPresentationData,
 		proxy: MainThreadDataChannelsShape,
 		onDispose: (handle: number) => void,
-		private readonly _onDidAcceptPresentation: (presentation: vscode.LinkPresentationData) => void,
+		private readonly _onDidAcceptPresentation: (presentation: vscode.LinkPresentationData) => void
 	) {
 		super();
 		this._presentation = initialPresentation;
@@ -224,7 +220,7 @@ class LinkPresentationWatcherImpl extends Disposable implements vscode.LinkPrese
 			dispose: () => {
 				proxy.$disposeLinkPresentationWatcher(handle);
 				onDispose(handle);
-			},
+			}
 		});
 	}
 

@@ -7,11 +7,9 @@ import { getCompressedContent, IJSONSchema } from '../../common/jsonSchema.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('JSON Schema', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('getCompressedContent 1', () => {
-
 		const schema: IJSONSchema = {
 			type: 'object',
 			properties: {
@@ -93,14 +91,12 @@ suite('JSON Schema', () => {
 					}
 				}
 			}
-
 		};
 
 		assert.deepEqual(getCompressedContent(schema), JSON.stringify(expected));
 	});
 
 	test('getCompressedContent 2', () => {
-
 		const schema: IJSONSchema = {
 			type: 'object',
 			properties: {
@@ -148,7 +144,6 @@ suite('JSON Schema', () => {
 			properties: {
 				a: {
 					$ref: '#/$defs/_0'
-
 				},
 				e: {
 					$ref: '#/$defs/_0'
@@ -174,15 +169,12 @@ suite('JSON Schema', () => {
 					}
 				}
 			}
-
 		};
 
 		assert.deepEqual(getCompressedContent(schema), JSON.stringify(expected));
 	});
 
 	test('getCompressedContent 3', () => {
-
-
 		const schema: IJSONSchema = {
 			type: 'object',
 			properties: {
@@ -205,7 +197,7 @@ suite('JSON Schema', () => {
 									properties: {
 										street: {
 											type: 'string'
-										},
+										}
 									}
 								}
 							]
@@ -226,7 +218,7 @@ suite('JSON Schema', () => {
 									properties: {
 										river: {
 											type: 'string'
-										},
+										}
 									}
 								}
 							]
@@ -247,7 +239,7 @@ suite('JSON Schema', () => {
 									properties: {
 										mountain: {
 											type: 'string'
-										},
+										}
 									}
 								}
 							]
@@ -350,7 +342,6 @@ suite('JSON Schema', () => {
 	});
 
 	test('getCompressedContent 4', () => {
-
 		const schema: IJSONSchema = {
 			type: 'object',
 			properties: {
@@ -437,14 +428,12 @@ suite('JSON Schema', () => {
 					}
 				}
 			}
-
 		};
 
 		assert.deepEqual(getCompressedContent(schema), JSON.stringify(expected));
 	});
 
 	test('getCompressedContent 5', () => {
-
 		const schema: IJSONSchema = {
 			type: 'object',
 			properties: {
@@ -564,11 +553,8 @@ suite('JSON Schema', () => {
 					}
 				}
 			}
-
 		};
 
 		assert.deepEqual(getCompressedContent(schema), JSON.stringify(expected));
 	});
-
-
 });

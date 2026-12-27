@@ -21,7 +21,14 @@ import { PreferencesService } from '../../browser/preferencesService.js';
 import { IPreferencesService, ISettingsEditorOptions } from '../../common/preferences.js';
 import { SplitSettingsEditorInput } from '../../common/preferencesEditorInput.js';
 import { IRemoteAgentService } from '../../../remote/common/remoteAgentService.js';
-import { TestRemoteAgentService, ITestInstantiationService, workbenchInstantiationService, TestEditorService, TestEditorGroupsService, TestEditorGroupView } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	TestRemoteAgentService,
+	ITestInstantiationService,
+	workbenchInstantiationService,
+	TestEditorService,
+	TestEditorGroupsService,
+	TestEditorGroupView
+} from '../../../../test/browser/workbenchTestServices.js';
 import { IEditorOptions } from '../../../../../platform/editor/common/editor.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
@@ -37,7 +44,11 @@ suite('PreferencesService', () => {
 	let lastOpenEditorGroup: PreferredGroup | undefined;
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createTestObject(editorGroupsService?: IEditorGroupsService, configurationService?: TestConfigurationService, contextService?: IWorkspaceContextService): PreferencesService {
+	function createTestObject(
+		editorGroupsService?: IEditorGroupsService,
+		configurationService?: TestConfigurationService,
+		contextService?: IWorkspaceContextService
+	): PreferencesService {
 		lastOpenUntypedEditor = undefined;
 		lastOpenEditorOptions = undefined;
 		lastOpenEditorGroup = undefined;
@@ -48,7 +59,11 @@ suite('PreferencesService', () => {
 		);
 
 		class TestPreferencesEditorService extends TestEditorService {
-			override async openEditor(editor: EditorInput | IUntypedEditorInput, optionsOrGroup?: IEditorOptions | PreferredGroup, group?: PreferredGroup): Promise<undefined> {
+			override async openEditor(
+				editor: EditorInput | IUntypedEditorInput,
+				optionsOrGroup?: IEditorOptions | PreferredGroup,
+				group?: PreferredGroup
+			): Promise<undefined> {
 				if (isEditorInput(editor)) {
 					lastOpenEditorOptions = optionsOrGroup as IEditorOptions;
 					lastOpenEditorGroup = group;
@@ -67,7 +82,7 @@ suite('PreferencesService', () => {
 		testInstantiationService.stub(IJSONEditingService, TestJSONEditingService);
 		testInstantiationService.stub(IRemoteAgentService, TestRemoteAgentService);
 		testInstantiationService.stub(ICommandService, TestCommandService);
-		testInstantiationService.stub(IURLService, { registerHandler: () => { } });
+		testInstantiationService.stub(IURLService, { registerHandler: () => {} });
 		if (editorGroupsService) {
 			testInstantiationService.stub(IEditorGroupsService, editorGroupsService);
 		}
@@ -96,17 +111,20 @@ suite('PreferencesService', () => {
 		await testObject.openUserSettings({ jsonEditor: true });
 
 		const options = lastOpenEditorOptions as ISettingsEditorOptions;
-		assert.deepStrictEqual({
-			resource: EditorResourceAccessor.getCanonicalUri(lastOpenUntypedEditor)?.toString(),
-			override: options.override,
-			target: options.target,
-			pinned: options.pinned
-		}, {
-			resource: testObject.userSettingsResource.toString(),
-			override: DEFAULT_EDITOR_ASSOCIATION.id,
-			target: ConfigurationTarget.USER_LOCAL,
-			pinned: true
-		});
+		assert.deepStrictEqual(
+			{
+				resource: EditorResourceAccessor.getCanonicalUri(lastOpenUntypedEditor)?.toString(),
+				override: options.override,
+				target: options.target,
+				pinned: options.pinned
+			},
+			{
+				resource: testObject.userSettingsResource.toString(),
+				override: DEFAULT_EDITOR_ASSOCIATION.id,
+				target: ConfigurationTarget.USER_LOCAL,
+				pinned: true
+			}
+		);
 	});
 
 	test('has no workspace settings for a workspace without a workspace file or folders, like the Agents mode workspace', () => {
@@ -121,17 +139,20 @@ suite('PreferencesService', () => {
 		await testObject.openUserSettings({ jsonEditor: true });
 
 		const options = lastOpenEditorOptions as ISettingsEditorOptions;
-		assert.deepStrictEqual({
-			resource: EditorResourceAccessor.getCanonicalUri(lastOpenUntypedEditor)?.toString(),
-			override: options.override,
-			target: options.target,
-			pinned: options.pinned
-		}, {
-			resource: testObject.userSettingsResource.toString(),
-			override: SplitSettingsEditorInput.EDITOR_ID,
-			target: ConfigurationTarget.USER_LOCAL,
-			pinned: true
-		});
+		assert.deepStrictEqual(
+			{
+				resource: EditorResourceAccessor.getCanonicalUri(lastOpenUntypedEditor)?.toString(),
+				override: options.override,
+				target: options.target,
+				pinned: options.pinned
+			},
+			{
+				resource: testObject.userSettingsResource.toString(),
+				override: SplitSettingsEditorInput.EDITOR_ID,
+				target: ConfigurationTarget.USER_LOCAL,
+				pinned: true
+			}
+		);
 	});
 
 	test('split settings editor input reports the editor id of its registration', () => {
@@ -144,7 +165,10 @@ suite('PreferencesService', () => {
 
 		// The type id stays the one of side by side editors so that the side by side
 		// editor context keys and serializer keep applying to the split settings editor
-		assert.deepStrictEqual({ typeId: input.typeId, editorId: input.editorId }, { typeId: SideBySideEditorInput.ID, editorId: SplitSettingsEditorInput.EDITOR_ID });
+		assert.deepStrictEqual(
+			{ typeId: input.typeId, editorId: input.editorId },
+			{ typeId: SideBySideEditorInput.ID, editorId: SplitSettingsEditorInput.EDITOR_ID }
+		);
 	});
 
 	test('opens keyboard shortcuts in the modal group regardless of the source group', async () => {
@@ -168,9 +192,9 @@ suite('PreferencesService', () => {
 	test('opens in the modal group when the source group lives in the modal editor part', async () => {
 		const modalGroup = new TestEditorGroupView(2);
 		const modalEditorPart = { groups: [modalGroup] } as Partial<IModalEditorPart> as IModalEditorPart;
-		const editorGroupsService = new class extends TestEditorGroupsService {
+		const editorGroupsService = new (class extends TestEditorGroupsService {
 			override readonly activeModalEditorPart = modalEditorPart;
-		}([modalGroup]);
+		})([modalGroup]);
 
 		// Modal editors are turned off in settings to prove the routing comes from the
 		// active modal editor part the action was invoked from and not from the modal default.

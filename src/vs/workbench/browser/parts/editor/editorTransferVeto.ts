@@ -35,7 +35,12 @@ export interface IEditorTransferOptions {
  * Why the exact `editors` of the group `source`, the ones taking part in a transfer, cannot move or copy to `target`;
  * `undefined` when they can. Asks each editor, in order, and returns the first veto. Never changes anything.
  */
-export function getEditorsTransferVeto(editors: readonly EditorInput[], source: GroupIdentifier, target: EditorTransferTarget, options?: IEditorTransferOptions): IEditorTransferVeto | undefined {
+export function getEditorsTransferVeto(
+	editors: readonly EditorInput[],
+	source: GroupIdentifier,
+	target: EditorTransferTarget,
+	options?: IEditorTransferOptions
+): IEditorTransferVeto | undefined {
 	for (const editor of editors) {
 		if (options?.copy && !editor.hasCapability(EditorInputCapabilities.Singleton)) {
 			continue;
@@ -71,7 +76,7 @@ export function getModalToMainTransferVeto(modalPart: IEditorPart, mainPart: IEd
 
 /** The detail shown with a veto: only an editor with unsaved changes may move once they are saved or reverted. */
 export function getEditorTransferVetoDetail(veto: Pick<IEditorTransferVeto, 'dirty'>): string | undefined {
-	return veto.dirty ? localize('editorTransferVetoDetail', "Try saving or reverting the editor first and then try again.") : undefined;
+	return veto.dirty ? localize('editorTransferVetoDetail', 'Try saving or reverting the editor first and then try again.') : undefined;
 }
 
 /** Tells the user why editors cannot move or copy to another group. */
@@ -111,7 +116,7 @@ export async function transferToNewWindow(transfer: INewWindowTransfer): Promise
 	}
 
 	let closed = false;
-	const closeListener = Event.once(part.onWillClose)(() => closed = true);
+	const closeListener = Event.once(part.onWillClose)(() => (closed = true));
 	try {
 		const veto = transfer.isSourceAlive() ? transfer.getVeto(part.activeGroup.id) : undefined;
 		if (veto || !transfer.isSourceAlive()) {

@@ -21,8 +21,7 @@ type DocumentModule = {
 	document_restart?(canvas: HTMLCanvasElement): Promise<void>;
 };
 type Module = { default(options: { module_or_path: WebAssembly.Module }): Promise<unknown> } & (
-	| { document_ready?: undefined }
-	| (DocumentModule & { start?(input: string | Uint8Array): Promise<void> })
+	{ document_ready?: undefined } | (DocumentModule & { start?(input: string | Uint8Array): Promise<void> })
 );
 
 let idleMaterial: DocumentModule | undefined;
@@ -35,13 +34,17 @@ export function asset(path: string) {
 function compile(app: AppId) {
 	let binary = compiled.get(app);
 	if (!binary) {
-		binary = fetch(asset(`${app}/${app}_bg.wasm`)).then(async response => {
-			if (!response.ok) { throw new Error(`Cannot load ${app}: ${response.status}`); }
-			return WebAssembly.compile(await response.arrayBuffer());
-		}).catch((error) => {
-			compiled.delete(app);
-			throw error;
-		});
+		binary = fetch(asset(`${app}/${app}_bg.wasm`))
+			.then(async response => {
+				if (!response.ok) {
+					throw new Error(`Cannot load ${app}: ${response.status}`);
+				}
+				return WebAssembly.compile(await response.arrayBuffer());
+			})
+			.catch(error => {
+				compiled.delete(app);
+				throw error;
+			});
 		compiled.set(app, binary);
 	}
 	return binary;
@@ -138,7 +141,7 @@ async function start(app: AppId, host: HTMLElement) {
 	if (!module.document_ready) {
 		canvas.addEventListener(app + ':ready', () => ready.resolve(), { once: true });
 	}
-	canvas.addEventListener(app + ':failed', (event) => ready.reject(new Error((event as CustomEvent).detail.error)), {
+	canvas.addEventListener(app + ':failed', event => ready.reject(new Error((event as CustomEvent).detail.error)), {
 		once: true
 	});
 	const page: Window & Partial<Record<AppId, Api>> = mainWindow;
@@ -219,8 +222,8 @@ export async function acquire(app: AppId, host: HTMLElement) {
 	starting.set(
 		app,
 		runtime.then(
-			() => { },
-			() => { }
+			() => {},
+			() => {}
 		)
 	);
 	return runtime;

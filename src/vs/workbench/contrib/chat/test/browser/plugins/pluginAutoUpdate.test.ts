@@ -25,7 +25,10 @@ suite('PluginAutoUpdate', () => {
 		clearUpdatesAvailableCalls: ReadonlySet<string>[];
 	}
 
-	function createContribution(stateOverrides?: Partial<MockState>, isConnectionMetered = false): { contribution: PluginAutoUpdate; state: MockState; meteredConnectionService: TestMeteredConnectionService } {
+	function createContribution(
+		stateOverrides?: Partial<MockState>,
+		isConnectionMetered = false
+	): { contribution: PluginAutoUpdate; state: MockState; meteredConnectionService: TestMeteredConnectionService } {
 		const instantiationService = store.add(new TestInstantiationService());
 		const meteredConnectionService = store.add(new TestMeteredConnectionService(isConnectionMetered));
 
@@ -34,7 +37,7 @@ suite('PluginAutoUpdate', () => {
 			updateAllCalls: [],
 			updateAllImpl: async () => ({ updatedNames: [], failedNames: [] }),
 			clearUpdatesAvailableCalls: [],
-			...stateOverrides,
+			...stateOverrides
 		};
 
 		instantiationService.stub(IPluginMarketplaceService, {
@@ -43,14 +46,14 @@ suite('PluginAutoUpdate', () => {
 				state.clearUpdatesAvailableCalls.push(marketplaceIds ?? new Set());
 				const remaining = new Set([...state.marketplacesWithUpdates.get()].filter(id => !marketplaceIds?.has(id)));
 				state.marketplacesWithUpdates.set(remaining, undefined);
-			},
+			}
 		} as Partial<IPluginMarketplaceService> as IPluginMarketplaceService);
 
 		instantiationService.stub(IPluginInstallService, {
 			updateAllPlugins: async (options: IUpdateAllPluginsOptions, _token: CancellationToken): Promise<IUpdateAllPluginsResult> => {
 				state.updateAllCalls.push(options);
 				return state.updateAllImpl(_token);
-			},
+			}
 		} as Partial<IPluginInstallService> as IPluginInstallService);
 
 		instantiationService.stub(ILogService, new NullLogService());
@@ -77,11 +80,14 @@ suite('PluginAutoUpdate', () => {
 		state.marketplacesWithUpdates.set(new Set(['github:microsoft/plugins']), undefined);
 		await flushMicrotasks();
 
-		assert.deepStrictEqual(state.updateAllCalls.map(call => ({
-			silent: call.silent,
-			automatic: call.automatic,
-			marketplaceIds: [...call.marketplaceIds ?? []],
-		})), [{ silent: true, automatic: true, marketplaceIds: ['github:microsoft/plugins'] }]);
+		assert.deepStrictEqual(
+			state.updateAllCalls.map(call => ({
+				silent: call.silent,
+				automatic: call.automatic,
+				marketplaceIds: [...(call.marketplaceIds ?? [])]
+			})),
+			[{ silent: true, automatic: true, marketplaceIds: ['github:microsoft/plugins'] }]
+		);
 	});
 
 	test('retains queued updates while metered and runs them when unmetered', async () => {
@@ -89,25 +95,31 @@ suite('PluginAutoUpdate', () => {
 
 		state.marketplacesWithUpdates.set(new Set(['github:microsoft/plugins']), undefined);
 		await flushMicrotasks();
-		assert.deepStrictEqual({
-			updateAllCalls: state.updateAllCalls,
-			clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls,
-		}, {
-			updateAllCalls: [],
-			clearUpdatesAvailableCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				updateAllCalls: state.updateAllCalls,
+				clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls
+			},
+			{
+				updateAllCalls: [],
+				clearUpdatesAvailableCalls: []
+			}
+		);
 
 		meteredConnectionService.setIsConnectionMetered(false);
 		await flushMicrotasks();
 		await flushMicrotasks();
 
-		assert.deepStrictEqual({
-			updateAllCalls: state.updateAllCalls.map(call => [...call.marketplaceIds ?? []]),
-			clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls.map(ids => [...ids]),
-		}, {
-			updateAllCalls: [['github:microsoft/plugins']],
-			clearUpdatesAvailableCalls: [['github:microsoft/plugins']],
-		});
+		assert.deepStrictEqual(
+			{
+				updateAllCalls: state.updateAllCalls.map(call => [...(call.marketplaceIds ?? [])]),
+				clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls.map(ids => [...ids])
+			},
+			{
+				updateAllCalls: [['github:microsoft/plugins']],
+				clearUpdatesAvailableCalls: [['github:microsoft/plugins']]
+			}
+		);
 	});
 
 	test('allows an in-flight update to finish after the connection becomes metered', async () => {
@@ -116,7 +128,7 @@ suite('PluginAutoUpdate', () => {
 			resolveUpdate = () => resolve({ updatedNames: [], failedNames: [] });
 		});
 		const { state, meteredConnectionService } = createContribution({
-			updateAllImpl: () => pendingUpdate,
+			updateAllImpl: () => pendingUpdate
 		});
 
 		state.marketplacesWithUpdates.set(new Set(['a']), undefined);
@@ -126,15 +138,18 @@ suite('PluginAutoUpdate', () => {
 		await pendingUpdate;
 		await flushMicrotasks();
 
-		assert.deepStrictEqual({
-			updateAllCalls: state.updateAllCalls.length,
-			clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls.length,
-			updateStillQueued: [...state.marketplacesWithUpdates.get()],
-		}, {
-			updateAllCalls: 1,
-			clearUpdatesAvailableCalls: 1,
-			updateStillQueued: [],
-		});
+		assert.deepStrictEqual(
+			{
+				updateAllCalls: state.updateAllCalls.length,
+				clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls.length,
+				updateStillQueued: [...state.marketplacesWithUpdates.get()]
+			},
+			{
+				updateAllCalls: 1,
+				clearUpdatesAvailableCalls: 1,
+				updateStillQueued: []
+			}
+		);
 
 		meteredConnectionService.setIsConnectionMetered(false);
 		await flushMicrotasks();
@@ -147,7 +162,7 @@ suite('PluginAutoUpdate', () => {
 			resolveUpdate = () => resolve({ updatedNames: [], failedNames: [] });
 		});
 		const { contribution, state } = createContribution({
-			updateAllImpl: () => pendingUpdate,
+			updateAllImpl: () => pendingUpdate
 		});
 
 		state.marketplacesWithUpdates.set(new Set(['a']), undefined);
@@ -157,15 +172,18 @@ suite('PluginAutoUpdate', () => {
 		await pendingUpdate;
 		await flushMicrotasks();
 
-		assert.deepStrictEqual({
-			updateAllCalls: state.updateAllCalls.length,
-			clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls.length,
-			updateStillQueued: [...state.marketplacesWithUpdates.get()],
-		}, {
-			updateAllCalls: 1,
-			clearUpdatesAvailableCalls: 1,
-			updateStillQueued: [],
-		});
+		assert.deepStrictEqual(
+			{
+				updateAllCalls: state.updateAllCalls.length,
+				clearUpdatesAvailableCalls: state.clearUpdatesAvailableCalls.length,
+				updateStillQueued: [...state.marketplacesWithUpdates.get()]
+			},
+			{
+				updateAllCalls: 1,
+				clearUpdatesAvailableCalls: 1,
+				updateStillQueued: []
+			}
+		);
 	});
 
 	test('queues a marketplace reported while another update is in flight', async () => {
@@ -175,7 +193,7 @@ suite('PluginAutoUpdate', () => {
 		});
 		let updateCount = 0;
 		const { state } = createContribution({
-			updateAllImpl: () => updateCount++ === 0 ? pendingUpdate : Promise.resolve({ updatedNames: [], failedNames: [] }),
+			updateAllImpl: () => (updateCount++ === 0 ? pendingUpdate : Promise.resolve({ updatedNames: [], failedNames: [] }))
 		});
 
 		state.marketplacesWithUpdates.set(new Set(['a']), undefined);
@@ -189,7 +207,10 @@ suite('PluginAutoUpdate', () => {
 		await pendingUpdate;
 		await flushMicrotasks();
 		await flushMicrotasks();
-		assert.deepStrictEqual(state.updateAllCalls.map(call => [...call.marketplaceIds ?? []]), [['a'], ['b']]);
+		assert.deepStrictEqual(
+			state.updateAllCalls.map(call => [...(call.marketplaceIds ?? [])]),
+			[['a'], ['b']]
+		);
 	});
 
 	test('continues running on subsequent cycles after the previous update finished', async () => {
@@ -211,7 +232,9 @@ suite('PluginAutoUpdate', () => {
 
 	test('swallows errors from updateAllPlugins', async () => {
 		const { state } = createContribution({
-			updateAllImpl: async () => { throw new Error('boom'); },
+			updateAllImpl: async () => {
+				throw new Error('boom');
+			}
 		});
 
 		state.marketplacesWithUpdates.set(new Set(['a']), undefined);
@@ -234,7 +257,7 @@ suite('PluginAutoUpdate', () => {
 		// clear in `finally`, the observable would stay stuck at `true` and
 		// the next periodic check's `set(true)` would not notify subscribers.
 		const { state } = createContribution({
-			updateAllImpl: async () => ({ updatedNames: [], failedNames: ['plugin-a'] }),
+			updateAllImpl: async () => ({ updatedNames: [], failedNames: ['plugin-a'] })
 		});
 
 		state.marketplacesWithUpdates.set(new Set(['a']), undefined);
@@ -256,7 +279,9 @@ suite('PluginAutoUpdate', () => {
 
 	test('clears the flag even when updateAllPlugins throws', async () => {
 		const { state } = createContribution({
-			updateAllImpl: async () => { throw new Error('boom'); },
+			updateAllImpl: async () => {
+				throw new Error('boom');
+			}
 		});
 
 		state.marketplacesWithUpdates.set(new Set(['a']), undefined);

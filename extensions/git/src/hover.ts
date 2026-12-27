@@ -10,7 +10,16 @@ import { CoAuthor, CommitShortStat } from './git';
 
 export const AVATAR_SIZE = 20;
 
-export function getCommitHover(authorAvatar: string | undefined, authorName: string | undefined, authorEmail: string | undefined, authorDate: Date | number | undefined, message: string, shortStats: CommitShortStat | undefined, commands: Command[][] | undefined, coAuthors?: CoAuthor[]): MarkdownString {
+export function getCommitHover(
+	authorAvatar: string | undefined,
+	authorName: string | undefined,
+	authorEmail: string | undefined,
+	authorDate: Date | number | undefined,
+	message: string,
+	shortStats: CommitShortStat | undefined,
+	commands: Command[][] | undefined,
+	coAuthors?: CoAuthor[]
+): MarkdownString {
 	const markdownString = new MarkdownString('', true);
 	markdownString.isTrusted = {
 		enabledCommands: commands?.flat().map(c => c.command) ?? []
@@ -32,7 +41,16 @@ export function getCommitHover(authorAvatar: string | undefined, authorName: str
 	return markdownString;
 }
 
-export function getHistoryItemHover(authorAvatar: string | undefined, authorName: string | undefined, authorEmail: string | undefined, authorDate: Date | number | undefined, message: string, shortStats: CommitShortStat | undefined, commands: Command[][] | undefined, coAuthors?: CoAuthor[]): MarkdownString[] {
+export function getHistoryItemHover(
+	authorAvatar: string | undefined,
+	authorName: string | undefined,
+	authorEmail: string | undefined,
+	authorDate: Date | number | undefined,
+	message: string,
+	shortStats: CommitShortStat | undefined,
+	commands: Command[][] | undefined,
+	coAuthors?: CoAuthor[]
+): MarkdownString[] {
 	const hoverContent: MarkdownString[] = [];
 
 	// Author, Subject | Message (escape image syntax)
@@ -61,7 +79,15 @@ export function getHistoryItemHover(authorAvatar: string | undefined, authorName
 	return hoverContent;
 }
 
-function appendContent(markdownString: MarkdownString, authorAvatar: string | undefined, authorName: string | undefined, authorEmail: string | undefined, authorDate: Date | number | undefined, message: string, coAuthors?: CoAuthor[]): void {
+function appendContent(
+	markdownString: MarkdownString,
+	authorAvatar: string | undefined,
+	authorName: string | undefined,
+	authorEmail: string | undefined,
+	authorDate: Date | number | undefined,
+	message: string,
+	coAuthors?: CoAuthor[]
+): void {
 	// Author
 	if (authorName) {
 		// Avatar
@@ -91,7 +117,11 @@ function appendContent(markdownString: MarkdownString, authorAvatar: string | un
 		// Date
 		if (authorDate && !isNaN(new Date(authorDate).getTime())) {
 			const dateString = new Date(authorDate).toLocaleString(undefined, {
-				year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric'
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric',
+				hour: 'numeric',
+				minute: 'numeric'
 			});
 
 			markdownString.appendMarkdown(', $(history)');
@@ -132,7 +162,9 @@ function appendContent(markdownString: MarkdownString, authorAvatar: string | un
  * blocks, and autolinks are left untouched as they are already rendered as expected.
  */
 export function escapeHtmlTags(message: string): string {
-	return escapeHtmlTagsInLines(message).map(({ line }) => line).join('\n');
+	return escapeHtmlTagsInLines(message)
+		.map(({ line }) => line)
+		.join('\n');
 }
 
 /**
@@ -141,7 +173,7 @@ export function escapeHtmlTags(message: string): string {
  */
 export function formatCommitMessage(message: string): string {
 	const lines = escapeHtmlTagsInLines(message);
-	const formattedLines = lines.map(({ line, kind }) => kind === 'blank' ? '&nbsp;' : line);
+	const formattedLines = lines.map(({ line, kind }) => (kind === 'blank' ? '&nbsp;' : line));
 
 	// Blank lines between two indented code lines belong to the indented code block, so they
 	// are left as is because an empty paragraph would split the code block in two
@@ -200,8 +232,10 @@ function escapeHtmlTagsInLines(message: string): { line: string; kind: CommitMes
 
 		// Skip backslash escapes (ex: \<div>), code spans, and autolinks (ex: <https://example.com>, <user@example.com>)
 		return {
-			line: line.replace(/\\[\s\S]|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|<(?=[a-zA-Z/!?])(?![a-zA-Z][a-zA-Z0-9+.-]{1,31}:[^\s<>]*>|[^\s<>@]+@[^\s<>]+>)/g,
-				match => match === '<' ? '&lt;' : match),
+			line: line.replace(
+				/\\[\s\S]|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|<(?=[a-zA-Z/!?])(?![a-zA-Z][a-zA-Z0-9+.-]{1,31}:[^\s<>]*>|[^\s<>@]+@[^\s<>]+>)/g,
+				match => (match === '<' ? '&lt;' : match)
+			),
 			kind: 'text'
 		};
 	});
@@ -209,20 +243,26 @@ function escapeHtmlTagsInLines(message: string): { line: string; kind: CommitMes
 
 function appendShortStats(markdownString: MarkdownString, shortStats: { files: number; insertions: number; deletions: number }): void {
 	// Short stats
-	markdownString.appendMarkdown(`<span>${shortStats.files === 1 ?
-		l10n.t('{0} file changed', shortStats.files) :
-		l10n.t('{0} files changed', shortStats.files)}</span>`);
+	markdownString.appendMarkdown(
+		`<span>${shortStats.files === 1 ? l10n.t('{0} file changed', shortStats.files) : l10n.t('{0} files changed', shortStats.files)}</span>`
+	);
 
 	if (shortStats.insertions) {
-		markdownString.appendMarkdown(`,&nbsp;<span style="color:var(--vscode-scmGraph-historyItemHoverAdditionsForeground);">${shortStats.insertions === 1 ?
-			l10n.t('{0} insertion{1}', shortStats.insertions, '(+)') :
-			l10n.t('{0} insertions{1}', shortStats.insertions, '(+)')}</span>`);
+		markdownString.appendMarkdown(
+			`,&nbsp;<span style="color:var(--vscode-scmGraph-historyItemHoverAdditionsForeground);">${
+				shortStats.insertions === 1
+					? l10n.t('{0} insertion{1}', shortStats.insertions, '(+)')
+					: l10n.t('{0} insertions{1}', shortStats.insertions, '(+)')
+			}</span>`
+		);
 	}
 
 	if (shortStats.deletions) {
-		markdownString.appendMarkdown(`,&nbsp;<span style="color:var(--vscode-scmGraph-historyItemHoverDeletionsForeground);">${shortStats.deletions === 1 ?
-			l10n.t('{0} deletion{1}', shortStats.deletions, '(-)') :
-			l10n.t('{0} deletions{1}', shortStats.deletions, '(-)')}</span>`);
+		markdownString.appendMarkdown(
+			`,&nbsp;<span style="color:var(--vscode-scmGraph-historyItemHoverDeletionsForeground);">${
+				shortStats.deletions === 1 ? l10n.t('{0} deletion{1}', shortStats.deletions, '(-)') : l10n.t('{0} deletions{1}', shortStats.deletions, '(-)')
+			}</span>`
+		);
 	}
 
 	markdownString.appendMarkdown(`\n\n---\n\n`);
@@ -234,29 +274,36 @@ function appendCommands(markdownString: MarkdownString, commands: Command[][]): 
 			markdownString.appendMarkdown('&nbsp;&nbsp;|&nbsp;&nbsp;');
 		}
 
-		const commandsMarkdown = commands[index]
-			.map(command => `[${command.title}](command:${command.command}?${encodeURIComponent(JSON.stringify(command.arguments))} "${command.tooltip}")`);
+		const commandsMarkdown = commands[index].map(
+			command => `[${command.title}](command:${command.command}?${encodeURIComponent(JSON.stringify(command.arguments))} "${command.tooltip}")`
+		);
 		markdownString.appendMarkdown(commandsMarkdown.join('&nbsp;'));
 	}
 }
 
 export function getHoverCommitHashCommands(documentUri: Uri, hash: string): Command[] {
-	return [{
-		title: `$(git-commit) ${getCommitShortHash(documentUri, hash)}`,
-		tooltip: l10n.t('Open Commit'),
-		command: 'git.viewCommit',
-		arguments: [documentUri, hash, documentUri]
-	}, {
-		title: `$(copy)`,
-		tooltip: l10n.t('Copy Commit Hash'),
-		command: 'git.copyContentToClipboard',
-		arguments: [hash]
-	}] satisfies Command[];
+	return [
+		{
+			title: `$(git-commit) ${getCommitShortHash(documentUri, hash)}`,
+			tooltip: l10n.t('Open Commit'),
+			command: 'git.viewCommit',
+			arguments: [documentUri, hash, documentUri]
+		},
+		{
+			title: `$(copy)`,
+			tooltip: l10n.t('Copy Commit Hash'),
+			command: 'git.copyContentToClipboard',
+			arguments: [hash]
+		}
+	] satisfies Command[];
 }
 
 export function processHoverRemoteCommands(commands: Command[], hash: string): Command[] {
-	return commands.map(command => ({
-		...command,
-		arguments: [...command.arguments ?? [], hash]
-	} satisfies Command));
+	return commands.map(
+		command =>
+			({
+				...command,
+				arguments: [...(command.arguments ?? []), hash]
+			}) satisfies Command
+	);
 }

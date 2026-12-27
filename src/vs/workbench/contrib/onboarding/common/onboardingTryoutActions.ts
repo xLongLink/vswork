@@ -20,18 +20,20 @@ export interface IViewTryoutPayload {
 	readonly focus?: boolean;
 }
 
-export type EditorSampleTryoutPayload = {
-	readonly type: 'text';
-	readonly title: string;
-	readonly text: string;
-	readonly languageId?: string;
-} | {
-	readonly type: 'diff';
-	readonly title: string;
-	readonly original: string;
-	readonly modified: string;
-	readonly languageId?: string;
-};
+export type EditorSampleTryoutPayload =
+	| {
+			readonly type: 'text';
+			readonly title: string;
+			readonly text: string;
+			readonly languageId?: string;
+	  }
+	| {
+			readonly type: 'diff';
+			readonly title: string;
+			readonly original: string;
+			readonly modified: string;
+			readonly languageId?: string;
+	  };
 
 export interface IGuidedTryoutPayload {
 	readonly launch: IOnboardingPresentationRef;
@@ -40,23 +42,39 @@ export interface IGuidedTryoutPayload {
 }
 
 export function isCommandTryoutPayload(value: unknown): value is ICommandTryoutPayload {
-	return typeof value === 'object' && value !== null
-		&& 'commandId' in value && typeof value.commandId === 'string' && value.commandId.length > 0
-		&& (!('arguments' in value) || value.arguments === undefined || Array.isArray(value.arguments))
-		&& (!('captureTargetScope' in value) || value.captureTargetScope === undefined || typeof value.captureTargetScope === 'boolean');
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'commandId' in value &&
+		typeof value.commandId === 'string' &&
+		value.commandId.length > 0 &&
+		(!('arguments' in value) || value.arguments === undefined || Array.isArray(value.arguments)) &&
+		(!('captureTargetScope' in value) || value.captureTargetScope === undefined || typeof value.captureTargetScope === 'boolean')
+	);
 }
 
 export function isViewTryoutPayload(value: unknown): value is IViewTryoutPayload {
-	return typeof value === 'object' && value !== null
-		&& 'id' in value && typeof value.id === 'string' && value.id.length > 0
-		&& 'target' in value && (value.target === 'view' || value.target === 'container')
-		&& (!('focus' in value) || value.focus === undefined || typeof value.focus === 'boolean');
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'id' in value &&
+		typeof value.id === 'string' &&
+		value.id.length > 0 &&
+		'target' in value &&
+		(value.target === 'view' || value.target === 'container') &&
+		(!('focus' in value) || value.focus === undefined || typeof value.focus === 'boolean')
+	);
 }
 
 export function isEditorSampleTryoutPayload(value: unknown): value is EditorSampleTryoutPayload {
-	if (typeof value !== 'object' || value === null
-		|| !('type' in value) || !('title' in value) || typeof value.title !== 'string'
-		|| ('languageId' in value && value.languageId !== undefined && typeof value.languageId !== 'string')) {
+	if (
+		typeof value !== 'object' ||
+		value === null ||
+		!('type' in value) ||
+		!('title' in value) ||
+		typeof value.title !== 'string' ||
+		('languageId' in value && value.languageId !== undefined && typeof value.languageId !== 'string')
+	) {
 		return false;
 	}
 	return value.type === 'text'
@@ -69,8 +87,12 @@ export function isGuidedTryoutPayload(value: unknown): value is IGuidedTryoutPay
 		return false;
 	}
 	const candidate = value as Partial<IGuidedTryoutPayload>;
-	if (!isObject(candidate.launch) || typeof candidate.launch.kind !== 'string' || !Array.isArray(candidate.steps)
-		|| (candidate.unavailableMessage !== undefined && typeof candidate.unavailableMessage !== 'string')) {
+	if (
+		!isObject(candidate.launch) ||
+		typeof candidate.launch.kind !== 'string' ||
+		!Array.isArray(candidate.steps) ||
+		(candidate.unavailableMessage !== undefined && typeof candidate.unavailableMessage !== 'string')
+	) {
 		return false;
 	}
 	return candidate.steps.every(value => {

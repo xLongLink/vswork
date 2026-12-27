@@ -11,14 +11,15 @@ import { ClientCapability, ITypeScriptServiceClient } from '../typescriptService
 import { conditionalRegistration, requireMinVersion, requireSomeCapability } from './util/dependentRegistration';
 
 class LinkedEditingSupport implements vscode.LinkedEditingRangeProvider {
-
 	public static readonly minVersion = API.v510;
 
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
-	async provideLinkedEditingRanges(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken): Promise<vscode.LinkedEditingRanges | undefined> {
+	async provideLinkedEditingRanges(
+		document: vscode.TextDocument,
+		position: vscode.Position,
+		token: vscode.CancellationToken
+	): Promise<vscode.LinkedEditingRanges | undefined> {
 		const filepath = this.client.toOpenTsFilePath(document);
 		if (!filepath) {
 			return undefined;
@@ -31,19 +32,15 @@ class LinkedEditingSupport implements vscode.LinkedEditingRangeProvider {
 		}
 
 		const wordPattern = response.body.wordPattern ? new RegExp(response.body.wordPattern) : undefined;
-		return new vscode.LinkedEditingRanges(response.body.ranges.map(range => typeConverters.Range.fromTextSpan(range)), wordPattern);
+		return new vscode.LinkedEditingRanges(
+			response.body.ranges.map(range => typeConverters.Range.fromTextSpan(range)),
+			wordPattern
+		);
 	}
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient
-) {
-	return conditionalRegistration([
-		requireMinVersion(client, LinkedEditingSupport.minVersion),
-		requireSomeCapability(client, ClientCapability.Syntax),
-	], () => {
-		return vscode.languages.registerLinkedEditingRangeProvider(selector.syntax,
-			new LinkedEditingSupport(client));
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient) {
+	return conditionalRegistration([requireMinVersion(client, LinkedEditingSupport.minVersion), requireSomeCapability(client, ClientCapability.Syntax)], () => {
+		return vscode.languages.registerLinkedEditingRangeProvider(selector.syntax, new LinkedEditingSupport(client));
 	});
 }

@@ -24,7 +24,6 @@ const CACHE_STACK_DEPTH = 5;
  * Reuse the same stack elements up to a certain depth.
  */
 class MonarchStackElementFactory {
-
 	private static readonly _INSTANCE = new MonarchStackElementFactory(CACHE_STACK_DEPTH);
 	public static create(parent: MonarchStackElement | null, state: string): MonarchStackElement {
 		return this._INSTANCE.create(parent, state);
@@ -60,7 +59,6 @@ class MonarchStackElementFactory {
 }
 
 class MonarchStackElement {
-
 	public readonly parent: MonarchStackElement | null;
 	public readonly state: string;
 	public readonly depth: number;
@@ -135,10 +133,7 @@ class EmbeddedLanguageData {
 	}
 
 	public equals(other: EmbeddedLanguageData): boolean {
-		return (
-			this.languageId === other.languageId
-			&& this.state.equals(other.state)
-		);
+		return this.languageId === other.languageId && this.state.equals(other.state);
 	}
 
 	public clone(): EmbeddedLanguageData {
@@ -155,7 +150,6 @@ class EmbeddedLanguageData {
  * Reuse the same line states up to a certain depth.
  */
 class MonarchLineStateFactory {
-
 	private static readonly _INSTANCE = new MonarchLineStateFactory(CACHE_STACK_DEPTH);
 	public static create(stack: MonarchStackElement, embeddedLanguageData: EmbeddedLanguageData | null): MonarchLineState {
 		return this._INSTANCE.create(stack, embeddedLanguageData);
@@ -191,14 +185,10 @@ class MonarchLineStateFactory {
 }
 
 class MonarchLineState implements languages.IState {
-
 	public readonly stack: MonarchStackElement;
 	public readonly embeddedLanguageData: EmbeddedLanguageData | null;
 
-	constructor(
-		stack: MonarchStackElement,
-		embeddedLanguageData: EmbeddedLanguageData | null
-	) {
+	constructor(stack: MonarchStackElement, embeddedLanguageData: EmbeddedLanguageData | null) {
 		this.stack = stack;
 		this.embeddedLanguageData = embeddedLanguageData;
 	}
@@ -236,7 +226,6 @@ interface IMonarchTokensCollector {
 }
 
 class MonarchClassicTokensCollector implements IMonarchTokensCollector {
-
 	private _tokens: languages.Token[];
 	private _languageId: string | null;
 	private _lastTokenType: string | null;
@@ -262,7 +251,12 @@ class MonarchClassicTokensCollector implements IMonarchTokensCollector {
 		this._tokens.push(new languages.Token(startOffset, type, this._languageId!));
 	}
 
-	public nestedLanguageTokenize(embeddedLanguageLine: string, hasEOL: boolean, embeddedLanguageData: EmbeddedLanguageData, offsetDelta: number): languages.IState {
+	public nestedLanguageTokenize(
+		embeddedLanguageLine: string,
+		hasEOL: boolean,
+		embeddedLanguageData: EmbeddedLanguageData,
+		offsetDelta: number
+	): languages.IState {
 		const nestedLanguageId = embeddedLanguageData.languageId;
 		const embeddedModeState = embeddedLanguageData.state;
 
@@ -293,7 +287,6 @@ class MonarchClassicTokensCollector implements IMonarchTokensCollector {
 }
 
 class MonarchModernTokensCollector implements IMonarchTokensCollector {
-
 	private readonly _languageService: ILanguageService;
 	private readonly _theme: TokenTheme;
 	private _prependTokens: Uint32Array | null;
@@ -325,9 +318,9 @@ class MonarchModernTokensCollector implements IMonarchTokensCollector {
 	}
 
 	private static _merge(a: Uint32Array | null, b: number[], c: Uint32Array | null): Uint32Array {
-		const aLen = (a !== null ? a.length : 0);
+		const aLen = a !== null ? a.length : 0;
 		const bLen = b.length;
-		const cLen = (c !== null ? c.length : 0);
+		const cLen = c !== null ? c.length : 0;
 
 		if (aLen === 0 && bLen === 0 && cLen === 0) {
 			return new Uint32Array(0);
@@ -352,7 +345,12 @@ class MonarchModernTokensCollector implements IMonarchTokensCollector {
 		return result;
 	}
 
-	public nestedLanguageTokenize(embeddedLanguageLine: string, hasEOL: boolean, embeddedLanguageData: EmbeddedLanguageData, offsetDelta: number): languages.IState {
+	public nestedLanguageTokenize(
+		embeddedLanguageLine: string,
+		hasEOL: boolean,
+		embeddedLanguageData: EmbeddedLanguageData,
+		offsetDelta: number
+	): languages.IState {
 		const nestedLanguageId = embeddedLanguageData.languageId;
 		const embeddedModeState = embeddedLanguageData.state;
 
@@ -378,18 +376,13 @@ class MonarchModernTokensCollector implements IMonarchTokensCollector {
 	}
 
 	public finalize(endState: MonarchLineState): languages.EncodedTokenizationResult {
-		return new languages.EncodedTokenizationResult(
-			MonarchModernTokensCollector._merge(this._prependTokens, this._tokens, null),
-			[],
-			endState
-		);
+		return new languages.EncodedTokenizationResult(MonarchModernTokensCollector._merge(this._prependTokens, this._tokens, null), [], endState);
 	}
 }
 
 export type ILoadStatus = { loaded: true } | { loaded: false; promise: Promise<void> };
 
 export class MonarchTokenizer extends Disposable implements languages.ITokenizationSupport, IDisposable {
-
 	private readonly _languageService: ILanguageService;
 	private readonly _standaloneThemeService: IStandaloneThemeService;
 	private readonly _languageId: string;
@@ -398,7 +391,13 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 	public embeddedLoaded: Promise<void>;
 	private _maxTokenizationLineLength: number;
 
-	constructor(languageService: ILanguageService, standaloneThemeService: IStandaloneThemeService, languageId: string, lexer: monarchCommon.ILexer, @IConfigurationService private readonly _configurationService: IConfigurationService) {
+	constructor(
+		languageService: ILanguageService,
+		standaloneThemeService: IStandaloneThemeService,
+		languageId: string,
+		lexer: monarchCommon.ILexer,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
+	) {
 		super();
 		this._languageService = languageService;
 		this._standaloneThemeService = standaloneThemeService;
@@ -409,34 +408,38 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 
 		// Set up listening for embedded modes
 		let emitting = false;
-		this._register(languages.TokenizationRegistry.onDidChange((e) => {
-			if (emitting) {
-				return;
-			}
-			let isOneOfMyEmbeddedModes = false;
-			for (let i = 0, len = e.changedLanguages.length; i < len; i++) {
-				const language = e.changedLanguages[i];
-				if (this._embeddedLanguages[language]) {
-					isOneOfMyEmbeddedModes = true;
-					break;
+		this._register(
+			languages.TokenizationRegistry.onDidChange(e => {
+				if (emitting) {
+					return;
 				}
-			}
-			if (isOneOfMyEmbeddedModes) {
-				emitting = true;
-				languages.TokenizationRegistry.handleChange([this._languageId]);
-				emitting = false;
-			}
-		}));
+				let isOneOfMyEmbeddedModes = false;
+				for (let i = 0, len = e.changedLanguages.length; i < len; i++) {
+					const language = e.changedLanguages[i];
+					if (this._embeddedLanguages[language]) {
+						isOneOfMyEmbeddedModes = true;
+						break;
+					}
+				}
+				if (isOneOfMyEmbeddedModes) {
+					emitting = true;
+					languages.TokenizationRegistry.handleChange([this._languageId]);
+					emitting = false;
+				}
+			})
+		);
 		this._maxTokenizationLineLength = this._configurationService.getValue<number>('editor.maxTokenizationLineLength', {
 			overrideIdentifier: this._languageId
 		});
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('editor.maxTokenizationLineLength')) {
-				this._maxTokenizationLineLength = this._configurationService.getValue<number>('editor.maxTokenizationLineLength', {
-					overrideIdentifier: this._languageId
-				});
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('editor.maxTokenizationLineLength')) {
+					this._maxTokenizationLineLength = this._configurationService.getValue<number>('editor.maxTokenizationLineLength', {
+						overrideIdentifier: this._languageId
+					});
+				}
+			})
+		);
 	}
 
 	public getLoadStatus(): ILoadStatus {
@@ -544,8 +547,13 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 		return popOffset;
 	}
 
-	private _nestedTokenize(line: string, hasEOL: boolean, lineState: MonarchLineState, offsetDelta: number, tokensCollector: IMonarchTokensCollector): MonarchLineState {
-
+	private _nestedTokenize(
+		line: string,
+		hasEOL: boolean,
+		lineState: MonarchLineState,
+		offsetDelta: number,
+		tokensCollector: IMonarchTokensCollector
+	): MonarchLineState {
 		const popOffset = this._findLeavingNestedLanguageOffset(line, lineState);
 
 		if (popOffset === -1) {
@@ -571,11 +579,17 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 		return '(unknown)';
 	}
 
-	private _myTokenize(lineWithoutLF: string, hasEOL: boolean, lineState: MonarchLineState, offsetDelta: number, tokensCollector: IMonarchTokensCollector): MonarchLineState {
+	private _myTokenize(
+		lineWithoutLF: string,
+		hasEOL: boolean,
+		lineState: MonarchLineState,
+		offsetDelta: number,
+		tokensCollector: IMonarchTokensCollector
+	): MonarchLineState {
 		tokensCollector.enterLanguage(this._languageId);
 
 		const lineWithoutLFLength = lineWithoutLF.length;
-		const line = (hasEOL && this._lexer.includeLF ? lineWithoutLF + '\n' : lineWithoutLF);
+		const line = hasEOL && this._lexer.includeLF ? lineWithoutLF + '\n' : lineWithoutLF;
 		const lineLength = line.length;
 
 		let embeddedLanguageData = lineState.embeddedLanguageData;
@@ -596,7 +610,6 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 		let forceEvaluation = true;
 
 		while (forceEvaluation || pos < lineLength) {
-
 			const pos0 = pos;
 			const stackLen0 = stack.depth;
 			const groupLen0 = groupMatching ? groupMatching.groups.length : 0;
@@ -690,7 +703,6 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 			} else if (action.group) {
 				result = action.group;
 			} else if (action.token !== null && action.token !== undefined) {
-
 				// do $n replacements?
 				if (action.tokenSubst) {
 					result = monarchCommon.substituteMatches(this._lexer, action.token, matched, matches, state);
@@ -713,17 +725,21 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 				}
 
 				// state transformations
-				if (action.goBack) { // back up the stream..
+				if (action.goBack) {
+					// back up the stream..
 					pos = Math.max(0, pos - action.goBack);
 				}
 
 				if (action.switchTo && typeof action.switchTo === 'string') {
-					let nextState = monarchCommon.substituteMatches(this._lexer, action.switchTo, matched, matches, state);  // switch state without a push...
+					let nextState = monarchCommon.substituteMatches(this._lexer, action.switchTo, matched, matches, state); // switch state without a push...
 					if (nextState[0] === '@') {
 						nextState = nextState.substr(1); // peel off starting '@'
 					}
 					if (!monarchCommon.findRules(this._lexer, nextState)) {
-						throw monarchCommon.createError(this._lexer, 'trying to switch to a state \'' + nextState + '\' that is undefined in rule: ' + this._safeRuleName(rule));
+						throw monarchCommon.createError(
+							this._lexer,
+							`trying to switch to a state '` + nextState + `' that is undefined in rule: ` + this._safeRuleName(rule)
+						);
 					} else {
 						stack = stack.switchTo(nextState);
 					}
@@ -732,8 +748,10 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 				} else if (action.next) {
 					if (action.next === '@push') {
 						if (stack.depth >= this._lexer.maxStack) {
-							throw monarchCommon.createError(this._lexer, 'maximum tokenizer stack size reached: [' +
-								stack.state + ',' + stack.parent!.state + ',...]');
+							throw monarchCommon.createError(
+								this._lexer,
+								'maximum tokenizer stack size reached: [' + stack.state + ',' + stack.parent!.state + ',...]'
+							);
 						} else {
 							stack = stack.push(state);
 						}
@@ -752,15 +770,21 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 						}
 
 						if (!monarchCommon.findRules(this._lexer, nextState)) {
-							throw monarchCommon.createError(this._lexer, 'trying to set a next state \'' + nextState + '\' that is undefined in rule: ' + this._safeRuleName(rule));
+							throw monarchCommon.createError(
+								this._lexer,
+								`trying to set a next state '` + nextState + `' that is undefined in rule: ` + this._safeRuleName(rule)
+							);
 						} else {
 							stack = stack.push(nextState);
 						}
 					}
 				}
 
-				if (action.log && typeof (action.log) === 'string') {
-					monarchCommon.log(this._lexer, this._lexer.languageId + ': ' + monarchCommon.substituteMatches(this._lexer, action.log, matched, matches, state));
+				if (action.log && typeof action.log === 'string') {
+					monarchCommon.log(
+						this._lexer,
+						this._lexer.languageId + ': ' + monarchCommon.substituteMatches(this._lexer, action.log, matched, matches, state)
+					);
 				}
 			}
 
@@ -771,18 +795,23 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 
 			const computeNewStateForEmbeddedLanguage = (enteringEmbeddedLanguage: string) => {
 				// support language names, mime types, and language ids
-				const languageId = (
-					this._languageService.getLanguageIdByLanguageName(enteringEmbeddedLanguage)
-					|| this._languageService.getLanguageIdByMimeType(enteringEmbeddedLanguage)
-					|| enteringEmbeddedLanguage
-				);
+				const languageId =
+					this._languageService.getLanguageIdByLanguageName(enteringEmbeddedLanguage) ||
+					this._languageService.getLanguageIdByMimeType(enteringEmbeddedLanguage) ||
+					enteringEmbeddedLanguage;
 
 				const embeddedLanguageData = this._getNestedEmbeddedLanguageData(languageId);
 
 				if (pos < lineLength) {
 					// there is content from the embedded language on this line
 					const restOfLine = lineWithoutLF.substr(pos);
-					return this._nestedTokenize(restOfLine, hasEOL, MonarchLineStateFactory.create(stack, embeddedLanguageData), offsetDelta + pos, tokensCollector);
+					return this._nestedTokenize(
+						restOfLine,
+						hasEOL,
+						MonarchLineStateFactory.create(stack, embeddedLanguageData),
+						offsetDelta + pos,
+						tokensCollector
+					);
 				} else {
 					return MonarchLineStateFactory.create(stack, embeddedLanguageData);
 				}
@@ -794,14 +823,20 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 					throw monarchCommon.createError(this._lexer, 'groups cannot be nested: ' + this._safeRuleName(rule));
 				}
 				if (matches.length !== result.length + 1) {
-					throw monarchCommon.createError(this._lexer, 'matched number of groups does not match the number of actions in rule: ' + this._safeRuleName(rule));
+					throw monarchCommon.createError(
+						this._lexer,
+						'matched number of groups does not match the number of actions in rule: ' + this._safeRuleName(rule)
+					);
 				}
 				let totalLen = 0;
 				for (let i = 1; i < matches.length; i++) {
 					totalLen += matches[i].length;
 				}
 				if (totalLen !== matched.length) {
-					throw monarchCommon.createError(this._lexer, 'with groups, all characters should be matched in consecutive groups in rule: ' + this._safeRuleName(rule));
+					throw monarchCommon.createError(
+						this._lexer,
+						'with groups, all characters should be matched in consecutive groups in rule: ' + this._safeRuleName(rule)
+					);
 				}
 
 				groupMatching = {
@@ -825,7 +860,7 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 				// check for '@rematch'
 				if (result === '@rematch') {
 					pos -= matched.length;
-					matched = '';  // better set the next state too..
+					matched = ''; // better set the next state too..
 					matches = null;
 					result = '';
 
@@ -838,7 +873,12 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 
 				// check progress
 				if (matched.length === 0) {
-					if (lineLength === 0 || stackLen0 !== stack.depth || state !== stack.state || (!groupMatching ? 0 : groupMatching.groups.length) !== groupLen0) {
+					if (
+						lineLength === 0 ||
+						stackLen0 !== stack.depth ||
+						state !== stack.state ||
+						(!groupMatching ? 0 : groupMatching.groups.length) !== groupLen0
+					) {
 						continue;
 					} else {
 						throw monarchCommon.createError(this._lexer, 'no progress in tokenizer in rule: ' + this._safeRuleName(rule));
@@ -856,7 +896,7 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
 					}
 					tokenType = monarchCommon.sanitize(bracket.token + rest);
 				} else {
-					const token = (result === '' ? '' : result + this._lexer.tokenPostfix);
+					const token = result === '' ? '' : result + this._lexer.tokenPostfix;
 					tokenType = monarchCommon.sanitize(token);
 				}
 
@@ -907,8 +947,7 @@ function findBracket(lexer: monarchCommon.ILexer, matched: string) {
 	for (const bracket of brackets) {
 		if (bracket.open === matched) {
 			return { token: bracket.token, bracketType: monarchCommon.MonarchBracket.Open };
-		}
-		else if (bracket.close === matched) {
+		} else if (bracket.close === matched) {
 			return { token: bracket.token, bracketType: monarchCommon.MonarchBracket.Close };
 		}
 	}

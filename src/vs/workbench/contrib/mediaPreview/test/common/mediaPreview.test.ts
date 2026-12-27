@@ -31,12 +31,9 @@ suite('Media Preview - isGitLfsPointer', () => {
 		const filePointer = await write(URI.from({ scheme: Schemas.file, path: '/pointer.png' }), pointer);
 		const missing = URI.from({ scheme: Schemas.git, path: '/missing.png' });
 
-		assert.deepStrictEqual(await Promise.all([gitPointer, gitImage, gitLarge, filePointer, missing].map(resource => isGitLfsPointer(fileService, resource))), [
-			true,
-			false,
-			false,
-			false,
-			false,
-		]);
+		assert.deepStrictEqual(
+			await Promise.all([gitPointer, gitImage, gitLarge, filePointer, missing].map(resource => isGitLfsPointer(fileService, resource))),
+			[true, false, false, false, false]
+		);
 	});
 });

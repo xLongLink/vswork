@@ -8,7 +8,15 @@ import { IDisposable } from '../../../../../base/common/lifecycle.js';
 import { basename, normalize } from '../../../../../base/common/path.js';
 import { extUri, IExtUri } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { IFormatterChangeEvent, ILabelService, IWorkspaceLabelDecorator, ResourceLabelFormatter, ResourceLabelFormatting, ResourceLabelTemplateFormatter, Verbosity } from '../../../../../platform/label/common/label.js';
+import {
+	IFormatterChangeEvent,
+	ILabelService,
+	IWorkspaceLabelDecorator,
+	ResourceLabelFormatter,
+	ResourceLabelFormatting,
+	ResourceLabelTemplateFormatter,
+	Verbosity
+} from '../../../../../platform/label/common/label.js';
 import { IWorkspace, IWorkspaceIdentifier } from '../../../../../platform/workspace/common/workspace.js';
 import { ResourceLabelTemplate } from '../../common/resourceLabelTemplate.js';
 
@@ -22,7 +30,7 @@ export class MockLabelService implements ILabelService {
 	private readonly _onDidChangeFormatters = new Emitter<IFormatterChangeEvent>();
 	readonly onDidChangeFormatters = this._onDidChangeFormatters.event;
 
-	constructor(private readonly uriExt: IExtUri = extUri) { }
+	constructor(private readonly uriExt: IExtUri = extUri) {}
 
 	registerCachedFormatter(formatter: ResourceLabelFormatter): IDisposable {
 		return this.registerFormatter(formatter);
@@ -45,7 +53,7 @@ export class MockLabelService implements ILabelService {
 		return undefined;
 	}
 	registerWorkspaceLabelDecorator(decorator: IWorkspaceLabelDecorator): IDisposable {
-		return { dispose: () => { } };
+		return { dispose: () => {} };
 	}
 	getHostLabel(scheme: string, authority?: string): string {
 		return '';
@@ -95,11 +103,14 @@ export class MockLabelService implements ILabelService {
 				if (formatting) {
 					candidate = { home: templateMatch.home, formatting };
 				}
-			} else if (formatter.scheme === resource.scheme && (!formatter.authority || formatter.authority === resource.authority) &&
-				this.uriExt.isEqualOrParent(resource, resource.with({ path: formatter.home }))) {
+			} else if (
+				formatter.scheme === resource.scheme &&
+				(!formatter.authority || formatter.authority === resource.authority) &&
+				this.uriExt.isEqualOrParent(resource, resource.with({ path: formatter.home }))
+			) {
 				candidate = {
 					home: resource.with({ path: formatter.home, query: null, fragment: null }),
-					formatting: formatter.formatting,
+					formatting: formatter.formatting
 				};
 			}
 			if (candidate && (!result || candidate.home.path.length > result.home.path.length)) {
@@ -108,5 +119,4 @@ export class MockLabelService implements ILabelService {
 		}
 		return result;
 	}
-
 }

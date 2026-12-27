@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/351276
 
 	export interface CustomReadonlyEditorProvider<T extends CustomDocument = CustomDocument> {

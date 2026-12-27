@@ -53,7 +53,6 @@ interface ISessionStatusInputs {
  * the session resource so rebinding snaps instead of cross-fading stale content.
  */
 export class SessionStatusIcon extends Disposable {
-
 	private _currentCacheKey: string | undefined;
 	private _currentSessionResource: string | undefined;
 	private _lastInputs: ISessionStatusInputs | undefined;
@@ -66,7 +65,7 @@ export class SessionStatusIcon extends Disposable {
 	constructor(
 		private readonly _container: HTMLElement,
 		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
-		@ISessionsListModelService private readonly _sessionsListModelService: ISessionsListModelService,
+		@ISessionsListModelService private readonly _sessionsListModelService: ISessionsListModelService
 	) {
 		super();
 
@@ -75,11 +74,13 @@ export class SessionStatusIcon extends Disposable {
 			this._container.style.position = 'relative';
 		}
 
-		this._register(this._accessibilityService.onDidChangeReducedMotion(() => {
-			if (this._lastInputs) {
-				this._render(this._lastInputs);
-			}
-		}));
+		this._register(
+			this._accessibilityService.onDidChangeReducedMotion(() => {
+				if (this._lastInputs) {
+					this._render(this._lastInputs);
+				}
+			})
+		);
 	}
 
 	/**
@@ -195,11 +196,17 @@ export class SessionStatusIcon extends Disposable {
 			existing.style.top = '0';
 			existing.style.left = '0';
 			existing.style.transition = `opacity ${ICON_SWAP_FADE_MS}ms ease`;
-			DOM.scheduleAtNextAnimationFrame(DOM.getWindow(existing), () => { existing.style.opacity = '0'; });
-			disposableTimeout(() => {
-				existing.remove();
-				this._iconDisposables.deleteAndDispose(existing);
-			}, ICON_SWAP_FADE_MS + 40, this._swapStore);
+			DOM.scheduleAtNextAnimationFrame(DOM.getWindow(existing), () => {
+				existing.style.opacity = '0';
+			});
+			disposableTimeout(
+				() => {
+					existing.remove();
+					this._iconDisposables.deleteAndDispose(existing);
+				},
+				ICON_SWAP_FADE_MS + 40,
+				this._swapStore
+			);
 		}
 		newChild.style.opacity = '0';
 		newChild.style.transition = `opacity ${ICON_SWAP_FADE_MS}ms ease`;
@@ -207,6 +214,8 @@ export class SessionStatusIcon extends Disposable {
 		if (disposable) {
 			this._iconDisposables.set(newChild, disposable);
 		}
-		DOM.scheduleAtNextAnimationFrame(DOM.getWindow(newChild), () => { newChild.style.opacity = '1'; });
+		DOM.scheduleAtNextAnimationFrame(DOM.getWindow(newChild), () => {
+			newChild.style.opacity = '1';
+		});
 	}
 }

@@ -22,7 +22,6 @@ import { IWorkbenchEnvironmentService } from '../../../services/environment/comm
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 
 export class DialogHandlerContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.dialogHandler';
 
 	private nativeImpl: Lazy<IDialogHandler>;
@@ -40,7 +39,7 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 		@IClipboardService clipboardService: IClipboardService,
 		@INativeHostService private nativeHostService: INativeHostService,
 		@IWorkbenchEnvironmentService private environmentService: IWorkbenchEnvironmentService,
-		@IRemoteAgentService private readonly remoteAgentService: IRemoteAgentService,
+		@IRemoteAgentService private readonly remoteAgentService: IRemoteAgentService
 	) {
 		super();
 
@@ -49,11 +48,13 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 
 		this.model = (this.dialogService as DialogService).model;
 
-		this._register(this.model.onWillShowDialog(() => {
-			if (!this.currentDialog) {
-				this.processDialogs();
-			}
-		}));
+		this._register(
+			this.model.onWillShowDialog(() => {
+				if (!this.currentDialog) {
+					this.processDialogs();
+				}
+			})
+		);
 
 		this.processDialogs();
 	}
@@ -64,13 +65,13 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 
 			let result: IDialogResult | Error | undefined = undefined;
 			try {
-
 				// Confirm
 				if (this.currentDialog.args.confirmArgs) {
 					const args = this.currentDialog.args.confirmArgs;
-					result = (this.useCustomDialog || args?.confirmation.custom) ?
-						await this.browserImpl.value.confirm(args.confirmation) :
-						await this.nativeImpl.value.confirm(args.confirmation);
+					result =
+						this.useCustomDialog || args?.confirmation.custom
+							? await this.browserImpl.value.confirm(args.confirmation)
+							: await this.nativeImpl.value.confirm(args.confirmation);
 				}
 
 				// Input (custom only)
@@ -82,9 +83,10 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 				// Prompt
 				else if (this.currentDialog.args.promptArgs) {
 					const args = this.currentDialog.args.promptArgs;
-					result = (this.useCustomDialog || args?.prompt.custom) ?
-						await this.browserImpl.value.prompt(args.prompt) :
-						await this.nativeImpl.value.prompt(args.prompt);
+					result =
+						this.useCustomDialog || args?.prompt.custom
+							? await this.browserImpl.value.prompt(args.prompt)
+							: await this.nativeImpl.value.prompt(args.prompt);
 				}
 
 				// About
@@ -103,9 +105,11 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 	}
 
 	private get useCustomDialog(): boolean {
-		return this.configurationService.getValue('window.dialogStyle') === 'custom' ||
+		return (
+			this.configurationService.getValue('window.dialogStyle') === 'custom' ||
 			// Use the custom dialog while driven so that the driver can interact with it
-			!!this.environmentService.enableSmokeTestDriver;
+			!!this.environmentService.enableSmokeTestDriver
+		);
 	}
 }
 

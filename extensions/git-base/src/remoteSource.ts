@@ -13,7 +13,7 @@ async function getQuickPickResult<T extends QuickPickItem>(quickpick: QuickPick<
 	const result = await new Promise<T | undefined>(c => {
 		listeners.push(
 			quickpick.onDidAccept(() => c(quickpick.selectedItems[0])),
-			quickpick.onDidHide(() => c(undefined)),
+			quickpick.onDidHide(() => c(undefined))
 		);
 		quickpick.show();
 	});
@@ -24,13 +24,12 @@ async function getQuickPickResult<T extends QuickPickItem>(quickpick: QuickPick<
 }
 
 class RemoteSourceProviderQuickPick implements Disposable {
-
 	private disposables: Disposable[] = [];
 	private isDisposed: boolean = false;
 
 	private quickpick: QuickPick<QuickPickItem & { remoteSource?: RemoteSource }> | undefined;
 
-	constructor(private provider: RemoteSourceProvider) { }
+	constructor(private provider: RemoteSourceProvider) {}
 
 	dispose() {
 		this.disposables.forEach(d => d.dispose());
@@ -69,17 +68,19 @@ class RemoteSourceProviderQuickPick implements Disposable {
 			this.quickpick!.busy = true;
 			this.quickpick!.show();
 
-			const remoteSources = await this.provider.getRemoteSources(this.quickpick?.value) || [];
+			const remoteSources = (await this.provider.getRemoteSources(this.quickpick?.value)) || [];
 			// The user may have cancelled the picker in the meantime
 			if (this.isDisposed) {
 				return;
 			}
 
 			if (remoteSources.length === 0) {
-				this.quickpick!.items = [{
-					label: l10n.t('No remote repositories found.'),
-					alwaysShow: true
-				}];
+				this.quickpick!.items = [
+					{
+						label: l10n.t('No remote repositories found.'),
+						alwaysShow: true
+					}
+				];
 			} else {
 				this.quickpick!.items = remoteSources.map(remoteSource => ({
 					label: remoteSource.icon ? `$(${remoteSource.icon}) ${remoteSource.name}` : remoteSource.name,
@@ -127,29 +128,31 @@ export async function pickRemoteSource(model: Model, options: PickRemoteSourceOp
 export async function pickRemoteSource(model: Model, options: PickRemoteSourceOptions & { branch?: false | undefined }): Promise<string | undefined>;
 export async function pickRemoteSource(model: Model, options: PickRemoteSourceOptions & { branch: true }): Promise<PickRemoteSourceResult | undefined>;
 export async function pickRemoteSource(model: Model, options: PickRemoteSourceOptions = {}): Promise<string | PickRemoteSourceResult | undefined> {
-	const quickpick = window.createQuickPick<(QuickPickItem & { provider?: RemoteSourceProvider; url?: string })>();
+	const quickpick = window.createQuickPick<QuickPickItem & { provider?: RemoteSourceProvider; url?: string }>();
 	quickpick.title = options.title;
 
 	if (options.providerName) {
-		const provider = model.getRemoteProviders()
-			.filter(provider => provider.name === options.providerName)[0];
+		const provider = model.getRemoteProviders().filter(provider => provider.name === options.providerName)[0];
 
 		if (provider) {
 			return await pickProviderSource(provider, options);
 		}
 	}
 
-	const remoteProviders = model.getRemoteProviders()
-		.map(provider => ({ label: (provider.icon ? `$(${provider.icon}) ` : '') + (options.providerLabel ? options.providerLabel(provider) : provider.name), alwaysShow: true, provider }));
+	const remoteProviders = model.getRemoteProviders().map(provider => ({
+		label: (provider.icon ? `$(${provider.icon}) ` : '') + (options.providerLabel ? options.providerLabel(provider) : provider.name),
+		alwaysShow: true,
+		provider
+	}));
 
 	const recentSources: (QuickPickItem & { url?: string; timestamp: number })[] = [];
 	if (options.showRecentSources) {
 		for (const { provider } of remoteProviders) {
-			const sources = (await provider.getRecentRemoteSources?.() ?? []).map((item) => {
+			const sources = ((await provider.getRecentRemoteSources?.()) ?? []).map(item => {
 				return {
 					...item,
 					label: (item.icon ? `$(${item.icon}) ` : '') + item.name,
-					url: typeof item.url === 'string' ? item.url : item.url[0],
+					url: typeof item.url === 'string' ? item.url : item.url[0]
 				};
 			});
 			recentSources.push(...sources);
@@ -163,20 +166,21 @@ export async function pickRemoteSource(model: Model, options: PickRemoteSourceOp
 		...recentSources.sort((a, b) => b.timestamp - a.timestamp)
 	];
 
-	quickpick.placeholder = options.placeholder ?? (remoteProviders.length === 0
-		? l10n.t('Provide repository URL')
-		: l10n.t('Provide repository URL or pick a repository source.'));
+	quickpick.placeholder =
+		options.placeholder ??
+		(remoteProviders.length === 0 ? l10n.t('Provide repository URL') : l10n.t('Provide repository URL or pick a repository source.'));
 
 	const updatePicks = (value?: string) => {
 		if (value) {
 			const label = (typeof options.urlLabel === 'string' ? options.urlLabel : options.urlLabel?.(value)) ?? l10n.t('URL');
-			quickpick.items = [{
-				label: label,
-				description: value,
-				alwaysShow: true,
-				url: value
-			},
-			...items
+			quickpick.items = [
+				{
+					label: label,
+					description: value,
+					alwaysShow: true,
+					url: value
+				},
+				...items
 			];
 		} else {
 			quickpick.items = items;

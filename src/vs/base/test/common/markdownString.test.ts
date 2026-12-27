@@ -10,7 +10,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 import { URI } from '../../common/uri.js';
 
 suite('MarkdownString', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Escape leading whitespace', function () {
@@ -19,14 +18,13 @@ suite('MarkdownString', () => {
 		assert.strictEqual(mds.value, 'Hello\n\n&nbsp;&nbsp;&nbsp;&nbsp;Not&nbsp;a&nbsp;code&nbsp;block');
 	});
 
-	test('MarkdownString.appendText doesn\'t escape quote #109040', function () {
+	test(`MarkdownString.appendText doesn't escape quote #109040`, function () {
 		const mds = new MarkdownString();
 		mds.appendText('> Text\n>More');
 		assert.strictEqual(mds.value, '\\>&nbsp;Text\n\n\\>More');
 	});
 
 	test('appendText', () => {
-
 		const mds = new MarkdownString();
 		mds.appendText('# foo\n*bar*');
 
@@ -38,21 +36,24 @@ suite('MarkdownString', () => {
 			return new MarkdownString().appendLink(target, label, title).value;
 		}
 
-		assert.deepStrictEqual([
-			link('https://example.com\\()![](file:///Users/jrieken/Code/_samples/devfest/foo/img.png)', 'hello'),
-			link('https://example.com', 'hello', 'title'),
-			link('foo)', 'hello]'),
-			link('foo\\)', 'hello]'),
-			link('fo)o', 'hell]o'),
-			link('foo)', 'hello]', 'title"'),
-		], [
-			'[hello](https://example.com\\\\\\(\\)![]\\(file:///Users/jrieken/Code/_samples/devfest/foo/img.png\\))',
-			'[hello](https://example.com "title")',
-			'[hello\\]](foo\\))',
-			'[hello\\]](foo\\\\\\))',
-			'[hell\\]o](fo\\)o)',
-			'[hello\\]](foo\\) "title&#34;")',
-		]);
+		assert.deepStrictEqual(
+			[
+				link('https://example.com\\()![](file:///Users/jrieken/Code/_samples/devfest/foo/img.png)', 'hello'),
+				link('https://example.com', 'hello', 'title'),
+				link('foo)', 'hello]'),
+				link('foo\\)', 'hello]'),
+				link('fo)o', 'hell]o'),
+				link('foo)', 'hello]', 'title"')
+			],
+			[
+				'[hello](https://example.com\\\\\\(\\)![]\\(file:///Users/jrieken/Code/_samples/devfest/foo/img.png\\))',
+				'[hello](https://example.com "title")',
+				'[hello\\]](foo\\))',
+				'[hello\\]](foo\\\\\\))',
+				'[hell\\]o](fo\\)o)',
+				'[hello\\]](foo\\) "title&#34;")'
+			]
+		);
 	});
 
 	test('appendLink uses target and title literally', function () {
@@ -60,25 +61,28 @@ suite('MarkdownString', () => {
 			return new MarkdownString().appendLink(target, 'x', title).value;
 		}
 
-		assert.deepStrictEqual([
-			link('a\\\\)b'),
-			link('a\\'),
-			link('a<b>c'),
-			link('a b\tc\u00a0d\ne\u2028f\u0000g'),
-			link('a', 't\\\\"u'),
-			link('a', 't\\'),
-			link('a', 'b\n\nc\r\nd(e)'),
-			link('a', 'x&#41;&amp;y'),
-		], [
-			'[x](a\\\\\\\\\\)b)',
-			'[x](a\\\\)',
-			'[x](a\\<b\\>c)',
-			'[x](a%20b%09c%C2%A0d%0Ae%E2%80%A8f%00g)',
-			'[x](a "t&#92;&#92;&#34;u")',
-			'[x](a "t&#92;")',
-			'[x](a "b  c d&#40;e&#41;")',
-			'[x](a "x&#38;#41;&#38;amp;y")',
-		]);
+		assert.deepStrictEqual(
+			[
+				link('a\\\\)b'),
+				link('a\\'),
+				link('a<b>c'),
+				link('a b\tc\u00a0d\ne\u2028f\u0000g'),
+				link('a', 't\\\\"u'),
+				link('a', 't\\'),
+				link('a', 'b\n\nc\r\nd(e)'),
+				link('a', 'x&#41;&amp;y')
+			],
+			[
+				'[x](a\\\\\\\\\\)b)',
+				'[x](a\\\\)',
+				'[x](a\\<b\\>c)',
+				'[x](a%20b%09c%C2%A0d%0Ae%E2%80%A8f%00g)',
+				'[x](a "t&#92;&#92;&#34;u")',
+				'[x](a "t&#92;")',
+				'[x](a "b  c d&#40;e&#41;")',
+				'[x](a "x&#38;#41;&#38;amp;y")'
+			]
+		);
 	});
 
 	test('appendLink label: delimiters are escaped after an even number of backslashes', function () {
@@ -86,15 +90,7 @@ suite('MarkdownString', () => {
 			return new MarkdownString().appendLink('a', label).value;
 		}
 
-		assert.deepStrictEqual([
-			link('x\\]y'),
-			link('x\\\\]y'),
-			link('x\\'),
-		], [
-			'[x\\]y](a)',
-			'[x\\\\\\]y](a)',
-			'[x\\\\](a)',
-		]);
+		assert.deepStrictEqual([link('x\\]y'), link('x\\\\]y'), link('x\\')], ['[x\\]y](a)', '[x\\\\\\]y](a)', '[x\\\\](a)']);
 	});
 
 	test('appendLink escapes long backslash runs in linear time', function () {
@@ -142,60 +138,33 @@ suite('MarkdownString', () => {
 
 		test('common cases', () => {
 			// no backticks
-			assertCodeBlock('ts', 'const a = 1;', `\n${[
-				'```ts',
-				'const a = 1;',
-				'```'
-			].join('\n')}\n`);
+			assertCodeBlock('ts', 'const a = 1;', `\n${['```ts', 'const a = 1;', '```'].join('\n')}\n`);
 			// backticks
-			assertCodeBlock('ts', 'const a = `1`;', `\n${[
-				'```ts',
-				'const a = `1`;',
-				'```'
-			].join('\n')}\n`);
+			assertCodeBlock('ts', 'const a = `1`;', `\n${['```ts', 'const a = `1`;', '```'].join('\n')}\n`);
 		});
 
 		// @see https://github.com/microsoft/vscode/issues/193746
 		test('escape fence', () => {
 			// fence in the first line
-			assertCodeBlock('md', '```\n```', `\n${[
-				'````md',
-				'```\n```',
-				'````'
-			].join('\n')}\n`);
+			assertCodeBlock('md', '```\n```', `\n${['````md', '```\n```', '````'].join('\n')}\n`);
 			// fence in the middle of code
-			assertCodeBlock('md', '\n\n```\n```', `\n${[
-				'````md',
-				'\n\n```\n```',
-				'````'
-			].join('\n')}\n`);
+			assertCodeBlock('md', '\n\n```\n```', `\n${['````md', '\n\n```\n```', '````'].join('\n')}\n`);
 			// longer fence at the end of code
-			assertCodeBlock('md', '```\n```\n````\n````', `\n${[
-				'`````md',
-				'```\n```\n````\n````',
-				'`````'
-			].join('\n')}\n`);
+			assertCodeBlock('md', '```\n```\n````\n````', `\n${['`````md', '```\n```\n````\n````', '`````'].join('\n')}\n`);
 		});
 
 		test('escape fence indented by up to three spaces', () => {
 			// Such a line closes a fence too, so render the block to check that all of the code stays in it.
-			const codes = [
-				'echo\n ```\nafter',
-				'echo\n  ```\nafter',
-				'echo\n   ```\nafter',
-				'```\n   ````\nafter',
-			];
+			const codes = ['echo\n ```\nafter', 'echo\n  ```\nafter', 'echo\n   ```\nafter', '```\n   ````\nafter'];
 			assert.deepStrictEqual(
 				codes.map(code => marked.parser(marked.lexer(new MarkdownString().appendCodeblock('', code).value))),
-				codes.map(code => `<pre><code>${code}\n</code></pre>\n`),
+				codes.map(code => `<pre><code>${code}\n</code></pre>\n`)
 			);
 		});
 	});
 
 	suite('ThemeIcons', () => {
-
 		suite('Support On', () => {
-
 			test('appendText', () => {
 				const mds = new MarkdownString(undefined, { supportThemeIcons: true });
 				mds.appendText('$(zap) $(not a theme icon) $(add)');
@@ -216,11 +185,9 @@ suite('MarkdownString', () => {
 
 				assert.strictEqual(mds.value, '\\$(zap) $(not a theme icon) $(add)');
 			});
-
 		});
 
 		suite('Support Off', () => {
-
 			test('appendText', () => {
 				const mds = new MarkdownString(undefined, { supportThemeIcons: false });
 				mds.appendText('$(zap) $(not a theme icon) $(add)');
@@ -241,7 +208,6 @@ suite('MarkdownString', () => {
 
 				assert.strictEqual(mds.value, '\\$(zap) $(not a theme icon) $(add)');
 			});
-
 		});
 	});
 });

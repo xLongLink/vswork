@@ -16,7 +16,11 @@ import { IWorkbenchLayoutService, Parts } from '../../../../workbench/services/l
 import { ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ISessionComparison, ISessionComparisonService, SessionComparisonParticipantRole } from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
+import {
+	ISessionComparison,
+	ISessionComparisonService,
+	SessionComparisonParticipantRole
+} from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
 import { HIDE_INACTIVE_COMPARISON_INPUTS_SETTING } from '../../../../workbench/contrib/sessions/common/sessionComparisonConstants.js';
 import { ISessionGridPane, SessionGridPaneKind } from '../../../../workbench/services/sessions/browser/sessionGridPane.js';
 
@@ -24,7 +28,6 @@ const HIDE_INACTIVE_COMPARISON_INPUTS_CLASS = 'session-comparison-hide-inactive-
 const COMPARISON_GRID_ACTIVE_CLASS = 'session-comparison-grid-active';
 
 export class SessionComparisonGridController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionComparisonGridController';
 	private _comparisonGridActive = false;
 	private _isolatedJudge: { paneId: string; chatResource: URI } | undefined;
@@ -41,86 +44,98 @@ export class SessionComparisonGridController extends Disposable implements IWork
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@ISessionsHostLayoutService private readonly hostLayoutService: ISessionsHostLayoutService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super();
 		const hideInactiveInputs = observableFromEvent(
 			this,
 			Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(HIDE_INACTIVE_COMPARISON_INPUTS_SETTING)),
-			() => configurationService.getValue<boolean>(HIDE_INACTIVE_COMPARISON_INPUTS_SETTING),
+			() => configurationService.getValue<boolean>(HIDE_INACTIVE_COMPARISON_INPUTS_SETTING)
 		);
-		const screenReaderOptimized = observableFromEvent(
-			this,
-			accessibilityService.onDidChangeScreenReaderOptimized,
-			() => accessibilityService.isScreenReaderOptimized(),
+		const screenReaderOptimized = observableFromEvent(this, accessibilityService.onDidChangeScreenReaderOptimized, () =>
+			accessibilityService.isScreenReaderOptimized()
 		);
-		this._register(autorun(reader => {
-			const panes = this.sessionsService.panes.read(reader);
-			const activePane = this.sessionsService.activePane.read(reader);
-			const comparisons = this.comparisonService.comparisons.read(reader);
-			const comparison = this._getComparisonForPanes(panes, comparisons, reader);
-			const previousComparison = this._visibleComparison;
-			this._visibleComparison = comparison;
-			if (comparison) {
-				this._comparisonGridCollapseRequest++;
-			} else if (previousComparison && panes.length > 1) {
-				this._scheduleComparisonGridCollapse(previousComparison, panes, activePane, reader);
-			}
-			this._comparisonGridActive = comparison !== undefined;
-			this.layoutService.mainContainer.classList.toggle(COMPARISON_GRID_ACTIVE_CLASS, this._comparisonGridActive);
-			this.layoutService.mainContainer.classList.toggle(
-				HIDE_INACTIVE_COMPARISON_INPUTS_CLASS,
-				hideInactiveInputs.read(reader)
-				&& !screenReaderOptimized.read(reader)
-				&& panes.length > 2
-				&& comparison !== undefined,
-			);
-			const activeSession = activePane?.session.read(reader);
-			if (!this._comparisonGridActive && this._isolatedJudge
-				&& (panes.length !== 1
-					|| panes[0].id !== this._isolatedJudge.paneId
-					|| !activePane || !activeSession
-					|| activePane.id !== this._isolatedJudge.paneId
-					|| !isEqual(activePane.chat.read(reader)?.resource, this._isolatedJudge.chatResource)
-					|| !comparisons.some(candidate => candidate.archivedAt === undefined && candidate.participants.some(participant =>
-						participant.role === SessionComparisonParticipantRole.Judge
-						&& isEqual(participant.sessionResource, activeSession.resource)
-						&& (!participant.chatResource || isEqual(participant.chatResource, activePane.chat.read(reader)?.resource)))))) {
-				this._isolatedJudge = undefined;
-			}
-			const keepSidePaneHidden = this._comparisonGridActive || this._isolatedJudge !== undefined;
-			const activeJudgePaneId = this._getJudgePaneId(activePane, panes, comparisons, reader);
-			if (activeJudgePaneId) {
-				this._scheduleJudgeIsolation(activeJudgePaneId);
-			}
-			this._setSidePaneSuppressed(keepSidePaneHidden);
-		}));
-		this._register(this.layoutService.onDidChangePartVisibility(event => {
-			if (event.visible && this._keepSidePaneHidden
-				&& (event.partId === Parts.EDITOR_PART || event.partId === Parts.AUXILIARYBAR_PART)) {
-				this._partsHiddenByController.delete(event.partId);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const panes = this.sessionsService.panes.read(reader);
+				const activePane = this.sessionsService.activePane.read(reader);
+				const comparisons = this.comparisonService.comparisons.read(reader);
+				const comparison = this._getComparisonForPanes(panes, comparisons, reader);
+				const previousComparison = this._visibleComparison;
+				this._visibleComparison = comparison;
+				if (comparison) {
+					this._comparisonGridCollapseRequest++;
+				} else if (previousComparison && panes.length > 1) {
+					this._scheduleComparisonGridCollapse(previousComparison, panes, activePane, reader);
+				}
+				this._comparisonGridActive = comparison !== undefined;
+				this.layoutService.mainContainer.classList.toggle(COMPARISON_GRID_ACTIVE_CLASS, this._comparisonGridActive);
+				this.layoutService.mainContainer.classList.toggle(
+					HIDE_INACTIVE_COMPARISON_INPUTS_CLASS,
+					hideInactiveInputs.read(reader) && !screenReaderOptimized.read(reader) && panes.length > 2 && comparison !== undefined
+				);
+				const activeSession = activePane?.session.read(reader);
+				if (
+					!this._comparisonGridActive &&
+					this._isolatedJudge &&
+					(panes.length !== 1 ||
+						panes[0].id !== this._isolatedJudge.paneId ||
+						!activePane ||
+						!activeSession ||
+						activePane.id !== this._isolatedJudge.paneId ||
+						!isEqual(activePane.chat.read(reader)?.resource, this._isolatedJudge.chatResource) ||
+						!comparisons.some(
+							candidate =>
+								candidate.archivedAt === undefined &&
+								candidate.participants.some(
+									participant =>
+										participant.role === SessionComparisonParticipantRole.Judge &&
+										isEqual(participant.sessionResource, activeSession.resource) &&
+										(!participant.chatResource || isEqual(participant.chatResource, activePane.chat.read(reader)?.resource))
+								)
+						))
+				) {
+					this._isolatedJudge = undefined;
+				}
+				const keepSidePaneHidden = this._comparisonGridActive || this._isolatedJudge !== undefined;
+				const activeJudgePaneId = this._getJudgePaneId(activePane, panes, comparisons, reader);
+				if (activeJudgePaneId) {
+					this._scheduleJudgeIsolation(activeJudgePaneId);
+				}
+				this._setSidePaneSuppressed(keepSidePaneHidden);
+			})
+		);
+		this._register(
+			this.layoutService.onDidChangePartVisibility(event => {
+				if (event.visible && this._keepSidePaneHidden && (event.partId === Parts.EDITOR_PART || event.partId === Parts.AUXILIARYBAR_PART)) {
+					this._partsHiddenByController.delete(event.partId);
+				}
+			})
+		);
 		this._register(sessionsPartService.onDidFocusPane(paneId => this._onDidFocusPane(paneId)));
-		this._register(toDisposable(() => {
-			this._setSidePaneSuppressed(false);
-			this.layoutService.mainContainer.classList.remove(HIDE_INACTIVE_COMPARISON_INPUTS_CLASS, COMPARISON_GRID_ACTIVE_CLASS);
-		}));
+		this._register(
+			toDisposable(() => {
+				this._setSidePaneSuppressed(false);
+				this.layoutService.mainContainer.classList.remove(HIDE_INACTIVE_COMPARISON_INPUTS_CLASS, COMPARISON_GRID_ACTIVE_CLASS);
+			})
+		);
 	}
 
 	private _scheduleComparisonGridCollapse(
 		comparison: ISessionComparison,
 		panes: readonly ISessionGridPane[],
 		activePane: ISessionGridPane | undefined,
-		reader: IReader,
+		reader: IReader
 	): void {
 		const isParticipant = (pane: ISessionGridPane) => {
 			const session = pane.session.read(reader);
-			return !!session && comparison.participants.some(participant =>
-				participant.sessionResource && isEqual(participant.sessionResource, session.resource));
+			return (
+				!!session && comparison.participants.some(participant => participant.sessionResource && isEqual(participant.sessionResource, session.resource))
+			);
 		};
-		const preferredPane = (activePane?.session.read(reader) && panes.includes(activePane) && !isParticipant(activePane) ? activePane : undefined)
-			?? panes.find(pane => pane.session.read(reader) && !isParticipant(pane));
+		const preferredPane =
+			(activePane?.session.read(reader) && panes.includes(activePane) && !isParticipant(activePane) ? activePane : undefined) ??
+			panes.find(pane => pane.session.read(reader) && !isParticipant(pane));
 		const request = ++this._comparisonGridCollapseRequest;
 		queueMicrotask(() => {
 			if (request !== this._comparisonGridCollapseRequest) {
@@ -182,7 +197,10 @@ export class SessionComparisonGridController extends Disposable implements IWork
 			return;
 		}
 		this._isolatedJudge = { paneId, chatResource: judgeChat.resource };
-		if (judgePane.kind === SessionGridPaneKind.Detached || panes.some(pane => pane !== judgePane && pane.session.get()?.sessionId === judgeSession.sessionId)) {
+		if (
+			judgePane.kind === SessionGridPaneKind.Detached ||
+			panes.some(pane => pane !== judgePane && pane.session.get()?.sessionId === judgeSession.sessionId)
+		) {
 			this.sessionsService.collapseToPane(judgePane);
 			this._setSidePaneSuppressed(true);
 			return;
@@ -196,26 +214,42 @@ export class SessionComparisonGridController extends Disposable implements IWork
 		this._setSidePaneSuppressed(true);
 	}
 
-	private _getJudgePaneId(pane: ISessionGridPane | undefined, panes: readonly ISessionGridPane[], comparisons: readonly ISessionComparison[], reader?: IReader): string | undefined {
+	private _getJudgePaneId(
+		pane: ISessionGridPane | undefined,
+		panes: readonly ISessionGridPane[],
+		comparisons: readonly ISessionComparison[],
+		reader?: IReader
+	): string | undefined {
 		const session = pane?.session.read(reader);
 		if (!pane || !session) {
 			return undefined;
 		}
 		const comparison = this._getComparisonForPanes(panes, comparisons, reader);
-		const participant = comparison?.participants.find(candidate =>
-			candidate.sessionResource && isEqual(candidate.sessionResource, session.resource)
-			&& (!candidate.chatResource || isEqual(candidate.chatResource, pane.chat.read(reader)?.resource)));
+		const participant = comparison?.participants.find(
+			candidate =>
+				candidate.sessionResource &&
+				isEqual(candidate.sessionResource, session.resource) &&
+				(!candidate.chatResource || isEqual(candidate.chatResource, pane.chat.read(reader)?.resource))
+		);
 		return participant?.role === SessionComparisonParticipantRole.Judge ? pane.id : undefined;
 	}
 
 	/** The comparison every pane of the grid shows a participant of, when it shows two or more and no new-session slot. */
-	private _getComparisonForPanes(panes: readonly ISessionGridPane[], comparisons: readonly ISessionComparison[], reader?: IReader): ISessionComparison | undefined {
+	private _getComparisonForPanes(
+		panes: readonly ISessionGridPane[],
+		comparisons: readonly ISessionComparison[],
+		reader?: IReader
+	): ISessionComparison | undefined {
 		if (panes.length <= 1 || panes.some(pane => !pane.session.read(reader))) {
 			return undefined;
 		}
-		const isParticipantOf = (comparison: ISessionComparison, pane: ISessionGridPane) => comparison.participants.some(participant =>
-			participant.sessionResource && isEqual(participant.sessionResource, pane.session.read(reader)!.resource)
-			&& (!participant.chatResource || isEqual(participant.chatResource, pane.chat.read(reader)?.resource)));
+		const isParticipantOf = (comparison: ISessionComparison, pane: ISessionGridPane) =>
+			comparison.participants.some(
+				participant =>
+					participant.sessionResource &&
+					isEqual(participant.sessionResource, pane.session.read(reader)!.resource) &&
+					(!participant.chatResource || isEqual(participant.chatResource, pane.chat.read(reader)?.resource))
+			);
 		// Archived comparisons are history only; they must not drive the comparison layout.
 		const comparison = comparisons.find(candidate => candidate.archivedAt === undefined && isParticipantOf(candidate, panes[0]));
 		return comparison && panes.every(pane => isParticipantOf(comparison, pane)) ? comparison : undefined;
@@ -257,5 +291,4 @@ export class SessionComparisonGridController extends Disposable implements IWork
 		}
 		this._partsHiddenByController.clear();
 	}
-
 }

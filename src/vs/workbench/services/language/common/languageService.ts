@@ -18,7 +18,14 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { Extensions, IExtensionFeatureTableRenderer, IExtensionFeaturesRegistry, IRenderedData, IRowData, ITableData } from '../../extensionManagement/common/extensionFeatures.js';
+import {
+	Extensions,
+	IExtensionFeatureTableRenderer,
+	IExtensionFeaturesRegistry,
+	IRenderedData,
+	IRowData,
+	ITableData
+} from '../../extensionManagement/common/extensionFeatures.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
 import { index } from '../../../../base/common/arrays.js';
@@ -44,7 +51,9 @@ export const languagesExtPoint: IExtensionPoint<IRawLanguageExtensionPoint[]> = 
 		type: 'array',
 		items: {
 			type: 'object',
-			defaultSnippets: [{ body: { id: '${1:languageId}', aliases: ['${2:label}'], extensions: ['${3:extension}'], configuration: './language-configuration.json' } }],
+			defaultSnippets: [
+				{ body: { id: '${1:languageId}', aliases: ['${2:label}'], extensions: ['${3:extension}'], configuration: './language-configuration.json' } }
+			],
 			properties: {
 				id: {
 					description: localize('vscode.extension.contributes.languages.id', 'ID of the language.'),
@@ -87,17 +96,26 @@ export const languagesExtPoint: IExtensionPoint<IRawLanguageExtensionPoint[]> = 
 					}
 				},
 				firstLine: {
-					description: localize('vscode.extension.contributes.languages.firstLine', 'A regular expression matching the first line of a file of the language.'),
+					description: localize(
+						'vscode.extension.contributes.languages.firstLine',
+						'A regular expression matching the first line of a file of the language.'
+					),
 					type: 'string'
 				},
 				configuration: {
-					description: localize('vscode.extension.contributes.languages.configuration', 'A relative path to a file containing configuration options for the language.'),
+					description: localize(
+						'vscode.extension.contributes.languages.configuration',
+						'A relative path to a file containing configuration options for the language.'
+					),
 					type: 'string',
 					default: './language-configuration.json'
 				},
 				icon: {
 					type: 'object',
-					description: localize('vscode.extension.contributes.languages.icon', 'A icon to use as file icon, if no icon theme provides one for the language.'),
+					description: localize(
+						'vscode.extension.contributes.languages.icon',
+						'A icon to use as file icon, if no icon theme provides one for the language.'
+					),
 					properties: {
 						light: {
 							description: localize('vscode.extension.contributes.languages.icon.light', 'Icon path when a light theme is used'),
@@ -122,7 +140,6 @@ export const languagesExtPoint: IExtensionPoint<IRawLanguageExtensionPoint[]> = 
 });
 
 class LanguageTableRenderer extends Disposable implements IExtensionFeatureTableRenderer {
-
 	readonly type = 'table';
 
 	shouldRender(manifest: IExtensionManifest): boolean {
@@ -181,20 +198,22 @@ class LanguageTableRenderer extends Disposable implements IExtensionFeatureTable
 		});
 
 		if (!languages.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
 		const headers = [
-			localize('language id', "ID"),
-			localize('language name', "Name"),
-			localize('file extensions', "File Extensions"),
-			localize('grammar', "Grammar"),
-			localize('snippets', "Snippets")
+			localize('language id', 'ID'),
+			localize('language name', 'Name'),
+			localize('file extensions', 'File Extensions'),
+			localize('grammar', 'Grammar'),
+			localize('snippets', 'Snippets')
 		];
-		const rows: IRowData[][] = languages.sort((a, b) => a.id.localeCompare(b.id))
+		const rows: IRowData[][] = languages
+			.sort((a, b) => a.id.localeCompare(b.id))
 			.map(l => {
 				return [
-					l.id, l.name,
+					l.id,
+					l.name,
 					new MarkdownString().appendMarkdown(`${l.extensions.map(e => `\`${e}\``).join('&nbsp;')}`),
 					l.hasGrammar ? '✔︎' : '\u2014',
 					l.hasSnippets ? '✔︎' : '\u2014'
@@ -206,18 +225,18 @@ class LanguageTableRenderer extends Disposable implements IExtensionFeatureTable
 				headers,
 				rows
 			},
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'languages',
-	label: localize('languages', "Programming Languages"),
+	label: localize('languages', 'Programming Languages'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(LanguageTableRenderer),
+	renderer: new SyncDescriptor(LanguageTableRenderer)
 });
 
 export class WorkbenchLanguageService extends LanguageService {
@@ -241,7 +260,7 @@ export class WorkbenchLanguageService extends LanguageService {
 				const extension = extensions[i];
 
 				if (!Array.isArray(extension.value)) {
-					extension.collector.error(localize('invalid', "Invalid `contributes.{0}`. Expected an array.", languagesExtPoint.name));
+					extension.collector.error(localize('invalid', 'Invalid `contributes.{0}`. Expected an array.', languagesExtPoint.name));
 					continue;
 				}
 
@@ -271,24 +290,27 @@ export class WorkbenchLanguageService extends LanguageService {
 			}
 
 			this._registry.setDynamicLanguages(allValidLanguages);
-
 		});
 
 		this.updateMime();
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(FILES_ASSOCIATIONS_CONFIG)) {
-				this.updateMime();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(FILES_ASSOCIATIONS_CONFIG)) {
+					this.updateMime();
+				}
+			})
+		);
 		this._extensionService.whenInstalledExtensionsRegistered().then(() => {
 			this.updateMime();
 		});
 
-		this._register(this.onDidRequestRichLanguageFeatures((languageId) => {
-			// extension activation
-			this._extensionService.activateByEvent(`onLanguage:${languageId}`);
-			this._extensionService.activateByEvent(`onLanguage`);
-		}));
+		this._register(
+			this.onDidRequestRichLanguageFeatures(languageId => {
+				// extension activation
+				this._extensionService.activateByEvent(`onLanguage:${languageId}`);
+				this._extensionService.activateByEvent(`onLanguage`);
+			})
+		);
 	}
 
 	private updateMime(): void {
@@ -329,40 +351,48 @@ function isUndefinedOrStringArray(value: string[]): boolean {
 
 function isValidLanguageExtensionPoint(value: any, collector?: ExtensionMessageCollector): value is IRawLanguageExtensionPoint {
 	if (!value) {
-		collector?.error(localize('invalid.empty', "Empty value for `contributes.{0}`", languagesExtPoint.name));
+		collector?.error(localize('invalid.empty', 'Empty value for `contributes.{0}`', languagesExtPoint.name));
 		return false;
 	}
 	if (typeof value.id !== 'string') {
-		collector?.error(localize('require.id', "property `{0}` is mandatory and must be of type `string`", 'id'));
+		collector?.error(localize('require.id', 'property `{0}` is mandatory and must be of type `string`', 'id'));
 		return false;
 	}
 	if (!isUndefinedOrStringArray(value.extensions)) {
-		collector?.error(localize('opt.extensions', "property `{0}` can be omitted and must be of type `string[]`", 'extensions'));
+		collector?.error(localize('opt.extensions', 'property `{0}` can be omitted and must be of type `string[]`', 'extensions'));
 		return false;
 	}
 	if (!isUndefinedOrStringArray(value.filenames)) {
-		collector?.error(localize('opt.filenames', "property `{0}` can be omitted and must be of type `string[]`", 'filenames'));
+		collector?.error(localize('opt.filenames', 'property `{0}` can be omitted and must be of type `string[]`', 'filenames'));
 		return false;
 	}
 	if (typeof value.firstLine !== 'undefined' && typeof value.firstLine !== 'string') {
-		collector?.error(localize('opt.firstLine', "property `{0}` can be omitted and must be of type `string`", 'firstLine'));
+		collector?.error(localize('opt.firstLine', 'property `{0}` can be omitted and must be of type `string`', 'firstLine'));
 		return false;
 	}
 	if (typeof value.configuration !== 'undefined' && typeof value.configuration !== 'string') {
-		collector?.error(localize('opt.configuration', "property `{0}` can be omitted and must be of type `string`", 'configuration'));
+		collector?.error(localize('opt.configuration', 'property `{0}` can be omitted and must be of type `string`', 'configuration'));
 		return false;
 	}
 	if (!isUndefinedOrStringArray(value.aliases)) {
-		collector?.error(localize('opt.aliases', "property `{0}` can be omitted and must be of type `string[]`", 'aliases'));
+		collector?.error(localize('opt.aliases', 'property `{0}` can be omitted and must be of type `string[]`', 'aliases'));
 		return false;
 	}
 	if (!isUndefinedOrStringArray(value.mimetypes)) {
-		collector?.error(localize('opt.mimetypes', "property `{0}` can be omitted and must be of type `string[]`", 'mimetypes'));
+		collector?.error(localize('opt.mimetypes', 'property `{0}` can be omitted and must be of type `string[]`', 'mimetypes'));
 		return false;
 	}
 	if (typeof value.icon !== 'undefined') {
 		if (typeof value.icon !== 'object' || typeof value.icon.light !== 'string' || typeof value.icon.dark !== 'string') {
-			collector?.error(localize('opt.icon', "property `{0}` can be omitted and must be of type `object` with properties `{1}` and `{2}` of type `string`", 'icon', 'light', 'dark'));
+			collector?.error(
+				localize(
+					'opt.icon',
+					'property `{0}` can be omitted and must be of type `object` with properties `{1}` and `{2}` of type `string`',
+					'icon',
+					'light',
+					'dark'
+				)
+			);
 			return false;
 		}
 	}

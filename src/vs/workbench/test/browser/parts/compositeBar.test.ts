@@ -48,7 +48,6 @@ interface IRendered {
  * Strides: 48 classic, 28 compact, 44 floating (36 + 8 gap), 40 floating compact (36 + 4 gap).
  */
 suite('CompositeBar overflow', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const strides = [48, 28, 44, 40];
 
@@ -62,10 +61,20 @@ suite('CompositeBar overflow', () => {
 		workbench.remove();
 	});
 
-	function createBar(options: { count: number; compositeSize: number; overflowActionSize: number; pinned?: (index: number) => boolean; parent?: HTMLElement }) {
+	function createBar(options: {
+		count: number;
+		compositeSize: number;
+		overflowActionSize: number;
+		pinned?: (index: number) => boolean;
+		parent?: HTMLElement;
+	}) {
 		const menus: IContextMenuDelegate[] = [];
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IContextMenuService, { showContextMenu: (delegate: IContextMenuDelegate) => { menus.push(delegate); } });
+		instantiationService.stub(IContextMenuService, {
+			showContextMenu: (delegate: IContextMenuDelegate) => {
+				menus.push(delegate);
+			}
+		});
 		instantiationService.stub(IViewDescriptorService, new TestViewDescriptorService());
 
 		const ids = Array.from({ length: options.count }, (_, index) => `view${index}`);
@@ -76,7 +85,7 @@ suite('CompositeBar overflow', () => {
 			colors: () => ({}),
 			compositeSize: options.compositeSize,
 			overflowActionSize: options.overflowActionSize,
-			dndHandler: { drop() { }, onDragOver: () => true, onDragEnter: () => true },
+			dndHandler: { drop() {}, onDragOver: () => true, onDragEnter: () => true },
 			activityHoverOptions: { position: () => HoverPosition.RIGHT },
 			getActivityAction: id => {
 				let action = activityActions.get(id);
@@ -86,16 +95,30 @@ suite('CompositeBar overflow', () => {
 				}
 				return action;
 			},
-			getCompositePinnedAction: id => toAction({ id, label: '', run: () => { } }),
-			getCompositeBadgeAction: id => toAction({ id, label: '', run: () => { } }),
-			getOnCompositeClickAction: id => toAction({ id, label: '', run: async () => { bar.activateComposite(id); await bar.pin(id); } }),
-			fillExtraContextMenuActions: () => { },
+			getCompositePinnedAction: id => toAction({ id, label: '', run: () => {} }),
+			getCompositeBadgeAction: id => toAction({ id, label: '', run: () => {} }),
+			getOnCompositeClickAction: id =>
+				toAction({
+					id,
+					label: '',
+					run: async () => {
+						bar.activateComposite(id);
+						await bar.pin(id);
+					}
+				}),
+			fillExtraContextMenuActions: () => {},
 			getContextMenuActionsForComposite: () => [],
 			openComposite: async () => null,
-			getDefaultCompositeId: () => undefined,
+			getDefaultCompositeId: () => undefined
 		};
 
-		const bar: CompositeBar = store.add(instantiationService.createInstance(CompositeBar, ids.map((id, index) => ({ id, name: `View ${index}`, pinned: options.pinned?.(index) ?? true, visible: true, order: index })), barOptions));
+		const bar: CompositeBar = store.add(
+			instantiationService.createInstance(
+				CompositeBar,
+				ids.map((id, index) => ({ id, name: `View ${index}`, pinned: options.pinned?.(index) ?? true, visible: true, order: index })),
+				barOptions
+			)
+		);
 		const parent = options.parent ?? append(append(workbench, $('.activitybar.left')), $('.content'));
 		bar.create(parent);
 		return { bar, ids, menus, parent };
@@ -141,9 +164,18 @@ suite('CompositeBar overflow', () => {
 		for (const stride of strides) {
 			const { bar, menus, parent } = createBar({ count: 4, compositeSize: stride, overflowActionSize: stride });
 
-			assert.deepStrictEqual({ stride, ...await layout(bar, parent, menus, stride * 4) }, { stride, ...expected(['view0', 'view1', 'view2', 'view3'], []) });
-			assert.deepStrictEqual({ stride, ...await layout(bar, parent, menus, stride * 4 - 1) }, { stride, ...expected(['view0', 'view1'], ['view2', 'view3']) });
-			assert.deepStrictEqual({ stride, ...await layout(bar, parent, menus, stride * 4) }, { stride, ...expected(['view0', 'view1', 'view2', 'view3'], []) });
+			assert.deepStrictEqual(
+				{ stride, ...(await layout(bar, parent, menus, stride * 4)) },
+				{ stride, ...expected(['view0', 'view1', 'view2', 'view3'], []) }
+			);
+			assert.deepStrictEqual(
+				{ stride, ...(await layout(bar, parent, menus, stride * 4 - 1)) },
+				{ stride, ...expected(['view0', 'view1'], ['view2', 'view3']) }
+			);
+			assert.deepStrictEqual(
+				{ stride, ...(await layout(bar, parent, menus, stride * 4)) },
+				{ stride, ...expected(['view0', 'view1', 'view2', 'view3'], []) }
+			);
 		}
 	});
 
@@ -151,7 +183,10 @@ suite('CompositeBar overflow', () => {
 		for (const stride of strides) {
 			const { bar, menus, parent } = createBar({ count: 5, compositeSize: stride, overflowActionSize: stride });
 
-			assert.deepStrictEqual({ stride, ...await layout(bar, parent, menus, stride * 4) }, { stride, ...expected(['view0', 'view1', 'view2'], ['view3', 'view4']) });
+			assert.deepStrictEqual(
+				{ stride, ...(await layout(bar, parent, menus, stride * 4)) },
+				{ stride, ...expected(['view0', 'view1', 'view2'], ['view3', 'view4']) }
+			);
 		}
 	});
 
@@ -172,12 +207,18 @@ suite('CompositeBar overflow', () => {
 		for (const stride of strides) {
 			const pinned = createBar({ count: 6, compositeSize: stride, overflowActionSize: stride });
 			pinned.bar.activateComposite('view5');
-			assert.deepStrictEqual({ stride, ...await layout(pinned.bar, pinned.parent, pinned.menus, stride * 4) }, { stride, ...expected(['view0', 'view1', 'view5'], ['view2', 'view3', 'view4']) });
+			assert.deepStrictEqual(
+				{ stride, ...(await layout(pinned.bar, pinned.parent, pinned.menus, stride * 4)) },
+				{ stride, ...expected(['view0', 'view1', 'view5'], ['view2', 'view3', 'view4']) }
+			);
 
 			const unpinned = createBar({ count: 6, compositeSize: stride, overflowActionSize: stride, pinned: index => index !== 5 });
 			unpinned.bar.layout(new Dimension(48, stride * 4));
 			unpinned.bar.activateComposite('view5');
-			assert.deepStrictEqual({ stride, ...await rendered(unpinned.bar, unpinned.parent, unpinned.menus) }, { stride, ...expected(['view0', 'view1', 'view5'], ['view2', 'view3', 'view4']) });
+			assert.deepStrictEqual(
+				{ stride, ...(await rendered(unpinned.bar, unpinned.parent, unpinned.menus)) },
+				{ stride, ...expected(['view0', 'view1', 'view5'], ['view2', 'view3', 'view4']) }
+			);
 		}
 	});
 
@@ -196,18 +237,21 @@ suite('CompositeBar overflow', () => {
 		assert.ok(overflowAction);
 		const menu = menus[menus.length - 1];
 		const actions = menu.getActions();
-		assert.deepStrictEqual({
-			overflowAction: { id: overflowAction.id, label: overflowAction.label },
-			checkedRepresentation: menu.getCheckedActionsRepresentation?.(actions[0]),
-			menu: actions.map(action => ({ id: action.id, label: action.label, checked: !!action.checked })),
-		}, {
-			overflowAction: { id: 'additionalComposites.action', label: 'Additional Views' },
-			checkedRepresentation: 'radio',
-			menu: [
-				{ id: 'view3', label: 'View 3', checked: false },
-				{ id: 'view4', label: 'View 4', checked: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				overflowAction: { id: overflowAction.id, label: overflowAction.label },
+				checkedRepresentation: menu.getCheckedActionsRepresentation?.(actions[0]),
+				menu: actions.map(action => ({ id: action.id, label: action.label, checked: !!action.checked }))
+			},
+			{
+				overflowAction: { id: 'additionalComposites.action', label: 'Additional Views' },
+				checkedRepresentation: 'radio',
+				menu: [
+					{ id: 'view3', label: 'View 3', checked: false },
+					{ id: 'view4', label: 'View 4', checked: false }
+				]
+			}
+		);
 
 		await actions[1].run();
 		assert.deepStrictEqual(await rendered(bar, parent, menus), expected(['view0', 'view1', 'view4'], ['view2', 'view3']));
@@ -217,8 +261,16 @@ suite('CompositeBar overflow', () => {
 		const layouts = [
 			{ name: 'classic', stride: 48 },
 			{ name: 'compact', stride: 28 },
-			{ name: 'floating', stride: ActivitybarPart.FLOATING_ACTION_HEIGHT + ActivitybarPart.FLOATING_ACTION_GAP, floating: { compact: false, gap: ActivitybarPart.FLOATING_ACTION_GAP } },
-			{ name: 'floating compact', stride: ActivitybarPart.FLOATING_ACTION_HEIGHT + ActivitybarPart.FLOATING_COMPACT_ACTION_GAP, floating: { compact: true, gap: ActivitybarPart.FLOATING_COMPACT_ACTION_GAP } },
+			{
+				name: 'floating',
+				stride: ActivitybarPart.FLOATING_ACTION_HEIGHT + ActivitybarPart.FLOATING_ACTION_GAP,
+				floating: { compact: false, gap: ActivitybarPart.FLOATING_ACTION_GAP }
+			},
+			{
+				name: 'floating compact',
+				stride: ActivitybarPart.FLOATING_ACTION_HEIGHT + ActivitybarPart.FLOATING_COMPACT_ACTION_GAP,
+				floating: { compact: true, gap: ActivitybarPart.FLOATING_COMPACT_ACTION_GAP }
+			}
 		];
 
 		for (const { name, stride, floating } of layouts) {
@@ -249,22 +301,27 @@ suite('CompositeBar overflow', () => {
 				const result = await layout(bar, parent, menus, height);
 				assert.deepStrictEqual({ name, ...result }, { name, ...expected(['view0', 'view1', 'view2'], ['view3', 'view4', 'view5']) });
 
-				const items = [...parent.querySelectorAll<HTMLElement>('.composite-bar .actions-container > .action-item')].map(item => item.getBoundingClientRect());
+				const items = [...parent.querySelectorAll<HTMLElement>('.composite-bar .actions-container > .action-item')].map(item =>
+					item.getBoundingClientRect()
+				);
 				const top = items[0].top;
 				const itemHeight = floating ? ActivitybarPart.FLOATING_ACTION_HEIGHT : stride;
-				assert.deepStrictEqual({
-					name,
-					items: items.length,
-					steps: items.slice(1).map((item, index) => Math.round(item.top - items[index].top)),
-					heights: items.map(item => Math.round(item.height)),
-					contained: items[items.length - 1].bottom <= top + height + 0.5,
-				}, {
-					name,
-					items: 4,
-					steps: [stride, stride, stride],
-					heights: [itemHeight, itemHeight, itemHeight, itemHeight],
-					contained: true,
-				});
+				assert.deepStrictEqual(
+					{
+						name,
+						items: items.length,
+						steps: items.slice(1).map((item, index) => Math.round(item.top - items[index].top)),
+						heights: items.map(item => Math.round(item.height)),
+						contained: items[items.length - 1].bottom <= top + height + 0.5
+					},
+					{
+						name,
+						items: 4,
+						steps: [stride, stride, stride],
+						heights: [itemHeight, itemHeight, itemHeight, itemHeight],
+						contained: true
+					}
+				);
 			} finally {
 				root?.remove();
 			}

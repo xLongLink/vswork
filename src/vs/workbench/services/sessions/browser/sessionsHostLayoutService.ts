@@ -8,7 +8,7 @@ import { createDecorator } from '../../../../platform/instantiation/common/insta
 
 export const enum AgentWorkbenchLayout {
 	Mobile = 'mobile',
-	Desktop = 'desktop',
+	Desktop = 'desktop'
 }
 
 export const ISessionsHostLayoutService = createDecorator<ISessionsHostLayoutService>('sessionsHostLayoutService');

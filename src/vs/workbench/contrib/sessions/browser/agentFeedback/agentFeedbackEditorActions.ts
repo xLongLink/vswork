@@ -41,11 +41,10 @@ export const hasActiveSessionAgentFeedback = new RawContextKey<boolean>('agentFe
 export const submitActiveSessionFeedbackActionId = 'agentFeedbackEditor.action.submitActiveSession';
 
 abstract class AgentFeedbackEditorAction extends Action2 {
-
 	constructor(desc: ConstructorParameters<typeof Action2>[0]) {
 		super({
 			category: CHAT_CATEGORY,
-			...desc,
+			...desc
 		});
 	}
 
@@ -56,20 +55,22 @@ abstract class AgentFeedbackEditorAction extends Action2 {
 
 		const editorGroupsService = accessor.get(IEditorGroupsService);
 
-		const activePane = editorService.activeEditorPane
-			?? editorGroupsService.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE).find(g => g.activeEditorPane)?.activeEditorPane
-			?? editorService.visibleEditorPanes[0];
+		const activePane =
+			editorService.activeEditorPane ??
+			editorGroupsService.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE).find(g => g.activeEditorPane)?.activeEditorPane ??
+			editorService.visibleEditorPanes[0];
 		const candidates = getActiveResourceCandidates(activePane?.input);
-		const sessionCandidates = getFeedbackSessionCandidates(candidates, candidate =>
-			agentFeedbackService.getFeedbackSessionResource(candidate)
-			?? agentFeedbackService.getMostRecentSessionForResource(candidate));
+		const sessionCandidates = getFeedbackSessionCandidates(
+			candidates,
+			candidate => agentFeedbackService.getFeedbackSessionResource(candidate) ?? agentFeedbackService.getMostRecentSessionForResource(candidate)
+		);
 		for (const { resource, sessionResource } of sessionCandidates) {
 			const comments = getSessionEditorComments(
 				sessionResource,
 				agentFeedbackService.getFeedback(sessionResource),
 				codeReviewService.getPRReviewState(sessionResource).get(),
 				agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
-				shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource),
+				shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource)
 			);
 			if (comments.length > 0) {
 				return this.runWithSession(accessor, sessionResource, resource, comments);
@@ -77,11 +78,15 @@ abstract class AgentFeedbackEditorAction extends Action2 {
 		}
 	}
 
-	abstract runWithSession(accessor: ServicesAccessor, sessionResource: URI, resource: URI, comments: readonly ISessionEditorComment[]): Promise<boolean | void> | boolean | void;
+	abstract runWithSession(
+		accessor: ServicesAccessor,
+		sessionResource: URI,
+		resource: URI,
+		comments: readonly ISessionEditorComment[]
+	): Promise<boolean | void> | boolean | void;
 }
 
 class SubmitFeedbackAction extends AgentFeedbackEditorAction {
-
 	constructor() {
 		super({
 			id: submitFeedbackActionId,
@@ -92,14 +97,14 @@ class SubmitFeedbackAction extends AgentFeedbackEditorAction {
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: ContextKeyExpr.and(IsSessionsWindowContext, EditorContextKeys.editorTextFocus, hasUnsubmittedAgentFeedback),
-				primary: KeyMod.CtrlCmd | KeyCode.Enter,
+				primary: KeyMod.CtrlCmd | KeyCode.Enter
 			},
 			menu: {
 				id: Menus.AgentFeedbackEditorContent,
 				group: 'a_submit',
 				order: 0,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasUnsubmittedAgentFeedback),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasUnsubmittedAgentFeedback)
+			}
 		});
 	}
 
@@ -114,7 +119,6 @@ class SubmitFeedbackAction extends AgentFeedbackEditorAction {
 }
 
 class NavigateFeedbackAction extends AgentFeedbackEditorAction {
-
 	constructor(private readonly _next: boolean) {
 		super({
 			id: _next ? navigateNextFeedbackActionId : navigatePreviousFeedbackActionId,
@@ -128,8 +132,8 @@ class NavigateFeedbackAction extends AgentFeedbackEditorAction {
 				id: Menus.AgentFeedbackEditorContent,
 				group: 'navigate',
 				order: _next ? 2 : 1,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasSessionEditorComments),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasSessionEditorComments)
+			}
 		});
 	}
 
@@ -141,7 +145,7 @@ class NavigateFeedbackAction extends AgentFeedbackEditorAction {
 			agentFeedbackService.getFeedback(sessionResource),
 			codeReviewService.getPRReviewState(sessionResource).get(),
 			agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
-			shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource),
+			shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource)
 		);
 
 		const comment = agentFeedbackService.getNextNavigableItem(sessionResource, comments, this._next);
@@ -154,7 +158,6 @@ class NavigateFeedbackAction extends AgentFeedbackEditorAction {
 }
 
 class ClearAllFeedbackAction extends AgentFeedbackEditorAction {
-
 	constructor() {
 		const title = localize2('agentFeedback.clearAll', 'Clear All Feedback');
 		super({
@@ -169,8 +172,8 @@ class ClearAllFeedbackAction extends AgentFeedbackEditorAction {
 				id: Menus.AgentFeedbackEditorContent,
 				group: 'a_submit',
 				order: 1,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasUnsubmittedAgentFeedback),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasUnsubmittedAgentFeedback)
+			}
 		});
 	}
 
@@ -183,11 +186,15 @@ class ClearAllFeedbackAction extends AgentFeedbackEditorAction {
 		if (count > 0) {
 			const { confirmed } = await dialogService.confirm({
 				type: 'warning',
-				message: count === 1
-					? localize('agentFeedback.clearAllConfirmSingle', "Clear 1 feedback comment?")
-					: localize('agentFeedback.clearAllConfirm', "Clear all {0} feedback comments?", count),
-				detail: localize('agentFeedback.clearAllConfirmDetail', "This removes the feedback comments from all files in this session. This action cannot be undone."),
-				primaryButton: localize({ key: 'agentFeedback.clearAllConfirmButton', comment: ['&& denotes a mnemonic'] }, "&&Clear All"),
+				message:
+					count === 1
+						? localize('agentFeedback.clearAllConfirmSingle', 'Clear 1 feedback comment?')
+						: localize('agentFeedback.clearAllConfirm', 'Clear all {0} feedback comments?', count),
+				detail: localize(
+					'agentFeedback.clearAllConfirmDetail',
+					'This removes the feedback comments from all files in this session. This action cannot be undone.'
+				),
+				primaryButton: localize({ key: 'agentFeedback.clearAllConfirmButton', comment: ['&& denotes a mnemonic'] }, '&&Clear All')
 			});
 			if (!confirmed) {
 				return;
@@ -199,7 +206,6 @@ class ClearAllFeedbackAction extends AgentFeedbackEditorAction {
 }
 
 class SubmitActiveSessionFeedbackAction extends Action2 {
-
 	static readonly ID = submitActiveSessionFeedbackActionId;
 
 	constructor() {
@@ -209,7 +215,7 @@ class SubmitActiveSessionFeedbackAction extends Action2 {
 			icon: Codicon.comment,
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, hasActiveSessionAgentFeedback),
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, hasActiveSessionAgentFeedback)
 		});
 	}
 
@@ -230,20 +236,38 @@ export function registerAgentFeedbackEditorActions(): IDisposable {
 	const store = new DisposableStore();
 	store.add(registerAction2(SubmitFeedbackAction));
 	store.add(registerAction2(SubmitActiveSessionFeedbackAction));
-	store.add(registerAction2(class extends NavigateFeedbackAction { constructor() { super(false); } }));
-	store.add(registerAction2(class extends NavigateFeedbackAction { constructor() { super(true); } }));
+	store.add(
+		registerAction2(
+			class extends NavigateFeedbackAction {
+				constructor() {
+					super(false);
+				}
+			}
+		)
+	);
+	store.add(
+		registerAction2(
+			class extends NavigateFeedbackAction {
+				constructor() {
+					super(true);
+				}
+			}
+		)
+	);
 	store.add(registerAction2(ClearAllFeedbackAction));
 
-	store.add(MenuRegistry.appendMenuItem(Menus.AgentFeedbackEditorContent, {
-		command: {
-			id: navigationBearingFakeActionId,
-			title: localize('label', 'Navigation Status'),
-			precondition: ContextKeyExpr.false(),
-		},
-		group: 'navigate',
-		order: -1,
-		when: ContextKeyExpr.and(ChatContextKeys.enabled, hasSessionEditorComments),
-	}));
+	store.add(
+		MenuRegistry.appendMenuItem(Menus.AgentFeedbackEditorContent, {
+			command: {
+				id: navigationBearingFakeActionId,
+				title: localize('label', 'Navigation Status'),
+				precondition: ContextKeyExpr.false()
+			},
+			group: 'navigate',
+			order: -1,
+			when: ContextKeyExpr.and(ChatContextKeys.enabled, hasSessionEditorComments)
+		})
+	);
 	return store;
 }
 
@@ -252,13 +276,9 @@ export function registerAgentFeedbackEditorActions(): IDisposable {
  * Feedback for it in the Changes toolbar of the Agents window.
  */
 export class ActiveSessionFeedbackContextContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.activeSessionFeedbackContext';
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IAgentFeedbackService agentFeedbackService: IAgentFeedbackService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IAgentFeedbackService agentFeedbackService: IAgentFeedbackService) {
 		super();
 
 		const contextKey = hasActiveSessionAgentFeedback.bindTo(contextKeyService);
@@ -268,29 +288,31 @@ export class ActiveSessionFeedbackContextContribution extends Disposable impleme
 		const feedbackChanged = observableFromEvent(
 			this,
 			Event.any(agentFeedbackService.onDidChangeFeedback, agentFeedbackService.onDidChangeFeedbackScope),
-			e => e,
+			e => e
 		);
 
-		this._register(autorun(reader => {
-			feedbackChanged.read(reader);
-			menuRegistration.clear();
-			const sessionResource = agentFeedbackService.activeFeedbackSessionResource.read(reader);
-			const feedback = agentFeedbackService.getFeedback(sessionResource);
-			const count = feedback.filter(item => item.state === AgentFeedbackState.Accepted).length;
-			contextKey.set(count > 0);
+		this._register(
+			autorun(reader => {
+				feedbackChanged.read(reader);
+				menuRegistration.clear();
+				const sessionResource = agentFeedbackService.activeFeedbackSessionResource.read(reader);
+				const feedback = agentFeedbackService.getFeedback(sessionResource);
+				const count = feedback.filter(item => item.state === AgentFeedbackState.Accepted).length;
+				contextKey.set(count > 0);
 
-			if (count > 0) {
-				menuRegistration.value = MenuRegistry.appendMenuItem(MenuId.AgentsChangesPrimaryActionSubMenu, {
-					command: {
-						id: submitActiveSessionFeedbackActionId,
-						icon: Codicon.comment,
-						title: localize('agentFeedback.submitFeedbackCount', "Submit Feedback ({0})", count),
-					},
-					group: 'navigation',
-					order: 3,
-					when: ContextKeyExpr.and(IsSessionsWindowContext, hasActiveSessionAgentFeedback),
-				});
-			}
-		}));
+				if (count > 0) {
+					menuRegistration.value = MenuRegistry.appendMenuItem(MenuId.AgentsChangesPrimaryActionSubMenu, {
+						command: {
+							id: submitActiveSessionFeedbackActionId,
+							icon: Codicon.comment,
+							title: localize('agentFeedback.submitFeedbackCount', 'Submit Feedback ({0})', count)
+						},
+						group: 'navigation',
+						order: 3,
+						when: ContextKeyExpr.and(IsSessionsWindowContext, hasActiveSessionAgentFeedback)
+					});
+				}
+			})
+		);
 	}
 }

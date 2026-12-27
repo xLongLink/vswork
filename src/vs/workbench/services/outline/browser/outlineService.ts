@@ -12,7 +12,6 @@ import { IOutline, IOutlineCreator, IOutlineService, OutlineTarget } from './out
 import { Event, Emitter } from '../../../../base/common/event.js';
 
 class OutlineService implements IOutlineService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _factories = new LinkedList<IOutlineCreator<any, any>>();
@@ -51,6 +50,5 @@ class OutlineService implements IOutlineService {
 		});
 	}
 }
-
 
 registerSingleton(IOutlineService, OutlineService, InstantiationType.Delayed);

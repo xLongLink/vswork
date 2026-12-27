@@ -18,14 +18,13 @@ import { FakeScheduler } from './fakeScheduler.js';
 import { nodeFetch } from './nodeFetch.js';
 import { ProgrammableGitHubServer, gitHubDisconnectResponse, gitHubJsonResponse, gitHubRateLimitResponse, gitHubRestStep } from './programmableGitHubServer.js';
 
-
 /** Jitter-free so every asserted delay is exact. */
 const testBackoffPolicy: BackoffPolicy = {
 	immediateRetries: 1,
 	base: 1_000,
 	maximum: 8_000,
 	decay: 60_000,
-	jitter: 0,
+	jitter: 0
 };
 
 function cancellationToken(): CancellationToken {
@@ -48,7 +47,6 @@ function resolvedUserSteps(count: number): readonly ReturnType<typeof gitHubRest
 }
 
 class TestTokenProvider extends Disposable implements IGitHubTokenProvider {
-
 	private readonly _onDidChangeToken = this._register(new Emitter<void>());
 	readonly onDidChangeToken = this._onDidChangeToken.event;
 	readonly invalidatedTokens: string[] = [];
@@ -97,15 +95,20 @@ suite('GitHubCredentialService', () => {
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
 			const credentials = disposables.add(new GitHubCredentialService(undefined, undefined, transport, tokenProvider, server.createEndpointService()));
-			await assert.rejects(credentials.getCredential(cancellationToken()), error => error instanceof GitHubRequestError && error.kind === 'authentication');
+			await assert.rejects(
+				credentials.getCredential(cancellationToken()),
+				error => error instanceof GitHubRequestError && error.kind === 'authentication'
+			);
 			const invalidations: string[] = [];
 			disposables.add(credentials.onDidInvalidate(event => invalidations.push(event.reason)));
 
 			tokenProvider.setToken('signed-in');
 			const resolved = await credentials.getCredential(cancellationToken());
 
-			assert.deepStrictEqual({ invalidations, accountId: resolved.account.accountId, requestCount: server.requests.length },
-				{ invalidations: ['replacement'], accountId: '101', requestCount: 1 });
+			assert.deepStrictEqual(
+				{ invalidations, accountId: resolved.account.accountId, requestCount: server.requests.length },
+				{ invalidations: ['replacement'], accountId: '101', requestCount: 1 }
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -124,13 +127,23 @@ suite('GitHubCredentialService', () => {
 			tokenProvider.setToken('same-token');
 			const second = await credentials.getCredential(cancellationToken());
 
-			assert.deepStrictEqual({
-				aborted: first.cancellationToken.isCancellationRequested, same: first === second, invalidations, requestCount: server.requests.length,
-			}, {
-				aborted: false, same: true,
-				invalidations: [{ reason: 'reauthorization', generation: 1 }, { reason: 'reauthorization', generation: 1 }],
-				requestCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					aborted: first.cancellationToken.isCancellationRequested,
+					same: first === second,
+					invalidations,
+					requestCount: server.requests.length
+				},
+				{
+					aborted: false,
+					same: true,
+					invalidations: [
+						{ reason: 'reauthorization', generation: 1 },
+						{ reason: 'reauthorization', generation: 1 }
+					],
+					requestCount: 1
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -140,8 +153,14 @@ suite('GitHubCredentialService', () => {
 			const firstArrived = new DeferredPromise<void>();
 			const releaseFirst = new DeferredPromise<void>();
 			server.enqueue(
-				gitHubRestStep({ method: 'GET', path: '/user', assert: () => firstArrived.complete(), waitFor: releaseFirst.p, response: gitHubJsonResponse({ id: 101 }) }),
-				...resolvedUserSteps(1),
+				gitHubRestStep({
+					method: 'GET',
+					path: '/user',
+					assert: () => firstArrived.complete(),
+					waitFor: releaseFirst.p,
+					response: gitHubJsonResponse({ id: 101 })
+				}),
+				...resolvedUserSteps(1)
 			);
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			tokenProvider.setToken('one');
@@ -153,8 +172,10 @@ suite('GitHubCredentialService', () => {
 			const credential = await pending;
 			releaseFirst.complete();
 
-			assert.deepStrictEqual({ token: credential.token, generation: credential.generation, requestCount: server.requests.length },
-				{ token: 'two', generation: 2, requestCount: 2 });
+			assert.deepStrictEqual(
+				{ token: credential.token, generation: credential.generation, requestCount: server.requests.length },
+				{ token: 'two', generation: 2, requestCount: 2 }
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -163,26 +184,38 @@ suite('GitHubCredentialService', () => {
 		test(`does not start identity resolution when replacement listeners ${stop}`, async () => {
 			let token = 'first';
 			let requests = 0;
-			const transport = disposables.add(new GitHubTransport(async () => {
-				requests++;
-				return Response.json({ id: 101 });
-			}));
-			const credentials = disposables.add(new GitHubCredentialService(undefined, undefined, transport, { getToken: () => token }, {
-				onDidChange: Event.None,
-				getApiBaseUri: () => 'https://api.github.com',
-				getGraphQlUri: () => 'https://api.github.com/graphql',
-			}));
+			const transport = disposables.add(
+				new GitHubTransport(async () => {
+					requests++;
+					return Response.json({ id: 101 });
+				})
+			);
+			const credentials = disposables.add(
+				new GitHubCredentialService(
+					undefined,
+					undefined,
+					transport,
+					{ getToken: () => token },
+					{
+						onDidChange: Event.None,
+						getApiBaseUri: () => 'https://api.github.com',
+						getGraphQlUri: () => 'https://api.github.com/graphql'
+					}
+				)
+			);
 			await credentials.getCredential(CancellationToken.None);
 			const source = disposables.add(new CancellationTokenSource());
-			disposables.add(credentials.onDidInvalidate(event => {
-				if (event.reason === 'replacement') {
-					if (stop === 'cancel') {
-						source.cancel();
-					} else {
-						credentials.dispose();
+			disposables.add(
+				credentials.onDidInvalidate(event => {
+					if (event.reason === 'replacement') {
+						if (stop === 'cancel') {
+							source.cancel();
+						} else {
+							credentials.dispose();
+						}
 					}
-				}
-			}));
+				})
+			);
 			token = 'second';
 
 			await assert.rejects(credentials.getCredential(source.token), stop === 'cancel' ? isCancellationError : /disposed/);
@@ -196,7 +229,7 @@ suite('GitHubCredentialService', () => {
 		await withServer(async server => {
 			server.enqueue(
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101, login: 'ignored' }) }),
-				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 202, login: 'ignored-again' }) }),
+				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 202, login: 'ignored-again' }) })
 			);
 			const endpoint = server.createEndpointService();
 			const tokenProvider = disposables.add(new TestTokenProvider());
@@ -209,19 +242,22 @@ suite('GitHubCredentialService', () => {
 			tokenProvider.setToken('two');
 			const replacement = await credentials.getCredential(cancellationToken());
 
-			assert.deepStrictEqual({
-				first: { account: first.account, generation: first.generation },
-				sharedObject: first === shared,
-				firstAborted: first.cancellationToken.isCancellationRequested,
-				replacement: { account: replacement.account, generation: replacement.generation },
-				requestCount: server.requests.length,
-			}, {
-				first: { account: { host: new URL(server.apiBaseUrl).host, accountId: '101' }, generation: 1 },
-				sharedObject: true,
-				firstAborted: true,
-				replacement: { account: { host: new URL(server.apiBaseUrl).host, accountId: '202' }, generation: 2 },
-				requestCount: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					first: { account: first.account, generation: first.generation },
+					sharedObject: first === shared,
+					firstAborted: first.cancellationToken.isCancellationRequested,
+					replacement: { account: replacement.account, generation: replacement.generation },
+					requestCount: server.requests.length
+				},
+				{
+					first: { account: { host: new URL(server.apiBaseUrl).host, accountId: '101' }, generation: 1 },
+					sharedObject: true,
+					firstAborted: true,
+					replacement: { account: { host: new URL(server.apiBaseUrl).host, accountId: '202' }, generation: 2 },
+					requestCount: 2
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -229,12 +265,16 @@ suite('GitHubCredentialService', () => {
 	test('invalidates a rejected bootstrap credential even when the 401 body is oversized', async () => {
 		const tokenProvider = disposables.add(new TestTokenProvider());
 		tokenProvider.setToken('rejected-token');
-		const transport = disposables.add(new GitHubTransport(async () => new Response('credential was rejected', { status: 401 }), undefined, false, undefined, { maximumResponseBytes: 4 }));
-		const credentials = disposables.add(new GitHubCredentialService(undefined, undefined, transport, tokenProvider, {
-			onDidChange: Event.None,
-			getApiBaseUri: () => 'https://api.example.test',
-			getGraphQlUri: () => 'https://api.example.test/graphql',
-		}));
+		const transport = disposables.add(
+			new GitHubTransport(async () => new Response('credential was rejected', { status: 401 }), undefined, false, undefined, { maximumResponseBytes: 4 })
+		);
+		const credentials = disposables.add(
+			new GitHubCredentialService(undefined, undefined, transport, tokenProvider, {
+				onDidChange: Event.None,
+				getApiBaseUri: () => 'https://api.example.test',
+				getGraphQlUri: () => 'https://api.example.test/graphql'
+			})
+		);
 		await assert.rejects(credentials.getCredential(cancellationToken()), { kind: 'authentication', statusCode: 401 });
 		assert.deepStrictEqual(tokenProvider.invalidatedTokens, ['rejected-token']);
 	});
@@ -244,7 +284,7 @@ suite('GitHubCredentialService', () => {
 			server.enqueue(
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) }),
 				gitHubRestStep({ method: 'GET', path: '/repos/o/r/one', response: gitHubJsonResponse({ value: 1 }, { etag: '"one"' }) }),
-				gitHubRestStep({ method: 'GET', path: '/repos/o/r/two', response: gitHubJsonResponse({ value: 2 }, { etag: '"two"' }) }),
+				gitHubRestStep({ method: 'GET', path: '/repos/o/r/two', response: gitHubJsonResponse({ value: 2 }, { etag: '"two"' }) })
 			);
 			const endpoint = server.createEndpointService();
 			const tokenProvider = disposables.add(new TestTokenProvider());
@@ -259,17 +299,20 @@ suite('GitHubCredentialService', () => {
 
 			credentials.handleRequestError(credential, new GitHubRequestError('Bad credentials', 'authentication', 401));
 
-			assert.deepStrictEqual({
-				token: tokenProvider.getToken(),
-				invalidatedTokens: tokenProvider.invalidatedTokens,
-				aborted: credential.cancellationToken.isCancellationRequested,
-				invalidations,
-			}, {
-				token: undefined,
-				invalidatedTokens: ['one'],
-				aborted: true,
-				invalidations: ['authentication'],
-			});
+			assert.deepStrictEqual(
+				{
+					token: tokenProvider.getToken(),
+					invalidatedTokens: tokenProvider.invalidatedTokens,
+					aborted: credential.cancellationToken.isCancellationRequested,
+					invalidations
+				},
+				{
+					token: undefined,
+					invalidatedTokens: ['one'],
+					aborted: true,
+					invalidations: ['authentication']
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -280,12 +323,14 @@ suite('GitHubCredentialService', () => {
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) }),
 				gitHubRestStep({ method: 'GET', path: '/repos/o/r', response: gitHubRateLimitResponse({ status: 429, retryAfterSeconds: 5 }) }),
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) }),
-				gitHubRestStep({ method: 'GET', path: '/repos/o/r', response: gitHubJsonResponse({ ok: true }) }),
+				gitHubRestStep({ method: 'GET', path: '/repos/o/r', response: gitHubJsonResponse({ ok: true }) })
 			);
 			const scheduler = disposables.add(new FakeScheduler());
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			const transport = disposables.add(new GitHubTransport(nodeFetch, scheduler));
-			const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService()));
+			const credentials = disposables.add(
+				new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService())
+			);
 			tokenProvider.setToken('one');
 			const first = await credentials.getCredential(cancellationToken());
 			const request = { method: 'GET' as const, url: `${server.apiBaseUrl}/repos/o/r` };
@@ -298,9 +343,15 @@ suite('GitHubCredentialService', () => {
 			const beforeReset = server.requests.length;
 			scheduler.advanceBy(1);
 			await pending;
-			assert.deepStrictEqual({ cooldown, beforeReset, requests: server.requests.length, timers: scheduler.pendingCount }, {
-				cooldown: 5_000, beforeReset: 3, requests: 4, timers: 0,
-			});
+			assert.deepStrictEqual(
+				{ cooldown, beforeReset, requests: server.requests.length, timers: scheduler.pendingCount },
+				{
+					cooldown: 5_000,
+					beforeReset: 3,
+					requests: 4,
+					timers: 0
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -311,20 +362,24 @@ suite('GitHubCredentialService', () => {
 			const requests: number[] = [];
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			tokenProvider.setToken('token');
-			const transport = disposables.add(new GitHubTransport(async () => {
-				requests.push(scheduler.now());
-				return requests.length === 1
-					? new Response('{"message":"Try later"}', {
-						status,
-						headers: { 'Retry-After': status === 429 ? '120' : new Date(120_000).toUTCString() },
-					})
-					: new Response('{"id":101}');
-			}, scheduler));
-			const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, {
-				onDidChange: Event.None,
-				getApiBaseUri: () => 'https://api.example.test',
-				getGraphQlUri: () => 'https://api.example.test/graphql',
-			}));
+			const transport = disposables.add(
+				new GitHubTransport(async () => {
+					requests.push(scheduler.now());
+					return requests.length === 1
+						? new Response('{"message":"Try later"}', {
+								status,
+								headers: { 'Retry-After': status === 429 ? '120' : new Date(120_000).toUTCString() }
+							})
+						: new Response('{"id":101}');
+				}, scheduler)
+			);
+			const credentials = disposables.add(
+				new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, {
+					onDidChange: Event.None,
+					getApiBaseUri: () => 'https://api.example.test',
+					getGraphQlUri: () => 'https://api.example.test/graphql'
+				})
+			);
 			await assert.rejects(credentials.getCredential(cancellationToken()), { kind: status === 429 ? 'rateLimit' : 'server' });
 			const pending = credentials.getCredential(cancellationToken());
 			await flush();
@@ -333,10 +388,15 @@ suite('GitHubCredentialService', () => {
 			const requestsBeforeReset = requests.length;
 			scheduler.advanceBy(1);
 			const credential = await pending;
-			assert.deepStrictEqual({ requests, requestsBeforeReset, account: credential.account, timers: scheduler.pendingCount }, {
-				requests: [0, 120_000], requestsBeforeReset: 1,
-				account: { host: 'api.example.test', accountId: '101' }, timers: 0,
-			});
+			assert.deepStrictEqual(
+				{ requests, requestsBeforeReset, account: credential.account, timers: scheduler.pendingCount },
+				{
+					requests: [0, 120_000],
+					requestsBeforeReset: 1,
+					account: { host: 'api.example.test', accountId: '101' },
+					timers: 0
+				}
+			);
 		});
 	}
 
@@ -345,14 +405,19 @@ suite('GitHubCredentialService', () => {
 		const tokenProvider = disposables.add(new TestTokenProvider());
 		tokenProvider.setToken('token');
 		let requests = 0;
-		const transport = disposables.add(new GitHubTransport(async () => ++requests === 1
-			? new Response('', { status: 429, headers: { 'Retry-After': '120' } })
-			: new Response('{"id":101}'), scheduler));
-		const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, {
-			onDidChange: Event.None,
-			getApiBaseUri: () => 'https://api.example.test',
-			getGraphQlUri: () => 'https://api.example.test/graphql',
-		}));
+		const transport = disposables.add(
+			new GitHubTransport(
+				async () => (++requests === 1 ? new Response('', { status: 429, headers: { 'Retry-After': '120' } }) : new Response('{"id":101}')),
+				scheduler
+			)
+		);
+		const credentials = disposables.add(
+			new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, {
+				onDidChange: Event.None,
+				getApiBaseUri: () => 'https://api.example.test',
+				getGraphQlUri: () => 'https://api.example.test/graphql'
+			})
+		);
 		await assert.rejects(credentials.getCredential(cancellationToken()), { kind: 'rateLimit' });
 		const controller = disposables.add(new CancellationTokenSource());
 		const rejected = assert.rejects(credentials.getCredential(controller.token), isCancellationError);
@@ -366,9 +431,15 @@ suite('GitHubCredentialService', () => {
 		const requestsBeforeReset = requests;
 		scheduler.advanceBy(1);
 		await pending;
-		assert.deepStrictEqual({ cancelledTimers, requestsBeforeReset, requests, timers: scheduler.pendingCount }, {
-			cancelledTimers: 0, requestsBeforeReset: 1, requests: 2, timers: 0,
-		});
+		assert.deepStrictEqual(
+			{ cancelledTimers, requestsBeforeReset, requests, timers: scheduler.pendingCount },
+			{
+				cancelledTimers: 0,
+				requestsBeforeReset: 1,
+				requests: 2,
+				timers: 0
+			}
+		);
 	});
 
 	for (const status of [429, 503]) {
@@ -377,22 +448,28 @@ suite('GitHubCredentialService', () => {
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			tokenProvider.setToken('token');
 			const requests: number[] = [];
-			const transport = disposables.add(new GitHubTransport(async () => {
-				requests.push(scheduler.now());
-				return requests.length === 1
-					? new Response('{}', { status, headers: { 'Retry-After': '360' } })
-					: new Response('{"id":101}');
-			}, scheduler));
-			const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, {
-				onDidChange: Event.None,
-				getApiBaseUri: () => 'https://api.example.test',
-				getGraphQlUri: () => 'https://api.example.test/graphql',
-			}));
+			const transport = disposables.add(
+				new GitHubTransport(async () => {
+					requests.push(scheduler.now());
+					return requests.length === 1 ? new Response('{}', { status, headers: { 'Retry-After': '360' } }) : new Response('{"id":101}');
+				}, scheduler)
+			);
+			const credentials = disposables.add(
+				new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, {
+					onDidChange: Event.None,
+					getApiBaseUri: () => 'https://api.example.test',
+					getGraphQlUri: () => 'https://api.example.test/graphql'
+				})
+			);
 			await assert.rejects(credentials.getCredential(cancellationToken()), { kind: status === 429 ? 'rateLimit' : 'server' });
 			let outcome: string | undefined;
 			const first = credentials.getCredential(cancellationToken()).then(
-				() => { outcome = 'success'; },
-				error => { outcome = error instanceof GitHubRequestError ? error.kind : 'unexpected'; },
+				() => {
+					outcome = 'success';
+				},
+				error => {
+					outcome = error instanceof GitHubRequestError ? error.kind : 'unexpected';
+				}
 			);
 			await flush();
 			scheduler.advanceBy(100_000);
@@ -407,10 +484,17 @@ suite('GitHubCredentialService', () => {
 			scheduler.advanceBy(1);
 			const credential = await peer;
 			await first;
-			assert.deepStrictEqual({ outcomeAtDeadline, outcome, beforeReset, requests, account: credential.account, timers: scheduler.pendingCount }, {
-				outcomeAtDeadline: 'timeout', outcome: 'timeout', beforeReset: 1, requests: [0, 360_000],
-				account: { host: 'api.example.test', accountId: '101' }, timers: 0,
-			});
+			assert.deepStrictEqual(
+				{ outcomeAtDeadline, outcome, beforeReset, requests, account: credential.account, timers: scheduler.pendingCount },
+				{
+					outcomeAtDeadline: 'timeout',
+					outcome: 'timeout',
+					beforeReset: 1,
+					requests: [0, 360_000],
+					account: { host: 'api.example.test', accountId: '101' },
+					timers: 0
+				}
+			);
 		});
 	}
 
@@ -418,41 +502,72 @@ suite('GitHubCredentialService', () => {
 		const scheduler = disposables.add(new FakeScheduler());
 		const token = new DeferredPromise<string>();
 		let calls = 0;
-		const transport = disposables.add(new GitHubTransport(async () => {
-			calls++;
-			return new Response('{"id":101}');
-		}, scheduler));
-		const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, { getToken: () => token.p }, {
-			onDidChange: Event.None,
-			getApiBaseUri: () => 'https://api.example.test',
-			getGraphQlUri: () => 'https://api.example.test/graphql',
-		}));
+		const transport = disposables.add(
+			new GitHubTransport(async () => {
+				calls++;
+				return new Response('{"id":101}');
+			}, scheduler)
+		);
+		const credentials = disposables.add(
+			new GitHubCredentialService(
+				scheduler,
+				testBackoffPolicy,
+				transport,
+				{ getToken: () => token.p },
+				{
+					onDidChange: Event.None,
+					getApiBaseUri: () => 'https://api.example.test',
+					getGraphQlUri: () => 'https://api.example.test/graphql'
+				}
+			)
+		);
 		let outcome: string | undefined;
 		const pending = credentials.getCredential(cancellationToken()).then(
-			() => { outcome = 'success'; },
-			error => { outcome = error instanceof GitHubRequestError ? error.kind : 'unexpected'; },
+			() => {
+				outcome = 'success';
+			},
+			error => {
+				outcome = error instanceof GitHubRequestError ? error.kind : 'unexpected';
+			}
 		);
 		scheduler.advanceBy(300_000);
 		await flush();
 		const outcomeBeforeToken = outcome;
 		await token.complete('token');
 		await pending;
-		assert.deepStrictEqual({ outcomeBeforeToken, outcome, calls, timers: scheduler.pendingCount }, {
-			outcomeBeforeToken: 'timeout', outcome: 'timeout', calls: 0, timers: 0,
-		});
+		assert.deepStrictEqual(
+			{ outcomeBeforeToken, outcome, calls, timers: scheduler.pendingCount },
+			{
+				outcomeBeforeToken: 'timeout',
+				outcome: 'timeout',
+				calls: 0,
+				timers: 0
+			}
+		);
 	});
 
 	test('preserves cancellation when token acquisition aborts synchronously', async () => {
 		const scheduler = disposables.add(new FakeScheduler());
 		const controller = disposables.add(new CancellationTokenSource());
 		const transport = disposables.add(new GitHubTransport(undefined, scheduler));
-		const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, {
-			getToken: () => { controller.cancel(); return undefined; },
-		}, {
-			onDidChange: Event.None,
-			getApiBaseUri: () => 'https://api.example.test',
-			getGraphQlUri: () => 'https://api.example.test/graphql',
-		}));
+		const credentials = disposables.add(
+			new GitHubCredentialService(
+				scheduler,
+				testBackoffPolicy,
+				transport,
+				{
+					getToken: () => {
+						controller.cancel();
+						return undefined;
+					}
+				},
+				{
+					onDidChange: Event.None,
+					getApiBaseUri: () => 'https://api.example.test',
+					getGraphQlUri: () => 'https://api.example.test/graphql'
+				}
+			)
+		);
 		await assert.rejects(credentials.getCredential(controller.token), isCancellationError);
 		await flush();
 		assert.strictEqual(scheduler.pendingCount, 0);
@@ -463,26 +578,31 @@ suite('GitHubCredentialService', () => {
 			server.enqueue(
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubDisconnectResponse() }),
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubDisconnectResponse() }),
-				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) }),
+				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) })
 			);
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			tokenProvider.setToken('one');
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
 			const credentials = disposables.add(new GitHubCredentialService(undefined, undefined, transport, tokenProvider, server.createEndpointService()));
 
-			await assert.rejects(() => credentials.getCredential(cancellationToken()), error =>
-				error instanceof GitHubRequestError && error.kind === 'network');
+			await assert.rejects(
+				() => credentials.getCredential(cancellationToken()),
+				error => error instanceof GitHubRequestError && error.kind === 'network'
+			);
 			const recovered = await credentials.getCredential(cancellationToken());
 
-			assert.deepStrictEqual({
-				account: recovered.account,
-				generation: recovered.generation,
-				requestCount: server.requests.length,
-			}, {
-				account: { host: new URL(server.apiBaseUrl).host, accountId: '101' },
-				generation: 2,
-				requestCount: 3,
-			});
+			assert.deepStrictEqual(
+				{
+					account: recovered.account,
+					generation: recovered.generation,
+					requestCount: server.requests.length
+				},
+				{
+					account: { host: new URL(server.apiBaseUrl).host, accountId: '101' },
+					generation: 2,
+					requestCount: 3
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -491,7 +611,7 @@ suite('GitHubCredentialService', () => {
 		await withServer(async server => {
 			server.enqueue(
 				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) }),
-				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) }),
+				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 101 }) })
 			);
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
@@ -503,32 +623,34 @@ suite('GitHubCredentialService', () => {
 			const current = await credentials.getCredential(cancellationToken());
 			credentials.handleRequestError(previous, new GitHubRequestError('Old request failed', 'authentication', 401));
 
-			assert.deepStrictEqual({
-				token: tokenProvider.getToken(),
-				invalidatedTokens: tokenProvider.invalidatedTokens,
-				previousAborted: previous.cancellationToken.isCancellationRequested,
-				currentAborted: current.cancellationToken.isCancellationRequested,
-			}, {
-				token: 'two',
-				invalidatedTokens: [],
-				previousAborted: true,
-				currentAborted: false,
-			});
+			assert.deepStrictEqual(
+				{
+					token: tokenProvider.getToken(),
+					invalidatedTokens: tokenProvider.invalidatedTokens,
+					previousAborted: previous.cancellationToken.isCancellationRequested,
+					currentAborted: current.cancellationToken.isCancellationRequested
+				},
+				{
+					token: 'two',
+					invalidatedTokens: [],
+					previousAborted: true,
+					currentAborted: false
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
 
 	test('delays identity resolution while GitHub keeps failing the same credential', async () => {
 		await withServer(async server => {
-			server.enqueue(
-				...unreachableUserSteps(2),
-				...resolvedUserSteps(1),
-			);
+			server.enqueue(...unreachableUserSteps(2), ...resolvedUserSteps(1));
 			const scheduler = disposables.add(new FakeScheduler({ now: 0 }));
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			tokenProvider.setToken('one');
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
-			const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService()));
+			const credentials = disposables.add(
+				new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService())
+			);
 
 			await assert.rejects(() => credentials.getCredential(cancellationToken()));
 			await assert.rejects(() => credentials.getCredential(cancellationToken()));
@@ -539,17 +661,20 @@ suite('GitHubCredentialService', () => {
 			scheduler.advanceBy(1_000);
 			const recovered = await delayed;
 
-			assert.deepStrictEqual({
-				requestsWhileDelayed,
-				armedDelay,
-				requestCount: server.requests.length,
-				account: recovered.account,
-			}, {
-				requestsWhileDelayed: 4,
-				armedDelay: 1_000,
-				requestCount: 5,
-				account: { host: new URL(server.apiBaseUrl).host, accountId: '101' },
-			});
+			assert.deepStrictEqual(
+				{
+					requestsWhileDelayed,
+					armedDelay,
+					requestCount: server.requests.length,
+					account: recovered.account
+				},
+				{
+					requestsWhileDelayed: 4,
+					armedDelay: 1_000,
+					requestCount: 5,
+					account: { host: new URL(server.apiBaseUrl).host, accountId: '101' }
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -565,7 +690,9 @@ suite('GitHubCredentialService', () => {
 			const tokenProvider = disposables.add(new TestTokenProvider(true));
 			tokenProvider.setToken('one');
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
-			const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService()));
+			const credentials = disposables.add(
+				new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService())
+			);
 
 			const delays: number[] = [];
 			const expectedDelays = [0, 0, 1_000, 2_000];
@@ -579,25 +706,27 @@ suite('GitHubCredentialService', () => {
 				credentials.handleRequestError(credential, new GitHubRequestError('Bad credentials', 'authentication', 401));
 			}
 
-			assert.deepStrictEqual({ delays, requestCount: server.requests.length }, {
-				delays: [0, 0, 1_000, 2_000],
-				requestCount: 4,
-			});
+			assert.deepStrictEqual(
+				{ delays, requestCount: server.requests.length },
+				{
+					delays: [0, 0, 1_000, 2_000],
+					requestCount: 4
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
 
 	test('resolves without delay once a new credential replaces the failing one', async () => {
 		await withServer(async server => {
-			server.enqueue(
-				...unreachableUserSteps(2),
-				gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 202 }) }),
-			);
+			server.enqueue(...unreachableUserSteps(2), gitHubRestStep({ method: 'GET', path: '/user', response: gitHubJsonResponse({ id: 202 }) }));
 			const scheduler = disposables.add(new FakeScheduler({ now: 0 }));
 			const tokenProvider = disposables.add(new TestTokenProvider());
 			tokenProvider.setToken('one');
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
-			const credentials = disposables.add(new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService()));
+			const credentials = disposables.add(
+				new GitHubCredentialService(scheduler, testBackoffPolicy, transport, tokenProvider, server.createEndpointService())
+			);
 
 			await assert.rejects(() => credentials.getCredential(cancellationToken()));
 			await assert.rejects(() => credentials.getCredential(cancellationToken()));
@@ -609,17 +738,20 @@ suite('GitHubCredentialService', () => {
 			const recovered = await credentials.getCredential(cancellationToken());
 			const parked = await abandoned;
 
-			assert.deepStrictEqual({
-				account: recovered.account,
-				parkedToken: parked.token,
-				requestCount: server.requests.length,
-				pendingDelays: scheduler.pendingCount,
-			}, {
-				account: { host: new URL(server.apiBaseUrl).host, accountId: '202' },
-				parkedToken: 'two',
-				requestCount: 5,
-				pendingDelays: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					account: recovered.account,
+					parkedToken: parked.token,
+					requestCount: server.requests.length,
+					pendingDelays: scheduler.pendingCount
+				},
+				{
+					account: { host: new URL(server.apiBaseUrl).host, accountId: '202' },
+					parkedToken: 'two',
+					requestCount: 5,
+					pendingDelays: 0
+				}
+			);
 			server.assertSatisfied();
 		});
 	});

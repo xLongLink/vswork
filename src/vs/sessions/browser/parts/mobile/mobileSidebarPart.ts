@@ -15,7 +15,6 @@ import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobi
  * to the desktop behavior so runtime viewport transitions keep working.
  */
 export class MobileSidebarPart extends SidebarPart {
-
 	override updateStyles(): void {
 		// Run base theme wiring; this also cascades to AbstractPaneCompositePart.
 		super.updateStyles();

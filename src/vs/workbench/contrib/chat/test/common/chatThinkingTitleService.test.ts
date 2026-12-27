@@ -37,15 +37,18 @@ suite('ChatThinkingTitleService', () => {
 		configuration = new TestConfigurationService();
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		storage = store.add(new InMemoryStorageService());
-		models = new class extends mock<ILanguageModelsService>() {
-			override async selectLanguageModels() { selected++; return ['utility']; }
-		}();
-		utility = new class extends mock<IChatUtilityModelService>() {
+		models = new (class extends mock<ILanguageModelsService>() {
+			override async selectLanguageModels() {
+				selected++;
+				return ['utility'];
+			}
+		})();
+		utility = new (class extends mock<IChatUtilityModelService>() {
 			override async sendRequest(request: IChatUtilityModelRequest) {
 				requests.push(request);
 				return 'Reviewed the implementation';
 			}
-		}();
+		})();
 	});
 
 	teardown(() => sinon.restore());
@@ -57,12 +60,31 @@ suite('ChatThinkingTitleService', () => {
 	function createPeerStorage(): InMemoryStorageService {
 		const peer = store.add(new InMemoryStorageService());
 		const subscriptions = store.add(new DisposableStore());
-		for (const [source, target] of [[storage, peer], [peer, storage]]) {
-			subscriptions.add(source.onDidChangeValue(StorageScope.PROFILE, cacheStorageKey, subscriptions)(event => {
-				if (!event.external) {
-					target.storeAll([{ key: cacheStorageKey, value: source.get(cacheStorageKey, StorageScope.PROFILE), scope: StorageScope.PROFILE, target: StorageTarget.MACHINE }], true);
-				}
-			}));
+		for (const [source, target] of [
+			[storage, peer],
+			[peer, storage]
+		]) {
+			subscriptions.add(
+				source.onDidChangeValue(
+					StorageScope.PROFILE,
+					cacheStorageKey,
+					subscriptions
+				)(event => {
+					if (!event.external) {
+						target.storeAll(
+							[
+								{
+									key: cacheStorageKey,
+									value: source.get(cacheStorageKey, StorageScope.PROFILE),
+									scope: StorageScope.PROFILE,
+									target: StorageTarget.MACHINE
+								}
+							],
+							true
+						);
+					}
+				})
+			);
 		}
 		return peer;
 	}
@@ -80,9 +102,11 @@ suite('ChatThinkingTitleService', () => {
 
 	test('rechecks visibility and cancellation after model selection', async () => {
 		const selectedModels = new DeferredPromise<string[]>();
-		models = new class extends mock<ILanguageModelsService>() {
-			override selectLanguageModels() { return selectedModels.p; }
-		}();
+		models = new (class extends mock<ILanguageModelsService>() {
+			override selectLanguageModels() {
+				return selectedModels.p;
+			}
+		})();
 		const service = createService();
 		const cancellation = store.add(new CancellationTokenSource());
 		let visible = true;
@@ -107,27 +131,39 @@ suite('ChatThinkingTitleService', () => {
 		await clock.tickAsync(1000);
 		const afterFlush = writes.callCount;
 		const restored = await createService().generateTitle(request(undefined, 'another-history-id'), () => true, CancellationToken.None);
-		assert.deepStrictEqual({ beforeFlush, afterFlush, reused, restored, sent: requests.length }, {
-			beforeFlush: { reads: 1, writes: 0, sent: 2 },
-			afterFlush: 1,
-			reused: 'Reviewed the implementation',
-			restored: 'Reviewed the implementation',
-			sent: 2,
-		});
+		assert.deepStrictEqual(
+			{ beforeFlush, afterFlush, reused, restored, sent: requests.length },
+			{
+				beforeFlush: { reads: 1, writes: 0, sent: 2 },
+				afterFlush: 1,
+				reused: 'Reviewed the implementation',
+				restored: 'Reviewed the implementation',
+				sent: 2
+			}
+		);
 	});
 
 	test('retains the original stored cache entries and respects disabled generation', async () => {
 		const key = `${chatSessionResourceToId(sessionResource)}:old-part`;
-		storage.store('chat.thinkingTitleCache', JSON.stringify({
-			[key]: { title: 'Cached summary', storedAt: Date.now() },
-		}), StorageScope.PROFILE, StorageTarget.MACHINE);
+		storage.store(
+			'chat.thinkingTitleCache',
+			JSON.stringify({
+				[key]: { title: 'Cached summary', storedAt: Date.now() }
+			}),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		await configuration.setUserConfiguration(ChatConfiguration.ThinkingGenerateTitles, false);
 		const service = createService();
-		assert.deepStrictEqual({
-			cached: await service.generateTitle(request(undefined, 'old-part'), () => true, CancellationToken.None),
-			uncached: await service.generateTitle(request('Uncached'), () => true, CancellationToken.None),
-			selected, sent: requests.length,
-		}, { cached: 'Cached summary', uncached: undefined, selected: 0, sent: 0 });
+		assert.deepStrictEqual(
+			{
+				cached: await service.generateTitle(request(undefined, 'old-part'), () => true, CancellationToken.None),
+				uncached: await service.generateTitle(request('Uncached'), () => true, CancellationToken.None),
+				selected,
+				sent: requests.length
+			},
+			{ cached: 'Cached summary', uncached: undefined, selected: 0, sent: 0 }
+		);
 	});
 
 	for (const lookupBeforeFlush of [false, true]) {
@@ -147,12 +183,15 @@ suite('ChatThinkingTitleService', () => {
 			await clock.tickAsync(400);
 			const titles = [first, second, createService()].map(service => ['First', 'Second'].map(content => service.getCachedTitle(request(content))));
 			const reused = await second.generateTitle(request('First'), () => true, CancellationToken.None);
-			assert.deepStrictEqual({ beforeFlush, titles, reused, sent: requests.length }, {
-				beforeFlush: lookupBeforeFlush ? ['Reviewed the implementation', 'Reviewed the implementation'] : [],
-				titles: Array.from({ length: 3 }, () => ['Reviewed the implementation', 'Reviewed the implementation']),
-				reused: 'Reviewed the implementation',
-				sent: 2,
-			});
+			assert.deepStrictEqual(
+				{ beforeFlush, titles, reused, sent: requests.length },
+				{
+					beforeFlush: lookupBeforeFlush ? ['Reviewed the implementation', 'Reviewed the implementation'] : [],
+					titles: Array.from({ length: 3 }, () => ['Reviewed the implementation', 'Reviewed the implementation']),
+					reused: 'Reviewed the implementation',
+					sent: 2
+				}
+			);
 		});
 	}
 
@@ -160,28 +199,57 @@ suite('ChatThinkingTitleService', () => {
 		const clock = sinon.useFakeTimers();
 		store.add(toDisposable(() => clock.restore()));
 		const legacyKey = `${chatSessionResourceToId(sessionResource)}:thinking`;
-		storage.store(cacheStorageKey, JSON.stringify({ [legacyKey]: { title: 'Old title', storedAt: Date.now() } }), StorageScope.PROFILE, StorageTarget.MACHINE);
+		storage.store(
+			cacheStorageKey,
+			JSON.stringify({ [legacyKey]: { title: 'Old title', storedAt: Date.now() } }),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		const reads = sinon.spy(storage, 'getObject');
 		const service = createService();
 		service.getCachedTitle(request());
 		await service.generateTitle(request('Pending local', 'pending'), () => true, CancellationToken.None);
 		const externalKey = `${chatSessionResourceToId(sessionResource)}:external`;
-		storage.storeAll([{ key: cacheStorageKey, value: JSON.stringify({ [externalKey]: { title: 'External title', storedAt: Date.now() } }), scope: StorageScope.PROFILE, target: StorageTarget.MACHINE }], true);
+		storage.storeAll(
+			[
+				{
+					key: cacheStorageKey,
+					value: JSON.stringify({ [externalKey]: { title: 'External title', storedAt: Date.now() } }),
+					scope: StorageScope.PROFILE,
+					target: StorageTarget.MACHINE
+				}
+			],
+			true
+		);
 		const readsBeforeLookup = reads.callCount;
-		const titles = [service.getCachedTitle(request('External', 'external')), service.getCachedTitle(request('Pending local', 'pending')), service.getCachedTitle(request())];
+		const titles = [
+			service.getCachedTitle(request('External', 'external')),
+			service.getCachedTitle(request('Pending local', 'pending')),
+			service.getCachedTitle(request())
+		];
 		const readsAfterLookup = reads.callCount;
 		await clock.tickAsync(1000);
 		const restored = createService();
-		assert.deepStrictEqual({
-			readsBeforeLookup, readsAfterLookup, titles,
-			restored: [restored.getCachedTitle(request('External', 'external')), restored.getCachedTitle(request('Pending local', 'pending')), restored.getCachedTitle(request())],
-			sent: requests.length,
-		}, {
-			readsBeforeLookup: 1, readsAfterLookup: 2,
-			titles: ['External title', 'Reviewed the implementation', undefined],
-			restored: ['External title', 'Reviewed the implementation', undefined],
-			sent: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				readsBeforeLookup,
+				readsAfterLookup,
+				titles,
+				restored: [
+					restored.getCachedTitle(request('External', 'external')),
+					restored.getCachedTitle(request('Pending local', 'pending')),
+					restored.getCachedTitle(request())
+				],
+				sent: requests.length
+			},
+			{
+				readsBeforeLookup: 1,
+				readsAfterLookup: 2,
+				titles: ['External title', 'Reviewed the implementation', undefined],
+				restored: ['External title', 'Reviewed the implementation', undefined],
+				sent: 1
+			}
+		);
 	});
 
 	test('does not overwrite a newer external title with an older pending title', async () => {
@@ -197,9 +265,13 @@ suite('ChatThinkingTitleService', () => {
 		second.dispose();
 		const beforeFlush = first.getCachedTitle(request());
 		await clock.tickAsync(1000);
-		assert.deepStrictEqual({ beforeFlush, restored: createService().getCachedTitle(request()) }, {
-			beforeFlush: 'Newer title', restored: 'Newer title',
-		});
+		assert.deepStrictEqual(
+			{ beforeFlush, restored: createService().getCachedTitle(request()) },
+			{
+				beforeFlush: 'Newer title',
+				restored: 'Newer title'
+			}
+		);
 	});
 
 	test('preserves the seven-day and thousand-entry bounds after merging external titles', async () => {
@@ -208,7 +280,7 @@ suite('ChatThinkingTitleService', () => {
 		const service = createService();
 		await service.generateTitle(request('Pending local'), () => true, CancellationToken.None);
 		const incoming: Record<string, { title: string; storedAt: number }> = {
-			expired: { title: 'Expired title', storedAt: Date.now() - 7 * 24 * 60 * 60 * 1000 - 1 },
+			expired: { title: 'Expired title', storedAt: Date.now() - 7 * 24 * 60 * 60 * 1000 - 1 }
 		};
 		for (let index = 1; index <= 1000; index++) {
 			incoming[`external-${index}`] = { title: `Title ${index}`, storedAt: Date.now() - index };
@@ -216,10 +288,15 @@ suite('ChatThinkingTitleService', () => {
 		storage.storeAll([{ key: cacheStorageKey, value: JSON.stringify(incoming), scope: StorageScope.PROFILE, target: StorageTarget.MACHINE }], true);
 		await clock.tickAsync(1000);
 		const persistedKeys = Object.keys(storage.getObject(cacheStorageKey, StorageScope.PROFILE, {}));
-		assert.deepStrictEqual({
-			count: persistedKeys.length, expired: persistedKeys.includes('expired'), oldest: persistedKeys.includes('external-1000'),
-			local: createService().getCachedTitle(request('Pending local')),
-		}, { count: 1000, expired: false, oldest: false, local: 'Reviewed the implementation' });
+		assert.deepStrictEqual(
+			{
+				count: persistedKeys.length,
+				expired: persistedKeys.includes('expired'),
+				oldest: persistedKeys.includes('external-1000'),
+				local: createService().getCachedTitle(request('Pending local'))
+			},
+			{ count: 1000, expired: false, oldest: false, local: 'Reviewed the implementation' }
+		);
 	});
 
 	test('keeps content and chat identities distinct and sends bounded background requests', async () => {
@@ -227,12 +304,21 @@ suite('ChatThinkingTitleService', () => {
 		await service.generateTitle(request('a'.repeat(3000)), () => true, CancellationToken.None);
 		await service.generateTitle({ ...request('a'.repeat(3000)), sessionResource: URI.parse('ahp-chat://other/chat') }, () => true, CancellationToken.None);
 		await service.generateTitle(request('Different content'), () => true, CancellationToken.None);
-		assert.deepStrictEqual({
-			distinctKeys: new Set(requests.map(request => request.key)).size,
-			background: requests.map(request => request.background),
-			relevant: requests.map(request => request.isRelevant?.()),
-			purposes: requests.map(request => request.purpose),
-			boundedPrompt: requests.every(request => request.messages[0].content[0].type === 'text' && request.messages[0].content[0].value.length < 2500),
-		}, { distinctKeys: 3, background: [true, true, true], relevant: [true, true, true], purposes: ['thinkingTitle', 'thinkingTitle', 'thinkingTitle'], boundedPrompt: true });
+		assert.deepStrictEqual(
+			{
+				distinctKeys: new Set(requests.map(request => request.key)).size,
+				background: requests.map(request => request.background),
+				relevant: requests.map(request => request.isRelevant?.()),
+				purposes: requests.map(request => request.purpose),
+				boundedPrompt: requests.every(request => request.messages[0].content[0].type === 'text' && request.messages[0].content[0].value.length < 2500)
+			},
+			{
+				distinctKeys: 3,
+				background: [true, true, true],
+				relevant: [true, true, true],
+				purposes: ['thinkingTitle', 'thinkingTitle', 'thinkingTitle'],
+				boundedPrompt: true
+			}
+		);
 	});
 });

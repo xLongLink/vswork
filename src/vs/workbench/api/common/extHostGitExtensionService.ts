@@ -11,7 +11,19 @@ import { ExtensionIdentifier } from '../../../platform/extensions/common/extensi
 import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
 import { IExtHostExtensionService } from './extHostExtensionService.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
-import { ExtHostGitExtensionShape, GitBranchDto, GitChangeDto, GitCommitOptionsDto, GitRefDto, GitRefQueryDto, GitRefTypeDto, GitRepositoryStateDto, GitUpstreamRefDto, MainContext, MainThreadGitExtensionShape } from './extHost.protocol.js';
+import {
+	ExtHostGitExtensionShape,
+	GitBranchDto,
+	GitChangeDto,
+	GitCommitOptionsDto,
+	GitRefDto,
+	GitRefQueryDto,
+	GitRefTypeDto,
+	GitRepositoryStateDto,
+	GitUpstreamRefDto,
+	MainContext,
+	MainThreadGitExtensionShape
+} from './extHost.protocol.js';
 import { ResourceMap } from '../../../base/common/map.js';
 import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
 
@@ -19,10 +31,14 @@ const GIT_EXTENSION_ID = 'vscode.git';
 
 function toGitRefTypeDto(type: GitRefType): GitRefTypeDto {
 	switch (type) {
-		case GitRefType.Head: return GitRefTypeDto.Head;
-		case GitRefType.RemoteHead: return GitRefTypeDto.RemoteHead;
-		case GitRefType.Tag: return GitRefTypeDto.Tag;
-		default: throw new Error(`Unknown GitRefType: ${type}`);
+		case GitRefType.Head:
+			return GitRefTypeDto.Head;
+		case GitRefType.RemoteHead:
+			return GitRefTypeDto.RemoteHead;
+		case GitRefType.Tag:
+			return GitRefTypeDto.Tag;
+		default:
+			throw new Error(`Unknown GitRefType: ${type}`);
 	}
 }
 
@@ -34,7 +50,7 @@ function toGitBranchDto(branch: Branch): GitBranchDto {
 		remote: branch.remote,
 		upstream: branch.upstream ? toGitUpstreamRefDto(branch.upstream) : undefined,
 		ahead: branch.ahead,
-		behind: branch.behind,
+		behind: branch.behind
 	};
 }
 
@@ -42,7 +58,7 @@ function toGitUpstreamRefDto(upstream: UpstreamRef): GitUpstreamRefDto {
 	return {
 		remote: upstream.remote,
 		name: upstream.name,
-		commit: upstream.commit,
+		commit: upstream.commit
 	};
 }
 
@@ -55,7 +71,7 @@ const enum GitStatus {
 	DELETED = 6,
 	UNTRACKED = 7,
 	INTENT_TO_ADD = 9,
-	INTENT_TO_RENAME = 10,
+	INTENT_TO_RENAME = 10
 }
 
 function toGitChangeDto(change: Change): GitChangeDto {
@@ -185,7 +201,7 @@ export class ExtHostGitExtensionService extends Disposable implements IExtHostGi
 
 	constructor(
 		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		@IExtHostExtensionService private readonly _extHostExtensionService: IExtHostExtensionService,
+		@IExtHostExtensionService private readonly _extHostExtensionService: IExtHostExtensionService
 	) {
 		super();
 
@@ -246,11 +262,12 @@ export class ExtHostGitExtensionService extends Disposable implements IExtHostGi
 					return undefined;
 				}
 
-				const id = ref.type === GitRefType.Head
-					? `refs/heads/${ref.name}`
-					: ref.type === GitRefType.RemoteHead
-						? `refs/remotes/${ref.remote}/${ref.name}`
-						: `refs/tags/${ref.name}`;
+				const id =
+					ref.type === GitRefType.Head
+						? `refs/heads/${ref.name}`
+						: ref.type === GitRefType.RemoteHead
+							? `refs/remotes/${ref.remote}/${ref.name}`
+							: `refs/tags/${ref.name}`;
 
 				return {
 					id,
@@ -284,14 +301,17 @@ export class ExtHostGitExtensionService extends Disposable implements IExtHostGi
 			mergeChanges: state.mergeChanges.map(toGitChangeDto),
 			indexChanges: state.indexChanges.map(toGitChangeDto),
 			workingTreeChanges: state.workingTreeChanges.map(toGitChangeDto),
-			untrackedChanges: state.untrackedChanges.map(toGitChangeDto),
+			untrackedChanges: state.untrackedChanges.map(toGitChangeDto)
 		};
 	}
 
 	private _setRepositoryStateChangeListener(handle: number, repository: Repository): void {
-		this._repositoryStateChangeListeners.set(handle, repository.state.onDidChange(() => {
-			this._proxy.$onDidChangeRepository(handle);
-		}));
+		this._repositoryStateChangeListeners.set(
+			handle,
+			repository.state.onDidChange(() => {
+				this._proxy.$onDidChangeRepository(handle);
+			})
+		);
 	}
 
 	async $commitFiles(handle: number, files: UriComponents[], message: string, options?: GitCommitOptionsDto): Promise<void> {
@@ -320,7 +340,11 @@ export class ExtHostGitExtensionService extends Disposable implements IExtHostGi
 		} catch (error) {
 			const { stdout = '', stderr = '', gitErrorCode } = error as { stdout?: string; stderr?: string; gitErrorCode?: string };
 			// Nothing to commit, a non-repository root and paths git never tracked are expected no-ops, not failures
-			if (gitErrorCode === 'NoLocalChanges' || gitErrorCode === 'NotAGitRepository' || /nothing to commit|did not match any files/i.test(`${stdout}\n${stderr}`)) {
+			if (
+				gitErrorCode === 'NoLocalChanges' ||
+				gitErrorCode === 'NotAGitRepository' ||
+				/nothing to commit|did not match any files/i.test(`${stdout}\n${stderr}`)
+			) {
 				return;
 			}
 			throw error;
@@ -333,10 +357,11 @@ export class ExtHostGitExtensionService extends Disposable implements IExtHostGi
 		}
 
 		try {
-			await this._extHostExtensionService.activateByIdWithErrors(
-				new ExtensionIdentifier(GIT_EXTENSION_ID),
-				{ startup: false, extensionId: new ExtensionIdentifier(GIT_EXTENSION_ID), activationEvent: 'api' }
-			);
+			await this._extHostExtensionService.activateByIdWithErrors(new ExtensionIdentifier(GIT_EXTENSION_ID), {
+				startup: false,
+				extensionId: new ExtensionIdentifier(GIT_EXTENSION_ID),
+				activationEvent: 'api'
+			});
 
 			const exports = this._extHostExtensionService.getExtensionExports(new ExtensionIdentifier(GIT_EXTENSION_ID));
 			if (!!exports && typeof (exports as GitExtension).getAPI === 'function') {

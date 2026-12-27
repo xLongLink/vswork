@@ -33,12 +33,14 @@ export class RemoteGitHubCredentialProvider extends Disposable implements IGitHu
 		const options = await this.call('resolveClient', authorization, cancellationToken, parseClientOptions);
 
 		const resolved = options.authorization;
-		if (resolved.providerId !== authorization.providerId
-			|| resolved.sessionId !== authorization.sessionId
-			|| !resolved.accountId
-			|| authorization.accountId !== undefined && resolved.accountId !== authorization.accountId
-			|| resolved.authorizationServer !== authorization.authorizationServer
-			|| !scopesMatch(resolved.scopes, authorization.scopes)) {
+		if (
+			resolved.providerId !== authorization.providerId ||
+			resolved.sessionId !== authorization.sessionId ||
+			!resolved.accountId ||
+			(authorization.accountId !== undefined && resolved.accountId !== authorization.accountId) ||
+			resolved.authorizationServer !== authorization.authorizationServer ||
+			!scopesMatch(resolved.scopes, authorization.scopes)
+		) {
 			throw new GitHubRequestError('GitHub credential callback returned a different grant', 'authentication');
 		}
 
@@ -61,25 +63,32 @@ export class RemoteGitHubCredentialProvider extends Disposable implements IGitHu
 		const controller = lifetime.add(new CancellationTokenSource());
 		const combinedToken = CancellationToken.any([cancellationToken, controller.token], lifetime);
 		let cancellationError: GitHubRequestError | undefined;
-		lifetime.add(this.onDidChangeToken(change => {
-			if (change.providerId === authorization.providerId && (!change.sessionIds || change.sessionIds.includes(authorization.sessionId))) {
-				if (!combinedToken.isCancellationRequested) {
-					cancellationError = new GitHubRequestError('GitHub token changed during credential resolution', 'authentication');
-					controller.cancel();
+		lifetime.add(
+			this.onDidChangeToken(change => {
+				if (change.providerId === authorization.providerId && (!change.sessionIds || change.sessionIds.includes(authorization.sessionId))) {
+					if (!combinedToken.isCancellationRequested) {
+						cancellationError = new GitHubRequestError('GitHub token changed during credential resolution', 'authentication');
+						controller.cancel();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		try {
 			return await this.call('getToken', authorization, combinedToken, parse.optional(parse.nonEmptyString));
 		} catch (error) {
-			throw isCancellationError(error) ? cancellationError ?? error : error;
+			throw isCancellationError(error) ? (cancellationError ?? error) : error;
 		} finally {
 			lifetime.dispose();
 		}
 	}
 
-	private async call<T>(command: string, authorization: GitHubAuthorizationContext, cancellationToken: CancellationToken, parser: parse.Parser<T>): Promise<T> {
+	private async call<T>(
+		command: string,
+		authorization: GitHubAuthorizationContext,
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<T>
+	): Promise<T> {
 		try {
 			CancellationToken.throwIfCanceled(cancellationToken);
 			const response = await this.channel.call(command, authorization, cancellationToken);
@@ -96,10 +105,10 @@ const parseClientOptions = parse.object<GitHubClientOptions>({
 	authorization: parseAuthorization,
 	apiBaseUri: parse.nonEmptyString,
 	graphQlUri: parse.nonEmptyString,
-	missionControl: parse.optional(parseMissionControlOptions),
+	missionControl: parse.optional(parseMissionControlOptions)
 });
 
 const parseCredentialChange = parse.object<GitHubCredentialChange>({
 	providerId: parse.nonEmptyString,
-	sessionIds: parse.optional(parse.arrayOf(parse.nonEmptyString)),
+	sessionIds: parse.optional(parse.arrayOf(parse.nonEmptyString))
 });

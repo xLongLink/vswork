@@ -18,10 +18,7 @@ suite('isStringInSample', () => {
 	});
 
 	test('supports sample boundaries', () => {
-		assert.deepStrictEqual(
-			[isStringInSample('session', 0), isStringInSample('session', 100)],
-			[false, true]
-		);
+		assert.deepStrictEqual([isStringInSample('session', 0), isStringInSample('session', 100)], [false, true]);
 	});
 
 	test('rejects invalid percentages', () => {
@@ -35,7 +32,22 @@ suite('ConstantStringHash', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('matches stringHash for int32 accumulators', () => {
-		const values = ['', 'a', 'label', 'description', 'values', 'value', 'expectContiguousMatch', 'allowNonContiguousMatches', 'ünïcödé', '\u0000\u0001', '\uD83D\uDE80', '\uD800', '\uDFFF', 'x'.repeat(200)];
+		const values = [
+			'',
+			'a',
+			'label',
+			'description',
+			'values',
+			'value',
+			'expectContiguousMatch',
+			'allowNonContiguousMatches',
+			'ünïcödé',
+			'\u0000\u0001',
+			'\uD83D\uDE80',
+			'\uD800',
+			'\uDFFF',
+			'x'.repeat(200)
+		];
 		const hashVals = [0, 1, -1, 149417, 2147483647, -2147483648, 123456789, ...Array.from({ length: 128 }, (_, index) => Math.imul(index + 1, 2654435761))];
 
 		assert.deepStrictEqual(

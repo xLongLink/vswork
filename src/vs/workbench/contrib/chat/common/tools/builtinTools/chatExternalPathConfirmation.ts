@@ -27,7 +27,7 @@ const workspaceAllowlistMemento = observableMemento<readonly string[]>({
 	fromStorage: value => {
 		const parsed = JSON.parse(value);
 		return Array.isArray(parsed) ? parsed : [];
-	},
+	}
 });
 
 export interface IExternalPathInfo {
@@ -54,7 +54,7 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 		private readonly _labelService: ILabelService,
 		private readonly _findGitRoot?: (pathUri: URI) => Promise<URI | undefined>,
 		storageService?: IStorageService,
-		private readonly _pickFolder?: () => Promise<URI | undefined>,
+		private readonly _pickFolder?: () => Promise<URI | undefined>
 	) {
 		if (storageService) {
 			this._workspaceAllowlist = workspaceAllowlistMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE, storageService);
@@ -117,16 +117,19 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 
 		// A session working directory takes precedence over stored workspace grants.
 		const workspaceFolders = ref.workingDirectory ? [ref.workingDirectory] : [...this._getWorkspaceFolders()];
-		const externalPaths = paths.filter(({ pathUri }) => !workspaceFolders.some(folderUri => extUriBiasedIgnorePathCase.isEqualOrParent(pathUri, folderUri)));
+		const externalPaths = paths.filter(
+			({ pathUri }) => !workspaceFolders.some(folderUri => extUriBiasedIgnorePathCase.isEqualOrParent(pathUri, folderUri))
+		);
 		if (externalPaths.length === 0) {
-			return ref.workingDirectory
-				? { type: ToolConfirmKind.ConfirmationNotNeeded }
-				: { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' };
+			return ref.workingDirectory ? { type: ToolConfirmKind.ConfirmationNotNeeded } : { type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' };
 		}
 
 		if (ref.chatSessionResource) {
 			const sessionFolders = this._sessionFolderAllowlist.get(ref.chatSessionResource);
-			if (sessionFolders && externalPaths.every(({ pathUri }) => Iterable.some(sessionFolders, folderUri => extUriBiasedIgnorePathCase.isEqualOrParent(pathUri, folderUri)))) {
+			if (
+				sessionFolders &&
+				externalPaths.every(({ pathUri }) => Iterable.some(sessionFolders, folderUri => extUriBiasedIgnorePathCase.isEqualOrParent(pathUri, folderUri)))
+			) {
 				return { type: ToolConfirmKind.LmServicePerTool, scope: 'session' };
 			}
 		}
@@ -136,12 +139,14 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 
 	protected getSessionApprovalLabels(folderCount: number): Pick<ILanguageModelToolConfirmationActions, 'label' | 'detail'> {
 		return {
-			label: folderCount === 1
-				? localize('allowFolderSession', 'Allow this folder in this session')
-				: localize('allowFoldersSession', 'Allow these folders in this session'),
-			detail: folderCount === 1
-				? localize('allowFolderSessionDetail', 'Allow reading files from this folder without further confirmation in this chat session')
-				: localize('allowFoldersSessionDetail', 'Allow reading files from these folders without further confirmation in this chat session'),
+			label:
+				folderCount === 1
+					? localize('allowFolderSession', 'Allow this folder in this session')
+					: localize('allowFoldersSession', 'Allow these folders in this session'),
+			detail:
+				folderCount === 1
+					? localize('allowFolderSessionDetail', 'Allow reading files from this folder without further confirmation in this chat session')
+					: localize('allowFoldersSessionDetail', 'Allow reading files from these folders without further confirmation in this chat session')
 		};
 	}
 
@@ -234,9 +239,9 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 		for (const folderUri of workspaceFolders) {
 			items.push({
 				label: this._labelService.getUriLabel(folderUri),
-				description: localize('workspaceScope', "Workspace"),
+				description: localize('workspaceScope', 'Workspace'),
 				checked: true,
-				onDidChangeChecked: (checked) => {
+				onDidChangeChecked: checked => {
 					if (!checked) {
 						workspaceFolders.delete(folderUri);
 						this._setWorkspaceFolders(workspaceFolders);
@@ -244,7 +249,7 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 						workspaceFolders.add(folderUri);
 						this._setWorkspaceFolders(workspaceFolders);
 					}
-				},
+				}
 			});
 		}
 
@@ -259,9 +264,9 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 			const wasInSessions = [...this._sessionFolderAllowlist].filter(([, folders]) => folders.has(folderUri));
 			items.push({
 				label: this._labelService.getUriLabel(folderUri),
-				description: localize('sessionScope', "Session"),
+				description: localize('sessionScope', 'Session'),
 				checked: true,
-				onDidChangeChecked: (checked) => {
+				onDidChangeChecked: checked => {
 					if (!checked) {
 						for (const [, folders] of wasInSessions) {
 							folders.delete(folderUri);
@@ -271,7 +276,7 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 							folders.add(folderUri);
 						}
 					}
-				},
+				}
 			});
 		}
 
@@ -280,8 +285,8 @@ export class ChatExternalPathConfirmationContribution implements ILanguageModelT
 			const pickFolder = this._pickFolder;
 			items.push({
 				pickable: false,
-				label: localize('addPath', "Add Path..."),
-				description: localize('addPathDescription', "Allow a folder in this workspace"),
+				label: localize('addPath', 'Add Path...'),
+				description: localize('addPathDescription', 'Allow a folder in this workspace'),
 				onDidOpen: async () => {
 					const uri = await pickFolder();
 					if (uri) {

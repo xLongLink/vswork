@@ -4,11 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/234339
 
 	export interface StatusBarItem {
-
 		/**
 		 * The tooltip text when you hover over this entry.
 		 *

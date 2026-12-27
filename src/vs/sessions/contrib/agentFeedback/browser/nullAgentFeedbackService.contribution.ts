@@ -9,7 +9,20 @@ import { constObservable } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IRange } from '../../../../editor/common/core/range.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAgentFeedbackAddedEvent, IAgentFeedbackChangeEvent, IAgentFeedbackCommentRevealEvent, IAgentFeedbackConvertedEvent, IAgentFeedbackNavigationBearing, IAgentFeedbackNavigationChangeEvent, IAgentFeedbackReplyAddedEvent, IAgentFeedbackService, IAgentFeedbackSubmittedEvent, INavigableSessionComment, IAgentFeedbackContext } from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
+import {
+	AGENT_FEEDBACK_NEW_SESSION_RESOURCE,
+	IAgentFeedbackAddedEvent,
+	IAgentFeedbackChangeEvent,
+	IAgentFeedbackCommentRevealEvent,
+	IAgentFeedbackConvertedEvent,
+	IAgentFeedbackNavigationBearing,
+	IAgentFeedbackNavigationChangeEvent,
+	IAgentFeedbackReplyAddedEvent,
+	IAgentFeedbackService,
+	IAgentFeedbackSubmittedEvent,
+	INavigableSessionComment,
+	IAgentFeedbackContext
+} from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../../workbench/contrib/sessions/browser/agentFeedbackModel.js';
 import { ICodeReviewSuggestion } from '../../../../workbench/contrib/sessions/browser/codeReviewService.js';
 import { IFeedbackPullRequest } from '../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
@@ -21,7 +34,6 @@ import { IFeedbackPullRequest } from '../../../../platform/agentHost/common/meta
  * being registered, so we expose a service that reports no feedback.
  */
 class NullAgentFeedbackService extends Disposable implements IAgentFeedbackService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChangeFeedback = this._register(new Emitter<IAgentFeedbackChangeEvent>()).event;
@@ -35,7 +47,18 @@ class NullAgentFeedbackService extends Disposable implements IAgentFeedbackServi
 	readonly onDidAddReply = this._register(new Emitter<IAgentFeedbackReplyAddedEvent>()).event;
 	readonly onDidSubmitFeedback = this._register(new Emitter<IAgentFeedbackSubmittedEvent>()).event;
 
-	addFeedback(sessionResource: URI, resourceUri: URI, range: IRange, text: string, _suggestion?: ICodeReviewSuggestion, _context?: IAgentFeedbackContext, _sourcePRReviewCommentId?: string, _kind?: AgentFeedbackKind, state: AgentFeedbackState = AgentFeedbackState.Accepted, _sourcePullRequest?: IFeedbackPullRequest): IAgentFeedback {
+	addFeedback(
+		sessionResource: URI,
+		resourceUri: URI,
+		range: IRange,
+		text: string,
+		_suggestion?: ICodeReviewSuggestion,
+		_context?: IAgentFeedbackContext,
+		_sourcePRReviewCommentId?: string,
+		_kind?: AgentFeedbackKind,
+		state: AgentFeedbackState = AgentFeedbackState.Accepted,
+		_sourcePullRequest?: IFeedbackPullRequest
+	): IAgentFeedback {
 		return {
 			id: '',
 			text,
@@ -43,38 +66,64 @@ class NullAgentFeedbackService extends Disposable implements IAgentFeedbackServi
 			range,
 			sessionResource,
 			kind: AgentFeedbackKind.UserReview,
-			state,
+			state
 		};
 	}
 
-	acceptFeedback(_sessionResource: URI, _feedbackId: string): void { }
+	acceptFeedback(_sessionResource: URI, _feedbackId: string): void {}
 
-	removeFeedback(_sessionResource: URI, _feedbackId: string): void { }
-	updateFeedback(_sessionResource: URI, _feedbackId: string, _text: string): void { }
-	updateFeedbackSourcePullRequest(_sessionResource: URI, _feedbackId: string, _sourcePullRequest: IFeedbackPullRequest): void { }
-	setFeedbackResolved(_sessionResource: URI, _feedbackId: string, _resolved: boolean): void { }
-	addReply(_sessionResource: URI, _feedbackId: string, _replyText: string): void { }
-	getFeedback(_sessionResource: URI): readonly IAgentFeedback[] { return []; }
-	isAgentHostSession(_sessionResource: URI): boolean { return false; }
-	showFeedbackInEditor(_sessionResource: URI, _feedbackIds: readonly string[]): void { }
-	hideFeedbackInEditor(_sessionResource: URI, _feedbackId: string): void { }
-	getVisibleResolvedFeedbackIds(_sessionResource: URI): ReadonlySet<string> { return new Set(); }
-	hasLoadedFeedback(_sessionResource: URI): boolean { return true; }
-	getSessionForFile(_resourceUri: URI): undefined { return undefined; }
-	getChatChanges(_sessionResource: URI): readonly [] { return []; }
-	getFeedbackSessionResource(_resourceUri: URI): URI | undefined { return undefined; }
-	registerFeedbackResourceScope(_resourceUri: URI, _sessionResource: URI): IDisposable { return Disposable.None; }
-	getMostRecentSessionForResource(_resourceUri: URI): URI | undefined { return undefined; }
-	async revealFeedback(_sessionResource: URI, _feedbackId: string): Promise<void> { }
-	async revealSessionComment(): Promise<void> { }
-	getNextFeedback(): IAgentFeedback | undefined { return undefined; }
-	getNextNavigableItem<T extends INavigableSessionComment>(): T | undefined { return undefined; }
-	setNavigationAnchor(): void { }
-	getNavigationBearing(_sessionResource: URI): IAgentFeedbackNavigationBearing { return { activeIdx: -1, totalCount: 0 }; }
-	clearFeedback(): void { }
-	markFeedbackSubmitted(): void { }
-	async submitFeedback(): Promise<boolean> { return false; }
-	async addFeedbackAndSubmit(): Promise<void> { }
+	removeFeedback(_sessionResource: URI, _feedbackId: string): void {}
+	updateFeedback(_sessionResource: URI, _feedbackId: string, _text: string): void {}
+	updateFeedbackSourcePullRequest(_sessionResource: URI, _feedbackId: string, _sourcePullRequest: IFeedbackPullRequest): void {}
+	setFeedbackResolved(_sessionResource: URI, _feedbackId: string, _resolved: boolean): void {}
+	addReply(_sessionResource: URI, _feedbackId: string, _replyText: string): void {}
+	getFeedback(_sessionResource: URI): readonly IAgentFeedback[] {
+		return [];
+	}
+	isAgentHostSession(_sessionResource: URI): boolean {
+		return false;
+	}
+	showFeedbackInEditor(_sessionResource: URI, _feedbackIds: readonly string[]): void {}
+	hideFeedbackInEditor(_sessionResource: URI, _feedbackId: string): void {}
+	getVisibleResolvedFeedbackIds(_sessionResource: URI): ReadonlySet<string> {
+		return new Set();
+	}
+	hasLoadedFeedback(_sessionResource: URI): boolean {
+		return true;
+	}
+	getSessionForFile(_resourceUri: URI): undefined {
+		return undefined;
+	}
+	getChatChanges(_sessionResource: URI): readonly [] {
+		return [];
+	}
+	getFeedbackSessionResource(_resourceUri: URI): URI | undefined {
+		return undefined;
+	}
+	registerFeedbackResourceScope(_resourceUri: URI, _sessionResource: URI): IDisposable {
+		return Disposable.None;
+	}
+	getMostRecentSessionForResource(_resourceUri: URI): URI | undefined {
+		return undefined;
+	}
+	async revealFeedback(_sessionResource: URI, _feedbackId: string): Promise<void> {}
+	async revealSessionComment(): Promise<void> {}
+	getNextFeedback(): IAgentFeedback | undefined {
+		return undefined;
+	}
+	getNextNavigableItem<T extends INavigableSessionComment>(): T | undefined {
+		return undefined;
+	}
+	setNavigationAnchor(): void {}
+	getNavigationBearing(_sessionResource: URI): IAgentFeedbackNavigationBearing {
+		return { activeIdx: -1, totalCount: 0 };
+	}
+	clearFeedback(): void {}
+	markFeedbackSubmitted(): void {}
+	async submitFeedback(): Promise<boolean> {
+		return false;
+	}
+	async addFeedbackAndSubmit(): Promise<void> {}
 }
 
 registerSingleton(IAgentFeedbackService, NullAgentFeedbackService, InstantiationType.Delayed);

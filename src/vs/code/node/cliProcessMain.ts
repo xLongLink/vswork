@@ -24,7 +24,10 @@ import { INativeEnvironmentService } from '../../platform/environment/common/env
 import { NativeEnvironmentService } from '../../platform/environment/node/environmentService.js';
 import { ExtensionGalleryServiceWithNoStorageService } from '../../platform/extensionManagement/common/extensionGalleryService.js';
 import { IAllowedExtensionsService, IExtensionGalleryService, InstallOptions } from '../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionSignatureVerificationService, IExtensionSignatureVerificationService } from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
+import {
+	ExtensionSignatureVerificationService,
+	IExtensionSignatureVerificationService
+} from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
 import { ExtensionManagementCLI } from '../../platform/extensionManagement/common/extensionManagementCLI.js';
 import { IExtensionsProfileScannerService } from '../../platform/extensionManagement/common/extensionsProfileScannerService.js';
 import { IExtensionsScannerService } from '../../platform/extensionManagement/common/extensionsScannerService.js';
@@ -51,7 +54,14 @@ import { SaveStrategy, StateReadonlyService } from '../../platform/state/node/st
 import { resolveCommonProperties } from '../../platform/telemetry/common/commonProperties.js';
 import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
 import { ITelemetryServiceConfig, TelemetryService } from '../../platform/telemetry/common/telemetryService.js';
-import { supportsTelemetry, NullTelemetryService, getPiiPathsFromEnvironment, getUserContentPathsFromEnvironment, isInternalTelemetry, ITelemetryAppender } from '../../platform/telemetry/common/telemetryUtils.js';
+import {
+	supportsTelemetry,
+	NullTelemetryService,
+	getPiiPathsFromEnvironment,
+	getUserContentPathsFromEnvironment,
+	isInternalTelemetry,
+	ITelemetryAppender
+} from '../../platform/telemetry/common/telemetryUtils.js';
 import { OneDataSystemAppender } from '../../platform/telemetry/node/1dsAppender.js';
 import { buildTelemetryMessage } from '../../platform/telemetry/node/telemetry.js';
 import { IUriIdentityService } from '../../platform/uriIdentity/common/uriIdentity.js';
@@ -79,23 +89,18 @@ import { McpGalleryManifestService } from '../../platform/mcp/common/mcpGalleryM
 import { LINUX_SYSTEM_POLICY_FILE_PATH } from '../../base/common/policy.js';
 
 class CliMain extends Disposable {
-
-	constructor(
-		private argv: NativeParsedArgs
-	) {
+	constructor(private argv: NativeParsedArgs) {
 		super();
 
 		this.registerListeners();
 	}
 
 	private registerListeners(): void {
-
 		// Dispose on exit
 		process.once('exit', () => this.dispose());
 	}
 
 	async run(): Promise<void> {
-
 		// Services
 		const [instantiationService, appenders] = await this.initServices();
 
@@ -119,9 +124,11 @@ class CliMain extends Disposable {
 			await this.doRun(environmentService, fileService, userDataProfilesService, instantiationService);
 
 			// Flush the remaining data in AI adapter (with 1s timeout)
-			await Promise.all(appenders.map(a => {
-				raceTimeout(a.flush(), 1000);
-			}));
+			await Promise.all(
+				appenders.map(a => {
+					raceTimeout(a.flush(), 1000);
+				})
+			);
 			return;
 		});
 	}
@@ -138,17 +145,19 @@ class CliMain extends Disposable {
 		services.set(INativeEnvironmentService, environmentService);
 
 		// Init folders
-		await Promise.all([
-			this.allowWindowsUNCPath(environmentService.appSettingsHome.with({ scheme: Schemas.file }).fsPath),
-			this.allowWindowsUNCPath(environmentService.extensionsPath)
-		].map(path => path ? fs.promises.mkdir(path, { recursive: true }) : undefined));
+		await Promise.all(
+			[
+				this.allowWindowsUNCPath(environmentService.appSettingsHome.with({ scheme: Schemas.file }).fsPath),
+				this.allowWindowsUNCPath(environmentService.extensionsPath)
+			].map(path => (path ? fs.promises.mkdir(path, { recursive: true }) : undefined))
+		);
 
 		// Logger
 		const loggerService = new LoggerService(getLogLevel(environmentService), environmentService.logsHome);
 		services.set(ILoggerService, loggerService);
 
 		// Log
-		const logger = this._register(loggerService.createLogger('cli', { name: localize('cli', "CLI") }));
+		const logger = this._register(loggerService.createLogger('cli', { name: localize('cli', 'CLI') }));
 		const otherLoggers: ILogger[] = [];
 		if (loggerService.getLogLevel() === LogLevel.Trace) {
 			otherLoggers.push(new ConsoleLogger(loggerService.getLogLevel()));
@@ -175,7 +184,10 @@ class CliMain extends Disposable {
 
 		// Use FileUserDataProvider for user data to
 		// enable atomic read / write operations.
-		fileService.registerProvider(Schemas.vscodeUserData, new FileUserDataProvider(Schemas.file, diskFileSystemProvider, Schemas.vscodeUserData, userDataProfilesService, uriIdentityService, logService));
+		fileService.registerProvider(
+			Schemas.vscodeUserData,
+			new FileUserDataProvider(Schemas.file, diskFileSystemProvider, Schemas.vscodeUserData, userDataProfilesService, uriIdentityService, logService)
+		);
 
 		// Policy
 		let policyService: IPolicyService | undefined;
@@ -193,14 +205,13 @@ class CliMain extends Disposable {
 		services.set(IPolicyService, policyService);
 
 		// Configuration
-		const configurationService = this._register(new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, policyService, logService));
+		const configurationService = this._register(
+			new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, policyService, logService)
+		);
 		services.set(IConfigurationService, configurationService);
 
 		// Initialize
-		await Promise.all([
-			stateService.init(),
-			configurationService.initialize()
-		]);
+		await Promise.all([stateService.init(), configurationService.initialize()]);
 
 		// Get machine ID
 		let machineId: string | undefined = undefined;
@@ -257,13 +268,23 @@ class CliMain extends Disposable {
 			const config: ITelemetryServiceConfig = {
 				appenders,
 				sendErrorTelemetry: false,
-				commonProperties: resolveCommonProperties(release(), hostname(), process.arch, productService.commit, productService.version, machineId, sqmId, devDeviceId, isInternal, productService.date),
+				commonProperties: resolveCommonProperties(
+					release(),
+					hostname(),
+					process.arch,
+					productService.commit,
+					productService.version,
+					machineId,
+					sqmId,
+					devDeviceId,
+					isInternal,
+					productService.date
+				),
 				piiPaths: getPiiPathsFromEnvironment(environmentService),
 				userContentPaths: getUserContentPathsFromEnvironment(environmentService)
 			};
 
 			services.set(ITelemetryService, new SyncDescriptor(TelemetryService, [config], false));
-
 		} else {
 			services.set(ITelemetryService, NullTelemetryService);
 		}
@@ -283,7 +304,6 @@ class CliMain extends Disposable {
 	}
 
 	private registerErrorHandler(logService: ILogService): void {
-
 		// Install handler for unexpected errors
 		setUnexpectedErrorHandler(error => {
 			const message = toErrorMessage(error, true);
@@ -303,7 +323,12 @@ class CliMain extends Disposable {
 		process.on('unhandledRejection', (reason: unknown) => onUnexpectedError(reason));
 	}
 
-	private async doRun(environmentService: INativeEnvironmentService, fileService: IFileService, userDataProfilesService: IUserDataProfilesService, instantiationService: IInstantiationService): Promise<void> {
+	private async doRun(
+		environmentService: INativeEnvironmentService,
+		fileService: IFileService,
+		userDataProfilesService: IUserDataProfilesService,
+		instantiationService: IInstantiationService
+	): Promise<void> {
 		let profile: IUserDataProfile | undefined = undefined;
 		if (environmentService.args.profile) {
 			profile = userDataProfilesService.profiles.find(p => p.name === environmentService.args.profile);
@@ -315,27 +340,43 @@ class CliMain extends Disposable {
 
 		// List Extensions
 		if (this.argv['list-extensions']) {
-			return instantiationService.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false)).listExtensions(!!this.argv['show-versions'], this.argv.category, profileLocation);
+			return instantiationService
+				.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
+				.listExtensions(!!this.argv['show-versions'], this.argv.category, profileLocation);
 		}
 
 		// Install Extension
 		else if (this.argv['install-extension'] || this.argv['install-builtin-extension']) {
-			const installOptions: InstallOptions = { isMachineScoped: !!this.argv['do-not-sync'], installPreReleaseVersion: !!this.argv['pre-release'], donotIncludePackAndDependencies: !!this.argv['do-not-include-pack-dependencies'], profileLocation };
-			return instantiationService.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false)).installExtensions(this.asExtensionIdOrVSIX(this.argv['install-extension'] || []), this.asExtensionIdOrVSIX(this.argv['install-builtin-extension'] || []), installOptions, !!this.argv.force);
+			const installOptions: InstallOptions = {
+				isMachineScoped: !!this.argv['do-not-sync'],
+				installPreReleaseVersion: !!this.argv['pre-release'],
+				donotIncludePackAndDependencies: !!this.argv['do-not-include-pack-dependencies'],
+				profileLocation
+			};
+			return instantiationService
+				.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
+				.installExtensions(
+					this.asExtensionIdOrVSIX(this.argv['install-extension'] || []),
+					this.asExtensionIdOrVSIX(this.argv['install-builtin-extension'] || []),
+					installOptions,
+					!!this.argv.force
+				);
 		}
 
 		// Uninstall Extension
 		else if (this.argv['uninstall-extension']) {
-			return instantiationService.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false)).uninstallExtensions(this.asExtensionIdOrVSIX(this.argv['uninstall-extension']), !!this.argv.force, profileLocation);
-		}
-
-		else if (this.argv['update-extensions']) {
+			return instantiationService
+				.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
+				.uninstallExtensions(this.asExtensionIdOrVSIX(this.argv['uninstall-extension']), !!this.argv.force, profileLocation);
+		} else if (this.argv['update-extensions']) {
 			return instantiationService.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false)).updateExtensions(profileLocation);
 		}
 
 		// Locate Extension
 		else if (this.argv['locate-extension']) {
-			return instantiationService.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false)).locateExtension(this.argv['locate-extension']);
+			return instantiationService
+				.createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
+				.locateExtension(this.argv['locate-extension']);
 		}
 
 		// Install MCP server
@@ -350,7 +391,7 @@ class CliMain extends Disposable {
 	}
 
 	private asExtensionIdOrVSIX(inputs: string[]): (string | URI)[] {
-		return inputs.map(input => /\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input);
+		return inputs.map(input => (/\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input));
 	}
 }
 

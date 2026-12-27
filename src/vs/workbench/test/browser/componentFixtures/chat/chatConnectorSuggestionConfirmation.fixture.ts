@@ -16,7 +16,10 @@ import { IChatWidgetService } from '../../../../contrib/chat/browser/chat.js';
 import { IChatToolRiskAssessmentService } from '../../../../contrib/chat/browser/tools/chatToolRiskAssessmentService.js';
 import { IChatContentPartRenderContext, InlineTextModelCollection } from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentParts.js';
 import { IChatMarkdownAnchorService } from '../../../../contrib/chat/browser/widget/chatContentParts/chatMarkdownAnchorService.js';
-import { ChatToolConfirmationCarouselPart, ToolInvocationPartFactory } from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationCarouselPart.js';
+import {
+	ChatToolConfirmationCarouselPart,
+	ToolInvocationPartFactory
+} from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolConfirmationCarouselPart.js';
 import { ChatToolInvocationPart } from '../../../../contrib/chat/browser/widget/chatContentParts/toolInvocationParts/chatToolInvocationPart.js';
 import { IChatConnectorSuggestionData } from '../../../../contrib/chat/common/chatService/chatService.js';
 import { ChatToolInvocation } from '../../../../contrib/chat/common/model/chatProgressTypes/chatToolInvocation.js';
@@ -33,7 +36,9 @@ import '../../../../contrib/chat/browser/widget/media/chat.css';
 import '../../../../contrib/chat/browser/widget/chatContentParts/media/chatConfirmationWidget.css';
 import '../../../../contrib/chat/browser/widget/chatContentParts/media/chatToolConfirmationCarousel.css';
 
-const icon = URI.parse(`data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#5e6ad2"/><path d="M9 21.5 21.5 9M9 16l7-7M16 23l7-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')}`);
+const icon = URI.parse(
+	`data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#5e6ad2"/><path d="M9 21.5 21.5 9M9 16l7-7M16 23l7-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>')}`
+);
 
 interface IConnectorSuggestionFixtureOptions {
 	readonly title: string;
@@ -47,7 +52,7 @@ function createToolInvocation(options: IConnectorSuggestionFixtureOptions): Chat
 		id: 'vscode_suggestConnector',
 		source: ToolDataSource.Internal,
 		displayName: 'Suggest Connector',
-		modelDescription: 'suggestConnector',
+		modelDescription: 'suggestConnector'
 	};
 	return new ChatToolInvocation(
 		{
@@ -57,22 +62,22 @@ function createToolInvocation(options: IConnectorSuggestionFixtureOptions): Chat
 				customOptions: [
 					{ id: 'connect', label: options.connectLabel ?? 'Connect', kind: ConfirmationOptionKind.Approve },
 					{ id: 'notNow', label: 'Not Now', kind: ConfirmationOptionKind.Deny },
-					{ id: 'dontSuggestAgain', label: 'Don\'t Suggest Again', kind: ConfirmationOptionKind.Deny },
-				],
+					{ id: 'dontSuggestAgain', label: `Don't Suggest Again`, kind: ConfirmationOptionKind.Deny }
+				]
 			},
-			toolSpecificData: { kind: 'connectorSuggestion', ...options.connector },
+			toolSpecificData: { kind: 'connectorSuggestion', ...options.connector }
 		},
 		toolData,
 		'fixture-tool-call',
 		undefined,
-		undefined,
+		undefined
 	);
 }
 
 function createMockContext(): IChatContentPartRenderContext {
-	const element = new class extends mock<IChatResponseViewModel>() {
+	const element = new (class extends mock<IChatResponseViewModel>() {
 		override readonly sessionResource = URI.parse('copilot:/fixture-session');
-	}();
+	})();
 	return {
 		element,
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
@@ -86,7 +91,7 @@ function createMockContext(): IChatContentPartRenderContext {
 		diffEditorPool: undefined!,
 		currentWidth: observableValue('currentWidth', 480),
 		onDidChangeVisibility: Event.None,
-		inToolConfirmationCarousel: true,
+		inToolConfirmationCarousel: true
 	};
 }
 
@@ -98,37 +103,83 @@ async function renderSuggestion(context: ComponentFixtureContext, options: IConn
 		additionalServices: reg => {
 			registerWorkbenchServices(reg);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
-			reg.defineInstance(IDecorationsService, new class extends mock<IDecorationsService>() { override onDidChangeDecorations = Event.None; }());
-			reg.defineInstance(ITextFileService, new class extends mock<ITextFileService>() { override readonly untitled = new class extends mock<ITextFileService['untitled']>() { override readonly onDidChangeLabel = Event.None; }(); }());
-			reg.defineInstance(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() { override onDidChangeWorkspaceFolders = Event.None; override getWorkspace(): IWorkspace { return testIWorkspace({ id: '', folders: [], configuration: undefined }); } }());
-			reg.defineInstance(INotebookDocumentService, new class extends mock<INotebookDocumentService>() { }());
-			reg.defineInstance(IEditorService, new class extends mock<IEditorService>() { override onDidActiveEditorChange = Event.None; }());
-			reg.defineInstance(IChatTodoListService, new class extends mock<IChatTodoListService>() { override setTodos() { } }());
-			reg.defineInstance(IChatMarkdownAnchorService, new class extends mock<IChatMarkdownAnchorService>() {
-				override register() { return { dispose() { } }; }
-			}());
-			reg.defineInstance(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-				override getWidgetBySessionResource() { return undefined; }
-			}());
-			reg.defineInstance(IChatToolRiskAssessmentService, new class extends mock<IChatToolRiskAssessmentService>() { }());
-			reg.defineInstance(ILanguageModelToolsService, new class extends mock<ILanguageModelToolsService>() {
-				override getTool() { return undefined; }
-			}());
-		},
+			reg.defineInstance(
+				IDecorationsService,
+				new (class extends mock<IDecorationsService>() {
+					override onDidChangeDecorations = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ITextFileService,
+				new (class extends mock<ITextFileService>() {
+					override readonly untitled = new (class extends mock<ITextFileService['untitled']>() {
+						override readonly onDidChangeLabel = Event.None;
+					})();
+				})()
+			);
+			reg.defineInstance(
+				IWorkspaceContextService,
+				new (class extends mock<IWorkspaceContextService>() {
+					override onDidChangeWorkspaceFolders = Event.None;
+					override getWorkspace(): IWorkspace {
+						return testIWorkspace({ id: '', folders: [], configuration: undefined });
+					}
+				})()
+			);
+			reg.defineInstance(INotebookDocumentService, new (class extends mock<INotebookDocumentService>() {})());
+			reg.defineInstance(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override onDidActiveEditorChange = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				IChatTodoListService,
+				new (class extends mock<IChatTodoListService>() {
+					override setTodos() {}
+				})()
+			);
+			reg.defineInstance(
+				IChatMarkdownAnchorService,
+				new (class extends mock<IChatMarkdownAnchorService>() {
+					override register() {
+						return { dispose() {} };
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatWidgetService,
+				new (class extends mock<IChatWidgetService>() {
+					override getWidgetBySessionResource() {
+						return undefined;
+					}
+				})()
+			);
+			reg.defineInstance(IChatToolRiskAssessmentService, new (class extends mock<IChatToolRiskAssessmentService>() {})());
+			reg.defineInstance(
+				ILanguageModelToolsService,
+				new (class extends mock<ILanguageModelToolsService>() {
+					override getTool() {
+						return undefined;
+					}
+				})()
+			);
+		}
 	});
 
 	const renderContext = createMockContext();
-	const toolPartFactory: ToolInvocationPartFactory = tool => instantiationService.createInstance(
-		ChatToolInvocationPart,
-		tool,
-		renderContext,
-		undefined!, // renderer: unused by the connector suggestion confirmation
-		undefined!, // listPool: unused by the connector suggestion confirmation
-		undefined!, // editorPool: unused by the connector suggestion confirmation
-		() => 480,
-		undefined,
-		0,
-	);
+	const toolPartFactory: ToolInvocationPartFactory = tool =>
+		instantiationService.createInstance(
+			ChatToolInvocationPart,
+			tool,
+			renderContext,
+			undefined!, // renderer: unused by the connector suggestion confirmation
+			undefined!, // listPool: unused by the connector suggestion confirmation
+			undefined!, // editorPool: unused by the connector suggestion confirmation
+			() => 480,
+			undefined,
+			0
+		);
 	const carousel = disposableStore.add(new ChatToolConfirmationCarouselPart(toolPartFactory, [createToolInvocation(options)]));
 
 	container.style.width = `${options.width ?? 680}px`;
@@ -148,61 +199,69 @@ async function renderSuggestion(context: ComponentFixtureContext, options: IConn
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	WithIcon: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderSuggestion(ctx, {
-			title: 'Connect Linear?',
-			connector: {
-				name: 'githubcopilotlinearmcp',
-				displayName: 'Linear',
-				description: 'Search, create and update Linear issues, projects and cycles.',
-				icon,
-				reason: 'I can file this bug in Linear for you.',
-			},
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		WithIcon: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderSuggestion(ctx, {
+					title: 'Connect Linear?',
+					connector: {
+						name: 'githubcopilotlinearmcp',
+						displayName: 'Linear',
+						description: 'Search, create and update Linear issues, projects and cycles.',
+						icon,
+						reason: 'I can file this bug in Linear for you.'
+					}
+				})
 		}),
-	}),
 
-	FallbackIcon: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderSuggestion(ctx, {
-			title: 'Connect Notion?',
-			connector: {
-				name: 'githubcopilotnotionmcp',
-				displayName: 'Notion',
-				description: 'Search, read and create pages and databases in your Notion workspace.',
-				reason: 'I can save these meeting notes as a page in your Notion workspace.',
-			},
+		FallbackIcon: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderSuggestion(ctx, {
+					title: 'Connect Notion?',
+					connector: {
+						name: 'githubcopilotnotionmcp',
+						displayName: 'Notion',
+						description: 'Search, read and create pages and databases in your Notion workspace.',
+						reason: 'I can save these meeting notes as a page in your Notion workspace.'
+					}
+				})
 		}),
-	}),
 
-	Reconnect: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderSuggestion(ctx, {
-			title: 'Reconnect Linear?',
-			connectLabel: 'Reconnect',
-			connector: {
-				name: 'githubcopilotlinearmcp',
-				displayName: 'Linear',
-				description: 'Search, create and update Linear issues, projects and cycles, add comments, change assignees and labels, and link pull requests to the issues they fix.',
-				icon,
-				reason: 'Your Linear connection needs attention. Reconnect it and I can file this bug, assign it to the owner of the export feature and link it to the failing test.',
-			},
+		Reconnect: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderSuggestion(ctx, {
+					title: 'Reconnect Linear?',
+					connectLabel: 'Reconnect',
+					connector: {
+						name: 'githubcopilotlinearmcp',
+						displayName: 'Linear',
+						description:
+							'Search, create and update Linear issues, projects and cycles, add comments, change assignees and labels, and link pull requests to the issues they fix.',
+						icon,
+						reason: 'Your Linear connection needs attention. Reconnect it and I can file this bug, assign it to the owner of the export feature and link it to the failing test.'
+					}
+				})
 		}),
-	}),
 
-	Narrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderSuggestion(ctx, {
-			title: 'Connect Linear?',
-			width: 360,
-			connector: {
-				name: 'githubcopilotlinearmcp',
-				displayName: 'Linear',
-				description: 'Search, create and update Linear issues, projects and cycles.',
-				icon,
-				reason: 'I can file this bug in Linear for you.',
-			},
-		}),
-	}),
-});
+		Narrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderSuggestion(ctx, {
+					title: 'Connect Linear?',
+					width: 360,
+					connector: {
+						name: 'githubcopilotlinearmcp',
+						displayName: 'Linear',
+						description: 'Search, create and update Linear issues, projects and cycles.',
+						icon,
+						reason: 'I can file this bug in Linear for you.'
+					}
+				})
+		})
+	}
+);

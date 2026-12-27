@@ -18,10 +18,9 @@ import { IRange } from '../../../common/core/range.js';
 import { IEditor, ScrollType } from '../../../common/editorCommon.js';
 import { AbstractEditorNavigationQuickAccessProvider, IQuickAccessTextEditorContext } from './editorNavigationQuickAccess.js';
 
-interface IGotoLineQuickPickItem extends IQuickPickItem, Partial<IPosition> { }
+interface IGotoLineQuickPickItem extends IQuickPickItem, Partial<IPosition> {}
 
 export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditorNavigationQuickAccessProvider {
-
 	static readonly GO_TO_LINE_PREFIX = ':';
 	static readonly GO_TO_OFFSET_PREFIX = '::';
 	private static readonly ZERO_BASED_OFFSET_STORAGE_KEY = 'gotoLine.useZeroBasedOffset';
@@ -33,22 +32,15 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 	protected abstract readonly storageService: IStorageService;
 
 	private get useZeroBasedOffset() {
-		return this.storageService.getBoolean(
-			AbstractGotoLineQuickAccessProvider.ZERO_BASED_OFFSET_STORAGE_KEY,
-			StorageScope.APPLICATION,
-			false);
+		return this.storageService.getBoolean(AbstractGotoLineQuickAccessProvider.ZERO_BASED_OFFSET_STORAGE_KEY, StorageScope.APPLICATION, false);
 	}
 
 	private set useZeroBasedOffset(value: boolean) {
-		this.storageService.store(
-			AbstractGotoLineQuickAccessProvider.ZERO_BASED_OFFSET_STORAGE_KEY,
-			value,
-			StorageScope.APPLICATION,
-			StorageTarget.USER);
+		this.storageService.store(AbstractGotoLineQuickAccessProvider.ZERO_BASED_OFFSET_STORAGE_KEY, value, StorageScope.APPLICATION, StorageTarget.USER);
 	}
 
 	protected provideWithoutTextEditor(picker: IQuickPick<IGotoLineQuickPickItem, { useSeparators: true }>): IDisposable {
-		const label = localize('gotoLine.noEditor', "Open a text editor first to go to a line or an offset.");
+		const label = localize('gotoLine.noEditor', 'Open a text editor first to go to a line or an offset.');
 
 		picker.items = [{ label }];
 		picker.ariaLabel = label;
@@ -56,33 +48,43 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 		return Disposable.None;
 	}
 
-	protected provideWithTextEditor(context: IQuickAccessTextEditorContext, picker: IQuickPick<IGotoLineQuickPickItem, { useSeparators: true }>, token: CancellationToken): IDisposable {
+	protected provideWithTextEditor(
+		context: IQuickAccessTextEditorContext,
+		picker: IQuickPick<IGotoLineQuickPickItem, { useSeparators: true }>,
+		token: CancellationToken
+	): IDisposable {
 		const editor = context.editor;
 		const disposables = new DisposableStore();
 
 		// Set initial ariaLabel for screen readers
-		picker.ariaLabel = localize('gotoLine.ariaLabel', "Go to line. Type a line number, optionally followed by colon and column number.");
+		picker.ariaLabel = localize('gotoLine.ariaLabel', 'Go to line. Type a line number, optionally followed by colon and column number.');
 
 		// Goto line once picked
-		disposables.add(picker.onDidAccept(event => {
-			const [item] = picker.selectedItems;
-			if (item) {
-				if (!item.lineNumber) {
-					return;
-				}
+		disposables.add(
+			picker.onDidAccept(event => {
+				const [item] = picker.selectedItems;
+				if (item) {
+					if (!item.lineNumber) {
+						return;
+					}
 
-				this.gotoLocation(context, { range: this.toRange(item.lineNumber, item.column), keyMods: picker.keyMods, preserveFocus: event.inBackground });
+					this.gotoLocation(context, {
+						range: this.toRange(item.lineNumber, item.column),
+						keyMods: picker.keyMods,
+						preserveFocus: event.inBackground
+					});
 
-				if (!event.inBackground) {
-					picker.hide();
+					if (!event.inBackground) {
+						picker.hide();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Add a toggle to switch between 1- and 0-based offsets.
 		const offsetButton: IQuickInputButton = {
 			iconClass: ThemeIcon.asClassName(Codicon.indexZero),
-			tooltip: localize('gotoLineToggleButton', "Toggle Zero-Based Offset"),
+			tooltip: localize('gotoLineToggleButton', 'Toggle Zero-Based Offset'),
 			location: QuickInputButtonLocation.Input,
 			toggle: { checked: this.useZeroBasedOffset }
 		};
@@ -96,14 +98,16 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 			picker.buttons = inOffsetMode ? [offsetButton] : [];
 
 			// Picker
-			picker.items = [{
-				lineNumber,
-				column,
-				label,
-				ariaLabel: lineNumber
-					? localize('gotoLine.itemAriaLabel', "Go to line {0}, column {1}. Press Enter to navigate.", lineNumber, column || 1)
-					: label,
-			}];
+			picker.items = [
+				{
+					lineNumber,
+					column,
+					label,
+					ariaLabel: lineNumber
+						? localize('gotoLine.itemAriaLabel', 'Go to line {0}, column {1}. Press Enter to navigate.', lineNumber, column || 1)
+						: label
+				}
+			];
 
 			// Clear decorations for invalid range
 			if (!lineNumber) {
@@ -119,12 +123,14 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 			this.addDecorations(editor, range);
 		};
 
-		disposables.add(picker.onDidTriggerButton(button => {
-			if (button === offsetButton) {
-				this.useZeroBasedOffset = button.toggle?.checked ?? !this.useZeroBasedOffset;
-				updatePickerAndEditor();
-			}
-		}));
+		disposables.add(
+			picker.onDidTriggerButton(button => {
+				if (button === offsetButton) {
+					this.useZeroBasedOffset = button.toggle?.checked ?? !this.useZeroBasedOffset;
+					updatePickerAndEditor();
+				}
+			})
+		);
 
 		updatePickerAndEditor();
 		disposables.add(picker.onDidChangeValue(() => updatePickerAndEditor()));
@@ -157,7 +163,7 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 		const model = this.getModel(editor);
 		if (!model) {
 			return {
-				label: localize('gotoLine.noEditor', "Open a text editor first to go to a line or an offset.")
+				label: localize('gotoLine.noEditor', 'Open a text editor first to go to a line or an offset.')
 			};
 		}
 
@@ -169,9 +175,9 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 				// No valid offset specified.
 				return {
 					inOffsetMode: true,
-					label: this.useZeroBasedOffset ?
-						localize('gotoLine.offsetPromptZero', "Type a character position to go to (from 0 to {0}).", maxOffset - 1) :
-						localize('gotoLine.offsetPrompt', "Type a character position to go to (from 1 to {0}).", maxOffset)
+					label: this.useZeroBasedOffset
+						? localize('gotoLine.offsetPromptZero', 'Type a character position to go to (from 0 to {0}).', maxOffset - 1)
+						: localize('gotoLine.offsetPrompt', 'Type a character position to go to (from 1 to {0}).', maxOffset)
 				};
 			} else {
 				const reverse = offset < 0;
@@ -186,10 +192,7 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 				}
 
 				const pos = model.getPositionAt(offset);
-				const visibleColumn = CursorColumns.visibleColumnFromColumn(
-					model.getLineContent(pos.lineNumber),
-					pos.column,
-					model.getOptions().tabSize) + 1;
+				const visibleColumn = CursorColumns.visibleColumnFromColumn(model.getLineContent(pos.lineNumber), pos.column, model.getOptions().tabSize) + 1;
 
 				return {
 					...pos,
@@ -205,12 +208,12 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 			let lineNumber = parseInt(parts[0]?.trim(), 10);
 			if (parts.length < 1 || isNaN(lineNumber)) {
 				return {
-					label: localize('gotoLine.linePrompt', "Type a line number to go to (from 1 to {0}).", maxLine)
+					label: localize('gotoLine.linePrompt', 'Type a line number to go to (from 1 to {0}).', maxLine)
 				};
 			}
 
 			// Handle negative line numbers and clip to valid range.
-			lineNumber = lineNumber >= 0 ? lineNumber : (maxLine + 1) + lineNumber;
+			lineNumber = lineNumber >= 0 ? lineNumber : maxLine + 1 + lineNumber;
 			lineNumber = Math.min(Math.max(1, lineNumber), maxLine);
 
 			// Treat column number as visible column
@@ -223,9 +226,15 @@ export abstract class AbstractGotoLineQuickAccessProvider extends AbstractEditor
 				return {
 					lineNumber,
 					column: 1,
-					label: parts.length < 2 ?
-						localize('gotoLine.lineColumnPrompt', "Press 'Enter' to go to line {0} or enter colon : to add a column number.", lineNumber) :
-						localize('gotoLine.columnPrompt', "Press 'Enter' to go to line {0} or enter a column number (from 1 to {1}).", lineNumber, maxColumn)
+					label:
+						parts.length < 2
+							? localize('gotoLine.lineColumnPrompt', "Press 'Enter' to go to line {0} or enter colon : to add a column number.", lineNumber)
+							: localize(
+									'gotoLine.columnPrompt',
+									"Press 'Enter' to go to line {0} or enter a column number (from 1 to {1}).",
+									lineNumber,
+									maxColumn
+								)
 				};
 			}
 

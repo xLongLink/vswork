@@ -58,7 +58,6 @@ export interface IWorkspaceFolderRepositories extends ISessionsListingScope {
  * (it has no {@link IWorkspaceContextService.getWorkbenchScope scope}) has no folders in the scope, so its providers list every session.
  */
 export class WorkspaceFolderRepositories extends Disposable implements IWorkspaceFolderRepositories {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly folders: IObservable<readonly URI[]>;
@@ -84,21 +83,35 @@ export class WorkspaceFolderRepositories extends Disposable implements IWorkspac
 	constructor(
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IFileService private readonly _fileService: IFileService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		// Also as only the workbench state changes, such as the folder saved as a workspace, without a change of its folders,
 		// and as the workbench scope or mode changes: a workbench about all sessions has no scope or is in the Agents mode, its
 		// folders follow the focused session
-		const scopeChanged = Event.any<unknown>(_workspaceContextService.onDidChangeWorkspaceFolders, _workspaceContextService.onDidChangeWorkbenchState, _workspaceContextService.onDidChangeWorkbenchScope, _workspaceContextService.onDidChangeWorkbenchMode);
+		const scopeChanged = Event.any<unknown>(
+			_workspaceContextService.onDidChangeWorkspaceFolders,
+			_workspaceContextService.onDidChangeWorkbenchState,
+			_workspaceContextService.onDidChangeWorkbenchScope,
+			_workspaceContextService.onDidChangeWorkbenchMode
+		);
 		this.folders = observableFromEvent(this, scopeChanged, () => this._getScopeFolders());
-		this.workspaceFile = observableFromEvent(this, scopeChanged, () => this._getScopeFolders().length && this._workspaceContextService.getWorkbenchState() === WorkbenchState.WORKSPACE ? this._workspaceContextService.getWorkspace().configuration ?? undefined : undefined);
+		this.workspaceFile = observableFromEvent(this, scopeChanged, () =>
+			this._getScopeFolders().length && this._workspaceContextService.getWorkbenchState() === WorkbenchState.WORKSPACE
+				? (this._workspaceContextService.getWorkspace().configuration ?? undefined)
+				: undefined
+		);
 		this.previousWorkspaceFiles = derived(this, reader => {
 			const workspaceFile = this.workspaceFile.read(reader);
 			const resolve = this._previousWorkspaceFilesResolver.read(reader);
 			return workspaceFile && resolve ? resolve(workspaceFile, reader) : [];
 		});
-		this._register(Event.any<unknown>(_workspaceContextService.onDidChangeWorkspaceFolders, _workspaceContextService.onDidChangeWorkbenchMode)(() => void this._update()));
+		this._register(
+			Event.any<unknown>(
+				_workspaceContextService.onDidChangeWorkspaceFolders,
+				_workspaceContextService.onDidChangeWorkbenchMode
+			)(() => void this._update())
+		);
 		void this._update();
 	}
 
@@ -135,7 +148,10 @@ export class WorkspaceFolderRepositories extends Disposable implements IWorkspac
 			}
 			return;
 		}
-		const folders = this._workspaceContextService.getWorkspace().folders.map(folder => folder.uri).filter(folder => folder.scheme === Schemas.file);
+		const folders = this._workspaceContextService
+			.getWorkspace()
+			.folders.map(folder => folder.uri)
+			.filter(folder => folder.scheme === Schemas.file);
 		for (const folder of [...this._reads.keys(), ...this._resolved.keys()]) {
 			if (!folders.some(candidate => isEqual(candidate, folder))) {
 				this._reads.delete(folder);
@@ -160,22 +176,25 @@ export class WorkspaceFolderRepositories extends Disposable implements IWorkspac
 	private _read(folder: URI): Promise<IFolderCheckout | undefined> {
 		let read = this._reads.get(folder);
 		if (!read) {
-			const pending = this._readCheckout(folder).then(({ checkout, readAgain }) => {
-				if (this._reads.get(folder) === pending) {
-					this._resolved.set(folder, checkout);
-					if (readAgain) {
+			const pending = this._readCheckout(folder).then(
+				({ checkout, readAgain }) => {
+					if (this._reads.get(folder) === pending) {
+						this._resolved.set(folder, checkout);
+						if (readAgain) {
+							this._reads.delete(folder);
+						}
+					}
+					return checkout;
+				},
+				error => {
+					// A read that failed, other than for a missing `.git`, is tried again as the folders change.
+					this._logService.warn(`[WorkspaceFolderRepositories] Could not read the git repository of ${folder.toString()}`, error);
+					if (this._reads.get(folder) === pending) {
 						this._reads.delete(folder);
 					}
+					return undefined;
 				}
-				return checkout;
-			}, error => {
-				// A read that failed, other than for a missing `.git`, is tried again as the folders change.
-				this._logService.warn(`[WorkspaceFolderRepositories] Could not read the git repository of ${folder.toString()}`, error);
-				if (this._reads.get(folder) === pending) {
-					this._reads.delete(folder);
-				}
-				return undefined;
-			});
+			);
 			read = pending;
 			this._reads.set(folder, read);
 		}
@@ -189,7 +208,10 @@ export class WorkspaceFolderRepositories extends Disposable implements IWorkspac
 			return { checkout: { repository, gitHubRepository: undefined }, readAgain: false };
 		}
 		try {
-			return { checkout: { repository, gitHubRepository: await WorkspaceFolderRepositories._readRepositoryGitHubOrigin(this._fileService, repository) }, readAgain: false };
+			return {
+				checkout: { repository, gitHubRepository: await WorkspaceFolderRepositories._readRepositoryGitHubOrigin(this._fileService, repository) },
+				readAgain: false
+			};
 		} catch (error) {
 			// The repository still counts; its `origin` is read again, like a failed read of `.git`, as the folders change.
 			this._logService.warn(`[WorkspaceFolderRepositories] Could not read the git origin of ${repository.toString()}`, error);
@@ -261,17 +283,18 @@ export class WorkspaceFolderRepositories extends Disposable implements IWorkspac
  * workspaces service depends on the sessions providers, which depend on the repositories.
  */
 export class WorkspaceFolderRepositoriesPreviousWorkspaceFiles extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.workspaceFolderRepositoriesPreviousWorkspaceFiles';
 
 	constructor(
 		@IWorkspaceFolderRepositories repositories: IWorkspaceFolderRepositories,
-		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService,
+		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService
 	) {
 		super();
-		this._register(repositories.setPreviousWorkspaceFilesResolver((workspaceFile, reader) => {
-			sessionWorkspacesService.workspaces.read(reader);
-			return sessionWorkspacesService.getWorkspace(workspaceFile)?.previousUris ?? [];
-		}));
+		this._register(
+			repositories.setPreviousWorkspaceFilesResolver((workspaceFile, reader) => {
+				sessionWorkspacesService.workspaces.read(reader);
+				return sessionWorkspacesService.getWorkspace(workspaceFile)?.previousUris ?? [];
+			})
+		);
 	}
 }

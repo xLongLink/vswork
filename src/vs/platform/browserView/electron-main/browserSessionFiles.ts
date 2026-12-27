@@ -19,11 +19,18 @@ export interface IRemoteFileAccess extends IBrowserViewNetworkFileSystem {
  * Merges what every window contributes for each remote network, keyed by network authority.
  * A window only contributes to the networks it is connected to.
  */
-export function computeRemoteFileAccess(windows: Iterable<{ readonly [authority: string]: IBrowserViewRemoteNetwork } | undefined>): Map<string, IRemoteFileAccess> {
+export function computeRemoteFileAccess(
+	windows: Iterable<{ readonly [authority: string]: IBrowserViewRemoteNetwork } | undefined>
+): Map<string, IRemoteFileAccess> {
 	const merged = new Map<string, { roots: Set<string>; trustAllFiles: boolean; scheme: string; caseSensitive: boolean }>();
 	for (const networks of windows) {
 		for (const [authority, network] of Object.entries(networks ?? {})) {
-			const remote = merged.get(authority) ?? { roots: new Set<string>(), trustAllFiles: false, scheme: network.scheme, caseSensitive: network.caseSensitive };
+			const remote = merged.get(authority) ?? {
+				roots: new Set<string>(),
+				trustAllFiles: false,
+				scheme: network.scheme,
+				caseSensitive: network.caseSensitive
+			};
 			remote.trustAllFiles ||= network.trustAllFiles;
 			remote.caseSensitive &&= network.caseSensitive;
 			for (const root of network.trustedRoots) {
@@ -39,11 +46,13 @@ export function computeRemoteFileAccess(windows: Iterable<{ readonly [authority:
 			merged.set(authority, remote);
 		}
 	}
-	return new Map([...merged].map(([key, { roots, ...remote }]) => {
-		const tree = TernarySearchTree.forPaths<true>(!remote.caseSensitive);
-		roots.forEach(root => tree.set(root, true));
-		return [key, { ...remote, roots: tree }];
-	}));
+	return new Map(
+		[...merged].map(([key, { roots, ...remote }]) => {
+			const tree = TernarySearchTree.forPaths<true>(!remote.caseSensitive);
+			roots.forEach(root => tree.set(root, true));
+			return [key, { ...remote, roots: tree }];
+		})
+	);
 }
 
 /**

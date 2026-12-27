@@ -38,24 +38,32 @@ suite('Extension host semantic tokens cache', () => {
 	let handle: number;
 
 	setup(() => {
-		const proxy = new class extends mock<MainThreadLanguageFeaturesShape>() {
-			override $registerDocumentSemanticTokensProvider(value: number): void { handle = value; }
-			override $unregister(): void { }
-		};
-		extHost = store.add(new ExtHostLanguageFeatures(
-			SingleProxyRPCProtocol(proxy),
-			new URITransformerService(null),
-			new class extends mock<ExtHostDocuments>() {
-				override getDocument(): vscode.TextDocument { return new class extends mock<vscode.TextDocument>() { }; }
-			},
-			new class extends mock<ExtHostCommands>() { },
-			new class extends mock<ExtHostDiagnostics>() { },
-			new NullLogService(),
-			NullApiDeprecationService,
-			new class extends mock<IExtHostTelemetry>() {
-				override onExtensionError(): boolean { return true; }
+		const proxy = new (class extends mock<MainThreadLanguageFeaturesShape>() {
+			override $registerDocumentSemanticTokensProvider(value: number): void {
+				handle = value;
 			}
-		));
+			override $unregister(): void {}
+		})();
+		extHost = store.add(
+			new ExtHostLanguageFeatures(
+				SingleProxyRPCProtocol(proxy),
+				new URITransformerService(null),
+				new (class extends mock<ExtHostDocuments>() {
+					override getDocument(): vscode.TextDocument {
+						return new (class extends mock<vscode.TextDocument>() {})();
+					}
+				})(),
+				new (class extends mock<ExtHostCommands>() {})(),
+				new (class extends mock<ExtHostDiagnostics>() {})(),
+				new NullLogService(),
+				NullApiDeprecationService,
+				new (class extends mock<IExtHostTelemetry>() {
+					override onExtensionError(): boolean {
+						return true;
+					}
+				})()
+			)
+		);
 	});
 
 	for (const useEdits of [false, true]) {
@@ -64,16 +72,23 @@ suite('Extension host semantic tokens cache', () => {
 			const pendingEdits = new DeferredPromise<vscode.SemanticTokensEdits>();
 			const requests: string[] = [];
 			let cancelNext = !useEdits;
-			store.add(extHost.registerDocumentSemanticTokensProvider(nullExtensionDescription, { scheme: 'test' }, {
-				provideDocumentSemanticTokens: () => {
-					requests.push('full');
-					return cancelNext ? pendingTokens.p : new SemanticTokens(new Uint32Array([0, 0, 1, 0, 0]), 'active');
-				},
-				provideDocumentSemanticTokensEdits: (_document, previousResultId) => {
-					requests.push(previousResultId);
-					return cancelNext ? pendingEdits.p : undefined;
-				}
-			}, new SemanticTokensLegend(['class'])));
+			store.add(
+				extHost.registerDocumentSemanticTokensProvider(
+					nullExtensionDescription,
+					{ scheme: 'test' },
+					{
+						provideDocumentSemanticTokens: () => {
+							requests.push('full');
+							return cancelNext ? pendingTokens.p : new SemanticTokens(new Uint32Array([0, 0, 1, 0, 0]), 'active');
+						},
+						provideDocumentSemanticTokensEdits: (_document, previousResultId) => {
+							requests.push(previousResultId);
+							return cancelNext ? pendingEdits.p : undefined;
+						}
+					},
+					new SemanticTokensLegend(['class'])
+				)
+			);
 			if (useEdits) {
 				await extHost.$provideDocumentSemanticTokens(handle, resource, 0, CancellationToken.None);
 				cancelNext = true;
@@ -119,18 +134,25 @@ suite('Extension host semantic tokens cache', () => {
 				const requests: string[] = [];
 				let deferResult = false;
 				let providerToken = CancellationToken.None;
-				store.add(extHost.registerDocumentSemanticTokensProvider(nullExtensionDescription, { scheme: 'test' }, {
-					provideDocumentSemanticTokens: (_document, token) => {
-						requests.push('full');
-						providerToken = token;
-						return deferResult ? pendingTokens.p : new SemanticTokens(new Uint32Array([0, 0, 1, 0, 0]), 'active');
-					},
-					provideDocumentSemanticTokensEdits: (_document, previousResultId, token) => {
-						requests.push(previousResultId);
-						providerToken = token;
-						return deferResult ? pendingEdits.p : new SemanticTokensEdits([], 'updated');
-					}
-				}, new SemanticTokensLegend(['class'])));
+				store.add(
+					extHost.registerDocumentSemanticTokensProvider(
+						nullExtensionDescription,
+						{ scheme: 'test' },
+						{
+							provideDocumentSemanticTokens: (_document, token) => {
+								requests.push('full');
+								providerToken = token;
+								return deferResult ? pendingTokens.p : new SemanticTokens(new Uint32Array([0, 0, 1, 0, 0]), 'active');
+							},
+							provideDocumentSemanticTokensEdits: (_document, previousResultId, token) => {
+								requests.push(previousResultId);
+								providerToken = token;
+								return deferResult ? pendingEdits.p : new SemanticTokensEdits([], 'updated');
+							}
+						},
+						new SemanticTokensLegend(['class'])
+					)
+				);
 				const active = await extHost.$provideDocumentSemanticTokens(handle, resource, 0, CancellationToken.None);
 				assert.ok(active);
 				const activeId = decodeSemanticTokensDto(active).id;
@@ -143,8 +165,15 @@ suite('Extension host semantic tokens cache', () => {
 
 				const provide = sinon.spy(extHost, '$provideDocumentSemanticTokens');
 				const release = sinon.spy(extHost, '$releaseDocumentSemanticTokens');
-				const provider = new MainThreadDocumentSemanticTokensProvider(mainThreadRpc.getProxy(ExtHostContext.ExtHostLanguageFeatures), handle, { tokenTypes: ['class'], tokenModifiers: [] }, undefined);
-				const model = new class extends mock<ITextModel>() { override readonly uri = resource; };
+				const provider = new MainThreadDocumentSemanticTokensProvider(
+					mainThreadRpc.getProxy(ExtHostContext.ExtHostLanguageFeatures),
+					handle,
+					{ tokenTypes: ['class'], tokenModifiers: [] },
+					undefined
+				);
+				const model = new (class extends mock<ITextModel>() {
+					override readonly uri = resource;
+				})();
 				const cancellation = store.add(new CancellationTokenSource());
 				deferResult = true;
 				const request = provider.provideDocumentSemanticTokens(model, lastResultId, cancellation.token);
@@ -182,16 +211,23 @@ suite('Extension host semantic tokens cache', () => {
 
 	test('uses active result IDs for edits until release', async () => {
 		const requests: string[] = [];
-		store.add(extHost.registerDocumentSemanticTokensProvider(nullExtensionDescription, { scheme: 'test' }, {
-			provideDocumentSemanticTokens: () => {
-				requests.push('full');
-				return new SemanticTokens(new Uint32Array([0, 0, 1, 0, 0]), 'active');
-			},
-			provideDocumentSemanticTokensEdits: (_document, previousResultId) => {
-				requests.push(previousResultId);
-				return new SemanticTokensEdits([], 'updated');
-			}
-		}, new SemanticTokensLegend(['class'])));
+		store.add(
+			extHost.registerDocumentSemanticTokensProvider(
+				nullExtensionDescription,
+				{ scheme: 'test' },
+				{
+					provideDocumentSemanticTokens: () => {
+						requests.push('full');
+						return new SemanticTokens(new Uint32Array([0, 0, 1, 0, 0]), 'active');
+					},
+					provideDocumentSemanticTokensEdits: (_document, previousResultId) => {
+						requests.push(previousResultId);
+						return new SemanticTokensEdits([], 'updated');
+					}
+				},
+				new SemanticTokensLegend(['class'])
+			)
+		);
 		await extHost.$provideDocumentSemanticTokens(handle, resource, 0, CancellationToken.None);
 		await extHost.$provideDocumentSemanticTokens(handle, resource, 1, CancellationToken.None);
 		extHost.$releaseDocumentSemanticTokens(handle, 2);

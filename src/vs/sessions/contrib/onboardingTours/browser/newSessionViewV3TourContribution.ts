@@ -39,21 +39,23 @@ class NewSessionViewV3TourContribution extends Disposable implements IWorkbenchC
 		@IFileService fileService: IFileService,
 		@IGitHubService gitHubService: IGitHubService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
 		const mainWindowSession = getMainWindowHost(sessionHostService).session;
-		const trigger = this._register(new NewSessionViewTourTrigger(
-			NEW_SESSION_VIEW_V3_TOUR_ID,
-			onboardingScenarioService,
-			this._sessionsService,
-			mainWindowSession,
-			storageService,
-			configurationService,
-			contextKeyService,
-			chatEntitlementService,
-		));
+		const trigger = this._register(
+			new NewSessionViewTourTrigger(
+				NEW_SESSION_VIEW_V3_TOUR_ID,
+				onboardingScenarioService,
+				this._sessionsService,
+				mainWindowSession,
+				storageService,
+				configurationService,
+				contextKeyService,
+				chatEntitlementService
+			)
+		);
 		const promptRunner = new NewSessionViewV3PromptRunner(
 			assignmentService,
 			configurationService,
@@ -62,12 +64,9 @@ class NewSessionViewV3TourContribution extends Disposable implements IWorkbenchC
 			fileService,
 			gitHubService,
 			telemetryService,
-			logService,
+			logService
 		);
-		this._register(onboardingScenarioRegistry.register(createNewSessionViewV3Tour(
-			trigger.signal,
-			token => promptRunner.run(token),
-		)));
+		this._register(onboardingScenarioRegistry.register(createNewSessionViewV3Tour(trigger.signal, token => promptRunner.run(token))));
 	}
 }
 

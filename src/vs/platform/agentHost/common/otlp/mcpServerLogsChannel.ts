@@ -30,7 +30,9 @@ export function buildMcpServerLogsChannelTemplate(session: string, serverName: s
 }
 
 /** Parses a concrete (level-expanded) MCP server logs channel URI. */
-export function parseMcpServerLogsChannel(uri: string): { readonly session: string; readonly serverName: string; readonly level: OtlpLogLevelName } | undefined {
+export function parseMcpServerLogsChannel(
+	uri: string
+): { readonly session: string; readonly serverName: string; readonly level: OtlpLogLevelName } | undefined {
 	const match = /^ahp-otlp:\/\/mcp-logs\/(?<session>[A-Za-z0-9_-]+)\/(?<serverName>[A-Za-z0-9_-]+)\/(?<level>[^/?#]+)$/i.exec(uri);
 	const level = match?.groups && parseOtlpLogLevel(match.groups.level);
 	if (!match?.groups || !level) {

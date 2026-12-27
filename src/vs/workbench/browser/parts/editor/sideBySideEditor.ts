@@ -8,7 +8,19 @@ import { localize } from '../../../../nls.js';
 import { Dimension, $, clearNode } from '../../../../base/browser/dom.js';
 import { multibyteAwareBtoa } from '../../../../base/common/strings.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IEditorControl, IEditorPane, IEditorOpenContext, EditorExtensions, SIDE_BY_SIDE_EDITOR_ID, SideBySideEditor as Side, IEditorPaneSelection, IEditorPaneWithSelection, IEditorPaneSelectionChangeEvent, isEditorPaneWithSelection, EditorPaneSelectionCompareResult } from '../../../common/editor.js';
+import {
+	IEditorControl,
+	IEditorPane,
+	IEditorOpenContext,
+	EditorExtensions,
+	SIDE_BY_SIDE_EDITOR_ID,
+	SideBySideEditor as Side,
+	IEditorPaneSelection,
+	IEditorPaneWithSelection,
+	IEditorPaneSelectionChangeEvent,
+	isEditorPaneWithSelection,
+	EditorPaneSelectionCompareResult
+} from '../../../common/editor.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { EditorPane } from './editorPane.js';
@@ -48,7 +60,6 @@ function isSideBySideEditorViewState(thing: unknown): thing is ISideBySideEditor
 }
 
 interface ISideBySideEditorOptions extends IEditorOptions {
-
 	/**
 	 * Whether the editor options should apply to
 	 * the primary or secondary side.
@@ -61,7 +72,6 @@ interface ISideBySideEditorOptions extends IEditorOptions {
 }
 
 export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEditorViewState> implements IEditorPaneWithSelection {
-
 	static readonly ID: string = SIDE_BY_SIDE_EDITOR_ID;
 
 	static SIDE_BY_SIDE_LAYOUT_SETTING = 'workbench.editor.splitInGroupLayout';
@@ -70,25 +80,57 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 
 	//#region Layout Constraints
 
-	private get minimumPrimaryWidth() { return this.primaryEditorPane ? this.primaryEditorPane.minimumWidth : 0; }
-	private get maximumPrimaryWidth() { return this.primaryEditorPane ? this.primaryEditorPane.maximumWidth : Number.POSITIVE_INFINITY; }
-	private get minimumPrimaryHeight() { return this.primaryEditorPane ? this.primaryEditorPane.minimumHeight : 0; }
-	private get maximumPrimaryHeight() { return this.primaryEditorPane ? this.primaryEditorPane.maximumHeight : Number.POSITIVE_INFINITY; }
+	private get minimumPrimaryWidth() {
+		return this.primaryEditorPane ? this.primaryEditorPane.minimumWidth : 0;
+	}
+	private get maximumPrimaryWidth() {
+		return this.primaryEditorPane ? this.primaryEditorPane.maximumWidth : Number.POSITIVE_INFINITY;
+	}
+	private get minimumPrimaryHeight() {
+		return this.primaryEditorPane ? this.primaryEditorPane.minimumHeight : 0;
+	}
+	private get maximumPrimaryHeight() {
+		return this.primaryEditorPane ? this.primaryEditorPane.maximumHeight : Number.POSITIVE_INFINITY;
+	}
 
-	private get minimumSecondaryWidth() { return this.secondaryEditorPane ? this.secondaryEditorPane.minimumWidth : 0; }
-	private get maximumSecondaryWidth() { return this.secondaryEditorPane ? this.secondaryEditorPane.maximumWidth : Number.POSITIVE_INFINITY; }
-	private get minimumSecondaryHeight() { return this.secondaryEditorPane ? this.secondaryEditorPane.minimumHeight : 0; }
-	private get maximumSecondaryHeight() { return this.secondaryEditorPane ? this.secondaryEditorPane.maximumHeight : Number.POSITIVE_INFINITY; }
+	private get minimumSecondaryWidth() {
+		return this.secondaryEditorPane ? this.secondaryEditorPane.minimumWidth : 0;
+	}
+	private get maximumSecondaryWidth() {
+		return this.secondaryEditorPane ? this.secondaryEditorPane.maximumWidth : Number.POSITIVE_INFINITY;
+	}
+	private get minimumSecondaryHeight() {
+		return this.secondaryEditorPane ? this.secondaryEditorPane.minimumHeight : 0;
+	}
+	private get maximumSecondaryHeight() {
+		return this.secondaryEditorPane ? this.secondaryEditorPane.maximumHeight : Number.POSITIVE_INFINITY;
+	}
 
-	override set minimumWidth(value: number) { /* noop */ }
-	override set maximumWidth(value: number) { /* noop */ }
-	override set minimumHeight(value: number) { /* noop */ }
-	override set maximumHeight(value: number) { /* noop */ }
+	override set minimumWidth(value: number) {
+		/* noop */
+	}
+	override set maximumWidth(value: number) {
+		/* noop */
+	}
+	override set minimumHeight(value: number) {
+		/* noop */
+	}
+	override set maximumHeight(value: number) {
+		/* noop */
+	}
 
-	override get minimumWidth() { return this.minimumPrimaryWidth + this.minimumSecondaryWidth; }
-	override get maximumWidth() { return this.maximumPrimaryWidth + this.maximumSecondaryWidth; }
-	override get minimumHeight() { return this.minimumPrimaryHeight + this.minimumSecondaryHeight; }
-	override get maximumHeight() { return this.maximumPrimaryHeight + this.maximumSecondaryHeight; }
+	override get minimumWidth() {
+		return this.minimumPrimaryWidth + this.minimumSecondaryWidth;
+	}
+	override get maximumWidth() {
+		return this.maximumPrimaryWidth + this.maximumSecondaryWidth;
+	}
+	override get minimumHeight() {
+		return this.minimumPrimaryHeight + this.minimumSecondaryHeight;
+	}
+	override get maximumHeight() {
+		return this.maximumPrimaryHeight + this.maximumSecondaryHeight;
+	}
 
 	private _boundarySashes: IBoundarySashes | undefined;
 
@@ -133,9 +175,23 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 		@IEditorService editorService: IEditorService,
 		@IEditorGroupsService editorGroupService: IEditorGroupsService
 	) {
-		super(SideBySideEditor.ID, group, SideBySideEditor.VIEW_STATE_PREFERENCE_KEY, telemetryService, instantiationService, storageService, textResourceConfigurationService, themeService, editorService, editorGroupService);
+		super(
+			SideBySideEditor.ID,
+			group,
+			SideBySideEditor.VIEW_STATE_PREFERENCE_KEY,
+			telemetryService,
+			instantiationService,
+			storageService,
+			textResourceConfigurationService,
+			themeService,
+			editorService,
+			editorGroupService
+		);
 
-		this.orientation = this.configurationService.getValue<'vertical' | 'horizontal'>(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING) === 'vertical' ? Orientation.VERTICAL : Orientation.HORIZONTAL;
+		this.orientation =
+			this.configurationService.getValue<'vertical' | 'horizontal'>(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING) === 'vertical'
+				? Orientation.VERTICAL
+				: Orientation.HORIZONTAL;
 
 		this.registerListeners();
 	}
@@ -146,7 +202,10 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 
 	private onConfigurationUpdated(event: IConfigurationChangeEvent): void {
 		if (event.affectsConfiguration(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING)) {
-			this.orientation = this.configurationService.getValue<'vertical' | 'horizontal'>(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING) === 'vertical' ? Orientation.VERTICAL : Orientation.HORIZONTAL;
+			this.orientation =
+				this.configurationService.getValue<'vertical' | 'horizontal'>(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING) === 'vertical'
+					? Orientation.VERTICAL
+					: Orientation.HORIZONTAL;
 
 			// If config updated from event, re-create the split
 			// editor using the new layout orientation if it was
@@ -203,7 +262,6 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 	}
 
 	private createSplitView(parent: HTMLElement, ratio?: number): void {
-
 		// Splitview widget
 		this.splitview = this.splitviewDisposables.add(new SplitView(parent, { orientation: this.orientation }));
 		this.splitviewDisposables.add(this.splitview.onDidSashReset(() => this.splitview?.distributeViewSizes()));
@@ -230,23 +288,29 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 
 		// Secondary (left)
 		const secondaryEditorContainer = assertReturnsDefined(this.secondaryEditorContainer);
-		this.splitview.addView({
-			element: secondaryEditorContainer,
-			layout: size => this.layoutPane(this.secondaryEditorPane, size),
-			minimumSize: this.orientation === Orientation.HORIZONTAL ? DEFAULT_EDITOR_MIN_DIMENSIONS.width : DEFAULT_EDITOR_MIN_DIMENSIONS.height,
-			maximumSize: Number.POSITIVE_INFINITY,
-			onDidChange: Event.None
-		}, leftSizing);
+		this.splitview.addView(
+			{
+				element: secondaryEditorContainer,
+				layout: size => this.layoutPane(this.secondaryEditorPane, size),
+				minimumSize: this.orientation === Orientation.HORIZONTAL ? DEFAULT_EDITOR_MIN_DIMENSIONS.width : DEFAULT_EDITOR_MIN_DIMENSIONS.height,
+				maximumSize: Number.POSITIVE_INFINITY,
+				onDidChange: Event.None
+			},
+			leftSizing
+		);
 
 		// Primary (right)
 		const primaryEditorContainer = assertReturnsDefined(this.primaryEditorContainer);
-		this.splitview.addView({
-			element: primaryEditorContainer,
-			layout: size => this.layoutPane(this.primaryEditorPane, size),
-			minimumSize: this.orientation === Orientation.HORIZONTAL ? DEFAULT_EDITOR_MIN_DIMENSIONS.width : DEFAULT_EDITOR_MIN_DIMENSIONS.height,
-			maximumSize: Number.POSITIVE_INFINITY,
-			onDidChange: Event.None
-		}, rightSizing);
+		this.splitview.addView(
+			{
+				element: primaryEditorContainer,
+				layout: size => this.layoutPane(this.primaryEditorPane, size),
+				minimumSize: this.orientation === Orientation.HORIZONTAL ? DEFAULT_EDITOR_MIN_DIMENSIONS.width : DEFAULT_EDITOR_MIN_DIMENSIONS.height,
+				maximumSize: Number.POSITIVE_INFINITY,
+				onDidChange: Event.None
+			},
+			rightSizing
+		);
 
 		this.updateStyles();
 	}
@@ -256,10 +320,15 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 			return this.input.getName();
 		}
 
-		return localize('sideBySideEditor', "Side by Side Editor");
+		return localize('sideBySideEditor', 'Side by Side Editor');
 	}
 
-	override async setInput(input: SideBySideEditorInput, options: ISideBySideEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: SideBySideEditorInput,
+		options: ISideBySideEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		const oldInput = this.input;
 		await super.setInput(input, options, context, token);
 
@@ -297,7 +366,11 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 		}
 	}
 
-	private loadViewState(input: SideBySideEditorInput, options: ISideBySideEditorOptions | undefined, context: IEditorOpenContext): { primary: IEditorOptions | undefined; secondary: IEditorOptions | undefined; viewState: ISideBySideEditorViewState | undefined } {
+	private loadViewState(
+		input: SideBySideEditorInput,
+		options: ISideBySideEditorOptions | undefined,
+		context: IEditorOpenContext
+	): { primary: IEditorOptions | undefined; secondary: IEditorOptions | undefined; viewState: ISideBySideEditorViewState | undefined } {
 		const viewState = isSideBySideEditorViewState(options?.viewState) ? options?.viewState : this.loadEditorViewState(input, context);
 
 		let primaryOptions: IEditorOptions = Object.create(null);
@@ -327,7 +400,6 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 	}
 
 	private createEditors(newInput: SideBySideEditorInput): void {
-
 		// Create editors
 		this.secondaryEditorPane = this.doCreateEditor(newInput.secondary, assertReturnsDefined(this.secondaryEditorContainer));
 		this.primaryEditorPane = this.doCreateEditor(newInput.primary, assertReturnsDefined(this.primaryEditorContainer));
@@ -401,7 +473,6 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 	}
 
 	protected override setEditorVisible(visible: boolean): void {
-
 		// Forward to both sides
 		this.primaryEditorPane?.setVisible(visible);
 		this.secondaryEditorPane?.setVisible(visible);
@@ -555,11 +626,10 @@ export class SideBySideEditor extends AbstractEditorWithViewState<ISideBySideEdi
 }
 
 class SideBySideAwareEditorPaneSelection implements IEditorPaneSelection {
-
 	constructor(
 		private readonly selection: IEditorPaneSelection,
 		private readonly side: Side.PRIMARY | Side.SECONDARY
-	) { }
+	) {}
 
 	compare(other: IEditorPaneSelection): EditorPaneSelectionCompareResult {
 		if (!(other instanceof SideBySideAwareEditorPaneSelection)) {

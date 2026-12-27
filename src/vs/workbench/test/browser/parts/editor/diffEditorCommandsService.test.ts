@@ -18,26 +18,43 @@ import { IEditorPane, IVisibleEditorPane } from '../../../../common/editor.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 
 suite('DiffEditorCommandsService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	interface IWrite { readonly resource: URI | undefined; readonly key: string; readonly value: unknown }
+	interface IWrite {
+		readonly resource: URI | undefined;
+		readonly key: string;
+		readonly value: unknown;
+	}
 
 	function createModifiedEditor(model: ITextModel | undefined, hasFocus: boolean): ICodeEditor {
-		return new class extends mock<ICodeEditor>() {
-			override getModel() { return model ?? null; }
-			override focus() { focusCalls.push('modified'); }
-			override hasTextFocus() { return false; }
-			override hasWidgetFocus() { return hasFocus; }
-		};
+		return new (class extends mock<ICodeEditor>() {
+			override getModel() {
+				return model ?? null;
+			}
+			override focus() {
+				focusCalls.push('modified');
+			}
+			override hasTextFocus() {
+				return false;
+			}
+			override hasWidgetFocus() {
+				return hasFocus;
+			}
+		})();
 	}
 
 	function createOriginalEditor(hasFocus: boolean): ICodeEditor {
-		return new class extends mock<ICodeEditor>() {
-			override focus() { focusCalls.push('original'); }
-			override hasTextFocus() { return hasFocus; }
-			override hasWidgetFocus() { return hasFocus; }
-		};
+		return new (class extends mock<ICodeEditor>() {
+			override focus() {
+				focusCalls.push('original');
+			}
+			override hasTextFocus() {
+				return hasFocus;
+			}
+			override hasWidgetFocus() {
+				return hasFocus;
+			}
+		})();
 	}
 
 	let focusCalls: string[] = [];
@@ -45,13 +62,23 @@ suite('DiffEditorCommandsService', () => {
 	let resetWidthBasedLayoutCalls = 0;
 
 	function createDiffEditorControl(model: ITextModel | undefined, originalFocused: boolean, modifiedFocused: boolean): IDiffEditor {
-		return new class extends mock<IDiffEditor>() {
-			override getEditorType() { return EditorType.IDiffEditor; }
-			override getOriginalEditor() { return createOriginalEditor(originalFocused); }
-			override getModifiedEditor() { return createModifiedEditor(model, modifiedFocused); }
-			override goToDiff(target: 'next' | 'previous') { goToDiffCalls.push(target); }
-			override resetWidthBasedLayout(): void { resetWidthBasedLayoutCalls++; }
-		};
+		return new (class extends mock<IDiffEditor>() {
+			override getEditorType() {
+				return EditorType.IDiffEditor;
+			}
+			override getOriginalEditor() {
+				return createOriginalEditor(originalFocused);
+			}
+			override getModifiedEditor() {
+				return createModifiedEditor(model, modifiedFocused);
+			}
+			override goToDiff(target: 'next' | 'previous') {
+				goToDiffCalls.push(target);
+			}
+			override resetWidthBasedLayout(): void {
+				resetWidthBasedLayoutCalls++;
+			}
+		})();
 	}
 
 	function createTextDiffEditor(control: IDiffEditor | undefined): TextDiffEditor {
@@ -60,25 +87,40 @@ suite('DiffEditorCommandsService', () => {
 		return editor;
 	}
 
-	function createService(activeEditorPane: IEditorPane | undefined, visibleEditorPanes: readonly IVisibleEditorPane[] = []): { service: DiffEditorCommandsService; resourceWrites: IWrite[] } {
+	function createService(
+		activeEditorPane: IEditorPane | undefined,
+		visibleEditorPanes: readonly IVisibleEditorPane[] = []
+	): { service: DiffEditorCommandsService; resourceWrites: IWrite[] } {
 		const resourceWrites: IWrite[] = [];
 
-		const editorService = new class extends mock<IEditorService>() {
-			override get activeEditorPane() { return activeEditorPane as IVisibleEditorPane | undefined; }
-			override get activeEditor() { return undefined; }
-			override get visibleEditorPanes() { return [...visibleEditorPanes]; }
-			override get visibleEditors() { return []; }
-		};
-		const textResourceConfigurationService = new class extends mock<ITextResourceConfigurationService>() {
-			override getValue<T>(): T { return true as unknown as T; }
+		const editorService = new (class extends mock<IEditorService>() {
+			override get activeEditorPane() {
+				return activeEditorPane as IVisibleEditorPane | undefined;
+			}
+			override get activeEditor() {
+				return undefined;
+			}
+			override get visibleEditorPanes() {
+				return [...visibleEditorPanes];
+			}
+			override get visibleEditors() {
+				return [];
+			}
+		})();
+		const textResourceConfigurationService = new (class extends mock<ITextResourceConfigurationService>() {
+			override getValue<T>(): T {
+				return true as unknown as T;
+			}
 			override updateValue(resource: URI | undefined, key: string, value: unknown): Promise<void> {
 				resourceWrites.push({ resource, key, value });
 				return Promise.resolve();
 			}
-		};
-		const contextKeyService = new class extends mock<IContextKeyService>() {
-			override getContextKeyValue<T>(): T | undefined { return undefined; }
-		};
+		})();
+		const contextKeyService = new (class extends mock<IContextKeyService>() {
+			override getContextKeyValue<T>(): T | undefined {
+				return undefined;
+			}
+		})();
 
 		const service = new DiffEditorCommandsService(editorService, textResourceConfigurationService, contextKeyService);
 		return { service, resourceWrites };
@@ -160,79 +202,104 @@ suite('DiffEditorCommandsService', () => {
 		await service.setViewMode([], 'sideBySide');
 		await service.setViewMode([], 'automatic');
 
-		assert.deepStrictEqual({
-			resourceWrites,
-			resetWidthBasedLayoutCalls,
-		}, {
-			resourceWrites: [
-				{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: false },
-				{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
-				{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: false },
-				{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
-				{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: true },
-			],
-			resetWidthBasedLayoutCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				resourceWrites,
+				resetWidthBasedLayoutCalls
+			},
+			{
+				resourceWrites: [
+					{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: false },
+					{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
+					{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: false },
+					{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
+					{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: true }
+				],
+				resetWidthBasedLayoutCalls: 1
+			}
+		);
 	});
 
 	test('sets the view mode for a multi-diff editor pane and resets all embedded layouts', async () => {
 		const model = { uri: URI.file('/foo.txt') } as ITextModel;
 		const control = createDiffEditorControl(model, false, false);
 		let resetAllCalls = 0;
-		const pane = new class extends mock<IEditorPane>() {
-			override getControl() { return control; }
-			resetDiffEditorWidthBasedLayout(): void { resetAllCalls++; }
-		};
+		const pane = new (class extends mock<IEditorPane>() {
+			override getControl() {
+				return control;
+			}
+			resetDiffEditorWidthBasedLayout(): void {
+				resetAllCalls++;
+			}
+		})();
 		const { service, resourceWrites } = createService(pane);
 
 		await service.setViewMode([], 'automatic');
 
-		assert.deepStrictEqual({
-			resourceWrites,
-			resetAllCalls,
-			resetActiveControlCalls: resetWidthBasedLayoutCalls,
-		}, {
-			resourceWrites: [
-				{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
-				{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: true },
-			],
-			resetAllCalls: 1,
-			resetActiveControlCalls: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				resourceWrites,
+				resetAllCalls,
+				resetActiveControlCalls: resetWidthBasedLayoutCalls
+			},
+			{
+				resourceWrites: [
+					{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
+					{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: true }
+				],
+				resetAllCalls: 1,
+				resetActiveControlCalls: 0
+			}
+		);
 	});
 
 	test('sets and toggles the view mode of an active editor that lays out its diffs by its own view mode, not the diff editor settings, unless a resource is targeted', async () => {
 		const model = { uri: URI.file('/foo.txt') } as ITextModel;
 		const control = createDiffEditorControl(model, false, false);
 		const calls: string[] = [];
-		const pane = new class extends mock<IEditorPane>() {
-			override getControl() { return control; }
-			setDiffEditorViewMode(mode: string): void { calls.push(`set:${mode}`); }
-			toggleDiffEditorRenderSideBySide(): void { calls.push('toggle'); }
-		};
+		const pane = new (class extends mock<IEditorPane>() {
+			override getControl() {
+				return control;
+			}
+			setDiffEditorViewMode(mode: string): void {
+				calls.push(`set:${mode}`);
+			}
+			toggleDiffEditorRenderSideBySide(): void {
+				calls.push('toggle');
+			}
+		})();
 		const { service, resourceWrites } = createService(pane);
 
 		await service.setViewMode([], 'inline');
 		await service.toggleRenderSideBySide([]);
 		await service.setViewMode([model.uri], 'sideBySide');
 
-		assert.deepStrictEqual({ calls, resourceWrites }, {
-			calls: ['set:inline', 'toggle'],
-			resourceWrites: [
-				{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
-				{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{ calls, resourceWrites },
+			{
+				calls: ['set:inline', 'toggle'],
+				resourceWrites: [
+					{ resource: model.uri, key: 'diffEditor.renderSideBySide', value: true },
+					{ resource: model.uri, key: 'diffEditor.useInlineViewWhenSpaceIsLimited', value: false }
+				]
+			}
+		);
 	});
 
 	test('sets the view mode of the editor of the group a view mode command is invoked from, though another editor is active', async () => {
 		const model = { uri: URI.file('/foo.txt') } as ITextModel;
 		const calls: string[] = [];
-		const owner = new class extends mock<IVisibleEditorPane>() {
-			override get group() { return { id: 2 } as IVisibleEditorPane['group']; }
-			setDiffEditorViewMode(mode: string): void { calls.push(`set:${mode}`); }
-			toggleDiffEditorRenderSideBySide(): void { calls.push('toggle'); }
-		};
+		const owner = new (class extends mock<IVisibleEditorPane>() {
+			override get group() {
+				return { id: 2 } as IVisibleEditorPane['group'];
+			}
+			setDiffEditorViewMode(mode: string): void {
+				calls.push(`set:${mode}`);
+			}
+			toggleDiffEditorRenderSideBySide(): void {
+				calls.push('toggle');
+			}
+		})();
 		const { service, resourceWrites } = createService(createTextDiffEditor(createDiffEditorControl(model, false, false)), [owner]);
 
 		await service.setViewMode([{ groupId: 2 }], 'inline');

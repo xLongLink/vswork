@@ -19,37 +19,41 @@ class TestHostColorSchemeService implements IHostColorSchemeService {
 }
 
 suite('WorkbenchThemeService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('migrateThemeSettingsId', () => {
-
 		test('migrates Default-prefixed theme IDs', () => {
-			assert.deepStrictEqual(
-				['Default Dark Modern', 'Default Light Modern', 'Default Dark+', 'Default Light+'].map(migrateThemeSettingsId),
-				['Dark Modern', 'Light Modern', 'Dark+', 'Light+']
-			);
+			assert.deepStrictEqual(['Default Dark Modern', 'Default Light Modern', 'Default Dark+', 'Default Light+'].map(migrateThemeSettingsId), [
+				'Dark Modern',
+				'Light Modern',
+				'Dark+',
+				'Light+'
+			]);
 		});
 
 		test('migrates Experimental theme IDs to VS Code themes', () => {
-			assert.deepStrictEqual(
-				['Experimental Dark', 'Experimental Light', 'VS Code Dark', 'VS Code Light'].map(migrateThemeSettingsId),
-				[ThemeSettingDefaults.COLOR_THEME_DARK, ThemeSettingDefaults.COLOR_THEME_LIGHT, ThemeSettingDefaults.COLOR_THEME_DARK, ThemeSettingDefaults.COLOR_THEME_LIGHT]
-			);
+			assert.deepStrictEqual(['Experimental Dark', 'Experimental Light', 'VS Code Dark', 'VS Code Light'].map(migrateThemeSettingsId), [
+				ThemeSettingDefaults.COLOR_THEME_DARK,
+				ThemeSettingDefaults.COLOR_THEME_LIGHT,
+				ThemeSettingDefaults.COLOR_THEME_DARK,
+				ThemeSettingDefaults.COLOR_THEME_LIGHT
+			]);
 		});
 
 		test('returns unknown IDs unchanged', () => {
-			assert.deepStrictEqual(
-				['Dark Modern', 'Dark 2026', 'Some Custom Theme', ''].map(migrateThemeSettingsId),
-				['Dark Modern', 'Dark 2026', 'Some Custom Theme', '']
-			);
+			assert.deepStrictEqual(['Dark Modern', 'Dark 2026', 'Some Custom Theme', ''].map(migrateThemeSettingsId), [
+				'Dark Modern',
+				'Dark 2026',
+				'Some Custom Theme',
+				''
+			]);
 		});
 	});
 
 	test('restores only for preferred color scheme changes', async () => {
 		const configurationService = new TestConfigurationService({
 			[ThemeSettings.DETECT_COLOR_SCHEME]: false,
-			[ThemeSettings.DETECT_HC]: true,
+			[ThemeSettings.DETECT_HC]: true
 		});
 		const hostColorSchemeService = new TestHostColorSchemeService();
 		const themeConfiguration = new ThemeConfiguration(configurationService, hostColorSchemeService);

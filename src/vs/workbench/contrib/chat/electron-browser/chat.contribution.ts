@@ -45,9 +45,32 @@ import { OpenModelRoutersFolderAction } from './actions/openModelRoutersFolderAc
 import { registerChatExportZipAction } from './actions/chatExportZip.js';
 import { registerInstallDictationModelAction } from './actions/installDictationModelAction.js';
 import { confirmSessionShutdown, getChatUnattendedRestartBlocker, getEffectiveSessionShutdownReason, shouldWarnForSessionShutdown } from './chatLifecycle.js';
-import { HoldToVoiceChatInChatViewAction, InlineVoiceChatAction, KeywordActivationContribution, QuickVoiceChatAction, ReadChatResponseAloud, StartVoiceChatAction, StopListeningAction, StopListeningAndSubmitAction, StopReadAloud, StopReadChatItemAloud, VoiceChatInChatViewAction } from './actions/voiceChatActions.js';
+import {
+	HoldToVoiceChatInChatViewAction,
+	InlineVoiceChatAction,
+	KeywordActivationContribution,
+	QuickVoiceChatAction,
+	ReadChatResponseAloud,
+	StartVoiceChatAction,
+	StopListeningAction,
+	StopListeningAndSubmitAction,
+	StopReadAloud,
+	StopReadChatItemAloud,
+	VoiceChatInChatViewAction
+} from './actions/voiceChatActions.js';
 import { ShowAgentsWindowEntryPointAction } from './agentSessions/agentsWindowEntryPointSpotlight.js';
-import { AgentsLauncherAction, OpenWorkspaceInAgentsWindowAction, OpenWorkspaceInAgentsContribution, OpenAgentsWindowAction, OpenChatSessionInAgentsWindowAction, CopilotHarnessIntroductionContribution, ToggleOpenInAgentsWindowTitleBarAction, OpenWorkspaceInAgentsWindowChatTitleAction, OpenWorkspaceInAgentsWindowTitleBarAction, ResetCopilotHarnessIntroductionAction } from './agentSessions/agentSessionsActions.js';
+import {
+	AgentsLauncherAction,
+	OpenWorkspaceInAgentsWindowAction,
+	OpenWorkspaceInAgentsContribution,
+	OpenAgentsWindowAction,
+	OpenChatSessionInAgentsWindowAction,
+	CopilotHarnessIntroductionContribution,
+	ToggleOpenInAgentsWindowTitleBarAction,
+	OpenWorkspaceInAgentsWindowChatTitleAction,
+	OpenWorkspaceInAgentsWindowTitleBarAction,
+	ResetCopilotHarnessIntroductionAction
+} from './agentSessions/agentSessionsActions.js';
 import { AgentsWindowInvitationContribution } from './agentSessions/agentsWindowInvitation.js';
 import { AgentHostEditorActivity, IAgentHostEditorActivityService } from './agentSessions/agentHostEditorActivity.js';
 import { NativeBuiltinToolsContribution } from './builtInTools/tools.js';
@@ -61,7 +84,6 @@ registerSingleton(IAgentHostEditorActivityService, AgentHostEditorActivity, Inst
 registerSharedProcessRemoteService(ILocalGitService, 'localGit');
 
 class ChatCommandLineHandler extends Disposable {
-
 	static readonly ID = 'workbench.contrib.chatCommandLineHandler';
 
 	constructor(
@@ -72,7 +94,7 @@ class ChatCommandLineHandler extends Disposable {
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -94,12 +116,12 @@ class ChatCommandLineHandler extends Disposable {
 			this.logService.trace('vscode:openChatSession', sessionUriString);
 
 			const sessionResource = URI.parse(sessionUriString);
-			Promise.resolve(this.chatWidgetService.openSession(sessionResource, ChatViewPaneTarget))
-				.catch(err => this.logService.error('vscode:openChatSession failed', err));
+			Promise.resolve(this.chatWidgetService.openSession(sessionResource, ChatViewPaneTarget)).catch(err =>
+				this.logService.error('vscode:openChatSession failed', err)
+			);
 		};
 		ipcRenderer.on('vscode:openChatSession', handleOpenChatSession);
 		this._register({ dispose: () => ipcRenderer.removeListener('vscode:openChatSession', handleOpenChatSession) });
-
 	}
 
 	private async prompt(args: typeof this.environmentService.args.chat): Promise<void> {
@@ -108,7 +130,7 @@ class ChatCommandLineHandler extends Disposable {
 		}
 
 		const trusted = await this.workspaceTrustRequestService.requestWorkspaceTrust({
-			message: localize('copilotWorkspaceTrust', "AI features are currently only supported in trusted workspaces.")
+			message: localize('copilotWorkspaceTrust', 'AI features are currently only supported in trusted workspaces.')
 		});
 
 		if (!trusted) {
@@ -118,7 +140,7 @@ class ChatCommandLineHandler extends Disposable {
 		const opts: IChatViewOpenOptions = {
 			query: args._.length > 0 ? args._.join(' ') : '',
 			mode: args.mode ?? ChatModeKind.Agent,
-			attachFiles: args['add-file']?.map(file => URI.file(resolve(file))), // use `resolve` to deal with relative paths properly
+			attachFiles: args['add-file']?.map(file => URI.file(resolve(file))) // use `resolve` to deal with relative paths properly
 		};
 
 		if (args.maximize) {
@@ -136,28 +158,25 @@ class ChatCommandLineHandler extends Disposable {
 }
 
 class ChatSuspendThrottlingHandler extends Disposable {
-
 	static readonly ID = 'workbench.contrib.chatSuspendThrottlingHandler';
 
-	constructor(
-		@INativeHostService nativeHostService: INativeHostService,
-		@IChatService chatService: IChatService,
-	) {
+	constructor(@INativeHostService nativeHostService: INativeHostService, @IChatService chatService: IChatService) {
 		super();
 
-		this._register(autorun(reader => {
-			const running = chatService.requestInProgressObs.read(reader);
+		this._register(
+			autorun(reader => {
+				const running = chatService.requestInProgressObs.read(reader);
 
-			// When a chat request is in progress, we must ensure that background
-			// throttling is not applied so that the chat session can continue
-			// even when the window is not in focus.
-			nativeHostService.setBackgroundThrottling(!running);
-		}));
+				// When a chat request is in progress, we must ensure that background
+				// throttling is not applied so that the chat session can continue
+				// even when the window is not in focus.
+				nativeHostService.setBackgroundThrottling(!running);
+			})
+		);
 	}
 }
 
 class ChatLifecycleHandler extends Disposable {
-
 	static readonly ID = 'workbench.contrib.chatLifecycleHandler';
 
 	constructor(
@@ -170,21 +189,35 @@ class ChatLifecycleHandler extends Disposable {
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@IChatService private readonly chatService: IChatService,
-		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
+		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService
 	) {
 		super();
 
-		this._register(lifecycleService.onBeforeShutdown(e => {
-			e.veto(this.shouldVetoShutdown(e.reason), 'veto.chat');
-		}));
+		this._register(
+			lifecycleService.onBeforeShutdown(e => {
+				e.veto(this.shouldVetoShutdown(e.reason), 'veto.chat');
+			})
+		);
 
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => getChatUnattendedRestartBlocker(this.chatService.requestInProgressObs.get(), this.chatService.getPendingRequestSessionTypes(), this.agentSessionsService.model.sessions)
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () =>
+					getChatUnattendedRestartBlocker(
+						this.chatService.requestInProgressObs.get(),
+						this.chatService.getPendingRequestSessionTypes(),
+						this.agentSessionsService.model.sessions
+					)
+			})
+		);
 
-		this._register(extensionService.onWillStop(e => {
-			e.veto(!this.chatEntitlementService.sentiment.hidden && this.agentSessionsService.model.sessions.some(shouldWarnForSessionShutdown), localize('chatRequestInProgress', "A session is in progress."));
-		}));
+		this._register(
+			extensionService.onWillStop(e => {
+				e.veto(
+					!this.chatEntitlementService.sentiment.hidden && this.agentSessionsService.model.sessions.some(shouldWarnForSessionShutdown),
+					localize('chatRequestInProgress', 'A session is in progress.')
+				);
+			})
+		);
 	}
 
 	private async shouldVetoShutdown(reason: ShutdownReason): Promise<boolean> {
@@ -199,7 +232,7 @@ class ChatLifecycleHandler extends Disposable {
 		}
 
 		this.widgetService.revealWidget();
-		return !await confirmSessionShutdown(this.dialogService, effectiveReason);
+		return !(await confirmSessionShutdown(this.dialogService, effectiveReason));
 	}
 }
 

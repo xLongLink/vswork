@@ -36,14 +36,21 @@ import { CellKind, NotebookSetting } from '../../../common/notebookCommon.js';
 import { NotebookFileWorkingCopyModel } from '../../../common/notebookEditorModel.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IStoredFileWorkingCopy, IStoredFileWorkingCopyModel } from '../../../../../services/workingCopy/common/storedFileWorkingCopy.js';
-import { IStoredFileWorkingCopySaveParticipant, IStoredFileWorkingCopySaveParticipantContext, IWorkingCopyFileService } from '../../../../../services/workingCopy/common/workingCopyFileService.js';
+import {
+	IStoredFileWorkingCopySaveParticipant,
+	IStoredFileWorkingCopySaveParticipantContext,
+	IWorkingCopyFileService
+} from '../../../../../services/workingCopy/common/workingCopyFileService.js';
 import { NotebookMultiCursorController, NotebookMultiCursorState } from '../multicursor/notebookMulticursor.js';
 
 export abstract class NotebookSaveParticipant implements IStoredFileWorkingCopySaveParticipant {
-	constructor(
-		private readonly _editorService: IEditorService,
-	) { }
-	abstract participate(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void>;
+	constructor(private readonly _editorService: IEditorService) {}
+	abstract participate(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void>;
 
 	protected canParticipate(): boolean {
 		const editor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
@@ -63,10 +70,15 @@ class FormatOnSaveParticipant implements IStoredFileWorkingCopySaveParticipant {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ITextModelService private readonly textModelService: ITextModelService,
 		@IBulkEditService private readonly bulkEditService: IBulkEditService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly configurationService: IConfigurationService
+	) {}
 
-	async participate(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
+	async participate(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
 		if (!workingCopy.model || !(workingCopy.model instanceof NotebookFileWorkingCopyModel)) {
 			return;
 		}
@@ -79,39 +91,49 @@ class FormatOnSaveParticipant implements IStoredFileWorkingCopySaveParticipant {
 		if (!enabled) {
 			return undefined;
 		}
-		progress.report({ message: localize('notebookFormatSave.formatting', "Formatting") });
+		progress.report({ message: localize('notebookFormatSave.formatting', 'Formatting') });
 
 		const notebook = workingCopy.model.notebookModel;
-		const formatApplied: boolean = await this.instantiationService.invokeFunction(CodeActionParticipantUtils.checkAndRunFormatCodeAction, notebook, progress, token);
+		const formatApplied: boolean = await this.instantiationService.invokeFunction(
+			CodeActionParticipantUtils.checkAndRunFormatCodeAction,
+			notebook,
+			progress,
+			token
+		);
 
 		const disposable = new DisposableStore();
 		try {
 			if (!formatApplied) {
-				const allCellEdits = await Promise.all(notebook.cells.map(async cell => {
-					const ref = await this.textModelService.createModelReference(cell.uri);
-					disposable.add(ref);
+				const allCellEdits = await Promise.all(
+					notebook.cells.map(async cell => {
+						const ref = await this.textModelService.createModelReference(cell.uri);
+						disposable.add(ref);
 
-					const model = ref.object.textEditorModel;
+						const model = ref.object.textEditorModel;
 
-					const formatEdits = await getDocumentFormattingEditsWithSelectedProvider(
-						this.editorWorkerService,
-						this.languageFeaturesService,
-						model,
-						FormattingMode.Silent,
-						token
-					);
+						const formatEdits = await getDocumentFormattingEditsWithSelectedProvider(
+							this.editorWorkerService,
+							this.languageFeaturesService,
+							model,
+							FormattingMode.Silent,
+							token
+						);
 
-					const edits: ResourceTextEdit[] = [];
+						const edits: ResourceTextEdit[] = [];
 
-					if (formatEdits) {
-						edits.push(...formatEdits.map(edit => new ResourceTextEdit(model.uri, edit, model.getVersionId())));
-						return edits;
-					}
+						if (formatEdits) {
+							edits.push(...formatEdits.map(edit => new ResourceTextEdit(model.uri, edit, model.getVersionId())));
+							return edits;
+						}
 
-					return [];
-				}));
+						return [];
+					})
+				);
 
-				await this.bulkEditService.apply(/* edit */allCellEdits.flat(), { label: localize('formatNotebook', "Format Notebook"), code: 'undoredo.formatNotebook', });
+				await this.bulkEditService.apply(/* edit */ allCellEdits.flat(), {
+					label: localize('formatNotebook', 'Format Notebook'),
+					code: 'undoredo.formatNotebook'
+				});
 			}
 		} finally {
 			progress.report({ increment: 100 });
@@ -121,17 +143,21 @@ class FormatOnSaveParticipant implements IStoredFileWorkingCopySaveParticipant {
 }
 
 class TrimWhitespaceParticipant extends NotebookSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IEditorService private readonly editorService: IEditorService,
 		@ITextModelService private readonly textModelService: ITextModelService,
-		@IBulkEditService private readonly bulkEditService: IBulkEditService,
+		@IBulkEditService private readonly bulkEditService: IBulkEditService
 	) {
 		super(editorService);
 	}
 
-	async participate(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, _token: CancellationToken): Promise<void> {
+	async participate(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		_token: CancellationToken
+	): Promise<void> {
 		const trimTrailingWhitespaceOption = this.configurationService.getValue<boolean>('files.trimTrailingWhitespace');
 		const trimInRegexAndStrings = this.configurationService.getValue<boolean>('files.trimTrailingWhitespaceInRegexAndStrings');
 		if (trimTrailingWhitespaceOption && this.canParticipate()) {
@@ -139,7 +165,12 @@ class TrimWhitespaceParticipant extends NotebookSaveParticipant {
 		}
 	}
 
-	private async doTrimTrailingWhitespace(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, isAutoSaved: boolean, trimInRegexesAndStrings: boolean, progress: IProgress<IProgressStep>) {
+	private async doTrimTrailingWhitespace(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		isAutoSaved: boolean,
+		trimInRegexesAndStrings: boolean,
+		progress: IProgress<IProgressStep>
+	) {
 		if (!workingCopy.model || !(workingCopy.model instanceof NotebookFileWorkingCopyModel)) {
 			return;
 		}
@@ -151,40 +182,44 @@ class TrimWhitespaceParticipant extends NotebookSaveParticipant {
 		let cursors: Position[] = [];
 		let prevSelection: Selection[] = [];
 		try {
-			const allCellEdits = await Promise.all(notebook.cells.map(async (cell) => {
-				if (cell.cellKind !== CellKind.Code) {
-					return [];
-				}
+			const allCellEdits = await Promise.all(
+				notebook.cells.map(async cell => {
+					if (cell.cellKind !== CellKind.Code) {
+						return [];
+					}
 
-				const ref = await this.textModelService.createModelReference(cell.uri);
-				disposable.add(ref);
-				const model = ref.object.textEditorModel;
+					const ref = await this.textModelService.createModelReference(cell.uri);
+					disposable.add(ref);
+					const model = ref.object.textEditorModel;
 
-				const isActiveCell = (activeCellEditor && cell.uri.toString() === activeCellEditor.getModel()?.uri.toString());
-				if (isActiveCell) {
-					prevSelection = activeCellEditor.getSelections() ?? [];
-					if (isAutoSaved) {
-						cursors = prevSelection.map(s => s.getPosition()); // get initial cursor positions
-						const snippetsRange = SnippetController2.get(activeCellEditor)?.getSessionEnclosingRange();
-						if (snippetsRange) {
-							for (let lineNumber = snippetsRange.startLineNumber; lineNumber <= snippetsRange.endLineNumber; lineNumber++) {
-								cursors.push(new Position(lineNumber, model.getLineMaxColumn(lineNumber)));
+					const isActiveCell = activeCellEditor && cell.uri.toString() === activeCellEditor.getModel()?.uri.toString();
+					if (isActiveCell) {
+						prevSelection = activeCellEditor.getSelections() ?? [];
+						if (isAutoSaved) {
+							cursors = prevSelection.map(s => s.getPosition()); // get initial cursor positions
+							const snippetsRange = SnippetController2.get(activeCellEditor)?.getSessionEnclosingRange();
+							if (snippetsRange) {
+								for (let lineNumber = snippetsRange.startLineNumber; lineNumber <= snippetsRange.endLineNumber; lineNumber++) {
+									cursors.push(new Position(lineNumber, model.getLineMaxColumn(lineNumber)));
+								}
 							}
 						}
 					}
-				}
 
-				const ops = trimTrailingWhitespace(model, cursors, trimInRegexesAndStrings);
-				if (!ops.length) {
-					return []; // Nothing to do
-				}
+					const ops = trimTrailingWhitespace(model, cursors, trimInRegexesAndStrings);
+					if (!ops.length) {
+						return []; // Nothing to do
+					}
 
-				return ops.map(op => new ResourceTextEdit(model.uri, { ...op, text: op.text || '' }, model.getVersionId()));
-			}));
+					return ops.map(op => new ResourceTextEdit(model.uri, { ...op, text: op.text || '' }, model.getVersionId()));
+				})
+			);
 
 			const filteredEdits = allCellEdits.flat().filter(edit => edit !== undefined) as ResourceEdit[];
-			await this.bulkEditService.apply(filteredEdits, { label: localize('trimNotebookWhitespace', "Notebook Trim Trailing Whitespace"), code: 'undoredo.notebookTrimTrailingWhitespace' });
-
+			await this.bulkEditService.apply(filteredEdits, {
+				label: localize('trimNotebookWhitespace', 'Notebook Trim Trailing Whitespace'),
+				code: 'undoredo.notebookTrimTrailingWhitespace'
+			});
 		} finally {
 			progress.report({ increment: 100 });
 			disposable.dispose();
@@ -193,17 +228,20 @@ class TrimWhitespaceParticipant extends NotebookSaveParticipant {
 }
 
 class TrimFinalNewLinesParticipant extends NotebookSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IBulkEditService private readonly bulkEditService: IBulkEditService,
+		@IBulkEditService private readonly bulkEditService: IBulkEditService
 	) {
 		super(editorService);
 	}
 
-
-	async participate(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, _token: CancellationToken): Promise<void> {
+	async participate(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		_token: CancellationToken
+	): Promise<void> {
 		if (this.configurationService.getValue<boolean>('files.trimFinalNewlines') && this.canParticipate()) {
 			await this.doTrimFinalNewLines(workingCopy, context.reason === SaveReason.AUTO, progress);
 		}
@@ -224,7 +262,11 @@ class TrimFinalNewLinesParticipant extends NotebookSaveParticipant {
 		return 0;
 	}
 
-	private async doTrimFinalNewLines(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, isAutoSaved: boolean, progress: IProgress<IProgressStep>): Promise<void> {
+	private async doTrimFinalNewLines(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		isAutoSaved: boolean,
+		progress: IProgress<IProgressStep>
+	): Promise<void> {
 		if (!workingCopy.model || !(workingCopy.model instanceof NotebookFileWorkingCopyModel)) {
 			return;
 		}
@@ -234,40 +276,49 @@ class TrimFinalNewLinesParticipant extends NotebookSaveParticipant {
 		const activeCellEditor = getActiveCellCodeEditor(this.editorService);
 
 		try {
-			const allCellEdits = await Promise.all(notebook.cells.map(async (cell) => {
-				if (cell.cellKind !== CellKind.Code) {
-					return;
-				}
-
-				// autosave -- don't trim every trailing line, just up to the cursor line
-				let cannotTouchLineNumber = 0;
-				const isActiveCell = (activeCellEditor && cell.uri.toString() === activeCellEditor.getModel()?.uri.toString());
-				if (isAutoSaved && isActiveCell) {
-					const selections = activeCellEditor.getSelections() ?? [];
-					for (const sel of selections) {
-						cannotTouchLineNumber = Math.max(cannotTouchLineNumber, sel.selectionStartLineNumber);
+			const allCellEdits = await Promise.all(
+				notebook.cells.map(async cell => {
+					if (cell.cellKind !== CellKind.Code) {
+						return;
 					}
-				}
 
-				const textBuffer = cell.textBuffer;
-				const lastNonEmptyLine = this.findLastNonEmptyLine(textBuffer);
-				const deleteFromLineNumber = Math.max(lastNonEmptyLine + 1, cannotTouchLineNumber + 1);
-				if (deleteFromLineNumber > textBuffer.getLineCount()) {
-					return;
-				}
+					// autosave -- don't trim every trailing line, just up to the cursor line
+					let cannotTouchLineNumber = 0;
+					const isActiveCell = activeCellEditor && cell.uri.toString() === activeCellEditor.getModel()?.uri.toString();
+					if (isAutoSaved && isActiveCell) {
+						const selections = activeCellEditor.getSelections() ?? [];
+						for (const sel of selections) {
+							cannotTouchLineNumber = Math.max(cannotTouchLineNumber, sel.selectionStartLineNumber);
+						}
+					}
 
-				const deletionRange = new Range(deleteFromLineNumber, 1, textBuffer.getLineCount(), textBuffer.getLineLastNonWhitespaceColumn(textBuffer.getLineCount()));
-				if (deletionRange.isEmpty()) {
-					return;
-				}
+					const textBuffer = cell.textBuffer;
+					const lastNonEmptyLine = this.findLastNonEmptyLine(textBuffer);
+					const deleteFromLineNumber = Math.max(lastNonEmptyLine + 1, cannotTouchLineNumber + 1);
+					if (deleteFromLineNumber > textBuffer.getLineCount()) {
+						return;
+					}
 
-				// create the edit to delete all lines in deletionRange
-				return new ResourceTextEdit(cell.uri, { range: deletionRange, text: '' }, cell.textModel?.getVersionId());
-			}));
+					const deletionRange = new Range(
+						deleteFromLineNumber,
+						1,
+						textBuffer.getLineCount(),
+						textBuffer.getLineLastNonWhitespaceColumn(textBuffer.getLineCount())
+					);
+					if (deletionRange.isEmpty()) {
+						return;
+					}
+
+					// create the edit to delete all lines in deletionRange
+					return new ResourceTextEdit(cell.uri, { range: deletionRange, text: '' }, cell.textModel?.getVersionId());
+				})
+			);
 
 			const filteredEdits = allCellEdits.flat().filter(edit => edit !== undefined) as ResourceEdit[];
-			await this.bulkEditService.apply(filteredEdits, { label: localize('trimNotebookNewlines', "Trim Final New Lines"), code: 'undoredo.trimFinalNewLines' });
-
+			await this.bulkEditService.apply(filteredEdits, {
+				label: localize('trimNotebookNewlines', 'Trim Final New Lines'),
+				code: 'undoredo.trimFinalNewLines'
+			});
 		} finally {
 			progress.report({ increment: 100 });
 			disposable.dispose();
@@ -276,16 +327,20 @@ class TrimFinalNewLinesParticipant extends NotebookSaveParticipant {
 }
 
 class InsertFinalNewLineParticipant extends NotebookSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IBulkEditService private readonly bulkEditService: IBulkEditService,
-		@IEditorService private readonly editorService: IEditorService,
+		@IEditorService private readonly editorService: IEditorService
 	) {
 		super(editorService);
 	}
 
-	async participate(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, _token: CancellationToken): Promise<void> {
+	async participate(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		_token: CancellationToken
+	): Promise<void> {
 		// waiting on notebook-specific override before this feature can sync with 'files.insertFinalNewline'
 		// if (this.configurationService.getValue('files.insertFinalNewline')) {
 
@@ -294,7 +349,11 @@ class InsertFinalNewLineParticipant extends NotebookSaveParticipant {
 		}
 	}
 
-	private async doInsertFinalNewLine(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, isAutoSaved: boolean, progress: IProgress<IProgressStep>): Promise<void> {
+	private async doInsertFinalNewLine(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		isAutoSaved: boolean,
+		progress: IProgress<IProgressStep>
+	): Promise<void> {
 		if (!workingCopy.model || !(workingCopy.model instanceof NotebookFileWorkingCopyModel)) {
 			return;
 		}
@@ -310,23 +369,35 @@ class InsertFinalNewLineParticipant extends NotebookSaveParticipant {
 		}
 
 		try {
-			const allCellEdits = await Promise.all(notebook.cells.map(async (cell) => {
-				if (cell.cellKind !== CellKind.Code) {
-					return;
-				}
+			const allCellEdits = await Promise.all(
+				notebook.cells.map(async cell => {
+					if (cell.cellKind !== CellKind.Code) {
+						return;
+					}
 
-				const lineCount = cell.textBuffer.getLineCount();
-				const lastLineIsEmptyOrWhitespace = cell.textBuffer.getLineFirstNonWhitespaceColumn(lineCount) === 0;
+					const lineCount = cell.textBuffer.getLineCount();
+					const lastLineIsEmptyOrWhitespace = cell.textBuffer.getLineFirstNonWhitespaceColumn(lineCount) === 0;
 
-				if (!lineCount || lastLineIsEmptyOrWhitespace) {
-					return;
-				}
+					if (!lineCount || lastLineIsEmptyOrWhitespace) {
+						return;
+					}
 
-				return new ResourceTextEdit(cell.uri, { range: new Range(lineCount + 1, cell.textBuffer.getLineLength(lineCount), lineCount + 1, cell.textBuffer.getLineLength(lineCount)), text: cell.textBuffer.getEOL() }, cell.textModel?.getVersionId());
-			}));
+					return new ResourceTextEdit(
+						cell.uri,
+						{
+							range: new Range(lineCount + 1, cell.textBuffer.getLineLength(lineCount), lineCount + 1, cell.textBuffer.getLineLength(lineCount)),
+							text: cell.textBuffer.getEOL()
+						},
+						cell.textModel?.getVersionId()
+					);
+				})
+			);
 
 			const filteredEdits = allCellEdits.filter(edit => edit !== undefined) as ResourceEdit[];
-			await this.bulkEditService.apply(filteredEdits, { label: localize('insertFinalNewLine', "Insert Final New Line"), code: 'undoredo.insertFinalNewLine' });
+			await this.bulkEditService.apply(filteredEdits, {
+				label: localize('insertFinalNewLine', 'Insert Final New Line'),
+				code: 'undoredo.insertFinalNewLine'
+			});
 
 			// set cursor back to initial position after inserting final new line
 			if (activeCellEditor && selections) {
@@ -345,11 +416,15 @@ class CodeActionOnSaveParticipant implements IStoredFileWorkingCopySaveParticipa
 		@ILogService private readonly logService: ILogService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@ITextModelService private readonly textModelService: ITextModelService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) {
-	}
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {}
 
-	async participate(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
+	async participate(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
 		const isTrusted = this.workspaceTrustManagementService.isWorkspaceTrusted();
 		if (!isTrusted) {
 			return;
@@ -375,15 +450,11 @@ class CodeActionOnSaveParticipant implements IStoredFileWorkingCopySaveParticipa
 		const notebookModel = workingCopy.model.notebookModel;
 
 		const setting = this.configurationService.getValue<{ [kind: string]: string | boolean }>(NotebookSetting.codeActionsOnSave);
-		const settingItems: string[] = Array.isArray(setting)
-			? setting
-			: Object.keys(setting).filter(x => setting[x]);
+		const settingItems: string[] = Array.isArray(setting) ? setting : Object.keys(setting).filter(x => setting[x]);
 
 		const allCodeActions = this.createCodeActionsOnSave(settingItems);
-		const excludedActions = allCodeActions
-			.filter(x => setting[x.value] === 'never' || setting[x.value] === false);
-		const includedActions = allCodeActions
-			.filter(x => setting[x.value] === saveTrigger || setting[x.value] === true);
+		const excludedActions = allCodeActions.filter(x => setting[x.value] === 'never' || setting[x.value] === false);
+		const includedActions = allCodeActions.filter(x => setting[x.value] === saveTrigger || setting[x.value] === true);
 
 		const editorCodeActionsOnSave = includedActions.filter(x => !CodeActionKind.Notebook.contains(x));
 		const notebookCodeActionsOnSave = includedActions.filter(x => CodeActionKind.Notebook.contains(x));
@@ -399,7 +470,14 @@ class CodeActionOnSaveParticipant implements IStoredFileWorkingCopySaveParticipa
 
 				const textEditorModel = ref.object.textEditorModel;
 
-				await this.instantiationService.invokeFunction(CodeActionParticipantUtils.applyOnSaveGenericCodeActions, textEditorModel, notebookCodeActionsOnSave, excludedActions, progress, token);
+				await this.instantiationService.invokeFunction(
+					CodeActionParticipantUtils.applyOnSaveGenericCodeActions,
+					textEditorModel,
+					notebookCodeActionsOnSave,
+					excludedActions,
+					progress,
+					token
+				);
 			} catch {
 				this.logService.error('Failed to apply notebook code action on save');
 			} finally {
@@ -429,14 +507,23 @@ class CodeActionOnSaveParticipant implements IStoredFileWorkingCopySaveParticipa
 			const cellDisposable = new DisposableStore();
 			progress.report({ message: localize('notebookSaveParticipants.cellCodeActions', "Running 'Cell' code actions") });
 			try {
-				await Promise.all(notebookModel.cells.map(async cell => {
-					const ref = await this.textModelService.createModelReference(cell.uri);
-					cellDisposable.add(ref);
+				await Promise.all(
+					notebookModel.cells.map(async cell => {
+						const ref = await this.textModelService.createModelReference(cell.uri);
+						cellDisposable.add(ref);
 
-					const textEditorModel = ref.object.textEditorModel;
+						const textEditorModel = ref.object.textEditorModel;
 
-					await this.instantiationService.invokeFunction(CodeActionParticipantUtils.applyOnSaveGenericCodeActions, textEditorModel, editorCodeActionsOnSave, excludedActions, progress, token);
-				}));
+						await this.instantiationService.invokeFunction(
+							CodeActionParticipantUtils.applyOnSaveGenericCodeActions,
+							textEditorModel,
+							editorCodeActionsOnSave,
+							excludedActions,
+							progress,
+							token
+						);
+					})
+				);
 			} catch {
 				this.logService.error('Failed to apply code action on save');
 			} finally {
@@ -457,13 +544,12 @@ class CodeActionOnSaveParticipant implements IStoredFileWorkingCopySaveParticipa
 }
 
 export class CodeActionParticipantUtils {
-
 	static async checkAndRunFormatCodeAction(
 		accessor: ServicesAccessor,
 		notebookModel: NotebookTextModel,
 		progress: IProgress<IProgressStep>,
-		token: CancellationToken): Promise<boolean> {
-
+		token: CancellationToken
+	): Promise<boolean> {
 		const instantiationService: IInstantiationService = accessor.get(IInstantiationService);
 		const textModelService: ITextModelService = accessor.get(ITextModelService);
 		const logService: ILogService = accessor.get(ILogService);
@@ -479,7 +565,15 @@ export class CodeActionParticipantUtils {
 			const textEditorModel = ref.object.textEditorModel;
 
 			const defaultFormatterExtId = configurationService.getValue<string | undefined>(NotebookSetting.defaultFormatter);
-			formatResult = await instantiationService.invokeFunction(CodeActionParticipantUtils.applyOnSaveFormatCodeAction, textEditorModel, new HierarchicalKind('notebook.format'), [], defaultFormatterExtId, progress, token);
+			formatResult = await instantiationService.invokeFunction(
+				CodeActionParticipantUtils.applyOnSaveFormatCodeAction,
+				textEditorModel,
+				new HierarchicalKind('notebook.format'),
+				[],
+				defaultFormatterExtId,
+				progress,
+				token
+			);
 		} catch {
 			logService.error('Failed to apply notebook format action on save');
 		} finally {
@@ -495,18 +589,21 @@ export class CodeActionParticipantUtils {
 		codeActionsOnSave: readonly HierarchicalKind[],
 		excludes: readonly HierarchicalKind[],
 		progress: IProgress<IProgressStep>,
-		token: CancellationToken): Promise<void> {
-
+		token: CancellationToken
+	): Promise<void> {
 		const instantiationService: IInstantiationService = accessor.get(IInstantiationService);
 		const languageFeaturesService: ILanguageFeaturesService = accessor.get(ILanguageFeaturesService);
 		const logService: ILogService = accessor.get(ILogService);
 
-		const getActionProgress = new class implements IProgress<CodeActionProvider> {
+		const getActionProgress = new (class implements IProgress<CodeActionProvider> {
 			private _names = new Set<string>();
 			private _report(): void {
 				progress.report({
 					message: localize(
-						{ key: 'codeaction.get2', comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}'] },
+						{
+							key: 'codeaction.get2',
+							comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}']
+						},
 						"Getting code actions from '{0}' ([configure]({1})).",
 						[...this._names].map(name => `'${name}'`).join(', '),
 						'command:workbench.action.openSettings?%5B%22notebook.codeActionsOnSave%22%5D'
@@ -519,10 +616,17 @@ export class CodeActionParticipantUtils {
 					this._report();
 				}
 			}
-		};
+		})();
 
 		for (const codeActionKind of codeActionsOnSave) {
-			const actionsToRun = await CodeActionParticipantUtils.getActionsToRun(model, codeActionKind, excludes, languageFeaturesService, getActionProgress, token);
+			const actionsToRun = await CodeActionParticipantUtils.getActionsToRun(
+				model,
+				codeActionKind,
+				excludes,
+				languageFeaturesService,
+				getActionProgress,
+				token
+			);
 			if (token.isCancellationRequested) {
 				actionsToRun.dispose();
 				return;
@@ -569,18 +673,21 @@ export class CodeActionParticipantUtils {
 		excludes: readonly HierarchicalKind[],
 		extensionId: string | undefined,
 		progress: IProgress<IProgressStep>,
-		token: CancellationToken): Promise<boolean> {
-
+		token: CancellationToken
+	): Promise<boolean> {
 		const instantiationService: IInstantiationService = accessor.get(IInstantiationService);
 		const languageFeaturesService: ILanguageFeaturesService = accessor.get(ILanguageFeaturesService);
 		const logService: ILogService = accessor.get(ILogService);
 
-		const getActionProgress = new class implements IProgress<CodeActionProvider> {
+		const getActionProgress = new (class implements IProgress<CodeActionProvider> {
 			private _names = new Set<string>();
 			private _report(): void {
 				progress.report({
 					message: localize(
-						{ key: 'codeaction.get2', comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}'] },
+						{
+							key: 'codeaction.get2',
+							comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}']
+						},
 						"Getting code actions from '{0}' ([configure]({1})).",
 						[...this._names].map(name => `'${name}'`).join(', '),
 						'command:workbench.action.openSettings?%5B%22notebook.defaultFormatter%22%5D'
@@ -593,12 +700,21 @@ export class CodeActionParticipantUtils {
 					this._report();
 				}
 			}
-		};
+		})();
 
-		const providedActions = await CodeActionParticipantUtils.getActionsToRun(model, formatCodeActionOnSave, excludes, languageFeaturesService, getActionProgress, token);
+		const providedActions = await CodeActionParticipantUtils.getActionsToRun(
+			model,
+			formatCodeActionOnSave,
+			excludes,
+			languageFeaturesService,
+			getActionProgress,
+			token
+		);
 		// warn the user if there are more than one provided format action, and there is no specified defaultFormatter
 		if (providedActions.validActions.length > 1 && !extensionId) {
-			logService.warn('More than one format code action is provided, the 0th one will be used. A default can be specified via `notebook.defaultFormatter` in your settings.');
+			logService.warn(
+				'More than one format code action is provided, the 0th one will be used. A default can be specified via `notebook.defaultFormatter` in your settings.'
+			);
 		}
 
 		if (token.isCancellationRequested) {
@@ -607,7 +723,9 @@ export class CodeActionParticipantUtils {
 		}
 
 		try {
-			const action: CodeActionItem | undefined = extensionId ? providedActions.validActions.find(action => action.provider?.extensionId === extensionId) : providedActions.validActions[0];
+			const action: CodeActionItem | undefined = extensionId
+				? providedActions.validActions.find(action => action.provider?.extensionId === extensionId)
+				: providedActions.validActions[0];
 			if (!action) {
 				return false;
 			}
@@ -627,14 +745,27 @@ export class CodeActionParticipantUtils {
 	}
 
 	// @Yoyokrazy this could likely be modified to leverage the extensionID, therefore not getting actions from providers unnecessarily -- future work
-	static getActionsToRun(model: ITextModel, codeActionKind: HierarchicalKind, excludes: readonly HierarchicalKind[], languageFeaturesService: ILanguageFeaturesService, progress: IProgress<CodeActionProvider>, token: CancellationToken) {
-		return getCodeActions(languageFeaturesService.codeActionProvider, model, model.getFullModelRange(), {
-			type: CodeActionTriggerType.Invoke,
-			triggerAction: CodeActionTriggerSource.OnSave,
-			filter: { include: codeActionKind, excludes: excludes, includeSourceActions: true },
-		}, progress, token);
+	static getActionsToRun(
+		model: ITextModel,
+		codeActionKind: HierarchicalKind,
+		excludes: readonly HierarchicalKind[],
+		languageFeaturesService: ILanguageFeaturesService,
+		progress: IProgress<CodeActionProvider>,
+		token: CancellationToken
+	) {
+		return getCodeActions(
+			languageFeaturesService.codeActionProvider,
+			model,
+			model.getFullModelRange(),
+			{
+				type: CodeActionTriggerType.Invoke,
+				triggerAction: CodeActionTriggerSource.OnSave,
+				filter: { include: codeActionKind, excludes: excludes, includeSourceActions: true }
+			},
+			progress,
+			token
+		);
 	}
-
 }
 
 function getActiveCellCodeEditor(editorService: IEditorService): ICodeEditor | undefined {
@@ -645,13 +776,12 @@ function getActiveCellCodeEditor(editorService: IEditorService): ICodeEditor | u
 }
 
 export class SaveParticipantsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.notebookSaveParticipants';
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IWorkingCopyFileService private readonly workingCopyFileService: IWorkingCopyFileService) {
-
+		@IWorkingCopyFileService private readonly workingCopyFileService: IWorkingCopyFileService
+	) {
 		super();
 		this.registerSaveParticipants();
 	}

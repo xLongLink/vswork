@@ -76,10 +76,7 @@ export class McpTaskManager extends Disposable {
 	 * Create a new task and execute it asynchronously.
 	 * Returns the task immediately while execution continues in the background.
 	 */
-	public createTask<TResult extends MCP.Result>(
-		ttl: number | null,
-		executor: (token: CancellationToken) => Promise<TResult>
-	): MCP.CreateTaskResult {
+	public createTask<TResult extends MCP.Result>(ttl: number | null, executor: (token: CancellationToken) => Promise<TResult>): MCP.CreateTaskResult {
 		const taskId = generateUuid();
 		const createdAt = new Date().toISOString();
 		const createdAtTime = Date.now();
@@ -90,7 +87,7 @@ export class McpTaskManager extends Disposable {
 			createdAt,
 			ttl,
 			lastUpdatedAt: new Date().toISOString(),
-			pollInterval: 1000, // Suggest 1 second polling interval
+			pollInterval: 1000 // Suggest 1 second polling interval
 		};
 
 		const store = new DisposableStore();
@@ -104,10 +101,12 @@ export class McpTaskManager extends Disposable {
 			store.add(disposableTimeout(() => this._serverTasks.deleteAndDispose(taskId), ttl));
 		} else {
 			executionPromise.finally(() => {
-				const timeout = this._register(disposableTimeout(() => {
-					this._serverTasks.deleteAndDispose(taskId);
-					this._store.delete(timeout);
-				}, 60_000));
+				const timeout = this._register(
+					disposableTimeout(() => {
+						this._serverTasks.deleteAndDispose(taskId);
+						this._store.delete(timeout);
+					}, 60_000)
+				);
 			});
 		}
 
@@ -116,7 +115,7 @@ export class McpTaskManager extends Disposable {
 			cts,
 			dispose: () => store.dispose(),
 			createdAtTime,
-			executionPromise,
+			executionPromise
 		});
 
 		return { task };
@@ -140,17 +139,17 @@ export class McpTaskManager extends Disposable {
 				this._updateTaskStatus(taskId, 'failed', error.message, undefined, {
 					code: error.code,
 					message: error.message,
-					data: error.data,
+					data: error.data
 				});
 			} else if (error instanceof Error) {
 				this._updateTaskStatus(taskId, 'failed', error.message, undefined, {
 					code: MCP.INTERNAL_ERROR,
-					message: error.message,
+					message: error.message
 				});
 			} else {
 				this._updateTaskStatus(taskId, 'failed', 'Unknown error', undefined, {
 					code: MCP.INTERNAL_ERROR,
-					message: 'Unknown error',
+					message: 'Unknown error'
 				});
 			}
 		}
@@ -159,13 +158,7 @@ export class McpTaskManager extends Disposable {
 	/**
 	 * Update task status and optionally store result or error.
 	 */
-	private _updateTaskStatus(
-		taskId: string,
-		status: MCP.TaskStatus,
-		statusMessage?: string,
-		result?: MCP.Result,
-		error?: MCP.Error
-	): void {
+	private _updateTaskStatus(taskId: string, status: MCP.TaskStatus, statusMessage?: string, result?: MCP.Result, error?: MCP.Error): void {
 		const entry = this._serverTasks.get(taskId);
 		if (!entry) {
 			return;

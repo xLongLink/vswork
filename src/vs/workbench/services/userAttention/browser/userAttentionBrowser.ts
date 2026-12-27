@@ -34,7 +34,7 @@ export class UserAttentionService extends Disposable implements IUserAttentionSe
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -42,11 +42,7 @@ export class UserAttentionService extends Disposable implements IUserAttentionSe
 		this.isVsCodeFocused = hostAdapter.isVsCodeFocused;
 		this.isUserActive = hostAdapter.isUserActive;
 
-		this._isTracingEnabled = observableFromEvent(
-			this,
-			this._logService.onDidChangeLogLevel,
-			() => this._logService.getLevel() === LogLevel.Trace
-		);
+		this._isTracingEnabled = observableFromEvent(this, this._logService.onDidChangeLogLevel, () => this._logService.getLevel() === LogLevel.Trace);
 
 		const hadRecentActivity = wasTrueRecently(this.isUserActive, USER_ATTENTION_TIMEOUT_MS, this._store);
 
@@ -56,20 +52,26 @@ export class UserAttentionService extends Disposable implements IUserAttentionSe
 
 		this._timeKeeper = this._register(new TotalTrueTimeObservable(this.hasUserAttention));
 
-		this._register(autorun(reader => {
-			if (!this._isTracingEnabled.read(reader)) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				if (!this._isTracingEnabled.read(reader)) {
+					return;
+				}
 
-			reader.store.add(autorun(innerReader => {
-				const focused = this.isVsCodeFocused.read(innerReader);
-				this._logService.trace(`[UserAttentionService] VS Code focus changed: ${focused}`);
-			}));
-			reader.store.add(autorun(innerReader => {
-				const hasAttention = this.hasUserAttention.read(innerReader);
-				this._logService.trace(`[UserAttentionService] User attention changed: ${hasAttention}`);
-			}));
-		}));
+				reader.store.add(
+					autorun(innerReader => {
+						const focused = this.isVsCodeFocused.read(innerReader);
+						this._logService.trace(`[UserAttentionService] VS Code focus changed: ${focused}`);
+					})
+				);
+				reader.store.add(
+					autorun(innerReader => {
+						const hasAttention = this.hasUserAttention.read(innerReader);
+						this._logService.trace(`[UserAttentionService] User attention changed: ${hasAttention}`);
+					})
+				);
+			})
+		);
 	}
 
 	public fireAfterGivenFocusTimePassed(focusTimeMs: number, callback: () => void): IDisposable {
@@ -90,7 +92,7 @@ export class UserAttentionServiceEnv extends Disposable {
 
 	constructor(
 		@IHostService private readonly _hostService: IHostService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -101,12 +103,18 @@ export class UserAttentionServiceEnv extends Disposable {
 			this._markUserActivity();
 		};
 
-		this._register(Event.runAndSubscribe(dom.onDidRegisterWindow, ({ window, disposables }) => {
-			disposables.add(dom.addDisposableListener(window.document, 'keydown', onActivity, eventListenerOptions));
-			disposables.add(dom.addDisposableListener(window.document, 'mousemove', onActivity, eventListenerOptions));
-			disposables.add(dom.addDisposableListener(window.document, 'mousedown', onActivity, eventListenerOptions));
-			disposables.add(dom.addDisposableListener(window.document, 'touchstart', onActivity, eventListenerOptions));
-		}, { window: mainWindow, disposables: this._store }));
+		this._register(
+			Event.runAndSubscribe(
+				dom.onDidRegisterWindow,
+				({ window, disposables }) => {
+					disposables.add(dom.addDisposableListener(window.document, 'keydown', onActivity, eventListenerOptions));
+					disposables.add(dom.addDisposableListener(window.document, 'mousemove', onActivity, eventListenerOptions));
+					disposables.add(dom.addDisposableListener(window.document, 'mousedown', onActivity, eventListenerOptions));
+					disposables.add(dom.addDisposableListener(window.document, 'touchstart', onActivity, eventListenerOptions));
+				},
+				{ window: mainWindow, disposables: this._store }
+			)
+		);
 
 		if (this._hostService.hasFocus) {
 			this._markUserActivity();
@@ -136,7 +144,7 @@ export class UserAttentionServiceEnv extends Disposable {
 
 const eventListenerOptions: AddEventListenerOptions = {
 	passive: true,
-	capture: true,
+	capture: true
 };
 
 registerSingleton(IUserAttentionService, UserAttentionService, InstantiationType.Delayed);

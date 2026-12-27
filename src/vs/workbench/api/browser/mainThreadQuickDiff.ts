@@ -7,7 +7,15 @@ import { CancellationToken } from '../../../base/common/cancellation.js';
 import { DisposableMap, DisposableStore, IDisposable, IReference } from '../../../base/common/lifecycle.js';
 import { autorun, derived } from '../../../base/common/observable.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
-import { ExtHostContext, ExtHostQuickDiffShape, IDocumentFilterDto, ITextEditorChange, ITextEditorDiffInformation, MainContext, MainThreadQuickDiffShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostQuickDiffShape,
+	IDocumentFilterDto,
+	ITextEditorChange,
+	ITextEditorDiffInformation,
+	MainContext,
+	MainThreadQuickDiffShape
+} from '../common/extHost.protocol.js';
 import { findChatEditingSessionEntry, IChatEditingService, ModifiedFileEntryState } from '../../contrib/chat/common/editing/chatEditingService.js';
 import { IQuickDiffService, QuickDiffProvider } from '../../contrib/scm/common/quickDiff.js';
 import { IQuickDiffModelService, QuickDiffModel } from '../../contrib/scm/browser/quickDiffModel.js';
@@ -15,7 +23,6 @@ import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions
 
 @extHostNamedCustomer(MainContext.MainThreadQuickDiff)
 export class MainThreadQuickDiff implements MainThreadQuickDiffShape {
-
 	private readonly proxy: ExtHostQuickDiffShape;
 	private providerDisposables = new DisposableMap<number, IDisposable>();
 	private informationDisposables = new DisposableMap<number, IDisposable>();
@@ -24,12 +31,18 @@ export class MainThreadQuickDiff implements MainThreadQuickDiffShape {
 		extHostContext: IExtHostContext,
 		@IQuickDiffService private readonly quickDiffService: IQuickDiffService,
 		@IQuickDiffModelService private readonly quickDiffModelService: IQuickDiffModelService,
-		@IChatEditingService private readonly chatEditingService: IChatEditingService,
+		@IChatEditingService private readonly chatEditingService: IChatEditingService
 	) {
 		this.proxy = extHostContext.getProxy(ExtHostContext.ExtHostQuickDiff);
 	}
 
-	async $registerQuickDiffProvider(handle: number, selector: IDocumentFilterDto[], id: string, label: string, rootUri: UriComponents | undefined): Promise<void> {
+	async $registerQuickDiffProvider(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		id: string,
+		label: string,
+		rootUri: UriComponents | undefined
+	): Promise<void> {
 		const provider: QuickDiffProvider = {
 			id,
 			label,
@@ -87,13 +100,13 @@ export class MainThreadQuickDiff implements MainThreadQuickDiffShape {
 					change.original.startLineNumber,
 					change.original.endLineNumberExclusive,
 					change.modified.startLineNumber,
-					change.modified.endLineNumberExclusive,
+					change.modified.endLineNumberExclusive
 				]);
 				const diffInformation: ITextEditorDiffInformation = {
 					documentVersion: chatDiff.diff.modifiedVersionId,
 					original: chatDiff.entry.originalURI,
 					modified: chatDiff.entry.modifiedURI,
-					changes,
+					changes
 				};
 				this.proxy.$acceptSourceControlDiffInformation(handle, diffInformation);
 				return;
@@ -102,10 +115,12 @@ export class MainThreadQuickDiff implements MainThreadQuickDiffShape {
 		};
 
 		store.add(reference.object.onDidChange(publish));
-		store.add(autorun(r => {
-			chatDiffObs.read(r);
-			publish();
-		}));
+		store.add(
+			autorun(r => {
+				chatDiffObs.read(r);
+				publish();
+			})
+		);
 		this.informationDisposables.set(handle, store);
 	}
 
@@ -127,14 +142,14 @@ export class MainThreadQuickDiff implements MainThreadQuickDiffShape {
 			change.original.startLineNumber,
 			change.original.endLineNumberExclusive,
 			change.modified.startLineNumber,
-			change.modified.endLineNumberExclusive,
+			change.modified.endLineNumberExclusive
 		]);
 
 		const diffInformation: ITextEditorDiffInformation = {
 			documentVersion: model.changesVersionId,
 			original: primaryResult.original,
 			modified: primaryResult.modified,
-			changes,
+			changes
 		};
 		this.proxy.$acceptSourceControlDiffInformation(handle, diffInformation);
 	}

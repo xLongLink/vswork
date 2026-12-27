@@ -278,7 +278,6 @@ export function applyStandaloneMarkdownImagesDefault<T extends IEditorOptions>(o
  * A code editor to be used both by the standalone editor and the standalone diff editor.
  */
 export class StandaloneCodeEditor extends CodeEditorWidget implements IStandaloneCodeEditor {
-
 	private readonly _standaloneKeybindingService: StandaloneKeybindingService | null;
 
 	constructor(
@@ -296,11 +295,25 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 		@ILanguageConfigurationService languageConfigurationService: ILanguageConfigurationService,
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
-		@IUserInteractionService userInteractionService: IUserInteractionService,
+		@IUserInteractionService userInteractionService: IUserInteractionService
 	) {
 		const options = applyStandaloneMarkdownImagesDefault({ ..._options });
 		options.ariaLabel = options.ariaLabel || StandaloneCodeEditorNLS.editorViewAccessibleLabel;
-		super(domElement, options, {}, instantiationService, codeEditorService, commandService, contextKeyService, themeService, notificationService, accessibilityService, languageConfigurationService, languageFeaturesService, userInteractionService);
+		super(
+			domElement,
+			options,
+			{},
+			instantiationService,
+			codeEditorService,
+			commandService,
+			contextKeyService,
+			themeService,
+			notificationService,
+			accessibilityService,
+			languageConfigurationService,
+			languageFeaturesService,
+			userInteractionService
+		);
 
 		if (keybindingService instanceof StandaloneKeybindingService) {
 			this._standaloneKeybindingService = keybindingService;
@@ -310,7 +323,9 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 
 		createAriaDomNode(options.ariaContainerElement);
 
-		setHoverDelegateFactory((placement, enableInstantHover) => instantiationService.createInstance(WorkbenchHoverDelegate, placement, { instantHover: enableInstantHover }, {}));
+		setHoverDelegateFactory((placement, enableInstantHover) =>
+			instantiationService.createInstance(WorkbenchHoverDelegate, placement, { instantHover: enableInstantHover }, {})
+		);
 		setBaseLayerHoverDelegate(hoverService);
 
 		markdownRendererService.setDefaultCodeBlockRenderer(instantiationService.createInstance(EditorMarkdownCodeBlockRenderer));
@@ -325,7 +340,7 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 			console.warn('Cannot add command because the editor is configured with an unrecognized KeybindingService');
 			return null;
 		}
-		const commandId = 'DYNAMIC_' + (++LAST_GENERATED_COMMAND_ID);
+		const commandId = 'DYNAMIC_' + ++LAST_GENERATED_COMMAND_ID;
 		const whenExpression = ContextKeyExpr.deserialize(context);
 		this._standaloneKeybindingService.addDynamicKeybinding(commandId, keybinding, handler, whenExpression);
 		return commandId;
@@ -336,7 +351,7 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 	}
 
 	public addAction(_descriptor: IActionDescriptor): IDisposable {
-		if ((typeof _descriptor.id !== 'string') || (typeof _descriptor.label !== 'string') || (typeof _descriptor.run !== 'function')) {
+		if (typeof _descriptor.id !== 'string' || typeof _descriptor.label !== 'string' || typeof _descriptor.run !== 'function') {
 			throw new Error('Invalid action descriptor, `id`, `label` and `run` are required properties!');
 		}
 		if (!this._standaloneKeybindingService) {
@@ -347,21 +362,14 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 		// Read descriptor options
 		const id = _descriptor.id;
 		const label = _descriptor.label;
-		const precondition = ContextKeyExpr.and(
-			ContextKeyExpr.equals('editorId', this.getId()),
-			ContextKeyExpr.deserialize(_descriptor.precondition)
-		);
+		const precondition = ContextKeyExpr.and(ContextKeyExpr.equals('editorId', this.getId()), ContextKeyExpr.deserialize(_descriptor.precondition));
 		const keybindings = _descriptor.keybindings;
-		const keybindingsWhen = ContextKeyExpr.and(
-			precondition,
-			ContextKeyExpr.deserialize(_descriptor.keybindingContext)
-		);
+		const keybindingsWhen = ContextKeyExpr.and(precondition, ContextKeyExpr.deserialize(_descriptor.keybindingContext));
 		const contextMenuGroupId = _descriptor.contextMenuGroupId || null;
 		const contextMenuOrder = _descriptor.contextMenuOrder || 0;
 		const run = (_accessor?: ServicesAccessor, ...args: unknown[]): Promise<void> => {
 			return Promise.resolve(_descriptor.run(this, ...args));
 		};
-
 
 		const toDispose = new DisposableStore();
 
@@ -405,9 +413,11 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 
 		// Store it under the original id, such that trigger with the original id will work
 		this._actions.set(id, internalAction);
-		toDispose.add(toDisposable(() => {
-			this._actions.delete(id);
-		}));
+		toDispose.add(
+			toDisposable(() => {
+				this._actions.delete(id);
+			})
+		);
 
 		return toDispose;
 	}
@@ -428,7 +438,6 @@ export class StandaloneCodeEditor extends CodeEditorWidget implements IStandalon
 }
 
 export class StandaloneEditor extends StandaloneCodeEditor implements IStandaloneCodeEditor {
-
 	private readonly _configurationService: IConfigurationService;
 	private readonly _standaloneThemeService: IStandaloneThemeService;
 	private _ownsModel: boolean;
@@ -451,7 +460,7 @@ export class StandaloneEditor extends StandaloneCodeEditor implements IStandalon
 		@ILanguageConfigurationService languageConfigurationService: ILanguageConfigurationService,
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
-		@IUserInteractionService userInteractionService: IUserInteractionService,
+		@IUserInteractionService userInteractionService: IUserInteractionService
 	) {
 		const options = { ..._options };
 		updateConfigurationService(configurationService, options, false);
@@ -464,7 +473,23 @@ export class StandaloneEditor extends StandaloneCodeEditor implements IStandalon
 		}
 		const _model: ITextModel | null | undefined = options.model;
 		delete options.model;
-		super(domElement, options, instantiationService, codeEditorService, commandService, contextKeyService, hoverService, keybindingService, themeService, notificationService, accessibilityService, languageConfigurationService, languageFeaturesService, markdownRendererService, userInteractionService);
+		super(
+			domElement,
+			options,
+			instantiationService,
+			codeEditorService,
+			commandService,
+			contextKeyService,
+			hoverService,
+			keybindingService,
+			themeService,
+			notificationService,
+			accessibilityService,
+			languageConfigurationService,
+			languageFeaturesService,
+			markdownRendererService,
+			userInteractionService
+		);
 
 		this._configurationService = configurationService;
 		this._standaloneThemeService = themeService;
@@ -490,7 +515,6 @@ export class StandaloneEditor extends StandaloneCodeEditor implements IStandalon
 		}
 	}
 
-
 	public override updateOptions(newOptions: Readonly<IEditorOptions & IGlobalEditorOptions>): void {
 		updateConfigurationService(this._configurationService, newOptions, false);
 		if (typeof newOptions.theme === 'string') {
@@ -512,7 +536,6 @@ export class StandaloneEditor extends StandaloneCodeEditor implements IStandalon
 }
 
 export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandaloneDiffEditor {
-
 	private readonly _configurationService: IConfigurationService;
 	private readonly _standaloneThemeService: IStandaloneThemeService;
 
@@ -528,7 +551,7 @@ export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandalo
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IEditorProgressService editorProgressService: IEditorProgressService,
 		@IClipboardService clipboardService: IClipboardService,
-		@IAccessibilitySignalService accessibilitySignalService: IAccessibilitySignalService,
+		@IAccessibilitySignalService accessibilitySignalService: IAccessibilitySignalService
 	) {
 		const options = { ..._options };
 		updateConfigurationService(configurationService, options, true);
@@ -540,23 +563,13 @@ export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandalo
 			themeService.setAutoDetectHighContrast(Boolean(options.autoDetectHighContrast));
 		}
 
-		super(
-			domElement,
-			options,
-			{},
-			contextKeyService,
-			instantiationService,
-			codeEditorService,
-			accessibilitySignalService,
-			editorProgressService,
-		);
+		super(domElement, options, {}, contextKeyService, instantiationService, codeEditorService, accessibilitySignalService, editorProgressService);
 
 		this._configurationService = configurationService;
 		this._standaloneThemeService = themeService;
 
 		this._register(themeDomRegistration);
 	}
-
 
 	public override updateOptions(newOptions: Readonly<IDiffEditorOptions & IGlobalEditorOptions>): void {
 		updateConfigurationService(this._configurationService, newOptions, true);
@@ -569,7 +582,11 @@ export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandalo
 		super.updateOptions(newOptions);
 	}
 
-	protected override _createInnerEditor(instantiationService: IInstantiationService, container: HTMLElement, options: Readonly<IEditorOptions>): CodeEditorWidget {
+	protected override _createInnerEditor(
+		instantiationService: IInstantiationService,
+		container: HTMLElement,
+		options: Readonly<IEditorOptions>
+	): CodeEditorWidget {
 		return instantiationService.createInstance(StandaloneCodeEditor, container, options);
 	}
 
@@ -597,7 +614,13 @@ export class StandaloneDiffEditor2 extends DiffEditorWidget implements IStandalo
 /**
  * @internal
  */
-export function createTextModel(modelService: IModelService, languageService: ILanguageService, value: string, languageId: string | undefined, uri: URI | undefined): ITextModel {
+export function createTextModel(
+	modelService: IModelService,
+	languageService: ILanguageService,
+	value: string,
+	languageId: string | undefined,
+	uri: URI | undefined
+): ITextModel {
 	value = value || '';
 	if (!languageId) {
 		const firstLF = value.indexOf('\n');

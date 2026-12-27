@@ -16,7 +16,6 @@ import './media/promptTimeline.css';
  * prompt it names. Purely presentational — the owner drives its content and visibility.
  */
 export class PromptTimelineStickyHeader extends Disposable {
-
 	private readonly _domNode: HTMLElement;
 	private readonly _labelButton: HTMLButtonElement;
 	private readonly _label: HTMLElement;
@@ -35,11 +34,13 @@ export class PromptTimelineStickyHeader extends Disposable {
 	/** Fired when the label is clicked or activated by keyboard. */
 	readonly onDidActivate: Event<void> = this._onDidActivate.event;
 
-	get domNode(): HTMLElement { return this._domNode; }
+	get domNode(): HTMLElement {
+		return this._domNode;
+	}
 
 	constructor(
 		container: HTMLElement,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
 		this._domNode = append(container, $('.prompt-timeline-sticky'));
@@ -61,12 +62,15 @@ export class PromptTimelineStickyHeader extends Disposable {
 
 	/** Names the pinned prompt (1-based index within all prompts). */
 	update(text: string, index: number, total: number | undefined): void {
-		const label = text || localize('promptTimeline.emptyPrompt', "(empty prompt)");
-		this._count.textContent = total === undefined ? '' : localize('promptTimeline.stickyCount', "{0}/{1}", index, total);
+		const label = text || localize('promptTimeline.emptyPrompt', '(empty prompt)');
+		this._count.textContent = total === undefined ? '' : localize('promptTimeline.stickyCount', '{0}/{1}', index, total);
 		this._labelButton.title = label;
-		this._labelButton.setAttribute('aria-label', total === undefined
-			? localize('promptTimeline.stickyPartialLabel', "Go to prompt: {0}", label)
-			: localize('promptTimeline.stickyLabel', "Go to prompt {0} of {1}: {2}", index, total, label));
+		this._labelButton.setAttribute(
+			'aria-label',
+			total === undefined
+				? localize('promptTimeline.stickyPartialLabel', 'Go to prompt: {0}', label)
+				: localize('promptTimeline.stickyLabel', 'Go to prompt {0} of {1}: {2}', index, total, label)
+		);
 
 		if (label !== this._currentLabel || index !== this._lastIndex) {
 			// Step direction from the previous prompt drives which way the label rolls.
@@ -99,17 +103,35 @@ export class PromptTimelineStickyHeader extends Disposable {
 		const timing: KeyframeAnimationOptions = { duration: 140, easing: 'ease' };
 		const outTo = direction > 0 ? -100 : 100;
 		const inFrom = direction > 0 ? 100 : -100;
-		const outAnim = oldLine.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${outTo}%)`, opacity: 0 }], timing);
-		const inAnim = newLine.animate([{ transform: `translateY(${inFrom}%)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], timing);
+		const outAnim = oldLine.animate(
+			[
+				{ transform: 'translateY(0)', opacity: 1 },
+				{ transform: `translateY(${outTo}%)`, opacity: 0 }
+			],
+			timing
+		);
+		const inAnim = newLine.animate(
+			[
+				{ transform: `translateY(${inFrom}%)`, opacity: 0 },
+				{ transform: 'translateY(0)', opacity: 1 }
+			],
+			timing
+		);
 		this._rollOutgoing = oldLine;
 		this._rollOutAnim = outAnim;
 		this._rollInAnim = inAnim;
-		outAnim.finished.then(() => oldLine.remove(), () => { });
-		inAnim.finished.then(() => {
-			if (this._rollInAnim === inAnim) {
-				this._rollInAnim = this._rollOutAnim = this._rollOutgoing = undefined;
-			}
-		}, () => { });
+		outAnim.finished.then(
+			() => oldLine.remove(),
+			() => {}
+		);
+		inAnim.finished.then(
+			() => {
+				if (this._rollInAnim === inAnim) {
+					this._rollInAnim = this._rollOutAnim = this._rollOutgoing = undefined;
+				}
+			},
+			() => {}
+		);
 	}
 
 	/** Commits any in-flight roll immediately so a new one can start from a settled state. */

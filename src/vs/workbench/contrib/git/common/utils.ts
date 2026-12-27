@@ -14,7 +14,10 @@ export interface IGitHubRemoteInfo {
 
 const DEFAULT_GITHUB_HOSTS = ['github.com', 'www.github.com'];
 
-export function getGitHubRemoteInfo(repositoryState: GitRepositoryState, supportedHosts: readonly string[] = DEFAULT_GITHUB_HOSTS): IGitHubRemoteInfo | undefined {
+export function getGitHubRemoteInfo(
+	repositoryState: GitRepositoryState,
+	supportedHosts: readonly string[] = DEFAULT_GITHUB_HOSTS
+): IGitHubRemoteInfo | undefined {
 	for (const remote of getOrderedRemotes(repositoryState)) {
 		if (remote.fetchUrl) {
 			const repository = getGitHubRepositoryFromRemoteUrl(remote.fetchUrl, supportedHosts);
@@ -36,10 +39,12 @@ export function getGitHubRepositoryFromRemoteUrl(remoteUrl: string, supportedHos
 	if (!supportedHosts.map(normalizeHost).some(supportedHost => equalsIgnoreCase(host, supportedHost))) {
 		return undefined;
 	}
-	const segments = remote.path.replace(/^\/+/, '').replace(/\/+$/, '').replace(/\.git$/i, '').split('/');
-	return segments.length === 2 && segments[0] && segments[1]
-		? { owner: segments[0], repo: segments[1] }
-		: undefined;
+	const segments = remote.path
+		.replace(/^\/+/, '')
+		.replace(/\/+$/, '')
+		.replace(/\.git$/i, '')
+		.split('/');
+	return segments.length === 2 && segments[0] && segments[1] ? { owner: segments[0], repo: segments[1] } : undefined;
 }
 
 function normalizeHost(host: string): string {
@@ -102,7 +107,8 @@ function parseRemoteUrl(fetchUrl: string): { scheme: string; host: string; rawHo
 		}
 
 		const splitAuthority = authority.split('@');
-		if (splitAuthority.length > 2) { // Invalid, too many @ symbols
+		if (splitAuthority.length > 2) {
+			// Invalid, too many @ symbols
 			return undefined;
 		}
 
@@ -111,13 +117,11 @@ function parseRemoteUrl(fetchUrl: string): { scheme: string; host: string; rawHo
 			return;
 		}
 
-		const rawHost = extractedHost
-			.toLowerCase()
-			.replace(/:\d+$/, ''); // Remove optional port
+		const rawHost = extractedHost.toLowerCase().replace(/:\d+$/, ''); // Remove optional port
 
 		const normalizedHost = rawHost
 			.replace(/^[\w\-]+-/, '') // Remove common ssh syntax: abc-github.com
-			.replace(/-[\w\-]+$/, '');// Remove common ssh syntax: github.com-abc
+			.replace(/-[\w\-]+$/, ''); // Remove common ssh syntax: github.com-abc
 
 		return { scheme: repoUrl.scheme, host: normalizedHost, rawHost, path: path };
 	} catch (err) {

@@ -10,13 +10,14 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { Extensions, IExtensionFeaturesRegistry } from '../../../services/extensionManagement/common/extensionFeatures.js';
 
 export class Query {
-
-	constructor(public value: string, public sortBy: string) {
+	constructor(
+		public value: string,
+		public sortBy: string
+	) {
 		this.value = value.trim();
 	}
 
 	static suggestions(query: string, galleryManifest: IExtensionGalleryManifest | null): string[] {
-
 		const commands = ['installed', 'updates', 'enabled', 'disabled', 'builtin', 'contribute'];
 		if (galleryManifest?.capabilities.extensionQuery?.filtering?.some(c => c.name === FilterType.Featured)) {
 			commands.push('featured');
@@ -57,14 +58,14 @@ export class Query {
 		const hasCategory = subcommands.category.some(subcommand => queryContains(`@category:${subcommand}`));
 
 		return commands.flatMap(command => {
-			if (hasSort && command === 'sort' || hasCategory && command === 'category') {
+			if ((hasSort && command === 'sort') || (hasCategory && command === 'category')) {
 				return [];
 			}
 			if (Object.hasOwn(subcommands, command)) {
-				return (subcommands as Record<string, readonly string[]>)[command]
-					.map(subcommand => `@${command}:${subcommand}${subcommand === '' ? '' : ' '}`);
-			}
-			else {
+				return (subcommands as Record<string, readonly string[]>)[command].map(
+					subcommand => `@${command}:${subcommand}${subcommand === '' ? '' : ' '}`
+				);
+			} else {
 				return queryContains(`@${command}`) ? [] : [`@${command} `];
 			}
 		});

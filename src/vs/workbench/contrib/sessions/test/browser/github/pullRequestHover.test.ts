@@ -26,12 +26,11 @@ function makePullRequest(overrides: Partial<IGitHubPullRequest> = {}): IGitHubPu
 		mergedAt: undefined,
 		mergeable: true,
 		mergeableState: 'clean',
-		...overrides,
+		...overrides
 	};
 }
 
 suite('createPullRequestHover', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('hides the decorative branch-direction arrow from the accessibility tree', () => {
@@ -42,7 +41,7 @@ suite('createPullRequestHover', () => {
 			repositoryHref: 'https://example.com',
 			referenceHref: 'https://example.com/1',
 			pullRequest: makePullRequest(),
-			density: 'default',
+			density: 'default'
 		});
 
 		const arrow = element.querySelector('.sessions-pr-hover-branch-arrow');
@@ -57,20 +56,23 @@ suite('createPullRequestHover', () => {
 			repositoryHref: 'https://example.com',
 			referenceHref: 'https://example.com/1',
 			pullRequest: makePullRequest(),
-			density: 'default',
+			density: 'default'
 		});
 		element.style.setProperty('--vscode-textLink-foreground', 'rgb(12, 34, 56)');
 		document.body.append(element);
 		const repository = element.querySelector<HTMLElement>('.sessions-pr-hover-repository');
 		const reference = element.querySelector<HTMLElement>('.sessions-pr-hover-reference');
 
-		assert.deepStrictEqual({
-			repository: repository && mainWindow.getComputedStyle(repository).color,
-			reference: reference && mainWindow.getComputedStyle(reference).color,
-		}, {
-			repository: 'rgb(12, 34, 56)',
-			reference: 'rgb(12, 34, 56)',
-		});
+		assert.deepStrictEqual(
+			{
+				repository: repository && mainWindow.getComputedStyle(repository).color,
+				reference: reference && mainWindow.getComputedStyle(reference).color
+			},
+			{
+				repository: 'rgb(12, 34, 56)',
+				reference: 'rgb(12, 34, 56)'
+			}
+		);
 		element.remove();
 	});
 
@@ -85,7 +87,7 @@ suite('createPullRequestHover', () => {
 			pullRequest: makePullRequest(),
 			density: 'default',
 			onDidClickBaseBranch: () => clicks.push('base'),
-			onDidClickHeadBranch: () => clicks.push('head'),
+			onDidClickHeadBranch: () => clicks.push('head')
 		});
 
 		// Simulate the ActionList row that owns the hover panel; a click reaching this
@@ -94,7 +96,9 @@ suite('createPullRequestHover', () => {
 		row.className = 'action-list-item';
 		row.append(element);
 		let bubbledToRow = false;
-		row.addEventListener('click', () => { bubbledToRow = true; });
+		row.addEventListener('click', () => {
+			bubbledToRow = true;
+		});
 
 		const [baseBranch, headBranch] = Array.from(element.querySelectorAll<HTMLButtonElement>('.sessions-pr-hover-branch'));
 		baseBranch.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -113,31 +117,34 @@ suite('createPullRequestHover', () => {
 				referenceHref: 'https://example.com/1',
 				pullRequest,
 				ciStatus,
-				density: 'default',
+				density: 'default'
 			});
 			const checks = element.querySelector<HTMLElement>('.sessions-pr-hover-checks');
 			return {
 				text: checks?.textContent,
 				status: checks?.dataset.status,
 				icon: checks?.querySelector('.codicon')?.className,
-				iconAriaHidden: checks?.querySelector('.codicon')?.getAttribute('aria-hidden'),
+				iconAriaHidden: checks?.querySelector('.codicon')?.getAttribute('aria-hidden')
 			};
 		};
 
-		assert.deepStrictEqual({
-			pending: render(GitHubCIOverallStatus.Pending),
-			success: render(GitHubCIOverallStatus.Success),
-			failure: render(GitHubCIOverallStatus.Failure),
-			neutral: render(GitHubCIOverallStatus.Neutral),
-			draft: render(GitHubCIOverallStatus.Success, makePullRequest({ isDraft: true })),
-			merged: render(GitHubCIOverallStatus.Success, makePullRequest({ state: GitHubPullRequestState.Merged })),
-		}, {
-			pending: { text: 'Checks pending', status: 'pending', icon: 'codicon codicon-circle-filled-compact', iconAriaHidden: 'true' },
-			success: { text: 'Checks passed', status: 'success', icon: 'codicon codicon-pass-filled-compact', iconAriaHidden: 'true' },
-			failure: { text: 'Checks failed', status: 'failure', icon: 'codicon codicon-error-compact', iconAriaHidden: 'true' },
-			neutral: { text: undefined, status: undefined, icon: undefined, iconAriaHidden: undefined },
-			draft: { text: 'Checks passed', status: 'success', icon: 'codicon codicon-pass-filled-compact', iconAriaHidden: 'true' },
-			merged: { text: undefined, status: undefined, icon: undefined, iconAriaHidden: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				pending: render(GitHubCIOverallStatus.Pending),
+				success: render(GitHubCIOverallStatus.Success),
+				failure: render(GitHubCIOverallStatus.Failure),
+				neutral: render(GitHubCIOverallStatus.Neutral),
+				draft: render(GitHubCIOverallStatus.Success, makePullRequest({ isDraft: true })),
+				merged: render(GitHubCIOverallStatus.Success, makePullRequest({ state: GitHubPullRequestState.Merged }))
+			},
+			{
+				pending: { text: 'Checks pending', status: 'pending', icon: 'codicon codicon-circle-filled-compact', iconAriaHidden: 'true' },
+				success: { text: 'Checks passed', status: 'success', icon: 'codicon codicon-pass-filled-compact', iconAriaHidden: 'true' },
+				failure: { text: 'Checks failed', status: 'failure', icon: 'codicon codicon-error-compact', iconAriaHidden: 'true' },
+				neutral: { text: undefined, status: undefined, icon: undefined, iconAriaHidden: undefined },
+				draft: { text: 'Checks passed', status: 'success', icon: 'codicon codicon-pass-filled-compact', iconAriaHidden: 'true' },
+				merged: { text: undefined, status: undefined, icon: undefined, iconAriaHidden: undefined }
+			}
+		);
 	});
 });

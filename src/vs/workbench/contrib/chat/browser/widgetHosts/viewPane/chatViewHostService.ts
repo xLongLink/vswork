@@ -17,13 +17,25 @@ import { IViewDescriptorService, ViewContainerLocation } from '../../../../../co
 import { IWorkbenchLayoutService, Parts } from '../../../../../services/layout/browser/layoutService.js';
 import { IViewsService } from '../../../../../services/views/common/viewsService.js';
 import { ChatViewId, IChatWidget } from '../../chat.js';
-import { getChatViewHostOpenReason, IChatViewHost, IChatViewHostOpenOptions, IChatViewHostRevealOptions, IChatViewHostService, IChatViewHostSessionStart, IChatViewHostSessionStartOptions, IChatViewHostNewChatOptions, IChatViewHostShownSession, IChatViewNewChatTarget, IChatViewContribution, IChatViewDropTargetProvider } from '../../chatViewHost.js';
+import {
+	getChatViewHostOpenReason,
+	IChatViewHost,
+	IChatViewHostOpenOptions,
+	IChatViewHostRevealOptions,
+	IChatViewHostService,
+	IChatViewHostSessionStart,
+	IChatViewHostSessionStartOptions,
+	IChatViewHostNewChatOptions,
+	IChatViewHostShownSession,
+	IChatViewNewChatTarget,
+	IChatViewContribution,
+	IChatViewDropTargetProvider
+} from '../../chatViewHost.js';
 import { IChatViewSessionsListProvider } from './chatViewSessionsList.js';
 import { ChatViewPane } from './chatViewPane.js';
 
 /** The Chat view, as the host of its chats. */
 export class ChatViewPaneHost implements IChatViewHost {
-
 	/** How long {@link reveal} waits for the Chat view's widget, which it creates as its body first renders. */
 	private static readonly WIDGET_TIMEOUT = 10_000;
 
@@ -31,7 +43,7 @@ export class ChatViewPaneHost implements IChatViewHost {
 		@IViewsService private readonly viewsService: IViewsService,
 		@IViewDescriptorService private readonly viewDescriptorService: IViewDescriptorService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@IProgressService private readonly progressService: IProgressService,
+		@IProgressService private readonly progressService: IProgressService
 	) {
 		// The view exists once it first shows; it keeps its chat while hidden
 		const view = observableFromEvent(this, viewsService.onDidChangeViewVisibility, () => viewsService.getViewWithId<ChatViewPane>(ChatViewId));
@@ -81,10 +93,10 @@ export class ChatViewPaneHost implements IChatViewHost {
 			if (options.token?.isCancellationRequested) {
 				return false;
 			}
-			return !!view && await view.newChat(target, options);
+			return !!view && (await view.newChat(target, options));
 		}
 		const view = this.viewsService.isViewVisible(ChatViewId) ? this.viewsService.getViewWithId<ChatViewPane>(ChatViewId) : undefined;
-		return !!view && await view.newChat(target, options);
+		return !!view && (await view.newChat(target, options));
 	}
 
 	async toggle(): Promise<boolean> {
@@ -113,7 +125,7 @@ export class ChatViewPaneHost implements IChatViewHost {
 	}
 
 	async startSession(sessionResource: URI, options: IChatViewHostSessionStartOptions): Promise<IChatViewHostSessionStart> {
-		const view = await this.viewsService.openView(ChatViewId) as ChatViewPane;
+		const view = (await this.viewsService.openView(ChatViewId)) as ChatViewPane;
 		options.beforeOpen?.();
 		const transition = new DisposableStore();
 		if (options.importingConversation) {
@@ -137,7 +149,7 @@ export class ChatViewPaneHost implements IChatViewHost {
 		}
 		return {
 			moved: async movedSessionResource => {
-				const movedView = await this.viewsService.openView(ChatViewId) as ChatViewPane;
+				const movedView = (await this.viewsService.openView(ChatViewId)) as ChatViewPane;
 				// The session that the first request made: shown as committed, not as one the user opened
 				await movedView.loadSession(movedSessionResource, undefined, 'commit');
 			},
@@ -146,7 +158,7 @@ export class ChatViewPaneHost implements IChatViewHost {
 				return true;
 			},
 			createComposer: async () => undefined,
-			dispose: () => transition.dispose(),
+			dispose: () => transition.dispose()
 		};
 	}
 }
@@ -199,7 +211,12 @@ export function stepChatViewHostState(state: IChatViewHostState, event: ChatView
 			// A chat that the Chat view shows while another host showed last, one that the host in use shows instead, such as one
 			// it restores of a session, does not make the Chat view the host that showed last: it stays sessions-only. What
 			// concludes something of the Chat view's own, such as the commit of its New Chat, still does
-			if (event.host === context.chatViewHost && state.host !== context.chatViewHost && context.hostInUse !== context.chatViewHost && context.hostInUse.canShow?.(event.resource) !== false) {
+			if (
+				event.host === context.chatViewHost &&
+				state.host !== context.chatViewHost &&
+				context.hostInUse !== context.chatViewHost &&
+				context.hostInUse.canShow?.(event.resource) !== false
+			) {
 				return state;
 			}
 			return state.host === event.host && !state.newChat ? state : { host: event.host, newChat: false, request: state.request };
@@ -208,7 +225,6 @@ export function stepChatViewHostState(state: IChatViewHostState, event: ChatView
 }
 
 export class ChatViewHostService extends Disposable implements IChatViewHostService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly chatViewHost: IChatViewHost;
@@ -234,7 +250,7 @@ export class ChatViewHostService extends Disposable implements IChatViewHostServ
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IChatViewSessionsListService chatViewSessionsListService: IChatViewSessionsListService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		this.chatViewHost = instantiationService.createInstance(ChatViewPaneHost);
@@ -262,8 +278,10 @@ export class ChatViewHostService extends Disposable implements IChatViewHostServ
 			const chatViewHosts = this.chatViewHosts.read(reader);
 			// A new chat that the Chat view started shows its composer, whose session then opens elsewhere
 			const hostsNewChat = chatViewHosts && this.state.read(reader).newChat;
-			return (replaced && !chatViewHosts && contributions.some(contribution => contribution.sessionsOnly))
-				|| (!(replaced && chatViewHosts) && !hostsNewChat && this.chatsOpenElsewhere.read(reader));
+			return (
+				(replaced && !chatViewHosts && contributions.some(contribution => contribution.sessionsOnly)) ||
+				(!(replaced && chatViewHosts) && !hostsNewChat && this.chatsOpenElsewhere.read(reader))
+			);
 		});
 	}
 
@@ -271,7 +289,14 @@ export class ChatViewHostService extends Disposable implements IChatViewHostServ
 		const store = new DisposableStore();
 		const entry = { ...contribution };
 		this.contributions.set([...this.contributions.get(), entry], undefined);
-		store.add(toDisposable(() => this.contributions.set(this.contributions.get().filter(other => other !== entry), undefined)));
+		store.add(
+			toDisposable(() =>
+				this.contributions.set(
+					this.contributions.get().filter(other => other !== entry),
+					undefined
+				)
+			)
+		);
 		if (contribution.host) {
 			store.add(this.registerHost(contribution.host));
 		}
@@ -283,11 +308,13 @@ export class ChatViewHostService extends Disposable implements IChatViewHostServ
 
 	/** Steps the state whenever `host` shows another chat, such as one it restores or one opened in it directly. */
 	private trackShownSession(host: IChatViewHost): IDisposable {
-		return host.shownSession ? runOnChange(host.shownSession, shown => {
-			if (shown) {
-				this.step({ kind: 'shown', host, resource: shown.resource });
-			}
-		}) : Disposable.None;
+		return host.shownSession
+			? runOnChange(host.shownSession, shown => {
+					if (shown) {
+						this.step({ kind: 'shown', host, resource: shown.resource });
+					}
+				})
+			: Disposable.None;
 	}
 
 	private readonly _replaced = observableValue(this, false);
@@ -298,7 +325,7 @@ export class ChatViewHostService extends Disposable implements IChatViewHostServ
 		const next = stepChatViewHostState(state, event, {
 			chatViewHost: this.chatViewHost,
 			hostInUse: this.host,
-			isRegistered: host => this.registrations.some(registration => registration.host === host),
+			isRegistered: host => this.registrations.some(registration => registration.host === host)
 		});
 		if (next !== state) {
 			this.state.set(next, undefined);
@@ -417,10 +444,10 @@ export class ChatViewHostService extends Disposable implements IChatViewHostServ
 		let host = this.host;
 		let taken: boolean;
 		try {
-			taken = await host.newChat?.(target, hostOptions) ?? false;
+			taken = (await host.newChat?.(target, hostOptions)) ?? false;
 			if (!taken && options?.ownChat && host !== this.chatViewHost && !superseded()) {
 				host = this.chatViewHost;
-				taken = await host.newChat?.(target, hostOptions) ?? false;
+				taken = (await host.newChat?.(target, hostOptions)) ?? false;
 			}
 		} finally {
 			supersession.dispose();

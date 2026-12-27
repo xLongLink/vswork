@@ -27,37 +27,46 @@ suite('PromptSkillResolver', () => {
 			customAgentTarget: Target.GitHubCopilot,
 			itemProvider: {
 				onDidChange: Event.None,
-				provideChatSessionCustomizations: async () => [{
-					uri: URI.parse('test:/skills/review/SKILL.md'),
-					type: PromptsType.skill,
-					name: 'review',
-					source: AICustomizationSources.local,
-					extensionId: undefined,
-					pluginUri: undefined,
-					enabled: true,
-				}],
-			},
+				provideChatSessionCustomizations: async () => [
+					{
+						uri: URI.parse('test:/skills/review/SKILL.md'),
+						type: PromptsType.skill,
+						name: 'review',
+						source: AICustomizationSources.local,
+						extensionId: undefined,
+						pluginUri: undefined,
+						enabled: true
+					}
+				]
+			}
 		};
 		const providerlessDescriptor = {
 			...localDescriptor,
 			id: 'copilot-without-provider',
 			customAgentTarget: Target.GitHubCopilot,
-			itemProvider: undefined,
+			itemProvider: undefined
 		};
-		const harnessService = new class extends mock<ICustomizationHarnessService>() {
+		const harnessService = new (class extends mock<ICustomizationHarnessService>() {
 			override readonly availableHarnesses = constObservable<readonly IHarnessDescriptor[]>([localDescriptor, skillDescriptor, providerlessDescriptor]);
-			override getActiveDescriptor() { return localDescriptor; }
-			override getSessionResourceForHarness(harnessId: string) { return URI.parse(`test:/${harnessId}`); }
-		}();
+			override getActiveDescriptor() {
+				return localDescriptor;
+			}
+			override getSessionResourceForHarness(harnessId: string) {
+				return URI.parse(`test:/${harnessId}`);
+			}
+		})();
 
 		const catalogue = await resolveAgentFileSkills(Target.GitHubCopilot, harnessService, new NullLogService(), CancellationToken.None);
 
-		assert.deepStrictEqual({
-			isResolved: catalogue.isResolved,
-			skills: catalogue.skills.map(skill => skill.name),
-		}, {
-			isResolved: true,
-			skills: ['review'],
-		});
+		assert.deepStrictEqual(
+			{
+				isResolved: catalogue.isResolved,
+				skills: catalogue.skills.map(skill => skill.name)
+			},
+			{
+				isResolved: true,
+				skills: ['review']
+			}
+		);
 	});
 });

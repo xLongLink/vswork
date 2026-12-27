@@ -4,12 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
-import {
-	CustomizationHarnessServiceBase,
-	ICustomizationHarnessService,
-	createVSCodeHarnessDescriptor,
-
-} from '../../common/customizationHarnessService.js';
+import { CustomizationHarnessServiceBase, ICustomizationHarnessService, createVSCodeHarnessDescriptor } from '../../common/customizationHarnessService.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
 import { SessionType } from '../../common/chatSessionsService.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -25,21 +20,15 @@ import { LocalCustomizationHarness } from './localCustomizationHarness.js';
  * (e.g. Copilot CLI) are contributed by extensions via the provider API.
  */
 export class CustomizationHarnessService extends CustomizationHarnessServiceBase {
-
 	private readonly _localHarness: LocalCustomizationHarness;
 
 	constructor(
 		@IPromptsService promptsService: IPromptsService,
 		@IActiveChatSessionService activeChatSessionService: IActiveChatSessionService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		const localHarness = instantiationService.createInstance(LocalCustomizationHarness);
-		super(
-			[{ ...createVSCodeHarnessDescriptor(), operations: localHarness }],
-			SessionType.Local,
-			promptsService,
-			activeChatSessionService.activeContext,
-		);
+		super([{ ...createVSCodeHarnessDescriptor(), operations: localHarness }], SessionType.Local, promptsService, activeChatSessionService.activeContext);
 		this._localHarness = localHarness;
 	}
 

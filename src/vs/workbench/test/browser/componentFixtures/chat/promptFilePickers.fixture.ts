@@ -22,7 +22,14 @@ import { IQuickInputService, IQuickPick, IQuickPickItem } from '../../../../../p
 import { QuickInputService } from '../../../../../platform/quickinput/browser/quickInputService.js';
 import { PromptFilePickers } from '../../../../contrib/chat/browser/promptSyntax/pickers/promptFilePickers.js';
 import { PromptsType } from '../../../../contrib/chat/common/promptSyntax/promptTypes.js';
-import { AgentInstructionFileType, IExtensionPromptPath, IPromptPath, IPromptsService, PromptsStorage, IAgentInstructionFile } from '../../../../contrib/chat/common/promptSyntax/service/promptsService.js';
+import {
+	AgentInstructionFileType,
+	IExtensionPromptPath,
+	IPromptPath,
+	IPromptsService,
+	PromptsStorage,
+	IAgentInstructionFile
+} from '../../../../contrib/chat/common/promptSyntax/service/promptsService.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { ParsedPromptFile } from '../../../../contrib/chat/common/promptSyntax/promptFileParser.js';
 
@@ -45,7 +52,9 @@ class FixtureQuickInputService extends QuickInputService {
 
 	override createQuickPick<T extends IQuickPickItem>(options: { useSeparators: true }): IQuickPick<T, { useSeparators: true }>;
 	override createQuickPick<T extends IQuickPickItem>(options?: { useSeparators: boolean }): IQuickPick<T, { useSeparators: false }>;
-	override createQuickPick<T extends IQuickPickItem>(options: { useSeparators: boolean } = { useSeparators: false }): IQuickPick<T, { useSeparators: boolean }> {
+	override createQuickPick<T extends IQuickPickItem>(
+		options: { useSeparators: boolean } = { useSeparators: false }
+	): IQuickPick<T, { useSeparators: boolean }> {
 		const quickPick = super.createQuickPick<T>(options) as IQuickPick<T, { useSeparators: boolean }>;
 		quickPick.ignoreFocusOut = true;
 		this._activePicks.add(quickPick);
@@ -65,43 +74,76 @@ class FixtureQuickInputService extends QuickInputService {
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	PromptFiles: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderPromptFilePickerFixture({
-			...context,
-			type: PromptsType.prompt,
-			placeholder: 'Select the prompt file to run',
-			seedData: promptsService => {
-				promptsService.localPromptFiles = [
-					{ uri: URI.file('/workspace/.github/prompts/refactor.prompt.md'), storage: PromptsStorage.local, type: PromptsType.prompt, name: 'Refactor Prompt', description: 'Refactor selected code' },
-					{ uri: URI.file('/workspace/.github/prompts/docs.prompt.md'), storage: PromptsStorage.local, type: PromptsType.prompt, name: 'Docs Prompt', description: 'Generate docs for symbols' },
-				];
-				promptsService.userPromptFiles = [
-					{ uri: URI.file('/home/dev/.copilot/prompts/review.prompt.md'), storage: PromptsStorage.user, type: PromptsType.prompt, name: 'Review Prompt', description: 'Review this change' },
-				];
-			},
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		PromptFiles: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderPromptFilePickerFixture({
+					...context,
+					type: PromptsType.prompt,
+					placeholder: 'Select the prompt file to run',
+					seedData: promptsService => {
+						promptsService.localPromptFiles = [
+							{
+								uri: URI.file('/workspace/.github/prompts/refactor.prompt.md'),
+								storage: PromptsStorage.local,
+								type: PromptsType.prompt,
+								name: 'Refactor Prompt',
+								description: 'Refactor selected code'
+							},
+							{
+								uri: URI.file('/workspace/.github/prompts/docs.prompt.md'),
+								storage: PromptsStorage.local,
+								type: PromptsType.prompt,
+								name: 'Docs Prompt',
+								description: 'Generate docs for symbols'
+							}
+						];
+						promptsService.userPromptFiles = [
+							{
+								uri: URI.file('/home/dev/.copilot/prompts/review.prompt.md'),
+								storage: PromptsStorage.user,
+								type: PromptsType.prompt,
+								name: 'Review Prompt',
+								description: 'Review this change'
+							}
+						];
+					}
+				})
 		}),
-	}),
 
-	InstructionFilesWithAgentInstructions: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderPromptFilePickerFixture({
-			...context,
-			type: PromptsType.instructions,
-			placeholder: 'Select instruction files',
-			seedData: promptsService => {
-				promptsService.localPromptFiles = [
-					{ uri: URI.file('/workspace/.github/instructions/repo.instructions.md'), storage: PromptsStorage.local, type: PromptsType.instructions, name: 'Repo Rules', description: 'Repository-wide coding rules' },
-				];
-				promptsService.agentInstructionFiles = [
-					{ uri: URI.file('/workspace/AGENTS.md'), realPath: undefined, type: AgentInstructionFileType.agentsMd },
-					{ uri: URI.file('/workspace/.github/copilot-instructions.md'), realPath: undefined, type: AgentInstructionFileType.copilotInstructionsMd },
-				];
-			},
-		}),
-	}),
-});
+		InstructionFilesWithAgentInstructions: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderPromptFilePickerFixture({
+					...context,
+					type: PromptsType.instructions,
+					placeholder: 'Select instruction files',
+					seedData: promptsService => {
+						promptsService.localPromptFiles = [
+							{
+								uri: URI.file('/workspace/.github/instructions/repo.instructions.md'),
+								storage: PromptsStorage.local,
+								type: PromptsType.instructions,
+								name: 'Repo Rules',
+								description: 'Repository-wide coding rules'
+							}
+						];
+						promptsService.agentInstructionFiles = [
+							{ uri: URI.file('/workspace/AGENTS.md'), realPath: undefined, type: AgentInstructionFileType.agentsMd },
+							{
+								uri: URI.file('/workspace/.github/copilot-instructions.md'),
+								realPath: undefined,
+								type: AgentInstructionFileType.copilotInstructionsMd
+							}
+						];
+					}
+				})
+		})
+	}
+);
 
 async function renderPromptFilePickerFixture({ container, disposableStore, theme, type, placeholder, seedData }: RenderPromptPickerOptions): Promise<void> {
 	const quickInputHost = document.createElement('div');
@@ -119,11 +161,11 @@ async function renderPromptFilePickerFixture({ container, disposableStore, theme
 		userPromptFiles: [],
 		extensionPromptFiles: [],
 		agentInstructionFiles: [],
-		disabled: new ResourceSet(),
+		disabled: new ResourceSet()
 	};
 	seedData(promptsState);
 
-	const promptsService = new class extends mock<IPromptsService>() {
+	const promptsService = new (class extends mock<IPromptsService>() {
 		override async listPromptFilesForStorage(type: PromptsType, storage: PromptsStorage, _token: CancellationToken): Promise<readonly IPromptPath[]> {
 			switch (storage) {
 				case PromptsStorage.local:
@@ -154,14 +196,18 @@ async function renderPromptFilePickerFixture({ container, disposableStore, theme
 		override setDisabledPromptFiles(_type: PromptsType, uris: ResourceSet): void {
 			promptsState.disabled = uris;
 		}
-	};
+	})();
 
-	const layoutService = new class extends mock<ILayoutService>() {
+	const layoutService = new (class extends mock<ILayoutService>() {
 		override activeContainer = quickInputHost;
-		override get activeContainerDimension() { return { width: hostWidth, height: hostHeight }; }
+		override get activeContainerDimension() {
+			return { width: hostWidth, height: hostHeight };
+		}
 		override activeContainerOffset = { top: 0, quickPickTop: 20 };
 		override mainContainer = quickInputHost;
-		override get mainContainerDimension() { return { width: hostWidth, height: hostHeight }; }
+		override get mainContainerDimension() {
+			return { width: hostWidth, height: hostHeight };
+		}
 		override mainContainerOffset = { top: 0, quickPickTop: 20 };
 		override containers = [quickInputHost];
 		override onDidLayoutMainContainer = Event.None;
@@ -175,22 +221,26 @@ async function renderPromptFilePickerFixture({ container, disposableStore, theme
 		override whenContainerStylesLoaded(): Promise<void> | undefined {
 			return undefined;
 		}
-		override focus(): void { }
-	};
+		override focus(): void {}
+	})();
 
-	const contextMenuService = new class extends mock<IContextMenuService>() {
+	const contextMenuService = new (class extends mock<IContextMenuService>() {
 		override onDidShowContextMenu = Event.None;
 		override onDidHideContextMenu = Event.None;
-		override showContextMenu(): void { }
-	};
+		override showContextMenu(): void {}
+	})();
 
-	const contextViewService = new class extends mock<IContextViewService>() {
+	const contextViewService = new (class extends mock<IContextViewService>() {
 		override anchorAlignment = 0;
-		override showContextView() { return { close: () => { } }; }
-		override hideContextView(): void { }
-		override getContextViewElement(): HTMLElement { return quickInputHost; }
-		override layout(): void { }
-	};
+		override showContextView() {
+			return { close: () => {} };
+		}
+		override hideContextView(): void {}
+		override getContextViewElement(): HTMLElement {
+			return quickInputHost;
+		}
+		override layout(): void {}
+	})();
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
@@ -201,16 +251,19 @@ async function renderPromptFilePickerFixture({ container, disposableStore, theme
 			registration.define(IListService, ListService);
 			registration.define(IQuickInputService, FixtureQuickInputService);
 			registration.defineInstance(IPromptsService, promptsService);
-			registration.defineInstance(IOpenerService, new class extends mock<IOpenerService>() { });
-			registration.defineInstance(IFileService, new class extends mock<IFileService>() { });
-			registration.defineInstance(IDialogService, new class extends mock<IDialogService>() { });
-			registration.defineInstance(ICommandService, new class extends mock<ICommandService>() { });
-			registration.defineInstance(ILabelService, new class extends mock<ILabelService>() {
-				override getUriLabel(uri: URI): string {
-					return uri.path;
-				}
-			});
-			registration.defineInstance(IProductService, new class extends mock<IProductService>() { });
+			registration.defineInstance(IOpenerService, new (class extends mock<IOpenerService>() {})());
+			registration.defineInstance(IFileService, new (class extends mock<IFileService>() {})());
+			registration.defineInstance(IDialogService, new (class extends mock<IDialogService>() {})());
+			registration.defineInstance(ICommandService, new (class extends mock<ICommandService>() {})());
+			registration.defineInstance(
+				ILabelService,
+				new (class extends mock<ILabelService>() {
+					override getUriLabel(uri: URI): string {
+						return uri.path;
+					}
+				})()
+			);
+			registration.defineInstance(IProductService, new (class extends mock<IProductService>() {})());
 		}
 	});
 
@@ -219,7 +272,7 @@ async function renderPromptFilePickerFixture({ container, disposableStore, theme
 
 	void pickers.selectPromptFile({
 		placeholder,
-		type,
+		type
 	});
 
 	// Wait for the quickpick to show, then one more frame for its layout to complete

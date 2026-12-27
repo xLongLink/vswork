@@ -17,7 +17,13 @@ import { IAICustomizationItemSource } from './aiCustomizationItemSource.js';
  * Snapshot of the list widget's internal state, passed in to avoid coupling.
  */
 export interface IDebugWidgetState {
-	readonly allItems: readonly { readonly name?: string; readonly source?: AICustomizationSource; readonly groupKey?: string; readonly syncable?: boolean; readonly pluginUri?: URI }[];
+	readonly allItems: readonly {
+		readonly name?: string;
+		readonly source?: AICustomizationSource;
+		readonly groupKey?: string;
+		readonly syncable?: boolean;
+		readonly pluginUri?: URI;
+	}[];
 	readonly displayEntries: readonly { type: string; label?: string; count?: number; collapsed?: boolean }[];
 }
 
@@ -37,7 +43,7 @@ export async function generateCustomizationDebugReport(
 	widgetState: IDebugWidgetState,
 	itemSource: IAICustomizationItemSource,
 	harnessService: ICustomizationHarnessService,
-	agentPluginService: IAgentPluginService,
+	agentPluginService: IAgentPluginService
 ): Promise<string> {
 	const promptType = sectionToPromptType(section);
 	const activeDescriptor = harnessService.getActiveDescriptor();
@@ -78,7 +84,6 @@ export async function generateCustomizationDebugReport(
 		await appendUnfilteredData(lines, promptsService, promptType);
 	}
 
-
 	// Stage 3: Widget state
 	appendWidgetState(lines, widgetState);
 
@@ -108,7 +113,7 @@ async function getPromptFilesByStorage(promptsService: IPromptsService, promptTy
 	const [localFiles, userFiles, extensionFiles] = await Promise.all([
 		promptsService.listPromptFilesForStorage(promptType, PromptsStorage.local, CancellationToken.None),
 		promptsService.listPromptFilesForStorage(promptType, PromptsStorage.user, CancellationToken.None),
-		promptsService.listPromptFilesForStorage(promptType, PromptsStorage.extension, CancellationToken.None),
+		promptsService.listPromptFilesForStorage(promptType, PromptsStorage.extension, CancellationToken.None)
 	]);
 
 	return { localFiles, userFiles, extensionFiles };

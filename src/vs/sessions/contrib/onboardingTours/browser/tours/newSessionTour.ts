@@ -50,7 +50,7 @@ export const NEW_SESSION_ONBOARDING_SEEN_KEY = NEW_SESSION_TOUR_ID;
  */
 const NEW_SESSION_EXPERIMENT = {
 	behaviorFlag: 'onb.newSession.show',
-	assignmentContextIdFlag: 'onb.newSession.id',
+	assignmentContextIdFlag: 'onb.newSession.id'
 } as const;
 
 const newSessionPayload: ISpotlightPayload = {
@@ -58,18 +58,24 @@ const newSessionPayload: ISpotlightPayload = {
 		{
 			id: 'workspacePicker',
 			targetId: 'sessions.newSession.workspacePicker',
-			title: localize('sessions.onboarding.workspace.title', "Work Across Workspaces"),
-			description: localize('sessions.onboarding.workspace.description', "Choose between the folders and repositories you work in. Run multiple sessions at once in a single workspace, or across many."),
-			placement: 'above',
+			title: localize('sessions.onboarding.workspace.title', 'Work Across Workspaces'),
+			description: localize(
+				'sessions.onboarding.workspace.description',
+				'Choose between the folders and repositories you work in. Run multiple sessions at once in a single workspace, or across many.'
+			),
+			placement: 'above'
 		},
 		{
 			id: 'isolation',
 			targetId: 'sessions.newSession.isolation',
-			title: localize('sessions.onboarding.isolation.title', "Isolate Your Work"),
-			description: localize('sessions.onboarding.isolation.description', "Use a worktree to work on multiple tasks in the same project without conflicts. Each task stays isolated, so you can experiment freely and safely."),
-			placement: 'below',
-		},
-	],
+			title: localize('sessions.onboarding.isolation.title', 'Isolate Your Work'),
+			description: localize(
+				'sessions.onboarding.isolation.description',
+				'Use a worktree to work on multiple tasks in the same project without conflicts. Each task stays isolated, so you can experiment freely and safely.'
+			),
+			placement: 'below'
+		}
+	]
 };
 
 /**
@@ -88,14 +94,14 @@ export function createNewSessionTour(signal: IObservable<boolean>): IOnboardingS
 			ChatContextKeys.enabled,
 			EditorPartModalContext.toNegated(),
 			NewSessionOnboardingHandoffContext.toNegated(),
-			SessionsWelcomeVisibleContext.toNegated(),
+			SessionsWelcomeVisibleContext.toNegated()
 		),
 		trigger: { kind: 'observable', signal },
 		priority: 100,
 		experiment: NEW_SESSION_EXPERIMENT,
 		presentation: {
 			kind: SPOTLIGHT_PRESENTATION_KIND,
-			payload: newSessionPayload,
-		},
+			payload: newSessionPayload
+		}
 	};
 }

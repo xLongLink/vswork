@@ -7,7 +7,16 @@ import './media/worktreeSuggestion.css';
 import { status } from '../../../../../base/browser/ui/aria/aria.js';
 import { Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { derived, IObservable, IReader, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	derived,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignal,
+	observableSignalFromEvent,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { getIconClasses } from '../../../../../editor/common/services/getIconClasses.js';
 import { ILanguageService } from '../../../../../editor/common/languages/language.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
@@ -40,8 +49,24 @@ import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { CHANGES_VIEW_ID } from '../../common/changes.js';
 import { ISessionChangesService } from '../../../../services/sessions/common/sessionChangesService.js';
 import { createWorktreeSuggestionTour } from '../tours/worktreeSuggestionTour.js';
-import { isWorktreeSuggestionVariant, WORKTREE_SUGGESTION_MIN_CREATED_SESSIONS, WORKTREE_SUGGESTION_SETTING, WORKTREE_SUGGESTION_TOUR_ID, WorktreeSuggestionVariant } from '../../common/worktreeSuggestion.js';
-import { formatChangeStats, getChangedFileAriaDescription, getChangedFileLabel, getChangedFilesRoot, getChangedFileUri, getMoreFilesLabel, getSendInWorktreeLabel, getSendLabel, getUncommittedChangesMessage } from './worktreeSuggestionPresentation.js';
+import {
+	isWorktreeSuggestionVariant,
+	WORKTREE_SUGGESTION_MIN_CREATED_SESSIONS,
+	WORKTREE_SUGGESTION_SETTING,
+	WORKTREE_SUGGESTION_TOUR_ID,
+	WorktreeSuggestionVariant
+} from '../../common/worktreeSuggestion.js';
+import {
+	formatChangeStats,
+	getChangedFileAriaDescription,
+	getChangedFileLabel,
+	getChangedFilesRoot,
+	getChangedFileUri,
+	getMoreFilesLabel,
+	getSendInWorktreeLabel,
+	getSendLabel,
+	getUncommittedChangesMessage
+} from './worktreeSuggestionPresentation.js';
 
 /** A new session that would start in a folder with uncommitted changes. */
 export interface IWorktreeSuggestion {
@@ -62,14 +87,11 @@ export const enum WorktreeSpotlightChoice {
 	/** Send the request in a new worktree. */
 	Worktree = 'worktree',
 	/** Send the request on the branch. */
-	Branch = 'branch',
+	Branch = 'branch'
 }
 
 export function worktreeSuggestionEquals(a: IWorktreeSuggestion | undefined, b: IWorktreeSuggestion | undefined): boolean {
-	return a === b || !!a && !!b
-		&& a.session === b.session
-		&& a.uncommittedChanges === b.uncommittedChanges
-		&& a.branchName === b.branchName;
+	return a === b || (!!a && !!b && a.session === b.session && a.uncommittedChanges === b.uncommittedChanges && a.branchName === b.branchName);
 }
 
 export interface IWorktreeSuggestionService {
@@ -127,7 +149,11 @@ export interface IWorktreeSuggestionService {
 	 * its options, followed by a row that stands for the rest and opens all of them. A single remaining file
 	 * is listed instead.
 	 */
-	getUncommittedChangesListItems(variant: WorktreeSuggestionVariant, suggestion: IWorktreeSuggestion, maxFiles: number): IActionListItem<IUncommittedChangesListItem>[];
+	getUncommittedChangesListItems(
+		variant: WorktreeSuggestionVariant,
+		suggestion: IWorktreeSuggestion,
+		maxFiles: number
+	): IActionListItem<IUncommittedChangesListItem>[];
 
 	/** Whether the user closed the inline hint, which then never shows again. */
 	isHintClosed(reader: IReader | undefined): boolean;
@@ -190,9 +216,22 @@ type WorktreeSuggestionEvent = {
 type WorktreeSuggestionClassification = {
 	owner: 'benibenj';
 	comment: 'Tracks exposure to and interaction with the suggestion to start a new Agents window session in a new worktree when its folder has uncommitted changes.';
-	variant: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the suggestion was presented: spotlightOnSend, inlineHint, or uncommittedFilesCount.' };
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the suggestion was shown, opened the isolation picker or listed the uncommitted files in it, was used to review the uncommitted changes, was accepted or declined for the session, or was closed for good (the inline hint).' };
-	uncommittedChanges: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files with uncommitted changes in the folder of the new session.' };
+	variant: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How the suggestion was presented: spotlightOnSend, inlineHint, or uncommittedFilesCount.';
+	};
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the suggestion was shown, opened the isolation picker or listed the uncommitted files in it, was used to review the uncommitted changes, was accepted or declined for the session, or was closed for good (the inline hint).';
+	};
+	uncommittedChanges: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files with uncommitted changes in the folder of the new session.';
+	};
 };
 
 export class WorktreeSuggestionService extends Disposable implements IWorktreeSuggestionService {
@@ -229,11 +268,15 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		@ISessionsHostLayoutService private readonly _layoutService: ISessionsHostLayoutService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@ILogService private readonly _logService: ILogService,
-		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
+		@ISessionsManagementService sessionsManagementService: ISessionsManagementService
 	) {
 		super();
 
-		const configuredVariant = observableConfigValue<string>(WORKTREE_SUGGESTION_SETTING, WorktreeSuggestionVariant.UncommittedFilesCount, _configurationService);
+		const configuredVariant = observableConfigValue<string>(
+			WORKTREE_SUGGESTION_SETTING,
+			WorktreeSuggestionVariant.UncommittedFilesCount,
+			_configurationService
+		);
 		this.variant = derived(this, reader => {
 			const preview = this._preview.read(reader);
 			if (preview !== undefined) {
@@ -244,34 +287,47 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		});
 
 		const usage = new AgentsWindowUsage(_storageService);
-		this._experienced = observableFromEvent(this, usage.onDidChangeCreatedSessionCount(this._store), () => usage.createdSessionCount >= WORKTREE_SUGGESTION_MIN_CREATED_SESSIONS);
+		this._experienced = observableFromEvent(
+			this,
+			usage.onDidChangeCreatedSessionCount(this._store),
+			() => usage.createdSessionCount >= WORKTREE_SUGGESTION_MIN_CREATED_SESSIONS
+		);
 		const phoneLayoutKeys = new Set([IsPhoneLayoutContext.key]);
-		this._phoneLayout = observableFromEvent(this,
+		this._phoneLayout = observableFromEvent(
+			this,
 			Event.filter(contextKeyService.onDidChangeContext, event => event.affectsSome(phoneLayoutKeys)),
-			() => IsPhoneLayoutContext.getValue(contextKeyService) === true);
+			() => IsPhoneLayoutContext.getValue(contextKeyService) === true
+		);
 		this._stateChanged = observableSignalFromEvent(this, _storageService.onDidChangeValue(StorageScope.PROFILE, STATE_STORAGE_KEY, this._store));
 
 		const providerListeners = this._register(new DisposableMap<string>());
 		const watchProviders = (providers: readonly ISessionsProvider[]) => {
 			for (const provider of providers) {
 				if (isAgentHostProvider(provider) && !providerListeners.has(provider.id)) {
-					providerListeners.set(provider.id, provider.onDidChangeSessionConfig(() => this._sessionConfigChanged.trigger(undefined)));
+					providerListeners.set(
+						provider.id,
+						provider.onDidChangeSessionConfig(() => this._sessionConfigChanged.trigger(undefined))
+					);
 				}
 			}
 		};
-		this._register(_sessionsProvidersService.onDidChangeProviders(event => {
-			for (const provider of event.removed) {
-				providerListeners.deleteAndDispose(provider.id);
-			}
-			watchProviders(event.added);
-		}));
+		this._register(
+			_sessionsProvidersService.onDidChangeProviders(event => {
+				for (const provider of event.removed) {
+					providerListeners.deleteAndDispose(provider.id);
+				}
+				watchProviders(event.added);
+			})
+		);
 		watchProviders(_sessionsProvidersService.getProviders({ includeSessionBackends: true }));
 
-		this._register(sessionsManagementService.onDidSendRequest(({ isNewSession, newSessionConfig }) => {
-			if (isNewSession && newSessionConfig?.isolation === 'worktree') {
-				this._recordWorktreeSessionCreated();
-			}
-		}));
+		this._register(
+			sessionsManagementService.onDidSendRequest(({ isNewSession, newSessionConfig }) => {
+				if (isNewSession && newSessionConfig?.isolation === 'worktree') {
+					this._recordWorktreeSessionCreated();
+				}
+			})
+		);
 	}
 
 	getSuggestion(session: ISession | undefined, reader: IReader | undefined): IWorktreeSuggestion | undefined {
@@ -285,8 +341,12 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		if (this._phoneLayout.read(reader)) {
 			return undefined;
 		}
-		if (isSessionCreated(session, reader) || session.loading.read(reader)
-			|| session.isNewSessionRequestInProgress?.read(reader) || session.isQuickChat?.read(reader)) {
+		if (
+			isSessionCreated(session, reader) ||
+			session.loading.read(reader) ||
+			session.isNewSessionRequestInProgress?.read(reader) ||
+			session.isQuickChat?.read(reader)
+		) {
 			return undefined;
 		}
 		// Only providers that report the isolation pick of a draft can show and change it.
@@ -297,8 +357,11 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		const workspace = session.workspace.read(reader);
 		// New Worktree is unavailable for drafts that run on a Dev Container without worktree support.
 		this._sessionConfigChanged.read(reader);
-		if (isAgentHostProvider(provider) && provider.isDevContainerEnabled?.(session.sessionId) === true
-			&& !isDevContainerWorktreeEnabled(workspace?.uri, this._configurationService)) {
+		if (
+			isAgentHostProvider(provider) &&
+			provider.isDevContainerEnabled?.(session.sessionId) === true &&
+			!isDevContainerWorktreeEnabled(workspace?.uri, this._configurationService)
+		) {
 			return undefined;
 		}
 		const repository = workspace && !workspace.isVirtualWorkspace ? workspace.folders[0]?.gitRepository : undefined;
@@ -350,17 +413,24 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 			await provider.setIsolationMode(suggestion.session.sessionId, 'worktree');
 		} catch (error) {
 			this._logService.error('[WorktreeSuggestion] Failed to switch the new session to a worktree', error);
-			this._notificationService.error(localize('worktreeSuggestion.switchFailed', "Couldn't switch this session to a new worktree. Choose New Worktree in the isolation picker instead."));
+			this._notificationService.error(
+				localize(
+					'worktreeSuggestion.switchFailed',
+					"Couldn't switch this session to a new worktree. Choose New Worktree in the isolation picker instead."
+				)
+			);
 			return false;
 		}
 		this.markAccepted(variant, suggestion);
-		status(localize('worktreeSuggestion.switched', "This session will start in a new worktree."));
+		status(localize('worktreeSuggestion.switched', 'This session will start in a new worktree.'));
 		return true;
 	}
 
 	getUncommittedChanges(suggestion: IWorktreeSuggestion, reader: IReader | undefined): readonly ISessionFileChange[] | undefined {
 		// A suggestion is for a new session, whose only chat is its main chat.
-		const changeset = suggestion.session.mainChat.read(reader).changesets.read(reader)
+		const changeset = suggestion.session.mainChat
+			.read(reader)
+			.changesets.read(reader)
 			?.find(candidate => candidate.id === UNCOMMITTED_CHANGES_CHANGESET_ID && candidate.isEnabled.read(reader));
 		if (!changeset || changeset.isLoadingChanges.read(reader)) {
 			return undefined;
@@ -378,7 +448,7 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 			try {
 				await this._sessionChangesService.openChangesEditor(suggestion.session.resource, {
 					changesetSelection: { kind: 'id', id: UNCOMMITTED_CHANGES_CHANGESET_ID },
-					...(change ? { viewState: { revealData: { resource: { original: change.originalUri, modified: change.modifiedUri } } } } : {}),
+					...(change ? { viewState: { revealData: { resource: { original: change.originalUri, modified: change.modifiedUri } } } } : {})
 				});
 			} finally {
 				suppression.dispose();
@@ -387,7 +457,11 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		await this._viewsService.openView(CHANGES_VIEW_ID, false);
 	}
 
-	getUncommittedChangesListItems(variant: WorktreeSuggestionVariant, suggestion: IWorktreeSuggestion, maxFiles: number): IActionListItem<IUncommittedChangesListItem>[] {
+	getUncommittedChangesListItems(
+		variant: WorktreeSuggestionVariant,
+		suggestion: IWorktreeSuggestion,
+		maxFiles: number
+	): IActionListItem<IUncommittedChangesListItem>[] {
 		const changes = this.getUncommittedChanges(suggestion, undefined) ?? [];
 		// A row that stands for one more file would take that file's place, so the file is listed instead.
 		const listed = changes.length <= maxFiles + 1 ? changes : changes.slice(0, maxFiles);
@@ -399,13 +473,16 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 				kind: ActionListItemKind.Action,
 				label: label.name,
 				iconClasses: getIconClasses(this._modelService, this._languageService, getChangedFileUri(change), FileKind.FILE),
-				additionalBadges: [{ label: insertions, className: 'insertions' }, { label: deletions, className: 'deletions' }],
+				additionalBadges: [
+					{ label: insertions, className: 'insertions' },
+					{ label: deletions, className: 'deletions' }
+				],
 				// The row leaves out the file's folder to stay compact, so its tooltip and screen readers name it.
 				ariaDescription: getChangedFileAriaDescription(change, label),
 				tooltip: label.path,
 				// Rows are styled as changed files wherever a picker lists them.
 				className: 'worktree-suggestion-changed-file show-file-icons',
-				item: { run: () => void this.reviewChanges(variant, suggestion, change) },
+				item: { run: () => void this.reviewChanges(variant, suggestion, change) }
 			};
 		});
 		const moreFiles = changes.length - listed.length;
@@ -416,7 +493,7 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 				// A file icon that is never drawn keeps the label in line with the file names.
 				iconClasses: ['file-icon'],
 				className: 'worktree-suggestion-more-files show-file-icons',
-				item: { run: () => void this.reviewChanges(variant, suggestion) },
+				item: { run: () => void this.reviewChanges(variant, suggestion) }
 			});
 		}
 		return items;
@@ -436,8 +513,11 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 	}
 
 	canShowSpotlight(): boolean {
-		return this._preview.get() !== undefined
-			|| this._configurationService.getValue<boolean>(ONBOARDING_ENABLED_CONFIG) !== false && !this._onboardingService.hasBeenShown(WORKTREE_SUGGESTION_TOUR_ID);
+		return (
+			this._preview.get() !== undefined ||
+			(this._configurationService.getValue<boolean>(ONBOARDING_ENABLED_CONFIG) !== false &&
+				!this._onboardingService.hasBeenShown(WORKTREE_SUGGESTION_TOUR_ID))
+		);
 	}
 
 	async showSendSpotlight(suggestion: IWorktreeSuggestion, options: { readonly reveal: () => void }): Promise<WorktreeSpotlightChoice | undefined> {
@@ -452,17 +532,21 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		let sendInWorktree = false;
 		let shown = false;
 		try {
-			store.add(onboardingScenarioRegistry.register(createWorktreeSuggestionTour({
-				changes: getUncommittedChangesMessage(suggestion),
-				sendInWorktreeLabel: getSendInWorktreeLabel(),
-				sendLabel: getSendLabel(),
-				reveal: options.reveal,
-				sendInWorktree: () => sendInWorktree = true,
-				onDidShow: () => {
-					shown = true;
-					this.markShown(WorktreeSuggestionVariant.SpotlightOnSend, suggestion);
-				},
-			})));
+			store.add(
+				onboardingScenarioRegistry.register(
+					createWorktreeSuggestionTour({
+						changes: getUncommittedChangesMessage(suggestion),
+						sendInWorktreeLabel: getSendInWorktreeLabel(),
+						sendLabel: getSendLabel(),
+						reveal: options.reveal,
+						sendInWorktree: () => (sendInWorktree = true),
+						onDidShow: () => {
+							shown = true;
+							this.markShown(WorktreeSuggestionVariant.SpotlightOnSend, suggestion);
+						}
+					})
+				)
+			);
 			shownBefore = this._onboardingService.hasBeenShown(WORKTREE_SUGGESTION_TOUR_ID);
 			const outcome = await this._onboardingService.runScenario(WORKTREE_SUGGESTION_TOUR_ID);
 			if (!shown) {
@@ -515,7 +599,7 @@ export class WorktreeSuggestionService extends Disposable implements IWorktreeSu
 		this._telemetryService.publicLog2<WorktreeSuggestionEvent, WorktreeSuggestionClassification>('agents/worktreeSuggestion', {
 			variant,
 			action,
-			uncommittedChanges: suggestion.uncommittedChanges,
+			uncommittedChanges: suggestion.uncommittedChanges
 		});
 	}
 

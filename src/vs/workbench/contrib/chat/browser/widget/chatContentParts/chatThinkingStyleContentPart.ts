@@ -25,7 +25,6 @@ import { animateChatProgress } from '../chatProgressAnimation.js';
  * reflects working/settled state.
  */
 export abstract class ChatThinkingStyleContentPart extends ChatCollapsibleContentPart {
-
 	private _thinkingActive = false;
 	private _shimmerSpan: HTMLElement | undefined;
 	private readonly _shimmerTitleAnimation = this._register(new MutableDisposable());
@@ -40,12 +39,14 @@ export abstract class ChatThinkingStyleContentPart extends ChatCollapsibleConten
 		const node = super.init();
 		node.classList.add('chat-thinking-box');
 		node.classList.toggle('chat-thinking-active', this._thinkingActive);
-		this._register(autorun(reader => {
-			const expanded = this.expanded.read(reader);
-			if (this._collapseButton) {
-				this._collapseButton.icon = this.getThinkingIcon(this._thinkingActive, expanded);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const expanded = this.expanded.read(reader);
+				if (this._collapseButton) {
+					this._collapseButton.icon = this.getThinkingIcon(this._thinkingActive, expanded);
+				}
+			})
+		);
 		return node;
 	}
 

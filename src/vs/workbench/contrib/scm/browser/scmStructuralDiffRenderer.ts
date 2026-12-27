@@ -14,7 +14,15 @@ import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { SymbolKinds } from '../../../../editor/common/languages.js';
-import { SCMStructuralDiffElement, SCMStructuralDiffNode, getSCMStructuralDiffAriaLabel, getSCMStructuralDiffChange, getSCMStructuralDiffChangeAnnotation, getSCMStructuralDiffLabel, getSCMStructuralDiffTarget } from '../common/scmStructuralDiff.js';
+import {
+	SCMStructuralDiffElement,
+	SCMStructuralDiffNode,
+	getSCMStructuralDiffAriaLabel,
+	getSCMStructuralDiffChange,
+	getSCMStructuralDiffChangeAnnotation,
+	getSCMStructuralDiffLabel,
+	getSCMStructuralDiffTarget
+} from '../common/scmStructuralDiff.js';
 import { isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
 import { ScrollType } from '../../../../editor/common/editorCommon.js';
 import { IEditorOptions, TextEditorSelectionSource } from '../../../../platform/editor/common/editor.js';
@@ -39,7 +47,7 @@ export class SCMStructuralDiffRenderer implements ICompressibleTreeRenderer<SCMS
 	readonly templateId = SCMStructuralDiffRenderer.TEMPLATE_ID;
 	private readonly hoverGroupId = generateUuid();
 
-	constructor(@IHoverService private readonly hoverService: IHoverService) { }
+	constructor(@IHoverService private readonly hoverService: IHoverService) {}
 
 	renderTemplate(container: HTMLElement): StructuralDiffTemplate {
 		const disposables = new DisposableStore();
@@ -58,7 +66,7 @@ export class SCMStructuralDiffRenderer implements ICompressibleTreeRenderer<SCMS
 
 	renderElement(node: ITreeNode<SCMStructuralDiffElement<object>, FuzzyScore | void>, _index: number, template: StructuralDiffTemplate): void {
 		const element = node.element;
-		const item = element.type === 'structuralDiff' ? element.node.modifiedItem ?? element.node.originalItem : undefined;
+		const item = element.type === 'structuralDiff' ? (element.node.modifiedItem ?? element.node.originalItem) : undefined;
 		const change = getSCMStructuralDiffChange(element);
 		const annotation = getSCMStructuralDiffChangeAnnotation(element);
 		template.elementDisposables.clear();
@@ -68,7 +76,7 @@ export class SCMStructuralDiffRenderer implements ICompressibleTreeRenderer<SCMS
 		template.label.setLabel(getSCMStructuralDiffLabel(element), item?.detail, {
 			title: getSCMStructuralDiffAriaLabel(element),
 			matches: createMatches(node.filterData as FuzzyScore | undefined),
-			labelEscapeNewLines: true,
+			labelEscapeNewLines: true
 		});
 		template.annotation.textContent = annotation?.label ?? '';
 		template.annotation.style.display = annotation ? '' : 'none';
@@ -76,18 +84,25 @@ export class SCMStructuralDiffRenderer implements ICompressibleTreeRenderer<SCMS
 		template.status.textContent = '';
 		template.metadata.style.display = change ? '' : 'none';
 		if (change) {
-			template.status.textContent = change.type === 'added'
-				? localize('structuralDiff.addedMarker', "A")
-				: change.type === 'deleted'
-					? localize('structuralDiff.deletedMarker', "D")
-					: change.type === 'renamed'
-						? localize('structuralDiff.renamedMarker', "R")
-						: localize('structuralDiff.modifiedMarker', "M");
+			template.status.textContent =
+				change.type === 'added'
+					? localize('structuralDiff.addedMarker', 'A')
+					: change.type === 'deleted'
+						? localize('structuralDiff.deletedMarker', 'D')
+						: change.type === 'renamed'
+							? localize('structuralDiff.renamedMarker', 'R')
+							: localize('structuralDiff.modifiedMarker', 'M');
 			template.status.classList.add(change.type);
-			template.elementDisposables.add(this.hoverService.setupDelayedHoverAtMouse(template.metadata, {
-				content: annotation?.description ?? change.label,
-				style: HoverStyle.Mouse,
-			}, { groupId: this.hoverGroupId }));
+			template.elementDisposables.add(
+				this.hoverService.setupDelayedHoverAtMouse(
+					template.metadata,
+					{
+						content: annotation?.description ?? change.label,
+						style: HoverStyle.Mouse
+					},
+					{ groupId: this.hoverGroupId }
+				)
+			);
 		}
 	}
 
@@ -104,22 +119,45 @@ export class SCMStructuralDiffRenderer implements ICompressibleTreeRenderer<SCMS
 	}
 }
 
-export function openSCMStructuralDiff(element: SCMStructuralDiffNode, options: IEditorOptions, editorService: IEditorService, isCurrent: () => boolean, sideBySide = false): Promise<void> {
-	return openStructuralDiff(element, {
-		original: { resource: element.resource.multiDiffEditorOriginalUri! },
-		modified: { resource: element.resource.multiDiffEditorModifiedUri! },
-	}, options, editorService, isCurrent, sideBySide);
+export function openSCMStructuralDiff(
+	element: SCMStructuralDiffNode,
+	options: IEditorOptions,
+	editorService: IEditorService,
+	isCurrent: () => boolean,
+	sideBySide = false
+): Promise<void> {
+	return openStructuralDiff(
+		element,
+		{
+			original: { resource: element.resource.multiDiffEditorOriginalUri! },
+			modified: { resource: element.resource.multiDiffEditorModifiedUri! }
+		},
+		options,
+		editorService,
+		isCurrent,
+		sideBySide
+	);
 }
 
 /** Opens the diff of the file of a structural change in a text diff editor, and places the cursor at its first text change. */
-export async function openStructuralDiff(element: SCMStructuralDiffNode<object>, diff: Omit<IResourceDiffEditorInput, 'options'>, options: IEditorOptions, editorService: IEditorService, isCurrent: () => boolean, sideBySide = false): Promise<void> {
+export async function openStructuralDiff(
+	element: SCMStructuralDiffNode<object>,
+	diff: Omit<IResourceDiffEditorInput, 'options'>,
+	options: IEditorOptions,
+	editorService: IEditorService,
+	isCurrent: () => boolean,
+	sideBySide = false
+): Promise<void> {
 	if (!isCurrent()) {
 		return;
 	}
-	const pane = await editorService.openEditor({
-		...diff,
-		options: { ...options, override: DEFAULT_EDITOR_ASSOCIATION.id },
-	}, sideBySide ? SIDE_GROUP : undefined);
+	const pane = await editorService.openEditor(
+		{
+			...diff,
+			options: { ...options, override: DEFAULT_EDITOR_ASSOCIATION.id }
+		},
+		sideBySide ? SIDE_GROUP : undefined
+	);
 	const control = pane?.getControl();
 	if (!isDiffEditor(control) || !isCurrent()) {
 		return;

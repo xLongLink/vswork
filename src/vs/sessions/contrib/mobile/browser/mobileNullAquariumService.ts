@@ -15,18 +15,17 @@ import { IAquariumService, IMountedToggleHandle } from '../../../../workbench/co
  * why a null implementation exists rather than the service being absent.
  */
 export class MobileNullAquariumService extends Disposable implements IAquariumService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly actionVisible: IObservable<boolean> = constObservable(false);
 
 	mountToggle(_parent: HTMLElement): IMountedToggleHandle {
-		return { setHostVisible: () => { }, dispose: () => { } };
+		return { setHostVisible: () => {}, dispose: () => {} };
 	}
 
 	toggleActionVisibility(): boolean {
 		return false;
 	}
 
-	simulateStreak(_count: number, _alive: boolean): void { }
+	simulateStreak(_count: number, _alive: boolean): void {}
 }

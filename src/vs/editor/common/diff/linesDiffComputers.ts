@@ -12,5 +12,5 @@ export const linesDiffComputers = {
 	getLegacy: () => new LegacyLinesDiffComputer(),
 	getDefault: () => new DefaultLinesDiffComputer(),
 	getAdvancedExternal: () => getExternalLinesDiffComputer(false),
-	getAdvancedWasm: () => getExternalLinesDiffComputer(true),
+	getAdvancedWasm: () => getExternalLinesDiffComputer(true)
 } satisfies Record<string, () => ILinesDiffComputer | Promise<ILinesDiffComputer>>;

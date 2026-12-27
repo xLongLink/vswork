@@ -11,8 +11,7 @@ export const enum ActivityBarPosition {
 }
 
 export class ActivityBar {
-
-	constructor(private code: Code) { }
+	constructor(private code: Code) {}
 
 	async waitForActivityBar(position: ActivityBarPosition): Promise<void> {
 		let positionClass: string;

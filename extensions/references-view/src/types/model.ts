@@ -8,22 +8,20 @@ import { SymbolItemDragAndDrop, SymbolItemEditorHighlights, SymbolItemNavigation
 import { asResourceUrl, del, getThemeIcon, tail } from '../utils';
 
 export class TypesTreeInput implements SymbolTreeInput<TypeItem> {
-
 	readonly title: string;
 	readonly contextValue: string = 'typeHierarchy';
 
 	constructor(
 		readonly location: vscode.Location,
-		readonly direction: TypeHierarchyDirection,
+		readonly direction: TypeHierarchyDirection
 	) {
-		this.title = direction === TypeHierarchyDirection.Supertypes
-			? vscode.l10n.t('Supertypes Of')
-			: vscode.l10n.t('Subtypes Of');
+		this.title = direction === TypeHierarchyDirection.Supertypes ? vscode.l10n.t('Supertypes Of') : vscode.l10n.t('Subtypes Of');
 	}
 
 	async resolve() {
-
-		const items = await Promise.resolve(vscode.commands.executeCommand<vscode.TypeHierarchyItem[]>('vscode.prepareTypeHierarchy', this.location.uri, this.location.range.start));
+		const items = await Promise.resolve(
+			vscode.commands.executeCommand<vscode.TypeHierarchyItem[]>('vscode.prepareTypeHierarchy', this.location.uri, this.location.range.start)
+		);
 		const model = new TypesModel(this.direction, items ?? []);
 		const provider = new TypeItemDataProvider(model);
 
@@ -33,7 +31,9 @@ export class TypesTreeInput implements SymbolTreeInput<TypeItem> {
 
 		return {
 			provider,
-			get message() { return model.roots.length === 0 ? vscode.l10n.t('No results.') : undefined; },
+			get message() {
+				return model.roots.length === 0 ? vscode.l10n.t('No results.') : undefined;
+			},
 			navigation: model,
 			highlights: model,
 			dnd: model,
@@ -48,22 +48,19 @@ export class TypesTreeInput implements SymbolTreeInput<TypeItem> {
 	}
 }
 
-
 export const enum TypeHierarchyDirection {
 	Subtypes = 'subtypes',
 	Supertypes = 'supertypes'
 }
 
-
 export class TypeItem {
-
 	children?: TypeItem[];
 
 	constructor(
 		readonly model: TypesModel,
 		readonly item: vscode.TypeHierarchyItem,
-		readonly parent: TypeItem | undefined,
-	) { }
+		readonly parent: TypeItem | undefined
+	) {}
 
 	remove(): void {
 		this.model.remove(this);
@@ -71,13 +68,15 @@ export class TypeItem {
 }
 
 class TypesModel implements SymbolItemNavigation<TypeItem>, SymbolItemEditorHighlights<TypeItem>, SymbolItemDragAndDrop<TypeItem> {
-
 	readonly roots: TypeItem[] = [];
 
 	private readonly _onDidChange = new vscode.EventEmitter<TypesModel>();
 	readonly onDidChange = this._onDidChange.event;
 
-	constructor(readonly direction: TypeHierarchyDirection, items: vscode.TypeHierarchyItem[]) {
+	constructor(
+		readonly direction: TypeHierarchyDirection,
+		items: vscode.TypeHierarchyItem[]
+	) {
 		this.roots = items.map(item => new TypeItem(this, item, undefined));
 	}
 
@@ -130,7 +129,7 @@ class TypesModel implements SymbolItemNavigation<TypeItem>, SymbolItemEditorHigh
 		if (array?.length) {
 			const idx = array.indexOf(item);
 			const delta = fwd ? 1 : -1;
-			return array[idx + delta + array.length % array.length];
+			return array[idx + delta + (array.length % array.length)];
 		}
 	}
 
@@ -151,7 +150,6 @@ class TypesModel implements SymbolItemNavigation<TypeItem>, SymbolItemEditorHigh
 }
 
 class TypeItemDataProvider implements vscode.TreeDataProvider<TypeItem> {
-
 	private readonly _emitter = new vscode.EventEmitter<TypeItem | undefined>();
 	readonly onDidChangeTreeData = this._emitter.event;
 
@@ -167,7 +165,6 @@ class TypeItemDataProvider implements vscode.TreeDataProvider<TypeItem> {
 	}
 
 	getTreeItem(element: TypeItem): vscode.TreeItem {
-
 		const item = new vscode.TreeItem(element.item.name);
 		item.description = element.item.detail;
 		item.contextValue = 'type-item';
@@ -185,9 +182,7 @@ class TypeItemDataProvider implements vscode.TreeDataProvider<TypeItem> {
 	}
 
 	getChildren(element?: TypeItem | undefined) {
-		return element
-			? this._model.getTypeChildren(element)
-			: this._model.roots;
+		return element ? this._model.getTypeChildren(element) : this._model.roots;
 	}
 
 	getParent(element: TypeItem) {

@@ -13,7 +13,7 @@ export const IAiSettingsSearchService = createDecorator<IAiSettingsSearchService
 export enum AiSettingsSearchResultKind {
 	EMBEDDED = 1,
 	LLM_RANKED = 2,
-	CANCELED = 3,
+	CANCELED = 3
 }
 
 export interface AiSettingsSearchResult {

@@ -27,7 +27,7 @@ export function resolveWorkbenchCommonProperties(
 	productService: IProductService,
 	environmentService: IWorkbenchEnvironmentService,
 	isInternalTelemetry: boolean,
-	resolveAdditionalProperties?: () => { [key: string]: unknown },
+	resolveAdditionalProperties?: () => { [key: string]: unknown }
 ): ICommonProperties {
 	const { commit, version, embedderIdentifier: productIdentifier, removeTelemetryMachineId: removeMachineId } = productService ?? {};
 	const result: ICommonProperties = Object.create(null);
@@ -44,7 +44,6 @@ export function resolveWorkbenchCommonProperties(
 	} else {
 		machineId = `Redacted-${productIdentifier ?? 'web'}`;
 	}
-
 
 	/**
 	 * Note: In the web, session date information is fetched from browser storage, so these dates are tied to a specific
@@ -113,4 +112,3 @@ export function resolveWorkbenchCommonProperties(
 
 	return result;
 }
-

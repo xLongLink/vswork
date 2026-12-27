@@ -31,7 +31,11 @@ import { IQuickInputService, IQuickPickSeparator } from '../../../../platform/qu
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchQuickAccessConfiguration } from '../../../browser/quickaccess.js';
-import { CommandInformationResult, IAiRelatedInformationService, RelatedInformationType } from '../../../services/aiRelatedInformation/common/aiRelatedInformation.js';
+import {
+	CommandInformationResult,
+	IAiRelatedInformationService,
+	RelatedInformationType
+} from '../../../services/aiRelatedInformation/common/aiRelatedInformation.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
@@ -43,7 +47,6 @@ import { IChatAgentService } from '../../chat/common/participants/chatAgents.js'
 import { ChatAgentLocation } from '../../chat/common/constants.js';
 
 export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAccessProvider {
-
 	private static AI_RELATED_INFORMATION_MAX_PICKS = 5;
 	private static AI_RELATED_INFORMATION_DEBOUNCE = 200;
 
@@ -55,7 +58,9 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 
 	private useAiRelatedInfo = false;
 
-	protected get activeTextEditorControl(): IEditor | undefined { return this.editorService.activeTextEditorControl; }
+	protected get activeTextEditorControl(): IEditor | undefined {
+		return this.editorService.activeTextEditorControl;
+	}
 
 	get defaultFilterValue(): DefaultQuickAccessFilterValue | undefined {
 		if (this.configuration.preserveInput) {
@@ -78,18 +83,25 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 		@IPreferencesService private readonly preferencesService: IPreferencesService,
 		@IProductService private readonly productService: IProductService,
 		@IAiRelatedInformationService private readonly aiRelatedInformationService: IAiRelatedInformationService,
-		@IChatAgentService private readonly chatAgentService: IChatAgentService,
+		@IChatAgentService private readonly chatAgentService: IChatAgentService
 	) {
-		super({
-			showAlias: !Language.isDefaultVariant(),
-			noResultsPick: () => ({
-				label: localize('noCommandResults', "No matching commands"),
-				commandId: ''
-			}),
-		}, instantiationService, keybindingService, commandService, telemetryService, dialogService);
+		super(
+			{
+				showAlias: !Language.isDefaultVariant(),
+				noResultsPick: () => ({
+					label: localize('noCommandResults', 'No matching commands'),
+					commandId: ''
+				})
+			},
+			instantiationService,
+			keybindingService,
+			commandService,
+			telemetryService,
+			dialogService
+		);
 
 		this.extensionRegistrationRace = raceTimeout(extensionService.whenInstalledExtensionsRegistered(), 800);
-		this._register(configurationService.onDidChangeConfiguration((e) => this.updateOptions(e)));
+		this._register(configurationService.onDidChangeConfiguration(e => this.updateOptions(e)));
 		this.updateOptions();
 	}
 
@@ -109,15 +121,15 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 		}
 
 		const config = this.configuration;
-		const suggestedCommandIds = config.experimental.suggestCommands && this.productService.commandPaletteSuggestedCommandIds?.length
-			? new Set(this.productService.commandPaletteSuggestedCommandIds)
-			: undefined;
+		const suggestedCommandIds =
+			config.experimental.suggestCommands && this.productService.commandPaletteSuggestedCommandIds?.length
+				? new Set(this.productService.commandPaletteSuggestedCommandIds)
+				: undefined;
 		this.options.suggestedCommandIds = suggestedCommandIds;
 		this.useAiRelatedInfo = config.experimental.enableNaturalLanguageSearch;
 	}
 
 	protected async getCommandPicks(token: CancellationToken): Promise<Array<ICommandQuickPick>> {
-
 		// wait for extensions registration or 800ms once
 		await this.extensionRegistrationRace;
 
@@ -125,36 +137,35 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 			return [];
 		}
 
-		return [
-			...this.getCodeEditorCommandPicks(),
-			...this.getGlobalCommandPicks()
-		].map(picks => ({
+		return [...this.getCodeEditorCommandPicks(), ...this.getGlobalCommandPicks()].map(picks => ({
 			...picks,
-			buttons: [{
-				iconClass: ThemeIcon.asClassName(Codicon.gear),
-				tooltip: localize('configure keybinding', "Configure Keybinding"),
-			}],
+			buttons: [
+				{
+					iconClass: ThemeIcon.asClassName(Codicon.gear),
+					tooltip: localize('configure keybinding', 'Configure Keybinding')
+				}
+			],
 			trigger: (): TriggerAction => {
 				this.preferencesService.openGlobalKeybindingSettings(false, { query: createKeybindingCommandQuery(picks.commandId, picks.commandWhen) });
 				return TriggerAction.CLOSE_PICKER;
-			},
+			}
 		}));
 	}
 
 	protected hasAdditionalCommandPicks(filter: string, token: CancellationToken): boolean {
-		if (
-			!this.useAiRelatedInfo
-			|| token.isCancellationRequested
-			|| filter === ''
-			|| !this.aiRelatedInformationService.isEnabled()
-		) {
+		if (!this.useAiRelatedInfo || token.isCancellationRequested || filter === '' || !this.aiRelatedInformationService.isEnabled()) {
 			return false;
 		}
 
 		return true;
 	}
 
-	protected async getAdditionalCommandPicks(allPicks: ICommandQuickPick[], picksSoFar: ICommandQuickPick[], filter: string, token: CancellationToken): Promise<Array<ICommandQuickPick | IQuickPickSeparator>> {
+	protected async getAdditionalCommandPicks(
+		allPicks: ICommandQuickPick[],
+		picksSoFar: ICommandQuickPick[],
+		filter: string,
+		token: CancellationToken
+	): Promise<Array<ICommandQuickPick | IQuickPickSeparator>> {
 		if (!this.hasAdditionalCommandPicks(filter, token)) {
 			return [];
 		}
@@ -179,17 +190,19 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 				}
 
 				additionalPicks.push({
-					label: localize('commandsQuickAccess.askInChat', "Ask in Chat: {0}", filter),
+					label: localize('commandsQuickAccess.askInChat', 'Ask in Chat: {0}', filter),
 					commandId: this.configuration.experimental.askChatLocation === 'quickChat' ? ASK_QUICK_QUESTION_ACTION_ID : CHAT_OPEN_ACTION_ID,
 					args: [filter],
-					buttons: [{
-						iconClass: ThemeIcon.asClassName(Codicon.gear),
-						tooltip: localize('commandsQuickAccess.configureAskInChatSetting', "Configure visibility"),
-					}],
+					buttons: [
+						{
+							iconClass: ThemeIcon.asClassName(Codicon.gear),
+							tooltip: localize('commandsQuickAccess.configureAskInChatSetting', 'Configure visibility')
+						}
+					],
 					trigger: () => {
 						void this.preferencesService.openSettings({ jsonEditor: false, query: 'workbench.commandPalette.showAskInChat' });
 						return TriggerAction.CLOSE_PICKER;
-					},
+					}
 				});
 			}
 		}
@@ -198,11 +211,11 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 	}
 
 	private async getRelatedInformationPicks(allPicks: ICommandQuickPick[], picksSoFar: ICommandQuickPick[], filter: string, token: CancellationToken) {
-		const relatedInformation = await this.aiRelatedInformationService.getRelatedInformation(
+		const relatedInformation = (await this.aiRelatedInformationService.getRelatedInformation(
 			filter,
 			[RelatedInformationType.CommandInformation],
 			token
-		) as CommandInformationResult[];
+		)) as CommandInformationResult[];
 
 		// Sort by weight descending to get the most relevant results first
 		relatedInformation.sort((a, b) => b.weight - a.weight);
@@ -225,39 +238,38 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 
 	private getGlobalCommandPicks(): ICommandQuickPick[] {
 		const globalCommandPicks: ICommandQuickPick[] = [];
-		const scopedContextKeyService = this.editorService.activeEditorPane?.scopedContextKeyService || this.editorGroupService.activeGroup.scopedContextKeyService;
+		const scopedContextKeyService =
+			this.editorService.activeEditorPane?.scopedContextKeyService || this.editorGroupService.activeGroup.scopedContextKeyService;
 
 		// The commands only, creating menu actions for thousands of them on every query is expensive
 		for (const { command } of getEnabledMenuItems(MenuId.CommandPalette, scopedContextKeyService)) {
-
 			// Label
 			let label = (typeof command.title === 'string' ? command.title : command.title.value) || command.id;
 
 			// Category
 			const category = typeof command.category === 'string' ? command.category : command.category?.value;
 			if (category) {
-				label = localize('commandWithCategory', "{0}: {1}", category, label);
+				label = localize('commandWithCategory', '{0}: {1}', category, label);
 			}
 
 			// Alias
 			const aliasLabel = typeof command.title !== 'string' ? command.title.original : undefined;
-			const aliasCategory = (category && command.category && typeof command.category !== 'string') ? command.category.original : undefined;
-			const commandAlias = (aliasLabel && category) ?
-				aliasCategory ? `${aliasCategory}: ${aliasLabel}` : `${category}: ${aliasLabel}` :
-				aliasLabel;
+			const aliasCategory = category && command.category && typeof command.category !== 'string' ? command.category.original : undefined;
+			const commandAlias = aliasLabel && category ? (aliasCategory ? `${aliasCategory}: ${aliasLabel}` : `${category}: ${aliasLabel}`) : aliasLabel;
 
 			const metadataDescription = command.metadata?.description;
-			const commandDescription = metadataDescription === undefined || isLocalizedString(metadataDescription)
-				? metadataDescription
-				// TODO: this type will eventually not be a string and when that happens, this should simplified.
-				: { value: metadataDescription, original: metadataDescription };
+			const commandDescription =
+				metadataDescription === undefined || isLocalizedString(metadataDescription)
+					? metadataDescription
+					: // TODO: this type will eventually not be a string and when that happens, this should simplified.
+						{ value: metadataDescription, original: metadataDescription };
 			globalCommandPicks.push({
 				commandId: command.id,
 				commandWhen: command.precondition?.serialize(),
 				commandAlias,
 				label: stripIcons(label),
 				commandDescription,
-				commandCategory: category,
+				commandCategory: category
 			});
 		}
 
@@ -268,7 +280,6 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 //#region Actions
 
 export class ShowAllCommandsAction extends Action2 {
-
 	static readonly ID = 'workbench.action.showCommands';
 
 	constructor() {
@@ -278,7 +289,7 @@ export class ShowAllCommandsAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				when: undefined,
-				primary: !isFirefox ? (KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyP) : undefined,
+				primary: !isFirefox ? KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyP : undefined,
 				secondary: [KeyCode.F1]
 			},
 			f1: true
@@ -291,7 +302,6 @@ export class ShowAllCommandsAction extends Action2 {
 }
 
 export class ClearCommandHistoryAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.clearCommandHistory',
@@ -307,13 +317,12 @@ export class ClearCommandHistoryAction extends Action2 {
 
 		const commandHistoryLength = CommandsHistory.getConfiguredCommandHistoryLength(configurationService);
 		if (commandHistoryLength > 0) {
-
 			// Ask for confirmation
 			const { confirmed } = await dialogService.confirm({
 				type: 'warning',
-				message: localize('confirmClearMessage', "Do you want to clear the history of recently used commands?"),
-				detail: localize('confirmClearDetail', "This action is irreversible!"),
-				primaryButton: localize({ key: 'clearButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Clear")
+				message: localize('confirmClearMessage', 'Do you want to clear the history of recently used commands?'),
+				detail: localize('confirmClearDetail', 'This action is irreversible!'),
+				primaryButton: localize({ key: 'clearButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Clear')
 			});
 
 			if (!confirmed) {

@@ -27,20 +27,22 @@ export class CursorWorkspaceMcpDiscoveryAdapter extends FilesystemMcpDiscovery i
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IMcpRegistry mcpRegistry: IMcpRegistry,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
+		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService
 	) {
 		super(configurationService, fileService, mcpRegistry);
 	}
 
 	start(): void {
-		this._register(this._workspaceContextService.onDidChangeWorkspaceFolders(e => {
-			for (const removed of e.removed) {
-				this._collections.deleteAndDispose(removed.uri.toString());
-			}
-			for (const added of e.added) {
-				this.watchFolder(added);
-			}
-		}));
+		this._register(
+			this._workspaceContextService.onDidChangeWorkspaceFolders(e => {
+				for (const removed of e.removed) {
+					this._collections.deleteAndDispose(removed.uri.toString());
+				}
+				for (const added of e.added) {
+					this.watchFolder(added);
+				}
+			})
+		);
 
 		for (const folder of this._workspaceContextService.getWorkspace().folders) {
 			this.watchFolder(folder);
@@ -61,19 +63,17 @@ export class CursorWorkspaceMcpDiscoveryAdapter extends FilesystemMcpDiscovery i
 			configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
 			order: McpCollectionSortOrder.WorkspaceFolder + 1,
 			presentation: {
-				origin: configFile,
-			},
+				origin: configFile
+			}
 		};
 
-		this._collections.set(folder.uri.toString(), this.watchFile(
-			URI.joinPath(folder.uri, '.cursor', 'mcp.json'),
-			collection,
-			ExternalDiscoverySource.CursorWorkspace,
-			async contents => {
+		this._collections.set(
+			folder.uri.toString(),
+			this.watchFile(URI.joinPath(folder.uri, '.cursor', 'mcp.json'), collection, ExternalDiscoverySource.CursorWorkspace, async contents => {
 				const defs = await claudeConfigToServerDefinition(collection.id, contents, { defaultCwd: folder.uri });
-				defs?.forEach(d => d.roots = [folder.uri]);
+				defs?.forEach(d => (d.roots = [folder.uri]));
 				return defs;
-			}
-		));
+			})
+		);
 	}
 }

@@ -38,8 +38,8 @@ function submittedSelectedAnswer(value: string, feedback?: string): ChatInputAns
 		value: {
 			kind: ChatInputAnswerValueKind.Selected,
 			value,
-			...(feedback ? { freeformValues: [feedback] } : {}),
-		},
+			...(feedback ? { freeformValues: [feedback] } : {})
+		}
 	};
 }
 
@@ -57,8 +57,9 @@ export function readAgentPlanReview(request: ChatInputRequest): IAgentPlanReview
 		review,
 		toInputCompletion: result => {
 			const feedback = result.feedback?.trim();
-			const action = (result.actionId ? review.actions.find(action => action.id === result.actionId) : undefined)
-				?? (result.action ? review.actions.find(action => action.label === result.action) : undefined);
+			const action =
+				(result.actionId ? review.actions.find(action => action.id === result.actionId) : undefined) ??
+				(result.action ? review.actions.find(action => action.label === result.action) : undefined);
 			if (feedbackQuestionId) {
 				const answers: Record<string, ChatInputAnswer> = {};
 				if (feedback) {
@@ -74,8 +75,8 @@ export function readAgentPlanReview(request: ChatInputRequest): IAgentPlanReview
 				return {
 					response: ChatInputResponseKind.Accept,
 					answers: {
-						[review.answerQuestionId]: action ? submittedSelectedAnswer(action.id, feedback) : submittedTextAnswer(feedback),
-					},
+						[review.answerQuestionId]: action ? submittedSelectedAnswer(action.id, feedback) : submittedTextAnswer(feedback)
+					}
 				};
 			}
 			if (result.rejected || !action) {
@@ -83,14 +84,15 @@ export function readAgentPlanReview(request: ChatInputRequest): IAgentPlanReview
 			}
 			return {
 				response: ChatInputResponseKind.Accept,
-				answers: { [review.answerQuestionId]: submittedSelectedAnswer(action.id) },
+				answers: { [review.answerQuestionId]: submittedSelectedAnswer(action.id) }
 			};
 		},
 		fromInputCompletion: (response, answers) => {
 			const feedbackAnswer = feedbackQuestionId ? answers?.[feedbackQuestionId] : undefined;
-			const feedback = feedbackAnswer?.state === ChatInputAnswerState.Submitted && feedbackAnswer.value.kind === ChatInputAnswerValueKind.Text
-				? feedbackAnswer.value.value.trim()
-				: undefined;
+			const feedback =
+				feedbackAnswer?.state === ChatInputAnswerState.Submitted && feedbackAnswer.value.kind === ChatInputAnswerValueKind.Text
+					? feedbackAnswer.value.value.trim()
+					: undefined;
 			const feedbackResult = feedback ? { feedback, feedbackOverall: feedback } : {};
 			if (response === ChatInputResponseKind.Decline) {
 				return { rejected: !feedback, ...feedbackResult };
@@ -117,8 +119,8 @@ export function readAgentPlanReview(request: ChatInputRequest): IAgentPlanReview
 				action: action?.label ?? value.value,
 				actionId: action?.id ?? value.value,
 				...feedbackResult,
-				...(freeform ? { feedback: freeform, feedbackOverall: freeform } : {}),
+				...(freeform ? { feedback: freeform, feedbackOverall: freeform } : {})
 			};
-		},
+		}
 	};
 }

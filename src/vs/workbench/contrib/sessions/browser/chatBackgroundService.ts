@@ -19,7 +19,11 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { ColorScheme, isDark, isHighContrast } from '../../../../platform/theme/common/theme.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { SessionsChatBackgroundAvailableContext, SessionsChatBackgroundConfiguredContext, SessionsChatBackgroundImageConfiguredContext } from '../common/contextkeys.js';
+import {
+	SessionsChatBackgroundAvailableContext,
+	SessionsChatBackgroundConfiguredContext,
+	SessionsChatBackgroundImageConfiguredContext
+} from '../common/contextkeys.js';
 
 export const AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING = 'chat.agentSessions.preferredDarkBackgroundImage';
 export const AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_SETTING = 'chat.agentSessions.preferredLightBackgroundImage';
@@ -27,7 +31,7 @@ export const AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING 
 export const AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING = 'chat.agentSessions.preferredLightBackgroundImageLayout';
 export const AGENT_SESSIONS_CHAT_BACKGROUND_CODICONS_PRESET = 'codicons';
 export const chatBackgroundPresets = [AGENT_SESSIONS_CHAT_BACKGROUND_CODICONS_PRESET, 'koi-light', 'koi-dark'] as const;
-export type SessionsChatBackgroundPreset = typeof chatBackgroundPresets[number];
+export type SessionsChatBackgroundPreset = (typeof chatBackgroundPresets)[number];
 const RECENT_BACKGROUND_IMAGES_STORAGE_KEY = 'chat.agentSessions.recentBackgroundImages';
 const MAX_RECENT_BACKGROUND_IMAGES = 5;
 
@@ -35,11 +39,13 @@ const MAX_RECENT_BACKGROUND_IMAGES = 5;
 export const chatBackgroundImageExtensions: readonly string[] = ['avif', 'bmp', 'gif', 'ico', 'jpeg', 'jpg', 'png', 'svg', 'webp'];
 
 /** The configured background, whether or not the theme shows it. */
-export type ISessionsChatConfiguredBackground = { readonly kind: 'codicons' } | {
-	readonly kind: 'image';
-	readonly image: URI;
-	readonly preset?: Exclude<SessionsChatBackgroundPreset, 'codicons'>;
-};
+export type ISessionsChatConfiguredBackground =
+	| { readonly kind: 'codicons' }
+	| {
+			readonly kind: 'image';
+			readonly image: URI;
+			readonly preset?: Exclude<SessionsChatBackgroundPreset, 'codicons'>;
+	  };
 
 export interface ISessionsChatImageBackground {
 	readonly kind: 'image';
@@ -67,7 +73,7 @@ const backgroundImageStyles = {
 	'bottom-right': { backgroundRepeat: 'no-repeat', backgroundSize: 'auto', backgroundPosition: 'right bottom' },
 	'bottom-left': { backgroundRepeat: 'no-repeat', backgroundSize: 'auto', backgroundPosition: 'left bottom' },
 	left: { backgroundRepeat: 'no-repeat', backgroundSize: 'auto', backgroundPosition: 'left center' },
-	right: { backgroundRepeat: 'no-repeat', backgroundSize: 'auto', backgroundPosition: 'right center' },
+	right: { backgroundRepeat: 'no-repeat', backgroundSize: 'auto', backgroundPosition: 'right center' }
 } as const satisfies Record<string, Omit<ISessionsChatImageBackground, 'kind' | 'backgroundImage'>>;
 
 export type ChatBackgroundImageLayout = keyof typeof backgroundImageStyles;
@@ -89,9 +95,17 @@ type ChatBackgroundChangedEvent = {
 };
 
 type ChatBackgroundChangedClassification = {
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What made the change: agent for the Set Chat Background tool, backgroundPicker or layoutPicker for the Agents window quick picks, or settings for anything else, such as the Settings editor, settings.json, or Settings Sync.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What made the change: agent for the Set Chat Background tool, backgroundPicker or layoutPicker for the Agents window quick picks, or settings for anything else, such as the Settings editor, settings.json, or Settings Sync.';
+	};
 	change: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the background changed, or only the layout of its image.' };
-	background: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The background after the change: userImage for an image file from the user or an agent, builtin for a built-in background, or none when the background was removed.' };
+	background: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The background after the change: userImage for an image file from the user or an agent, builtin for a built-in background, or none when the background was removed.';
+	};
 	layout: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The image layout after the change, when the background is an image.' };
 	colorScheme: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the background of dark or light themes changed.' };
 	owner: 'benibenj';
@@ -123,7 +137,12 @@ export interface ISessionsChatBackgroundService {
 	setBackground(background: URI | SessionsChatBackgroundPreset, source: ChatBackgroundChangeSource, colorScheme?: ColorScheme): Promise<void>;
 	clearBackground(source: ChatBackgroundChangeSource, colorScheme?: ColorScheme): Promise<void>;
 	/** Shows the layout, and saves it unless `persist` is false, which previews it without reporting a change. */
-	setBackgroundImageLayout(layout: ChatBackgroundImageLayout, source: ChatBackgroundChangeSource, persist?: boolean, colorScheme?: ColorScheme): Promise<void>;
+	setBackgroundImageLayout(
+		layout: ChatBackgroundImageLayout,
+		source: ChatBackgroundChangeSource,
+		persist?: boolean,
+		colorScheme?: ColorScheme
+	): Promise<void>;
 }
 
 export class SessionsChatBackgroundService extends Disposable implements ISessionsChatBackgroundService {
@@ -144,7 +163,7 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 		@IThemeService private readonly themeService: IThemeService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -162,32 +181,38 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 			backgroundImageConfiguredContext.set(background?.kind === 'image');
 		};
 		updateContextKeys();
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			const backgroundImageChanged = event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING)
-				|| event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_SETTING);
-			const backgroundImageLayoutChanged = event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING)
-				|| event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING);
-			let backgroundChanged = backgroundImageChanged;
-			if (backgroundImageChanged) {
-				updateContextKeys();
-			}
-			if (backgroundImageLayoutChanged) {
-				const layout = this.readConfiguredBackgroundImageLayout();
-				if (layout !== this.backgroundImageLayout) {
-					this.backgroundImageLayout = layout;
-					backgroundChanged = true;
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				const backgroundImageChanged =
+					event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING) ||
+					event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_SETTING);
+				const backgroundImageLayoutChanged =
+					event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING) ||
+					event.affectsConfiguration(AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_LAYOUT_SETTING);
+				let backgroundChanged = backgroundImageChanged;
+				if (backgroundImageChanged) {
+					updateContextKeys();
 				}
-			}
-			if (backgroundChanged) {
+				if (backgroundImageLayoutChanged) {
+					const layout = this.readConfiguredBackgroundImageLayout();
+					if (layout !== this.backgroundImageLayout) {
+						this.backgroundImageLayout = layout;
+						backgroundChanged = true;
+					}
+				}
+				if (backgroundChanged) {
+					this._onDidChangeBackground.fire();
+				}
+				this.reportChanges(event);
+			})
+		);
+		this._register(
+			this.themeService.onDidColorThemeChange(() => {
+				this.backgroundImageLayout = this.readConfiguredBackgroundImageLayout();
+				updateContextKeys();
 				this._onDidChangeBackground.fire();
-			}
-			this.reportChanges(event);
-		}));
-		this._register(this.themeService.onDidColorThemeChange(() => {
-			this.backgroundImageLayout = this.readConfiguredBackgroundImageLayout();
-			updateContextKeys();
-			this._onDidChangeBackground.fire();
-		}));
+			})
+		);
 	}
 
 	getBackground(): ISessionsChatBackground | undefined {
@@ -198,14 +223,20 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 		if (configuredBackground?.kind === 'codicons') {
 			return configuredBackground;
 		}
-		return configuredBackground ? {
-			kind: 'image',
-			backgroundImage: css.asCSSUrl(configuredBackground.image),
-			...(configuredBackground.preset ? {
-				backgroundImageReducedMotion: css.asCSSUrl(FileAccess.asFileUri(`vs/sessions/services/chatBackground/browser/media/${configuredBackground.preset}-static.webp`)),
-			} : {}),
-			...backgroundImageStyles[this.getBackgroundImageLayout()],
-		} : undefined;
+		return configuredBackground
+			? {
+					kind: 'image',
+					backgroundImage: css.asCSSUrl(configuredBackground.image),
+					...(configuredBackground.preset
+						? {
+								backgroundImageReducedMotion: css.asCSSUrl(
+									FileAccess.asFileUri(`vs/sessions/services/chatBackground/browser/media/${configuredBackground.preset}-static.webp`)
+								)
+							}
+						: {}),
+					...backgroundImageStyles[this.getBackgroundImageLayout()]
+				}
+			: undefined;
 	}
 
 	getConfiguredBackgroundImage(): URI | undefined {
@@ -233,7 +264,11 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 		return images;
 	}
 
-	async setBackground(background: URI | SessionsChatBackgroundPreset, source: ChatBackgroundChangeSource, colorScheme = this.themeService.getColorTheme().type): Promise<void> {
+	async setBackground(
+		background: URI | SessionsChatBackgroundPreset,
+		source: ChatBackgroundChangeSource,
+		colorScheme = this.themeService.getColorTheme().type
+	): Promise<void> {
 		await this.updateSetting(this.getBackgroundImageSetting(colorScheme), URI.isUri(background) ? background.fsPath : background, source);
 		if (URI.isUri(background)) {
 			this.storeRecentBackgroundImage(background);
@@ -250,7 +285,12 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 			: this.readConfiguredBackgroundImageLayout(colorScheme);
 	}
 
-	async setBackgroundImageLayout(layout: ChatBackgroundImageLayout, source: ChatBackgroundChangeSource, persist = true, colorScheme = this.themeService.getColorTheme().type): Promise<void> {
+	async setBackgroundImageLayout(
+		layout: ChatBackgroundImageLayout,
+		source: ChatBackgroundChangeSource,
+		persist = true,
+		colorScheme = this.themeService.getColorTheme().type
+	): Promise<void> {
 		const setting = this.getBackgroundImageLayoutSetting(colorScheme);
 		if (isDark(colorScheme) === isDark(this.themeService.getColorTheme().type) && layout !== this.backgroundImageLayout) {
 			this.backgroundImageLayout = layout;
@@ -304,9 +344,9 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 			this.telemetryService.publicLog2<ChatBackgroundChangedEvent, ChatBackgroundChangedClassification>('vscodeAgents.chatBackground/changed', {
 				source: this.pendingChangeSources.get(backgroundChanged ? backgroundSetting : layoutSetting) ?? 'settings',
 				change: backgroundChanged ? 'background' : 'layout',
-				background: background?.kind === 'image' ? background.preset ? 'builtin' : 'userImage' : background?.kind === 'codicons' ? 'builtin' : 'none',
+				background: background?.kind === 'image' ? (background.preset ? 'builtin' : 'userImage') : background?.kind === 'codicons' ? 'builtin' : 'none',
 				layout: background?.kind === 'image' ? layout : undefined,
-				colorScheme: colorScheme === ColorScheme.DARK ? 'dark' : 'light',
+				colorScheme: colorScheme === ColorScheme.DARK ? 'dark' : 'light'
 			});
 		}
 	}
@@ -314,22 +354,18 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 	private readReportedBackground(colorScheme: ColorScheme): IReportedChatBackground {
 		return {
 			background: this.readConfiguredBackground(this.getBackgroundImageSetting(colorScheme)),
-			layout: this.readConfiguredBackgroundImageLayout(colorScheme),
+			layout: this.readConfiguredBackgroundImageLayout(colorScheme)
 		};
 	}
 
 	private readConfiguredBackgroundImageLayout(colorScheme = this.themeService.getColorTheme().type): ChatBackgroundImageLayout {
 		const colorSchemeSetting = this.getBackgroundImageLayoutSetting(colorScheme);
 		const value = this.configurationService.getValue<string>(colorSchemeSetting);
-		return chatBackgroundImageLayoutValues.includes(value as ChatBackgroundImageLayout)
-			? value as ChatBackgroundImageLayout
-			: 'repeat';
+		return chatBackgroundImageLayoutValues.includes(value as ChatBackgroundImageLayout) ? (value as ChatBackgroundImageLayout) : 'repeat';
 	}
 
 	private getBackgroundImageSetting(colorScheme: ColorScheme): string {
-		return isDark(colorScheme)
-			? AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING
-			: AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_SETTING;
+		return isDark(colorScheme) ? AGENT_SESSIONS_PREFERRED_DARK_CHAT_BACKGROUND_IMAGE_SETTING : AGENT_SESSIONS_PREFERRED_LIGHT_CHAT_BACKGROUND_IMAGE_SETTING;
 	}
 
 	private getBackgroundImageLayoutSetting(colorScheme: ColorScheme): string {
@@ -351,7 +387,7 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 			return {
 				kind: 'image',
 				image: FileAccess.asFileUri(`vs/sessions/services/chatBackground/browser/media/${value}.webp`),
-				preset: value,
+				preset: value
 			};
 		}
 		const image = this.resolveBackgroundImage(value);
@@ -377,10 +413,7 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 	}
 
 	private storeRecentBackgroundImage(image: URI): void {
-		const images = [
-			image,
-			...this.getStoredRecentBackgroundImages().filter(existing => !isEqual(existing, image)),
-		].slice(0, MAX_RECENT_BACKGROUND_IMAGES);
+		const images = [image, ...this.getStoredRecentBackgroundImages().filter(existing => !isEqual(existing, image))].slice(0, MAX_RECENT_BACKGROUND_IMAGES);
 		this.storageService.store(
 			RECENT_BACKGROUND_IMAGES_STORAGE_KEY,
 			JSON.stringify(images.map(recent => recent.toString())),
@@ -407,11 +440,11 @@ export class SessionsChatBackgroundService extends Disposable implements ISessio
 export function getChatBackgroundPresetLabel(preset: SessionsChatBackgroundPreset): string {
 	switch (preset) {
 		case 'codicons':
-			return localize('chat.agentSessions.backgroundType.codicons.label', "Codicons");
+			return localize('chat.agentSessions.backgroundType.codicons.label', 'Codicons');
 		case 'koi-light':
-			return localize('chat.agentSessions.backgroundType.koiLight.label', "Koi Light");
+			return localize('chat.agentSessions.backgroundType.koiLight.label', 'Koi Light');
 		case 'koi-dark':
-			return localize('chat.agentSessions.backgroundType.koiDark.label', "Koi Dark");
+			return localize('chat.agentSessions.backgroundType.koiDark.label', 'Koi Dark');
 	}
 }
 

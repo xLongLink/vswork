@@ -15,7 +15,13 @@ import { IConfigurationService } from '../../../../../platform/configuration/com
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IChatModelReference, IChatService, IChatSessionStartOptions } from '../../../chat/common/chatService/chatService.js';
 import { ChatAgentLocation } from '../../../chat/common/constants.js';
-import { IChatNewSessionRequest, IChatSessionItem, IChatSessionsService, ResolvedChatSessionsExtensionPoint, SessionType } from '../../../chat/common/chatSessionsService.js';
+import {
+	IChatNewSessionRequest,
+	IChatSessionItem,
+	IChatSessionsService,
+	ResolvedChatSessionsExtensionPoint,
+	SessionType
+} from '../../../chat/common/chatSessionsService.js';
 import { InlineChatSessionResolver } from '../../browser/inlineChatSessionResolver.js';
 
 const editorInlineContribution: ResolvedChatSessionsExtensionPoint = {
@@ -24,13 +30,13 @@ const editorInlineContribution: ResolvedChatSessionsExtensionPoint = {
 	displayName: 'Agent Host Copilot',
 	description: 'Test contribution',
 	icon: undefined,
-	locations: [ChatAgentLocation.EditorInline],
+	locations: [ChatAgentLocation.EditorInline]
 };
 
 const agentHostItem: IChatSessionItem = {
 	resource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/inline-chat-session' }),
 	label: 'Inline chat session',
-	timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: 0 },
+	timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: 0 }
 };
 const targetUri = URI.file('/workspace/inline.ts');
 
@@ -81,7 +87,12 @@ class TestChatService extends mock<IChatService>() {
 	readonly acquisitionCalls: Array<{ location: ChatAgentLocation; debugOwner: string | undefined }> = [];
 	readonly localSessionCalls: Array<{ location: ChatAgentLocation; options: IChatSessionStartOptions | undefined }> = [];
 
-	override async acquireOrLoadSession(_sessionResource: URI, location: ChatAgentLocation, _token: CancellationToken, debugOwner?: string): Promise<IChatModelReference | undefined> {
+	override async acquireOrLoadSession(
+		_sessionResource: URI,
+		location: ChatAgentLocation,
+		_token: CancellationToken,
+		debugOwner?: string
+	): Promise<IChatModelReference | undefined> {
 		this.acquisitionCalls.push({ location, debugOwner });
 		this.acquisitionStarted.complete();
 		if (this.agentHostError) {
@@ -120,19 +131,22 @@ suite('InlineChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			lockToAgent: result?.lockToAgent,
-			contributionLookups: chatSessionsService.contributionLookups,
-			creationCalls: chatSessionsService.creationCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			usesLocalReference: true,
-			lockToAgent: undefined,
-			contributionLookups: [],
-			creationCalls: [],
-			localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: undefined } }],
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				lockToAgent: result?.lockToAgent,
+				contributionLookups: chatSessionsService.contributionLookups,
+				creationCalls: chatSessionsService.creationCalls,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				usesLocalReference: true,
+				lockToAgent: undefined,
+				contributionLookups: [],
+				creationCalls: [],
+				localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: undefined } }]
+			}
+		);
 	});
 
 	test('uses an ephemeral Agent Host session for editor inline chat', async () => {
@@ -142,33 +156,36 @@ suite('InlineChatSessionResolver', () => {
 		const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 		const creation = chatSessionsService.creationCalls[0];
 
-		assert.deepStrictEqual({
-			usesAgentHostReference: result?.modelRef === agentHostReference,
-			locksToExactContribution: result?.lockToAgent === editorInlineContribution,
-			creation: creation && {
-				sessionType: creation.sessionType,
-				request: creation.request,
-				surfaceMeta: readChatSurfaceMeta(creation.request),
-			},
-			acquisitionCalls: chatService.acquisitionCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			usesAgentHostReference: true,
-			locksToExactContribution: true,
-			creation: {
-				sessionType: SessionType.AgentHostCopilot,
-				request: {
-					prompt: '',
-					isEphemeral: true,
-					_meta: {
-						'vscode.chat.surface': { surface: 'editorInline', languageId: 'typescript', targetUri: 'file:///workspace/inline.ts' },
-					},
+		assert.deepStrictEqual(
+			{
+				usesAgentHostReference: result?.modelRef === agentHostReference,
+				locksToExactContribution: result?.lockToAgent === editorInlineContribution,
+				creation: creation && {
+					sessionType: creation.sessionType,
+					request: creation.request,
+					surfaceMeta: readChatSurfaceMeta(creation.request)
 				},
-				surfaceMeta: { surface: 'editorInline', languageId: 'typescript', targetUri: 'file:///workspace/inline.ts' },
+				acquisitionCalls: chatService.acquisitionCalls,
+				localSessionCalls: chatService.localSessionCalls
 			},
-			acquisitionCalls: [{ location: ChatAgentLocation.EditorInline, debugOwner: 'InlineChatSessionResolver#resolve' }],
-			localSessionCalls: [],
-		});
+			{
+				usesAgentHostReference: true,
+				locksToExactContribution: true,
+				creation: {
+					sessionType: SessionType.AgentHostCopilot,
+					request: {
+						prompt: '',
+						isEphemeral: true,
+						_meta: {
+							'vscode.chat.surface': { surface: 'editorInline', languageId: 'typescript', targetUri: 'file:///workspace/inline.ts' }
+						}
+					},
+					surfaceMeta: { surface: 'editorInline', languageId: 'typescript', targetUri: 'file:///workspace/inline.ts' }
+				},
+				acquisitionCalls: [{ location: ChatAgentLocation.EditorInline, debugOwner: 'InlineChatSessionResolver#resolve' }],
+				localSessionCalls: []
+			}
+		);
 	});
 
 	test('falls back to a local session when the contribution is missing', async () => {
@@ -176,17 +193,20 @@ suite('InlineChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			lockToAgent: result?.lockToAgent,
-			creationCalls: chatSessionsService.creationCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			usesLocalReference: true,
-			lockToAgent: undefined,
-			creationCalls: [],
-			localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: undefined } }],
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				lockToAgent: result?.lockToAgent,
+				creationCalls: chatSessionsService.creationCalls,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				usesLocalReference: true,
+				lockToAgent: undefined,
+				creationCalls: [],
+				localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: undefined } }]
+			}
+		);
 	});
 
 	test('falls back to a local session when the contribution does not support editor inline chat', async () => {
@@ -194,17 +214,20 @@ suite('InlineChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			lockToAgent: result?.lockToAgent,
-			creationCalls: chatSessionsService.creationCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			usesLocalReference: true,
-			lockToAgent: undefined,
-			creationCalls: [],
-			localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: undefined } }],
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				lockToAgent: result?.lockToAgent,
+				creationCalls: chatSessionsService.creationCalls,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				usesLocalReference: true,
+				lockToAgent: undefined,
+				creationCalls: [],
+				localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: undefined } }]
+			}
+		);
 	});
 
 	test('falls back to a local session when Agent Host does not create an item', async () => {
@@ -212,33 +235,43 @@ suite('InlineChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			lockToAgent: result?.lockToAgent,
-			creationCalls: chatSessionsService.creationCalls.length,
-			acquisitionCalls: chatService.acquisitionCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			usesLocalReference: true,
-			lockToAgent: undefined,
-			creationCalls: 1,
-			acquisitionCalls: [],
-			localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }],
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				lockToAgent: result?.lockToAgent,
+				creationCalls: chatSessionsService.creationCalls.length,
+				acquisitionCalls: chatService.acquisitionCalls,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				usesLocalReference: true,
+				lockToAgent: undefined,
+				creationCalls: 1,
+				acquisitionCalls: [],
+				localSessionCalls: [
+					{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }
+				]
+			}
+		);
 	});
 
 	test('falls back to a local session when Agent Host acquisition returns no model', async () => {
 		const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			acquisitionCalls: chatService.acquisitionCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			usesLocalReference: true,
-			acquisitionCalls: [{ location: ChatAgentLocation.EditorInline, debugOwner: 'InlineChatSessionResolver#resolve' }],
-			localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }],
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				acquisitionCalls: chatService.acquisitionCalls,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				usesLocalReference: true,
+				acquisitionCalls: [{ location: ChatAgentLocation.EditorInline, debugOwner: 'InlineChatSessionResolver#resolve' }],
+				localSessionCalls: [
+					{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }
+				]
+			}
+		);
 	});
 
 	test('swallows a non-cancellation Agent Host error and falls back to a local session', async () => {
@@ -249,17 +282,22 @@ suite('InlineChatSessionResolver', () => {
 		try {
 			const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-			assert.deepStrictEqual({
-				usesLocalReference: result?.modelRef === chatService.localReference,
-				lockToAgent: result?.lockToAgent,
-				localSessionCalls: chatService.localSessionCalls,
-				reportedErrors,
-			}, {
-				usesLocalReference: true,
-				lockToAgent: undefined,
-				localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }],
-				reportedErrors: ['Agent Host unavailable'],
-			});
+			assert.deepStrictEqual(
+				{
+					usesLocalReference: result?.modelRef === chatService.localReference,
+					lockToAgent: result?.lockToAgent,
+					localSessionCalls: chatService.localSessionCalls,
+					reportedErrors
+				},
+				{
+					usesLocalReference: true,
+					lockToAgent: undefined,
+					localSessionCalls: [
+						{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }
+					],
+					reportedErrors: ['Agent Host unavailable']
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(originalErrorHandler);
 		}
@@ -273,15 +311,20 @@ suite('InlineChatSessionResolver', () => {
 		try {
 			const result = await resolver.resolve(CancellationToken.None, 'typescript', targetUri);
 
-			assert.deepStrictEqual({
-				usesLocalReference: result?.modelRef === chatService.localReference,
-				localSessionCalls: chatService.localSessionCalls,
-				reportedErrors,
-			}, {
-				usesLocalReference: true,
-				localSessionCalls: [{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }],
-				reportedErrors: ['Agent Host acquisition failed'],
-			});
+			assert.deepStrictEqual(
+				{
+					usesLocalReference: result?.modelRef === chatService.localReference,
+					localSessionCalls: chatService.localSessionCalls,
+					reportedErrors
+				},
+				{
+					usesLocalReference: true,
+					localSessionCalls: [
+						{ location: ChatAgentLocation.EditorInline, options: { canUseTools: false, sessionTypeSelectionReason: 'agentHostUnavailable' } }
+					],
+					reportedErrors: ['Agent Host acquisition failed']
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(originalErrorHandler);
 		}
@@ -290,18 +333,18 @@ suite('InlineChatSessionResolver', () => {
 	test('does not create a local session when Agent Host is cancelled', async () => {
 		chatSessionsService.error = new CancellationError();
 
-		await assert.rejects(
-			resolver.resolve(CancellationToken.None, 'typescript', targetUri),
-			isCancellationError,
-		);
+		await assert.rejects(resolver.resolve(CancellationToken.None, 'typescript', targetUri), isCancellationError);
 
-		assert.deepStrictEqual({
-			creationCalls: chatSessionsService.creationCalls.length,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			creationCalls: 1,
-			localSessionCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				creationCalls: chatSessionsService.creationCalls.length,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				creationCalls: 1,
+				localSessionCalls: []
+			}
+		);
 	});
 
 	test('does not create a local session when the token is already cancelled', async () => {
@@ -310,17 +353,20 @@ suite('InlineChatSessionResolver', () => {
 
 		const result = await resolver.resolve(cancellationSource.token, 'typescript', targetUri);
 
-		assert.deepStrictEqual({
-			result,
-			contributionLookups: chatSessionsService.contributionLookups,
-			creationCalls: chatSessionsService.creationCalls,
-			localSessionCalls: chatService.localSessionCalls,
-		}, {
-			result: undefined,
-			contributionLookups: [],
-			creationCalls: [],
-			localSessionCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				contributionLookups: chatSessionsService.contributionLookups,
+				creationCalls: chatSessionsService.creationCalls,
+				localSessionCalls: chatService.localSessionCalls
+			},
+			{
+				result: undefined,
+				contributionLookups: [],
+				creationCalls: [],
+				localSessionCalls: []
+			}
+		);
 	});
 
 	test('disposes an Agent Host model reference acquired after cancellation', async () => {
@@ -335,14 +381,17 @@ suite('InlineChatSessionResolver', () => {
 		pendingAcquisition.complete(agentHostReference);
 		const result = await resolving;
 
-		assert.deepStrictEqual({
-			result,
-			localSessionCalls: chatService.localSessionCalls,
-			disposed: agentHostReference.disposed,
-		}, {
-			result: undefined,
-			localSessionCalls: [],
-			disposed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				localSessionCalls: chatService.localSessionCalls,
+				disposed: agentHostReference.disposed
+			},
+			{
+				result: undefined,
+				localSessionCalls: [],
+				disposed: true
+			}
+		);
 	});
 });

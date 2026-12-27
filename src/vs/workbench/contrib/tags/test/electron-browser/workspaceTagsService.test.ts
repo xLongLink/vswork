@@ -22,10 +22,12 @@ suite('Telemetry - WorkspaceTagsService', () => {
 		const packageJson = URI.joinPath(folder, 'package.json');
 		const fileService = upcastPartial<IFileService>({
 			exists: async resource => isEqual(resource, packageJson),
-			resolveAll: async () => [{
-				success: true,
-				stat: createFileStat(folder, false, false, true, false, [{ resource: packageJson }])
-			}]
+			resolveAll: async () => [
+				{
+					success: true,
+					stat: createFileStat(folder, false, false, true, false, [{ resource: packageJson }])
+				}
+			]
 		});
 		const contextService = upcastPartial<IWorkspaceContextService>({
 			getWorkbenchState: () => WorkbenchState.FOLDER,
@@ -139,15 +141,15 @@ suite('Telemetry - WorkspaceTagsService', () => {
 	});
 
 	test('limits the Azure REST fallback to its package scope', async () => {
-		assert.deepStrictEqual(await Promise.all([
-			npmTags(['@azure-rest/new-package']),
-			npmTags(['@azure-rest-other/new-package'])
-		]), [{
-			'workspace.npm.@azure': true,
-			'workspace.npm.@azure-rest': true
-		}, {
-			'workspace.npm.@azure': true
-		}]);
+		assert.deepStrictEqual(await Promise.all([npmTags(['@azure-rest/new-package']), npmTags(['@azure-rest-other/new-package'])]), [
+			{
+				'workspace.npm.@azure': true,
+				'workspace.npm.@azure-rest': true
+			},
+			{
+				'workspace.npm.@azure': true
+			}
+		]);
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

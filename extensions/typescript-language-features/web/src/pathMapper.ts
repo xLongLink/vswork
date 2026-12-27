@@ -5,12 +5,9 @@
 import { URI } from 'vscode-uri';
 
 export class PathMapper {
-
 	private readonly projectRootPaths = new Map</* original path*/ string, /* parsed URI */ URI>();
 
-	constructor(
-		private readonly extensionUri: URI
-	) { }
+	constructor(private readonly extensionUri: URI) {}
 
 	/**
 	 * Copied from toResource in typescriptServiceClient.ts
@@ -70,10 +67,12 @@ class AccessOutsideOfRootError extends Error {
 }
 
 export function fromResource(extensionUri: URI, uri: URI) {
-	if (uri.scheme === extensionUri.scheme
-		&& uri.authority === extensionUri.authority
-		&& uri.path.startsWith(extensionUri.path + '/dist/browser/typescript/lib.')
-		&& uri.path.endsWith('.d.ts')) {
+	if (
+		uri.scheme === extensionUri.scheme &&
+		uri.authority === extensionUri.authority &&
+		uri.path.startsWith(extensionUri.path + '/dist/browser/typescript/lib.') &&
+		uri.path.endsWith('.d.ts')
+	) {
 		return uri.path;
 	}
 	return `/${uri.scheme}/${uri.authority}${uri.path}`;
@@ -100,12 +99,12 @@ function filePathToResourceUri(filepath: string): URI | undefined {
 	const scheme = parts[1];
 	const authority = parts[2] === 'ts-nul-authority' ? '' : parts[2];
 	const path = parts[3];
-	return URI.from({ scheme, authority, path: (path ? '/' + path : path) });
+	return URI.from({ scheme, authority, path: path ? '/' + path : path });
 }
 
 export function mapUri(uri: URI, mappedScheme: string): URI {
 	if (uri.scheme === 'vscode-global-typings') {
-		throw new Error('can\'t map vscode-global-typings');
+		throw new Error(`can't map vscode-global-typings`);
 	}
 	if (!uri.authority) {
 		uri = uri.with({ authority: 'ts-nul-authority' });

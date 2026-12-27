@@ -35,7 +35,7 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
 	getMessage(extensionId: string, details: IStringDetails): string {
 		const { message, args, comment } = details;
 		if (this.isDefaultLanguage) {
-			return format2(message, (args ?? {}));
+			return format2(message, args ?? {});
 		}
 
 		let key = message;
@@ -46,7 +46,7 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
 		if (!str) {
 			this.logService.warn(`Using default string since no string found in i18n bundle that has the key: ${key}`);
 		}
-		return format2(str ?? message, (args ?? {}));
+		return format2(str ?? message, args ?? {});
 	}
 
 	getBundle(extensionId: string): { [key: string]: string } | undefined {
@@ -58,9 +58,7 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
 	}
 
 	async initializeLocalizedMessages(extension: IExtensionDescription): Promise<void> {
-		if (this.isDefaultLanguage
-			|| (!extension.l10n && !extension.isBuiltin)
-		) {
+		if (this.isDefaultLanguage || (!extension.l10n && !extension.isBuiltin)) {
 			return;
 		}
 
@@ -99,11 +97,9 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
 			return URI.revive(uri);
 		}
 
-		return extension.l10n
-			? URI.joinPath(extension.extensionLocation, extension.l10n, `bundle.l10n.${this.currentLanguage}.json`)
-			: undefined;
+		return extension.l10n ? URI.joinPath(extension.extensionLocation, extension.l10n, `bundle.l10n.${this.currentLanguage}.json`) : undefined;
 	}
 }
 
 export const IExtHostLocalizationService = createDecorator<IExtHostLocalizationService>('IExtHostLocalizationService');
-export interface IExtHostLocalizationService extends ExtHostLocalizationService { }
+export interface IExtHostLocalizationService extends ExtHostLocalizationService {}

@@ -48,21 +48,48 @@ import { defaultButtonStyles, defaultInputBoxStyles, getButtonStyles } from '../
 import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { AccessibilityVerbositySettingId } from '../../../../workbench/contrib/accessibility/browser/accessibilityConfiguration.js';
 import { IAICustomizationManagementSectionWidget } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
-import { CustomizationGroupHeaderRenderer, CUSTOMIZATION_GROUP_HEADER_HEIGHT, ICustomizationGroupHeaderEntry } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationGroupHeaderRenderer.js';
+import {
+	CustomizationGroupHeaderRenderer,
+	CUSTOMIZATION_GROUP_HEADER_HEIGHT,
+	ICustomizationGroupHeaderEntry
+} from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationGroupHeaderRenderer.js';
 import { CustomizationToggle } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationToggle.js';
 import { asTreeRenderer, customizationTreeStyles } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationTree.js';
 import { UninstallAction } from '../../../../workbench/contrib/extensions/browser/extensionsActions.js';
 import { ExtensionIconWidget, InstallCountWidget, RatingsWidget } from '../../../../workbench/contrib/extensions/browser/extensionsWidgets.js';
-import { ExtensionRuntimeActionType, ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../../../workbench/contrib/extensions/common/extensions.js';
+import {
+	ExtensionRuntimeActionType,
+	ExtensionState,
+	IExtension,
+	IExtensionsWorkbenchService
+} from '../../../../workbench/contrib/extensions/common/extensions.js';
 import { EnablementState, IWorkbenchExtensionEnablementService } from '../../../../workbench/services/extensionManagement/common/extensionManagement.js';
-import { getSessionsWindowMissingFeatures, getSessionsWindowSuggestedContributions, IExtensionManifestPropertiesService, SessionsWindowLLMContributionPoint, SessionsWindowMissingFeature } from '../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import {
+	getSessionsWindowMissingFeatures,
+	getSessionsWindowSuggestedContributions,
+	IExtensionManifestPropertiesService,
+	SessionsWindowLLMContributionPoint,
+	SessionsWindowMissingFeature
+} from '../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
 import { IExtensionService } from '../../../../workbench/services/extensions/common/extensions.js';
 import { IHostService } from '../../../../workbench/services/host/browser/host.js';
 import { MOUSE_BACK_FORWARD_NAVIGATION_SETTING } from '../../../../workbench/services/history/common/history.js';
 import { IEditorGroup } from '../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IExtensionEditorOptions } from '../../../../workbench/contrib/extensions/common/extensionsInput.js';
 import { AgentsWindowExtensionPage } from './agentsWindowExtensionPage.js';
-import { AgentsWindowMarketplaceSearch, getMarketplaceExtensionAriaLabel, getMarketplaceStatisticsLabels, IAgentsWindowMarketplaceEntry, IAgentsWindowMarketplaceMessageEntry, IMarketplaceSearchResult, MARKETPLACE_MESSAGE_TEMPLATE_ID, MARKETPLACE_ROW_TEMPLATE_ID, MarketplaceExtensionRowRenderer, MarketplaceMessageRenderer, MarketplaceSearchStatus } from './agentsWindowExtensionsMarketplace.js';
+import {
+	AgentsWindowMarketplaceSearch,
+	getMarketplaceExtensionAriaLabel,
+	getMarketplaceStatisticsLabels,
+	IAgentsWindowMarketplaceEntry,
+	IAgentsWindowMarketplaceMessageEntry,
+	IMarketplaceSearchResult,
+	MARKETPLACE_MESSAGE_TEMPLATE_ID,
+	MARKETPLACE_ROW_TEMPLATE_ID,
+	MarketplaceExtensionRowRenderer,
+	MarketplaceMessageRenderer,
+	MarketplaceSearchStatus
+} from './agentsWindowExtensionsMarketplace.js';
 import { IAgentsWindowExtensionSuggestionsService } from '../../../../workbench/contrib/sessions/browser/agentsWindowExtensionSuggestions.js';
 
 const $ = DOM.$;
@@ -79,7 +106,11 @@ export const AGENTS_WINDOW_CONFIRM_UNINSTALL_SETTING = 'extensions.experimental.
 export const AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID = 'workbench.action.agentsWindowExtensions.backToList';
 
 /** Whether the Extensions section of Agent Customizations shows the page of an extension, where the focus is. */
-export const AgentsWindowExtensionPageContext = new RawContextKey<boolean>('agentsWindowExtensionPage', false, localize('agentsWindowExtensionPage', "Whether the Extensions section of Agent Customizations shows the page of an extension, where the focus is."));
+export const AgentsWindowExtensionPageContext = new RawContextKey<boolean>(
+	'agentsWindowExtensionPage',
+	false,
+	localize('agentsWindowExtensionPage', 'Whether the Extensions section of Agent Customizations shows the page of an extension, where the focus is.')
+);
 
 /**
  * How the user changed whether an extension runs in the Agents window: from its row, with its switch, Space or Enter, or its
@@ -98,9 +129,22 @@ type AgentsWindowExtensionEnablementChangedClassification = {
 	owner: 'alexr00';
 	comment: 'Logged when the user enables or disables an extension in the Agents window from the Extensions section of Agent Customizations, to learn which extensions users choose to run there.';
 	extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the extension.' };
-	enabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the user enabled or disabled the extension.' };
-	aiFeatures: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The comma-separated contribution points, from a fixed list, that add AI features to the Agents window, or empty when the extension has none.' };
-	trigger: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the user changed it: toggle when the user changed it from the extension\'s row, or install when the user installed the extension from the Marketplace in the Agents window, which enables it.' };
+	enabled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the user enabled or disabled the extension.';
+	};
+	aiFeatures: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The comma-separated contribution points, from a fixed list, that add AI features to the Agents window, or empty when the extension has none.';
+	};
+	trigger: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `How the user changed it: toggle when the user changed it from the extension's row, or install when the user installed the extension from the Marketplace in the Agents window, which enables it.`;
+	};
 };
 
 export const enum AgentsWindowExtensionGroup {
@@ -108,7 +152,7 @@ export const enum AgentsWindowExtensionGroup {
 	Supported = 'supported',
 	Other = 'other',
 	/** Extensions in the Marketplace that match the search and aren't installed. */
-	Marketplace = 'marketplace',
+	Marketplace = 'marketplace'
 }
 
 export interface IAgentsWindowExtensionEntry {
@@ -127,7 +171,8 @@ interface IAgentsWindowExtensionsGroupEntry extends ICustomizationGroupHeaderEnt
 	readonly group: AgentsWindowExtensionGroup;
 }
 
-type AgentsWindowExtensionsTreeEntry = IAgentsWindowExtensionsGroupEntry | IAgentsWindowExtensionEntry | IAgentsWindowMarketplaceEntry | IAgentsWindowMarketplaceMessageEntry;
+type AgentsWindowExtensionsTreeEntry =
+	IAgentsWindowExtensionsGroupEntry | IAgentsWindowExtensionEntry | IAgentsWindowMarketplaceEntry | IAgentsWindowMarketplaceMessageEntry;
 
 function getTreeEntryId(entry: AgentsWindowExtensionsTreeEntry): string {
 	switch (entry.type) {
@@ -147,22 +192,39 @@ function getTreeEntryId(entry: AgentsWindowExtensionsTreeEntry): string {
  * curated by the product and cannot be enabled or disabled for the Agents window, so they are not listed.
  * Installed extensions that a Marketplace search for `query` found also match, as the Marketplace matches more than their names.
  */
-export function groupAgentsWindowExtensions(extensions: readonly IExtension[], query: string, supportsAgentsWindow: (extension: IExtension) => boolean, isSuggested: (extension: IExtension) => boolean, marketplaceMatches: ReadonlySet<string> = new Set()): IAgentsWindowExtensionsGroup[] {
+export function groupAgentsWindowExtensions(
+	extensions: readonly IExtension[],
+	query: string,
+	supportsAgentsWindow: (extension: IExtension) => boolean,
+	isSuggested: (extension: IExtension) => boolean,
+	marketplaceMatches: ReadonlySet<string> = new Set()
+): IAgentsWindowExtensionsGroup[] {
 	const trimmedQuery = query.trim();
 	const groups = new Map<AgentsWindowExtensionGroup, IAgentsWindowExtensionEntry[]>([
 		[AgentsWindowExtensionGroup.Suggested, []],
 		[AgentsWindowExtensionGroup.Supported, []],
-		[AgentsWindowExtensionGroup.Other, []],
+		[AgentsWindowExtensionGroup.Other, []]
 	]);
 	for (const extension of extensions) {
 		if (extension.isBuiltin || !extension.local || extension.state !== ExtensionState.Installed) {
 			continue;
 		}
-		const nameMatches = trimmedQuery ? matchesContiguousSubString(trimmedQuery, extension.displayName) ?? undefined : undefined;
-		if (trimmedQuery && !nameMatches && !marketplaceMatches.has(ExtensionIdentifier.toKey(extension.identifier.id)) && ![extension.identifier.id, extension.publisherDisplayName, extension.description].some(text => !!text && !!matchesContiguousSubString(trimmedQuery, text))) {
+		const nameMatches = trimmedQuery ? (matchesContiguousSubString(trimmedQuery, extension.displayName) ?? undefined) : undefined;
+		if (
+			trimmedQuery &&
+			!nameMatches &&
+			!marketplaceMatches.has(ExtensionIdentifier.toKey(extension.identifier.id)) &&
+			![extension.identifier.id, extension.publisherDisplayName, extension.description].some(
+				text => !!text && !!matchesContiguousSubString(trimmedQuery, text)
+			)
+		) {
 			continue;
 		}
-		const group = isSuggested(extension) ? AgentsWindowExtensionGroup.Suggested : supportsAgentsWindow(extension) ? AgentsWindowExtensionGroup.Supported : AgentsWindowExtensionGroup.Other;
+		const group = isSuggested(extension)
+			? AgentsWindowExtensionGroup.Suggested
+			: supportsAgentsWindow(extension)
+				? AgentsWindowExtensionGroup.Supported
+				: AgentsWindowExtensionGroup.Other;
 		groups.get(group)!.push({ type: 'extension', extension, nameMatches, group });
 	}
 	const compare = (a: IAgentsWindowExtensionEntry, b: IAgentsWindowExtensionEntry) => a.extension.displayName.localeCompare(b.extension.displayName);
@@ -172,13 +234,13 @@ export function groupAgentsWindowExtensions(extensions: readonly IExtension[], q
 function getGroupLabel(group: AgentsWindowExtensionGroup): string {
 	switch (group) {
 		case AgentsWindowExtensionGroup.Suggested:
-			return localize('agentsWindowExtensions.aiFeaturesGroup', "AI Features");
+			return localize('agentsWindowExtensions.aiFeaturesGroup', 'AI Features');
 		case AgentsWindowExtensionGroup.Supported:
-			return localize('agentsWindowExtensions.supportedGroup', "Supported");
+			return localize('agentsWindowExtensions.supportedGroup', 'Supported');
 		case AgentsWindowExtensionGroup.Other:
-			return localize('agentsWindowExtensions.otherGroup', "Other Extensions");
+			return localize('agentsWindowExtensions.otherGroup', 'Other Extensions');
 		case AgentsWindowExtensionGroup.Marketplace:
-			return localize('agentsWindowExtensions.marketplaceGroup', "Marketplace");
+			return localize('agentsWindowExtensions.marketplaceGroup', 'Marketplace');
 	}
 }
 
@@ -192,29 +254,50 @@ function getGroupDescription(group: IAgentsWindowExtensionsGroup, autoEnablesLis
 	switch (group.group) {
 		case AgentsWindowExtensionGroup.Suggested:
 			return !hasAutomaticallyEnabled
-				? localize('agentsWindowExtensions.aiFeaturesGroupDescription', "Extensions that add AI features, such as tools, MCP servers, or skills. They haven't declared support for the Agents window, so they are disabled by default and might not work as expected.")
+				? localize(
+						'agentsWindowExtensions.aiFeaturesGroupDescription',
+						"Extensions that add AI features, such as tools, MCP servers, or skills. They haven't declared support for the Agents window, so they are disabled by default and might not work as expected."
+					)
 				: autoEnablesListed
-					? localize('agentsWindowExtensions.aiFeaturesGroupDescriptionAutoEnabledListed', "Extensions that add AI features, such as tools, MCP servers, or skills. They haven't declared support for the Agents window, so they might not work as expected. They are disabled by default, unless they are enabled automatically.")
-					: localize('agentsWindowExtensions.aiFeaturesGroupDescriptionAutoEnabled', "Extensions that add AI features, such as tools, MCP servers, or skills. They haven't declared support for the Agents window, so they might not work as expected. Those that don't rely on views, debugging, or other features that are unavailable in the Agents window are enabled automatically.");
+					? localize(
+							'agentsWindowExtensions.aiFeaturesGroupDescriptionAutoEnabledListed',
+							"Extensions that add AI features, such as tools, MCP servers, or skills. They haven't declared support for the Agents window, so they might not work as expected. They are disabled by default, unless they are enabled automatically."
+						)
+					: localize(
+							'agentsWindowExtensions.aiFeaturesGroupDescriptionAutoEnabled',
+							"Extensions that add AI features, such as tools, MCP servers, or skills. They haven't declared support for the Agents window, so they might not work as expected. Those that don't rely on views, debugging, or other features that are unavailable in the Agents window are enabled automatically."
+						);
 		case AgentsWindowExtensionGroup.Supported:
-			return localize('agentsWindowExtensions.supportedGroupDescription', "Extensions that support the Agents window. They are enabled by default.");
+			return localize('agentsWindowExtensions.supportedGroupDescription', 'Extensions that support the Agents window. They are enabled by default.');
 		case AgentsWindowExtensionGroup.Other:
 			return !hasAutomaticallyEnabled
-				? localize('agentsWindowExtensions.otherGroupDescription', "Extensions that haven't declared support for the Agents window. They are disabled by default and might not work as expected.")
+				? localize(
+						'agentsWindowExtensions.otherGroupDescription',
+						"Extensions that haven't declared support for the Agents window. They are disabled by default and might not work as expected."
+					)
 				: autoEnablesListed
-					? localize('agentsWindowExtensions.otherGroupDescriptionAutoEnabledListed', "Extensions that haven't declared support for the Agents window. They might not work as expected. They are disabled by default, unless they are enabled automatically.")
-					: localize('agentsWindowExtensions.otherGroupDescriptionAutoEnabled', "Extensions that haven't declared support for the Agents window. They might not work as expected. Those that add AI features and don't rely on views, debugging, or other features that are unavailable in the Agents window are enabled automatically. The others are disabled by default.");
+					? localize(
+							'agentsWindowExtensions.otherGroupDescriptionAutoEnabledListed',
+							"Extensions that haven't declared support for the Agents window. They might not work as expected. They are disabled by default, unless they are enabled automatically."
+						)
+					: localize(
+							'agentsWindowExtensions.otherGroupDescriptionAutoEnabled',
+							"Extensions that haven't declared support for the Agents window. They might not work as expected. Those that add AI features and don't rely on views, debugging, or other features that are unavailable in the Agents window are enabled automatically. The others are disabled by default."
+						);
 		case AgentsWindowExtensionGroup.Marketplace:
-			return localize('agentsWindowExtensions.marketplaceGroupDescription', "Extensions from the Marketplace that aren't installed. Installing one here also installs it in VS Code, and enables it in the Agents window.");
+			return localize(
+				'agentsWindowExtensions.marketplaceGroupDescription',
+				"Extensions from the Marketplace that aren't installed. Installing one here also installs it in VS Code, and enables it in the Agents window."
+			);
 	}
 }
 
 function getRuntimeStateLabel(extension: IExtension): string | undefined {
 	switch (extension.runtimeState?.action) {
 		case ExtensionRuntimeActionType.RestartExtensions:
-			return localize('agentsWindowExtensions.restartRequired', "Restart Required");
+			return localize('agentsWindowExtensions.restartRequired', 'Restart Required');
 		case ExtensionRuntimeActionType.ReloadWindow:
-			return localize('agentsWindowExtensions.reloadRequired', "Reload Required");
+			return localize('agentsWindowExtensions.reloadRequired', 'Reload Required');
 		default:
 			return undefined;
 	}
@@ -226,9 +309,9 @@ function getRuntimeStateLabel(extension: IExtension): string | undefined {
 function getRuntimeActionLabel(action: ExtensionRuntimeActionType | undefined): string | undefined {
 	switch (action) {
 		case ExtensionRuntimeActionType.RestartExtensions:
-			return localize('agentsWindowExtensions.restartExtensions', "Restart Extensions");
+			return localize('agentsWindowExtensions.restartExtensions', 'Restart Extensions');
 		case ExtensionRuntimeActionType.ReloadWindow:
-			return localize('agentsWindowExtensions.reloadWindow', "Reload Window");
+			return localize('agentsWindowExtensions.reloadWindow', 'Reload Window');
 		default:
 			return undefined;
 	}
@@ -237,13 +320,13 @@ function getRuntimeActionLabel(action: ExtensionRuntimeActionType | undefined): 
 function getMissingFeatureLabel(feature: SessionsWindowMissingFeature): string {
 	switch (feature) {
 		case SessionsWindowMissingFeature.Views:
-			return localize('agentsWindowExtensions.missingFeature.views', "views");
+			return localize('agentsWindowExtensions.missingFeature.views', 'views');
 		case SessionsWindowMissingFeature.Debugging:
-			return localize('agentsWindowExtensions.missingFeature.debugging', "debuggers");
+			return localize('agentsWindowExtensions.missingFeature.debugging', 'debuggers');
 		case SessionsWindowMissingFeature.StatusBar:
-			return localize('agentsWindowExtensions.missingFeature.statusBar', "status bar items");
+			return localize('agentsWindowExtensions.missingFeature.statusBar', 'status bar items');
 		case SessionsWindowMissingFeature.Walkthroughs:
-			return localize('agentsWindowExtensions.missingFeature.walkthroughs', "walkthroughs");
+			return localize('agentsWindowExtensions.missingFeature.walkthroughs', 'walkthroughs');
 	}
 }
 
@@ -254,7 +337,11 @@ export function getMissingFeaturesWarning(features: readonly SessionsWindowMissi
 	if (features.length === 0) {
 		return undefined;
 	}
-	return localize('agentsWindowExtensions.missingFeaturesWarning', "Contributes {0}, which are not supported in the Agents window.", features.map(getMissingFeatureLabel).join(', '));
+	return localize(
+		'agentsWindowExtensions.missingFeaturesWarning',
+		'Contributes {0}, which are not supported in the Agents window.',
+		features.map(getMissingFeatureLabel).join(', ')
+	);
 }
 
 /**
@@ -264,19 +351,19 @@ function getSuggestedContributionLabel(point: SessionsWindowLLMContributionPoint
 	switch (point) {
 		case 'languageModelTools':
 		case 'languageModelToolSets':
-			return localize('agentsWindowExtensions.contribution.tools', "Tools");
+			return localize('agentsWindowExtensions.contribution.tools', 'Tools');
 		case 'mcpServerDefinitionProviders':
-			return localize('agentsWindowExtensions.contribution.mcpServers', "MCP Servers");
+			return localize('agentsWindowExtensions.contribution.mcpServers', 'MCP Servers');
 		case 'chatSkills':
-			return localize('agentsWindowExtensions.contribution.skills', "Skills");
+			return localize('agentsWindowExtensions.contribution.skills', 'Skills');
 		case 'chatAgents':
-			return localize('agentsWindowExtensions.contribution.agents', "Agents");
+			return localize('agentsWindowExtensions.contribution.agents', 'Agents');
 		case 'chatInstructions':
-			return localize('agentsWindowExtensions.contribution.instructions', "Instructions");
+			return localize('agentsWindowExtensions.contribution.instructions', 'Instructions');
 		case 'chatPromptFiles':
-			return localize('agentsWindowExtensions.contribution.prompts', "Prompts");
+			return localize('agentsWindowExtensions.contribution.prompts', 'Prompts');
 		case 'chatPlugins':
-			return localize('agentsWindowExtensions.contribution.plugins', "Plugins");
+			return localize('agentsWindowExtensions.contribution.plugins', 'Plugins');
 	}
 }
 
@@ -352,8 +439,8 @@ class ExtensionRowRenderer implements IListRenderer<IAgentsWindowExtensionEntry,
 		private readonly showActions: (extension: IExtension, anchor: HTMLElement) => void,
 		private readonly showsMarketplaceStatistics: () => boolean,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {}
 
 	renderTemplate(container: HTMLElement): IExtensionRowTemplateData {
 		container.classList.add('agents-window-extension-row');
@@ -365,9 +452,21 @@ class ExtensionRowRenderer implements IListRenderer<IAgentsWindowExtensionEntry,
 		const name = templateDisposables.add(new HighlightedLabel(DOM.append(nameRow, $('span.agents-window-extension-name'))));
 		const publisher = DOM.append(nameRow, $('span.agents-window-extension-publisher'));
 		// The row's accessible name includes the install count, rating, warning, and contributions.
-		const installCount = templateDisposables.add(this.instantiationService.createInstance(InstallCountWidget, DOM.append(nameRow, $('span.agents-window-extension-install-count', { 'aria-hidden': 'true' })), true));
+		const installCount = templateDisposables.add(
+			this.instantiationService.createInstance(
+				InstallCountWidget,
+				DOM.append(nameRow, $('span.agents-window-extension-install-count', { 'aria-hidden': 'true' })),
+				true
+			)
+		);
 		installCount.showsInstalledExtensions = true;
-		const ratings = templateDisposables.add(this.instantiationService.createInstance(RatingsWidget, DOM.append(nameRow, $('span.agents-window-extension-rating', { 'aria-hidden': 'true' })), true));
+		const ratings = templateDisposables.add(
+			this.instantiationService.createInstance(
+				RatingsWidget,
+				DOM.append(nameRow, $('span.agents-window-extension-rating', { 'aria-hidden': 'true' })),
+				true
+			)
+		);
 		ratings.showsInstalledExtensions = true;
 		const contributions = DOM.append(nameRow, $('span.agents-window-extension-contributions', { 'aria-hidden': 'true' }));
 		const description = DOM.append(details, $('span.agents-window-extension-description'));
@@ -390,16 +489,38 @@ class ExtensionRowRenderer implements IListRenderer<IAgentsWindowExtensionEntry,
 		templateDisposables.add(DOM.addDisposableGenericMouseDownListener(toggle.domNode, event => DOM.EventHelper.stop(event, true)));
 
 		// Like the More Actions buttons of other Customizations sections.
-		const moreActions = templateDisposables.add(new Button(container, {
-			...getButtonStyles({ buttonSecondaryBackground: undefined, buttonSecondaryForeground: undefined, buttonSecondaryHoverBackground: undefined, buttonSecondaryBorder: undefined }),
-			secondary: true,
-		}));
+		const moreActions = templateDisposables.add(
+			new Button(container, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true
+			})
+		);
 		moreActions.icon = Codicon.ellipsis;
 		moreActions.element.classList.add('agents-window-extension-more-actions');
 		moreActions.element.tabIndex = -1;
 		templateDisposables.add(DOM.addDisposableGenericMouseDownListener(moreActions.element, event => DOM.EventHelper.stop(event, true)));
 
-		return { container, icon, name, publisher, installCount, ratings, description, warning, contributions, runtimeAction, toggle, moreActions, templateDisposables, elementDisposables: new DisposableStore() };
+		return {
+			container,
+			icon,
+			name,
+			publisher,
+			installCount,
+			ratings,
+			description,
+			warning,
+			contributions,
+			runtimeAction,
+			toggle,
+			moreActions,
+			templateDisposables,
+			elementDisposables: new DisposableStore()
+		};
 	}
 
 	renderElement(entry: IAgentsWindowExtensionEntry, _index: number, templateData: IExtensionRowTemplateData): void {
@@ -435,20 +556,34 @@ class ExtensionRowRenderer implements IListRenderer<IAgentsWindowExtensionEntry,
 		if (runtimeActionLabel) {
 			templateData.elementDisposables.add(templateData.runtimeAction.onDidClick(() => this.runRuntimeAction(runtimeAction)));
 			if (extension.runtimeState?.reason) {
-				templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.runtimeAction.element, { content: extension.runtimeState.reason, style: HoverStyle.Pointer }, this.buttonHoverLifecycleOptions));
+				templateData.elementDisposables.add(
+					this.hoverService.setupDelayedHover(
+						templateData.runtimeAction.element,
+						{ content: extension.runtimeState.reason, style: HoverStyle.Pointer },
+						this.buttonHoverLifecycleOptions
+					)
+				);
 			}
 		}
 
 		templateData.container.classList.toggle('disabled', !enabled);
 		templateData.toggle.checked = enabled;
 		templateData.toggle.disabled = !canChange;
-		templateData.toggle.setAriaLabel(canChange
-			? localize('agentsWindowExtensions.toggle', "Run {0} in the Agents window", extension.displayName)
-			: localize('agentsWindowExtensions.toggleUnavailable', "{0} cannot be enabled or disabled in the Agents window", extension.displayName));
+		templateData.toggle.setAriaLabel(
+			canChange
+				? localize('agentsWindowExtensions.toggle', 'Run {0} in the Agents window', extension.displayName)
+				: localize('agentsWindowExtensions.toggleUnavailable', '{0} cannot be enabled or disabled in the Agents window', extension.displayName)
+		);
 		templateData.elementDisposables.add(templateData.toggle.onChange(checked => this.setEnabled(extension, checked)));
 
-		templateData.moreActions.setAriaLabel(localize('agentsWindowExtensions.moreActionsAriaLabel', "More Actions for {0}", extension.displayName));
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.moreActions.element, { content: localize('agentsWindowExtensions.moreActions', "More Actions..."), style: HoverStyle.Pointer }, this.buttonHoverLifecycleOptions));
+		templateData.moreActions.setAriaLabel(localize('agentsWindowExtensions.moreActionsAriaLabel', 'More Actions for {0}', extension.displayName));
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHover(
+				templateData.moreActions.element,
+				{ content: localize('agentsWindowExtensions.moreActions', 'More Actions...'), style: HoverStyle.Pointer },
+				this.buttonHoverLifecycleOptions
+			)
+		);
 		templateData.elementDisposables.add(templateData.moreActions.onDidClick(() => this.showActions(extension, templateData.moreActions.element)));
 	}
 
@@ -465,7 +600,6 @@ class ExtensionRowRenderer implements IListRenderer<IAgentsWindowExtensionEntry,
  * like the Extensions editor shows it in editor windows.
  */
 export class AgentsWindowExtensionsWidget extends Disposable implements IAICustomizationManagementSectionWidget {
-
 	private readonly element: HTMLElement;
 	private readonly backButton: HTMLButtonElement;
 	private readonly runtimeActionButton: Button;
@@ -525,7 +659,7 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		@IContextViewService contextViewService: IContextViewService,
 		@IHoverService hoverService: IHoverService,
 		@IExtensionService extensionService: IExtensionService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -539,7 +673,7 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		// Like the Back buttons of the other pages of Agent Customizations, shown while an extension's page is shown.
 		this.backButton = DOM.append(titleRow, $<HTMLButtonElement>('button.editor-back-button.agents-window-extensions-back-button'));
 		this.backButton.type = 'button';
-		const backLabel = localize('agentsWindowExtensions.back', "Back to Extensions");
+		const backLabel = localize('agentsWindowExtensions.back', 'Back to Extensions');
 		this.backButton.setAttribute('aria-label', backLabel);
 		DOM.append(this.backButton, $(ThemeIcon.asCSSSelector(Codicon.arrowLeft), { 'aria-hidden': 'true' }));
 		this._register(hoverService.setupDelayedHover(this.backButton, { content: backLabel, style: HoverStyle.Pointer }));
@@ -551,25 +685,29 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		const targetWindow = DOM.getWindow(container);
 		this._register(DOM.addDisposableListener(targetWindow, DOM.EventType.MOUSE_DOWN, event => this.handleMouseBack(event, true), true));
 		this._register(DOM.addDisposableListener(targetWindow, DOM.EventType.MOUSE_UP, event => this.handleMouseBack(event, false), true));
-		this._register(CommandsRegistry.registerCommand({
-			id: AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID,
-			handler: () => this.closeExtensionPage(true),
-			metadata: { description: backLabel },
-		}));
+		this._register(
+			CommandsRegistry.registerCommand({
+				id: AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID,
+				handler: () => this.closeExtensionPage(true),
+				metadata: { description: backLabel }
+			})
+		);
 		// Agent Customizations is a modal, which stops the keys of most workbench commands before they reach the keybindings, as
 		// it resolves them without the context of the section, where Go Back's keybindings run the command above instead.
-		this._register(DOM.addStandardDisposableListener(this.element, DOM.EventType.KEY_DOWN, event => {
-			if (!this.pageExtension) {
-				return;
-			}
-			const resolved = this.keybindingService.softDispatch(event, event.target);
-			if (resolved.kind === ResultKind.KbFound && resolved.commandId === AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID) {
-				event.preventDefault();
-				event.stopPropagation();
-				this.closeExtensionPage(true);
-			}
-		}));
-		DOM.append(titleRow, $('h2.agents-window-extensions-title')).textContent = localize('agentsWindowExtensions.title', "Extensions");
+		this._register(
+			DOM.addStandardDisposableListener(this.element, DOM.EventType.KEY_DOWN, event => {
+				if (!this.pageExtension) {
+					return;
+				}
+				const resolved = this.keybindingService.softDispatch(event, event.target);
+				if (resolved.kind === ResultKind.KbFound && resolved.commandId === AGENTS_WINDOW_EXTENSIONS_BACK_COMMAND_ID) {
+					event.preventDefault();
+					event.stopPropagation();
+					this.closeExtensionPage(true);
+				}
+			})
+		);
+		DOM.append(titleRow, $('h2.agents-window-extensions-title')).textContent = localize('agentsWindowExtensions.title', 'Extensions');
 		this.runtimeActionButton = this._register(new Button(titleRow, { ...defaultButtonStyles, secondary: true, small: true }));
 		this._register(this.runtimeActionButton.onDidClick(() => this.runRuntimeAction(this.runtimeAction)));
 		this.description = DOM.append(header, $('p.agents-window-extensions-description'));
@@ -581,103 +719,124 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		const searchContainer = DOM.append(this.element, $('.agents-window-extensions-search'));
 		// Its placeholder and accessible name depend on whether the Marketplace can be searched, which is tracked below.
 		this.searchInput = this._register(new InputBox(searchContainer, contextViewService, { inputBoxStyles: defaultInputBoxStyles }));
-		this._register(this.searchInput.onDidChange(value => {
-			this.delayedSearch.trigger(() => {
-				if (value.trim() && value.trim() !== this.searchQuery.trim()) {
-					this.collapsedGroups.delete(AgentsWindowExtensionGroup.Marketplace);
-					this.expandMarketplace = true;
-				}
-				this.searchQuery = value;
-				// Searching the Marketplace always updates its result, which renders the section.
-				this.marketplaceSearch.search(value);
-			}).catch(() => { /* delayer disposed */ });
-		}));
+		this._register(
+			this.searchInput.onDidChange(value => {
+				this.delayedSearch
+					.trigger(() => {
+						if (value.trim() && value.trim() !== this.searchQuery.trim()) {
+							this.collapsedGroups.delete(AgentsWindowExtensionGroup.Marketplace);
+							this.expandMarketplace = true;
+						}
+						this.searchQuery = value;
+						// Searching the Marketplace always updates its result, which renders the section.
+						this.marketplaceSearch.search(value);
+					})
+					.catch(() => {
+						/* delayer disposed */
+					});
+			})
+		);
 
 		this.treeContainer = DOM.append(this.element, $('.agents-window-extensions-tree.customization-tree-container'));
-		this.marketplaceRowRenderer = instantiationService.createInstance(MarketplaceExtensionRowRenderer,
+		this.marketplaceRowRenderer = instantiationService.createInstance(
+			MarketplaceExtensionRowRenderer,
 			extension => this.getInstallBlocker(extension),
 			extension => this.getMarketplaceWarning(extension),
-			extension => this.onDidInstall(extension),
+			extension => this.onDidInstall(extension)
 		);
-		this.tree = this._register(instantiationService.createInstance(
-			WorkbenchObjectTree<AgentsWindowExtensionsTreeEntry>,
-			'AgentsWindowExtensionsTree',
-			this.treeContainer,
-			new AgentsWindowExtensionsDelegate(),
-			[
-				asTreeRenderer(new CustomizationGroupHeaderRenderer<IAgentsWindowExtensionsGroupEntry>(GROUP_HEADER_TEMPLATE_ID, hoverService)),
-				asTreeRenderer(instantiationService.createInstance(ExtensionRowRenderer,
-					extension => this.isEnabled(extension),
-					extension => this.canChangeEnablement(extension),
-					(extension, enabled) => this.setEnabled(extension, enabled),
-					extension => this.getWarning(extension),
-					action => this.runRuntimeAction(action),
-					(extension, anchor) => this.showExtensionActions(extension, anchor),
-					() => this.marketplaceSearch.isAvailable,
-				)),
-				asTreeRenderer(this.marketplaceRowRenderer),
-				asTreeRenderer(new MarketplaceMessageRenderer()),
-			],
-			{
-				indent: 8,
-				renderIndentGuides: RenderIndentGuides.None,
-				overrideStyles: customizationTreeStyles,
-				multipleSelectionSupport: false,
-				horizontalScrolling: false,
-				identityProvider: { getId: entry => getTreeEntryId(entry) },
-				accessibilityProvider: {
-					getWidgetAriaLabel: () => localize('agentsWindowExtensions.treeAriaLabel', "Extensions"),
-					getAriaLabel: entry => this.getAriaLabel(entry),
-				},
-				keyboardNavigationLabelProvider: {
-					getKeyboardNavigationLabel: entry => entry.type === 'group-header' ? entry.label : entry.type === 'message' ? entry.text : entry.extension.displayName,
-				},
-				// Like the Extensions view, clicking an extension opens its page.
-				openOnSingleClick: true,
-			},
-		));
-		this._register(this.tree.onDidOpen(event => {
-			const entry = event.element;
-			// Opens extensions that users click. The section handles Enter itself, like Space.
-			if (entry?.type === 'extension' || entry?.type === 'marketplace') {
-				this.openExtensionPage(entry.extension, undefined);
-			}
-		}));
-		this._register(this.tree.onDidChangeCollapseState(event => {
-			const entry = event.node.element;
-			if (entry?.type === 'group-header') {
-				if (event.node.collapsed) {
-					this.collapsedGroups.add(entry.group);
-				} else {
-					this.collapsedGroups.delete(entry.group);
+		this.tree = this._register(
+			instantiationService.createInstance(
+				WorkbenchObjectTree<AgentsWindowExtensionsTreeEntry>,
+				'AgentsWindowExtensionsTree',
+				this.treeContainer,
+				new AgentsWindowExtensionsDelegate(),
+				[
+					asTreeRenderer(new CustomizationGroupHeaderRenderer<IAgentsWindowExtensionsGroupEntry>(GROUP_HEADER_TEMPLATE_ID, hoverService)),
+					asTreeRenderer(
+						instantiationService.createInstance(
+							ExtensionRowRenderer,
+							extension => this.isEnabled(extension),
+							extension => this.canChangeEnablement(extension),
+							(extension, enabled) => this.setEnabled(extension, enabled),
+							extension => this.getWarning(extension),
+							action => this.runRuntimeAction(action),
+							(extension, anchor) => this.showExtensionActions(extension, anchor),
+							() => this.marketplaceSearch.isAvailable
+						)
+					),
+					asTreeRenderer(this.marketplaceRowRenderer),
+					asTreeRenderer(new MarketplaceMessageRenderer())
+				],
+				{
+					indent: 8,
+					renderIndentGuides: RenderIndentGuides.None,
+					overrideStyles: customizationTreeStyles,
+					multipleSelectionSupport: false,
+					horizontalScrolling: false,
+					identityProvider: { getId: entry => getTreeEntryId(entry) },
+					accessibilityProvider: {
+						getWidgetAriaLabel: () => localize('agentsWindowExtensions.treeAriaLabel', 'Extensions'),
+						getAriaLabel: entry => this.getAriaLabel(entry)
+					},
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel: entry =>
+							entry.type === 'group-header' ? entry.label : entry.type === 'message' ? entry.text : entry.extension.displayName
+					},
+					// Like the Extensions view, clicking an extension opens its page.
+					openOnSingleClick: true
 				}
-			}
-		}));
-		this._register(DOM.addStandardDisposableListener(this.tree.getHTMLElement(), DOM.EventType.KEY_DOWN, event => {
-			// The focused Marketplace row's actions handle their own keys.
-			if (DOM.isHTMLElement(event.target) && event.target.closest('.agents-window-extension-marketplace-actions')) {
-				return;
-			}
-			const entry = this.tree.getFocus()[0];
-			if ((entry?.type !== 'extension' && entry?.type !== 'marketplace') || (event.keyCode !== KeyCode.Enter && event.keyCode !== KeyCode.Space)) {
-				return;
-			}
-			event.preventDefault();
-			event.stopPropagation();
-			if (event.keyCode === KeyCode.Enter) {
-				// Like in the Extensions view.
-				this.openExtensionPage(entry.extension, undefined);
-			} else if (entry.type === 'marketplace') {
-				this.marketplaceRowRenderer.install(entry.extension);
-			} else if (this.canChangeEnablement(entry.extension)) {
-				this.setEnabled(entry.extension, !this.isEnabled(entry.extension));
-			}
-		}));
-		this._register(this.tree.onContextMenu(event => {
-			if (event.element?.type === 'extension') {
-				this.showExtensionActions(event.element.extension, event.anchor);
-			}
-		}));
+			)
+		);
+		this._register(
+			this.tree.onDidOpen(event => {
+				const entry = event.element;
+				// Opens extensions that users click. The section handles Enter itself, like Space.
+				if (entry?.type === 'extension' || entry?.type === 'marketplace') {
+					this.openExtensionPage(entry.extension, undefined);
+				}
+			})
+		);
+		this._register(
+			this.tree.onDidChangeCollapseState(event => {
+				const entry = event.node.element;
+				if (entry?.type === 'group-header') {
+					if (event.node.collapsed) {
+						this.collapsedGroups.add(entry.group);
+					} else {
+						this.collapsedGroups.delete(entry.group);
+					}
+				}
+			})
+		);
+		this._register(
+			DOM.addStandardDisposableListener(this.tree.getHTMLElement(), DOM.EventType.KEY_DOWN, event => {
+				// The focused Marketplace row's actions handle their own keys.
+				if (DOM.isHTMLElement(event.target) && event.target.closest('.agents-window-extension-marketplace-actions')) {
+					return;
+				}
+				const entry = this.tree.getFocus()[0];
+				if ((entry?.type !== 'extension' && entry?.type !== 'marketplace') || (event.keyCode !== KeyCode.Enter && event.keyCode !== KeyCode.Space)) {
+					return;
+				}
+				event.preventDefault();
+				event.stopPropagation();
+				if (event.keyCode === KeyCode.Enter) {
+					// Like in the Extensions view.
+					this.openExtensionPage(entry.extension, undefined);
+				} else if (entry.type === 'marketplace') {
+					this.marketplaceRowRenderer.install(entry.extension);
+				} else if (this.canChangeEnablement(entry.extension)) {
+					this.setEnabled(entry.extension, !this.isEnabled(entry.extension));
+				}
+			})
+		);
+		this._register(
+			this.tree.onContextMenu(event => {
+				if (event.element?.type === 'extension') {
+					this.showExtensionActions(event.element.extension, event.anchor);
+				}
+			})
+		);
 		this._register(this.tree.onDidChangeFocus(() => this.updateFocusedMarketplaceRow()));
 
 		this.emptyState = DOM.append(this.element, $('.agents-window-extensions-empty'));
@@ -685,41 +844,53 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		this.emptyStateText = DOM.append(this.emptyState, $('.agents-window-extensions-empty-text'));
 		this.emptyStateSubtext = DOM.append(this.emptyState, $('.agents-window-extensions-empty-subtext'));
 
-		const resizeObserver = this._register(new DOM.DisposableResizeObserver('AgentsWindowExtensionsWidget', () => this.layoutTree(), DOM.getWindow(container)));
+		const resizeObserver = this._register(
+			new DOM.DisposableResizeObserver('AgentsWindowExtensionsWidget', () => this.layoutTree(), DOM.getWindow(container))
+		);
 		this._register(resizeObserver.observe(this.treeContainer));
 
 		this._register(this.extensionsWorkbenchService.onChange(() => this.scheduleRender()));
 		// Runtime states are derived from the running extensions, which change without an extensions workbench event.
 		this._register(extensionService.onDidChangeExtensions(() => this.scheduleRender()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AccessibilityVerbositySettingId.AgentsWindowExtensions)) {
-				this.updateSearchAriaLabel();
-			}
-			if (e.affectsConfiguration(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE)) {
-				this.updateDescription();
-				// Group descriptions depend on how extensions are enabled automatically.
-				this.scheduleRender();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AccessibilityVerbositySettingId.AgentsWindowExtensions)) {
+					this.updateSearchAriaLabel();
+				}
+				if (e.affectsConfiguration(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE)) {
+					this.updateDescription();
+					// Group descriptions depend on how extensions are enabled automatically.
+					this.scheduleRender();
+				}
+			})
+		);
 		this._register(this.keybindingService.onDidUpdateKeybindings(() => this.updateSearchAriaLabel()));
-		this._register(allowedExtensionsService.onDidChangeAllowedExtensionsConfigValue(() => {
-			this.installBlockers.clear();
-			this.scheduleRender();
-		}));
-		this._register(autorun(reader => {
-			const result = this.marketplaceSearch.result.read(reader);
-			this.installBlockers.clear();
-			// Whether the Marketplace can be searched also decides whether installed extensions show its install counts and ratings.
-			this.updateMarketplaceMessage(result, this.marketplaceSearch.status.read(reader));
-			this.scheduleRender();
-		}));
-		this._register(autorun(reader => {
-			this.marketplaceSearch.status.read(reader);
-			this.searchInput.setPlaceHolder(this.marketplaceSearch.isAvailable
-				? localize('agentsWindowExtensions.searchMarketplacePlaceholder', "Search installed extensions and the Marketplace...")
-				: localize('agentsWindowExtensions.searchPlaceholder', "Type to search..."));
-			this.updateSearchAriaLabel();
-		}));
+		this._register(
+			allowedExtensionsService.onDidChangeAllowedExtensionsConfigValue(() => {
+				this.installBlockers.clear();
+				this.scheduleRender();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const result = this.marketplaceSearch.result.read(reader);
+				this.installBlockers.clear();
+				// Whether the Marketplace can be searched also decides whether installed extensions show its install counts and ratings.
+				this.updateMarketplaceMessage(result, this.marketplaceSearch.status.read(reader));
+				this.scheduleRender();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.marketplaceSearch.status.read(reader);
+				this.searchInput.setPlaceHolder(
+					this.marketplaceSearch.isAvailable
+						? localize('agentsWindowExtensions.searchMarketplacePlaceholder', 'Search installed extensions and the Marketplace...')
+						: localize('agentsWindowExtensions.searchPlaceholder', 'Type to search...')
+				);
+				this.updateSearchAriaLabel();
+			})
+		);
 	}
 
 	setVisible(visible: boolean): void {
@@ -770,13 +941,17 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	 */
 	private openExtensionPage(extension: IExtension, options: IExtensionEditorOptions | undefined): void {
 		if (!this.page) {
-			const pageInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.contextKeyService])));
-			this.page = this._register(pageInstantiationService.createInstance(AgentsWindowExtensionPage, this.element, this.group, {
-				openExtensionPage: (extension, options) => this.openExtensionPage(extension, options),
-				search: text => this.search(text),
-				uninstall: (extension, uninstall) => this.uninstall(extension, uninstall),
-				didInstall: extension => this.onDidInstall(extension),
-			}));
+			const pageInstantiationService = this._register(
+				this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.contextKeyService]))
+			);
+			this.page = this._register(
+				pageInstantiationService.createInstance(AgentsWindowExtensionPage, this.element, this.group, {
+					openExtensionPage: (extension, options) => this.openExtensionPage(extension, options),
+					search: text => this.search(text),
+					uninstall: (extension, uninstall) => this.uninstall(extension, uninstall),
+					didInstall: extension => this.onDidInstall(extension)
+				})
+			);
 		}
 		const showsOtherExtension = !this.pageExtension || !ExtensionIdentifier.equals(this.pageExtension.identifier.id, extension.identifier.id);
 		this.pageExtension = extension;
@@ -794,7 +969,7 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 			if (DOM.getComputedStyle(this.backButton).display !== 'none') {
 				this.backButton.focus();
 			}
-			status(localize('agentsWindowExtensions.pageStatus', "{0}, extension details", extension.displayName));
+			status(localize('agentsWindowExtensions.pageStatus', '{0}, extension details', extension.displayName));
 		}
 	}
 
@@ -839,9 +1014,11 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 			return;
 		}
 		if (isMouseDown) {
-			this.handlingMouseBack = !!this.pageExtension
-				&& DOM.isHTMLElement(event.target) && DOM.isAncestor(event.target, this.element)
-				&& !!this.configurationService.getValue<boolean>(MOUSE_BACK_FORWARD_NAVIGATION_SETTING);
+			this.handlingMouseBack =
+				!!this.pageExtension &&
+				DOM.isHTMLElement(event.target) &&
+				DOM.isAncestor(event.target, this.element) &&
+				!!this.configurationService.getValue<boolean>(MOUSE_BACK_FORWARD_NAVIGATION_SETTING);
 		}
 		if (!this.handlingMouseBack) {
 			return;
@@ -868,7 +1045,12 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		this.renderPending = false;
 		const suggested = new Set(this.extensionSuggestionsService.suggestedExtensions.get());
 		const isSuggested = (extension: IExtension) => suggested.has(extension);
-		const installed = groupAgentsWindowExtensions(this.extensionsWorkbenchService.local, '', extension => this.supportsAgentsWindow(extension), isSuggested);
+		const installed = groupAgentsWindowExtensions(
+			this.extensionsWorkbenchService.local,
+			'',
+			extension => this.supportsAgentsWindow(extension),
+			isSuggested
+		);
 		for (const extension of this.uninstalledExtensions) {
 			if (extension.state !== ExtensionState.Uninstalled || !extension.runtimeState) {
 				this.uninstalledExtensions.delete(extension);
@@ -880,7 +1062,13 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		const marketplace = this.getCurrentMarketplaceResult();
 		const marketplaceMatches = new Set(marketplace?.extensions.map(extension => ExtensionIdentifier.toKey(extension.identifier.id)));
 		const groups = query
-			? groupAgentsWindowExtensions(this.extensionsWorkbenchService.local, this.searchQuery, extension => this.supportsAgentsWindow(extension), isSuggested, marketplaceMatches)
+			? groupAgentsWindowExtensions(
+					this.extensionsWorkbenchService.local,
+					this.searchQuery,
+					extension => this.supportsAgentsWindow(extension),
+					isSuggested,
+					marketplaceMatches
+				)
 			: installed;
 		const visibleGroups = groups.filter(group => group.entries.length > 0);
 		const marketplaceEntries = this.getMarketplaceEntries(marketplace);
@@ -891,12 +1079,12 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 			this.emptyState.style.display = '';
 			if (query) {
 				this.emptyStateText.textContent = localize('agentsWindowExtensions.noMatches', "No extensions match '{0}'", query);
-				this.emptyStateSubtext.textContent = localize('agentsWindowExtensions.noMatchesHint', "Try a different search term.");
+				this.emptyStateSubtext.textContent = localize('agentsWindowExtensions.noMatchesHint', 'Try a different search term.');
 			} else {
-				this.emptyStateText.textContent = localize('agentsWindowExtensions.empty', "No extensions installed");
+				this.emptyStateText.textContent = localize('agentsWindowExtensions.empty', 'No extensions installed');
 				this.emptyStateSubtext.textContent = this.marketplaceSearch.isAvailable
-					? localize('agentsWindowExtensions.emptyMarketplaceHint', "Search to install extensions from the Marketplace.")
-					: localize('agentsWindowExtensions.emptyHint', "Extensions you install in VS Code appear here.");
+					? localize('agentsWindowExtensions.emptyMarketplaceHint', 'Search to install extensions from the Marketplace.')
+					: localize('agentsWindowExtensions.emptyHint', 'Extensions you install in VS Code appear here.');
 			}
 			return;
 		}
@@ -904,7 +1092,12 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		this.emptyState.style.display = 'none';
 		this.treeContainer.style.display = '';
 		const autoEnablesListed = Array.isArray(this.configurationService.getValue<unknown>(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE));
-		const createGroup = (group: AgentsWindowExtensionGroup, description: string, icon: ThemeIcon, entries: readonly AgentsWindowExtensionsTreeEntry[]): IObjectTreeElement<AgentsWindowExtensionsTreeEntry> => {
+		const createGroup = (
+			group: AgentsWindowExtensionGroup,
+			description: string,
+			icon: ThemeIcon,
+			entries: readonly AgentsWindowExtensionsTreeEntry[]
+		): IObjectTreeElement<AgentsWindowExtensionsTreeEntry> => {
 			const expand = group === AgentsWindowExtensionGroup.Marketplace && this.expandMarketplace;
 			const collapsed = !expand && this.collapsedGroups.has(group);
 			const element: IAgentsWindowExtensionsGroupEntry = {
@@ -916,24 +1109,37 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 				icon,
 				count: entries.filter(entry => entry.type !== 'message').length,
 				isFirst: false,
-				collapsed,
+				collapsed
 			};
 			return {
 				element,
 				collapsible: true,
-				collapsed: expand ? ObjectTreeElementCollapseState.Expanded : collapsed ? ObjectTreeElementCollapseState.PreserveOrCollapsed : ObjectTreeElementCollapseState.PreserveOrExpanded,
-				children: entries.map(entry => ({ element: entry })),
+				collapsed: expand
+					? ObjectTreeElementCollapseState.Expanded
+					: collapsed
+						? ObjectTreeElementCollapseState.PreserveOrCollapsed
+						: ObjectTreeElementCollapseState.PreserveOrExpanded,
+				children: entries.map(entry => ({ element: entry }))
 			};
 		};
-		const children = visibleGroups.map(group => createGroup(
-			group.group,
-			// Describes all installed extensions in the group, so the description doesn't change while searching.
-			getGroupDescription(installed.find(installedGroup => installedGroup.group === group.group) ?? group, autoEnablesListed),
-			Codicon.extensions,
-			group.entries,
-		));
+		const children = visibleGroups.map(group =>
+			createGroup(
+				group.group,
+				// Describes all installed extensions in the group, so the description doesn't change while searching.
+				getGroupDescription(installed.find(installedGroup => installedGroup.group === group.group) ?? group, autoEnablesListed),
+				Codicon.extensions,
+				group.entries
+			)
+		);
 		if (marketplaceEntries.length) {
-			children.push(createGroup(AgentsWindowExtensionGroup.Marketplace, getGroupDescription({ group: AgentsWindowExtensionGroup.Marketplace, entries: [] }, autoEnablesListed), Codicon.globe, marketplaceEntries));
+			children.push(
+				createGroup(
+					AgentsWindowExtensionGroup.Marketplace,
+					getGroupDescription({ group: AgentsWindowExtensionGroup.Marketplace, entries: [] }, autoEnablesListed),
+					Codicon.globe,
+					marketplaceEntries
+				)
+			);
 			this.expandMarketplace = false;
 		}
 		this.tree.setChildren(null, children);
@@ -965,7 +1171,14 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	 */
 	private getMarketplaceEntries(result: IMarketplaceSearchResult | undefined): (IAgentsWindowMarketplaceEntry | IAgentsWindowMarketplaceMessageEntry)[] {
 		if (result?.status === MarketplaceSearchStatus.Searching) {
-			return [{ type: 'message', id: 'agents-window-extensions-marketplace-searching', text: localize('agentsWindowExtensions.searchingMarketplace', "Searching the Marketplace..."), loading: true }];
+			return [
+				{
+					type: 'message',
+					id: 'agents-window-extensions-marketplace-searching',
+					text: localize('agentsWindowExtensions.searchingMarketplace', 'Searching the Marketplace...'),
+					loading: true
+				}
+			];
 		}
 		if (result?.status !== MarketplaceSearchStatus.Done) {
 			return [];
@@ -973,10 +1186,17 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		// Installed extensions report that they are installing while they are updated, so they are excluded whatever their state.
 		// The installed extensions also include those that are installed for the first time, which stay listed here, as
 		// installing until they are installed.
-		const installed = new Set(this.extensionsWorkbenchService.local.filter(extension => extension.local).map(extension => ExtensionIdentifier.toKey(extension.identifier.id)));
+		const installed = new Set(
+			this.extensionsWorkbenchService.local.filter(extension => extension.local).map(extension => ExtensionIdentifier.toKey(extension.identifier.id))
+		);
 		return result.extensions
-			.filter(extension => !extension.isBuiltin && !extension.local && !installed.has(ExtensionIdentifier.toKey(extension.identifier.id))
-				&& (extension.state === ExtensionState.Uninstalled || extension.state === ExtensionState.Installing))
+			.filter(
+				extension =>
+					!extension.isBuiltin &&
+					!extension.local &&
+					!installed.has(ExtensionIdentifier.toKey(extension.identifier.id)) &&
+					(extension.state === ExtensionState.Uninstalled || extension.state === ExtensionState.Installing)
+			)
 			.map(extension => ({ type: 'marketplace', extension }));
 	}
 
@@ -986,32 +1206,40 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	private updateMarketplaceMessage(result: IMarketplaceSearchResult, marketplaceStatus: ExtensionGalleryManifestStatus): void {
 		if (result.status === MarketplaceSearchStatus.Failed) {
 			this.searchInput.showMessage({
-				content: localize('agentsWindowExtensions.marketplaceUnavailable', "Marketplace results are unavailable. Showing installed extensions only."),
-				type: MessageType.WARNING,
+				content: localize('agentsWindowExtensions.marketplaceUnavailable', 'Marketplace results are unavailable. Showing installed extensions only.'),
+				type: MessageType.WARNING
 			});
 			return;
 		}
 		// Like the Extensions view, explains why a private Marketplace can't be searched.
 		if (result.query && marketplaceStatus === ExtensionGalleryManifestStatus.RequiresSignIn) {
 			this.searchInput.showMessage({
-				content: localize('agentsWindowExtensions.marketplaceRequiresSignIn', "Sign in to the Extensions Marketplace from the Extensions view in VS Code to search it. Showing installed extensions only."),
-				type: MessageType.INFO,
+				content: localize(
+					'agentsWindowExtensions.marketplaceRequiresSignIn',
+					'Sign in to the Extensions Marketplace from the Extensions view in VS Code to search it. Showing installed extensions only.'
+				),
+				type: MessageType.INFO
 			});
 			return;
 		}
 		if (result.query && marketplaceStatus === ExtensionGalleryManifestStatus.AccessDenied) {
 			this.searchInput.showMessage({
-				content: localize('agentsWindowExtensions.marketplaceAccessDenied', "Your account does not have access to the Extensions Marketplace. Showing installed extensions only."),
-				type: MessageType.WARNING,
+				content: localize(
+					'agentsWindowExtensions.marketplaceAccessDenied',
+					'Your account does not have access to the Extensions Marketplace. Showing installed extensions only.'
+				),
+				type: MessageType.WARNING
 			});
 			return;
 		}
 		this.searchInput.hideMessage();
 		if (result.status === MarketplaceSearchStatus.Done && this.visible) {
 			const count = this.getMarketplaceEntries(result).length;
-			status(count === 1
-				? localize('agentsWindowExtensions.marketplaceResult', "1 extension found in the Marketplace")
-				: localize('agentsWindowExtensions.marketplaceResults', "{0} extensions found in the Marketplace", count));
+			status(
+				count === 1
+					? localize('agentsWindowExtensions.marketplaceResult', '1 extension found in the Marketplace')
+					: localize('agentsWindowExtensions.marketplaceResults', '{0} extensions found in the Marketplace', count)
+			);
 		}
 	}
 
@@ -1022,12 +1250,17 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	private getInstallBlocker(extension: IExtension): IMarkdownString | undefined {
 		if (!this.installBlockers.has(extension)) {
 			this.installBlockers.set(extension, undefined);
-			this.extensionsWorkbenchService.canInstall(extension).then(result => {
-				if (result !== true && this.installBlockers.has(extension)) {
-					this.installBlockers.set(extension, result);
-					this.scheduleRender();
+			this.extensionsWorkbenchService.canInstall(extension).then(
+				result => {
+					if (result !== true && this.installBlockers.has(extension)) {
+						this.installBlockers.set(extension, result);
+						this.scheduleRender();
+					}
+				},
+				() => {
+					/* the Install action stays disabled without an explanation */
 				}
-			}, () => { /* the Install action stays disabled without an explanation */ });
+			);
 		}
 		return this.installBlockers.get(extension);
 	}
@@ -1038,14 +1271,16 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	 * leaves it enabled for the Agents window's workspace.
 	 */
 	private onDidInstall(extension: IExtension): void {
-		const installed = this.extensionsWorkbenchService.local.find(local => local.local && ExtensionIdentifier.equals(local.identifier.id, extension.identifier.id));
+		const installed = this.extensionsWorkbenchService.local.find(
+			local => local.local && ExtensionIdentifier.equals(local.identifier.id, extension.identifier.id)
+		);
 		if (installed?.enablementState !== EnablementState.EnabledWorkspace) {
 			return;
 		}
 		this.logEnablementChanged(installed, true, 'install');
 		// Installing continues when the section closes.
 		if (!this._store.isDisposed) {
-			status(localize('agentsWindowExtensions.enabledStatus', "{0} enabled in the Agents window", installed.displayName));
+			status(localize('agentsWindowExtensions.enabledStatus', '{0} enabled in the Agents window', installed.displayName));
 		}
 	}
 
@@ -1076,12 +1311,17 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		const key = `${ExtensionIdentifier.toKey(extension.identifier.id)}@${extension.version}`;
 		if (!this.marketplaceManifests.has(key)) {
 			this.marketplaceManifests.set(key, undefined);
-			extension.getManifest(this.marketplaceManifestRequests.token).then(manifest => {
-				if (manifest) {
-					this.marketplaceManifests.set(key, manifest);
-					this.scheduleRender();
+			extension.getManifest(this.marketplaceManifestRequests.token).then(
+				manifest => {
+					if (manifest) {
+						this.marketplaceManifests.set(key, manifest);
+						this.scheduleRender();
+					}
+				},
+				() => {
+					/* reading it failed or was cancelled, so the extension has no warning */
 				}
-			}, () => { /* reading it failed or was cancelled, so the extension has no warning */ });
+			);
 		}
 		const manifest = this.marketplaceManifests.get(key);
 		return manifest && this.getManifestWarning(manifest, extension.isBuiltin);
@@ -1106,9 +1346,11 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 			// The Agents window has a dedicated workspace, so workspace enablement only applies to the Agents window.
 			await this.extensionsWorkbenchService.setEnablement(extension, enabled ? EnablementState.EnabledWorkspace : EnablementState.DisabledWorkspace);
 			this.logEnablementChanged(extension, enabled, 'toggle');
-			status(this.isEnabled(extension)
-				? localize('agentsWindowExtensions.enabledStatus', "{0} enabled in the Agents window", extension.displayName)
-				: localize('agentsWindowExtensions.disabledStatus', "{0} disabled in the Agents window", extension.displayName));
+			status(
+				this.isEnabled(extension)
+					? localize('agentsWindowExtensions.enabledStatus', '{0} enabled in the Agents window', extension.displayName)
+					: localize('agentsWindowExtensions.disabledStatus', '{0} disabled in the Agents window', extension.displayName)
+			);
 		} catch (error) {
 			if (!isCancellationError(error)) {
 				this.notificationService.error(error);
@@ -1119,19 +1361,22 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	}
 
 	private logEnablementChanged(extension: IExtension, enabled: boolean, trigger: AgentsWindowExtensionEnablementTrigger): void {
-		this.telemetryService.publicLog2<AgentsWindowExtensionEnablementChangedEvent, AgentsWindowExtensionEnablementChangedClassification>('agentsWindowExtensionEnablementChanged', {
-			extensionId: ExtensionIdentifier.toKey(extension.identifier.id),
-			enabled,
-			// Sorted like the suggested contributions of agentsWindowAutoEnableCandidateEnabled, so the events can be joined.
-			aiFeatures: extension.local ? getSessionsWindowSuggestedContributions(extension.local.manifest).sort().join(',') : '',
-			trigger,
-		});
+		this.telemetryService.publicLog2<AgentsWindowExtensionEnablementChangedEvent, AgentsWindowExtensionEnablementChangedClassification>(
+			'agentsWindowExtensionEnablementChanged',
+			{
+				extensionId: ExtensionIdentifier.toKey(extension.identifier.id),
+				enabled,
+				// Sorted like the suggested contributions of agentsWindowAutoEnableCandidateEnabled, so the events can be joined.
+				aiFeatures: extension.local ? getSessionsWindowSuggestedContributions(extension.local.manifest).sort().join(',') : '',
+				trigger
+			}
+		);
 	}
 
 	private showExtensionActions(extension: IExtension, anchor: HTMLElement | IMouseEvent): void {
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => anchor,
-			getActions: () => this.getExtensionActions(extension),
+			getActions: () => this.getExtensionActions(extension)
 		});
 	}
 
@@ -1140,12 +1385,14 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 	 */
 	private getExtensionActions(extension: IExtension): IAction[] {
 		const enabled = this.isEnabled(extension);
-		const state: IAction[] = [toAction({
-			id: enabled ? 'agentsWindowExtensions.disable' : 'agentsWindowExtensions.enable',
-			label: enabled ? localize('agentsWindowExtensions.disableAction', "Disable") : localize('agentsWindowExtensions.enableAction', "Enable"),
-			enabled: this.canChangeEnablement(extension),
-			run: () => this.setEnabled(extension, !enabled),
-		})];
+		const state: IAction[] = [
+			toAction({
+				id: enabled ? 'agentsWindowExtensions.disable' : 'agentsWindowExtensions.enable',
+				label: enabled ? localize('agentsWindowExtensions.disableAction', 'Disable') : localize('agentsWindowExtensions.enableAction', 'Enable'),
+				enabled: this.canChangeEnablement(extension),
+				run: () => this.setEnabled(extension, !enabled)
+			})
+		];
 		const runtimeAction = extension.runtimeState?.action;
 		const runtimeActionLabel = getRuntimeActionLabel(runtimeAction);
 		if (runtimeActionLabel) {
@@ -1157,17 +1404,19 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 		uninstallAction.extension = extension;
 		const canUninstall = uninstallAction.enabled;
 		uninstallAction.dispose();
-		const manage: IAction[] = [toAction({
-			id: 'agentsWindowExtensions.uninstall',
-			// Ends with an ellipsis when uninstalling asks for confirmation.
-			label: this.uninstallsFromAllProfiles(extension)
-				? localize('agentsWindowExtensions.uninstallAllProfiles', "Uninstall (All Profiles)...")
-				: this.confirmsUninstall()
-					? localize('agentsWindowExtensions.uninstall', "Uninstall...")
-					: localize('agentsWindowExtensions.uninstallWithoutConfirmation', "Uninstall"),
-			enabled: canUninstall,
-			run: () => this.uninstall(extension, () => this.runUninstallAction(extension)),
-		})];
+		const manage: IAction[] = [
+			toAction({
+				id: 'agentsWindowExtensions.uninstall',
+				// Ends with an ellipsis when uninstalling asks for confirmation.
+				label: this.uninstallsFromAllProfiles(extension)
+					? localize('agentsWindowExtensions.uninstallAllProfiles', 'Uninstall (All Profiles)...')
+					: this.confirmsUninstall()
+						? localize('agentsWindowExtensions.uninstall', 'Uninstall...')
+						: localize('agentsWindowExtensions.uninstallWithoutConfirmation', 'Uninstall'),
+				enabled: canUninstall,
+				run: () => this.uninstall(extension, () => this.runUninstallAction(extension))
+			})
+		];
 
 		return Separator.join(state, manage);
 	}
@@ -1196,9 +1445,9 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 			const { confirmed, checkboxChecked } = await this.dialogService.confirm({
 				type: 'question',
 				message: localize('agentsWindowExtensions.confirmUninstall', "Do you want to uninstall '{0}'?", extension.displayName),
-				detail: localize('agentsWindowExtensions.confirmUninstallDetail', "Uninstalling it here also uninstalls it from VS Code."),
-				primaryButton: localize({ key: 'agentsWindowExtensions.uninstallButton', comment: ['&& denotes a mnemonic'] }, "&&Uninstall"),
-				checkbox: { label: localize('agentsWindowExtensions.doNotAskAgain', "Do not ask me again") },
+				detail: localize('agentsWindowExtensions.confirmUninstallDetail', 'Uninstalling it here also uninstalls it from VS Code.'),
+				primaryButton: localize({ key: 'agentsWindowExtensions.uninstallButton', comment: ['&& denotes a mnemonic'] }, '&&Uninstall'),
+				checkbox: { label: localize('agentsWindowExtensions.doNotAskAgain', 'Do not ask me again') }
 			});
 			if (!confirmed) {
 				return false;
@@ -1235,8 +1484,10 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 
 	private updateRuntimeAction(extensions: readonly IExtension[]): void {
 		const actions = new Set(extensions.map(extension => extension.runtimeState?.action));
-		this.runtimeAction = actions.has(ExtensionRuntimeActionType.ReloadWindow) ? ExtensionRuntimeActionType.ReloadWindow
-			: actions.has(ExtensionRuntimeActionType.RestartExtensions) ? ExtensionRuntimeActionType.RestartExtensions
+		this.runtimeAction = actions.has(ExtensionRuntimeActionType.ReloadWindow)
+			? ExtensionRuntimeActionType.ReloadWindow
+			: actions.has(ExtensionRuntimeActionType.RestartExtensions)
+				? ExtensionRuntimeActionType.RestartExtensions
 				: undefined;
 		this.runtimeActionButton.label = getRuntimeActionLabel(this.runtimeAction) ?? '';
 		this.runtimeActionButton.element.style.display = this.runtimeAction ? '' : 'none';
@@ -1256,52 +1507,74 @@ export class AgentsWindowExtensionsWidget extends Disposable implements IAICusto
 
 	private updateDescription(): void {
 		const autoEnable = this.configurationService.getValue<unknown>(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE);
-		this.description.textContent = autoEnable === true
-			? localize('agentsWindowExtensions.descriptionAutoEnabled', "Choose which installed extensions run in the Agents window. Extensions that haven't declared support for the Agents window might not work as expected. They are disabled by default, unless they could be useful there and don't rely on features that are unavailable in the Agents window. Changes only apply to the Agents window.")
-			: Array.isArray(autoEnable) && autoEnable.length > 0
-				? localize('agentsWindowExtensions.descriptionAutoEnabledListed', "Choose which installed extensions run in the Agents window. Extensions that haven't declared support for the Agents window might not work as expected. They are disabled by default, unless they are enabled automatically. Changes only apply to the Agents window.")
-				: localize('agentsWindowExtensions.description', "Choose which installed extensions run in the Agents window. Extensions that haven't declared support for the Agents window are disabled by default and might not work as expected. Changes only apply to the Agents window.");
+		this.description.textContent =
+			autoEnable === true
+				? localize(
+						'agentsWindowExtensions.descriptionAutoEnabled',
+						"Choose which installed extensions run in the Agents window. Extensions that haven't declared support for the Agents window might not work as expected. They are disabled by default, unless they could be useful there and don't rely on features that are unavailable in the Agents window. Changes only apply to the Agents window."
+					)
+				: Array.isArray(autoEnable) && autoEnable.length > 0
+					? localize(
+							'agentsWindowExtensions.descriptionAutoEnabledListed',
+							"Choose which installed extensions run in the Agents window. Extensions that haven't declared support for the Agents window might not work as expected. They are disabled by default, unless they are enabled automatically. Changes only apply to the Agents window."
+						)
+					: localize(
+							'agentsWindowExtensions.description',
+							"Choose which installed extensions run in the Agents window. Extensions that haven't declared support for the Agents window are disabled by default and might not work as expected. Changes only apply to the Agents window."
+						);
 	}
 
 	private updateSearchAriaLabel(): void {
 		const keybinding = this.keybindingService.lookupKeybinding('editor.action.accessibilityHelp')?.getAriaLabel();
 		const withHelp = this.configurationService.getValue<boolean>(AccessibilityVerbositySettingId.AgentsWindowExtensions) && keybinding;
 		if (this.marketplaceSearch.isAvailable) {
-			this.searchInput.setAriaLabel(withHelp
-				? localize('agentsWindowExtensions.searchMarketplaceAriaLabelWithHelp', "Search installed extensions and the Marketplace. Use {0} for accessibility help.", keybinding)
-				: localize('agentsWindowExtensions.searchMarketplaceAriaLabel', "Search installed extensions and the Marketplace"));
+			this.searchInput.setAriaLabel(
+				withHelp
+					? localize(
+							'agentsWindowExtensions.searchMarketplaceAriaLabelWithHelp',
+							'Search installed extensions and the Marketplace. Use {0} for accessibility help.',
+							keybinding
+						)
+					: localize('agentsWindowExtensions.searchMarketplaceAriaLabel', 'Search installed extensions and the Marketplace')
+			);
 			return;
 		}
-		this.searchInput.setAriaLabel(withHelp
-			? localize('agentsWindowExtensions.searchAriaLabelWithHelp', "Search extensions. Use {0} for accessibility help.", keybinding)
-			: localize('agentsWindowExtensions.searchAriaLabel', "Search extensions"));
+		this.searchInput.setAriaLabel(
+			withHelp
+				? localize('agentsWindowExtensions.searchAriaLabelWithHelp', 'Search extensions. Use {0} for accessibility help.', keybinding)
+				: localize('agentsWindowExtensions.searchAriaLabel', 'Search extensions')
+		);
 	}
 
 	private getAriaLabel(entry: AgentsWindowExtensionsTreeEntry): string {
 		if (entry.type === 'group-header') {
-			return localize('agentsWindowExtensions.groupAriaLabel', "{0}, {1} extensions. {2}", entry.label, entry.count, entry.description);
+			return localize('agentsWindowExtensions.groupAriaLabel', '{0}, {1} extensions. {2}', entry.label, entry.count, entry.description);
 		}
 		if (entry.type === 'message') {
 			return entry.text;
 		}
 		if (entry.type === 'marketplace') {
-			return getMarketplaceExtensionAriaLabel(entry.extension, entry.extension.state === ExtensionState.Uninstalled ? this.getInstallBlocker(entry.extension) : undefined, this.getMarketplaceWarning(entry.extension));
+			return getMarketplaceExtensionAriaLabel(
+				entry.extension,
+				entry.extension.state === ExtensionState.Uninstalled ? this.getInstallBlocker(entry.extension) : undefined,
+				this.getMarketplaceWarning(entry.extension)
+			);
 		}
 		const { extension } = entry;
 		const state = this.isEnabled(extension)
-			? localize('agentsWindowExtensions.enabled', "Enabled")
-			: localize('agentsWindowExtensions.disabled', "Disabled");
+			? localize('agentsWindowExtensions.enabled', 'Enabled')
+			: localize('agentsWindowExtensions.disabled', 'Disabled');
 		// The publisher, followed by the install count and rating while the row shows them.
 		const publisher = [extension.publisherDisplayName, ...(this.marketplaceSearch.isAvailable ? getMarketplaceStatisticsLabels(extension) : [])].join(', ');
 		const runtimeStateLabel = getRuntimeStateLabel(extension);
 		const label = runtimeStateLabel
-			? localize('agentsWindowExtensions.rowAriaLabelWithRuntimeState', "{0}, {1}, {2}, {3}", extension.displayName, publisher, state, runtimeStateLabel)
-			: localize('agentsWindowExtensions.rowAriaLabel', "{0}, {1}, {2}", extension.displayName, publisher, state);
+			? localize('agentsWindowExtensions.rowAriaLabelWithRuntimeState', '{0}, {1}, {2}, {3}', extension.displayName, publisher, state, runtimeStateLabel)
+			: localize('agentsWindowExtensions.rowAriaLabel', '{0}, {1}, {2}', extension.displayName, publisher, state);
 		const warning = this.getWarning(extension);
-		const labelWithWarning = warning ? localize('agentsWindowExtensions.rowAriaLabelWithWarning', "{0}. Warning: {1}", label, warning) : label;
+		const labelWithWarning = warning ? localize('agentsWindowExtensions.rowAriaLabelWithWarning', '{0}. Warning: {1}', label, warning) : label;
 		const contributionLabels = getEntryContributionLabels(entry);
 		return contributionLabels.length
-			? localize('agentsWindowExtensions.rowAriaLabelWithContributions', "{0}. Contributes {1}", labelWithWarning, contributionLabels.join(', '))
+			? localize('agentsWindowExtensions.rowAriaLabelWithContributions', '{0}. Contributes {1}', labelWithWarning, contributionLabels.join(', '))
 			: labelWithWarning;
 	}
 }

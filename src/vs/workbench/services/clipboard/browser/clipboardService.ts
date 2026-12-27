@@ -17,7 +17,6 @@ import { ILayoutService } from '../../../../platform/layout/browser/layoutServic
 import { getActiveWindow } from '../../../../base/browser/dom.js';
 
 export class BrowserClipboardService extends BaseBrowserClipboardService {
-
 	constructor(
 		@INotificationService private readonly notificationService: INotificationService,
 		@IOpenerService private readonly openerService: IOpenerService,
@@ -54,22 +53,27 @@ export class BrowserClipboardService extends BaseBrowserClipboardService {
 			return readText;
 		} catch (error) {
 			return new Promise<string>(resolve => {
-
 				// Inform user about permissions problem (https://github.com/microsoft/vscode/issues/112089)
 				const listener = new DisposableStore();
 				const handle = this.notificationService.prompt(
 					Severity.Error,
-					localize('clipboardError', "Unable to read from the browser's clipboard. Please make sure you have granted access for this website to read from the clipboard."),
-					[{
-						label: localize('retry', "Retry"),
-						run: async () => {
-							listener.dispose();
-							resolve(await this.readText(type));
+					localize(
+						'clipboardError',
+						"Unable to read from the browser's clipboard. Please make sure you have granted access for this website to read from the clipboard."
+					),
+					[
+						{
+							label: localize('retry', 'Retry'),
+							run: async () => {
+								listener.dispose();
+								resolve(await this.readText(type));
+							}
+						},
+						{
+							label: localize('learnMore', 'Learn More'),
+							run: () => this.openerService.open('https://go.microsoft.com/fwlink/?linkid=2151362')
 						}
-					}, {
-						label: localize('learnMore', "Learn More"),
-						run: () => this.openerService.open('https://go.microsoft.com/fwlink/?linkid=2151362')
-					}],
+					],
 					{
 						sticky: true
 					}

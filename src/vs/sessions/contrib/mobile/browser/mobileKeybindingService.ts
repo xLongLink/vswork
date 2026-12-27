@@ -25,7 +25,6 @@ import { IUserDataProfileService } from '../../../../workbench/services/userData
  * because on a touch screen a shortcut hint is noise the user cannot act on.
  */
 export class MobileKeybindingService extends WorkbenchKeybindingService {
-
 	constructor(
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ICommandService commandService: ICommandService,
@@ -37,9 +36,21 @@ export class MobileKeybindingService extends WorkbenchKeybindingService {
 		@IFileService fileService: IFileService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@ILogService logService: ILogService,
-		@IKeyboardLayoutService keyboardLayoutService: IKeyboardLayoutService,
+		@IKeyboardLayoutService keyboardLayoutService: IKeyboardLayoutService
 	) {
-		super(contextKeyService, commandService, telemetryService, notificationService, userDataProfileService, hostService, extensionService, fileService, uriIdentityService, logService, keyboardLayoutService);
+		super(
+			contextKeyService,
+			commandService,
+			telemetryService,
+			notificationService,
+			userDataProfileService,
+			hostService,
+			extensionService,
+			fileService,
+			uriIdentityService,
+			logService,
+			keyboardLayoutService
+		);
 	}
 
 	override appendKeybinding(label: string): string {

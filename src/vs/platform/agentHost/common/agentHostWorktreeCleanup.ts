@@ -13,7 +13,7 @@ export const prepareSessionWorktreeCleanupParamsValidator = vObj({ session: vStr
 export const sessionWorktreeCleanupParamsValidator = vObj({ session: vString(), retry: vBoolean(), force: vOptionalProp(vBoolean()) });
 export const sessionWorktreeCleanupStatusValidator = vObj({
 	state: vEnum('unknown', 'pending', 'running', 'inUse', 'skipped', 'failed'),
-	message: vOptionalProp(vString()),
+	message: vOptionalProp(vString())
 });
 
 export type IAgentHostWorktreeCleanupStatus = ValidatorType<typeof sessionWorktreeCleanupStatusValidator>;
@@ -26,7 +26,7 @@ export const managedWorktreeValidator = vObj({
 	repository: vString(),
 	worktree: vString(),
 	branch: vString(),
-	cleanupStatus: sessionWorktreeCleanupStatusValidator,
+	cleanupStatus: sessionWorktreeCleanupStatusValidator
 });
 export const managedWorktreesValidator = vArray(managedWorktreeValidator);
 export type IAgentHostManagedWorktree = ValidatorType<typeof managedWorktreeValidator>;

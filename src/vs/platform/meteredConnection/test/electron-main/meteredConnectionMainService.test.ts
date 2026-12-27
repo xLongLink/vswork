@@ -17,7 +17,7 @@ suite('MeteredConnectionMainService', () => {
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const service = store.add(new MeteredConnectionMainService(configurationService));
 		let initialized = false;
-		void service.whenConnectionStateInitialized.then(() => initialized = true);
+		void service.whenConnectionStateInitialized.then(() => (initialized = true));
 
 		await timeout(0);
 		assert.strictEqual(initialized, false);
@@ -25,12 +25,15 @@ suite('MeteredConnectionMainService', () => {
 		service.setIsBrowserConnectionMetered(true);
 		await service.whenConnectionStateInitialized;
 
-		assert.deepStrictEqual({
-			initialized,
-			isConnectionMetered: service.isConnectionMetered,
-		}, {
-			initialized: true,
-			isConnectionMetered: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initialized,
+				isConnectionMetered: service.isConnectionMetered
+			},
+			{
+				initialized: true,
+				isConnectionMetered: true
+			}
+		);
 	});
 });

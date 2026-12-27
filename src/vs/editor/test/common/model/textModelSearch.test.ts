@@ -16,7 +16,6 @@ import { createTextModel } from '../testTextModel.js';
 
 // --------- Find
 suite('TextModelSearch', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const usualWordSeparators = getMapForWordSeparators(USUAL_WORD_SEPARATORS, []);
@@ -50,7 +49,14 @@ suite('TextModelSearch', () => {
 		}
 	}
 
-	function assertFindMatches(text: string, searchString: string, isRegex: boolean, matchCase: boolean, wordSeparators: string | null, _expected: [number, number, number, number][]): void {
+	function assertFindMatches(
+		text: string,
+		searchString: string,
+		isRegex: boolean,
+		matchCase: boolean,
+		wordSeparators: string | null,
+		_expected: [number, number, number, number][]
+	): void {
 		const expectedRanges = _expected.map(entry => new Range(entry[0], entry[1], entry[2], entry[3]));
 		const expectedMatches = expectedRanges.map(entry => new FindMatch(entry, null));
 		const searchParams = new SearchParams(searchString, isRegex, matchCase, wordSeparators);
@@ -58,7 +64,6 @@ suite('TextModelSearch', () => {
 		const model = createTextModel(text);
 		_assertFindMatches(model, searchParams, expectedMatches);
 		model.dispose();
-
 
 		const model2 = createTextModel(text);
 		model2.setEOL(EndOfLineSequence.CRLF);
@@ -68,90 +73,66 @@ suite('TextModelSearch', () => {
 
 	const regularText = [
 		'This is some foo - bar text which contains foo and bar - as in Barcelona.',
-		'Now it begins a word fooBar and now it is caps Foo-isn\'t this great?',
-		'And here\'s a dull line with nothing interesting in it',
-		'It is also interesting if it\'s part of a word like amazingFooBar',
+		`Now it begins a word fooBar and now it is caps Foo-isn't this great?`,
+		`And here's a dull line with nothing interesting in it`,
+		`It is also interesting if it's part of a word like amazingFooBar`,
 		'Again nothing interesting here'
 	];
 
 	test('Simple find', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'foo', false, false, null,
-			[
-				[1, 14, 1, 17],
-				[1, 44, 1, 47],
-				[2, 22, 2, 25],
-				[2, 48, 2, 51],
-				[4, 59, 4, 62]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), 'foo', false, false, null, [
+			[1, 14, 1, 17],
+			[1, 44, 1, 47],
+			[2, 22, 2, 25],
+			[2, 48, 2, 51],
+			[4, 59, 4, 62]
+		]);
 	});
 
 	test('Case sensitive find', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'foo', false, true, null,
-			[
-				[1, 14, 1, 17],
-				[1, 44, 1, 47],
-				[2, 22, 2, 25]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), 'foo', false, true, null, [
+			[1, 14, 1, 17],
+			[1, 44, 1, 47],
+			[2, 22, 2, 25]
+		]);
 	});
 
 	test('Whole words find', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'foo', false, false, USUAL_WORD_SEPARATORS,
-			[
-				[1, 14, 1, 17],
-				[1, 44, 1, 47],
-				[2, 48, 2, 51]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), 'foo', false, false, USUAL_WORD_SEPARATORS, [
+			[1, 14, 1, 17],
+			[1, 44, 1, 47],
+			[2, 48, 2, 51]
+		]);
 	});
 
 	test('/^/ find', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'^', true, false, null,
-			[
-				[1, 1, 1, 1],
-				[2, 1, 2, 1],
-				[3, 1, 3, 1],
-				[4, 1, 4, 1],
-				[5, 1, 5, 1]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), '^', true, false, null, [
+			[1, 1, 1, 1],
+			[2, 1, 2, 1],
+			[3, 1, 3, 1],
+			[4, 1, 4, 1],
+			[5, 1, 5, 1]
+		]);
 	});
 
 	test('/$/ find', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'$', true, false, null,
-			[
-				[1, 74, 1, 74],
-				[2, 69, 2, 69],
-				[3, 54, 3, 54],
-				[4, 65, 4, 65],
-				[5, 31, 5, 31]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), '$', true, false, null, [
+			[1, 74, 1, 74],
+			[2, 69, 2, 69],
+			[3, 54, 3, 54],
+			[4, 65, 4, 65],
+			[5, 31, 5, 31]
+		]);
 	});
 
 	test('/.*/ find', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'.*', true, false, null,
-			[
-				[1, 1, 1, 74],
-				[2, 1, 2, 69],
-				[3, 1, 3, 54],
-				[4, 1, 4, 65],
-				[5, 1, 5, 31]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), '.*', true, false, null, [
+			[1, 1, 1, 74],
+			[2, 1, 2, 69],
+			[3, 1, 3, 54],
+			[4, 1, 4, 65],
+			[5, 1, 5, 31]
+		]);
 	});
 
 	test('/^$/ find', () => {
@@ -159,11 +140,14 @@ suite('TextModelSearch', () => {
 			[
 				'This is some foo - bar text which contains foo and bar - as in Barcelona.',
 				'',
-				'And here\'s a dull line with nothing interesting in it',
+				`And here's a dull line with nothing interesting in it`,
 				'',
 				'Again nothing interesting here'
 			].join('\n'),
-			'^$', true, false, null,
+			'^$',
+			true,
+			false,
+			null,
 			[
 				[2, 1, 2, 1],
 				[4, 1, 4, 1]
@@ -172,215 +156,109 @@ suite('TextModelSearch', () => {
 	});
 
 	test('multiline find 1', () => {
-		assertFindMatches(
-			[
-				'Just some text text',
-				'Just some text text',
-				'some text again',
-				'again some text'
-			].join('\n'),
-			'text\\n', true, false, null,
-			[
-				[1, 16, 2, 1],
-				[2, 16, 3, 1],
-			]
-		);
+		assertFindMatches(['Just some text text', 'Just some text text', 'some text again', 'again some text'].join('\n'), 'text\\n', true, false, null, [
+			[1, 16, 2, 1],
+			[2, 16, 3, 1]
+		]);
 	});
 
 	test('multiline find 2', () => {
-		assertFindMatches(
-			[
-				'Just some text text',
-				'Just some text text',
-				'some text again',
-				'again some text'
-			].join('\n'),
-			'text\\nJust', true, false, null,
-			[
-				[1, 16, 2, 5]
-			]
-		);
+		assertFindMatches(['Just some text text', 'Just some text text', 'some text again', 'again some text'].join('\n'), 'text\\nJust', true, false, null, [
+			[1, 16, 2, 5]
+		]);
 	});
 
 	test('multiline find 3', () => {
-		assertFindMatches(
-			[
-				'Just some text text',
-				'Just some text text',
-				'some text again',
-				'again some text'
-			].join('\n'),
-			'\\nagain', true, false, null,
-			[
-				[3, 16, 4, 6]
-			]
-		);
+		assertFindMatches(['Just some text text', 'Just some text text', 'some text again', 'again some text'].join('\n'), '\\nagain', true, false, null, [
+			[3, 16, 4, 6]
+		]);
 	});
 
 	test('multiline find 4', () => {
 		assertFindMatches(
-			[
-				'Just some text text',
-				'Just some text text',
-				'some text again',
-				'again some text'
-			].join('\n'),
-			'.*\\nJust.*\\n', true, false, null,
-			[
-				[1, 1, 3, 1]
-			]
+			['Just some text text', 'Just some text text', 'some text again', 'again some text'].join('\n'),
+			'.*\\nJust.*\\n',
+			true,
+			false,
+			null,
+			[[1, 1, 3, 1]]
 		);
 	});
 
 	test('multiline find with line beginning regex', () => {
-		assertFindMatches(
-			[
-				'if',
-				'else',
-				'',
-				'if',
-				'else'
-			].join('\n'),
-			'^if\\nelse', true, false, null,
-			[
-				[1, 1, 2, 5],
-				[4, 1, 5, 5]
-			]
-		);
+		assertFindMatches(['if', 'else', '', 'if', 'else'].join('\n'), '^if\\nelse', true, false, null, [
+			[1, 1, 2, 5],
+			[4, 1, 5, 5]
+		]);
 	});
 
 	test('matching empty lines using boundary expression', () => {
-		assertFindMatches(
-			[
-				'if',
-				'',
-				'else',
-				'  ',
-				'if',
-				' ',
-				'else'
-			].join('\n'),
-			'^\\s*$\\n', true, false, null,
-			[
-				[2, 1, 3, 1],
-				[4, 1, 5, 1],
-				[6, 1, 7, 1]
-			]
-		);
+		assertFindMatches(['if', '', 'else', '  ', 'if', ' ', 'else'].join('\n'), '^\\s*$\\n', true, false, null, [
+			[2, 1, 3, 1],
+			[4, 1, 5, 1],
+			[6, 1, 7, 1]
+		]);
 	});
 
 	test('matching lines starting with A and ending with B', () => {
-		assertFindMatches(
-			[
-				'a if b',
-				'a',
-				'ab',
-				'eb'
-			].join('\n'),
-			'^a.*b$', true, false, null,
-			[
-				[1, 1, 1, 7],
-				[3, 1, 3, 3]
-			]
-		);
+		assertFindMatches(['a if b', 'a', 'ab', 'eb'].join('\n'), '^a.*b$', true, false, null, [
+			[1, 1, 1, 7],
+			[3, 1, 3, 3]
+		]);
 	});
 
 	test('multiline find with line ending regex', () => {
-		assertFindMatches(
-			[
-				'if',
-				'else',
-				'',
-				'if',
-				'elseif',
-				'else'
-			].join('\n'),
-			'if\\nelse$', true, false, null,
-			[
-				[1, 1, 2, 5],
-				[5, 5, 6, 5]
-			]
-		);
+		assertFindMatches(['if', 'else', '', 'if', 'elseif', 'else'].join('\n'), 'if\\nelse$', true, false, null, [
+			[1, 1, 2, 5],
+			[5, 5, 6, 5]
+		]);
 	});
 
 	test('issue #4836 - ^.*$', () => {
-		assertFindMatches(
-			[
-				'Just some text text',
-				'',
-				'some text again',
-				'',
-				'again some text'
-			].join('\n'),
-			'^.*$', true, false, null,
-			[
-				[1, 1, 1, 20],
-				[2, 1, 2, 1],
-				[3, 1, 3, 16],
-				[4, 1, 4, 1],
-				[5, 1, 5, 16],
-			]
-		);
+		assertFindMatches(['Just some text text', '', 'some text again', '', 'again some text'].join('\n'), '^.*$', true, false, null, [
+			[1, 1, 1, 20],
+			[2, 1, 2, 1],
+			[3, 1, 3, 16],
+			[4, 1, 4, 1],
+			[5, 1, 5, 16]
+		]);
 	});
 
 	test('multiline find for non-regex string', () => {
 		assertFindMatches(
-			[
-				'Just some text text',
-				'some text text',
-				'some text again',
-				'again some text',
-				'but not some'
-			].join('\n'),
-			'text\nsome', false, false, null,
+			['Just some text text', 'some text text', 'some text again', 'again some text', 'but not some'].join('\n'),
+			'text\nsome',
+			false,
+			false,
+			null,
 			[
 				[1, 16, 2, 5],
-				[2, 11, 3, 5],
+				[2, 11, 3, 5]
 			]
 		);
 	});
 
 	test('issue #3623: Match whole word does not work for not latin characters', () => {
-		assertFindMatches(
-			[
-				'я',
-				'компилятор',
-				'обфускация',
-				':я-я'
-			].join('\n'),
-			'я', false, false, USUAL_WORD_SEPARATORS,
-			[
-				[1, 1, 1, 2],
-				[4, 2, 4, 3],
-				[4, 4, 4, 5],
-			]
-		);
+		assertFindMatches(['я', 'компилятор', 'обфускация', ':я-я'].join('\n'), 'я', false, false, USUAL_WORD_SEPARATORS, [
+			[1, 1, 1, 2],
+			[4, 2, 4, 3],
+			[4, 4, 4, 5]
+		]);
 	});
 
 	test('issue #27459: Match whole words regression', () => {
 		assertFindMatches(
-			[
-				'this._register(this._textAreaInput.onKeyDown((e: IKeyboardEvent) => {',
-				'	this._viewController.emitKeyDown(e);',
-				'}));',
-			].join('\n'),
-			'((e: ', false, false, USUAL_WORD_SEPARATORS,
-			[
-				[1, 45, 1, 50]
-			]
+			['this._register(this._textAreaInput.onKeyDown((e: IKeyboardEvent) => {', '	this._viewController.emitKeyDown(e);', '}));'].join('\n'),
+			'((e: ',
+			false,
+			false,
+			USUAL_WORD_SEPARATORS,
+			[[1, 45, 1, 50]]
 		);
 	});
 
 	test('issue #27594: Search results disappear', () => {
-		assertFindMatches(
-			[
-				'this.server.listen(0);',
-			].join('\n'),
-			'listen(', false, false, USUAL_WORD_SEPARATORS,
-			[
-				[1, 13, 1, 20]
-			]
-		);
+		assertFindMatches(['this.server.listen(0);'].join('\n'), 'listen(', false, false, USUAL_WORD_SEPARATORS, [[1, 13, 1, 20]]);
 	});
 
 	test('findNextMatch without regex', () => {
@@ -492,7 +370,7 @@ suite('TextModelSearch', () => {
 		assert.deepStrictEqual(actual, [
 			new FindMatch(new Range(1, 5, 1, 9), ['line', 'line', 'in']),
 			new FindMatch(new Range(1, 10, 1, 14), ['line', 'line', 'in']),
-			new FindMatch(new Range(2, 5, 2, 9), ['line', 'line', 'in']),
+			new FindMatch(new Range(2, 5, 2, 9), ['line', 'line', 'in'])
 		]);
 
 		model.dispose();
@@ -506,7 +384,7 @@ suite('TextModelSearch', () => {
 		const actual = TextModelSearch.findMatches(model, searchParams, model.getFullModelRange(), true, 100);
 		assert.deepStrictEqual(actual, [
 			new FindMatch(new Range(1, 10, 2, 1), ['line\n', 'line', 'in']),
-			new FindMatch(new Range(2, 5, 3, 1), ['line\n', 'line', 'in']),
+			new FindMatch(new Range(2, 5, 3, 1), ['line\n', 'line', 'in'])
 		]);
 
 		model.dispose();
@@ -592,7 +470,13 @@ suite('TextModelSearch', () => {
 		model.dispose();
 	});
 
-	function assertParseSearchResult(searchString: string, isRegex: boolean, matchCase: boolean, wordSeparators: string | null, expected: SearchData | null): void {
+	function assertParseSearchResult(
+		searchString: string,
+		isRegex: boolean,
+		matchCase: boolean,
+		wordSeparators: string | null,
+		expected: SearchData | null
+	): void {
 		const searchParams = new SearchParams(searchString, isRegex, matchCase, wordSeparators);
 		const actual = searchParams.parseSearchRequest();
 
@@ -637,106 +521,52 @@ suite('TextModelSearch', () => {
 	});
 
 	test('issue #53415. \W should match line break.', () => {
-		assertFindMatches(
-			[
-				'text',
-				'180702-',
-				'180703-180704'
-			].join('\n'),
-			'\\d{6}-\\W', true, false, null,
-			[
-				[2, 1, 3, 1]
-			]
-		);
+		assertFindMatches(['text', '180702-', '180703-180704'].join('\n'), '\\d{6}-\\W', true, false, null, [[2, 1, 3, 1]]);
 
-		assertFindMatches(
-			[
-				'Just some text',
-				'',
-				'Just'
-			].join('\n'),
-			'\\W', true, false, null,
-			[
-				[1, 5, 1, 6],
-				[1, 10, 1, 11],
-				[1, 15, 2, 1],
-				[2, 1, 3, 1]
-			]
-		);
+		assertFindMatches(['Just some text', '', 'Just'].join('\n'), '\\W', true, false, null, [
+			[1, 5, 1, 6],
+			[1, 10, 1, 11],
+			[1, 15, 2, 1],
+			[2, 1, 3, 1]
+		]);
 
 		// Line break doesn't affect the result as we always use \n as line break when doing search
-		assertFindMatches(
-			[
-				'Just some text',
-				'',
-				'Just'
-			].join('\r\n'),
-			'\\W', true, false, null,
-			[
-				[1, 5, 1, 6],
-				[1, 10, 1, 11],
-				[1, 15, 2, 1],
-				[2, 1, 3, 1]
-			]
-		);
+		assertFindMatches(['Just some text', '', 'Just'].join('\r\n'), '\\W', true, false, null, [
+			[1, 5, 1, 6],
+			[1, 10, 1, 11],
+			[1, 15, 2, 1],
+			[2, 1, 3, 1]
+		]);
 
-		assertFindMatches(
-			[
-				'Just some text',
-				'\tJust',
-				'Just'
-			].join('\n'),
-			'\\W', true, false, null,
-			[
-				[1, 5, 1, 6],
-				[1, 10, 1, 11],
-				[1, 15, 2, 1],
-				[2, 1, 2, 2],
-				[2, 6, 3, 1],
-			]
-		);
+		assertFindMatches(['Just some text', '\tJust', 'Just'].join('\n'), '\\W', true, false, null, [
+			[1, 5, 1, 6],
+			[1, 10, 1, 11],
+			[1, 15, 2, 1],
+			[2, 1, 2, 2],
+			[2, 6, 3, 1]
+		]);
 
 		// line break is seen as one non-word character
-		assertFindMatches(
-			[
-				'Just  some text',
-				'',
-				'Just'
-			].join('\n'),
-			'\\W{2}', true, false, null,
-			[
-				[1, 5, 1, 7],
-				[1, 16, 3, 1]
-			]
-		);
+		assertFindMatches(['Just  some text', '', 'Just'].join('\n'), '\\W{2}', true, false, null, [
+			[1, 5, 1, 7],
+			[1, 16, 3, 1]
+		]);
 
 		// even if it's \r\n
-		assertFindMatches(
-			[
-				'Just  some text',
-				'',
-				'Just'
-			].join('\r\n'),
-			'\\W{2}', true, false, null,
-			[
-				[1, 5, 1, 7],
-				[1, 16, 3, 1]
-			]
-		);
+		assertFindMatches(['Just  some text', '', 'Just'].join('\r\n'), '\\W{2}', true, false, null, [
+			[1, 5, 1, 7],
+			[1, 16, 3, 1]
+		]);
 	});
 
 	test('Simple find using unicode escape sequences', () => {
-		assertFindMatches(
-			regularText.join('\n'),
-			'\\u{0066}\\u006f\\u006F', true, false, null,
-			[
-				[1, 14, 1, 17],
-				[1, 44, 1, 47],
-				[2, 22, 2, 25],
-				[2, 48, 2, 51],
-				[4, 59, 4, 62]
-			]
-		);
+		assertFindMatches(regularText.join('\n'), '\\u{0066}\\u006f\\u006F', true, false, null, [
+			[1, 14, 1, 17],
+			[1, 44, 1, 47],
+			[2, 22, 2, 25],
+			[2, 48, 2, 51],
+			[4, 59, 4, 62]
+		]);
 	});
 
 	test('isMultilineRegexSource', () => {
@@ -755,18 +585,9 @@ suite('TextModelSearch', () => {
 	});
 
 	test('isMultilineRegexSource correctly identifies multiline patterns', () => {
-		const singleLinePatterns = [
-			'MARK:\\s*(?<label>.*)$',
-			'^// Header$',
-			'\\s*[-=]+\\s*',
-		];
+		const singleLinePatterns = ['MARK:\\s*(?<label>.*)$', '^// Header$', '\\s*[-=]+\\s*'];
 
-		const multiLinePatterns = [
-			'^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$',
-			'header\\r\\nfooter',
-			'start\\r|\\nend',
-			'top\nmiddle\r\nbottom'
-		];
+		const multiLinePatterns = ['^\/\/ =+\\n^\/\/ (?<label>[^\\n]+?)\\n^\/\/ =+$', 'header\\r\\nfooter', 'start\\r|\\nend', 'top\nmiddle\r\nbottom'];
 
 		for (const pattern of singleLinePatterns) {
 			assert.strictEqual(isMultilineRegexSource(pattern), false, `Pattern should not be multiline: ${pattern}`);
@@ -798,26 +619,21 @@ suite('TextModelSearch', () => {
 
 	test('issue #100134. Zero-length matches should properly step over surrogate pairs', () => {
 		// 1[Laptop]1 - there shoud be no matches inside of [Laptop] emoji
-		assertFindMatches('1\uD83D\uDCBB1', '()', true, false, null,
-			[
-				[1, 1, 1, 1],
-				[1, 2, 1, 2],
-				[1, 4, 1, 4],
-				[1, 5, 1, 5],
-
-			]
-		);
+		assertFindMatches('1\uD83D\uDCBB1', '()', true, false, null, [
+			[1, 1, 1, 1],
+			[1, 2, 1, 2],
+			[1, 4, 1, 4],
+			[1, 5, 1, 5]
+		]);
 		// 1[Hacker Cat]1 = 1[Cat Face][ZWJ][Laptop]1 - there shoud be matches between emoji and ZWJ
 		// there shoud be no matches inside of [Cat Face] and [Laptop] emoji
-		assertFindMatches('1\uD83D\uDC31\u200D\uD83D\uDCBB1', '()', true, false, null,
-			[
-				[1, 1, 1, 1],
-				[1, 2, 1, 2],
-				[1, 4, 1, 4],
-				[1, 5, 1, 5],
-				[1, 7, 1, 7],
-				[1, 8, 1, 8]
-			]
-		);
+		assertFindMatches('1\uD83D\uDC31\u200D\uD83D\uDCBB1', '()', true, false, null, [
+			[1, 1, 1, 1],
+			[1, 2, 1, 2],
+			[1, 4, 1, 4],
+			[1, 5, 1, 5],
+			[1, 7, 1, 7],
+			[1, 8, 1, 8]
+		]);
 	});
 });

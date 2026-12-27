@@ -23,9 +23,7 @@ import type { ICommandLineRewriter, ICommandLineRewriterOptions, ICommandLineRew
  * (default off) to avoid orphaned processes in normal usage.
  */
 export class CommandLineBackgroundDetachRewriter extends Disposable implements ICommandLineRewriter {
-	constructor(
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService private readonly _configurationService: IConfigurationService) {
 		super();
 	}
 
@@ -135,7 +133,7 @@ export class CommandLineBackgroundDetachRewriter extends Disposable implements I
 
 		// Always append `&` unless the (unwrapped) command already has a trailing `&`
 		// and we didn't wrap it in shell -c (in which case the `&` is still present).
-		const needsTrailingAmp = !(/(?:^|[^&])&$/.test(commandToWrap));
+		const needsTrailingAmp = !/(?:^|[^&])&$/.test(commandToWrap);
 
 		// `disown` removes the job from the shell's job table so it won't print
 		// `[1]+  Done  nohup ...` notifications that contaminate subsequent command
@@ -144,13 +142,11 @@ export class CommandLineBackgroundDetachRewriter extends Disposable implements I
 		const supportsDisown = isBash(options.shell, options.os) || isZsh(options.shell, options.os);
 		const disownSuffix = supportsDisown ? ' disown' : '';
 
-		const rewritten = needsTrailingAmp
-			? `nohup ${commandToWrap} &${disownSuffix}`
-			: `nohup ${commandToWrap}${disownSuffix}`;
+		const rewritten = needsTrailingAmp ? `nohup ${commandToWrap} &${disownSuffix}` : `nohup ${commandToWrap}${disownSuffix}`;
 		return {
 			rewritten,
 			reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-			forDisplay: options.commandLine,
+			forDisplay: options.commandLine
 		};
 	}
 
@@ -199,7 +195,7 @@ export class CommandLineBackgroundDetachRewriter extends Disposable implements I
 		return {
 			rewritten: `Start-Process -WindowStyle Hidden -FilePath "${options.shell}" -ArgumentList "-NoProfile", "-Command", "${escapedCommand}"`,
 			reasoning: 'Wrapped background command with Start-Process to survive terminal shutdown',
-			forDisplay: options.commandLine,
+			forDisplay: options.commandLine
 		};
 	}
 }

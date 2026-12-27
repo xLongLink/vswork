@@ -5,7 +5,21 @@
 
 import { deepStrictEqual, ok, strictEqual } from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { gitDiffFilter, gitLogFilter, gitStatusFilter, lsFilter, npmInstallFilter, parseCommandHead, testRunnerFilter, buildToolFilter, linterFilter, envFilter, findFilter, grepFilter, treeFilter } from '../../browser/tools/terminalOutputCompressor.js';
+import {
+	gitDiffFilter,
+	gitLogFilter,
+	gitStatusFilter,
+	lsFilter,
+	npmInstallFilter,
+	parseCommandHead,
+	testRunnerFilter,
+	buildToolFilter,
+	linterFilter,
+	envFilter,
+	findFilter,
+	grepFilter,
+	treeFilter
+} from '../../browser/tools/terminalOutputCompressor.js';
 import { isProtectedFromCompression } from '../../../../chat/common/tools/toolResultCompressor.js';
 
 suite('parseCommandHead', () => {
@@ -66,7 +80,7 @@ suite('gitDiffFilter', () => {
 			' unchanged',
 			'-old',
 			'+new',
-			' unchanged',
+			' unchanged'
 		].join('\n');
 		const out = gitDiffFilter.apply(text, input);
 		ok(out.text.includes('-old'));
@@ -77,15 +91,7 @@ suite('gitDiffFilter', () => {
 
 	test('collapses long unchanged-context runs into a single marker', () => {
 		const ctxLines = Array.from({ length: 20 }, (_, i) => ` this is context line number ${i}`);
-		const text = [
-			'diff --git a/foo.ts b/foo.ts',
-			'--- a/foo.ts',
-			'+++ b/foo.ts',
-			'@@ -1,22 +1,22 @@',
-			...ctxLines,
-			'-old',
-			'+new',
-		].join('\n');
+		const text = ['diff --git a/foo.ts b/foo.ts', '--- a/foo.ts', '+++ b/foo.ts', '@@ -1,22 +1,22 @@', ...ctxLines, '-old', '+new'].join('\n');
 		const out = gitDiffFilter.apply(text, input);
 		ok(out.text.includes(' this is context line number 0'));
 		ok(!out.text.includes(' this is context line number 5'));
@@ -104,7 +110,7 @@ suite('gitDiffFilter', () => {
 			'+++ b/package-lock.json',
 			'@@ -1,3 +1,3 @@',
 			'-old',
-			'+new',
+			'+new'
 		].join('\n');
 		const out = gitDiffFilter.apply(text, input);
 		ok(out.text.includes('lockfile/snapshot diff omitted'));
@@ -113,15 +119,9 @@ suite('gitDiffFilter', () => {
 	});
 
 	test('does not omit arbitrary .lock file diffs', () => {
-		const text = [
-			'diff --git a/custom.lock b/custom.lock',
-			'--- a/custom.lock',
-			'+++ b/custom.lock',
-			'@@ -1,2 +1,2 @@',
-			' unchanged',
-			'-old',
-			'+new',
-		].join('\n');
+		const text = ['diff --git a/custom.lock b/custom.lock', '--- a/custom.lock', '+++ b/custom.lock', '@@ -1,2 +1,2 @@', ' unchanged', '-old', '+new'].join(
+			'\n'
+		);
 		const out = gitDiffFilter.apply(text, input);
 		ok(!out.text.includes('lockfile/snapshot diff omitted'));
 		ok(out.text.includes('-old'));
@@ -129,30 +129,16 @@ suite('gitDiffFilter', () => {
 	});
 
 	test('preserves non-context metadata lines', () => {
-		const text = [
-			'diff --git a/foo.ts b/foo.ts',
-			'new file mode 100644',
-			'--- /dev/null',
-			'+++ b/foo.ts',
-			'@@ -0,0 +2,2 @@',
-			'+line 1',
-			'+line 2',
-		].join('\n');
+		const text = ['diff --git a/foo.ts b/foo.ts', 'new file mode 100644', '--- /dev/null', '+++ b/foo.ts', '@@ -0,0 +2,2 @@', '+line 1', '+line 2'].join(
+			'\n'
+		);
 		const out = gitDiffFilter.apply(text, input);
 		ok(out.text.includes('new file mode 100644'));
 	});
 
 	test('rewrites hunk header counts to match emitted body', () => {
 		const ctxLines = Array.from({ length: 20 }, (_, i) => ` ctx line ${i}`);
-		const text = [
-			'diff --git a/foo.ts b/foo.ts',
-			'--- a/foo.ts',
-			'+++ b/foo.ts',
-			'@@ -10,22 +10,22 @@',
-			...ctxLines,
-			'-old',
-			'+new',
-		].join('\n');
+		const text = ['diff --git a/foo.ts b/foo.ts', '--- a/foo.ts', '+++ b/foo.ts', '@@ -10,22 +10,22 @@', ...ctxLines, '-old', '+new'].join('\n');
 		const out = gitDiffFilter.apply(text, input);
 		ok(out.text.includes('@@ -10,2 +10,2 @@'));
 		ok(!out.text.includes('@@ -10,22 +10,22 @@'));
@@ -169,11 +155,7 @@ suite('lsFilter', () => {
 	});
 
 	test('strips long-form columns and keeps file names', () => {
-		const text = [
-			'total 24',
-			'-rw-r--r--   1 user  staff   123 Jan 01 12:34 README.md',
-			'drwxr-xr-x   5 user  staff   160 Jan 01 12:34 src',
-		].join('\n');
+		const text = ['total 24', '-rw-r--r--   1 user  staff   123 Jan 01 12:34 README.md', 'drwxr-xr-x   5 user  staff   160 Jan 01 12:34 src'].join('\n');
 		const out = lsFilter.apply(text, { command: 'ls -la' });
 		ok(out.text.includes('README.md'));
 		ok(out.text.includes('src/'));
@@ -200,7 +182,7 @@ suite('npmInstallFilter', () => {
 			'  run `npm fund` for details',
 			'',
 			'3 vulnerabilities (1 low, 2 moderate)',
-			'Run `npm audit` for details.',
+			'Run `npm audit` for details.'
 		].join('\n');
 		const out = npmInstallFilter.apply(text, { command: 'npm install' });
 		ok(out.text.includes('added 250 packages'));

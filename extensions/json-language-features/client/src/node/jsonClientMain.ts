@@ -102,7 +102,6 @@ async function getSchemaRequestService(context: ExtensionContext, log: LogOutput
 		};
 	}
 
-
 	const isXHRResponse = (error: any): error is XHRResponse => typeof error?.status === 'number';
 
 	const request = async (uri: string, etag?: string): Promise<string> => {
@@ -130,7 +129,6 @@ async function getSchemaRequestService(context: ExtensionContext, log: LogOutput
 		} catch (error: unknown) {
 			if (isXHRResponse(error)) {
 				if (error.status === 304 && etag && cache) {
-
 					log.trace(`[json schema cache] Response: schema ${uri} unchanged etag ${etag}`);
 
 					const content = await cache.getSchema(uri, etag, true);

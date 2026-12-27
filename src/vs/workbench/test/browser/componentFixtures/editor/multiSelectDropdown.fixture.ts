@@ -20,8 +20,8 @@ import { ComponentFixtureContext, createEditorServices, defineComponentFixture, 
 const sections: readonly IMultiSelectDropdownSection[] = [
 	{
 		label: 'Weekdays',
-		items: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(label => ({ id: label, label })),
-	},
+		items: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(label => ({ id: label, label }))
+	}
 ];
 
 async function render(context: ComponentFixtureContext): Promise<void> {
@@ -31,15 +31,20 @@ async function render(context: ComponentFixtureContext): Promise<void> {
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
 		additionalServices: registration => {
-			registration.defineInstance(ILayoutService, new class extends mock<ILayoutService>() {
-				override readonly mainContainer = container;
-				override readonly activeContainer = container;
-				override readonly onDidLayoutContainer = Event.None;
-				override getContainer(): HTMLElement { return container; }
-			}());
+			registration.defineInstance(
+				ILayoutService,
+				new (class extends mock<ILayoutService>() {
+					override readonly mainContainer = container;
+					override readonly activeContainer = container;
+					override readonly onDidLayoutContainer = Event.None;
+					override getContainer(): HTMLElement {
+						return container;
+					}
+				})()
+			);
 			registration.define(IContextViewService, ContextViewService);
 			registration.define(IActionWidgetService, ActionWidgetService);
-		},
+		}
 	});
 	disposableStore.add(registerActionWidgetTestKeybindings(container, instantiationService.get(IContextKeyService), instantiationService));
 	const button = disposableStore.add(new Button(container, { ...defaultButtonStyles, secondary: true }));
@@ -49,24 +54,40 @@ async function render(context: ComponentFixtureContext): Promise<void> {
 	button.label = 'Weekdays';
 	const dropdown = disposableStore.add(instantiationService.createInstance(MultiSelectDropdown));
 	let selectedIds: readonly string[] = ['Monday', 'Wednesday', 'Friday'];
-	disposableStore.add(dropdown.onDidChangeSelection(ids => {
-		selectedIds = ids;
-	}));
-	disposableStore.add(button.onDidClick(() => dropdown.show({
-		anchor: button.element, ariaLabel: 'Weekdays', sections, selectedIds,
-	})));
+	disposableStore.add(
+		dropdown.onDidChangeSelection(ids => {
+			selectedIds = ids;
+		})
+	);
+	disposableStore.add(
+		button.onDidClick(() =>
+			dropdown.show({
+				anchor: button.element,
+				ariaLabel: 'Weekdays',
+				sections,
+				selectedIds
+			})
+		)
+	);
 	button.element.click();
 	context.focus(container.querySelector<HTMLElement>('.monaco-list')!);
-	await waitForFixtureCondition(() => [...container.querySelectorAll('.scrollbar')].every(element =>
-		element.classList.contains('invisible') && dom.getWindow(element).getComputedStyle(element).opacity === '0'),
-		'Dropdown scrollbars must be idle before capture');
+	await waitForFixtureCondition(
+		() =>
+			[...container.querySelectorAll('.scrollbar')].every(
+				element => element.classList.contains('invisible') && dom.getWindow(element).getComputedStyle(element).opacity === '0'
+			),
+		'Dropdown scrollbars must be idle before capture'
+	);
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/multiSelectDropdown' }, {
-	Weekdays: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		render,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/multiSelectDropdown' },
+	{
+		Weekdays: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			render
+		})
+	}
+);

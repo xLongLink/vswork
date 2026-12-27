@@ -16,7 +16,6 @@ import { IEditorTitleControlDimensions } from './editorTitleControl.js';
 import { IReadonlyEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
 
 export class MultiRowEditorControl extends Disposable implements IEditorTabsControl {
-
 	private readonly stickyEditorTabsControl: IEditorTabsControl;
 	private readonly unstickyEditorTabsControl: IEditorTabsControl;
 
@@ -38,8 +37,32 @@ export class MultiRowEditorControl extends Disposable implements IEditorTabsCont
 		const stickyModel = this._register(new StickyEditorGroupModel(this.model));
 		const unstickyModel = this._register(new UnstickyEditorGroupModel(this.model));
 
-		this.stickyEditorTabsControl = this._register(this.instantiationService.createInstance(MultiEditorTabsControl, this.parent, editorPartsView, this.groupsView, this.groupView, stickyModel, this.menuIds, this.breadcrumbsInHeader, this.useModernUITabs));
-		this.unstickyEditorTabsControl = this._register(this.instantiationService.createInstance(MultiEditorTabsControl, this.parent, editorPartsView, this.groupsView, this.groupView, unstickyModel, this.menuIds, this.breadcrumbsInHeader, this.useModernUITabs));
+		this.stickyEditorTabsControl = this._register(
+			this.instantiationService.createInstance(
+				MultiEditorTabsControl,
+				this.parent,
+				editorPartsView,
+				this.groupsView,
+				this.groupView,
+				stickyModel,
+				this.menuIds,
+				this.breadcrumbsInHeader,
+				this.useModernUITabs
+			)
+		);
+		this.unstickyEditorTabsControl = this._register(
+			this.instantiationService.createInstance(
+				MultiEditorTabsControl,
+				this.parent,
+				editorPartsView,
+				this.groupsView,
+				this.groupView,
+				unstickyModel,
+				this.menuIds,
+				this.breadcrumbsInHeader,
+				this.useModernUITabs
+			)
+		);
 
 		this.handleTabBarsStateChange();
 	}
@@ -143,7 +166,6 @@ export class MultiRowEditorControl extends Disposable implements IEditorTabsCont
 			}
 
 			this.handleTabBarsStateChange();
-
 		} else {
 			if (this.model.isSticky(editor)) {
 				this.stickyEditorTabsControl.moveEditor(editor, fromIndex, targetIndex, stickyStateChange);
@@ -211,10 +233,7 @@ export class MultiRowEditorControl extends Disposable implements IEditorTabsCont
 		};
 		const unstickyDimensions = this.unstickyEditorTabsControl.layout(unstickyAvailableDimensions);
 
-		return new Dimension(
-			dimensions.container.width,
-			stickyDimensions.height + unstickyDimensions.height
-		);
+		return new Dimension(dimensions.container.width, stickyDimensions.height + unstickyDimensions.height);
 	}
 
 	getHeight(): number {

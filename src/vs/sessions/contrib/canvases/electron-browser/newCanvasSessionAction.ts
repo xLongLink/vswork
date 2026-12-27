@@ -19,7 +19,13 @@ import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { IPinnedCanvasService } from '../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { CANVASES_SECTION_ID, NEW_CANVAS_SESSION_COMMAND_ID, SESSIONS_LIST_CANVASES_SECTION_SETTING, SessionSectionToolbarMenuId, SessionSectionTypeContext } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import {
+	CANVASES_SECTION_ID,
+	NEW_CANVAS_SESSION_COMMAND_ID,
+	SESSIONS_LIST_CANVASES_SECTION_SETTING,
+	SessionSectionToolbarMenuId,
+	SessionSectionTypeContext
+} from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
 import { ICanvasSessionDraft, ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionCanvasDefinition } from '../../../../workbench/services/sessions/common/session.js';
@@ -41,10 +47,10 @@ function getPickItems(canvases: readonly ISessionCanvasDefinition[]): (ICanvasPi
 			label: canvas.displayName,
 			description: canvas.extensionName ?? canvas.extensionId,
 			detail: canvas.description || undefined,
-			iconPath: canvas.icon ? { dark: URI.parse(canvas.icon) } : undefined,
+			iconPath: canvas.icon ? { dark: URI.parse(canvas.icon) } : undefined
 		})),
-		{ type: 'separator', label: localize('newCanvasSession.discoverMore', "Discover More") },
-		...discoverCanvasEntries.map((discover): ICanvasPickItem => ({ discover, label: `$(${discover.icon.id}) ${discover.title}` })),
+		{ type: 'separator', label: localize('newCanvasSession.discoverMore', 'Discover More') },
+		...discoverCanvasEntries.map((discover): ICanvasPickItem => ({ discover, label: `$(${discover.icon.id}) ${discover.title}` }))
 	];
 }
 
@@ -64,7 +70,7 @@ class NewCanvasSessionAction extends Action2 {
 	constructor() {
 		super({
 			id: NEW_CANVAS_SESSION_COMMAND_ID,
-			title: localize2('newCanvasSession', "Open Canvas"),
+			title: localize2('newCanvasSession', 'Open Canvas'),
 			category: SessionsCategories.Sessions,
 			icon: Codicon.add,
 			f1: true,
@@ -73,8 +79,8 @@ class NewCanvasSessionAction extends Action2 {
 				id,
 				group: 'navigation',
 				order: 1,
-				when: ContextKeyExpr.and(newCanvasSessionAvailable, SessionSectionTypeContext.isEqualTo(CANVASES_SECTION_ID)),
-			})),
+				when: ContextKeyExpr.and(newCanvasSessionAvailable, SessionSectionTypeContext.isEqualTo(CANVASES_SECTION_ID))
+			}))
 		});
 	}
 
@@ -104,7 +110,7 @@ class NewCanvasSessionAction extends Action2 {
 
 		const store = new DisposableStore();
 		const picker = store.add(quickInputService.createQuickPick<ICanvasPickItem>({ useSeparators: true }));
-		picker.placeholder = localize('newCanvasSession.placeholder', "Select a canvas to start a session with");
+		picker.placeholder = localize('newCanvasSession.placeholder', 'Select a canvas to start a session with');
 		picker.matchOnDescription = true;
 		picker.matchOnDetail = true;
 		// The remembered canvases show at once; the draft lists the installed ones, which replace them.
@@ -115,37 +121,42 @@ class NewCanvasSessionAction extends Action2 {
 		}
 		picker.items = getPickItems(remembered);
 		picker.busy = true;
-		draft.canvases.then(canvases => {
-			// Extensions that did not settle in time leave the remembered canvases in place.
-			if (canvases) {
-				catalogService.replace(canvases);
-			}
-			if (!store.isDisposed) {
-				// Keep the entry the user moved to while the canvases were listed, so Enter still runs it.
-				const active = picker.activeItems[0];
-				const items = getPickItems(catalogService.entries.get());
-				picker.items = items;
-				const kept = active && items.find((item): item is ICanvasPickItem => item.type !== 'separator' && isSamePickItem(item, active));
-				if (kept) {
-					picker.activeItems = [kept];
+		draft.canvases.then(
+			canvases => {
+				// Extensions that did not settle in time leave the remembered canvases in place.
+				if (canvases) {
+					catalogService.replace(canvases);
 				}
-				picker.busy = false;
+				if (!store.isDisposed) {
+					// Keep the entry the user moved to while the canvases were listed, so Enter still runs it.
+					const active = picker.activeItems[0];
+					const items = getPickItems(catalogService.entries.get());
+					picker.items = items;
+					const kept = active && items.find((item): item is ICanvasPickItem => item.type !== 'separator' && isSamePickItem(item, active));
+					if (kept) {
+						picker.activeItems = [kept];
+					}
+					picker.busy = false;
+				}
+			},
+			error => {
+				if (!store.isDisposed) {
+					picker.busy = false;
+					notificationService.error(localize('newCanvasSession.listFailed', 'Could not list canvases: {0}', toErrorMessage(error)));
+				}
 			}
-		}, error => {
-			if (!store.isDisposed) {
-				picker.busy = false;
-				notificationService.error(localize('newCanvasSession.listFailed', "Could not list canvases: {0}", toErrorMessage(error)));
-			}
-		});
+		);
 		const picked = await new Promise<ICanvasPickItem | undefined>(resolve => {
-			store.add(picker.onDidAccept(() => {
-				const [item] = picker.selectedItems;
-				if (!item) {
-					return;
-				}
-				resolve(item);
-				picker.hide();
-			}));
+			store.add(
+				picker.onDidAccept(() => {
+					const [item] = picker.selectedItems;
+					if (!item) {
+						return;
+					}
+					resolve(item);
+					picker.hide();
+				})
+			);
 			store.add(picker.onDidHide(() => resolve(undefined)));
 			picker.show();
 		});
@@ -176,11 +187,14 @@ class NewCanvasSessionAction extends Action2 {
 			sessionsListModelService.hideCanvasSessionById(sessionId);
 			const listSession = () => sessionsListModelService.showCanvasSessionById(sessionId);
 			try {
-				const reference = await progressService.withProgress({
-					location: ProgressLocation.Notification,
-					title: localize('newCanvasSession.progress', "Starting {0}...", canvas.displayName),
-					delay: 500,
-				}, () => current.open(canvas));
+				const reference = await progressService.withProgress(
+					{
+						location: ProgressLocation.Notification,
+						title: localize('newCanvasSession.progress', 'Starting {0}...', canvas.displayName),
+						delay: 500
+					},
+					() => current.open(canvas)
+				);
 				if (!reference) {
 					listSession();
 					return;

@@ -14,19 +14,20 @@ import { INotebookService } from '../../../common/notebookService.js';
  * would discard the in-memory state of that kernel.
  */
 class NotebookUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.notebookUnattendedRestartParticipant';
 
 	constructor(
 		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
 		@INotebookService private readonly notebookService: INotebookService,
-		@INotebookKernelService private readonly notebookKernelService: INotebookKernelService,
+		@INotebookKernelService private readonly notebookKernelService: INotebookKernelService
 	) {
 		super();
 
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => this.hasSelectedKernel() ? 'notebook.kernelSelected' : undefined
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (this.hasSelectedKernel() ? 'notebook.kernelSelected' : undefined)
+			})
+		);
 	}
 
 	private hasSelectedKernel(): boolean {

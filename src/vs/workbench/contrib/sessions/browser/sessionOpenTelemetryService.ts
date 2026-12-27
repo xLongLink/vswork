@@ -16,7 +16,8 @@ import { getSessionsTelemetryProviderId, SessionsTelemetryProviderId } from '../
 
 export const SESSION_OPEN_TIMEOUT_MS = 60_000;
 
-export type SessionOpenSource = 'sessionsList' | 'navigation' | 'link' | 'notification' | 'inbox' | 'automation' | 'chat' | 'voice' | 'fork' | 'fallback' | 'unknown';
+export type SessionOpenSource =
+	'sessionsList' | 'navigation' | 'link' | 'notification' | 'inbox' | 'automation' | 'chat' | 'voice' | 'fork' | 'fallback' | 'unknown';
 export type SessionOpenOutcome = 'success' | 'cancelled' | 'failure' | 'timeout';
 
 export interface ISessionOpenTelemetryAttempt {
@@ -56,15 +57,58 @@ type SessionOpenClassification = {
 	owner: 'roblourens';
 	comment: 'Measures terminal outcomes and cumulative latency milestones for existing-session open requests in the Agents window.';
 	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Terminal outcome: success, cancelled, failure, or timeout.' };
-	source: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Bounded surface that initiated the open request, or unknown when the caller does not provide one.' };
-	provider: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Bounded provider category, or unknown when resolution did not identify a provider.' };
-	alreadyActive: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the requested session was already active before this open changed visibility.' };
-	sessionWasLoading: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the resolved session was loading when it was opened.' };
-	modelAlreadyBound: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the requested session already had a chat model bound in its view.' };
-	resourceResolvedDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Cumulative milliseconds from the open request until the session resource and provider were resolved.' };
-	sessionLoadedDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Cumulative milliseconds from the open request until provider-backed session loading completed.' };
-	modelBoundDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Cumulative milliseconds from the open request until the requested chat model was bound, view state was restored, and chat loading exited.' };
-	totalDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Milliseconds from the open request until its terminal outcome.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Bounded surface that initiated the open request, or unknown when the caller does not provide one.';
+	};
+	provider: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Bounded provider category, or unknown when resolution did not identify a provider.';
+	};
+	alreadyActive: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the requested session was already active before this open changed visibility.';
+	};
+	sessionWasLoading: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the resolved session was loading when it was opened.';
+	};
+	modelAlreadyBound: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the requested session already had a chat model bound in its view.';
+	};
+	resourceResolvedDurationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Cumulative milliseconds from the open request until the session resource and provider were resolved.';
+	};
+	sessionLoadedDurationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Cumulative milliseconds from the open request until provider-backed session loading completed.';
+	};
+	modelBoundDurationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Cumulative milliseconds from the open request until the requested chat model was bound, view state was restored, and chat loading exited.';
+	};
+	totalDurationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Milliseconds from the open request until its terminal outcome.';
+	};
 };
 
 class SessionOpenTelemetryAttempt extends Disposable implements ISessionOpenTelemetryAttempt {
@@ -83,7 +127,7 @@ class SessionOpenTelemetryAttempt extends Disposable implements ISessionOpenTele
 
 	constructor(
 		readonly id: number,
-		readonly source: SessionOpenSource,
+		readonly source: SessionOpenSource
 	) {
 		super();
 	}
@@ -96,14 +140,16 @@ export class SessionOpenTelemetryService extends Disposable implements ISessionO
 	private _activeAttempt: SessionOpenTelemetryAttempt | undefined;
 	private _nextAttemptId = 1;
 
-	constructor(
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
-	) {
+	constructor(@ITelemetryService private readonly telemetryService: ITelemetryService) {
 		super();
 		this._register(toDisposable(() => this._finishActive('cancelled')));
 	}
 
-	async withOpenRequest<T>(source: SessionOpenSource, token: CancellationToken, operation: (attempt: ISessionOpenTelemetryAttempt) => Promise<T>): Promise<T> {
+	async withOpenRequest<T>(
+		source: SessionOpenSource,
+		token: CancellationToken,
+		operation: (attempt: ISessionOpenTelemetryAttempt) => Promise<T>
+	): Promise<T> {
 		const attempt = this._start(source, token);
 		try {
 			return await operation(attempt);
@@ -166,10 +212,12 @@ export class SessionOpenTelemetryService extends Disposable implements ISessionO
 	modelBound(sessionResource: URI, chatResource: URI): void {
 		this._boundChats.set(sessionResource, chatResource);
 		const activeAttempt = this._activeAttempt;
-		if (!activeAttempt?.sessionResource
-			|| !activeAttempt.chatResource
-			|| !isEqual(activeAttempt.sessionResource, sessionResource)
-			|| !isEqual(activeAttempt.chatResource, chatResource)) {
+		if (
+			!activeAttempt?.sessionResource ||
+			!activeAttempt.chatResource ||
+			!isEqual(activeAttempt.sessionResource, sessionResource) ||
+			!isEqual(activeAttempt.chatResource, chatResource)
+		) {
 			return;
 		}
 
@@ -230,12 +278,12 @@ export class SessionOpenTelemetryService extends Disposable implements ISessionO
 
 		this._activeAttempt = undefined;
 		const resourceResolvedDurationMs = attempt.resourceResolvedDurationMs;
-		const sessionLoadedDurationMs = attempt.sessionLoadedDurationMs === undefined
-			? undefined
-			: Math.max(resourceResolvedDurationMs ?? 0, attempt.sessionLoadedDurationMs);
-		const modelBoundDurationMs = attempt.modelBoundDurationMs === undefined
-			? undefined
-			: Math.max(sessionLoadedDurationMs ?? resourceResolvedDurationMs ?? 0, attempt.modelBoundDurationMs);
+		const sessionLoadedDurationMs =
+			attempt.sessionLoadedDurationMs === undefined ? undefined : Math.max(resourceResolvedDurationMs ?? 0, attempt.sessionLoadedDurationMs);
+		const modelBoundDurationMs =
+			attempt.modelBoundDurationMs === undefined
+				? undefined
+				: Math.max(sessionLoadedDurationMs ?? resourceResolvedDurationMs ?? 0, attempt.modelBoundDurationMs);
 		const totalDurationMs = Math.max(modelBoundDurationMs ?? sessionLoadedDurationMs ?? resourceResolvedDurationMs ?? 0, this._elapsed(attempt));
 		attempt.dispose();
 
@@ -249,7 +297,7 @@ export class SessionOpenTelemetryService extends Disposable implements ISessionO
 			resourceResolvedDurationMs,
 			sessionLoadedDurationMs,
 			modelBoundDurationMs,
-			totalDurationMs,
+			totalDurationMs
 		});
 	}
 

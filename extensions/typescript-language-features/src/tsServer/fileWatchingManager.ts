@@ -15,14 +15,15 @@ interface DirWatcherEntry {
 	readonly disposables: readonly IDisposable[];
 }
 
-
 export class FileWatcherManager implements IDisposable {
-
-	private readonly _fileWatchers = new Map<number, {
-		readonly uri: vscode.Uri;
-		readonly watcher: vscode.FileSystemWatcher;
-		readonly dirWatchers: DirWatcherEntry[];
-	}>();
+	private readonly _fileWatchers = new Map<
+		number,
+		{
+			readonly uri: vscode.Uri;
+			readonly watcher: vscode.FileSystemWatcher;
+			readonly dirWatchers: DirWatcherEntry[];
+		}
+	>();
 
 	private readonly _dirWatchers = new ResourceMap<{
 		readonly uri: vscode.Uri;
@@ -30,9 +31,7 @@ export class FileWatcherManager implements IDisposable {
 		refCount: number;
 	}>(uri => uri.toString(), { onCaseInsensitiveFileSystem: false });
 
-	constructor(
-		private readonly logger: Logger,
-	) { }
+	constructor(private readonly logger: Logger) {}
 
 	dispose(): void {
 		for (const entry of this._fileWatchers.values()) {
@@ -46,7 +45,13 @@ export class FileWatcherManager implements IDisposable {
 		this._dirWatchers.clear();
 	}
 
-	create(id: number, uri: vscode.Uri, watchParentDirs: boolean, isRecursive: boolean, listeners: { create?: (uri: vscode.Uri) => void; change?: (uri: vscode.Uri) => void; delete?: (uri: vscode.Uri) => void }): void {
+	create(
+		id: number,
+		uri: vscode.Uri,
+		watchParentDirs: boolean,
+		isRecursive: boolean,
+		listeners: { create?: (uri: vscode.Uri) => void; change?: (uri: vscode.Uri) => void; delete?: (uri: vscode.Uri) => void }
+	): void {
 		this.logger.trace(`Creating file watcher for ${uri.toString()}`);
 
 		// Non-writable file systems do not support file watching
@@ -54,13 +59,24 @@ export class FileWatcherManager implements IDisposable {
 			return;
 		}
 
-		const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(uri, isRecursive ? '**' : '*'), !listeners.create, !listeners.change, !listeners.delete);
+		const watcher = vscode.workspace.createFileSystemWatcher(
+			new vscode.RelativePattern(uri, isRecursive ? '**' : '*'),
+			!listeners.create,
+			!listeners.change,
+			!listeners.delete
+		);
 		const parentDirWatchers: DirWatcherEntry[] = [];
 		this._fileWatchers.set(id, { uri, watcher, dirWatchers: parentDirWatchers });
 
-		if (listeners.create) { watcher.onDidCreate(listeners.create); }
-		if (listeners.change) { watcher.onDidChange(listeners.change); }
-		if (listeners.delete) { watcher.onDidDelete(listeners.delete); }
+		if (listeners.create) {
+			watcher.onDidCreate(listeners.create);
+		}
+		if (listeners.change) {
+			watcher.onDidChange(listeners.change);
+		}
+		if (listeners.delete) {
+			watcher.onDidDelete(listeners.delete);
+		}
 
 		if (watchParentDirs && uri.scheme !== Schemes.untitled) {
 			// We need to watch the parent directories too for when these are deleted / created
@@ -78,17 +94,19 @@ export class FileWatcherManager implements IDisposable {
 				parentDirWatcher.refCount++;
 
 				if (listeners.create) {
-					disposables.push(parentDirWatcher.watcher.onDidCreate(async () => {
-						// Just because the parent dir was created doesn't mean our file was created
-						try {
-							const stat = await vscode.workspace.fs.stat(uri);
-							if (stat.type === vscode.FileType.File) {
-								listeners.create!(uri);
+					disposables.push(
+						parentDirWatcher.watcher.onDidCreate(async () => {
+							// Just because the parent dir was created doesn't mean our file was created
+							try {
+								const stat = await vscode.workspace.fs.stat(uri);
+								if (stat.type === vscode.FileType.File) {
+									listeners.create!(uri);
+								}
+							} catch {
+								// Noop
 							}
-						} catch {
-							// Noop
-						}
-					}));
+						})
+					);
 				}
 
 				if (listeners.delete) {
@@ -101,7 +119,6 @@ export class FileWatcherManager implements IDisposable {
 			}
 		}
 	}
-
 
 	delete(id: number): void {
 		const entry = this._fileWatchers.get(id);

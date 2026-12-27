@@ -6,7 +6,14 @@
 import assert from 'assert';
 import sinon from 'sinon';
 import { $, append, Dimension, EventType, getWindow, ModifierKeyEmitter } from '../../../../browser/dom.js';
-import { getMenuWidgetCSS, IMenuContentDelegate, layoutMenuContentAround, Menu, MenuContentAction, unthemedMenuStyles } from '../../../../browser/ui/menu/menu.js';
+import {
+	getMenuWidgetCSS,
+	IMenuContentDelegate,
+	layoutMenuContentAround,
+	Menu,
+	MenuContentAction,
+	unthemedMenuStyles
+} from '../../../../browser/ui/menu/menu.js';
 import { Action, ActionRunner, IAction, Separator, SubmenuAction, toAction } from '../../../../common/actions.js';
 import { EventType as TouchEventType } from '../../../../browser/touch.js';
 import { DisposableStore, IDisposable, toDisposable } from '../../../../common/lifecycle.js';
@@ -15,7 +22,6 @@ import { ResolvedKeybinding } from '../../../../common/keybindings.js';
 import { upcastPartial } from '../../../common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 import { mainWindow } from '../../../../browser/window.js';
-
 
 /**
  * Replaces `navigator.windowControlsOverlay` on the given window so the real
@@ -49,17 +55,40 @@ suite('Menu', () => {
 		const runs: string[] = [];
 		let input: HTMLInputElement;
 		let contentDisposed = 0;
-		const action = disposables.add(new MenuContentAction('customize', 'Customize...', container => {
-			input = append(container, $('input'));
-			return { focus: () => input.focus(), dispose: () => { contentDisposed++; input.remove(); } };
-		}, async () => { runs.push('fallback'); }));
-		const menu = disposables.add(new Menu(host, [action, toAction({ id: 'plain', label: '&Plain', run: () => runs.push('plain') })], { enableMnemonics: true }, unthemedMenuStyles));
+		const action = disposables.add(
+			new MenuContentAction(
+				'customize',
+				'Customize...',
+				container => {
+					input = append(container, $('input'));
+					return {
+						focus: () => input.focus(),
+						dispose: () => {
+							contentDisposed++;
+							input.remove();
+						}
+					};
+				},
+				async () => {
+					runs.push('fallback');
+				}
+			)
+		);
+		const menu = disposables.add(
+			new Menu(host, [action, toAction({ id: 'plain', label: '&Plain', run: () => runs.push('plain') })], { enableMnemonics: true }, unthemedMenuStyles)
+		);
 		let blurred = false;
-		disposables.add(menu.onDidBlur(() => blurred = true));
+		disposables.add(menu.onDidBlur(() => (blurred = true)));
 		menu.trigger(0);
 		await clock.tickAsync(100);
 		const inputElement = input!;
-		const prevented = [['ArrowLeft', 37], ['Home', 36], ['p', 80], [' ', 32], ['Tab', 9]].map(([key, keyCode]) => {
+		const prevented = [
+			['ArrowLeft', 37],
+			['Home', 36],
+			['p', 80],
+			[' ', 32],
+			['Tab', 9]
+		].map(([key, keyCode]) => {
 			const event = new KeyboardEvent(EventType.KEY_DOWN, { key: String(key), keyCode: Number(keyCode), bubbles: true, cancelable: true });
 			inputElement.dispatchEvent(event);
 			return event.defaultPrevented;
@@ -73,9 +102,30 @@ suite('Menu', () => {
 		const label = row.textContent;
 		inputElement.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 		await clock.tickAsync(1);
-		assert.deepStrictEqual({ prevented, retainedFocus, blurred, runs, label, contentDisposed, returned: document.activeElement === row, expanded: row.getAttribute('aria-expanded'), remaining: host.querySelector('.monaco-menu-content') }, {
-			prevented: [false, false, false, false, false], retainedFocus: true, blurred: false, runs: [], label: 'Customize...', contentDisposed: 1, returned: true, expanded: 'false', remaining: null,
-		});
+		assert.deepStrictEqual(
+			{
+				prevented,
+				retainedFocus,
+				blurred,
+				runs,
+				label,
+				contentDisposed,
+				returned: document.activeElement === row,
+				expanded: row.getAttribute('aria-expanded'),
+				remaining: host.querySelector('.monaco-menu-content')
+			},
+			{
+				prevented: [false, false, false, false, false],
+				retainedFocus: true,
+				blurred: false,
+				runs: [],
+				label: 'Customize...',
+				contentDisposed: 1,
+				returned: true,
+				expanded: 'false',
+				remaining: null
+			}
+		);
 		await action.run();
 		assert.deepStrictEqual({ nativeLabel: action.label, runs }, { nativeLabel: 'Customize...', runs: ['fallback'] });
 	});
@@ -85,14 +135,32 @@ suite('Menu', () => {
 		disposables.add(toDisposable(() => host.remove()));
 		let delegate: IMenuContentDelegate;
 		let disposed = 0;
-		const content = disposables.add(new MenuContentAction('customize', 'Customize...', (container, host) => {
-			delegate = host;
-			const input = append(container, $('input'));
-			return { focus: () => input.focus(), dispose: () => { disposed++; input.remove(); } };
-		}, async () => { }));
+		const content = disposables.add(
+			new MenuContentAction(
+				'customize',
+				'Customize...',
+				(container, host) => {
+					delegate = host;
+					const input = append(container, $('input'));
+					return {
+						focus: () => input.focus(),
+						dispose: () => {
+							disposed++;
+							input.remove();
+						}
+					};
+				},
+				async () => {}
+			)
+		);
 		const menu = disposables.add(new Menu(host, [new SubmenuAction('outer', 'Outer', [content])], {}, unthemedMenuStyles));
 		let cancelled = 0;
-		disposables.add(menu.onDidCancel(() => { cancelled++; menu.dispose(); }));
+		disposables.add(
+			menu.onDidCancel(() => {
+				cancelled++;
+				menu.dispose();
+			})
+		);
 		menu.trigger(0);
 		const row = host.querySelector<HTMLElement>('.monaco-submenu .action-menu-item')!;
 		row.dispatchEvent(new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true }));
@@ -106,12 +174,25 @@ suite('Menu', () => {
 		let rendered = 0;
 		let disposed = 0;
 		let delegate: IMenuContentDelegate;
-		const action = disposables.add(new MenuContentAction('customize', 'Customize...', (container, host) => {
-			delegate = host;
-			rendered++;
-			const input = append(container, $('input'));
-			return { focus: () => input.focus(), dispose: () => { disposed++; input.remove(); } };
-		}, async () => { }));
+		const action = disposables.add(
+			new MenuContentAction(
+				'customize',
+				'Customize...',
+				(container, host) => {
+					delegate = host;
+					rendered++;
+					const input = append(container, $('input'));
+					return {
+						focus: () => input.focus(),
+						dispose: () => {
+							disposed++;
+							input.remove();
+						}
+					};
+				},
+				async () => {}
+			)
+		);
 		action.enabled = false;
 		const menu = disposables.add(new Menu(host, [action], {}, unthemedMenuStyles));
 		menu.trigger(0);
@@ -128,22 +209,45 @@ suite('Menu', () => {
 	function createContentMenu(host: HTMLElement, size = { width: 200, height: 120 }) {
 		const runs: string[] = [];
 		const chosen: string[] = [];
-		const state = { rendered: [] as string[], disposed: [] as string[], panel: undefined as HTMLElement | undefined, input: undefined as HTMLInputElement | undefined, choice: undefined as HTMLButtonElement | undefined };
-		const create = (id: string, label: string) => disposables.add(new MenuContentAction(id, label, container => {
-			state.rendered.push(id);
-			const panel = state.panel = append(container, $(`div.panel.${id}`, { tabindex: '-1' }));
-			panel.style.width = `${size.width}px`;
-			panel.style.height = `${size.height}px`;
-			const choice = state.choice = append(panel, $<HTMLButtonElement>('button', { type: 'button' }, `${id} choice`));
-			choice.addEventListener('click', () => chosen.push(id));
-			const input = state.input = append(panel, $('input'));
-			return {
-				focus: selectFirst => (selectFirst === false ? panel : input).focus(),
-				retainOnWindowBlur: () => document.activeElement === input,
-				dispose: () => { state.disposed.push(id); panel.remove(); },
-			};
-		}, async () => { runs.push(`fallback ${id}`); }));
-		const actions = [create('icon', 'Change Icon'), create('color', 'Change Color'), toAction({ id: 'plain', label: 'Plain', run: () => runs.push('plain') })];
+		const state = {
+			rendered: [] as string[],
+			disposed: [] as string[],
+			panel: undefined as HTMLElement | undefined,
+			input: undefined as HTMLInputElement | undefined,
+			choice: undefined as HTMLButtonElement | undefined
+		};
+		const create = (id: string, label: string) =>
+			disposables.add(
+				new MenuContentAction(
+					id,
+					label,
+					container => {
+						state.rendered.push(id);
+						const panel = (state.panel = append(container, $(`div.panel.${id}`, { tabindex: '-1' })));
+						panel.style.width = `${size.width}px`;
+						panel.style.height = `${size.height}px`;
+						const choice = (state.choice = append(panel, $<HTMLButtonElement>('button', { type: 'button' }, `${id} choice`)));
+						choice.addEventListener('click', () => chosen.push(id));
+						const input = (state.input = append(panel, $('input')));
+						return {
+							focus: selectFirst => (selectFirst === false ? panel : input).focus(),
+							retainOnWindowBlur: () => document.activeElement === input,
+							dispose: () => {
+								state.disposed.push(id);
+								panel.remove();
+							}
+						};
+					},
+					async () => {
+						runs.push(`fallback ${id}`);
+					}
+				)
+			);
+		const actions = [
+			create('icon', 'Change Icon'),
+			create('color', 'Change Color'),
+			toAction({ id: 'plain', label: 'Plain', run: () => runs.push('plain') })
+		];
 		const menu = disposables.add(new Menu(host, actions, {}, unthemedMenuStyles));
 		const rows = Array.from(host.querySelectorAll<HTMLElement>('.action-menu-item'));
 		const content = () => host.querySelector<HTMLElement>('.monaco-menu-content');
@@ -194,20 +298,23 @@ suite('Menu', () => {
 		const escaped = { open: !!content(), returned: document.activeElement === rows[0], expanded: rows[0].getAttribute('aria-expanded'), cancelled };
 		key(rows[0], EventType.KEY_DOWN, 'Escape', 27);
 		key(rows[0], EventType.KEY_UP, 'Escape', 27);
-		assert.deepStrictEqual({ firstLevel, hovered, afterChoice, switched, afterSecondChoice, escaped, cancelled, runs }, {
-			firstLevel: [
-				{ label: 'Change Icon', popup: 'dialog', role: 'menuitem' },
-				{ label: 'Change Color', popup: 'dialog', role: 'menuitem' },
-				{ label: 'Plain', popup: null, role: 'menuitem' },
-			],
-			hovered: 'color',
-			afterChoice: { open: 'color', chosen: ['color'], cancelled: 0, runs: [] },
-			switched: { open: 'icon', rendered: ['color', 'icon'], disposed: ['color'], cancelled: 0 },
-			afterSecondChoice: { open: 'icon', chosen: ['color', 'icon'], cancelled: 0 },
-			escaped: { open: false, returned: true, expanded: 'false', cancelled: 0 },
-			cancelled: 1,
-			runs: [],
-		});
+		assert.deepStrictEqual(
+			{ firstLevel, hovered, afterChoice, switched, afterSecondChoice, escaped, cancelled, runs },
+			{
+				firstLevel: [
+					{ label: 'Change Icon', popup: 'dialog', role: 'menuitem' },
+					{ label: 'Change Color', popup: 'dialog', role: 'menuitem' },
+					{ label: 'Plain', popup: null, role: 'menuitem' }
+				],
+				hovered: 'color',
+				afterChoice: { open: 'color', chosen: ['color'], cancelled: 0, runs: [] },
+				switched: { open: 'icon', rendered: ['color', 'icon'], disposed: ['color'], cancelled: 0 },
+				afterSecondChoice: { open: 'icon', chosen: ['color', 'icon'], cancelled: 0 },
+				escaped: { open: false, returned: true, expanded: 'false', cancelled: 0 },
+				cancelled: 1,
+				runs: []
+			}
+		);
 	});
 
 	test('content opens from the keyboard into its first control, keeps focus inside, and Escape returns to its item', () => {
@@ -229,10 +336,18 @@ suite('Menu', () => {
 		const movedUp = document.activeElement === rows[0];
 		key(rows[0], EventType.KEY_DOWN, 'Enter', 13);
 		key(rows[0], EventType.KEY_UP, 'Enter', 13);
-		assert.deepStrictEqual({ opened, afterChoice, retainOutsideField, escaped, movedUp, reopened: open(), runs }, {
-			opened: { open: 'color', focus: true, retain: true }, afterChoice: { open: 'color', focusInside: true }, retainOutsideField: false,
-			escaped: { open: false, returned: true }, movedUp: true, reopened: 'icon', runs: [],
-		});
+		assert.deepStrictEqual(
+			{ opened, afterChoice, retainOutsideField, escaped, movedUp, reopened: open(), runs },
+			{
+				opened: { open: 'color', focus: true, retain: true },
+				afterChoice: { open: 'color', focusInside: true },
+				retainOutsideField: false,
+				escaped: { open: false, returned: true },
+				movedUp: true,
+				reopened: 'icon',
+				runs: []
+			}
+		);
 	});
 
 	test('Space follows the platform menu convention for content items', () => {
@@ -242,11 +357,14 @@ suite('Menu', () => {
 		menu.focus(0);
 		key(rows[0], EventType.KEY_DOWN, ' ', 32);
 		key(rows[0], EventType.KEY_UP, ' ', 32);
-		assert.deepStrictEqual({ open: open(), focused: document.activeElement === (isWindows ? rows[0] : state.input), runs }, {
-			open: isWindows ? undefined : 'icon',
-			focused: true,
-			runs: [],
-		});
+		assert.deepStrictEqual(
+			{ open: open(), focused: document.activeElement === (isWindows ? rows[0] : state.input), runs },
+			{
+				open: isWindows ? undefined : 'icon',
+				focused: true,
+				runs: []
+			}
+		);
 	});
 
 	test('content closes shortly after the pointer leaves it for its menu, but not when opened from the keyboard', async () => {
@@ -279,9 +397,15 @@ suite('Menu', () => {
 		key(rows[1], EventType.KEY_UP, 'ArrowRight', 39);
 		content()!.dispatchEvent(new MouseEvent(EventType.MOUSE_LEAVE));
 		await clock.tickAsync(1000);
-		assert.deepStrictEqual({ withinGrace, reentered, left, keyboard: { open: !!content(), focus: document.activeElement === state.input } }, {
-			withinGrace: true, reentered: true, left: { open: false, returned: true, expanded: 'false', cancelled: 0 }, keyboard: { open: true, focus: true },
-		});
+		assert.deepStrictEqual(
+			{ withinGrace, reentered, left, keyboard: { open: !!content(), focus: document.activeElement === state.input } },
+			{
+				withinGrace: true,
+				reentered: true,
+				left: { open: false, returned: true, expanded: 'false', cancelled: 0 },
+				keyboard: { open: true, focus: true }
+			}
+		);
 	});
 
 	test('content stays open with its field focused while the pointer is outside the window, as over an emoji picker', async () => {
@@ -309,9 +433,14 @@ suite('Menu', () => {
 		// Back in the window away from the content, it closes as when the pointer leaves it for its menu
 		host.dispatchEvent(new MouseEvent(EventType.MOUSE_OVER, { bubbles: true, relatedTarget: null }));
 		await clock.tickAsync(300);
-		assert.deepStrictEqual({ fromContent, fromMenu, back: { open: !!content(), returned: document.activeElement === rows[1] } }, {
-			fromContent: { open: true, focus: true }, fromMenu: { open: true, focus: true }, back: { open: false, returned: true },
-		});
+		assert.deepStrictEqual(
+			{ fromContent, fromMenu, back: { open: !!content(), returned: document.activeElement === rows[1] } },
+			{
+				fromContent: { open: true, focus: true },
+				fromMenu: { open: true, focus: true },
+				back: { open: false, returned: true }
+			}
+		);
 	});
 
 	for (const nearRightEdge of [false, true]) {
@@ -320,15 +449,22 @@ suite('Menu', () => {
 			disposables.add(toDisposable(() => frame.remove()));
 			// A transform makes the frame the containing block of fixed descendants, as frosted glass menus do
 			frame.style.cssText = `position: fixed; top: 90px; left: ${nearRightEdge ? mainWindow.innerWidth - 260 : 120}px; width: 240px; transform: translateZ(0);`;
-			const { menu, rows: [row], content } = createContentMenu(frame);
+			const {
+				menu,
+				rows: [row],
+				content
+			} = createContentMenu(frame);
 			menu.trigger(0);
 			const rowBox = row.getBoundingClientRect();
 			const box = content()!.getBoundingClientRect();
-			assert.deepStrictEqual({
-				side: nearRightEdge ? box.right <= rowBox.left + 1 : box.left >= rowBox.right - 1,
-				aligned: Math.abs(box.top - rowBox.top) <= 12,
-				inWindow: box.left >= 0 && box.right <= mainWindow.innerWidth,
-			}, { side: true, aligned: true, inWindow: true });
+			assert.deepStrictEqual(
+				{
+					side: nearRightEdge ? box.right <= rowBox.left + 1 : box.left >= rowBox.right - 1,
+					aligned: Math.abs(box.top - rowBox.top) <= 12,
+					inWindow: box.left >= 0 && box.right <= mainWindow.innerWidth
+				},
+				{ side: true, aligned: true, inWindow: true }
+			);
 		});
 	}
 
@@ -337,36 +473,47 @@ suite('Menu', () => {
 		disposables.add(toDisposable(() => frame.remove()));
 		// The menu position seen in the native window, with the window's room to its right
 		frame.style.cssText = 'position: fixed; top: 150px; left: 51px; width: 272px;';
-		const { menu, rows: [row], content } = createContentMenu(frame, { width: 290, height: 325 });
+		const {
+			menu,
+			rows: [row],
+			content
+		} = createContentMenu(frame, { width: 290, height: 325 });
 		menu.trigger(0);
 		const rowBox = row.getBoundingClientRect();
 		const container = content()!;
 		const box = container.getBoundingClientRect();
-		assert.deepStrictEqual({
-			roomy: mainWindow.innerWidth >= rowBox.right + box.width && mainWindow.innerHeight >= rowBox.top + box.height,
-			beside: box.left >= rowBox.right - 1,
-			aligned: Math.abs(box.top - rowBox.top) <= 12,
-			fullSize: box.width >= 290 && box.height >= 325,
-			scrolls: container.style.overflow !== '' || container.scrollHeight > container.clientHeight,
-		}, { roomy: true, beside: true, aligned: true, fullSize: true, scrolls: false });
+		assert.deepStrictEqual(
+			{
+				roomy: mainWindow.innerWidth >= rowBox.right + box.width && mainWindow.innerHeight >= rowBox.top + box.height,
+				beside: box.left >= rowBox.right - 1,
+				aligned: Math.abs(box.top - rowBox.top) <= 12,
+				fullSize: box.width >= 290 && box.height >= 325,
+				scrolls: container.style.overflow !== '' || container.scrollHeight > container.clientHeight
+			},
+			{ roomy: true, beside: true, aligned: true, fullSize: true, scrolls: false }
+		);
 	});
 
 	test('content with no room beside its row opens below or above it, scrolling only when it cannot fit whole', () => {
-		const place = (window: [number, number], row: [number, number, number, number]) => layoutMenuContentAround(new Dimension(...window), new Dimension(290, 325), { left: row[0], top: row[1], width: row[2], height: row[3] });
-		assert.deepStrictEqual({
-			// A 587x554 window with the menu at x51: neither side has 290px
-			constrainedFirstRow: place([587, 554], [51, 226, 272, 32]),
-			constrainedSecondRow: place([587, 554], [51, 268, 272, 32]),
-			fitsBelow: place([587, 800], [51, 226, 272, 32]),
-			narrowerThanContent: place([250, 600], [0, 100, 240, 32]),
-			tooSmall: place([320, 200], [51, 80, 272, 32]),
-		}, {
-			constrainedFirstRow: { top: 258, left: 51, maxWidth: undefined, maxHeight: 296 },
-			constrainedSecondRow: { top: 0, left: 51, maxWidth: undefined, maxHeight: 268 },
-			fitsBelow: { top: 258, left: 51, maxWidth: undefined },
-			narrowerThanContent: { top: 132, left: 0, maxWidth: 250 },
-			tooSmall: { top: 0, left: 33, maxWidth: undefined, maxHeight: 200 },
-		});
+		const place = (window: [number, number], row: [number, number, number, number]) =>
+			layoutMenuContentAround(new Dimension(...window), new Dimension(290, 325), { left: row[0], top: row[1], width: row[2], height: row[3] });
+		assert.deepStrictEqual(
+			{
+				// A 587x554 window with the menu at x51: neither side has 290px
+				constrainedFirstRow: place([587, 554], [51, 226, 272, 32]),
+				constrainedSecondRow: place([587, 554], [51, 268, 272, 32]),
+				fitsBelow: place([587, 800], [51, 226, 272, 32]),
+				narrowerThanContent: place([250, 600], [0, 100, 240, 32]),
+				tooSmall: place([320, 200], [51, 80, 272, 32])
+			},
+			{
+				constrainedFirstRow: { top: 258, left: 51, maxWidth: undefined, maxHeight: 296 },
+				constrainedSecondRow: { top: 0, left: 51, maxWidth: undefined, maxHeight: 268 },
+				fitsBelow: { top: 258, left: 51, maxWidth: undefined },
+				narrowerThanContent: { top: 132, left: 0, maxWidth: 250 },
+				tooSmall: { top: 0, left: 33, maxWidth: undefined, maxHeight: 200 }
+			}
+		);
 	});
 
 	for (const tall of [false, true]) {
@@ -374,16 +521,23 @@ suite('Menu', () => {
 			const frame = append(document.body, $('div'));
 			disposables.add(toDisposable(() => frame.remove()));
 			frame.style.cssText = 'position: fixed; top: 90px; left: 100px; width: 240px;';
-			const { menu, rows: [row], content } = createContentMenu(frame, { width: mainWindow.innerWidth - 120, height: tall ? mainWindow.innerHeight : 120 });
+			const {
+				menu,
+				rows: [row],
+				content
+			} = createContentMenu(frame, { width: mainWindow.innerWidth - 120, height: tall ? mainWindow.innerHeight : 120 });
 			menu.trigger(0);
 			const rowBox = row.getBoundingClientRect();
 			const container = content()!;
 			const box = container.getBoundingClientRect();
-			assert.deepStrictEqual({
-				belowRow: box.top >= rowBox.bottom - 1,
-				inWindow: box.left >= 0 && box.right <= mainWindow.innerWidth + 1 && box.bottom <= mainWindow.innerHeight + 1,
-				scrolls: container.scrollHeight > container.clientHeight,
-			}, { belowRow: true, inWindow: true, scrolls: tall });
+			assert.deepStrictEqual(
+				{
+					belowRow: box.top >= rowBox.bottom - 1,
+					inWindow: box.left >= 0 && box.right <= mainWindow.innerWidth + 1 && box.bottom <= mainWindow.innerHeight + 1,
+					scrolls: container.scrollHeight > container.clientHeight
+				},
+				{ belowRow: true, inWindow: true, scrolls: tall }
+			);
 		});
 	}
 
@@ -392,24 +546,40 @@ suite('Menu', () => {
 		disposables.add(toDisposable(() => frame.remove()));
 		const height = Math.min(330, mainWindow.innerHeight - 40);
 		frame.style.cssText = `position: fixed; top: ${mainWindow.innerHeight - 120}px; left: 100px; width: 240px;`;
-		const action = disposables.add(new MenuContentAction('icon', 'Change Icon', container => {
-			// Like an icon grid, the content is far taller than the window until layout sizes it
-			const panel = append(container, $('div.panel', { tabindex: '-1' }));
-			panel.style.cssText = `width: 200px; height: ${mainWindow.innerHeight + 1000}px;`;
-			return { focus: () => panel.focus(), layout: () => { panel.style.height = `${height}px`; }, dispose: () => panel.remove() };
-		}, async () => { }));
-		const menu = disposables.add(new Menu(frame, [action, toAction({ id: 'plain', label: 'Plain', run: () => { } })], {}, unthemedMenuStyles));
+		const action = disposables.add(
+			new MenuContentAction(
+				'icon',
+				'Change Icon',
+				container => {
+					// Like an icon grid, the content is far taller than the window until layout sizes it
+					const panel = append(container, $('div.panel', { tabindex: '-1' }));
+					panel.style.cssText = `width: 200px; height: ${mainWindow.innerHeight + 1000}px;`;
+					return {
+						focus: () => panel.focus(),
+						layout: () => {
+							panel.style.height = `${height}px`;
+						},
+						dispose: () => panel.remove()
+					};
+				},
+				async () => {}
+			)
+		);
+		const menu = disposables.add(new Menu(frame, [action, toAction({ id: 'plain', label: 'Plain', run: () => {} })], {}, unthemedMenuStyles));
 		menu.trigger(0);
 		const rowBox = frame.querySelector<HTMLElement>('.action-menu-item')!.getBoundingClientRect();
 		const container = frame.querySelector<HTMLElement>('.monaco-menu-content')!;
 		const box = container.getBoundingClientRect();
-		assert.deepStrictEqual({
-			beside: box.left >= rowBox.right - 1,
-			overlapsRow: box.top < rowBox.bottom && box.bottom > rowBox.top,
-			inWindow: box.top >= 0 && box.bottom <= mainWindow.innerHeight + 1,
-			fullSize: box.height >= height,
-			scrolls: container.style.overflow !== '',
-		}, { beside: true, overlapsRow: true, inWindow: true, fullSize: true, scrolls: false });
+		assert.deepStrictEqual(
+			{
+				beside: box.left >= rowBox.right - 1,
+				overlapsRow: box.top < rowBox.bottom && box.bottom > rowBox.top,
+				inWindow: box.top >= 0 && box.bottom <= mainWindow.innerHeight + 1,
+				fullSize: box.height >= height,
+				scrolls: container.style.overflow !== ''
+			},
+			{ beside: true, overlapsRow: true, inWindow: true, fullSize: true, scrolls: false }
+		);
 	});
 
 	test('content that grows while open stays where it is, moving only to fit the window, so the pointer stays over it', () => {
@@ -418,13 +588,20 @@ suite('Menu', () => {
 		frame.style.cssText = `position: fixed; top: ${mainWindow.innerHeight - 160}px; left: 100px; width: 240px;`;
 		let delegate: IMenuContentDelegate;
 		let panel: HTMLElement;
-		const action = disposables.add(new MenuContentAction('appearance', 'Appearance', (container, host) => {
-			delegate = host;
-			panel = append(container, $('div.panel', { tabindex: '-1' }));
-			panel.style.cssText = 'width: 200px; height: 60px;';
-			return { focus: () => panel.focus(), dispose: () => panel.remove() };
-		}, async () => { }));
-		const menu = disposables.add(new Menu(frame, [action, toAction({ id: 'plain', label: 'Plain', run: () => { } })], {}, unthemedMenuStyles));
+		const action = disposables.add(
+			new MenuContentAction(
+				'appearance',
+				'Appearance',
+				(container, host) => {
+					delegate = host;
+					panel = append(container, $('div.panel', { tabindex: '-1' }));
+					panel.style.cssText = 'width: 200px; height: 60px;';
+					return { focus: () => panel.focus(), dispose: () => panel.remove() };
+				},
+				async () => {}
+			)
+		);
+		const menu = disposables.add(new Menu(frame, [action, toAction({ id: 'plain', label: 'Plain', run: () => {} })], {}, unthemedMenuStyles));
 		menu.trigger(0);
 		const container = frame.querySelector<HTMLElement>('.monaco-menu-content')!;
 		const before = container.getBoundingClientRect();
@@ -433,12 +610,15 @@ suite('Menu', () => {
 		panel!.style.height = '260px';
 		delegate!.layout!();
 		const after = container.getBoundingClientRect();
-		assert.deepStrictEqual({
-			pointerInside: after.left <= pointer.x && pointer.x <= after.right && after.top <= pointer.y && pointer.y <= after.bottom,
-			sameLeft: after.left === before.left,
-			inWindow: after.top >= 0 && after.bottom <= mainWindow.innerHeight + 1,
-			fullSize: after.height >= 260,
-		}, { pointerInside: true, sameLeft: true, inWindow: true, fullSize: true });
+		assert.deepStrictEqual(
+			{
+				pointerInside: after.left <= pointer.x && pointer.x <= after.right && after.top <= pointer.y && pointer.y <= after.bottom,
+				sameLeft: after.left === before.left,
+				inWindow: after.top >= 0 && after.bottom <= mainWindow.innerHeight + 1,
+				fullSize: after.height >= 260
+			},
+			{ pointerInside: true, sameLeft: true, inWindow: true, fullSize: true }
+		);
 	});
 
 	test('a pointer heading for open content across sibling rows keeps it open, and resting on a sibling hands it the hover', async () => {
@@ -448,13 +628,33 @@ suite('Menu', () => {
 		frame.style.cssText = `position: fixed; top: ${mainWindow.innerHeight - 180}px; left: 60px; width: 240px;`;
 		let disposed = 0;
 		let input: HTMLInputElement | undefined;
-		const action = disposables.add(new MenuContentAction('icon', 'Change Icon', container => {
-			const panel = append(container, $('div.panel', { tabindex: '-1' }));
-			panel.style.cssText = 'width: 200px; height: 300px;';
-			input = append(panel, $('input'));
-			return { focus: () => panel.focus(), dispose: () => { disposed++; panel.remove(); } };
-		}, async () => { }));
-		const menu = disposables.add(new Menu(frame, [toAction({ id: 'first', label: 'First', run: () => { } }), toAction({ id: 'second', label: 'Second', run: () => { } }), action], {}, unthemedMenuStyles));
+		const action = disposables.add(
+			new MenuContentAction(
+				'icon',
+				'Change Icon',
+				container => {
+					const panel = append(container, $('div.panel', { tabindex: '-1' }));
+					panel.style.cssText = 'width: 200px; height: 300px;';
+					input = append(panel, $('input'));
+					return {
+						focus: () => panel.focus(),
+						dispose: () => {
+							disposed++;
+							panel.remove();
+						}
+					};
+				},
+				async () => {}
+			)
+		);
+		const menu = disposables.add(
+			new Menu(
+				frame,
+				[toAction({ id: 'first', label: 'First', run: () => {} }), toAction({ id: 'second', label: 'Second', run: () => {} }), action],
+				{},
+				unthemedMenuStyles
+			)
+		);
 		const rows = Array.from(frame.querySelectorAll<HTMLElement>('.action-menu-item'));
 		let hovered: Element | null = null;
 		const move = async (x: number, y: number) => {
@@ -482,8 +682,8 @@ suite('Menu', () => {
 		const end = { x: goal.left + 10, y: goal.top + goal.height / 2 };
 		const crossed = new Set<string>();
 		for (let step = 1; step <= 25; step++) {
-			const x = start.x + (end.x - start.x) * step / 25;
-			const y = start.y + (end.y - start.y) * step / 25;
+			const x = start.x + ((end.x - start.x) * step) / 25;
+			const y = start.y + ((end.y - start.y) * step) / 25;
 			const hit = mainWindow.document.elementFromPoint(x, y)?.closest('.action-menu-item');
 			if (hit && hit !== rows[2]) {
 				crossed.add(hit.textContent ?? '');
@@ -491,7 +691,12 @@ suite('Menu', () => {
 			await move(x, y);
 		}
 		await clock.tickAsync(1000);
-		const travelled = { crossedSiblings: crossed.size > 0, open: !!frame.querySelector('.monaco-menu-content'), siblingFocused: rows.slice(0, 2).some(r => r === mainWindow.document.activeElement), disposed };
+		const travelled = {
+			crossedSiblings: crossed.size > 0,
+			open: !!frame.querySelector('.monaco-menu-content'),
+			siblingFocused: rows.slice(0, 2).some(r => r === mainWindow.document.activeElement),
+			disposed
+		};
 
 		// Resting on a sibling on the way hands it the hover and focus
 		await move(start.x, start.y);
@@ -500,9 +705,14 @@ suite('Menu', () => {
 		const heldWhileMoving = mainWindow.document.activeElement !== rows[1] && !!frame.querySelector('.monaco-menu-content');
 		await clock.tickAsync(300);
 		const restedFocus = mainWindow.document.activeElement === rows[1];
-		assert.deepStrictEqual({ travelled, heldWhileMoving, restedFocus }, {
-			travelled: { crossedSiblings: true, open: true, siblingFocused: false, disposed: 0 }, heldWhileMoving: true, restedFocus: true,
-		});
+		assert.deepStrictEqual(
+			{ travelled, heldWhileMoving, restedFocus },
+			{
+				travelled: { crossedSiblings: true, open: true, siblingFocused: false, disposed: 0 },
+				heldWhileMoving: true,
+				restedFocus: true
+			}
+		);
 	});
 
 	for (const submenu of [false, true]) {
@@ -517,9 +727,17 @@ suite('Menu', () => {
 				disposables.add(runner.onWillRun(e => runs.push(e.action.id)));
 				const alternative = toAction({ id: 'alternative', label: 'Alternative', run: (value: unknown) => runs.push(value) });
 				const action = toAction({ id: 'primary', label: 'Primary', alt: alternative, run: (value: unknown) => runs.push(value) });
-				const menu = disposables.add(new Menu(host, submenu ? [new SubmenuAction('submenu', 'Submenu', [action])] : [action], {
-					context, actionRunner: runner
-				}, unthemedMenuStyles));
+				const menu = disposables.add(
+					new Menu(
+						host,
+						submenu ? [new SubmenuAction('submenu', 'Submenu', [action])] : [action],
+						{
+							context,
+							actionRunner: runner
+						},
+						unthemedMenuStyles
+					)
+				);
 				menu.focus(true);
 				if (submenu) {
 					menu.trigger(0);
@@ -548,52 +766,98 @@ suite('Menu', () => {
 				const window = getWindow(document.body);
 				const modifiers = ModifierKeyEmitter.getInstance();
 				modifiers.resetKeyStatus();
-				const press = () => window.dispatchEvent(new KeyboardEvent('keydown', {
-					key: modifier, keyCode: modifier === 'Alt' ? 18 : 16, altKey: modifier === 'Alt', shiftKey: modifier === 'Shift'
-				}));
+				const press = () =>
+					window.dispatchEvent(
+						new KeyboardEvent('keydown', {
+							key: modifier,
+							keyCode: modifier === 'Alt' ? 18 : 16,
+							altKey: modifier === 'Alt',
+							shiftKey: modifier === 'Shift'
+						})
+					);
 				const release = () => window.dispatchEvent(new KeyboardEvent('keyup', { key: modifier, keyCode: modifier === 'Alt' ? 18 : 16 }));
 				const runs: string[] = [];
 				const action = toAction({
-					id: 'primary', label: '&Primary', class: 'primary-icon', checked: true, run: () => runs.push('primary'),
+					id: 'primary',
+					label: '&Primary',
+					class: 'primary-icon',
+					checked: true,
+					run: () => runs.push('primary'),
 					alt: toAction({ id: 'alternative', label: '&Alternative', class: 'alternative-icon', run: () => runs.push('alternative') })
 				});
 				press();
 				const host = append(document.body, $('div'));
 				disposables.add(toDisposable(() => host.remove()));
-				const menu = disposables.add(new Menu(host, submenu ? [new SubmenuAction('submenu', 'Submenu', [action, action])] : [action, action], {
-					enableMnemonics: true,
-					getKeyBinding: action => upcastPartial<ResolvedKeybinding>({ getLabel: () => `${action.id}-key` })
-				}, unthemedMenuStyles));
+				const menu = disposables.add(
+					new Menu(
+						host,
+						submenu ? [new SubmenuAction('submenu', 'Submenu', [action, action])] : [action, action],
+						{
+							enableMnemonics: true,
+							getKeyBinding: action => upcastPartial<ResolvedKeybinding>({ getLabel: () => `${action.id}-key` })
+						},
+						unthemedMenuStyles
+					)
+				);
 				menu.focus(true);
 				if (submenu) {
 					menu.trigger(0);
 				}
 				const selector = submenu ? '.monaco-submenu .action-menu-item' : '.action-menu-item';
-				const readItems = () => Array.from(host.querySelectorAll<HTMLElement>(selector), item => ({
-					label: item.querySelector('.action-label')?.textContent,
-					ariaLabel: item.querySelector('.action-label')?.getAttribute('aria-label'),
-					mnemonic: item.getAttribute('aria-keyshortcuts'),
-					keybinding: item.querySelector('.keybinding')?.textContent,
-					role: item.getAttribute('role'),
-					checked: item.getAttribute('aria-checked'),
-					icons: Array.from(item.querySelector('.action-label')!.classList)
-				}));
+				const readItems = () =>
+					Array.from(host.querySelectorAll<HTMLElement>(selector), item => ({
+						label: item.querySelector('.action-label')?.textContent,
+						ariaLabel: item.querySelector('.action-label')?.getAttribute('aria-label'),
+						mnemonic: item.getAttribute('aria-keyshortcuts'),
+						keybinding: item.querySelector('.keybinding')?.textContent,
+						role: item.getAttribute('role'),
+						checked: item.getAttribute('aria-checked'),
+						icons: Array.from(item.querySelector('.action-label')!.classList)
+					}));
 				const states = [readItems()];
 				release();
 				states.push(readItems());
 				press();
 				states.push(readItems());
 				const useAlternative = modifier === 'Alt' || isWindows || isLinux;
-				const primary = { label: 'Primary', ariaLabel: 'Primary', mnemonic: 'p', keybinding: 'primary-key', role: 'menuitemcheckbox', checked: 'true', icons: ['action-label'] };
-				const alternative = { label: 'Alternative', ariaLabel: 'Alternative', mnemonic: 'a', keybinding: 'alternative-key', role: 'menuitem', checked: '', icons: ['action-label'] };
+				const primary = {
+					label: 'Primary',
+					ariaLabel: 'Primary',
+					mnemonic: 'p',
+					keybinding: 'primary-key',
+					role: 'menuitemcheckbox',
+					checked: 'true',
+					icons: ['action-label']
+				};
+				const alternative = {
+					label: 'Alternative',
+					ariaLabel: 'Alternative',
+					mnemonic: 'a',
+					keybinding: 'alternative-key',
+					role: 'menuitem',
+					checked: '',
+					icons: ['action-label']
+				};
 				const selected = useAlternative ? alternative : primary;
-				assert.deepStrictEqual(states, [[selected, selected], [primary, primary], [selected, selected]]);
+				assert.deepStrictEqual(states, [
+					[selected, selected],
+					[primary, primary],
+					[selected, selected]
+				]);
 
 				const item = host.querySelector<HTMLElement>(selector)!;
 				item.dispatchEvent(new KeyboardEvent('keydown', { key: useAlternative ? 'a' : 'p', bubbles: true }));
 				item.dispatchEvent(new KeyboardEvent('keydown', { key: useAlternative ? 'a' : 'p', bubbles: true }));
 				const mnemonicFocus = document.activeElement === host.querySelectorAll(selector)[1];
-				item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, altKey: modifier === 'Alt', shiftKey: useAlternative && modifier === 'Shift', bubbles: true }));
+				item.dispatchEvent(
+					new KeyboardEvent('keydown', {
+						key: 'Enter',
+						keyCode: 13,
+						altKey: modifier === 'Alt',
+						shiftKey: useAlternative && modifier === 'Shift',
+						bubbles: true
+					})
+				);
 				assert.deepStrictEqual({ runs, mnemonicFocus }, { runs: [useAlternative ? 'alternative' : 'primary'], mnemonicFocus: true });
 			});
 		}
@@ -605,7 +869,9 @@ suite('Menu', () => {
 		disposables.add(toDisposable(() => host.remove()));
 		const runs: string[] = [];
 		const action = toAction({
-			id: 'primary', label: 'Primary', run: () => runs.push('primary'),
+			id: 'primary',
+			label: 'Primary',
+			run: () => runs.push('primary'),
 			alt: toAction({ id: 'alternative', label: 'Alternative', enabled: false, run: () => runs.push('alternative') })
 		});
 		disposables.add(new Menu(host, [action], {}, unthemedMenuStyles));
@@ -624,29 +890,36 @@ suite('Menu', () => {
 		disposables.add(runner.onWillRun(e => runs.push(e.action.id)));
 		const groupTitles = new Map<IAction, string>();
 		const action = (id: string, label: string, groupTitle?: string) => {
-			const result = toAction({ id, label, run: () => { } });
+			const result = toAction({ id, label, run: () => {} });
 			if (groupTitle) {
 				groupTitles.set(result, groupTitle);
 			}
 			return result;
 		};
-		const menu = disposables.add(new Menu(host, [
-			// The first group's title, from its first action
-			action('open', '&Open', 'Recent'),
-			new Separator(),
-			// A separator with a label
-			new Separator('Discover More'),
-			action('create', '&Create'),
-			new SubmenuAction('browse', '&Browse', [action('marketplace', 'Marketplace')]),
-			// The header of an emptied group does not label the next group
-			new Separator('Empty Group'),
-			new Separator(),
-			action('settings', '&Settings'),
-			// A group title replaces the plain separator before its group
-			new Separator(),
-			action('help', '&Help', 'Support'),
-			new Separator('Trailing'),
-		], { actionRunner: runner, enableMnemonics: true, getGroupTitle: action => groupTitles.get(action) }, unthemedMenuStyles));
+		const menu = disposables.add(
+			new Menu(
+				host,
+				[
+					// The first group's title, from its first action
+					action('open', '&Open', 'Recent'),
+					new Separator(),
+					// A separator with a label
+					new Separator('Discover More'),
+					action('create', '&Create'),
+					new SubmenuAction('browse', '&Browse', [action('marketplace', 'Marketplace')]),
+					// The header of an emptied group does not label the next group
+					new Separator('Empty Group'),
+					new Separator(),
+					action('settings', '&Settings'),
+					// A group title replaces the plain separator before its group
+					new Separator(),
+					action('help', '&Help', 'Support'),
+					new Separator('Trailing')
+				],
+				{ actionRunner: runner, enableMnemonics: true, getGroupTitle: action => groupTitles.get(action) },
+				unthemedMenuStyles
+			)
+		);
 		await clock.tickAsync(100);
 
 		const rowElements = Array.from(host.querySelectorAll<HTMLElement>('.actions-container > .action-item'));
@@ -654,7 +927,12 @@ suite('Menu', () => {
 			const header = row.querySelector('.menu-header-title');
 			const line = row.querySelector<HTMLElement>('.action-label.separator');
 			if (line) {
-				return { header: header?.textContent, line: getWindow(row).getComputedStyle(line).display !== 'none', lineText: line.textContent, enabled: !row.classList.contains('disabled') };
+				return {
+					header: header?.textContent,
+					line: getWindow(row).getComputedStyle(line).display !== 'none',
+					lineText: line.textContent,
+					enabled: !row.classList.contains('disabled')
+				};
 			}
 			const item = row.querySelector<HTMLElement>('.action-menu-item')!;
 			const describedBy = item.getAttribute('aria-describedby');
@@ -662,15 +940,23 @@ suite('Menu', () => {
 				item: item.querySelector('.action-label')?.textContent,
 				role: item.getAttribute('role'),
 				position: `${item.getAttribute('aria-posinset')}/${item.getAttribute('aria-setsize')}`,
-				describedBy: describedBy ? host.ownerDocument.getElementById(describedBy)?.textContent : undefined,
+				describedBy: describedBy ? host.ownerDocument.getElementById(describedBy)?.textContent : undefined
 			};
 		});
 
 		const focused = () => rows[rowElements.findIndex((_, index) => menu.isFocused(index))];
-		const press = (key: string, keyCode: number) => host.querySelector('.monaco-action-bar')!.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { key, keyCode, bubbles: true }));
+		const press = (key: string, keyCode: number) =>
+			host.querySelector('.monaco-action-bar')!.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { key, keyCode, bubbles: true }));
 		menu.focus(true);
 		const navigation = [focused()];
-		for (const [key, keyCode] of [['ArrowDown', 40], ['ArrowDown', 40], ['ArrowDown', 40], ['ArrowDown', 40], ['ArrowDown', 40], ['ArrowUp', 38]] as const) {
+		for (const [key, keyCode] of [
+			['ArrowDown', 40],
+			['ArrowDown', 40],
+			['ArrowDown', 40],
+			['ArrowDown', 40],
+			['ArrowDown', 40],
+			['ArrowUp', 38]
+		] as const) {
 			press(key, keyCode);
 			navigation.push(focused());
 		}
@@ -692,22 +978,25 @@ suite('Menu', () => {
 		const browse = { item: 'Browse', role: 'menuitem', position: '3/5', describedBy: 'Discover More' };
 		const settings = { item: 'Settings', role: 'menuitem', position: '4/5', describedBy: undefined };
 		const help = { item: 'Help', role: 'menuitem', position: '5/5', describedBy: 'Support' };
-		assert.deepStrictEqual({ rows, navigation, runsBeforeMnemonic, runs }, {
-			rows: [
-				{ header: 'Recent', line: false, lineText: '', enabled: false },
-				open,
-				{ header: 'Discover More', line: true, lineText: '', enabled: false },
-				create,
-				browse,
-				{ header: undefined, line: true, lineText: '', enabled: false },
-				settings,
-				{ header: 'Support', line: true, lineText: '', enabled: false },
-				help,
-			],
-			navigation: [open, create, browse, settings, help, open, help],
-			runsBeforeMnemonic: [],
-			runs: ['create'],
-		});
+		assert.deepStrictEqual(
+			{ rows, navigation, runsBeforeMnemonic, runs },
+			{
+				rows: [
+					{ header: 'Recent', line: false, lineText: '', enabled: false },
+					open,
+					{ header: 'Discover More', line: true, lineText: '', enabled: false },
+					create,
+					browse,
+					{ header: undefined, line: true, lineText: '', enabled: false },
+					settings,
+					{ header: 'Support', line: true, lineText: '', enabled: false },
+					help
+				],
+				navigation: [open, create, browse, settings, help, open, help],
+				runsBeforeMnemonic: [],
+				runs: ['create']
+			}
+		);
 	});
 
 	// A menu positioned under a resting pointer can receive synthetic pointer events,
@@ -715,10 +1004,9 @@ suite('Menu', () => {
 	test('stationary mouse does not change focus (#110594, #148158)', () => {
 		const host = append(document.body, $('div'));
 		disposables.add(toDisposable(() => host.remove()));
-		const menu = disposables.add(new Menu(host, [
-			disposables.add(new Action('first', 'First')),
-			disposables.add(new Action('second', 'Second'))
-		], {}, unthemedMenuStyles));
+		const menu = disposables.add(
+			new Menu(host, [disposables.add(new Action('first', 'First')), disposables.add(new Action('second', 'Second'))], {}, unthemedMenuStyles)
+		);
 		const actionItems = Array.from(host.querySelectorAll<HTMLElement>('.action-item'));
 		const getFocusedActions = () => actionItems.map((_, index) => menu.isFocused(index));
 
@@ -757,9 +1045,7 @@ suite('Menu', () => {
 		host.style.setProperty('--vscode-contrastActiveBorder', '#f38518');
 		host.style.setProperty('--vscode-strokeThickness', '1px');
 		disposables.add(toDisposable(() => host.remove()));
-		const submenu = new SubmenuAction('submenu', 'Submenu', [
-			disposables.add(new Action('child', 'Child'))
-		]);
+		const submenu = new SubmenuAction('submenu', 'Submenu', [disposables.add(new Action('child', 'Child'))]);
 		disposables.add(new Menu(host, [submenu], {}, unthemedMenuStyles));
 		const submenuAction = host.querySelector<HTMLElement>('.action-item')!;
 		const submenuItem = submenuAction.querySelector<HTMLElement>('.action-menu-item')!;
@@ -775,17 +1061,20 @@ suite('Menu', () => {
 		submenuAction.dispatchEvent(new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, movementY: 1 }));
 		clock.tick(250);
 
-		assert.deepStrictEqual({
-			expandedAfterMouseOver,
-			expandedAfterStationaryMouseMove,
-			expandedAfterMouseMove: submenuItem.getAttribute('aria-expanded'),
-			expandedOutline: getWindow(submenuItem).getComputedStyle(submenuItem).outlineStyle,
-		}, {
-			expandedAfterMouseOver: 'false',
-			expandedAfterStationaryMouseMove: 'false',
-			expandedAfterMouseMove: 'true',
-			expandedOutline: 'solid',
-		});
+		assert.deepStrictEqual(
+			{
+				expandedAfterMouseOver,
+				expandedAfterStationaryMouseMove,
+				expandedAfterMouseMove: submenuItem.getAttribute('aria-expanded'),
+				expandedOutline: getWindow(submenuItem).getComputedStyle(submenuItem).outlineStyle
+			},
+			{
+				expandedAfterMouseOver: 'false',
+				expandedAfterStationaryMouseMove: 'false',
+				expandedAfterMouseMove: 'true',
+				expandedOutline: 'solid'
+			}
+		);
 	});
 
 	suite('touch drag in a submenu (#331838)', () => {
@@ -796,10 +1085,10 @@ suite('Menu', () => {
 			host.style.position = 'absolute';
 			host.style.top = `${getWindow(host).innerHeight - 120}px`;
 			disposables.add(toDisposable(() => host.remove()));
-			const child = toAction({ id: 'child', label: 'Child', run: () => { } });
+			const child = toAction({ id: 'child', label: 'Child', run: () => {} });
 			const items = [
-				...Array.from({ length: 12 }, (_, i) => toAction({ id: `item${i}`, label: `Item ${i}`, run: () => { } })),
-				new SubmenuAction('submenu', 'Submenu', [child, toAction({ id: 'child2', label: 'Child 2', run: () => { } })])
+				...Array.from({ length: 12 }, (_, i) => toAction({ id: `item${i}`, label: `Item ${i}`, run: () => {} })),
+				new SubmenuAction('submenu', 'Submenu', [child, toAction({ id: 'child2', label: 'Child 2', run: () => {} })])
 			];
 			const menu = disposables.add(new Menu(host, items, {}, unthemedMenuStyles));
 			const scrolls: { scrollTopChanged: boolean; scrollLeftChanged: boolean }[] = [];
@@ -825,7 +1114,9 @@ suite('Menu', () => {
 		function snapshot(host: HTMLElement, submenuItem: HTMLElement, scrolls: unknown[]) {
 			return {
 				expanded: submenuItem.getAttribute('aria-expanded'),
-				parentFocused: host.querySelector('.monaco-menu')!.contains(host.ownerDocument.activeElement) && !host.querySelector('.monaco-submenu')?.contains(host.ownerDocument.activeElement),
+				parentFocused:
+					host.querySelector('.monaco-menu')!.contains(host.ownerDocument.activeElement) &&
+					!host.querySelector('.monaco-submenu')?.contains(host.ownerDocument.activeElement),
 				scrolls
 			};
 		}
@@ -848,12 +1139,18 @@ suite('Menu', () => {
 			drag(parentElement, 30);
 			await clock.tickAsync(500);
 			// The number of scroll events differs between engines, so only record whether the parent scrolled vertically.
-			assert.deepStrictEqual({ ...snapshot(host, submenuItem, []), scrolledVertically: scrolls.length > 0 && scrolls.every(e => e.scrollTopChanged && !e.scrollLeftChanged) }, {
-				expanded: 'false',
-				parentFocused: true,
-				scrolls: [],
-				scrolledVertically: true
-			});
+			assert.deepStrictEqual(
+				{
+					...snapshot(host, submenuItem, []),
+					scrolledVertically: scrolls.length > 0 && scrolls.every(e => e.scrollTopChanged && !e.scrollLeftChanged)
+				},
+				{
+					expanded: 'false',
+					parentFocused: true,
+					scrolls: [],
+					scrolledVertically: true
+				}
+			);
 		});
 	});
 
@@ -861,7 +1158,7 @@ suite('Menu', () => {
 		{ name: 'standard menus', classes: [] },
 		{ name: 'frosted glass motion', classes: ['modern-ui-frosted-glass', 'monaco-enable-motion'] },
 		{ name: 'reduced motion', classes: ['modern-ui-frosted-glass', 'monaco-reduce-motion'] },
-		{ name: 'high contrast', classes: ['modern-ui-frosted-glass', 'monaco-enable-motion', 'hc-black'] },
+		{ name: 'high contrast', classes: ['modern-ui-frosted-glass', 'monaco-enable-motion', 'hc-black'] }
 	]) {
 		for (const shadowDom of [false, true]) {
 			test(`submenus open without animation with ${name} in ${shadowDom ? 'shadow' : 'regular'} DOM`, () => {
@@ -877,25 +1174,32 @@ suite('Menu', () => {
 				const motion = (container: HTMLElement) => ({
 					container: window.getComputedStyle(container).animationName,
 					content: window.getComputedStyle(container.querySelector<HTMLElement>(':scope > .monaco-scrollable-element')!).animationName,
-					backdrop: window.getComputedStyle(container, '::before').animationName,
+					backdrop: window.getComputedStyle(container, '::before').animationName
 				});
 				const rootMotion = motion(root);
 
-				root.querySelector<HTMLElement>('.monaco-submenu-item')!.dispatchEvent(new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true }));
+				root.querySelector<HTMLElement>('.monaco-submenu-item')!.dispatchEvent(
+					new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true })
+				);
 				const first = root.querySelector<HTMLElement>('.monaco-submenu')!;
-				first.querySelector<HTMLElement>('.monaco-submenu-item')!.dispatchEvent(new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true }));
+				first
+					.querySelector<HTMLElement>('.monaco-submenu-item')!
+					.dispatchEvent(new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true }));
 				const second = first.querySelector<HTMLElement>('.monaco-submenu')!;
 				const noMotion = { container: 'none', content: 'none', backdrop: 'none' };
 
-				assert.deepStrictEqual({
-					rootMotion: motion(root),
-					submenus: [motion(first), motion(second)],
-					activeAnimations: first.getAnimations({ subtree: true }).length,
-				}, {
-					rootMotion,
-					submenus: [noMotion, noMotion],
-					activeAnimations: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						rootMotion: motion(root),
+						submenus: [motion(first), motion(second)],
+						activeAnimations: first.getAnimations({ subtree: true }).length
+					},
+					{
+						rootMotion,
+						submenus: [noMotion, noMotion],
+						activeAnimations: 0
+					}
+				);
 			});
 		}
 	}
@@ -927,7 +1231,9 @@ suite('Menu', () => {
 			store.add(stubWindowControlsOverlay(getWindow(host), { visible: !!overlay, getTitlebarAreaRect: () => overlay! }));
 			store.add(new Menu(root, [submenu], {}, unthemedMenuStyles));
 			const open = (parent: HTMLElement) => {
-				parent.querySelector<HTMLElement>('.monaco-submenu-item')!.dispatchEvent(new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true }));
+				parent
+					.querySelector<HTMLElement>('.monaco-submenu-item')!
+					.dispatchEvent(new KeyboardEvent(EventType.KEY_UP, { key: 'ArrowRight', keyCode: 39, bubbles: true }));
 				return parent.querySelector<HTMLElement>('.monaco-submenu')!;
 			};
 			const containers = [open(root)];
@@ -961,30 +1267,33 @@ suite('Menu', () => {
 			clearOfLeftButtons: !intersects(box, 0, wco.x, wco.height),
 			clearOfRightButtons: !intersects(box, wco.x + wco.width, window.innerWidth, wco.height),
 			inViewport: box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight,
-			hasSize: box.width > 0 && box.height > 0,
+			hasSize: box.width > 0 && box.height > 0
 		});
 
 		const clear = { clearOfLeftButtons: true, clearOfRightButtons: true, inViewport: true, hasSize: true };
 
 		for (const { side, position } of [
 			{ side: 'left', position: () => ({ left: 0, top: 0 }) },
-			{ side: 'right', position: () => ({ left: window.innerWidth - 150, top: 0 }) },
+			{ side: 'right', position: () => ({ left: window.innerWidth - 150, top: 0 }) }
 		] as const) {
 			test(`submenus at the ${side} corner move clear of the buttons`, () => {
 				const without = openSubmenu({ overlay: undefined, ...position() });
 				const wco = overlayCovering(without, side);
 				const withOverlay = openSubmenu({ overlay: wco, ...position() });
-				assert.deepStrictEqual({
-					withoutOverlay: describe(without, wco),
-					withOverlay: describe(withOverlay, wco),
-					movedDown: withOverlay.top >= wco.height,
-					left: withOverlay.left,
-				}, {
-					withoutOverlay: { ...clear, [side === 'left' ? 'clearOfLeftButtons' : 'clearOfRightButtons']: false },
-					withOverlay: clear,
-					movedDown: true,
-					left: without.left,
-				});
+				assert.deepStrictEqual(
+					{
+						withoutOverlay: describe(without, wco),
+						withOverlay: describe(withOverlay, wco),
+						movedDown: withOverlay.top >= wco.height,
+						left: withOverlay.left
+					},
+					{
+						withoutOverlay: { ...clear, [side === 'left' ? 'clearOfLeftButtons' : 'clearOfRightButtons']: false },
+						withOverlay: clear,
+						movedDown: true,
+						left: without.left
+					}
+				);
 			});
 		}
 
@@ -999,15 +1308,18 @@ suite('Menu', () => {
 			const covering = overlayCovering(without, 'left');
 			const wco = new DOMRect(covering.x, 0, covering.width, Math.max(without.top, 0) + 10);
 			const withOverlay = openSubmenu({ overlay: wco, ...position, childCount });
-			assert.deepStrictEqual({
-				startsInBand: without.top < wco.height && without.bottom > wco.height,
-				withoutOverlay: describe(without, wco),
-				withOverlay: describe(withOverlay, wco),
-			}, {
-				startsInBand: true,
-				withoutOverlay: { ...clear, clearOfLeftButtons: false },
-				withOverlay: clear,
-			});
+			assert.deepStrictEqual(
+				{
+					startsInBand: without.top < wco.height && without.bottom > wco.height,
+					withoutOverlay: describe(without, wco),
+					withOverlay: describe(withOverlay, wco)
+				},
+				{
+					startsInBand: true,
+					withoutOverlay: { ...clear, clearOfLeftButtons: false },
+					withOverlay: clear
+				}
+			);
 		});
 
 		test('submenus already clear of the buttons are not moved', () => {
@@ -1015,13 +1327,16 @@ suite('Menu', () => {
 			const position = { left: 200, top: 100 };
 			const without = openSubmenu({ overlay: undefined, ...position });
 			const withOverlay = openSubmenu({ overlay: wco, ...position });
-			assert.deepStrictEqual({
-				withOverlay: describe(withOverlay, wco),
-				position: [withOverlay.left, withOverlay.top],
-			}, {
-				withOverlay: clear,
-				position: [without.left, without.top],
-			});
+			assert.deepStrictEqual(
+				{
+					withOverlay: describe(withOverlay, wco),
+					position: [withOverlay.left, withOverlay.top]
+				},
+				{
+					withOverlay: clear,
+					position: [without.left, without.top]
+				}
+			);
 		});
 
 		test('nested submenus also move clear of the buttons', () => {
@@ -1032,17 +1347,20 @@ suite('Menu', () => {
 			const x = parent.left - 10;
 			const wco = new DOMRect(x, 0, nested.left + 10 - x, 30);
 			const [parentWithOverlay, nestedWithOverlay] = openSubmenus({ overlay: wco, left: 0, top: 0, nested: true });
-			assert.deepStrictEqual({
-				parent: describe(parent, wco),
-				parentPosition: [parentWithOverlay.left, parentWithOverlay.top],
-				nestedWithoutOverlay: describe(nested, wco),
-				nestedWithOverlay: describe(nestedWithOverlay, wco),
-			}, {
-				parent: clear,
-				parentPosition: [parent.left, parent.top],
-				nestedWithoutOverlay: { ...clear, clearOfRightButtons: false },
-				nestedWithOverlay: clear,
-			});
+			assert.deepStrictEqual(
+				{
+					parent: describe(parent, wco),
+					parentPosition: [parentWithOverlay.left, parentWithOverlay.top],
+					nestedWithoutOverlay: describe(nested, wco),
+					nestedWithOverlay: describe(nestedWithOverlay, wco)
+				},
+				{
+					parent: clear,
+					parentPosition: [parent.left, parent.top],
+					nestedWithoutOverlay: { ...clear, clearOfRightButtons: false },
+					nestedWithOverlay: clear
+				}
+			);
 		});
 	});
 
@@ -1061,7 +1379,7 @@ suite('Menu', () => {
 		const describe = () => ({
 			keyboard: menuElement.classList.contains('keyboard-navigation'),
 			mouse: menuElement.classList.contains('mouse-navigation'),
-			outline: getWindow(label).getComputedStyle(label).outlineStyle,
+			outline: getWindow(label).getComputedStyle(label).outlineStyle
 		});
 		const keyboard = describe();
 		const actionsList = menuElement.querySelector<HTMLElement>('.monaco-action-bar.vertical')!;
@@ -1075,12 +1393,15 @@ suite('Menu', () => {
 		actionsList.dispatchEvent(new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, movementX: 1 }));
 		const pointerAway = describe();
 
-		assert.deepStrictEqual({ keyboard, deadSpace, pointer, pointerAway }, {
-			keyboard: { keyboard: true, mouse: false, outline: 'solid' },
-			deadSpace: { keyboard: true, mouse: false, outline: 'solid' },
-			pointer: { keyboard: false, mouse: true, outline: 'dashed' },
-			pointerAway: { keyboard: false, mouse: true, outline: 'solid' },
-		});
+		assert.deepStrictEqual(
+			{ keyboard, deadSpace, pointer, pointerAway },
+			{
+				keyboard: { keyboard: true, mouse: false, outline: 'solid' },
+				deadSpace: { keyboard: true, mouse: false, outline: 'solid' },
+				pointer: { keyboard: false, mouse: true, outline: 'dashed' },
+				pointerAway: { keyboard: false, mouse: true, outline: 'solid' }
+			}
+		);
 	});
 
 	test('keyboard navigation restores the focus outline after pointer navigation', () => {
@@ -1090,10 +1411,9 @@ suite('Menu', () => {
 			host.style.setProperty('--vscode-contrastActiveBorder', '#f38518');
 			host.style.setProperty('--vscode-strokeThickness', '1px');
 			disposables.add(toDisposable(() => host.remove()));
-			const menu = disposables.add(new Menu(host, [
-				disposables.add(new Action('first', 'First')),
-				disposables.add(new Action('second', 'Second')),
-			], {}, unthemedMenuStyles));
+			const menu = disposables.add(
+				new Menu(host, [disposables.add(new Action('first', 'First')), disposables.add(new Action('second', 'Second'))], {}, unthemedMenuStyles)
+			);
 			menu.focus(true);
 			const menuElement = host.querySelector<HTMLElement>('.monaco-menu')!;
 			const items = [...host.querySelectorAll<HTMLElement>('.action-item')];
@@ -1104,7 +1424,7 @@ suite('Menu', () => {
 				{ key: 'ArrowDown', keyCode: 40 },
 				{ key: 'ArrowUp', keyCode: 38 },
 				{ key: 'Home', keyCode: 36 },
-				{ key: 'End', keyCode: 35 },
+				{ key: 'End', keyCode: 35 }
 			].map(({ key, keyCode }) => {
 				firstItem.dispatchEvent(new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, movementX: 1 }));
 				const focusedItem = host.querySelector<HTMLElement>('.action-item.focused > .action-menu-item')!;
@@ -1114,13 +1434,20 @@ suite('Menu', () => {
 					focused: items.indexOf(nextFocusedItem.parentElement!),
 					keyboard: menuElement.classList.contains('keyboard-navigation'),
 					mouse: menuElement.classList.contains('mouse-navigation'),
-					outline: getWindow(nextFocusedItem).getComputedStyle(nextFocusedItem).outlineStyle,
+					outline: getWindow(nextFocusedItem).getComputedStyle(nextFocusedItem).outlineStyle
 				};
 			});
 
-			assert.deepStrictEqual(states, [1, 1, 0, 1].map(focused => ({
-				focused, keyboard: true, mouse: false, outline: 'solid',
-			})), theme);
+			assert.deepStrictEqual(
+				states,
+				[1, 1, 0, 1].map(focused => ({
+					focused,
+					keyboard: true,
+					mouse: false,
+					outline: 'solid'
+				})),
+				theme
+			);
 		}
 	});
 
@@ -1151,21 +1478,24 @@ suite('Menu', () => {
 				color: style.outlineColor,
 				offset: style.outlineOffset,
 				style: style.outlineStyle,
-				width: style.outlineWidth,
+				width: style.outlineWidth
 			};
 		};
 		const keyboard = readOutline(focusedMenuItem);
 		focusedAction.classList.add('hovered');
 		menu.classList.add('mouse-navigation');
 		const pointer = readOutline(focusedMenuItem);
-		assert.deepStrictEqual({
-			keyboard,
-			pointer,
-			nested: window.getComputedStyle(nestedMenuItem).outlineStyle,
-		}, {
-			keyboard: { color: 'rgb(255, 255, 0)', offset: '-1px', style: 'solid', width: '1px' },
-			pointer: { color: 'rgb(255, 165, 0)', offset: '-1px', style: 'dashed', width: '1px' },
-			nested: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				keyboard,
+				pointer,
+				nested: window.getComputedStyle(nestedMenuItem).outlineStyle
+			},
+			{
+				keyboard: { color: 'rgb(255, 255, 0)', offset: '-1px', style: 'solid', width: '1px' },
+				pointer: { color: 'rgb(255, 165, 0)', offset: '-1px', style: 'dashed', width: '1px' },
+				nested: 'none'
+			}
+		);
 	});
 });

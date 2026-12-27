@@ -8,14 +8,16 @@ import * as vscode from 'vscode';
 import type { ILogger } from '../../logging';
 import { Disposable } from '../../util/dispose';
 import { GitLinkPresentationResolver, resolveGitCommitHref } from './gitLinkPresentationResolver';
-import { ImmutableLinkPresentationCache, type LinkPresentation, type LinkPresentationResolver, type LinkPresentationResolverContext } from './linkPresentationResolver';
+import {
+	ImmutableLinkPresentationCache,
+	type LinkPresentation,
+	type LinkPresentationResolver,
+	type LinkPresentationResolverContext
+} from './linkPresentationResolver';
 import { WorkspaceLinkPresentationResolver } from './workspaceLinkPresentationResolver';
 
 const refreshIntervalMs = 30_000;
-export const linkPresentationProviderIds = [
-	'markdown.gitCommitLinkPresentations',
-	'markdown.workspaceFileLinkPresentations',
-] as const;
+export const linkPresentationProviderIds = ['markdown.gitCommitLinkPresentations', 'markdown.workspaceFileLinkPresentations'] as const;
 
 export interface LinkPresentationWatch extends vscode.Disposable {
 	readonly presentation: IObservable<LinkPresentation>;
@@ -52,7 +54,7 @@ export class LinkPresentationService extends Disposable {
 			entry = {
 				...resolved,
 				references: 0,
-				subscription: autorun(reader => resolved.presentation.read(reader)),
+				subscription: autorun(reader => resolved.presentation.read(reader))
 			};
 			this.#entries.set(key, entry);
 		}
@@ -67,14 +69,14 @@ export class LinkPresentationService extends Disposable {
 					disposed = true;
 					this.#release(key, entry);
 				}
-			},
+			}
 		};
 	}
 
 	async openLink(href: string, fromResource?: vscode.Uri): Promise<boolean> {
 		href = resolveGitCommitHref(href, fromResource);
 		for (const resolver of this.#resolvers) {
-			if (resolver.open && await resolver.open(href)) {
+			if (resolver.open && (await resolver.open(href))) {
 				return true;
 			}
 		}
@@ -99,14 +101,14 @@ export class LinkPresentationService extends Disposable {
 	#resolve(href: string): Omit<LinkPresentationEntry, 'references' | 'subscription'> | undefined {
 		const context: LinkPresentationResolverContext = {
 			onDidRequestRefresh: this.#onDidRequestRefresh.event,
-			logger: this.#logger,
+			logger: this.#logger
 		};
 		for (const resolver of this.#resolvers) {
 			const presentation = resolver.resolve(href, context);
 			if (presentation) {
 				return {
 					presentation,
-					refreshOnInterval: resolver.refreshOnInterval,
+					refreshOnInterval: resolver.refreshOnInterval
 				};
 			}
 		}
@@ -142,10 +144,10 @@ export class LinkPresentationService extends Disposable {
 }
 
 export function createSharedLinkPresentationService(logger: ILogger): LinkPresentationService {
-	return new LinkPresentationService([
-		new GitLinkPresentationResolver(new ImmutableLinkPresentationCache()),
-		new WorkspaceLinkPresentationResolver(),
-	], logger);
+	return new LinkPresentationService(
+		[new GitLinkPresentationResolver(new ImmutableLinkPresentationCache()), new WorkspaceLinkPresentationResolver()],
+		logger
+	);
 }
 
 export function registerLinkPresentationProvider(service: LinkPresentationService): vscode.Disposable {
@@ -157,7 +159,7 @@ export function registerLinkPresentationProvider(service: LinkPresentationServic
 				throw new Error(`No link presentation resolver accepted ${href}.`);
 			}
 			return new ExtensionLinkPresentationWatcher(watch);
-		},
+		}
 	};
 	return vscode.Disposable.from(...linkPresentationProviderIds.map(id => vscode.window.registerLinkPresentationProvider(id, provider)));
 }
@@ -177,14 +179,16 @@ class ExtensionLinkPresentationWatcher extends Disposable implements vscode.Link
 		this._register(watch);
 		this.#source = watch.presentation.get();
 		this.#presentation = toApiPresentation(this.#source);
-		this._register(autorun(reader => {
-			const presentation = watch.presentation.read(reader);
-			if (presentation !== this.#source) {
-				this.#source = presentation;
-				this.#presentation = toApiPresentation(presentation);
-				this.#onDidChangePresentation.fire();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const presentation = watch.presentation.read(reader);
+				if (presentation !== this.#source) {
+					this.#source = presentation;
+					this.#presentation = toApiPresentation(presentation);
+					this.#onDidChangePresentation.fire();
+				}
+			})
+		);
 	}
 }
 
@@ -199,7 +203,7 @@ function toApiPresentation(presentation: LinkPresentation): vscode.LinkPresentat
 		...(presentation.changes ? { changes: presentation.changes } : {}),
 		...(presentation.tooltip ? { tooltip: presentation.tooltip } : {}),
 		...(presentation.ariaLabel ? { ariaLabel: presentation.ariaLabel } : {}),
-		...(presentation.isLoading ? { isLoading: true } : {}),
+		...(presentation.isLoading ? { isLoading: true } : {})
 	};
 }
 

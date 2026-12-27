@@ -22,7 +22,7 @@ suite('AgentEditorCommentsProviderContribution', () => {
 		const relatedUri = URI.parse('file:///related.ts');
 		const sessionResource = URI.parse('test://session/1');
 		const range = { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2 };
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidChangeFeedback = Event.None;
 			override readonly onDidChangeFeedbackVisibility = Event.None;
 			override readonly onDidChangeFeedbackScope = Event.None;
@@ -32,34 +32,54 @@ suite('AgentEditorCommentsProviderContribution', () => {
 			}
 			override getFeedback() {
 				return [
-					{ id: 'accepted', text: 'Accepted', resourceUri: planUri, range, sessionResource, kind: AgentFeedbackKind.UserReview, state: AgentFeedbackState.Accepted },
-					{ id: 'submitted', text: 'Submitted', resourceUri: relatedUri, range, sessionResource, kind: AgentFeedbackKind.UserReview, state: AgentFeedbackState.Submitted },
-					{ id: 'created', text: 'Created', resourceUri: relatedUri, range, sessionResource, kind: AgentFeedbackKind.AgentReview, state: AgentFeedbackState.Created },
+					{
+						id: 'accepted',
+						text: 'Accepted',
+						resourceUri: planUri,
+						range,
+						sessionResource,
+						kind: AgentFeedbackKind.UserReview,
+						state: AgentFeedbackState.Accepted
+					},
+					{
+						id: 'submitted',
+						text: 'Submitted',
+						resourceUri: relatedUri,
+						range,
+						sessionResource,
+						kind: AgentFeedbackKind.UserReview,
+						state: AgentFeedbackState.Submitted
+					},
+					{
+						id: 'created',
+						text: 'Created',
+						resourceUri: relatedUri,
+						range,
+						sessionResource,
+						kind: AgentFeedbackKind.AgentReview,
+						state: AgentFeedbackState.Created
+					}
 				];
 			}
 			override getVisibleResolvedFeedbackIds(): ReadonlySet<string> {
 				return new Set();
 			}
-		}();
-		const planReviewFeedbackService = new class extends mock<IPlanReviewFeedbackService>() {
+		})();
+		const planReviewFeedbackService = new (class extends mock<IPlanReviewFeedbackService>() {
 			override readonly onDidChangePlanReviewScope = Event.None;
-		}();
+		})();
 		const bridge = store.add(new AgentEditorCommentsBridge());
 		store.add(new AgentEditorCommentsProviderContribution(feedbackService, planReviewFeedbackService, bridge));
 
 		assert.deepStrictEqual(
 			{
 				visible: bridge.getComments(planUri, true).map(comment => comment.body),
-				allIds: bridge.getCommentIds(planUri, true),
+				allIds: bridge.getCommentIds(planUri, true)
 			},
 			{
 				visible: ['Accepted'],
-				allIds: [
-					'agentFeedback:accepted',
-					'agentFeedback:created',
-					'agentFeedback:submitted',
-				],
-			},
+				allIds: ['agentFeedback:accepted', 'agentFeedback:created', 'agentFeedback:submitted']
+			}
 		);
 	});
 
@@ -70,7 +90,7 @@ suite('AgentEditorCommentsProviderContribution', () => {
 		const onDidChangeFeedbackScope = store.add(new Emitter<void>());
 		const onDidRevealSessionComment = store.add(new Emitter<{ sessionResource: URI; commentId: string; resourceUri: URI }>());
 		let scopeAvailable = false;
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidChangeFeedback = Event.None;
 			override readonly onDidChangeFeedbackVisibility = Event.None;
 			override readonly onDidChangeFeedbackScope = onDidChangeFeedbackScope.event;
@@ -80,16 +100,24 @@ suite('AgentEditorCommentsProviderContribution', () => {
 			}
 			override getFeedback() {
 				return [
-					{ id: 'feedback', text: 'Feedback', resourceUri: resource, range, sessionResource, kind: AgentFeedbackKind.UserReview, state: AgentFeedbackState.Created },
+					{
+						id: 'feedback',
+						text: 'Feedback',
+						resourceUri: resource,
+						range,
+						sessionResource,
+						kind: AgentFeedbackKind.UserReview,
+						state: AgentFeedbackState.Created
+					}
 				];
 			}
 			override getVisibleResolvedFeedbackIds(): ReadonlySet<string> {
 				return new Set();
 			}
-		}();
-		const planReviewFeedbackService = new class extends mock<IPlanReviewFeedbackService>() {
+		})();
+		const planReviewFeedbackService = new (class extends mock<IPlanReviewFeedbackService>() {
 			override readonly onDidChangePlanReviewScope = Event.None;
-		}();
+		})();
 		const bridge = store.add(new AgentEditorCommentsBridge());
 		store.add(new AgentEditorCommentsProviderContribution(feedbackService, planReviewFeedbackService, bridge));
 
@@ -101,10 +129,7 @@ suite('AgentEditorCommentsProviderContribution', () => {
 		scopeAvailable = true;
 		onDidChangeFeedbackScope.fire();
 
-		assert.deepStrictEqual(events, [
-			'comments:agentFeedback:feedback',
-			'reveal:agentFeedback:feedback',
-		]);
+		assert.deepStrictEqual(events, ['comments:agentFeedback:feedback', 'reveal:agentFeedback:feedback']);
 	});
 
 	test('hides resolved comments instead of deleting them', () => {
@@ -113,7 +138,7 @@ suite('AgentEditorCommentsProviderContribution', () => {
 		const range = { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2 };
 		const hiddenFeedbackIds: string[] = [];
 		const removedFeedbackIds: string[] = [];
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidChangeFeedback = Event.None;
 			override readonly onDidChangeFeedbackVisibility = Event.None;
 			override readonly onDidChangeFeedbackScope = Event.None;
@@ -123,7 +148,15 @@ suite('AgentEditorCommentsProviderContribution', () => {
 			}
 			override getFeedback() {
 				return [
-					{ id: 'resolved', text: 'Resolved', resourceUri: resource, range, sessionResource, kind: AgentFeedbackKind.UserReview, state: AgentFeedbackState.Resolved },
+					{
+						id: 'resolved',
+						text: 'Resolved',
+						resourceUri: resource,
+						range,
+						sessionResource,
+						kind: AgentFeedbackKind.UserReview,
+						state: AgentFeedbackState.Resolved
+					}
 				];
 			}
 			override getVisibleResolvedFeedbackIds(): ReadonlySet<string> {
@@ -135,18 +168,21 @@ suite('AgentEditorCommentsProviderContribution', () => {
 			override removeFeedback(_sessionResource: URI, feedbackId: string): void {
 				removedFeedbackIds.push(feedbackId);
 			}
-		}();
-		const planReviewFeedbackService = new class extends mock<IPlanReviewFeedbackService>() {
+		})();
+		const planReviewFeedbackService = new (class extends mock<IPlanReviewFeedbackService>() {
 			override readonly onDidChangePlanReviewScope = Event.None;
-		}();
+		})();
 		const bridge = store.add(new AgentEditorCommentsBridge());
 		store.add(new AgentEditorCommentsProviderContribution(feedbackService, planReviewFeedbackService, bridge));
 
 		bridge.deleteComment(resource, 'agentFeedback:resolved');
 
-		assert.deepStrictEqual({ hiddenFeedbackIds, removedFeedbackIds }, {
-			hiddenFeedbackIds: ['resolved'],
-			removedFeedbackIds: [],
-		});
+		assert.deepStrictEqual(
+			{ hiddenFeedbackIds, removedFeedbackIds },
+			{
+				hiddenFeedbackIds: ['resolved'],
+				removedFeedbackIds: []
+			}
+		);
 	});
 });

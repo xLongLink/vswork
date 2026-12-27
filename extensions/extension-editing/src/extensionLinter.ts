@@ -21,23 +21,35 @@ const allowedBadgeProviders: string[] = (product.extensionAllowedBadgeProviders 
 const allowedBadgeProvidersRegex: RegExp[] = (product.extensionAllowedBadgeProvidersRegex || []).map((r: string) => new RegExp(r));
 const extensionEnabledApiProposals: Record<string, string[]> = product.extensionEnabledApiProposals ?? {};
 const reservedImplicitActivationEventPrefixes = ['onNotebookSerializer:'];
-const redundantImplicitActivationEventPrefixes = ['onLanguage:', 'onView:', 'onAuthenticationRequest:', 'onCommand:', 'onCustomEditor:', 'onTerminalProfile:', 'onRenderer:', 'onTerminalQuickFixRequest:', 'onWalkthrough:'];
+const redundantImplicitActivationEventPrefixes = [
+	'onLanguage:',
+	'onView:',
+	'onAuthenticationRequest:',
+	'onCommand:',
+	'onCustomEditor:',
+	'onTerminalProfile:',
+	'onRenderer:',
+	'onTerminalQuickFixRequest:',
+	'onWalkthrough:'
+];
 
 function isTrustedSVGSource(uri: Uri): boolean {
 	return allowedBadgeProviders.includes(uri.authority.toLowerCase()) || allowedBadgeProvidersRegex.some(r => r.test(uri.toString()));
 }
 
-const httpsRequired = l10n.t("Images must use the HTTPS protocol.");
-const svgsNotValid = l10n.t("SVGs are not a valid image source.");
-const embeddedSvgsNotValid = l10n.t("Embedded SVGs are not a valid image source.");
-const dataUrlsNotValid = l10n.t("Data URLs are not a valid image source.");
-const relativeUrlRequiresHttpsRepository = l10n.t("Relative image URLs require a repository with HTTPS protocol to be specified in the package.json.");
-const relativeBadgeUrlRequiresHttpsRepository = l10n.t("Relative badge URLs require a repository with HTTPS protocol to be specified in this package.json.");
-const apiProposalNotListed = l10n.t("This proposal cannot be used because for this extension the product defines a fixed set of API proposals. You can test your extension but before publishing you MUST reach out to the VS Code team.");
+const httpsRequired = l10n.t('Images must use the HTTPS protocol.');
+const svgsNotValid = l10n.t('SVGs are not a valid image source.');
+const embeddedSvgsNotValid = l10n.t('Embedded SVGs are not a valid image source.');
+const dataUrlsNotValid = l10n.t('Data URLs are not a valid image source.');
+const relativeUrlRequiresHttpsRepository = l10n.t('Relative image URLs require a repository with HTTPS protocol to be specified in the package.json.');
+const relativeBadgeUrlRequiresHttpsRepository = l10n.t('Relative badge URLs require a repository with HTTPS protocol to be specified in this package.json.');
+const apiProposalNotListed = l10n.t(
+	'This proposal cannot be used because for this extension the product defines a fixed set of API proposals. You can test your extension but before publishing you MUST reach out to the VS Code team.'
+);
 const apiProposalVersionNotSupported = l10n.t("API proposal versions are no longer supported. Remove the '@<version>' suffix.");
 
 const starActivation = l10n.t("Using '*' activation is usually a bad idea as it impacts performance.");
-const parsingErrorHeader = l10n.t("Error parsing the when-clause:");
+const parsingErrorHeader = l10n.t('Error parsing the when-clause:');
 
 enum Context {
 	ICON,
@@ -60,7 +72,6 @@ interface PackageJsonInfo {
 }
 
 export class ExtensionLinter {
-
 	private diagnosticsCollection = languages.createDiagnosticCollection('extension-editing');
 	private fileWatcher = workspace.createFileSystemWatcher('**/package.json');
 	private disposables: Disposable[] = [this.diagnosticsCollection, this.fileWatcher];
@@ -79,7 +90,7 @@ export class ExtensionLinter {
 			workspace.onDidCloseTextDocument(document => this.clear(document)),
 			this.fileWatcher.onDidChange(uri => this.packageJsonChanged(this.getUriFolder(uri))),
 			this.fileWatcher.onDidCreate(uri => this.packageJsonChanged(this.getUriFolder(uri))),
-			this.fileWatcher.onDidDelete(uri => this.packageJsonChanged(this.getUriFolder(uri))),
+			this.fileWatcher.onDidDelete(uri => this.packageJsonChanged(this.getUriFolder(uri)))
 		);
 		workspace.textDocuments.forEach(document => this.queue(document));
 	}
@@ -106,16 +117,12 @@ export class ExtensionLinter {
 			clearTimeout(this.timer);
 		}
 		this.timer = setTimeout(() => {
-			this.lint()
-				.catch(console.error);
+			this.lint().catch(console.error);
 		}, 300);
 	}
 
 	private async lint() {
-		await Promise.all([
-			this.lintPackageJson(),
-			this.lintReadme()
-		]);
+		await Promise.all([this.lintPackageJson(), this.lintReadme()]);
 	}
 
 	private async lintPackageJson() {
@@ -130,7 +137,6 @@ export class ExtensionLinter {
 			const tree = parseTree(document.getText());
 			const info = this.readPackageJsonInfo(this.getUriFolder(document.uri), tree);
 			if (tree && info.isExtension) {
-
 				const icon = findNodeAtLocation(tree, ['icon']);
 				if (icon && icon.type === 'string') {
 					this.addDiagnostics(diagnostics, document, icon.offset + 1, icon.offset + icon.length - 1, icon.value, Context.ICON, info);
@@ -138,9 +144,12 @@ export class ExtensionLinter {
 
 				const badges = findNodeAtLocation(tree, ['badges']);
 				if (badges && badges.type === 'array' && badges.children) {
-					badges.children.map(child => findNodeAtLocation(child, ['url']))
+					badges.children
+						.map(child => findNodeAtLocation(child, ['url']))
 						.filter(url => url && url.type === 'string')
-						.map(url => this.addDiagnostics(diagnostics, document, url!.offset + 1, url!.offset + url!.length - 1, url!.value, Context.BADGE, info));
+						.map(url =>
+							this.addDiagnostics(diagnostics, document, url!.offset + 1, url!.offset + url!.length - 1, url!.value, Context.BADGE, info)
+						);
 				}
 
 				const publisher = findNodeAtLocation(tree, ['publisher']);
@@ -176,9 +185,15 @@ export class ExtensionLinter {
 				if (activationEventsNode?.type === 'array' && activationEventsNode.children) {
 					for (const activationEventNode of activationEventsNode.children) {
 						const activationEvent = getNodeValue(activationEventNode);
-						const isImplicitActivationSupported = info.engineVersion && (info.engineVersion.majorBase > 1 || (info.engineVersion.majorBase === 1 && info.engineVersion.minorBase >= 75));
+						const isImplicitActivationSupported =
+							info.engineVersion &&
+							(info.engineVersion.majorBase > 1 || (info.engineVersion.majorBase === 1 && info.engineVersion.minorBase >= 75));
 						// Redundant Implicit Activation
-						if (isImplicitActivationSupported && info.implicitActivationEvents?.has(activationEvent) && redundantImplicitActivationEventPrefixes.some((prefix) => activationEvent.startsWith(prefix))) {
+						if (
+							isImplicitActivationSupported &&
+							info.implicitActivationEvents?.has(activationEvent) &&
+							redundantImplicitActivationEventPrefixes.some(prefix => activationEvent.startsWith(prefix))
+						) {
 							const start = document.positionAt(activationEventNode.offset);
 							const end = document.positionAt(activationEventNode.offset + activationEventNode.length);
 							diagnostics.push(new Diagnostic(new Range(start, end), redundantImplicitActivationEvent, DiagnosticSeverity.Warning));
@@ -200,7 +215,7 @@ export class ExtensionLinter {
 							const diagnostic = new Diagnostic(new Range(start, end), starActivation, DiagnosticSeverity.Information);
 							diagnostic.code = {
 								value: 'star-activation',
-								target: Uri.parse('https://code.visualstudio.com/api/references/activation-events#Start-up'),
+								target: Uri.parse('https://code.visualstudio.com/api/references/activation-events#Start-up')
 							};
 							diagnostics.push(diagnostic);
 						}
@@ -231,7 +246,11 @@ export class ExtensionLinter {
 							const value = node.children[1];
 							switch (value.type) {
 								case 'string':
-									if (key.value === clauseName && typeof value.value === 'string' /* careful: `.value` MUST be a string 1) because a when/enablement clause is string; so also, type cast to string below is safe */) {
+									if (
+										key.value === clauseName &&
+										typeof value.value ===
+											'string' /* careful: `.value` MUST be a string 1) because a when/enablement clause is string; so also, type cast to string below is safe */
+									) {
 										whenClauses.push(value);
 									}
 								case 'object':
@@ -253,12 +272,15 @@ export class ExtensionLinter {
 			findNodeAtLocation(contributesNode, ['menus']),
 			findNodeAtLocation(contributesNode, ['views']),
 			findNodeAtLocation(contributesNode, ['viewsWelcome']),
-			findNodeAtLocation(contributesNode, ['keybindings']),
+			findNodeAtLocation(contributesNode, ['keybindings'])
 		].forEach(n => findWhens(n, 'when'));
 
 		findWhens(findNodeAtLocation(contributesNode, ['commands']), 'enablement');
 
-		const parseResults = await commands.executeCommand<{ errorMessage: string; offset: number; length: number }[][]>('_validateWhenClauses', whenClauses.map(w => w.value as string /* we make sure to capture only if `w.value` is string above */));
+		const parseResults = await commands.executeCommand<{ errorMessage: string; offset: number; length: number }[][]>(
+			'_validateWhenClauses',
+			whenClauses.map(w => w.value as string /* we make sure to capture only if `w.value` is string above */)
+		);
 
 		const diagnostics: Diagnostic[] = [];
 		for (let i = 0; i < parseResults.length; ++i) {
@@ -275,7 +297,7 @@ export class ExtensionLinter {
 				const diagnostic = new Diagnostic(new Range(start, end), errMsg, DiagnosticSeverity.Error);
 				diagnostic.code = {
 					value: 'See docs',
-					target: Uri.parse('https://code.visualstudio.com/api/references/when-clause-contexts'),
+					target: Uri.parse('https://code.visualstudio.com/api/references/when-clause-contexts')
 				};
 				diagnostics.push(diagnostic);
 			}
@@ -303,14 +325,19 @@ export class ExtensionLinter {
 
 			const text = document.getText();
 			if (!this.markdownIt) {
-				this.markdownIt = new ((await import('markdown-it')).default);
+				this.markdownIt = new (await import('markdown-it')).default();
 			}
 			const tokens = this.markdownIt.parse(text, {});
-			const tokensAndPositions: TokenAndPosition[] = (function toTokensAndPositions(this: ExtensionLinter, tokens: MarkdownIt.Token[], begin = 0, end = text.length): TokenAndPosition[] {
+			const tokensAndPositions: TokenAndPosition[] = function toTokensAndPositions(
+				this: ExtensionLinter,
+				tokens: MarkdownIt.Token[],
+				begin = 0,
+				end = text.length
+			): TokenAndPosition[] {
 				const tokensAndPositions = tokens.map<TokenAndPosition>(token => {
 					if (token.map) {
 						const tokenBegin = document.offsetAt(new Position(token.map[0], 0));
-						const tokenEnd = begin = document.offsetAt(new Position(token.map[1], 0));
+						const tokenEnd = (begin = document.offsetAt(new Position(token.map[1], 0)));
 						return {
 							token,
 							begin: tokenBegin,
@@ -319,21 +346,25 @@ export class ExtensionLinter {
 					}
 					const image = token.type === 'image' && this.locateToken(text, begin, end, token, token.attrGet('src'));
 					const other = image || this.locateToken(text, begin, end, token, token.content);
-					return other || {
-						token,
-						begin,
-						end: begin
-					};
+					return (
+						other || {
+							token,
+							begin,
+							end: begin
+						}
+					);
 				});
 				return tokensAndPositions.concat(
-					...tokensAndPositions.filter(tnp => tnp.token.children && tnp.token.children.length)
+					...tokensAndPositions
+						.filter(tnp => tnp.token.children && tnp.token.children.length)
 						.map(tnp => toTokensAndPositions.call(this, tnp.token.children ?? [], tnp.begin, tnp.end))
 				);
-			}).call(this, tokens);
+			}.call(this, tokens);
 
 			const diagnostics: Diagnostic[] = [];
 
-			tokensAndPositions.filter(tnp => tnp.token.type === 'image' && tnp.token.attrGet('src'))
+			tokensAndPositions
+				.filter(tnp => tnp.token.type === 'image' && tnp.token.attrGet('src'))
 				.map(inp => {
 					const src = inp.token.attrGet('src')!;
 					const begin = text.indexOf(src, inp.begin);
@@ -429,7 +460,8 @@ export class ExtensionLinter {
 	}
 
 	private async loadPackageJson(folder: Uri) {
-		if (folder.scheme === 'git') { // #36236
+		if (folder.scheme === 'git') {
+			// #36236
 			return undefined;
 		}
 		const file = folder.with({ path: path.posix.join(folder.path, 'package.json') });
@@ -444,7 +476,8 @@ export class ExtensionLinter {
 	private packageJsonChanged(folder: Uri) {
 		delete this.folderToPackageJsonInfo[folder.toString()];
 		const str = folder.toString().toLowerCase();
-		workspace.textDocuments.filter(document => this.getUriFolder(document.uri).toString().toLowerCase() === str)
+		workspace.textDocuments
+			.filter(document => this.getUriFolder(document.uri).toString().toLowerCase() === str)
 			.forEach(document => this.queueReadme(document));
 	}
 
@@ -452,7 +485,15 @@ export class ExtensionLinter {
 		return uri.with({ path: path.posix.dirname(uri.path) });
 	}
 
-	private addDiagnostics(diagnostics: Diagnostic[], document: TextDocument, begin: number, end: number, src: string, context: Context, info: PackageJsonInfo) {
+	private addDiagnostics(
+		diagnostics: Diagnostic[],
+		document: TextDocument,
+		begin: number,
+		end: number,
+		src: string,
+		context: Context,
+		info: PackageJsonInfo
+	) {
 		const hasScheme = /^\w[\w\d+.-]*:/.test(src);
 		const uri = parseUri(src, info.repository ? info.repository.toString() : document.uri.toString());
 		if (!uri) {
@@ -474,8 +515,10 @@ export class ExtensionLinter {
 			const range = new Range(document.positionAt(begin), document.positionAt(end));
 			const message = (() => {
 				switch (context) {
-					case Context.BADGE: return relativeBadgeUrlRequiresHttpsRepository;
-					default: return relativeUrlRequiresHttpsRepository;
+					case Context.BADGE:
+						return relativeBadgeUrlRequiresHttpsRepository;
+					default:
+						return relativeUrlRequiresHttpsRepository;
 				}
 			})();
 			diagnostics.push(new Diagnostic(range, message, DiagnosticSeverity.Warning));
@@ -555,7 +598,7 @@ function parseImplicitActivationEvents(tree: JsonNode): Set<string> {
 	// views
 	const viewContributions = findNodeAtLocation(tree, ['contributes', 'views']);
 	viewContributions?.children?.forEach(viewContribution => {
-		const views = viewContribution.children?.find((node) => node.type === 'array');
+		const views = viewContribution.children?.find(node => node.type === 'array');
 		views?.children?.forEach(view => {
 			const id = findNodeAtLocation(view, ['id']);
 			if (id && id.type === 'string') {

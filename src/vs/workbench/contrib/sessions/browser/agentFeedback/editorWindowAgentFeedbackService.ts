@@ -6,7 +6,17 @@
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
 import { ResourceSet } from '../../../../../base/common/map.js';
-import { autorun, constObservable, derived, derivedDisposable, derivedOpts, IObservable, observableFromEvent, observableSignalFromEvent, runOnChange } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	derivedDisposable,
+	derivedOpts,
+	IObservable,
+	observableFromEvent,
+	observableSignalFromEvent,
+	runOnChange
+} from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IRange } from '../../../../../editor/common/core/range.js';
 import { IFeedbackPullRequest } from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
@@ -19,7 +29,22 @@ import { IWorkbenchEnvironmentService } from '../../../../services/environment/c
 import { IFocusedSessionHostService } from '../../../../services/sessions/browser/sessionHost.js';
 import { ISession, ISessionFileChange, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
-import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAcceptFeedbackOptions, IAgentFeedbackAddedEvent, IAgentFeedbackChangeEvent, IAgentFeedbackCommentRevealEvent, IAgentFeedbackContext, IAgentFeedbackConvertedEvent, IAgentFeedbackNavigationBearing, IAgentFeedbackNavigationChangeEvent, IAgentFeedbackReplyAddedEvent, IAgentFeedbackService, IAgentFeedbackSubmittedEvent, INavigableSessionComment, ISubmitFeedbackOptions } from '../agentFeedback.js';
+import {
+	AGENT_FEEDBACK_NEW_SESSION_RESOURCE,
+	IAcceptFeedbackOptions,
+	IAgentFeedbackAddedEvent,
+	IAgentFeedbackChangeEvent,
+	IAgentFeedbackCommentRevealEvent,
+	IAgentFeedbackContext,
+	IAgentFeedbackConvertedEvent,
+	IAgentFeedbackNavigationBearing,
+	IAgentFeedbackNavigationChangeEvent,
+	IAgentFeedbackReplyAddedEvent,
+	IAgentFeedbackService,
+	IAgentFeedbackSubmittedEvent,
+	INavigableSessionComment,
+	ISubmitFeedbackOptions
+} from '../agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../agentFeedbackModel.js';
 import { ICodeReviewSuggestion } from '../codeReviewService.js';
 import { EDITOR_WINDOW_AGENT_FEEDBACK_SETTING, getChangeResources } from './agentFeedbackEditorUtils.js';
@@ -37,7 +62,6 @@ interface IShownSessionScope {
  * shows with the files that take feedback in it.
  */
 class EnabledAgentFeedback extends Disposable {
-
 	readonly service: AgentFeedbackService;
 	/** By the files: not as the changes of a file update. Keeps the chat's changes loading while observed. */
 	readonly shown: IObservable<IShownSessionScope | undefined>;
@@ -45,25 +69,34 @@ class EnabledAgentFeedback extends Disposable {
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this.service = this._register(instantiationService.createInstance(AgentFeedbackService));
 		const feedbackChanged = observableSignalFromEvent(this, this.service.onDidChangeFeedback);
-		this.shown = derivedOpts<IShownSessionScope | undefined>({ owner: this, equalsFn: (a, b) => a === b || (!!a && !!b && a.session === b.session && a.files.size === b.files.size && [...a.files].every(resource => b.files.has(resource))) }, reader => {
-			const host = focusedSessionHostService.focusedHost.read(reader);
-			const session = host.session.read(reader);
-			if (!session || !isSessionCreated(session, reader)) {
-				return undefined;
+		this.shown = derivedOpts<IShownSessionScope | undefined>(
+			{
+				owner: this,
+				equalsFn: (a, b) =>
+					a === b || (!!a && !!b && a.session === b.session && a.files.size === b.files.size && [...a.files].every(resource => b.files.has(resource)))
+			},
+			reader => {
+				const host = focusedSessionHostService.focusedHost.read(reader);
+				const session = host.session.read(reader);
+				if (!session || !isSessionCreated(session, reader)) {
+					return undefined;
+				}
+				feedbackChanged.read(reader);
+				// As the file system compares them: a session can name the window's folder in another case on Windows
+				const files = new ResourceSet((host.chat.read(reader)?.changes.read(reader) ?? []).flatMap(getChangeResources), uri =>
+					uriIdentityService.extUri.getComparisonKey(uri)
+				);
+				for (const item of this.service.getFeedback(session.resource)) {
+					files.add(item.resourceUri);
+				}
+				return { session, files };
 			}
-			feedbackChanged.read(reader);
-			// As the file system compares them: a session can name the window's folder in another case on Windows
-			const files = new ResourceSet((host.chat.read(reader)?.changes.read(reader) ?? []).flatMap(getChangeResources), uri => uriIdentityService.extUri.getComparisonKey(uri));
-			for (const item of this.service.getFeedback(session.resource)) {
-				files.add(item.resourceUri);
-			}
-			return { session, files };
-		});
+		);
 	}
 }
 
@@ -71,13 +104,22 @@ class EnabledAgentFeedback extends Disposable {
  * Whether an editor window offers agent feedback: while {@link EDITOR_WINDOW_AGENT_FEEDBACK_SETTING} is on and AI features
  * are enabled, and not in a remote window, which shows no sessions.
  */
-export function observeEditorWindowAgentFeedbackEnabled(owner: object, configurationService: IConfigurationService, contextKeyService: IContextKeyService, environmentService: IWorkbenchEnvironmentService): IObservable<boolean> {
+export function observeEditorWindowAgentFeedbackEnabled(
+	owner: object,
+	configurationService: IConfigurationService,
+	contextKeyService: IContextKeyService,
+	environmentService: IWorkbenchEnvironmentService
+): IObservable<boolean> {
 	if (environmentService.remoteAuthority) {
 		return constObservable(false);
 	}
 	const setting = observableConfigValue(EDITOR_WINDOW_AGENT_FEEDBACK_SETTING, false, configurationService);
 	const chatEnabledKeys = new Set(ChatContextKeys.enabled.keys());
-	const chatEnabled = observableFromEvent(owner, Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(chatEnabledKeys)), () => contextKeyService.contextMatchesRules(ChatContextKeys.enabled));
+	const chatEnabled = observableFromEvent(
+		owner,
+		Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(chatEnabledKeys)),
+		() => contextKeyService.contextMatchesRules(ChatContextKeys.enabled)
+	);
 	return derived(owner, reader => setting.read(reader) && chatEnabled.read(reader));
 }
 
@@ -89,7 +131,6 @@ export function observeEditorWindowAgentFeedbackEnabled(owner: object, configura
  * feedback and creates none of the sessions services that feedback reads; turning it off drops the feedback the window kept.
  */
 export class EditorWindowAgentFeedbackService extends Disposable implements IAgentFeedbackService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeFeedback = this._register(new Emitter<IAgentFeedbackChangeEvent>());
@@ -127,50 +168,62 @@ export class EditorWindowAgentFeedbackService extends Disposable implements IAge
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 
 		const enabled = observeEditorWindowAgentFeedbackEnabled(this, configurationService, contextKeyService, environmentService);
-		this._enabled = derivedDisposable(this, reader => enabled.read(reader) ? instantiationService.createInstance(EnabledAgentFeedback) : undefined);
+		this._enabled = derivedDisposable(this, reader => (enabled.read(reader) ? instantiationService.createInstance(EnabledAgentFeedback) : undefined));
 		this._service = derived(this, reader => this._enabled.read(reader)?.service);
-		this.activeFeedbackSessionResource = derived(this, reader => this._service.read(reader)?.activeFeedbackSessionResource.read(reader) ?? AGENT_FEEDBACK_NEW_SESSION_RESOURCE);
+		this.activeFeedbackSessionResource = derived(
+			this,
+			reader => this._service.read(reader)?.activeFeedbackSessionResource.read(reader) ?? AGENT_FEEDBACK_NEW_SESSION_RESOURCE
+		);
 
 		// Also keeps the service while the setting is on
-		this._register(autorun(reader => {
-			const feedback = this._enabled.read(reader);
-			if (!feedback) {
-				return;
-			}
-			const service = feedback.service;
-			reader.store.add(service.onDidChangeFeedback(e => {
-				if (e.feedbackItems.length) {
-					this._sessionsWithFeedback.add(e.sessionResource);
-				} else {
-					this._sessionsWithFeedback.delete(e.sessionResource);
+		this._register(
+			autorun(reader => {
+				const feedback = this._enabled.read(reader);
+				if (!feedback) {
+					return;
 				}
-				this._onDidChangeFeedback.fire({ sessionResource: e.sessionResource, feedbackItems: e.feedbackItems.map(item => this._canonicalItem(item)) });
-			}));
-			// Files come into scope as the window shows another session, as its chat changes files and as a file gets its
-			// first feedback, and leave it as a file loses its last
-			reader.store.add(runOnChange(feedback.shown, () => this._onDidChangeFeedbackScope.fire()));
-			reader.store.add(service.onDidChangeFeedbackVisibility(e => this._onDidChangeFeedbackVisibility.fire(e)));
-			reader.store.add(service.onDidChangeNavigation(e => this._onDidChangeNavigation.fire(e)));
-			reader.store.add(service.onDidRevealSessionComment(e => this._onDidRevealSessionComment.fire(e)));
-			reader.store.add(service.onDidChangeFeedbackScope(() => this._onDidChangeFeedbackScope.fire()));
-			reader.store.add(service.onDidAddFeedback(e => this._onDidAddFeedback.fire(e)));
-			reader.store.add(service.onDidConvertFeedback(e => this._onDidConvertFeedback.fire(e)));
-			reader.store.add(service.onDidAddReply(e => this._onDidAddReply.fire(e)));
-			reader.store.add(service.onDidSubmitFeedback(e => this._onDidSubmitFeedback.fire(e)));
-		}));
-		this._register(runOnChange(this._service, () => {
-			const sessionsWithFeedback = [...this._sessionsWithFeedback];
-			this._sessionsWithFeedback.clear();
-			for (const sessionResource of sessionsWithFeedback) {
-				this._onDidChangeFeedback.fire({ sessionResource, feedbackItems: [] });
-			}
-			this._onDidChangeFeedbackScope.fire();
-		}));
+				const service = feedback.service;
+				reader.store.add(
+					service.onDidChangeFeedback(e => {
+						if (e.feedbackItems.length) {
+							this._sessionsWithFeedback.add(e.sessionResource);
+						} else {
+							this._sessionsWithFeedback.delete(e.sessionResource);
+						}
+						this._onDidChangeFeedback.fire({
+							sessionResource: e.sessionResource,
+							feedbackItems: e.feedbackItems.map(item => this._canonicalItem(item))
+						});
+					})
+				);
+				// Files come into scope as the window shows another session, as its chat changes files and as a file gets its
+				// first feedback, and leave it as a file loses its last
+				reader.store.add(runOnChange(feedback.shown, () => this._onDidChangeFeedbackScope.fire()));
+				reader.store.add(service.onDidChangeFeedbackVisibility(e => this._onDidChangeFeedbackVisibility.fire(e)));
+				reader.store.add(service.onDidChangeNavigation(e => this._onDidChangeNavigation.fire(e)));
+				reader.store.add(service.onDidRevealSessionComment(e => this._onDidRevealSessionComment.fire(e)));
+				reader.store.add(service.onDidChangeFeedbackScope(() => this._onDidChangeFeedbackScope.fire()));
+				reader.store.add(service.onDidAddFeedback(e => this._onDidAddFeedback.fire(e)));
+				reader.store.add(service.onDidConvertFeedback(e => this._onDidConvertFeedback.fire(e)));
+				reader.store.add(service.onDidAddReply(e => this._onDidAddReply.fire(e)));
+				reader.store.add(service.onDidSubmitFeedback(e => this._onDidSubmitFeedback.fire(e)));
+			})
+		);
+		this._register(
+			runOnChange(this._service, () => {
+				const sessionsWithFeedback = [...this._sessionsWithFeedback];
+				this._sessionsWithFeedback.clear();
+				for (const sessionResource of sessionsWithFeedback) {
+					this._onDidChangeFeedback.fire({ sessionResource, feedbackItems: [] });
+				}
+				this._onDidChangeFeedbackScope.fire();
+			})
+		);
 	}
 
 	/**
@@ -187,7 +240,9 @@ export class EditorWindowAgentFeedbackService extends Disposable implements IAge
 		}
 		// The scope catches up with a feedback change after consumers hear of it, so the feedback is also read as it is now
 		const inScope = session === shown?.session && shown.files.has(resourceUri);
-		return inScope || feedback.service.getFeedback(session.resource).some(item => this._uriIdentityService.extUri.isEqual(item.resourceUri, resourceUri)) ? session : undefined;
+		return inScope || feedback.service.getFeedback(session.resource).some(item => this._uriIdentityService.extUri.isEqual(item.resourceUri, resourceUri))
+			? session
+			: undefined;
 	}
 
 	getFeedbackSessionResource(resourceUri: URI, hostSession?: ISession): URI | undefined {
@@ -208,15 +263,50 @@ export class EditorWindowAgentFeedbackService extends Disposable implements IAge
 		return canonical;
 	}
 
-	addFeedback(sessionResource: URI, resourceUri: URI, range: IRange, text: string, suggestion?: ICodeReviewSuggestion, context?: IAgentFeedbackContext, sourcePRReviewCommentId?: string, kind?: AgentFeedbackKind, state?: AgentFeedbackState, sourcePullRequest?: IFeedbackPullRequest, sourcePRReviewCommentAuthor?: string): IAgentFeedback {
+	addFeedback(
+		sessionResource: URI,
+		resourceUri: URI,
+		range: IRange,
+		text: string,
+		suggestion?: ICodeReviewSuggestion,
+		context?: IAgentFeedbackContext,
+		sourcePRReviewCommentId?: string,
+		kind?: AgentFeedbackKind,
+		state?: AgentFeedbackState,
+		sourcePullRequest?: IFeedbackPullRequest,
+		sourcePRReviewCommentAuthor?: string
+	): IAgentFeedback {
 		const service = this._service.get();
 		if (!service) {
 			throw new Error('Agent feedback is not available in this window');
 		}
-		return this._canonicalItem(service.addFeedback(sessionResource, resourceUri, range, text, suggestion, context, sourcePRReviewCommentId, kind, state, sourcePullRequest, sourcePRReviewCommentAuthor));
+		return this._canonicalItem(
+			service.addFeedback(
+				sessionResource,
+				resourceUri,
+				range,
+				text,
+				suggestion,
+				context,
+				sourcePRReviewCommentId,
+				kind,
+				state,
+				sourcePullRequest,
+				sourcePRReviewCommentAuthor
+			)
+		);
 	}
 
-	async addFeedbackAndSubmit(sessionResource: URI, resourceUri: URI, range: IRange, text: string, suggestion?: ICodeReviewSuggestion, context?: IAgentFeedbackContext, sourcePRReviewCommentId?: string, kind?: AgentFeedbackKind): Promise<void> {
+	async addFeedbackAndSubmit(
+		sessionResource: URI,
+		resourceUri: URI,
+		range: IRange,
+		text: string,
+		suggestion?: ICodeReviewSuggestion,
+		context?: IAgentFeedbackContext,
+		sourcePRReviewCommentId?: string,
+		kind?: AgentFeedbackKind
+	): Promise<void> {
 		await this._service.get()?.addFeedbackAndSubmit(sessionResource, resourceUri, range, text, suggestion, context, sourcePRReviewCommentId, kind);
 	}
 
@@ -232,7 +322,12 @@ export class EditorWindowAgentFeedbackService extends Disposable implements IAge
 		this._service.get()?.updateFeedback(sessionResource, feedbackId, newText);
 	}
 
-	updateFeedbackSourcePullRequest(sessionResource: URI, feedbackId: string, sourcePullRequest: IFeedbackPullRequest, sourcePRReviewCommentAuthor?: string): void {
+	updateFeedbackSourcePullRequest(
+		sessionResource: URI,
+		feedbackId: string,
+		sourcePullRequest: IFeedbackPullRequest,
+		sourcePRReviewCommentAuthor?: string
+	): void {
 		this._service.get()?.updateFeedbackSourcePullRequest(sessionResource, feedbackId, sourcePullRequest, sourcePRReviewCommentAuthor);
 	}
 
@@ -245,7 +340,12 @@ export class EditorWindowAgentFeedbackService extends Disposable implements IAge
 	}
 
 	getFeedback(sessionResource: URI): readonly IAgentFeedback[] {
-		return this._service.get()?.getFeedback(sessionResource).map(item => this._canonicalItem(item)) ?? [];
+		return (
+			this._service
+				.get()
+				?.getFeedback(sessionResource)
+				.map(item => this._canonicalItem(item)) ?? []
+		);
 	}
 
 	isAgentHostSession(sessionResource: URI): boolean {
@@ -314,6 +414,6 @@ export class EditorWindowAgentFeedbackService extends Disposable implements IAge
 	}
 
 	async submitFeedback(sessionResource: URI, options?: ISubmitFeedbackOptions): Promise<boolean> {
-		return await this._service.get()?.submitFeedback(sessionResource, options) ?? false;
+		return (await this._service.get()?.submitFeedback(sessionResource, options)) ?? false;
 	}
 }

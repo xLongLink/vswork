@@ -18,14 +18,28 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IOpenerService, OpenOptions } from '../../../../../platform/opener/common/opener.js';
-import { COPILOT_COMMUNICATION_SUPPORT_URL_KEY, ManagedSettingsData, IManagedSettingsService, NullManagedSettingsService } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_COMMUNICATION_SUPPORT_URL_KEY,
+	ManagedSettingsData,
+	IManagedSettingsService,
+	NullManagedSettingsService
+} from '../../../../../platform/policy/common/copilotManagedSettings.js';
 import { ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '../../../../../platform/policy/common/managedSettingsFreshness.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { DisablementReason, State, UpdateType } from '../../../../../platform/update/common/update.js';
 import { ChatConfiguration } from '../../../../../workbench/contrib/chat/common/constants.js';
 import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { AccountPolicyGateState, AccountPolicyGateUnsatisfiedReason, IAccountPolicyGateInfo, IAccountPolicyGateService } from '../../../../../workbench/services/policies/common/accountPolicyService.js';
-import { getManagedSettingsUpdateInfo, IManagedSettingsUpdateInfo, IManagedSettingsUpdateService } from '../../../../../workbench/services/policies/common/managedSettingsUpdate.js';
+import {
+	AccountPolicyGateState,
+	AccountPolicyGateUnsatisfiedReason,
+	IAccountPolicyGateInfo,
+	IAccountPolicyGateService
+} from '../../../../../workbench/services/policies/common/accountPolicyService.js';
+import {
+	getManagedSettingsUpdateInfo,
+	IManagedSettingsUpdateInfo,
+	IManagedSettingsUpdateService
+} from '../../../../../workbench/services/policies/common/managedSettingsUpdate.js';
 import { TestLayoutService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { SessionsPolicyBlockedContribution } from '../../browser/policyBlocked.contribution.js';
 import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
@@ -34,12 +48,16 @@ import { ITestSessionsService, ITestSessionWithChat } from '../../../../../workb
 
 suite('Sessions policy update explanation', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-	const product = new class extends mock<IProductService>() {
+	const product = new (class extends mock<IProductService>() {
 		override readonly nameShort = 'Code';
 		override readonly version = '1.140.0';
 		override readonly urlProtocol = 'code-oss';
-	}();
-	const info = getManagedSettingsUpdateInfo({ errorCode: 'client_update_required', minimumClientVersion: '1.141.0' }, product, State.Idle(UpdateType.Archive));
+	})();
+	const info = getManagedSettingsUpdateInfo(
+		{ errorCode: 'client_update_required', minimumClientVersion: '1.141.0' },
+		product,
+		State.Idle(UpdateType.Archive)
+	);
 
 	function setup(initial: IManagedSettingsUpdateInfo | undefined, agentEnabled = true) {
 		const services = store.add(new TestInstantiationService());
@@ -53,20 +71,20 @@ suite('Sessions policy update explanation', () => {
 		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', undefined);
 		const fallbackFocusCalls: { sessionId: string | undefined; inert: boolean }[] = [];
 		const layoutEvent = store.add(new Emitter<{ width: number; height: number }>());
-		const layout = new class extends TestLayoutService {
+		const layout = new (class extends TestLayoutService {
 			override mainContainer = root;
 			override mainContainerOffset = { top: 30, quickPickTop: 30 };
 			override onDidLayoutMainContainer = layoutEvent.event;
-		}();
+		})();
 		layout.getContainer = () => content;
 		const updateInfo = observableValue<IManagedSettingsUpdateInfo | undefined>('updateInfo', initial);
 		const configuration = new TestConfigurationService({ [ChatConfiguration.AgentEnabled]: agentEnabled });
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const gateChange = store.add(new Emitter<IAccountPolicyGateInfo>());
-		const gate = new class extends mock<IAccountPolicyGateService>() {
+		const gate = new (class extends mock<IAccountPolicyGateService>() {
 			override gateInfo: IAccountPolicyGateInfo = { state: AccountPolicyGateState.Inactive };
 			override readonly onDidChangeGateInfo = gateChange.event;
-		}();
+		})();
 		const opened: string[] = [];
 		const openedExternally: string[] = [];
 		let managedSettings: ManagedSettingsData = {};
@@ -75,38 +93,67 @@ suite('Sessions policy update explanation', () => {
 		services.stub(IManagedSettingsUpdateService, { updateInfo });
 		services.stub(IConfigurationService, configuration);
 		services.stub(IAccountPolicyGateService, gate);
-		services.stub(IManagedSettingsService, new class extends NullManagedSettingsService {
-			override readonly onDidChangeManagedSettings = managedSettingsChange.event;
-			override getManagedSettingValue(key: string) { return managedSettings[key]; }
-		}());
-		services.stub(ISessionsService, upcastPartial<ITestSessionsService>({
-			activeSession,
-			focusActiveSession: () => {
-				fallbackFocusCalls.push({ sessionId: activeSession.get()?.sessionId, inert: content.inert });
-				fallbackFocusTarget.focus();
-			},
-		}));
-		services.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() { }());
-		services.stub(IDefaultAccountService, new class extends mock<IDefaultAccountService>() {
-			override readonly currentDefaultAccount = null;
-		}());
-		services.stub(IProductService, product);
-		services.stub(ICommandService, new class extends mock<ICommandService>() { }());
-		services.stub(IOpenerService, new class extends mock<IOpenerService>() {
-			override async open(target: string | URI, options?: OpenOptions) {
-				opened.push(target.toString());
-				if (options?.openExternal) {
-					openedExternally.push(target.toString());
+		services.stub(
+			IManagedSettingsService,
+			new (class extends NullManagedSettingsService {
+				override readonly onDidChangeManagedSettings = managedSettingsChange.event;
+				override getManagedSettingValue(key: string) {
+					return managedSettings[key];
 				}
-				return true;
-			}
-		}());
+			})()
+		);
+		services.stub(
+			ISessionsService,
+			upcastPartial<ITestSessionsService>({
+				activeSession,
+				focusActiveSession: () => {
+					fallbackFocusCalls.push({ sessionId: activeSession.get()?.sessionId, inert: content.inert });
+					fallbackFocusTarget.focus();
+				}
+			})
+		);
+		services.stub(ISessionsPartService, new (class extends mock<ISessionsPartService>() {})());
+		services.stub(
+			IDefaultAccountService,
+			new (class extends mock<IDefaultAccountService>() {
+				override readonly currentDefaultAccount = null;
+			})()
+		);
+		services.stub(IProductService, product);
+		services.stub(ICommandService, new (class extends mock<ICommandService>() {})());
+		services.stub(
+			IOpenerService,
+			new (class extends mock<IOpenerService>() {
+				override async open(target: string | URI, options?: OpenOptions) {
+					opened.push(target.toString());
+					if (options?.openExternal) {
+						openedExternally.push(target.toString());
+					}
+					return true;
+				}
+			})()
+		);
 		const contribution = store.add(services.createInstance(SessionsPolicyBlockedContribution));
 		const setManagedSettings = (values: ManagedSettingsData) => {
 			managedSettings = values;
 			managedSettingsChange.fire();
 		};
-		return { root, content, updateInfo, opened, openedExternally, setManagedSettings, contribution, layout, layoutEvent, gate, gateChange, activeSession, fallbackFocusTarget, fallbackFocusCalls };
+		return {
+			root,
+			content,
+			updateInfo,
+			opened,
+			openedExternally,
+			setManagedSettings,
+			contribution,
+			layout,
+			layoutEvent,
+			gate,
+			gateChange,
+			activeSession,
+			fallbackFocusTarget,
+			fallbackFocusCalls
+		};
 	}
 
 	test('offers the organization support page wherever an agent restriction says to contact an administrator', () => {
@@ -121,35 +168,47 @@ suite('Sessions policy update explanation', () => {
 		const contactAdministrator = root.querySelector<HTMLElement>('.sessions-policy-blocked-overlay .monaco-button:not(.secondary)')!;
 		const contactAdministratorAriaLabel = contactAdministrator.getAttribute('aria-label');
 		contactAdministrator.click();
-		gate.gateInfo = { state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.OrgNotApproved, approvedOrganizations: ['example-org'] };
+		gate.gateInfo = {
+			state: AccountPolicyGateState.Restricted,
+			reason: AccountPolicyGateUnsatisfiedReason.OrgNotApproved,
+			approvedOrganizations: ['example-org']
+		};
 		gateChange.fire(gate.gateInfo);
 		states.accountGate = buttons();
-		for (const failure of [ManagedSettingsFreshnessFailure.NoUrl, ManagedSettingsFreshnessFailure.NoToken, ManagedSettingsFreshnessFailure.RateLimited, ManagedSettingsFreshnessFailure.Network] as const) {
+		for (const failure of [
+			ManagedSettingsFreshnessFailure.NoUrl,
+			ManagedSettingsFreshnessFailure.NoToken,
+			ManagedSettingsFreshnessFailure.RateLimited,
+			ManagedSettingsFreshnessFailure.Network
+		] as const) {
 			gate.gateInfo = {
 				state: AccountPolicyGateState.Restricted,
 				reason: AccountPolicyGateUnsatisfiedReason.ManagedSettingsRefresh,
-				managedSettingsFreshness: { state: ManagedSettingsFreshnessState.Blocked, source: 'server', failure, lastAttemptAt: 0 },
+				managedSettingsFreshness: { state: ManagedSettingsFreshnessState.Blocked, source: 'server', failure, lastAttemptAt: 0 }
 			};
 			gateChange.fire(gate.gateInfo);
 			states[failure] = buttons();
 		}
 		setManagedSettings({});
 		states.refreshFailedWithoutUrl = buttons();
-		assert.deepStrictEqual({ states, contactAdministratorAriaLabel, openedExternally }, {
-			states: {
-				agentDisabledWithoutUrl: ['Open VS Code'],
-				agentDisabledInvalidUrl: ['Open VS Code'],
-				agentDisabled: ['Contact Admin', 'Open VS Code'],
-				accountGate: ['Sign In', 'Contact Admin'],
-				[ManagedSettingsFreshnessFailure.NoUrl]: ['Contact Admin', 'Open VS Code'],
-				[ManagedSettingsFreshnessFailure.NoToken]: ['Sign In', 'Open VS Code'],
-				[ManagedSettingsFreshnessFailure.RateLimited]: ['Retry', 'Open VS Code'],
-				[ManagedSettingsFreshnessFailure.Network]: ['Retry', 'Contact Admin', 'Open VS Code'],
-				refreshFailedWithoutUrl: ['Retry', 'Open VS Code'],
-			},
-			contactAdministratorAriaLabel: 'Contact Admin',
-			openedExternally: ['https://example.com/copilot-help'],
-		});
+		assert.deepStrictEqual(
+			{ states, contactAdministratorAriaLabel, openedExternally },
+			{
+				states: {
+					agentDisabledWithoutUrl: ['Open VS Code'],
+					agentDisabledInvalidUrl: ['Open VS Code'],
+					agentDisabled: ['Contact Admin', 'Open VS Code'],
+					accountGate: ['Sign In', 'Contact Admin'],
+					[ManagedSettingsFreshnessFailure.NoUrl]: ['Contact Admin', 'Open VS Code'],
+					[ManagedSettingsFreshnessFailure.NoToken]: ['Sign In', 'Open VS Code'],
+					[ManagedSettingsFreshnessFailure.RateLimited]: ['Retry', 'Open VS Code'],
+					[ManagedSettingsFreshnessFailure.Network]: ['Retry', 'Contact Admin', 'Open VS Code'],
+					refreshFailedWithoutUrl: ['Retry', 'Open VS Code']
+				},
+				contactAdministratorAriaLabel: 'Contact Admin',
+				openedExternally: ['https://example.com/copilot-help']
+			}
+		);
 	});
 
 	test('keys reach dialogs and quick picks opened from the overlay, and Tab cycles within the card, but nothing reaches the blocked workbench', () => {
@@ -160,14 +219,14 @@ suite('Sessions policy update explanation', () => {
 		const quickPickInput = append(append(root, $('.quick-input-widget')), $('input'));
 		const press = (target: HTMLElement, key = 'Enter', shiftKey = false) => {
 			let reachedTarget = false;
-			const listener = () => reachedTarget = true;
+			const listener = () => (reachedTarget = true);
 			target.addEventListener('keydown', listener);
 			const event = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true });
 			target.dispatchEvent(event);
 			target.removeEventListener('keydown', listener);
 			return { reachedTarget, defaultPrevented: event.defaultPrevented };
 		};
-		const focused = () => mainWindow.document.activeElement === overlay ? 'overlay' : mainWindow.document.activeElement?.textContent;
+		const focused = () => (mainWindow.document.activeElement === overlay ? 'overlay' : mainWindow.document.activeElement?.textContent);
 		const initialFocus = focused();
 		press(overlay, 'Tab');
 		const afterTab = focused();
@@ -175,25 +234,32 @@ suite('Sessions policy update explanation', () => {
 		const afterShiftTabFromFirst = focused();
 		press(mainWindow.document.activeElement as HTMLElement, 'Tab');
 		const afterTabFromLast = focused();
-		assert.deepStrictEqual({
-			dialog: press(dialogButton),
-			quickPick: press(quickPickInput, 'Escape'),
-			workbench: press(content),
-			initialFocus, afterTab, afterShiftTabFromFirst, afterTabFromLast,
-		}, {
-			dialog: { reachedTarget: true, defaultPrevented: false },
-			quickPick: { reachedTarget: true, defaultPrevented: false },
-			workbench: { reachedTarget: false, defaultPrevented: true },
-			initialFocus: 'overlay',
-			afterTab: 'Learn more',
-			afterShiftTabFromFirst: 'Open VS Code',
-			afterTabFromLast: 'Learn more',
-		});
+		assert.deepStrictEqual(
+			{
+				dialog: press(dialogButton),
+				quickPick: press(quickPickInput, 'Escape'),
+				workbench: press(content),
+				initialFocus,
+				afterTab,
+				afterShiftTabFromFirst,
+				afterTabFromLast
+			},
+			{
+				dialog: { reachedTarget: true, defaultPrevented: false },
+				quickPick: { reachedTarget: true, defaultPrevented: false },
+				workbench: { reachedTarget: false, defaultPrevented: true },
+				initialFocus: 'overlay',
+				afterTab: 'Learn more',
+				afterShiftTabFromFirst: 'Open VS Code',
+				afterTabFromLast: 'Learn more'
+			}
+		);
 	});
 
 	test('a rerender keeps focus on the same action, falls back to the primary action, and leaves focus in a dialog the overlay opened', () => {
 		const { root, setManagedSettings } = setup(undefined, false);
-		const button = (label: string) => [...root.querySelectorAll<HTMLElement>('.sessions-policy-blocked-overlay .monaco-button')].find(element => element.textContent === label)!;
+		const button = (label: string) =>
+			[...root.querySelectorAll<HTMLElement>('.sessions-policy-blocked-overlay .monaco-button')].find(element => element.textContent === label)!;
 		setManagedSettings({ [COPILOT_COMMUNICATION_SUPPORT_URL_KEY]: 'https://example.com/copilot-help' });
 		button('Contact Admin').focus();
 		setManagedSettings({ [COPILOT_COMMUNICATION_SUPPORT_URL_KEY]: 'https://example.com/other-help' });
@@ -203,11 +269,14 @@ suite('Sessions policy update explanation', () => {
 		const dialogButton = append(append(root, $('.monaco-dialog-modal-block')), $('button', undefined, 'Open'));
 		dialogButton.focus();
 		setManagedSettings({ [COPILOT_COMMUNICATION_SUPPORT_URL_KEY]: 'https://example.com/copilot-help' });
-		assert.deepStrictEqual({ keptAction, fallback, dialogKeptFocus: mainWindow.document.activeElement === dialogButton }, {
-			keptAction: 'Contact Admin',
-			fallback: 'Open VS Code',
-			dialogKeptFocus: true,
-		});
+		assert.deepStrictEqual(
+			{ keptAction, fallback, dialogKeptFocus: mainWindow.document.activeElement === dialogButton },
+			{
+				keptAction: 'Contact Admin',
+				fallback: 'Open VS Code',
+				dialogKeptFocus: true
+			}
+		);
 	});
 
 	test('initially blocked Agents shows versions and a keyboard-focusable update action below the title bar', () => {
@@ -222,7 +291,7 @@ suite('Sessions policy update explanation', () => {
 			recoveryButtons: [...overlay.querySelectorAll('.monaco-button')].map(button => button.textContent),
 			focused: mainWindow.document.activeElement === button,
 			top: overlay.style.top,
-			inert: content.inert,
+			inert: content.inert
 		};
 		button.click();
 		overlay.querySelector<HTMLElement>('.monaco-button.secondary')!.click();
@@ -230,13 +299,25 @@ suite('Sessions policy update explanation', () => {
 		layoutEvent.fire({ width: 800, height: 600 });
 		const newTop = overlay.style.top;
 		contribution.dispose();
-		assert.deepStrictEqual({ initial, opened, newTop, inert: content.inert, overlays: root.querySelectorAll('.sessions-policy-blocked-overlay').length }, {
-			initial: { title: info.title, message: info.message, details: [info.message, info.detail], button: 'Check for Updates', recoveryButtons: ['Check for Updates', 'Open Editor Window'], focused: true, top: '30px', inert: true },
-			opened: ['command:update.checkForUpdate', URI.from({ scheme: 'code-oss', query: 'windowId=_blank' }).toString()],
-			newTop: '48px',
-			inert: false,
-			overlays: 0,
-		});
+		assert.deepStrictEqual(
+			{ initial, opened, newTop, inert: content.inert, overlays: root.querySelectorAll('.sessions-policy-blocked-overlay').length },
+			{
+				initial: {
+					title: info.title,
+					message: info.message,
+					details: [info.message, info.detail],
+					button: 'Check for Updates',
+					recoveryButtons: ['Check for Updates', 'Open Editor Window'],
+					focused: true,
+					top: '30px',
+					inert: true
+				},
+				opened: ['command:update.checkForUpdate', URI.from({ scheme: 'code-oss', query: 'windowId=_blank' }).toString()],
+				newTop: '48px',
+				inert: false,
+				overlays: 0
+			}
+		);
 	});
 
 	test('late update explanation replaces but never relabels unrelated agent restrictions and clears cleanly', () => {
@@ -253,29 +334,35 @@ suite('Sessions policy update explanation', () => {
 		capture();
 		updateInfo.set(undefined, undefined);
 		capture();
-		assert.deepStrictEqual({ titles, inert: content.inert, overlays: root.querySelectorAll('.sessions-policy-blocked-overlay').length }, {
-			titles: ['Agents Disabled', info.title, info.title, 'Agents Disabled'],
-			inert: false,
-			overlays: 1,
-		});
+		assert.deepStrictEqual(
+			{ titles, inert: content.inert, overlays: root.querySelectorAll('.sessions-policy-blocked-overlay').length },
+			{
+				titles: ['Agents Disabled', info.title, info.title, 'Agents Disabled'],
+				inert: false,
+				overlays: 1
+			}
+		);
 	});
 
 	test('disabled updates leave only Open Editor Window as the Agents recovery action', () => {
 		const { root, updateInfo } = setup(info);
 		const states = [DisablementReason.Policy, DisablementReason.NotBuilt, DisablementReason.ManuallyDisabled].map(reason => {
-			updateInfo.set(getManagedSettingsUpdateInfo({ errorCode: 'client_update_required', minimumClientVersion: '1.141.0' }, product, State.Disabled(reason)), undefined);
+			updateInfo.set(
+				getManagedSettingsUpdateInfo({ errorCode: 'client_update_required', minimumClientVersion: '1.141.0' }, product, State.Disabled(reason)),
+				undefined
+			);
 			const overlay = root.querySelector<HTMLElement>('.sessions-policy-blocked-overlay')!;
 			return {
 				buttons: [...overlay.querySelectorAll('.monaco-button')].map(button => button.textContent),
 				focused: mainWindow.document.activeElement?.textContent,
 				instructions: overlay.textContent!.includes('Update Instructions'),
-				administrator: overlay.textContent!.includes('Contact your administrator'),
+				administrator: overlay.textContent!.includes('Contact your administrator')
 			};
 		});
 		assert.deepStrictEqual(states, [
 			{ buttons: ['Open Editor Window'], focused: 'Open Editor Window', instructions: false, administrator: true },
 			{ buttons: ['Open Editor Window'], focused: 'Open Editor Window', instructions: false, administrator: false },
-			{ buttons: ['Open Editor Window'], focused: 'Open Editor Window', instructions: false, administrator: false },
+			{ buttons: ['Open Editor Window'], focused: 'Open Editor Window', instructions: false, administrator: false }
 		]);
 	});
 
@@ -296,11 +383,14 @@ suite('Sessions policy update explanation', () => {
 		updateInfo.set(info, undefined);
 		updateInfo.set({ ...info, action: undefined }, undefined);
 		updateInfo.set(undefined, undefined);
-		assert.deepStrictEqual({
-			restored: mainWindow.document.activeElement === previous,
-			inert: content.inert,
-			fallbackFocusCalls,
-		}, { restored: true, inert: false, fallbackFocusCalls: [] });
+		assert.deepStrictEqual(
+			{
+				restored: mainWindow.document.activeElement === previous,
+				inert: content.inert,
+				fallbackFocusCalls
+			},
+			{ restored: true, inert: false, fallbackFocusCalls: [] }
+		);
 	});
 
 	test('does not steal focus from another surface when the block clears', () => {
@@ -311,11 +401,14 @@ suite('Sessions policy update explanation', () => {
 		updateInfo.set(info, undefined);
 		otherSurface.focus();
 		updateInfo.set(undefined, undefined);
-		assert.deepStrictEqual({
-			preserved: mainWindow.document.activeElement === otherSurface,
-			inert: content.inert,
-			fallbackFocusCalls,
-		}, { preserved: true, inert: false, fallbackFocusCalls: [] });
+		assert.deepStrictEqual(
+			{
+				preserved: mainWindow.document.activeElement === otherSurface,
+				inert: content.inert,
+				fallbackFocusCalls
+			},
+			{ preserved: true, inert: false, fallbackFocusCalls: [] }
+		);
 	});
 
 	test('does not steal focus from another surface when the update overlay rerenders', () => {
@@ -325,17 +418,25 @@ suite('Sessions policy update explanation', () => {
 		updateInfo.set({ ...info, action: undefined }, undefined);
 		const preservedDuringUpdate = mainWindow.document.activeElement === otherSurface;
 		updateInfo.set(undefined, undefined);
-		assert.deepStrictEqual({
-			preservedDuringUpdate,
-			preservedAfterClear: mainWindow.document.activeElement === otherSurface,
-			fallbackFocusCalls,
-		}, { preservedDuringUpdate: true, preservedAfterClear: true, fallbackFocusCalls: [] });
+		assert.deepStrictEqual(
+			{
+				preservedDuringUpdate,
+				preservedAfterClear: mainWindow.document.activeElement === otherSurface,
+				fallbackFocusCalls
+			},
+			{ preservedDuringUpdate: true, preservedAfterClear: true, fallbackFocusCalls: [] }
+		);
 	});
 
 	for (const unavailable of ['removed', 'disabled'] as const) {
 		test(`focuses the active Sessions view if the prior target is ${unavailable}`, () => {
 			const { content, updateInfo, activeSession, fallbackFocusTarget, fallbackFocusCalls } = setup(undefined);
-			activeSession.set(new class extends mock<ITestSessionWithChat>() { override readonly sessionId = 'active-session'; }(), undefined);
+			activeSession.set(
+				new (class extends mock<ITestSessionWithChat>() {
+					override readonly sessionId = 'active-session';
+				})(),
+				undefined
+			);
 			const previous = append(content, $('button', undefined, 'Previous action'));
 			previous.focus();
 			updateInfo.set(info, undefined);
@@ -345,10 +446,13 @@ suite('Sessions policy update explanation', () => {
 				previous.setAttribute('disabled', '');
 			}
 			updateInfo.set(undefined, undefined);
-			assert.deepStrictEqual({
-				focused: mainWindow.document.activeElement === fallbackFocusTarget,
-				fallbackFocusCalls,
-			}, { focused: true, fallbackFocusCalls: [{ sessionId: 'active-session', inert: false }] });
+			assert.deepStrictEqual(
+				{
+					focused: mainWindow.document.activeElement === fallbackFocusTarget,
+					fallbackFocusCalls
+				},
+				{ focused: true, fallbackFocusCalls: [{ sessionId: 'active-session', inert: false }] }
+			);
 		});
 	}
 
@@ -358,21 +462,28 @@ suite('Sessions policy update explanation', () => {
 		temporary.remove();
 		const { updateInfo, fallbackFocusTarget, fallbackFocusCalls } = setup(info);
 		updateInfo.set(undefined, undefined);
-		assert.deepStrictEqual({
-			focused: mainWindow.document.activeElement === fallbackFocusTarget,
-			fallbackFocusCalls,
-		}, { focused: true, fallbackFocusCalls: [{ sessionId: undefined, inert: false }] });
+		assert.deepStrictEqual(
+			{
+				focused: mainWindow.document.activeElement === fallbackFocusTarget,
+				fallbackFocusCalls
+			},
+			{ focused: true, fallbackFocusCalls: [{ sessionId: undefined, inert: false }] }
+		);
 	});
 
 	test('wraps long unbroken versions and keeps recovery actions reachable in a short viewport', async () => {
 		const { root, updateInfo, layoutEvent } = setup(undefined);
 		root.style.width = '320px';
 		root.style.height = '220px';
-		const longInfo = getManagedSettingsUpdateInfo({
-			errorCode: 'client_update_required',
-			clientVersion: `1.140.0-${'installed'.repeat(40)}`,
-			minimumClientVersion: `1.141.0-${'required'.repeat(120)}`,
-		}, product, State.Idle(UpdateType.Archive));
+		const longInfo = getManagedSettingsUpdateInfo(
+			{
+				errorCode: 'client_update_required',
+				clientVersion: `1.140.0-${'installed'.repeat(40)}`,
+				minimumClientVersion: `1.141.0-${'required'.repeat(120)}`
+			},
+			product,
+			State.Idle(UpdateType.Archive)
+		);
 		updateInfo.set(longInfo, undefined);
 		const overlay = root.querySelector<HTMLElement>('.sessions-policy-blocked-overlay')!;
 		const scrollContent = root.querySelector<HTMLElement>('.sessions-policy-blocked-scroll-content')!;
@@ -385,14 +496,26 @@ suite('Sessions policy update explanation', () => {
 		layoutEvent.fire({ width: 320, height: 160 });
 		const resizedViewport = scrollContent.getBoundingClientRect();
 		const resizedButton = button.getBoundingClientRect();
-		assert.deepStrictEqual({
-			noHorizontalOverflow: [...overlay.querySelectorAll<HTMLElement>('.sessions-policy-blocked-scroll-content, .sessions-policy-blocked-card, h2, p')].every(element => element.scrollWidth <= element.clientWidth),
-			verticalOverflow: scrollContent.scrollHeight > scrollContent.clientHeight,
-			scrollsToAction: scrollContent.scrollTop > 0,
-			actionVisible: buttonBounds.top >= viewport.top && buttonBounds.bottom <= viewport.bottom,
-			focusedActionStillVisibleAfterResize: resizedButton.top >= resizedViewport.top && resizedButton.bottom <= resizedViewport.bottom,
-			focused: mainWindow.document.activeElement === button,
-		}, { noHorizontalOverflow: true, verticalOverflow: true, scrollsToAction: true, actionVisible: true, focusedActionStillVisibleAfterResize: true, focused: true });
+		assert.deepStrictEqual(
+			{
+				noHorizontalOverflow: [
+					...overlay.querySelectorAll<HTMLElement>('.sessions-policy-blocked-scroll-content, .sessions-policy-blocked-card, h2, p')
+				].every(element => element.scrollWidth <= element.clientWidth),
+				verticalOverflow: scrollContent.scrollHeight > scrollContent.clientHeight,
+				scrollsToAction: scrollContent.scrollTop > 0,
+				actionVisible: buttonBounds.top >= viewport.top && buttonBounds.bottom <= viewport.bottom,
+				focusedActionStillVisibleAfterResize: resizedButton.top >= resizedViewport.top && resizedButton.bottom <= resizedViewport.bottom,
+				focused: mainWindow.document.activeElement === button
+			},
+			{
+				noHorizontalOverflow: true,
+				verticalOverflow: true,
+				scrollsToAction: true,
+				actionVisible: true,
+				focusedActionStillVisibleAfterResize: true,
+				focused: true
+			}
+		);
 	});
 
 	test('keeps every action of a generic blocking card reachable in a short viewport', async () => {
@@ -406,10 +529,13 @@ suite('Sessions policy update explanation', () => {
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		const viewport = scrollContent.getBoundingClientRect();
 		const actionBounds = lastAction.getBoundingClientRect();
-		assert.deepStrictEqual({
-			updateStyles: overlay.classList.contains('update-required'),
-			verticalOverflow: scrollContent.scrollHeight > scrollContent.clientHeight,
-			actionVisible: actionBounds.top >= viewport.top && actionBounds.bottom <= viewport.bottom,
-		}, { updateStyles: false, verticalOverflow: true, actionVisible: true });
+		assert.deepStrictEqual(
+			{
+				updateStyles: overlay.classList.contains('update-required'),
+				verticalOverflow: scrollContent.scrollHeight > scrollContent.clientHeight,
+				actionVisible: actionBounds.top >= viewport.top && actionBounds.bottom <= viewport.bottom
+			},
+			{ updateStyles: false, verticalOverflow: true, actionVisible: true }
+		);
 	});
 });

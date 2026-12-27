@@ -8,7 +8,6 @@ import { ITypeScriptServiceClient } from '../typescriptService';
 import { readUnifiedConfig } from '../utils/configuration';
 import { Disposable } from '../utils/dispose';
 
-
 const typingsInstallTimeout = 30 * 1000;
 
 export default class TypingsStatus extends Disposable {
@@ -19,11 +18,9 @@ export default class TypingsStatus extends Disposable {
 		super();
 		this._client = client;
 
-		this._register(
-			this._client.onDidBeginInstallTypings(event => this.onBeginInstallTypings(event.eventId)));
+		this._register(this._client.onDidBeginInstallTypings(event => this.onBeginInstallTypings(event.eventId)));
 
-		this._register(
-			this._client.onDidEndInstallTypings(event => this.onEndInstallTypings(event.eventId)));
+		this._register(this._client.onDidEndInstallTypings(event => this.onEndInstallTypings(event.eventId)));
 	}
 
 	public override dispose(): void {
@@ -42,9 +39,12 @@ export default class TypingsStatus extends Disposable {
 		if (this._acquiringTypings.has(eventId)) {
 			return;
 		}
-		this._acquiringTypings.set(eventId, setTimeout(() => {
-			this.onEndInstallTypings(eventId);
-		}, typingsInstallTimeout));
+		this._acquiringTypings.set(
+			eventId,
+			setTimeout(() => {
+				this.onEndInstallTypings(eventId);
+			}, typingsInstallTimeout)
+		);
 	}
 
 	private onEndInstallTypings(eventId: number): void {
@@ -57,7 +57,6 @@ export default class TypingsStatus extends Disposable {
 }
 
 export class AtaProgressReporter extends Disposable {
-
 	private readonly _promises = new Map<number, Function>();
 
 	constructor(client: ITypeScriptServiceClient) {
@@ -81,10 +80,13 @@ export class AtaProgressReporter extends Disposable {
 			});
 		});
 
-		vscode.window.withProgress({
-			location: vscode.ProgressLocation.Window,
-			title: vscode.l10n.t("Fetching data for better TypeScript IntelliSense")
-		}, () => promise);
+		vscode.window.withProgress(
+			{
+				location: vscode.ProgressLocation.Window,
+				title: vscode.l10n.t('Fetching data for better TypeScript IntelliSense')
+			},
+			() => promise
+		);
 	}
 
 	private _onEndOrTimeout(eventId: number): void {
@@ -96,16 +98,22 @@ export class AtaProgressReporter extends Disposable {
 	}
 
 	private async onTypesInstallerInitializationFailed() {
-		if (readUnifiedConfig<boolean>('tsserver.checkNpmIsInstalled', true, { fallbackSection: 'typescript', fallbackSubSectionNameOverride: 'check.npmIsInstalled' })) {
+		if (
+			readUnifiedConfig<boolean>('tsserver.checkNpmIsInstalled', true, {
+				fallbackSection: 'typescript',
+				fallbackSubSectionNameOverride: 'check.npmIsInstalled'
+			})
+		) {
 			const dontShowAgain: vscode.MessageItem = {
-				title: vscode.l10n.t("Don't Show Again"),
+				title: vscode.l10n.t("Don't Show Again")
 			};
 			const selected = await vscode.window.showWarningMessage(
 				vscode.l10n.t(
 					"Could not install typings files for JavaScript language features. Please ensure that NPM is installed, or configure 'js/ts.tsserver.npm.path' in your user settings. Alternatively, check the [documentation]({0}) to learn more.",
 					'https://go.microsoft.com/fwlink/?linkid=847635'
 				),
-				dontShowAgain);
+				dontShowAgain
+			);
 
 			if (selected === dontShowAgain) {
 				vscode.workspace.getConfiguration('js/ts').update('tsserver.checkNpmIsInstalled', false, true);

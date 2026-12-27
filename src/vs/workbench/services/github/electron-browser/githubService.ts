@@ -28,9 +28,17 @@ export class NativeWorkbenchGitHubService extends WorkbenchGitHubService {
 		@IProductService productService: IProductService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IAuthenticationExtensionsService authenticationExtensionsService: IAuthenticationExtensionsService,
-		@ISharedProcessGitHubService private readonly sharedGitHubService: ISharedProcessGitHubService,
+		@ISharedProcessGitHubService private readonly sharedGitHubService: ISharedProcessGitHubService
 	) {
-		super(authenticationService, defaultAccountService, logService, telemetryService, productService, configurationService, authenticationExtensionsService);
+		super(
+			authenticationService,
+			defaultAccountService,
+			logService,
+			telemetryService,
+			productService,
+			configurationService,
+			authenticationExtensionsService
+		);
 	}
 
 	override acquireAnonymousApiClient(cancellationToken: CancellationToken): Promise<IGitHubAnonymousClient> {

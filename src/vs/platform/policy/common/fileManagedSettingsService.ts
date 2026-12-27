@@ -24,14 +24,17 @@ import { IFileManagedSettingsService, normalizeManagedSettings, RawManagedSettin
 const MANAGED_SETTINGS_MAX_FILE_SIZE = 1024 * 1024; // 1 MB
 
 export class FileManagedSettingsService extends Disposable implements IFileManagedSettingsService {
-
 	readonly _serviceBrand: undefined;
 
 	private _rawManagedSettings: RawManagedSettingsData = {};
-	get rawManagedSettings(): RawManagedSettingsData { return this._rawManagedSettings; }
+	get rawManagedSettings(): RawManagedSettingsData {
+		return this._rawManagedSettings;
+	}
 
 	private _managedSettings: ManagedSettingsData = {};
-	get managedSettings(): ManagedSettingsData { return this._managedSettings; }
+	get managedSettings(): ManagedSettingsData {
+		return this._managedSettings;
+	}
 
 	private readonly _onDidChangeRawManagedSettings = this._register(new Emitter<RawManagedSettingsData>());
 	readonly onDidChangeRawManagedSettings = this._onDidChangeRawManagedSettings.event;
@@ -45,7 +48,7 @@ export class FileManagedSettingsService extends Disposable implements IFileManag
 	constructor(
 		private readonly file: URI,
 		@IFileService private readonly fileService: IFileService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -62,14 +65,19 @@ export class FileManagedSettingsService extends Disposable implements IFileManag
 	}
 
 	private scheduleRefresh(delay?: number): void {
-		void this.throttledDelayer.trigger(() => this.refresh(), delay).then(() => {
-			this.initialized.open();
-		}, error => {
-			if (!isCancellationError(error)) {
-				this.logService.error('[FileManagedSettingsService] Failed to schedule managed-settings refresh', error);
-				this.initialized.open();
-			}
-		});
+		void this.throttledDelayer
+			.trigger(() => this.refresh(), delay)
+			.then(
+				() => {
+					this.initialized.open();
+				},
+				error => {
+					if (!isCancellationError(error)) {
+						this.logService.error('[FileManagedSettingsService] Failed to schedule managed-settings refresh', error);
+						this.initialized.open();
+					}
+				}
+			);
 	}
 
 	private async refresh(): Promise<void> {
@@ -82,8 +90,9 @@ export class FileManagedSettingsService extends Disposable implements IFileManag
 
 			if (isObject(parsed)) {
 				this._rawManagedSettings = parsed as Record<string, unknown>;
-				this._managedSettings = normalizeManagedSettings(parsed as Record<string, unknown>,
-					msg => this.logService.warn(`[FileManagedSettingsService] ${msg}`));
+				this._managedSettings = normalizeManagedSettings(parsed as Record<string, unknown>, msg =>
+					this.logService.warn(`[FileManagedSettingsService] ${msg}`)
+				);
 			} else {
 				this.logService.warn('[FileManagedSettingsService] managed-settings.json is not a JSON object');
 				this._rawManagedSettings = {};

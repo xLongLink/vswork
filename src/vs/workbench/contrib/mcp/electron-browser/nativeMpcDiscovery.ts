@@ -22,14 +22,13 @@ export class NativeMcpDiscovery extends NativeFilesystemMcpDiscovery {
 		@IFileService fileService: IFileService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IMcpRegistry mcpRegistry: IMcpRegistry,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(null, labelService, fileService, instantiationService, mcpRegistry, configurationService);
 	}
 
 	public override start(): void {
-		const service = ProxyChannel.toService<INativeMcpDiscoveryHelperService>(
-			this.mainProcess.getChannel(NativeMcpDiscoveryHelperChannelName));
+		const service = ProxyChannel.toService<INativeMcpDiscoveryHelperService>(this.mainProcess.getChannel(NativeMcpDiscoveryHelperChannelName));
 
 		service.load().then(
 			data => this.setDetails(data),

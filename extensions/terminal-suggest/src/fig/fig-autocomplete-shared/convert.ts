@@ -25,7 +25,7 @@ const makeNamedMap = <T extends { name: string[] }>(items: T[] | undefined): Rec
 	}
 
 	for (let i = 0; i < items.length; i += 1) {
-		items[i].name.forEach((name) => {
+		items[i].name.forEach(name => {
 			nameMapping[name] = items[i];
 		});
 	}
@@ -38,14 +38,11 @@ export type Initializer<ArgT, OptionT, SubcommandT> = {
 	arg: (arg: Fig.Arg) => ArgT;
 };
 
-function convertOption<ArgT, OptionT>(
-	option: Fig.Option,
-	initialize: Omit<Initializer<ArgT, OptionT, never>, 'subcommand'>
-): Option<ArgT, OptionT> {
+function convertOption<ArgT, OptionT>(option: Fig.Option, initialize: Omit<Initializer<ArgT, OptionT, never>, 'subcommand'>): Option<ArgT, OptionT> {
 	return {
 		...initialize.option(option),
 		name: makeArray(option.name),
-		args: option.args ? makeArray(option.args).map(initialize.arg) : [],
+		args: option.args ? makeArray(option.args).map(initialize.arg) : []
 	};
 }
 
@@ -57,17 +54,9 @@ export function convertSubcommand<ArgT, OptionT, SubcommandT>(
 	return {
 		...initialize.subcommand(subcommand),
 		name: makeArray(subcommand.name),
-		subcommands: makeNamedMap(subcommands?.map((s) => convertSubcommand(s, initialize))),
-		options: makeNamedMap(
-			options
-				?.filter((option) => !option.isPersistent)
-				?.map((option) => convertOption(option, initialize))
-		),
-		persistentOptions: makeNamedMap(
-			options
-				?.filter((option) => option.isPersistent)
-				?.map((option) => convertOption(option, initialize))
-		),
-		args: args ? makeArray(args).map(initialize.arg) : [],
+		subcommands: makeNamedMap(subcommands?.map(s => convertSubcommand(s, initialize))),
+		options: makeNamedMap(options?.filter(option => !option.isPersistent)?.map(option => convertOption(option, initialize))),
+		persistentOptions: makeNamedMap(options?.filter(option => option.isPersistent)?.map(option => convertOption(option, initialize))),
+		args: args ? makeArray(args).map(initialize.arg) : []
 	};
 }

@@ -13,17 +13,16 @@ import { noopToken } from '../util/cancellation';
 import { Disposable } from '../util/dispose';
 import { convertRange } from './fileReferences';
 
-
 const settingNames = Object.freeze({
 	enabled: 'updateLinksOnFileMove.enabled',
 	include: 'updateLinksOnFileMove.include',
-	enableForDirectories: 'updateLinksOnFileMove.enableForDirectories',
+	enableForDirectories: 'updateLinksOnFileMove.enableForDirectories'
 });
 
 const enum UpdateLinksOnFileMoveSetting {
 	Prompt = 'prompt',
 	Always = 'always',
-	Never = 'never',
+	Never = 'never'
 }
 
 interface RenameAction {
@@ -32,33 +31,37 @@ interface RenameAction {
 }
 
 class UpdateLinksOnFileRenameHandler extends Disposable {
-
 	readonly #delayer = new Delayer(50);
 	readonly #pendingRenames = new Set<RenameAction>();
 	readonly #client: MdLanguageClient;
 
-	public constructor(
-		client: MdLanguageClient,
-	) {
+	public constructor(client: MdLanguageClient) {
 		super();
 		this.#client = client;
 
-		this._register(vscode.workspace.onDidRenameFiles(async (e) => {
-			await Promise.all(e.files.map(async (rename) => {
-				if (await this.#shouldParticipateInLinkUpdate(rename.newUri)) {
-					this.#pendingRenames.add(rename);
-				}
-			}));
+		this._register(
+			vscode.workspace.onDidRenameFiles(async e => {
+				await Promise.all(
+					e.files.map(async rename => {
+						if (await this.#shouldParticipateInLinkUpdate(rename.newUri)) {
+							this.#pendingRenames.add(rename);
+						}
+					})
+				);
 
-			if (this.#pendingRenames.size) {
-				this.#delayer.trigger(() => {
-					vscode.window.withProgress({
-						location: vscode.ProgressLocation.Window,
-						title: vscode.l10n.t("Checking for Markdown links to update")
-					}, () => this.#flushRenames());
-				});
-			}
-		}));
+				if (this.#pendingRenames.size) {
+					this.#delayer.trigger(() => {
+						vscode.window.withProgress(
+							{
+								location: vscode.ProgressLocation.Window,
+								title: vscode.l10n.t('Checking for Markdown links to update')
+							},
+							() => this.#flushRenames()
+						);
+					});
+				}
+			})
+		);
 	}
 
 	async #flushRenames(): Promise<void> {
@@ -121,28 +124,34 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
 		}
 
 		const rejectItem: vscode.MessageItem = {
-			title: vscode.l10n.t("No"),
-			isCloseAffordance: true,
+			title: vscode.l10n.t('No'),
+			isCloseAffordance: true
 		};
 
 		const acceptItem: vscode.MessageItem = {
-			title: vscode.l10n.t("Yes"),
+			title: vscode.l10n.t('Yes')
 		};
 
 		const alwaysItem: vscode.MessageItem = {
-			title: vscode.l10n.t("Always"),
+			title: vscode.l10n.t('Always')
 		};
 
 		const neverItem: vscode.MessageItem = {
-			title: vscode.l10n.t("Never"),
+			title: vscode.l10n.t('Never')
 		};
 
 		const choice = await vscode.window.showInformationMessage(
 			newResources.length === 1
 				? vscode.l10n.t("Update Markdown links for '{0}'?", Utils.basename(newResources[0]))
-				: this.#getConfirmMessage(vscode.l10n.t("Update Markdown links for the following {0} files?", newResources.length), newResources), {
-			modal: true,
-		}, rejectItem, acceptItem, alwaysItem, neverItem);
+				: this.#getConfirmMessage(vscode.l10n.t('Update Markdown links for the following {0} files?', newResources.length), newResources),
+			{
+				modal: true
+			},
+			rejectItem,
+			acceptItem,
+			alwaysItem,
+			neverItem
+		);
 
 		switch (choice) {
 			case acceptItem: {
@@ -153,18 +162,12 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
 			}
 			case alwaysItem: {
 				const config = vscode.workspace.getConfiguration('markdown', newResources[0]);
-				config.update(
-					settingNames.enabled,
-					UpdateLinksOnFileMoveSetting.Always,
-					this.#getConfigTargetScope(config, settingNames.enabled));
+				config.update(settingNames.enabled, UpdateLinksOnFileMoveSetting.Always, this.#getConfigTargetScope(config, settingNames.enabled));
 				return true;
 			}
 			case neverItem: {
 				const config = vscode.workspace.getConfiguration('markdown', newResources[0]);
-				config.update(
-					settingNames.enabled,
-					UpdateLinksOnFileMoveSetting.Never,
-					this.#getConfigTargetScope(config, settingNames.enabled));
+				config.update(settingNames.enabled, UpdateLinksOnFileMoveSetting.Never, this.#getConfigTargetScope(config, settingNames.enabled));
 				return false;
 			}
 			default: {
@@ -173,8 +176,14 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
 		}
 	}
 
-	async #getEditsForFileRename(renames: readonly RenameAction[], token: vscode.CancellationToken): Promise<{ edit: vscode.WorkspaceEdit; resourcesBeingRenamed: vscode.Uri[] } | undefined> {
-		const result = await this.#client.getEditForFileRenames(renames.map(rename => ({ oldUri: rename.oldUri.toString(), newUri: rename.newUri.toString() })), token);
+	async #getEditsForFileRename(
+		renames: readonly RenameAction[],
+		token: vscode.CancellationToken
+	): Promise<{ edit: vscode.WorkspaceEdit; resourcesBeingRenamed: vscode.Uri[] } | undefined> {
+		const result = await this.#client.getEditForFileRenames(
+			renames.map(rename => ({ oldUri: rename.oldUri.toString(), newUri: rename.newUri.toString() })),
+			token
+		);
 		if (!result?.edit.documentChanges?.length) {
 			return undefined;
 		}
@@ -190,7 +199,7 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
 
 		return {
 			edit: workspaceEdit,
-			resourcesBeingRenamed: result.participatingRenames.map(x => vscode.Uri.parse(x.newUri)),
+			resourcesBeingRenamed: result.participatingRenames.map(x => vscode.Uri.parse(x.newUri))
 		};
 	}
 
@@ -203,9 +212,9 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
 
 		if (resourcesToConfirm.length > MAX_CONFIRM_FILES) {
 			if (resourcesToConfirm.length - MAX_CONFIRM_FILES === 1) {
-				paths.push(vscode.l10n.t("...1 additional file not shown"));
+				paths.push(vscode.l10n.t('...1 additional file not shown'));
 			} else {
-				paths.push(vscode.l10n.t("...{0} additional files not shown", resourcesToConfirm.length - MAX_CONFIRM_FILES));
+				paths.push(vscode.l10n.t('...{0} additional files not shown', resourcesToConfirm.length - MAX_CONFIRM_FILES));
 			}
 		}
 

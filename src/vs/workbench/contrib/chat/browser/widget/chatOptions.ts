@@ -52,7 +52,6 @@ export interface IChatResultEditorOptions {
 	// readonly accessibilitySupport: string;
 }
 
-
 export class ChatEditorOptions extends Disposable {
 	private static readonly lineHeightEm = 1.4;
 
@@ -74,7 +73,7 @@ export class ChatEditorOptions extends Disposable {
 		'editor.fontLigatures',
 		'editor.accessibilitySupport',
 		'editor.bracketPairColorization.enabled',
-		'editor.bracketPairColorization.independentColorPoolPerBracketType',
+		'editor.bracketPairColorization.independentColorPoolPerBracketType'
 	];
 
 	constructor(
@@ -89,16 +88,20 @@ export class ChatEditorOptions extends Disposable {
 		super();
 
 		this._register(this.themeService.onDidColorThemeChange(e => this.update()));
-		this._register(this.viewDescriptorService.onDidChangeLocation(e => {
-			if (e.views.some(v => v.id === viewId)) {
-				this.update();
-			}
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (ChatEditorOptions.relevantSettingIds.some(id => e.affectsConfiguration(id))) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.viewDescriptorService.onDidChangeLocation(e => {
+				if (e.views.some(v => v.id === viewId)) {
+					this.update();
+				}
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (ChatEditorOptions.relevantSettingIds.some(id => e.affectsConfiguration(id))) {
+					this.update();
+				}
+			})
+		);
 		this.update();
 	}
 
@@ -112,7 +115,7 @@ export class ChatEditorOptions extends Disposable {
 			foreground: this.themeService.getColorTheme().getColor(this.foreground),
 			inputEditor: {
 				backgroundColor: this.themeService.getColorTheme().getColor(this.inputEditorBackgroundColor),
-				accessibilitySupport,
+				accessibilitySupport
 			},
 			resultEditor: {
 				backgroundColor: this.themeService.getColorTheme().getColor(this.resultEditorBackgroundColor),
@@ -122,12 +125,13 @@ export class ChatEditorOptions extends Disposable {
 				lineHeight: chatEditorConfig.lineHeight ? chatEditorConfig.lineHeight : ChatEditorOptions.lineHeightEm * chatEditorConfig.fontSize,
 				bracketPairColorization: {
 					enabled: this.configurationService.getValue<boolean>('editor.bracketPairColorization.enabled'),
-					independentColorPoolPerBracketType: this.configurationService.getValue<boolean>('editor.bracketPairColorization.independentColorPoolPerBracketType'),
+					independentColorPoolPerBracketType: this.configurationService.getValue<boolean>(
+						'editor.bracketPairColorization.independentColorPoolPerBracketType'
+					)
 				},
 				wordWrap: chatEditorConfig.wordWrap,
-				fontLigatures: editorConfig.fontLigatures,
+				fontLigatures: editorConfig.fontLigatures
 			}
-
 		};
 		this._onDidChange.fire();
 	}

@@ -18,5 +18,5 @@ export {
 	isDebugSessionConsoleAttachment,
 	isDebugVariableAttachment,
 	toDebugSessionAttachmentMeta,
-	toDebugVariableAttachmentMeta,
+	toDebugVariableAttachmentMeta
 } from './vscode/debugAttachments.js';

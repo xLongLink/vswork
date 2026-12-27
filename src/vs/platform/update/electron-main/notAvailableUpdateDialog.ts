@@ -16,27 +16,24 @@ import { IUpdateService, StateType } from '../common/update.js';
  * themed dialog from the last focused window (see `UpdateContribution`).
  */
 export class NotAvailableUpdateDialog extends Disposable {
-
-	constructor(
-		updateService: IUpdateService,
-		dialogMainService: IDialogMainService,
-		windowsMainService: IWindowsMainService,
-	) {
+	constructor(updateService: IUpdateService, dialogMainService: IDialogMainService, windowsMainService: IWindowsMainService) {
 		super();
 
-		this._register(updateService.onStateChange(state => {
-			if (state.type !== StateType.Idle || !state.notAvailable || state.error) {
-				return;
-			}
+		this._register(
+			updateService.onStateChange(state => {
+				if (state.type !== StateType.Idle || !state.notAvailable || state.error) {
+					return;
+				}
 
-			if (!isMacintosh || windowsMainService.getWindowCount() > 0) {
-				return;
-			}
+				if (!isMacintosh || windowsMainService.getWindowCount() > 0) {
+					return;
+				}
 
-			dialogMainService.showMessageBox({
-				type: 'info',
-				message: localize('noUpdatesAvailable', "There are currently no updates available."),
-			});
-		}));
+				dialogMainService.showMessageBox({
+					type: 'info',
+					message: localize('noUpdatesAvailable', 'There are currently no updates available.')
+				});
+			})
+		);
 	}
 }

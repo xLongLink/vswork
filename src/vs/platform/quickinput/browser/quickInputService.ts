@@ -11,9 +11,47 @@ import { ILayoutService } from '../../layout/browser/layoutService.js';
 import { IOpenerService } from '../../opener/common/opener.js';
 import { QuickAccessController } from './quickAccess.js';
 import { IQuickAccessController } from '../common/quickAccess.js';
-import { IInputBox, IInputOptions, IKeyMods, IPickOptions, IQuickInput, IQuickInputButton, IQuickInputService, IQuickNavigateConfiguration, IQuickPick, IQuickPickItem, IQuickTree, IQuickTreeItem, IQuickWidget, QuickInputAlignment, QuickInputHideReason, QuickPickInput } from '../common/quickInput.js';
-import { defaultButtonStyles, defaultCountBadgeStyles, defaultInputBoxStyles, defaultKeybindingLabelStyles, defaultProgressBarStyles, defaultToggleStyles, getListStyles } from '../../theme/browser/defaultStyles.js';
-import { activeContrastBorder, asCssVariable, pickerGroupBorder, pickerGroupForeground, quickInputBackground, quickInputForeground, quickInputListFocusBackground, quickInputListFocusForeground, quickInputListFocusIconForeground, quickInputTitleBackground, widgetBorder, widgetShadow } from '../../theme/common/colorRegistry.js';
+import {
+	IInputBox,
+	IInputOptions,
+	IKeyMods,
+	IPickOptions,
+	IQuickInput,
+	IQuickInputButton,
+	IQuickInputService,
+	IQuickNavigateConfiguration,
+	IQuickPick,
+	IQuickPickItem,
+	IQuickTree,
+	IQuickTreeItem,
+	IQuickWidget,
+	QuickInputAlignment,
+	QuickInputHideReason,
+	QuickPickInput
+} from '../common/quickInput.js';
+import {
+	defaultButtonStyles,
+	defaultCountBadgeStyles,
+	defaultInputBoxStyles,
+	defaultKeybindingLabelStyles,
+	defaultProgressBarStyles,
+	defaultToggleStyles,
+	getListStyles
+} from '../../theme/browser/defaultStyles.js';
+import {
+	activeContrastBorder,
+	asCssVariable,
+	pickerGroupBorder,
+	pickerGroupForeground,
+	quickInputBackground,
+	quickInputForeground,
+	quickInputListFocusBackground,
+	quickInputListFocusForeground,
+	quickInputListFocusIconForeground,
+	quickInputTitleBackground,
+	widgetBorder,
+	widgetShadow
+} from '../../theme/common/colorRegistry.js';
 import { IThemeService, Themable } from '../../theme/common/themeService.js';
 import { IQuickInputOptions, IQuickInputStyles, QuickInputHoverDelegate } from './quickInput.js';
 import { QuickInputController, IQuickInputControllerHost } from './quickInputController.js';
@@ -22,10 +60,11 @@ import { getWindow } from '../../../base/browser/dom.js';
 import { IObservable, autorun, observableValue } from '../../../base/common/observable.js';
 
 export class QuickInputService extends Themable implements IQuickInputService {
-
 	declare readonly _serviceBrand: undefined;
 
-	get backButton(): IQuickInputButton { return this.controller.backButton; }
+	get backButton(): IQuickInputButton {
+		return this.controller.backButton;
+	}
 
 	private readonly _alignment = observableValue<QuickInputAlignment>(this, 'top');
 	readonly alignment: IObservable<QuickInputAlignment> = this._alignment;
@@ -45,8 +84,12 @@ export class QuickInputService extends Themable implements IQuickInputService {
 		return this._controller;
 	}
 
-	private get hasController() { return !!this._controller; }
-	get currentQuickInput() { return this.controller.currentQuickInput; }
+	private get hasController() {
+		return !!this._controller;
+	}
+	get currentQuickInput() {
+		return this.controller.currentQuickInput;
+	}
 
 	private _quickAccess: IQuickAccessController | undefined;
 	get quickAccess(): IQuickAccessController {
@@ -65,7 +108,7 @@ export class QuickInputService extends Themable implements IQuickInputService {
 		@IThemeService themeService: IThemeService,
 		@ILayoutService protected readonly layoutService: ILayoutService,
 		@IConfigurationService protected readonly configurationService: IConfigurationService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super(themeService);
 	}
@@ -77,7 +120,7 @@ export class QuickInputService extends Themable implements IQuickInputService {
 			ignoreFocusOut: () => false,
 			backKeybindingLabel: () => undefined,
 			setContextKey: (id?: string) => this.setContextKey(id),
-			linkOpenerDelegate: (content) => {
+			linkOpenerDelegate: content => {
 				this.openerService.open(content, { allowCommands: true, fromUserGesture: true });
 			},
 			returnFocus: () => host.focus(),
@@ -85,44 +128,53 @@ export class QuickInputService extends Themable implements IQuickInputService {
 			hoverDelegate: this._register(this.instantiationService.createInstance(QuickInputHoverDelegate))
 		};
 
-		const controller = this._register(this.instantiationService.createInstance(
-			QuickInputController,
-			{
+		const controller = this._register(
+			this.instantiationService.createInstance(QuickInputController, {
 				...defaultOptions,
 				...options
-			}
-		));
+			})
+		);
 
 		controller.layout(host.activeContainerDimension, host.activeContainerOffset.quickPickTop);
 
 		// Layout changes
-		this._register(host.onDidLayoutActiveContainer(dimension => {
-			if (getWindow(host.activeContainer) === getWindow(controller.container)) {
-				controller.layout(dimension, host.activeContainerOffset.quickPickTop);
-			}
-		}));
-		this._register(host.onDidChangeActiveContainer(() => {
-			if (controller.isVisible()) {
-				return;
-			}
+		this._register(
+			host.onDidLayoutActiveContainer(dimension => {
+				if (getWindow(host.activeContainer) === getWindow(controller.container)) {
+					controller.layout(dimension, host.activeContainerOffset.quickPickTop);
+				}
+			})
+		);
+		this._register(
+			host.onDidChangeActiveContainer(() => {
+				if (controller.isVisible()) {
+					return;
+				}
 
-			controller.layout(host.activeContainerDimension, host.activeContainerOffset.quickPickTop);
-		}));
+				controller.layout(host.activeContainerDimension, host.activeContainerOffset.quickPickTop);
+			})
+		);
 
 		// Context keys
-		this._register(controller.onShow(() => {
-			this.resetContextKeys();
-			this._onShow.fire();
-		}));
-		this._register(controller.onHide(() => {
-			this.resetContextKeys();
-			this._onHide.fire();
-		}));
+		this._register(
+			controller.onShow(() => {
+				this.resetContextKeys();
+				this._onShow.fire();
+			})
+		);
+		this._register(
+			controller.onHide(() => {
+				this.resetContextKeys();
+				this._onHide.fire();
+			})
+		);
 
 		// Mirror alignment from controller
-		this._register(autorun(reader => {
-			this._alignment.set(controller.alignment.read(reader), undefined);
-		}));
+		this._register(
+			autorun(reader => {
+				this._alignment.set(controller.alignment.read(reader), undefined);
+			})
+		);
 
 		return controller;
 	}
@@ -132,8 +184,7 @@ export class QuickInputService extends Themable implements IQuickInputService {
 		if (id) {
 			key = this.contexts.get(id);
 			if (!key) {
-				key = new RawContextKey<boolean>(id, false)
-					.bindTo(this.contextKeyService);
+				key = new RawContextKey<boolean>(id, false).bindTo(this.contextKeyService);
 				this.contexts.set(id, key);
 			}
 		}
@@ -159,7 +210,11 @@ export class QuickInputService extends Themable implements IQuickInputService {
 		return this.controller.withQuickInputAnchor(anchor, anchorPosition, operation);
 	}
 
-	pick<T extends IQuickPickItem, O extends IPickOptions<T>>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: O, token: CancellationToken = CancellationToken.None): Promise<(O extends { canPickMany: true } ? T[] : T) | undefined> {
+	pick<T extends IQuickPickItem, O extends IPickOptions<T>>(
+		picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+		options?: O,
+		token: CancellationToken = CancellationToken.None
+	): Promise<(O extends { canPickMany: true } ? T[] : T) | undefined> {
 		return this.controller.pick(picks, options, token);
 	}
 
@@ -232,7 +287,7 @@ export class QuickInputService extends Themable implements IQuickInputService {
 				quickInputForeground: asCssVariable(quickInputForeground),
 				quickInputTitleBackground: asCssVariable(quickInputTitleBackground),
 				widgetBorder: asCssVariable(widgetBorder),
-				widgetShadow: asCssVariable(widgetShadow),
+				widgetShadow: asCssVariable(widgetShadow)
 			},
 			inputBox: defaultInputBoxStyles,
 			toggle: defaultToggleStyles,
@@ -257,11 +312,11 @@ export class QuickInputService extends Themable implements IQuickInputService {
 				listInactiveSelectionForeground: quickInputListFocusForeground,
 				listFocusOutline: activeContrastBorder,
 				listInactiveFocusOutline: activeContrastBorder,
-				treeStickyScrollBackground: quickInputBackground,
+				treeStickyScrollBackground: quickInputBackground
 			}),
 			pickerGroup: {
 				pickerGroupBorder: asCssVariable(pickerGroupBorder),
-				pickerGroupForeground: asCssVariable(pickerGroupForeground),
+				pickerGroupForeground: asCssVariable(pickerGroupForeground)
 			}
 		};
 	}

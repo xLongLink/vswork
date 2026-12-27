@@ -17,7 +17,12 @@ import { Disposable, DisposableResourceMap, DisposableStore, MutableDisposable, 
 import { ResourceSet } from '../../../../../../base/common/map.js';
 import { AgentHostMcpServers, AgentHostMcpServersConfigKey, IPermissionsValue } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
 import { readMcpServerLogsChannelTemplate } from '../../../../../../platform/agentHost/common/otlp/mcpServerLogsChannel.js';
-import { iterateOtlpLogRecords, logLevelToOtlpLevelName, severityNumberToLogLevel, type IOtlpLogRecord } from '../../../../../../platform/agentHost/common/otlp/otlpLogEmitter.js';
+import {
+	iterateOtlpLogRecords,
+	logLevelToOtlpLevelName,
+	severityNumberToLogLevel,
+	type IOtlpLogRecord
+} from '../../../../../../platform/agentHost/common/otlp/otlpLogEmitter.js';
 import { SessionConfigKey } from '../../../../../../platform/agentHost/common/sessionConfigKeys.js';
 import { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
 import { type AgentProvider, type IAgentPluginInstallation } from '../../../../../../platform/agentHost/common/agent.js';
@@ -27,10 +32,31 @@ import { getAgentHostCustomizationUri } from '../../../common/agentHostSessionCu
 import { IAgentHostResourceUriMapper } from '../../../../../../platform/agentHost/common/agentHostUri.js';
 import { hasReadableCustomizationContent } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
 import { getEffectiveAgents } from '../../../../../../platform/agentHost/common/customAgents.js';
-import { readMcpServerConnectorName, readMcpServerControllingSetting, readMcpServerDisplayName, readMcpServerSource, readMcpServerSourcePlugin } from '../../../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
-import { getCustomizationDisabledReason, isCustomizationEnabled, withCustomizationEnablement } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
+import {
+	readMcpServerConnectorName,
+	readMcpServerControllingSetting,
+	readMcpServerDisplayName,
+	readMcpServerSource,
+	readMcpServerSourcePlugin
+} from '../../../../../../platform/agentHost/common/meta/mcpCustomizationMeta.js';
+import {
+	getCustomizationDisabledReason,
+	isCustomizationEnabled,
+	withCustomizationEnablement
+} from '../../../../../../platform/agentHost/common/customizationEnablement.js';
 import { AuthenticateTargetKind } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { CustomizationEnablementKind, CustomizationLoadStatus, CustomizationType, McpServerCustomization, McpServerStatus, type Customization, type CustomizationEnablement, type McpServerState, type PluginCustomization, type RootConfigState } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import {
+	CustomizationEnablementKind,
+	CustomizationLoadStatus,
+	CustomizationType,
+	McpServerCustomization,
+	McpServerStatus,
+	type Customization,
+	type CustomizationEnablement,
+	type McpServerState,
+	type PluginCustomization,
+	type RootConfigState
+} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { AgentCustomization, type ISessionFolderPickerDecision } from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
 import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
@@ -43,7 +69,13 @@ import { AuthenticationSession } from '../../../../../services/authentication/co
 import { localize } from '../../../../../../nls.js';
 import type { IAgentFileToolInventoryEntry } from '../../../common/customizationHarnessService.js';
 import { IAgentHostMcpServer, setSessionMcpServerEnabled } from '../../../../sessions/common/agentHostSessionsProvider.js';
-import { resolveMcpServerAuthentication, agentHostMcpServerId, autoAuthenticateMcpServer, authenticateCopilotConnectorCredential, type IAgentHostAuthenticateRequest } from './agentHostAuth.js';
+import {
+	resolveMcpServerAuthentication,
+	agentHostMcpServerId,
+	autoAuthenticateMcpServer,
+	authenticateCopilotConnectorCredential,
+	type IAgentHostAuthenticateRequest
+} from './agentHostAuth.js';
 import { IOutputService } from '../../../../../services/output/common/output.js';
 import { MCP } from '../../../../mcp/common/modelContextProtocol.js';
 import { isLocalCopilotAgentHostSession } from './agentHostSessionUri.js';
@@ -55,9 +87,7 @@ function scopedMcpServerId(sessionResource: URI, rawId: string): string {
 }
 
 export function getMcpServerDisplayLabel(server: Pick<IAgentHostMcpServer, 'name' | 'displayName'>): string {
-	return server.displayName
-		? localize('agentHost.mcpServer.connectorDisplayName', "{0} (Connector)", server.displayName)
-		: server.name;
+	return server.displayName ? localize('agentHost.mcpServer.connectorDisplayName', '{0} (Connector)', server.displayName) : server.name;
 }
 
 export interface IAgentHostCustomizationService {
@@ -133,7 +163,13 @@ export interface IAgentHostCustomizationService {
 	authenticateMcpServer(sessionResource: URI, serverId: string): Promise<boolean>;
 
 	/** Changes one scope while preserving all other explicit decisions. `null` removes the scope's decision so it inherits. */
-	setCustomizationEnablement(sessionResource: URI, customizationId: string, currentEnablement: readonly CustomizationEnablement[] | undefined, kind: CustomizationEnablementKind, enabled: boolean | null): void;
+	setCustomizationEnablement(
+		sessionResource: URI,
+		customizationId: string,
+		currentEnablement: readonly CustomizationEnablement[] | undefined,
+		kind: CustomizationEnablementKind,
+		enabled: boolean | null
+	): void;
 	canSetRuntimePluginEnablement?(sessionResource: URI): boolean;
 	setRuntimePluginEnablement?(sessionResource: URI, customizationId: string, scope: 'global' | 'repository', enabled: boolean | null): Promise<void>;
 
@@ -199,7 +235,13 @@ export class NullAgentHostCustomizationService implements IAgentHostCustomizatio
 	authenticateMcpServer(_sessionResource: URI, _serverId: string): Promise<boolean> {
 		return Promise.resolve(false);
 	}
-	setCustomizationEnablement(_sessionResource: URI, _customizationId: string, _currentEnablement: readonly CustomizationEnablement[] | undefined, _kind: CustomizationEnablementKind, _enabled: boolean | null): void {
+	setCustomizationEnablement(
+		_sessionResource: URI,
+		_customizationId: string,
+		_currentEnablement: readonly CustomizationEnablement[] | undefined,
+		_kind: CustomizationEnablementKind,
+		_enabled: boolean | null
+	): void {
 		// no-op
 	}
 	async showMcpServerLog(_sessionResource: URI, _serverId: string, beforeShow?: () => Promise<void>): Promise<void> {
@@ -225,7 +267,14 @@ export interface IAgentHostCustomizationTarget {
 	authenticate(request: IAgentHostAuthenticateRequest): Promise<unknown>;
 	handleMcpRequest?(channel: string, method: string, params: Record<string, unknown> | undefined): Promise<unknown>;
 	setCustomizationEnablement(rawId: string, enablement: readonly CustomizationEnablement[]): void;
-	setPluginEnabled?(provider: AgentProvider, plugin: string, enabled: boolean | null, scope: 'global' | 'repository', session?: URI, chat?: URI): Promise<void>;
+	setPluginEnabled?(
+		provider: AgentProvider,
+		plugin: string,
+		enabled: boolean | null,
+		scope: 'global' | 'repository',
+		session?: URI,
+		chat?: URI
+	): Promise<void>;
 	listPluginInstallations?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginInstallation[]>;
 	startMcpServer(rawId: string): Promise<void>;
 	stopMcpServer(rawId: string): Promise<void>;
@@ -239,7 +288,7 @@ const enum McpAuthenticationOutcome {
 	/** The server asked for the same authentication again. */
 	Rejected,
 	Failed,
-	TimedOut,
+	TimedOut
 }
 
 interface IMcpAuthenticationVerification {
@@ -281,7 +330,7 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 	protected constructor(
 		protected readonly _instantiationService: IInstantiationService,
 		protected readonly _logService: ILogService,
-		private readonly _notificationService: INotificationService,
+		private readonly _notificationService: INotificationService
 	) {
 		super();
 		this._mcpLogRegistry = this._register(this._instantiationService.createInstance(AgentHostMcpServerLogRegistry));
@@ -309,9 +358,7 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 	getFolderPickerDecision(sessionResource: URI): ISessionFolderPickerDecision | undefined {
 		const target = this._resolveTarget(sessionResource);
 		const decision = target?.folderPickerDecision;
-		return decision?.primary && target
-			? { ...decision, primary: target.resourceUris.fromAgentHost(URI.parse(decision.primary)).toString() }
-			: decision;
+		return decision?.primary && target ? { ...decision, primary: target.resourceUris.fromAgentHost(URI.parse(decision.primary)).toString() } : decision;
 	}
 
 	getWorkingDirectory(sessionResource: URI): string | undefined {
@@ -349,48 +396,53 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			return [];
 		}
 		this._trackMcpDiagnostics(sessionResource, target);
-		return getPresentableMcpServerCustomizations(target.customizations)
-			.map(({ server, plugin, isTopLevel }): IAgentHostMcpServer => {
-				const source = URI.parse(server.uri);
-				const clientPluginUri = plugin?.clientId !== undefined ? getAgentHostCustomizationUri(URI.parse(plugin.uri), target, plugin) : undefined;
-				const channel = server.channel;
-				const handleMcpRequest = target.handleMcpRequest;
-				const runtimePlugin = plugin && readRuntimePluginEnablement(plugin);
-				const waitingForSessionStart = runtimePlugin !== undefined && runtimePlugin.globalEnabled !== false
-					&& runtimePlugin.effectiveEnabled === undefined && plugin?.load?.kind === CustomizationLoadStatus.Loading
-					&& isCustomizationEnabled(server);
-				return {
-					id: scopedMcpServerId(sessionResource, server.id),
-					name: server.name,
-					skillBundle: server.children?.length && isCustomizationEnabled(server) && (!plugin || isCustomizationEnabled(plugin))
-						? { id: server.id, count: server.children.length } : undefined,
-					displayName: readMcpServerDisplayName(server),
-					connectorName: readMcpServerConnectorName(server),
-					source: readMcpServerSource(server),
-					sourcePluginName: readMcpServerSourcePlugin(server),
-					hostConfiguration: isTopLevel ? getHostMcpServerConfiguration(target.rootConfig, server.name) : undefined,
-					controllingSettingId: readMcpServerControllingSetting(server),
-					enabled: isCustomizationEnabled(server) && (!plugin || isCustomizationEnabled(plugin)),
-					enablement: server.enablement,
-					isPluginProvided: plugin !== undefined,
-					pluginId: plugin?.id,
-					isClientBundled: clientPluginUri !== undefined && target.isBundledMcpServer(clientPluginUri.toString(), server.name),
-					owningPluginClientId: plugin?.clientId,
-					disabledReason: getCustomizationDisabledReason(server, plugin),
-					...(waitingForSessionStart ? { waitingForSessionStart: true } : {}),
-					status: server.state.kind,
-					authenticating: this._isAutoAuthenticatingMcpServer(sessionResource, target, server),
-					state: server.state,
-					sourceUri: source.scheme === 'mcp-top-level' || !hasReadableCustomizationContent(source) ? undefined : target.resourceUris.fromAgentHost(source),
-					sourceRange: source.scheme === 'mcp-top-level' || !hasReadableCustomizationContent(source) ? undefined : server.range,
-					logOutputChannelId: channelIdForMcpServer(sessionResource.toString(), server.id),
-					setEnabled: enabled => setSessionMcpServerEnabled(target.connection, target.backendSession, server, enabled),
-					start: () => target.startMcpServer(server.id),
-					stop: () => target.stopMcpServer(server.id),
-					...(server.state.kind === McpServerStatus.Starting && server.state.blocking ? { background: () => target.backgroundMcpServer(server.id) } : {}),
-					...(channel && handleMcpRequest ? { listTools: () => listMcpServerTools(handleMcpRequest, channel) } : {}),
-				};
-			});
+		return getPresentableMcpServerCustomizations(target.customizations).map(({ server, plugin, isTopLevel }): IAgentHostMcpServer => {
+			const source = URI.parse(server.uri);
+			const clientPluginUri = plugin?.clientId !== undefined ? getAgentHostCustomizationUri(URI.parse(plugin.uri), target, plugin) : undefined;
+			const channel = server.channel;
+			const handleMcpRequest = target.handleMcpRequest;
+			const runtimePlugin = plugin && readRuntimePluginEnablement(plugin);
+			const waitingForSessionStart =
+				runtimePlugin !== undefined &&
+				runtimePlugin.globalEnabled !== false &&
+				runtimePlugin.effectiveEnabled === undefined &&
+				plugin?.load?.kind === CustomizationLoadStatus.Loading &&
+				isCustomizationEnabled(server);
+			return {
+				id: scopedMcpServerId(sessionResource, server.id),
+				name: server.name,
+				skillBundle:
+					server.children?.length && isCustomizationEnabled(server) && (!plugin || isCustomizationEnabled(plugin))
+						? { id: server.id, count: server.children.length }
+						: undefined,
+				displayName: readMcpServerDisplayName(server),
+				connectorName: readMcpServerConnectorName(server),
+				source: readMcpServerSource(server),
+				sourcePluginName: readMcpServerSourcePlugin(server),
+				hostConfiguration: isTopLevel ? getHostMcpServerConfiguration(target.rootConfig, server.name) : undefined,
+				controllingSettingId: readMcpServerControllingSetting(server),
+				enabled: isCustomizationEnabled(server) && (!plugin || isCustomizationEnabled(plugin)),
+				enablement: server.enablement,
+				isPluginProvided: plugin !== undefined,
+				pluginId: plugin?.id,
+				isClientBundled: clientPluginUri !== undefined && target.isBundledMcpServer(clientPluginUri.toString(), server.name),
+				owningPluginClientId: plugin?.clientId,
+				disabledReason: getCustomizationDisabledReason(server, plugin),
+				...(waitingForSessionStart ? { waitingForSessionStart: true } : {}),
+				status: server.state.kind,
+				authenticating: this._isAutoAuthenticatingMcpServer(sessionResource, target, server),
+				state: server.state,
+				sourceUri:
+					source.scheme === 'mcp-top-level' || !hasReadableCustomizationContent(source) ? undefined : target.resourceUris.fromAgentHost(source),
+				sourceRange: source.scheme === 'mcp-top-level' || !hasReadableCustomizationContent(source) ? undefined : server.range,
+				logOutputChannelId: channelIdForMcpServer(sessionResource.toString(), server.id),
+				setEnabled: enabled => setSessionMcpServerEnabled(target.connection, target.backendSession, server, enabled),
+				start: () => target.startMcpServer(server.id),
+				stop: () => target.stopMcpServer(server.id),
+				...(server.state.kind === McpServerStatus.Starting && server.state.blocking ? { background: () => target.backgroundMcpServer(server.id) } : {}),
+				...(channel && handleMcpRequest ? { listTools: () => listMcpServerTools(handleMcpRequest, channel) } : {})
+			};
+		});
 	}
 
 	private _isAutoAuthenticatingMcpServer(sessionResource: URI, target: IAgentHostCustomizationTarget, server: McpServerCustomization): boolean {
@@ -413,17 +465,27 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			entry = { sessionResource, serverId: server.id, challenge, tokenForwarded: undefined, restarted: false, rejected: false };
 			this._mcpAutoAuthentication.set(key, entry);
 			const currentEntry = entry;
-			this._instantiationService.invokeFunction(autoAuthenticateMcpServer, {
-				authenticate: request => target.authenticate(request) as ReturnType<IAgentConnection['authenticate']>,
-			}, { scheme: sessionResource.scheme, authority: sessionResource.authority }, server.name, state, { kind: AuthenticateTargetKind.McpServer, session: target.backendSession.toString(), customizationId: server.id }).catch(err => {
-				this._logService.warn(`[AgentHost] Failed to silently authenticate MCP server '${server.name}'`, err);
-				return false;
-			}).then(result => {
-				if (!this._store.isDisposed && this._mcpAutoAuthentication.get(key) === currentEntry) {
-					currentEntry.tokenForwarded = result;
-					this._fireCustomizationsChanged();
-				}
-			});
+			this._instantiationService
+				.invokeFunction(
+					autoAuthenticateMcpServer,
+					{
+						authenticate: request => target.authenticate(request) as ReturnType<IAgentConnection['authenticate']>
+					},
+					{ scheme: sessionResource.scheme, authority: sessionResource.authority },
+					server.name,
+					state,
+					{ kind: AuthenticateTargetKind.McpServer, session: target.backendSession.toString(), customizationId: server.id }
+				)
+				.catch(err => {
+					this._logService.warn(`[AgentHost] Failed to silently authenticate MCP server '${server.name}'`, err);
+					return false;
+				})
+				.then(result => {
+					if (!this._store.isDisposed && this._mcpAutoAuthentication.get(key) === currentEntry) {
+						currentEntry.tokenForwarded = result;
+						this._fireCustomizationsChanged();
+					}
+				});
 		}
 		return !entry.rejected && entry.tokenForwarded !== false;
 	}
@@ -469,7 +531,7 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			[...(state.resource.scopes_supported ?? [])].sort(),
 			[...(state.requiredScopes ?? [])].sort(),
 			state.oauthClient?.clientId,
-			state.oauthClient?.clientSecret,
+			state.oauthClient?.clientSecret
 		]);
 	}
 
@@ -497,18 +559,40 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 	/** Retains local Copilot MCP failures even if the server recovers before Output is opened. */
 	protected _trackMcpDiagnostics(sessionResource: URI, target: Pick<IAgentHostCustomizationTarget, 'connection' | 'customizations'>, revealed = false): void {
 		const servers = flattenMcpServerCustomizations(target.customizations);
-		if (!revealed && !this._mcpDiagnosticSessions.has(sessionResource) && !servers.some(({ server }) => readMcpServerLogsChannelTemplate(server._meta) || (isLocalCopilotAgentHostSession(sessionResource) && server.state.kind === McpServerStatus.Error))) {
+		if (
+			!revealed &&
+			!this._mcpDiagnosticSessions.has(sessionResource) &&
+			!servers.some(
+				({ server }) =>
+					readMcpServerLogsChannelTemplate(server._meta) ||
+					(isLocalCopilotAgentHostSession(sessionResource) && server.state.kind === McpServerStatus.Error)
+			)
+		) {
 			return;
 		}
 		this._mcpDiagnosticSessions.add(sessionResource);
 		// Containers republish without children while loading; only retire entries once the snapshot settles.
-		const settled = target.customizations.every(customization => customization.type === CustomizationType.McpServer
-			|| customization.children !== undefined && customization.load?.kind !== CustomizationLoadStatus.Loading);
+		const settled = target.customizations.every(
+			customization =>
+				customization.type === CustomizationType.McpServer ||
+				(customization.children !== undefined && customization.load?.kind !== CustomizationLoadStatus.Loading)
+		);
 		if (settled) {
-			this._mcpLogRegistry.retainForSession(sessionResource, servers.map(({ server }) => server.id));
+			this._mcpLogRegistry.retainForSession(
+				sessionResource,
+				servers.map(({ server }) => server.id)
+			);
 		}
 		for (const { server, plugin } of servers) {
-			this._mcpLogRegistry.record({ sessionResource, rawId: server.id, name: server.name, enabled: isCustomizationEnabled(server) && (!plugin || isCustomizationEnabled(plugin)), state: server.state, connection: target.connection, logsTemplate: readMcpServerLogsChannelTemplate(server._meta) });
+			this._mcpLogRegistry.record({
+				sessionResource,
+				rawId: server.id,
+				name: server.name,
+				enabled: isCustomizationEnabled(server) && (!plugin || isCustomizationEnabled(plugin)),
+				state: server.state,
+				connection: target.connection,
+				logsTemplate: readMcpServerLogsChannelTemplate(server._meta)
+			});
 		}
 	}
 
@@ -557,12 +641,11 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 		if (!target || !target.rootConfig) {
 			return;
 		}
-		const servers: AgentHostMcpServers = existingServers && typeof existingServers === 'object' && !Array.isArray(existingServers)
-			? existingServers as AgentHostMcpServers
-			: {};
+		const servers: AgentHostMcpServers =
+			existingServers && typeof existingServers === 'object' && !Array.isArray(existingServers) ? (existingServers as AgentHostMcpServers) : {};
 		target.setRootConfigValue(AgentHostMcpServersConfigKey, {
 			...servers,
-			[name]: config,
+			[name]: config
 		});
 	}
 
@@ -570,23 +653,25 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 		const target = this._resolveTarget(sessionResource);
 		if (!target) {
 			this._logService.warn(`[AgentHost] Cannot authenticate MCP server '${serverId}': the session ${sessionResource.toString()} is not available`);
-			status(localize('agentHost.mcpAuthenticationUnavailable', "The MCP server is no longer available for authentication."));
+			status(localize('agentHost.mcpAuthenticationUnavailable', 'The MCP server is no longer available for authentication.'));
 			return false;
 		}
 		const server = this._findMcpServer(target.customizations, serverId);
 		if (!server || server.state.kind !== McpServerStatus.AuthRequired) {
 			if (server) {
-				this._logService.info(`[AgentHost] Not authenticating MCP server '${server.name}': it no longer requires authentication (${server.state.kind})`);
+				this._logService.info(
+					`[AgentHost] Not authenticating MCP server '${server.name}': it no longer requires authentication (${server.state.kind})`
+				);
 			} else {
 				this._logService.warn(`[AgentHost] Cannot authenticate MCP server '${serverId}': the session no longer has this server`);
 			}
-			status(localize('agentHost.mcpAuthenticationNotPending', "The MCP server is no longer awaiting authentication."));
+			status(localize('agentHost.mcpAuthenticationNotPending', 'The MCP server is no longer awaiting authentication.'));
 			return false;
 		}
 		const displayName = readMcpServerDisplayName(server);
 		const label = getMcpServerDisplayLabel({ name: server.name, displayName });
 		const challenge = this._mcpAuthenticationChallenge(server.state);
-		status(localize('agentHost.mcpAuthenticating', "Authenticating {0}...", label));
+		status(localize('agentHost.mcpAuthenticating', 'Authenticating {0}...', label));
 		if (isCopilotConnectorMcpServer(server)) {
 			return this._authorizeCopilotConnectorMcpServer(sessionResource, target, server, label, challenge);
 		}
@@ -602,11 +687,13 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 				oauthClient: server.state.oauthClient,
 				scopes: server.state.requiredScopes ?? [],
 				agentHost: { scheme: sessionResource.scheme, authority: sessionResource.authority },
-				authenticate: request => target.authenticate(request),
+				authenticate: request => target.authenticate(request)
 			});
 			if (!forwarded) {
-				this._logService.info(`[AgentHost] No MCP token was forwarded for '${server.name}'; authentication was cancelled or no session could be resolved for ${server.state.resource.resource}`);
-				status(localize('agentHost.mcpAuthenticationIncomplete', "Authentication for {0} did not complete.", label));
+				this._logService.info(
+					`[AgentHost] No MCP token was forwarded for '${server.name}'; authentication was cancelled or no session could be resolved for ${server.state.resource.resource}`
+				);
+				status(localize('agentHost.mcpAuthenticationIncomplete', 'Authentication for {0} did not complete.', label));
 				return false;
 			}
 			// The token was handed over; the server has accepted it only once it leaves the auth-required state.
@@ -615,10 +702,10 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			return this._reportMcpAuthenticationOutcome(server, await verification.outcome);
 		} catch (err) {
 			if (isCancellationError(err)) {
-				status(localize('agentHost.mcpAuthenticationCancelled', "Authentication for {0} was cancelled.", label));
+				status(localize('agentHost.mcpAuthenticationCancelled', 'Authentication for {0} was cancelled.', label));
 			} else {
 				this._logService.error(`[AgentHost] Failed to authenticate MCP server '${server.name}'`, err);
-				this._notificationService.error(localize('agentHost.mcpAuthenticationFailed', "Unable to sign in to {0}: {1}", label, getErrorMessage(err)));
+				this._notificationService.error(localize('agentHost.mcpAuthenticationFailed', 'Unable to sign in to {0}: {1}', label, getErrorMessage(err)));
 			}
 			return false;
 		}
@@ -628,7 +715,13 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 	 * Authorizes Copilot Connectors for the session account, rebinds the session credential that Connector-owned
 	 * servers use, and restarts the Connector. Never creates a narrow session or forwards an MCP token.
 	 */
-	private async _authorizeCopilotConnectorMcpServer(sessionResource: URI, target: IAgentHostCustomizationTarget, server: McpServerCustomization, label: string, challenge: string): Promise<boolean> {
+	private async _authorizeCopilotConnectorMcpServer(
+		sessionResource: URI,
+		target: IAgentHostCustomizationTarget,
+		server: McpServerCustomization,
+		label: string,
+		challenge: string
+	): Promise<boolean> {
 		const connectorName = readMcpServerConnectorName(server);
 		let sessionSignIns = this._connectorSignIns.get(sessionResource);
 		if (!sessionSignIns) {
@@ -637,7 +730,9 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 		}
 		const signIn = sessionSignIns.add(new DisposableStore());
 		try {
-			if (!await this._copilotConnectorAuthorization.authorize(label, connectorName, request => target.authenticate(request), cancelOnDispose(signIn))) {
+			if (
+				!(await this._copilotConnectorAuthorization.authorize(label, connectorName, request => target.authenticate(request), cancelOnDispose(signIn)))
+			) {
 				return false;
 			}
 		} finally {
@@ -661,23 +756,23 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 		switch (outcome) {
 			case McpAuthenticationOutcome.Authenticated:
 				this._logService.info(`[AgentHost] MCP server '${serverName}' accepted its authentication`);
-				status(localize('agentHost.mcpAuthenticationSucceeded', "Authenticated {0}.", label));
+				status(localize('agentHost.mcpAuthenticationSucceeded', 'Authenticated {0}.', label));
 				return true;
 			case McpAuthenticationOutcome.Rejected:
 				this._logService.warn(`[AgentHost] MCP server '${serverName}' asked for the same authentication again`);
 				if (isCopilotConnectorMcpServer(server)) {
 					this._copilotConnectorAuthorization.notifyStillUnauthorized(label);
 				} else {
-					status(localize('agentHost.mcpAuthenticationRejected', "{0} still requires authentication. Try authenticating again.", label));
+					status(localize('agentHost.mcpAuthenticationRejected', '{0} still requires authentication. Try authenticating again.', label));
 				}
 				return false;
 			case McpAuthenticationOutcome.TimedOut:
 				this._logService.info(`[AgentHost] MCP server '${serverName}' is still connecting; not reporting authentication success`);
-				status(localize('agentHost.mcpAuthenticationConnecting', "{0} is still connecting. Authentication has not been confirmed.", label));
+				status(localize('agentHost.mcpAuthenticationConnecting', '{0} is still connecting. Authentication has not been confirmed.', label));
 				return false;
 			default:
 				this._logService.info(`[AgentHost] MCP server '${serverName}' did not become available after authentication`);
-				status(localize('agentHost.mcpAuthenticationIncomplete', "Authentication for {0} did not complete.", label));
+				status(localize('agentHost.mcpAuthenticationIncomplete', 'Authentication for {0} did not complete.', label));
 				return false;
 		}
 	}
@@ -694,7 +789,7 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 		let done = false;
 		let settled = false;
 		let restarted = false;
-		let evaluate: () => void = () => { };
+		let evaluate: () => void = () => {};
 		const outcome = new Promise<McpAuthenticationOutcome>(resolve => {
 			const finish = (value: McpAuthenticationOutcome) => {
 				if (!done) {
@@ -733,11 +828,17 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 				settled = true;
 				evaluate();
 			},
-			outcome,
+			outcome
 		};
 	}
 
-	setCustomizationEnablement(sessionResource: URI, customizationId: string, currentEnablement: readonly CustomizationEnablement[] | undefined, kind: CustomizationEnablementKind, enabled: boolean | null): void {
+	setCustomizationEnablement(
+		sessionResource: URI,
+		customizationId: string,
+		currentEnablement: readonly CustomizationEnablement[] | undefined,
+		kind: CustomizationEnablementKind,
+		enabled: boolean | null
+	): void {
 		const target = this._resolveTarget(sessionResource);
 		if (!target) {
 			this._logService.warn(`[AgentHostCustomizationService] Cannot change enablement for '${customizationId}' because its session is unavailable.`);
@@ -749,18 +850,16 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			return;
 		}
 		if (readRuntimePluginEnablement(customization)) {
-			throw new Error(localize('runtimePluginEnablementRequired', "Change this plugin through its owning runtime."));
+			throw new Error(localize('runtimePluginEnablementRequired', 'Change this plugin through its owning runtime.'));
 		}
 		if (enabled === null) {
 			if (kind === CustomizationEnablementKind.Global) {
-				throw new Error(localize('globalEnablementInheritanceUnsupported', "Global enablement must be enabled or disabled."));
+				throw new Error(localize('globalEnablementInheritanceUnsupported', 'Global enablement must be enabled or disabled.'));
 			}
 			target.setCustomizationEnablement(customization.id, withCustomizationEnablement(currentEnablement, kind, undefined));
 			return;
 		}
-		const entry = kind === CustomizationEnablementKind.Workspace
-			? this._workspaceEnablementEntry(target, enabled)
-			: { kind, enabled };
+		const entry = kind === CustomizationEnablementKind.Workspace ? this._workspaceEnablementEntry(target, enabled) : { kind, enabled };
 		if (!entry) {
 			this._logService.warn(`[AgentHostCustomizationService] Cannot set workspace enablement for '${customizationId}' without a working directory.`);
 			return;
@@ -773,70 +872,92 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 	}
 
 	async resolveRuntimePluginEnablement(sessionResource: URI, customizations: readonly Customization[]): Promise<readonly Customization[]> {
-		const providers = new Set(customizations.map(customization => readRuntimePluginEnablement(customization)?.provider).filter(provider => provider !== undefined));
+		const providers = new Set(
+			customizations.map(customization => readRuntimePluginEnablement(customization)?.provider).filter(provider => provider !== undefined)
+		);
 		if (providers.size === 0) {
 			return customizations;
 		}
 		const target = this._resolveTarget(sessionResource);
 		const chat = this.getBackendChatResource(sessionResource);
 		const failedProviders = new Set<string>();
-		const inventories = new Map(await Promise.all([...providers].map(async provider => {
-			try {
-				return [provider, await target?.listPluginInstallations?.(provider, target.backendSession, chat)] as const;
-			} catch (error) {
-				this._logService.warn(`[AgentHostCustomizationService] Failed to read runtime plugin inventory for '${provider}'`, error);
-				failedProviders.add(provider);
-				return [provider, undefined] as const;
-			}
-		})));
+		const inventories = new Map(
+			await Promise.all(
+				[...providers].map(async provider => {
+					try {
+						return [provider, await target?.listPluginInstallations?.(provider, target.backendSession, chat)] as const;
+					} catch (error) {
+						this._logService.warn(`[AgentHostCustomizationService] Failed to read runtime plugin inventory for '${provider}'`, error);
+						failedProviders.add(provider);
+						return [provider, undefined] as const;
+					}
+				})
+			)
+		);
 		return customizations.map(customization => {
 			const runtime = readRuntimePluginEnablement(customization);
 			if (customization.type !== CustomizationType.Plugin || !runtime) {
 				return customization;
 			}
-			if (target && !target.listPluginInstallations && chat && target.defaultChatResource
-				&& isEqual(chat, target.defaultChatResource) && runtime.effectiveEnabled !== undefined) {
+			if (
+				target &&
+				!target.listPluginInstallations &&
+				chat &&
+				target.defaultChatResource &&
+				isEqual(chat, target.defaultChatResource) &&
+				runtime.effectiveEnabled !== undefined
+			) {
 				return customization;
 			}
-			const matches = inventories.get(runtime.provider)?.filter(installation =>
-				(installation.directSourceId ?? `${installation.name}@${installation.marketplace}`) === runtime.plugin);
+			const matches = inventories
+				.get(runtime.provider)
+				?.filter(installation => (installation.directSourceId ?? `${installation.name}@${installation.marketplace}`) === runtime.plugin);
 			const installation = matches?.length === 1 ? matches[0] : undefined;
 			const effectiveEnabled = chat ? installation?.effectiveEnabled : undefined;
 			const load = failedProviders.has(runtime.provider)
-				? { kind: CustomizationLoadStatus.Error, message: localize('runtimePluginInventoryFailed', "Plugin activation could not be determined because runtime plugin inventory is unavailable.") } as const
+				? ({
+						kind: CustomizationLoadStatus.Error,
+						message: localize(
+							'runtimePluginInventoryFailed',
+							'Plugin activation could not be determined because runtime plugin inventory is unavailable.'
+						)
+					} as const)
 				: matches?.length === 0
-					? { kind: CustomizationLoadStatus.Error, message: localize('runtimePluginMissing', "This plugin is no longer installed.") } as const
-					: customization.load?.kind === CustomizationLoadStatus.Error ? customization.load
-						: { kind: effectiveEnabled === undefined ? CustomizationLoadStatus.Loading : CustomizationLoadStatus.Loaded } as const;
+					? ({ kind: CustomizationLoadStatus.Error, message: localize('runtimePluginMissing', 'This plugin is no longer installed.') } as const)
+					: customization.load?.kind === CustomizationLoadStatus.Error
+						? customization.load
+						: ({ kind: effectiveEnabled === undefined ? CustomizationLoadStatus.Loading : CustomizationLoadStatus.Loaded } as const);
 			const meta = withRuntimePluginEnablement(customization._meta, {
 				...runtime,
 				globalEnabled: installation?.enabled ?? runtime.globalEnabled,
 				managedDesiredEnabled: installation ? installation.managedDesiredEnabled : runtime.managedDesiredEnabled,
 				effectiveEnabled,
-				repositoryEnabled: installation?.repositoryEnabled,
+				repositoryEnabled: installation?.repositoryEnabled
 			});
 			return {
 				...customization,
 				load,
 				enablement: [{ kind: CustomizationEnablementKind.Global, enabled: effectiveEnabled ?? false }],
 				// The inventory is newer than the published customization, so it decides Team provenance when it lists the plugin.
-				_meta: installation ? withCustomizationTeamProvided(meta, installation.team) : meta,
+				_meta: installation ? withCustomizationTeamProvided(meta, installation.team) : meta
 			};
 		});
 	}
 
 	async setRuntimePluginEnablement(sessionResource: URI, customizationId: string, scope: 'global' | 'repository', enabled: boolean | null): Promise<void> {
 		if (scope === 'global' && enabled === null) {
-			throw new Error(localize('runtimePluginGlobalInheritanceUnsupported', "Global plugin enablement must be enabled or disabled."));
+			throw new Error(localize('runtimePluginGlobalInheritanceUnsupported', 'Global plugin enablement must be enabled or disabled.'));
 		}
 		const target = this._resolveTarget(sessionResource);
-		const customization = target?.customizations.find(customization => customization.type === CustomizationType.Plugin && customization.id === customizationId);
+		const customization = target?.customizations.find(
+			customization => customization.type === CustomizationType.Plugin && customization.id === customizationId
+		);
 		const runtime = customization && readRuntimePluginEnablement(customization);
 		if (!target?.setPluginEnabled || !customization || !runtime) {
-			throw new Error(localize('runtimePluginEnablementUnavailable', "Plugin enablement is unavailable on this host."));
+			throw new Error(localize('runtimePluginEnablementUnavailable', 'Plugin enablement is unavailable on this host.'));
 		}
 		if (runtime.managedDesiredEnabled !== undefined) {
-			throw new Error(localize('runtimePluginEnablementManaged', "This plugin is managed by your organization."));
+			throw new Error(localize('runtimePluginEnablementManaged', 'This plugin is managed by your organization.'));
 		}
 		const [resolved] = await this.resolveRuntimePluginEnablement(sessionResource, [customization]);
 		const currentRuntime = readRuntimePluginEnablement(resolved);
@@ -844,11 +965,13 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 			throw new Error(localize('runtimePluginEnablementPending', "Plugin enablement is unavailable until this chat's session is ready."));
 		}
 		if (currentRuntime.managedDesiredEnabled !== undefined) {
-			throw new Error(localize('runtimePluginEnablementManaged', "This plugin is managed by your organization."));
+			throw new Error(localize('runtimePluginEnablementManaged', 'This plugin is managed by your organization.'));
 		}
 		const chat = this.getBackendChatResource?.(sessionResource);
-		if (scope === 'repository' && (!currentRuntime.repositorySupported || !chat || enabled === null && currentRuntime.repositoryEnabled === undefined)) {
-			throw new Error(localize('runtimePluginRepositoryUnavailable', "Repository plugin enablement requires a supported plugin and an initialized chat."));
+		if (scope === 'repository' && (!currentRuntime.repositorySupported || !chat || (enabled === null && currentRuntime.repositoryEnabled === undefined))) {
+			throw new Error(
+				localize('runtimePluginRepositoryUnavailable', 'Repository plugin enablement requires a supported plugin and an initialized chat.')
+			);
 		}
 		await target.setPluginEnabled(runtime.provider, runtime.plugin, enabled, scope, target.backendSession, chat);
 	}
@@ -880,12 +1003,17 @@ export abstract class AbstractAgentHostCustomizationService extends Disposable i
 		return undefined;
 	}
 
-	private _findCustomization(customizations: readonly Customization[], customizationId: string): { readonly id: string; readonly _meta?: Record<string, unknown> } | undefined {
+	private _findCustomization(
+		customizations: readonly Customization[],
+		customizationId: string
+	): { readonly id: string; readonly _meta?: Record<string, unknown> } | undefined {
 		for (const customization of customizations) {
 			if (customization.id === customizationId || this._isScopedMcpServerIdForRawId(customizationId, customization.id)) {
 				return customization;
 			}
-			const child = (customization.type !== CustomizationType.McpServer ? customization.children : undefined)?.find(child => child.id === customizationId || this._isScopedMcpServerIdForRawId(customizationId, child.id));
+			const child = (customization.type !== CustomizationType.McpServer ? customization.children : undefined)?.find(
+				child => child.id === customizationId || this._isScopedMcpServerIdForRawId(customizationId, child.id)
+			);
 			if (child) {
 				return child;
 			}
@@ -910,25 +1038,32 @@ function isCopilotConnectorMcpServer(server: McpServerCustomization): boolean {
 
 /** Runs Copilot Connector authorization for a Connector-owned MCP server on behalf of its Sign In. */
 class AgentHostCopilotConnectorAuthorization {
-
 	constructor(
 		@ICopilotConnectorsService private readonly _copilotConnectorsService: ICopilotConnectorsService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ILogService private readonly _logService: ILogService,
-	) { }
+		@ILogService private readonly _logService: ILogService
+	) {}
 
 	/**
 	 * Authorizes Connectors for the same account and forwards the resulting Copilot credential to the host, so it
 	 * is the credential Connector requests use before the Connector restarts. A Connector whose own connection the
 	 * catalog reports as broken or missing is connected again first, because no credential can repair that.
 	 */
-	async authorize(label: string, connectorName: string | undefined, authenticate: Parameters<typeof authenticateCopilotConnectorCredential>[2], token: CancellationToken): Promise<boolean> {
+	async authorize(
+		label: string,
+		connectorName: string | undefined,
+		authenticate: Parameters<typeof authenticateCopilotConnectorCredential>[2],
+		token: CancellationToken
+	): Promise<boolean> {
 		let authorized: AuthenticationSession;
 		try {
 			// Each step can wait on work that does not observe the token, such as session reconciliation.
 			authorized = await raceCancellationError(this._copilotConnectorsService.authorize(CancellationToken.None), token);
-			const connector = connectorName === undefined ? undefined : (await raceCancellationError(this._copilotConnectorsService.refresh(token), token)).find(connector => connector.name === connectorName);
+			const connector =
+				connectorName === undefined
+					? undefined
+					: (await raceCancellationError(this._copilotConnectorsService.refresh(token), token)).find(connector => connector.name === connectorName);
 			if (connector && isConnectorConnectAction(getConnectorRowPresentation(connector).action)) {
 				await raceCancellationError(this._copilotConnectorsService.connect(connector.name, token), token);
 			}
@@ -937,15 +1072,21 @@ class AgentHostCopilotConnectorAuthorization {
 			}
 		} catch (error) {
 			if (isCancellationError(error)) {
-				status(localize('agentHost.mcpAuthenticationCancelled', "Authentication for {0} was cancelled.", label));
+				status(localize('agentHost.mcpAuthenticationCancelled', 'Authentication for {0} was cancelled.', label));
 				this._logService.info(`[AgentHost] Copilot Connector authorization for ${label} was cancelled`);
 			} else {
 				this._logService.warn(`[AgentHost] Copilot Connector authorization for ${label} failed`, error);
 				this._notificationService.notify({
 					severity: Severity.Error,
-					message: error instanceof CopilotConnectorsError
-						? error.message
-						: localize('agentHost.mcpConnectorAuthorizationFailed', "Could not authorize Copilot connectors for {0}: {1}", label, getErrorMessage(error)),
+					message:
+						error instanceof CopilotConnectorsError
+							? error.message
+							: localize(
+									'agentHost.mcpConnectorAuthorizationFailed',
+									'Could not authorize Copilot connectors for {0}: {1}',
+									label,
+									getErrorMessage(error)
+								)
 				});
 			}
 			return false;
@@ -962,16 +1103,23 @@ class AgentHostCopilotConnectorAuthorization {
 	notifyStillUnauthorized(label: string): void {
 		this._notificationService.notify({
 			severity: Severity.Warning,
-			message: localize('agentHost.mcpConnectorStillUnauthorized', "{0} still cannot access Copilot connectors. Authorize Copilot connectors with the same GitHub account that you use for GitHub Copilot, then sign in again.", label),
+			message: localize(
+				'agentHost.mcpConnectorStillUnauthorized',
+				'{0} still cannot access Copilot connectors. Authorize Copilot connectors with the same GitHub account that you use for GitHub Copilot, then sign in again.',
+				label
+			)
 		});
 	}
 }
 
-async function listMcpServerTools(handleMcpRequest: NonNullable<IAgentHostCustomizationTarget['handleMcpRequest']>, channel: string): Promise<readonly MCP.Tool[]> {
+async function listMcpServerTools(
+	handleMcpRequest: NonNullable<IAgentHostCustomizationTarget['handleMcpRequest']>,
+	channel: string
+): Promise<readonly MCP.Tool[]> {
 	const tools: MCP.Tool[] = [];
 	let cursor: string | undefined;
 	do {
-		const result = await handleMcpRequest(channel, 'tools/list', cursor ? { cursor } : {}) as MCP.ListToolsResult;
+		const result = (await handleMcpRequest(channel, 'tools/list', cursor ? { cursor } : {})) as MCP.ListToolsResult;
 		tools.push(...result.tools);
 		cursor = result.nextCursor;
 	} while (cursor);
@@ -993,13 +1141,17 @@ export interface IMcpServerCustomizationEntry {
 
 /** Every MCP server customization in a session, including duplicates of the same server. */
 export function flattenMcpServerCustomizations(customizations: readonly Customization[]): readonly IMcpServerCustomizationEntry[] {
-	return customizations.flatMap((customization): IMcpServerCustomizationEntry[] => customization.type === CustomizationType.McpServer
-		? [{ server: customization, isTopLevel: true }]
-		: customization.children?.filter(child => child.type === CustomizationType.McpServer).map(server => ({
-			server,
-			plugin: customization.type === CustomizationType.Plugin ? customization : undefined,
-			isTopLevel: false,
-		})) ?? []);
+	return customizations.flatMap((customization): IMcpServerCustomizationEntry[] =>
+		customization.type === CustomizationType.McpServer
+			? [{ server: customization, isTopLevel: true }]
+			: (customization.children
+					?.filter(child => child.type === CustomizationType.McpServer)
+					.map(server => ({
+						server,
+						plugin: customization.type === CustomizationType.Plugin ? customization : undefined,
+						isTopLevel: false
+					})) ?? [])
+	);
 }
 
 /**
@@ -1040,7 +1192,7 @@ function getHostMcpServerConfiguration(rootConfig: RootConfigState | undefined, 
 		return undefined;
 	}
 	const configuration: unknown = (servers as Record<string, unknown>)[serverName];
-	return configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration as IMcpServerConfiguration : undefined;
+	return configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? (configuration as IMcpServerConfiguration) : undefined;
 }
 
 registerSingleton(IAgentHostCustomizationService, NullAgentHostCustomizationService, InstantiationType.Delayed);
@@ -1066,7 +1218,6 @@ interface IMcpServerLogEntry {
  * {@link disposeForSession} tears down every channel belonging to a session.
  */
 class AgentHostMcpServerLogRegistry extends Disposable {
-
 	private readonly _entries = new Map<string, IMcpServerLogEntry>();
 	private readonly _bySession = new Map<string, Set<string>>();
 	/** Log channel subscriptions shared by entries for the same server, per connection and channel. */
@@ -1074,32 +1225,46 @@ class AgentHostMcpServerLogRegistry extends Disposable {
 
 	constructor(
 		@ILoggerService private readonly _loggerService: ILoggerService,
-		@IOutputService private readonly _outputService: IOutputService,
+		@IOutputService private readonly _outputService: IOutputService
 	) {
 		super();
-		this._register(toDisposable(() => {
-			for (const key of [...this._bySession.keys()]) {
-				this._disposeSessionKey(key);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const key of [...this._bySession.keys()]) {
+					this._disposeSessionKey(key);
+				}
+			})
+		);
 	}
 
-	record(server: { readonly sessionResource: URI; readonly rawId: string; readonly name: string; readonly enabled: boolean; readonly state: McpServerState; readonly connection?: IAgentConnection; readonly logsTemplate?: string }): string {
+	record(server: {
+		readonly sessionResource: URI;
+		readonly rawId: string;
+		readonly name: string;
+		readonly enabled: boolean;
+		readonly state: McpServerState;
+		readonly connection?: IAgentConnection;
+		readonly logsTemplate?: string;
+	}): string {
 		const sessionKey = server.sessionResource.toString();
 		const channelId = channelIdForMcpServer(sessionKey, server.rawId);
 		let entry = this._entries.get(channelId);
 		if (!entry) {
 			const store = new DisposableStore();
-			const logger = store.add(this._loggerService.createLogger(channelId, {
-				hidden: true,
-				name: localize('agentHost.mcpServer.outputChannel', "MCP: {0}", server.name),
-			}));
+			const logger = store.add(
+				this._loggerService.createLogger(channelId, {
+					hidden: true,
+					name: localize('agentHost.mcpServer.outputChannel', 'MCP: {0}', server.name)
+				})
+			);
 			// Disposed loggers must also be deregistered, or createLogger reuses a no-op instance.
 			store.add(toDisposable(() => this._loggerService.deregisterLogger(channelId)));
 			entry = {
-				logger, store, revealed: false,
+				logger,
+				store,
+				revealed: false,
 				connectionStore: store.add(new MutableDisposable<DisposableStore>()),
-				subscription: store.add(new MutableDisposable<DisposableStore>()),
+				subscription: store.add(new MutableDisposable<DisposableStore>())
 			};
 			this._entries.set(channelId, entry);
 			const currentEntry = entry;
@@ -1122,22 +1287,26 @@ class AgentHostMcpServerLogRegistry extends Disposable {
 				const store = new DisposableStore();
 				entry.connectionStore.value = store;
 				const currentEntry = entry;
-				store.add(connection.onDidReceiveOtlpLogs(params => {
-					if (!currentEntry.channel || URI.parse(params.channel).toString() !== currentEntry.channel) {
-						return;
-					}
-					for (const record of iterateOtlpLogRecords(params.payload)) {
-						const level = severityNumberToLogLevel(record.severityNumber);
-						if (canLog(currentEntry.logger.getLevel(), level)) {
-							log(currentEntry.logger, level, formatMcpServerLogRecord(record));
+				store.add(
+					connection.onDidReceiveOtlpLogs(params => {
+						if (!currentEntry.channel || URI.parse(params.channel).toString() !== currentEntry.channel) {
+							return;
 						}
-					}
-				}));
+						for (const record of iterateOtlpLogRecords(params.payload)) {
+							const level = severityNumberToLogLevel(record.severityNumber);
+							if (canLog(currentEntry.logger.getLevel(), level)) {
+								log(currentEntry.logger, level, formatMcpServerLogRecord(record));
+							}
+						}
+					})
+				);
 				if (connection.connectionAvailable) {
-					store.add(autorun(reader => {
-						connection.connectionAvailable?.read(reader);
-						this._updateSubscription(currentEntry);
-					}));
+					store.add(
+						autorun(reader => {
+							connection.connectionAvailable?.read(reader);
+							this._updateSubscription(currentEntry);
+						})
+					);
 				}
 			}
 		}
@@ -1158,9 +1327,15 @@ class AgentHostMcpServerLogRegistry extends Disposable {
 	private _updateSubscription(entry: IMcpServerLogEntry): void {
 		const connection = entry.connection;
 		const level = entry.logger.getLevel();
-		if (!entry.logsTemplate || !connection?.subscribeStateless || !connection.unsubscribe || !connection.onDidReceiveOtlpLogs
-			|| connection.connectionAvailable?.get() === false || level === LogLevel.Off
-			|| (!entry.revealed && level !== LogLevel.Debug && level !== LogLevel.Trace)) {
+		if (
+			!entry.logsTemplate ||
+			!connection?.subscribeStateless ||
+			!connection.unsubscribe ||
+			!connection.onDidReceiveOtlpLogs ||
+			connection.connectionAvailable?.get() === false ||
+			level === LogLevel.Off ||
+			(!entry.revealed && level !== LogLevel.Debug && level !== LogLevel.Trace)
+		) {
 			entry.subscription.clear();
 			return;
 		}
@@ -1178,14 +1353,18 @@ class AgentHostMcpServerLogRegistry extends Disposable {
 		entry.subscription.value = store;
 		entry.channel = channel.toString();
 		const subscription = this._acquireChannel(connection, channel);
-		store.add(toDisposable(() => {
-			entry.channel = undefined;
-			subscription.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				entry.channel = undefined;
+				subscription.dispose();
+			})
+		);
 		subscription.subscribed.catch(error => {
 			if (entry.subscription.value === store) {
 				entry.subscription.clear();
-				entry.logger.warn(localize('agentHost.mcpServer.logsSubscriptionFailed', "Failed to subscribe to server diagnostics: {0}", getErrorMessage(error)));
+				entry.logger.warn(
+					localize('agentHost.mcpServer.logsSubscriptionFailed', 'Failed to subscribe to server diagnostics: {0}', getErrorMessage(error))
+				);
 			}
 		});
 	}
@@ -1224,7 +1403,7 @@ class AgentHostMcpServerLogRegistry extends Disposable {
 				} catch {
 					// Unsubscribing after disconnection is best-effort.
 				}
-			},
+			}
 		};
 	}
 
@@ -1309,9 +1488,17 @@ function describeMcpServerState(name: string, enabled: boolean, state: McpServer
 		case McpServerStatus.Starting:
 			return { signature: 'starting', message: localize('agentHost.mcpServer.starting', "Server '{0}' is starting", name), isError: false };
 		case McpServerStatus.AuthRequired:
-			return { signature: `authRequired:${state.resource.resource}`, message: localize('agentHost.mcpServer.authRequired', "Server '{0}' requires authentication ({1})", name, state.resource.resource), isError: false };
+			return {
+				signature: `authRequired:${state.resource.resource}`,
+				message: localize('agentHost.mcpServer.authRequired', "Server '{0}' requires authentication ({1})", name, state.resource.resource),
+				isError: false
+			};
 		case McpServerStatus.Error:
-			return { signature: `error:${state.error.errorType}:${state.error.message}`, message: localize('agentHost.mcpServer.error', "Server '{0}' failed: {1}", name, state.error.message), isError: true };
+			return {
+				signature: `error:${state.error.errorType}:${state.error.message}`,
+				message: localize('agentHost.mcpServer.error', "Server '{0}' failed: {1}", name, state.error.message),
+				isError: true
+			};
 		case McpServerStatus.Stopped:
 		default:
 			return { signature: 'stopped', message: localize('agentHost.mcpServer.stopped', "Server '{0}' is stopped", name), isError: false };

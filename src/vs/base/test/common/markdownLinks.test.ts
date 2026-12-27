@@ -18,12 +18,10 @@ suite('rewriteMarkdownLinks', () => {
 		assert.deepStrictEqual(
 			[
 				rewriteMarkdownLinks('Use `[a](./x.txt)` then a real [a](./x.txt) link.', rewriteToMarker),
-				rewriteMarkdownLinks('```\n[a](./x.txt)\n```\n\n[a](./x.txt)', rewriteToMarker),
+				rewriteMarkdownLinks('```\n[a](./x.txt)\n```\n\n[a](./x.txt)', rewriteToMarker)
 			],
-			[
-				'Use `[a](./x.txt)` then a real REWRITTEN link.',
-				'```\n[a](./x.txt)\n```\n\nREWRITTEN',
-			]);
+			['Use `[a](./x.txt)` then a real REWRITTEN link.', '```\n[a](./x.txt)\n```\n\nREWRITTEN']
+		);
 	});
 
 	test('keeps tokens the rewriter declines', () => {

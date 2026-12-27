@@ -32,24 +32,29 @@ export function createAutomationsTour(): IOnboardingScenario<ISpotlightPayload> 
 			ChatEntitlementContextKeys.Entitlement.signedOut.toNegated(),
 			EditorPartModalVisibleContext.toNegated(),
 			NewSessionOnboardingHandoffContext.toNegated(),
-			SessionsWelcomeVisibleContext.toNegated(),
+			SessionsWelcomeVisibleContext.toNegated()
 		),
 		// The creation action checks nudge eligibility before explicitly running this tour.
 		trigger: { kind: 'observable', signal: constObservable(false) },
 		presentation: {
 			kind: SPOTLIGHT_PRESENTATION_KIND,
 			payload: {
-				steps: [{
-					id: 'createWithAgent',
-					targetId: 'sessions.automations.create',
-					title: localize('sessions.onboarding.automations.title', "Create with agent"),
-					description: localize('sessions.onboarding.automations.description', "Closes Automations and starts a new session draft. Describe what you want automated and the agent sets it up."),
-					nextButtonLabel: localize('sessions.onboarding.automations.gotIt', "Got It"),
-					advanceOnTargetClick: 'advanceOnly',
-					hideNext: false,
-					missingTarget: { kind: 'abort' },
-				}],
-			},
-		},
+				steps: [
+					{
+						id: 'createWithAgent',
+						targetId: 'sessions.automations.create',
+						title: localize('sessions.onboarding.automations.title', 'Create with agent'),
+						description: localize(
+							'sessions.onboarding.automations.description',
+							'Closes Automations and starts a new session draft. Describe what you want automated and the agent sets it up.'
+						),
+						nextButtonLabel: localize('sessions.onboarding.automations.gotIt', 'Got It'),
+						advanceOnTargetClick: 'advanceOnly',
+						hideNext: false,
+						missingTarget: { kind: 'abort' }
+					}
+				]
+			}
+		}
 	};
 }

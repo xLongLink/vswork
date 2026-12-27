@@ -100,7 +100,7 @@ export class FileBackedInstalledPluginsStore extends Disposable {
 		private readonly _fileService: IFileService,
 		private readonly _logService: ILogService,
 		private readonly _storageService: IStorageService,
-		private readonly _pluginEnablementService: IAgentPluginEnablementService,
+		private readonly _pluginEnablementService: IAgentPluginEnablementService
 	) {
 		super();
 		this._fileUri = joinPath(_agentPluginsHome, INSTALLED_JSON_FILENAME);
@@ -186,7 +186,9 @@ export class FileBackedInstalledPluginsStore extends Disposable {
 							pluginUri = relativePluginUri;
 						} else {
 							needsMigration = true;
-							this._logService.warn('[FileBackedInstalledPluginsStore] installed.json contains a relative path outside the plugin home; using pluginUri');
+							this._logService.warn(
+								'[FileBackedInstalledPluginsStore] installed.json contains a relative path outside the plugin home; using pluginUri'
+							);
 						}
 					}
 					const relocated = !isEqual(originalUri, pluginUri);
@@ -201,7 +203,7 @@ export class FileBackedInstalledPluginsStore extends Disposable {
 						pluginUri,
 						...(enablementUri ? { enablementUri } : {}),
 						marketplace: entry.marketplace,
-						name: typeof entry.name === 'string' ? entry.name : undefined,
+						name: typeof entry.name === 'string' ? entry.name : undefined
 					};
 				});
 			return { entries, needsMigration, content };
@@ -212,24 +214,29 @@ export class FileBackedInstalledPluginsStore extends Disposable {
 	}
 
 	private _scheduleWrite(): void {
-		void this._writeDelayer.trigger(() => this._fileOperationQueue.queue(async () => {
-			this._hasPendingChanges = false;
-			await this._writeToFile();
-		}));
+		void this._writeDelayer.trigger(() =>
+			this._fileOperationQueue.queue(async () => {
+				this._hasPendingChanges = false;
+				await this._writeToFile();
+			})
+		);
 	}
 
-	private async _writeToFile(plugins: readonly IStoredInstalledPlugin[] = this.get(), options?: IWriteFileOptions): Promise<'success' | 'conflict' | 'error'> {
+	private async _writeToFile(
+		plugins: readonly IStoredInstalledPlugin[] = this.get(),
+		options?: IWriteFileOptions
+	): Promise<'success' | 'conflict' | 'error'> {
 		const entries: IInstalledJsonEntry[] = plugins.map(e => ({
 			pluginUri: e.pluginUri.toString(),
 			relativePath: this._getRelativePath(this._agentPluginsHome, e.pluginUri),
 			...(e.enablementUri ? { enablementUri: e.enablementUri.toString() } : {}),
 			marketplace: e.marketplace,
-			...(e.name ? { name: e.name } : {}),
+			...(e.name ? { name: e.name } : {})
 		}));
 
 		const data: IInstalledJson = {
 			version: INSTALLED_JSON_VERSION,
-			installed: entries,
+			installed: entries
 		};
 
 		try {
@@ -260,11 +267,13 @@ export class FileBackedInstalledPluginsStore extends Disposable {
 		const watcher = this._fileService.createWatcher(dir, { recursive: false, excludes: [] });
 		this._register(watcher);
 
-		this._register(watcher.onDidChange(e => {
-			if (!this._suppressFileWatch && e.affects(this._fileUri)) {
-				this._reloadScheduler.schedule();
-			}
-		}));
+		this._register(
+			watcher.onDidChange(e => {
+				if (!this._suppressFileWatch && e.affects(this._fileUri)) {
+					this._reloadScheduler.schedule();
+				}
+			})
+		);
 	}
 
 	private async _onFileChanged(): Promise<void> {
@@ -292,19 +301,23 @@ export class FileBackedInstalledPluginsStore extends Disposable {
 				return;
 			}
 
-			const migrated: IStoredInstalledPlugin[] = (revive(parsed) as { pluginUri: UriComponents; plugin?: { name?: string; marketplaceReference?: { rawValue?: string } } }[]).map(entry => {
-				const uri = URI.revive(entry.pluginUri);
-				const rebased = this._rebasePluginUri(uri);
-				if (rebased) {
-					this._pluginEnablementService.copyEnablement(uri, rebased);
-				}
-				return {
-					pluginUri: rebased ?? uri,
-					...(rebased ? { enablementUri: uri } : {}),
-					marketplace: entry.plugin?.marketplaceReference?.rawValue ?? '',
-					name: entry.plugin?.name,
-				};
-			}).filter(e => !!e.marketplace);
+			const migrated: IStoredInstalledPlugin[] = (
+				revive(parsed) as { pluginUri: UriComponents; plugin?: { name?: string; marketplaceReference?: { rawValue?: string } } }[]
+			)
+				.map(entry => {
+					const uri = URI.revive(entry.pluginUri);
+					const rebased = this._rebasePluginUri(uri);
+					if (rebased) {
+						this._pluginEnablementService.copyEnablement(uri, rebased);
+					}
+					return {
+						pluginUri: rebased ?? uri,
+						...(rebased ? { enablementUri: uri } : {}),
+						marketplace: entry.plugin?.marketplaceReference?.rawValue ?? '',
+						name: entry.plugin?.name
+					};
+				})
+				.filter(e => !!e.marketplace);
 
 			this._logService.info(`[FileBackedInstalledPluginsStore] Migrating ${migrated.length} plugin(s) from storage to installed.json`);
 

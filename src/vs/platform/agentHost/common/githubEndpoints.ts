@@ -16,7 +16,7 @@ export function gitHubCopilotResource(endpoints: IGitHubEndpoints): ProtectedRes
 		resource_name: 'GitHub Copilot',
 		authorization_servers: [endpoints.oauthServer],
 		scopes_supported: ['read:user', 'user:email'],
-		required: true,
+		required: true
 	};
 }
 
@@ -27,6 +27,6 @@ export function gitHubRepoResource(endpoints: IGitHubEndpoints): ProtectedResour
 		resource_name: 'GitHub Repository',
 		authorization_servers: [endpoints.oauthServer],
 		scopes_supported: ['repo'],
-		required: false,
+		required: false
 	};
 }

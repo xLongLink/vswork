@@ -13,7 +13,7 @@ export function registerOpenAgentsWindowCommand(): IDisposable {
 	return CommandsRegistry.registerCommand(OPEN_AGENTS_WINDOW_COMMAND_ID, async (accessor, options?: IOpenAgentsWindowOptions) => {
 		await accessor.get(INativeHostService).openAgentsWindow({
 			...options,
-			source: options?.source ?? AgentsWindowOpenSource.CommandPalette,
+			source: options?.source ?? AgentsWindowOpenSource.CommandPalette
 		});
 	});
 }

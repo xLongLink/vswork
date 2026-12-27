@@ -9,9 +9,7 @@ import { isNative } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
 
 export function fixtureResourceUri(path: string): URI {
-	return isNative
-		? URI.joinPath(FileAccess.asFileUri(''), '..', path)
-		: URI.parse(new URL(`/${path}`, mainWindow.document.baseURI).href);
+	return isNative ? URI.joinPath(FileAccess.asFileUri(''), '..', path) : URI.parse(new URL(`/${path}`, mainWindow.document.baseURI).href);
 }
 
 export function readFixtureTextResource(resource: URI): Promise<string> {

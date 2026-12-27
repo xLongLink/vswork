@@ -32,13 +32,12 @@ function jwt(claims: object): string {
 }
 
 suite('TokenStore', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createStore(initialTokens: IAuthorizationToken[]): TokenStore {
 		const persistence = {
 			onDidChange: disposables.add(new Emitter<IAuthorizationToken[]>()).event,
-			set: () => { }
+			set: () => {}
 		};
 		return disposables.add(new TokenStore(persistence, initialTokens, new NullLogger()));
 	}
@@ -51,7 +50,7 @@ suite('TokenStore', () => {
 			// Absent scope (undefined) falls back to the JWT claims.
 			{ access_token: jwt({ sub: 'b', scope: 'menu:read orders:create' }), token_type: 'Bearer', created_at: 0 },
 			// A non-empty scope is authoritative over the JWT claims.
-			{ access_token: jwt({ sub: 'c', scope: 'ignored:claim' }), token_type: 'Bearer', scope: 'read write', created_at: 0 },
+			{ access_token: jwt({ sub: 'c', scope: 'ignored:claim' }), token_type: 'Bearer', scope: 'read write', created_at: 0 }
 		]);
 
 		assert.deepStrictEqual(
@@ -62,7 +61,6 @@ suite('TokenStore', () => {
 });
 
 suite('DynamicAuthProvider', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class TestDynamicAuthProvider extends DynamicAuthProvider {
@@ -88,8 +86,8 @@ suite('DynamicAuthProvider', () => {
 				authorization_endpoint: 'https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize',
 				token_endpoint: 'https://login.microsoftonline.com/organizations/oauth2/v2.0/token',
 				response_types_supported: ['code'],
-				scopes_supported: ['openid', 'profile', 'offline_access'],
-			},
+				scopes_supported: ['openid', 'profile', 'offline_access']
+			}
 		},
 		nonMicrosoft: {
 			authorizationServer: 'https://auth.example.com',
@@ -98,8 +96,8 @@ suite('DynamicAuthProvider', () => {
 				authorization_endpoint: 'https://auth.example.com/authorize',
 				token_endpoint: 'https://auth.example.com/token',
 				response_types_supported: ['code'],
-				scopes_supported: ['openid', 'profile', 'offline_access'],
-			},
+				scopes_supported: ['openid', 'profile', 'offline_access']
+			}
 		},
 		// A Microsoft authorization endpoint must not opt a non-Microsoft token endpoint into Microsoft behavior.
 		entraWithForeignTokenEndpoint: {
@@ -109,64 +107,72 @@ suite('DynamicAuthProvider', () => {
 				authorization_endpoint: 'https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize',
 				token_endpoint: 'https://auth.example.com/token',
 				response_types_supported: ['code'],
-				scopes_supported: ['openid', 'profile', 'offline_access'],
-			},
-		},
+				scopes_supported: ['openid', 'profile', 'offline_access']
+			}
+		}
 	};
 
-	function createProvider(options: ITestServer & {
-		readonly resource: string;
-		readonly initialTokens?: IAuthorizationToken[];
-		readonly providerId?: string;
-		readonly fetcher?: typeof fetch;
-		readonly onDidOpenUri?: (uri: string) => void;
-	}): TestDynamicAuthProvider {
-		const loggerService = new class extends mock<ILoggerService>() {
+	function createProvider(
+		options: ITestServer & {
+			readonly resource: string;
+			readonly initialTokens?: IAuthorizationToken[];
+			readonly providerId?: string;
+			readonly fetcher?: typeof fetch;
+			readonly onDidOpenUri?: (uri: string) => void;
+		}
+	): TestDynamicAuthProvider {
+		const loggerService = new (class extends mock<ILoggerService>() {
 			override createLogger(): ILogger {
 				return new NullLogger();
 			}
-		}();
-		const proxy = new class extends mock<Proxied<MainThreadAuthenticationShape>>() {
+		})();
+		const proxy = new (class extends mock<Proxied<MainThreadAuthenticationShape>>() {
 			override $setSessionsForDynamicAuthProvider = (): Promise<void> => Promise.resolve();
 			// Never settles, so an abandoned authorization flow leaves no rejected promise behind.
-			override $waitForUriHandler = (): Promise<UriComponents> => new Promise<UriComponents>(() => { });
-		}();
-		const extHostWindow = new class extends mock<IExtHostWindow>() {
+			override $waitForUriHandler = (): Promise<UriComponents> => new Promise<UriComponents>(() => {});
+		})();
+		const extHostWindow = new (class extends mock<IExtHostWindow>() {
 			override async openUri(uri: string | URI): Promise<boolean> {
 				options.onDidOpenUri?.(uri.toString());
 				return false;
 			}
-		}();
-		const extHostUrls = new class extends mock<IExtHostUrlsService>() {
+		})();
+		const extHostUrls = new (class extends mock<IExtHostUrlsService>() {
 			override async createAppUri(uri: URI): Promise<URI> {
 				return uri;
 			}
-		}();
-		const initData = new class extends mock<IExtHostInitDataService>() {
+		})();
+		const initData = new (class extends mock<IExtHostInitDataService>() {
 			override environment = { appUriScheme: 'vscode', appName: 'Test' } as IExtHostInitDataService['environment'];
-		}();
-		const extHostProgress = new class extends mock<IExtHostProgress>() {
-			override async withProgressFromSource<R>(_source: string | INotificationSource, _options: ProgressOptions, task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => Thenable<R>): Promise<R> {
-				return task(new Progress<IProgressStepDto>(() => { }), CancellationToken.None);
+		})();
+		const extHostProgress = new (class extends mock<IExtHostProgress>() {
+			override async withProgressFromSource<R>(
+				_source: string | INotificationSource,
+				_options: ProgressOptions,
+				task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => Thenable<R>
+			): Promise<R> {
+				return task(new Progress<IProgressStepDto>(() => {}), CancellationToken.None);
 			}
-		}();
-		return disposables.add(new TestDynamicAuthProvider(
-			extHostWindow,
-			extHostUrls,
-			initData,
-			extHostProgress,
-			loggerService,
-			proxy,
-			URI.parse(options.authorizationServer),
-			options.serverMetadata,
-			{ resource: options.resource },
-			'client-id',
-			undefined,
-			disposables.add(new Emitter()),
-			options.initialTokens ?? [],
-			options.providerId,
-			options.fetcher,
-		));
+		})();
+		return disposables.add(
+			new TestDynamicAuthProvider(
+				extHostWindow,
+				extHostUrls,
+				initData,
+				extHostProgress,
+				loggerService,
+				proxy,
+				URI.parse(options.authorizationServer),
+				options.serverMetadata,
+				{ resource: options.resource },
+				'client-id',
+				undefined,
+				disposables.add(new Emitter()),
+				options.initialTokens ?? [],
+				options.providerId,
+				options.fetcher
+			)
+		);
 	}
 
 	test('honors an explicit provider ID without changing the default identity', () => {
@@ -183,7 +189,7 @@ suite('DynamicAuthProvider', () => {
 			fetchCalls++;
 			return new Response(JSON.stringify({ error: 'invalid_client' }), {
 				status: 400,
-				headers: { 'Content-Type': 'application/json' },
+				headers: { 'Content-Type': 'application/json' }
 			});
 		};
 		const provider = createProvider({
@@ -191,33 +197,38 @@ suite('DynamicAuthProvider', () => {
 			serverMetadata: {
 				issuer: 'https://mcp.example.com',
 				response_types_supported: ['code'],
-				token_endpoint: 'https://mcp.example.com/token',
+				token_endpoint: 'https://mcp.example.com/token'
 			},
 			resource: 'https://mcp.example.com/resource',
-			initialTokens: [{
-				access_token: jwt({ sub: 'account' }),
-				token_type: 'Bearer',
-				scope: '',
-				expires_in: 1,
-				refresh_token: 'refresh-token',
-				created_at: 0,
-			}],
-			fetcher,
+			initialTokens: [
+				{
+					access_token: jwt({ sub: 'account' }),
+					token_type: 'Bearer',
+					scope: '',
+					expires_in: 1,
+					refresh_token: 'refresh-token',
+					created_at: 0
+				}
+			],
+			fetcher
 		});
 
 		const sessions = await provider.getSessions([], { silent: true } satisfies IAuthenticationProviderSessionOptions);
 
-		assert.deepStrictEqual({
-			sessions,
-			fetchCalls,
-			generateNewClientIdCalls: provider.generateNewClientIdCalls,
-			clientId: provider.clientId,
-		}, {
-			sessions: [],
-			fetchCalls: 1,
-			generateNewClientIdCalls: 0,
-			clientId: 'client-id',
-		});
+		assert.deepStrictEqual(
+			{
+				sessions,
+				fetchCalls,
+				generateNewClientIdCalls: provider.generateNewClientIdCalls,
+				clientId: provider.clientId
+			},
+			{
+				sessions: [],
+				fetchCalls: 1,
+				generateNewClientIdCalls: 0,
+				clientId: 'client-id'
+			}
+		);
 	});
 
 	test('refresh sends scope without resource for Microsoft auth, and resource without scope otherwise', async () => {
@@ -226,28 +237,33 @@ suite('DynamicAuthProvider', () => {
 			const bodies: Record<string, string>[] = [];
 			const fetcher: typeof fetch = async (_input, init) => {
 				bodies.push(Object.fromEntries(new URLSearchParams(String(init?.body))));
-				return new Response(JSON.stringify({
-					access_token: jwt({ sub: 'account' }),
-					token_type: 'Bearer',
-					expires_in: 3600,
-					refresh_token: 'new-refresh',
-				}), {
-					status: 200,
-					headers: { 'Content-Type': 'application/json' },
-				});
+				return new Response(
+					JSON.stringify({
+						access_token: jwt({ sub: 'account' }),
+						token_type: 'Bearer',
+						expires_in: 3600,
+						refresh_token: 'new-refresh'
+					}),
+					{
+						status: 200,
+						headers: { 'Content-Type': 'application/json' }
+					}
+				);
 			};
 			const provider = createProvider({
 				...server,
 				resource,
-				initialTokens: [{
-					access_token: jwt({ sub: 'account', jti: 'expired' }),
-					token_type: 'Bearer',
-					scope: 'api://res/Read',
-					expires_in: 1,
-					refresh_token: 'refresh-token',
-					created_at: 0,
-				}],
-				fetcher,
+				initialTokens: [
+					{
+						access_token: jwt({ sub: 'account', jti: 'expired' }),
+						token_type: 'Bearer',
+						scope: 'api://res/Read',
+						expires_in: 1,
+						refresh_token: 'refresh-token',
+						created_at: 0
+					}
+				],
+				fetcher
 			});
 
 			const sessions = await provider.getSessions(['api://res/Read'], { silent: true } satisfies IAuthenticationProviderSessionOptions);
@@ -258,16 +274,16 @@ suite('DynamicAuthProvider', () => {
 		assert.deepStrictEqual(results, {
 			entra: {
 				body: { ...refreshBase, scope: 'api://res/Read offline_access' },
-				scopes: [['api://res/Read']],
+				scopes: [['api://res/Read']]
 			},
 			nonMicrosoft: {
 				body: { ...refreshBase, resource },
-				scopes: [['api://res/Read']],
+				scopes: [['api://res/Read']]
 			},
 			entraWithForeignTokenEndpoint: {
 				body: { ...refreshBase, resource },
-				scopes: [['api://res/Read']],
-			},
+				scopes: [['api://res/Read']]
+			}
 		});
 	});
 
@@ -278,7 +294,7 @@ suite('DynamicAuthProvider', () => {
 			const provider = createProvider({
 				...server,
 				resource,
-				onDidOpenUri: uri => openedUris.push(uri),
+				onDidOpenUri: uri => openedUris.push(uri)
 			});
 
 			await assert.rejects(provider.createSession(['api://res/Read'], {}), isCancellationError);
@@ -287,14 +303,14 @@ suite('DynamicAuthProvider', () => {
 			results[name] = {
 				scope: params.get('scope'),
 				resource: params.get('resource'),
-				prompt: params.get('prompt'),
+				prompt: params.get('prompt')
 			};
 		}
 
 		assert.deepStrictEqual(results, {
 			entra: { scope: 'api://res/Read offline_access', resource: null, prompt: null },
 			nonMicrosoft: { scope: 'api://res/Read offline_access', resource, prompt: null },
-			entraWithForeignTokenEndpoint: { scope: 'api://res/Read offline_access', resource, prompt: null },
+			entraWithForeignTokenEndpoint: { scope: 'api://res/Read offline_access', resource, prompt: null }
 		});
 	});
 
@@ -303,7 +319,9 @@ suite('DynamicAuthProvider', () => {
 			const provider = createProvider({
 				...servers.nonMicrosoft,
 				resource,
-				onDidOpenUri: () => { throw failure; },
+				onDidOpenUri: () => {
+					throw failure;
+				}
 			});
 			await assert.rejects(provider.createSession(['read'], {}), error => error === failure);
 		});
@@ -311,7 +329,6 @@ suite('DynamicAuthProvider', () => {
 });
 
 suite('Account Icon Revival', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const iconComponents: UriComponents = { scheme: 'https', authority: 'example.com', path: '/avatar.png', query: '', fragment: '' };

@@ -21,7 +21,7 @@ export function buildToolResultResourceUri(sessionUri: string, toolCallId: strin
 	return URI.from({
 		scheme: TOOL_RESULT_RESOURCE_SCHEME,
 		path: `/${name.replace(/[\\/]/g, '_') || 'resource'}`,
-		query: JSON.stringify({ sessionUri, toolCallId, ordinal }),
+		query: JSON.stringify({ sessionUri, toolCallId, ordinal })
 	}).toString();
 }
 
@@ -32,9 +32,16 @@ export function parseToolResultResourceUri(uri: URI): IToolResultResourceUriFiel
 	}
 	try {
 		const fields = JSON.parse(uri.query) as Partial<IToolResultResourceUriFields> | null;
-		if (fields && typeof fields.sessionUri === 'string' && fields.sessionUri
-			&& typeof fields.toolCallId === 'string' && fields.toolCallId
-			&& typeof fields.ordinal === 'number' && Number.isSafeInteger(fields.ordinal) && fields.ordinal >= 0) {
+		if (
+			fields &&
+			typeof fields.sessionUri === 'string' &&
+			fields.sessionUri &&
+			typeof fields.toolCallId === 'string' &&
+			fields.toolCallId &&
+			typeof fields.ordinal === 'number' &&
+			Number.isSafeInteger(fields.ordinal) &&
+			fields.ordinal >= 0
+		) {
 			return { sessionUri: fields.sessionUri, toolCallId: fields.toolCallId, ordinal: fields.ordinal };
 		}
 	} catch {
@@ -48,7 +55,7 @@ export function buildMcpResourceUri(channel: string, uri: string, name?: string)
 	return URI.from({
 		scheme: MCP_RESOURCE_SCHEME,
 		path: `/${(name || basename(URI.parse(uri)) || 'resource').replace(/[\\/]/g, '_')}`,
-		query: JSON.stringify({ channel, uri }),
+		query: JSON.stringify({ channel, uri })
 	}).toString();
 }
 

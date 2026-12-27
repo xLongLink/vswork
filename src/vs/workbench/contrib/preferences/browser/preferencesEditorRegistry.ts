@@ -16,17 +16,14 @@ export namespace Extensions {
 }
 
 export interface IPreferencesEditorPane extends IDisposable {
-
 	getDomNode(): HTMLElement;
 
 	layout(dimension: DOM.Dimension): void;
 
 	search(text: string): void;
-
 }
 
 export interface IPreferencesEditorPaneDescriptor {
-
 	/**
 	 * The id of the view container
 	 */
@@ -69,7 +66,6 @@ export interface IPreferencesEditorPaneRegistry {
 }
 
 class PreferencesEditorPaneRegistryImpl extends Disposable implements IPreferencesEditorPaneRegistry {
-
 	private readonly descriptors = new Map<string, IPreferencesEditorPaneDescriptor>();
 
 	private readonly _onDidRegisterPreferencesEditorPanes = this._register(new Emitter<IPreferencesEditorPaneDescriptor[]>());
@@ -100,7 +96,6 @@ class PreferencesEditorPaneRegistryImpl extends Disposable implements IPreferenc
 	getPreferencesEditorPanes(): readonly IPreferencesEditorPaneDescriptor[] {
 		return [...this.descriptors.values()].sort((a, b) => a.order - b.order);
 	}
-
 }
 
 Registry.add(Extensions.PreferencesEditorPane, new PreferencesEditorPaneRegistryImpl());

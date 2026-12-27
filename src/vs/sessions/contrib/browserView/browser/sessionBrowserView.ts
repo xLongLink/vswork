@@ -13,12 +13,16 @@ import { IEditorService } from '../../../../workbench/services/editor/common/edi
 import { IEditorGroup, IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
 import { GroupIdentifier } from '../../../../workbench/common/editor.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { getFocusedSessionChatSource, getMainWindowHost, IFocusedSessionHostService, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
+import {
+	getFocusedSessionChatSource,
+	getMainWindowHost,
+	IFocusedSessionHostService,
+	ISessionHostService
+} from '../../../../workbench/services/sessions/browser/sessionHost.js';
 import { ISession } from '../../../../workbench/services/sessions/common/session.js';
 import { IObservable, runOnChange } from '../../../../base/common/observable.js';
 
 export class SessionBrowserViewController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionBrowserViewController';
 
 	/**
@@ -34,79 +38,91 @@ export class SessionBrowserViewController extends Disposable implements IWorkben
 		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
 		@IBrowserViewWorkbenchService private readonly _browserViewService: IBrowserViewWorkbenchService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
 	) {
 		super();
 		this._mainWindowSession = getMainWindowHost(this._sessionHostService).session;
 
 		// Catch editors opened via normal user/tool actions.
-		this._register(this._editorService.onWillOpenEditor(e => {
-			if (e.editor instanceof BrowserEditorInput) {
-				this._attachLifecycle(e.editor, e.groupId);
-			}
-		}));
+		this._register(
+			this._editorService.onWillOpenEditor(e => {
+				if (e.editor instanceof BrowserEditorInput) {
+					this._attachLifecycle(e.editor, e.groupId);
+				}
+			})
+		);
 
 		// Catch editors restored from a working set swap — onWillOpenEditor
 		// does not fire for deserialized editors, but onDidAddGroup fires
 		// after the group (with its editors) has been created.
-		this._register(this._editorGroupsService.onDidAddGroup(group => {
-			for (const editor of group.editors) {
-				if (editor instanceof BrowserEditorInput) {
-					this._attachLifecycle(editor, group);
+		this._register(
+			this._editorGroupsService.onDidAddGroup(group => {
+				for (const editor of group.editors) {
+					if (editor instanceof BrowserEditorInput) {
+						this._attachLifecycle(editor, group);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Restrict the window's contextual browser views to those owned by the
 		// active session (or those with no known owning session).
 		const onDidChangeActiveSession = this._register(new Emitter<void>());
 		this._register(runOnChange(getFocusedSessionChatSource(this._focusedSessionHostService).session, () => onDidChangeActiveSession.fire()));
-		this._register(this._browserViewService.registerContextualFilter({
-			include: (input, context) => {
-				const tracked = this._trackedInputs.get(input.id);
-				const ownerId = input.model?.owner.type === 'agent' ? input.model.owner.sessionId : tracked?.session.resource.toString();
-				if (!ownerId) {
-					return true; // no owning session known
-				}
-				const owningSession = resolveBrowserOwnerSession(this._sessionManagementService, ownerId)?.session ?? tracked?.session;
-				if (!owningSession) {
-					return true; // owning chat/session no longer known; don't hide it
-				}
-				const activeSession = context.activeSessionId ? resolveBrowserOwnerSession(this._sessionManagementService, context.activeSessionId)?.session : this._focusedSessionHostService.focusedHost.read(undefined).session.read(undefined);
-				return activeSession?.sessionId === owningSession.sessionId;
-			},
-			onDidChange: onDidChangeActiveSession.event,
-		}));
+		this._register(
+			this._browserViewService.registerContextualFilter({
+				include: (input, context) => {
+					const tracked = this._trackedInputs.get(input.id);
+					const ownerId = input.model?.owner.type === 'agent' ? input.model.owner.sessionId : tracked?.session.resource.toString();
+					if (!ownerId) {
+						return true; // no owning session known
+					}
+					const owningSession = resolveBrowserOwnerSession(this._sessionManagementService, ownerId)?.session ?? tracked?.session;
+					if (!owningSession) {
+						return true; // owning chat/session no longer known; don't hide it
+					}
+					const activeSession = context.activeSessionId
+						? resolveBrowserOwnerSession(this._sessionManagementService, context.activeSessionId)?.session
+						: this._focusedSessionHostService.focusedHost.read(undefined).session.read(undefined);
+					return activeSession?.sessionId === owningSession.sessionId;
+				},
+				onDidChange: onDidChangeActiveSession.event
+			})
+		);
 
 		// Only open a browser tab automatically when its owning session is the active session.
-		this._register(this._browserViewService.registerOpenHandler({
-			shouldOpenEditor: (_input, owner) => {
-				if (owner.type !== 'agent') {
-					return true; // no owning session known; open in the active session
+		this._register(
+			this._browserViewService.registerOpenHandler({
+				shouldOpenEditor: (_input, owner) => {
+					if (owner.type !== 'agent') {
+						return true; // no owning session known; open in the active session
+					}
+					const owningSession = resolveBrowserOwnerSession(this._sessionManagementService, owner.sessionId)?.session;
+					const activeSession = this._mainWindowSession.get();
+					return !!owningSession && owningSession.sessionId === activeSession?.sessionId;
 				}
-				const owningSession = resolveBrowserOwnerSession(this._sessionManagementService, owner.sessionId)?.session;
-				const activeSession = this._mainWindowSession.get();
-				return !!owningSession && owningSession.sessionId === activeSession?.sessionId;
-			},
-		}));
+			})
+		);
 
 		// Force-destroy browser views when sessions are removed.
-		this._register(this._sessionManagementService.onDidChangeSessions(e => {
-			if (e.removed.length === 0 || this._trackedInputs.size === 0) {
-				return;
-			}
+		this._register(
+			this._sessionManagementService.onDidChangeSessions(e => {
+				if (e.removed.length === 0 || this._trackedInputs.size === 0) {
+					return;
+				}
 
-			const removedSessionIds = new Set(e.removed.map(s => s.resource.toString()));
-			const known = this._browserViewService.getKnownBrowserViews();
-			for (const [id, { session }] of this._trackedInputs) {
-				if (removedSessionIds.has(session.resource.toString())) {
-					const existingInput = known.get(id);
-					if (existingInput instanceof BrowserEditorInput) {
-						existingInput.dispose(true);
+				const removedSessionIds = new Set(e.removed.map(s => s.resource.toString()));
+				const known = this._browserViewService.getKnownBrowserViews();
+				for (const [id, { session }] of this._trackedInputs) {
+					if (removedSessionIds.has(session.resource.toString())) {
+						const existingInput = known.get(id);
+						if (existingInput instanceof BrowserEditorInput) {
+							existingInput.dispose(true);
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private _attachLifecycle(input: BrowserEditorInput, group: IEditorGroup | GroupIdentifier): void {
@@ -116,9 +132,7 @@ export class SessionBrowserViewController extends Disposable implements IWorkben
 
 		const owner = input.model?.owner;
 		const host = this._sessionHostService.getHostOfGroup(group);
-		const session = owner?.type === 'agent'
-			? resolveBrowserOwnerSession(this._sessionManagementService, owner.sessionId)?.session
-			: host?.session.get();
+		const session = owner?.type === 'agent' ? resolveBrowserOwnerSession(this._sessionManagementService, owner.sessionId)?.session : host?.session.get();
 		if (!session) {
 			return; // no session, no lifecycle management needed
 		}
@@ -127,26 +141,32 @@ export class SessionBrowserViewController extends Disposable implements IWorkben
 		this._trackedInputs.set(input.id, { session, dispose: () => store.dispose() });
 
 		// When the owning session is archived, force-dispose the browser view.
-		store.add(runOnChange(session.isArchived, (isArchived) => {
-			if (isArchived) {
-				input.dispose(true);
-			}
-		}));
+		store.add(
+			runOnChange(session.isArchived, isArchived => {
+				if (isArchived) {
+					input.dispose(true);
+				}
+			})
+		);
 
-		store.add(input.onBeforeDispose(e => {
-			const activeSession = host?.session.get();
+		store.add(
+			input.onBeforeDispose(e => {
+				const activeSession = host?.session.get();
 
-			// If the input is being disposed, but we are not currently in the owning session,
-			// assume a session swap is happening and do not actually dispose the browser yet.
-			if (session.sessionId !== activeSession?.sessionId) {
-				e.veto();
-			}
-		}));
+				// If the input is being disposed, but we are not currently in the owning session,
+				// assume a session swap is happening and do not actually dispose the browser yet.
+				if (session.sessionId !== activeSession?.sessionId) {
+					e.veto();
+				}
+			})
+		);
 
-		store.add(input.onWillDispose(() => {
-			store.dispose();
-			this._trackedInputs.deleteAndDispose(input.id);
-		}));
+		store.add(
+			input.onWillDispose(() => {
+				store.dispose();
+				this._trackedInputs.deleteAndDispose(input.id);
+			})
+		);
 	}
 }
 
@@ -157,7 +177,10 @@ export class SessionBrowserViewController extends Disposable implements IWorkben
  * chats (main, peer, or subagent), so this looks up the owning session across
  * all chats rather than comparing against the session's own resource directly.
  */
-export function resolveBrowserOwnerSession(sessionsManagementService: ISessionsManagementService, ownerId: string): { readonly resource: URI; readonly session: ISession | undefined } | undefined {
+export function resolveBrowserOwnerSession(
+	sessionsManagementService: ISessionsManagementService,
+	ownerId: string
+): { readonly resource: URI; readonly session: ISession | undefined } | undefined {
 	let resource: URI;
 	try {
 		resource = URI.parse(ownerId);

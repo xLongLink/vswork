@@ -4,7 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { readRuntimePluginEnablement } from './meta/pluginEnablementMeta.js';
-import { CustomizationEnablementKind, CustomizationLoadStatus, CustomizationType, type Customization, type CustomizationEnablement, type SkillCustomization } from './state/protocol/state.js';
+import {
+	CustomizationEnablementKind,
+	CustomizationLoadStatus,
+	CustomizationType,
+	type Customization,
+	type CustomizationEnablement,
+	type SkillCustomization
+} from './state/protocol/state.js';
 
 /**
  * Effective enablement when no explicit decision exists at any scope. It is
@@ -15,23 +22,25 @@ export const DEFAULT_CUSTOMIZATION_ENABLED = true;
 
 export type CustomizationDisabledReason =
 	| {
-		readonly source: 'scope';
-		readonly scope: CustomizationEnablementKind;
-	}
+			readonly source: 'scope';
+			readonly scope: CustomizationEnablementKind;
+	  }
 	| {
-		readonly source: 'plugin';
-		readonly plugin: {
-			readonly id: string;
-			readonly name: string;
-			readonly uri: string;
-			readonly clientId?: string;
-			readonly enablement?: readonly CustomizationEnablement[];
-			readonly _meta?: Record<string, unknown>;
-		};
-	};
+			readonly source: 'plugin';
+			readonly plugin: {
+				readonly id: string;
+				readonly name: string;
+				readonly uri: string;
+				readonly clientId?: string;
+				readonly enablement?: readonly CustomizationEnablement[];
+				readonly _meta?: Record<string, unknown>;
+			};
+	  };
 
 /** Returns the decisive explicit enablement decision, if one exists. */
-export function getCustomizationEnablementDecision(customization: { readonly enablement?: readonly CustomizationEnablement[] }): CustomizationEnablement | undefined {
+export function getCustomizationEnablementDecision(customization: {
+	readonly enablement?: readonly CustomizationEnablement[];
+}): CustomizationEnablement | undefined {
 	return customization.enablement?.[0];
 }
 
@@ -68,7 +77,9 @@ export function isSkillContainerEnabled(container: Customization): boolean {
 }
 
 /** Enumerates skills and their effective container enablement, including MCP server children. */
-export function* getSkillCustomizations(customizations: readonly Customization[]): Iterable<{ readonly skill: SkillCustomization; readonly container: Customization; readonly containerEnabled: boolean }> {
+export function* getSkillCustomizations(
+	customizations: readonly Customization[]
+): Iterable<{ readonly skill: SkillCustomization; readonly container: Customization; readonly containerEnabled: boolean }> {
 	for (const container of customizations) {
 		const containerEnabled = isSkillContainerEnabled(container);
 		for (const child of container.children ?? []) {
@@ -98,7 +109,7 @@ export function getCustomizationScopeEnablement(customization: { readonly enable
 	return {
 		global,
 		workspace,
-		session: isCustomizationEnabled(customization),
+		session: isCustomizationEnabled(customization)
 	};
 }
 
@@ -107,7 +118,17 @@ export function getCustomizationScopeEnablement(customization: { readonly enable
  * disabled. The plugin takes precedence because its child cannot take effect
  * until the plugin is enabled again.
  */
-export function getCustomizationDisabledReason(customization: { readonly enablement?: readonly CustomizationEnablement[] }, plugin?: { readonly id: string; readonly name: string; readonly uri: string; readonly clientId?: string; readonly enablement?: readonly CustomizationEnablement[]; readonly _meta?: Record<string, unknown> }): CustomizationDisabledReason | undefined {
+export function getCustomizationDisabledReason(
+	customization: { readonly enablement?: readonly CustomizationEnablement[] },
+	plugin?: {
+		readonly id: string;
+		readonly name: string;
+		readonly uri: string;
+		readonly clientId?: string;
+		readonly enablement?: readonly CustomizationEnablement[];
+		readonly _meta?: Record<string, unknown>;
+	}
+): CustomizationDisabledReason | undefined {
 	if (plugin && !isCustomizationEnabled(plugin)) {
 		return {
 			source: 'plugin',
@@ -117,8 +138,8 @@ export function getCustomizationDisabledReason(customization: { readonly enablem
 				uri: plugin.uri,
 				...(plugin.clientId === undefined ? undefined : { clientId: plugin.clientId }),
 				enablement: plugin.enablement,
-				...(plugin._meta === undefined ? undefined : { _meta: plugin._meta }),
-			},
+				...(plugin._meta === undefined ? undefined : { _meta: plugin._meta })
+			}
 		};
 	}
 	const decision = getCustomizationEnablementDecision(customization);
@@ -149,14 +170,11 @@ export function sortCustomizationEnablement(enablement: readonly CustomizationEn
 }
 
 /** Replaces all decisions for one scope and returns the complete sorted decision set. */
-export function withCustomizationEnablement(current: readonly CustomizationEnablement[] | undefined, kind: CustomizationEnablementKind, entry: CustomizationEnablement | readonly CustomizationEnablement[] | undefined): CustomizationEnablement[] {
-	const replacement: readonly CustomizationEnablement[] = entry === undefined
-		? []
-		: Array.isArray(entry)
-			? entry
-			: [entry];
-	return sortCustomizationEnablement([
-		...(current?.filter(decision => decision.kind !== kind) ?? []),
-		...replacement,
-	]);
+export function withCustomizationEnablement(
+	current: readonly CustomizationEnablement[] | undefined,
+	kind: CustomizationEnablementKind,
+	entry: CustomizationEnablement | readonly CustomizationEnablement[] | undefined
+): CustomizationEnablement[] {
+	const replacement: readonly CustomizationEnablement[] = entry === undefined ? [] : Array.isArray(entry) ? entry : [entry];
+	return sortCustomizationEnablement([...(current?.filter(decision => decision.kind !== kind) ?? []), ...replacement]);
 }

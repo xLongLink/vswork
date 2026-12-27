@@ -69,7 +69,11 @@ export const IChatHostOpenerService = createDecorator<IChatHostOpenerService>('c
  * The opener of the surface that `host` is, when it is not a pane of the main window's grid: a host of a chat window, or of
  * one of its editors, which shows its chat. What acts on such a host goes through its opener rather than the grid.
  */
-export function getChatHostOpenerOfHost(chatHostOpenerService: IChatHostOpenerService, gridPanes: ISessionGridPanes, host: ISessionHost | undefined): IChatHostOpener | undefined {
+export function getChatHostOpenerOfHost(
+	chatHostOpenerService: IChatHostOpenerService,
+	gridPanes: ISessionGridPanes,
+	host: ISessionHost | undefined
+): IChatHostOpener | undefined {
 	const chat = host?.chatResource.get();
 	const ofGrid = host?.kind === SessionHostKind.MainWindow || (host && gridPanes.getPaneOfHost(host));
 	return host && chat && !ofGrid ? chatHostOpenerService.getOpenerOf(chat) : undefined;

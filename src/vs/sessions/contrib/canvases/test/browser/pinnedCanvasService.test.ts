@@ -33,8 +33,19 @@ import { ISessionsService } from '../../../../../workbench/contrib/sessions/brow
 import { ISessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsNavigationService } from '../../../../../workbench/contrib/sessions/browser/sessionsNavigationService.js';
 import { IChat, ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { IChatDeletedEvent, ISessionCanvasClosedEvent, ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { CanvasesPinnedToSidebarContext, IPinnedCanvas, MAX_PINNED_CANVASES, PINNED_CANVAS_PAGE_ID, PinnedCanvasState } from '../../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
+import {
+	IChatDeletedEvent,
+	ISessionCanvasClosedEvent,
+	ISessionsChangeEvent,
+	ISessionsManagementService
+} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import {
+	CanvasesPinnedToSidebarContext,
+	IPinnedCanvas,
+	MAX_PINNED_CANVASES,
+	PINNED_CANVAS_PAGE_ID,
+	PinnedCanvasState
+} from '../../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { PinnedCanvasService } from '../../browser/pinnedCanvasService.js';
 import { ITestSessionsService, ITestSessionWithChat } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { ICanvas, ICanvasReference } from '../../../../../workbench/common/canvasReference.js';
@@ -43,8 +54,8 @@ const STORAGE_KEY = 'sessions.pinnedCanvases';
 
 class TestCanvasPage extends AbstractCustomView {
 	readonly title = constObservable('Canvas');
-	render(): void { }
-	layout(): void { }
+	render(): void {}
+	layout(): void {}
 }
 
 suite('PinnedCanvasService', () => {
@@ -58,13 +69,20 @@ suite('PinnedCanvasService', () => {
 			source: URI.parse(`http://127.0.0.1:4000/${id}?token=secret`),
 			extensionId: 'user:canvases',
 			canvasId: id,
-			...overrides,
+			...overrides
 		};
 	}
 
 	function createChat(resource: string, canvases: readonly ICanvas[] | undefined) {
 		const membership = observableValue<readonly ICanvas[] | undefined>('canvases', canvases);
-		const chat = upcastPartial<IChat>({ resource: URI.parse(resource), title: observableValue('title', `Chat ${resource}`), canvases: membership, isArchived: observableValue('isArchived', false), status: observableValue('status', SessionStatus.Completed), capabilities: constObservable({ canRename: true, canArchive: true, canDelete: true }) });
+		const chat = upcastPartial<IChat>({
+			resource: URI.parse(resource),
+			title: observableValue('title', `Chat ${resource}`),
+			canvases: membership,
+			isArchived: observableValue('isArchived', false),
+			status: observableValue('status', SessionStatus.Completed),
+			capabilities: constObservable({ canRename: true, canArchive: true, canDelete: true })
+		});
 		return { chat, membership };
 	}
 
@@ -76,7 +94,7 @@ suite('PinnedCanvasService', () => {
 			chats: observableValue('chats', chats),
 			mainChat: constObservable(chats[0]),
 			status: observableValue('status', SessionStatus.Completed),
-			isArchived: observableValue('isArchived', false),
+			isArchived: observableValue('isArchived', false)
 		});
 	}
 
@@ -84,7 +102,16 @@ suite('PinnedCanvasService', () => {
 		return { providerId: session.providerId, session: session.resource, chat: chat.resource, canvas: canvas.resource };
 	}
 
-	function createHarness(options: { readonly sessions: readonly ISession[]; readonly storage?: InMemoryStorageService; readonly activeSession?: ITestSessionWithChat; readonly observesChatCanvases?: boolean; readonly closeCompleted?: Promise<void>; readonly closeCanvas?: (canvas: ICanvas) => Promise<void>; readonly openCanvas?: () => Promise<void>; readonly hiddenSessionIds?: readonly string[] }) {
+	function createHarness(options: {
+		readonly sessions: readonly ISession[];
+		readonly storage?: InMemoryStorageService;
+		readonly activeSession?: ITestSessionWithChat;
+		readonly observesChatCanvases?: boolean;
+		readonly closeCompleted?: Promise<void>;
+		readonly closeCanvas?: (canvas: ICanvas) => Promise<void>;
+		readonly openCanvas?: () => Promise<void>;
+		readonly hiddenSessionIds?: readonly string[];
+	}) {
 		const disposables = store.add(new DisposableStore());
 		const sessionsChanged = disposables.add(new Emitter<ISessionsChangeEvent>());
 		const chatDeleted = disposables.add(new Emitter<IChatDeletedEvent>());
@@ -109,79 +136,107 @@ suite('PinnedCanvasService', () => {
 
 		const storage = options.storage ?? disposables.add(new InMemoryStorageService());
 		const instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(ISessionsListModelService, upcastPartial<ISessionsListModelService>({
-			isSessionListed: (session, reader) => !hiddenSessionIds.read(reader).has(session.sessionId),
-			showCanvasSessions: sessions => {
-				listedSessions.push(...sessions.map(session => session.resource.toString()));
-				const next = new Set(hiddenSessionIds.get());
-				for (const session of sessions) {
-					next.delete(session.sessionId);
+		instantiationService.stub(
+			ISessionsListModelService,
+			upcastPartial<ISessionsListModelService>({
+				isSessionListed: (session, reader) => !hiddenSessionIds.read(reader).has(session.sessionId),
+				showCanvasSessions: sessions => {
+					listedSessions.push(...sessions.map(session => session.resource.toString()));
+					const next = new Set(hiddenSessionIds.get());
+					for (const session of sessions) {
+						next.delete(session.sessionId);
+					}
+					hiddenSessionIds.set(next, undefined);
 				}
-				hiddenSessionIds.set(next, undefined);
-			},
-		}));
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			getSessions: () => [...options.sessions],
-			getSession: resource => options.sessions.find(session => session.resource.toString() === resource.toString()),
-			onDidChangeSessions: sessionsChanged.event,
-			onDidArchiveSession: sessionArchived.event,
-			onDidUnarchiveSession: sessionUnarchived.event,
-			onDidReplaceSession: Event.None,
-			onDidDeleteSession: Event.None,
-			onDidDeleteChat: chatDeleted.event,
-			onDidCloseCanvas: canvasClosed.event,
-			observeCanvas: (_session, _chat, canvasResource) => {
-				const key = canvasResource.toString();
-				observed.push(key);
-				// As the provider's, an observation is pending until it loads, and `undefined` once it fails.
-				const value = live.get(key) ?? observableValue<ICanvas | undefined>('live', { resource: canvasResource, instanceId: undefined, title: 'Canvas', source: undefined });
-				live.set(key, value);
-				return { object: value, dispose: () => released.push(key) };
-			},
-			observeChatCanvases: (_session, chatResource) => {
-				if (options.observesChatCanvases === false) {
-					return undefined;
+			})
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				getSessions: () => [...options.sessions],
+				getSession: resource => options.sessions.find(session => session.resource.toString() === resource.toString()),
+				onDidChangeSessions: sessionsChanged.event,
+				onDidArchiveSession: sessionArchived.event,
+				onDidUnarchiveSession: sessionUnarchived.event,
+				onDidReplaceSession: Event.None,
+				onDidDeleteSession: Event.None,
+				onDidDeleteChat: chatDeleted.event,
+				onDidCloseCanvas: canvasClosed.event,
+				observeCanvas: (_session, _chat, canvasResource) => {
+					const key = canvasResource.toString();
+					observed.push(key);
+					// As the provider's, an observation is pending until it loads, and `undefined` once it fails.
+					const value =
+						live.get(key) ??
+						observableValue<ICanvas | undefined>('live', { resource: canvasResource, instanceId: undefined, title: 'Canvas', source: undefined });
+					live.set(key, value);
+					return { object: value, dispose: () => released.push(key) };
+				},
+				observeChatCanvases: (_session, chatResource) => {
+					if (options.observesChatCanvases === false) {
+						return undefined;
+					}
+					const key = chatResource.toString();
+					chatObservations.push(`observe ${key}`);
+					const value = chatCanvases.get(key) ?? observableValue<readonly ICanvas[] | undefined>('chatCanvases', undefined);
+					chatCanvases.set(key, value);
+					return { object: value, dispose: () => chatObservations.push(`release ${key}`) };
+				},
+				openCanvas: async (_session, chat, canvas, instanceId, openOptions) => {
+					openedCanvases.push(
+						`${chat.resource} ${canvas.extensionId}/${canvas.canvasId}#${instanceId}${openOptions?.retryDeniedConsent ? ' (retry declined consent)' : ''}`
+					);
+					await options.openCanvas?.();
+				},
+				closeCanvas: async (session, chat, canvas) => {
+					await options.closeCompleted;
+					await options.closeCanvas?.(canvas);
+					lifecycle.push(`close ${canvas.resource}`);
+					canvasClosed.fire({ session, chatResource: chat.resource, canvasResource: canvas.resource });
+				},
+				archiveSession: async session => {
+					lifecycle.push(`archive session ${session.resource}`);
+					(session.isArchived as ISettableObservable<boolean>).set(true, undefined);
+				},
+				archiveChat: async (_session, chat) => {
+					lifecycle.push(`archive chat ${chat.resource}`);
 				}
-				const key = chatResource.toString();
-				chatObservations.push(`observe ${key}`);
-				const value = chatCanvases.get(key) ?? observableValue<readonly ICanvas[] | undefined>('chatCanvases', undefined);
-				chatCanvases.set(key, value);
-				return { object: value, dispose: () => chatObservations.push(`release ${key}`) };
-			},
-			openCanvas: async (_session, chat, canvas, instanceId, openOptions) => {
-				openedCanvases.push(`${chat.resource} ${canvas.extensionId}/${canvas.canvasId}#${instanceId}${openOptions?.retryDeniedConsent ? ' (retry declined consent)' : ''}`);
-				await options.openCanvas?.();
-			},
-			closeCanvas: async (session, chat, canvas) => {
-				await options.closeCompleted;
-				await options.closeCanvas?.(canvas);
-				lifecycle.push(`close ${canvas.resource}`);
-				canvasClosed.fire({ session, chatResource: chat.resource, canvasResource: canvas.resource });
-			},
-			archiveSession: async session => {
-				lifecycle.push(`archive session ${session.resource}`);
-				(session.isArchived as ISettableObservable<boolean>).set(true, undefined);
-			},
-			archiveChat: async (_session, chat) => { lifecycle.push(`archive chat ${chat.resource}`); },
-		}));
-		instantiationService.stub(ISessionsNavigationService, upcastPartial<ISessionsNavigationService>({
-			closeArchivedChat: async (_session, chat) => { lifecycle.push(`close archived chat ${chat.resource}`); },
-		}));
-		instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({
-			activeSession: constObservable(options.activeSession),
-			openChat: async (_session, chatResource) => { openedChats.push(chatResource.toString()); },
-		}));
+			})
+		);
+		instantiationService.stub(
+			ISessionsNavigationService,
+			upcastPartial<ISessionsNavigationService>({
+				closeArchivedChat: async (_session, chat) => {
+					lifecycle.push(`close archived chat ${chat.resource}`);
+				}
+			})
+		);
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ITestSessionsService>({
+				activeSession: constObservable(options.activeSession),
+				openChat: async (_session, chatResource) => {
+					openedChats.push(chatResource.toString());
+				}
+			})
+		);
 		instantiationService.stub(IStorageService, storage);
-		instantiationService.stub(INotificationService, new class extends TestNotificationService {
-			override notify(notification: INotification): INotificationHandle {
-				notifications.push(String(notification.message));
-				notificationActions.push(...notification.actions?.primary ?? []);
-				return super.notify(notification);
-			}
-		}());
+		instantiationService.stub(
+			INotificationService,
+			new (class extends TestNotificationService {
+				override notify(notification: INotification): INotificationHandle {
+					notifications.push(String(notification.message));
+					notificationActions.push(...(notification.actions?.primary ?? []));
+					return super.notify(notification);
+				}
+			})()
+		);
 		const configurationService = new TestConfigurationService({ [CanvasesEnabledSettingId]: true });
 		instantiationService.stub(IConfigurationService, configurationService);
-		instantiationService.stub(IChatEntitlementService, upcastPartial<IChatEntitlementService>({ sentiment: { hidden: false }, onDidChangeSentiment: Event.None }));
+		instantiationService.stub(
+			IChatEntitlementService,
+			upcastPartial<IChatEntitlementService>({ sentiment: { hidden: false }, onDidChangeSentiment: Event.None })
+		);
 		const contextKeyService = new MockContextKeyService();
 		instantiationService.stub(IContextKeyService, contextKeyService);
 		instantiationService.stub(ILogService, new NullLogService());
@@ -194,18 +249,41 @@ suite('PinnedCanvasService', () => {
 		const setChatCanvases = (chat: URI, canvases: readonly ICanvas[] | undefined) => chatCanvases.get(chat.toString())?.set(canvases, undefined);
 		const setCanvasesEnabled = async (enabled: boolean) => {
 			await configurationService.setUserConfiguration(CanvasesEnabledSettingId, enabled);
-			configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: key => key === CanvasesEnabledSettingId }));
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: key => key === CanvasesEnabledSettingId })
+			);
 		};
-		const snapshot = (entries: readonly IPinnedCanvas[] = service.entries.get()) => entries.map(entry => ({
-			title: entry.title.get(),
-			chatTitle: entry.chatTitle.get(),
-			state: entry.state.get(),
-			canvas: entry.reference.get()?.canvas.toString(),
-		}));
+		const snapshot = (entries: readonly IPinnedCanvas[] = service.entries.get()) =>
+			entries.map(entry => ({
+				title: entry.title.get(),
+				chatTitle: entry.chatTitle.get(),
+				state: entry.state.get(),
+				canvas: entry.reference.get()?.canvas.toString()
+			}));
 		return {
-			service, storage, customViewService, observed, released, openedChats, openedCanvases, notifications, notificationActions, contextKeyService, chatObservations, lifecycle, listedSessions,
-			sessionsChanged, chatDeleted, sessionArchived, sessionUnarchived, canvasClosed, setLive, setChatCanvases, setCanvasesEnabled, snapshot,
-			dispose: () => disposables.dispose(),
+			service,
+			storage,
+			customViewService,
+			observed,
+			released,
+			openedChats,
+			openedCanvases,
+			notifications,
+			notificationActions,
+			contextKeyService,
+			chatObservations,
+			lifecycle,
+			listedSessions,
+			sessionsChanged,
+			chatDeleted,
+			sessionArchived,
+			sessionUnarchived,
+			canvasClosed,
+			setLive,
+			setChatCanvases,
+			setCanvasesEnabled,
+			snapshot,
+			dispose: () => disposables.dispose()
 		};
 	}
 
@@ -227,32 +305,45 @@ suite('PinnedCanvasService', () => {
 			observed: [...harness.observed],
 			stored: JSON.parse(raw),
 			persistsSource: raw.includes('token=secret'),
-			persistsResource: raw.includes(canvas.resource.toString()),
+			persistsResource: raw.includes(canvas.resource.toString())
 		};
 		harness.service.unpin(reference(session, chat, canvas));
 
-		assert.deepStrictEqual({
-			...afterPin,
-			afterUnpin: harness.snapshot(),
-			released: harness.released,
-			storedAfterUnpin: harness.storage.get(STORAGE_KEY, StorageScope.WORKSPACE),
-		}, {
-			pinned: true,
-			entries: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan' }],
-			isPinned: true,
-			tracked: 'Canvas plan',
-			contextKey: [getCanvasInputResource(reference(session, chat, canvas)).toString()],
-			observed: ['ahp-canvas:/chat/plan'],
-			stored: {
-				version: 1,
-				pins: [{ providerId: 'local-agent-host', session: 'session:/a', chat: 'chat:/a', extensionId: 'user:canvases', canvasId: 'plan', instanceId: 'plan', title: 'Canvas plan' }],
+		assert.deepStrictEqual(
+			{
+				...afterPin,
+				afterUnpin: harness.snapshot(),
+				released: harness.released,
+				storedAfterUnpin: harness.storage.get(STORAGE_KEY, StorageScope.WORKSPACE)
 			},
-			persistsSource: false,
-			persistsResource: false,
-			afterUnpin: [],
-			released: ['ahp-canvas:/chat/plan'],
-			storedAfterUnpin: undefined,
-		});
+			{
+				pinned: true,
+				entries: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan' }],
+				isPinned: true,
+				tracked: 'Canvas plan',
+				contextKey: [getCanvasInputResource(reference(session, chat, canvas)).toString()],
+				observed: ['ahp-canvas:/chat/plan'],
+				stored: {
+					version: 1,
+					pins: [
+						{
+							providerId: 'local-agent-host',
+							session: 'session:/a',
+							chat: 'chat:/a',
+							extensionId: 'user:canvases',
+							canvasId: 'plan',
+							instanceId: 'plan',
+							title: 'Canvas plan'
+						}
+					]
+				},
+				persistsSource: false,
+				persistsResource: false,
+				afterUnpin: [],
+				released: ['ahp-canvas:/chat/plan'],
+				storedAfterUnpin: undefined
+			}
+		);
 	});
 
 	test('caps pins and tells the user when the sidebar is full', () => {
@@ -263,11 +354,14 @@ suite('PinnedCanvasService', () => {
 
 		const results = canvases.map(canvas => harness.service.pin(reference(session, chat, canvas)));
 
-		assert.deepStrictEqual({ results, count: harness.service.entries.get().length, notifications: harness.notifications }, {
-			results: [true, true, true, true, true, false],
-			count: MAX_PINNED_CANVASES,
-			notifications: ['You can add up to 5 canvases to the sidebar. Remove one from the sidebar to add another.'],
-		});
+		assert.deepStrictEqual(
+			{ results, count: harness.service.entries.get().length, notifications: harness.notifications },
+			{
+				results: [true, true, true, true, true, false],
+				count: MAX_PINNED_CANVASES,
+				notifications: ['You can add up to 5 canvases to the sidebar. Remove one from the sidebar to add another.']
+			}
+		);
 	});
 
 	test('removes pins when their canvas is closed, their chat is deleted, or their session is archived', async () => {
@@ -292,11 +386,14 @@ suite('PinnedCanvasService', () => {
 		(otherSession.isArchived as ISettableObservable<boolean>).set(true, undefined);
 		harness.sessionsChanged.fire({ added: [], removed: [], changed: [otherSession] });
 
-		assert.deepStrictEqual({ afterClose, afterDelete, afterArchive: titles() }, {
-			afterClose: ['Canvas kept', 'Canvas deleted', 'Canvas archived'],
-			afterDelete: ['Canvas kept', 'Canvas archived'],
-			afterArchive: ['Canvas kept'],
-		});
+		assert.deepStrictEqual(
+			{ afterClose, afterDelete, afterArchive: titles() },
+			{
+				afterClose: ['Canvas kept', 'Canvas deleted', 'Canvas archived'],
+				afterDelete: ['Canvas kept', 'Canvas archived'],
+				afterArchive: ['Canvas kept']
+			}
+		);
 	});
 
 	test('marks the chat of a closed canvas done when asked, marking its session done for a main chat', async () => {
@@ -305,7 +402,11 @@ suite('PinnedCanvasService', () => {
 		const sideChat = createChat('chat:/side', [side]);
 		const session = createSession('session:/a', [mainChat.chat, sideChat.chat]);
 		const harness = createHarness({ sessions: [session] });
-		for (const [chat, canvas] of [[mainChat.chat, main], [sideChat.chat, side], [mainChat.chat, plain]] as const) {
+		for (const [chat, canvas] of [
+			[mainChat.chat, main],
+			[sideChat.chat, side],
+			[mainChat.chat, plain]
+		] as const) {
 			harness.service.pin(reference(session, chat, canvas));
 			harness.setLive(canvas, canvas.resource);
 		}
@@ -320,7 +421,7 @@ suite('PinnedCanvasService', () => {
 			'archive chat chat:/side',
 			'close archived chat chat:/side',
 			'close ahp-canvas:/chat/main',
-			'archive session session:/a',
+			'archive session session:/a'
 		]);
 	});
 
@@ -331,8 +432,15 @@ suite('PinnedCanvasService', () => {
 		const failingChat = createChat('chat:/failing', [failing]);
 		const session = createSession('session:/a', [mainChat.chat, sideChat.chat]);
 		const otherSession = createSession('session:/b', [failingChat.chat]);
-		const harness = createHarness({ sessions: [session, otherSession], closeCanvas: canvas => canvas.resource.toString() === failing.resource.toString() ? Promise.reject(new Error('host gone')) : Promise.resolve() });
-		for (const [owner, chat, canvas] of [[session, mainChat.chat, main], [session, sideChat.chat, side], [otherSession, failingChat.chat, failing]] as const) {
+		const harness = createHarness({
+			sessions: [session, otherSession],
+			closeCanvas: canvas => (canvas.resource.toString() === failing.resource.toString() ? Promise.reject(new Error('host gone')) : Promise.resolve())
+		});
+		for (const [owner, chat, canvas] of [
+			[session, mainChat.chat, main],
+			[session, sideChat.chat, side],
+			[otherSession, failingChat.chat, failing]
+		] as const) {
 			harness.service.pin(reference(owner, chat, canvas));
 			harness.setLive(canvas, canvas.resource);
 		}
@@ -343,10 +451,13 @@ suite('PinnedCanvasService', () => {
 		await harness.service.closeCanvas(reference(session, mainChat.chat, main), { markChatDone: true });
 		await harness.service.closeCanvas(reference(otherSession, failingChat.chat, failing), { markChatDone: true });
 
-		assert.deepStrictEqual({ lifecycle: harness.lifecycle, notifications: harness.notifications }, {
-			lifecycle: ['close ahp-canvas:/chat/side', 'close ahp-canvas:/chat/main'],
-			notifications: ['Could not close canvas Canvas failing: host gone'],
-		});
+		assert.deepStrictEqual(
+			{ lifecycle: harness.lifecycle, notifications: harness.notifications },
+			{
+				lifecycle: ['close ahp-canvas:/chat/side', 'close ahp-canvas:/chat/main'],
+				notifications: ['Could not close canvas Canvas failing: host gone']
+			}
+		);
 	});
 
 	test('does not mark a session done while the session reports work that none of its loaded chats report', async () => {
@@ -373,7 +484,13 @@ suite('PinnedCanvasService', () => {
 		const archivedChat = createChat('chat:/c', [archived]);
 		const archivedSession = createSession('session:/c', [archivedChat.chat]);
 		const harness = createHarness({ sessions: [session, otherSession, archivedSession] });
-		for (const [owner, chat, canvas] of [[session, mainChat.chat, first], [session, mainChat.chat, second], [session, sideChat.chat, nested], [otherSession, otherChat.chat, other], [archivedSession, archivedChat.chat, archived]] as const) {
+		for (const [owner, chat, canvas] of [
+			[session, mainChat.chat, first],
+			[session, mainChat.chat, second],
+			[session, sideChat.chat, nested],
+			[otherSession, otherChat.chat, other],
+			[archivedSession, archivedChat.chat, archived]
+		] as const) {
 			harness.service.pin(reference(owner, chat, canvas));
 		}
 
@@ -385,11 +502,14 @@ suite('PinnedCanvasService', () => {
 		(archivedSession.isArchived as ISettableObservable<boolean>).set(true, undefined);
 		harness.sessionArchived.fire(archivedSession);
 
-		assert.deepStrictEqual({ whilePinned, listed: harness.listedSessions, entries: harness.service.entries.get().length }, {
-			whilePinned: [],
-			listed: ['session:/a', 'session:/b'],
-			entries: 0,
-		});
+		assert.deepStrictEqual(
+			{ whilePinned, listed: harness.listedSessions, entries: harness.service.entries.get().length },
+			{
+				whilePinned: [],
+				listed: ['session:/a', 'session:/b'],
+				entries: 0
+			}
+		);
 	});
 
 	test('lists the session of a canvas closed from the sidebar only when its chat could not be marked done, or when its session is not', async () => {
@@ -404,7 +524,12 @@ suite('PinnedCanvasService', () => {
 		const sideChat = createChat('chat:/d-side', [side]);
 		const nestedSession = createSession('session:/d', [mainChat.chat, sideChat.chat]);
 		const harness = createHarness({ sessions: [doneSession, runningSession, pageSession, nestedSession] });
-		for (const [owner, chat, canvas] of [[doneSession, doneChat.chat, done], [runningSession, runningChat.chat, running], [pageSession, pageChat.chat, page], [nestedSession, sideChat.chat, side]] as const) {
+		for (const [owner, chat, canvas] of [
+			[doneSession, doneChat.chat, done],
+			[runningSession, runningChat.chat, running],
+			[pageSession, pageChat.chat, page],
+			[nestedSession, sideChat.chat, side]
+		] as const) {
 			harness.service.pin(reference(owner, chat, canvas));
 			harness.setLive(canvas, canvas.resource);
 		}
@@ -415,18 +540,21 @@ suite('PinnedCanvasService', () => {
 		await harness.service.closeCanvas(reference(pageSession, pageChat.chat, page));
 		await harness.service.closeCanvas(reference(nestedSession, sideChat.chat, side), { markChatDone: true });
 
-		assert.deepStrictEqual({ lifecycle: harness.lifecycle, listed: harness.listedSessions }, {
-			lifecycle: [
-				'close ahp-canvas:/chat/done',
-				'archive session session:/a',
-				'close ahp-canvas:/chat/running',
-				'close ahp-canvas:/chat/page',
-				'close ahp-canvas:/chat/side',
-				'archive chat chat:/d-side',
-				'close archived chat chat:/d-side',
-			],
-			listed: ['session:/b', 'session:/c', 'session:/d'],
-		});
+		assert.deepStrictEqual(
+			{ lifecycle: harness.lifecycle, listed: harness.listedSessions },
+			{
+				lifecycle: [
+					'close ahp-canvas:/chat/done',
+					'archive session session:/a',
+					'close ahp-canvas:/chat/running',
+					'close ahp-canvas:/chat/page',
+					'close ahp-canvas:/chat/side',
+					'archive chat chat:/d-side',
+					'close archived chat chat:/d-side'
+				],
+				listed: ['session:/b', 'session:/c', 'session:/d']
+			}
+		);
 	});
 
 	test('removes pins of a session reported removed, but not of a session replaced under the same resource', () => {
@@ -445,7 +573,10 @@ suite('PinnedCanvasService', () => {
 		sessions.splice(0, sessions.length, replacement);
 		harness.sessionsChanged.fire({ added: [], removed: [removedSession, replacedSession], changed: [replacement] });
 
-		assert.deepStrictEqual(harness.service.entries.get().map(entry => entry.title.get()), ['Canvas replaced']);
+		assert.deepStrictEqual(
+			harness.service.entries.get().map(entry => entry.title.get()),
+			['Canvas replaced']
+		);
 	});
 
 	test('removes restored pins whose session or chat is archived, including a session listed later', () => {
@@ -471,10 +602,13 @@ suite('PinnedCanvasService', () => {
 		sessions.push(laterSession);
 		after.sessionsChanged.fire({ added: [laterSession], removed: [], changed: [] });
 
-		assert.deepStrictEqual({ restored, listed: after.service.entries.get().map(entry => entry.title.get()) }, {
-			restored: ['Canvas kept', 'Canvas later'],
-			listed: ['Canvas kept'],
-		});
+		assert.deepStrictEqual(
+			{ restored, listed: after.service.entries.get().map(entry => entry.title.get()) },
+			{
+				restored: ['Canvas kept', 'Canvas later'],
+				listed: ['Canvas kept']
+			}
+		);
 	});
 
 	test('removes a pin once its chat or session is archived, without a catalog event and while canvases are disabled', async () => {
@@ -495,11 +629,14 @@ suite('PinnedCanvasService', () => {
 		(otherSession.isArchived as ISettableObservable<boolean>).set(true, undefined);
 		await harness.setCanvasesEnabled(true);
 
-		assert.deepStrictEqual({ afterChatArchived, afterSessionArchived: titles(), stored: harness.storage.get(STORAGE_KEY, StorageScope.WORKSPACE) }, {
-			afterChatArchived: ['Canvas other'],
-			afterSessionArchived: [],
-			stored: undefined,
-		});
+		assert.deepStrictEqual(
+			{ afterChatArchived, afterSessionArchived: titles(), stored: harness.storage.get(STORAGE_KEY, StorageScope.WORKSPACE) },
+			{
+				afterChatArchived: ['Canvas other'],
+				afterSessionArchived: [],
+				stored: undefined
+			}
+		);
 	});
 
 	test('keeps a pin while its session archive is pending, through a rejected archive, until an archive is confirmed', () => {
@@ -508,14 +645,21 @@ suite('PinnedCanvasService', () => {
 		// An agent host main chat shares its session's archived state.
 		const isArchived = chat.isArchived as ISettableObservable<boolean>;
 		const archivePending = observableValue('archivePending', false);
-		const session = upcastPartial<ISession>({ providerId: 'local-agent-host', resource: URI.parse('session:/pending'), chats: observableValue('chats', [chat]), isArchived, archivePending });
+		const session = upcastPartial<ISession>({
+			providerId: 'local-agent-host',
+			resource: URI.parse('session:/pending'),
+			chats: observableValue('chats', [chat]),
+			isArchived,
+			archivePending
+		});
 		const harness = createHarness({ sessions: [session] });
 		harness.service.pin(reference(session, chat, canvas));
 		const titles = () => harness.service.entries.get().map(entry => entry.title.get());
-		const setArchiveState = (archived: boolean, pending: boolean) => transaction(tx => {
-			isArchived.set(archived, tx);
-			archivePending.set(pending, tx);
-		});
+		const setArchiveState = (archived: boolean, pending: boolean) =>
+			transaction(tx => {
+				isArchived.set(archived, tx);
+				archivePending.set(pending, tx);
+			});
 
 		setArchiveState(true, true);
 		const whilePending = titles();
@@ -524,11 +668,14 @@ suite('PinnedCanvasService', () => {
 		setArchiveState(true, true);
 		setArchiveState(true, false);
 
-		assert.deepStrictEqual({ whilePending, afterRejection, afterConfirmation: titles() }, {
-			whilePending: ['Canvas pending'],
-			afterRejection: ['Canvas pending'],
-			afterConfirmation: [],
-		});
+		assert.deepStrictEqual(
+			{ whilePending, afterRejection, afterConfirmation: titles() },
+			{
+				whilePending: ['Canvas pending'],
+				afterRejection: ['Canvas pending'],
+				afterConfirmation: []
+			}
+		);
 	});
 
 	test('removes a pin whose chat its session stops listing, but not one whose chat it has not listed yet', () => {
@@ -544,7 +691,12 @@ suite('PinnedCanvasService', () => {
 
 		// After a reload, the session lists only one chat until it discovers the other.
 		const chats = observableValue<readonly IChat[]>('chats', [plan.chat]);
-		const restored = upcastPartial<ISession>({ providerId: session.providerId, resource: session.resource, chats, isArchived: observableValue('isArchived', false) });
+		const restored = upcastPartial<ISession>({
+			providerId: session.providerId,
+			resource: session.resource,
+			chats,
+			isArchived: observableValue('isArchived', false)
+		});
 		const after = createHarness({ sessions: [restored], storage });
 		const titles = () => after.service.entries.get().map(entry => entry.title.get());
 		const whileUndiscovered = titles();
@@ -553,11 +705,14 @@ suite('PinnedCanvasService', () => {
 		// Another window deletes the plan chat, so the session no longer lists it.
 		chats.set([later.chat], undefined);
 
-		assert.deepStrictEqual({ whileUndiscovered, discovered, afterDeletion: titles() }, {
-			whileUndiscovered: ['Canvas plan', 'Canvas later'],
-			discovered: ['Canvas plan', 'Canvas later'],
-			afterDeletion: ['Canvas later'],
-		});
+		assert.deepStrictEqual(
+			{ whileUndiscovered, discovered, afterDeletion: titles() },
+			{
+				whileUndiscovered: ['Canvas plan', 'Canvas later'],
+				discovered: ['Canvas plan', 'Canvas later'],
+				afterDeletion: ['Canvas later']
+			}
+		);
 	});
 
 	test('removes a pin whose canvas is closed from its chat after the chat already dropped the canvas', () => {
@@ -573,10 +728,13 @@ suite('PinnedCanvasService', () => {
 		const whileClosing = harness.snapshot();
 		harness.canvasClosed.fire({ session, chatResource: chat.resource, canvasResource: canvas.resource });
 
-		assert.deepStrictEqual({ whileClosing, afterClose: harness.snapshot() }, {
-			whileClosing: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Unavailable, canvas: undefined }],
-			afterClose: [],
-		});
+		assert.deepStrictEqual(
+			{ whileClosing, afterClose: harness.snapshot() },
+			{
+				whileClosing: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Unavailable, canvas: undefined }],
+				afterClose: []
+			}
+		);
 	});
 
 	test('keeps a pin whose close completes after it moved on to its reopened canvas', async () => {
@@ -597,10 +755,13 @@ suite('PinnedCanvasService', () => {
 		await closing;
 
 		// The pin follows the reopened canvas, so its chat is not marked done.
-		assert.deepStrictEqual({ entries: harness.snapshot(), lifecycle: harness.lifecycle }, {
-			entries: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan-reopened' }],
-			lifecycle: ['close ahp-canvas:/chat/plan'],
-		});
+		assert.deepStrictEqual(
+			{ entries: harness.snapshot(), lifecycle: harness.lifecycle },
+			{
+				entries: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan-reopened' }],
+				lifecycle: ['close ahp-canvas:/chat/plan']
+			}
+		);
 	});
 
 	test('keeps a pin while its session leaves the catalog and observes it again through the returning session', () => {
@@ -620,14 +781,17 @@ suite('PinnedCanvasService', () => {
 		sessions.push(replaced);
 		harness.sessionsChanged.fire({ added: [replaced], removed: [], changed: [] });
 
-		assert.deepStrictEqual({ whileMissing, returned: harness.snapshot(), observed: harness.observed }, {
-			whileMissing: {
-				entries: [{ title: 'Canvas plan', chatTitle: undefined, state: PinnedCanvasState.Pending, canvas: undefined }],
-				released: ['ahp-canvas:/chat/plan'],
-			},
-			returned: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan' }],
-			observed: ['ahp-canvas:/chat/plan', 'ahp-canvas:/chat/plan'],
-		});
+		assert.deepStrictEqual(
+			{ whileMissing, returned: harness.snapshot(), observed: harness.observed },
+			{
+				whileMissing: {
+					entries: [{ title: 'Canvas plan', chatTitle: undefined, state: PinnedCanvasState.Pending, canvas: undefined }],
+					released: ['ahp-canvas:/chat/plan']
+				},
+				returned: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan' }],
+				observed: ['ahp-canvas:/chat/plan', 'ahp-canvas:/chat/plan']
+			}
+		);
 	});
 
 	test('rebinds a restored pin to the canvas with the same instance ID, or marks it unavailable', () => {
@@ -650,12 +814,17 @@ suite('PinnedCanvasService', () => {
 		const rebound = after.snapshot();
 		restored.membership.set([], undefined);
 
-		assert.deepStrictEqual({ whileUnknown, rebound, closed: after.snapshot(), observed: after.observed }, {
-			whileUnknown: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Pending, canvas: undefined }],
-			rebound: [{ title: 'Plan after restart', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan-after-restart' }],
-			closed: [{ title: 'Plan after restart', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Unavailable, canvas: undefined }],
-			observed: ['ahp-canvas:/chat/plan-after-restart'],
-		});
+		assert.deepStrictEqual(
+			{ whileUnknown, rebound, closed: after.snapshot(), observed: after.observed },
+			{
+				whileUnknown: [{ title: 'Canvas plan', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Pending, canvas: undefined }],
+				rebound: [
+					{ title: 'Plan after restart', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Live, canvas: 'ahp-canvas:/chat/plan-after-restart' }
+				],
+				closed: [{ title: 'Plan after restart', chatTitle: 'Chat chat:/a', state: PinnedCanvasState.Unavailable, canvas: undefined }],
+				observed: ['ahp-canvas:/chat/plan-after-restart']
+			}
+		);
 	});
 
 	test('always shows a pin on the canvas page, even from its own chat, without showing the chat', async () => {
@@ -673,16 +842,24 @@ suite('PinnedCanvasService', () => {
 			page: harness.customViewService.activeCustomView.get()?.id,
 			shown: harness.service.isShown(pinned),
 			selected: harness.service.selected.get()?.title.get(),
-			reconnecting: harness.service.selected.get()?.reconnecting.get(),
+			reconnecting: harness.service.selected.get()?.reconnecting.get()
 		};
 		harness.service.unpin(pinned);
 
-		assert.deepStrictEqual({ shown, openedChats: harness.openedChats, chatObservations: harness.chatObservations, pageAfterUnpin: harness.customViewService.activeCustomView.get()?.id }, {
-			shown: { page: PINNED_CANVAS_PAGE_ID, shown: true, selected: 'Canvas plan', reconnecting: false },
-			openedChats: [],
-			chatObservations: [],
-			pageAfterUnpin: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				shown,
+				openedChats: harness.openedChats,
+				chatObservations: harness.chatObservations,
+				pageAfterUnpin: harness.customViewService.activeCustomView.get()?.id
+			},
+			{
+				shown: { page: PINNED_CANVAS_PAGE_ID, shown: true, selected: 'Canvas plan', reconnecting: false },
+				openedChats: [],
+				chatObservations: [],
+				pageAfterUnpin: undefined
+			}
+		);
 	});
 
 	/** Pins `canvas`, then restores the pin in a new window whose chat has not published its canvases. */
@@ -709,22 +886,30 @@ suite('PinnedCanvasService', () => {
 			page: harness.customViewService.activeCustomView.get()?.id,
 			state: entry.state.get(),
 			reconnecting: entry.reconnecting.get(),
-			chatObservations: [...harness.chatObservations],
+			chatObservations: [...harness.chatObservations]
 		};
 		harness.setChatCanvases(chat.resource, [canvas]);
 		harness.setLive(canvas, canvas.resource);
 
-		assert.deepStrictEqual({
-			whileReconnecting,
-			reconnected: { state: entry.state.get(), reconnecting: entry.reconnecting.get(), canvas: entry.reference.get()?.canvas.toString(), shown: harness.service.isShown(entry.reference.get()!) },
-			chatObservations: harness.chatObservations,
-			openedChats: harness.openedChats,
-		}, {
-			whileReconnecting: { page: PINNED_CANVAS_PAGE_ID, state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: ['observe chat:/a'] },
-			reconnected: { state: PinnedCanvasState.Live, reconnecting: false, canvas: 'ahp-canvas:/chat/plan', shown: true },
-			chatObservations: ['observe chat:/a', 'release chat:/a'],
-			openedChats: [],
-		});
+		assert.deepStrictEqual(
+			{
+				whileReconnecting,
+				reconnected: {
+					state: entry.state.get(),
+					reconnecting: entry.reconnecting.get(),
+					canvas: entry.reference.get()?.canvas.toString(),
+					shown: harness.service.isShown(entry.reference.get()!)
+				},
+				chatObservations: harness.chatObservations,
+				openedChats: harness.openedChats
+			},
+			{
+				whileReconnecting: { page: PINNED_CANVAS_PAGE_ID, state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: ['observe chat:/a'] },
+				reconnected: { state: PinnedCanvasState.Live, reconnecting: false, canvas: 'ahp-canvas:/chat/plan', shown: true },
+				chatObservations: ['observe chat:/a', 'release chat:/a'],
+				openedChats: []
+			}
+		);
 	});
 
 	test('opens a canvas its chat restores once while its pin is shown, so that the consent its extension waits for is asked', async () => {
@@ -739,22 +924,29 @@ suite('PinnedCanvasService', () => {
 		const whileRestoring = { state: entry.state.get(), reconnecting: entry.reconnecting.get() };
 		harness.setLive(canvas, canvas.resource);
 
-		assert.deepStrictEqual({
-			whileRestoring,
-			restored: { state: entry.state.get(), reconnecting: entry.reconnecting.get(), canvas: entry.reference.get()?.canvas.toString() },
-			openedCanvases: harness.openedCanvases,
-			openedChats: harness.openedChats,
-		}, {
-			whileRestoring: { state: PinnedCanvasState.Pending, reconnecting: true },
-			restored: { state: PinnedCanvasState.Live, reconnecting: false, canvas: 'ahp-canvas:/chat/plan' },
-			openedCanvases: ['chat:/a user:canvases/plan#plan'],
-			openedChats: [],
-		});
+		assert.deepStrictEqual(
+			{
+				whileRestoring,
+				restored: { state: entry.state.get(), reconnecting: entry.reconnecting.get(), canvas: entry.reference.get()?.canvas.toString() },
+				openedCanvases: harness.openedCanvases,
+				openedChats: harness.openedChats
+			},
+			{
+				whileRestoring: { state: PinnedCanvasState.Pending, reconnecting: true },
+				restored: { state: PinnedCanvasState.Live, reconnecting: false, canvas: 'ahp-canvas:/chat/plan' },
+				openedCanvases: ['chat:/a user:canvases/plan#plan'],
+				openedChats: []
+			}
+		);
 	});
 
 	test('opens a restoring canvas again when its shown pin is selected again or its session is replaced', async () => {
 		const canvas = createCanvas('plan');
-		const { harness, entry, sessions, chat } = createRestoredHarness(canvas, { openCanvas: async () => { throw new Error('Connection closed.'); } });
+		const { harness, entry, sessions, chat } = createRestoredHarness(canvas, {
+			openCanvas: async () => {
+				throw new Error('Connection closed.');
+			}
+		});
 
 		await harness.service.show(entry);
 		harness.setChatCanvases(chat.resource, [canvas]);
@@ -770,26 +962,36 @@ suite('PinnedCanvasService', () => {
 		harness.setChatCanvases(chat.resource, [canvas]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			opensBefore,
-			opensAfterSelecting,
-			opensAfterReplacement: harness.openedCanvases.length,
-			state: entry.state.get(),
-			reconnecting: entry.reconnecting.get(),
-			notifications: harness.notifications,
-		}, {
-			opensBefore: 1,
-			opensAfterSelecting: 2,
-			opensAfterReplacement: 3,
-			state: PinnedCanvasState.Pending,
-			reconnecting: true,
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				opensBefore,
+				opensAfterSelecting,
+				opensAfterReplacement: harness.openedCanvases.length,
+				state: entry.state.get(),
+				reconnecting: entry.reconnecting.get(),
+				notifications: harness.notifications
+			},
+			{
+				opensBefore: 1,
+				opensAfterSelecting: 2,
+				opensAfterReplacement: 3,
+				state: PinnedCanvasState.Pending,
+				reconnecting: true,
+				notifications: []
+			}
+		);
 	});
 
 	test('does not open a restoring canvas again while its open is pending, and ignores a denial that arrives after it is unpinned and pinned again', async () => {
 		const canvas = createCanvas('plan');
-		const consent = { id: 'consent', kind: 'environment', extensionName: 'user:canvases', displayName: 'Canvases', items: ['TOKEN'], persistable: true } as const;
+		const consent = {
+			id: 'consent',
+			kind: 'environment',
+			extensionName: 'user:canvases',
+			displayName: 'Canvases',
+			items: ['TOKEN'],
+			persistable: true
+		} as const;
 		const answer = new DeferredPromise<void>();
 		const { harness, entry, chat, membership } = createRestoredHarness(canvas, { openCanvas: () => answer.p });
 
@@ -809,7 +1011,10 @@ suite('PinnedCanvasService', () => {
 		answer.error(new CanvasExtensionConsentDeniedError(consent, true));
 		await timeout(0);
 
-		assert.deepStrictEqual({ opensWhilePending, repinned, notifications: harness.notifications }, { opensWhilePending: 1, repinned: true, notifications: [] });
+		assert.deepStrictEqual(
+			{ opensWhilePending, repinned, notifications: harness.notifications },
+			{ opensWhilePending: 1, repinned: true, notifications: [] }
+		);
 	});
 
 	test('does not open a restoring canvas while a reopen of it is pending', async () => {
@@ -832,7 +1037,14 @@ suite('PinnedCanvasService', () => {
 
 	test('does not report a denied open of a canvas lifetime its pin no longer shows', async () => {
 		const canvas = createCanvas('plan');
-		const consent = { id: 'consent', kind: 'environment', extensionName: 'user:canvases', displayName: 'Canvases', items: ['TOKEN'], persistable: true } as const;
+		const consent = {
+			id: 'consent',
+			kind: 'environment',
+			extensionName: 'user:canvases',
+			displayName: 'Canvases',
+			items: ['TOKEN'],
+			persistable: true
+		} as const;
 		const answer = new DeferredPromise<void>();
 		const { harness, entry, chat } = createRestoredHarness(canvas, { openCanvas: () => answer.p });
 
@@ -846,11 +1058,14 @@ suite('PinnedCanvasService', () => {
 		answer.error(new CanvasExtensionConsentDeniedError(consent, true));
 		await timeout(0);
 
-		assert.deepStrictEqual({ state: entry.state.get(), canvas: entry.reference.get()?.canvas.toString(), notifications: harness.notifications }, {
-			state: PinnedCanvasState.Live,
-			canvas: 'ahp-canvas:/chat/plan-reopened',
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{ state: entry.state.get(), canvas: entry.reference.get()?.canvas.toString(), notifications: harness.notifications },
+			{
+				state: PinnedCanvasState.Live,
+				canvas: 'ahp-canvas:/chat/plan-reopened',
+				notifications: []
+			}
+		);
 	});
 
 	test('reopens a shown pin through its chat when its chat no longer lists its canvas, and binds once the chat publishes it after unrelated changes', async () => {
@@ -870,23 +1085,26 @@ suite('PinnedCanvasService', () => {
 		harness.setChatCanvases(chat.resource, [createCanvas('other'), createCanvas('unrelated'), reopened]);
 		harness.setLive(reopened, reopened.resource);
 
-		assert.deepStrictEqual({
-			whileOpening,
-			whileUnpublished,
-			reopened: { state: entry.state.get(), reconnecting: entry.reconnecting.get(), canvas: entry.reference.get()?.canvas.toString() },
-			openedCanvases: harness.openedCanvases,
-			page: harness.customViewService.activeCustomView.get()?.id,
-			openedChats: harness.openedChats,
-			notifications: harness.notifications,
-		}, {
-			whileOpening: { state: PinnedCanvasState.Pending, reconnecting: true },
-			whileUnpublished: { state: PinnedCanvasState.Pending, reconnecting: true },
-			reopened: { state: PinnedCanvasState.Live, reconnecting: false, canvas: 'ahp-canvas:/chat/plan-reopened' },
-			openedCanvases: ['chat:/a user:canvases/plan#plan'],
-			page: PINNED_CANVAS_PAGE_ID,
-			openedChats: [],
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				whileOpening,
+				whileUnpublished,
+				reopened: { state: entry.state.get(), reconnecting: entry.reconnecting.get(), canvas: entry.reference.get()?.canvas.toString() },
+				openedCanvases: harness.openedCanvases,
+				page: harness.customViewService.activeCustomView.get()?.id,
+				openedChats: harness.openedChats,
+				notifications: harness.notifications
+			},
+			{
+				whileOpening: { state: PinnedCanvasState.Pending, reconnecting: true },
+				whileUnpublished: { state: PinnedCanvasState.Pending, reconnecting: true },
+				reopened: { state: PinnedCanvasState.Live, reconnecting: false, canvas: 'ahp-canvas:/chat/plan-reopened' },
+				openedCanvases: ['chat:/a user:canvases/plan#plan'],
+				page: PINNED_CANVAS_PAGE_ID,
+				openedChats: [],
+				notifications: []
+			}
+		);
 	});
 
 	test('never shows a pin that binds the canvas its chat reopened under the reference of the canvas it replaces', async () => {
@@ -907,29 +1125,33 @@ suite('PinnedCanvasService', () => {
 
 		assert.deepStrictEqual(presented, [
 			'ahp-canvas:/chat/plan shows ahp-canvas:/chat/plan',
-			'ahp-canvas:/chat/plan-reopened shows ahp-canvas:/chat/plan-reopened',
+			'ahp-canvas:/chat/plan-reopened shows ahp-canvas:/chat/plan-reopened'
 		]);
 	});
 
-	test('marks a pin unavailable when its chat does not publish the canvas it reopened in time, and reopens it when it is shown again', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'));
+	test('marks a pin unavailable when its chat does not publish the canvas it reopened in time, and reopens it when it is shown again', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'));
 
-		await harness.service.show(entry);
-		harness.setChatCanvases(chat.resource, []);
-		await timeout(0);
-		const whileUnpublished = { state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: [...harness.chatObservations] };
-		// Longer than the pin waits for the chat to publish the canvas.
-		await timeout(60_000);
-		const settled = { state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: [...harness.chatObservations] };
-		await harness.service.show(entry);
+			await harness.service.show(entry);
+			harness.setChatCanvases(chat.resource, []);
+			await timeout(0);
+			const whileUnpublished = { state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: [...harness.chatObservations] };
+			// Longer than the pin waits for the chat to publish the canvas.
+			await timeout(60_000);
+			const settled = { state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: [...harness.chatObservations] };
+			await harness.service.show(entry);
 
-		assert.deepStrictEqual({ whileUnpublished, settled, openedCanvases: harness.openedCanvases, notifications: harness.notifications }, {
-			whileUnpublished: { state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: ['observe chat:/a'] },
-			settled: { state: PinnedCanvasState.Unavailable, reconnecting: false, chatObservations: ['observe chat:/a', 'release chat:/a'] },
-			openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
-			notifications: [],
-		});
-	}));
+			assert.deepStrictEqual(
+				{ whileUnpublished, settled, openedCanvases: harness.openedCanvases, notifications: harness.notifications },
+				{
+					whileUnpublished: { state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: ['observe chat:/a'] },
+					settled: { state: PinnedCanvasState.Unavailable, reconnecting: false, chatObservations: ['observe chat:/a', 'release chat:/a'] },
+					openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
+					notifications: []
+				}
+			);
+		}));
 
 	test('abandons reopening when its session goes away, ignores the late answer, and reopens once the session returns', async () => {
 		const answers = [new DeferredPromise<void>(), new DeferredPromise<void>()];
@@ -952,30 +1174,43 @@ suite('PinnedCanvasService', () => {
 		harness.setChatCanvases(chat.resource, [reopened]);
 		harness.setLive(reopened, reopened.resource);
 
-		assert.deepStrictEqual({ whileGone, state: entry.state.get(), canvas: entry.reference.get()?.canvas.toString(), openedCanvases: harness.openedCanvases, notifications: harness.notifications }, {
-			whileGone: { state: PinnedCanvasState.Pending, reconnecting: true, notifications: [] },
-			state: PinnedCanvasState.Live,
-			canvas: 'ahp-canvas:/chat/plan-reopened',
-			openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				whileGone,
+				state: entry.state.get(),
+				canvas: entry.reference.get()?.canvas.toString(),
+				openedCanvases: harness.openedCanvases,
+				notifications: harness.notifications
+			},
+			{
+				whileGone: { state: PinnedCanvasState.Pending, reconnecting: true, notifications: [] },
+				state: PinnedCanvasState.Live,
+				canvas: 'ahp-canvas:/chat/plan-reopened',
+				openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
+				notifications: []
+			}
+		);
 	});
 
-	test('stops waiting for a reopened canvas in time even while another canvas of its chat never loads', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'));
+	test('stops waiting for a reopened canvas in time even while another canvas of its chat never loads', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'));
 
-		await harness.service.show(entry);
-		harness.setChatCanvases(chat.resource, []);
-		await timeout(0);
-		harness.setChatCanvases(chat.resource, [createCanvas('loading', { instanceId: undefined })]);
-		await timeout(60_000);
+			await harness.service.show(entry);
+			harness.setChatCanvases(chat.resource, []);
+			await timeout(0);
+			harness.setChatCanvases(chat.resource, [createCanvas('loading', { instanceId: undefined })]);
+			await timeout(60_000);
 
-		assert.deepStrictEqual({ state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: harness.chatObservations }, {
-			state: PinnedCanvasState.Unavailable,
-			reconnecting: false,
-			chatObservations: ['observe chat:/a', 'release chat:/a'],
-		});
-	}));
+			assert.deepStrictEqual(
+				{ state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: harness.chatObservations },
+				{
+					state: PinnedCanvasState.Unavailable,
+					reconnecting: false,
+					chatObservations: ['observe chat:/a', 'release chat:/a']
+				}
+			);
+		}));
 
 	test('abandons reopening through a replaced session object, ignores the late answer, and reopens through its replacement', async () => {
 		const answers = [new DeferredPromise<void>(), new DeferredPromise<void>()];
@@ -999,17 +1234,30 @@ suite('PinnedCanvasService', () => {
 		harness.setChatCanvases(chat.resource, [reopened]);
 		harness.setLive(reopened, reopened.resource);
 
-		assert.deepStrictEqual({ whileLoading, state: entry.state.get(), canvas: entry.reference.get()?.canvas.toString(), openedCanvases: harness.openedCanvases, notifications: harness.notifications }, {
-			whileLoading: { state: PinnedCanvasState.Pending, reconnecting: true, notifications: [] },
-			state: PinnedCanvasState.Live,
-			canvas: 'ahp-canvas:/chat/plan-reopened',
-			openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				whileLoading,
+				state: entry.state.get(),
+				canvas: entry.reference.get()?.canvas.toString(),
+				openedCanvases: harness.openedCanvases,
+				notifications: harness.notifications
+			},
+			{
+				whileLoading: { state: PinnedCanvasState.Pending, reconnecting: true, notifications: [] },
+				state: PinnedCanvasState.Live,
+				canvas: 'ahp-canvas:/chat/plan-reopened',
+				openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
+				notifications: []
+			}
+		);
 	});
 
 	test('marks a pin unavailable and tells the user when its chat cannot reopen its canvas, and retries when it is shown again', async () => {
-		const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'), { openCanvas: async () => { throw new Error('Canvases are disabled for this session.'); } });
+		const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'), {
+			openCanvas: async () => {
+				throw new Error('Canvases are disabled for this session.');
+			}
+		});
 
 		await harness.service.show(entry);
 		harness.setChatCanvases(chat.resource, []);
@@ -1019,30 +1267,40 @@ suite('PinnedCanvasService', () => {
 		await harness.service.show(entry);
 		await timeout(0);
 
-		assert.deepStrictEqual({ failed, openedCanvases: harness.openedCanvases, page: harness.customViewService.activeCustomView.get()?.id, openedChats: harness.openedChats }, {
-			failed: {
-				state: PinnedCanvasState.Unavailable,
-				reconnecting: false,
-				notifications: ['Could not reopen canvas Canvas plan: Canvases are disabled for this session.'],
-			},
-			openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
-			page: PINNED_CANVAS_PAGE_ID,
-			openedChats: [],
-		});
+		assert.deepStrictEqual(
+			{ failed, openedCanvases: harness.openedCanvases, page: harness.customViewService.activeCustomView.get()?.id, openedChats: harness.openedChats },
+			{
+				failed: {
+					state: PinnedCanvasState.Unavailable,
+					reconnecting: false,
+					notifications: ['Could not reopen canvas Canvas plan: Canvases are disabled for this session.']
+				},
+				openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan'],
+				page: PINNED_CANVAS_PAGE_ID,
+				openedChats: []
+			}
+		);
 	});
 
 	test('marks a pin unavailable when its canvas extension is declined, and asks again and shows the pin from the warning', async () => {
 		const reopened = createCanvas('plan', { resource: URI.parse('ahp-canvas:/chat/plan-reopened') });
-		const consent = { id: 'consent', kind: 'environment', extensionName: 'user:canvases', displayName: 'Canvases', items: ['TOKEN'], persistable: true } as const;
+		const consent = {
+			id: 'consent',
+			kind: 'environment',
+			extensionName: 'user:canvases',
+			displayName: 'Canvases',
+			items: ['TOKEN'],
+			persistable: true
+		} as const;
 		let opens = 0;
-		let publish = () => { };
+		let publish = () => {};
 		const { harness, entry, chat } = createRestoredHarness(createCanvas('plan'), {
 			openCanvas: async () => {
 				if (opens++ === 0) {
 					throw new CanvasExtensionConsentDeniedError(consent, true);
 				}
 				publish();
-			},
+			}
 		});
 		publish = () => harness.setChatCanvases(chat.resource, [reopened]);
 
@@ -1053,13 +1311,22 @@ suite('PinnedCanvasService', () => {
 		await harness.notificationActions[0].run();
 		harness.setLive(reopened, reopened.resource);
 
-		assert.deepStrictEqual({ declined, state: entry.state.get(), canvas: entry.reference.get()?.canvas.toString(), openedCanvases: harness.openedCanvases, notifications: harness.notifications.length }, {
-			declined: { state: PinnedCanvasState.Unavailable, actions: ['Try Again'] },
-			state: PinnedCanvasState.Live,
-			canvas: 'ahp-canvas:/chat/plan-reopened',
-			openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan (retry declined consent)'],
-			notifications: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				declined,
+				state: entry.state.get(),
+				canvas: entry.reference.get()?.canvas.toString(),
+				openedCanvases: harness.openedCanvases,
+				notifications: harness.notifications.length
+			},
+			{
+				declined: { state: PinnedCanvasState.Unavailable, actions: ['Try Again'] },
+				state: PinnedCanvasState.Live,
+				canvas: 'ahp-canvas:/chat/plan-reopened',
+				openedCanvases: ['chat:/a user:canvases/plan#plan', 'chat:/a user:canvases/plan#plan (retry declined consent)'],
+				notifications: 1
+			}
+		);
 	});
 
 	test('hands a reconnecting pin over to its chat canvases once its chat publishes them', async () => {
@@ -1072,12 +1339,19 @@ suite('PinnedCanvasService', () => {
 		membership.set([canvas], undefined);
 		harness.setLive(canvas, canvas.resource);
 
-		assert.deepStrictEqual({ whilePending, state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: harness.chatObservations }, {
-			whilePending: { state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`] },
-			state: PinnedCanvasState.Live,
-			reconnecting: false,
-			chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`],
-		});
+		assert.deepStrictEqual(
+			{ whilePending, state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: harness.chatObservations },
+			{
+				whilePending: {
+					state: PinnedCanvasState.Pending,
+					reconnecting: true,
+					chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`]
+				},
+				state: PinnedCanvasState.Live,
+				reconnecting: false,
+				chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`]
+			}
+		);
 	});
 
 	test('keeps observing the chat of a shown pin until the canvas its chat restores has a source', async () => {
@@ -1091,12 +1365,15 @@ suite('PinnedCanvasService', () => {
 		const whileRestoring = { state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: [...harness.chatObservations] };
 		harness.setLive(canvas, canvas.resource);
 
-		assert.deepStrictEqual({ whileRestoring, state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: harness.chatObservations }, {
-			whileRestoring: { state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: [`observe ${chat.resource}`] },
-			state: PinnedCanvasState.Live,
-			reconnecting: false,
-			chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`],
-		});
+		assert.deepStrictEqual(
+			{ whileRestoring, state: entry.state.get(), reconnecting: entry.reconnecting.get(), chatObservations: harness.chatObservations },
+			{
+				whileRestoring: { state: PinnedCanvasState.Pending, reconnecting: true, chatObservations: [`observe ${chat.resource}`] },
+				state: PinnedCanvasState.Live,
+				reconnecting: false,
+				chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`]
+			}
+		);
 	});
 
 	test('holds no chat observation while canvases are disabled and reconnects once they are enabled again', async () => {
@@ -1110,11 +1387,14 @@ suite('PinnedCanvasService', () => {
 		harness.setChatCanvases(chat.resource, [canvas]);
 		harness.setLive(canvas, canvas.resource);
 
-		assert.deepStrictEqual({ whileDisabled, chatObservations: harness.chatObservations, state: entry.state.get() }, {
-			whileDisabled: [`observe ${chat.resource}`, `release ${chat.resource}`],
-			chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`, `observe ${chat.resource}`, `release ${chat.resource}`],
-			state: PinnedCanvasState.Live,
-		});
+		assert.deepStrictEqual(
+			{ whileDisabled, chatObservations: harness.chatObservations, state: entry.state.get() },
+			{
+				whileDisabled: [`observe ${chat.resource}`, `release ${chat.resource}`],
+				chatObservations: [`observe ${chat.resource}`, `release ${chat.resource}`, `observe ${chat.resource}`, `release ${chat.resource}`],
+				state: PinnedCanvasState.Live
+			}
+		);
 	});
 
 	test('returns the canvas page to the pin each history entry showed', async () => {
@@ -1132,10 +1412,13 @@ suite('PinnedCanvasService', () => {
 		harness.customViewService.showCustomView(PINNED_CANVAS_PAGE_ID, { source: 'history', state: planEntry.id });
 		openings.push(harness.customViewService.activeCustomViewOpen.get()?.state);
 
-		assert.deepStrictEqual({ openings, selected: harness.service.selected.get()?.title.get() }, {
-			openings: [previewEntry.id, planEntry.id],
-			selected: 'Canvas plan',
-		});
+		assert.deepStrictEqual(
+			{ openings, selected: harness.service.selected.get()?.title.get() },
+			{
+				openings: [previewEntry.id, planEntry.id],
+				selected: 'Canvas plan'
+			}
+		);
 	});
 
 	test('shows a restored pin without showing its chat when its provider cannot observe chat canvases', async () => {
@@ -1143,17 +1426,20 @@ suite('PinnedCanvasService', () => {
 
 		await harness.service.show(entry);
 
-		assert.deepStrictEqual({
-			page: harness.customViewService.activeCustomView.get()?.id,
-			state: entry.state.get(),
-			reconnecting: entry.reconnecting.get(),
-			openedChats: harness.openedChats,
-		}, {
-			page: PINNED_CANVAS_PAGE_ID,
-			state: PinnedCanvasState.Pending,
-			reconnecting: false,
-			openedChats: [],
-		});
+		assert.deepStrictEqual(
+			{
+				page: harness.customViewService.activeCustomView.get()?.id,
+				state: entry.state.get(),
+				reconnecting: entry.reconnecting.get(),
+				openedChats: harness.openedChats
+			},
+			{
+				page: PINNED_CANVAS_PAGE_ID,
+				state: PinnedCanvasState.Pending,
+				reconnecting: false,
+				openedChats: []
+			}
+		);
 	});
 
 	test('lists an unpinned hidden session when its pending archive is rejected or its confirmed archive is undone, while keeping confirmed archives hidden', () => {
@@ -1166,7 +1452,7 @@ suite('PinnedCanvasService', () => {
 		const confirmedSession = upcastPartial<ISession>({ ...createSession('session:/confirmed', [confirmedChat]), archivePending: confirmedPending });
 		const harness = createHarness({
 			sessions: [rejectedSession, confirmedSession],
-			hiddenSessionIds: [rejectedSession.sessionId, confirmedSession.sessionId],
+			hiddenSessionIds: [rejectedSession.sessionId, confirmedSession.sessionId]
 		});
 		harness.service.pin(reference(rejectedSession, rejectedChat, rejectedCanvas));
 		harness.service.pin(reference(confirmedSession, confirmedChat, confirmedCanvas));
@@ -1194,10 +1480,13 @@ suite('PinnedCanvasService', () => {
 		(confirmedSession.isArchived as ISettableObservable<boolean>).set(false, undefined);
 		harness.sessionUnarchived.fire(confirmedSession);
 
-		assert.deepStrictEqual({ whilePending, afterSettle, afterUndo: harness.listedSessions }, {
-			whilePending: [],
-			afterSettle: ['session:/rejected'],
-			afterUndo: ['session:/rejected', 'session:/confirmed'],
-		});
+		assert.deepStrictEqual(
+			{ whilePending, afterSettle, afterUndo: harness.listedSessions },
+			{
+				whilePending: [],
+				afterSettle: ['session:/rejected'],
+				afterUndo: ['session:/rejected', 'session:/confirmed']
+			}
+		);
 	});
 });

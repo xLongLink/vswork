@@ -5,7 +5,15 @@
 
 import assert from 'assert';
 import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, IObservableWithChange, ISettableObservable, ITransaction, observableValue, subtransaction } from '../../../../../base/common/observable.js';
+import {
+	constObservable,
+	IObservable,
+	IObservableWithChange,
+	ISettableObservable,
+	ITransaction,
+	observableValue,
+	subtransaction
+} from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { StringEdit, StringReplacement } from '../../../../../editor/common/core/edits/stringEdit.js';
 import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
@@ -43,7 +51,7 @@ suite('Edit Telemetry', () => {
 		instantiationService.stub(ITelemetryService, {
 			publicLog2(eventName, data) {
 				sentTelemetry.push({ eventName, data });
-			},
+			}
 		});
 		instantiationService.stub(IRandomService, new DeterministicRandomService());
 		const aiEditTelemetryService = store.add(instantiationService.createInstance(AiEditTelemetryServiceImpl));
@@ -57,124 +65,177 @@ suite('Edit Telemetry', () => {
 			modeId: undefined,
 			applyCodeBlockSuggestionId: undefined,
 			modelId: undefined,
-			sourceRequestId: undefined,
+			sourceRequestId: undefined
 		};
 
 		aiEditTelemetryService.createSuggestionId({ ...baseData, isAgentHostSession: true });
-		aiEditTelemetryService.handleCodeAccepted({ ...baseData, acceptanceMethod: 'copyButton', presentation: 'codeBlock', feature: 'sideBarChat', isAgentHostSession: true, provider: 'copilotcli', sourceRequestId: 'request-origin', chatSessionId: 'agent-host-copilotcli:/session#chat' });
+		aiEditTelemetryService.handleCodeAccepted({
+			...baseData,
+			acceptanceMethod: 'copyButton',
+			presentation: 'codeBlock',
+			feature: 'sideBarChat',
+			isAgentHostSession: true,
+			provider: 'copilotcli',
+			sourceRequestId: 'request-origin',
+			chatSessionId: 'agent-host-copilotcli:/session#chat'
+		});
 		aiEditTelemetryService.handleCodeRejected({ ...baseData, rejectionMethod: 'reject', isAgentHostSession: false });
 
-		assert.deepStrictEqual(sentTelemetry.map(event => ({
-			eventName: event.eventName,
-			isAgentHostSession: event.data?.isAgentHostSession,
-			sourceRequestId: event.data?.sourceRequestId,
-			chatSessionId: event.data?.chatSessionId,
-			provider: event.data?.provider,
-		})), [
-			{ eventName: 'editTelemetry.codeSuggested', isAgentHostSession: true, sourceRequestId: undefined, chatSessionId: undefined, provider: 'unknown' },
-			{ eventName: 'editTelemetry.codeAccepted', isAgentHostSession: true, sourceRequestId: 'request-origin', chatSessionId: 'agent-host-copilotcli:/session#chat', provider: 'copilotcli' },
-			{ eventName: 'editTelemetry.codeRejected', isAgentHostSession: false, sourceRequestId: undefined, chatSessionId: undefined, provider: undefined },
-		]);
+		assert.deepStrictEqual(
+			sentTelemetry.map(event => ({
+				eventName: event.eventName,
+				isAgentHostSession: event.data?.isAgentHostSession,
+				sourceRequestId: event.data?.sourceRequestId,
+				chatSessionId: event.data?.chatSessionId,
+				provider: event.data?.provider
+			})),
+			[
+				{
+					eventName: 'editTelemetry.codeSuggested',
+					isAgentHostSession: true,
+					sourceRequestId: undefined,
+					chatSessionId: undefined,
+					provider: 'unknown'
+				},
+				{
+					eventName: 'editTelemetry.codeAccepted',
+					isAgentHostSession: true,
+					sourceRequestId: 'request-origin',
+					chatSessionId: 'agent-host-copilotcli:/session#chat',
+					provider: 'copilotcli'
+				},
+				{
+					eventName: 'editTelemetry.codeRejected',
+					isAgentHostSession: false,
+					sourceRequestId: undefined,
+					chatSessionId: undefined,
+					provider: undefined
+				}
+			]
+		);
 		const ids = { agentSessionId: 'owner', chatSessionId: 'agent-host-copilotcli:/owner#peer', sourceRequestId: 'source-turn' };
 		aiEditTelemetryService.handleCodeAccepted({ ...baseData, ...ids, acceptanceMethod: 'accept', isAgentHostSession: true });
 		aiEditTelemetryService.handleCodeRejected({ ...baseData, ...ids, rejectionMethod: 'reject', isAgentHostSession: true });
-		assert.deepStrictEqual(sentTelemetry.slice(-2).map(event => ({
-			eventName: event.eventName,
-			agentSessionId: event.data?.agentSessionId,
-			chatSessionId: event.data?.chatSessionId,
-			sourceRequestId: event.data?.sourceRequestId,
-		})), ['editTelemetry.codeAccepted', 'editTelemetry.codeRejected'].map(eventName => ({ eventName, ...ids })));
+		assert.deepStrictEqual(
+			sentTelemetry.slice(-2).map(event => ({
+				eventName: event.eventName,
+				agentSessionId: event.data?.agentSessionId,
+				chatSessionId: event.data?.chatSessionId,
+				sourceRequestId: event.data?.sourceRequestId
+			})),
+			['editTelemetry.codeAccepted', 'editTelemetry.codeRejected'].map(eventName => ({ eventName, ...ids }))
+		);
 	});
 
-	test('1', async () => runWithFakedTimers({}, async () => {
-		const disposables = new DisposableStore();
-		const instantiationService = disposables.add(new TestInstantiationService(new ServiceCollection(
-			[IAiEditTelemetryService, new SyncDescriptor(AiEditTelemetryServiceImpl)],
-			[IUserAttentionService, new SyncDescriptor(UserAttentionService)]
-		), false, undefined, true));
+	test('1', async () =>
+		runWithFakedTimers({}, async () => {
+			const disposables = new DisposableStore();
+			const instantiationService = disposables.add(
+				new TestInstantiationService(
+					new ServiceCollection(
+						[IAiEditTelemetryService, new SyncDescriptor(AiEditTelemetryServiceImpl)],
+						[IUserAttentionService, new SyncDescriptor(UserAttentionService)]
+					),
+					false,
+					undefined,
+					true
+				)
+			);
 
-		const sentTelemetry: unknown[] = [];
-		const userActive = observableValue('userActive', true);
-		instantiationService.stubInstance(UserAttentionServiceEnv, {
-			isUserActive: userActive,
-			isVsCodeFocused: constObservable(true),
-			dispose: () => { }
-		});
-		instantiationService.stub(ITelemetryService, {
-			publicLog2(eventName, data) {
-				sentTelemetry.push(`${formatTime(Date.now())} ${eventName}: ${JSON.stringify(data)}`);
-			},
-		});
-		instantiationService.stubInstance(DiffService, { computeDiff: async (original, modified) => computeStringDiffWithMetadata(original, modified, { maxComputationTimeMs: 500 }, 'advanced') });
-		instantiationService.stubInstance(ScmAdapter, { getRepo: (uri, reader) => undefined, });
-		instantiationService.stubInstance(UriVisibilityProvider, { isVisible: (uri, reader) => true, });
-		instantiationService.stub(IRandomService, new DeterministicRandomService());
-		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(ITextFileService, { isDirty: () => false });
+			const sentTelemetry: unknown[] = [];
+			const userActive = observableValue('userActive', true);
+			instantiationService.stubInstance(UserAttentionServiceEnv, {
+				isUserActive: userActive,
+				isVsCodeFocused: constObservable(true),
+				dispose: () => {}
+			});
+			instantiationService.stub(ITelemetryService, {
+				publicLog2(eventName, data) {
+					sentTelemetry.push(`${formatTime(Date.now())} ${eventName}: ${JSON.stringify(data)}`);
+				}
+			});
+			instantiationService.stubInstance(DiffService, {
+				computeDiff: async (original, modified) => computeStringDiffWithMetadata(original, modified, { maxComputationTimeMs: 500 }, 'advanced')
+			});
+			instantiationService.stubInstance(ScmAdapter, { getRepo: (uri, reader) => undefined });
+			instantiationService.stubInstance(UriVisibilityProvider, { isVisible: (uri, reader) => true });
+			instantiationService.stub(IRandomService, new DeterministicRandomService());
+			instantiationService.stub(ILogService, new NullLogService());
+			instantiationService.stub(ITextFileService, { isDirty: () => false });
 
-		const w = new MutableObservableWorkspace();
-		const docs = disposables.add(new AnnotatedDocuments(w, instantiationService));
-		disposables.add(new EditSourceTrackingImpl(constObservable(true), docs, undefined, instantiationService, disposables.add(new TestLifecycleService())));
+			const w = new MutableObservableWorkspace();
+			const docs = disposables.add(new AnnotatedDocuments(w, instantiationService));
+			disposables.add(
+				new EditSourceTrackingImpl(constObservable(true), docs, undefined, instantiationService, disposables.add(new TestLifecycleService()))
+			);
 
-		const d1 = disposables.add(w.createDocument({
-			uri: URI.parse('file:///a'), initialValue: `
+			const d1 = disposables.add(
+				w.createDocument(
+					{
+						uri: URI.parse('file:///a'),
+						initialValue: `
 function fib(n) {
 	if (n <= 1) return n;
 	return fib(n - 1) + fib(n - 2);
 }
 `
-		}, undefined));
+					},
+					undefined
+				)
+			);
 
-		await timeout(10);
+			await timeout(10);
 
-		const chatEdit = EditSources.chatApplyEdits({
-			languageId: 'plaintext',
-			modelId: undefined,
-			codeBlockSuggestionId: undefined,
-			extensionId: undefined,
-			mode: undefined,
-			requestId: undefined,
-			sessionId: undefined,
-		});
+			const chatEdit = EditSources.chatApplyEdits({
+				languageId: 'plaintext',
+				modelId: undefined,
+				codeBlockSuggestionId: undefined,
+				extensionId: undefined,
+				mode: undefined,
+				requestId: undefined,
+				sessionId: undefined
+			});
 
-		d1.applyEdit(StringEditWithReason.replace(d1.findRange('≪≫function fib(n) {'), '// Computes the nth fibonacci number\n', chatEdit));
+			d1.applyEdit(StringEditWithReason.replace(d1.findRange('≪≫function fib(n) {'), '// Computes the nth fibonacci number\n', chatEdit));
 
-		await timeout(5000);
+			await timeout(5000);
 
-		d1.applyEdit(new StringEditWithReason([
-			StringReplacement.replace(d1.findRange('≪//≫ Computes'), '/*'),
-			StringReplacement.replace(d1.findRange('fibonacci number≪≫'), ' */'),
-		], EditSources.cursor({ kind: 'type' })));
+			d1.applyEdit(
+				new StringEditWithReason(
+					[StringReplacement.replace(d1.findRange('≪//≫ Computes'), '/*'), StringReplacement.replace(d1.findRange('fibonacci number≪≫'), ' */')],
+					EditSources.cursor({ kind: 'type' })
+				)
+			);
 
-		await timeout(5000);
+			await timeout(5000);
 
-		d1.applyEdit(StringEditWithReason.replace(d1.findRange('Computes the nth fibonacci number'), 'Berechnet die nte Fibonacci Zahl', chatEdit));
+			d1.applyEdit(StringEditWithReason.replace(d1.findRange('Computes the nth fibonacci number'), 'Berechnet die nte Fibonacci Zahl', chatEdit));
 
-		await timeout(3 * 60 * 1000);
-		userActive.set(false, undefined);
-		await timeout(3 * 60 * 1000);
-		userActive.set(true, undefined);
-		await timeout(18 * 60 * 1000);
+			await timeout(3 * 60 * 1000);
+			userActive.set(false, undefined);
+			await timeout(3 * 60 * 1000);
+			userActive.set(true, undefined);
+			await timeout(18 * 60 * 1000);
 
-		assert.deepStrictEqual(sentTelemetry, ([
-			'00:01:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"8c97b7d8-9adb-4bd8-ac9f-a562704ce40e\",\"didBranchChange\":0,\"timeDelayMs\":0,\"originalCharCount\":37,\"originalLineCount\":1,\"originalDeletedLineCount\":0,\"arc\":37,\"currentLineCount\":1,\"currentDeletedLineCount\":0}',
-			'00:01:010 editTelemetry.codeSuggested: {\"eventId\":\"evt-055ed5f5-c723-4ede-ba79-cccd7685c7ad\",\"suggestionId\":\"sgt-f645627a-cacf-477a-9164-ecd6125616a5\",\"presentation\":\"highlightedEdit\",\"feature\":\"sideBarChat\",\"languageId\":\"plaintext\",\"editCharsInserted\":37,\"editCharsDeleted\":0,\"editLinesInserted\":1,\"editLinesDeleted\":0}',
-			'00:11:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"1eb8a394-2489-41c2-851b-6a79432fc6bc\",\"didBranchChange\":0,\"timeDelayMs\":0,\"originalCharCount\":19,\"originalLineCount\":1,\"originalDeletedLineCount\":1,\"arc\":19,\"currentLineCount\":1,\"currentDeletedLineCount\":1}',
-			'00:11:010 editTelemetry.codeSuggested: {\"eventId\":\"evt-5c9c6fe7-b219-4ff8-aaa7-ab2b355b21c0\",\"suggestionId\":\"sgt-74379122-0452-4e26-9c38-9d62f1e7ae73\",\"presentation\":\"highlightedEdit\",\"feature\":\"sideBarChat\",\"languageId\":\"plaintext\",\"editCharsInserted\":19,\"editCharsDeleted\":20,\"editLinesInserted\":1,\"editLinesDeleted\":1}',
-			'01:01:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"8c97b7d8-9adb-4bd8-ac9f-a562704ce40e\",\"didBranchChange\":0,\"timeDelayMs\":60000,\"originalCharCount\":37,\"originalLineCount\":1,\"originalDeletedLineCount\":0,\"arc\":16,\"currentLineCount\":1,\"currentDeletedLineCount\":0}',
-			'01:11:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"1eb8a394-2489-41c2-851b-6a79432fc6bc\",\"didBranchChange\":0,\"timeDelayMs\":60000,\"originalCharCount\":19,\"originalLineCount\":1,\"originalDeletedLineCount\":1,\"arc\":19,\"currentLineCount\":1,\"currentDeletedLineCount\":1}',
-			'05:01:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"8c97b7d8-9adb-4bd8-ac9f-a562704ce40e\",\"didBranchChange\":0,\"timeDelayMs\":300000,\"originalCharCount\":37,\"originalLineCount\":1,\"originalDeletedLineCount\":0,\"arc\":16,\"currentLineCount\":1,\"currentDeletedLineCount\":0}',
-			'05:11:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"1eb8a394-2489-41c2-851b-6a79432fc6bc\",\"didBranchChange\":0,\"timeDelayMs\":300000,\"originalCharCount\":19,\"originalLineCount\":1,\"originalDeletedLineCount\":1,\"arc\":19,\"currentLineCount\":1,\"currentDeletedLineCount\":1}',
-			'12:00:000 editTelemetry.editSources.details: {\"mode\":\"10minFocusWindow\",\"sourceKey\":\"source:Chat.applyEdits\",\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"509b5d53-9109-40a2-bdf5-1aa735a229fe\",\"modifiedCount\":35,\"deltaModifiedCount\":56,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
-			'12:00:000 editTelemetry.editSources.details: {\"mode\":\"10minFocusWindow\",\"sourceKey\":\"source:cursor-kind:type\",\"sourceKeyCleaned\":\"source:cursor-kind:type\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"509b5d53-9109-40a2-bdf5-1aa735a229fe\",\"modifiedCount\":4,\"deltaModifiedCount\":4,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
-			'12:00:000 editTelemetry.editSources.stats: {\"attributionSchemaVersion\":2,\"mode\":\"10minFocusWindow\",\"languageId\":\"plaintext\",\"statsUuid\":\"509b5d53-9109-40a2-bdf5-1aa735a229fe\",\"nesModifiedCount\":0,\"inlineCompletionsCopilotModifiedCount\":0,\"inlineCompletionsNESModifiedCount\":0,\"otherAIModifiedCount\":35,\"agentHostModifiedCount\":0,\"unknownModifiedCount\":0,\"userModifiedCount\":4,\"ideModifiedCount\":0,\"totalModifiedCharacters\":39,\"coarseDiffCount\":0,\"externalModifiedCount\":0,\"isTrackedByGit\":0,\"focusTime\":600000,\"actualTime\":720000,\"trigger\":\"time\"}',
-			'22:00:000 editTelemetry.editSources.details: {\"mode\":\"20minFocusWindow\",\"sourceKey\":\"source:Chat.applyEdits\",\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"a794406a-7779-4e9f-a856-1caca85123c7\",\"modifiedCount\":35,\"deltaModifiedCount\":56,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
-			'22:00:000 editTelemetry.editSources.details: {\"mode\":\"20minFocusWindow\",\"sourceKey\":\"source:cursor-kind:type\",\"sourceKeyCleaned\":\"source:cursor-kind:type\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"a794406a-7779-4e9f-a856-1caca85123c7\",\"modifiedCount\":4,\"deltaModifiedCount\":4,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
-			'22:00:000 editTelemetry.editSources.stats: {\"attributionSchemaVersion\":2,\"mode\":\"20minFocusWindow\",\"languageId\":\"plaintext\",\"statsUuid\":\"a794406a-7779-4e9f-a856-1caca85123c7\",\"nesModifiedCount\":0,\"inlineCompletionsCopilotModifiedCount\":0,\"inlineCompletionsNESModifiedCount\":0,\"otherAIModifiedCount\":35,\"agentHostModifiedCount\":0,\"unknownModifiedCount\":0,\"userModifiedCount\":4,\"ideModifiedCount\":0,\"totalModifiedCharacters\":39,\"coarseDiffCount\":0,\"externalModifiedCount\":0,\"isTrackedByGit\":0,\"focusTime\":1200000,\"actualTime\":1320000,\"trigger\":\"time\"}'
-		]));
+			assert.deepStrictEqual(sentTelemetry, [
+				'00:01:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"8c97b7d8-9adb-4bd8-ac9f-a562704ce40e\",\"didBranchChange\":0,\"timeDelayMs\":0,\"originalCharCount\":37,\"originalLineCount\":1,\"originalDeletedLineCount\":0,\"arc\":37,\"currentLineCount\":1,\"currentDeletedLineCount\":0}',
+				'00:01:010 editTelemetry.codeSuggested: {\"eventId\":\"evt-055ed5f5-c723-4ede-ba79-cccd7685c7ad\",\"suggestionId\":\"sgt-f645627a-cacf-477a-9164-ecd6125616a5\",\"presentation\":\"highlightedEdit\",\"feature\":\"sideBarChat\",\"languageId\":\"plaintext\",\"editCharsInserted\":37,\"editCharsDeleted\":0,\"editLinesInserted\":1,\"editLinesDeleted\":0}',
+				'00:11:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"1eb8a394-2489-41c2-851b-6a79432fc6bc\",\"didBranchChange\":0,\"timeDelayMs\":0,\"originalCharCount\":19,\"originalLineCount\":1,\"originalDeletedLineCount\":1,\"arc\":19,\"currentLineCount\":1,\"currentDeletedLineCount\":1}',
+				'00:11:010 editTelemetry.codeSuggested: {\"eventId\":\"evt-5c9c6fe7-b219-4ff8-aaa7-ab2b355b21c0\",\"suggestionId\":\"sgt-74379122-0452-4e26-9c38-9d62f1e7ae73\",\"presentation\":\"highlightedEdit\",\"feature\":\"sideBarChat\",\"languageId\":\"plaintext\",\"editCharsInserted\":19,\"editCharsDeleted\":20,\"editLinesInserted\":1,\"editLinesDeleted\":1}',
+				'01:01:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"8c97b7d8-9adb-4bd8-ac9f-a562704ce40e\",\"didBranchChange\":0,\"timeDelayMs\":60000,\"originalCharCount\":37,\"originalLineCount\":1,\"originalDeletedLineCount\":0,\"arc\":16,\"currentLineCount\":1,\"currentDeletedLineCount\":0}',
+				'01:11:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"1eb8a394-2489-41c2-851b-6a79432fc6bc\",\"didBranchChange\":0,\"timeDelayMs\":60000,\"originalCharCount\":19,\"originalLineCount\":1,\"originalDeletedLineCount\":1,\"arc\":19,\"currentLineCount\":1,\"currentDeletedLineCount\":1}',
+				'05:01:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"8c97b7d8-9adb-4bd8-ac9f-a562704ce40e\",\"didBranchChange\":0,\"timeDelayMs\":300000,\"originalCharCount\":37,\"originalLineCount\":1,\"originalDeletedLineCount\":0,\"arc\":16,\"currentLineCount\":1,\"currentDeletedLineCount\":0}',
+				'05:11:010 editTelemetry.reportEditArc: {\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"languageId\":\"plaintext\",\"uniqueEditId\":\"1eb8a394-2489-41c2-851b-6a79432fc6bc\",\"didBranchChange\":0,\"timeDelayMs\":300000,\"originalCharCount\":19,\"originalLineCount\":1,\"originalDeletedLineCount\":1,\"arc\":19,\"currentLineCount\":1,\"currentDeletedLineCount\":1}',
+				'12:00:000 editTelemetry.editSources.details: {\"mode\":\"10minFocusWindow\",\"sourceKey\":\"source:Chat.applyEdits\",\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"509b5d53-9109-40a2-bdf5-1aa735a229fe\",\"modifiedCount\":35,\"deltaModifiedCount\":56,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
+				'12:00:000 editTelemetry.editSources.details: {\"mode\":\"10minFocusWindow\",\"sourceKey\":\"source:cursor-kind:type\",\"sourceKeyCleaned\":\"source:cursor-kind:type\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"509b5d53-9109-40a2-bdf5-1aa735a229fe\",\"modifiedCount\":4,\"deltaModifiedCount\":4,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
+				'12:00:000 editTelemetry.editSources.stats: {\"attributionSchemaVersion\":2,\"mode\":\"10minFocusWindow\",\"languageId\":\"plaintext\",\"statsUuid\":\"509b5d53-9109-40a2-bdf5-1aa735a229fe\",\"nesModifiedCount\":0,\"inlineCompletionsCopilotModifiedCount\":0,\"inlineCompletionsNESModifiedCount\":0,\"otherAIModifiedCount\":35,\"agentHostModifiedCount\":0,\"unknownModifiedCount\":0,\"userModifiedCount\":4,\"ideModifiedCount\":0,\"totalModifiedCharacters\":39,\"coarseDiffCount\":0,\"externalModifiedCount\":0,\"isTrackedByGit\":0,\"focusTime\":600000,\"actualTime\":720000,\"trigger\":\"time\"}',
+				'22:00:000 editTelemetry.editSources.details: {\"mode\":\"20minFocusWindow\",\"sourceKey\":\"source:Chat.applyEdits\",\"sourceKeyCleaned\":\"source:Chat.applyEdits\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"a794406a-7779-4e9f-a856-1caca85123c7\",\"modifiedCount\":35,\"deltaModifiedCount\":56,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
+				'22:00:000 editTelemetry.editSources.details: {\"mode\":\"20minFocusWindow\",\"sourceKey\":\"source:cursor-kind:type\",\"sourceKeyCleaned\":\"source:cursor-kind:type\",\"trigger\":\"time\",\"languageId\":\"plaintext\",\"statsUuid\":\"a794406a-7779-4e9f-a856-1caca85123c7\",\"modifiedCount\":4,\"deltaModifiedCount\":4,\"totalModifiedCount\":39,\"coarseDiffCount\":0}',
+				'22:00:000 editTelemetry.editSources.stats: {\"attributionSchemaVersion\":2,\"mode\":\"20minFocusWindow\",\"languageId\":\"plaintext\",\"statsUuid\":\"a794406a-7779-4e9f-a856-1caca85123c7\",\"nesModifiedCount\":0,\"inlineCompletionsCopilotModifiedCount\":0,\"inlineCompletionsNESModifiedCount\":0,\"otherAIModifiedCount\":35,\"agentHostModifiedCount\":0,\"unknownModifiedCount\":0,\"userModifiedCount\":4,\"ideModifiedCount\":0,\"totalModifiedCharacters\":39,\"coarseDiffCount\":0,\"externalModifiedCount\":0,\"isTrackedByGit\":0,\"focusTime\":1200000,\"actualTime\":1320000,\"trigger\":\"time\"}'
+			]);
 
-		disposables.dispose();
-	}));
+			disposables.dispose();
+		}));
 });
 
 function formatTime(timeMs: number): string {
@@ -233,7 +294,10 @@ function findOffsetRange(str: string, search: SearchString): OffsetRange {
 }
 
 export class MutableObservableWorkspace extends ObservableWorkspace {
-	private readonly _openDocuments = observableValue<readonly IObservableDocument[], { added: readonly IObservableDocument[]; removed: readonly IObservableDocument[] }>(this, []);
+	private readonly _openDocuments = observableValue<
+		readonly IObservableDocument[],
+		{ added: readonly IObservableDocument[]; removed: readonly IObservableDocument[] }
+	>(this, []);
 	public readonly documents = this._openDocuments;
 
 	private readonly _documents = new Map</* uri */ string, MutableObservableDocument>();
@@ -244,8 +308,11 @@ export class MutableObservableWorkspace extends ObservableWorkspace {
 
 	/**
 	 * Dispose to remove.
-	*/
-	public createDocument(options: { uri: URI; workspaceRoot?: URI; initialValue?: string; initialVersionId?: number; languageId?: string }, tx: ITransaction | undefined = undefined): MutableObservableDocument {
+	 */
+	public createDocument(
+		options: { uri: URI; workspaceRoot?: URI; initialValue?: string; initialVersionId?: number; languageId?: string },
+		tx: ITransaction | undefined = undefined
+	): MutableObservableDocument {
 		assert(!this._documents.has(options.uri.toString()));
 
 		const document = new MutableObservableDocument(
@@ -262,7 +329,7 @@ export class MutableObservableWorkspace extends ObservableWorkspace {
 				}
 			},
 			options.initialVersionId ?? 0,
-			options.workspaceRoot,
+			options.workspaceRoot
 		);
 
 		this._documents.set(options.uri.toString(), document);
@@ -286,19 +353,29 @@ export class MutableObservableWorkspace extends ObservableWorkspace {
 
 export class MutableObservableDocument extends Disposable implements IObservableDocument {
 	private readonly _value: ISettableObservable<StringText, StringEditWithReason>;
-	public get value(): IObservableWithChange<StringText, StringEditWithReason> { return this._value; }
+	public get value(): IObservableWithChange<StringText, StringEditWithReason> {
+		return this._value;
+	}
 
 	private readonly _selection: ISettableObservable<readonly OffsetRange[]>;
-	public get selection(): IObservable<readonly OffsetRange[]> { return this._selection; }
+	public get selection(): IObservable<readonly OffsetRange[]> {
+		return this._selection;
+	}
 
 	private readonly _visibleRanges: ISettableObservable<readonly OffsetRange[]>;
-	public get visibleRanges(): IObservable<readonly OffsetRange[]> { return this._visibleRanges; }
+	public get visibleRanges(): IObservable<readonly OffsetRange[]> {
+		return this._visibleRanges;
+	}
 
 	private readonly _languageId: ISettableObservable<string>;
-	public get languageId(): IObservable<string> { return this._languageId; }
+	public get languageId(): IObservable<string> {
+		return this._languageId;
+	}
 
 	private readonly _version: ISettableObservable<number>;
-	public get version(): IObservable<number> { return this._version; }
+	public get version(): IObservable<number> {
+		return this._version;
+	}
 
 	constructor(
 		public readonly uri: URI,
@@ -307,7 +384,7 @@ export class MutableObservableDocument extends Disposable implements IObservable
 		languageId: string,
 		onDispose: () => void,
 		versionId: number,
-		public readonly workspaceRoot: URI | undefined,
+		public readonly workspaceRoot: URI | undefined
 	) {
 		super();
 

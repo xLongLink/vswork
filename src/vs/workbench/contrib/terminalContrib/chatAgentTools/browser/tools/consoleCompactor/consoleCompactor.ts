@@ -88,13 +88,7 @@ export function compact(command: string, output: string, options?: CompactOption
 	const minimumSavedChars = opts.minSavedChars ?? DEFAULT_MIN_SAVED_CHARS;
 
 	const classification = classifyCommandResult(command);
-	const preview = previewShellOutputCompaction(
-		command,
-		output,
-		largeOutputThreshold,
-		shellGrepLargeOutputThreshold,
-		minimumSavedChars,
-	);
+	const preview = previewShellOutputCompaction(command, output, largeOutputThreshold, shellGrepLargeOutputThreshold, minimumSavedChars);
 	return buildReport(command, classification, output, preview);
 }
 
@@ -105,7 +99,7 @@ export function classifyCommand(command: string): CommandClassification {
 		commandKinds: result.commandKinds.slice(),
 		isSourceReadCommand: result.isSourceReadCommand,
 		runsGoTest: result.runsGoTest,
-		mentionsSavedToolOutput: result.mentionsSavedToolOutput,
+		mentionsSavedToolOutput: result.mentionsSavedToolOutput
 	};
 }
 
@@ -133,7 +127,7 @@ function countsOf(text: string): Counts {
 	return {
 		chars: text.length,
 		bytes: byteLength(text),
-		lines: countLines(text),
+		lines: countLines(text)
 	};
 }
 
@@ -141,7 +135,7 @@ function minusCounts(self: Counts, other: Counts): Counts {
 	return {
 		chars: saturatingSub(self.chars, other.chars),
 		bytes: saturatingSub(self.bytes, other.bytes),
-		lines: saturatingSub(self.lines, other.lines),
+		lines: saturatingSub(self.lines, other.lines)
 	};
 }
 
@@ -149,7 +143,7 @@ function reductionOf(saved: Counts, original: Counts): Reduction {
 	return {
 		charsPct: pct(saved.chars, original.chars),
 		bytesPct: pct(saved.bytes, original.bytes),
-		linesPct: pct(saved.lines, original.lines),
+		linesPct: pct(saved.lines, original.lines)
 	};
 }
 
@@ -160,12 +154,7 @@ function pct(part: number, whole: number): number {
 	return (part / whole) * 100;
 }
 
-function buildReport(
-	command: string,
-	classification: CommandClassification,
-	original: string,
-	preview: ShellOutputPreviewResult | undefined,
-): Report {
+function buildReport(command: string, classification: CommandClassification, original: string, preview: ShellOutputPreviewResult | undefined): Report {
 	const compactedText = preview ? preview.output : original;
 
 	const originalCounts = countsOf(original);
@@ -185,7 +174,7 @@ function buildReport(
 		compacted: compactedCounts,
 		saved,
 		reduction,
-		compactedOutput: compactedText,
+		compactedOutput: compactedText
 	};
 }
 
@@ -206,7 +195,7 @@ const CARGO_PROGRESS_PREFIXES: readonly string[] = [
 	'Fresh ',
 	'Locking ',
 	'Adding ',
-	'Building ',
+	'Building '
 ];
 const COMMAND_COMPACTOR_ORDER: readonly string[] = [
 	'apt',
@@ -238,7 +227,7 @@ const COMMAND_COMPACTOR_ORDER: readonly string[] = [
 	'cmake',
 	'make',
 	'shell-grep',
-	'python-script',
+	'python-script'
 ];
 
 type ToolOutputCompactionKind = 'grep-content' | 'grep-paths' | 'grep-count' | 'glob';
@@ -416,10 +405,12 @@ function joinedLineBytes(lines: readonly string[]): number {
 }
 
 function shouldSkipToolOutputCompaction(lines: readonly string[], output: string, minLines: number): boolean {
-	return lines.length < minLines
-		|| lines.length > 200_000
-		|| jsStringLen(output) < 1500
-		|| lines.some(line => line.startsWith('Error:') || line.startsWith('rg: ') || line.startsWith('grep: '));
+	return (
+		lines.length < minLines ||
+		lines.length > 200_000 ||
+		jsStringLen(output) < 1500 ||
+		lines.some(line => line.startsWith('Error:') || line.startsWith('rg: ') || line.startsWith('grep: '))
+	);
 }
 
 function fitsLargeOutputThreshold(output: string, largeOutputThreshold: number): boolean {
@@ -472,7 +463,7 @@ function normalizeInlineWhitespace(text: string): string {
 function highSignalTextIndex(text: string): number | undefined {
 	return regexFind(
 		String.raw`\b(?:HF_TOKEN|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|SECRET|TOKEN|FINAL_EXIT|RESULT|BEST|Accuracy|Model size|AssertionError|FAIL|ERROR|Rank)\b|hf_[A-Za-z0-9_]+|u=a1[A-Za-z0-9_-]+|https?://`,
-		text,
+		text
 	);
 }
 
@@ -514,9 +505,7 @@ function truncatePathMiddle(inputPath: string, maxLength: number): string {
 
 	const lastSegment = segments.length > 0 ? segments[segments.length - 1] : '';
 	const preservedSegmentCount = root.length === 0 ? 1 : 0;
-	const minResult = root.length === 0
-		? `${segments[0]}${separator}${ellipsis}${separator}${lastSegment}`
-		: `${root}${ellipsis}${separator}${lastSegment}`;
+	const minResult = root.length === 0 ? `${segments[0]}${separator}${ellipsis}${separator}${lastSegment}` : `${root}${ellipsis}${separator}${lastSegment}`;
 
 	if (jsStringLen(minResult) > maxLength) {
 		return `${sliceJsUnits(inputPath, 0, maxLength - ellipsis.length)}${ellipsis}`;
@@ -526,9 +515,7 @@ function truncatePathMiddle(inputPath: string, maxLength: number): string {
 	const middleSegments = segments.slice(preservedSegmentCount, segments.length - 1);
 	for (let i = 0; i < middleSegments.length; i++) {
 		const preservedSegments = segments.slice(0, preservedSegmentCount + i + 1);
-		const prefix = root.length === 0
-			? preservedSegments.join(separator)
-			: `${root}${preservedSegments.join(separator)}`;
+		const prefix = root.length === 0 ? preservedSegments.join(separator) : `${root}${preservedSegments.join(separator)}`;
 		const candidate = `${prefix}${separator}${ellipsis}${separator}${lastSegment}`;
 		if (jsStringLen(candidate) <= maxLength) {
 			result = candidate;
@@ -553,10 +540,7 @@ function getPathPartsForMiddleTruncation(inputPath: string, separator: string): 
 	if (inputPath.startsWith('\\\\') || inputPath.startsWith('//')) {
 		const uncSegments = splitPathSegments(trimStartMatchesChars(inputPath, ['\\', '/']));
 		if (uncSegments.length >= 2) {
-			return [
-				`${separator}${separator}${uncSegments[0]}${separator}${uncSegments[1]}${separator}`,
-				uncSegments.slice(2),
-			];
+			return [`${separator}${separator}${uncSegments[0]}${separator}${uncSegments[1]}${separator}`, uncSegments.slice(2)];
 		}
 	}
 
@@ -575,7 +559,7 @@ function naturalCmp(a: string, b: string): number {
 	const bChars = Array.from(b);
 	let ai = 0;
 	let bi = 0;
-	for (; ;) {
+	for (;;) {
 		const ac = ai < aChars.length ? aChars[ai] : undefined;
 		const bc = bi < bChars.length ? bChars[bi] : undefined;
 		if (ac === undefined && bc === undefined) {
@@ -644,7 +628,7 @@ function classifyCommandResult(command: string): CommandClassificationResult {
 		commandKinds: classifyCommandKinds(command),
 		isSourceReadCommand: isShellSourceReadCommand(command),
 		runsGoTest: commandRunsGoTest(command),
-		mentionsSavedToolOutput: commandMentionsSavedToolOutput(command),
+		mentionsSavedToolOutput: commandMentionsSavedToolOutput(command)
 	};
 }
 
@@ -653,7 +637,7 @@ function previewShellOutputCompaction(
 	original: string,
 	largeOutputThreshold: number,
 	shellGrepLargeOutputThreshold: number,
-	minimumSavedChars: number,
+	minimumSavedChars: number
 ): ShellOutputPreviewResult | undefined {
 	const classification = classifyCommandResult(command);
 	const hasGoRuntimePanic = looksLikeGoRuntimePanic(original);
@@ -665,30 +649,26 @@ function previewShellOutputCompaction(
 	const hasNeedrestartNoopOutput = hasNeedrestartNoopSummary(original);
 	const canCompactSourceReadProgress = hasGoPassingTestOutput && !classification.mentionsSavedToolOutput;
 
-	if (classification.commandKinds.length === 0
-		&& !hasGoRuntimePanic
-		&& !hasNpmPackOutput
-		&& !hasJestRunsOutput
-		&& !hasGoPassingTestOutput
-		&& !hasNeedrestartNoopOutput
-		&& !hasDocusaurusOutput
-		&& !hasSphinxProgressOutput
+	if (
+		classification.commandKinds.length === 0 &&
+		!hasGoRuntimePanic &&
+		!hasNpmPackOutput &&
+		!hasJestRunsOutput &&
+		!hasGoPassingTestOutput &&
+		!hasNeedrestartNoopOutput &&
+		!hasDocusaurusOutput &&
+		!hasSphinxProgressOutput
 	) {
 		return undefined;
 	}
-	if (classification.commandKinds.length === 0
-		&& classification.isSourceReadCommand
-		&& !canCompactSourceReadProgress
-	) {
+	if (classification.commandKinds.length === 0 && classification.isSourceReadCommand && !canCompactSourceReadProgress) {
 		return undefined;
 	}
 
-	const result = compactShellOutput(
-		classification.commandKinds,
-		original,
-		hasGoPassingTestOutput,
-		shellGrepLargeOutputThreshold,
-	) ?? { output: original, lossless: true };
+	const result = compactShellOutput(classification.commandKinds, original, hasGoPassingTestOutput, shellGrepLargeOutputThreshold) ?? {
+		output: original,
+		lossless: true
+	};
 
 	const savedChars = saturatingSub(jsStringLen(original), jsStringLen(result.output));
 	const originalWouldSpill = !fitsLargeOutputThreshold(original, largeOutputThreshold);
@@ -700,22 +680,19 @@ function previewShellOutputCompaction(
 	return {
 		output: result.output,
 		savedChars,
-		lossless: result.lossless,
+		lossless: result.lossless
 	};
 }
 
-function compactToolOutput(
-	kind: ToolOutputCompactionKind,
-	output: string,
-	largeOutputThreshold: number,
-): ToolCompactionResult | undefined {
-	const result = kind === 'grep-content'
-		? compactGrepContentOutput(output, largeOutputThreshold)
-		: kind === 'grep-count'
-			? compactGrepCountOutput(output)
-			: kind === 'grep-paths'
-				? compactPathListOutput(output, 'grep-paths', largeOutputThreshold)
-				: compactPathListOutput(output, 'glob', largeOutputThreshold);
+function compactToolOutput(kind: ToolOutputCompactionKind, output: string, largeOutputThreshold: number): ToolCompactionResult | undefined {
+	const result =
+		kind === 'grep-content'
+			? compactGrepContentOutput(output, largeOutputThreshold)
+			: kind === 'grep-count'
+				? compactGrepCountOutput(output)
+				: kind === 'grep-paths'
+					? compactPathListOutput(output, 'grep-paths', largeOutputThreshold)
+					: compactPathListOutput(output, 'glob', largeOutputThreshold);
 
 	if (result.output === output) {
 		return undefined;
@@ -733,16 +710,14 @@ function classifyCommandKinds(command: string): string[] {
 	const commandWithSafeSubstitutions = replaceSafeCommandSubstitutions(commandWithoutAllowedDescriptorRedirects);
 	const safetyCommand = stripQuotedText(commandWithSafeSubstitutions);
 	const hasNewline = regexTest(String.raw`\r?\n`, safetyCommand);
-	if (regexTest('[;`<>]', safetyCommand)
-		|| regexTest(String.raw`(^|[^&])&($|[^&])`, safetyCommand)
-		|| safetyCommand.includes('$(')
-	) {
+	if (regexTest('[;`<>]', safetyCommand) || regexTest(String.raw`(^|[^&])&($|[^&])`, safetyCommand) || safetyCommand.includes('$(')) {
 		return [];
 	}
 
 	const segments = splitCommandSegments(lineContinuedCommand);
 	const segmentKinds: (ClassifiedCommandSegment | undefined)[] = segments.map((segment, index) =>
-		classifyCommandSegmentOrPipeline(segment, heredocStrippedCommand.heredocStdinSegmentIndexes.has(index)));
+		classifyCommandSegmentOrPipeline(segment, heredocStrippedCommand.heredocStdinSegmentIndexes.has(index))
+	);
 	if (segmentKinds.some(kind => kind === undefined)) {
 		return [];
 	}
@@ -767,8 +742,7 @@ function isShellSourceReadCommand(command: string): boolean {
 	}
 
 	const lineContinuedCommand = regexReplaceAll(String.raw`\s*\\\r?\n\s*`, heredocStrippedCommand.command, ' ');
-	return splitCommandSegments(lineContinuedCommand).some(segment =>
-		splitUnquotedPipes(segment).some(part => isSourceReadSegment(part)));
+	return splitCommandSegments(lineContinuedCommand).some(segment => splitUnquotedPipes(segment).some(part => isSourceReadSegment(part)));
 }
 
 function isSourceReadSegment(segment: string): boolean {
@@ -777,10 +751,7 @@ function isSourceReadSegment(segment: string): boolean {
 	return regexTest(String.raw`^(?:cat|sed|head|tail|less|more|bat|nl|awk|grep|egrep|fgrep|rg)(?:\s|$)`, withoutEnv);
 }
 
-function classifyCommandSegmentOrPipeline(
-	segment: string,
-	isHeredocStdinSegment: boolean,
-): ClassifiedCommandSegment | undefined {
+function classifyCommandSegmentOrPipeline(segment: string, isHeredocStdinSegment: boolean): ClassifiedCommandSegment | undefined {
 	const parts = splitUnquotedPipes(segment);
 	if (parts.length === 1) {
 		return classifyCommandSegment(parts[0], isHeredocStdinSegment);
@@ -805,30 +776,26 @@ function classifyCommandSegmentOrPipeline(
 	return undefined;
 }
 
-function classifyCommandSegment(
-	segment: string,
-	isHeredocStdinSegment: boolean,
-): ClassifiedCommandSegment | undefined {
+function classifyCommandSegment(segment: string, isHeredocStdinSegment: boolean): ClassifiedCommandSegment | undefined {
 	const normalized = normalizeSegment(segment);
-	if (normalized.length === 0
-		|| normalized === 'true'
-		|| normalized === ':'
-		|| isBenignGofmtWriteCommand(normalized)
-		|| isBenignTarballCleanupCommand(normalized)
-		|| isBenignPythonBuildCleanupCommand(normalized)
-		|| normalized.startsWith('#')
-		|| regexTest(String.raw`^cd(?:\s+(?:"[^"]*"|'[^']*'|[^\s]+))?$`, normalized)
-		|| isBenignSetupCommand(normalized)
-		|| regexTest(
+	if (
+		normalized.length === 0 ||
+		normalized === 'true' ||
+		normalized === ':' ||
+		isBenignGofmtWriteCommand(normalized) ||
+		isBenignTarballCleanupCommand(normalized) ||
+		isBenignPythonBuildCleanupCommand(normalized) ||
+		normalized.startsWith('#') ||
+		regexTest(String.raw`^cd(?:\s+(?:"[^"]*"|'[^']*'|[^\s]+))?$`, normalized) ||
+		isBenignSetupCommand(normalized) ||
+		regexTest(
 			String.raw`^set\s+(?:[-+A-Za-z]+|-o\s+[A-Za-z][A-Za-z0-9_-]*|[A-Za-z][A-Za-z0-9_-]*)(?:\s+(?:[-+A-Za-z]+|-o\s+[A-Za-z][A-Za-z0-9_-]*|[A-Za-z][A-Za-z0-9_-]*))*$`,
-			normalized,
+			normalized
 		)
 	) {
 		return BENIGN_SEGMENT;
 	}
-	if (isAssignmentList(normalized)
-		|| (normalized.startsWith('export ') && isAssignmentList(normalized.slice('export '.length)))
-	) {
+	if (isAssignmentList(normalized) || (normalized.startsWith('export ') && isAssignmentList(normalized.slice('export '.length)))) {
 		return BENIGN_SEGMENT;
 	}
 
@@ -896,9 +863,10 @@ function classifyCommandSegment(
 		kind = 'dotnet';
 	} else if (isSafeShellGrepCommand(withoutEnv)) {
 		kind = 'shell-grep';
-	} else if (regexTest(String.raw`^(?:g?make|ninja)\b`, withoutEnv)
-		|| regexTest(String.raw`^\./configure\b`, withoutEnv)
-		|| regexTest(String.raw`^cmake\s+--build\b`, withoutEnv)
+	} else if (
+		regexTest(String.raw`^(?:g?make|ninja)\b`, withoutEnv) ||
+		regexTest(String.raw`^\./configure\b`, withoutEnv) ||
+		regexTest(String.raw`^cmake\s+--build\b`, withoutEnv)
 	) {
 		kind = 'make';
 	} else if (isPythonScriptCommand(withoutEnv, isHeredocStdinSegment)) {
@@ -916,7 +884,7 @@ function splitUnquotedPipes(segment: string): string[] {
 	let inDouble = false;
 	for (let i = 0; i < segment.length; i++) {
 		const ch = segment[i];
-		if (ch === '\'' && !inDouble) {
+		if (ch === `'` && !inDouble) {
 			inSingle = !inSingle;
 		} else if (ch === '"' && !inSingle && !isEscapedByOddBackslashes(segment, i)) {
 			inDouble = !inDouble;
@@ -938,18 +906,14 @@ function pushTrimmedPart(parts: string[], part: string): void {
 
 function isBenignPipelineTail(segment: string): boolean {
 	const normalized = normalizeSegment(segment);
-	return normalized === 'cat'
-		|| regexTest(String.raw`^tee(?:\s+-a)?\s+(?:"[^"]*"|'[^']*'|\S+)$`, normalized)
-		|| regexTest(
-			String.raw`^(?:head|tail)(?:\s+(?:-[nc]\s*)?[+-]?\d+|\s+-[nc]\s+[+-]?\d+)?$`,
-			normalized,
-		)
-		|| regexTest(
-			String.raw`^sed\s+-n\s+(?:"\d+(?:,\d+)?p"|'[\d]+(?:,\d+)?p')$`,
-			normalized,
-		)
-		|| isSafeStreamingGrepTail(normalized)
-		|| isSafeStreamingFlagOnlyTail(normalized);
+	return (
+		normalized === 'cat' ||
+		regexTest(String.raw`^tee(?:\s+-a)?\s+(?:"[^"]*"|'[^']*'|\S+)$`, normalized) ||
+		regexTest(String.raw`^(?:head|tail)(?:\s+(?:-[nc]\s*)?[+-]?\d+|\s+-[nc]\s+[+-]?\d+)?$`, normalized) ||
+		regexTest(String.raw`^sed\s+-n\s+(?:"\d+(?:,\d+)?p"|'[\d]+(?:,\d+)?p')$`, normalized) ||
+		isSafeStreamingGrepTail(normalized) ||
+		isSafeStreamingFlagOnlyTail(normalized)
+	);
 }
 
 //#endregion
@@ -1037,8 +1001,9 @@ function isPnpmInstallCommand(segment: string): boolean {
 			index += 2;
 			continue;
 		}
-		if (['--recursive', '-r', '--workspace-root', '-w', '--silent', '-s', '--use-stderr', '--color', '--no-color'].includes(token)
-			|| regexTest(String.raw`^(?:--filter|--prefix|--dir|--loglevel|--reporter|--package-import-method|--workspace-concurrency|-F|-C)=`, token)
+		if (
+			['--recursive', '-r', '--workspace-root', '-w', '--silent', '-s', '--use-stderr', '--color', '--no-color'].includes(token) ||
+			regexTest(String.raw`^(?:--filter|--prefix|--dir|--loglevel|--reporter|--package-import-method|--workspace-concurrency|-F|-C)=`, token)
 		) {
 			index += 1;
 			continue;
@@ -1055,8 +1020,7 @@ function isGitProgressCommand(segment: string): boolean {
 		return false;
 	}
 	const subcommand = tokens[index];
-	return subcommand === 'clone' || subcommand === 'fetch' || subcommand === 'pull'
-		|| (subcommand === 'submodule' && tokens[index + 1] === 'update');
+	return subcommand === 'clone' || subcommand === 'fetch' || subcommand === 'pull' || (subcommand === 'submodule' && tokens[index + 1] === 'update');
 }
 
 function isGitCleanOrResetCommand(segment: string): boolean {
@@ -1086,21 +1050,26 @@ function isBenignGitCommand(segment: string): boolean {
 	const subcommand = tokens[index];
 	const args = tokens.slice(index + 1);
 	if (subcommand === 'status') {
-		return args.every(arg =>
-			arg === '--short' || arg === '-s' || arg === '--porcelain' || arg.startsWith('--untracked-files'));
+		return args.every(arg => arg === '--short' || arg === '-s' || arg === '--porcelain' || arg.startsWith('--untracked-files'));
 	}
 	if (subcommand === 'diff') {
 		const hasSummaryOutput = args.some(arg =>
-			['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--summary', '--compact-summary'].includes(arg));
-		return hasSummaryOutput
-			&& !args.some(arg =>
-				arg === '-p' || arg === '-u' || arg === '--patch'
-				|| arg.startsWith('--patch-')
-				|| arg.startsWith('--word-diff')
-				|| arg.startsWith('--color-words'));
+			['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--summary', '--compact-summary'].includes(arg)
+		);
+		return (
+			hasSummaryOutput &&
+			!args.some(
+				arg =>
+					arg === '-p' ||
+					arg === '-u' ||
+					arg === '--patch' ||
+					arg.startsWith('--patch-') ||
+					arg.startsWith('--word-diff') ||
+					arg.startsWith('--color-words')
+			)
+		);
 	}
-	return subcommand === 'rev-parse'
-		&& args.every(arg => arg === '--show-toplevel' || arg === '--show-prefix');
+	return subcommand === 'rev-parse' && args.every(arg => arg === '--show-toplevel' || arg === '--show-prefix');
 }
 
 function gitSubcommandIndex(tokens: string[]): number | undefined {
@@ -1128,66 +1097,51 @@ function gitSubcommandIndex(tokens: string[]): number | undefined {
 }
 
 function isJsTestCommand(segment: string): boolean {
-	return !regexTest(
-		String.raw`(?:^|\s)(?:-w|--watch(?:[=\s]|$)|--watchAll(?:[=\s]|$)|--watch-all(?:[=\s]|$)|--watch-files(?:[=\s]|$))`,
-		segment,
-	) && regexTest(
-		String.raw`^(?:npx\s+|(?:npm|pnpm|yarn)\s+exec\s+)?(?:vitest|jest|mocha|tap)(?:\s|$)`,
-		segment,
+	return (
+		!regexTest(String.raw`(?:^|\s)(?:-w|--watch(?:[=\s]|$)|--watchAll(?:[=\s]|$)|--watch-all(?:[=\s]|$)|--watch-files(?:[=\s]|$))`, segment) &&
+		regexTest(String.raw`^(?:npx\s+|(?:npm|pnpm|yarn)\s+exec\s+)?(?:vitest|jest|mocha|tap)(?:\s|$)`, segment)
 	);
 }
 
 function isYarnBerryCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:yarn|corepack\s+yarn)\s+(?:install|add|workspaces|run\s+install)\b`,
-		segment,
-	) || regexTest(
-		String.raw`^node\s+(?:\./)?script/yarn\.js\s+(?:install|add)\b`,
-		segment,
+	return (
+		regexTest(String.raw`^(?:yarn|corepack\s+yarn)\s+(?:install|add|workspaces|run\s+install)\b`, segment) ||
+		regexTest(String.raw`^node\s+(?:\./)?script/yarn\.js\s+(?:install|add)\b`, segment)
 	);
 }
 
 function isNxCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:nx|(?:yarn|pnpm)\s+(?:nx|release:build|typescript|test:ts|lint))\b`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:nx|(?:yarn|pnpm)\s+(?:nx|release:build|typescript|test:ts|lint))\b`, segment);
 }
 
 function isDjangoTestCommand(segment: string): boolean {
 	const pythonWithOptions = pythonWithOptionsPattern();
-	return regexTest(
-		String.raw`^${pythonWithOptions}\s+(?:(?:\./)?(?:tests/)?runtests\.py|manage\.py\s+test|-m\s+django\s+test)\b`,
-		segment,
-	) || regexTest(String.raw`^django-admin\s+test\b`, segment);
+	return (
+		regexTest(String.raw`^${pythonWithOptions}\s+(?:(?:\./)?(?:tests/)?runtests\.py|manage\.py\s+test|-m\s+django\s+test)\b`, segment) ||
+		regexTest(String.raw`^django-admin\s+test\b`, segment)
+	);
 }
 
 function isGolangciLintCommand(segment: string): boolean {
-	return regexTest(String.raw`^(?:[A-Za-z0-9_./+-]+/)?golangci-lint\s+run\b`, segment)
-		|| regexTest(
-			String.raw`^go\s+run\s+github\.com/golangci/golangci-lint/cmd/golangci-lint(?:@\S+)?\s+run\b`,
-			segment,
-		);
+	return (
+		regexTest(String.raw`^(?:[A-Za-z0-9_./+-]+/)?golangci-lint\s+run\b`, segment) ||
+		regexTest(String.raw`^go\s+run\s+github\.com/golangci/golangci-lint/cmd/golangci-lint(?:@\S+)?\s+run\b`, segment)
+	);
 }
 
 function isClangFormatLinterCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^${pythonWithOptionsPattern()}\s+\S*tools/linter/adapters/clangformat_linter\.py\b`,
-		segment,
-	);
+	return regexTest(String.raw`^${pythonWithOptionsPattern()}\s+\S*tools/linter/adapters/clangformat_linter\.py\b`, segment);
 }
 
 function isGradleCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:(?:\./|/\S+/)?gradlew?|\$GRADLE|\$\{GRADLE\})(?:\s|$)`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:(?:\./|/\S+/)?gradlew?|\$GRADLE|\$\{GRADLE\})(?:\s|$)`, segment);
 }
 
 function isCmakeConfigureCommand(segment: string): boolean {
-	return regexTest(String.raw`^cmake(?:\s|$)`, segment)
-		&& !splitWhitespace(segment).some(token =>
-			regexTest(String.raw`^(?:--build|--install|-E|-P|--version|-N|-h|--help(?:-.+)?)$`, token));
+	return (
+		regexTest(String.raw`^cmake(?:\s|$)`, segment) &&
+		!splitWhitespace(segment).some(token => regexTest(String.raw`^(?:--build|--install|-E|-P|--version|-N|-h|--help(?:-.+)?)$`, token))
+	);
 }
 
 function isMavenCommand(segment: string): boolean {
@@ -1199,24 +1153,15 @@ function isDotnetCommand(segment: string): boolean {
 }
 
 function isUvCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:uv|(?:python|python3(?:\.\d+)?)\s+-m\s+uv)\s+(?:sync|pip\s+(?:install|sync|compile)|venv|add|lock|run)\b`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:uv|(?:python|python3(?:\.\d+)?)\s+-m\s+uv)\s+(?:sync|pip\s+(?:install|sync|compile)|venv|add|lock|run)\b`, segment);
 }
 
 function isPipInstallCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:(?:${pythonExecutablePattern()})\s+-m\s+pip|pip|pip3)\s+install\b`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:(?:${pythonExecutablePattern()})\s+-m\s+pip|pip|pip3)\s+install\b`, segment);
 }
 
 function isGoCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:go|/(?:\S+/)*go)\s+(?:test|build|install|get|mod\s+(?:tidy|download|verify|graph)|work\s+sync)\b`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:go|/(?:\S+/)*go)\s+(?:test|build|install|get|mod\s+(?:tidy|download|verify|graph)|work\s+sync)\b`, segment);
 }
 
 //#endregion
@@ -1224,10 +1169,7 @@ function isGoCommand(segment: string): boolean {
 //#region shell_output_compactor.rs — python detectors, grep safety, segmentation
 
 function isPytestCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:(?:${pythonWithOptionsPattern()})\s+-m\s+pytest|(?:(?:[A-Za-z0-9_./+-]+/)?pytest))(?:\s|$)`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:(?:${pythonWithOptionsPattern()})\s+-m\s+pytest|(?:(?:[A-Za-z0-9_./+-]+/)?pytest))(?:\s|$)`, segment);
 }
 
 function isPythonUnittestCommand(segment: string): boolean {
@@ -1243,40 +1185,31 @@ function isPythonBuildExtCommand(segment: string): boolean {
 }
 
 function isPythonScriptCommand(segment: string, isHeredocStdinSegment: boolean): boolean {
-	return isHeredocStdinPythonCommand(segment, isHeredocStdinSegment)
-		|| regexTest(
-			String.raw`^${pythonWithOptionsPattern()}\s+(?:-c\s+(?:"[^"]*"|'[^']*'|\S+)|(?:"[^"]+\.py"|'[^']+\.py'|[^\s-]\S*\.py))(?:\s|$)`,
-			segment,
-		);
+	return (
+		isHeredocStdinPythonCommand(segment, isHeredocStdinSegment) ||
+		regexTest(String.raw`^${pythonWithOptionsPattern()}\s+(?:-c\s+(?:"[^"]*"|'[^']*'|\S+)|(?:"[^"]+\.py"|'[^']+\.py'|[^\s-]\S*\.py))(?:\s|$)`, segment)
+	);
 }
 
 function isHeredocStdinPythonCommand(segment: string, isHeredocStdinSegment: boolean): boolean {
-	return isHeredocStdinSegment
-		&& regexTest(String.raw`^${pythonExecutablePattern()}\s+-$`, segment);
+	return isHeredocStdinSegment && regexTest(String.raw`^${pythonExecutablePattern()}\s+-$`, segment);
 }
 
 function isBenignSetupCommand(segment: string): boolean {
-	return isSourceActivateCommand(segment)
-		|| isBenignPythonVenvCommand(segment)
-		|| regexTest(
-			String.raw`^mkdir\s+-p\s+(?:"[^"]*"|'[^']*'|[^\s]+)(?:\s+(?:"[^"]*"|'[^']*'|[^\s]+))*$`,
-			segment,
-		)
-		|| regexTest(String.raw`^umask\s+[0-7]{3,4}$`, segment)
-		|| regexTest(
-			String.raw`^unset\s+[A-Za-z_][A-Za-z0-9_]*(?:\s+[A-Za-z_][A-Za-z0-9_]*)*$`,
-			segment,
-		)
-		|| segment === 'hash -r'
-		|| isBenignCorepackYarnSetupCommand(segment)
-		|| isLiteralSeparatorCommand(segment);
+	return (
+		isSourceActivateCommand(segment) ||
+		isBenignPythonVenvCommand(segment) ||
+		regexTest(String.raw`^mkdir\s+-p\s+(?:"[^"]*"|'[^']*'|[^\s]+)(?:\s+(?:"[^"]*"|'[^']*'|[^\s]+))*$`, segment) ||
+		regexTest(String.raw`^umask\s+[0-7]{3,4}$`, segment) ||
+		regexTest(String.raw`^unset\s+[A-Za-z_][A-Za-z0-9_]*(?:\s+[A-Za-z_][A-Za-z0-9_]*)*$`, segment) ||
+		segment === 'hash -r' ||
+		isBenignCorepackYarnSetupCommand(segment) ||
+		isLiteralSeparatorCommand(segment)
+	);
 }
 
 function isSourceActivateCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:source|\.)\s+(?:"[^"]*(?:^|/)activate"|'[^']*(?:^|/)activate'|\S*(?:^|/)activate)$`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:source|\.)\s+(?:"[^"]*(?:^|/)activate"|'[^']*(?:^|/)activate'|\S*(?:^|/)activate)$`, segment);
 }
 
 function isBenignCorepackYarnSetupCommand(segment: string): boolean {
@@ -1284,22 +1217,15 @@ function isBenignCorepackYarnSetupCommand(segment: string): boolean {
 }
 
 function isBenignPythonVenvCommand(segment: string): boolean {
-	return regexTest(String.raw`^${pythonExecutablePattern()}\s+-m\s+venv(?:\s+\S+)+$`, segment)
-		&& !regexTest(String.raw`\s(?:--help|-h)(?:\s|$)`, segment);
+	return regexTest(String.raw`^${pythonExecutablePattern()}\s+-m\s+venv(?:\s+\S+)+$`, segment) && !regexTest(String.raw`\s(?:--help|-h)(?:\s|$)`, segment);
 }
 
 function isBenignGofmtWriteCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^gofmt\s+-w(?:\s+(?:"[^"-][^"]*"|'[^'-][^']*'|[^-\s]\S*))+$`,
-		segment,
-	);
+	return regexTest(String.raw`^gofmt\s+-w(?:\s+(?:"[^"-][^"]*"|'[^'-][^']*'|[^-\s]\S*))+$`, segment);
 }
 
 function isBenignTarballCleanupCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^rm\s+-f\s+(?:"[^"]+\.tgz"|'[^']+\.tgz'|\S+\.tgz)$`,
-		segment,
-	);
+	return regexTest(String.raw`^rm\s+-f\s+(?:"[^"]+\.tgz"|'[^']+\.tgz'|\S+\.tgz)$`, segment);
 }
 
 function isBenignPythonBuildCleanupCommand(segment: string): boolean {
@@ -1311,34 +1237,19 @@ function isBenignVersionCommand(segment: string): boolean {
 }
 
 function isAssignmentList(segment: string): boolean {
-	return regexTest(
-		String.raw`^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|[^\s]+))(?:\s+[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|[^\s]+))*$`,
-		segment,
-	);
+	return regexTest(String.raw`^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|[^\s]+))(?:\s+[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|[^\s]+))*$`, segment);
 }
 
 function stripEnvironmentAssignmentPrefix(segment: string): string {
-	return regexReplaceAll(
-		String.raw`^([A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)\s+)+`,
-		segment,
-		'',
-	);
+	return regexReplaceAll(String.raw`^([A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+)\s+)+`, segment, '');
 }
 
 function stripSafeCommandWrappers(segment: string): string {
 	let current = segment;
 	for (let iteration = 0; iteration < 3; iteration++) {
 		const before = current;
-		current = stripEnvironmentAssignmentPrefix(regexReplaceAll(
-			String.raw`^timeout\s+\d+(?:[smhd])?\s+`,
-			current,
-			'',
-		));
-		current = stripEnvironmentAssignmentPrefix(regexReplaceAll(
-			String.raw`^env(?:\s+[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+))+\s+`,
-			current,
-			'',
-		));
+		current = stripEnvironmentAssignmentPrefix(regexReplaceAll(String.raw`^timeout\s+\d+(?:[smhd])?\s+`, current, ''));
+		current = stripEnvironmentAssignmentPrefix(regexReplaceAll(String.raw`^env(?:\s+[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S+))+\s+`, current, ''));
 		if (current === before) {
 			return current;
 		}
@@ -1347,12 +1258,9 @@ function stripSafeCommandWrappers(segment: string): string {
 }
 
 function isLiteralSeparatorCommand(segment: string): boolean {
-	return regexTest(
-		String.raw`^echo(?:\s+-n)?(?:\s+(?:"[\s#=_.:/*+\-[\]]{1,19}"|'[\s#=_.:/*+\-[\]]{1,19}'))+$`,
-		segment,
-	) || regexTest(
-		String.raw`^printf\s+(?:"(?:[\s#=_.:/*+\-[\]]|\\n|\\t){1,19}"|'(?:[\s#=_.:/*+\-[\]]|\\n|\\t){1,19}')$`,
-		segment,
+	return (
+		regexTest(String.raw`^echo(?:\s+-n)?(?:\s+(?:"[\s#=_.:/*+\-[\]]{1,19}"|'[\s#=_.:/*+\-[\]]{1,19}'))+$`, segment) ||
+		regexTest(String.raw`^printf\s+(?:"(?:[\s#=_.:/*+\-[\]]|\\n|\\t){1,19}"|'(?:[\s#=_.:/*+\-[\]]|\\n|\\t){1,19}')$`, segment)
 	);
 }
 
@@ -1372,8 +1280,7 @@ function isSafeShellGrepCommand(segment: string): boolean {
 	while (i < args.length) {
 		const arg = args[i];
 		if (arg === '--') {
-			return i < args.length - 1
-				&& !args.slice(i + 1).some(a => isSavedToolOutputPath(a));
+			return i < args.length - 1 && !args.slice(i + 1).some(a => isSavedToolOutputPath(a));
 		}
 		if (arg === '-e' || arg === '--regexp') {
 			i += 1;
@@ -1430,24 +1337,26 @@ function isShellGrepFlagWithValue(arg: string): boolean {
 }
 
 function isSafeShellGrepFlag(command: string, arg: string): boolean {
-	return (command === 'rg'
-		? regexTest(String.raw`^-[nHiwxEFP]+$`, arg)
-		: regexTest(String.raw`^-[nHiwxErRFP]+$`, arg))
-		|| regexTest(
+	return (
+		(command === 'rg' ? regexTest(String.raw`^-[nHiwxEFP]+$`, arg) : regexTest(String.raw`^-[nHiwxErRFP]+$`, arg)) ||
+		regexTest(
 			String.raw`^(?:--line-number|--with-filename|--no-heading|--ignore-case|--word-regexp|--line-regexp|--recursive|--extended-regexp|--fixed-strings|--perl-regexp|--color=never)$`,
-			arg,
-		);
+			arg
+		)
+	);
 }
 
 function isUnsafeShellGrepFlag(arg: string): boolean {
-	return arg === '-f'
-		|| arg === '--file'
-		|| arg.startsWith('--file=')
-		|| regexTest(
+	return (
+		arg === '-f' ||
+		arg === '--file' ||
+		arg.startsWith('--file=') ||
+		regexTest(
 			String.raw`^(?:--json|--vimgrep|--files|--type-list|--heading|--no-line-number|--no-filename|--count|--count-matches|--files-with(?:out)?-matches|--only-matching|--quiet|--null|--null-data|--text|--binary|--context|--before-context|--after-context|--invert-match|--passthru|--replace|--line-buffered|--color=always)$`,
-			arg,
-		)
-		|| regexTest(String.raw`^-[^-]*[A-CLlcoqvZ0]`, arg);
+			arg
+		) ||
+		regexTest(String.raw`^-[^-]*[A-CLlcoqvZ0]`, arg)
+	);
 }
 
 function isSafeStreamingGrepTail(segment: string): boolean {
@@ -1477,13 +1386,14 @@ function isSafeStreamingGrepTail(segment: string): boolean {
 			i += 1;
 			continue;
 		}
-		if (arg === '-f'
-			|| arg === '--file'
-			|| arg.startsWith('--file=')
-			|| regexTest(String.raw`^-[^-]*[cCfFPRrLlmoq]`, arg)
-			|| regexTest(
+		if (
+			arg === '-f' ||
+			arg === '--file' ||
+			arg.startsWith('--file=') ||
+			regexTest(String.raw`^-[^-]*[cCfFPRrLlmoq]`, arg) ||
+			regexTest(
 				String.raw`^(?:--(?:count|fixed-strings|perl-regexp|recursive|dereference-recursive|files-with-matches|files-without-match|only-matching|quiet|include|exclude|exclude-dir)|--(?:include|exclude|exclude-dir)=)`,
-				arg,
+				arg
 			)
 		) {
 			return false;
@@ -1537,10 +1447,7 @@ function isSafeStreamingFlagOnlyTail(segment: string): boolean {
 }
 
 function isSavedToolOutputPath(arg: string): boolean {
-	return regexTest(
-		String.raw`(?:^|/)(?:\d+-copilot-tool-output-|copilot-tool-output(?:-original)?-|original-output-\d+-)`,
-		arg,
-	);
+	return regexTest(String.raw`(?:^|/)(?:\d+-copilot-tool-output-|copilot-tool-output(?:-original)?-|original-output-\d+-)`, arg);
 }
 
 function normalizeSegment(segment: string): string {
@@ -1556,7 +1463,7 @@ function replaceSafeCommandSubstitutions(command: string): string {
 	return regexReplaceAll(
 		'\\$\\(\\s*git\\s+--no-pager\\s+ls-files(?:\\s+(?:"[^"`$()]*"|\'[^\'`$()]*\'|[^\'"`()$;&<>|\\s]+))*\\s*\\)',
 		command,
-		'__SAFE_GIT_LS_FILES__',
+		'__SAFE_GIT_LS_FILES__'
 	);
 }
 
@@ -1569,13 +1476,11 @@ function splitCommandSegments(command: string): string[] {
 	while (idx < command.length) {
 		const ch = command[idx];
 		const next = idx + 1 < command.length ? command[idx + 1] : undefined;
-		if (ch === '\'' && !inDouble) {
+		if (ch === `'` && !inDouble) {
 			inSingle = !inSingle;
 		} else if (ch === '"' && !inSingle && !isEscapedByOddBackslashes(command, idx)) {
 			inDouble = !inDouble;
-		} else if (!inSingle && !inDouble
-			&& ((ch === '&' && next === '&') || (ch === '|' && next === '|'))
-		) {
+		} else if (!inSingle && !inDouble && ((ch === '&' && next === '&') || (ch === '|' && next === '|'))) {
 			pushCommandSegment(segments, command.slice(start, idx));
 			start = idx + 2;
 			idx += 1;
@@ -1607,7 +1512,7 @@ function stripQuotedText(command: string): string {
 	let inDouble = false;
 	for (let i = 0; i < command.length; i++) {
 		const ch = command[i];
-		if (ch === '\'' && !inDouble) {
+		if (ch === `'` && !inDouble) {
 			inSingle = !inSingle;
 			stripped += ch;
 		} else if (ch === '"' && !inSingle && !isEscapedByOddBackslashes(command, i)) {
@@ -1616,7 +1521,7 @@ function stripQuotedText(command: string): string {
 		} else if (inSingle) {
 			stripped += ' ';
 		} else if (inDouble) {
-			stripped += (ch === '$' || ch === '(' || ch === '`') ? ch : ' ';
+			stripped += ch === '$' || ch === '(' || ch === '`' ? ch : ' ';
 		} else {
 			stripped += ch;
 		}
@@ -1666,18 +1571,13 @@ function stripHeredocBodies(command: string): HeredocStrippedCommand | undefined
 		}
 
 		const commandBeforeHeredoc = lastChainSegment(heredoc.prefix);
-		if (regexTest(
-			String.raw`^${pythonExecutablePattern()}\s+-$`,
-			normalizeSegment(commandBeforeHeredoc),
-		)) {
+		if (regexTest(String.raw`^${pythonExecutablePattern()}\s+-$`, normalizeSegment(commandBeforeHeredoc))) {
 			let commandThroughHeredocOpener = stripped.join('\n');
 			if (commandThroughHeredocOpener.length !== 0) {
 				commandThroughHeredocOpener += '\n';
 			}
 			commandThroughHeredocOpener += heredoc.prefix;
-			heredocStdinSegmentIndexes.add(
-				saturatingSub(splitCommandSegments(commandThroughHeredocOpener).length, 1),
-			);
+			heredocStdinSegmentIndexes.add(saturatingSub(splitCommandSegments(commandThroughHeredocOpener).length, 1));
 		}
 		stripped.push(`${heredoc.prefix} ${heredoc.suffix}`.trimEnd());
 		i += 1;
@@ -1691,7 +1591,7 @@ function stripHeredocBodies(command: string): HeredocStrippedCommand | undefined
 	}
 	return {
 		command: stripped.join('\n'),
-		heredocStdinSegmentIndexes,
+		heredocStdinSegmentIndexes
 	};
 }
 
@@ -1701,7 +1601,7 @@ function parseHeredocOpener(line: string): HeredocOpener | undefined {
 	let index = 0;
 	while (index + 1 < line.length) {
 		const ch = line[index];
-		if (ch === '\'' && !inDouble) {
+		if (ch === `'` && !inDouble) {
 			inSingle = !inSingle;
 			index += 1;
 			continue;
@@ -1711,9 +1611,7 @@ function parseHeredocOpener(line: string): HeredocOpener | undefined {
 			index += 1;
 			continue;
 		}
-		if (!inSingle && !inDouble && ch === '#'
-			&& (index === 0 || isWhitespaceChar(line[index - 1]))
-		) {
+		if (!inSingle && !inDouble && ch === '#' && (index === 0 || isWhitespaceChar(line[index - 1]))) {
 			return undefined;
 		}
 		if (inSingle || inDouble || ch !== '<' || line[index + 1] !== '<') {
@@ -1731,7 +1629,7 @@ function parseHeredocOpener(line: string): HeredocOpener | undefined {
 
 		let delimiter = '';
 		const quote = cursor < line.length ? line[cursor] : undefined;
-		if (quote === '\'' || quote === '"') {
+		if (quote === `'` || quote === '"') {
 			cursor += 1;
 			const start = cursor;
 			while (cursor < line.length && line[cursor] !== quote) {
@@ -1756,7 +1654,7 @@ function parseHeredocOpener(line: string): HeredocOpener | undefined {
 		return {
 			prefix: line.slice(0, index),
 			suffix: line.slice(cursor),
-			delimiter,
+			delimiter
 		};
 	}
 	return undefined;
@@ -1768,10 +1666,7 @@ function lastChainSegment(commandPrefix: string): string {
 	return last.trim();
 }
 
-function hasErrexitBeforeFirstCommand(
-	segments: string[],
-	segmentKinds: ClassifiedCommandSegment[],
-): boolean {
+function hasErrexitBeforeFirstCommand(segments: string[], segmentKinds: ClassifiedCommandSegment[]): boolean {
 	let firstNonBenign = segmentKinds.findIndex(kind => !segmentsEqual(kind, BENIGN_SEGMENT));
 	if (firstNonBenign === -1) {
 		firstNonBenign = segmentKinds.length;
@@ -1781,17 +1676,11 @@ function hasErrexitBeforeFirstCommand(
 
 function isSetECommand(segment: string): boolean {
 	const normalized = normalizeSegment(segment);
-	return regexTest(
-		String.raw`^set\s+-(?=[A-Za-z]*e)[A-Za-z]+(?:\s+[-+A-Za-z]+)*$`,
-		normalized,
-	) || regexTest(String.raw`\s-o\s+errexit\b`, normalized);
+	return regexTest(String.raw`^set\s+-(?=[A-Za-z]*e)[A-Za-z]+(?:\s+[-+A-Za-z]+)*$`, normalized) || regexTest(String.raw`\s-o\s+errexit\b`, normalized);
 }
 
 function commandRunsGoTest(command: string): boolean {
-	return regexTest(
-		String.raw`(?:^|[\s;&|(])go\s+test(?:\s|$)`,
-		stripQuotedText(command),
-	);
+	return regexTest(String.raw`(?:^|[\s;&|(])go\s+test(?:\s|$)`, stripQuotedText(command));
 }
 
 function commandMentionsSavedToolOutput(command: string): boolean {
@@ -1803,19 +1692,20 @@ function looksLikeNpmPackOutput(output: string): boolean {
 }
 
 function hasDocusaurusProgress(output: string): boolean {
-	return output.split('\n').some(line => regexTest(String.raw`^\s*\u25CF\s+Client\s+`, line))
-		&& output.split('\n').some(line => regexTest(String.raw`^\s*[\u25CF\u25EF]\s+Server(?:\s+|$)`, line));
+	return (
+		output.split('\n').some(line => regexTest(String.raw`^\s*\u25CF\s+Client\s+`, line)) &&
+		output.split('\n').some(line => regexTest(String.raw`^\s*[\u25CF\u25EF]\s+Server(?:\s+|$)`, line))
+	);
 }
 
 function hasPassingGoTestOutput(output: string): boolean {
-	return !hasGoTestFailureOutput(output)
-		&& output.split('\n').some(line => isGoModuleDownloadChatterLine(line));
+	return !hasGoTestFailureOutput(output) && output.split('\n').some(line => isGoModuleDownloadChatterLine(line));
 }
 
 function hasGoTestFailureOutput(output: string): boolean {
 	return regexTest(
 		String.raw`(?:^|\n)(?:--- FAIL:|FAIL(?:\s|$)|panic:|fatal error:|\s*Error Trace:|\S+\.go:\d+:|# \S+|diff \S+|--- (?!PASS:)|\+\+\+ |@@ |.*\[(?:build|setup) failed\])`,
-		output,
+		output
 	);
 }
 
@@ -1840,7 +1730,7 @@ export function compactShellOutput(
 	commandKinds: string[],
 	output: string,
 	compactGoPassingTestOutput: boolean,
-	shellGrepLargeOutputThreshold: number,
+	shellGrepLargeOutputThreshold: number
 ): ToolCompactionResult | undefined {
 	const state: CompactionState = { output, lossless: true };
 	applyStringCompactor(state, compactCarriageReturnProgress);
@@ -1866,7 +1756,7 @@ export function compactShellOutput(
 	}
 	return {
 		output: state.output,
-		lossless: state.lossless,
+		lossless: state.lossless
 	};
 }
 
@@ -1878,17 +1768,9 @@ function applyStringCompactor(state: CompactionState, compact: (output: string) 
 	state.output = next;
 }
 
-function compactCommandEntry(
-	kind: string,
-	output: string,
-	shellGrepLargeOutputThreshold: number,
-): ToolCompactionResult {
+function compactCommandEntry(kind: string, output: string, shellGrepLargeOutputThreshold: number): ToolCompactionResult {
 	if (kind === 'shell-grep') {
-		return compactToolOutput(
-			'grep-content',
-			output,
-			shellGrepLargeOutputThreshold,
-		) ?? unchanged(output);
+		return compactToolOutput('grep-content', output, shellGrepLargeOutputThreshold) ?? unchanged(output);
 	}
 
 	const original = output;
@@ -2035,17 +1917,11 @@ function compactGoCommandOutput(output: string): string {
 }
 
 function compactMavenOutput(output: string): string {
-	return compactMavenInfoBoilerplate(compactMavenPassingTests(
-		compactMavenDependencyTransfer(output),
-	));
+	return compactMavenInfoBoilerplate(compactMavenPassingTests(compactMavenDependencyTransfer(output)));
 }
 
 function compactPythonEcosystemNoise(output: string): string {
-	return omitNonDiagnosticLines(
-		output,
-		'python ecosystem noise',
-		isPythonEcosystemNoiseLine,
-	);
+	return omitNonDiagnosticLines(output, 'python ecosystem noise', isPythonEcosystemNoiseLine);
 }
 
 function compactPipInstallProgress(output: string): string {
@@ -2053,19 +1929,11 @@ function compactPipInstallProgress(output: string): string {
 }
 
 function compactPythonNinjaBuildProgress(output: string): string {
-	return omitNonDiagnosticLines(
-		output,
-		'python ninja build progress',
-		isPythonNinjaBuildProgressLine,
-	);
+	return omitNonDiagnosticLines(output, 'python ninja build progress', isPythonNinjaBuildProgressLine);
 }
 
 function compactPythonBuildExtProgress(output: string): string {
-	return omitNonDiagnosticLines(
-		output,
-		'python build_ext progress',
-		isPythonBuildExtProgressLine,
-	);
+	return omitNonDiagnosticLines(output, 'python build_ext progress', isPythonBuildExtProgressLine);
 }
 
 function compactSphinxProgressFallback(output: string): string {
@@ -2076,11 +1944,7 @@ function compactSphinxProgressFallback(output: string): string {
 }
 
 function compactPytestSessionMetadata(output: string): string {
-	return omitNonDiagnosticLines(
-		output,
-		'pytest session metadata',
-		isPytestSessionMetadataLine,
-	);
+	return omitNonDiagnosticLines(output, 'pytest session metadata', isPytestSessionMetadataLine);
 }
 
 //#endregion
@@ -2121,11 +1985,7 @@ function compactDotnetTimingProgress(output: string): string {
 	return compacted.join('\n');
 }
 
-function flushDotnetTimingProgress(
-	compacted: string[],
-	bufferedProgress: string[],
-	timing: { count: number },
-): void {
+function flushDotnetTimingProgress(compacted: string[], bufferedProgress: string[], timing: { count: number }): void {
 	if (timing.count >= 3) {
 		compacted.push(`[dotnet timing progress: omitted ${timing.count} timing line(s)]`);
 	} else {
@@ -2165,7 +2025,7 @@ function collapseContiguousRuns(
 	output: string,
 	isMember: (line: string) => boolean,
 	minRun: number,
-	summarize: (block: string[]) => string | undefined,
+	summarize: (block: string[]) => string | undefined
 ): string {
 	const lines = output.split('\n');
 	const compacted: string[] = [];
@@ -2196,7 +2056,7 @@ function collapseRunsWithExamples(
 	output: string,
 	isMember: (line: string) => boolean,
 	example: (line: string) => string | undefined,
-	summarize: (count: number, examples: string) => string,
+	summarize: (count: number, examples: string) => string
 ): string {
 	return collapseContiguousRuns(output, isMember, 5, block => {
 		const examples: string[] = [];
@@ -2209,10 +2069,7 @@ function collapseRunsWithExamples(
 		if (examples.length !== block.length) {
 			return undefined;
 		}
-		return summarize(
-			block.length,
-			summarizeWithMore(uniqueStrings(examples), 10),
-		);
+		return summarize(block.length, summarizeWithMore(uniqueStrings(examples), 10));
 	});
 }
 
@@ -2232,33 +2089,23 @@ function compactRepeatedNodeWarnings(output: string): string {
 			seen.push(key);
 			return false;
 		},
-		'repeated warning',
+		'repeated warning'
 	);
 }
 
 function getNodeWarningKey(line: string): string | undefined {
-	if (regexTest(
-		String.raw`^\(node:\d+\) (?:\[[A-Z0-9_-]+\] )?(?:ExperimentalWarning|DeprecationWarning|Warning): `,
-		line,
-	)) {
+	if (regexTest(String.raw`^\(node:\d+\) (?:\[[A-Z0-9_-]+\] )?(?:ExperimentalWarning|DeprecationWarning|Warning): `, line)) {
 		return regexReplaceAll(String.raw`^\(node:\d+\)`, line, '(node)');
 	}
 
-	if (line.startsWith('(Use `node --trace-warnings')
-		|| line.startsWith('(Use `node --trace-deprecation')
-	) {
+	if (line.startsWith('(Use `node --trace-warnings') || line.startsWith('(Use `node --trace-deprecation')) {
 		return line;
 	}
 
 	return undefined;
 }
 
-function omitMatchingLines(
-	output: string,
-	label: string,
-	shouldOmit: (line: string) => boolean,
-	summarySuffix: string,
-): string {
+function omitMatchingLines(output: string, label: string, shouldOmit: (line: string) => boolean, summarySuffix: string): string {
 	const compacted: string[] = [];
 	const omitted = { count: 0 };
 
@@ -2274,20 +2121,11 @@ function omitMatchingLines(
 	return compacted.join('\n');
 }
 
-function omitNonDiagnosticLines(
-	output: string,
-	label: string,
-	shouldOmit: (line: string) => boolean,
-): string {
+function omitNonDiagnosticLines(output: string, label: string, shouldOmit: (line: string) => boolean): string {
 	return omitMatchingLines(output, label, shouldOmit, 'non-diagnostic');
 }
 
-function flushOmittedLines(
-	compacted: string[],
-	label: string,
-	omitted: { count: number },
-	summarySuffix: string,
-): void {
+function flushOmittedLines(compacted: string[], label: string, omitted: { count: number }, summarySuffix: string): void {
 	if (omitted.count > 0) {
 		compacted.push(`[${label}: omitted ${omitted.count} ${summarySuffix} line(s)]`);
 		omitted.count = 0;
@@ -2302,17 +2140,18 @@ function compactPackageManagerOperations(output: string): string {
 		output,
 		isPackageManagerOperationLine,
 		packageManagerOperationExample,
-		(len, examples) => `[package operations: omitted ${len} row(s); examples: ${examples}]`,
+		(len, examples) => `[package operations: omitted ${len} row(s); examples: ${examples}]`
 	);
 }
 
 function hasPackageManagerOperations(output: string): boolean {
-	const hasMarker = output.includes('Installing dependencies from lock file')
-		|| output.includes('Lock file operations:')
-		|| output.includes('Package operations:')
-		|| output.includes('Writing lock file')
-		|| output.includes('Generating autoload files')
-		|| output.includes('Lock file is up to date');
+	const hasMarker =
+		output.includes('Installing dependencies from lock file') ||
+		output.includes('Lock file operations:') ||
+		output.includes('Package operations:') ||
+		output.includes('Writing lock file') ||
+		output.includes('Generating autoload files') ||
+		output.includes('Lock file is up to date');
 	return hasMarker && output.split('\n').some(line => isPackageManagerOperationLine(line));
 }
 
@@ -2516,10 +2355,12 @@ function isGoModuleDownloadChatterLine(line: string): boolean {
 	if (isDiagnosticLine(line)) {
 		return false;
 	}
-	return line.startsWith('go: downloading ')
-		|| line.startsWith('go: finding module for package ')
-		|| line.startsWith('go: extracting ')
-		|| (line.startsWith('go: found ') && line.includes(' in '));
+	return (
+		line.startsWith('go: downloading ') ||
+		line.startsWith('go: finding module for package ') ||
+		line.startsWith('go: extracting ') ||
+		(line.startsWith('go: found ') && line.includes(' in '))
+	);
 }
 
 function compactRepeatedDiagnosticBlocks(output: string): string {
@@ -2536,9 +2377,7 @@ function compactRepeatedDiagnosticBlocks(output: string): string {
 		}
 
 		compacted.push(...lines.slice(i, i + repeatedBlock.lineCount));
-		compacted.push(
-			`[repeated diagnostic block: previous ${repeatedBlock.lineCount} line(s) repeated ${repeatedBlock.repetitions} more time(s)]`,
-		);
+		compacted.push(`[repeated diagnostic block: previous ${repeatedBlock.lineCount} line(s) repeated ${repeatedBlock.repetitions} more time(s)]`);
 		i += repeatedBlock.lineCount * (repeatedBlock.repetitions + 1);
 	}
 	return compacted.join('\n');
@@ -2549,11 +2388,7 @@ interface RepeatedDiagnosticBlock {
 	repetitions: number;
 }
 
-function findRepeatedDiagnosticBlock(
-	lines: string[],
-	diagnosticLines: boolean[],
-	start: number,
-): RepeatedDiagnosticBlock | undefined {
+function findRepeatedDiagnosticBlock(lines: string[], diagnosticLines: boolean[], start: number): RepeatedDiagnosticBlock | undefined {
 	for (let lineCount = 6; lineCount >= 2; lineCount--) {
 		if (start + lineCount * 2 > lines.length) {
 			continue;
@@ -2583,7 +2418,7 @@ function isDiagnosticLine(line: string): boolean {
 	return regexTestWithFlags(
 		String.raw`(?:\u2715|\u2717|\u00D7)|\b(?:error|warning|warn|fatal|failed|failure|traceback|exception|panic|assertion|aborted|abort trap|segmentation fault|core dumped)\b|npm ERR!|^E:|^W:|^FAIL\b`,
 		line,
-		'i',
+		'i'
 	);
 }
 
@@ -2595,9 +2430,7 @@ function compactCargoProgress(output: string): string {
 }
 
 function hasCargoProgressOutput(output: string): boolean {
-	return !hasCargoFailure(output)
-		&& hasCargoTerminalSummary(output)
-		&& hasCargoProgressEvidence(output);
+	return !hasCargoFailure(output) && hasCargoTerminalSummary(output) && hasCargoProgressEvidence(output);
 }
 
 function hasCargoProgressEvidence(output: string): boolean {
@@ -2618,42 +2451,30 @@ function isCargoProgressLine(line: string): boolean {
 function hasCargoFailure(output: string): boolean {
 	return output.split('\n').some(line => {
 		const trimmed = line.trimStart();
-		return trimmed.startsWith('error:')
-			|| trimmed.startsWith('error[')
-			|| trimmed.startsWith('test result: FAILED')
-			|| trimmed.startsWith('failures:');
+		return trimmed.startsWith('error:') || trimmed.startsWith('error[') || trimmed.startsWith('test result: FAILED') || trimmed.startsWith('failures:');
 	});
 }
 
 function hasCargoTerminalSummary(output: string): boolean {
 	return output.split('\n').some(line => {
 		const trimmed = line.trimStart();
-		return (trimmed.startsWith('Finished ') && trimmed.includes(' target(s) in'))
-			|| trimmed.startsWith('test result: ok.');
+		return (trimmed.startsWith('Finished ') && trimmed.includes(' target(s) in')) || trimmed.startsWith('test result: ok.');
 	});
 }
 
 function compactUnittestOutput(output: string): string {
 	if (hasPassingUnittestSummary(output)) {
-		return omitNonDiagnosticLines(
-			output,
-			'unittest progress',
-			isUnittestSuccessProgressLine,
-		);
+		return omitNonDiagnosticLines(output, 'unittest progress', isUnittestSuccessProgressLine);
 	}
 	return output;
 }
 
 function hasPassingUnittestSummary(output: string): boolean {
-	return regexTest(
-		String.raw`(?:^|\n)Ran \d+ tests? in \d+(?:\.\d+)?s\s*(?:\n|$)`,
-		output,
-	) && regexTest(String.raw`(?:^|\n)OK(?:\s+\([^)]+\))?\s*(?:\n|$)`, output)
-		&& !regexTestWithFlags(
-			String.raw`(?:^|\n)(?:FAILED|ERROR|FAIL):|\b(?:failures?|errors?)=\d*[1-9]\d*`,
-			output,
-			'i',
-		);
+	return (
+		regexTest(String.raw`(?:^|\n)Ran \d+ tests? in \d+(?:\.\d+)?s\s*(?:\n|$)`, output) &&
+		regexTest(String.raw`(?:^|\n)OK(?:\s+\([^)]+\))?\s*(?:\n|$)`, output) &&
+		!regexTestWithFlags(String.raw`(?:^|\n)(?:FAILED|ERROR|FAIL):|\b(?:failures?|errors?)=\d*[1-9]\d*`, output, 'i')
+	);
 }
 
 function isUnittestSuccessProgressLine(line: string): boolean {
@@ -2671,29 +2492,21 @@ function isClangFormatDebugLine(line: string): boolean {
 }
 
 function compactCmakeConfigureProbeRuns(output: string): string {
-	return collapseContiguousRuns(output, isCmakeConfigureProbeLine, 8, block =>
-		`[cmake configure: omitted ${block.length} status probe line(s)]`,
-	);
+	return collapseContiguousRuns(output, isCmakeConfigureProbeLine, 8, block => `[cmake configure: omitted ${block.length} status probe line(s)]`);
 }
 
 function isCmakeConfigureProbeLine(line: string): boolean {
-	if (!line.startsWith('-- ')
-		|| regexTest(
-			String.raw`^-- (?:Configuring done|Generating done|Build files have been written to:)`,
-			line,
-		)
-	) {
+	if (!line.startsWith('-- ') || regexTest(String.raw`^-- (?:Configuring done|Generating done|Build files have been written to:)`, line)) {
 		return false;
 	}
 
-	return regexTest(String.raw`^-- Performing Test \S+(?: - Success)?$`, line)
-		|| isCmakeLookingForProbeLine(line)
-		|| regexTest(String.raw`^-- Detecting .+(?: - done)?$`, line)
-		|| regexTest(String.raw`^-- Check(?:ing)? .+(?: - done)?$`, line)
-		|| regexTest(
-			String.raw`^-- Check for working \S+ compiler: .+(?: - (?:skipped|works))?$`,
-			line,
-		);
+	return (
+		regexTest(String.raw`^-- Performing Test \S+(?: - Success)?$`, line) ||
+		isCmakeLookingForProbeLine(line) ||
+		regexTest(String.raw`^-- Detecting .+(?: - done)?$`, line) ||
+		regexTest(String.raw`^-- Check(?:ing)? .+(?: - done)?$`, line) ||
+		regexTest(String.raw`^-- Check for working \S+ compiler: .+(?: - (?:skipped|works))?$`, line)
+	);
 }
 
 function isCmakeLookingForProbeLine(line: string): boolean {
@@ -2712,7 +2525,7 @@ function compactMavenDependencyTransfer(output: string): string {
 		output,
 		isMavenDependencyTransferLine,
 		mavenDependencyTransferExample,
-		(len, examples) => `[maven dependency transfer: omitted ${len} row(s); examples: ${examples}]`,
+		(len, examples) => `[maven dependency transfer: omitted ${len} row(s); examples: ${examples}]`
 	);
 }
 
@@ -2724,7 +2537,7 @@ function compactMavenPassingTests(output: string): string {
 		output,
 		isMavenPassingTestLine,
 		mavenPassingTestExample,
-		(len, examples) => `[maven test summary: omitted ${len} passing class row(s); examples: ${examples}]`,
+		(len, examples) => `[maven test summary: omitted ${len} passing class row(s); examples: ${examples}]`
 	);
 }
 
@@ -2732,24 +2545,17 @@ function compactMavenInfoBoilerplate(output: string): string {
 	if (!hasMavenInfoBoilerplate(output)) {
 		return output;
 	}
-	return omitMatchingLines(
-		output,
-		'maven boilerplate',
-		isMavenInfoBoilerplateLine,
-		'boilerplate',
-	);
+	return omitMatchingLines(output, 'maven boilerplate', isMavenInfoBoilerplateLine, 'boilerplate');
 }
 
 function hasMavenDependencyTransfer(output: string): boolean {
-	return isMavenOutput(output)
-		&& output.split('\n').some(line =>
-			line.startsWith('[INFO] Downloading from ') || line.startsWith('[INFO] Downloaded from '));
+	return isMavenOutput(output) && output.split('\n').some(line => line.startsWith('[INFO] Downloading from ') || line.startsWith('[INFO] Downloaded from '));
 }
 
 function hasMavenPassingTests(output: string): boolean {
-	return isMavenOutput(output)
-		&& output.split('\n').some(line =>
-			line.startsWith('[INFO] Tests run: ') && line.includes(', Failures: 0, Errors: 0, Skipped: '));
+	return (
+		isMavenOutput(output) && output.split('\n').some(line => line.startsWith('[INFO] Tests run: ') && line.includes(', Failures: 0, Errors: 0, Skipped: '))
+	);
 }
 
 function hasMavenInfoBoilerplate(output: string): boolean {
@@ -2757,19 +2563,20 @@ function hasMavenInfoBoilerplate(output: string): boolean {
 }
 
 function isMavenOutput(output: string): boolean {
-	return output.split('\n').some(line =>
-		line.startsWith('[INFO] Scanning for projects...')
-		|| line.startsWith('[INFO] BUILD SUCCESS')
-		|| line.startsWith('[INFO] BUILD FAILURE')
-		|| line.startsWith('[INFO] Reactor Build Order:')
-		|| line.startsWith('[INFO] Total time:'));
+	return output
+		.split('\n')
+		.some(
+			line =>
+				line.startsWith('[INFO] Scanning for projects...') ||
+				line.startsWith('[INFO] BUILD SUCCESS') ||
+				line.startsWith('[INFO] BUILD FAILURE') ||
+				line.startsWith('[INFO] Reactor Build Order:') ||
+				line.startsWith('[INFO] Total time:')
+		);
 }
 
 function isMavenDependencyTransferLine(line: string): boolean {
-	return regexTest(
-		String.raw`^\[INFO\] (?:Downloading|Downloaded) from \S+: https?://\S+(?: \([^)]+\))?$`,
-		line,
-	);
+	return regexTest(String.raw`^\[INFO\] (?:Downloading|Downloaded) from \S+: https?://\S+(?: \([^)]+\))?$`, line);
 }
 
 function mavenDependencyTransferExample(line: string): string | undefined {
@@ -2785,10 +2592,7 @@ function mavenDependencyTransferExample(line: string): string | undefined {
 }
 
 function isMavenPassingTestLine(line: string): boolean {
-	return regexTest(
-		String.raw`^\[INFO\] Tests run: \d+, Failures: 0, Errors: 0, Skipped: \d+, Time elapsed: \S+\s+s(?:\s+(?:--|-)\s+in\s+\S+)?$`,
-		line,
-	);
+	return regexTest(String.raw`^\[INFO\] Tests run: \d+, Failures: 0, Errors: 0, Skipped: \d+, Time elapsed: \S+\s+s(?:\s+(?:--|-)\s+in\s+\S+)?$`, line);
 }
 
 function mavenPassingTestExample(line: string): string | undefined {
@@ -2797,52 +2601,48 @@ function mavenPassingTestExample(line: string): string | undefined {
 
 function isMavenInfoBoilerplateLine(line: string): boolean {
 	const trimmed = line.trimEnd();
-	return trimmed === '[INFO]'
-		|| regexTest(String.raw`^\[INFO\] -{20,}\s*$`, trimmed)
-		|| regexTest(String.raw`^\[INFO\] -{20,}\[\s*\S+\s*\]-{20,}\s*$`, trimmed)
-		|| regexTest(String.raw`^\[INFO\] -{2,}<\s*[^>\n]+\s*>-{2,}\s*$`, trimmed)
-		|| regexTest(String.raw`^\[INFO\] Building .+ \[\d+/\d+\]\s*$`, trimmed)
-		|| regexTest(
-			String.raw`^\[INFO\] --- \S+(?::\S+)+ (?:\([^)]+\) )?@ \S+ ---\s*$`,
-			trimmed,
-		);
+	return (
+		trimmed === '[INFO]' ||
+		regexTest(String.raw`^\[INFO\] -{20,}\s*$`, trimmed) ||
+		regexTest(String.raw`^\[INFO\] -{20,}\[\s*\S+\s*\]-{20,}\s*$`, trimmed) ||
+		regexTest(String.raw`^\[INFO\] -{2,}<\s*[^>\n]+\s*>-{2,}\s*$`, trimmed) ||
+		regexTest(String.raw`^\[INFO\] Building .+ \[\d+/\d+\]\s*$`, trimmed) ||
+		regexTest(String.raw`^\[INFO\] --- \S+(?::\S+)+ (?:\([^)]+\) )?@ \S+ ---\s*$`, trimmed)
+	);
 }
 
 function compactGolangciLintOutput(output: string, requireMarker: boolean): string {
 	if (requireMarker && !hasGolangciLintMarker(output)) {
 		return output;
 	}
-	return omitNonDiagnosticLines(
-		output,
-		'golangci-lint progress',
-		isGolangciLintOmittableLine,
-	);
+	return omitNonDiagnosticLines(output, 'golangci-lint progress', isGolangciLintOmittableLine);
 }
 
 function hasGolangciLintMarker(output: string): boolean {
-	return output.split('\n').some(line =>
-		regexTest(
-			String.raw`^(?:go run github\.com/golangci/golangci-lint/cmd/golangci-lint(?:@\S+)?|(?:[A-Za-z0-9_./+-]+/)?golangci-lint)\s+run\b`,
-			line,
-		))
-		|| ((output.includes('level=info') || output.includes('INFO'))
-			&& output.split('\n').some(line => regexTest(String.raw`^(?:level=info\b|INFO\b)`, line))
-			&& output.split('\n').some(line => hasGolangciLintSafeInfoPrefix(line)));
+	return (
+		output
+			.split('\n')
+			.some(line =>
+				regexTest(
+					String.raw`^(?:go run github\.com/golangci/golangci-lint/cmd/golangci-lint(?:@\S+)?|(?:[A-Za-z0-9_./+-]+/)?golangci-lint)\s+run\b`,
+					line
+				)
+			) ||
+		((output.includes('level=info') || output.includes('INFO')) &&
+			output.split('\n').some(line => regexTest(String.raw`^(?:level=info\b|INFO\b)`, line)) &&
+			output.split('\n').some(line => hasGolangciLintSafeInfoPrefix(line)))
+	);
 }
 
 function isGolangciLintOmittableLine(line: string): boolean {
 	if (isDiagnosticLine(line)) {
 		return false;
 	}
-	return isGoModuleDownloadChatterLine(line)
-		|| (regexTest(String.raw`^(?:level=info\b|INFO\b)`, line) && hasGolangciLintSafeInfoPrefix(line));
+	return isGoModuleDownloadChatterLine(line) || (regexTest(String.raw`^(?:level=info\b|INFO\b)`, line) && hasGolangciLintSafeInfoPrefix(line));
 }
 
 function hasGolangciLintSafeInfoPrefix(line: string): boolean {
-	return regexTest(
-		String.raw`\[(?:config_reader|lintersdb|loader|runner|linters_context|filename_unadjuster|uniq_by_line|source_code)\b`,
-		line,
-	);
+	return regexTest(String.raw`\[(?:config_reader|lintersdb|loader|runner|linters_context|filename_unadjuster|uniq_by_line|source_code)\b`, line);
 }
 
 function compactGitProgress(output: string): string {
@@ -2892,15 +2692,12 @@ function pushCompactedLine(compacted: string[], line: CompactedLine): void {
 }
 
 function compactGitProgressLine(line: string): CompactedLine {
-	return compactProgressPatternsUnlessDiagnostic(
-		line,
-		[
-			String.raw`(?:remote: )?(?:Enumerating|Counting|Compressing) objects:\s+\d+%[^)]*\(\d+/\d+\)(?:, done\.)?`,
-			String.raw`(?:remote: )?Receiving objects:\s+\d+%[^)]*\(\d+/\d+\)(?:, [^)]*)?`,
-			String.raw`(?:remote: )?Resolving deltas:\s+\d+%[^)]*\(\d+/\d+\)(?:, done\.)?`,
-			String.raw`(?:remote: )?Writing objects:\s+\d+%[^)]*\(\d+/\d+\)(?:, [^)]*)?`,
-		],
-	);
+	return compactProgressPatternsUnlessDiagnostic(line, [
+		String.raw`(?:remote: )?(?:Enumerating|Counting|Compressing) objects:\s+\d+%[^)]*\(\d+/\d+\)(?:, done\.)?`,
+		String.raw`(?:remote: )?Receiving objects:\s+\d+%[^)]*\(\d+/\d+\)(?:, [^)]*)?`,
+		String.raw`(?:remote: )?Resolving deltas:\s+\d+%[^)]*\(\d+/\d+\)(?:, done\.)?`,
+		String.raw`(?:remote: )?Writing objects:\s+\d+%[^)]*\(\d+/\d+\)(?:, [^)]*)?`
+	]);
 }
 
 function compactProgressPatternsUnlessDiagnostic(line: string, patterns: string[]): CompactedLine {
@@ -2945,14 +2742,7 @@ function getGitProgressLineKey(line: string): string | undefined {
 	}
 	const key = split[0];
 	const rest = split[1];
-	if (![
-		'Enumerating objects',
-		'Counting objects',
-		'Compressing objects',
-		'Receiving objects',
-		'Writing objects',
-		'Resolving deltas',
-	].includes(key)) {
+	if (!['Enumerating objects', 'Counting objects', 'Compressing objects', 'Receiving objects', 'Writing objects', 'Resolving deltas'].includes(key)) {
 		return undefined;
 	}
 	if (regexTest(String.raw`^\s+\d+%`, rest)) {
@@ -2974,47 +2764,39 @@ function compactJestRunsProgress(output: string): string {
 	if (!hasJestRunsProgress(output)) {
 		return output;
 	}
-	return omitMatchingLines(
-		output,
-		'jest runs progress',
-		isJestRunsProgressLine,
-		'progress',
-	);
+	return omitMatchingLines(output, 'jest runs progress', isJestRunsProgressLine, 'progress');
 }
 
 //#endregion
 
 function hasPassingJsTestSummary(output: string): boolean {
-	if (regexTest(String.raw`(?:^|\n)\s*(?:FAIL|\u2717|\u00D7|\u2716)\s`, output)
-		|| regexTestWithFlags(String.raw`\b[1-9]\d*\s+failed\b`, output, 'i')
-		|| regexTest(String.raw`(?:^|\n)\s*\d+\s+failing\b`, output)
-		|| regexTest(String.raw`(?:^|\n)\s*not\s+ok\s+\d+\b`, output)
-		|| regexTest(String.raw`(?:^|\n)#\s+fail\s+[1-9]\d*\b`, output)
-		|| regexTest(String.raw`(?:^|\n)\s*Bail out!`, output)
-		|| regexTest(String.raw`(?:^|\n).*ERR!`, output)
+	if (
+		regexTest(String.raw`(?:^|\n)\s*(?:FAIL|\u2717|\u00D7|\u2716)\s`, output) ||
+		regexTestWithFlags(String.raw`\b[1-9]\d*\s+failed\b`, output, 'i') ||
+		regexTest(String.raw`(?:^|\n)\s*\d+\s+failing\b`, output) ||
+		regexTest(String.raw`(?:^|\n)\s*not\s+ok\s+\d+\b`, output) ||
+		regexTest(String.raw`(?:^|\n)#\s+fail\s+[1-9]\d*\b`, output) ||
+		regexTest(String.raw`(?:^|\n)\s*Bail out!`, output) ||
+		regexTest(String.raw`(?:^|\n).*ERR!`, output)
 	) {
 		return false;
 	}
-	return regexTestWithFlags(
-		String.raw`(?:^|\n)\s*(?:Test Files|Tests?:|Test Suites:)\s+\d+\s+passed\b`,
-		output,
-		'i',
-	) || regexTest(String.raw`(?:^|\n)\s+\d+\s+passing\b`, output)
-		|| regexTest(String.raw`(?:^|\n)#\s+ok\b`, output)
-		|| regexTest(String.raw`(?:^|\n)#\s+pass\s+[1-9]\d*\b`, output);
+	return (
+		regexTestWithFlags(String.raw`(?:^|\n)\s*(?:Test Files|Tests?:|Test Suites:)\s+\d+\s+passed\b`, output, 'i') ||
+		regexTest(String.raw`(?:^|\n)\s+\d+\s+passing\b`, output) ||
+		regexTest(String.raw`(?:^|\n)#\s+ok\b`, output) ||
+		regexTest(String.raw`(?:^|\n)#\s+pass\s+[1-9]\d*\b`, output)
+	);
 }
 
 function hasJestRunsProgress(output: string): boolean {
-	return output.split('\n').some(line => regexTest(String.raw`^\s*RUNS\s+\S`, line))
-		&& hasJestSummaryMarker(output);
+	return output.split('\n').some(line => regexTest(String.raw`^\s*RUNS\s+\S`, line)) && hasJestSummaryMarker(output);
 }
 
 function hasJestSummaryMarker(output: string): boolean {
-	return output.split('\n').some(line =>
-		line.startsWith('Test Suites:')
-		|| line.startsWith('Tests:')
-		|| line.startsWith('Snapshots:')
-		|| line.startsWith('Ran all test suites'));
+	return output
+		.split('\n')
+		.some(line => line.startsWith('Test Suites:') || line.startsWith('Tests:') || line.startsWith('Snapshots:') || line.startsWith('Ran all test suites'));
 }
 
 function isJestRunsProgressLine(line: string): boolean {
@@ -3022,28 +2804,22 @@ function isJestRunsProgressLine(line: string): boolean {
 }
 
 function isJsTestProgressLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (regexTest(String.raw`^\s*RUN\s+v?\d+\.\d+\.\d+`, line)
-			|| regexTest(String.raw`^\s*(?:\u2713|\u2714|\u221A)\s+.+(?:\s+\d+ms|\s+\(\d+(?:ms|s)\))$`, line)
-			|| regexTest(String.raw`^\s*PASS\s+.+$`, line)
-			|| regexTest(String.raw`^\s*ok\s+\d+\b`, line)
-			|| regexTest(String.raw`^[.]+(?:\s+\[\s*\d+%\])?\s*$`, line));
+	return (
+		!isDiagnosticLine(line) &&
+		(regexTest(String.raw`^\s*RUN\s+v?\d+\.\d+\.\d+`, line) ||
+			regexTest(String.raw`^\s*(?:\u2713|\u2714|\u221A)\s+.+(?:\s+\d+ms|\s+\(\d+(?:ms|s)\))$`, line) ||
+			regexTest(String.raw`^\s*PASS\s+.+$`, line) ||
+			regexTest(String.raw`^\s*ok\s+\d+\b`, line) ||
+			regexTest(String.raw`^[.]+(?:\s+\[\s*\d+%\])?\s*$`, line))
+	);
 }
 
 function compactGradleOutput(output: string): string {
-	const compacted = compactIntralineProgress(
-		output,
-		'gradle rich-console progress',
-		compactGradleProgressFrames,
-	);
+	const compacted = compactIntralineProgress(output, 'gradle rich-console progress', compactGradleProgressFrames);
 	return omitNonDiagnosticLines(compacted, 'gradle boilerplate', isGradleBoilerplateLine);
 }
 
-function compactIntralineProgress(
-	output: string,
-	label: string,
-	compactLine: (line: string) => CompactedLine,
-): string {
+function compactIntralineProgress(output: string, label: string, compactLine: (line: string) => CompactedLine): string {
 	let omittedFrames = 0;
 	const compacted = output
 		.split('\n')
@@ -3064,10 +2840,7 @@ function compactGradleProgressFrames(line: string): CompactedLine {
 		return unchangedLine(line);
 	}
 
-	const matches = regexFindAll(
-		String.raw`(?:<[-=]+>|\u2502[^\u2502\n]+\u2502)\s+\d+%\s+(?:INITIALIZING|CONFIGURING|EXECUTING|WAITING)\s+\[[^\]\n]+\]`,
-		line,
-	);
+	const matches = regexFindAll(String.raw`(?:<[-=]+>|\u2502[^\u2502\n]+\u2502)\s+\d+%\s+(?:INITIALIZING|CONFIGURING|EXECUTING|WAITING)\s+\[[^\]\n]+\]`, line);
 	if (matches.length <= 1) {
 		return unchangedLine(line);
 	}
@@ -3078,9 +2851,7 @@ function compactGradleProgressFrames(line: string): CompactedLine {
 	let start = 0;
 	while (start < matches.length) {
 		let end = start;
-		while (end + 1 < matches.length
-			&& isGradleProgressFrameSeparator(line, matches[end], matches[end + 1])
-		) {
+		while (end + 1 < matches.length && isGradleProgressFrameSeparator(line, matches[end], matches[end + 1])) {
 			end += 1;
 		}
 
@@ -3100,11 +2871,7 @@ function compactGradleProgressFrames(line: string): CompactedLine {
 	return { output, omittedFrames };
 }
 
-function isGradleProgressFrameSeparator(
-	line: string,
-	previous: { start: number; end: number },
-	next: { start: number; end: number },
-): boolean {
+function isGradleProgressFrameSeparator(line: string, previous: { start: number; end: number }, next: { start: number; end: number }): boolean {
 	const separator = line.slice(previous.end, next.start);
 	if (separator.length === 0) {
 		return true;
@@ -3118,12 +2885,14 @@ function isGradleProgressFrameSeparator(
 }
 
 function isGradleBoilerplateLine(line: string): boolean {
-	return (line.startsWith('Consider enabling configuration cache to speed up this build: https://docs.gradle.org/')
-		&& line.endsWith('/userguide/configuration_cache_enabling.html'))
-		|| line === '> Run with --stacktrace option to get the stack trace.'
-		|| line === '> Run with --info or --debug option to get more log output.'
-		|| line === '> Run with --scan to get full insights from a Build Scan (powered by Develocity).'
-		|| line === '> Get more help at https://help.gradle.org.';
+	return (
+		(line.startsWith('Consider enabling configuration cache to speed up this build: https://docs.gradle.org/') &&
+			line.endsWith('/userguide/configuration_cache_enabling.html')) ||
+		line === '> Run with --stacktrace option to get the stack trace.' ||
+		line === '> Run with --info or --debug option to get more log output.' ||
+		line === '> Run with --scan to get full insights from a Build Scan (powered by Develocity).' ||
+		line === '> Get more help at https://help.gradle.org.'
+	);
 }
 
 function compactUvProgress(output: string): string {
@@ -3149,18 +2918,20 @@ function compactUvProgress(output: string): string {
 			}
 		}
 		const activities = uniqueStrings(activityList);
-		const activitySummary = activities.length === 0
-			? ''
-			: `; active: ${summarizeWithMore(activities, 5)}`;
+		const activitySummary = activities.length === 0 ? '' : `; active: ${summarizeWithMore(activities, 5)}`;
 		return `[uv progress: omitted ${block.length} row(s); examples: ${summarizeWithMore(uniqueStrings(examples), 10)}${activitySummary}]`;
 	});
 	return compacted.replace(/\n+$/, '');
 }
 
 function hasUvSummaryMarker(output: string): boolean {
-	return output.split('\n').some(line =>
-		(line.startsWith('Using CPython ') && line.includes(' interpreter at:'))
-		|| regexTest(String.raw`^(?:Resolved|Prepared|Installed|Audited) \d+ packages? in \S+`, line));
+	return output
+		.split('\n')
+		.some(
+			line =>
+				(line.startsWith('Using CPython ') && line.includes(' interpreter at:')) ||
+				regexTest(String.raw`^(?:Resolved|Prepared|Installed|Audited) \d+ packages? in \S+`, line)
+		);
 }
 
 function isUvProgressLine(line: string): boolean {
@@ -3168,12 +2939,12 @@ function isUvProgressLine(line: string): boolean {
 	if (isDiagnosticLine(normalized)) {
 		return false;
 	}
-	return regexTest(
-		String.raw`^[\u2801-\u28FF]\s+(?:Resolving dependencies|Preparing packages|Installing packages|Building|Downloading)\b`,
-		normalized,
-	) || regexTest(
-		String.raw`^[A-Za-z0-9_.-]+\s+-{10,}\s+\d+(?:\.\d+)?\s*(?:B|KiB|MiB|GiB|KB|MB|GB)/\d+(?:\.\d+)?\s*(?:B|KiB|MiB|GiB|KB|MB|GB)(?:\s+.+)?$`,
-		normalized,
+	return (
+		regexTest(String.raw`^[\u2801-\u28FF]\s+(?:Resolving dependencies|Preparing packages|Installing packages|Building|Downloading)\b`, normalized) ||
+		regexTest(
+			String.raw`^[A-Za-z0-9_.-]+\s+-{10,}\s+\d+(?:\.\d+)?\s*(?:B|KiB|MiB|GiB|KB|MB|GB)/\d+(?:\.\d+)?\s*(?:B|KiB|MiB|GiB|KB|MB|GB)(?:\s+.+)?$`,
+			normalized
+		)
 	);
 }
 
@@ -3200,10 +2971,7 @@ function uvProgressExample(line: string): string | undefined {
 }
 
 function uvProgressActivity(line: string): string | undefined {
-	return regexCaptureFirst(
-		String.raw`\s{2,}((?:Building|Downloading|Installing) .+)$`,
-		stripAnsi(line).trim(),
-	);
+	return regexCaptureFirst(String.raw`\s{2,}((?:Building|Downloading|Installing) .+)$`, stripAnsi(line).trim());
 }
 
 function stripAnsi(text: string): string {
@@ -3233,8 +3001,7 @@ function compactNxLernaFrameProgress(output: string): string {
 	if (!hasNxLernaFrameProgress(output)) {
 		return output;
 	}
-	const canOmitStaticTaskTable = output.split('\n').some(line =>
-		regexTest(String.raw`^\s*NX\s+Successfully ran target\b`, line));
+	const canOmitStaticTaskTable = output.split('\n').some(line => regexTest(String.raw`^\s*NX\s+Successfully ran target\b`, line));
 
 	const compacted: string[] = [];
 	const omitted = { count: 0 };
@@ -3261,35 +3028,22 @@ function flushNxLernaOmitted(compacted: string[], omitted: { count: number }): v
 }
 
 function isNxLernaFrameNoiseLine(line: string, canOmitStaticTaskTable: boolean): boolean {
-	return regexTest(String.raw`^\u2014{20,}$`, line)
-		|| regexTest(
-			String.raw`^\s*(?:NX|Lerna \(powered by Nx\))\s+Running target \S+ for \d+ projects?$`,
-			line,
-		)
-		|| regexTest(
-			String.raw`^\s*NX\s+Running \d+ \S+ tasks\.\.\.\s+Cache\s+Duration$`,
-			line,
-		)
-		|| (canOmitStaticTaskTable
-			&& regexTest(
-				String.raw`^\s*NX\s+Running \d+ \S+ tasks\.\.\.\s+Cache\s+Duration\s+.+$`,
-				line,
-			))
-		|| regexTest(
-			String.raw`^\s+\u2192\s+Executing \d+/\d+ remaining tasks(?: in parallel)?\.\.\.$`,
-			line,
-		)
-		|| regexTest(
-			String.raw`^\s+[\u280B\u2819\u2839\u2838\u283C\u2834\u2826\u2827\u2807\u280F]\s+(?:nx run \S+|@[\w.-]+/[\w.-]+:\S+)$`,
-			line,
-		);
+	return (
+		regexTest(String.raw`^\u2014{20,}$`, line) ||
+		regexTest(String.raw`^\s*(?:NX|Lerna \(powered by Nx\))\s+Running target \S+ for \d+ projects?$`, line) ||
+		regexTest(String.raw`^\s*NX\s+Running \d+ \S+ tasks\.\.\.\s+Cache\s+Duration$`, line) ||
+		(canOmitStaticTaskTable && regexTest(String.raw`^\s*NX\s+Running \d+ \S+ tasks\.\.\.\s+Cache\s+Duration\s+.+$`, line)) ||
+		regexTest(String.raw`^\s+\u2192\s+Executing \d+/\d+ remaining tasks(?: in parallel)?\.\.\.$`, line) ||
+		regexTest(String.raw`^\s+[\u280B\u2819\u2839\u2838\u283C\u2834\u2826\u2827\u2807\u280F]\s+(?:nx run \S+|@[\w.-]+/[\w.-]+:\S+)$`, line)
+	);
 }
 
 function hasNxLernaFrameProgress(output: string): boolean {
-	return output.includes('NX   Running target')
-		|| output.includes('Lerna (powered by Nx)')
-		|| output.split('\n').some(line =>
-			regexTest(String.raw`^\s*NX\s+Running \d+ \S+ tasks\.\.\.\s+Cache\s+Duration`, line));
+	return (
+		output.includes('NX   Running target') ||
+		output.includes('Lerna (powered by Nx)') ||
+		output.split('\n').some(line => regexTest(String.raw`^\s*NX\s+Running \d+ \S+ tasks\.\.\.\s+Cache\s+Duration`, line))
+	);
 }
 
 function compactPnpmOutput(output: string): string {
@@ -3332,25 +3086,19 @@ function compactPnpmInstallProgress(output: string): string {
 		}
 
 		const progressPrefix = pnpmWorkspacePrefix(line);
-		if (isPnpmProgressLine(line)
-			&& lastProgressIndexes.get(progressPrefix) !== index
-		) {
+		if (isPnpmProgressLine(line) && lastProgressIndexes.get(progressPrefix) !== index) {
 			omittedProgress.count += 1;
 			continue;
 		}
 
 		const packageName = pnpmDownloadPackage(line);
-		if (packageName !== undefined
-			&& lastDownloadIndexes.get(packageName) !== index
-		) {
+		if (packageName !== undefined && lastDownloadIndexes.get(packageName) !== index) {
 			omittedDownloads.set(packageName, (omittedDownloads.get(packageName) ?? 0) + 1);
 			continue;
 		}
 
 		const warningPrefix = pnpmWorkspacePrefix(line);
-		if (isPnpmWarningCounterLine(line)
-			&& lastWarningCounterIndexes.get(warningPrefix) !== index
-		) {
+		if (isPnpmWarningCounterLine(line) && lastWarningCounterIndexes.get(warningPrefix) !== index) {
 			omittedWarningCounters.count += 1;
 			continue;
 		}
@@ -3382,11 +3130,7 @@ function flushPnpmWarningCounters(compacted: string[], omittedWarningCounters: {
 	}
 }
 
-function flushPnpmDownload(
-	compacted: string[],
-	omittedDownloads: Map<string, number>,
-	packageName: string,
-): void {
+function flushPnpmDownload(compacted: string[], omittedDownloads: Map<string, number>, packageName: string): void {
 	const omitted = omittedDownloads.get(packageName) ?? 0;
 	omittedDownloads.delete(packageName);
 	if (omitted > 0) {
@@ -3396,10 +3140,7 @@ function flushPnpmDownload(
 
 function isPnpmProgressLine(line: string): boolean {
 	const rest = stripPnpmWorkspacePrefix(line);
-	return regexTest(
-		String.raw`^Progress: resolved \d+, reused \d+, downloaded \d+, added \d+(?:, done)?$`,
-		rest,
-	);
+	return regexTest(String.raw`^Progress: resolved \d+, reused \d+, downloaded \d+, added \d+(?:, done)?$`, rest);
 }
 
 function pnpmDownloadPackage(line: string): string | undefined {
@@ -3413,20 +3154,14 @@ function pnpmDownloadPackage(line: string): string | undefined {
 		return undefined;
 	}
 	const [pkg, sizes] = split;
-	if (regexTest(
-		String.raw`^\d+(?:\.\d+)? (?:B|kB|MB|GB)/\d+(?:\.\d+)? (?:B|kB|MB|GB)(?:, done)?$`,
-		sizes,
-	)) {
+	if (regexTest(String.raw`^\d+(?:\.\d+)? (?:B|kB|MB|GB)/\d+(?:\.\d+)? (?:B|kB|MB|GB)(?:, done)?$`, sizes)) {
 		return pkg;
 	}
 	return undefined;
 }
 
 function isPnpmWarningCounterLine(line: string): boolean {
-	return regexTest(
-		String.raw`^\s*WARN\s+\d+ other warnings$`,
-		stripPnpmWorkspacePrefix(line),
-	);
+	return regexTest(String.raw`^\s*WARN\s+\d+ other warnings$`, stripPnpmWorkspacePrefix(line));
 }
 
 function pnpmPackageBarSize(previousLine: string | undefined, line: string): number | undefined {
@@ -3478,16 +3213,8 @@ function pnpmWorkspacePrefixEnd(line: string): number | undefined {
 function compactNpmOutput(output: string): string {
 	let compacted = compactRepeatedNodeWarnings(output);
 	compacted = compactPackageManagerOperations(compacted);
-	compacted = compactIntralineProgress(
-		compacted,
-		'yarn1 install intraline progress',
-		compactYarn1ProgressFrames,
-	);
-	return omitNonDiagnosticLines(
-		compacted,
-		'npm install progress',
-		isNpmInstallProgressLine,
-	);
+	compacted = compactIntralineProgress(compacted, 'yarn1 install intraline progress', compactYarn1ProgressFrames);
+	return omitNonDiagnosticLines(compacted, 'npm install progress', isNpmInstallProgressLine);
 }
 
 function compactYarn1ProgressFrames(line: string): CompactedLine {
@@ -3502,78 +3229,55 @@ function isNpmInstallProgressLine(line: string): boolean {
 	if (regexTest(String.raw`^npm (?:notice|http|timing|info|verb|silly)\b`, lower)) {
 		return true;
 	}
-	if (regexTestWithFlags(
-		String.raw`^(?:reify|idealTree|fetchMetadata|extract|rollbackFailedOptional)[:\s]`,
-		line,
-		'i',
-	)) {
+	if (regexTestWithFlags(String.raw`^(?:reify|idealTree|fetchMetadata|extract|rollbackFailedOptional)[:\s]`, line, 'i')) {
 		return true;
 	}
 	const chars = Array.from(line);
 	const first = chars[0];
 	const second = chars[1];
-	return first !== undefined && first >= '\u2801' && first <= '\u28FF'
-		&& second !== undefined && isWhitespaceChar(second);
+	return first !== undefined && first >= '\u2801' && first <= '\u28FF' && second !== undefined && isWhitespaceChar(second);
 }
 
 function compactYarnBerryOutput(output: string): string {
 	let compacted = compactYarnBerryProgress(output);
 	compacted = compactRepeatedNodeWarnings(compacted);
 	compacted = compactPackageManagerOperations(compacted);
-	return compactIntralineProgress(
-		compacted,
-		'yarn1 install intraline progress',
-		compactYarn1ProgressFrames,
-	);
+	return compactIntralineProgress(compacted, 'yarn1 install intraline progress', compactYarn1ProgressFrames);
 }
 
 function compactYarnBerryProgress(output: string): string {
 	if (!hasYarnBerryCompletedOutput(output)) {
 		return output;
 	}
-	return omitMatchingLines(
-		output,
-		'yarn berry progress',
-		isYarnBerryProgressLine,
-		'progress',
-	);
+	return omitMatchingLines(output, 'yarn berry progress', isYarnBerryProgressLine, 'progress');
 }
 
 function hasYarnBerryCompletedOutput(output: string): boolean {
-	return output.includes('\u27A4 YN0000:')
-		&& output.split('\n').some(line =>
-			line.startsWith('\u27A4 YN0000: \u00B7 Done in ')
-			|| line.startsWith('\u27A4 YN0000: \u00B7 Done with warnings in '));
+	return (
+		output.includes('\u27A4 YN0000:') &&
+		output.split('\n').some(line => line.startsWith('\u27A4 YN0000: \u00B7 Done in ') || line.startsWith('\u27A4 YN0000: \u00B7 Done with warnings in '))
+	);
 }
 
 function isYarnBerryProgressLine(line: string): boolean {
-	return line.startsWith('\u27A4 YN0000:')
-		&& !line.startsWith('\u27A4 YN0000: \u00B7 Done in ')
-		&& !line.startsWith('\u27A4 YN0000: \u00B7 Done with warnings in ');
+	return (
+		line.startsWith('\u27A4 YN0000:') &&
+		!line.startsWith('\u27A4 YN0000: \u00B7 Done in ') &&
+		!line.startsWith('\u27A4 YN0000: \u00B7 Done with warnings in ')
+	);
 }
 
 function compactMakeOutput(output: string): string {
-	let compacted = compactIntralineProgress(
-		output,
-		'ninja build intraline progress',
-		compactNinjaProgressFrames,
-	);
+	let compacted = compactIntralineProgress(output, 'ninja build intraline progress', compactNinjaProgressFrames);
 	compacted = compactMakeProgress(compacted);
 	compacted = compactGolangciLintOutput(compacted, true);
-	return omitNonDiagnosticLines(
-		compacted,
-		'go module download',
-		isGoModuleDownloadChatterLine,
-	);
+	return omitNonDiagnosticLines(compacted, 'go module download', isGoModuleDownloadChatterLine);
 }
 
 function compactNinjaProgressFrames(line: string): CompactedLine {
-	return compactProgressPatternsUnlessDiagnostic(
-		line,
-		[
-			String.raw`\[\s*\d+/\d+\]\s+(?:(?:Building|Linking)\s+(?:C|CXX|CUDA|ASM|OBJC|OBJCXX)\s+(?:object|executable|static library|shared library|module)|Generating|Copying|Processing|Re-running CMake|Scanning dependencies of target|Automatic\s+(?:MOC|UIC|RCC))\b[^[]*`,
-		],
-	);
+	return compactProgressPatternsUnlessDiagnostic(line, [
+		String.raw`\[\s*\d+/\d+\]\s+(?:(?:Building|Linking)\s+(?:C|CXX|CUDA|ASM|OBJC|OBJCXX)\s+(?:object|executable|static library|shared library|module)|Generating|Copying|Processing|Re-running CMake|Scanning dependencies of target|Automatic\s+(?:MOC|UIC|RCC))\b[^[]*`
+	]);
 }
 
 function compactMakeProgress(output: string): string {
@@ -3627,16 +3331,10 @@ function getMakeProgressKey(line: string): string | undefined {
 	if (preprocessing !== undefined) {
 		return `Preprocessing ${directoryGlob(preprocessing, '.vp')}`;
 	}
-	if (regexTest(
-		String.raw`^(?:gcc|g\+\+|cc|c\+\+|clang|clang\+\+|[A-Za-z0-9_-]+-gcc|[A-Za-z0-9_-]+-g\+\+)\b.*\s-c\s`,
-		trimmed,
-	)) {
+	if (regexTest(String.raw`^(?:gcc|g\+\+|cc|c\+\+|clang|clang\+\+|[A-Za-z0-9_-]+-gcc|[A-Za-z0-9_-]+-g\+\+)\b.*\s-c\s`, trimmed)) {
 		return 'compile command';
 	}
-	if (regexTest(
-		String.raw`^make(?:\[\d+\])?: (?:Entering|Leaving) directory `,
-		trimmed,
-	)) {
+	if (regexTest(String.raw`^make(?:\[\d+\])?: (?:Entering|Leaving) directory `, trimmed)) {
 		return 'make directory';
 	}
 	return undefined;
@@ -3644,8 +3342,24 @@ function getMakeProgressKey(line: string): string | undefined {
 
 function splitMakeRuleLine(line: string): [string, string] | undefined {
 	const rules = [
-		'HOSTCC', 'MKLIB', 'MKEXE', 'MKDLL', 'OCAMLC', 'OCAMLOPT', 'COQC', 'COQDEP', 'COQCHK',
-		'COQDOC', 'LINK', 'CXX', 'CPP', 'CC', 'AR', 'AS', 'LD', 'GEN',
+		'HOSTCC',
+		'MKLIB',
+		'MKEXE',
+		'MKDLL',
+		'OCAMLC',
+		'OCAMLOPT',
+		'COQC',
+		'COQDEP',
+		'COQCHK',
+		'COQDOC',
+		'LINK',
+		'CXX',
+		'CPP',
+		'CC',
+		'AR',
+		'AS',
+		'LD',
+		'GEN'
 	];
 	for (const rule of rules) {
 		const target = stripPrefix(line, `${rule} `);
@@ -3665,11 +3379,7 @@ function directoryGlob(target: string, suffix: string): string {
 }
 
 function compactAptOutput(output: string): string {
-	let compacted = compactIntralineProgress(
-		output,
-		'apt intraline progress',
-		compactAptProgressFrames,
-	);
+	let compacted = compactIntralineProgress(output, 'apt intraline progress', compactAptProgressFrames);
 	compacted = compactNeedrestartNoopProgress(compacted);
 	compacted = compactPackageManagerOperations(compacted);
 	compacted = compactAptDpkgLifecycleBlocks(compacted);
@@ -3681,22 +3391,19 @@ function compactAptProgressFrames(line: string): CompactedLine {
 		return unchangedLine(line);
 	}
 
-	const result = compactProgressPatterns(
-		line,
-		[
-			String.raw`Reading package lists\.\.\. \d+%`,
-			String.raw`Building dependency tree\.\.\. \d+%`,
-			String.raw`Reading state information\.\.\. \d+%`,
-			String.raw`\(Reading database \.\.\. \d+%`,
-		],
-	);
+	const result = compactProgressPatterns(line, [
+		String.raw`Reading package lists\.\.\. \d+%`,
+		String.raw`Building dependency tree\.\.\. \d+%`,
+		String.raw`Reading state information\.\.\. \d+%`,
+		String.raw`\(Reading database \.\.\. \d+%`
+	]);
 	const spinnerResult = removeProgressMatches(
 		result.output,
-		String.raw`\d+% \[(?:Working|Waiting for headers|Connecting to [^\]]+|Connected to [^\]]+)\]\s*`,
+		String.raw`\d+% \[(?:Working|Waiting for headers|Connecting to [^\]]+|Connected to [^\]]+)\]\s*`
 	);
 	return {
 		output: spinnerResult.output,
-		omittedFrames: result.omittedFrames + spinnerResult.omittedFrames,
+		omittedFrames: result.omittedFrames + spinnerResult.omittedFrames
 	};
 }
 
@@ -3757,12 +3464,14 @@ function isNeedrestartNoopSummaryLine(line: string): boolean {
 function hasNeedrestartActionableState(output: string): boolean {
 	return output.split('\n').some(line => {
 		const trimmed = line.trim();
-		return !isNeedrestartNoopSummaryLine(trimmed)
-			&& regexTestWithFlags(
+		return (
+			!isNeedrestartNoopSummaryLine(trimmed) &&
+			regexTestWithFlags(
 				String.raw`\b(?:pending|reboot|required|restart-needed|NEEDRESTART-|Outdated Libraries|Services to be restarted|Containers to be restarted|User sessions running outdated|VM guests are running outdated|need restarting)\b`,
 				trimmed,
-				'i',
-			);
+				'i'
+			)
+		);
 	});
 }
 
@@ -3770,13 +3479,10 @@ function compactNeedrestartProgressLine(line: string): CompactedLine {
 	if (!line.includes('Scanning ')) {
 		return unchangedLine(line);
 	}
-	const result = removeProgressMatches(
-		line,
-		String.raw`Scanning (?:processes|processor microcode|linux images)\.\.\. \[[^\]\n]*\]\s*`,
-	);
+	const result = removeProgressMatches(line, String.raw`Scanning (?:processes|processor microcode|linux images)\.\.\. \[[^\]\n]*\]\s*`);
 	return {
 		output: result.output.trim().length === 0 ? '[needrestart progress]' : result.output,
-		omittedFrames: result.omittedFrames,
+		omittedFrames: result.omittedFrames
 	};
 }
 
@@ -3809,17 +3515,16 @@ function compactAptDpkgLifecycleBlocks(output: string): string {
 }
 
 function isAptDpkgLifecycleLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (line.startsWith('Selecting previously unselected package ')
-			|| line.startsWith('Preparing to unpack ')
-			|| line.startsWith('Unpacking ')
-			|| line.startsWith('Setting up ')
-			|| line.startsWith('Processing triggers for ')
-			|| regexTest(String.raw`^running python (?:pre-|post-)?rtupdate hooks for `, line)
-			|| regexTest(
-				String.raw`^\(Reading database \.\.\. \d+ files and directories currently installed\.\)$`,
-				line,
-			));
+	return (
+		!isDiagnosticLine(line) &&
+		(line.startsWith('Selecting previously unselected package ') ||
+			line.startsWith('Preparing to unpack ') ||
+			line.startsWith('Unpacking ') ||
+			line.startsWith('Setting up ') ||
+			line.startsWith('Processing triggers for ') ||
+			regexTest(String.raw`^running python (?:pre-|post-)?rtupdate hooks for `, line) ||
+			regexTest(String.raw`^\(Reading database \.\.\. \d+ files and directories currently installed\.\)$`, line))
+	);
 }
 
 function parseAptPackageLifecycleLine(line: string): [string, string | undefined] | undefined {
@@ -3860,45 +3565,46 @@ function parseAptPackageLifecycleLine(line: string): [string, string | undefined
 
 function summarizePackages(packages: readonly [string, string | undefined][]): string {
 	return summarizeWithMore(
-		packages.map(([name, version]) => version !== undefined ? `${name} (${version})` : name),
-		18,
+		packages.map(([name, version]) => (version !== undefined ? `${name} (${version})` : name)),
+		18
 	);
 }
 
 function isAptProgressLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (regexTest(String.raw`^\d+% \[`, line)
-			|| regexTest(String.raw`\b(?:Hit|Get|Ign):\d+ `, line)
-			|| line.includes('Reading package lists...')
-			|| line.includes('Building dependency tree...')
-			|| line.includes('Reading state information...')
-			|| line.startsWith('Selecting previously unselected package ')
-			|| line.startsWith('Preparing to unpack ')
-			|| line.startsWith('Unpacking ')
-			|| line.startsWith('Setting up ')
-			|| line.startsWith('Processing triggers for ')
-			|| line.startsWith('Fetched ')
-			|| line.startsWith('Need to get ')
-			|| line.startsWith('After this operation ')
-			|| line.startsWith('debconf: ')
-			|| line.startsWith('(Reading database '));
+	return (
+		!isDiagnosticLine(line) &&
+		(regexTest(String.raw`^\d+% \[`, line) ||
+			regexTest(String.raw`\b(?:Hit|Get|Ign):\d+ `, line) ||
+			line.includes('Reading package lists...') ||
+			line.includes('Building dependency tree...') ||
+			line.includes('Reading state information...') ||
+			line.startsWith('Selecting previously unselected package ') ||
+			line.startsWith('Preparing to unpack ') ||
+			line.startsWith('Unpacking ') ||
+			line.startsWith('Setting up ') ||
+			line.startsWith('Processing triggers for ') ||
+			line.startsWith('Fetched ') ||
+			line.startsWith('Need to get ') ||
+			line.startsWith('After this operation ') ||
+			line.startsWith('debconf: ') ||
+			line.startsWith('(Reading database '))
+	);
 }
 
 function isPythonEcosystemNoiseLine(line: string): boolean {
-	return line.startsWith(`WARNING: Running pip as the 'root' user can result in broken permissions`)
-		|| line.startsWith('It is recommended to use a virtual environment instead: ')
-		|| line.includes('DeprecationWarning: The distutils package is deprecated')
-		|| line.includes('SetuptoolsDeprecationWarning:')
-		|| line.includes('`numpy.distutils` is deprecated since NumPy 1.23.0')
-		|| line.startsWith('Partial import of sklearn during the build process.')
-		|| line.startsWith('Matplotlib is not built with the correct FreeType version');
+	return (
+		line.startsWith(`WARNING: Running pip as the 'root' user can result in broken permissions`) ||
+		line.startsWith('It is recommended to use a virtual environment instead: ') ||
+		line.includes('DeprecationWarning: The distutils package is deprecated') ||
+		line.includes('SetuptoolsDeprecationWarning:') ||
+		line.includes('`numpy.distutils` is deprecated since NumPy 1.23.0') ||
+		line.startsWith('Partial import of sklearn during the build process.') ||
+		line.startsWith('Matplotlib is not built with the correct FreeType version')
+	);
 }
 
 function compactSetuptoolsDeprecationBlocks(output: string): string {
-	if (!output.includes('SetuptoolsDeprecationWarning')
-		&& !output.includes('EasyInstallDeprecationWarning')
-		&& !output.includes('DeprecationWarning:')
-	) {
+	if (!output.includes('SetuptoolsDeprecationWarning') && !output.includes('EasyInstallDeprecationWarning') && !output.includes('DeprecationWarning:')) {
 		return output;
 	}
 
@@ -3929,11 +3635,7 @@ function compactSetuptoolsDeprecationBlocks(output: string): string {
 				i += 1;
 				continue;
 			}
-			if (line.trim().length === 0
-				&& i + 1 < lines.length
-				&& regexTest(String.raw`^\S`, lines[i + 1])
-				&& !isSetuptoolsBannerLine(lines[i + 1])
-			) {
+			if (line.trim().length === 0 && i + 1 < lines.length && regexTest(String.raw`^\S`, lines[i + 1]) && !isSetuptoolsBannerLine(lines[i + 1])) {
 				break;
 			}
 			if (!isSetuptoolsBannerLine(line) && regexTest(String.raw`^\S`, line)) {
@@ -3943,9 +3645,7 @@ function compactSetuptoolsDeprecationBlocks(output: string): string {
 		}
 
 		const block = lines.slice(start, i);
-		if (block.length >= 3
-			&& !block.slice(1).some(line => isUnsafeCompactionContextLine(line))
-		) {
+		if (block.length >= 3 && !block.slice(1).some(line => isUnsafeCompactionContextLine(line))) {
 			compacted.push(`[setuptools deprecation: ${setuptoolsWarningName(block[0])}; omitted ${block.length - 1} banner line(s)]`);
 		} else {
 			for (const line of block) {
@@ -3957,23 +3657,15 @@ function compactSetuptoolsDeprecationBlocks(output: string): string {
 }
 
 function isSetuptoolsDeprecationHeader(line: string): boolean {
-	return line.includes('SetuptoolsDeprecationWarning:')
-		|| line.includes('EasyInstallDeprecationWarning:')
-		|| line.includes('DeprecationWarning:');
+	return line.includes('SetuptoolsDeprecationWarning:') || line.includes('EasyInstallDeprecationWarning:') || line.includes('DeprecationWarning:');
 }
 
 function setuptoolsWarningName(line: string): string {
-	return regexCaptureFirst(
-		String.raw`([A-Za-z_][A-Za-z0-9_]*DeprecationWarning|DeprecationWarning):`,
-		line,
-	) ?? 'deprecation warning';
+	return regexCaptureFirst(String.raw`([A-Za-z_][A-Za-z0-9_]*DeprecationWarning|DeprecationWarning):`, line) ?? 'deprecation warning';
 }
 
 function isSetuptoolsBannerLine(line: string): boolean {
-	return line.trim().length === 0
-		|| startsWithWhitespace(line)
-		|| regexTest(String.raw`^\s*[-!*]{3,}\s*$`, line)
-		|| isSetuptoolsDeprecationHeader(line);
+	return line.trim().length === 0 || startsWithWhitespace(line) || regexTest(String.raw`^\s*[-!*]{3,}\s*$`, line) || isSetuptoolsDeprecationHeader(line);
 }
 
 function compactCythonPerformanceHints(output: string): string {
@@ -4007,20 +3699,14 @@ function compactCythonPerformanceHints(output: string): string {
 		let hasUnsafeContext = false;
 		while (i < lines.length && i - start < 12) {
 			const line = lines[i];
-			if (isCythonPerformanceHintHeader(line)
-				|| isStrictCompilerDiagnosticLine(line)
-				|| isUnsafeCompactionContextLine(line)
-			) {
+			if (isCythonPerformanceHintHeader(line) || isStrictCompilerDiagnosticLine(line) || isUnsafeCompactionContextLine(line)) {
 				hasUnsafeContext = isUnsafeCompactionContextLine(line);
 				if (hasUnsafeContext) {
 					i += 1;
 				}
 				break;
 			}
-			if (line.trim().length === 0
-				&& i + 1 < lines.length
-				&& !startsWithWhitespace(lines[i + 1])
-			) {
+			if (line.trim().length === 0 && i + 1 < lines.length && !startsWithWhitespace(lines[i + 1])) {
 				i += 1;
 				break;
 			}
@@ -4054,10 +3740,12 @@ function isCythonPerformanceHintHeader(line: string): boolean {
 }
 
 function compactCompilerWarningRuns(output: string): string {
-	if (!regexTest(
-		String.raw`(?:^|\n)(?:\S+:\d+(?::\d+)?:\s*(?:warning|(?:fatal\s+)?error):|\S+:\s*internal compiler error:|error: command .+ failed\b)`,
-		output,
-	)) {
+	if (
+		!regexTest(
+			String.raw`(?:^|\n)(?:\S+:\d+(?::\d+)?:\s*(?:warning|(?:fatal\s+)?error):|\S+:\s*internal compiler error:|error: command .+ failed\b)`,
+			output
+		)
+	) {
 		return output;
 	}
 
@@ -4124,11 +3812,7 @@ function collectCompilerDiagnosticRun(lines: readonly string[], start: number): 
 		const blockStart = i;
 		i += 1;
 		let contextLines = 0;
-		while (i < lines.length
-			&& contextLines < 4
-			&& compilerDiagnosticKind(lines[i]) === undefined
-			&& lines[i].trim().length !== 0
-		) {
+		while (i < lines.length && contextLines < 4 && compilerDiagnosticKind(lines[i]) === undefined && lines[i].trim().length !== 0) {
 			if (isDiagnosticLine(lines[i]) || isCompilerContextErrorLine(lines[i])) {
 				hasError = true;
 				break;
@@ -4159,19 +3843,19 @@ function compilerDiagnosticKind(line: string): 'warning' | 'error' | undefined {
 }
 
 function isStrictCompilerDiagnosticLine(line: string): boolean {
-	return compilerDiagnosticKind(line) !== undefined
-		|| regexTest(String.raw`^\S+:\d+(?::\d+)?:\s*note:\s`, line);
+	return compilerDiagnosticKind(line) !== undefined || regexTest(String.raw`^\S+:\d+(?::\d+)?:\s*note:\s`, line);
 }
 
 function isCompilerErrorLine(line: string): boolean {
-	return regexTest(String.raw`^\S+:\d+(?::\d+)?:\s*(?:fatal\s+)?error:\s`, line)
-		|| regexTest(String.raw`^\S+:\s*internal compiler error:\s`, line)
-		|| regexTest(String.raw`^error: command .+ failed\b`, line);
+	return (
+		regexTest(String.raw`^\S+:\d+(?::\d+)?:\s*(?:fatal\s+)?error:\s`, line) ||
+		regexTest(String.raw`^\S+:\s*internal compiler error:\s`, line) ||
+		regexTest(String.raw`^error: command .+ failed\b`, line)
+	);
 }
 
 function isCompilerContextErrorLine(line: string): boolean {
-	return regexTestWithFlags(String.raw`^(?:fatal error|error):\s`, line, 'i')
-		|| line.startsWith('Traceback (most recent call last):');
+	return regexTestWithFlags(String.raw`^(?:fatal error|error):\s`, line, 'i') || line.startsWith('Traceback (most recent call last):');
 }
 
 function isUnsafeCompactionContextLine(line: string): boolean {
@@ -4179,116 +3863,102 @@ function isUnsafeCompactionContextLine(line: string): boolean {
 }
 
 function countCompilerErrorLines(output: string): number {
-	return output.split('\n').filter(line =>
-		isCompilerErrorLine(line) || isUnsafeCompactionContextLine(line)).length;
+	return output.split('\n').filter(line => isCompilerErrorLine(line) || isUnsafeCompactionContextLine(line)).length;
 }
 
 function isPipInstallProgressLine(line: string): boolean {
-	return isPipRootUserWarning(line)
-		|| (!isDiagnosticLine(line)
-			&& (line.startsWith('Looking in indexes: ')
-				|| line.startsWith('Looking in links: ')
-				|| line.startsWith('Collecting ')
-				|| line.startsWith('Requirement already satisfied: ')
-				|| line.startsWith('Discarding http://')
-				|| line.startsWith('Discarding https://')
-				|| line.startsWith('Downloading http://')
-				|| line.startsWith('Downloading https://')
-				|| line.startsWith('  Downloading ')
-				|| line.startsWith('  Using cached ')
-				|| line.startsWith('  Getting requirements to build wheel ')
-				|| line.startsWith('  Installing build dependencies ')
-				|| line.startsWith('  Preparing metadata ')
-				|| line.startsWith('Building wheels for collected packages: ')
-				|| line.startsWith('  Building wheel for ')
-				|| line.startsWith('  Created wheel for ')
-				|| line.startsWith('  Stored in directory: ')
-				|| line.startsWith('Installing collected packages: ')
-				|| line.startsWith('Successfully installed ')
-				|| line.startsWith('Obtaining ')
-				|| line.startsWith('[notice] A new release of pip is available: ')
-				|| line.startsWith('[notice] To update, run: ')
-				|| regexTest(
-					String.raw`^\s+[\u2501\u2578\u257A ]*[\u2501\u2578\u257A][\u2501\u2578\u257A ]*\d+(?:\.\d+)?(?:\s*[KMG]?B)?[/ ]`,
-					line,
-				)));
+	return (
+		isPipRootUserWarning(line) ||
+		(!isDiagnosticLine(line) &&
+			(line.startsWith('Looking in indexes: ') ||
+				line.startsWith('Looking in links: ') ||
+				line.startsWith('Collecting ') ||
+				line.startsWith('Requirement already satisfied: ') ||
+				line.startsWith('Discarding http://') ||
+				line.startsWith('Discarding https://') ||
+				line.startsWith('Downloading http://') ||
+				line.startsWith('Downloading https://') ||
+				line.startsWith('  Downloading ') ||
+				line.startsWith('  Using cached ') ||
+				line.startsWith('  Getting requirements to build wheel ') ||
+				line.startsWith('  Installing build dependencies ') ||
+				line.startsWith('  Preparing metadata ') ||
+				line.startsWith('Building wheels for collected packages: ') ||
+				line.startsWith('  Building wheel for ') ||
+				line.startsWith('  Created wheel for ') ||
+				line.startsWith('  Stored in directory: ') ||
+				line.startsWith('Installing collected packages: ') ||
+				line.startsWith('Successfully installed ') ||
+				line.startsWith('Obtaining ') ||
+				line.startsWith('[notice] A new release of pip is available: ') ||
+				line.startsWith('[notice] To update, run: ') ||
+				regexTest(String.raw`^\s+[\u2501\u2578\u257A ]*[\u2501\u2578\u257A][\u2501\u2578\u257A ]*\d+(?:\.\d+)?(?:\s*[KMG]?B)?[/ ]`, line)))
+	);
 }
 
 function isPipRootUserWarning(line: string): boolean {
-	return line.startsWith(`WARNING: Running pip as the 'root' user can result in broken permissions`)
-		|| line.startsWith('It is recommended to use a virtual environment instead: ');
+	return (
+		line.startsWith(`WARNING: Running pip as the 'root' user can result in broken permissions`) ||
+		line.startsWith('It is recommended to use a virtual environment instead: ')
+	);
 }
 
 function isPythonNinjaBuildProgressLine(line: string): boolean {
-	return regexTest(
-		String.raw`^\[\s*\d+/\d+\]\s+Compiling (?:C|C\+\+|Cython) source \S+\.(?:c|cc|cpp|cxx|pyx)$`,
-		line,
-	) || regexTest(
-		String.raw`^\[\s*\d+/\d+\]\s+Generating \S+ with a custom command$`,
-		line,
+	return (
+		regexTest(String.raw`^\[\s*\d+/\d+\]\s+Compiling (?:C|C\+\+|Cython) source \S+\.(?:c|cc|cpp|cxx|pyx)$`, line) ||
+		regexTest(String.raw`^\[\s*\d+/\d+\]\s+Generating \S+ with a custom command$`, line)
 	);
 }
 
 function isPythonBuildExtProgressLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (regexTest(
-			String.raw`^running (?:bdist_wheel|build|build_py|build_ext|egg_info|install(?:_lib|_egg_info|_scripts|_headers)?|sdist|check)\b`,
-			line,
-		) || regexTest(String.raw`^building '.+' extension$`, line)
-			|| line.startsWith('creating build')
-			|| line.startsWith('compile options: ')
-			|| line.startsWith('extra options: ')
-			|| regexTest(String.raw`^copying .+ -> `, line)
-			|| regexTest(String.raw`^writing .+\.egg-info/`, line)
-			|| line.startsWith('reading manifest file ')
-			|| regexTest(
-				String.raw`^(?:gcc|g\+\+|cc|c\+\+|clang|clang\+\+)\b.*\s(?:-c|-shared)\s`,
-				line,
-			)
-			|| regexTest(
-				String.raw`^Compiling \S+\.pyx because (?:it changed|it depends on )`,
-				line,
-			)
-			|| regexTest(String.raw`^\[\s*\d+/\d+\]\s+Cythonizing \S+\.pyx`, line));
+	return (
+		!isDiagnosticLine(line) &&
+		(regexTest(String.raw`^running (?:bdist_wheel|build|build_py|build_ext|egg_info|install(?:_lib|_egg_info|_scripts|_headers)?|sdist|check)\b`, line) ||
+			regexTest(String.raw`^building '.+' extension$`, line) ||
+			line.startsWith('creating build') ||
+			line.startsWith('compile options: ') ||
+			line.startsWith('extra options: ') ||
+			regexTest(String.raw`^copying .+ -> `, line) ||
+			regexTest(String.raw`^writing .+\.egg-info/`, line) ||
+			line.startsWith('reading manifest file ') ||
+			regexTest(String.raw`^(?:gcc|g\+\+|cc|c\+\+|clang|clang\+\+)\b.*\s(?:-c|-shared)\s`, line) ||
+			regexTest(String.raw`^Compiling \S+\.pyx because (?:it changed|it depends on )`, line) ||
+			regexTest(String.raw`^\[\s*\d+/\d+\]\s+Cythonizing \S+\.pyx`, line))
+	);
 }
 
 function compactSetuptoolsFileStagingRuns(output: string): string {
 	return collapseContiguousRuns(output, isSetuptoolsFileStagingLine, 5, block => {
-		const operations = uniqueStrings(
-			block.map(line => splitWhitespace(line)[0] ?? 'staging'),
-		);
+		const operations = uniqueStrings(block.map(line => splitWhitespace(line)[0] ?? 'staging'));
 		return `[setuptools file staging: omitted ${block.length} ${operations.join('/')} line(s)]`;
 	});
 }
 
 function isSetuptoolsFileStagingLine(line: string): boolean {
-	return regexTest(String.raw`^copying .+ -> .+$`, line)
-		|| regexTest(String.raw`^creating (?:build\b|[^/\s]+\.egg-info\b).*$`, line)
-		|| regexTest(
-			String.raw`^creating [A-Za-z0-9_.+-]+-[A-Za-z0-9_.+-]+/[\w./+-]+$`,
-			line,
-		)
-		|| regexTest(String.raw`^adding (?:license file )?(?:'[^']+'|"[^"]+")$`, line)
-		|| regexTest(String.raw`^writing .+\.egg-info/.+$`, line)
-		|| regexTest(String.raw`^writing manifest file ['"].+['"]$`, line)
-		|| regexTest(String.raw`^reading manifest (?:file|template) ['"].+['"]$`, line);
+	return (
+		regexTest(String.raw`^copying .+ -> .+$`, line) ||
+		regexTest(String.raw`^creating (?:build\b|[^/\s]+\.egg-info\b).*$`, line) ||
+		regexTest(String.raw`^creating [A-Za-z0-9_.+-]+-[A-Za-z0-9_.+-]+/[\w./+-]+$`, line) ||
+		regexTest(String.raw`^adding (?:license file )?(?:'[^']+'|"[^"]+")$`, line) ||
+		regexTest(String.raw`^writing .+\.egg-info/.+$`, line) ||
+		regexTest(String.raw`^writing manifest file ['"].+['"]$`, line) ||
+		regexTest(String.raw`^reading manifest (?:file|template) ['"].+['"]$`, line)
+	);
 }
 
 function compactNumpyDistutilsProbes(output: string): string {
 	if (!output.includes('INFO: ')) {
 		return output;
 	}
-	return collapseContiguousRuns(output, isNumpyDistutilsProbeLine, 4, block =>
-		`[numpy.distutils probes: omitted ${block.length} BLAS/LAPACK probe line(s)]`);
+	return collapseContiguousRuns(output, isNumpyDistutilsProbeLine, 4, block => `[numpy.distutils probes: omitted ${block.length} BLAS/LAPACK probe line(s)]`);
 }
 
 function isNumpyDistutilsProbeLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& line.startsWith('INFO: ')
-		&& regexTest(
-			String.raw`(?:_info:|NOT AVAILABLE|libraries .* not found|Setting PTATLAS|customize |compile options:|extra options:)`,
-			line,
-		);
+	return (
+		!isDiagnosticLine(line) &&
+		line.startsWith('INFO: ') &&
+		regexTest(String.raw`(?:_info:|NOT AVAILABLE|libraries .* not found|Setting PTATLAS|customize |compile options:|extra options:)`, line)
+	);
 }
 
 function compactSphinxProgress(output: string): string {
@@ -4302,40 +3972,35 @@ function compactSphinxProgressLine(line: string): CompactedLine {
 	if (!line.includes('reading sources... [') && !line.includes('writing output... [')) {
 		return unchangedLine(line);
 	}
-	return compactProgressPatternsUnlessDiagnostic(
-		line,
-		[
-			String.raw`reading sources\.\.\. \[\s*\d+%\]\s+\S+\s*`,
-			String.raw`writing output\.\.\. \[\s*\d+%\]\s+\S+\s*`,
-		],
-	);
+	return compactProgressPatternsUnlessDiagnostic(line, [
+		String.raw`reading sources\.\.\. \[\s*\d+%\]\s+\S+\s*`,
+		String.raw`writing output\.\.\. \[\s*\d+%\]\s+\S+\s*`
+	]);
 }
 
 function hasSphinxProgress(output: string): boolean {
-	return hasSphinxOutputMarker(output)
-		&& (output.includes('reading sources... [') || output.includes('writing output... ['));
+	return hasSphinxOutputMarker(output) && (output.includes('reading sources... [') || output.includes('writing output... ['));
 }
 
 function hasSphinxOutputMarker(output: string): boolean {
-	return output.split('\n').some(line =>
-		line.startsWith('Running Sphinx v')
-		|| line.startsWith('Sphinx v')
-		|| line.startsWith('loading pickled environment...')
-		|| line.startsWith('build succeeded')
-		|| line.startsWith('build finished with problems')
-		|| line.startsWith('The HTML pages are in '));
+	return output
+		.split('\n')
+		.some(
+			line =>
+				line.startsWith('Running Sphinx v') ||
+				line.startsWith('Sphinx v') ||
+				line.startsWith('loading pickled environment...') ||
+				line.startsWith('build succeeded') ||
+				line.startsWith('build finished with problems') ||
+				line.startsWith('The HTML pages are in ')
+		);
 }
 
 function compactDocusaurusProgress(output: string): string {
 	if (!hasDocusaurusProgress(output)) {
 		return output;
 	}
-	return omitMatchingLines(
-		output,
-		'docusaurus progress',
-		line => regexTest(String.raw`^\s*[\u25CF\u25EF]\s+(?:Client|Server)(?:\s+|$)`, line),
-		'progress',
-	);
+	return omitMatchingLines(output, 'docusaurus progress', line => regexTest(String.raw`^\s*[\u25CF\u25EF]\s+(?:Client|Server)(?:\s+|$)`, line), 'progress');
 }
 
 function compactCarriageReturnProgress(output: string): string {
@@ -4357,12 +4022,7 @@ function compactCarriageReturnProgress(output: string): string {
 }
 
 function looksLikeGoRuntimePanic(output: string): boolean {
-	if (jsStringLen(output) < 4 * 1024
-		|| !regexTest(
-			String.raw`(?:^|\n)(?:fatal error: |runtime stack:|SIGSEGV|SIGABRT|SIGBUS)`,
-			output,
-		)
-	) {
+	if (jsStringLen(output) < 4 * 1024 || !regexTest(String.raw`(?:^|\n)(?:fatal error: |runtime stack:|SIGSEGV|SIGABRT|SIGBUS)`, output)) {
 		return false;
 	}
 
@@ -4504,7 +4164,7 @@ function groupRepeatedGoGoroutineBlocks(blocks: readonly string[][]): GroupedGoB
 		grouped.push([...block]);
 		grouped.push([
 			`[go runtime panic: omitted ${(counts.get(signature.key) ?? 1) - 1} similar goroutine block(s): state=${signature.state}, top=${signature.top}${signature.location.length === 0 ? '' : ' at '}${signature.location}, created by=${signature.createdBy}]`,
-			'',
+			''
 		]);
 	}
 
@@ -4555,7 +4215,7 @@ function goGoroutineSignature(block: readonly string[]): GoGoroutineSignature | 
 		state,
 		top,
 		location,
-		createdBy,
+		createdBy
 	};
 }
 
@@ -4584,46 +4244,46 @@ function findGoGoroutineFooterStart(block: readonly string[]): number {
 }
 
 function isGoGoroutineStackLine(line: string): boolean {
-	return line.length === 0
-		|| line.startsWith('\t')
-		|| line.startsWith('created by ')
-		|| regexTest(String.raw`^\S.*\)$`, line);
+	return line.length === 0 || line.startsWith('\t') || line.startsWith('created by ') || regexTest(String.raw`^\S.*\)$`, line);
 }
 
 function isGoRuntimeGoroutineHeader(line: string): boolean {
-	return regexTest(
-		String.raw`^goroutine \d+(?: gp=\S+)?(?: m=\S+)?(?: mp=\S+)? \[[^\]]+\]:$`,
-		line,
-	);
+	return regexTest(String.raw`^goroutine \d+(?: gp=\S+)?(?: m=\S+)?(?: mp=\S+)? \[[^\]]+\]:$`, line);
 }
 
 function isDjangoTestBoilerplateLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (line.startsWith('Testing against Django installed in ')
-			|| regexTest(String.raw`^Found \d+ test(?:\(s\)|s)?\.$`, line)
-			|| line.startsWith('Creating test database for alias ')
-			|| line.startsWith('Destroying test database for alias ')
-			|| line.startsWith('Skipping setup of unused database')
-			|| line.startsWith('System check identified no issues')
-			|| line.startsWith('Operations to perform:')
-			|| line.startsWith('Apply all migrations:')
-			|| regexTest(String.raw`^ {2}Applying \S+\.\S+\.\.\. OK$`, line)
-			|| regexTest(String.raw`^test_\S+ \([^)]+\) \.\.\. ok$`, line));
+	return (
+		!isDiagnosticLine(line) &&
+		(line.startsWith('Testing against Django installed in ') ||
+			regexTest(String.raw`^Found \d+ test(?:\(s\)|s)?\.$`, line) ||
+			line.startsWith('Creating test database for alias ') ||
+			line.startsWith('Destroying test database for alias ') ||
+			line.startsWith('Skipping setup of unused database') ||
+			line.startsWith('System check identified no issues') ||
+			line.startsWith('Operations to perform:') ||
+			line.startsWith('Apply all migrations:') ||
+			regexTest(String.raw`^ {2}Applying \S+\.\S+\.\.\. OK$`, line) ||
+			regexTest(String.raw`^test_\S+ \([^)]+\) \.\.\. ok$`, line))
+	);
 }
 
 function isDjangoTestProgressLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (line.includes('.') || line.includes('s') || line.includes('x') || line.includes('X'))
-		&& regexTest(String.raw`^[.sxXEF]+(?:\s+\[\s*\d+%\])?$`, line);
+	return (
+		!isDiagnosticLine(line) &&
+		(line.includes('.') || line.includes('s') || line.includes('x') || line.includes('X')) &&
+		regexTest(String.raw`^[.sxXEF]+(?:\s+\[\s*\d+%\])?$`, line)
+	);
 }
 
 function isPytestSessionMetadataLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (regexTestWithFlags(String.raw`^=+\s*test session starts\s*=+$`, line, 'i')
-			|| regexTest(String.raw`^platform .*\bpytest-.*\bpluggy-`, line)
-			|| regexTest(String.raw`^(?:cachedir|rootdir|configfile|plugins): `, line)
-			|| line.startsWith('collecting ...')
-			|| regexTest(String.raw`^collected \d+ items?`, line));
+	return (
+		!isDiagnosticLine(line) &&
+		(regexTestWithFlags(String.raw`^=+\s*test session starts\s*=+$`, line, 'i') ||
+			regexTest(String.raw`^platform .*\bpytest-.*\bpluggy-`, line) ||
+			regexTest(String.raw`^(?:cachedir|rootdir|configfile|plugins): `, line) ||
+			line.startsWith('collecting ...') ||
+			regexTest(String.raw`^collected \d+ items?`, line))
+	);
 }
 
 function compactPytestProgress(output: string): string {
@@ -4664,28 +4324,25 @@ function flushPytestProgressLines(compacted: string[], omittedLines: string[]): 
 }
 
 function isPytestProgressLine(line: string): boolean {
-	return !isDiagnosticLine(line)
-		&& (regexTest(String.raw`^[-=]{20,}$`, line)
-			|| regexTest(String.raw`^[.sxX]+(?:\s+\[\s*\d+%\])?\s*$`, line)
-			|| regexTest(
-				String.raw`^\S+\.py::\S+\s+(?:PASSED|SKIPPED|XFAIL)\s+\[\s*\d+%\]$`,
-				line,
-			));
+	return (
+		!isDiagnosticLine(line) &&
+		(regexTest(String.raw`^[-=]{20,}$`, line) ||
+			regexTest(String.raw`^[.sxX]+(?:\s+\[\s*\d+%\])?\s*$`, line) ||
+			regexTest(String.raw`^\S+\.py::\S+\s+(?:PASSED|SKIPPED|XFAIL)\s+\[\s*\d+%\]$`, line))
+	);
 }
 
 function hasPytestProgressFallbackPoison(output: string): boolean {
-	return regexTest(
-		String.raw`(?:^|\n)(?:\S+\.py::\S+\s+(?:FAILED|ERROR)\s+\[\s*\d+%\]|(?:FAIL|ERROR|INTERNALERROR)\b)|Traceback \(most recent call last\):`,
-		output,
-	) || hasHardCrashLine(output);
+	return (
+		regexTest(
+			String.raw`(?:^|\n)(?:\S+\.py::\S+\s+(?:FAILED|ERROR)\s+\[\s*\d+%\]|(?:FAIL|ERROR|INTERNALERROR)\b)|Traceback \(most recent call last\):`,
+			output
+		) || hasHardCrashLine(output)
+	);
 }
 
 function hasHardCrashLine(output: string): boolean {
-	return regexTestWithFlags(
-		String.raw`(?:Fatal Python error:|Aborted|Abort trap|core dumped|segmentation fault)`,
-		output,
-		'i',
-	);
+	return regexTestWithFlags(String.raw`(?:Fatal Python error:|Aborted|Abort trap|core dumped|segmentation fault)`, output, 'i');
 }
 
 function hasStrictPytestPassedProgressRun(output: string): boolean {
@@ -4711,7 +4368,7 @@ function hasPytestTerminalSummary(output: string): boolean {
 	return regexTestWithFlags(
 		String.raw`(?:^|\n)(?:=+\s*)?[^=\n]*(?:passed|failed|errors?|warnings?|skipped|xfailed|xpassed)[^=\n]*\bin \d+(?:\.\d+)?s\s*(?:=+)?\s*(?:\n|$)`,
 		output,
-		'i',
+		'i'
 	);
 }
 
@@ -4739,17 +4396,12 @@ function compactPytestFailureBlocks(output: string): string {
 		while (end < lines.length && !isPytestSectionHeader(lines[end])) {
 			end += 1;
 		}
-		compacted.push(...compactPytestFailureRegion(
-			lines.slice(start, end),
-			asciiLowercase(section ?? ''),
-		));
+		compacted.push(...compactPytestFailureRegion(lines.slice(start, end), asciiLowercase(section ?? '')));
 		i = end;
 	}
 
 	const result = compacted.join('\n');
-	if (countPytestShortSummaryLines(result) === shortSummaryLines
-		&& countPytestSectionHeaders(result) === sectionHeaders
-	) {
+	if (countPytestShortSummaryLines(result) === shortSummaryLines && countPytestSectionHeaders(result) === sectionHeaders) {
 		return result;
 	}
 	return output;
@@ -4762,9 +4414,7 @@ interface PytestFailureBlock {
 	key: string | undefined;
 }
 
-type PytestFailureEntry =
-	| { type: 'line'; line: string }
-	| { type: 'block'; block: PytestFailureBlock };
+type PytestFailureEntry = { type: 'line'; line: string } | { type: 'block'; block: PytestFailureBlock };
 
 function compactPytestFailureRegion(lines: readonly string[], label: string): string[] {
 	const entries: PytestFailureEntry[] = [];
@@ -4781,10 +4431,7 @@ function compactPytestFailureRegion(lines: readonly string[], label: string): st
 		const header = lines[i];
 		i += 1;
 		const bodyStart = i;
-		while (i < lines.length
-			&& parsePytestFailureBlockHeader(lines[i]) === undefined
-			&& !isPytestSectionHeader(lines[i])
-		) {
+		while (i < lines.length && parsePytestFailureBlockHeader(lines[i]) === undefined && !isPytestSectionHeader(lines[i])) {
 			i += 1;
 		}
 		const body = lines.slice(bodyStart, i);
@@ -4824,7 +4471,12 @@ function compactPytestFailureRegion(lines: readonly string[], label: string): st
 		compacted.push(first.header);
 		compacted.push(...first.body);
 		const duplicates = group.slice(1);
-		compacted.push(`[pytest ${label}: ${duplicates.length} duplicate traceback block(s) match ${first.name}; also: ${summarizeWithMore(duplicates.map(duplicate => duplicate.name), 8)}]`);
+		compacted.push(
+			`[pytest ${label}: ${duplicates.length} duplicate traceback block(s) match ${first.name}; also: ${summarizeWithMore(
+				duplicates.map(duplicate => duplicate.name),
+				8
+			)}]`
+		);
 	}
 	return compacted;
 }
@@ -4865,8 +4517,7 @@ function countPytestSectionHeaders(output: string): number {
 }
 
 function isPytestSectionHeader(line: string): boolean {
-	return pytestSectionName(line) !== undefined
-		|| regexTest(String.raw`^=+\s+.*\bin \d+(?:\.\d+)?s\b.*\s*=+\s*$`, line);
+	return pytestSectionName(line) !== undefined || regexTest(String.raw`^=+\s+.*\bin \d+(?:\.\d+)?s\b.*\s*=+\s*$`, line);
 }
 
 function pytestSectionName(line: string): string | undefined {
@@ -4904,9 +4555,7 @@ interface PytestWarningBlock {
 	message: string | undefined;
 }
 
-type PytestWarningEntry =
-	| { type: 'line'; line: string }
-	| { type: 'block'; block: PytestWarningBlock };
+type PytestWarningEntry = { type: 'line'; line: string } | { type: 'block'; block: PytestWarningBlock };
 
 function compactPytestWarningsSummaryRegion(lines: readonly string[]): string[] {
 	const entries: PytestWarningEntry[] = [];
@@ -4926,10 +4575,7 @@ function compactPytestWarningsSummaryRegion(lines: readonly string[]): string[] 
 		}
 
 		const body: string[] = [];
-		while (i < lines.length
-			&& !isPytestWarningTestIdLine(lines[i])
-			&& !lines[i].startsWith('-- Docs: ')
-		) {
+		while (i < lines.length && !isPytestWarningTestIdLine(lines[i]) && !lines[i].startsWith('-- Docs: ')) {
 			body.push(lines[i]);
 			i += 1;
 		}
@@ -4940,7 +4586,7 @@ function compactPytestWarningsSummaryRegion(lines: readonly string[]): string[] 
 			body,
 			key: parsed?.key,
 			warningClass: parsed?.warningClass,
-			message: parsed?.message,
+			message: parsed?.message
 		};
 		if (block.key !== undefined) {
 			const list = groups.get(block.key);
@@ -5029,7 +4675,7 @@ function parsePytestWarningBody(body: readonly string[]): ParsedPytestWarningBod
 		return {
 			key: `${warningClass}\0${message}`,
 			warningClass,
-			message,
+			message
 		};
 	}
 	return undefined;
@@ -5037,10 +4683,7 @@ function parsePytestWarningBody(body: readonly string[]): ParsedPytestWarningBod
 
 function parsePytestWarningLocation(body: readonly string[]): string | undefined {
 	for (const line of body) {
-		const location = regexCaptureFirst(
-			String.raw`^\s+(.+?:\d+):\s+[A-Za-z_][A-Za-z0-9_.]*Warning:\s+.+$`,
-			line,
-		);
+		const location = regexCaptureFirst(String.raw`^\s+(.+?:\d+):\s+[A-Za-z_][A-Za-z0-9_.]*Warning:\s+.+$`, line);
 		if (location !== undefined) {
 			return location;
 		}
@@ -5054,10 +4697,11 @@ function normalizePytestWarningMessage(message: string): string {
 
 function isPytestWarningTestIdLine(line: string): boolean {
 	const trimmed = line.trimEnd();
-	return line === trimmed
-		&& ((!trimmed.includes(' ')
-			&& (trimmed.includes('.py::') || regexTest(String.raw`^\S+\.py:\d+$`, trimmed)))
-			|| regexTest(String.raw`^\S+\.py:\s+\d+ warnings?$`, trimmed));
+	return (
+		line === trimmed &&
+		((!trimmed.includes(' ') && (trimmed.includes('.py::') || regexTest(String.raw`^\S+\.py:\d+$`, trimmed))) ||
+			regexTest(String.raw`^\S+\.py:\s+\d+ warnings?$`, trimmed))
+	);
 }
 
 function compactGrepContentOutput(output: string, largeOutputThreshold: number): ToolCompactionResult {
@@ -5077,9 +4721,9 @@ function compactGrepContentOutput(output: string, largeOutputThreshold: number):
 	if (parsedMatches.length < 8 || (parsedMatches.length < 20 && jsStringLen(output) < 4000)) {
 		return unchanged(output);
 	}
-	if (parsedMatches.length !== grepLines.length
-		&& (fitsLargeOutputThreshold(output, largeOutputThreshold)
-			|| (parsedMatches.length / grepLines.length) < 0.6)
+	if (
+		parsedMatches.length !== grepLines.length &&
+		(fitsLargeOutputThreshold(output, largeOutputThreshold) || parsedMatches.length / grepLines.length < 0.6)
 	) {
 		return unchanged(output);
 	}
@@ -5127,7 +4771,7 @@ function renderGrepContentGroups(
 	sortedGroups: readonly [string, GrepContentMatch[]][],
 	commonPrefix: string,
 	maxGroups: number,
-	selectMatches: SelectGrepMatches,
+	selectMatches: SelectGrepMatches
 ): string {
 	const totalMatches = totalGroupItems(sortedGroups);
 	const compacted: string[] = [];
@@ -5149,9 +4793,7 @@ function renderGrepContentGroups(
 			compacted.push(`  ${formatGrepMatch(m)}`);
 			previousIndex = index;
 		}
-		const omittedAfterLast = previousIndex !== undefined
-			? saturatingSub(fileMatches.length, previousIndex + 1)
-			: fileMatches.length;
+		const omittedAfterLast = previousIndex !== undefined ? saturatingSub(fileMatches.length, previousIndex + 1) : fileMatches.length;
 		if (omittedAfterLast > 0) {
 			compacted.push(`  ... ${omittedAfterLast} more match(es) omitted in this file`);
 		}
@@ -5194,7 +4836,7 @@ function parseGrepContentLine(line: string): GrepContentMatch | undefined {
 		path: normalizeDisplayPathSeparators(path),
 		lineNumber: undefined,
 		separator: ':',
-		text: line.slice(separatorIndex + 1),
+		text: line.slice(separatorIndex + 1)
 	};
 }
 
@@ -5203,8 +4845,8 @@ function parseNumberedGrepContentLine(line: string): GrepContentMatch | undefine
 	const decoder = new TextDecoder();
 	const sliceStr = (start: number, end: number): string => decoder.decode(bytes.subarray(start, end));
 	const isAsciiDigitByte = (byte: number): boolean => byte >= 0x30 && byte <= 0x39;
-	const colon = 0x3A;
-	const dash = 0x2D;
+	const colon = 0x3a;
+	const dash = 0x2d;
 	const upperBound = saturatingSub(bytes.length, 2);
 	for (let i = 1; i < upperBound; i++) {
 		const pathSeparator = bytes[i];
@@ -5234,7 +4876,7 @@ function parseNumberedGrepContentLine(line: string): GrepContentMatch | undefine
 			path: normalizeDisplayPathSeparators(path),
 			lineNumber: sliceStr(numberStart, numberEnd),
 			separator: String.fromCharCode(separator),
-			text: sliceStr(numberEnd + 1, bytes.length),
+			text: sliceStr(numberEnd + 1, bytes.length)
 		};
 	}
 	return undefined;
@@ -5244,21 +4886,12 @@ function looksLikeGrepPath(path: string): boolean {
 	return path.includes('/') || path.includes('\\') || regexTest(String.raw`\.[A-Za-z0-9_-]+$`, path);
 }
 
-function renderBudgetedGrepContentGroups(
-	sortedGroups: readonly [string, GrepContentMatch[]][],
-	commonPrefix: string,
-	largeOutputThreshold: number,
-): string {
+function renderBudgetedGrepContentGroups(sortedGroups: readonly [string, GrepContentMatch[]][], commonPrefix: string, largeOutputThreshold: number): string {
 	const budget = compactedBodyBudget(largeOutputThreshold);
 	let smallest = renderBudgetedGrepContentGroupsWithLimit(sortedGroups, commonPrefix, 1, 1);
 	for (const maxGroups of [10, 8, 6, 4, 2, 1]) {
 		for (const maxMatchesPerGroup of [12, 6, 3, 1]) {
-			const candidate = renderBudgetedGrepContentGroupsWithLimit(
-				sortedGroups,
-				commonPrefix,
-				maxGroups,
-				maxMatchesPerGroup,
-			);
+			const candidate = renderBudgetedGrepContentGroupsWithLimit(sortedGroups, commonPrefix, maxGroups, maxMatchesPerGroup);
 			if (fitsLargeOutputThreshold(candidate, budget)) {
 				return candidate;
 			}
@@ -5272,11 +4905,13 @@ function renderBudgetedGrepContentGroupsWithLimit(
 	sortedGroups: readonly [string, GrepContentMatch[]][],
 	commonPrefix: string,
 	maxGroups: number,
-	maxMatchesPerGroup: number,
+	maxMatchesPerGroup: number
 ): string {
 	const totalMatches = totalGroupItems(sortedGroups);
 	const compacted: string[] = [];
-	compacted.push(`[grep content: ${totalMatches} matches across ${sortedGroups.length} file(s)${commonPrefix.length === 0 ? '' : ` under ${truncatePathMiddle(commonPrefix, COMMON_PREFIX_DISPLAY_WIDTH)}`}; compact summary]`);
+	compacted.push(
+		`[grep content: ${totalMatches} matches across ${sortedGroups.length} file(s)${commonPrefix.length === 0 ? '' : ` under ${truncatePathMiddle(commonPrefix, COMMON_PREFIX_DISPLAY_WIDTH)}`}; compact summary]`
+	);
 	for (const [filePath, fileMatches] of sortedGroups.slice(0, maxGroups)) {
 		compacted.push(formatBudgetedGrepGroup(filePath, fileMatches, commonPrefix, maxMatchesPerGroup));
 	}
@@ -5293,12 +4928,7 @@ function renderBudgetedGrepContentGroupsWithLimit(
 	return compacted.join('\n');
 }
 
-function formatBudgetedGrepGroup(
-	filePath: string,
-	fileMatches: readonly GrepContentMatch[],
-	commonPrefix: string,
-	maxMatches: number,
-): string {
+function formatBudgetedGrepGroup(filePath: string, fileMatches: readonly GrepContentMatch[], commonPrefix: string, maxMatches: number): string {
 	const displayPath = truncatePathMiddle(displayPathUnderPrefix(filePath, commonPrefix), 140);
 	const shown = selectEvenlySpacedGrepMatches(fileMatches, maxMatches);
 	const lines = [`${displayPath} (${fileMatches.length} match(es)):`];
@@ -5311,10 +4941,7 @@ function formatBudgetedGrepGroup(
 	return lines.join('\n');
 }
 
-function selectEvenlySpacedGrepMatches(
-	matches: readonly GrepContentMatch[],
-	maxMatches: number,
-): Indexed<GrepContentMatch>[] {
+function selectEvenlySpacedGrepMatches(matches: readonly GrepContentMatch[], maxMatches: number): Indexed<GrepContentMatch>[] {
 	if (matches.length <= maxMatches) {
 		return indexAll(matches);
 	}
@@ -5355,7 +4982,7 @@ function compactGrepCountOutput(output: string): ToolCompactionResult {
 			parsedCounts.push(parsed);
 		}
 	}
-	if (parsedCounts.length < 30 || (parsedCounts.length / lines.length) < 0.8) {
+	if (parsedCounts.length < 30 || parsedCounts.length / lines.length < 0.8) {
 		return unchanged(output);
 	}
 
@@ -5364,7 +4991,7 @@ function compactGrepCountOutput(output: string): ToolCompactionResult {
 		totalMatches += m.count;
 	}
 	const sortedCounts = [...parsedCounts];
-	sortedCounts.sort((a, b) => (b.count - a.count) || compareStrings(a.path, b.path));
+	sortedCounts.sort((a, b) => b.count - a.count || compareStrings(a.path, b.path));
 	const compacted: string[] = [`[grep count: ${totalMatches} match(es) across ${parsedCounts.length} file(s) with matches]`];
 
 	compacted.push('');
@@ -5438,15 +5065,11 @@ function summarizeCountDirectories(counts: readonly GrepCountMatch[]): Directory
 		entry.files += 1;
 	}
 	const values = [...directories.values()];
-	values.sort((a, b) => (b.count - a.count) || (b.files - a.files) || compareStrings(a.directory, b.directory));
+	values.sort((a, b) => b.count - a.count || b.files - a.files || compareStrings(a.directory, b.directory));
 	return values;
 }
 
-function compactPathListOutput(
-	output: string,
-	label: string,
-	largeOutputThreshold: number,
-): ToolCompactionResult {
+function compactPathListOutput(output: string, label: string, largeOutputThreshold: number): ToolCompactionResult {
 	const paths = splitToolOutputLines(output).map(line => normalizeDisplayPathSeparators(line));
 	if (shouldSkipToolOutputCompaction(paths, output, 25)) {
 		return unchanged(output);
@@ -5465,16 +5088,9 @@ function compactPathListOutput(
 	}
 
 	const sortedGroups = [...groups.entries()];
-	sortedGroups.sort((a, b) => (b[1].length - a[1].length) || compareStrings(a[0], b[0]));
+	sortedGroups.sort((a, b) => b[1].length - a[1].length || compareStrings(a[0], b[0]));
 	const bodyBudget = compactedBodyBudget(largeOutputThreshold);
-	const primary = renderPathListGroups(
-		paths,
-		label,
-		commonPrefix,
-		sortedGroups,
-		sortedGroups.length,
-		false,
-	);
+	const primary = renderPathListGroups(paths, label, commonPrefix, sortedGroups, sortedGroups.length, false);
 	if (byteLength(primary) >= byteLength(output) && fitsLargeOutputThreshold(output, largeOutputThreshold)) {
 		return unchanged(output);
 	}
@@ -5482,12 +5098,7 @@ function compactPathListOutput(
 		return { output: primary, lossless: true };
 	}
 
-	return lossy(renderBudgetedFlatPathList(
-		paths,
-		label,
-		commonPrefix,
-		largeOutputThreshold,
-	));
+	return lossy(renderBudgetedFlatPathList(paths, label, commonPrefix, largeOutputThreshold));
 }
 
 function renderPathListGroups(
@@ -5496,7 +5107,7 @@ function renderPathListGroups(
 	commonPrefix: string,
 	sortedGroups: readonly [string, string[]][],
 	maxGroups: number,
-	compactSelection: boolean,
+	compactSelection: boolean
 ): string {
 	const compacted: string[] = [`[${label}: ${paths.length} path(s)${commonPrefix.length === 0 ? '' : ` under ${commonPrefix}`}; grouped by directory]`];
 	for (const [groupPath, groupPaths] of sortedGroups.slice(0, maxGroups)) {
@@ -5513,9 +5124,7 @@ function renderPathListGroups(
 			compacted.push(`  ${displayPathInPathListGroup(filePath, groupPath)}`);
 			previousIndex = index;
 		}
-		const omittedAfterLast = previousIndex !== undefined
-			? saturatingSub(groupPaths.length, previousIndex + 1)
-			: groupPaths.length;
+		const omittedAfterLast = previousIndex !== undefined ? saturatingSub(groupPaths.length, previousIndex + 1) : groupPaths.length;
 		if (omittedAfterLast > 0) {
 			compacted.push(`  ... ${omittedAfterLast} more path(s) in this group`);
 		}
@@ -5549,24 +5158,21 @@ function selectHeadTailToShow<T>(items: readonly T[]): Indexed<T>[] {
 	return indexes.map(index => ({ index, item: items[index] }));
 }
 
-function renderBudgetedFlatPathList(
-	paths: readonly string[],
-	label: string,
-	commonPrefix: string,
-	largeOutputThreshold: number,
-): string {
+function renderBudgetedFlatPathList(paths: readonly string[], label: string, commonPrefix: string, largeOutputThreshold: number): string {
 	const sortedPaths = sortPathsForConcretePreview(paths);
 	const extensionSummary = summarizeExtensions(paths);
 	const budget = compactedBodyBudget(largeOutputThreshold);
 	const selected: string[] = [];
-	const lines = [`[${label}: ${paths.length} path(s)${commonPrefix.length === 0 ? '' : ` under ${truncatePathMiddle(commonPrefix, COMMON_PREFIX_DISPLAY_WIDTH)}`}; concrete paths]`];
+	const lines = [
+		`[${label}: ${paths.length} path(s)${commonPrefix.length === 0 ? '' : ` under ${truncatePathMiddle(commonPrefix, COMMON_PREFIX_DISPLAY_WIDTH)}`}; concrete paths]`
+	];
 	let selectedBytes = joinedLineBytes(lines);
 
 	for (const filePath of sortedPaths) {
 		let displayPath = displayPathUnderPrefix(filePath, commonPrefix);
 		const suffixLines = pathListSuffixLines(selected.length + 1, paths.length, extensionSummary);
 		const suffixBytes = joinedLineBytes(suffixLines);
-		const separatorBytes = (suffixBytes > 0 || lines.length !== 0) ? 1 : 0;
+		const separatorBytes = suffixBytes > 0 || lines.length !== 0 ? 1 : 0;
 		const nextBytes = selectedBytes + 1 + byteLength(displayPath);
 		if (nextBytes + separatorBytes + suffixBytes > budget) {
 			if (selected.length !== 0) {
@@ -5601,11 +5207,7 @@ function renderBudgetedFlatPathList(
 	return lines.join('\n');
 }
 
-function pathListSuffixLines(
-	selectedCount: number,
-	pathCount: number,
-	extensionSummary: string,
-): string[] {
+function pathListSuffixLines(selectedCount: number, pathCount: number, extensionSummary: string): string[] {
 	const lines: string[] = [];
 	if (selectedCount < pathCount) {
 		lines.push(`[omitted ${pathCount - selectedCount} path(s); see original output for full results]`);
@@ -5626,7 +5228,7 @@ function sortPathsForConcretePreview(paths: readonly string[]): string[] {
 	sorted.sort((a, b) => {
 		const countA = extensionCounts.get(pathExtension(a)) ?? 0;
 		const countB = extensionCounts.get(pathExtension(b)) ?? 0;
-		return (countA - countB) || naturalCmp(a, b);
+		return countA - countB || naturalCmp(a, b);
 	});
 	return sorted;
 }
@@ -5640,9 +5242,7 @@ function displayPathInPathListGroup(filePath: string, groupPath: string): string
 }
 
 function pathListGroupPath(filePath: string, commonPrefix: string): string {
-	const relative = commonPrefix.length === 0
-		? filePath
-		: trimStartMatchesChars(filePath.slice(commonPrefix.length), ['/']);
+	const relative = commonPrefix.length === 0 ? filePath : trimStartMatchesChars(filePath.slice(commonPrefix.length), ['/']);
 	if (relative.length === 0 || !relative.includes('/')) {
 		return joinDisplayPath(commonPrefix, '.');
 	}
@@ -5742,7 +5342,10 @@ function summarizeExtensions(paths: readonly string[]): string {
 		}
 	}
 	counts.sort((a, b) => b.count - a.count);
-	return counts.slice(0, 8).map(entry => `${entry.extension}=${entry.count}`).join(', ');
+	return counts
+		.slice(0, 8)
+		.map(entry => `${entry.extension}=${entry.count}`)
+		.join(', ');
 }
 
 function pathExtension(filePath: string): string {

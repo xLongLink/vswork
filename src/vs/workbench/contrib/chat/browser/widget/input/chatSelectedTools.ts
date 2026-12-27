@@ -19,7 +19,6 @@ import { PromptsStorage } from '../../../common/promptSyntax/service/promptsServ
 import { ILanguageModelToolsService, IToolData, isToolSet, ToolAndToolSetEnablementMap, IToolSet } from '../../../common/tools/languageModelToolsService.js';
 import { PromptFileRewriter } from '../../promptSyntax/promptFileRewriter.js';
 
-
 // todo@connor4312/bhavyaus: make tools key off displayName so model-specific tool
 // enablement can stick between models with different underlying tool definitions
 type ToolEnablementStates = {
@@ -41,7 +40,8 @@ type StoredDataV1 = {
 
 namespace ToolEnablementStates {
 	export function fromMap(map: ToolAndToolSetEnablementMap): ToolEnablementStates {
-		const toolSets: Map<string, boolean> = new Map(), tools: Map<string, boolean> = new Map();
+		const toolSets: Map<string, boolean> = new Map(),
+			tools: Map<string, boolean> = new Map();
 		for (const [entry, enabled] of map) {
 			if (isToolSet(entry)) {
 				toolSets.set(entry.id, enabled);
@@ -53,9 +53,12 @@ namespace ToolEnablementStates {
 	}
 
 	function isStoredDataV1(data: StoredDataV1 | StoredDataV2 | undefined): data is StoredDataV1 {
-		return isObject(data) && data.version === undefined
-			&& (data.disabledTools === undefined || Array.isArray(data.disabledTools))
-			&& (data.disabledToolSets === undefined || Array.isArray(data.disabledToolSets));
+		return (
+			isObject(data) &&
+			data.version === undefined &&
+			(data.disabledTools === undefined || Array.isArray(data.disabledTools)) &&
+			(data.disabledToolSets === undefined || Array.isArray(data.disabledToolSets))
+		);
 	}
 
 	function isStoredDataV2(data: StoredDataV1 | StoredDataV2 | undefined): data is StoredDataV2 {
@@ -93,11 +96,10 @@ export enum ToolsScope {
 	Global,
 	Session,
 	Agent,
-	Agent_ReadOnly,
+	Agent_ReadOnly
 }
 
 export class ChatSelectedTools extends Disposable {
-
 	private readonly _globalState: ObservableMemento<ToolEnablementStates>;
 
 	private readonly _sessionStates = new ObservableMap<string, ToolEnablementStates | undefined>();
@@ -108,7 +110,7 @@ export class ChatSelectedTools extends Disposable {
 		private readonly languageModel: IObservable<ILanguageModelChatMetadataAndIdentifier | undefined>,
 		@ILanguageModelToolsService private readonly _toolsService: ILanguageModelToolsService,
 		@IStorageService _storageService: IStorageService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -120,8 +122,7 @@ export class ChatSelectedTools extends Disposable {
 		});
 
 		this._globalState = this._store.add(globalStateMemento(StorageScope.PROFILE, StorageTarget.MACHINE, _storageService));
-		this._currentTools = languageModel.map(lm =>
-			_toolsService.observeTools(lm?.metadata)).map((o, r) => o.read(r));
+		this._currentTools = languageModel.map(lm => _toolsService.observeTools(lm?.metadata)).map((o, r) => o.read(r));
 	}
 
 	/**

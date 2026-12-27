@@ -74,8 +74,8 @@ class LiveTranscriptInserter {
 
 	constructor(
 		private readonly _editor: ICodeEditor,
-		private readonly _logService: ILogService,
-	) { }
+		private readonly _logService: ILogService
+	) {}
 
 	/**
 	 * Render the cumulative transcript. While `interim` is true the text is not
@@ -94,7 +94,9 @@ class LiveTranscriptInserter {
 	 * fresh region at the caret, so dictation keeps working after an edit.
 	 */
 	update(fullText: string, interim: boolean = true): void {
-		this._logService.trace(`${LOG_PREFIX} inserter.update interim=${interim} finalized=${this._finalized} userModified=${this._userModified} len=${fullText.length}`);
+		this._logService.trace(
+			`${LOG_PREFIX} inserter.update interim=${interim} finalized=${this._finalized} userModified=${this._userModified} len=${fullText.length}`
+		);
 		if (this._finalized && interim) {
 			this._logService.trace(`${LOG_PREFIX} inserter.update ignored (already finalized)`);
 			return;
@@ -137,9 +139,9 @@ class LiveTranscriptInserter {
 			this._anchor = start;
 			this._end = start;
 			this._revertAnchor ??= start;
-			this._needsLeadingSpace = start.column > 1 && !/\s$/.test(model.getValueInRange(new Range(
-				start.lineNumber, Math.max(1, start.column - 1), start.lineNumber, start.column,
-			)));
+			this._needsLeadingSpace =
+				start.column > 1 &&
+				!/\s$/.test(model.getValueInRange(new Range(start.lineNumber, Math.max(1, start.column - 1), start.lineNumber, start.column)));
 		}
 
 		const text = (this._needsLeadingSpace ? ' ' : '') + renderText;
@@ -157,11 +159,7 @@ class LiveTranscriptInserter {
 		const caret = this._end;
 		this._isApplyingEdit = true;
 		try {
-			this._editor.executeEdits(
-				'chatSpeechToText',
-				[{ range: replaceRange, text, forceMoveMarkers: true }],
-				[Selection.fromPositions(caret)],
-			);
+			this._editor.executeEdits('chatSpeechToText', [{ range: replaceRange, text, forceMoveMarkers: true }], [Selection.fromPositions(caret)]);
 		} finally {
 			this._isApplyingEdit = false;
 		}
@@ -173,10 +171,9 @@ class LiveTranscriptInserter {
 		if (this._isApplyingEdit || !this._anchor || !this._end) {
 			return;
 		}
-		const affectsTranscript = event.changes.some(change => Position.isBeforeOrEqual(
-			new Position(change.range.startLineNumber, change.range.startColumn),
-			this._end!,
-		));
+		const affectsTranscript = event.changes.some(change =>
+			Position.isBeforeOrEqual(new Position(change.range.startLineNumber, change.range.startColumn), this._end!)
+		);
 		if (!affectsTranscript) {
 			return;
 		}
@@ -211,11 +208,15 @@ class LiveTranscriptInserter {
 		}
 
 		this._processingDecorations ??= this._editor.createDecorationsCollection();
-		this._logService.trace(`${LOG_PREFIX} interim decorations ${this._anchor.lineNumber}:${this._anchor.column} -> ${this._end.lineNumber}:${this._end.column}`);
-		this._processingDecorations.set([{
-			range: Range.fromPositions(this._anchor, this._end),
-			options: { description: 'chatSpeechToText-interim', inlineClassName: INTERIM_PROCESSING_CLASS },
-		}]);
+		this._logService.trace(
+			`${LOG_PREFIX} interim decorations ${this._anchor.lineNumber}:${this._anchor.column} -> ${this._end.lineNumber}:${this._end.column}`
+		);
+		this._processingDecorations.set([
+			{
+				range: Range.fromPositions(this._anchor, this._end),
+				options: { description: 'chatSpeechToText-interim', inlineClassName: INTERIM_PROCESSING_CLASS }
+			}
+		]);
 	}
 
 	/** Drop the interim styling, leaving whatever text is currently inserted as solid. */
@@ -247,9 +248,7 @@ class LiveTranscriptInserter {
 		if (this._userModified || !this._anchor || !this._end) {
 			return undefined;
 		}
-		const start = this._needsLeadingSpace
-			? new Position(this._anchor.lineNumber, this._anchor.column + 1)
-			: this._anchor;
+		const start = this._needsLeadingSpace ? new Position(this._anchor.lineNumber, this._anchor.column + 1) : this._anchor;
 		return Range.fromPositions(start, this._end);
 	}
 
@@ -274,11 +273,13 @@ class LiveTranscriptInserter {
 		if (!model || !anchor || !end) {
 			return;
 		}
-		this._editor.executeEdits('chatSpeechToText', [{
-			range: Range.fromPositions(anchor, end),
-			text: '',
-			forceMoveMarkers: true,
-		}]);
+		this._editor.executeEdits('chatSpeechToText', [
+			{
+				range: Range.fromPositions(anchor, end),
+				text: '',
+				forceMoveMarkers: true
+			}
+		]);
 		this._editor.setPosition(anchor);
 		this._anchor = undefined;
 		this._end = undefined;
@@ -344,7 +345,13 @@ export function isDictationActiveForEditor(editor: ICodeEditor): boolean {
 }
 
 /** Start dictating into `editor`, rendering the transcript live. */
-export async function startDictation(service: IChatSpeechToTextService, editor: ICodeEditor, window: Window & typeof globalThis, logService: ILogService, surface: ChatDictationSurface = 'chat'): Promise<void> {
+export async function startDictation(
+	service: IChatSpeechToTextService,
+	editor: ICodeEditor,
+	window: Window & typeof globalThis,
+	logService: ILogService,
+	surface: ChatDictationSurface = 'chat'
+): Promise<void> {
 	// Already dictating into this exact editor: nothing to do (callers toggle
 	// stopping separately).
 	if (_active?.editor === editor) {
@@ -382,7 +389,7 @@ export async function startDictation(service: IChatSpeechToTextService, editor: 
 	// transcript text is inserted, and is restored to its previous value when the
 	// session ends.
 	let previousPlaceholder: string | undefined;
-	const listeningPlaceholder = localize('chatStt.listening', "Listening…");
+	const listeningPlaceholder = localize('chatStt.listening', 'Listening…');
 	// The placeholder we last applied, so we only ever restore the previous
 	// placeholder when it was ours to restore.
 	let appliedPlaceholder: string | undefined;
@@ -399,9 +406,7 @@ export async function startDictation(service: IChatSpeechToTextService, editor: 
 		const recording = service.state === ChatSpeechToTextState.Recording;
 		// Only surface "Listening…" once the model is ready; while it prepares the
 		// mic icon spinner conveys download/load progress.
-		const desired = recording && !service.isPreparingModel
-			? listeningPlaceholder
-			: undefined;
+		const desired = recording && !service.isPreparingModel ? listeningPlaceholder : undefined;
 		if (desired !== undefined) {
 			if (appliedPlaceholder !== desired) {
 				previousPlaceholder = editor.getOption(EditorOption.placeholder);
@@ -412,41 +417,47 @@ export async function startDictation(service: IChatSpeechToTextService, editor: 
 			restorePlaceholder();
 		}
 	};
-	disposables.add(toDisposable(() => {
-		// Ensure the interim styling never lingers, regardless of how the session
-		// ends (final transcript, cancel, editor disposal, or a service-side error).
-		inserter.clearInterimDecorations();
-		if (!editor.getModel() || appliedPlaceholder === undefined) {
-			return;
-		}
-		restorePlaceholder();
-	}));
-	disposables.add(service.onDidUpdateTranscript(update => {
-		logService.trace(`${LOG_PREFIX} onDidUpdateTranscript len=${update.text.length} finalized=${update.finalizedText.length} state=${service.state}`);
-		if (!service.showTranscriptWhileDictating) {
-			// The setting is read live (not snapshotted) so transcript rendering
-			// and the hidden-transcript mic glow always react to configuration
-			// changes together. If the transcript is hidden mid-session, drop any
-			// lingering interim styling so hidden mode renders no transcript at all.
+	disposables.add(
+		toDisposable(() => {
+			// Ensure the interim styling never lingers, regardless of how the session
+			// ends (final transcript, cancel, editor disposal, or a service-side error).
 			inserter.clearInterimDecorations();
-			return;
-		}
-		inserter.update(update.text);
-	}));
+			if (!editor.getModel() || appliedPlaceholder === undefined) {
+				return;
+			}
+			restorePlaceholder();
+		})
+	);
+	disposables.add(
+		service.onDidUpdateTranscript(update => {
+			logService.trace(`${LOG_PREFIX} onDidUpdateTranscript len=${update.text.length} finalized=${update.finalizedText.length} state=${service.state}`);
+			if (!service.showTranscriptWhileDictating) {
+				// The setting is read live (not snapshotted) so transcript rendering
+				// and the hidden-transcript mic glow always react to configuration
+				// changes together. If the transcript is hidden mid-session, drop any
+				// lingering interim styling so hidden mode renders no transcript at all.
+				inserter.clearInterimDecorations();
+				return;
+			}
+			inserter.update(update.text);
+		})
+	);
 	disposables.add(editor.onDidChangeModelContent(event => inserter.onDidChangeModelContent(event)));
 	disposables.add(service.onDidChangePreparingModel(() => applyPlaceholder()));
-	disposables.add(service.onDidChangeState(state => {
-		logService.trace(`${LOG_PREFIX} onDidChangeState ${state}`);
-		if (state === ChatSpeechToTextState.Idle && _active?.service === service) {
-			// If the service ends the session on its own (e.g. the model failed
-			// to load and it surfaced an error), drop the stale active reference
-			// so the toolbar and glow reflect that dictation is no longer running.
-			setActiveDictation(undefined);
-			disposables.dispose();
-			return;
-		}
-		applyPlaceholder();
-	}));
+	disposables.add(
+		service.onDidChangeState(state => {
+			logService.trace(`${LOG_PREFIX} onDidChangeState ${state}`);
+			if (state === ChatSpeechToTextState.Idle && _active?.service === service) {
+				// If the service ends the session on its own (e.g. the model failed
+				// to load and it surfaced an error), drop the stale active reference
+				// so the toolbar and glow reflect that dictation is no longer running.
+				setActiveDictation(undefined);
+				disposables.dispose();
+				return;
+			}
+			applyPlaceholder();
+		})
+	);
 	// The target editor can be disposed out from under us (e.g. the Agents
 	// composer is closed); cancel dictation instead of leaving the microphone
 	// and local transcription running against a dead editor.
@@ -468,7 +479,7 @@ export async function startDictation(service: IChatSpeechToTextService, editor: 
 	}
 	const durationLimit = window.setTimeout(() => {
 		logService.info(`${LOG_PREFIX} stopping after maximum duration`);
-		status(localize('chatStt.maximumDurationReached', "Dictation stopped after 20 minutes."));
+		status(localize('chatStt.maximumDurationReached', 'Dictation stopped after 20 minutes.'));
 		void stopDictation();
 	}, MAX_DICTATION_DURATION_MS);
 	disposables.add(toDisposable(() => window.clearTimeout(durationLimit)));
@@ -604,13 +615,15 @@ function trackDictationAccuracy(active: IActiveDictation, dictatedText: string):
 		return;
 	}
 	const backend = service.currentBackend;
-	const collection = editor.createDecorationsCollection([{
-		range,
-		options: {
-			description: 'chatSpeechToText-accuracy',
-			stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
-		},
-	}]);
+	const collection = editor.createDecorationsCollection([
+		{
+			range,
+			options: {
+				description: 'chatSpeechToText-accuracy',
+				stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges
+			}
+		}
+	]);
 	const store = new DisposableStore();
 	let measured = false;
 	const tracker: IDictationAccuracyTracker = {
@@ -626,16 +639,18 @@ function trackDictationAccuracy(active: IActiveDictation, dictatedText: string):
 			collection.clear();
 			store.dispose();
 			_accuracyTrackers.delete(tracker);
-		},
+		}
 	};
 	// Fallbacks when no submit signal arrives: submitting the chat input clears
 	// the editor to empty (also covers a manual clear-all), and the editor can
 	// be torn down with dictated text still in it.
-	store.add(model.onDidChangeContent(() => {
-		if (model.getValueLength() === 0) {
-			tracker.measure(false);
-		}
-	}));
+	store.add(
+		model.onDidChangeContent(() => {
+			if (model.getValueLength() === 0) {
+				tracker.measure(false);
+			}
+		})
+	);
 	store.add(model.onWillDispose(() => tracker.measure(false)));
 	store.add(editor.onDidDispose(() => tracker.measure(false)));
 	_accuracyTrackers.add(tracker);

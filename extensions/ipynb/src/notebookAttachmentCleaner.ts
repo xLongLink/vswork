@@ -14,7 +14,7 @@ interface AttachmentCleanRequest {
 }
 
 interface IAttachmentData {
-	[key: string /** mimetype */]: string;/** b64-encoded */
+	[key: string /** mimetype */]: string; /** b64-encoded */
 }
 
 interface IAttachmentDiagnostic {
@@ -27,8 +27,7 @@ export enum DiagnosticCode {
 }
 
 export class AttachmentCleaner implements vscode.CodeActionProvider {
-	private _attachmentCache:
-		Map<string /** uri */, Map<string /** cell fragment*/, Map<string /** attachment filename */, IAttachmentData>>> = new Map();
+	private _attachmentCache: Map<string /** uri */, Map<string /** cell fragment*/, Map<string /** attachment filename */, IAttachmentData>>> = new Map();
 
 	private _disposables: vscode.Disposable[];
 	private _imageDiagnosticCollection: vscode.DiagnosticCollection;
@@ -39,134 +38,149 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
 		this._imageDiagnosticCollection = vscode.languages.createDiagnosticCollection('Notebook Image Attachment');
 		this._disposables.push(this._imageDiagnosticCollection);
 
-		this._disposables.push(vscode.commands.registerCommand(ATTACHMENT_CLEANUP_COMMANDID, async (document: vscode.Uri, range: vscode.Range) => {
-			const workspaceEdit = new vscode.WorkspaceEdit();
-			workspaceEdit.delete(document, range);
-			await vscode.workspace.applyEdit(workspaceEdit);
-		}));
+		this._disposables.push(
+			vscode.commands.registerCommand(ATTACHMENT_CLEANUP_COMMANDID, async (document: vscode.Uri, range: vscode.Range) => {
+				const workspaceEdit = new vscode.WorkspaceEdit();
+				workspaceEdit.delete(document, range);
+				await vscode.workspace.applyEdit(workspaceEdit);
+			})
+		);
 
-		this._disposables.push(vscode.languages.registerCodeActionsProvider(JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR, this, {
-			providedCodeActionKinds: [
-				vscode.CodeActionKind.QuickFix
-			],
-		}));
+		this._disposables.push(
+			vscode.languages.registerCodeActionsProvider(JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR, this, {
+				providedCodeActionKinds: [vscode.CodeActionKind.QuickFix]
+			})
+		);
 
-		this._disposables.push(vscode.workspace.onDidChangeNotebookDocument(e => {
-			for (const change of e.contentChanges) {
-				for (const cell of change.removedCells) {
-					if (cell.document.isClosed) {
-						this._imageDiagnosticCollection.delete(cell.document.uri);
+		this._disposables.push(
+			vscode.workspace.onDidChangeNotebookDocument(e => {
+				for (const change of e.contentChanges) {
+					for (const cell of change.removedCells) {
+						if (cell.document.isClosed) {
+							this._imageDiagnosticCollection.delete(cell.document.uri);
+						}
 					}
 				}
-			}
 
-			this._delayer.trigger(() => {
+				this._delayer.trigger(() => {
+					e.cellChanges.forEach(change => {
+						if (!change.document) {
+							return;
+						}
 
-				e.cellChanges.forEach(change => {
-					if (!change.document) {
-						return;
-					}
+						if (change.cell.kind !== vscode.NotebookCellKind.Markup) {
+							return;
+						}
 
-					if (change.cell.kind !== vscode.NotebookCellKind.Markup) {
-						return;
-					}
-
-					const metadataEdit = this.cleanNotebookAttachments({
-						notebook: e.notebook,
-						cell: change.cell,
-						document: change.document
+						const metadataEdit = this.cleanNotebookAttachments({
+							notebook: e.notebook,
+							cell: change.cell,
+							document: change.document
+						});
+						if (metadataEdit) {
+							const workspaceEdit = new vscode.WorkspaceEdit();
+							workspaceEdit.set(e.notebook.uri, [metadataEdit]);
+							vscode.workspace.applyEdit(workspaceEdit);
+						}
 					});
-					if (metadataEdit) {
-						const workspaceEdit = new vscode.WorkspaceEdit();
-						workspaceEdit.set(e.notebook.uri, [metadataEdit]);
-						vscode.workspace.applyEdit(workspaceEdit);
-					}
 				});
-			});
-		}));
+			})
+		);
 
+		this._disposables.push(
+			vscode.workspace.onWillSaveNotebookDocument(e => {
+				if (e.reason === vscode.TextDocumentSaveReason.Manual) {
+					this._delayer.dispose();
+					if (e.notebook.getCells().length === 0) {
+						return;
+					}
+					const notebookEdits: vscode.NotebookEdit[] = [];
+					for (const cell of e.notebook.getCells()) {
+						if (cell.kind !== vscode.NotebookCellKind.Markup) {
+							continue;
+						}
 
-		this._disposables.push(vscode.workspace.onWillSaveNotebookDocument(e => {
-			if (e.reason === vscode.TextDocumentSaveReason.Manual) {
-				this._delayer.dispose();
-				if (e.notebook.getCells().length === 0) {
-					return;
+						const metadataEdit = this.cleanNotebookAttachments({
+							notebook: e.notebook,
+							cell: cell,
+							document: cell.document
+						});
+
+						if (metadataEdit) {
+							notebookEdits.push(metadataEdit);
+						}
+					}
+					if (!notebookEdits.length) {
+						return;
+					}
+					const workspaceEdit = new vscode.WorkspaceEdit();
+					workspaceEdit.set(e.notebook.uri, notebookEdits);
+					e.waitUntil(Promise.resolve(workspaceEdit));
 				}
-				const notebookEdits: vscode.NotebookEdit[] = [];
-				for (const cell of e.notebook.getCells()) {
-					if (cell.kind !== vscode.NotebookCellKind.Markup) {
+			})
+		);
+
+		this._disposables.push(
+			vscode.workspace.onDidCloseNotebookDocument(e => {
+				this._attachmentCache.delete(e.uri.toString());
+				for (const cell of e.getCells()) {
+					this._imageDiagnosticCollection.delete(cell.document.uri);
+				}
+			})
+		);
+
+		this._disposables.push(
+			vscode.workspace.onWillRenameFiles(e => {
+				const re = /\.ipynb$/;
+				for (const file of e.files) {
+					if (!re.exec(file.oldUri.toString())) {
 						continue;
 					}
 
-					const metadataEdit = this.cleanNotebookAttachments({
-						notebook: e.notebook,
-						cell: cell,
-						document: cell.document
-					});
-
-					if (metadataEdit) {
-						notebookEdits.push(metadataEdit);
+					// transfer cache to new uri
+					if (this._attachmentCache.has(file.oldUri.toString())) {
+						this._attachmentCache.set(file.newUri.toString(), this._attachmentCache.get(file.oldUri.toString())!);
+						this._attachmentCache.delete(file.oldUri.toString());
 					}
 				}
-				if (!notebookEdits.length) {
-					return;
-				}
-				const workspaceEdit = new vscode.WorkspaceEdit();
-				workspaceEdit.set(e.notebook.uri, notebookEdits);
-				e.waitUntil(Promise.resolve(workspaceEdit));
-			}
-		}));
+			})
+		);
 
-		this._disposables.push(vscode.workspace.onDidCloseNotebookDocument(e => {
-			this._attachmentCache.delete(e.uri.toString());
-			for (const cell of e.getCells()) {
-				this._imageDiagnosticCollection.delete(cell.document.uri);
-			}
-		}));
+		this._disposables.push(
+			vscode.workspace.onDidOpenTextDocument(e => {
+				this.analyzeMissingAttachments(e);
+			})
+		);
 
-		this._disposables.push(vscode.workspace.onWillRenameFiles(e => {
-			const re = /\.ipynb$/;
-			for (const file of e.files) {
-				if (!re.exec(file.oldUri.toString())) {
-					continue;
-				}
-
-				// transfer cache to new uri
-				if (this._attachmentCache.has(file.oldUri.toString())) {
-					this._attachmentCache.set(file.newUri.toString(), this._attachmentCache.get(file.oldUri.toString())!);
-					this._attachmentCache.delete(file.oldUri.toString());
-				}
-			}
-		}));
-
-		this._disposables.push(vscode.workspace.onDidOpenTextDocument(e => {
-			this.analyzeMissingAttachments(e);
-		}));
-
-		this._disposables.push(vscode.workspace.onDidCloseTextDocument(e => {
-			this._imageDiagnosticCollection.delete(e.uri);
-		}));
+		this._disposables.push(
+			vscode.workspace.onDidCloseTextDocument(e => {
+				this._imageDiagnosticCollection.delete(e.uri);
+			})
+		);
 
 		vscode.workspace.textDocuments.forEach(document => {
 			this.analyzeMissingAttachments(document);
 		});
 	}
 
-	provideCodeActions(document: vscode.TextDocument, _range: vscode.Range | vscode.Selection, context: vscode.CodeActionContext, _token: vscode.CancellationToken): vscode.ProviderResult<(vscode.CodeAction | vscode.Command)[]> {
+	provideCodeActions(
+		document: vscode.TextDocument,
+		_range: vscode.Range | vscode.Selection,
+		context: vscode.CodeActionContext,
+		_token: vscode.CancellationToken
+	): vscode.ProviderResult<(vscode.CodeAction | vscode.Command)[]> {
 		const fixes: vscode.CodeAction[] = [];
 
 		for (const diagnostic of context.diagnostics) {
 			switch (diagnostic.code) {
 				case DiagnosticCode.missing_attachment:
 					{
-						const fix = new vscode.CodeAction(
-							'Remove invalid image attachment reference',
-							vscode.CodeActionKind.QuickFix);
+						const fix = new vscode.CodeAction('Remove invalid image attachment reference', vscode.CodeActionKind.QuickFix);
 
 						fix.command = {
 							command: ATTACHMENT_CLEANUP_COMMANDID,
 							title: 'Remove invalid image attachment reference',
-							arguments: [document.uri, diagnostic.range],
+							arguments: [document.uri, diagnostic.range]
 						};
 						fixes.push(fix);
 					}
@@ -183,7 +197,6 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
 	 * @returns vscode.NotebookEdit, the metadata alteration performed on the json behind the ipynb
 	 */
 	private cleanNotebookAttachments(e: AttachmentCleanRequest): vscode.NotebookEdit | undefined {
-
 		if (e.notebook.isClosed) {
 			return;
 		}
@@ -294,7 +307,11 @@ export class AttachmentCleaner implements vscode.CodeActionProvider {
 		const vscodeDiagnostics: vscode.Diagnostic[] = [];
 		for (const currDiagnostic of diagnostics) {
 			currDiagnostic.ranges.forEach(range => {
-				const diagnostic = new vscode.Diagnostic(range, `The image named: '${currDiagnostic.name}' is not present in cell metadata.`, vscode.DiagnosticSeverity.Warning);
+				const diagnostic = new vscode.Diagnostic(
+					range,
+					`The image named: '${currDiagnostic.name}' is not present in cell metadata.`,
+					vscode.DiagnosticSeverity.Warning
+				);
 				diagnostic.code = DiagnosticCode.missing_attachment;
 				vscodeDiagnostics.push(diagnostic);
 			});

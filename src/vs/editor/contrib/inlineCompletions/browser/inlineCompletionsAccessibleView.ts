@@ -45,7 +45,7 @@ class InlineCompletionsAccessibleViewContentProvider extends Disposable implemen
 	public readonly options: { language: string | undefined; type: AccessibleViewType.View };
 	constructor(
 		private readonly _editor: ICodeEditor,
-		private readonly _model: InlineCompletionsModel,
+		private readonly _model: InlineCompletionsModel
 	) {
 		super();
 		this.options = { language: this._editor.getModel()?.getLanguageId() ?? undefined, type: AccessibleViewType.View };
@@ -60,7 +60,6 @@ class InlineCompletionsAccessibleViewContentProvider extends Disposable implemen
 			throw new Error('Inline completion is visible but state is not available');
 		}
 		if (state.kind === 'ghostText') {
-
 			const lineText = this._model.textModel.getLineContent(state.primaryGhostText.lineNumber);
 			const ghostText = state.primaryGhostText.renderForScreenReader(lineText);
 			if (!ghostText) {
@@ -75,12 +74,12 @@ class InlineCompletionsAccessibleViewContentProvider extends Disposable implemen
 	}
 	public provideNextContent(): string | undefined {
 		// asynchronously update the model and fire the event
-		this._model.next().then((() => this._onDidChangeContent.fire()));
+		this._model.next().then(() => this._onDidChangeContent.fire());
 		return;
 	}
 	public providePreviousContent(): string | undefined {
 		// asynchronously update the model and fire the event
-		this._model.previous().then((() => this._onDidChangeContent.fire()));
+		this._model.previous().then(() => this._onDidChangeContent.fire());
 		return;
 	}
 	public onClose(): void {

@@ -59,7 +59,7 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
 		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		this.domNode = dom.$('.chat-mcp-servers-interaction');
@@ -67,11 +67,13 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 		// server whose auth requirement surfaced after this part was first shown
 		// is pushed into the same observable by the session handler — or while a
 		// server is actively being authenticated.
-		this._register(autorun(reader => {
-			const dataServers = this.data.servers.read(reader);
-			const authenticating = this._authenticating.read(reader);
-			this.update(dataServers, authenticating);
-		}));
+		this._register(
+			autorun(reader => {
+				const dataServers = this.data.servers.read(reader);
+				const authenticating = this._authenticating.read(reader);
+				this.update(dataServers, authenticating);
+			})
+		);
 		this._register(this.agentHostCustomizationService.onDidChangeCustomizations(() => this.update(this.data.servers.get(), this._authenticating.get())));
 	}
 
@@ -86,19 +88,28 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 		this.updateVisibility(pendingServers, authenticating);
 	}
 
-	private pendingServersEqual(first: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[], second: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[]): boolean {
+	private pendingServersEqual(
+		first: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[],
+		second: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[]
+	): boolean {
 		return first.length === second.length && first.every((server, index) => server.id === second[index].id && server.name === second[index].name);
 	}
 
-	private getPendingServers(dataServers: readonly IChatMcpAuthenticationRequiredServer[]): readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[] {
+	private getPendingServers(
+		dataServers: readonly IChatMcpAuthenticationRequiredServer[]
+	): readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[] {
 		const sessionResource = URI.revive(this.data.sessionResource);
 		const dataServerIds = new Set(dataServers.map(server => server.id));
-		return this.agentHostCustomizationService.getMcpServers(sessionResource)
+		return this.agentHostCustomizationService
+			.getMcpServers(sessionResource)
 			.filter(server => dataServerIds.has(server.id) && server.enabled && server.status === McpServerStatus.AuthRequired)
 			.map(server => ({ id: server.id, name: getMcpServerDisplayLabel(server) }));
 	}
 
-	private render(servers: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[], authenticating: IChatMcpAuthenticationRequiredServer | undefined): void {
+	private render(
+		servers: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[],
+		authenticating: IChatMcpAuthenticationRequiredServer | undefined
+	): void {
 		const actionHadFocus = !!this.authenticateAction && dom.isActiveElement(this.authenticateAction);
 		this.authenticateAction = undefined;
 		dom.clearNode(this.domNode);
@@ -108,7 +119,7 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 		if (authenticating) {
 			this._renderMessage(
 				ThemeIcon.modify(Codicon.loading, 'spin'),
-				localize('mcp.auth.authenticating', 'Authenticating {0}...', appendEscapedMarkdownInlineCode(authenticating.name)),
+				localize('mcp.auth.authenticating', 'Authenticating {0}...', appendEscapedMarkdownInlineCode(authenticating.name))
 			);
 			if (actionHadFocus) {
 				this.options.onDidRemoveFocusedAction?.();
@@ -123,25 +134,26 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 			return;
 		}
 
-		const links = servers
-			.map(server => appendEscapedMarkdownInlineCode(server.name))
-			.join(', ');
-		const content = servers.length === 1
-			? localize('mcp.auth.single', "The MCP server {0} requires authentication.", links)
-			: localize('mcp.auth.multiple', "The MCP servers {0} require authentication.", links);
-		const store = this.confirmation.value = new DisposableStore();
-		const widget = store.add(this.instantiationService.createInstance(ChatCustomConfirmationWidget<void>, this.context, {
-			title: localize('mcp.auth.title', "MCP authentication required"),
-			icon: Codicon.mcp,
-			message: new MarkdownString(content),
-			buttons: [{ label: localize('mcp.auth.authenticate', "Authenticate"), data: undefined }],
-		}));
+		const links = servers.map(server => appendEscapedMarkdownInlineCode(server.name)).join(', ');
+		const content =
+			servers.length === 1
+				? localize('mcp.auth.single', 'The MCP server {0} requires authentication.', links)
+				: localize('mcp.auth.multiple', 'The MCP servers {0} require authentication.', links);
+		const store = (this.confirmation.value = new DisposableStore());
+		const widget = store.add(
+			this.instantiationService.createInstance(ChatCustomConfirmationWidget<void>, this.context, {
+				title: localize('mcp.auth.title', 'MCP authentication required'),
+				icon: Codicon.mcp,
+				message: new MarkdownString(content),
+				buttons: [{ label: localize('mcp.auth.authenticate', 'Authenticate'), data: undefined }]
+			})
+		);
 		store.add(widget.onDidClick(() => void this.authenticate()));
 		this.domNode.appendChild(widget.domNode);
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		this.authenticateAction = widget.domNode.querySelector<HTMLElement>('.monaco-button') ?? undefined;
 		if (!this._renderedAuthenticatingServerId && this.configurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates)) {
-			alert(localize('mcp.auth.announcement', "{0} Use the Authenticate button to continue.", renderAsPlaintext(new MarkdownString(content))));
+			alert(localize('mcp.auth.announcement', '{0} Use the Authenticate button to continue.', renderAsPlaintext(new MarkdownString(content))));
 		}
 		if (actionHadFocus) {
 			this.authenticateAction?.focus();
@@ -154,7 +166,7 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 		const iconElement = dom.$('.chat-mcp-servers-icon');
 		iconElement.classList.add(...ThemeIcon.asClassNameArray(getCompactCodicon(icon)));
 
-		const rendered = this.rendered.value = this.markdownRendererService.render(new MarkdownString(content));
+		const rendered = (this.rendered.value = this.markdownRendererService.render(new MarkdownString(content)));
 
 		messageContainer.appendChild(iconElement);
 		messageContainer.appendChild(rendered.element);
@@ -178,7 +190,10 @@ export class ChatMcpAuthenticationContentPart extends Disposable implements ICha
 		}
 	}
 
-	private updateVisibility(pendingServers: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[], authenticating: IChatMcpAuthenticationRequiredServer | undefined): void {
+	private updateVisibility(
+		pendingServers: readonly Pick<IChatMcpAuthenticationRequiredServer, 'id' | 'name'>[],
+		authenticating: IChatMcpAuthenticationRequiredServer | undefined
+	): void {
 		// Stay visible while actively authenticating so the progress message is shown.
 		if (authenticating) {
 			this.domNode.style.display = '';

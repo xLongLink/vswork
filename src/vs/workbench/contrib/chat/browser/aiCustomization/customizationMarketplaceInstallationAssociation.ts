@@ -5,7 +5,12 @@
 
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { CustomizationMarketplaceIcon, CustomizationMarketplaceInstallation, getCustomizationMarketplaceResourceKey, ICustomizationMarketplaceResource } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceIcon,
+	CustomizationMarketplaceInstallation,
+	getCustomizationMarketplaceResourceKey,
+	ICustomizationMarketplaceResource
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 
 const legacyInstallationRecordStoragePrefix = 'chat.customizations.marketplace.installationRecord.v1.';
@@ -37,12 +42,12 @@ export type CustomizationMarketplaceInstallationAssociationTarget =
 	| { readonly kind: 'plugin'; readonly uri: URI }
 	| { readonly kind: 'mcp'; readonly id: string }
 	| {
-		readonly kind: 'copilotConnector';
-		readonly name: string;
-		readonly providerId: string;
-		readonly accountName: string;
-		readonly enterprise: boolean;
-	};
+			readonly kind: 'copilotConnector';
+			readonly name: string;
+			readonly providerId: string;
+			readonly accountName: string;
+			readonly enterprise: boolean;
+	  };
 
 export class CustomizationMarketplaceInstallationAssociationCache extends Disposable {
 	private readonly _associations = new Map<string, ICustomizationMarketplaceInstallationAssociation>();
@@ -78,6 +83,6 @@ export function toAssociatedMarketplaceResource(association: ICustomizationMarke
 		installation: association.installation,
 		icon: association.icon,
 		...(association.url ? { url: association.url } : {}),
-		...(association.homepage ? { homepage: association.homepage } : {}),
+		...(association.homepage ? { homepage: association.homepage } : {})
 	};
 }

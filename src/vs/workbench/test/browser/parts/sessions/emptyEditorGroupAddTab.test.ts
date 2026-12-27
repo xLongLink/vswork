@@ -28,13 +28,18 @@ suite('Sessions - Empty editor group Add Tab', () => {
 		const disposables = store.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		const createdMenus: string[] = [];
-		const menuService = disposables.add(new MenuService(instantiationService.get(ICommandService), instantiationService.get(IKeybindingService), instantiationService.get(IStorageService)));
-		instantiationService.stub(IMenuService, new class extends mock<IMenuService>() {
-			override createMenu(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuCreateOptions): IMenu {
-				createdMenus.push(id.id);
-				return menuService.createMenu(id, contextKeyService, options);
-			}
-		});
+		const menuService = disposables.add(
+			new MenuService(instantiationService.get(ICommandService), instantiationService.get(IKeybindingService), instantiationService.get(IStorageService))
+		);
+		instantiationService.stub(
+			IMenuService,
+			new (class extends mock<IMenuService>() {
+				override createMenu(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuCreateOptions): IMenu {
+					createdMenus.push(id.id);
+					return menuService.createMenu(id, contextKeyService, options);
+				}
+			})()
+		);
 
 		const dropdownMenuId = new MenuId('test.emptyEditorGroupAddTab.dropdown');
 		const listMenuId = new MenuId('test.emptyEditorGroupAddTab.list');
@@ -44,20 +49,30 @@ suite('Sessions - Empty editor group Add Tab', () => {
 
 		const element = append(mainWindow.document.body, $('.editor-group-container.empty'));
 		disposables.add(toDisposable(() => element.remove()));
-		disposables.add(instantiationService.createInstance(EmptyEditorGroupAddTab, {
-			id: 1,
-			element,
-			scopedContextKeyService: disposables.add(new ContextKeyService(new TestConfigurationService())),
-			isEmpty: true,
-			onDidModelChange: Event.None,
-		}, dropdownMenuId, listMenuId));
+		disposables.add(
+			instantiationService.createInstance(
+				EmptyEditorGroupAddTab,
+				{
+					id: 1,
+					element,
+					scopedContextKeyService: disposables.add(new ContextKeyService(new TestConfigurationService())),
+					isEmpty: true,
+					onDidModelChange: Event.None
+				},
+				dropdownMenuId,
+				listMenuId
+			)
+		);
 
-		assert.deepStrictEqual({
-			list: [...element.querySelectorAll('.sessions-add-tab-watermark-label')].map(label => label.textContent),
-			createdMenus,
-		}, {
-			list: ['Browser'],
-			createdMenus: [dropdownMenuId.id, listMenuId.id],
-		});
+		assert.deepStrictEqual(
+			{
+				list: [...element.querySelectorAll('.sessions-add-tab-watermark-label')].map(label => label.textContent),
+				createdMenus
+			},
+			{
+				list: ['Browser'],
+				createdMenus: [dropdownMenuId.id, listMenuId.id]
+			}
+		);
 	});
 });

@@ -48,7 +48,6 @@ export const enum Type {
 }
 
 export class LineCommentCommand implements ICommand {
-
 	private readonly _selection: Selection;
 	private readonly _indentSize: number;
 	private readonly _type: Type;
@@ -66,7 +65,7 @@ export class LineCommentCommand implements ICommand {
 		type: Type,
 		insertSpace: boolean,
 		ignoreEmptyLines: boolean,
-		ignoreFirstLine?: boolean,
+		ignoreFirstLine?: boolean
 	) {
 		this._selection = selection;
 		this._indentSize = indentSize;
@@ -83,13 +82,17 @@ export class LineCommentCommand implements ICommand {
 	 * Do an initial pass over the lines and gather info about the line comment string.
 	 * Returns null if any of the lines doesn't support a line comment string.
 	 */
-	private static _gatherPreflightCommentStrings(model: ITextModel, startLineNumber: number, endLineNumber: number, languageConfigurationService: ILanguageConfigurationService): ILinePreflightData[] | null {
-
+	private static _gatherPreflightCommentStrings(
+		model: ITextModel,
+		startLineNumber: number,
+		endLineNumber: number,
+		languageConfigurationService: ILanguageConfigurationService
+	): ILinePreflightData[] | null {
 		model.tokenization.tokenizeIfCheap(startLineNumber);
 		const languageId = model.getLanguageIdAtPosition(startLineNumber, 1);
 
 		const config = languageConfigurationService.getLanguageConfiguration(languageId).comments;
-		const commentStr = (config ? config.lineCommentToken : null);
+		const commentStr = config ? config.lineCommentToken : null;
 		if (!commentStr) {
 			// Mode does not support line comments
 			return null;
@@ -112,7 +115,17 @@ export class LineCommentCommand implements ICommand {
 	 * Analyze lines and decide which lines are relevant and what the toggle should do.
 	 * Also, build up several offsets and lengths useful in the generation of editor operations.
 	 */
-	public static _analyzeLines(type: Type, insertSpace: boolean, model: ISimpleModel, lines: ILinePreflightData[], startLineNumber: number, ignoreEmptyLines: boolean, ignoreFirstLine: boolean, languageConfigurationService: ILanguageConfigurationService, languageId: string): IPreflightData {
+	public static _analyzeLines(
+		type: Type,
+		insertSpace: boolean,
+		model: ISimpleModel,
+		lines: ILinePreflightData[],
+		startLineNumber: number,
+		ignoreEmptyLines: boolean,
+		ignoreFirstLine: boolean,
+		languageConfigurationService: ILanguageConfigurationService,
+		languageId: string
+	): IPreflightData {
 		let onlyWhitespaceLines = true;
 
 		const config = languageConfigurationService.getLanguageConfiguration(languageId).comments;
@@ -192,7 +205,16 @@ export class LineCommentCommand implements ICommand {
 	/**
 	 * Analyze all lines and decide exactly what to do => not supported | insert line comments | remove line comments
 	 */
-	public static _gatherPreflightData(type: Type, insertSpace: boolean, model: ITextModel, startLineNumber: number, endLineNumber: number, ignoreEmptyLines: boolean, ignoreFirstLine: boolean, languageConfigurationService: ILanguageConfigurationService): IPreflightData {
+	public static _gatherPreflightData(
+		type: Type,
+		insertSpace: boolean,
+		model: ITextModel,
+		startLineNumber: number,
+		endLineNumber: number,
+		ignoreEmptyLines: boolean,
+		ignoreFirstLine: boolean,
+		languageConfigurationService: ILanguageConfigurationService
+	): IPreflightData {
 		const lines = LineCommentCommand._gatherPreflightCommentStrings(model, startLineNumber, endLineNumber, languageConfigurationService);
 		const languageId = model.getLanguageIdAtPosition(startLineNumber, 1);
 		if (lines === null) {
@@ -201,14 +223,23 @@ export class LineCommentCommand implements ICommand {
 			};
 		}
 
-		return LineCommentCommand._analyzeLines(type, insertSpace, model, lines, startLineNumber, ignoreEmptyLines, ignoreFirstLine, languageConfigurationService, languageId);
+		return LineCommentCommand._analyzeLines(
+			type,
+			insertSpace,
+			model,
+			lines,
+			startLineNumber,
+			ignoreEmptyLines,
+			ignoreFirstLine,
+			languageConfigurationService,
+			languageId
+		);
 	}
 
 	/**
 	 * Given a successful analysis, execute either insert line comments, either remove line comments
 	 */
 	private _executeLineComments(model: ISimpleModel, builder: IEditOperationBuilder, data: IPreflightDataSupported, s: Selection): void {
-
 		let ops: ISingleEditOperation[];
 
 		if (data.shouldRemoveComments) {
@@ -237,10 +268,7 @@ export class LineCommentCommand implements ICommand {
 		let startLineNumber = s.startLineNumber;
 		let endLineNumber = s.endLineNumber;
 
-		const startTokenAllowedBeforeColumn = endToken.length + Math.max(
-			model.getLineFirstNonWhitespaceColumn(s.startLineNumber),
-			s.startColumn
-		);
+		const startTokenAllowedBeforeColumn = endToken.length + Math.max(model.getLineFirstNonWhitespaceColumn(s.startLineNumber), s.startColumn);
 
 		let startTokenIndex = model.getLineContent(startLineNumber).lastIndexOf(startToken, startTokenAllowedBeforeColumn - 1);
 		let endTokenIndex = model.getLineContent(endLineNumber).indexOf(endToken, s.endColumn - 1 - startToken.length);
@@ -276,7 +304,9 @@ export class LineCommentCommand implements ICommand {
 
 		if (startTokenIndex !== -1 && endTokenIndex !== -1) {
 			return BlockCommentCommand._createRemoveBlockCommentOperations(
-				new Range(startLineNumber, startTokenIndex + startToken.length + 1, endLineNumber, endTokenIndex + 1), startToken, endToken
+				new Range(startLineNumber, startTokenIndex + startToken.length + 1, endLineNumber, endTokenIndex + 1),
+				startToken,
+				endToken
 			);
 		}
 
@@ -315,7 +345,12 @@ export class LineCommentCommand implements ICommand {
 				);
 			} else {
 				ops = BlockCommentCommand._createAddBlockCommentOperations(
-					new Range(s.startLineNumber, model.getLineFirstNonWhitespaceColumn(s.startLineNumber), s.endLineNumber, model.getLineMaxColumn(s.endLineNumber)),
+					new Range(
+						s.startLineNumber,
+						model.getLineFirstNonWhitespaceColumn(s.startLineNumber),
+						s.endLineNumber,
+						model.getLineMaxColumn(s.endLineNumber)
+					),
 					startToken,
 					endToken,
 					this._insertSpace
@@ -334,12 +369,14 @@ export class LineCommentCommand implements ICommand {
 	}
 
 	public getEditOperations(model: ITextModel, builder: IEditOperationBuilder): void {
-
 		let s = this._selection;
 		this._moveEndPositionDown = false;
 
 		if (s.startLineNumber === s.endLineNumber && this._ignoreFirstLine) {
-			builder.addEditOperation(new Range(s.startLineNumber, model.getLineMaxColumn(s.startLineNumber), s.startLineNumber + 1, 1), s.startLineNumber === model.getLineCount() ? '' : '\n');
+			builder.addEditOperation(
+				new Range(s.startLineNumber, model.getLineMaxColumn(s.startLineNumber), s.startLineNumber + 1, 1),
+				s.startLineNumber === model.getLineCount() ? '' : '\n'
+			);
 			this._selectionId = builder.trackSelection(s);
 			return;
 		}
@@ -395,10 +432,16 @@ export class LineCommentCommand implements ICommand {
 				continue;
 			}
 
-			res.push(EditOperation.delete(new Range(
-				startLineNumber + i, lineData.commentStrOffset + 1,
-				startLineNumber + i, lineData.commentStrOffset + lineData.commentStrLength + 1
-			)));
+			res.push(
+				EditOperation.delete(
+					new Range(
+						startLineNumber + i,
+						lineData.commentStrOffset + 1,
+						startLineNumber + i,
+						lineData.commentStrOffset + lineData.commentStrLength + 1
+					)
+				)
+			);
 		}
 
 		return res;

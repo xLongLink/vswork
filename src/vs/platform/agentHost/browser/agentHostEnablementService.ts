@@ -14,7 +14,6 @@ import { COPILOT_SANDBOX_ALLOW_BYPASS_KEY, COPILOT_SANDBOX_ENABLED_KEY, IManaged
 import { AGENT_HOST_ENABLED_CONTEXT_KEY, IAgentHostEnablementService } from '../common/agentHostEnablementService.js';
 
 export class AgentHostEnablementService extends Disposable implements IAgentHostEnablementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly enabled: IObservable<boolean>;
@@ -25,19 +24,23 @@ export class AgentHostEnablementService extends Disposable implements IAgentHost
 		private readonly _isAgentHostRuntimeAvailable: boolean,
 		configurationService: IConfigurationService,
 		contextKeyService: IContextKeyService,
-		managedSettingsService: IManagedSettingsService,
+		managedSettingsService: IManagedSettingsService
 	) {
 		super();
 		const aiFeaturesDisabled = observableConfigValue(ChatAIDisabledSettingId, false, configurationService);
 		this.enabled = derived(this, reader => this._isAgentHostRuntimeAvailable && !aiFeaturesDisabled.read(reader));
 		this._register(bindContextKey(AGENT_HOST_ENABLED_CONTEXT_KEY, contextKeyService, reader => this.enabled.read(reader)));
 
-		this.managedSandboxEnforced = observableFromEvent(this,
+		this.managedSandboxEnforced = observableFromEvent(
+			this,
 			managedSettingsService.onDidChangeManagedSettings,
-			() => managedSettingsService.getManagedSettingValue(COPILOT_SANDBOX_ENABLED_KEY) === true);
-		this.managedSandboxAllowsBypass = observableFromEvent(this,
+			() => managedSettingsService.getManagedSettingValue(COPILOT_SANDBOX_ENABLED_KEY) === true
+		);
+		this.managedSandboxAllowsBypass = observableFromEvent(
+			this,
 			managedSettingsService.onDidChangeManagedSettings,
-			() => managedSettingsService.getManagedSettingValue(COPILOT_SANDBOX_ALLOW_BYPASS_KEY) === true);
+			() => managedSettingsService.getManagedSettingValue(COPILOT_SANDBOX_ALLOW_BYPASS_KEY) === true
+		);
 	}
 }
 
@@ -45,7 +48,7 @@ class BrowserAgentHostEnablementService extends AgentHostEnablementService {
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IManagedSettingsService managedSettingsService: IManagedSettingsService,
+		@IManagedSettingsService managedSettingsService: IManagedSettingsService
 	) {
 		super(false, configurationService, contextKeyService, managedSettingsService);
 	}

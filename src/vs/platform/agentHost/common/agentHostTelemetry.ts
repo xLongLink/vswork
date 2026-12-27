@@ -12,7 +12,7 @@ import type { AgentHostProviderMilestone, AgentHostProviderOperation, IAgentProv
 export const enum AgentHostLaunchKind {
 	VSCodeMainProcess = 'vscode_main_process',
 	VSCodeCLI = 'vscode_cli',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 export const AgentHostLaunchKindEnvVar = 'VSCODE_AGENT_HOST_LAUNCH_KIND';
@@ -27,7 +27,7 @@ export const enum AgentHostClientConnectionKind {
 	RemoteExtensionHost = 'remote_extension_host',
 	WebPubSub = 'web_pub_sub',
 	MissionControl = 'mission_control',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 export const agentHostClientConnectionKindValidator = vEnum(
@@ -40,13 +40,13 @@ export const agentHostClientConnectionKindValidator = vEnum(
 	AgentHostClientConnectionKind.RemoteExtensionHost,
 	AgentHostClientConnectionKind.WebPubSub,
 	AgentHostClientConnectionKind.MissionControl,
-	AgentHostClientConnectionKind.Unknown,
+	AgentHostClientConnectionKind.Unknown
 );
 
 export const enum AgentHostTransportKind {
 	MessagePort = 'message_port',
 	WebSocket = 'websocket',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 /**
@@ -219,7 +219,16 @@ export interface IAgentProviderTurnTelemetryContext {
  * - `expired`: the warm launch stayed unclaimed for its lifetime;
  * - `released`: the runtime that held the warm launch was torn down.
  */
-export type AgentHostPrewarmSkipReason = 'notRequested' | 'awaitingModels' | 'awaitingActiveClient' | 'customizationsPending' | 'untrustedFolder' | 'disabled' | 'warmFailed' | 'expired' | 'released';
+export type AgentHostPrewarmSkipReason =
+	| 'notRequested'
+	| 'awaitingModels'
+	| 'awaitingActiveClient'
+	| 'customizationsPending'
+	| 'untrustedFolder'
+	| 'disabled'
+	| 'warmFailed'
+	| 'expired'
+	| 'released';
 
 /**
  * Tool call `error.code` for a call naming a tool the session does not offer,
@@ -233,7 +242,7 @@ export function createUnknownAgentHostClientTelemetryContext(clientType: AgentHo
 		clientType,
 		connectionKind: AgentHostClientConnectionKind.Unknown,
 		transportKind: AgentHostTransportKind.Unknown,
-		hostLaunchKind: AgentHostLaunchKind.Unknown,
+		hostLaunchKind: AgentHostLaunchKind.Unknown
 	};
 }
 
@@ -242,9 +251,15 @@ const CLIENT_TELEMETRY_LEVEL_META_KEY = 'vscode.telemetryLevel';
 const CLIENT_MACHINE_ID_META_KEY = 'vscode.clientMachineId';
 const CLIENT_DEV_DEVICE_ID_META_KEY = 'vscode.clientDevDeviceId';
 
-export function toAgentHostClientMeta(connectionKind: AgentHostClientConnectionKind | undefined, telemetryLevel: TelemetryLevel, machineId: string | undefined, devDeviceId: string | undefined, assignmentContext?: string): Record<string, unknown> {
+export function toAgentHostClientMeta(
+	connectionKind: AgentHostClientConnectionKind | undefined,
+	telemetryLevel: TelemetryLevel,
+	machineId: string | undefined,
+	devDeviceId: string | undefined,
+	assignmentContext?: string
+): Record<string, unknown> {
 	const meta: Record<string, unknown> = {
-		[CLIENT_TELEMETRY_LEVEL_META_KEY]: telemetryLevelToAgentHostValue(telemetryLevel),
+		[CLIENT_TELEMETRY_LEVEL_META_KEY]: telemetryLevelToAgentHostValue(telemetryLevel)
 	};
 	if (connectionKind !== undefined && connectionKind !== AgentHostClientConnectionKind.Unknown) {
 		meta[CLIENT_CONNECTION_KIND_META_KEY] = connectionKind;

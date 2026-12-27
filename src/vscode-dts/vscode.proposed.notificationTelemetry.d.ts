@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface MessageOptions {
 		/**
 		 * A stable, nonlocalized semantic type recorded only when allowlisted for this extension and message kind, under existing telemetry consent.

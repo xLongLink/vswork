@@ -39,9 +39,7 @@ suite('CDP Accessibility Domain', () => {
 				ignored: false,
 				role: createAXValue('role', 'heading'),
 				name: createAXValue('string', 'Test Heading'),
-				properties: [
-					createAXProperty('level', 2, 'integer')
-				]
+				properties: [createAXProperty('level', 2, 'integer')]
 			},
 			{
 				nodeId: 'node2',
@@ -150,8 +148,7 @@ suite('CDP Accessibility Domain', () => {
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`
+		const expected = `
 1. Item 1
 2. Item 2
 
@@ -172,9 +169,7 @@ suite('CDP Accessibility Domain', () => {
 				ignored: false,
 				role: createAXValue('role', 'listitem'),
 				childIds: ['marker1', 'text1', 'nestedList'],
-				properties: [
-					createAXProperty('level', 1, 'integer')
-				]
+				properties: [createAXProperty('level', 1, 'integer')]
 			},
 			{
 				nodeId: 'marker1',
@@ -199,9 +194,7 @@ suite('CDP Accessibility Domain', () => {
 				ignored: false,
 				role: createAXValue('role', 'listitem'),
 				childIds: ['nestedMarker', 'nestedText'],
-				properties: [
-					createAXProperty('level', 2, 'integer')
-				]
+				properties: [createAXProperty('level', 2, 'integer')]
 			},
 			{
 				nodeId: 'nestedMarker',
@@ -220,9 +213,7 @@ suite('CDP Accessibility Domain', () => {
 				ignored: false,
 				role: createAXValue('role', 'listitem'),
 				childIds: ['marker2', 'text2'],
-				properties: [
-					createAXProperty('level', 1, 'integer')
-				]
+				properties: [createAXProperty('level', 1, 'integer')]
 			},
 			{
 				nodeId: 'marker2',
@@ -240,8 +231,7 @@ suite('CDP Accessibility Domain', () => {
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
 		const indent = '  ';
-		const expected =
-			`
+		const expected = `
 - Item 1
 ${indent}- Item 1a
 - Item 2
@@ -267,9 +257,7 @@ ${indent}- Item 1a
 				ignored: false,
 				role: createAXValue('role', 'link'),
 				name: createAXValue('string', 'Test Link'),
-				properties: [
-					createAXProperty('url', 'https://test.com')
-				]
+				properties: [createAXProperty('url', 'https://test.com')]
 			}
 		];
 
@@ -305,9 +293,7 @@ ${indent}- Item 1a
 				ignored: false,
 				role: createAXValue('role', 'image'),
 				name: createAXValue('string', 'Alt text'),
-				properties: [
-					createAXProperty('url', 'https://test.com/image.png')
-				]
+				properties: [createAXProperty('url', 'https://test.com/image.png')]
 			}
 		];
 
@@ -411,8 +397,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`> This is a blockquote
+		const expected = `> This is a blockquote
 > With multiple lines`;
 		assert.strictEqual(result.trim(), expected);
 	});
@@ -432,8 +417,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			'```\nfunction test() {\n  return true;\n}\n```';
+		const expected = '```\nfunction test() {\n  return true;\n}\n```';
 		assert.strictEqual(result.trim(), expected);
 	});
 
@@ -530,8 +514,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`
+		const expected = `
 | Header 1 | Header 2 |
 | --- | --- |
 | Data 1 | Data 2 |
@@ -586,8 +569,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`
+		const expected = `
 | Header 1 | Header 2 |
 | --- | --- |
 | Data 1 | Data 2 |
@@ -642,8 +624,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`
+		const expected = `
 | Row 1 | Data 1 |
 | --- | --- |
 | Row 2 | Data 2 |
@@ -734,8 +715,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`
+		const expected = `
 | Name | Age | City |
 | --- | --- | --- |
 | John | 25 | NYC |
@@ -791,8 +771,7 @@ ${indent}- Item 1a
 		];
 
 		const result = convertAXTreeToMarkdown(testUri, nodes);
-		const expected =
-			`
+		const expected = `
 | Header 1 | Header 2 |
 | --- | --- |
 | Data 1 | Data 2 |

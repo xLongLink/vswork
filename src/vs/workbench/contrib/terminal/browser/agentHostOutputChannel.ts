@@ -30,13 +30,17 @@ export class AgentHostOutputChannel extends Disposable implements IChatTerminalO
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
 	private _output = '';
-	get output(): string { return this._output; }
+	get output(): string {
+		return this._output;
+	}
 
 	/** The retained output as the host sent it, before line endings are normalized into {@link _output}. */
 	private _rawOutput = '';
 
 	private _outputPosition: IChatTerminalOutputPosition = { generation: nextOutputGeneration++, start: 0 };
-	get outputPosition(): IChatTerminalOutputPosition { return this._outputPosition; }
+	get outputPosition(): IChatTerminalOutputPosition {
+		return this._outputPosition;
+	}
 
 	/** Whether the last data ended with a carriage return whose line feed may arrive with the next data. */
 	private _endsWithCarriageReturn = false;
@@ -45,23 +49,29 @@ export class AgentHostOutputChannel extends Disposable implements IChatTerminalO
 	private _content: TerminalState['content'] | undefined;
 
 	private _hasExited = false;
-	get hasExited(): boolean { return this._hasExited; }
+	get hasExited(): boolean {
+		return this._hasExited;
+	}
 
 	private _exitCode: number | undefined;
-	get exitCode(): number | undefined { return this._exitCode; }
+	get exitCode(): number | undefined {
+		return this._exitCode;
+	}
 
 	constructor(connection: IAgentConnection, terminalUri: URI) {
 		super();
 		const subscription = this._register(connection.getSubscription(StateComponents.Terminal, terminalUri, 'AgentHostOutputChannel')).object;
 		// Data is appended as each action announces it; state changes without an action, such as snapshots, rebuild the output.
 		let pendingAction: StateAction | undefined;
-		this._register(subscription.onWillApplyAction(envelope => pendingAction = envelope.action));
-		this._register(subscription.onDidChange(state => {
-			const action = pendingAction;
-			pendingAction = undefined;
-			this._acceptState(state, action);
-		}));
-		this._register(subscription.onDidApplyAction(() => pendingAction = undefined));
+		this._register(subscription.onWillApplyAction(envelope => (pendingAction = envelope.action)));
+		this._register(
+			subscription.onDidChange(state => {
+				const action = pendingAction;
+				pendingAction = undefined;
+				this._acceptState(state, action);
+			})
+		);
+		this._register(subscription.onDidApplyAction(() => (pendingAction = undefined)));
 		const state = subscription.value;
 		if (state && !(state instanceof Error)) {
 			this._acceptState(state, undefined);
@@ -89,7 +99,7 @@ export class AgentHostOutputChannel extends Disposable implements IChatTerminalO
 			default:
 				// An action this client doesn't know, such as one from a newer host, can leave the content as it was
 				if (state.content !== this._content) {
-					this._replace(state.content.map(part => part.type === 'command' ? part.output : part.value).join(''));
+					this._replace(state.content.map(part => (part.type === 'command' ? part.output : part.value)).join(''));
 				}
 		}
 		this._content = state.content;
@@ -104,9 +114,7 @@ export class AgentHostOutputChannel extends Disposable implements IChatTerminalO
 			return;
 		}
 		// A CRLF split across two chunks must not gain a second carriage return.
-		const normalized = this._endsWithCarriageReturn && data.startsWith('\n')
-			? '\n' + normalizeLineEndings(data.slice(1))
-			: normalizeLineEndings(data);
+		const normalized = this._endsWithCarriageReturn && data.startsWith('\n') ? '\n' + normalizeLineEndings(data.slice(1)) : normalizeLineEndings(data);
 		this._endsWithCarriageReturn = data.endsWith('\r');
 		this._setOutput(this._rawOutput + data, this._output + normalized, this._outputPosition.generation, this._outputPosition.start);
 	}

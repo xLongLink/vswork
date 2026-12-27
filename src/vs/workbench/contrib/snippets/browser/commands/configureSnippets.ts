@@ -35,8 +35,13 @@ interface ISnippetPick extends IQuickPickItem {
 	hint?: true;
 }
 
-async function computePicks(snippetService: ISnippetsService, userDataProfileService: IUserDataProfileService, languageService: ILanguageService, labelService: ILabelService, activeLanguageId: string | undefined) {
-
+async function computePicks(
+	snippetService: ISnippetsService,
+	userDataProfileService: IUserDataProfileService,
+	languageService: ILanguageService,
+	labelService: ILabelService,
+	activeLanguageId: string | undefined
+) {
 	const existing: ISnippetPick[] = [];
 	const future: ISnippetPick[] = [];
 
@@ -44,14 +49,12 @@ async function computePicks(snippetService: ISnippetsService, userDataProfileSer
 	const added = new Map<string, { snippet: ISnippetPick; detail: string }>();
 
 	for (const file of await snippetService.getSnippetFiles()) {
-
 		if (file.source === SnippetSource.Extension) {
 			// skip extension snippets
 			continue;
 		}
 
 		if (file.isGlobalSnippets) {
-
 			await file.load();
 
 			// list scopes for global snippets
@@ -79,9 +82,7 @@ async function computePicks(snippetService: ISnippetsService, userDataProfileSer
 			const snippet: ISnippetPick = {
 				label: basename(file.location),
 				filepath: file.location,
-				description: names.size === 0
-					? nls.localize('global.scope', "(global)")
-					: nls.localize('global.1', "({0})", [...names].join(', '))
+				description: names.size === 0 ? nls.localize('global.scope', '(global)') : nls.localize('global.1', '({0})', [...names].join(', '))
 			};
 			existing.push(snippet);
 
@@ -89,14 +90,13 @@ async function computePicks(snippetService: ISnippetsService, userDataProfileSer
 				continue;
 			}
 
-			const detail = nls.localize('detail.label', "({0}) {1}", source, labelService.getUriLabel(file.location, { relative: true }));
+			const detail = nls.localize('detail.label', '({0}) {1}', source, labelService.getUriLabel(file.location, { relative: true }));
 			const lastItem = added.get(basename(file.location));
 			if (lastItem) {
 				snippet.detail = detail;
 				lastItem.snippet.detail = lastItem.detail;
 			}
 			added.set(basename(file.location), { snippet, detail });
-
 		} else {
 			// language snippet
 			const mode = basename(file.location).replace(/\.json$/, '');
@@ -149,9 +149,17 @@ export function promoteActiveLanguage(existing: ISnippetPick[], future: ISnippet
 	if (!activeLanguageId) {
 		return;
 	}
-	const detectedHint = nls.localize('detected', "This file type was detected from the current file.");
-	promote(existing, existing.findIndex(pick => basename(pick.filepath) === `${activeLanguageId}.json`), detectedHint);
-	promote(future, future.findIndex(pick => pick.label === activeLanguageId), detectedHint);
+	const detectedHint = nls.localize('detected', 'This file type was detected from the current file.');
+	promote(
+		existing,
+		existing.findIndex(pick => basename(pick.filepath) === `${activeLanguageId}.json`),
+		detectedHint
+	);
+	promote(
+		future,
+		future.findIndex(pick => pick.label === activeLanguageId),
+		detectedHint
+	);
 }
 
 function promote(picks: ISnippetPick[], index: number, hint: string): void {
@@ -166,22 +174,26 @@ function promote(picks: ISnippetPick[], index: number, hint: string): void {
 	}
 }
 
-async function createSnippetFile(scope: string, defaultPath: URI, quickInputService: IQuickInputService, fileService: IFileService, textFileService: ITextFileService, opener: IOpenerService) {
-
+async function createSnippetFile(
+	scope: string,
+	defaultPath: URI,
+	quickInputService: IQuickInputService,
+	fileService: IFileService,
+	textFileService: ITextFileService,
+	opener: IOpenerService
+) {
 	function createSnippetUri(input: string) {
-		const filename = extname(input) !== '.code-snippets'
-			? `${input}.code-snippets`
-			: input;
+		const filename = extname(input) !== '.code-snippets' ? `${input}.code-snippets` : input;
 		return joinPath(defaultPath, filename);
 	}
 
 	await fileService.createFolder(defaultPath);
 
 	const input = await quickInputService.input({
-		placeHolder: nls.localize('name', "Type snippet file name"),
+		placeHolder: nls.localize('name', 'Type snippet file name'),
 		async validateInput(input) {
 			if (!input) {
-				return nls.localize('bad_name1', "Invalid file name");
+				return nls.localize('bad_name1', 'Invalid file name');
 			}
 			if (!isValidBasename(input)) {
 				return nls.localize('bad_name2', "'{0}' is not a valid file name", input);
@@ -199,36 +211,39 @@ async function createSnippetFile(scope: string, defaultPath: URI, quickInputServ
 
 	const resource = createSnippetUri(input);
 
-	await textFileService.write(resource, [
-		'{',
-		'\t// Place your ' + scope + ' snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and ',
-		'\t// description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope ',
-		'\t// is left empty or omitted, the snippet gets applied to all languages. The prefix is what is ',
-		'\t// used to trigger the snippet and the body will be expanded and inserted. Possible variables are: ',
-		'\t// $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders. ',
-		'\t// Placeholders with the same ids are connected.',
-		'\t// Example:',
-		'\t// "Print to console": {',
-		'\t// \t"scope": "javascript,typescript",',
-		'\t// \t"prefix": "log",',
-		'\t// \t"body": [',
-		'\t// \t\t"console.log(\'$1\');",',
-		'\t// \t\t"$2"',
-		'\t// \t],',
-		'\t// \t"description": "Log output to console"',
-		'\t// }',
-		'\t//',
-		'\t// You can also restrict snippets to specific files using include/exclude patterns:',
-		'\t// "Test snippet": {',
-		'\t// \t"scope": "javascript,typescript",',
-		'\t// \t"prefix": "test",',
-		'\t// \t"body": "test(\'$1\', () => {\\n\\t$0\\n});",',
-		'\t// \t"include": ["**/*.test.ts", "*.spec.ts"],',
-		'\t// \t"exclude": ["**/temp/*.ts"],',
-		'\t// \t"description": "Insert test block"',
-		'\t// }',
-		'}'
-	].join('\n'));
+	await textFileService.write(
+		resource,
+		[
+			'{',
+			'\t// Place your ' + scope + ' snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and ',
+			'\t// description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope ',
+			'\t// is left empty or omitted, the snippet gets applied to all languages. The prefix is what is ',
+			'\t// used to trigger the snippet and the body will be expanded and inserted. Possible variables are: ',
+			'\t// $1, $2 for tab stops, $0 for the final cursor position, and ${1:label}, ${2:another} for placeholders. ',
+			'\t// Placeholders with the same ids are connected.',
+			'\t// Example:',
+			'\t// "Print to console": {',
+			'\t// \t"scope": "javascript,typescript",',
+			'\t// \t"prefix": "log",',
+			'\t// \t"body": [',
+			'\t// \t\t"console.log(\'$1\');",',
+			'\t// \t\t"$2"',
+			'\t// \t],',
+			'\t// \t"description": "Log output to console"',
+			'\t// }',
+			'\t//',
+			'\t// You can also restrict snippets to specific files using include/exclude patterns:',
+			'\t// "Test snippet": {',
+			'\t// \t"scope": "javascript,typescript",',
+			'\t// \t"prefix": "test",',
+			'\t// \t"body": "test(\'$1\', () => {\\n\\t$0\\n});",',
+			'\t// \t"include": ["**/*.test.ts", "*.spec.ts"],',
+			'\t// \t"exclude": ["**/temp/*.ts"],',
+			'\t// \t"description": "Insert test block"',
+			'\t// }',
+			'}'
+		].join('\n')
+	);
 
 	await opener.open(resource);
 	return undefined;
@@ -271,21 +286,20 @@ export class ConfigureSnippetsAction extends SnippetsAction {
 	constructor() {
 		super({
 			id: 'workbench.action.openSnippets',
-			title: nls.localize2('openSnippet.label', "Configure Snippets"),
+			title: nls.localize2('openSnippet.label', 'Configure Snippets'),
 			shortTitle: {
-				...nls.localize2('userSnippets', "Snippets"),
-				mnemonicTitle: nls.localize({ key: 'miOpenSnippets', comment: ['&& denotes a mnemonic'] }, "&&Snippets"),
+				...nls.localize2('userSnippets', 'Snippets'),
+				mnemonicTitle: nls.localize({ key: 'miOpenSnippets', comment: ['&& denotes a mnemonic'] }, '&&Snippets')
 			},
 			f1: true,
 			menu: [
 				{ id: MenuId.MenubarPreferencesMenu, group: '2_configuration', order: 5 },
-				{ id: MenuId.GlobalActivity, group: '2_configuration', order: 5 },
+				{ id: MenuId.GlobalActivity, group: '2_configuration', order: 5 }
 			]
 		});
 	}
 
 	async run(accessor: ServicesAccessor): Promise<any> {
-
 		const snippetService = accessor.get(ISnippetsService);
 		const quickInputService = accessor.get(IQuickInputService);
 		const opener = accessor.get(IOpenerService);
@@ -301,30 +315,32 @@ export class ConfigureSnippetsAction extends SnippetsAction {
 		const existing: QuickPickInput[] = picks.existing;
 
 		type SnippetPick = IQuickPickItem & { uri: URI } & { scope: string };
-		const globalSnippetPicks: SnippetPick[] = [{
-			scope: nls.localize('new.global_scope', 'global'),
-			label: nls.localize('new.global', "New Global Snippets file..."),
-			uri: userDataProfileService.currentProfile.snippetsHome
-		}];
+		const globalSnippetPicks: SnippetPick[] = [
+			{
+				scope: nls.localize('new.global_scope', 'global'),
+				label: nls.localize('new.global', 'New Global Snippets file...'),
+				uri: userDataProfileService.currentProfile.snippetsHome
+			}
+		];
 
 		const workspaceSnippetPicks: SnippetPick[] = [];
 		for (const folder of workspaceService.getWorkspace().folders) {
 			workspaceSnippetPicks.push({
-				scope: nls.localize('new.workspace_scope', "{0} workspace", folder.name),
+				scope: nls.localize('new.workspace_scope', '{0} workspace', folder.name),
 				label: nls.localize('new.folder', "New Snippets file for '{0}'...", folder.name),
 				uri: folder.toResource('.vscode')
 			});
 		}
 
 		if (existing.length > 0) {
-			existing.unshift({ type: 'separator', label: nls.localize('group.global', "Existing Snippets") });
-			existing.push({ type: 'separator', label: nls.localize('new.global.sep', "New Snippets") });
+			existing.unshift({ type: 'separator', label: nls.localize('group.global', 'Existing Snippets') });
+			existing.push({ type: 'separator', label: nls.localize('new.global.sep', 'New Snippets') });
 		} else {
-			existing.push({ type: 'separator', label: nls.localize('new.global.sep', "New Snippets") });
+			existing.push({ type: 'separator', label: nls.localize('new.global.sep', 'New Snippets') });
 		}
 
 		const pick = await quickInputService.pick(([] as QuickPickInput[]).concat(existing, globalSnippetPicks, workspaceSnippetPicks, picks.future), {
-			placeHolder: nls.localize('openSnippet.pickLanguage', "Select Snippets File or Create Snippets"),
+			placeHolder: nls.localize('openSnippet.pickLanguage', 'Select Snippets File or Create Snippets'),
 			matchOnDescription: true
 		});
 
@@ -338,6 +354,5 @@ export class ConfigureSnippetsAction extends SnippetsAction {
 			}
 			return opener.open(pick.filepath);
 		}
-
 	}
 }

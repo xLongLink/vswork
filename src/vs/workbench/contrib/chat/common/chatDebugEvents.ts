@@ -15,23 +15,27 @@ export function debugEventMatchesText(event: IChatDebugEvent, term: string): boo
 	}
 	switch (event.kind) {
 		case 'toolCall':
-			return event.toolName.toLowerCase().includes(term)
-				|| (event.input?.toLowerCase().includes(term) ?? false)
-				|| (event.output?.toLowerCase().includes(term) ?? false);
+			return (
+				event.toolName.toLowerCase().includes(term) ||
+				(event.input?.toLowerCase().includes(term) ?? false) ||
+				(event.output?.toLowerCase().includes(term) ?? false)
+			);
 		case 'modelTurn':
-			return (event.model?.toLowerCase().includes(term) ?? false)
-				|| (event.requestName?.toLowerCase().includes(term) ?? false);
+			return (event.model?.toLowerCase().includes(term) ?? false) || (event.requestName?.toLowerCase().includes(term) ?? false);
 		case 'generic':
-			return event.name.toLowerCase().includes(term)
-				|| (event.details?.toLowerCase().includes(term) ?? false)
-				|| (event.category?.toLowerCase().includes(term) ?? false);
+			return (
+				event.name.toLowerCase().includes(term) ||
+				(event.details?.toLowerCase().includes(term) ?? false) ||
+				(event.category?.toLowerCase().includes(term) ?? false)
+			);
 		case 'subagentInvocation':
-			return event.agentName.toLowerCase().includes(term)
-				|| (event.description?.toLowerCase().includes(term) ?? false);
+			return event.agentName.toLowerCase().includes(term) || (event.description?.toLowerCase().includes(term) ?? false);
 		case 'userMessage':
 		case 'agentResponse':
-			return event.message.toLowerCase().includes(term)
-				|| event.sections.some(s => s.name.toLowerCase().includes(term) || s.content.toLowerCase().includes(term));
+			return (
+				event.message.toLowerCase().includes(term) ||
+				event.sections.some(s => s.name.toLowerCase().includes(term) || s.content.toLowerCase().includes(term))
+			);
 	}
 }
 
@@ -77,15 +81,7 @@ export function parseTimeToken(text: string, prefix: string): number | undefined
 			return new Date(year, 11, 31, 23, 59, 59, 999).getTime();
 		}
 	} else {
-		return new Date(
-			year,
-			month ?? 0,
-			day ?? 1,
-			hour ?? 0,
-			minute ?? 0,
-			second ?? 0,
-			0,
-		).getTime();
+		return new Date(year, month ?? 0, day ?? 1, hour ?? 0, minute ?? 0, second ?? 0, 0).getTime();
 	}
 }
 

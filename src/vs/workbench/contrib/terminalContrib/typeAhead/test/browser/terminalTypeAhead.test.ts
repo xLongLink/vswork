@@ -26,7 +26,7 @@ const CSI = `\x1b[`;
 
 const enum CursorMoveDirection {
 	Back = 'D',
-	Forwards = 'C',
+	Forwards = 'C'
 }
 
 function colorMode(palette: boolean, rgb: boolean) {
@@ -96,19 +96,23 @@ suite('Workbench - Terminal Typeahead', () => {
 			succeed = ds.add(new Emitter<IPrediction>());
 			fail = ds.add(new Emitter<IPrediction>());
 
-			// eslint-disable-next-line local/code-no-any-casts
-			stats = ds.add(new PredictionStats({
-				onPredictionAdded: add.event,
-				onPredictionSucceeded: succeed.event,
-				onPredictionFailed: fail.event,
-			} as any));
+			stats = ds.add(
+				// eslint-disable-next-line local/code-no-any-casts
+				new PredictionStats({
+					onPredictionAdded: add.event,
+					onPredictionSucceeded: succeed.event,
+					onPredictionFailed: fail.event
+				} as any)
+			);
 		});
 
 		test('creates sane data', () => {
 			const stubs = createPredictionStubs(5);
 			const clock = useFakeTimers();
 			ds.add(toDisposable(() => clock.restore()));
-			for (const s of stubs) { add.fire(s); }
+			for (const s of stubs) {
+				add.fire(s);
+			}
 
 			for (let i = 0; i < stubs.length; i++) {
 				clock.tick(100);
@@ -129,7 +133,9 @@ suite('Workbench - Terminal Typeahead', () => {
 			const stubs = createPredictionStubs(3);
 			const clock = useFakeTimers();
 			ds.add(toDisposable(() => clock.restore()));
-			for (const s of stubs) { add.fire(s); }
+			for (const s of stubs) {
+				add.fire(s);
+			}
 
 			clock.tick(5);
 			succeed.fire(stubs[0]);
@@ -150,13 +156,22 @@ suite('Workbench - Terminal Typeahead', () => {
 			const bufferSize = 24;
 			const stubs = createPredictionStubs(bufferSize * 2);
 
-			for (const s of stubs.slice(0, bufferSize)) { add.fire(s); succeed.fire(s); }
+			for (const s of stubs.slice(0, bufferSize)) {
+				add.fire(s);
+				succeed.fire(s);
+			}
 			assert.strictEqual(stats.accuracy, 1);
 
-			for (const s of stubs.slice(bufferSize, bufferSize * 3 / 2)) { add.fire(s); fail.fire(s); }
+			for (const s of stubs.slice(bufferSize, (bufferSize * 3) / 2)) {
+				add.fire(s);
+				fail.fire(s);
+			}
 			assert.strictEqual(stats.accuracy, 0.5);
 
-			for (const s of stubs.slice(bufferSize * 3 / 2)) { add.fire(s); fail.fire(s); }
+			for (const s of stubs.slice((bufferSize * 3) / 2)) {
+				add.fire(s);
+				fail.fire(s);
+			}
 			assert.strictEqual(stats.accuracy, 0);
 		});
 	});
@@ -172,7 +187,7 @@ suite('Workbench - Terminal Typeahead', () => {
 			`${CSI}2;7H`, // move cursor
 			'o', // new character
 			`${CSI}2;8H`, // place cursor back at end of line
-			`${CSI}?25h`, // show cursor
+			`${CSI}?25h` // show cursor
 		].join('');
 
 		const expectProcessed = (input: string, output: string) => {
@@ -186,7 +201,7 @@ suite('Workbench - Terminal Typeahead', () => {
 			config = upcastPartial<ITerminalTypeAheadConfiguration>({
 				localEchoStyle: 'italic',
 				localEchoLatencyThreshold: 0,
-				localEchoExcludePrograms: DEFAULT_LOCAL_ECHO_EXCLUDE,
+				localEchoExcludePrograms: DEFAULT_LOCAL_ECHO_EXCLUDE
 			});
 			publicLog = stub();
 			addon = new TestTypeAheadAddon(
@@ -280,13 +295,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			expectProcessed('o', predictedHelloo);
 
 			t.onData('x');
-			expectProcessed('\box', [
-				`${CSI}?25l`, // hide cursor
-				`${CSI}2;8H`, // move cursor
-				'\box', // new data
-				`${CSI}2;9H`, // place cursor back at end of line
-				`${CSI}?25h`, // show cursor
-			].join(''));
+			expectProcessed(
+				'\box',
+				[
+					`${CSI}?25l`, // hide cursor
+					`${CSI}2;8H`, // move cursor
+					'\box', // new data
+					`${CSI}2;9H`, // place cursor back at end of line
+					`${CSI}?25h` // show cursor
+				].join('')
+			);
 			assert.strictEqual(addon.stats?.accuracy, 1);
 		});
 
@@ -297,15 +315,18 @@ suite('Workbench - Terminal Typeahead', () => {
 			expectProcessed('o', predictedHelloo);
 
 			t.onData('x');
-			expectProcessed('\bqx', [
-				`${CSI}?25l`, // hide cursor
-				`${CSI}2;8H`, // move cursor cursor
-				`${CSI}0m`, // restore the empty cell's attributes
-				`${CSI}X`, // delete character
-				`${CSI}0m`, // reset style
-				'\bqx', // new data
-				`${CSI}?25h`, // show cursor
-			].join(''));
+			expectProcessed(
+				'\bqx',
+				[
+					`${CSI}?25l`, // hide cursor
+					`${CSI}2;8H`, // move cursor cursor
+					`${CSI}0m`, // restore the empty cell's attributes
+					`${CSI}X`, // delete character
+					`${CSI}0m`, // reset style
+					'\bqx', // new data
+					`${CSI}?25h` // show cursor
+				].join('')
+			);
 			assert.strictEqual(addon.stats?.accuracy, 0.5);
 		});
 
@@ -314,15 +335,18 @@ suite('Workbench - Terminal Typeahead', () => {
 			addon.activate(t.terminal);
 			t.onData('o');
 
-			expectProcessed('q', [
-				`${CSI}?25l`, // hide cursor
-				`${CSI}2;7H`, // move cursor cursor
-				`${CSI}0m`, // restore the empty cell's attributes
-				`${CSI}X`, // delete character
-				`${CSI}0m`, // reset style
-				'q', // new character
-				`${CSI}?25h`, // show cursor
-			].join(''));
+			expectProcessed(
+				'q',
+				[
+					`${CSI}?25l`, // hide cursor
+					`${CSI}2;7H`, // move cursor cursor
+					`${CSI}0m`, // restore the empty cell's attributes
+					`${CSI}X`, // delete character
+					`${CSI}0m`, // reset style
+					'q', // new character
+					`${CSI}?25h` // show cursor
+				].join('')
+			);
 			assert.strictEqual(addon.stats?.accuracy, 0);
 		});
 
@@ -342,7 +366,8 @@ suite('Workbench - Terminal Typeahead', () => {
 				addon.physicalCursor(t.terminal.buffer.active)?.x,
 				// The cursor should not have changed because we've hit the
 				// boundary (start of prompt)
-				cursorXBefore);
+				cursorXBefore
+			);
 		});
 
 		test('handles right arrow when we hit the boundary', () => {
@@ -361,7 +386,8 @@ suite('Workbench - Terminal Typeahead', () => {
 				addon.physicalCursor(t.terminal.buffer.active)?.x,
 				// The cursor should not have changed because we've hit the
 				// boundary (end of prompt)
-				cursorXBefore);
+				cursorXBefore
+			);
 		});
 
 		test('internal cursor state is reset when all predictions are undone', () => {
@@ -378,26 +404,32 @@ suite('Workbench - Terminal Typeahead', () => {
 				addon.physicalCursor(t.terminal.buffer.active)?.x,
 				// The cursor should not have changed because we've hit the
 				// boundary (start of prompt)
-				cursorXBefore);
+				cursorXBefore
+			);
 		});
 
 		test('restores cursor graphics mode', () => {
-			const t = ds.add(createMockTerminal({
-				lines: ['hello|'],
-				cursorAttrs: { isAttributeDefault: false, isBold: true, isFgPalette: true, getFgColor: 1 },
-			}));
+			const t = ds.add(
+				createMockTerminal({
+					lines: ['hello|'],
+					cursorAttrs: { isAttributeDefault: false, isBold: true, isFgPalette: true, getFgColor: 1 }
+				})
+			);
 			addon.activate(t.terminal);
 			t.onData('o');
 
-			expectProcessed('q', [
-				`${CSI}?25l`, // hide cursor
-				`${CSI}2;7H`, // move cursor cursor
-				`${CSI}0m`, // restore the empty cell's attributes
-				`${CSI}X`, // delete character
-				`${CSI}0;1;38;5;1m`, // reset style
-				'q', // new character
-				`${CSI}?25h`, // show cursor
-			].join(''));
+			expectProcessed(
+				'q',
+				[
+					`${CSI}?25l`, // hide cursor
+					`${CSI}2;7H`, // move cursor cursor
+					`${CSI}0m`, // restore the empty cell's attributes
+					`${CSI}X`, // delete character
+					`${CSI}0;1;38;5;1m`, // reset style
+					'q', // new character
+					`${CSI}?25h` // show cursor
+				].join('')
+			);
 			assert.strictEqual(addon.stats?.accuracy, 0);
 		});
 
@@ -405,14 +437,17 @@ suite('Workbench - Terminal Typeahead', () => {
 			const t = ds.add(createMockTerminal({ lines: ['hello|'] }));
 			addon.activate(t.terminal);
 			t.onData('o');
-			expectProcessed(`${CSI}4mo`, [
-				`${CSI}?25l`, // hide cursor
-				`${CSI}2;7H`, // move cursor
-				`${CSI}4m`, // new PTY's style
-				'o', // new character
-				`${CSI}2;8H`, // place cursor back at end of line
-				`${CSI}?25h`, // show cursor
-			].join(''));
+			expectProcessed(
+				`${CSI}4mo`,
+				[
+					`${CSI}?25l`, // hide cursor
+					`${CSI}2;7H`, // move cursor
+					`${CSI}4m`, // new PTY's style
+					'o', // new character
+					`${CSI}2;8H`, // place cursor back at end of line
+					`${CSI}?25h` // show cursor
+				].join('')
+			);
 			assert.strictEqual(addon.stats?.accuracy, 1);
 		});
 
@@ -420,15 +455,18 @@ suite('Workbench - Terminal Typeahead', () => {
 			const t = ds.add(createMockTerminal({ lines: ['hello|'] }));
 			addon.activate(t.terminal);
 			t.onData('o');
-			expectProcessed(`${CSI}?25lo${CSI}?25h`, [
-				`${CSI}?25l`, // hide cursor from PTY
-				`${CSI}?25l`, // hide cursor
-				`${CSI}2;7H`, // move cursor
-				'o', // new character
-				`${CSI}?25h`, // show cursor from PTY
-				`${CSI}2;8H`, // place cursor back at end of line
-				`${CSI}?25h`, // show cursor
-			].join(''));
+			expectProcessed(
+				`${CSI}?25lo${CSI}?25h`,
+				[
+					`${CSI}?25l`, // hide cursor from PTY
+					`${CSI}?25l`, // hide cursor
+					`${CSI}2;7H`, // move cursor
+					'o', // new character
+					`${CSI}?25h`, // show cursor from PTY
+					`${CSI}2;8H`, // place cursor back at end of line
+					`${CSI}?25h` // show cursor
+				].join('')
+			);
 			assert.strictEqual(addon.stats?.accuracy, 1);
 		});
 
@@ -524,13 +562,16 @@ suite('Workbench - Terminal Typeahead', () => {
 
 			t.onData('hi'.repeat(50));
 			t.expectWritten('');
-			expectProcessed('hi', [
-				`${CSI}?25l`, // hide cursor
-				'hi', // this greeting characters
-				...new Array(36).fill(`${CSI}3mh${CSI}23m${CSI}3mi${CSI}23m`), // rest of the greetings that fit on this line
-				`${CSI}0m`,
-				`${CSI}?25h`
-			].join(''));
+			expectProcessed(
+				'hi',
+				[
+					`${CSI}?25l`, // hide cursor
+					'hi', // this greeting characters
+					...new Array(36).fill(`${CSI}3mh${CSI}23m${CSI}3mi${CSI}23m`), // rest of the greetings that fit on this line
+					`${CSI}0m`,
+					`${CSI}?25h`
+				].join('')
+			);
 		});
 	});
 
@@ -577,11 +618,13 @@ suite('Workbench - Terminal Typeahead', () => {
 				localEchoExcludePrograms: DEFAULT_LOCAL_ECHO_EXCLUDE
 			});
 			configurationService = new TestConfigurationService({ terminal: { integrated: config } });
-			addon = ds.add(new TestTypeAheadAddon(
-				upcastPartial<ITerminalProcessManager>({ onBeforeProcessData: onBeforeProcessData.event }),
-				configurationService,
-				upcastPartial<ITelemetryService>({ publicLog: () => { } })
-			));
+			addon = ds.add(
+				new TestTypeAheadAddon(
+					upcastPartial<ITerminalProcessManager>({ onBeforeProcessData: onBeforeProcessData.event }),
+					configurationService,
+					upcastPartial<ITelemetryService>({ publicLog: () => {} })
+				)
+			);
 			await writeP(terminal, '$ ');
 			addon.activate(terminal);
 			await input('a');
@@ -591,16 +634,26 @@ suite('Workbench - Terminal Typeahead', () => {
 		test('matches cursor movement after characters in a single echo', async () => {
 			await input(`bc${CSI}D`);
 			await server(`bc${CSI}D`);
-			assert.deepStrictEqual({ ...state(), accuracy: addon.stats?.accuracy }, {
-				lines: ['$ abc', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1
-			});
+			assert.deepStrictEqual(
+				{ ...state(), accuracy: addon.stats?.accuracy },
+				{
+					lines: ['$ abc', '', ''],
+					cursorX: 4,
+					cursorY: 0,
+					baseY: 0,
+					accuracy: 1
+				}
+			);
 		});
 
 		test('positions output after a coalesced character and newline echo', async () => {
 			await input('b\r');
 			await server('b\r\nout\r\n$ ');
 			assert.deepStrictEqual(state(), {
-				lines: ['$ ab', 'out', '$ '], cursorX: 2, cursorY: 2, baseY: 0
+				lines: ['$ ab', 'out', '$ '],
+				cursorX: 2,
+				cursorY: 2,
+				baseY: 0
 			});
 		});
 
@@ -608,7 +661,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input(`b${CSI}D`);
 			await server(`b${CSI}DX`);
 			assert.deepStrictEqual(state(), {
-				lines: ['$ aX', '', ''], cursorX: 4, cursorY: 0, baseY: 0
+				lines: ['$ aX', '', ''],
+				cursorX: 4,
+				cursorY: 0,
+				baseY: 0
 			});
 		});
 
@@ -620,7 +676,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input(`x${CSI}C`);
 			await server(`x${CSI}CY`);
 			assert.deepStrictEqual(state(), {
-				lines: ['$ axcY', '', ''], cursorX: 6, cursorY: 0, baseY: 0
+				lines: ['$ axcY', '', ''],
+				cursorX: 6,
+				cursorY: 0,
+				baseY: 0
 			});
 		});
 
@@ -632,7 +691,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input(`${CSI}C\x7f`);
 			await server(`${CSI}C\b \bx`);
 			assert.deepStrictEqual(state(), {
-				lines: ['$ abx', '', ''], cursorX: 5, cursorY: 0, baseY: 0
+				lines: ['$ abx', '', ''],
+				cursorX: 5,
+				cursorY: 0,
+				baseY: 0
 			});
 		});
 
@@ -662,11 +724,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				const pending = state();
 				await server('\x07');
 				const cell = terminal.buffer.active.getLine(0)!.getCell(3)!;
-				assert.deepStrictEqual([pending, state(), [cell.getFgColor(), !!cell.isUnderline(), !!cell.isBold()]], [
-					{ lines: ['$ a c', '', ''], cursorX: 3, cursorY: 0, baseY: 0 },
-					{ lines: ['$ abc', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
-					attributes
-				]);
+				assert.deepStrictEqual(
+					[pending, state(), [cell.getFgColor(), !!cell.isUnderline(), !!cell.isBold()]],
+					[{ lines: ['$ a c', '', ''], cursorX: 3, cursorY: 0, baseY: 0 }, { lines: ['$ abc', '', ''], cursorX: 4, cursorY: 0, baseY: 0 }, attributes]
+				);
 			});
 		}
 
@@ -689,7 +750,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input(`c${CSI}D\x7f`);
 			await server(`c${CSI}D\bc \b\b`);
 			assert.deepStrictEqual(state(), {
-				lines: ['$ ac ', '', ''], cursorX: 3, cursorY: 0, baseY: 0
+				lines: ['$ ac ', '', ''],
+				cursorX: 3,
+				cursorY: 0,
+				baseY: 0
 			});
 		});
 
@@ -699,7 +763,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			addon.undoAllPredictions();
 			await writeP(terminal, '');
 			assert.deepStrictEqual(state(), {
-				lines: ['$ a Z', '', ''], cursorX: 4, cursorY: 0, baseY: 0
+				lines: ['$ a Z', '', ''],
+				cursorX: 4,
+				cursorY: 0,
+				baseY: 0
 			});
 		});
 
@@ -708,7 +775,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			assert.deepStrictEqual(state(), { lines: ['$ a', '', ''], cursorX: 3, cursorY: 0, baseY: 0 });
 		});
 
-		for (const [save, restore] of [['\x1b7', '\x1b8'], [`${CSI}?1049h`, `${CSI}?1049l`]]) {
+		for (const [save, restore] of [
+			['\x1b7', '\x1b8'],
+			[`${CSI}?1049h`, `${CSI}?1049l`]
+		]) {
 			test(`restores the authoritative pen after ${JSON.stringify(restore)}`, async () => {
 				await server(`${CSI}31m${save}${CSI}0m`);
 				await input('b');
@@ -721,7 +791,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			});
 		}
 
-		for (const { mode, position } of [{ mode: '4h', position: '' }, { mode: '?7l', position: `${CSI}20G` }]) {
+		for (const { mode, position } of [
+			{ mode: '4h', position: '' },
+			{ mode: '?7l', position: `${CSI}20G` }
+		]) {
 			test(`does not predict while mode ${mode} is active`, async () => {
 				await server(position + CSI + mode);
 				const before = state();
@@ -743,10 +816,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			const predicted = state();
 			addon.undoAllPredictions();
 			await writeP(terminal, '');
-			assert.deepStrictEqual([predicted, state()], [
-				{ lines: ['$ a', '', ''], cursorX: 0, cursorY: 2, baseY: 0 },
-				{ lines: ['$ a', '', ''], cursorX: 0, cursorY: 1, baseY: 0 }
-			]);
+			assert.deepStrictEqual(
+				[predicted, state()],
+				[
+					{ lines: ['$ a', '', ''], cursorX: 0, cursorY: 2, baseY: 0 },
+					{ lines: ['$ a', '', ''], cursorX: 0, cursorY: 1, baseY: 0 }
+				]
+			);
 		});
 
 		test('restores truecolor foreground and background on rollback', async () => {
@@ -769,7 +845,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				const expected = nextInput ? 'bcd' : 'bx';
 				const cells = Array.from(expected, (_, x) => terminal.buffer.active.getLine(0)!.getCell(x + 3)!);
 				const pen = (terminal as Terminal & { _core: IXtermCore })._core._inputHandler._curAttrData;
-				assert.deepStrictEqual([cells.map(cell => [cell.getChars(), cell.getFgColor()]), pen.getFgColor()], [Array.from(expected, char => [char, 1]), 1]);
+				assert.deepStrictEqual(
+					[cells.map(cell => [cell.getChars(), cell.getFgColor()]), pen.getFgColor()],
+					[Array.from(expected, char => [char, 1]), 1]
+				);
 			});
 		}
 
@@ -791,10 +870,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			const beforeEcho = state();
 			await server('c');
 			await server('d');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abcd', '', ''], cursorX: 6, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abcd', '', ''], cursorX: 6, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('resynchronizes after multiple keys are typed while output is unparsed', async () => {
@@ -814,12 +896,15 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input('g');
 			const afterResynchronizing = state();
 			await server('g');
-			assert.deepStrictEqual([beforeRemainingEchoes, beforeResynchronizingEcho, afterResynchronizing, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abcde', '', ''], cursorX: 7, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abcdefg', '', ''], cursorX: 9, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abcdefg', '', ''], cursorX: 9, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeRemainingEchoes, beforeResynchronizingEcho, afterResynchronizing, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abcde', '', ''], cursorX: 7, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abcdefg', '', ''], cursorX: 9, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abcdefg', '', ''], cursorX: 9, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('waits for each echo of a repeated key typed while output is unparsed', async () => {
@@ -836,11 +921,14 @@ suite('Workbench - Terminal Typeahead', () => {
 			const beforeSecondL = state();
 			await server('l');
 			await server('x');
-			assert.deepStrictEqual([beforeFirstL, beforeSecondL, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ abu', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abul', '', ''], cursorX: 6, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abullx', '', ''], cursorX: 8, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeFirstL, beforeSecondL, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ abu', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abul', '', ''], cursorX: 6, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abullx', '', ''], cursorX: 8, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('waits for the echo of a key typed while a reconciled echo is unparsed', async () => {
@@ -853,10 +941,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			await server('c');
 			await server('d');
 			await server('e');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abcde', '', ''], cursorX: 7, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abcde', '', ''], cursorX: 7, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('waits for the echo of a key typed while a partial echo is buffered', async () => {
@@ -868,10 +959,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			const beforeEcho = state();
 			await server('x');
 			await server('y');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ ', '', ''], cursorX: 2, cursorY: 0, baseY: 0 },
-				{ lines: ['$ xy', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ ', '', ''], cursorX: 2, cursorY: 0, baseY: 0 },
+					{ lines: ['$ xy', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('waits for the echo of a key typed while an escape sequence is incomplete', async () => {
@@ -884,14 +978,20 @@ suite('Workbench - Terminal Typeahead', () => {
 			const beforeEcho = state();
 			await server('c');
 			await server('d');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abcd', '', ''], cursorX: 6, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abcd', '', ''], cursorX: 6, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		// Shift+F3 is encoded like a cursor position report; here the shell binds it to moving left.
-		for (const { name, key } of [{ name: 'a cursor key', key: `${CSI}D` }, { name: 'Shift+F3', key: `${CSI}1;2R` }]) {
+		for (const { name, key } of [
+			{ name: 'a cursor key', key: `${CSI}D` },
+			{ name: 'Shift+F3', key: `${CSI}1;2R` }
+		]) {
 			test(`waits for the echo of ${name} typed while output is unparsed`, async () => {
 				await input('b');
 				queueServer('b');
@@ -901,10 +1001,13 @@ suite('Workbench - Terminal Typeahead', () => {
 				const beforeEcho = state();
 				await server('\b');
 				await server('Xb\b');
-				assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-					{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
-					{ lines: ['$ aXb', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1 }
-				]);
+				assert.deepStrictEqual(
+					[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+					[
+						{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
+						{ lines: ['$ aXb', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1 }
+					]
+				);
 			});
 		}
 
@@ -917,10 +1020,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			const beforeEcho = state();
 			await server('xyz');
 			await server('W');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abxyzW', '', ''], cursorX: 8, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abxyzW', '', ''], cursorX: 8, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('does not wait for a terminal reply sent while output is unparsed', async () => {
@@ -928,10 +1034,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input('b');
 			const beforeEcho = state();
 			await server('b');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
-				{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0 },
+					{ lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('does not wait for a clipboard reply sent while output is unparsed', async () => {
@@ -943,10 +1052,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input('c');
 			const beforeEcho = state();
 			await server('c');
-			assert.deepStrictEqual([beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }], [
-				{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
-				{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0, accuracy: 1 }
-			]);
+			assert.deepStrictEqual(
+				[beforeEcho, { ...state(), accuracy: addon.stats?.accuracy }],
+				[
+					{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
+					{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0, accuracy: 1 }
+				]
+			);
 		});
 
 		test('does not navigate on the previous row after a queued prompt', async () => {
@@ -1065,9 +1177,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				await server(`${CSI}${sequence}mb`);
 				await server('c');
 				const cells = [3, 4].map(x => terminal.buffer.active.getLine(0)!.getCell(x)!);
-				assert.deepStrictEqual(cells.map(cell => [
-					cell.isFgDefault(), cell.isFgPalette() ? cell.getFgColor() : undefined, !!cell.isBold(), cell.getUnderlineStyle()
-				]), [attributes, attributes]);
+				assert.deepStrictEqual(
+					cells.map(cell => [cell.isFgDefault(), cell.isFgPalette() ? cell.getFgColor() : undefined, !!cell.isBold(), cell.getUnderlineStyle()]),
+					[attributes, attributes]
+				);
 			});
 		}
 
@@ -1097,9 +1210,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input('b');
 			await server('c');
 			const cell = terminal.buffer.active.getLine(0)!.getCell(3)!;
-			assert.deepStrictEqual([
-				cell.getChars(), !!cell.isStrikethrough(), !!cell.isOverline(), cell.getUnderlineStyle(), cell.getUnderlineColor()
-			], ['c', true, true, 3, 0x123456]);
+			assert.deepStrictEqual(
+				[cell.getChars(), !!cell.isStrikethrough(), !!cell.isOverline(), cell.getUnderlineStyle(), cell.getUnderlineColor()],
+				['c', true, true, 3, 0x123456]
+			);
 		});
 
 		for (const sequence of ['1', '31;1', '4:3;1']) {
@@ -1123,7 +1237,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				await server('\r\nPassword: ');
 				await input('s\x7f\x7f');
 				assert.deepStrictEqual(state(), {
-					lines: ['6', '$ x', 'Password: '], cursorX: 10, cursorY: 2, baseY: 3
+					lines: ['6', '$ x', 'Password: '],
+					cursorX: 10,
+					cursorY: 2,
+					baseY: 3
 				});
 			});
 		}
@@ -1135,9 +1252,16 @@ suite('Workbench - Terminal Typeahead', () => {
 				await input(move);
 				await input('d');
 				await server('d');
-				assert.deepStrictEqual({ ...state(), accuracy: addon.stats?.accuracy }, {
-					lines: ['$ abcd', '', ''], cursorX: 6, cursorY: 0, baseY: 0, accuracy: 1
-				});
+				assert.deepStrictEqual(
+					{ ...state(), accuracy: addon.stats?.accuracy },
+					{
+						lines: ['$ abcd', '', ''],
+						cursorX: 6,
+						cursorY: 0,
+						baseY: 0,
+						accuracy: 1
+					}
+				);
 			});
 		}
 
@@ -1149,10 +1273,17 @@ suite('Workbench - Terminal Typeahead', () => {
 			const middle = await server('t');
 			const end = await server('le\x07');
 			await server('b');
-			assert.deepStrictEqual({ ...state(), titles, chunks: [start, middle, end] }, {
-				lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0,
-				titles: ['title'], chunks: ['\x1b]0;ti', 't', 'le\x07']
-			});
+			assert.deepStrictEqual(
+				{ ...state(), titles, chunks: [start, middle, end] },
+				{
+					lines: ['$ ab', '', ''],
+					cursorX: 4,
+					cursorY: 0,
+					baseY: 0,
+					titles: ['title'],
+					chunks: ['\x1b]0;ti', 't', 'le\x07']
+				}
+			);
 		});
 
 		test('releases buffered echoes when predictions are undone', async () => {
@@ -1187,9 +1318,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			addon.showPredictions(true);
 			await server('31mb');
 			addon.showPredictions(true);
-			assert.deepStrictEqual({ ...state(), showing: addon.isShowing }, {
-				lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, showing: true
-			});
+			assert.deepStrictEqual(
+				{ ...state(), showing: addon.isShowing },
+				{
+					lines: ['$ ab', '', ''],
+					cursorX: 4,
+					cursorY: 0,
+					baseY: 0,
+					showing: true
+				}
+			);
 		});
 
 		test('does not duplicate hidden input after the final prediction matches', async () => {
@@ -1206,9 +1344,16 @@ suite('Workbench - Terminal Typeahead', () => {
 				await input('\x7f');
 				await server(omit);
 				await server('\b \b');
-				assert.deepStrictEqual({ ...state(), accuracy: addon.stats?.accuracy }, {
-					lines: ['$  ', '', ''], cursorX: 2, cursorY: 0, baseY: 0, accuracy: 1
-				});
+				assert.deepStrictEqual(
+					{ ...state(), accuracy: addon.stats?.accuracy },
+					{
+						lines: ['$  ', '', ''],
+						cursorX: 2,
+						cursorY: 0,
+						baseY: 0,
+						accuracy: 1
+					}
+				);
 			});
 		}
 
@@ -1229,10 +1374,16 @@ suite('Workbench - Terminal Typeahead', () => {
 				await input('b');
 				await server('b' + start);
 				await server(end);
-				assert.deepStrictEqual({ ...state(), titles }, {
-					lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0,
-					titles: start.startsWith('\x1b]') ? ['title'] : []
-				});
+				assert.deepStrictEqual(
+					{ ...state(), titles },
+					{
+						lines: ['$ ab', '', ''],
+						cursorX: 4,
+						cursorY: 0,
+						baseY: 0,
+						titles: start.startsWith('\x1b]') ? ['title'] : []
+					}
+				);
 			});
 		}
 
@@ -1244,9 +1395,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			addon.undoAllPredictions();
 			await input('c');
 			await server('tle\x07c');
-			assert.deepStrictEqual({ ...state(), titles }, {
-				lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0, titles: ['title']
-			});
+			assert.deepStrictEqual(
+				{ ...state(), titles },
+				{
+					lines: ['$ abc', '', ''],
+					cursorX: 5,
+					cursorY: 0,
+					baseY: 0,
+					titles: ['title']
+				}
+			);
 		});
 
 		test('does not restore an erased cell after queued backspace and insertion', async () => {
@@ -1291,7 +1449,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input('ab');
 			await server('a \r');
 			assert.deepStrictEqual(state(), {
-				lines: ['1'.repeat(19) + 'a', 'b', ''], cursorX: 1, cursorY: 1, baseY: 0
+				lines: ['1'.repeat(19) + 'a', 'b', ''],
+				cursorX: 1,
+				cursorY: 1,
+				baseY: 0
 			});
 		});
 
@@ -1305,7 +1466,10 @@ suite('Workbench - Terminal Typeahead', () => {
 					`${CSI}31mh${CSI}90mo ${CSI}39m\r${CSI}5C`,
 					`${CSI}31mo${CSI}90m ${CSI}39m\r${CSI}6C${CSI}4D${CSI}32mecho${CSI}90m ${CSI}39m\r${CSI}6C`,
 					`${CSI}32m ${CSI}39m\r${CSI}7C\b \r${CSI}7C`,
-					`h\r${CSI}8C\bh\r${CSI}8C`, `i\r${CSI}9C`, `\b${CSI}K\r${CSI}8C`, `x\r${CSI}9C`
+					`h\r${CSI}8C\bh\r${CSI}8C`,
+					`i\r${CSI}9C`,
+					`\b${CSI}K\r${CSI}8C`,
+					`x\r${CSI}9C`
 				]
 			},
 			{
@@ -1319,8 +1483,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				initial: `${CSI}31mec${CSI}90mho ${CSI}39m\r${CSI}4C`,
 				keys: ['x', 'o', '\x7f', '\x7f', 'h', 'o'],
 				replies: [
-					`${CSI}31mx${CSI}39m${CSI}K\r${CSI}5C`, `${CSI}31mo${CSI}39m\r${CSI}6C`,
-					`\b${CSI}K\r${CSI}5C`, `\b${CSI}K\r${CSI}4C`,
+					`${CSI}31mx${CSI}39m${CSI}K\r${CSI}5C`,
+					`${CSI}31mo${CSI}39m\r${CSI}6C`,
+					`\b${CSI}K\r${CSI}5C`,
+					`\b${CSI}K\r${CSI}4C`,
 					`${CSI}31mh${CSI}39m\r${CSI}5C${CSI}90mo ${CSI}39m\r${CSI}5C`,
 					`${CSI}31mo${CSI}90m ${CSI}39m\r${CSI}6C${CSI}4D${CSI}32mecho${CSI}90m ${CSI}39m\r${CSI}6C`
 				]
@@ -1347,16 +1513,24 @@ suite('Workbench - Terminal Typeahead', () => {
 				for (const chunk of fragmented ? replies[0] : [replies[0]]) {
 					await server(chunk);
 				}
-				assert.deepStrictEqual({ ...addon.pendingPredictionState, cursorX: terminal.buffer.active.cursorX }, { count: 3, hasIncompleteInput: false, cursorX: 6 });
+				assert.deepStrictEqual(
+					{ ...addon.pendingPredictionState, cursorX: terminal.buffer.active.cursorX },
+					{ count: 3, hasIncompleteInput: false, cursorX: 6 }
+				);
 				for (const reply of replies.slice(1)) {
 					for (const chunk of fragmented ? reply : [reply]) {
 						await server(chunk);
 					}
 				}
 				await writeP(control, replies.join(''));
-				assert.deepStrictEqual({ terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy, pending: addon.pendingPredictionState }, {
-					terminal: snapshotTerminal(control), accuracy: 1, pending: { count: 0, hasIncompleteInput: false }
-				});
+				assert.deepStrictEqual(
+					{ terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy, pending: addon.pendingPredictionState },
+					{
+						terminal: snapshotTerminal(control),
+						accuracy: 1,
+						pending: { count: 0, hasIncompleteInput: false }
+					}
+				);
 			});
 		}
 
@@ -1389,13 +1563,25 @@ suite('Workbench - Terminal Typeahead', () => {
 			await server('bc');
 			await input(`${CSI}D${CSI}C`);
 			await server(`\r${CSI}4C\r${CSI}5C`);
-			assert.deepStrictEqual({ ...state(), accuracy: addon.stats?.accuracy, pending: addon.pendingPredictionState }, {
-				lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0, accuracy: 1, pending: { count: 0, hasIncompleteInput: false }
-			});
+			assert.deepStrictEqual(
+				{ ...state(), accuracy: addon.stats?.accuracy, pending: addon.pendingPredictionState },
+				{
+					lines: ['$ abc', '', ''],
+					cursorX: 5,
+					cursorY: 0,
+					baseY: 0,
+					accuracy: 1,
+					pending: { count: 0, hasIncompleteInput: false }
+				}
+			);
 		});
 
 		for (const { keys, replies, line } of [
-			{ keys: 'he', line: '$ git che', replies: [`${CSI}36;4mh${CSI}39;24m${CSI}K\r${CSI}8C${CSI}2D${CSI}36mch${CSI}39m\r${CSI}8C`, `${CSI}36me${CSI}39m\r${CSI}9C`] },
+			{
+				keys: 'he',
+				line: '$ git che',
+				replies: [`${CSI}36;4mh${CSI}39;24m${CSI}K\r${CSI}8C${CSI}2D${CSI}36mch${CSI}39m\r${CSI}8C`, `${CSI}36me${CSI}39m\r${CSI}9C`]
+			},
 			{ keys: 'he', line: '$ git che', replies: [`${CSI}36;4mhe${CSI}39;24m${CSI}K\r${CSI}9C${CSI}3D${CSI}36mche${CSI}39m\r${CSI}9C`] },
 			{ keys: '\x7fh', line: '$ git h', replies: [`\b${CSI}K\r${CSI}6C`, `h\r${CSI}7C\b${CSI}36mh${CSI}39m\r${CSI}7C`] }
 		]) {
@@ -1419,11 +1605,14 @@ suite('Workbench - Terminal Typeahead', () => {
 				for (const reply of replies.slice(1)) {
 					await both(reply);
 				}
-				assert.deepStrictEqual({ afterFirstReply, terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy }, {
-					afterFirstReply: { line, cursorX: line.length, pending: replies.length - 1 },
-					terminal: snapshotTerminal(control),
-					accuracy: 1
-				});
+				assert.deepStrictEqual(
+					{ afterFirstReply, terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy },
+					{
+						afterFirstReply: { line, cursorX: line.length, pending: replies.length - 1 },
+						terminal: snapshotTerminal(control),
+						accuracy: 1
+					}
+				);
 			});
 		}
 
@@ -1444,8 +1633,12 @@ suite('Workbench - Terminal Typeahead', () => {
 				await both(`${CSI}?1h\x1b=PS /private/tmp> `);
 				const keys = ['e', 'c', 'h', '\x7f', '\x1bOD', 'x'];
 				const replies = [
-					psReadLineRender('e', 19), psReadLineRender('ec', 20), psReadLineRender('ech', 21),
-					psReadLineRender('ec ', 20), `${CSI}6n${CSI}1;19H`, psReadLineRender('exc', 20)
+					psReadLineRender('e', 19),
+					psReadLineRender('ec', 20),
+					psReadLineRender('ech', 21),
+					psReadLineRender('ec ', 20),
+					`${CSI}6n${CSI}1;19H`,
+					psReadLineRender('exc', 20)
 				];
 				const pendingAfterFirstReply: number[] = [];
 				if (burst) {
@@ -1465,9 +1658,14 @@ suite('Workbench - Terminal Typeahead', () => {
 						assert.deepStrictEqual(snapshotTerminal(terminal), snapshotTerminal(control), `key ${i}`);
 					}
 				}
-				assert.deepStrictEqual({ terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy, pendingAfterFirstReply }, {
-					terminal: snapshotTerminal(control), accuracy: 1, pendingAfterFirstReply: burst ? [2, 1, 0] : []
-				});
+				assert.deepStrictEqual(
+					{ terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy, pendingAfterFirstReply },
+					{
+						terminal: snapshotTerminal(control),
+						accuracy: 1,
+						pendingAfterFirstReply: burst ? [2, 1, 0] : []
+					}
+				);
 			});
 		}
 
@@ -1497,11 +1695,14 @@ suite('Workbench - Terminal Typeahead', () => {
 			await both(ec[0]);
 			const afterEcho = { line: state().lines[0], cursorX: state().cursorX };
 			await both(ec[1]);
-			assert.deepStrictEqual({ afterEcho, terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy }, {
-				afterEcho: { line: 'PS /private/tmp> ec', cursorX: 19 },
-				terminal: snapshotTerminal(control),
-				accuracy: 1
-			});
+			assert.deepStrictEqual(
+				{ afterEcho, terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy },
+				{
+					afterEcho: { line: 'PS /private/tmp> ec', cursorX: 19 },
+					terminal: snapshotTerminal(control),
+					accuracy: 1
+				}
+			);
 		});
 
 		test('matches a fish mid-line backspace followed by its repaint', async () => {
@@ -1520,7 +1721,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await both(`\r${CSI}9C`);
 			await input('\x7f');
 			await both(`\b${CSI}36mc${CSI}39m${CSI}K\r${CSI}8C`);
-			assert.deepStrictEqual({ terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy }, { terminal: snapshotTerminal(control), accuracy: 1 });
+			assert.deepStrictEqual(
+				{ terminal: snapshotTerminal(terminal), accuracy: addon.stats?.accuracy },
+				{ terminal: snapshotTerminal(control), accuracy: 1 }
+			);
 		});
 
 		for (const repaint of ['\u754c', `${CSI}20Cz`, `${CSI}1K`]) {
@@ -1532,9 +1736,13 @@ suite('Workbench - Terminal Typeahead', () => {
 				const reply = `b\r${CSI}4C${repaint}\r${CSI}4C`;
 				await server(reply);
 				await writeP(control, reply);
-				assert.deepStrictEqual({ terminal: snapshotTerminal(terminal), pending: addon.pendingPredictionState }, {
-					terminal: snapshotTerminal(control), pending: { count: 0, hasIncompleteInput: false }
-				});
+				assert.deepStrictEqual(
+					{ terminal: snapshotTerminal(terminal), pending: addon.pendingPredictionState },
+					{
+						terminal: snapshotTerminal(control),
+						pending: { count: 0, hasIncompleteInput: false }
+					}
+				);
 			});
 		}
 
@@ -1610,7 +1818,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await server('b');
 			await server('c');
 			assert.deepStrictEqual(state(), {
-				lines: ['$ a' + '1'.repeat(16) + 'b', 'c', ''], cursorX: 1, cursorY: 1, baseY: 0
+				lines: ['$ a' + '1'.repeat(16) + 'b', 'c', ''],
+				cursorX: 1,
+				cursorY: 1,
+				baseY: 0
 			});
 		});
 
@@ -1629,11 +1840,22 @@ suite('Workbench - Terminal Typeahead', () => {
 				await server('e');
 				await input('d');
 				await server('x');
-				assert.deepStrictEqual(state(), row ? {
-					lines: ['', '$ abe', 'x'], cursorX: 1, cursorY: 2, baseY: 1
-				} : {
-					lines: ['$ abe', 'x', ''], cursorX: 1, cursorY: 1, baseY: 0
-				});
+				assert.deepStrictEqual(
+					state(),
+					row
+						? {
+								lines: ['', '$ abe', 'x'],
+								cursorX: 1,
+								cursorY: 2,
+								baseY: 1
+							}
+						: {
+								lines: ['$ abe', 'x', ''],
+								cursorX: 1,
+								cursorY: 1,
+								baseY: 0
+							}
+				);
 			});
 		}
 
@@ -1647,9 +1869,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			await server('y');
 			await input('k');
 			await server('k');
-			assert.deepStrictEqual({ ...state(), virtualX: addon.physicalCursor(terminal.buffer.active)?.x }, {
-				lines: ['yk', '', ''], cursorX: 2, cursorY: 0, baseY: 0, virtualX: 2
-			});
+			assert.deepStrictEqual(
+				{ ...state(), virtualX: addon.physicalCursor(terminal.buffer.active)?.x },
+				{
+					lines: ['yk', '', ''],
+					cursorX: 2,
+					cursorY: 0,
+					baseY: 0,
+					virtualX: 2
+				}
+			);
 		});
 
 		for (const { sequence, accuracy } of [
@@ -1678,9 +1907,16 @@ suite('Workbench - Terminal Typeahead', () => {
 				}
 				await writeP(terminal, '');
 				const xterm = terminal as Terminal & { _core: IXtermCore };
-				assert.deepStrictEqual({ ...state(), hidden: xterm._core.coreService.isCursorHidden }, {
-					lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, hidden: true
-				});
+				assert.deepStrictEqual(
+					{ ...state(), hidden: xterm._core.coreService.isCursorHidden },
+					{
+						lines: ['$ ab', '', ''],
+						cursorX: 4,
+						cursorY: 0,
+						baseY: 0,
+						hidden: true
+					}
+				);
 			});
 		}
 
@@ -1694,9 +1930,16 @@ suite('Workbench - Terminal Typeahead', () => {
 					await input('b');
 					await server(`${start}\x9b?25${hidden ? 'l' : 'h'}${end}b`);
 					const xterm = terminal as Terminal & { _core: IXtermCore };
-					assert.deepStrictEqual({ ...state(), hidden: xterm._core.coreService.isCursorHidden }, {
-						lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, hidden
-					});
+					assert.deepStrictEqual(
+						{ ...state(), hidden: xterm._core.coreService.isCursorHidden },
+						{
+							lines: ['$ ab', '', ''],
+							cursorX: 4,
+							cursorY: 0,
+							baseY: 0,
+							hidden
+						}
+					);
 				});
 			}
 		}
@@ -1706,7 +1949,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				await input('b');
 				await server(`${CSI}?${modes}hb`);
 				assert.deepStrictEqual(state(), {
-					lines: ['b a', '', ''], cursorX: 1, cursorY: 0, baseY: 0
+					lines: ['b a', '', ''],
+					cursorX: 1,
+					cursorY: 0,
+					baseY: 0
 				});
 			});
 		}
@@ -1719,11 +1965,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				const predicted = state();
 				await server('c');
 				const xterm = terminal as Terminal & { _core: IXtermCore };
-				assert.deepStrictEqual([predicted, state(), xterm._core.coreService.isCursorHidden], [
-					{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
-					{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 },
-					true
-				]);
+				assert.deepStrictEqual(
+					[predicted, state(), xterm._core.coreService.isCursorHidden],
+					[{ lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 }, { lines: ['$ abc', '', ''], cursorX: 5, cursorY: 0, baseY: 0 }, true]
+				);
 			});
 		}
 
@@ -1734,7 +1979,10 @@ suite('Workbench - Terminal Typeahead', () => {
 				addon.undoAllPredictions();
 				await writeP(terminal, '');
 				assert.deepStrictEqual(state(), {
-					lines: ['$ a\u754c', '', ''], cursorX: 5, cursorY: 0, baseY: 0
+					lines: ['$ a\u754c', '', ''],
+					cursorX: 5,
+					cursorY: 0,
+					baseY: 0
 				});
 			});
 		}
@@ -1744,7 +1992,10 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input(`${CSI}Dx`);
 			await server(`${CSI}2D`);
 			assert.deepStrictEqual(state(), {
-				lines: ['$ a\u754c', '', ''], cursorX: 3, cursorY: 0, baseY: 0
+				lines: ['$ a\u754c', '', ''],
+				cursorX: 3,
+				cursorY: 0,
+				baseY: 0
 			});
 		});
 
@@ -1763,9 +2014,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			await input('b');
 			await server('\x1b#cb');
 			const xterm = terminal as Terminal & { _core: IXtermCore };
-			assert.deepStrictEqual({ ...state(), hidden: xterm._core.coreService.isCursorHidden }, {
-				lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, hidden: true
-			});
+			assert.deepStrictEqual(
+				{ ...state(), hidden: xterm._core.coreService.isCursorHidden },
+				{
+					lines: ['$ ab', '', ''],
+					cursorX: 4,
+					cursorY: 0,
+					baseY: 0,
+					hidden: true
+				}
+			);
 		});
 
 		test('matches a wrapped line with fragmented zsh clearing', async () => {
@@ -1776,9 +2034,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			await server('a');
 			await server(' \r' + CSI);
 			await server('Kb');
-			assert.deepStrictEqual({ ...state(), accuracy: addon.stats?.accuracy }, {
-				lines: ['1'.repeat(19) + 'a', 'b', ''], cursorX: 1, cursorY: 1, baseY: 0, accuracy: 1
-			});
+			assert.deepStrictEqual(
+				{ ...state(), accuracy: addon.stats?.accuracy },
+				{
+					lines: ['1'.repeat(19) + 'a', 'b', ''],
+					cursorX: 1,
+					cursorY: 1,
+					baseY: 0,
+					accuracy: 1
+				}
+			);
 		});
 
 		for (const { style, sequence, flags } of [
@@ -1799,9 +2064,7 @@ suite('Workbench - Terminal Typeahead', () => {
 				await server('b');
 				await server('x');
 				const cell = terminal.buffer.active.getLine(0)!.getCell(4)!;
-				assert.deepStrictEqual([
-					!!cell.isBold(), !!cell.isDim(), !!cell.isItalic(), cell.getUnderlineStyle(), !!cell.isInverse()
-				], flags);
+				assert.deepStrictEqual([!!cell.isBold(), !!cell.isDim(), !!cell.isItalic(), cell.getUnderlineStyle(), !!cell.isInverse()], flags);
 			});
 		}
 
@@ -1868,9 +2131,16 @@ suite('Workbench - Terminal Typeahead', () => {
 			await server('\bbc');
 			await input('d');
 			await server('\bcd');
-			assert.deepStrictEqual({ ...state(), accuracy: addon.stats?.accuracy }, {
-				lines: ['$ abcd', '', ''], cursorX: 6, cursorY: 0, baseY: 0, accuracy: 1
-			});
+			assert.deepStrictEqual(
+				{ ...state(), accuracy: addon.stats?.accuracy },
+				{
+					lines: ['$ abcd', '', ''],
+					cursorX: 6,
+					cursorY: 0,
+					baseY: 0,
+					accuracy: 1
+				}
+			);
 		});
 
 		test('preserves styling of zsh lookbehind repaints when backspaces are rolled back', async () => {
@@ -1880,7 +2150,13 @@ suite('Workbench - Terminal Typeahead', () => {
 			addon.undoAllPredictions();
 			await writeP(terminal, '');
 			const cells = [2, 3].map(x => terminal.buffer.active.getLine(0)!.getCell(x)!);
-			assert.deepStrictEqual(cells.map(cell => [cell.getChars(), cell.getFgColor()]), [['a', 1], ['b', 1]]);
+			assert.deepStrictEqual(
+				cells.map(cell => [cell.getChars(), cell.getFgColor()]),
+				[
+					['a', 1],
+					['b', 1]
+				]
+			);
 		});
 
 		test('preserves styling across coalesced zsh lookbehind repaints', async () => {
@@ -1890,7 +2166,14 @@ suite('Workbench - Terminal Typeahead', () => {
 			addon.undoAllPredictions();
 			await writeP(terminal, '');
 			const cells = [2, 3, 4].map(x => terminal.buffer.active.getLine(0)!.getCell(x)!);
-			assert.deepStrictEqual(cells.map(cell => [cell.getChars(), cell.getFgColor()]), [['a', 1], ['b', 1], ['c', 1]]);
+			assert.deepStrictEqual(
+				cells.map(cell => [cell.getChars(), cell.getFgColor()]),
+				[
+					['a', 1],
+					['b', 1],
+					['c', 1]
+				]
+			);
 		});
 
 		for (const sequence of [`${CSI}31m`, `${CSI}2C`, `${CSI}?25l`]) {
@@ -1906,7 +2189,9 @@ suite('Workbench - Terminal Typeahead', () => {
 					await server(sequence.slice(split) + 'b');
 					assert.deepStrictEqual(state(), {
 						lines: [sequence === `${CSI}2C` ? '$ a  b' : '$ ab', '', ''],
-						cursorX: sequence === `${CSI}2C` ? 6 : 4, cursorY: 0, baseY: 0
+						cursorX: sequence === `${CSI}2C` ? 6 : 4,
+						cursorY: 0,
+						baseY: 0
 					});
 				}
 			});
@@ -1918,9 +2203,18 @@ suite('Workbench - Terminal Typeahead', () => {
 			const first = await server(`\x1b]9999;${payload}`);
 			const second = await server(payload);
 			await server('\x07b');
-			assert.deepStrictEqual({ first, streamed: second.endsWith(payload), ...state(), pending: addon.pendingPredictionState }, {
-				first: '', streamed: true, lines: ['$ ab', '', ''], cursorX: 4, cursorY: 0, baseY: 0, pending: { count: 0, hasIncompleteInput: false }
-			});
+			assert.deepStrictEqual(
+				{ first, streamed: second.endsWith(payload), ...state(), pending: addon.pendingPredictionState },
+				{
+					first: '',
+					streamed: true,
+					lines: ['$ ab', '', ''],
+					cursorX: 4,
+					cursorY: 0,
+					baseY: 0,
+					pending: { count: 0, hasIncompleteInput: false }
+				}
+			);
 		});
 
 		test('erases a rolled back blank cell with its saved style after restoring a styled cell', async () => {
@@ -1970,18 +2264,42 @@ suite('Workbench - Terminal Typeahead', () => {
 			['type', 'left', 'killStart', 'type', 'right']
 		];
 		const styles = [
-			'0', '31', '38;5;123;48;5;42', '38;2;18;52;86;48;2;101;67;33',
-			'38:2::18:52:86', '1;2;3', '22;23;24;27', '4:3;58:2::12:34:56', '7;9;53', '29;55;39;49'
+			'0',
+			'31',
+			'38;5;123;48;5;42',
+			'38;2;18;52;86;48;2;101;67;33',
+			'38:2::18:52:86',
+			'1;2;3',
+			'22;23;24;27',
+			'4:3;58:2::12:34:56',
+			'7;9;53',
+			'29;55;39;49'
 		];
 		// xterm.js restores the saved pen without its extended underline attributes, leaving hidden state
 		// that no SGR can reproduce. Predictions are suspended for a visibly inconsistent underline (see
 		// 'does not predict with an underline pen that SGR cannot reproduce'); normalize the rest here.
 		const restoreSavedPen = `${CSI}24;59m`;
 		const controls = [
-			'\x1b]0;fuzz\x07', '\x1b]0;fuzz\x1b\\', '\x1bPignored\x1b\\', '\x1b_ignored\x1b\\',
-			`${CSI}4h`, `${CSI}4l`, `${CSI}?7h`, `${CSI}?7l`, `${CSI}?45h`, `${CSI}?45l`,
-			`${CSI}?2004h`, `${CSI}?2004l`, `${CSI}?1h`, `${CSI}?1l`, `${CSI}?2026h`, `${CSI}?2026l`,
-			`${CSI}?1049h`, `${CSI}?1049l${restoreSavedPen}`, '\x1b7', `\x1b8${restoreSavedPen}`
+			'\x1b]0;fuzz\x07',
+			'\x1b]0;fuzz\x1b\\',
+			'\x1bPignored\x1b\\',
+			'\x1b_ignored\x1b\\',
+			`${CSI}4h`,
+			`${CSI}4l`,
+			`${CSI}?7h`,
+			`${CSI}?7l`,
+			`${CSI}?45h`,
+			`${CSI}?45l`,
+			`${CSI}?2004h`,
+			`${CSI}?2004l`,
+			`${CSI}?1h`,
+			`${CSI}?1l`,
+			`${CSI}?2026h`,
+			`${CSI}?2026l`,
+			`${CSI}?1049h`,
+			`${CSI}?1049l${restoreSavedPen}`,
+			'\x1b7',
+			`\x1b8${restoreSavedPen}`
 		];
 
 		function firstDifference(actual: Snapshot, expected: Snapshot) {
@@ -2024,9 +2342,7 @@ suite('Workbench - Terminal Typeahead', () => {
 				if (edit === 'type') {
 					input = 'bcdef '[random.nextIntRange(0, 6)];
 					const character = random.nextIntRange(0, 8) === 0 ? input.toUpperCase() : input;
-					reply = editor.cursor > 0 && random.nextIntRange(0, 4) === 0
-						? `\b${editor.text[editor.cursor - 1]}${character}`
-						: character;
+					reply = editor.cursor > 0 && random.nextIntRange(0, 4) === 0 ? `\b${editor.text[editor.cursor - 1]}${character}` : character;
 					reply += tail + (tail.length ? `${CSI}${tail.length}D` : '');
 					editor.text = editor.text.slice(0, editor.cursor) + character + tail;
 					editor.cursor++;
@@ -2065,8 +2381,8 @@ suite('Workbench - Terminal Typeahead', () => {
 					const left = edit === 'wordLeft';
 					input = random.nextIntRange(0, 2) === 0 ? `\x1b${left ? 'b' : 'f'}` : `${CSI}1;5${left ? 'D' : 'C'}`;
 					const count = left
-						? editor.text.slice(0, editor.cursor).match(/[a-z]+[^a-z]*$/i)?.[0].length ?? editor.cursor
-						: tail.match(/^[^a-z]*[a-z]+/i)?.[0].length ?? tail.length;
+						? (editor.text.slice(0, editor.cursor).match(/[a-z]+[^a-z]*$/i)?.[0].length ?? editor.cursor)
+						: (tail.match(/^[^a-z]*[a-z]+/i)?.[0].length ?? tail.length);
 					reply = count ? `${CSI}${count}${left ? 'D' : 'C'}` : '\x07';
 					editor.cursor += left ? -count : count;
 				} else {
@@ -2138,8 +2454,10 @@ suite('Workbench - Terminal Typeahead', () => {
 		function generatePowerShellBurst(random: Random, editor: Editor, row: number): Operation[] {
 			const operations: Operation[] = [];
 			const at = (column: number) => `${CSI}${row + 1};${column + 3}H`;
-			const render = (previousLength: number) => `${CSI}6n${CSI}?25l${at(0)}${CSI}0m${CSI}${styles[random.nextIntRange(0, styles.length)]}m${editor.text}${CSI}39;49m${CSI}0m`
-				+ ' '.repeat(Math.max(0, previousLength - editor.text.length)) + `${at(editor.cursor)}${CSI}?12l${CSI}?25h`;
+			const render = (previousLength: number) =>
+				`${CSI}6n${CSI}?25l${at(0)}${CSI}0m${CSI}${styles[random.nextIntRange(0, styles.length)]}m${editor.text}${CSI}39;49m${CSI}0m` +
+				' '.repeat(Math.max(0, previousLength - editor.text.length)) +
+				`${at(editor.cursor)}${CSI}?12l${CSI}?25h`;
 			if (editor.text.length >= 10) {
 				operations.push({ input: '\r', reply: `${render(editor.text.length)}\r\n$ ` });
 				editor.text = '';
@@ -2206,8 +2524,10 @@ suite('Workbench - Terminal Typeahead', () => {
 
 		// Replay with --grep 'deterministic differential fuzzing (wrapping |extended |fish |powershell )?seed <seed>$'; extend this seed list or stepCount for a larger fixed budget.
 		const stepCount = 128;
-		const seeds = [1, 7, 42, 1337, 65537, 12648430, 305419896, 3735928559, ...Array.from({ length: 56 }, (_, i) => Math.imul(i + 1, 0x9E3779B1) >>> 0)];
-		for (const { seed, profile } of seeds.flatMap(seed => ['basic', 'extended', ...(seeds.indexOf(seed) < 16 ? ['fish', 'powershell'] : []), 'wrapping'].map(profile => ({ seed, profile })))) {
+		const seeds = [1, 7, 42, 1337, 65537, 12648430, 305419896, 3735928559, ...Array.from({ length: 56 }, (_, i) => Math.imul(i + 1, 0x9e3779b1) >>> 0)];
+		for (const { seed, profile } of seeds.flatMap(seed =>
+			['basic', 'extended', ...(seeds.indexOf(seed) < 16 ? ['fish', 'powershell'] : []), 'wrapping'].map(profile => ({ seed, profile }))
+		)) {
 			test(`${profile === 'basic' ? '' : profile + ' '}seed ${seed}`, async () => {
 				const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 				const random = Random.create(seed);
@@ -2229,14 +2549,18 @@ suite('Workbench - Terminal Typeahead', () => {
 					const control = store.add(new TerminalCtor({ allowProposedApi: true, cols, rows: 3, scrollback: 20 }));
 					const onBeforeProcessData = store.add(new Emitter<IBeforeProcessDataEvent>());
 					const configurationService = new TestConfigurationService({
-						terminal: { integrated: { localEchoStyle: '#ff0000', localEchoLatencyThreshold: 0, localEchoExcludePrograms: DEFAULT_LOCAL_ECHO_EXCLUDE } }
+						terminal: {
+							integrated: { localEchoStyle: '#ff0000', localEchoLatencyThreshold: 0, localEchoExcludePrograms: DEFAULT_LOCAL_ECHO_EXCLUDE }
+						}
 					});
 					store.add(configurationService.onDidChangeConfigurationEmitter);
-					const addon = store.add(new TestTypeAheadAddon(
-						upcastPartial<ITerminalProcessManager>({ onBeforeProcessData: onBeforeProcessData.event }),
-						configurationService,
-						upcastPartial<ITelemetryService>({ publicLog: () => { } })
-					));
+					const addon = store.add(
+						new TestTypeAheadAddon(
+							upcastPartial<ITerminalProcessManager>({ onBeforeProcessData: onBeforeProcessData.event }),
+							configurationService,
+							upcastPartial<ITelemetryService>({ publicLog: () => {} })
+						)
+					);
 					const parse = (milliseconds = 1) => {
 						let completed = 0;
 						for (const t of [terminal, control]) {
@@ -2265,7 +2589,11 @@ suite('Workbench - Terminal Typeahead', () => {
 						try {
 							assert.deepStrictEqual(actual, expected);
 						} catch {
-							assert.deepStrictEqual(actual, expected, `${context()}, difference=${firstDifference(actual.terminal, expected.terminal) ?? 'predictions'}`);
+							assert.deepStrictEqual(
+								actual,
+								expected,
+								`${context()}, difference=${firstDifference(actual.terminal, expected.terminal) ?? 'predictions'}`
+							);
 						}
 					};
 
@@ -2279,15 +2607,17 @@ suite('Workbench - Terminal Typeahead', () => {
 
 					const editor: Editor = { text: 'a', cursor: profile === 'wrapping' ? 3 : 1 };
 					for (step = 0; step < stepCount; step++) {
-						const operations = profile === 'wrapping' ? generateWrappingBurst(random, editor, cols)
-							: profile === 'fish' ? generateFishBurst(random, editor)
-								: profile === 'powershell' ? generatePowerShellBurst(random, editor, control.buffer.active.cursorY)
-									: generateBurst(random, editor, profile === 'extended');
+						const operations =
+							profile === 'wrapping'
+								? generateWrappingBurst(random, editor, cols)
+								: profile === 'fish'
+									? generateFishBurst(random, editor)
+									: profile === 'powershell'
+										? generatePowerShellBurst(random, editor, control.buffer.active.cursorY)
+										: generateBurst(random, editor, profile === 'extended');
 						let pending = '';
 						const deliver = () => {
-							const length = random.nextIntRange(0, 3) === 0
-								? pending.length
-								: random.nextIntRange(1, Math.min(12, pending.length) + 1);
+							const length = random.nextIntRange(0, 3) === 0 ? pending.length : random.nextIntRange(1, Math.min(12, pending.length) + 1);
 							server(pending.slice(0, length));
 							pending = pending.slice(length);
 						};
@@ -2386,14 +2716,11 @@ function stubPrediction(): IPrediction {
 		apply: () => '',
 		rollback: () => '',
 		matches: () => 0,
-		rollForwards: () => '',
+		rollForwards: () => ''
 	};
 }
 
-function createMockTerminal({ lines, cursorAttrs }: {
-	lines: string[];
-	cursorAttrs?: any;
-}) {
+function createMockTerminal({ lines, cursorAttrs }: { lines: string[]; cursorAttrs?: any }) {
 	const ds = new DisposableStore();
 	const written: string[] = [];
 	const cursor = { y: 1, x: 1 };
@@ -2444,16 +2771,18 @@ function createMockTerminal({ lines, cursorAttrs }: {
 					_curAttrData: mockCell('', cursorAttrs)
 				},
 				_writeBuffer: { _pendingData: 0 },
-				writeSync() {
-
-				}
+				writeSync() {}
 			},
 			buffer: {
 				active: {
 					type: 'normal',
 					baseY: 0,
-					get cursorY() { return cursor.y; },
-					get cursorX() { return cursor.x; },
+					get cursorY() {
+						return cursor.y;
+					},
+					get cursorX() {
+						return cursor.x;
+					},
 					getLine(y: number) {
 						const s = lines[y - 1] || '';
 						return {
@@ -2462,9 +2791,9 @@ function createMockTerminal({ lines, cursorAttrs }: {
 							translateToString: (trim: boolean, start = 0, end = s.length) => {
 								const out = s.slice(start, end);
 								return trim ? out.trimRight() : out;
-							},
+							}
 						};
-					},
+					}
 				}
 			}
 		} as unknown as Terminal
@@ -2472,24 +2801,27 @@ function createMockTerminal({ lines, cursorAttrs }: {
 }
 
 function mockCell(char: string, attrs: { [key: string]: unknown } = {}) {
-	return new Proxy({}, {
-		get(_, prop) {
-			if (isString(prop) && attrs.hasOwnProperty(prop)) {
-				return () => attrs[prop];
-			}
+	return new Proxy(
+		{},
+		{
+			get(_, prop) {
+				if (isString(prop) && attrs.hasOwnProperty(prop)) {
+					return () => attrs[prop];
+				}
 
-			switch (prop) {
-				case 'getWidth':
-					return () => 1;
-				case 'getChars':
-					return () => char;
-				case 'getCode':
-					return () => char.charCodeAt(0) || 0;
-				case 'isAttributeDefault':
-					return () => true;
-				default:
-					return String(prop).startsWith('is') ? (() => false) : (() => 0);
+				switch (prop) {
+					case 'getWidth':
+						return () => 1;
+					case 'getChars':
+						return () => char;
+					case 'getCode':
+						return () => char.charCodeAt(0) || 0;
+					case 'isAttributeDefault':
+						return () => true;
+					default:
+						return String(prop).startsWith('is') ? () => false : () => 0;
+				}
 			}
-		},
-	});
+		}
+	);
 }

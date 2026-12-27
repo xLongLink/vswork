@@ -18,13 +18,23 @@ import { IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../../
 import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
 import { ProcessExplorerEditorInput } from '../../../../processExplorer/browser/processExplorerEditorInput.js';
-import { createEditorParts, registerTestEditor, TestFileEditorInput, workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorParts,
+	registerTestEditor,
+	TestFileEditorInput,
+	workbenchInstantiationService
+} from '../../../../../test/browser/workbenchTestServices.js';
 import { SyncDescriptor } from '../../../../../../platform/instantiation/common/descriptors.js';
 import { Registry } from '../../../../../../platform/registry/common/platform.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../../../common/editor.js';
 import { ICodeReviewService } from '../../../browser/codeReviewService.js';
 import { EmptyFileEditorInput } from '../../../browser/emptyFileEditorInput.js';
-import { AgentFeedbackEditorOverlay, getAgentFeedbackOverlayResourceCandidates, getDiffEditorResource, getNavigationAnchorForResource } from '../../../browser/agentFeedback/agentFeedbackEditorOverlay.js';
+import {
+	AgentFeedbackEditorOverlay,
+	getAgentFeedbackOverlayResourceCandidates,
+	getDiffEditorResource,
+	getNavigationAnchorForResource
+} from '../../../browser/agentFeedback/agentFeedbackEditorOverlay.js';
 import { ISessionEditorComment } from '../../../browser/agentFeedback/sessionEditorComments.js';
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { constObservable } from '../../../../../../base/common/observable.js';
@@ -34,30 +44,49 @@ import { IChat, ISession, SessionStatus } from '../../../../../services/sessions
 import { ITestSessionWithChat } from '../sessionHostTestUtils.js';
 
 suite('AgentFeedbackEditorOverlay', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
 	 * The host of the main window, showing `main`, and that of a chat window, showing `inWindow`, which the groups of
 	 * `windowParts` are in.
 	 */
-	function stubHosts(instantiationService: TestInstantiationService, main: ITestSessionWithChat | undefined, inWindow?: ITestSessionWithChat, windowParts: readonly IEditorPart[] = []): void {
+	function stubHosts(
+		instantiationService: TestInstantiationService,
+		main: ITestSessionWithChat | undefined,
+		inWindow?: ITestSessionWithChat,
+		windowParts: readonly IEditorPart[] = []
+	): void {
 		const contextKeyService = upcastPartial<IContextKeyService>({});
-		const mainHost = new SessionHost({ kind: SessionHostKind.MainWindow, parent: undefined, session: constObservable(main), chat: constObservable(main?.activeChat?.get()), contextKeyService });
-		const chatWindowHost = new SessionHost({ kind: SessionHostKind.ChatWindow, parent: undefined, session: constObservable(inWindow), chat: constObservable(inWindow?.activeChat?.get()), contextKeyService });
-		instantiationService.stub(ISessionHostService, upcastPartial<ISessionHostService>({
-			getHostOfGroup: group => windowParts.some(part => part.groups.includes(group as IEditorGroup)) ? chatWindowHost : mainHost,
-		}));
+		const mainHost = new SessionHost({
+			kind: SessionHostKind.MainWindow,
+			parent: undefined,
+			session: constObservable(main),
+			chat: constObservable(main?.activeChat?.get()),
+			contextKeyService
+		});
+		const chatWindowHost = new SessionHost({
+			kind: SessionHostKind.ChatWindow,
+			parent: undefined,
+			session: constObservable(inWindow),
+			chat: constObservable(inWindow?.activeChat?.get()),
+			contextKeyService
+		});
+		instantiationService.stub(
+			ISessionHostService,
+			upcastPartial<ISessionHostService>({
+				getHostOfGroup: group => (windowParts.some(part => part.groups.includes(group as IEditorGroup)) ? chatWindowHost : mainHost)
+			})
+		);
 	}
 
 	function session(id: string): ITestSessionWithChat {
-		return new class extends mock<ITestSessionWithChat>() {
+		return new (class extends mock<ITestSessionWithChat>() {
 			override readonly sessionId = id;
 			override readonly resource = URI.parse(`local-agent-host:/${id}`);
 			override readonly isCreated = constObservable(true);
-			override readonly status = this.isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled);
+			override readonly status = this.isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled));
 			override readonly activeChat = constObservable(upcastPartial<IChat>({ resource: URI.parse(`local-agent-host:/${id}/chat`) }));
-		}();
+		})();
 	}
 
 	test('anchors the overlay host to the editor pane container', async () => {
@@ -66,13 +95,16 @@ suite('AgentFeedbackEditorOverlay', () => {
 		const editorParts = await createEditorParts(instantiationService, disposables);
 		const editorPart = editorParts.testMainPart;
 		instantiationService.stub(IEditorGroupsService, editorParts);
-		instantiationService.stub(IAgentFeedbackService, new class extends mock<IAgentFeedbackService>() {
-			override readonly onDidChangeFeedback = Event.None;
-			override readonly onDidChangeFeedbackVisibility = Event.None;
-			override readonly onDidChangeNavigation = Event.None;
-			override readonly onDidChangeFeedbackScope = Event.None;
-		});
-		instantiationService.stub(ICodeReviewService, new class extends mock<ICodeReviewService>() { });
+		instantiationService.stub(
+			IAgentFeedbackService,
+			new (class extends mock<IAgentFeedbackService>() {
+				override readonly onDidChangeFeedback = Event.None;
+				override readonly onDidChangeFeedbackVisibility = Event.None;
+				override readonly onDidChangeNavigation = Event.None;
+				override readonly onDidChangeFeedbackScope = Event.None;
+			})()
+		);
+		instantiationService.stub(ICodeReviewService, new (class extends mock<ICodeReviewService>() {})());
 		stubHosts(instantiationService, undefined);
 
 		const group = editorPart.activeGroup;
@@ -81,15 +113,18 @@ suite('AgentFeedbackEditorOverlay', () => {
 		group.setContentRightInset(300);
 
 		const contribution = instantiationService.createInstance(AgentFeedbackEditorOverlay);
-		assert.deepStrictEqual({
-			editorPaneWidthReduction: fullEditorWidth - Number.parseInt(group.editorPaneContainer.style.width, 10),
-			editorPaneIsHost: group.editorPaneContainer.classList.contains('agent-feedback-editor-overlay-host'),
-			editorGroupIsHost: group.element.classList.contains('agent-feedback-editor-overlay-host'),
-		}, {
-			editorPaneWidthReduction: 300,
-			editorPaneIsHost: true,
-			editorGroupIsHost: false,
-		});
+		assert.deepStrictEqual(
+			{
+				editorPaneWidthReduction: fullEditorWidth - Number.parseInt(group.editorPaneContainer.style.width, 10),
+				editorPaneIsHost: group.editorPaneContainer.classList.contains('agent-feedback-editor-overlay-host'),
+				editorGroupIsHost: group.element.classList.contains('agent-feedback-editor-overlay-host')
+			},
+			{
+				editorPaneWidthReduction: 300,
+				editorPaneIsHost: true,
+				editorGroupIsHost: false
+			}
+		);
 
 		contribution.dispose();
 		assert.strictEqual(group.editorPaneContainer.classList.contains('agent-feedback-editor-overlay-host'), false);
@@ -104,17 +139,20 @@ suite('AgentFeedbackEditorOverlay', () => {
 		instantiationService.stub(IEditorGroupsService, editorParts);
 		const lookups: { group: string; hostSession: string | undefined }[] = [];
 		const groupNames = new Map<unknown, string>();
-		instantiationService.stub(IAgentFeedbackService, new class extends mock<IAgentFeedbackService>() {
-			override readonly onDidChangeFeedback = Event.None;
-			override readonly onDidChangeFeedbackVisibility = Event.None;
-			override readonly onDidChangeNavigation = Event.None;
-			override readonly onDidChangeFeedbackScope = Event.None;
-			override getFeedbackSessionResource(resourceUri: URI, hostSession?: ISession): URI | undefined {
-				lookups.push({ group: groupNames.get(resourceUri.path) ?? resourceUri.path, hostSession: hostSession?.sessionId });
-				return undefined;
-			}
-		});
-		instantiationService.stub(ICodeReviewService, new class extends mock<ICodeReviewService>() { });
+		instantiationService.stub(
+			IAgentFeedbackService,
+			new (class extends mock<IAgentFeedbackService>() {
+				override readonly onDidChangeFeedback = Event.None;
+				override readonly onDidChangeFeedbackVisibility = Event.None;
+				override readonly onDidChangeNavigation = Event.None;
+				override readonly onDidChangeFeedbackScope = Event.None;
+				override getFeedbackSessionResource(resourceUri: URI, hostSession?: ISession): URI | undefined {
+					lookups.push({ group: groupNames.get(resourceUri.path) ?? resourceUri.path, hostSession: hostSession?.sessionId });
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(ICodeReviewService, new (class extends mock<ICodeReviewService>() {})());
 		// A chat window shows session B; the main window shows session A.
 		const windowParts: IEditorPart[] = [];
 		stubHosts(instantiationService, session('a'), session('b'), windowParts);
@@ -141,7 +179,15 @@ suite('AgentFeedbackEditorOverlay', () => {
 		await chatPart.activeGroup.openEditor(chatView, { pinned: true });
 
 		const seen = (name: string) => [...new Set(lookups.filter(lookup => lookup.group === name).map(lookup => lookup.hostSession ?? 'none'))];
-		assert.deepStrictEqual({ mainWindow: seen('main window'), chatWindow: seen('chat window'), chatView: seen('chat view'), chatViewCandidates: getAgentFeedbackOverlayResourceCandidates(chatView, instantiationService.get(ITextModelService)) }, { mainWindow: ['none'], chatWindow: ['b'], chatView: [], chatViewCandidates: [] });
+		assert.deepStrictEqual(
+			{
+				mainWindow: seen('main window'),
+				chatWindow: seen('chat window'),
+				chatView: seen('chat view'),
+				chatViewCandidates: getAgentFeedbackOverlayResourceCandidates(chatView, instantiationService.get(ITextModelService))
+			},
+			{ mainWindow: ['none'], chatWindow: ['b'], chatView: [], chatViewCandidates: [] }
+		);
 	});
 
 	test('hides the overlay for editors that show no file, such as the empty Files editor or the Process Explorer', () => {
@@ -151,32 +197,45 @@ suite('AgentFeedbackEditorOverlay', () => {
 
 		const fileInput = disposables.add(new TestFileEditorInput(workspaceFolder, 'test.file'));
 		const processExplorerInput = disposables.add(new ProcessExplorerEditorInput());
-		const emptyFileInput = disposables.add(new EmptyFileEditorInput({
-			uri: workspaceFolder,
-			label: 'workspace',
-			icon: Codicon.folder,
-			folders: [{
-				root: workspaceFolder,
-				workingDirectory: workspaceFolder,
-				name: 'workspace',
-				description: undefined,
-			}],
-			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
-		}, new class extends mock<IWorkbenchLayoutService>() {
-			override readonly onDidChangePartVisibility = Event.None;
-			override isVisible() { return true; }
-		}, upcastPartial<IEditorGroupsService>({ parts: [] })));
+		const emptyFileInput = disposables.add(
+			new EmptyFileEditorInput(
+				{
+					uri: workspaceFolder,
+					label: 'workspace',
+					icon: Codicon.folder,
+					folders: [
+						{
+							root: workspaceFolder,
+							workingDirectory: workspaceFolder,
+							name: 'workspace',
+							description: undefined
+						}
+					],
+					requiresWorkspaceTrust: false,
+					isVirtualWorkspace: false
+				},
+				new (class extends mock<IWorkbenchLayoutService>() {
+					override readonly onDidChangePartVisibility = Event.None;
+					override isVisible() {
+						return true;
+					}
+				})(),
+				upcastPartial<IEditorGroupsService>({ parts: [] })
+			)
+		);
 
-		assert.deepStrictEqual({
-			file: getAgentFeedbackOverlayResourceCandidates(fileInput, textModelService),
-			emptyFiles: getAgentFeedbackOverlayResourceCandidates(emptyFileInput, textModelService),
-			processExplorer: getAgentFeedbackOverlayResourceCandidates(processExplorerInput, textModelService),
-		}, {
-			file: [workspaceFolder],
-			emptyFiles: [],
-			processExplorer: [],
-		});
+		assert.deepStrictEqual(
+			{
+				file: getAgentFeedbackOverlayResourceCandidates(fileInput, textModelService),
+				emptyFiles: getAgentFeedbackOverlayResourceCandidates(emptyFileInput, textModelService),
+				processExplorer: getAgentFeedbackOverlayResourceCandidates(processExplorerInput, textModelService)
+			},
+			{
+				file: [workspaceFolder],
+				emptyFiles: [],
+				processExplorer: []
+			}
+		);
 	});
 
 	test('anchors the navigation at the first comment of a file that is shown, unless it already is at one of its comments', () => {
@@ -186,20 +245,23 @@ suite('AgentFeedbackEditorOverlay', () => {
 		const comments = [
 			upcastPartial<ISessionEditorComment>({ id: 'a1', resourceUri: a }),
 			upcastPartial<ISessionEditorComment>({ id: 'b1', resourceUri: b }),
-			upcastPartial<ISessionEditorComment>({ id: 'b2', resourceUri: b }),
+			upcastPartial<ISessionEditorComment>({ id: 'b2', resourceUri: b })
 		];
 
-		assert.deepStrictEqual({
-			anchorInOtherFile: getNavigationAnchorForResource(comments, 'a1', b),
-			noAnchor: getNavigationAnchorForResource(comments, undefined, b),
-			anchorInFile: getNavigationAnchorForResource(comments, 'b2', b),
-			fileWithoutComments: getNavigationAnchorForResource(comments, 'a1', c),
-		}, {
-			anchorInOtherFile: 'b1',
-			noAnchor: 'b1',
-			anchorInFile: undefined,
-			fileWithoutComments: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				anchorInOtherFile: getNavigationAnchorForResource(comments, 'a1', b),
+				noAnchor: getNavigationAnchorForResource(comments, undefined, b),
+				anchorInFile: getNavigationAnchorForResource(comments, 'b2', b),
+				fileWithoutComments: getNavigationAnchorForResource(comments, 'a1', c)
+			},
+			{
+				anchorInOtherFile: 'b1',
+				noAnchor: 'b1',
+				anchorInFile: undefined,
+				fileWithoutComments: undefined
+			}
+		);
 	});
 
 	test('uses the original file of a diff whose modified side is the empty document of a deleted file', () => {
@@ -207,14 +269,17 @@ suite('AgentFeedbackEditorOverlay', () => {
 		const synthetic = (id: string) => URI.from({ scheme: Schemas.inMemory, path: `/synthetic/${id}` });
 		const diff = (original: URI, modified: URI) => getDiffEditorResource({ original: { uri: original }, modified: { uri: modified } }).toString();
 
-		assert.deepStrictEqual({
-			modified: diff(URI.file('/repo/.git/a.ts'), file),
-			added: diff(synthetic('1'), file),
-			deleted: diff(file, synthetic('2')),
-		}, {
-			modified: file.toString(),
-			added: file.toString(),
-			deleted: file.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				modified: diff(URI.file('/repo/.git/a.ts'), file),
+				added: diff(synthetic('1'), file),
+				deleted: diff(file, synthetic('2'))
+			},
+			{
+				modified: file.toString(),
+				added: file.toString(),
+				deleted: file.toString()
+			}
+		);
 	});
 });

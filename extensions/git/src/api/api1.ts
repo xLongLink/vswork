@@ -5,7 +5,41 @@
 
 import { Model } from '../model';
 import { Repository as BaseRepository, Resource } from '../repository';
-import type { InputBox, Git, API, Repository, Remote, RepositoryState, Branch, Ref, Submodule, Commit, Change, RepositoryUIState, LogOptions, APIState, CommitOptions, CredentialsProvider, BranchQuery, PushErrorHandler, PublishEvent, FetchOptions, RemoteSourceProvider, RemoteSourcePublisher, PostCommitCommandsProvider, RefQuery, BranchProtectionProvider, InitOptions, SourceControlHistoryItemDetailsProvider, CloneOptions, CommitShortStat, DiffChange, Worktree, RepositoryKind, RepositoryAccessDetails } from './git';
+import type {
+	InputBox,
+	Git,
+	API,
+	Repository,
+	Remote,
+	RepositoryState,
+	Branch,
+	Ref,
+	Submodule,
+	Commit,
+	Change,
+	RepositoryUIState,
+	LogOptions,
+	APIState,
+	CommitOptions,
+	CredentialsProvider,
+	BranchQuery,
+	PushErrorHandler,
+	PublishEvent,
+	FetchOptions,
+	RemoteSourceProvider,
+	RemoteSourcePublisher,
+	PostCommitCommandsProvider,
+	RefQuery,
+	BranchProtectionProvider,
+	InitOptions,
+	SourceControlHistoryItemDetailsProvider,
+	CloneOptions,
+	CommitShortStat,
+	DiffChange,
+	Worktree,
+	RepositoryKind,
+	RepositoryAccessDetails
+} from './git';
 import { ForcePushMode, GitErrorCodes, RefType, Status } from './git.constants';
 import { Event, Uri, Disposable, commands, CancellationToken } from 'vscode';
 import { combinedDisposable, filterEvent, mapEvent } from '../util';
@@ -19,20 +53,36 @@ import { CloneManager } from '../cloneManager';
 class ApiInputBox implements InputBox {
 	#repository: BaseRepository;
 
-	constructor(repository: BaseRepository) { this.#repository = repository; }
+	constructor(repository: BaseRepository) {
+		this.#repository = repository;
+	}
 
-	set value(value: string) { this.#repository.inputBoxValue = value; }
-	get value(): string { return this.#repository.inputBoxValue; }
+	set value(value: string) {
+		this.#repository.inputBoxValue = value;
+	}
+	get value(): string {
+		return this.#repository.inputBoxValue;
+	}
 }
 
 export class ApiChange implements Change {
 	#resource: Resource;
-	constructor(resource: Resource) { this.#resource = resource; }
+	constructor(resource: Resource) {
+		this.#resource = resource;
+	}
 
-	get uri(): Uri { return this.#resource.resourceUri; }
-	get originalUri(): Uri { return this.#resource.original; }
-	get renameUri(): Uri | undefined { return this.#resource.renameResourceUri; }
-	get status(): Status { return this.#resource.type; }
+	get uri(): Uri {
+		return this.#resource.resourceUri;
+	}
+	get originalUri(): Uri {
+		return this.#resource.original;
+	}
+	get renameUri(): Uri | undefined {
+		return this.#resource.renameResourceUri;
+	}
+	get status(): Status {
+		return this.#resource.type;
+	}
 }
 
 export class ApiRepositoryState implements RepositoryState {
@@ -44,20 +94,41 @@ export class ApiRepositoryState implements RepositoryState {
 		this.onDidChange = this.#repository.onDidRunGitStatus;
 	}
 
-	get HEAD(): Branch | undefined { return this.#repository.HEAD; }
+	get HEAD(): Branch | undefined {
+		return this.#repository.HEAD;
+	}
 	/**
 	 * @deprecated Use ApiRepository.getRefs() instead.
 	 */
-	get refs(): Ref[] { console.warn('Deprecated. Use ApiRepository.getRefs() instead.'); return []; }
-	get remotes(): Remote[] { return [...this.#repository.remotes]; }
-	get submodules(): Submodule[] { return [...this.#repository.submodules]; }
-	get worktrees(): Worktree[] { return this.#repository.worktrees; }
-	get rebaseCommit(): Commit | undefined { return this.#repository.rebaseCommit; }
+	get refs(): Ref[] {
+		console.warn('Deprecated. Use ApiRepository.getRefs() instead.');
+		return [];
+	}
+	get remotes(): Remote[] {
+		return [...this.#repository.remotes];
+	}
+	get submodules(): Submodule[] {
+		return [...this.#repository.submodules];
+	}
+	get worktrees(): Worktree[] {
+		return this.#repository.worktrees;
+	}
+	get rebaseCommit(): Commit | undefined {
+		return this.#repository.rebaseCommit;
+	}
 
-	get mergeChanges(): Change[] { return this.#repository.mergeChanges.map(r => new ApiChange(r)); }
-	get indexChanges(): Change[] { return this.#repository.indexChanges.map(r => new ApiChange(r)); }
-	get workingTreeChanges(): Change[] { return this.#repository.workingTreeChanges.map(r => new ApiChange(r)); }
-	get untrackedChanges(): Change[] { return this.#repository.untrackedChanges.map(r => new ApiChange(r)); }
+	get mergeChanges(): Change[] {
+		return this.#repository.mergeChanges.map(r => new ApiChange(r));
+	}
+	get indexChanges(): Change[] {
+		return this.#repository.indexChanges.map(r => new ApiChange(r));
+	}
+	get workingTreeChanges(): Change[] {
+		return this.#repository.workingTreeChanges.map(r => new ApiChange(r));
+	}
+	get untrackedChanges(): Change[] {
+		return this.#repository.untrackedChanges.map(r => new ApiChange(r));
+	}
 }
 
 export class ApiRepositoryUIState implements RepositoryUIState {
@@ -69,7 +140,9 @@ export class ApiRepositoryUIState implements RepositoryUIState {
 		this.onDidChange = mapEvent<boolean, void>(this.#repository.onDidChangeSourceControlSelection, () => null);
 	}
 
-	get selected(): boolean { return this.#repository.sourceControl.sourceControl.selected; }
+	get selected(): boolean {
+		return this.#repository.sourceControl.sourceControl.selected;
+	}
 }
 
 export class ApiRepository implements Repository {
@@ -96,9 +169,16 @@ export class ApiRepository implements Repository {
 		this.isUsingVirtualFileSystem = this.#repository.isUsingVirtualFileSystem;
 
 		this.onDidCommit = mapEvent<OperationResult, void>(
-			filterEvent(this.#repository.onDidRunOperation, e => e.operation.kind === OperationKind.Commit), () => null);
+			filterEvent(this.#repository.onDidRunOperation, e => e.operation.kind === OperationKind.Commit),
+			() => null
+		);
 		this.onDidCheckout = mapEvent<OperationResult, void>(
-			filterEvent(this.#repository.onDidRunOperation, e => e.operation.kind === OperationKind.Checkout || e.operation.kind === OperationKind.CheckoutTracking), () => null);
+			filterEvent(
+				this.#repository.onDidRunOperation,
+				e => e.operation.kind === OperationKind.Checkout || e.operation.kind === OperationKind.CheckoutTracking
+			),
+			() => null
+		);
 	}
 
 	apply(patch: string, reverse?: boolean): Promise<void>;
@@ -161,7 +241,10 @@ export class ApiRepository implements Repository {
 	}
 
 	restore(paths: string[], options?: { staged?: boolean; ref?: string }) {
-		return this.#repository.restore(paths.map(p => Uri.file(p)), options);
+		return this.#repository.restore(
+			paths.map(p => Uri.file(p)),
+			options
+		);
 	}
 
 	diff(cached?: boolean) {
@@ -294,11 +377,7 @@ export class ApiRepository implements Repository {
 		return this.#repository.renameRemote(name, newName);
 	}
 
-	fetch(arg0?: FetchOptions | string | undefined,
-		ref?: string | undefined,
-		depth?: number | undefined,
-		prune?: boolean | undefined
-	): Promise<void> {
+	fetch(arg0?: FetchOptions | string | undefined, ref?: string | undefined, depth?: number | undefined, prune?: boolean | undefined): Promise<void> {
 		if (arg0 !== undefined && typeof arg0 !== 'string') {
 			return this.#repository.fetch(arg0);
 		}
@@ -400,9 +479,13 @@ export class ApiGit implements Git {
 
 	private _env: { [key: string]: string } | undefined;
 
-	constructor(model: Model) { this.#model = model; }
+	constructor(model: Model) {
+		this.#model = model;
+	}
 
-	get path(): string { return this.#model.git.path; }
+	get path(): string {
+		return this.#model.git.path;
+	}
 
 	get env(): { [key: string]: string } {
 		if (this._env === undefined) {
@@ -471,10 +554,7 @@ export class ApiImpl implements API {
 			const root = await this.#model.git.getRepositoryRoot(uri.fsPath);
 			return Uri.file(root);
 		} catch (err) {
-			if (
-				err.gitErrorCode === GitErrorCodes.NotAGitRepository ||
-				err.gitErrorCode === GitErrorCodes.NotASafeGitRepository
-			) {
+			if (err.gitErrorCode === GitErrorCodes.NotAGitRepository || err.gitErrorCode === GitErrorCodes.NotASafeGitRepository) {
 				return null;
 			}
 
@@ -496,7 +576,12 @@ export class ApiImpl implements API {
 
 	async clone(uri: Uri, options?: CloneOptions): Promise<Uri | null> {
 		const parentPath = options?.parentPath?.fsPath;
-		const result = await this.#cloneManager.clone(uri.toString(), { parentPath, recursive: options?.recursive, ref: options?.ref, postCloneAction: options?.postCloneAction });
+		const result = await this.#cloneManager.clone(uri.toString(), {
+			parentPath,
+			recursive: options?.recursive,
+			ref: options?.ref,
+			postCloneAction: options?.postCloneAction
+		});
 		return result ? Uri.file(result) : null;
 	}
 
@@ -547,9 +632,12 @@ export class ApiImpl implements API {
 
 function getRefType(type: RefType): string {
 	switch (type) {
-		case RefType.Head: return 'Head';
-		case RefType.RemoteHead: return 'RemoteHead';
-		case RefType.Tag: return 'Tag';
+		case RefType.Head:
+			return 'Head';
+		case RefType.RemoteHead:
+			return 'RemoteHead';
+		case RefType.Tag:
+			return 'Tag';
 	}
 
 	return 'unknown';
@@ -557,25 +645,44 @@ function getRefType(type: RefType): string {
 
 function getStatus(status: Status): string {
 	switch (status) {
-		case Status.INDEX_MODIFIED: return 'INDEX_MODIFIED';
-		case Status.INDEX_ADDED: return 'INDEX_ADDED';
-		case Status.INDEX_DELETED: return 'INDEX_DELETED';
-		case Status.INDEX_RENAMED: return 'INDEX_RENAMED';
-		case Status.INDEX_COPIED: return 'INDEX_COPIED';
-		case Status.MODIFIED: return 'MODIFIED';
-		case Status.DELETED: return 'DELETED';
-		case Status.UNTRACKED: return 'UNTRACKED';
-		case Status.IGNORED: return 'IGNORED';
-		case Status.INTENT_TO_ADD: return 'INTENT_TO_ADD';
-		case Status.INTENT_TO_RENAME: return 'INTENT_TO_RENAME';
-		case Status.TYPE_CHANGED: return 'TYPE_CHANGED';
-		case Status.ADDED_BY_US: return 'ADDED_BY_US';
-		case Status.ADDED_BY_THEM: return 'ADDED_BY_THEM';
-		case Status.DELETED_BY_US: return 'DELETED_BY_US';
-		case Status.DELETED_BY_THEM: return 'DELETED_BY_THEM';
-		case Status.BOTH_ADDED: return 'BOTH_ADDED';
-		case Status.BOTH_DELETED: return 'BOTH_DELETED';
-		case Status.BOTH_MODIFIED: return 'BOTH_MODIFIED';
+		case Status.INDEX_MODIFIED:
+			return 'INDEX_MODIFIED';
+		case Status.INDEX_ADDED:
+			return 'INDEX_ADDED';
+		case Status.INDEX_DELETED:
+			return 'INDEX_DELETED';
+		case Status.INDEX_RENAMED:
+			return 'INDEX_RENAMED';
+		case Status.INDEX_COPIED:
+			return 'INDEX_COPIED';
+		case Status.MODIFIED:
+			return 'MODIFIED';
+		case Status.DELETED:
+			return 'DELETED';
+		case Status.UNTRACKED:
+			return 'UNTRACKED';
+		case Status.IGNORED:
+			return 'IGNORED';
+		case Status.INTENT_TO_ADD:
+			return 'INTENT_TO_ADD';
+		case Status.INTENT_TO_RENAME:
+			return 'INTENT_TO_RENAME';
+		case Status.TYPE_CHANGED:
+			return 'TYPE_CHANGED';
+		case Status.ADDED_BY_US:
+			return 'ADDED_BY_US';
+		case Status.ADDED_BY_THEM:
+			return 'ADDED_BY_THEM';
+		case Status.DELETED_BY_US:
+			return 'DELETED_BY_US';
+		case Status.DELETED_BY_THEM:
+			return 'DELETED_BY_THEM';
+		case Status.BOTH_ADDED:
+			return 'BOTH_ADDED';
+		case Status.BOTH_DELETED:
+			return 'BOTH_DELETED';
+		case Status.BOTH_MODIFIED:
+			return 'BOTH_MODIFIED';
 	}
 
 	return 'UNKNOWN';
@@ -584,45 +691,51 @@ function getStatus(status: Status): string {
 export function registerAPICommands(extension: GitExtensionImpl): Disposable {
 	const disposables: Disposable[] = [];
 
-	disposables.push(commands.registerCommand('git.api.getRepositories', () => {
-		const api = extension.getAPI(1);
-		return api.repositories.map(r => r.rootUri.toString());
-	}));
+	disposables.push(
+		commands.registerCommand('git.api.getRepositories', () => {
+			const api = extension.getAPI(1);
+			return api.repositories.map(r => r.rootUri.toString());
+		})
+	);
 
-	disposables.push(commands.registerCommand('git.api.getRepositoryState', (uri: string) => {
-		const api = extension.getAPI(1);
-		const repository = api.getRepository(Uri.parse(uri));
+	disposables.push(
+		commands.registerCommand('git.api.getRepositoryState', (uri: string) => {
+			const api = extension.getAPI(1);
+			const repository = api.getRepository(Uri.parse(uri));
 
-		if (!repository) {
-			return null;
-		}
+			if (!repository) {
+				return null;
+			}
 
-		const state = repository.state;
+			const state = repository.state;
 
-		const ref = (ref: Ref | undefined) => (ref && { ...ref, type: getRefType(ref.type) });
-		const change = (change: Change) => ({
-			uri: change.uri.toString(),
-			originalUri: change.originalUri.toString(),
-			renameUri: change.renameUri?.toString(),
-			status: getStatus(change.status)
-		});
+			const ref = (ref: Ref | undefined) => ref && { ...ref, type: getRefType(ref.type) };
+			const change = (change: Change) => ({
+				uri: change.uri.toString(),
+				originalUri: change.originalUri.toString(),
+				renameUri: change.renameUri?.toString(),
+				status: getStatus(change.status)
+			});
 
-		return {
-			HEAD: ref(state.HEAD),
-			refs: state.refs.map(ref),
-			remotes: state.remotes,
-			submodules: state.submodules,
-			worktrees: state.worktrees,
-			rebaseCommit: state.rebaseCommit,
-			mergeChanges: state.mergeChanges.map(change),
-			indexChanges: state.indexChanges.map(change),
-			workingTreeChanges: state.workingTreeChanges.map(change)
-		};
-	}));
+			return {
+				HEAD: ref(state.HEAD),
+				refs: state.refs.map(ref),
+				remotes: state.remotes,
+				submodules: state.submodules,
+				worktrees: state.worktrees,
+				rebaseCommit: state.rebaseCommit,
+				mergeChanges: state.mergeChanges.map(change),
+				indexChanges: state.indexChanges.map(change),
+				workingTreeChanges: state.workingTreeChanges.map(change)
+			};
+		})
+	);
 
-	disposables.push(commands.registerCommand('git.api.getRemoteSources', (opts?: PickRemoteSourceOptions) => {
-		return commands.executeCommand('git-base.api.getRemoteSources', opts);
-	}));
+	disposables.push(
+		commands.registerCommand('git.api.getRemoteSources', (opts?: PickRemoteSourceOptions) => {
+			return commands.executeCommand('git-base.api.getRemoteSources', opts);
+		})
+	);
 
 	return Disposable.from(...disposables);
 }

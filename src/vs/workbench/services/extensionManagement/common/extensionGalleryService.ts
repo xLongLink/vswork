@@ -27,9 +27,20 @@ export class WorkbenchExtensionGalleryService extends AbstractExtensionGallerySe
 		@IProductService productService: IProductService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IAllowedExtensionsService allowedExtensionsService: IAllowedExtensionsService,
-		@IExtensionGalleryManifestService extensionGalleryManifestService: IExtensionGalleryManifestService,
+		@IExtensionGalleryManifestService extensionGalleryManifestService: IExtensionGalleryManifestService
 	) {
-		super(storageService, requestService, logService, environmentService, telemetryService, fileService, productService, configurationService, allowedExtensionsService, extensionGalleryManifestService);
+		super(
+			storageService,
+			requestService,
+			logService,
+			environmentService,
+			telemetryService,
+			fileService,
+			productService,
+			configurationService,
+			allowedExtensionsService,
+			extensionGalleryManifestService
+		);
 	}
 }
 

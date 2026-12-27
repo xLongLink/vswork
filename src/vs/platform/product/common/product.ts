@@ -56,10 +56,9 @@ else if (globalThis._VSCODE_PRODUCT_JSON && globalThis._VSCODE_PACKAGE_JSON) {
 
 // Web environment or unknown
 else {
-
 	// Built time configuration (do NOT modify)
 	// eslint-disable-next-line local/code-no-dangerous-type-assertions
-	product = { /*BUILD->INSERT_PRODUCT_CONFIGURATION*/ } as unknown as IProductConfiguration;
+	product = {/*BUILD->INSERT_PRODUCT_CONFIGURATION*/} as unknown as IProductConfiguration;
 
 	// Running out of sources
 	if (Object.keys(product).length === 0) {
@@ -80,11 +79,11 @@ else {
 				provider: {
 					default: {
 						id: 'github',
-						name: 'GitHub',
+						name: 'GitHub'
 					},
 					enterprise: {
 						id: 'github-enterprise',
-						name: 'GitHub Enterprise',
+						name: 'GitHub Enterprise'
 					}
 				},
 				providerScopes: []

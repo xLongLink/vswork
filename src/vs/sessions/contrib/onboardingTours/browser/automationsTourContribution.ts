@@ -9,7 +9,6 @@ import { onboardingScenarioRegistry } from '../../../../workbench/contrib/onboar
 import { createAutomationsTour } from './tours/automationsTour.js';
 
 export class AutomationsTourContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.onboardingTours.automationsTour';
 
 	constructor() {

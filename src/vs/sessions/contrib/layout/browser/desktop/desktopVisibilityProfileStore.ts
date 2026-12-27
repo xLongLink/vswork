@@ -17,32 +17,31 @@ interface ISidePaneVisibilityProfiles {
 
 export const enum SessionVisibilityProfile {
 	New,
-	Existing,
+	Existing
 }
 
 const DESKTOP_VISIBILITY_STATE_KEY = 'sessions.singlePane.sidePaneVisibility';
 const DEFAULT_NEW_SESSION_VISIBILITY_STATE: ISidePaneVisibilityState = {
 	editorVisible: false,
-	auxiliaryBarVisible: true,
+	auxiliaryBarVisible: true
 };
 const DEFAULT_EXISTING_SESSION_VISIBILITY_STATE: ISidePaneVisibilityState = {
 	editorVisible: true,
-	auxiliaryBarVisible: false,
+	auxiliaryBarVisible: false
 };
 
 /**
  * Persists the Existing Session Editor/Details visibility profile.
  */
 export class DesktopVisibilityProfileStore {
-
 	private _profiles: ISidePaneVisibilityProfiles = {
 		newSession: DEFAULT_NEW_SESSION_VISIBILITY_STATE,
-		existingSession: DEFAULT_EXISTING_SESSION_VISIBILITY_STATE,
+		existingSession: DEFAULT_EXISTING_SESSION_VISIBILITY_STATE
 	};
 
 	constructor(
 		shared: boolean,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		this._storageKey = shared ? 'sessions.sharedChatLayout.sidePaneVisibility' : DESKTOP_VISIBILITY_STATE_KEY;
 		this._load();
@@ -51,15 +50,11 @@ export class DesktopVisibilityProfileStore {
 	private readonly _storageKey: string;
 
 	get(profile: SessionVisibilityProfile): ISidePaneVisibilityState {
-		return profile === SessionVisibilityProfile.New
-			? this._profiles.newSession
-			: this._profiles.existingSession;
+		return profile === SessionVisibilityProfile.New ? this._profiles.newSession : this._profiles.existingSession;
 	}
 
 	set(profile: SessionVisibilityProfile, state: ISidePaneVisibilityState): void {
-		this._profiles = profile === SessionVisibilityProfile.New
-			? { ...this._profiles, newSession: state }
-			: { ...this._profiles, existingSession: state };
+		this._profiles = profile === SessionVisibilityProfile.New ? { ...this._profiles, newSession: state } : { ...this._profiles, existingSession: state };
 		this._storageService.store(this._storageKey, JSON.stringify(this._profiles), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -73,7 +68,7 @@ export class DesktopVisibilityProfileStore {
 			if (this._isVisibilityState(parsed?.newSession) && this._isVisibilityState(parsed?.existingSession)) {
 				this._profiles = {
 					newSession: parsed.newSession,
-					existingSession: parsed.existingSession,
+					existingSession: parsed.existingSession
 				};
 			} else if (this._isVisibilityState(parsed)) {
 				this._profiles = { ...this._profiles, existingSession: parsed };

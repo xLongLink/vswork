@@ -10,7 +10,6 @@ import { IPathService, AbstractPathService } from '../common/pathService.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 
 export class NativePathService extends AbstractPathService {
-
 	constructor(
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,

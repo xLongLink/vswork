@@ -32,15 +32,15 @@ export const AgentsPartCard = {
 	MARGIN_RIGHT: AGENTS_FLOATING_PANEL_GAP,
 	MARGIN_RIGHT_NO_EDITOR_PANE: 0,
 	MARGIN_BOTTOM: 0,
-	BORDER_WIDTH: AGENTS_PART_CARD_BORDER_WIDTH,
+	BORDER_WIDTH: AGENTS_PART_CARD_BORDER_WIDTH
 } as const;
 
 /** Returns the inset between the Sessions Part allocation and its visible session frames. */
 export function getSessionsPartFrameInset(container: HTMLElement, spacing: number = AGENTS_FLOATING_PANEL_GAP): number {
-	return container.classList.contains('modern-ui-tabs')
-		&& !container.classList.contains('modern-ui-compact')
-		&& !container.classList.contains('phone-layout')
-		&& !container.classList.contains('nosessionspart')
+	return container.classList.contains('modern-ui-tabs') &&
+		!container.classList.contains('modern-ui-compact') &&
+		!container.classList.contains('phone-layout') &&
+		!container.classList.contains('nosessionspart')
 		? Math.min(AgentsPartCard.BORDER_WIDTH, spacing)
 		: 0;
 }
@@ -48,13 +48,13 @@ export function getSessionsPartFrameInset(container: HTMLElement, spacing: numbe
 /** Returns the inset between the side-pane allocation and its connected editor frame. */
 export function getSidePaneFrameInset(container: HTMLElement, spacing: number = AGENTS_FLOATING_PANEL_GAP): number {
 	const sessionInset = getSessionsPartFrameInset(container, spacing);
-	return container.classList.contains('modern-ui-tabs')
-		&& !container.classList.contains('modern-ui-compact')
-		&& !container.classList.contains('phone-layout')
-		&& container.classList.contains('dock-detail-panel')
-		&& container.classList.contains('modern-ui-connected-editor-tabs')
-		&& container.classList.contains(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS)
-		&& !container.classList.contains('noeditorpane')
+	return container.classList.contains('modern-ui-tabs') &&
+		!container.classList.contains('modern-ui-compact') &&
+		!container.classList.contains('phone-layout') &&
+		container.classList.contains('dock-detail-panel') &&
+		container.classList.contains('modern-ui-connected-editor-tabs') &&
+		container.classList.contains(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS) &&
+		!container.classList.contains('noeditorpane')
 		? Math.min(AgentsPartCard.BORDER_WIDTH, Math.max(0, spacing - sessionInset))
 		: 0;
 }
@@ -62,10 +62,12 @@ export function getSidePaneFrameInset(container: HTMLElement, spacing: number = 
 /** Returns the amount needed to align an outer side-pane frame with Sessions above a justified panel. */
 export function getSidePaneBottomFrameInset(container: HTMLElement, spacing: number = AGENTS_FLOATING_PANEL_GAP): number {
 	const sessionFrameInset = getSessionsPartFrameInset(container, spacing);
-	if (sessionFrameInset === 0
-		|| container.classList.contains('noeditorpane')
-		|| container.classList.contains('nopanel')
-		|| !container.classList.contains('panel-alignment-justify')) {
+	if (
+		sessionFrameInset === 0 ||
+		container.classList.contains('noeditorpane') ||
+		container.classList.contains('nopanel') ||
+		!container.classList.contains('panel-alignment-justify')
+	) {
 		return 0;
 	}
 
@@ -83,16 +85,23 @@ export function getSessionsPartCardMarginRight(container: HTMLElement, spacing: 
 }
 
 /** Content box of a card part, filling the grid in compact or phone layouts. */
-export function getAgentsPartCardContentSize(width: number, height: number, editorPaneVisible: boolean, sidebarVisible: boolean, phoneLayout: boolean, compact = false, editorPaneMarginRight: number = AgentsPartCard.MARGIN_RIGHT, borderWidth: number = AgentsPartCard.BORDER_WIDTH): { readonly width: number; readonly height: number } {
+export function getAgentsPartCardContentSize(
+	width: number,
+	height: number,
+	editorPaneVisible: boolean,
+	sidebarVisible: boolean,
+	phoneLayout: boolean,
+	compact = false,
+	editorPaneMarginRight: number = AgentsPartCard.MARGIN_RIGHT,
+	borderWidth: number = AgentsPartCard.BORDER_WIDTH
+): { readonly width: number; readonly height: number } {
 	if (phoneLayout || compact) {
 		return { width, height };
 	}
 
 	const borderTotal = borderWidth * 2;
 	const marginLeft = sidebarVisible ? AgentsPartCard.MARGIN_LEFT : AgentsPartCard.MARGIN_LEFT_NO_SIDEBAR;
-	const marginRight = editorPaneVisible
-		? editorPaneMarginRight
-		: AgentsPartCard.MARGIN_RIGHT_NO_EDITOR_PANE;
+	const marginRight = editorPaneVisible ? editorPaneMarginRight : AgentsPartCard.MARGIN_RIGHT_NO_EDITOR_PANE;
 
 	return {
 		width: width - marginLeft - marginRight - borderTotal,

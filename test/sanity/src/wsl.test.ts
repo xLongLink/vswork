@@ -62,17 +62,24 @@ export function setup(context: TestContext) {
 
 		const wslEntryPoint = context.toWslPath(entryPoint);
 
-		await context.runCliApp('WSL Server', 'wsl',
+		await context.runCliApp(
+			'WSL Server',
+			'wsl',
 			[
 				wslEntryPoint,
 				'--accept-server-license-terms',
-				'--connection-token', context.getRandomToken(),
-				'--host', '0.0.0.0',
-				'--port', context.getUniquePort(),
-				'--server-data-dir', context.createWslTempDir(),
-				'--extensions-dir', context.createWslTempDir(),
+				'--connection-token',
+				context.getRandomToken(),
+				'--host',
+				'0.0.0.0',
+				'--port',
+				context.getUniquePort(),
+				'--server-data-dir',
+				context.createWslTempDir(),
+				'--extensions-dir',
+				context.createWslTempDir()
 			],
-			async (line) => {
+			async line => {
 				const port = /Extension host agent listening on (\d+)/.exec(line)?.[1];
 				if (!port) {
 					return;
@@ -102,18 +109,26 @@ export function setup(context: TestContext) {
 
 		const wslEntryPoint = context.toWslPath(entryPoint);
 
-		await context.runCliApp('WSL Server', 'wsl',
+		await context.runCliApp(
+			'WSL Server',
+			'wsl',
 			[
 				wslEntryPoint,
 				'--accept-server-license-terms',
-				'--connection-token', token,
-				'--host', '0.0.0.0',
-				'--port', context.getUniquePort(),
-				'--server-data-dir', context.createWslTempDir(),
-				'--extensions-dir', wslExtensionsDir,
-				'--user-data-dir', context.createWslTempDir(),
+				'--connection-token',
+				token,
+				'--host',
+				'0.0.0.0',
+				'--port',
+				context.getUniquePort(),
+				'--server-data-dir',
+				context.createWslTempDir(),
+				'--extensions-dir',
+				wslExtensionsDir,
+				'--user-data-dir',
+				context.createWslTempDir()
 			],
-			async (line) => {
+			async line => {
 				const port = /Extension host agent listening on (\d+)/.exec(line)?.[1];
 				if (!port) {
 					return false;
@@ -152,11 +167,7 @@ export function setup(context: TestContext) {
 		const wslDistro = context.getDefaultWslDistro();
 		const test = new WslUITest(context, dataDir, wslWorkspaceDir, wslExtensionsDir);
 
-		const args = [
-			'--disable-experiments',
-			'--extensions-dir', context.createTempDir(),
-			'--user-data-dir', test.userDataDir,
-		];
+		const args = ['--disable-experiments', '--extensions-dir', context.createTempDir(), '--user-data-dir', test.userDataDir];
 		const crashDumpsDir = context.getCrashDumpsDir();
 		if (crashDumpsDir) {
 			args.push('--crash-reporter-directory', crashDumpsDir);

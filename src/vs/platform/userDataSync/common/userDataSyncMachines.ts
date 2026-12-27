@@ -66,16 +66,25 @@ export function isWebPlatform(platform: string) {
 }
 
 function getPlatformName(): string {
-	if (isSafari) { return Safari; }
-	if (isChrome) { return Chrome; }
-	if (isEdge) { return Edge; }
-	if (isFirefox) { return Firefox; }
-	if (isAndroid) { return Android; }
+	if (isSafari) {
+		return Safari;
+	}
+	if (isChrome) {
+		return Chrome;
+	}
+	if (isEdge) {
+		return Edge;
+	}
+	if (isFirefox) {
+		return Firefox;
+	}
+	if (isAndroid) {
+		return Android;
+	}
 	return PlatformToString(isWeb ? Platform.Web : platform);
 }
 
 export class UserDataSyncMachinesService extends Disposable implements IUserDataSyncMachinesService {
-
 	private static readonly VERSION = 1;
 	private static readonly RESOURCE = 'machines';
 
@@ -93,7 +102,7 @@ export class UserDataSyncMachinesService extends Disposable implements IUserData
 		@IStorageService private readonly storageService: IStorageService,
 		@IUserDataSyncStoreService private readonly userDataSyncStoreService: IUserDataSyncStoreService,
 		@IUserDataSyncLogService private readonly logService: IUserDataSyncLogService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super();
 		this.currentMachineIdPromise = getServiceMachineId(environmentService, fileService, storageService);
@@ -172,7 +181,13 @@ export class UserDataSyncMachinesService extends Disposable implements IUserData
 		this.userData = await this.readUserData(manifest);
 		const machinesData = this.parse(this.userData);
 		if (machinesData.version !== UserDataSyncMachinesService.VERSION) {
-			throw new Error(localize('error incompatible', "Cannot read machines data as the current version is incompatible. Please update {0} and try again.", this.productService.nameLong));
+			throw new Error(
+				localize(
+					'error incompatible',
+					'Cannot read machines data as the current version is incompatible. Please update {0} and try again.',
+					this.productService.nameLong
+				)
+			);
 		}
 		return machinesData;
 	}
@@ -186,7 +201,6 @@ export class UserDataSyncMachinesService extends Disposable implements IUserData
 
 	private async readUserData(manifest?: IUserDataManifest): Promise<IUserData> {
 		if (this.userData) {
-
 			const latestRef = manifest && manifest.latest ? manifest.latest[UserDataSyncMachinesService.RESOURCE] : undefined;
 
 			// Last time synced resource and latest resource on server are same

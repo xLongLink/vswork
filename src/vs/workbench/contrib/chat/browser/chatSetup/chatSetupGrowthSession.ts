@@ -14,7 +14,13 @@ import { ICommandService } from '../../../../../platform/commands/common/command
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { ILifecycleService, LifecyclePhase } from '../../../../services/lifecycle/common/lifecycle.js';
-import { ChatSessionStatus, IChatSessionItem, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionsService } from '../../common/chatSessionsService.js';
+import {
+	ChatSessionStatus,
+	IChatSessionItem,
+	IChatSessionItemController,
+	IChatSessionItemsDelta,
+	IChatSessionsService
+} from '../../common/chatSessionsService.js';
 import { AgentSessionProviders } from '../agentSessions/agentSessions.js';
 import { IAgentSession } from '../agentSessions/agentSessionsModel.js';
 import { ISessionOpenerParticipant, ISessionOpenOptions, sessionOpenerRegistry } from '../agentSessions/agentSessionsOpener.js';
@@ -31,7 +37,6 @@ import { CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '../actions/chatAction
  * The session is shown at most once, tracked via a storage flag.
  */
 export class GrowthSessionController extends Disposable implements IChatSessionItemController {
-
 	static readonly STORAGE_KEY = 'chat.growthSession.dismissed';
 
 	private static readonly SESSION_URI = URI.from({ scheme: AgentSessionProviders.Growth, path: '/growth-welcome' });
@@ -45,13 +50,15 @@ export class GrowthSessionController extends Disposable implements IChatSessionI
 	private readonly _created = Date.now();
 
 	private _dismissed: boolean;
-	get isDismissed(): boolean { return this._dismissed; }
+	get isDismissed(): boolean {
+		return this._dismissed;
+	}
 
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -64,9 +71,11 @@ export class GrowthSessionController extends Disposable implements IChatSessionI
 			if (this._store.isDisposed || this._dismissed) {
 				return;
 			}
-			this._register(this.chatWidgetService.onDidAddWidget(() => {
-				this.dismiss();
-			}));
+			this._register(
+				this.chatWidgetService.onDidAddWidget(() => {
+					this.dismiss();
+				})
+			);
 		});
 	}
 
@@ -75,18 +84,20 @@ export class GrowthSessionController extends Disposable implements IChatSessionI
 			return [];
 		}
 
-		return [{
-			resource: GrowthSessionController.SESSION_URI,
-			label: localize('growthSession.label', "Try Copilot"),
-			description: localize('growthSession.description', "GitHub Copilot is available. Try it for free."),
-			status: ChatSessionStatus.NeedsInput,
-			iconPath: Codicon.lightbulb,
-			timing: {
-				created: this._created,
-				lastRequestStarted: undefined,
-				lastRequestEnded: undefined,
-			},
-		}];
+		return [
+			{
+				resource: GrowthSessionController.SESSION_URI,
+				label: localize('growthSession.label', 'Try Copilot'),
+				description: localize('growthSession.description', 'GitHub Copilot is available. Try it for free.'),
+				status: ChatSessionStatus.NeedsInput,
+				iconPath: Codicon.lightbulb,
+				timing: {
+					created: this._created,
+					lastRequestStarted: undefined,
+					lastRequestEnded: undefined
+				}
+			}
+		];
 	}
 
 	async refresh(): Promise<void> {
@@ -104,7 +115,7 @@ export class GrowthSessionController extends Disposable implements IChatSessionI
 
 		// Fire change event first so that listeners (like the model) see empty items
 		this._onDidChangeChatSessionItems.fire({
-			removed: [GrowthSessionController.SESSION_URI],
+			removed: [GrowthSessionController.SESSION_URI]
 		});
 		// Then fire dismiss event which triggers unregistration of the controller.
 		this._onDidDismiss.fire();
@@ -117,7 +128,6 @@ export class GrowthSessionController extends Disposable implements IChatSessionI
  * The user can then send messages that go through the normal agent.
  */
 export class GrowthSessionOpenerParticipant implements ISessionOpenerParticipant {
-
 	async handleOpenSession(accessor: ServicesAccessor, session: IAgentSession, _openOptions?: ISessionOpenOptions): Promise<boolean> {
 		if (session.providerType !== AgentSessionProviders.Growth) {
 			return false;
@@ -127,11 +137,16 @@ export class GrowthSessionOpenerParticipant implements ISessionOpenerParticipant
 		const opts: IChatViewOpenOptions = {
 			query: '',
 			isPartialQuery: true,
-			previousRequests: [{
-				request: localize('growthSession.previousRequest', "Tell me about GitHub Copilot!"),
-				// allow-any-unicode-next-line
-				response: localize('growthSession.previousResponse', "Welcome to GitHub Copilot, your AI coding assistant! Here are some things you can try:\n\n- 🐛 *\"Help me debug this error\"* — paste an error message and get a fix\n- 🧪 *\"Write tests for my function\"* — select code and ask for unit tests\n- 💡 *\"Explain this code\"* — highlight something unfamiliar and ask what it does\n- 🚀 *\"Scaffold a REST API\"* — describe what you want and let Agent mode build it\n- 🎨 *\"Refactor this to be more readable\"* — select messy code and clean it up\n\nType anything below to get started!"),
-			}],
+			previousRequests: [
+				{
+					request: localize('growthSession.previousRequest', 'Tell me about GitHub Copilot!'),
+					response: localize(
+						'growthSession.previousResponse',
+						// allow-any-unicode-next-line
+						'Welcome to GitHub Copilot, your AI coding assistant! Here are some things you can try:\n\n- 🐛 *"Help me debug this error"* — paste an error message and get a fix\n- 🧪 *"Write tests for my function"* — select code and ask for unit tests\n- 💡 *"Explain this code"* — highlight something unfamiliar and ask what it does\n- 🚀 *"Scaffold a REST API"* — describe what you want and let Agent mode build it\n- 🎨 *"Refactor this to be more readable"* — select messy code and clean it up\n\nType anything below to get started!'
+					)
+				}
+			]
 		};
 		await commandService.executeCommand(CHAT_OPEN_ACTION_ID, opts);
 		return true;
@@ -156,20 +171,22 @@ export function registerGrowthSession(chatSessionsService: IChatSessionsService,
 
 // #region Developer Actions
 
-registerAction2(class ResetGrowthSessionAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.resetGrowthSession',
-			title: localize2('resetGrowthSession', "Reset Growth Session Notification"),
-			category: localize2('developer', "Developer"),
-			f1: true,
-		});
-	}
+registerAction2(
+	class ResetGrowthSessionAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.resetGrowthSession',
+				title: localize2('resetGrowthSession', 'Reset Growth Session Notification'),
+				category: localize2('developer', 'Developer'),
+				f1: true
+			});
+		}
 
-	run(accessor: ServicesAccessor): void {
-		const storageService = accessor.get(IStorageService);
-		storageService.remove(GrowthSessionController.STORAGE_KEY, StorageScope.APPLICATION);
+		run(accessor: ServicesAccessor): void {
+			const storageService = accessor.get(IStorageService);
+			storageService.remove(GrowthSessionController.STORAGE_KEY, StorageScope.APPLICATION);
+		}
 	}
-});
+);
 
 // #endregion

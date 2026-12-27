@@ -15,7 +15,6 @@ import { NullLogService } from '../../../../../../platform/log/common/log.js';
 import { detectWorkspaceConnectors } from '../../../common/levelUp/levelUpWorkspaceConnectors.js';
 
 suite('Level Up workspace connectors', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('find the connectors of the services the workspace uses, by their files or packages, most relevant first', async () => {
@@ -40,24 +39,27 @@ suite('Level Up workspace connectors', () => {
 			return detected.map(({ connector, evidenceKind, evidence }) => `${connector.displayName} (${evidenceKind}: ${evidence})`);
 		};
 
-		assert.deepStrictEqual({
-			worker: await detect('worker'),
-			web: await detect('web'),
-			both: await detect('both'),
-			lookAlike: await detect('look-alike'),
-			broken: await detect('broken'),
-			missing: await detect('missing'),
-			multiRoot: await detect('missing', 'look-alike', 'web'),
-			none: await detect(),
-		}, {
-			worker: ['Cloudflare (file: wrangler.toml)'],
-			web: ['Sentry (package: @sentry/nextjs)'],
-			both: ['Supabase (file: supabase/config.toml)', 'Sentry (package: @sentry/node)'],
-			lookAlike: [],
-			broken: [],
-			missing: [],
-			multiRoot: ['Sentry (package: @sentry/nextjs)'],
-			none: [],
-		});
+		assert.deepStrictEqual(
+			{
+				worker: await detect('worker'),
+				web: await detect('web'),
+				both: await detect('both'),
+				lookAlike: await detect('look-alike'),
+				broken: await detect('broken'),
+				missing: await detect('missing'),
+				multiRoot: await detect('missing', 'look-alike', 'web'),
+				none: await detect()
+			},
+			{
+				worker: ['Cloudflare (file: wrangler.toml)'],
+				web: ['Sentry (package: @sentry/nextjs)'],
+				both: ['Supabase (file: supabase/config.toml)', 'Sentry (package: @sentry/node)'],
+				lookAlike: [],
+				broken: [],
+				missing: [],
+				multiRoot: ['Sentry (package: @sentry/nextjs)'],
+				none: []
+			}
+		);
 	});
 });

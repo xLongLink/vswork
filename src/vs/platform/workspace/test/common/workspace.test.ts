@@ -13,7 +13,6 @@ import { toWorkspaceFolders } from '../../../workspaces/common/workspaces.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('Workspace', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const fileFolder = isWindows ? 'c:\\src' : '/src';
@@ -31,7 +30,17 @@ suite('Workspace', () => {
 
 	test('getFolder returns the folder with given uri', () => {
 		const expected = new WorkspaceFolder({ uri: testFolderUri, name: '', index: 2 });
-		const testObject = new Workspace('', [new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 }), expected, new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 2 })], false, null, () => !isLinux);
+		const testObject = new Workspace(
+			'',
+			[
+				new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 }),
+				expected,
+				new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 2 })
+			],
+			false,
+			null,
+			() => !isLinux
+		);
 
 		const actual = testObject.getFolder(expected.uri);
 
@@ -40,7 +49,17 @@ suite('Workspace', () => {
 
 	test('getFolder returns the folder if the uri is sub', () => {
 		const expected = new WorkspaceFolder({ uri: testFolderUri, name: '', index: 0 });
-		const testObject = new Workspace('', [expected, new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 1 }), new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 2 })], false, null, () => !isLinux);
+		const testObject = new Workspace(
+			'',
+			[
+				expected,
+				new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 1 }),
+				new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 2 })
+			],
+			false,
+			null,
+			() => !isLinux
+		);
 
 		const actual = testObject.getFolder(URI.file(join(fileFolder, 'test/a')));
 
@@ -48,14 +67,23 @@ suite('Workspace', () => {
 	});
 
 	test('single folder workspace uri is the primary location', () => {
-		const alternate = new Workspace('id', [new WorkspaceFolder({ uri: test1FolderUri, name: '', index: 0 })], false, null, () => !isLinux, undefined, mainFolderUri);
+		const alternate = new Workspace(
+			'id',
+			[new WorkspaceFolder({ uri: test1FolderUri, name: '', index: 0 })],
+			false,
+			null,
+			() => !isLinux,
+			undefined,
+			mainFolderUri
+		);
 		const primary = new Workspace('id', [new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 })], false, null, () => !isLinux);
 		const updated = new Workspace('id', [new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 })], false, null, () => !isLinux);
 		updated.update(alternate);
 
 		assert.deepStrictEqual(
 			{ alternate: toWorkspaceIdentifier(alternate), primary: toWorkspaceIdentifier(primary), updated: updated.uri, json: alternate.toJSON().uri },
-			{ alternate: { id: 'id', uri: mainFolderUri }, primary: { id: 'id', uri: mainFolderUri }, updated: mainFolderUri, json: mainFolderUri });
+			{ alternate: { id: 'id', uri: mainFolderUri }, primary: { id: 'id', uri: mainFolderUri }, updated: mainFolderUri, json: mainFolderUri }
+		);
 	});
 
 	test('uri is derived per state when not passed', () => {
@@ -79,7 +107,8 @@ suite('Workspace', () => {
 				multiRoot: { uri: workspaceConfigUri, identifier: { id: 'id', configPath: workspaceConfigUri } },
 				multiRootSingleFolder: { uri: workspaceConfigUri, identifier: { id: 'id', configPath: workspaceConfigUri } },
 				empty: { uri: undefined, identifier: { id: 'id' } }
-			});
+			}
+		);
 	});
 
 	test('update() keeps the uri across alternate locations and follows state changes', () => {
@@ -103,12 +132,23 @@ suite('Workspace', () => {
 				afterSwitches: { uri: mainFolderUri, folder: test2FolderUri.toString(), identifier: { id: 'id', uri: mainFolderUri } },
 				multiRoot: { uri: workspaceConfigUri, identifier: { id: 'id', configPath: workspaceConfigUri } },
 				empty: undefined
-			});
+			}
+		);
 	});
 
 	test('getFolder returns the closest folder if the uri is sub', () => {
 		const expected = new WorkspaceFolder({ uri: testFolderUri, name: '', index: 2 });
-		const testObject = new Workspace('', [new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 }), new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 1 }), expected], false, null, () => !isLinux);
+		const testObject = new Workspace(
+			'',
+			[
+				new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 }),
+				new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 1 }),
+				expected
+			],
+			false,
+			null,
+			() => !isLinux
+		);
 
 		const actual = testObject.getFolder(URI.file(join(fileFolder, 'test/a')));
 
@@ -117,7 +157,17 @@ suite('Workspace', () => {
 
 	test('getFolder returns the folder even if the uri has query path', () => {
 		const expected = new WorkspaceFolder({ uri: testFolderUri, name: '', index: 2 });
-		const testObject = new Workspace('', [new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 }), new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 1 }), expected], false, null, () => !isLinux);
+		const testObject = new Workspace(
+			'',
+			[
+				new WorkspaceFolder({ uri: mainFolderUri, name: '', index: 0 }),
+				new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 1 }),
+				expected
+			],
+			false,
+			null,
+			() => !isLinux
+		);
 
 		const actual = testObject.getFolder(URI.file(join(fileFolder, 'test/a')).with({ query: 'somequery' }));
 
@@ -125,7 +175,13 @@ suite('Workspace', () => {
 	});
 
 	test('getFolder returns null if the uri is not sub', () => {
-		const testObject = new Workspace('', [new WorkspaceFolder({ uri: testFolderUri, name: '', index: 0 }), new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 1 })], false, null, () => !isLinux);
+		const testObject = new Workspace(
+			'',
+			[new WorkspaceFolder({ uri: testFolderUri, name: '', index: 0 }), new WorkspaceFolder({ uri: URI.file('/src/code'), name: '', index: 1 })],
+			false,
+			null,
+			() => !isLinux
+		);
 
 		const actual = testObject.getFolder(URI.file(join(fileFolder, 'main/a')));
 
@@ -164,7 +220,11 @@ suite('Workspace', () => {
 	});
 
 	test('toWorkspaceFolders with multiple unique absolute folders', () => {
-		const actual = toWorkspaceFolders([{ path: '/src/test2' }, { path: '/src/test3' }, { path: '/src/test1' }], workspaceConfigUri, extUriBiasedIgnorePathCase);
+		const actual = toWorkspaceFolders(
+			[{ path: '/src/test2' }, { path: '/src/test3' }, { path: '/src/test1' }],
+			workspaceConfigUri,
+			extUriBiasedIgnorePathCase
+		);
 
 		assert.strictEqual(actual.length, 3);
 		assert.strictEqual(actual[0].uri.fsPath, test2FolderUri.fsPath);
@@ -184,7 +244,11 @@ suite('Workspace', () => {
 	});
 
 	test('toWorkspaceFolders with multiple unique absolute folders with names', () => {
-		const actual = toWorkspaceFolders([{ path: '/src/test2' }, { path: '/src/test3', name: 'noName' }, { path: '/src/test1' }], workspaceConfigUri, extUriBiasedIgnorePathCase);
+		const actual = toWorkspaceFolders(
+			[{ path: '/src/test2' }, { path: '/src/test3', name: 'noName' }, { path: '/src/test1' }],
+			workspaceConfigUri,
+			extUriBiasedIgnorePathCase
+		);
 
 		assert.strictEqual(actual.length, 3);
 		assert.strictEqual(actual[0].uri.fsPath, test2FolderUri.fsPath);
@@ -204,7 +268,11 @@ suite('Workspace', () => {
 	});
 
 	test('toWorkspaceFolders with multiple unique absolute and relative folders', () => {
-		const actual = toWorkspaceFolders([{ path: '/src/test2' }, { path: '/abc/test3', name: 'noName' }, { path: './test1' }], workspaceConfigUri, extUriBiasedIgnorePathCase);
+		const actual = toWorkspaceFolders(
+			[{ path: '/src/test2' }, { path: '/abc/test3', name: 'noName' }, { path: './test1' }],
+			workspaceConfigUri,
+			extUriBiasedIgnorePathCase
+		);
 
 		assert.strictEqual(actual.length, 3);
 		assert.strictEqual(actual[0].uri.fsPath, test2FolderUri.fsPath);
@@ -224,7 +292,11 @@ suite('Workspace', () => {
 	});
 
 	test('toWorkspaceFolders with multiple absolute folders with duplicates', () => {
-		const actual = toWorkspaceFolders([{ path: '/src/test2' }, { path: '/src/test2', name: 'noName' }, { path: '/src/test1' }], workspaceConfigUri, extUriBiasedIgnorePathCase);
+		const actual = toWorkspaceFolders(
+			[{ path: '/src/test2' }, { path: '/src/test2', name: 'noName' }, { path: '/src/test1' }],
+			workspaceConfigUri,
+			extUriBiasedIgnorePathCase
+		);
 
 		assert.strictEqual(actual.length, 2);
 		assert.strictEqual(actual[0].uri.fsPath, test2FolderUri.fsPath);
@@ -239,7 +311,11 @@ suite('Workspace', () => {
 	});
 
 	test('toWorkspaceFolders with multiple absolute and relative folders with duplicates', () => {
-		const actual = toWorkspaceFolders([{ path: '/src/test2' }, { path: '/src/test3', name: 'noName' }, { path: './test3' }, { path: '/abc/test1' }], workspaceConfigUri, extUriBiasedIgnorePathCase);
+		const actual = toWorkspaceFolders(
+			[{ path: '/src/test2' }, { path: '/src/test3', name: 'noName' }, { path: './test3' }, { path: '/abc/test1' }],
+			workspaceConfigUri,
+			extUriBiasedIgnorePathCase
+		);
 
 		assert.strictEqual(actual.length, 3);
 		assert.strictEqual(actual[0].uri.fsPath, test2FolderUri.fsPath);
@@ -259,7 +335,11 @@ suite('Workspace', () => {
 	});
 
 	test('toWorkspaceFolders with multiple absolute and relative folders with invalid paths', () => {
-		const actual = toWorkspaceFolders([{ path: '/src/test2' }, { path: '', name: 'noName' }, { path: './test3' }, { path: '/abc/test1' }], workspaceConfigUri, extUriBiasedIgnorePathCase);
+		const actual = toWorkspaceFolders(
+			[{ path: '/src/test2' }, { path: '', name: 'noName' }, { path: './test3' }, { path: '/abc/test1' }],
+			workspaceConfigUri,
+			extUriBiasedIgnorePathCase
+		);
 
 		assert.strictEqual(actual.length, 3);
 		assert.strictEqual(actual[0].uri.fsPath, test2FolderUri.fsPath);
@@ -281,10 +361,17 @@ suite('Workspace', () => {
 	test('getWorkspaceScope is the workspace file, the single folder, or undefined for an empty window', () => {
 		const folder = URI.file('/src/folder');
 		const config = URI.file('/src/test.code-workspace');
-		assert.deepStrictEqual([
-			getWorkspaceScope(new Workspace('ws', [new WorkspaceFolder({ uri: folder, name: 'folder', index: 0 })], false, config, () => !isLinux))?.toString(),
-			getWorkspaceScope(new Workspace('folder', [new WorkspaceFolder({ uri: folder, name: 'folder', index: 0 })], false, null, () => !isLinux))?.toString(),
-			getWorkspaceScope(new Workspace('empty', [], false, null, () => false)),
-		], [config.toString(), folder.toString(), undefined]);
+		assert.deepStrictEqual(
+			[
+				getWorkspaceScope(
+					new Workspace('ws', [new WorkspaceFolder({ uri: folder, name: 'folder', index: 0 })], false, config, () => !isLinux)
+				)?.toString(),
+				getWorkspaceScope(
+					new Workspace('folder', [new WorkspaceFolder({ uri: folder, name: 'folder', index: 0 })], false, null, () => !isLinux)
+				)?.toString(),
+				getWorkspaceScope(new Workspace('empty', [], false, null, () => false))
+			],
+			[config.toString(), folder.toString(), undefined]
+		);
 	});
 });

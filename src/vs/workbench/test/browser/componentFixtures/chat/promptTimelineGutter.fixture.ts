@@ -15,7 +15,7 @@ function tick(requestId: string, text: string): PromptTick {
 		text,
 		timestamp: 0,
 		count: 1,
-		ariaLabel: `Prompt: ${text}`,
+		ariaLabel: `Prompt: ${text}`
 	};
 }
 
@@ -34,22 +34,23 @@ function renderPromptTimelineGutter({ container, disposableStore }: ComponentFix
 	const rail = disposableStore.add(new PromptTimelineGutterRail());
 	host.appendChild(rail.domNode);
 	rail.setHostWidth(320);
-	rail.setTicks([
-		tick('one', 'Investigate the failure'),
-		tick('two', 'Do a thing'),
-		tick('three', 'Do something that needs input'),
-	]);
+	rail.setTicks([tick('one', 'Investigate the failure'), tick('two', 'Do a thing'), tick('three', 'Do something that needs input')]);
 	rail.setActive('two');
 	rail.domNode.classList.add('revealed');
 	const activeJump = rail.domNode.querySelectorAll<HTMLElement>('.prompt-timeline-gutter-row-jump')[1];
 	activeJump.classList.add('hovered');
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/promptTimelineGutter/' }, {
-	ActivePromptHover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The active prompt row is pointer-hovered in the Prompt Timeline gutter. In high contrast themes, a dashed active-contrast boundary keeps the hover visible over the active-row state.'],
-		render: renderPromptTimelineGutter,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/promptTimelineGutter/' },
+	{
+		ActivePromptHover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The active prompt row is pointer-hovered in the Prompt Timeline gutter. In high contrast themes, a dashed active-contrast boundary keeps the hover visible over the active-row state.'
+			],
+			render: renderPromptTimelineGutter
+		})
+	}
+);

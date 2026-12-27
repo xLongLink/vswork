@@ -11,7 +11,15 @@ import { IDimension } from '../../../common/core/2d/dimension.js';
 import { IPosition, Position } from '../../../common/core/position.js';
 import { IRange, Range } from '../../../common/core/range.js';
 import { ISelection, Selection } from '../../../common/core/selection.js';
-import { IDiffEditorViewModel, IEditor, IEditorAction, IEditorDecorationsCollection, IEditorModel, IEditorViewState, ScrollType } from '../../../common/editorCommon.js';
+import {
+	IDiffEditorViewModel,
+	IEditor,
+	IEditorAction,
+	IEditorDecorationsCollection,
+	IEditorModel,
+	IEditorViewState,
+	ScrollType
+} from '../../../common/editorCommon.js';
 import { IModelDecorationsChangeAccessor, IModelDeltaDecoration } from '../../../common/model.js';
 
 export abstract class DelegatingEditor extends Disposable implements IEditor {
@@ -23,7 +31,9 @@ export abstract class DelegatingEditor extends Disposable implements IEditor {
 
 	protected abstract get _targetEditor(): CodeEditorWidget;
 
-	getId(): string { return this.getEditorType() + ':v2:' + this._id; }
+	getId(): string {
+		return this.getEditorType() + ':v2:' + this._id;
+	}
 
 	abstract getEditorType(): string;
 	abstract updateOptions(newOptions: IEditorOptions): void;
@@ -122,7 +132,12 @@ export abstract class DelegatingEditor extends Disposable implements IEditor {
 		this._targetEditor.revealLinesNearTop(startLineNumber, endLineNumber, scrollType);
 	}
 
-	public revealRange(range: IRange, scrollType: ScrollType = ScrollType.Smooth, revealVerticalInCenter: boolean = false, revealHorizontal: boolean = true): void {
+	public revealRange(
+		range: IRange,
+		scrollType: ScrollType = ScrollType.Smooth,
+		revealVerticalInCenter: boolean = false,
+		revealHorizontal: boolean = true
+	): void {
 		this._targetEditor.revealRange(range, scrollType, revealVerticalInCenter, revealHorizontal);
 	}
 

@@ -37,7 +37,6 @@ export interface IChatTurnPillsDisclosureState {
  * rest of the header is a disclosure that expands to the list of changed files.
  */
 export class ChatTurnPillsContentPart extends Disposable implements IChatContentPart {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _diffs: IObservable<readonly IEditSessionEntryDiff[]>;
@@ -48,7 +47,7 @@ export class ChatTurnPillsContentPart extends Disposable implements IChatContent
 		listPool: ChangesSummaryFileListPool,
 		disclosureState: IChatTurnPillsDisclosureState,
 		@IChatResponseFileChangesService private readonly _chatResponseFileChangesService: IChatResponseFileChangesService,
-		@IHoverService private readonly _hoverService: IHoverService,
+		@IHoverService private readonly _hoverService: IHoverService
 	) {
 		super();
 
@@ -62,11 +61,9 @@ export class ChatTurnPillsContentPart extends Disposable implements IChatContent
 			return diffs.length > 0 || diffs === AUTHORITATIVE_EMPTY_CHAT_RESPONSE_FILE_CHANGES ? diffs : (lastValue ?? diffs);
 		});
 
-		const providedStats = this._chatResponseFileChangesService.getChangeStatsForRequest?.(
-			_content.sessionResource,
-			_content.requestId,
-			{ isLastTurn: _content.isLastTurn },
-		);
+		const providedStats = this._chatResponseFileChangesService.getChangeStatsForRequest?.(_content.sessionResource, _content.requestId, {
+			isLastTurn: _content.isLastTurn
+		});
 		const stats = derivedObservableWithCache<IDiffStats>(this, (reader, lastValue) => {
 			if (providedStats) {
 				return providedStats.read(reader);
@@ -75,7 +72,8 @@ export class ChatTurnPillsContentPart extends Disposable implements IChatContent
 			if (diffs.length === 0) {
 				return diffs === AUTHORITATIVE_EMPTY_CHAT_RESPONSE_FILE_CHANGES ? EMPTY_DIFF_STATS : (lastValue ?? EMPTY_DIFF_STATS);
 			}
-			let insertions = 0, deletions = 0;
+			let insertions = 0,
+				deletions = 0;
 			for (const diff of diffs) {
 				insertions += diff.added;
 				deletions += diff.removed;
@@ -89,20 +87,24 @@ export class ChatTurnPillsContentPart extends Disposable implements IChatContent
 		const details = root.appendChild(document.createElement('details'));
 		details.classList.add('checkpoint-file-changes-disclosure');
 		details.open = disclosureState.open;
-		this._register(dom.addDisposableListener(details, 'toggle', () => disclosureState.open = details.open));
+		this._register(dom.addDisposableListener(details, 'toggle', () => (disclosureState.open = details.open)));
 		const header = details.appendChild(document.createElement('summary'));
 		header.classList.add('checkpoint-file-changes-summary-header');
 
 		this._register(this._renderChangesHeader(header, stats));
 		this._register(this._renderChevron(header, details));
-		this._register(dom.addDisposableListener(header, 'click', () => {
-			this.domNode.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
-		}));
+		this._register(
+			dom.addDisposableListener(header, 'click', () => {
+				this.domNode.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
+			})
+		);
 		this._register(listPool.renderOnFirstExpand(details, this._diffs));
 
-		this._register(autorun(reader => {
-			this.domNode.hidden = !showChanges.read(reader);
-		}));
+		this._register(
+			autorun(reader => {
+				this.domNode.hidden = !showChanges.read(reader);
+			})
+		);
 	}
 
 	private _renderChangesHeader(header: HTMLElement, stats: IObservable<IDiffStats>): IDisposable {
@@ -115,36 +117,39 @@ export class ChatTurnPillsContentPart extends Disposable implements IChatContent
 
 		const hoverDisposable = this._hoverService.setupDelayedHover(counts, () => ({
 			content: localize2('chat.viewTurnFileChangesSummary', 'View Turn Changes'),
-			style: HoverStyle.Pointer,
+			style: HoverStyle.Pointer
 		}));
-		const clickDisposable = dom.addDisposableListener(counts, 'click', (e) => {
+		const clickDisposable = dom.addDisposableListener(counts, 'click', e => {
 			this._openChanges();
 			dom.EventHelper.stop(e, true);
 		});
 
-		return combinedDisposable(hoverDisposable, clickDisposable, autorun(reader => {
-			const { files, insertions, deletions } = stats.read(reader);
-			const fileCountLabel = files === 1
-				? localize('chat.turnChanges.oneFile', '1 file changed')
-				: localize('chat.turnChanges.manyFiles', '{0} files changed', files);
-			filesLabel.textContent = fileCountLabel;
-			addedLabel.textContent = `+${insertions}`;
-			removedLabel.textContent = `-${deletions}`;
-			counts.setAttribute('aria-label', localize(
-				'chat.turnChanges.viewTurnAccessible',
-				'View turn changes: {0}, {1} lines added, {2} lines deleted',
-				fileCountLabel,
-				insertions,
-				deletions
-			));
-			header.setAttribute('aria-label', localize(
-				'chat.turnChanges.accessibleSummary',
-				'{0}, {1} lines added, {2} lines deleted',
-				fileCountLabel,
-				insertions,
-				deletions
-			));
-		}));
+		return combinedDisposable(
+			hoverDisposable,
+			clickDisposable,
+			autorun(reader => {
+				const { files, insertions, deletions } = stats.read(reader);
+				const fileCountLabel =
+					files === 1 ? localize('chat.turnChanges.oneFile', '1 file changed') : localize('chat.turnChanges.manyFiles', '{0} files changed', files);
+				filesLabel.textContent = fileCountLabel;
+				addedLabel.textContent = `+${insertions}`;
+				removedLabel.textContent = `-${deletions}`;
+				counts.setAttribute(
+					'aria-label',
+					localize(
+						'chat.turnChanges.viewTurnAccessible',
+						'View turn changes: {0}, {1} lines added, {2} lines deleted',
+						fileCountLabel,
+						insertions,
+						deletions
+					)
+				);
+				header.setAttribute(
+					'aria-label',
+					localize('chat.turnChanges.accessibleSummary', '{0}, {1} lines added, {2} lines deleted', fileCountLabel, insertions, deletions)
+				);
+			})
+		);
 	}
 
 	private _renderChevron(header: HTMLElement, details: HTMLDetailsElement): IDisposable {
@@ -161,17 +166,17 @@ export class ChatTurnPillsContentPart extends Disposable implements IChatContent
 	}
 
 	private _openChanges(): void {
-		this._chatResponseFileChangesService.openChangesForRequest(
-			this._content.sessionResource,
-			this._content.requestId,
-			{ isLastTurn: this._content.isLastTurn },
-		);
+		this._chatResponseFileChangesService.openChangesForRequest(this._content.sessionResource, this._content.requestId, {
+			isLastTurn: this._content.isLastTurn
+		});
 	}
 
 	hasSameContent(other: IChatRendererContent, _followingContent: IChatRendererContent[], _element: ChatTreeItem): boolean {
-		return other.kind === 'turnPills'
-			&& other.requestId === this._content.requestId
-			&& isEqual(other.sessionResource, this._content.sessionResource)
-			&& other.isLastTurn === this._content.isLastTurn;
+		return (
+			other.kind === 'turnPills' &&
+			other.requestId === this._content.requestId &&
+			isEqual(other.sessionResource, this._content.sessionResource) &&
+			other.isLastTurn === this._content.isLastTurn
+		);
 	}
 }

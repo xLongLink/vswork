@@ -23,7 +23,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { PolicyCategory, PolicyName } from '../../../../base/common/policy.js';
 
 class TestPolicyService extends AbstractPolicyService {
-
 	updateCount = 0;
 
 	protected _updatePolicyDefinitions(_policyDefinitions: IStringDictionary<PolicyDefinition>): Promise<void> {
@@ -34,7 +33,6 @@ class TestPolicyService extends AbstractPolicyService {
 
 /** Counts the listeners of its policy changes. */
 class ListenerCountingPolicyService extends TestPolicyService {
-
 	listeners = 0;
 
 	override readonly onDidChange: Event<readonly PolicyName[]> = (listener, thisArgs, disposables) => {
@@ -54,7 +52,6 @@ class ListenerCountingPolicyService extends TestPolicyService {
 }
 
 suite('PolicyConfiguration', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let testObject: PolicyConfiguration;
@@ -75,7 +72,7 @@ suite('PolicyConfiguration', () => {
 					name: 'PolicySettingA',
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
-					localization: { description: { key: '', value: '' }, }
+					localization: { description: { key: '', value: '' } }
 				}
 			},
 			'policy.settingB': {
@@ -85,7 +82,7 @@ suite('PolicyConfiguration', () => {
 					name: 'PolicySettingB',
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
-					localization: { description: { key: '', value: '' }, }
+					localization: { description: { key: '', value: '' } }
 				}
 			},
 			'policy.objectSetting': {
@@ -95,7 +92,7 @@ suite('PolicyConfiguration', () => {
 					name: 'PolicyObjectSetting',
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
-					localization: { description: { key: '', value: '' }, }
+					localization: { description: { key: '', value: '' } }
 				}
 			},
 			'policy.arraySetting': {
@@ -105,7 +102,7 @@ suite('PolicyConfiguration', () => {
 					name: 'PolicyArraySetting',
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
-					localization: { description: { key: '', value: '' }, }
+					localization: { description: { key: '', value: '' } }
 				}
 			},
 			'policy.booleanSetting': {
@@ -115,7 +112,7 @@ suite('PolicyConfiguration', () => {
 					name: 'PolicyBooleanSetting',
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
-					localization: { description: { key: '', value: '' }, }
+					localization: { description: { key: '', value: '' } }
 				}
 			},
 			'policy.internalSetting': {
@@ -126,7 +123,7 @@ suite('PolicyConfiguration', () => {
 					name: 'PolicyInternalSetting',
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
-					localization: { description: { key: '', value: '' }, }
+					localization: { description: { key: '', value: '' } }
 				}
 			},
 			'policy.ownerSetting': {
@@ -137,21 +134,21 @@ suite('PolicyConfiguration', () => {
 					category: PolicyCategory.Extensions,
 					minimumVersion: '1.0.0',
 					restrictedValue: true,
-					localization: { description: { key: 'shared.owner', value: '' }, }
+					localization: { description: { key: 'shared.owner', value: '' } }
 				}
 			},
 			'policy.referenceSetting': {
 				'type': 'boolean',
 				'default': true,
 				policyReference: {
-					name: 'PolicyShared',
+					name: 'PolicyShared'
 				}
 			},
 			'policy.orphanReferenceSetting': {
 				'type': 'boolean',
 				'default': true,
 				policyReference: {
-					name: 'PolicyOrphanReference',
+					name: 'PolicyOrphanReference'
 				}
 			},
 			'nonPolicy.setting': {
@@ -178,15 +175,18 @@ suite('PolicyConfiguration', () => {
 
 		await testPolicyConfiguration.initialize();
 
-		assert.deepStrictEqual({
-			updateCount: testPolicyService.updateCount,
-			hasIncludedPolicy: !!testPolicyService.policyDefinitions.PolicySettingA,
-			hasExcludedPolicy: !!testPolicyService.policyDefinitions.PolicyInternalSetting,
-		}, {
-			updateCount: 1,
-			hasIncludedPolicy: true,
-			hasExcludedPolicy: true,
-		});
+		assert.deepStrictEqual(
+			{
+				updateCount: testPolicyService.updateCount,
+				hasIncludedPolicy: !!testPolicyService.policyDefinitions.PolicySettingA,
+				hasExcludedPolicy: !!testPolicyService.policyDefinitions.PolicyInternalSetting
+			},
+			{
+				updateCount: 1,
+				hasIncludedPolicy: true,
+				hasExcludedPolicy: true
+			}
+		);
 	});
 
 	test('initialize: initializing again does not listen again', async () => {
@@ -224,7 +224,10 @@ suite('PolicyConfiguration', () => {
 	});
 
 	test('initialize: with policies but not registered', async () => {
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA', 'PolicySettingB': 'policyValueB', 'PolicySettingC': 'policyValueC' })));
+		await fileService.writeFile(
+			policyFile,
+			VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA', 'PolicySettingB': 'policyValueB', 'PolicySettingC': 'policyValueC' }))
+		);
 
 		await testObject.initialize();
 		const actual = testObject.configurationModel;
@@ -260,15 +263,18 @@ suite('PolicyConfiguration', () => {
 		await testObject.initialize();
 		const value = testObject.configurationModel.getValue<Record<string, unknown>>('policy.objectSetting')!;
 
-		assert.deepStrictEqual({
-			prototype: Object.getPrototypeOf(value),
-			hasOwnProto: Object.hasOwn(value, '__proto__'),
-			polluted: value.polluted,
-		}, {
-			prototype: Object.prototype,
-			hasOwnProto: true,
-			polluted: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				prototype: Object.getPrototypeOf(value),
+				hasOwnProto: Object.hasOwn(value, '__proto__'),
+				polluted: value.polluted
+			},
+			{
+				prototype: Object.prototype,
+				hasOwnProto: true,
+				polluted: undefined
+			}
+		);
 	});
 
 	test('initialize: with array type policy', async () => {
@@ -316,53 +322,59 @@ suite('PolicyConfiguration', () => {
 		assert.deepStrictEqual(actual.getValue('policy.objectSetting'), undefined);
 	});
 
-	test('change: when policy is added', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA' })));
-		await testObject.initialize();
+	test('change: when policy is added', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA' })));
+			await testObject.initialize();
 
-		const promise = Event.toPromise(testObject.onDidChangeConfiguration);
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA', 'PolicySettingB': 'policyValueB', 'PolicySettingC': 'policyValueC' })));
-		await promise;
+			const promise = Event.toPromise(testObject.onDidChangeConfiguration);
+			await fileService.writeFile(
+				policyFile,
+				VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA', 'PolicySettingB': 'policyValueB', 'PolicySettingC': 'policyValueC' }))
+			);
+			await promise;
 
-		const actual = testObject.configurationModel;
-		assert.strictEqual(actual.getValue('policy.settingA'), 'policyValueA');
-		assert.strictEqual(actual.getValue('policy.settingB'), 'policyValueB');
-		assert.strictEqual(actual.getValue('nonPolicy.setting'), undefined);
-		assert.deepStrictEqual(actual.keys, ['policy.settingA', 'policy.settingB']);
-		assert.deepStrictEqual(actual.overrides, []);
-	}));
+			const actual = testObject.configurationModel;
+			assert.strictEqual(actual.getValue('policy.settingA'), 'policyValueA');
+			assert.strictEqual(actual.getValue('policy.settingB'), 'policyValueB');
+			assert.strictEqual(actual.getValue('nonPolicy.setting'), undefined);
+			assert.deepStrictEqual(actual.keys, ['policy.settingA', 'policy.settingB']);
+			assert.deepStrictEqual(actual.overrides, []);
+		}));
 
-	test('change: when policy is updated', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA' })));
-		await testObject.initialize();
+	test('change: when policy is updated', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA' })));
+			await testObject.initialize();
 
-		const promise = Event.toPromise(testObject.onDidChangeConfiguration);
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueAChanged' })));
-		await promise;
+			const promise = Event.toPromise(testObject.onDidChangeConfiguration);
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueAChanged' })));
+			await promise;
 
-		const actual = testObject.configurationModel;
-		assert.strictEqual(actual.getValue('policy.settingA'), 'policyValueAChanged');
-		assert.strictEqual(actual.getValue('policy.settingB'), undefined);
-		assert.strictEqual(actual.getValue('nonPolicy.setting'), undefined);
-		assert.deepStrictEqual(actual.keys, ['policy.settingA']);
-		assert.deepStrictEqual(actual.overrides, []);
-	}));
+			const actual = testObject.configurationModel;
+			assert.strictEqual(actual.getValue('policy.settingA'), 'policyValueAChanged');
+			assert.strictEqual(actual.getValue('policy.settingB'), undefined);
+			assert.strictEqual(actual.getValue('nonPolicy.setting'), undefined);
+			assert.deepStrictEqual(actual.keys, ['policy.settingA']);
+			assert.deepStrictEqual(actual.overrides, []);
+		}));
 
-	test('change: when policy is removed', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA' })));
-		await testObject.initialize();
+	test('change: when policy is removed', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingA': 'policyValueA' })));
+			await testObject.initialize();
 
-		const promise = Event.toPromise(testObject.onDidChangeConfiguration);
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({})));
-		await promise;
+			const promise = Event.toPromise(testObject.onDidChangeConfiguration);
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({})));
+			await promise;
 
-		const actual = testObject.configurationModel;
-		assert.strictEqual(actual.getValue('policy.settingA'), undefined);
-		assert.strictEqual(actual.getValue('policy.settingB'), undefined);
-		assert.strictEqual(actual.getValue('nonPolicy.setting'), undefined);
-		assert.deepStrictEqual(actual.keys, []);
-		assert.deepStrictEqual(actual.overrides, []);
-	}));
+			const actual = testObject.configurationModel;
+			assert.strictEqual(actual.getValue('policy.settingA'), undefined);
+			assert.strictEqual(actual.getValue('policy.settingB'), undefined);
+			assert.strictEqual(actual.getValue('nonPolicy.setting'), undefined);
+			assert.deepStrictEqual(actual.keys, []);
+			assert.deepStrictEqual(actual.overrides, []);
+		}));
 
 	test('initialize: an owning policy applies to both the owner and its references', async () => {
 		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicyShared': false })));
@@ -392,20 +404,23 @@ suite('PolicyConfiguration', () => {
 				'policy.nullableReference': {
 					type: ['boolean', 'null'],
 					default: null,
-					policyReference: { name: 'PolicyShared' },
-				},
-			},
+					policyReference: { name: 'PolicyShared' }
+				}
+			}
 		};
 		const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 		registry.registerConfiguration(reference);
 		disposables.add(toDisposable(() => registry.deregisterConfigurations([reference])));
 		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ PolicyShared: false })));
 		await testObject.initialize();
-		assert.deepStrictEqual({
-			defaultValue: defaultConfiguration.configurationModel.getValue('policy.nullableReference'),
-			policyValue: testObject.configurationModel.getValue('policy.nullableReference'),
-			policyType: policyService.policyDefinitions.PolicyShared.type,
-		}, { defaultValue: null, policyValue: false, policyType: 'boolean' });
+		assert.deepStrictEqual(
+			{
+				defaultValue: defaultConfiguration.configurationModel.getValue('policy.nullableReference'),
+				policyValue: testObject.configurationModel.getValue('policy.nullableReference'),
+				policyType: policyService.policyDefinitions.PolicyShared.type
+			},
+			{ defaultValue: null, policyValue: false, policyType: 'boolean' }
+		);
 	});
 
 	test('initialize: the owner definition is authoritative; a reference only contributes the policy name', async () => {
@@ -442,7 +457,7 @@ suite('PolicyConfiguration', () => {
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
 						restrictedValue: true,
-						localization: { description: { key: 'late.owner', value: '' }, }
+						localization: { description: { key: 'late.owner', value: '' } }
 					}
 				}
 			}
@@ -476,7 +491,7 @@ suite('PolicyConfiguration', () => {
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
 						restrictedValue: true,
-						localization: { description: { key: 'removable.owner', value: '' }, }
+						localization: { description: { key: 'removable.owner', value: '' } }
 					}
 				}
 			}
@@ -497,18 +512,19 @@ suite('PolicyConfiguration', () => {
 		assert.strictEqual(testObject.configurationModel.getValue('policy.orphanReferenceSetting'), false);
 	});
 
-	test('change: an owning policy update propagates to both the owner and its references', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicyShared': false })));
-		await testObject.initialize();
+	test('change: an owning policy update propagates to both the owner and its references', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicyShared': false })));
+			await testObject.initialize();
 
-		const promise = Event.toPromise(testObject.onDidChangeConfiguration);
-		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({})));
-		await promise;
+			const promise = Event.toPromise(testObject.onDidChangeConfiguration);
+			await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({})));
+			await promise;
 
-		const actual = testObject.configurationModel;
-		assert.strictEqual(actual.getValue('policy.ownerSetting'), undefined);
-		assert.strictEqual(actual.getValue('policy.referenceSetting'), undefined);
-	}));
+			const actual = testObject.configurationModel;
+			assert.strictEqual(actual.getValue('policy.ownerSetting'), undefined);
+			assert.strictEqual(actual.getValue('policy.referenceSetting'), undefined);
+		}));
 
 	test('change: when policy setting is registered', async () => {
 		await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({ 'PolicySettingC': 'policyValueC' })));
@@ -522,7 +538,7 @@ suite('PolicyConfiguration', () => {
 				name: 'PolicySettingC',
 				category: PolicyCategory.Extensions,
 				minimumVersion: '1.0.0',
-				localization: { description: { key: '', value: '' }, },
+				localization: { description: { key: '', value: '' } }
 			}
 		};
 		const registeredNode = deepClone(policyConfigurationNode);
@@ -568,5 +584,4 @@ suite('PolicyConfiguration', () => {
 		assert.deepStrictEqual(actual.keys, ['policy.internalSetting']);
 		assert.deepStrictEqual(actual.overrides, []);
 	});
-
 });

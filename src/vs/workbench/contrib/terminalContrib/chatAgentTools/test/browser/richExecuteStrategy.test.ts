@@ -16,7 +16,9 @@ import type { ITerminalInstance } from '../../../../terminal/browser/terminal.js
 import type { ICommandDetectionCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
 
 function createLogService(): ITerminalLogService {
-	return new class extends NullLogService { readonly _logBrand = undefined; };
+	return new (class extends NullLogService {
+		readonly _logBrand = undefined;
+	})();
 }
 
 suite('RichExecuteStrategy', () => {
@@ -30,8 +32,8 @@ suite('RichExecuteStrategy', () => {
 
 		const marker = {
 			line: 0,
-			dispose: () => { },
-			onDispose: Event.None,
+			dispose: () => {},
+			onDispose: Event.None
 		};
 		const xterm = {
 			raw: {
@@ -39,9 +41,9 @@ suite('RichExecuteStrategy', () => {
 				buffer: {
 					active: {},
 					alternate: {},
-					onBufferChange: () => toDisposable(() => { }),
+					onBufferChange: () => toDisposable(() => {})
 				},
-				getContentsAsText: () => '',
+				getContentsAsText: () => ''
 			}
 		};
 		const instance = {
@@ -49,23 +51,23 @@ suite('RichExecuteStrategy', () => {
 			onData: Event.None,
 			onDisposed: Event.None,
 			onExit: Event.None,
-			runCommand: (commandLine: string, _shouldExecute: boolean, commandId?: string, _forceBracketedPasteMode?: boolean, commandLineForMetadata?: string) => {
+			runCommand: (
+				commandLine: string,
+				_shouldExecute: boolean,
+				commandId?: string,
+				_forceBracketedPasteMode?: boolean,
+				commandLineForMetadata?: string
+			) => {
 				actualCommandLine = commandLine;
 				actualCommandId = commandId;
 				actualCommandLineForMetadata = commandLineForMetadata;
 				queueMicrotask(() => onCommandFinishedEmitter.fire({ getOutput: () => 'output', exitCode: 0 }));
-			},
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new RichExecuteStrategy(
-			instance,
-			commandDetection,
-			false,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new RichExecuteStrategy(instance, commandDetection, false, new TestConfigurationService(), createLogService()));
 
 		await strategy.execute('sandbox:echo hello', CancellationToken.None, 'tool-command-id', 'echo hello');
 
@@ -80,8 +82,8 @@ suite('RichExecuteStrategy', () => {
 
 		const marker = {
 			line: 0,
-			dispose: () => { },
-			onDispose: Event.None,
+			dispose: () => {},
+			onDispose: Event.None
 		};
 		const xterm = {
 			raw: {
@@ -89,9 +91,9 @@ suite('RichExecuteStrategy', () => {
 				buffer: {
 					active: {},
 					alternate: {},
-					onBufferChange: () => toDisposable(() => { }),
+					onBufferChange: () => toDisposable(() => {})
 				},
-				getContentsAsText: () => 'some output',
+				getContentsAsText: () => 'some output'
 			}
 		};
 		const instance = {
@@ -102,18 +104,12 @@ suite('RichExecuteStrategy', () => {
 			runCommand: () => {
 				// Simulate process exiting without firing onCommandFinished
 				queueMicrotask(() => onExitEmitter.fire(1));
-			},
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new RichExecuteStrategy(
-			instance,
-			commandDetection,
-			false,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new RichExecuteStrategy(instance, commandDetection, false, new TestConfigurationService(), createLogService()));
 
 		const result = await strategy.execute('exit 1', CancellationToken.None);
 
@@ -126,8 +122,8 @@ suite('RichExecuteStrategy', () => {
 
 		const marker = {
 			line: 0,
-			dispose: () => { },
-			onDispose: Event.None,
+			dispose: () => {},
+			onDispose: Event.None
 		};
 		const xterm = {
 			raw: {
@@ -135,9 +131,9 @@ suite('RichExecuteStrategy', () => {
 				buffer: {
 					active: {},
 					alternate: {},
-					onBufferChange: () => toDisposable(() => { }),
+					onBufferChange: () => toDisposable(() => {})
 				},
-				getContentsAsText: () => '',
+				getContentsAsText: () => ''
 			}
 		};
 		const instance = {
@@ -147,18 +143,12 @@ suite('RichExecuteStrategy', () => {
 			onExit: onExitEmitter.event,
 			runCommand: () => {
 				queueMicrotask(() => onExitEmitter.fire({ message: 'Failed to launch', code: 127 }));
-			},
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new RichExecuteStrategy(
-			instance,
-			commandDetection,
-			false,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new RichExecuteStrategy(instance, commandDetection, false, new TestConfigurationService(), createLogService()));
 
 		const result = await strategy.execute('bad-command', CancellationToken.None);
 
@@ -179,18 +169,14 @@ suite('RichExecuteStrategy', () => {
 			onExit: onExitEmitter.event,
 			isDisposed: false,
 			exitCode: 1,
-			runCommand: () => { throw new Error('runCommand should not be called when pty already exited'); },
+			runCommand: () => {
+				throw new Error('runCommand should not be called when pty already exited');
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new RichExecuteStrategy(
-			instance,
-			commandDetection,
-			false,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new RichExecuteStrategy(instance, commandDetection, false, new TestConfigurationService(), createLogService()));
 
 		const result = await strategy.execute('Rscript /app/ars.R', CancellationToken.None);
 
@@ -208,22 +194,15 @@ suite('RichExecuteStrategy', () => {
 			onExit: Event.None,
 			isDisposed: true,
 			exitCode: undefined,
-			runCommand: () => { throw new Error('runCommand should not be called when terminal is disposed'); },
+			runCommand: () => {
+				throw new Error('runCommand should not be called when terminal is disposed');
+			}
 		} as unknown as ITerminalInstance;
 		const commandDetection = {
-			onCommandFinished: onCommandFinishedEmitter.event,
+			onCommandFinished: onCommandFinishedEmitter.event
 		} as unknown as ICommandDetectionCapability;
-		const strategy = store.add(new RichExecuteStrategy(
-			instance,
-			commandDetection,
-			false,
-			new TestConfigurationService(),
-			createLogService(),
-		));
+		const strategy = store.add(new RichExecuteStrategy(instance, commandDetection, false, new TestConfigurationService(), createLogService()));
 
-		await rejects(
-			() => strategy.execute('echo hello', CancellationToken.None),
-			/The terminal was closed/
-		);
+		await rejects(() => strategy.execute('echo hello', CancellationToken.None), /The terminal was closed/);
 	});
 });

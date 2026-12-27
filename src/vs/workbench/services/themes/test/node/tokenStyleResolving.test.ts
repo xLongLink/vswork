@@ -27,7 +27,10 @@ import { ExtensionGalleryManifestService } from '../../../../../platform/extensi
 const undefinedStyle = { bold: undefined, underline: undefined, italic: undefined };
 const unsetStyle = { bold: false, underline: false, italic: false };
 
-function ts(foreground: string | undefined, styleFlags: { bold?: boolean; underline?: boolean; strikethrough?: boolean; italic?: boolean } | undefined): TokenStyle {
+function ts(
+	foreground: string | undefined,
+	styleFlags: { bold?: boolean; underline?: boolean; strikethrough?: boolean; italic?: boolean } | undefined
+): TokenStyle {
 	const foregroundColor = isString(foreground) ? Color.fromHex(foreground) : undefined;
 	return new TokenStyle(foregroundColor, styleFlags?.bold, styleFlags?.underline, styleFlags?.strikethrough, styleFlags?.italic);
 }
@@ -70,7 +73,6 @@ function assertTokenStyleMetaData(colorIndex: string[], actual: ITokenStyle | un
 	}
 }
 
-
 function assertTokenStyles(themeData: ColorThemeData, expected: { [qualifiedClassifier: string]: TokenStyle }, language = 'typescript') {
 	const colorIndex = themeData.tokenColorMap;
 
@@ -91,7 +93,16 @@ suite('Themes - TokenStyleResolving', () => {
 	const environmentService = new (mock<IEnvironmentService>())();
 	const configurationService = new (mock<IConfigurationService>())();
 
-	const extensionResourceLoaderService = new ExtensionResourceLoaderService(fileService, storageService, TestProductService, environmentService, configurationService, new ExtensionGalleryManifestService(TestProductService), requestService, new NullLogService());
+	const extensionResourceLoaderService = new ExtensionResourceLoaderService(
+		fileService,
+		storageService,
+		TestProductService,
+		environmentService,
+		configurationService,
+		new ExtensionGalleryManifestService(TestProductService),
+		requestService,
+		new NullLogService()
+	);
 
 	const diskFileSystemProvider = new DiskFileSystemProvider(new NullLogService());
 	fileService.registerProvider(Schemas.file, diskFileSystemProvider);
@@ -158,7 +169,7 @@ suite('Themes - TokenStyleResolving', () => {
 						fontStyle: 'underline',
 						foreground: '#A6E22E'
 					}
-				},
+				}
 			]
 		};
 
@@ -199,9 +210,7 @@ suite('Themes - TokenStyleResolving', () => {
 
 		tokenStyle = themeData.resolveScopes([['keyword'], ['storage.type'], ['entity.name.class']]);
 		assertTokenStyle(tokenStyle, ts('#66D9EF', { italic: true, bold: false, underline: false }), 'storage.type');
-
 	});
-
 
 	test('resolveScopes - match most specific', async () => {
 		const themeData = ColorThemeData.createLoadedEmptyTheme('test', 'test');
@@ -226,7 +235,7 @@ suite('Themes - TokenStyleResolving', () => {
 					settings: {
 						foreground: '#FFFFFF'
 					}
-				},
+				}
 			]
 		};
 
@@ -234,9 +243,7 @@ suite('Themes - TokenStyleResolving', () => {
 
 		const tokenStyle = themeData.resolveScopes([['entity.name.type.class']]);
 		assertTokenStyle(tokenStyle, ts('#FF00FF', { italic: false, bold: false, underline: true }), 'entity.name.type.class');
-
 	});
-
 
 	test('rule matching', async () => {
 		const themeData = ColorThemeData.createLoadedEmptyTheme('test', 'test');
@@ -258,12 +265,11 @@ suite('Themes - TokenStyleResolving', () => {
 			'type.static': ts('#ff0000', { bold: true }),
 			'type.static.declaration': ts('#ff0000', { bold: true, italic: true }),
 			'class': ts('#0000ff', { italic: true }),
-			'class.static.declaration': ts('#0000ff', { bold: true, italic: true, }),
+			'class.static.declaration': ts('#0000ff', { bold: true, italic: true }),
 			'class.declaration': ts('#0000ff', { italic: true }),
 			'class.declaration.async': ts('#000fff', { underline: true, italic: true }),
-			'class.declaration.async.static': ts('#000fff', { italic: true, underline: true, bold: true }),
+			'class.declaration.async.static': ts('#000fff', { italic: true, underline: true, bold: true })
 		});
-
 	});
 
 	test('super type', async () => {
@@ -272,10 +278,12 @@ suite('Themes - TokenStyleResolving', () => {
 		registry.registerTokenType('myTestInterface', 'A type just for testing', 'interface');
 		registry.registerTokenType('myTestSubInterface', 'A type just for testing', 'myTestInterface');
 
-		store.add(toDisposable(() => {
-			registry.deregisterTokenType('myTestInterface');
-			registry.deregisterTokenType('myTestSubInterface');
-		}));
+		store.add(
+			toDisposable(() => {
+				registry.deregisterTokenType('myTestInterface');
+				registry.deregisterTokenType('myTestSubInterface');
+			})
+		);
 		const themeData = ColorThemeData.createLoadedEmptyTheme('test', 'test');
 		themeData.setCustomColors({ 'editor.foreground': '#000000' });
 		themeData.setCustomSemanticTokenColors({
@@ -348,7 +356,6 @@ suite('Themes - TokenStyleResolving', () => {
 
 			assertTokenStyles(themeData, { 'type': ts('#aa0000', undefined) }, 'javascript1');
 			assertTokenStyles(themeData, { 'type': ts('#bb0000', undefined) }, 'typescript1');
-
 		} finally {
 			registry.deregisterTokenStyleDefault(registry.parseTokenSelector('type', 'typescript1'));
 			registry.deregisterTokenStyleDefault(registry.parseTokenSelector('type:javascript1'));

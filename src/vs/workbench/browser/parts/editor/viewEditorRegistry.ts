@@ -14,7 +14,6 @@ import type { ViewEditorInput } from './viewEditorInput.js';
  * A view that shows as an editor through a {@link ViewEditorInput}.
  */
 export interface IViewEditorView extends IDisposable {
-
 	/**
 	 * The root element of the view.
 	 */
@@ -82,7 +81,6 @@ export interface IViewEditorView extends IDisposable {
  * Describes a type of view that can show as an editor.
  */
 export interface IViewEditorDescriptor {
-
 	/**
 	 * The type of view, as used by {@link ViewEditorInput.viewType}.
 	 */
@@ -107,7 +105,6 @@ export interface IViewEditorDescriptor {
 }
 
 export interface IViewEditorRegistry {
-
 	/**
 	 * Registers a type of view that can show as an editor.
 	 */
@@ -120,7 +117,6 @@ export interface IViewEditorRegistry {
 }
 
 class ViewEditorRegistry implements IViewEditorRegistry {
-
 	private readonly descriptors = new Map<string, IViewEditorDescriptor>();
 
 	register(descriptor: IViewEditorDescriptor): IDisposable {

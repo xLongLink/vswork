@@ -6,11 +6,13 @@
 import { ConnectorPlugin } from '../../common/connectors/connectors.js';
 
 /** Builds the service's manifest shape, including fields emitted with empty or null values. */
-export function createConnectorPlugin(overrides: Partial<Omit<ConnectorPlugin, 'author' | 'metadata' | 'connection'>> & {
-	readonly author?: Partial<ConnectorPlugin['author']>;
-	readonly metadata?: Partial<ConnectorPlugin['metadata']>;
-	readonly connection?: Partial<ConnectorPlugin['connection']>;
-} = {}): ConnectorPlugin {
+export function createConnectorPlugin(
+	overrides: Partial<Omit<ConnectorPlugin, 'author' | 'metadata' | 'connection'>> & {
+		readonly author?: Partial<ConnectorPlugin['author']>;
+		readonly metadata?: Partial<ConnectorPlugin['metadata']>;
+		readonly connection?: Partial<ConnectorPlugin['connection']>;
+	} = {}
+): ConnectorPlugin {
 	const name = overrides.name ?? 'mail';
 	return {
 		name,
@@ -28,12 +30,18 @@ export function createConnectorPlugin(overrides: Partial<Omit<ConnectorPlugin, '
 		...overrides,
 		author: { name: '', email: '', url: '', ...overrides.author },
 		metadata: {
-			displayName: name, tier: '', releaseTag: '', capabilities: null, isExportSupported: false,
-			...overrides.metadata,
+			displayName: name,
+			tier: '',
+			releaseTag: '',
+			capabilities: null,
+			isExportSupported: false,
+			...overrides.metadata
 		},
 		connection: {
-			status: 'not_connected', protectedResourceMetadataUrl: '', scopes: [],
-			...overrides.connection,
-		},
+			status: 'not_connected',
+			protectedResourceMetadataUrl: '',
+			scopes: [],
+			...overrides.connection
+		}
 	};
 }

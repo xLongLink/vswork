@@ -24,14 +24,18 @@ export interface IChatPullRequestPillSection extends IChatPillSection {
 export function createSessionPullRequestPillData(
 	sections: IObservable<readonly IChatPullRequestPillSection[]>,
 	visibility: ISessionChatPillVisibilityService['pullRequests'],
-	icon?: ThemeIcon | IObservable<ThemeIcon>,
+	icon?: ThemeIcon | IObservable<ThemeIcon>
 ) {
 	const filteredSections = derived(reader => {
 		const allSections = sections.read(reader);
-		const visibleSections = visibility.showAll.read(reader) ? allSections : allSections.map(section => ({
-			...section,
-			entries: section.entries.filter(entry => visibility.isVisible(entry.pullRequestState, reader)),
-		})).filter(section => section.entries.length > 0);
+		const visibleSections = visibility.showAll.read(reader)
+			? allSections
+			: allSections
+					.map(section => ({
+						...section,
+						entries: section.entries.filter(entry => visibility.isVisible(entry.pullRequestState, reader))
+					}))
+					.filter(section => section.entries.length > 0);
 		return visibleSections;
 	});
 	return {
@@ -41,15 +45,18 @@ export function createSessionPullRequestPillData(
 			if (visibility.showAll.read(reader)) {
 				return (isObservable(icon) ? icon.read(reader) : icon) ?? computePullRequestIcon('open');
 			}
-			return getHighestPriorityPullRequestIcon(getChatPillEntries(filteredSections.read(reader)).map(entry => entry.icon)) ?? computePullRequestIcon('open');
+			return (
+				getHighestPriorityPullRequestIcon(getChatPillEntries(filteredSections.read(reader)).map(entry => entry.icon)) ?? computePullRequestIcon('open')
+			);
 		}),
-		getContextMenuActions: () => getSessionChatPillFilterActions(SessionChatPillKind.PullRequests, visibility, {
-			id: 'showOpen',
-			label: localize('chatInputPills.pullRequests.showOpen', "Show Open/Draft"),
-		}),
+		getContextMenuActions: () =>
+			getSessionChatPillFilterActions(SessionChatPillKind.PullRequests, visibility, {
+				id: 'showOpen',
+				label: localize('chatInputPills.pullRequests.showOpen', 'Show Open/Draft')
+			}),
 		getContextMenuPrimaryActions: () => {
 			const entries = filteredSections.get().flatMap(section => section.entries);
 			return entries.length === 1 ? getChatPillEntryHoverActions(entries[0]) : [];
-		},
+		}
 	} satisfies IStandardChatInputPillSections;
 }

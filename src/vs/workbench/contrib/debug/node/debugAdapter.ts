@@ -13,7 +13,13 @@ import * as strings from '../../../../base/common/strings.js';
 import { Promises } from '../../../../base/node/pfs.js';
 import * as nls from '../../../../nls.js';
 import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { IDebugAdapterExecutable, IDebugAdapterNamedPipeServer, IDebugAdapterServer, IDebuggerContribution, IPlatformSpecificAdapterContribution } from '../common/debug.js';
+import {
+	IDebugAdapterExecutable,
+	IDebugAdapterNamedPipeServer,
+	IDebugAdapterServer,
+	IDebuggerContribution,
+	IPlatformSpecificAdapterContribution
+} from '../common/debug.js';
 import { AbstractDebugAdapter } from '../common/abstractDebugAdapter.js';
 import { killTree } from '../../../../base/node/processes.js';
 
@@ -28,11 +34,12 @@ function windowsBatchArgumentNeedsQuotes(argument: string): boolean {
 
 	for (const character of argument) {
 		const codePoint = character.codePointAt(0)!;
-		const isAsciiAlphaNumeric = codePoint >= 0x30 && codePoint <= 0x39
-			|| codePoint >= 0x41 && codePoint <= 0x5A
-			|| codePoint >= 0x61 && codePoint <= 0x7A;
-		if (codePoint <= 0x7F && !isAsciiAlphaNumeric && !windowsBatchUnquotedCharacters.includes(character)
-			|| windowsBatchControlCharacter.test(character)) {
+		const isAsciiAlphaNumeric =
+			(codePoint >= 0x30 && codePoint <= 0x39) || (codePoint >= 0x41 && codePoint <= 0x5a) || (codePoint >= 0x61 && codePoint <= 0x7a);
+		if (
+			(codePoint <= 0x7f && !isAsciiAlphaNumeric && !windowsBatchUnquotedCharacters.includes(character)) ||
+			windowsBatchControlCharacter.test(character)
+		) {
 			return true;
 		}
 	}
@@ -73,13 +80,10 @@ function escapeWindowsBatchArgument(argument: string, forceQuotes = false): stri
  */
 export function prepareWindowsBatchCommand(command: string, args: readonly string[]): string[] {
 	if (command.includes('"') || windowsBatchInvalidCharacters.test(command) || args.some(argument => windowsBatchInvalidCharacters.test(argument))) {
-		throw new Error(nls.localize('invalidWindowsBatchCommand', "Debug adapter commands and arguments contain invalid characters."));
+		throw new Error(nls.localize('invalidWindowsBatchCommand', 'Debug adapter commands and arguments contain invalid characters.'));
 	}
 
-	const shellCommand = [
-		escapeWindowsBatchArgument(command, true),
-		...args.map(argument => escapeWindowsBatchArgument(argument))
-	].join(' ');
+	const shellCommand = [escapeWindowsBatchArgument(command, true), ...args.map(argument => escapeWindowsBatchArgument(argument))].join(' ');
 
 	return ['/e:ON', '/v:OFF', '/d', '/c', `"${shellCommand}"`];
 }
@@ -88,9 +92,8 @@ export function prepareWindowsBatchCommand(command: string, args: readonly strin
  * An implementation that communicates via two streams with the debug adapter.
  */
 export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
-
 	private static readonly TWO_CRLF = '\r\n\r\n';
-	private static readonly HEADER_LINESEPARATOR = /\r?\n/;	// allow for non-RFC 2822 conforming line separators
+	private static readonly HEADER_LINESEPARATOR = /\r?\n/; // allow for non-RFC 2822 conforming line separators
 	private static readonly HEADER_FIELDSEPARATOR = /: */;
 
 	private outputStream!: stream.Writable;
@@ -102,7 +105,6 @@ export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
 	}
 
 	protected connect(readable: stream.Readable, writable: stream.Writable): void {
-
 		this.outputStream = writable;
 		this.rawData = Buffer.allocUnsafe(0);
 		this.contentLength = -1;
@@ -111,7 +113,6 @@ export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
 	}
 
 	sendMessage(message: DebugProtocol.ProtocolMessage): void {
-
 		if (this.outputStream) {
 			const json = JSON.stringify(message);
 			this.outputStream.write(`Content-Length: ${Buffer.byteLength(json, 'utf8')}${StreamDebugAdapter.TWO_CRLF}${json}`, 'utf8');
@@ -119,7 +120,6 @@ export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
 	}
 
 	private handleData(data: Buffer): void {
-
 		this.rawData = Buffer.concat([this.rawData, data]);
 
 		while (true) {
@@ -135,7 +135,7 @@ export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
 							this._onError.fire(new Error((e.message || e) + '\n' + message));
 						}
 					}
-					continue;	// there may be more complete messages to process
+					continue; // there may be more complete messages to process
 				}
 			} else {
 				const idx = this.rawData.indexOf(StreamDebugAdapter.TWO_CRLF);
@@ -158,7 +158,6 @@ export abstract class StreamDebugAdapter extends AbstractDebugAdapter {
 }
 
 export abstract class NetworkDebugAdapter extends StreamDebugAdapter {
-
 	protected socket?: net.Socket;
 
 	protected abstract createConnection(connectionListener: () => void): net.Socket;
@@ -207,9 +206,8 @@ export abstract class NetworkDebugAdapter extends StreamDebugAdapter {
 
 /**
  * An implementation that connects to a debug adapter via a socket.
-*/
+ */
 export class SocketDebugAdapter extends NetworkDebugAdapter {
-
 	constructor(private adapterServer: IDebugAdapterServer) {
 		super();
 	}
@@ -223,7 +221,6 @@ export class SocketDebugAdapter extends NetworkDebugAdapter {
  * An implementation that connects to a debug adapter via a NamedPipe (on Windows)/UNIX Domain Socket (on non-Windows).
  */
 export class NamedPipeDebugAdapter extends NetworkDebugAdapter {
-
 	constructor(private adapterServer: IDebugAdapterNamedPipeServer) {
 		super();
 	}
@@ -235,17 +232,19 @@ export class NamedPipeDebugAdapter extends NetworkDebugAdapter {
 
 /**
  * An implementation that launches the debug adapter as a separate process and communicates via stdin/stdout.
-*/
+ */
 export class ExecutableDebugAdapter extends StreamDebugAdapter {
-
 	private serverProcess: cp.ChildProcess | undefined;
 
-	constructor(private adapterExecutable: IDebugAdapterExecutable, private debugType: string, private readonly log: (message: string) => void) {
+	constructor(
+		private adapterExecutable: IDebugAdapterExecutable,
+		private debugType: string,
+		private readonly log: (message: string) => void
+	) {
 		super();
 	}
 
 	async startSession(): Promise<void> {
-
 		const command = this.adapterExecutable.command;
 		const args = this.adapterExecutable.args;
 		const options = this.adapterExecutable.options || {};
@@ -266,8 +265,13 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 					}
 				}
 			} else {
-				throw new Error(nls.localize({ key: 'debugAdapterCannotDetermineExecutable', comment: ['Adapter executable file not found'] },
-					"Cannot determine executable for debug adapter '{0}'.", this.debugType));
+				throw new Error(
+					nls.localize(
+						{ key: 'debugAdapterCannotDetermineExecutable', comment: ['Adapter executable file not found'] },
+						"Cannot determine executable for debug adapter '{0}'.",
+						this.debugType
+					)
+				);
 			}
 
 			let env = process.env;
@@ -292,7 +296,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 					}
 					this.serverProcess = child;
 				} else {
-					throw new Error(nls.localize('unableToLaunchDebugAdapterNoArgs', "Unable to launch debug adapter."));
+					throw new Error(nls.localize('unableToLaunchDebugAdapterNoArgs', 'Unable to launch debug adapter.'));
 				}
 			} else {
 				let spawnCommand = command;
@@ -335,14 +339,12 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 
 			// finally connect to the DA
 			this.connect(this.serverProcess.stdout!, this.serverProcess.stdin!);
-
 		} catch (err) {
 			this._onError.fire(err);
 		}
 	}
 
 	async stopSession(): Promise<void> {
-
 		if (!this.serverProcess) {
 			return Promise.resolve(undefined);
 		}
@@ -368,7 +370,8 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 
 		const result: IDebuggerContribution = Object.create(null);
 		if (platformContribution.runtime) {
-			if (platformContribution.runtime.indexOf('./') === 0) {	// TODO
+			if (platformContribution.runtime.indexOf('./') === 0) {
+				// TODO
 				result.runtime = path.join(extensionFolderPath, platformContribution.runtime);
 			} else {
 				result.runtime = platformContribution.runtime;
@@ -417,13 +420,15 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 			if (ed.contributes) {
 				const debuggers = <IDebuggerContribution[]>ed.contributes.debuggers;
 				if (debuggers && debuggers.length > 0) {
-					debuggers.filter(dbg => typeof dbg.type === 'string' && strings.equalsIgnoreCase(dbg.type, debugType)).forEach(dbg => {
-						// extract relevant attributes and make them absolute where needed
-						const extractedDbg = ExecutableDebugAdapter.extract(dbg, ed.extensionLocation.fsPath);
+					debuggers
+						.filter(dbg => typeof dbg.type === 'string' && strings.equalsIgnoreCase(dbg.type, debugType))
+						.forEach(dbg => {
+							// extract relevant attributes and make them absolute where needed
+							const extractedDbg = ExecutableDebugAdapter.extract(dbg, ed.extensionLocation.fsPath);
 
-						// merge
-						result = objects.mixin(result, extractedDbg, ed.isBuiltin);
-					});
+							// merge
+							result = objects.mixin(result, extractedDbg, ed.isBuiltin);
+						});
 				}
 			}
 		}

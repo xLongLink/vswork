@@ -17,7 +17,7 @@ export function createLocalPtyChannel(service: ILocalPtyService, disposables: Di
 			'onProcessReplay',
 			'onDidChangeProperty',
 			'onProcessOrphanQuestion',
-			'onDidRequestDetach',
+			'onDidRequestDetach'
 		] satisfies (keyof ILocalPtyService)[]
 	});
 }

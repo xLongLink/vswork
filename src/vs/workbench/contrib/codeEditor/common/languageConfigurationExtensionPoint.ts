@@ -8,7 +8,19 @@ import { ParseError, parse, getNodeType } from '../../../../base/common/json.js'
 import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
 import * as types from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
-import { CharacterPair, CommentRule, EnterAction, ExplicitLanguageConfiguration, FoldingMarkers, FoldingRules, IAutoClosingPair, IAutoClosingPairConditional, IndentAction, IndentationRule, OnEnterRule } from '../../../../editor/common/languages/languageConfiguration.js';
+import {
+	CharacterPair,
+	CommentRule,
+	EnterAction,
+	ExplicitLanguageConfiguration,
+	FoldingMarkers,
+	FoldingRules,
+	IAutoClosingPair,
+	IAutoClosingPairConditional,
+	IndentAction,
+	IndentationRule,
+	OnEnterRule
+} from '../../../../editor/common/languages/languageConfiguration.js';
 import { ILanguageConfigurationService } from '../../../../editor/common/languages/languageConfigurationRegistry.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
 import { Extensions, IJSONContributionRegistry } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
@@ -81,18 +93,13 @@ function isStringArr(something: string[] | null): something is string[] {
 		}
 	}
 	return true;
-
 }
 
 function isCharacterPair(something: CharacterPair | null): boolean {
-	return (
-		isStringArr(something)
-		&& something.length === 2
-	);
+	return isStringArr(something) && something.length === 2;
 }
 
 export class LanguageConfigurationFileHandler extends Disposable {
-
 	/**
 	 * A map from language id to a hash computed from the config files locations.
 	 */
@@ -102,22 +109,26 @@ export class LanguageConfigurationFileHandler extends Disposable {
 		@ILanguageService private readonly _languageService: ILanguageService,
 		@IExtensionResourceLoaderService private readonly _extensionResourceLoaderService: IExtensionResourceLoaderService,
 		@IExtensionService private readonly _extensionService: IExtensionService,
-		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService,
+		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService
 	) {
 		super();
 
-		this._register(this._languageService.onDidRequestBasicLanguageFeatures(async (languageIdentifier) => {
-			// Modes can be instantiated before the extension points have finished registering
-			this._extensionService.whenInstalledExtensionsRegistered().then(() => {
-				this._loadConfigurationsForMode(languageIdentifier);
-			});
-		}));
-		this._register(this._languageService.onDidChange(() => {
-			// reload language configurations as necessary
-			for (const [languageId] of this._done) {
-				this._loadConfigurationsForMode(languageId);
-			}
-		}));
+		this._register(
+			this._languageService.onDidRequestBasicLanguageFeatures(async languageIdentifier => {
+				// Modes can be instantiated before the extension points have finished registering
+				this._extensionService.whenInstalledExtensionsRegistered().then(() => {
+					this._loadConfigurationsForMode(languageIdentifier);
+				});
+			})
+		);
+		this._register(
+			this._languageService.onDidChange(() => {
+				// reload language configurations as necessary
+				for (const [languageId] of this._done) {
+					this._loadConfigurationsForMode(languageId);
+				}
+			})
+		);
 	}
 
 	private async _loadConfigurationsForMode(languageId: string): Promise<void> {
@@ -141,10 +152,17 @@ export class LanguageConfigurationFileHandler extends Disposable {
 			const errors: ParseError[] = [];
 			let configuration = <ILanguageConfiguration>parse(contents, errors);
 			if (errors.length) {
-				console.error(nls.localize('parseErrors', "Errors parsing {0}: {1}", configFileLocation.toString(), errors.map(e => (`[${e.offset}, ${e.length}] ${getParseErrorMessage(e.error)}`)).join('\n')));
+				console.error(
+					nls.localize(
+						'parseErrors',
+						'Errors parsing {0}: {1}',
+						configFileLocation.toString(),
+						errors.map(e => `[${e.offset}, ${e.length}] ${getParseErrorMessage(e.error)}`).join('\n')
+					)
+				);
 			}
 			if (getNodeType(configuration) !== 'object') {
-				console.error(nls.localize('formatError', "{0}: Invalid format, JSON object expected.", configFileLocation.toString()));
+				console.error(nls.localize('formatError', '{0}: Invalid format, JSON object expected.', configFileLocation.toString()));
 				configuration = {};
 			}
 			return configuration;
@@ -330,7 +348,6 @@ export class LanguageConfigurationFileHandler extends Disposable {
 				continue;
 			}
 			result.push([pair[0], pair[1]]);
-
 		}
 		return result;
 	}
@@ -366,7 +383,9 @@ export class LanguageConfigurationFileHandler extends Disposable {
 			} else if (onEnterRule.action.indent === 'outdent') {
 				indentAction = IndentAction.Outdent;
 			} else {
-				console.warn(`[${languageId}]: language configuration: expected \`onEnterRules[${i}].action.indent\` to be 'none', 'indent', 'indentOutdent' or 'outdent'.`);
+				console.warn(
+					`[${languageId}]: language configuration: expected \`onEnterRules[${i}].action.indent\` to be 'none', 'indent', 'indentOutdent' or 'outdent'.`
+				);
 				continue;
 			}
 			const action: EnterAction = { indentAction };
@@ -409,21 +428,20 @@ export class LanguageConfigurationFileHandler extends Disposable {
 	}
 
 	public static extractValidConfig(languageId: string, configuration: ILanguageConfiguration): ExplicitLanguageConfiguration {
-
 		const comments = this._extractValidCommentRule(languageId, configuration);
 		const brackets = this._extractValidBrackets(languageId, configuration);
 		const autoClosingPairs = this._extractValidAutoClosingPairs(languageId, configuration);
 		const surroundingPairs = this._extractValidSurroundingPairs(languageId, configuration);
 		const colorizedBracketPairs = this._extractValidColorizedBracketPairs(languageId, configuration);
-		const autoCloseBefore = (typeof configuration.autoCloseBefore === 'string' ? configuration.autoCloseBefore : undefined);
-		const wordPattern = (configuration.wordPattern ? this._parseRegex(languageId, `wordPattern`, configuration.wordPattern) : undefined);
-		const indentationRules = (configuration.indentationRules ? this._mapIndentationRules(languageId, configuration.indentationRules) : undefined);
+		const autoCloseBefore = typeof configuration.autoCloseBefore === 'string' ? configuration.autoCloseBefore : undefined;
+		const wordPattern = configuration.wordPattern ? this._parseRegex(languageId, `wordPattern`, configuration.wordPattern) : undefined;
+		const indentationRules = configuration.indentationRules ? this._mapIndentationRules(languageId, configuration.indentationRules) : undefined;
 		let folding: FoldingRules | undefined = undefined;
 		if (configuration.folding) {
 			const rawMarkers = configuration.folding.markers;
-			const startMarker = (rawMarkers && rawMarkers.start ? this._parseRegex(languageId, `folding.markers.start`, rawMarkers.start) : undefined);
-			const endMarker = (rawMarkers && rawMarkers.end ? this._parseRegex(languageId, `folding.markers.end`, rawMarkers.end) : undefined);
-			const markers: FoldingMarkers | undefined = (startMarker && endMarker ? { start: startMarker, end: endMarker } : undefined);
+			const startMarker = rawMarkers && rawMarkers.start ? this._parseRegex(languageId, `folding.markers.start`, rawMarkers.start) : undefined;
+			const endMarker = rawMarkers && rawMarkers.end ? this._parseRegex(languageId, `folding.markers.end`, rawMarkers.end) : undefined;
+			const markers: FoldingMarkers | undefined = startMarker && endMarker ? { start: startMarker, end: endMarker } : undefined;
 			folding = {
 				offSide: configuration.folding.offSide,
 				markers
@@ -442,7 +460,7 @@ export class LanguageConfigurationFileHandler extends Disposable {
 			colorizedBracketPairs,
 			autoCloseBefore,
 			folding,
-			__electricCharacterSupport: undefined,
+			__electricCharacterSupport: undefined
 		};
 		return richEditConfig;
 	}
@@ -516,9 +534,21 @@ const schema: IJSONSchema = {
 			blockComment: ['/*', '*/'],
 			lineComment: '//'
 		},
-		brackets: [['(', ')'], ['[', ']'], ['{', '}']],
-		autoClosingPairs: [['(', ')'], ['[', ']'], ['{', '}']],
-		surroundingPairs: [['(', ')'], ['[', ']'], ['{', '}']]
+		brackets: [
+			['(', ')'],
+			['[', ']'],
+			['{', '}']
+		],
+		autoClosingPairs: [
+			['(', ')'],
+			['[', ']'],
+			['{', '}']
+		],
+		surroundingPairs: [
+			['(', ')'],
+			['[', ']'],
+			['{', '}']
+		]
 	},
 	definitions: {
 		openBracket: {
@@ -531,11 +561,14 @@ const schema: IJSONSchema = {
 		},
 		bracketPair: {
 			type: 'array',
-			items: [{
-				$ref: '#/definitions/openBracket'
-			}, {
-				$ref: '#/definitions/closeBracket'
-			}]
+			items: [
+				{
+					$ref: '#/definitions/openBracket'
+				},
+				{
+					$ref: '#/definitions/closeBracket'
+				}
+			]
 		}
 	},
 	properties: {
@@ -550,13 +583,16 @@ const schema: IJSONSchema = {
 				blockComment: {
 					type: 'array',
 					description: nls.localize('schema.blockComments', 'Defines how block comments are marked.'),
-					items: [{
-						type: 'string',
-						description: nls.localize('schema.blockComment.begin', 'The character sequence that starts a block comment.')
-					}, {
-						type: 'string',
-						description: nls.localize('schema.blockComment.end', 'The character sequence that ends a block comment.')
-					}]
+					items: [
+						{
+							type: 'string',
+							description: nls.localize('schema.blockComment.begin', 'The character sequence that starts a block comment.')
+						},
+						{
+							type: 'string',
+							description: nls.localize('schema.blockComment.end', 'The character sequence that ends a block comment.')
+						}
+					]
 				},
 				lineComment: {
 					type: 'object',
@@ -568,7 +604,10 @@ const schema: IJSONSchema = {
 						},
 						noIndent: {
 							type: 'boolean',
-							description: nls.localize('schema.lineComment.noIndent', 'Whether the comment token should not be indented and placed at the first column. Defaults to false.'),
+							description: nls.localize(
+								'schema.lineComment.noIndent',
+								'Whether the comment token should not be indented and placed at the first column. Defaults to false.'
+							),
 							default: false
 						}
 					},
@@ -578,89 +617,131 @@ const schema: IJSONSchema = {
 			}
 		},
 		brackets: {
-			default: [['(', ')'], ['[', ']'], ['{', '}']],
-			markdownDescription: nls.localize('schema.brackets', 'Defines the bracket symbols that increase or decrease the indentation. When bracket pair colorization is enabled and {0} is not defined, this also defines the bracket pairs that are colorized by their nesting level.', '\`colorizedBracketPairs\`'),
+			default: [
+				['(', ')'],
+				['[', ']'],
+				['{', '}']
+			],
+			markdownDescription: nls.localize(
+				'schema.brackets',
+				'Defines the bracket symbols that increase or decrease the indentation. When bracket pair colorization is enabled and {0} is not defined, this also defines the bracket pairs that are colorized by their nesting level.',
+				'\`colorizedBracketPairs\`'
+			),
 			type: 'array',
 			items: {
 				$ref: '#/definitions/bracketPair'
 			}
 		},
 		colorizedBracketPairs: {
-			default: [['(', ')'], ['[', ']'], ['{', '}']],
-			markdownDescription: nls.localize('schema.colorizedBracketPairs', 'Defines the bracket pairs that are colorized by their nesting level if bracket pair colorization is enabled. Any brackets included here that are not included in {0} will be automatically included in {0}.', '\`brackets\`'),
+			default: [
+				['(', ')'],
+				['[', ']'],
+				['{', '}']
+			],
+			markdownDescription: nls.localize(
+				'schema.colorizedBracketPairs',
+				'Defines the bracket pairs that are colorized by their nesting level if bracket pair colorization is enabled. Any brackets included here that are not included in {0} will be automatically included in {0}.',
+				'\`brackets\`'
+			),
 			type: 'array',
 			items: {
 				$ref: '#/definitions/bracketPair'
 			}
 		},
 		autoClosingPairs: {
-			default: [['(', ')'], ['[', ']'], ['{', '}']],
-			description: nls.localize('schema.autoClosingPairs', 'Defines the bracket pairs. When a opening bracket is entered, the closing bracket is inserted automatically.'),
+			default: [
+				['(', ')'],
+				['[', ']'],
+				['{', '}']
+			],
+			description: nls.localize(
+				'schema.autoClosingPairs',
+				'Defines the bracket pairs. When a opening bracket is entered, the closing bracket is inserted automatically.'
+			),
 			type: 'array',
 			items: {
-				oneOf: [{
-					$ref: '#/definitions/bracketPair'
-				}, {
-					type: 'object',
-					properties: {
-						open: {
-							$ref: '#/definitions/openBracket'
-						},
-						close: {
-							$ref: '#/definitions/closeBracket'
-						},
-						notIn: {
-							type: 'array',
-							description: nls.localize('schema.autoClosingPairs.notIn', 'Defines a list of scopes where the auto pairs are disabled.'),
-							items: {
-								enum: ['string', 'comment']
-							}
-						},
-						beforeText: {
-							type: ['string', 'object'],
-							description: nls.localize('schema.autoClosingPairs.beforeText', 'This pair will only auto close if the text on the current line before the cursor, including the just-typed opening string, matches this regular expression.'),
-							properties: {
-								pattern: {
-									type: 'string',
-									description: nls.localize('schema.autoClosingPairs.beforeText.pattern', 'The RegExp pattern for beforeText.'),
-									default: '',
-								},
-								flags: {
-									type: 'string',
-									description: nls.localize('schema.autoClosingPairs.beforeText.flags', 'The RegExp flags for beforeText.'),
-									default: '',
-									pattern: '^([gimuy]+)$',
-									patternErrorMessage: nls.localize('schema.autoClosingPairs.beforeText.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
+				oneOf: [
+					{
+						$ref: '#/definitions/bracketPair'
+					},
+					{
+						type: 'object',
+						properties: {
+							open: {
+								$ref: '#/definitions/openBracket'
+							},
+							close: {
+								$ref: '#/definitions/closeBracket'
+							},
+							notIn: {
+								type: 'array',
+								description: nls.localize('schema.autoClosingPairs.notIn', 'Defines a list of scopes where the auto pairs are disabled.'),
+								items: {
+									enum: ['string', 'comment']
+								}
+							},
+							beforeText: {
+								type: ['string', 'object'],
+								description: nls.localize(
+									'schema.autoClosingPairs.beforeText',
+									'This pair will only auto close if the text on the current line before the cursor, including the just-typed opening string, matches this regular expression.'
+								),
+								properties: {
+									pattern: {
+										type: 'string',
+										description: nls.localize('schema.autoClosingPairs.beforeText.pattern', 'The RegExp pattern for beforeText.'),
+										default: ''
+									},
+									flags: {
+										type: 'string',
+										description: nls.localize('schema.autoClosingPairs.beforeText.flags', 'The RegExp flags for beforeText.'),
+										default: '',
+										pattern: '^([gimuy]+)$',
+										patternErrorMessage: nls.localize(
+											'schema.autoClosingPairs.beforeText.errorMessage',
+											'Must match the pattern `/^([gimuy]+)$/`.'
+										)
+									}
 								}
 							}
 						}
 					}
-				}]
+				]
 			}
 		},
 		autoCloseBefore: {
 			default: ';:.,=}])> \n\t',
-			description: nls.localize('schema.autoCloseBefore', 'Defines what characters must be after the cursor in order for bracket or quote autoclosing to occur when using the \'languageDefined\' autoclosing setting. This is typically the set of characters which can not start an expression.'),
-			type: 'string',
+			description: nls.localize(
+				'schema.autoCloseBefore',
+				"Defines what characters must be after the cursor in order for bracket or quote autoclosing to occur when using the 'languageDefined' autoclosing setting. This is typically the set of characters which can not start an expression."
+			),
+			type: 'string'
 		},
 		surroundingPairs: {
-			default: [['(', ')'], ['[', ']'], ['{', '}']],
+			default: [
+				['(', ')'],
+				['[', ']'],
+				['{', '}']
+			],
 			description: nls.localize('schema.surroundingPairs', 'Defines the bracket pairs that can be used to surround a selected string.'),
 			type: 'array',
 			items: {
-				oneOf: [{
-					$ref: '#/definitions/bracketPair'
-				}, {
-					type: 'object',
-					properties: {
-						open: {
-							$ref: '#/definitions/openBracket'
-						},
-						close: {
-							$ref: '#/definitions/closeBracket'
+				oneOf: [
+					{
+						$ref: '#/definitions/bracketPair'
+					},
+					{
+						type: 'object',
+						properties: {
+							open: {
+								$ref: '#/definitions/openBracket'
+							},
+							close: {
+								$ref: '#/definitions/closeBracket'
+							}
 						}
 					}
-				}]
+				]
 			}
 		},
 		wordPattern: {
@@ -671,7 +752,7 @@ const schema: IJSONSchema = {
 				pattern: {
 					type: 'string',
 					description: nls.localize('schema.wordPattern.pattern', 'The RegExp pattern used to match words.'),
-					default: '',
+					default: ''
 				},
 				flags: {
 					type: 'string',
@@ -687,78 +768,102 @@ const schema: IJSONSchema = {
 				increaseIndentPattern: '',
 				decreaseIndentPattern: ''
 			},
-			description: nls.localize('schema.indentationRules', 'The language\'s indentation settings.'),
+			description: nls.localize('schema.indentationRules', "The language's indentation settings."),
 			type: 'object',
 			properties: {
 				increaseIndentPattern: {
 					type: ['string', 'object'],
-					description: nls.localize('schema.indentationRules.increaseIndentPattern', 'If a line matches this pattern, then all the lines after it should be indented once (until another rule matches).'),
+					description: nls.localize(
+						'schema.indentationRules.increaseIndentPattern',
+						'If a line matches this pattern, then all the lines after it should be indented once (until another rule matches).'
+					),
 					properties: {
 						pattern: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.increaseIndentPattern.pattern', 'The RegExp pattern for increaseIndentPattern.'),
-							default: '',
+							default: ''
 						},
 						flags: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.increaseIndentPattern.flags', 'The RegExp flags for increaseIndentPattern.'),
 							default: '',
 							pattern: '^([gimuy]+)$',
-							patternErrorMessage: nls.localize('schema.indentationRules.increaseIndentPattern.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
+							patternErrorMessage: nls.localize(
+								'schema.indentationRules.increaseIndentPattern.errorMessage',
+								'Must match the pattern `/^([gimuy]+)$/`.'
+							)
 						}
 					}
 				},
 				decreaseIndentPattern: {
 					type: ['string', 'object'],
-					description: nls.localize('schema.indentationRules.decreaseIndentPattern', 'If a line matches this pattern, then all the lines after it should be unindented once (until another rule matches).'),
+					description: nls.localize(
+						'schema.indentationRules.decreaseIndentPattern',
+						'If a line matches this pattern, then all the lines after it should be unindented once (until another rule matches).'
+					),
 					properties: {
 						pattern: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.decreaseIndentPattern.pattern', 'The RegExp pattern for decreaseIndentPattern.'),
-							default: '',
+							default: ''
 						},
 						flags: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.decreaseIndentPattern.flags', 'The RegExp flags for decreaseIndentPattern.'),
 							default: '',
 							pattern: '^([gimuy]+)$',
-							patternErrorMessage: nls.localize('schema.indentationRules.decreaseIndentPattern.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
+							patternErrorMessage: nls.localize(
+								'schema.indentationRules.decreaseIndentPattern.errorMessage',
+								'Must match the pattern `/^([gimuy]+)$/`.'
+							)
 						}
 					}
 				},
 				indentNextLinePattern: {
 					type: ['string', 'object'],
-					description: nls.localize('schema.indentationRules.indentNextLinePattern', 'If a line matches this pattern, then **only the next line** after it should be indented once.'),
+					description: nls.localize(
+						'schema.indentationRules.indentNextLinePattern',
+						'If a line matches this pattern, then **only the next line** after it should be indented once.'
+					),
 					properties: {
 						pattern: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.indentNextLinePattern.pattern', 'The RegExp pattern for indentNextLinePattern.'),
-							default: '',
+							default: ''
 						},
 						flags: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.indentNextLinePattern.flags', 'The RegExp flags for indentNextLinePattern.'),
 							default: '',
 							pattern: '^([gimuy]+)$',
-							patternErrorMessage: nls.localize('schema.indentationRules.indentNextLinePattern.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
+							patternErrorMessage: nls.localize(
+								'schema.indentationRules.indentNextLinePattern.errorMessage',
+								'Must match the pattern `/^([gimuy]+)$/`.'
+							)
 						}
 					}
 				},
 				unIndentedLinePattern: {
 					type: ['string', 'object'],
-					description: nls.localize('schema.indentationRules.unIndentedLinePattern', 'If a line matches this pattern, then its indentation should not be changed and it should not be evaluated against the other rules.'),
+					description: nls.localize(
+						'schema.indentationRules.unIndentedLinePattern',
+						'If a line matches this pattern, then its indentation should not be changed and it should not be evaluated against the other rules.'
+					),
 					properties: {
 						pattern: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.unIndentedLinePattern.pattern', 'The RegExp pattern for unIndentedLinePattern.'),
-							default: '',
+							default: ''
 						},
 						flags: {
 							type: 'string',
 							description: nls.localize('schema.indentationRules.unIndentedLinePattern.flags', 'The RegExp flags for unIndentedLinePattern.'),
 							default: '',
 							pattern: '^([gimuy]+)$',
-							patternErrorMessage: nls.localize('schema.indentationRules.unIndentedLinePattern.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
+							patternErrorMessage: nls.localize(
+								'schema.indentationRules.unIndentedLinePattern.errorMessage',
+								'Must match the pattern `/^([gimuy]+)$/`.'
+							)
 						}
 					}
 				}
@@ -766,24 +871,33 @@ const schema: IJSONSchema = {
 		},
 		folding: {
 			type: 'object',
-			description: nls.localize('schema.folding', 'The language\'s folding settings.'),
+			description: nls.localize('schema.folding', "The language's folding settings."),
 			properties: {
 				offSide: {
 					type: 'boolean',
-					description: nls.localize('schema.folding.offSide', 'A language adheres to the off-side rule if blocks in that language are expressed by their indentation. If set, empty lines belong to the subsequent block.'),
+					description: nls.localize(
+						'schema.folding.offSide',
+						'A language adheres to the off-side rule if blocks in that language are expressed by their indentation. If set, empty lines belong to the subsequent block.'
+					)
 				},
 				markers: {
 					type: 'object',
-					description: nls.localize('schema.folding.markers', 'Language specific folding markers such as \'#region\' and \'#endregion\'. The start and end regexes will be tested against the contents of all lines and must be designed efficiently'),
+					description: nls.localize(
+						'schema.folding.markers',
+						"Language specific folding markers such as '#region' and '#endregion'. The start and end regexes will be tested against the contents of all lines and must be designed efficiently"
+					),
 					properties: {
 						start: {
 							type: ['string', 'object'],
-							description: nls.localize('schema.folding.markers.start', 'The RegExp pattern for the start marker. The regexp must start with \'^\'. A named group \'label\' captures the region\'s name, e.g. in \'<!-- #region Name -->\'; otherwise the name is the text after the match.'),
+							description: nls.localize(
+								'schema.folding.markers.start',
+								"The RegExp pattern for the start marker. The regexp must start with '^'. A named group 'label' captures the region's name, e.g. in '<!-- #region Name -->'; otherwise the name is the text after the match."
+							),
 							properties: {
 								pattern: {
 									type: 'string',
 									description: nls.localize('schema.folding.markers.start.pattern', 'The RegExp pattern for the start marker.'),
-									default: '',
+									default: ''
 								},
 								flags: {
 									type: 'string',
@@ -796,12 +910,12 @@ const schema: IJSONSchema = {
 						},
 						end: {
 							type: ['string', 'object'],
-							description: nls.localize('schema.folding.markers.end', 'The RegExp pattern for the end marker. The regexp must start with \'^\'.'),
+							description: nls.localize('schema.folding.markers.end', "The RegExp pattern for the end marker. The regexp must start with '^'."),
 							properties: {
 								pattern: {
 									type: 'string',
 									description: nls.localize('schema.folding.markers.end.pattern', 'The RegExp pattern for the end marker.'),
-									default: '',
+									default: ''
 								},
 								flags: {
 									type: 'string',
@@ -811,27 +925,30 @@ const schema: IJSONSchema = {
 									patternErrorMessage: nls.localize('schema.folding.markers.end.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
 								}
 							}
-						},
+						}
 					}
 				}
 			}
 		},
 		onEnterRules: {
 			type: 'array',
-			description: nls.localize('schema.onEnterRules', 'The language\'s rules to be evaluated when pressing Enter.'),
+			description: nls.localize('schema.onEnterRules', "The language's rules to be evaluated when pressing Enter."),
 			items: {
 				type: 'object',
-				description: nls.localize('schema.onEnterRules', 'The language\'s rules to be evaluated when pressing Enter.'),
+				description: nls.localize('schema.onEnterRules', "The language's rules to be evaluated when pressing Enter."),
 				required: ['beforeText', 'action'],
 				properties: {
 					beforeText: {
 						type: ['string', 'object'],
-						description: nls.localize('schema.onEnterRules.beforeText', 'This rule will only execute if the text before the cursor matches this regular expression.'),
+						description: nls.localize(
+							'schema.onEnterRules.beforeText',
+							'This rule will only execute if the text before the cursor matches this regular expression.'
+						),
 						properties: {
 							pattern: {
 								type: 'string',
 								description: nls.localize('schema.onEnterRules.beforeText.pattern', 'The RegExp pattern for beforeText.'),
-								default: '',
+								default: ''
 							},
 							flags: {
 								type: 'string',
@@ -844,12 +961,15 @@ const schema: IJSONSchema = {
 					},
 					afterText: {
 						type: ['string', 'object'],
-						description: nls.localize('schema.onEnterRules.afterText', 'This rule will only execute if the text after the cursor matches this regular expression.'),
+						description: nls.localize(
+							'schema.onEnterRules.afterText',
+							'This rule will only execute if the text after the cursor matches this regular expression.'
+						),
 						properties: {
 							pattern: {
 								type: 'string',
 								description: nls.localize('schema.onEnterRules.afterText.pattern', 'The RegExp pattern for afterText.'),
-								default: '',
+								default: ''
 							},
 							flags: {
 								type: 'string',
@@ -862,19 +982,25 @@ const schema: IJSONSchema = {
 					},
 					previousLineText: {
 						type: ['string', 'object'],
-						description: nls.localize('schema.onEnterRules.previousLineText', 'This rule will only execute if the text above the line matches this regular expression.'),
+						description: nls.localize(
+							'schema.onEnterRules.previousLineText',
+							'This rule will only execute if the text above the line matches this regular expression.'
+						),
 						properties: {
 							pattern: {
 								type: 'string',
 								description: nls.localize('schema.onEnterRules.previousLineText.pattern', 'The RegExp pattern for previousLineText.'),
-								default: '',
+								default: ''
 							},
 							flags: {
 								type: 'string',
 								description: nls.localize('schema.onEnterRules.previousLineText.flags', 'The RegExp flags for previousLineText.'),
 								default: '',
 								pattern: '^([gimuy]+)$',
-								patternErrorMessage: nls.localize('schema.onEnterRules.previousLineText.errorMessage', 'Must match the pattern `/^([gimuy]+)$/`.')
+								patternErrorMessage: nls.localize(
+									'schema.onEnterRules.previousLineText.errorMessage',
+									'Must match the pattern `/^([gimuy]+)$/`.'
+								)
 							}
 						}
 					},
@@ -886,32 +1012,46 @@ const schema: IJSONSchema = {
 						properties: {
 							indent: {
 								type: 'string',
-								description: nls.localize('schema.onEnterRules.action.indent', "Describe what to do with the indentation"),
+								description: nls.localize('schema.onEnterRules.action.indent', 'Describe what to do with the indentation'),
 								default: 'indent',
 								enum: ['none', 'indent', 'indentOutdent', 'outdent'],
 								markdownEnumDescriptions: [
 									nls.localize('schema.onEnterRules.action.indent.none', "Insert new line and copy the previous line's indentation."),
-									nls.localize('schema.onEnterRules.action.indent.indent', "Insert new line and indent once (relative to the previous line's indentation)."),
-									nls.localize('schema.onEnterRules.action.indent.indentOutdent', "Insert two new lines:\n - the first one indented which will hold the cursor\n - the second one at the same indentation level"),
-									nls.localize('schema.onEnterRules.action.indent.outdent', "Insert new line and outdent once (relative to the previous line's indentation).")
+									nls.localize(
+										'schema.onEnterRules.action.indent.indent',
+										"Insert new line and indent once (relative to the previous line's indentation)."
+									),
+									nls.localize(
+										'schema.onEnterRules.action.indent.indentOutdent',
+										'Insert two new lines:\n - the first one indented which will hold the cursor\n - the second one at the same indentation level'
+									),
+									nls.localize(
+										'schema.onEnterRules.action.indent.outdent',
+										"Insert new line and outdent once (relative to the previous line's indentation)."
+									)
 								]
 							},
 							appendText: {
 								type: 'string',
-								description: nls.localize('schema.onEnterRules.action.appendText', 'Describes text to be appended after the new line and after the indentation.'),
-								default: '',
+								description: nls.localize(
+									'schema.onEnterRules.action.appendText',
+									'Describes text to be appended after the new line and after the indentation.'
+								),
+								default: ''
 							},
 							removeText: {
 								type: 'number',
-								description: nls.localize('schema.onEnterRules.action.removeText', 'Describes the number of characters to remove from the new line\'s indentation.'),
-								default: 0,
+								description: nls.localize(
+									'schema.onEnterRules.action.removeText',
+									"Describes the number of characters to remove from the new line's indentation."
+								),
+								default: 0
 							}
 						}
 					}
 				}
 			}
 		}
-
 	}
 };
 const schemaRegistry = Registry.as<IJSONContributionRegistry>(Extensions.JSONContribution);

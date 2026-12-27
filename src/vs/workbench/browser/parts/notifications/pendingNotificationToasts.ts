@@ -12,14 +12,13 @@ interface IPendingNotificationToast<T> {
 }
 
 export class PendingNotificationToasts<T> implements IDisposable {
-
 	private readonly pendingToasts = new Set<IPendingNotificationToast<T>>();
 
 	constructor(
 		private readonly isCurrent: (item: T) => boolean,
 		private readonly equals: (item: T, other: T) => boolean,
 		private readonly scheduler: (callback: () => void) => IDisposable
-	) { }
+	) {}
 
 	tryReplace(item: T): boolean {
 		for (const pendingToast of this.pendingToasts) {
@@ -38,16 +37,18 @@ export class PendingNotificationToasts<T> implements IDisposable {
 		this.pendingToasts.add(pendingToast);
 		disposables.add(toDisposable(() => this.pendingToasts.delete(pendingToast)));
 		// Defer toast creation to avoid animation work while the renderer is busy (#107935).
-		disposables.add(this.scheduler(() => {
-			const pendingItem = pendingToast.item;
-			if (!this.isCurrent(pendingItem)) {
-				disposables.dispose();
-				return;
-			}
+		disposables.add(
+			this.scheduler(() => {
+				const pendingItem = pendingToast.item;
+				if (!this.isCurrent(pendingItem)) {
+					disposables.dispose();
+					return;
+				}
 
-			this.pendingToasts.delete(pendingToast);
-			render(pendingItem, disposables);
-		}));
+				this.pendingToasts.delete(pendingToast);
+				render(pendingItem, disposables);
+			})
+		);
 	}
 
 	remove(item: T): void {

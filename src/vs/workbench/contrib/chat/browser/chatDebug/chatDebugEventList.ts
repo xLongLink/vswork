@@ -25,7 +25,7 @@ const dateFormatter = safeIntl.DateTimeFormat(undefined, {
 	day: 'numeric',
 	hour: 'numeric',
 	minute: '2-digit',
-	second: '2-digit',
+	second: '2-digit'
 });
 
 const numberFormatter = safeIntl.NumberFormat();
@@ -45,27 +45,41 @@ export function getEventCreatedText(element: IChatDebugEvent): string {
 /** Returns the display name for a debug event. */
 export function getEventNameText(element: IChatDebugEvent): string {
 	switch (element.kind) {
-		case 'toolCall': return safeStr(element.toolName, localize('chatDebug.unknownEvent', "(unknown)"));
-		case 'modelTurn': return safeStr(element.model) || localize('chatDebug.modelTurn', "Model Turn");
-		case 'generic': return safeStr(element.name, localize('chatDebug.unknownEvent', "(unknown)"));
-		case 'subagentInvocation': return safeStr(element.agentName, localize('chatDebug.unknownEvent', "(unknown)"));
-		case 'userMessage': return localize('chatDebug.userMessage', "User Message");
-		case 'agentResponse': return localize('chatDebug.agentResponse', "Agent Response");
+		case 'toolCall':
+			return safeStr(element.toolName, localize('chatDebug.unknownEvent', '(unknown)'));
+		case 'modelTurn':
+			return safeStr(element.model) || localize('chatDebug.modelTurn', 'Model Turn');
+		case 'generic':
+			return safeStr(element.name, localize('chatDebug.unknownEvent', '(unknown)'));
+		case 'subagentInvocation':
+			return safeStr(element.agentName, localize('chatDebug.unknownEvent', '(unknown)'));
+		case 'userMessage':
+			return localize('chatDebug.userMessage', 'User Message');
+		case 'agentResponse':
+			return localize('chatDebug.agentResponse', 'Agent Response');
 	}
 }
 
 /** Returns the details text for a debug event. */
 export function getEventDetailsText(element: IChatDebugEvent): string {
 	switch (element.kind) {
-		case 'toolCall': return safeStr(element.result);
-		case 'modelTurn': return [
-			safeStr(element.requestName),
-			element.totalTokens !== undefined ? localize('chatDebug.tokens', "{0} tokens", numberFormatter.value.format(element.totalTokens)) : '',
-		].filter(Boolean).join(' \u00b7 ');
-		case 'generic': return safeStr(element.details);
-		case 'subagentInvocation': return safeStr(element.description) || safeStr(element.status);
-		case 'userMessage': return safeStr(element.message);
-		case 'agentResponse': return safeStr(element.message);
+		case 'toolCall':
+			return safeStr(element.result);
+		case 'modelTurn':
+			return [
+				safeStr(element.requestName),
+				element.totalTokens !== undefined ? localize('chatDebug.tokens', '{0} tokens', numberFormatter.value.format(element.totalTokens)) : ''
+			]
+				.filter(Boolean)
+				.join(' \u00b7 ');
+		case 'generic':
+			return safeStr(element.details);
+		case 'subagentInvocation':
+			return safeStr(element.description) || safeStr(element.status);
+		case 'userMessage':
+			return safeStr(element.message);
+		case 'agentResponse':
+			return safeStr(element.message);
 	}
 }
 
@@ -74,8 +88,7 @@ function renderEventToTemplate(element: IChatDebugEvent, templateData: IChatDebu
 	templateData.name.textContent = getEventNameText(element);
 	templateData.details.textContent = getEventDetailsText(element);
 
-	const isError = element.kind === 'generic' && element.level === ChatDebugLogLevel.Error
-		|| element.kind === 'toolCall' && element.result === 'error';
+	const isError = (element.kind === 'generic' && element.level === ChatDebugLogLevel.Error) || (element.kind === 'toolCall' && element.result === 'error');
 	const isWarning = element.kind === 'generic' && element.level === ChatDebugLogLevel.Warning;
 	const isTrace = element.kind === 'generic' && element.level === ChatDebugLogLevel.Trace;
 

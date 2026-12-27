@@ -23,7 +23,6 @@ import { EditorPart, IEditorPartUIState } from './editorPart.js';
  * Its owner places it, lays it out, keeps its state and closes it.
  */
 export class ContentPart extends EditorPart implements IContentPart {
-
 	private static COUNTER = 1;
 
 	private readonly _onWillClose = this._register(new Emitter<void>());
@@ -57,7 +56,19 @@ export class ContentPart extends EditorPart implements IContentPart {
 		@IHostService hostService: IHostService,
 		@IContextKeyService contextKeyService: IContextKeyService
 	) {
-		super(editorPartsView, `workbench.parts.contentPart.${ContentPart.COUNTER++}`, createOptions.label ?? localize('contentPart', "Editor"), windowId, instantiationService, themeService, configurationService, storageService, layoutService, hostService, contextKeyService);
+		super(
+			editorPartsView,
+			`workbench.parts.contentPart.${ContentPart.COUNTER++}`,
+			createOptions.label ?? localize('contentPart', 'Editor'),
+			windowId,
+			instantiationService,
+			themeService,
+			configurationService,
+			storageService,
+			layoutService,
+			hostService,
+			contextKeyService
+		);
 
 		if (createOptions.partOptions) {
 			this._register(this.enforcePartOptions(createOptions.partOptions));
@@ -78,7 +89,7 @@ export class ContentPart extends EditorPart implements IContentPart {
 		super.create(parent, options);
 
 		parent.setAttribute('role', 'region');
-		parent.setAttribute('aria-label', this.createOptions.label ?? localize('contentPart', "Editor"));
+		parent.setAttribute('aria-label', this.createOptions.label ?? localize('contentPart', 'Editor'));
 	}
 
 	override removeGroup(group: number | IEditorGroupView, preserveFocus?: boolean): void {
@@ -116,7 +127,6 @@ export class ContentPart extends EditorPart implements IContentPart {
 	}
 
 	close(): boolean {
-
 		// First close all editors that are non-confirming
 		for (const group of this.groups) {
 			group.closeAllEditors({ excludeConfirming: true, force: true });

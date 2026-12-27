@@ -22,7 +22,10 @@ export class TestWindowCanvasService extends mock<IWindowCanvasService>() {
 	override registerCanvas(descriptor: IWindowCanvasDescriptor): IDisposable {
 		this.canvases.set([...this.canvases.get(), descriptor], undefined);
 		return toDisposable(() => {
-			this.canvases.set(this.canvases.get().filter(canvas => canvas !== descriptor), undefined);
+			this.canvases.set(
+				this.canvases.get().filter(canvas => canvas !== descriptor),
+				undefined
+			);
 			if (this.activeCanvasOpen.get()?.id === descriptor.id) {
 				this.deactivateCanvas();
 			}
@@ -41,7 +44,7 @@ export class TestWindowCanvasService extends mock<IWindowCanvasService>() {
 		});
 	}
 
-	override cancelPendingOpen(): void { }
+	override cancelPendingOpen(): void {}
 
 	override deactivateCanvas(tx?: ITransaction): void {
 		subtransaction(tx, tx => {

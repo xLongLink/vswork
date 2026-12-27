@@ -11,14 +11,13 @@ import { ServicesAccessor } from '../../../../platform/instantiation/common/inst
 import { INativeHostService } from '../../../../platform/native/common/native.js';
 
 export class OpenWebviewDeveloperToolsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.webview.openDeveloperTools',
-			title: nls.localize2('openToolsLabel', "Open Webview Developer Tools"),
+			title: nls.localize2('openToolsLabel', 'Open Webview Developer Tools'),
 			category: Categories.Developer,
 			metadata: {
-				description: nls.localize('openToolsDescription', "Opens Developer Tools for active webviews")
+				description: nls.localize('openToolsDescription', 'Opens Developer Tools for active webviews')
 			},
 			f1: true
 		});
@@ -30,7 +29,7 @@ export class OpenWebviewDeveloperToolsAction extends Action2 {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const iframeWebviewElements = getActiveWindow().document.querySelectorAll('iframe.webview.ready');
 		if (iframeWebviewElements.length) {
-			console.info(nls.localize('iframeWebviewAlert', "Using standard dev tools to debug iframe based webview"));
+			console.info(nls.localize('iframeWebviewAlert', 'Using standard dev tools to debug iframe based webview'));
 			nativeHostService.openDevTools();
 		}
 	}

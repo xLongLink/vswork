@@ -15,7 +15,6 @@ import { installAllHandlers, timeout } from '../../utils';
  */
 export function setup(logger: Logger) {
 	describe('Extension Host Restart', () => {
-
 		installAllHandlers(logger, opts => opts);
 
 		function processExists(pid: number): boolean {
@@ -120,7 +119,9 @@ export function setup(logger: Logger) {
 			}
 
 			if (!fs.existsSync(markerFile)) {
-				throw new Error(`Deactivation marker file was not created within ${maxWaitMs}ms - extension may not have been given time to deactivate gracefully`);
+				throw new Error(
+					`Deactivation marker file was not created within ${maxWaitMs}ms - extension may not have been given time to deactivate gracefully`
+				);
 			}
 
 			logger.log('Extension was given time to gracefully deactivate on reload');

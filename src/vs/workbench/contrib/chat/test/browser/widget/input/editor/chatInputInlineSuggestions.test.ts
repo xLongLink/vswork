@@ -8,7 +8,10 @@ import { timeout } from '../../../../../../../../base/common/async.js';
 import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
 import { InlineCompletionTriggerKind } from '../../../../../../../../editor/common/languages.js';
-import { MockInlineCompletionsProvider, withAsyncTestCodeEditorAndInlineCompletionsModel } from '../../../../../../../../editor/contrib/inlineCompletions/test/browser/utils.js';
+import {
+	MockInlineCompletionsProvider,
+	withAsyncTestCodeEditorAndInlineCompletionsModel
+} from '../../../../../../../../editor/contrib/inlineCompletions/test/browser/utils.js';
 import { IConfigurationChangeEvent } from '../../../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { bindChatInputInlineSuggestions, chatInputInlineCompletionsSetting } from '../../../../../browser/widget/input/editor/chatInputInlineSuggestions.js';
@@ -21,10 +24,12 @@ suite('Chat input inline suggestions', () => {
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const setEnabled = async (enabled: boolean) => {
 			await configurationService.setUserConfiguration(chatInputInlineCompletionsSetting, enabled);
-			configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectedKeys: new Set([chatInputInlineCompletionsSetting]),
-				affectsConfiguration: key => key === chatInputInlineCompletionsSetting,
-			}));
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectedKeys: new Set([chatInputInlineCompletionsSetting]),
+					affectsConfiguration: key => key === chatInputInlineCompletionsSetting
+				})
+			);
 		};
 		const provider = new MockInlineCompletionsProvider();
 		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, model, context }) => {
@@ -45,12 +50,15 @@ suite('Chat input inline suggestions', () => {
 				const whenDisabledAgain = await getRequests(() => context.keyboardType('bug'));
 				const whenTriggeredExplicitly = await getRequests(() => model.triggerExplicitly());
 
-				assert.deepStrictEqual({ byDefault, whenEnabled, whenDisabledAgain, whenTriggeredExplicitly }, {
-					byDefault: [],
-					whenEnabled: [{ position: '(1,9)', triggerKind: InlineCompletionTriggerKind.Automatic, text: 'fix the ' }],
-					whenDisabledAgain: [],
-					whenTriggeredExplicitly: [{ position: '(1,12)', triggerKind: InlineCompletionTriggerKind.Explicit, text: 'fix the bug' }],
-				});
+				assert.deepStrictEqual(
+					{ byDefault, whenEnabled, whenDisabledAgain, whenTriggeredExplicitly },
+					{
+						byDefault: [],
+						whenEnabled: [{ position: '(1,9)', triggerKind: InlineCompletionTriggerKind.Automatic, text: 'fix the ' }],
+						whenDisabledAgain: [],
+						whenTriggeredExplicitly: [{ position: '(1,12)', triggerKind: InlineCompletionTriggerKind.Explicit, text: 'fix the bug' }]
+					}
+				);
 			} finally {
 				binding.dispose();
 			}

@@ -30,7 +30,11 @@ class ArtifactAutopilotRule extends Disposable {
 	private choicesEnabled = true;
 	private data: IArtifactAutopilotRuleViewData;
 
-	constructor(data: IArtifactAutopilotRuleViewData, private readonly hoverService: IHoverService, private readonly hoverLifecycleOptions: IHoverLifecycleOptions) {
+	constructor(
+		data: IArtifactAutopilotRuleViewData,
+		private readonly hoverService: IHoverService,
+		private readonly hoverLifecycleOptions: IHoverLifecycleOptions
+	) {
 		super();
 		this.data = data;
 		if (data.choices) {
@@ -41,14 +45,16 @@ class ArtifactAutopilotRule extends Disposable {
 			this.row.appendChild(this.radio.domNode);
 			this.label = append(this.row, $('span.artifact-autopilot-rule-label', { id: generateUuid() }));
 			this.radio.domNode.setAttribute('aria-labelledby', this.label.id);
-			this._register(this.radio.onDidSelect(index => {
-				const choice = this.choiceItems[index];
-				const element = this.radio?.optionElements[index];
-				if (choice && element) {
-					this.choiceValue = choice.value;
-					this.execute(element, () => this.data.choices?.select(choice.value) ?? Promise.resolve());
-				}
-			}));
+			this._register(
+				this.radio.onDidSelect(index => {
+					const choice = this.choiceItems[index];
+					const element = this.radio?.optionElements[index];
+					if (choice && element) {
+						this.choiceValue = choice.value;
+						this.execute(element, () => this.data.choices?.select(choice.value) ?? Promise.resolve());
+					}
+				})
+			);
 		} else {
 			const label = append(this.row, $<HTMLLabelElement>('label.artifact-autopilot-rule-label'));
 			this.label = label;
@@ -56,10 +62,22 @@ class ArtifactAutopilotRule extends Disposable {
 			this.row.insertBefore(this.toggle.domNode, label);
 			this.toggle.domNode.id = generateUuid();
 			label.htmlFor = this.toggle.domNode.id;
-			this._register(hoverService.setupDelayedHover(this.toggle.domNode, () => ({ content: this.data.description, style: HoverStyle.Pointer }), hoverLifecycleOptions));
+			this._register(
+				hoverService.setupDelayedHover(
+					this.toggle.domNode,
+					() => ({ content: this.data.description, style: HoverStyle.Pointer }),
+					hoverLifecycleOptions
+				)
+			);
 			this._register(this.toggle.onChange(value => this.execute(this.toggle!.domNode, () => this.data.setEnabled(value))));
 		}
-		this._register(hoverService.setupDelayedHover(this.label, () => ({ content: `${this.data.label}\n${this.data.description}`, style: HoverStyle.Pointer }), hoverLifecycleOptions));
+		this._register(
+			hoverService.setupDelayedHover(
+				this.label,
+				() => ({ content: `${this.data.label}\n${this.data.description}`, style: HoverStyle.Pointer }),
+				hoverLifecycleOptions
+			)
+		);
 		this._register(toDisposable(() => this.element.remove()));
 		this.update(data);
 	}
@@ -99,7 +117,9 @@ class ArtifactAutopilotRule extends Disposable {
 				const description = choices.items[itemIndex].description;
 				if (description) {
 					element.setAttribute('aria-description', description);
-					this.choiceHovers.add(this.hoverService.setupDelayedHover(element, { content: description, style: HoverStyle.Pointer }, this.hoverLifecycleOptions));
+					this.choiceHovers.add(
+						this.hoverService.setupDelayedHover(element, { content: description, style: HoverStyle.Pointer }, this.hoverLifecycleOptions)
+					);
 				}
 			});
 			this.choicesEnabled = true;
@@ -139,10 +159,12 @@ class ArtifactAutopilotRule extends Disposable {
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return this.label.tabIndex === 0 ? [this.label] : [
-			...this.toggle && !this.toggle.disabled ? [this.toggle.domNode] : [],
-			...this.radio?.optionElements.filter(element => element.tabIndex === 0) ?? [],
-		];
+		return this.label.tabIndex === 0
+			? [this.label]
+			: [
+					...(this.toggle && !this.toggle.disabled ? [this.toggle.domNode] : []),
+					...(this.radio?.optionElements.filter(element => element.tabIndex === 0) ?? [])
+				];
 	}
 }
 
@@ -163,24 +185,32 @@ class ArtifactAutopilotGroup extends ArtifactDetailsCard {
 		this.toggle = this._register(new Switch({ ariaLabel: data.toggleLabel }));
 		this.toggle.domNode.id = generateUuid();
 		// The switch's accessible name starts with this text, so assistive technology does not need it twice.
-		const label = $<HTMLLabelElement>('label.artifact-autopilot-toggle-all-label', { 'aria-hidden': 'true' }, localize('artifactAutopilot.toggleAll', "Toggle All"));
+		const label = $<HTMLLabelElement>(
+			'label.artifact-autopilot-toggle-all-label',
+			{ 'aria-hidden': 'true' },
+			localize('artifactAutopilot.toggleAll', 'Toggle All')
+		);
 		label.htmlFor = this.toggle.domNode.id;
 		append<HTMLElement>(this.toggleAll, this.toggle.domNode, label);
 		append(this.heading, this.toggleAll, this.summary);
 		this.addHeadingControl(this.toggleAll);
 		for (const target of [this.toggle.domNode, label]) {
-			this._register(hoverService.setupDelayedHover(target, () => ({ content: this.data.description, style: HoverStyle.Pointer }), this.hoverLifecycleOptions));
+			this._register(
+				hoverService.setupDelayedHover(target, () => ({ content: this.data.description, style: HoverStyle.Pointer }), this.hoverLifecycleOptions)
+			);
 		}
-		this._register(this.toggle.onChange(enabled => {
-			const focused = getActiveElement() === this.toggle.domNode;
-			const promise = this.data.setEnabled(enabled);
-			const interim = getActiveElement();
-			void promise.finally(() => {
-				if (!this._store.isDisposed && focused && !this.toggle.disabled && getActiveElement() === interim) {
-					this.toggle.domNode.focus({ preventScroll: true });
-				}
-			});
-		}));
+		this._register(
+			this.toggle.onChange(enabled => {
+				const focused = getActiveElement() === this.toggle.domNode;
+				const promise = this.data.setEnabled(enabled);
+				const interim = getActiveElement();
+				void promise.finally(() => {
+					if (!this._store.isDisposed && focused && !this.toggle.disabled && getActiveElement() === interim) {
+						this.toggle.domNode.focus({ preventScroll: true });
+					}
+				});
+			})
+		);
 		this.update(data, hoverService);
 	}
 
@@ -214,11 +244,18 @@ class ArtifactAutopilotGroup extends ArtifactDetailsCard {
 			}
 			return rule;
 		});
-		placeArtifactChildren(this.content, this.orderedRules.map(rule => rule.element));
+		placeArtifactChildren(
+			this.content,
+			this.orderedRules.map(rule => rule.element)
+		);
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return [this.disclosure.element, ...this.toggle.disabled ? [] : [this.toggle.domNode], ...this.content.hidden ? [] : this.orderedRules.flatMap(rule => rule.tabbableElements)];
+		return [
+			this.disclosure.element,
+			...(this.toggle.disabled ? [] : [this.toggle.domNode]),
+			...(this.content.hidden ? [] : this.orderedRules.flatMap(rule => rule.tabbableElements))
+		];
 	}
 }
 
@@ -253,7 +290,10 @@ export class ArtifactAutopilot extends Disposable {
 			}
 			return group;
 		});
-		placeArtifactChildren(this.element, this.orderedGroups.map(group => group.element));
+		placeArtifactChildren(
+			this.element,
+			this.orderedGroups.map(group => group.element)
+		);
 		this.element.hidden = !data.length;
 	}
 

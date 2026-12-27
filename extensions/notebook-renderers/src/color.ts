@@ -40,7 +40,6 @@ export class RGBA {
 }
 
 export class Color {
-
 	readonly rgba: RGBA;
 
 	constructor(rgba: RGBA) {
@@ -51,7 +50,6 @@ export class Color {
 export namespace Color {
 	export namespace Format {
 		export namespace CSS {
-
 			export function formatRGB(color: Color): string {
 				if (color.rgba.a === 1) {
 					return `rgb(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b})`;
@@ -61,7 +59,7 @@ export namespace Color {
 			}
 
 			export function formatRGBA(color: Color): string {
-				return `rgba(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b}, ${+(color.rgba.a).toFixed(2)})`;
+				return `rgba(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b}, ${+color.rgba.a.toFixed(2)})`;
 			}
 		}
 	}

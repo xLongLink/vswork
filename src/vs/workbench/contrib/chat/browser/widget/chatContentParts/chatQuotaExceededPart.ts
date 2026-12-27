@@ -23,7 +23,6 @@ import { IChatContentPart } from './chatContentParts.js';
 const $ = dom.$;
 
 export class ChatQuotaExceededPart extends Disposable implements IChatContentPart {
-
 	readonly domNode: HTMLElement;
 
 	constructor(
@@ -53,10 +52,10 @@ export class ChatQuotaExceededPart extends Disposable implements IChatContentPar
 			case ChatEntitlement.Pro:
 			case ChatEntitlement.ProPlus:
 			case ChatEntitlement.Max:
-				primaryButtonLabel = localize('manageBudget', "Manage Budget");
+				primaryButtonLabel = localize('manageBudget', 'Manage Budget');
 				break;
 			case ChatEntitlement.Free:
-				primaryButtonLabel = localize('upgradeToCopilotPro', "Upgrade to GitHub Copilot Pro");
+				primaryButtonLabel = localize('upgradeToCopilotPro', 'Upgrade to GitHub Copilot Pro');
 				break;
 		}
 
@@ -65,11 +64,19 @@ export class ChatQuotaExceededPart extends Disposable implements IChatContentPar
 			primaryButton.label = primaryButtonLabel;
 			primaryButton.element.classList.add('chat-quota-error-button');
 
-			this._register(primaryButton.onDidClick(async () => {
-				const commandId = chatEntitlementService.entitlement === ChatEntitlement.Free ? 'workbench.action.chat.upgradePlan' : 'workbench.action.chat.manageAdditionalSpend';
-				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: commandId, from: 'chat-response' });
-				await commandService.executeCommand(commandId);
-			}));
+			this._register(
+				primaryButton.onDidClick(async () => {
+					const commandId =
+						chatEntitlementService.entitlement === ChatEntitlement.Free
+							? 'workbench.action.chat.upgradePlan'
+							: 'workbench.action.chat.manageAdditionalSpend';
+					telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+						id: commandId,
+						from: 'chat-response'
+					});
+					await commandService.executeCommand(commandId);
+				})
+			);
 		}
 	}
 

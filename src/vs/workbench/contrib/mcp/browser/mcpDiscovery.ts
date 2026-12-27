@@ -18,30 +18,36 @@ export class McpDiscovery extends Disposable implements IWorkbenchContribution {
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService,
+		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService
 	) {
 		super();
 
 		const mcpAccessValue = observableConfigValue(mcpAccessConfig, McpAccessValue.All, configurationService);
-		const hasManagedAllowlist = observableFromEvent(this, allowedMcpServersService.onDidChangeAllowedMcpServers, () => allowedMcpServersService.hasManagedAllowlist);
+		const hasManagedAllowlist = observableFromEvent(
+			this,
+			allowedMcpServersService.onDidChangeAllowedMcpServers,
+			() => allowedMcpServersService.hasManagedAllowlist
+		);
 		const store = this._register(new DisposableStore());
 
-		this._register(autorun(reader => {
-			store.clear();
-			const value = mcpAccessValue.read(reader);
-			const managedAllowlist = hasManagedAllowlist.read(reader);
-			if (value === McpAccessValue.None) {
-				return;
-			}
-			for (const descriptor of mcpDiscoveryRegistry.getAll()) {
-				const mcpDiscovery = instantiationService.createInstance(descriptor);
-				if (value === McpAccessValue.Registry && !managedAllowlist && !mcpDiscovery.fromGallery) {
-					mcpDiscovery.dispose();
-					continue;
+		this._register(
+			autorun(reader => {
+				store.clear();
+				const value = mcpAccessValue.read(reader);
+				const managedAllowlist = hasManagedAllowlist.read(reader);
+				if (value === McpAccessValue.None) {
+					return;
 				}
-				store.add(mcpDiscovery);
-				mcpDiscovery.start();
-			}
-		}));
+				for (const descriptor of mcpDiscoveryRegistry.getAll()) {
+					const mcpDiscovery = instantiationService.createInstance(descriptor);
+					if (value === McpAccessValue.Registry && !managedAllowlist && !mcpDiscovery.fromGallery) {
+						mcpDiscovery.dispose();
+						continue;
+					}
+					store.add(mcpDiscovery);
+					mcpDiscovery.start();
+				}
+			})
+		);
 	}
 }

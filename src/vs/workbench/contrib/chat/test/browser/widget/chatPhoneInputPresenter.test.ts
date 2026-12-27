@@ -24,37 +24,48 @@ suite('Chat phone input presentation isolation', () => {
 	test('defaults do not intercept configuration', async () => {
 		const presenter = createPresenter();
 		await presenter.showCombinedModeAndModelSheet(dom.$('div'), { kind: 'session', getSessionContext: () => undefined });
-		assert.deepStrictEqual({
-			enabled: presenter.enabled.get(),
-			unified: presenter.supportsUnifiedConfiguration?.get(),
-		}, { enabled: false, unified: false });
+		assert.deepStrictEqual(
+			{
+				enabled: presenter.enabled.get(),
+				unified: presenter.supportsUnifiedConfiguration?.get()
+			},
+			{ enabled: false, unified: false }
+		);
 	});
 
 	test('optional behavior follows the registered implementation lifetime and enablement', () => {
 		const presenter = createPresenter();
 		const enabled = observableValue('enabled', false);
-		const registration = store.add(presenter.setImpl({
-			enabled,
-			supportsUnifiedConfiguration: true,
-			showCombinedModeAndModelSheet: async () => { },
-		}));
+		const registration = store.add(
+			presenter.setImpl({
+				enabled,
+				supportsUnifiedConfiguration: true,
+				showCombinedModeAndModelSheet: async () => {}
+			})
+		);
 		const snapshot = () => [presenter.enabled.get(), presenter.supportsUnifiedConfiguration?.get()];
 		const disabled = snapshot();
 		enabled.set(true, undefined);
 		const active = snapshot();
 		registration.dispose();
-		assert.deepStrictEqual([disabled, active, snapshot()], [
-			[false, false],
-			[true, true],
-			[false, false],
-		]);
+		assert.deepStrictEqual(
+			[disabled, active, snapshot()],
+			[
+				[false, false],
+				[true, true],
+				[false, false]
+			]
+		);
 	});
 
 	test('model pickers retain provider and advertised chat identity', () => {
 		const presenter = createPresenter();
 		const context: IChatPhoneInputSessionContext = {
-			providerId: 'other-host', sessionId: 'conversation', sessionType: 'custom',
-			chatResource: URI.parse('conversation://host/chats/opaque-id'), modelId: 'model',
+			providerId: 'other-host',
+			sessionId: 'conversation',
+			sessionType: 'custom',
+			chatResource: URI.parse('conversation://host/chats/opaque-id'),
+			modelId: 'model'
 		};
 		let currentContext = context;
 		const picker = { getSessionContext: () => currentContext, selectModel: () => true };
@@ -65,8 +76,15 @@ suite('Chat phone input presentation isolation', () => {
 		const stale = presenter.getSessionModelPicker(context);
 		const switched = presenter.getSessionModelPicker(currentContext) === picker;
 		registration.dispose();
-		assert.deepStrictEqual({ matched, wrongProvider, stale, switched, removed: presenter.getSessionModelPicker(currentContext) }, {
-			matched: true, wrongProvider: undefined, stale: undefined, switched: true, removed: undefined,
-		});
+		assert.deepStrictEqual(
+			{ matched, wrongProvider, stale, switched, removed: presenter.getSessionModelPicker(currentContext) },
+			{
+				matched: true,
+				wrongProvider: undefined,
+				stale: undefined,
+				switched: true,
+				removed: undefined
+			}
+		);
 	});
 });

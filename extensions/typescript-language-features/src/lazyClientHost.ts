@@ -35,15 +35,10 @@ export function createLazyClientHost(
 		experimentTelemetryReporter: IExperimentationTelemetryReporter | undefined;
 		logger: Logger;
 	},
-	onCompletionAccepted: (item: vscode.CompletionItem) => void,
+	onCompletionAccepted: (item: vscode.CompletionItem) => void
 ): Lazy<TypeScriptServiceClientHost> {
 	return new Lazy(() => {
-		return new TypeScriptServiceClientHost(
-			standardLanguageDescriptions,
-			context,
-			onCaseInsensitiveFileSystem,
-			services,
-			onCompletionAccepted);
+		return new TypeScriptServiceClientHost(standardLanguageDescriptions, context, onCaseInsensitiveFileSystem, services, onCompletionAccepted);
 	});
 }
 
@@ -51,14 +46,11 @@ export function lazilyActivateClient(
 	lazyClientHost: Lazy<TypeScriptServiceClientHost>,
 	pluginManager: PluginManager,
 	activeJsTsEditorTracker: ActiveJsTsEditorTracker,
-	onActivate: () => Promise<void> = () => Promise.resolve(),
+	onActivate: () => Promise<void> = () => Promise.resolve()
 ): vscode.Disposable {
 	const disposables: vscode.Disposable[] = [];
 
-	const supportedLanguage = [
-		...standardLanguageDescriptions.map(x => x.languageIds),
-		...pluginManager.plugins.map(x => x.languages)
-	].flat();
+	const supportedLanguage = [...standardLanguageDescriptions.map(x => x.languageIds), ...pluginManager.plugins.map(x => x.languages)].flat();
 
 	let hasActivated = false;
 	const maybeActivate = (textDocument: vscode.TextDocument): boolean => {
@@ -79,11 +71,15 @@ export function lazilyActivateClient(
 
 	const didActivate = vscode.workspace.textDocuments.some(maybeActivate);
 	if (!didActivate) {
-		const openListener = vscode.workspace.onDidOpenTextDocument(doc => {
-			if (maybeActivate(doc)) {
-				openListener.dispose();
-			}
-		}, undefined, disposables);
+		const openListener = vscode.workspace.onDidOpenTextDocument(
+			doc => {
+				if (maybeActivate(doc)) {
+					openListener.dispose();
+				}
+			},
+			undefined,
+			disposables
+		);
 	}
 
 	return new vscode.Disposable(() => {
@@ -91,10 +87,9 @@ export function lazilyActivateClient(
 	});
 }
 
-function isSupportedDocument(
-	supportedLanguage: readonly string[],
-	document: vscode.TextDocument
-): boolean {
-	return (supportedLanguage.indexOf(document.languageId) >= 0 || isJsConfigOrTsConfigFileName(document.fileName))
-		&& !fileSchemes.disabledSchemes.has(document.uri.scheme);
+function isSupportedDocument(supportedLanguage: readonly string[], document: vscode.TextDocument): boolean {
+	return (
+		(supportedLanguage.indexOf(document.languageId) >= 0 || isJsConfigOrTsConfigFileName(document.fileName)) &&
+		!fileSchemes.disabledSchemes.has(document.uri.scheme)
+	);
 }

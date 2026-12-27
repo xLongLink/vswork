@@ -5,8 +5,20 @@
 
 import assert from 'assert';
 import { URI } from '../../../../../base/common/uri.js';
-import { IResourceDiffEditorInput, IResourceSideBySideEditorInput, isResourceDiffEditorInput, isResourceSideBySideEditorInput, isUntitledResourceEditorInput } from '../../../../common/editor.js';
-import { workbenchInstantiationService, registerTestEditor, TestFileEditorInput, registerTestResourceEditor, registerTestSideBySideEditor } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	IResourceDiffEditorInput,
+	IResourceSideBySideEditorInput,
+	isResourceDiffEditorInput,
+	isResourceSideBySideEditorInput,
+	isUntitledResourceEditorInput
+} from '../../../../common/editor.js';
+import {
+	workbenchInstantiationService,
+	registerTestEditor,
+	TestFileEditorInput,
+	registerTestResourceEditor,
+	registerTestSideBySideEditor
+} from '../../../../test/browser/workbenchTestServices.js';
 import { TextResourceEditorInput } from '../../../../common/editor/textResourceEditorInput.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { FileEditorInput } from '../../../../contrib/files/browser/editors/fileEditorInput.js';
@@ -25,7 +37,6 @@ import { ILanguageService } from '../../../../../editor/common/languages/languag
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
 suite('TextEditorService', () => {
-
 	const TEST_EDITOR_ID = 'MyTestEditorForEditorService';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForEditorService';
 
@@ -55,12 +66,16 @@ suite('TextEditorService', () => {
 		const service = disposables.add(instantiationService.createInstance(TextEditorService));
 
 		const languageId = 'create-input-test';
-		disposables.add(languageService.registerLanguage({
-			id: languageId,
-		}));
+		disposables.add(
+			languageService.registerLanguage({
+				id: languageId
+			})
+		);
 
 		// Untyped Input (file)
-		let input: EditorInput = disposables.add(service.createTextEditor({ resource: toResource.call(this, '/index.html'), options: { selection: { startLineNumber: 1, startColumn: 1 } } }));
+		let input: EditorInput = disposables.add(
+			service.createTextEditor({ resource: toResource.call(this, '/index.html'), options: { selection: { startLineNumber: 1, startColumn: 1 } } })
+		);
 		assert(input instanceof FileEditorInput);
 		let contentInput = <FileEditorInput>input;
 		assert.strictEqual(contentInput.resource.fsPath, toResource.call(this, '/index.html').fsPath);
@@ -81,7 +96,13 @@ suite('TextEditorService', () => {
 		assert.strictEqual(disposables.add(service.createTextEditor(input)), input);
 
 		// Untyped Input (file, encoding)
-		input = disposables.add(service.createTextEditor({ resource: toResource.call(this, '/index.html'), encoding: 'utf16le', options: { selection: { startLineNumber: 1, startColumn: 1 } } }));
+		input = disposables.add(
+			service.createTextEditor({
+				resource: toResource.call(this, '/index.html'),
+				encoding: 'utf16le',
+				options: { selection: { startLineNumber: 1, startColumn: 1 } }
+			})
+		);
 		assert(input instanceof FileEditorInput);
 		contentInput = <FileEditorInput>input;
 		assert.strictEqual(contentInput.getPreferredEncoding(), 'utf16le');
@@ -91,14 +112,14 @@ suite('TextEditorService', () => {
 		assert(input instanceof FileEditorInput);
 		contentInput = <FileEditorInput>input;
 		assert.strictEqual(contentInput.getPreferredLanguageId(), languageId);
-		let fileModel = disposables.add((await contentInput.resolve() as ITextFileEditorModel));
+		let fileModel = disposables.add((await contentInput.resolve()) as ITextFileEditorModel);
 		assert.strictEqual(fileModel.textEditorModel?.getLanguageId(), languageId);
 
 		// Untyped Input (file, contents)
 		input = disposables.add(service.createTextEditor({ resource: toResource.call(this, '/index.html'), contents: 'My contents' }));
 		assert(input instanceof FileEditorInput);
 		contentInput = <FileEditorInput>input;
-		fileModel = disposables.add((await contentInput.resolve() as ITextFileEditorModel));
+		fileModel = disposables.add((await contentInput.resolve()) as ITextFileEditorModel);
 		assert.strictEqual(fileModel.textEditorModel?.getValue(), 'My contents');
 		assert.strictEqual(fileModel.isDirty(), true);
 
@@ -117,17 +138,25 @@ suite('TextEditorService', () => {
 		input = disposables.add(service.createTextEditor(untypedInput));
 		assert.ok(isUntitledResourceEditorInput(untypedInput));
 		assert(input instanceof UntitledTextEditorInput);
-		let model = disposables.add(await input.resolve() as UntitledTextEditorModel);
+		let model = disposables.add((await input.resolve()) as UntitledTextEditorModel);
 		assert.strictEqual(model.textEditorModel?.getValue(), 'Hello Untitled');
 
 		// Untyped Input (untitled with language id)
-		input = disposables.add(service.createTextEditor({ resource: undefined, languageId: languageId, options: { selection: { startLineNumber: 1, startColumn: 1 } } }));
+		input = disposables.add(
+			service.createTextEditor({ resource: undefined, languageId: languageId, options: { selection: { startLineNumber: 1, startColumn: 1 } } })
+		);
 		assert(input instanceof UntitledTextEditorInput);
-		model = disposables.add(await input.resolve() as UntitledTextEditorModel);
+		model = disposables.add((await input.resolve()) as UntitledTextEditorModel);
 		assert.strictEqual(model.getLanguageId(), languageId);
 
 		// Untyped Input (untitled with file path)
-		input = disposables.add(service.createTextEditor({ resource: URI.file('/some/path.txt'), forceUntitled: true, options: { selection: { startLineNumber: 1, startColumn: 1 } } }));
+		input = disposables.add(
+			service.createTextEditor({
+				resource: URI.file('/some/path.txt'),
+				forceUntitled: true,
+				options: { selection: { startLineNumber: 1, startColumn: 1 } }
+			})
+		);
 		assert(input instanceof UntitledTextEditorInput);
 		assert.ok((input as UntitledTextEditorInput).hasAssociatedFilePath);
 
@@ -147,7 +176,13 @@ suite('TextEditorService', () => {
 		// Untyped Input (untitled with custom resource)
 		const provider = disposables.add(instantiationService.createInstance(FileServiceProvider, 'untitled-custom'));
 
-		input = disposables.add(service.createTextEditor({ resource: URI.parse('untitled-custom://some/path'), forceUntitled: true, options: { selection: { startLineNumber: 1, startColumn: 1 } } }));
+		input = disposables.add(
+			service.createTextEditor({
+				resource: URI.parse('untitled-custom://some/path'),
+				forceUntitled: true,
+				options: { selection: { startLineNumber: 1, startColumn: 1 } }
+			})
+		);
 		assert(input instanceof UntitledTextEditorInput);
 		assert.ok((input as UntitledTextEditorInput).hasAssociatedFilePath);
 

@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { LineRange, LineRangeSet } from '../../../common/core/ranges/lineRange.js';
 
 suite('LineRange', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('contains', () => {
@@ -21,7 +20,6 @@ suite('LineRange', () => {
 });
 
 suite('LineRangeSet', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('addRange', () => {
@@ -36,27 +34,15 @@ suite('LineRangeSet', () => {
 	});
 
 	test('getUnion', () => {
-		const set1 = new LineRangeSet([
-			new LineRange(2, 3),
-			new LineRange(5, 7),
-			new LineRange(10, 20)
-		]);
-		const set2 = new LineRangeSet([
-			new LineRange(3, 4),
-			new LineRange(6, 8),
-			new LineRange(9, 11)
-		]);
+		const set1 = new LineRangeSet([new LineRange(2, 3), new LineRange(5, 7), new LineRange(10, 20)]);
+		const set2 = new LineRangeSet([new LineRange(3, 4), new LineRange(6, 8), new LineRange(9, 11)]);
 
 		const union = set1.getUnion(set2);
 		assert.deepStrictEqual(union.toString(), '[2,4), [5,8), [9,20)');
 	});
 
 	test('intersects', () => {
-		const set1 = new LineRangeSet([
-			new LineRange(2, 3),
-			new LineRange(5, 7),
-			new LineRange(10, 20)
-		]);
+		const set1 = new LineRangeSet([new LineRange(2, 3), new LineRange(5, 7), new LineRange(10, 20)]);
 
 		assert.deepStrictEqual(set1.intersects(new LineRange(1, 2)), false);
 		assert.deepStrictEqual(set1.intersects(new LineRange(1, 3)), true);

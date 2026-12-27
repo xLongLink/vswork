@@ -35,9 +35,7 @@ export interface IChatArtifact {
 }
 
 export type ArtifactSource =
-	| { readonly kind: 'rules' }
-	| { readonly kind: 'agent' }
-	| { readonly kind: 'subagent'; readonly invocationId: string; readonly name: string | undefined };
+	{ readonly kind: 'rules' } | { readonly kind: 'agent' } | { readonly kind: 'subagent'; readonly invocationId: string; readonly name: string | undefined };
 
 export interface IArtifactSourceGroup {
 	readonly source: ArtifactSource;
@@ -103,23 +101,15 @@ class ChatArtifactsStorage {
 }
 
 class UnifiedChatArtifacts extends Disposable implements IChatArtifacts {
-
 	private readonly _responseCache = new Map<string, IResponseCache>();
 
-	private readonly _ruleOverrides = observableValueOpts<IArtifactRuleOverrides | undefined>(
-		{ owner: this, equalsFn: () => false },
-		undefined,
-	);
+	private readonly _ruleOverrides = observableValueOpts<IArtifactRuleOverrides | undefined>({ owner: this, equalsFn: () => false }, undefined);
 
-	private readonly _agentArtifacts = observableValueOpts<readonly IChatArtifact[]>(
-		{ owner: this, equalsFn: () => false },
-		[],
-	);
+	private readonly _agentArtifacts = observableValueOpts<readonly IChatArtifact[]>({ owner: this, equalsFn: () => false }, []);
 
-	private readonly _subagentArtifacts = observableValueOpts<ReadonlyMap<string, { readonly name: string | undefined; readonly artifacts: readonly IChatArtifact[] }>>(
-		{ owner: this, equalsFn: () => false },
-		new Map(),
-	);
+	private readonly _subagentArtifacts = observableValueOpts<
+		ReadonlyMap<string, { readonly name: string | undefined; readonly artifacts: readonly IChatArtifact[] }>
+	>({ owner: this, equalsFn: () => false }, new Map());
 
 	/** Sequence counter for ordering sources by first-set time. */
 	private _nextSequence = 1; // 0 is reserved for rules
@@ -132,7 +122,7 @@ class UnifiedChatArtifacts extends Disposable implements IChatArtifacts {
 		private readonly _storageKey: string,
 		private readonly _storage: ChatArtifactsStorage,
 		chatService: IChatService,
-		configurationService: IConfigurationService,
+		configurationService: IConfigurationService
 	) {
 		super();
 
@@ -148,26 +138,22 @@ class UnifiedChatArtifacts extends Disposable implements IChatArtifacts {
 		const configByMimeType = observableFromEvent<Record<string, IArtifactGroupConfig>>(
 			this,
 			configurationService.onDidChangeConfiguration,
-			() => configurationService.getValue<Record<string, IArtifactGroupConfig>>(ChatConfiguration.ArtifactsRulesByMimeType) ?? {},
+			() => configurationService.getValue<Record<string, IArtifactGroupConfig>>(ChatConfiguration.ArtifactsRulesByMimeType) ?? {}
 		);
 
 		const configByFilePath = observableFromEvent<Record<string, IArtifactGroupConfig>>(
 			this,
 			configurationService.onDidChangeConfiguration,
-			() => configurationService.getValue<Record<string, IArtifactGroupConfig>>(ChatConfiguration.ArtifactsRulesByFilePath) ?? {},
+			() => configurationService.getValue<Record<string, IArtifactGroupConfig>>(ChatConfiguration.ArtifactsRulesByFilePath) ?? {}
 		);
 
 		const configByMemoryFilePath = observableFromEvent<Record<string, IArtifactGroupConfig>>(
 			this,
 			configurationService.onDidChangeConfiguration,
-			() => configurationService.getValue<Record<string, IArtifactGroupConfig>>(ChatConfiguration.ArtifactsRulesByMemoryFilePath) ?? {},
+			() => configurationService.getValue<Record<string, IArtifactGroupConfig>>(ChatConfiguration.ArtifactsRulesByMemoryFilePath) ?? {}
 		);
 
-		const modelSignal = observableFromEvent(
-			this,
-			chatService.onDidCreateModel,
-			() => chatService.getSession(sessionResource),
-		);
+		const modelSignal = observableFromEvent(this, chatService.onDidCreateModel, () => chatService.getSession(sessionResource));
 
 		// Derived: rules-based artifacts
 		const rulesArtifacts = derived<readonly IChatArtifact[]>(reader => {
@@ -214,21 +200,33 @@ class UnifiedChatArtifacts extends Disposable implements IChatArtifacts {
 
 				const cached = this._responseCache.get(response.id);
 				let extracted: IChatArtifact[];
-				if (cached && cached.partsLength === partsLength && cached.completedToolCount === completedToolCount && cached.toolResultCount === toolResultCount && cached.byMimeType === byMimeType && cached.byFilePath === byFilePath && cached.byMemoryFilePath === byMemoryFilePath) {
+				if (
+					cached &&
+					cached.partsLength === partsLength &&
+					cached.completedToolCount === completedToolCount &&
+					cached.toolResultCount === toolResultCount &&
+					cached.byMimeType === byMimeType &&
+					cached.byFilePath === byFilePath &&
+					cached.byMemoryFilePath === byMemoryFilePath
+				) {
 					extracted = cached.artifacts;
 				} else {
 					extracted = extractArtifactsFromResponse(responseValue, sessionResource, byMimeType, byFilePath, byMemoryFilePath);
-					this._responseCache.set(response.id, { partsLength, completedToolCount, toolResultCount, byMimeType, byFilePath, byMemoryFilePath, artifacts: extracted });
+					this._responseCache.set(response.id, {
+						partsLength,
+						completedToolCount,
+						toolResultCount,
+						byMimeType,
+						byFilePath,
+						byMemoryFilePath,
+						artifacts: extracted
+					});
 				}
 
 				for (const artifact of extracted) {
-					const key = artifact.toolCallId
-						? `${artifact.toolCallId}:${artifact.dataPartIndex}`
-						: artifact.uri;
+					const key = artifact.toolCallId ? `${artifact.toolCallId}:${artifact.dataPartIndex}` : artifact.uri;
 					if (seenKeys.has(key)) {
-						const idx = allArtifacts.findIndex(a =>
-							a.toolCallId ? `${a.toolCallId}:${a.dataPartIndex}` === key : a.uri === key
-						);
+						const idx = allArtifacts.findIndex(a => (a.toolCallId ? `${a.toolCallId}:${a.dataPartIndex}` === key : a.uri === key));
 						if (idx !== -1) {
 							allArtifacts.splice(idx, 1);
 						}
@@ -268,7 +266,7 @@ class UnifiedChatArtifacts extends Disposable implements IChatArtifacts {
 					entries.push({
 						key,
 						seq: this._sourceSequences.get(key) ?? Infinity,
-						group: { source: { kind: 'subagent', invocationId, name: entry.name }, artifacts: entry.artifacts },
+						group: { source: { kind: 'subagent', invocationId, name: entry.name }, artifacts: entry.artifacts }
 					});
 				}
 			}
@@ -357,7 +355,7 @@ export class ChatArtifactsService extends Disposable implements IChatArtifactsSe
 	constructor(
 		@IStorageService storageService: IStorageService,
 		@IChatService private readonly _chatService: IChatService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 		this._storage = new ChatArtifactsStorage(storageService);

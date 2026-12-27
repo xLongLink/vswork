@@ -20,7 +20,12 @@ import { EditorGroupView } from '../../../workbench/browser/parts/editor/editorG
 import { PaneComposite } from '../../../workbench/browser/panecomposite.js';
 import { GroupIdentifier } from '../../../workbench/common/editor.js';
 import { ActiveEditorContext } from '../../../workbench/common/contextkeys.js';
-import { EditorGroupLayout, GroupDirection, GroupLayoutArgument, IEditorDropTargetDelegate } from '../../../workbench/services/editor/common/editorGroupsService.js';
+import {
+	EditorGroupLayout,
+	GroupDirection,
+	GroupLayoutArgument,
+	IEditorDropTargetDelegate
+} from '../../../workbench/services/editor/common/editorGroupsService.js';
 import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
 import { IHostService } from '../../../workbench/services/host/browser/host.js';
 import { DockedEditorInput } from '../../../workbench/browser/parts/editor/dockedEditorInput.js';
@@ -51,7 +56,6 @@ import { EmptyEditorGroupAddTab } from '../../../workbench/browser/parts/session
  * reposition the auxiliary bar below that header, or below the tab row otherwise.
  */
 export class DesktopMainEditorPart extends MainEditorPart {
-
 	private _auxiliaryBar: DesktopAuxiliaryBarPart | undefined;
 	private _dockedAuxBar: DockedAuxiliaryBarController | undefined;
 	private readonly _groupRelayoutListeners = this._register(new DisposableMap<EditorGroupView>());
@@ -74,8 +78,9 @@ export class DesktopMainEditorPart extends MainEditorPart {
 			},
 			showHeader: true,
 			useModernUITabs: true,
-			reserveHeaderSpace: editor => this._showsChangesHeader()
-				|| (editor instanceof DockedEditorInput && this.agentWorkbenchLayoutService.isVisible(Parts.EDITOR_PART, mainWindow)),
+			reserveHeaderSpace: editor =>
+				this._showsChangesHeader() ||
+				(editor instanceof DockedEditorInput && this.agentWorkbenchLayoutService.isVisible(Parts.EDITOR_PART, mainWindow)),
 			headerSpansContentInset: () => this._showsChangesHeader()
 		};
 	}
@@ -101,7 +106,10 @@ export class DesktopMainEditorPart extends MainEditorPart {
 		// The group publishes the editor it shows once opening it completes. The docked editors
 		// are the Changes and Files tabs.
 		const shownEditorId = ActiveEditorContext.getValue(group.scopedContextKeyService);
-		return !!shownEditorId && group.editors.some(editor => editor instanceof DockedEditorInput && !(editor instanceof EmptyFileEditorInput) && editor.editorId === shownEditorId);
+		return (
+			!!shownEditorId &&
+			group.editors.some(editor => editor instanceof DockedEditorInput && !(editor instanceof EmptyFileEditorInput) && editor.editorId === shownEditorId)
+		);
 	}
 
 	// Double-click balances Sessions against editor content while reserving Details.
@@ -130,20 +138,33 @@ export class DesktopMainEditorPart extends MainEditorPart {
 		@IStorageService private readonly _storageService: IStorageService,
 		@IAgentWorkbenchLayoutService private readonly agentWorkbenchLayoutService: IAgentWorkbenchLayoutService,
 		@IHostService hostService: IHostService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
-		super(editorPartsView, _instantiationService, themeService, configurationService, _storageService, agentWorkbenchLayoutService, hostService, contextKeyService);
+		super(
+			editorPartsView,
+			_instantiationService,
+			themeService,
+			configurationService,
+			_storageService,
+			agentWorkbenchLayoutService,
+			hostService,
+			contextKeyService
+		);
 
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration('workbench.editor.showTabs')) {
-				this._updateTabsOverride();
-			}
-		}));
-		this._register(agentWorkbenchLayoutService.onDidChangePartVisibility(event => {
-			if (event.partId === Parts.EDITOR_PART || event.partId === Parts.AUXILIARYBAR_PART) {
-				this._updateTabsOverride();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration('workbench.editor.showTabs')) {
+					this._updateTabsOverride();
+				}
+			})
+		);
+		this._register(
+			agentWorkbenchLayoutService.onDidChangePartVisibility(event => {
+				if (event.partId === Parts.EDITOR_PART || event.partId === Parts.AUXILIARYBAR_PART) {
+					this._updateTabsOverride();
+				}
+			})
+		);
 	}
 
 	private _updateTabsOverride(): void {
@@ -159,7 +180,11 @@ export class DesktopMainEditorPart extends MainEditorPart {
 		this._tabsOverride.value = nextShowTabs ? this.enforcePartOptions({ showTabs: nextShowTabs }) : undefined;
 	}
 
-	private _getShowTabsOverride(configuredShowTabs: 'multiple' | 'single' | 'none', editorVisible: boolean, auxiliaryBarVisible: boolean): 'multiple' | 'single' | undefined {
+	private _getShowTabsOverride(
+		configuredShowTabs: 'multiple' | 'single' | 'none',
+		editorVisible: boolean,
+		auxiliaryBarVisible: boolean
+	): 'multiple' | 'single' | undefined {
 		if (auxiliaryBarVisible && !editorVisible) {
 			return 'multiple';
 		}
@@ -200,72 +225,81 @@ export class DesktopMainEditorPart extends MainEditorPart {
 		this._updateTabsOverride();
 		const container = super.createContentArea(parent, options);
 		this._updateSidePaneTabsClass(false);
-		this._register(this.onDidChangeEditorPartOptions(event => {
-			if (event.oldPartOptions.showTabs !== event.newPartOptions.showTabs) {
-				this._updateSidePaneTabsClass(true);
-			}
-		}));
+		this._register(
+			this.onDidChangeEditorPartOptions(event => {
+				if (event.oldPartOptions.showTabs !== event.newPartOptions.showTabs) {
+					this._updateSidePaneTabsClass(true);
+				}
+			})
+		);
 
 		this._registerGroupRelayoutListeners();
 		this._registerEmptyGroupAddTabControls();
 
 		const layoutService = this.agentWorkbenchLayoutService;
-		this._dockedAuxBar = this._register(new DockedAuxiliaryBarController(
-			this.element,
-			this.auxiliaryBar,
-			{
-				getPosition: () => layoutService.getDetailsPosition(),
-				getWidth: () => layoutService.getDockedAuxiliaryBarWidth(),
-				setWidth: (width: number) => layoutService.setDockedAuxiliaryBarWidth(width),
-				getHeight: () => layoutService.getDockedAuxiliaryBarHeight(),
-				setHeight: height => layoutService.setDockedAuxiliaryBarHeight(height),
-				isEditorAreaVisible: () => layoutService.isVisible(Parts.EDITOR_PART, mainWindow) || layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-				isEditorVisible: () => layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-				isAuxiliaryBarVisible: () => layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-				hideAuxiliaryBar: () => layoutService.setAuxiliaryBarHiddenForResize(true),
-				setEditorContentInsets: (right, top, bottom, left) => {
-					this.setContentRightInset(right);
-					for (const group of this.groups) {
-						(group as EditorGroupView).setContentHorizontalInsets(left, right);
-						(group as EditorGroupView).setContentVerticalInsets(top, bottom);
-					}
-					this.element.style.setProperty('--sessions-editor-content-left-inset', `${left}px`);
-					this.element.style.setProperty('--sessions-editor-content-top-inset', `${top}px`);
-					this.element.style.setProperty('--sessions-editor-content-bottom-inset', `${bottom}px`);
-				},
-				getTabsHeight: () => (this.activeGroup as EditorGroupView).titleHeight.offset,
-				getEditorContentTop: () => (this.activeGroup as EditorGroupView).titleHeight.total,
-				headerSpansDetails: () => this._showsChangesHeader(),
-			},
-			{
-				isEnabled: () => layoutService.isAuxiliaryBarFloating(),
-				createController: () => this._instantiationService.createInstance(FloatingAuxiliaryBarController, this.element, this.auxiliaryBar, {
-					getTitle: () => this._getFloatingPanelTitle(),
-					isChangesViewActive: () => this.auxiliaryBar.getActivePaneComposite()?.getId() === CHANGES_VIEW_CONTAINER_ID,
-					getIcon: () => {
-						const composite = this.auxiliaryBar.getActivePaneComposite();
-						const icon = composite instanceof PaneComposite ? composite.getViewPaneContainer()?.viewContainer.icon : undefined;
-						return ThemeIcon.isThemeIcon(icon) ? icon : undefined;
-					},
-					onDidChangeTitle: Event.map(Event.any(this.auxiliaryBar.onDidPaneCompositeOpen, this.auxiliaryBar.onDidPaneCompositeClose), () => undefined),
+		this._dockedAuxBar = this._register(
+			new DockedAuxiliaryBarController(
+				this.element,
+				this.auxiliaryBar,
+				{
+					getPosition: () => layoutService.getDetailsPosition(),
 					getWidth: () => layoutService.getDockedAuxiliaryBarWidth(),
-					setWidth: width => layoutService.setDockedAuxiliaryBarWidth(width),
-					getHeight: () => this._storageService.getNumber('sessions.floatingDetails.height', StorageScope.WORKSPACE, 400),
-					setHeight: height => this._storageService.store('sessions.floatingDetails.height', height, StorageScope.WORKSPACE, StorageTarget.MACHINE),
-					getContentHeight: () => this.auxiliaryBar.getContentHeight(),
-					onDidChangeContentHeight: this.auxiliaryBar.onDidChangeContentHeight,
-					setSizeToContent: enabled => this.auxiliaryBar.setSizeToContent(enabled),
-					focusEditor: () => this.activeGroup.focus(),
-				}),
-			},
-		));
+					setWidth: (width: number) => layoutService.setDockedAuxiliaryBarWidth(width),
+					getHeight: () => layoutService.getDockedAuxiliaryBarHeight(),
+					setHeight: height => layoutService.setDockedAuxiliaryBarHeight(height),
+					isEditorAreaVisible: () => layoutService.isVisible(Parts.EDITOR_PART, mainWindow) || layoutService.isVisible(Parts.AUXILIARYBAR_PART),
+					isEditorVisible: () => layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
+					isAuxiliaryBarVisible: () => layoutService.isVisible(Parts.AUXILIARYBAR_PART),
+					hideAuxiliaryBar: () => layoutService.setAuxiliaryBarHiddenForResize(true),
+					setEditorContentInsets: (right, top, bottom, left) => {
+						this.setContentRightInset(right);
+						for (const group of this.groups) {
+							(group as EditorGroupView).setContentHorizontalInsets(left, right);
+							(group as EditorGroupView).setContentVerticalInsets(top, bottom);
+						}
+						this.element.style.setProperty('--sessions-editor-content-left-inset', `${left}px`);
+						this.element.style.setProperty('--sessions-editor-content-top-inset', `${top}px`);
+						this.element.style.setProperty('--sessions-editor-content-bottom-inset', `${bottom}px`);
+					},
+					getTabsHeight: () => (this.activeGroup as EditorGroupView).titleHeight.offset,
+					getEditorContentTop: () => (this.activeGroup as EditorGroupView).titleHeight.total,
+					headerSpansDetails: () => this._showsChangesHeader()
+				},
+				{
+					isEnabled: () => layoutService.isAuxiliaryBarFloating(),
+					createController: () =>
+						this._instantiationService.createInstance(FloatingAuxiliaryBarController, this.element, this.auxiliaryBar, {
+							getTitle: () => this._getFloatingPanelTitle(),
+							isChangesViewActive: () => this.auxiliaryBar.getActivePaneComposite()?.getId() === CHANGES_VIEW_CONTAINER_ID,
+							getIcon: () => {
+								const composite = this.auxiliaryBar.getActivePaneComposite();
+								const icon = composite instanceof PaneComposite ? composite.getViewPaneContainer()?.viewContainer.icon : undefined;
+								return ThemeIcon.isThemeIcon(icon) ? icon : undefined;
+							},
+							onDidChangeTitle: Event.map(
+								Event.any(this.auxiliaryBar.onDidPaneCompositeOpen, this.auxiliaryBar.onDidPaneCompositeClose),
+								() => undefined
+							),
+							getWidth: () => layoutService.getDockedAuxiliaryBarWidth(),
+							setWidth: width => layoutService.setDockedAuxiliaryBarWidth(width),
+							getHeight: () => this._storageService.getNumber('sessions.floatingDetails.height', StorageScope.WORKSPACE, 400),
+							setHeight: height =>
+								this._storageService.store('sessions.floatingDetails.height', height, StorageScope.WORKSPACE, StorageTarget.MACHINE),
+							getContentHeight: () => this.auxiliaryBar.getContentHeight(),
+							onDidChangeContentHeight: this.auxiliaryBar.onDidChangeContentHeight,
+							setSizeToContent: enabled => this.auxiliaryBar.setSizeToContent(enabled),
+							focusEditor: () => this.activeGroup.focus()
+						})
+				}
+			)
+		);
 
 		return container;
 	}
 
 	private _getFloatingPanelTitle(): string {
 		const activeComposite = this.auxiliaryBar.getActivePaneComposite();
-		return (activeComposite && this.auxiliaryBar.getPaneComposite(activeComposite.getId())?.name) || localize('floatingPanel.title', "Details");
+		return (activeComposite && this.auxiliaryBar.getPaneComposite(activeComposite.getId())?.name) || localize('floatingPanel.title', 'Details');
 	}
 
 	handleEditorOpeningFromDetails(): void {
@@ -300,7 +334,7 @@ export class DesktopMainEditorPart extends MainEditorPart {
 	}
 
 	override async applyState(state: IEditorPartUIState | 'empty', options?: IEditorGroupViewOptions): Promise<void> {
-		if (state !== 'empty' && this.count === 1 && await applySingleGroupEditorStateInPlace(this.activeGroup, state, this._instantiationService)) {
+		if (state !== 'empty' && this.count === 1 && (await applySingleGroupEditorStateInPlace(this.activeGroup, state, this._instantiationService))) {
 			return;
 		}
 		await super.applyState(state, options);
@@ -325,7 +359,10 @@ export class DesktopMainEditorPart extends MainEditorPart {
 	}
 
 	private _registerGroupRelayoutListener(group: EditorGroupView): void {
-		this._groupRelayoutListeners.set(group, group.onDidRelayout(() => this._dockedAuxBar?.layout()));
+		this._groupRelayoutListeners.set(
+			group,
+			group.onDidRelayout(() => this._dockedAuxBar?.layout())
+		);
 	}
 
 	/**
@@ -336,12 +373,21 @@ export class DesktopMainEditorPart extends MainEditorPart {
 		for (const group of this.groups) {
 			this._emptyGroupAddTabControls.set(group as EditorGroupView, this._createEmptyGroupAddTabControl(group as EditorGroupView));
 		}
-		this._register(this.onDidAddGroup(group => this._emptyGroupAddTabControls.set(group as EditorGroupView, this._createEmptyGroupAddTabControl(group as EditorGroupView))));
+		this._register(
+			this.onDidAddGroup(group =>
+				this._emptyGroupAddTabControls.set(group as EditorGroupView, this._createEmptyGroupAddTabControl(group as EditorGroupView))
+			)
+		);
 		this._register(this.onDidRemoveGroup(group => this._emptyGroupAddTabControls.deleteAndDispose(group as EditorGroupView)));
 	}
 
 	private _createEmptyGroupAddTabControl(group: EditorGroupView): IDisposable {
-		return this._instantiationService.createInstance(EmptyEditorGroupAddTab, group, AgentsWindowMenus.SessionsEditorTabsBarAddTab, AgentsWindowMenus.SessionsEmptyEditorGroupAddTab);
+		return this._instantiationService.createInstance(
+			EmptyEditorGroupAddTab,
+			group,
+			AgentsWindowMenus.SessionsEditorTabsBarAddTab,
+			AgentsWindowMenus.SessionsEmptyEditorGroupAddTab
+		);
 	}
 
 	/** Also exposes the inset to CSS so content centered in an empty group avoids the docked detail panel. */

@@ -35,7 +35,12 @@ suite('OnboardingVariationA', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	teardown(() => sinon.restore());
 
-	function createOnboarding(configuration = new TestConfigurationService(), settingsUrl?: string, trusted = true, microsoftSignIn: IChatMicrosoftSignInProbeService = { _serviceBrand: undefined, offerMicrosoftSignIn: constObservable(false), notifySignInShown() { } }) {
+	function createOnboarding(
+		configuration = new TestConfigurationService(),
+		settingsUrl?: string,
+		trusted = true,
+		microsoftSignIn: IChatMicrosoftSignInProbeService = { _serviceBrand: undefined, offerMicrosoftSignIn: constObservable(false), notifySignInShown() {} }
+	) {
 		const container = mainWindow.document.body.appendChild($('div'));
 		store.add(toDisposable(() => container.remove()));
 		store.add(configuration.onDidChangeConfigurationEmitter);
@@ -58,15 +63,18 @@ suite('OnboardingVariationA', () => {
 				} else if (name === 'commandCenter.chatInstall') {
 					logged.push(`install ${event.installResult} ${event.provider}`);
 				}
-			},
+			}
 		});
 		const notifications: INotification['message'][] = [];
-		instantiationService.stub(INotificationService, new class extends TestNotificationService {
-			override notify(notification: INotification) {
-				notifications.push(notification.message);
-				return super.notify(notification);
-			}
-		}());
+		instantiationService.stub(
+			INotificationService,
+			new (class extends TestNotificationService {
+				override notify(notification: INotification) {
+					notifications.push(notification.message);
+					return super.notify(notification);
+				}
+			})()
+		);
 		const commandInvoked = new DeferredPromise<void>();
 		const executeCommand = sinon.stub().callsFake(async () => {
 			await commandInvoked.complete();
@@ -85,21 +93,34 @@ suite('OnboardingVariationA', () => {
 	}
 
 	test('onboarding keeps all provider choices and waits for shared setup completion', async () => {
-		const f = createOnboarding(undefined, undefined, true, { _serviceBrand: undefined, offerMicrosoftSignIn: constObservable(true), notifySignInShown() { } });
+		const f = createOnboarding(undefined, undefined, true, {
+			_serviceBrand: undefined,
+			offerMicrosoftSignIn: constObservable(true),
+			notifySignInShown() {}
+		});
 		f.executeCommand.resolves(false);
 		const microsoft = f.container.querySelector<HTMLButtonElement>('[aria-label="Continue with Microsoft"]');
 		assert.ok(microsoft);
 		microsoft.click();
 		await timeout(0);
-		assert.deepStrictEqual({
-			commands: f.executeCommand.getCalls().map(call => call.args),
-			githubOffered: !!f.container.querySelector('[aria-label="Continue with GitHub"]'),
-			stillOnSignIn: !!f.container.querySelector('.onboarding-a-signin-actions'),
-		}, {
-			commands: [['workbench.action.chat.triggerSetup', undefined, { disableChatViewReveal: true, setupStrategy: ChatSetupStrategy.SetupWithMicrosoftProvider }]],
-			githubOffered: true,
-			stillOnSignIn: true,
-		});
+		assert.deepStrictEqual(
+			{
+				commands: f.executeCommand.getCalls().map(call => call.args),
+				githubOffered: !!f.container.querySelector('[aria-label="Continue with GitHub"]'),
+				stillOnSignIn: !!f.container.querySelector('.onboarding-a-signin-actions')
+			},
+			{
+				commands: [
+					[
+						'workbench.action.chat.triggerSetup',
+						undefined,
+						{ disableChatViewReveal: true, setupStrategy: ChatSetupStrategy.SetupWithMicrosoftProvider }
+					]
+				],
+				githubOffered: true,
+				stillOnSignIn: true
+			}
+		);
 	});
 
 	test('the waiting line of an enterprise sign-in takes the focus and is a status', async () => {
@@ -108,9 +129,14 @@ suite('OnboardingVariationA', () => {
 		executeCommand.onCall(0).returns(pending.p);
 		clickEnterpriseSignIn(container);
 		const waiting = container.querySelector('.onboarding-a-signin-ghe-progress');
-		assert.deepStrictEqual({ text: waiting?.textContent, role: waiting?.getAttribute('role'), focused: waiting === mainWindow.document.activeElement }, {
-			text: `Waiting for ${product.defaultChatAgent?.provider.enterprise.name} sign-in to complete...`, role: 'status', focused: true,
-		});
+		assert.deepStrictEqual(
+			{ text: waiting?.textContent, role: waiting?.getAttribute('role'), focused: waiting === mainWindow.document.activeElement },
+			{
+				text: `Waiting for ${product.defaultChatAgent?.provider.enterprise.name} sign-in to complete...`,
+				role: 'status',
+				focused: true
+			}
+		);
 		await pending.complete(false);
 	});
 
@@ -118,7 +144,11 @@ suite('OnboardingVariationA', () => {
 		const observed = [];
 		for (const externalFocus of [false, true]) {
 			const offered = observableValue('offerMicrosoft', false);
-			const { container } = createOnboarding(undefined, undefined, true, { _serviceBrand: undefined, offerMicrosoftSignIn: offered, notifySignInShown() { } });
+			const { container } = createOnboarding(undefined, undefined, true, {
+				_serviceBrand: undefined,
+				offerMicrosoftSignIn: offered,
+				notifySignInShown() {}
+			});
 			const externalButton = mainWindow.document.body.appendChild($('button'));
 			store.add(toDisposable(() => externalButton.remove()));
 			const original = container.querySelector<HTMLButtonElement>('[aria-label="Continue with GitHub"]')!;
@@ -132,7 +162,9 @@ suite('OnboardingVariationA', () => {
 			}
 		}
 		assert.deepStrictEqual(observed, [
-			{ externalFocus: false, correctFocus: true }, { dismissedByEscape: true }, { externalFocus: true, correctFocus: true },
+			{ externalFocus: false, correctFocus: true },
+			{ dismissedByEscape: true },
+			{ externalFocus: true, correctFocus: true }
 		]);
 	});
 
@@ -142,18 +174,20 @@ suite('OnboardingVariationA', () => {
 
 			const disclaimer = container.querySelector('.onboarding-a-signin-disclaimer');
 			assert.ok(disclaimer);
-			const settingsLinks = Array.from(disclaimer.querySelectorAll('a, [tabindex]'))
-				.filter(element => element.textContent === 'settings');
-			assert.deepStrictEqual({
-				coherentText: disclaimer.textContent?.endsWith('You can change these settings anytime.'),
-				settingsLinks: settingsLinks.map(link => ({
-					tag: link.tagName,
-					href: link.getAttribute('href'),
-				})),
-			}, {
-				coherentText: true,
-				settingsLinks: settingsUrl ? [{ tag: 'A', href: settingsUrl }] : [],
-			});
+			const settingsLinks = Array.from(disclaimer.querySelectorAll('a, [tabindex]')).filter(element => element.textContent === 'settings');
+			assert.deepStrictEqual(
+				{
+					coherentText: disclaimer.textContent?.endsWith('You can change these settings anytime.'),
+					settingsLinks: settingsLinks.map(link => ({
+						tag: link.tagName,
+						href: link.getAttribute('href')
+					}))
+				},
+				{
+					coherentText: true,
+					settingsLinks: settingsUrl ? [{ tag: 'A', href: settingsUrl }] : []
+				}
+			);
 		});
 	}
 
@@ -163,36 +197,53 @@ suite('OnboardingVariationA', () => {
 		const { container } = createOnboarding(undefined, undefined, true, {
 			_serviceBrand: undefined,
 			offerMicrosoftSignIn: offered,
-			notifySignInShown: () => { shown++; },
+			notifySignInShown: () => {
+				shown++;
+			}
 		});
 		const microsoftButton = () => container.querySelector<HTMLElement>('.onboarding-a-signin-actions button[aria-label="Continue with Microsoft"]');
 		const visibleBefore = microsoftButton()?.style.display !== 'none';
 		offered.set(true, undefined);
 
-		assert.deepStrictEqual({ shown, exists: !!microsoftButton(), visibleBefore, visibleOnceOffered: microsoftButton()?.style.display !== 'none' }, {
-			shown: 1,
-			exists: true,
-			visibleBefore: false,
-			visibleOnceOffered: true,
-		});
+		assert.deepStrictEqual(
+			{ shown, exists: !!microsoftButton(), visibleBefore, visibleOnceOffered: microsoftButton()?.style.display !== 'none' },
+			{
+				shown: 1,
+				exists: true,
+				visibleBefore: false,
+				visibleOnceOffered: true
+			}
+		);
 	});
 
-	for (const uris of [['https://a.ghe.com', 'https://b.ghe.com'], ['https://b.ghe.com', 'https://a.ghe.com']]) {
+	for (const uris of [
+		['https://a.ghe.com', 'https://b.ghe.com'],
+		['https://b.ghe.com', 'https://a.ghe.com']
+	]) {
 		test(`enterprise setup leaves host selection to authentication (${uris.join(', ')})`, async () => {
 			const configuration = new TestConfigurationService({ [gitHubEnterpriseUrisSetting]: uris, 'github-enterprise.uri': 'https://legacy.ghe.com' });
 			const { container, executeCommand, commandInvoked } = createOnboarding(configuration);
 			clickEnterpriseSignIn(container);
 			await commandInvoked;
 			await executeCommand.firstCall.returnValue;
-			assert.deepStrictEqual({
-				commands: executeCommand.getCalls().map(call => call.args),
-				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-				hasInstanceInput: !!container.querySelector('.onboarding-a-signin-ghe-input')
-			}, {
-				commands: [['workbench.action.chat.triggerSetup', undefined, { disableChatViewReveal: true, setupStrategy: ChatSetupStrategy.SetupWithEnterpriseProvider }]],
-				hosts: uris,
-				hasInstanceInput: false
-			});
+			assert.deepStrictEqual(
+				{
+					commands: executeCommand.getCalls().map(call => call.args),
+					hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+					hasInstanceInput: !!container.querySelector('.onboarding-a-signin-ghe-input')
+				},
+				{
+					commands: [
+						[
+							'workbench.action.chat.triggerSetup',
+							undefined,
+							{ disableChatViewReveal: true, setupStrategy: ChatSetupStrategy.SetupWithEnterpriseProvider }
+						]
+					],
+					hosts: uris,
+					hasInstanceInput: false
+				}
+			);
 		});
 	}
 
@@ -200,16 +251,19 @@ suite('OnboardingVariationA', () => {
 		const configuration = new TestConfigurationService({ [gitHubEnterpriseUrisSetting]: [], 'github-enterprise.uri': 'https://legacy.ghe.com' });
 		const { container, executeCommand } = createOnboarding(configuration);
 		clickEnterpriseSignIn(container);
-		assert.deepStrictEqual({
-			value: container.querySelector<HTMLInputElement>('.onboarding-a-signin-ghe-input input')?.value,
-			commands: executeCommand.getCalls()
-		}, { value: '', commands: [] });
+		assert.deepStrictEqual(
+			{
+				value: container.querySelector<HTMLInputElement>('.onboarding-a-signin-ghe-input input')?.value,
+				commands: executeCommand.getCalls()
+			},
+			{ value: '', commands: [] }
+		);
 	});
 
 	for (const values of [
 		{ 'github-enterprise.uri': 'not-a-url' },
 		{ [gitHubEnterpriseUrisSetting]: ['not-a-url'] },
-		{ [gitHubEnterpriseUrisSetting]: ['https://valid.ghe.com', 'not-a-url'] },
+		{ [gitHubEnterpriseUrisSetting]: ['https://valid.ghe.com', 'not-a-url'] }
 	]) {
 		test(`corrects invalid enterprise URLs without discarding other hosts (${JSON.stringify(values)})`, async () => {
 			const configuration = new TestConfigurationService({ ...values });
@@ -224,13 +278,16 @@ suite('OnboardingVariationA', () => {
 			input.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 			await commandInvoked;
 			await executeCommand.firstCall.returnValue;
-			assert.deepStrictEqual({
-				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-				setupCalls: executeCommand.callCount
-			}, {
-				hosts: [...(values[gitHubEnterpriseUrisSetting] ?? []).filter(uri => uri !== 'not-a-url'), 'https://corrected.ghe.com'],
-				setupCalls: 1
-			});
+			assert.deepStrictEqual(
+				{
+					hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+					setupCalls: executeCommand.callCount
+				},
+				{
+					hosts: [...(values[gitHubEnterpriseUrisSetting] ?? []).filter(uri => uri !== 'not-a-url'), 'https://corrected.ghe.com'],
+					setupCalls: 1
+				}
+			);
 		});
 	}
 
@@ -243,11 +300,14 @@ suite('OnboardingVariationA', () => {
 		const input = container.querySelector<HTMLInputElement>('.onboarding-a-signin-ghe-input input');
 		assert.ok(input);
 		input.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
-		assert.deepStrictEqual({
-			hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-			writes: write.callCount,
-			setupCalls: executeCommand.callCount
-		}, { hosts, writes: 0, setupCalls: 0 });
+		assert.deepStrictEqual(
+			{
+				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+				writes: write.callCount,
+				setupCalls: executeCommand.callCount
+			},
+			{ hosts, writes: 0, setupCalls: 0 }
+		);
 	});
 
 	test('Copilot enrollment rejects a GHES URL without changing general enterprise configuration', () => {
@@ -261,12 +321,15 @@ suite('OnboardingVariationA', () => {
 		input.value = 'https://another-server.example.com';
 		input.dispatchEvent(new mainWindow.Event('input', { bubbles: true }));
 		input.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-		assert.deepStrictEqual({
-			hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
-			writes: write.callCount,
-			setupCalls: executeCommand.callCount,
-			message: container.querySelector('.onboarding-a-signin-ghe-message')?.textContent
-		}, { hosts, writes: 0, setupCalls: 0, message: 'Enter a GHE.com instance name or HTTPS URL.' });
+		assert.deepStrictEqual(
+			{
+				hosts: configuration.getValue(gitHubEnterpriseUrisSetting),
+				writes: write.callCount,
+				setupCalls: executeCommand.callCount,
+				message: container.querySelector('.onboarding-a-signin-ghe-message')?.textContent
+			},
+			{ hosts, writes: 0, setupCalls: 0, message: 'Enter a GHE.com instance name or HTTPS URL.' }
+		);
 	});
 
 	test('a GHES-only configuration prompts for a cloud instance and preserves the server', async () => {
@@ -298,7 +361,11 @@ suite('OnboardingVariationA', () => {
 		input.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		await commandInvoked;
 		await executeCommand.firstCall.returnValue;
-		assert.deepStrictEqual(configuration.getValue(gitHubEnterpriseUrisSetting), ['https://valid.ghe.com', 'https://added.ghe.com', 'https://corrected.ghe.com']);
+		assert.deepStrictEqual(configuration.getValue(gitHubEnterpriseUrisSetting), [
+			'https://valid.ghe.com',
+			'https://added.ghe.com',
+			'https://corrected.ghe.com'
+		]);
 	});
 
 	test('repairs each invalid URI before starting setup and focuses the next correction', async () => {
@@ -323,7 +390,10 @@ suite('OnboardingVariationA', () => {
 		observer.disconnect();
 		const second = container.querySelector<HTMLInputElement>('.onboarding-a-signin-ghe-input input');
 		assert.ok(second);
-		assert.deepStrictEqual({ setupCalls: executeCommand.callCount, focused: mainWindow.document.activeElement === second }, { setupCalls: 0, focused: true });
+		assert.deepStrictEqual(
+			{ setupCalls: executeCommand.callCount, focused: mainWindow.document.activeElement === second },
+			{ setupCalls: 0, focused: true }
+		);
 		second.value = 'https://second.ghe.com';
 		second.dispatchEvent(new mainWindow.Event('input', { bubbles: true }));
 		second.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
@@ -345,13 +415,16 @@ suite('OnboardingVariationA', () => {
 		input.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		await commandInvoked;
 		await executeCommand.firstCall.returnValue;
-		assert.deepStrictEqual({
-			writes: update.getCalls().map(call => call.args),
-			setupCalls: executeCommand.callCount
-		}, {
-			writes: [[gitHubEnterpriseUrisSetting, ['https://other.ghe.com', 'https://chosen.ghe.com'], ConfigurationTarget.USER]],
-			setupCalls: 1
-		});
+		assert.deepStrictEqual(
+			{
+				writes: update.getCalls().map(call => call.args),
+				setupCalls: executeCommand.callCount
+			},
+			{
+				writes: [[gitHubEnterpriseUrisSetting, ['https://other.ghe.com', 'https://chosen.ghe.com'], ConfigurationTarget.USER]],
+				setupCalls: 1
+			}
+		);
 	});
 
 	test('untrusted workspace configuration does not prompt over a legacy user host', async () => {
@@ -361,15 +434,20 @@ suite('OnboardingVariationA', () => {
 		clickEnterpriseSignIn(container);
 		await commandInvoked;
 		await executeCommand.firstCall.returnValue;
-		assert.deepStrictEqual({
-			setupCalls: executeCommand.callCount,
-			hasInstanceInput: !!container.querySelector('.onboarding-a-signin-ghe-input')
-		}, { setupCalls: 1, hasInstanceInput: false });
+		assert.deepStrictEqual(
+			{
+				setupCalls: executeCommand.callCount,
+				hasInstanceInput: !!container.querySelector('.onboarding-a-signin-ghe-input')
+			},
+			{ setupCalls: 1, hasInstanceInput: false }
+		);
 	});
 
 	test('untrusted enrollment writes a user host rather than the ignored workspace setting', async () => {
 		const configuration = new TestConfigurationService({ [gitHubEnterpriseUrisSetting]: [] });
-		sinon.stub(configuration, 'inspect').callsFake(key => ({ defaultValue: [], userValue: configuration.getValue(key), workspaceValue: [], value: configuration.getValue(key) }));
+		sinon
+			.stub(configuration, 'inspect')
+			.callsFake(key => ({ defaultValue: [], userValue: configuration.getValue(key), workspaceValue: [], value: configuration.getValue(key) }));
 		const update = sinon.stub(configuration, 'updateValue').callsFake((key, value) => configuration.setUserConfiguration(key, value));
 		const { container, executeCommand, commandInvoked } = createOnboarding(configuration, undefined, false);
 		clickEnterpriseSignIn(container);

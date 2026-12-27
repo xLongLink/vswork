@@ -14,7 +14,14 @@ import { ActiveCustomEditorDiffCanToggleLayoutContext } from '../../../common/co
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { EditorResourceAccessor, IEditorPane, isDiffEditorInput, isEditorCommandsContext, IUntypedEditorInput, SideBySideEditor } from '../../../common/editor.js';
+import {
+	EditorResourceAccessor,
+	IEditorPane,
+	isDiffEditorInput,
+	isEditorCommandsContext,
+	IUntypedEditorInput,
+	SideBySideEditor
+} from '../../../common/editor.js';
 import { TextDiffEditor } from './textDiffEditor.js';
 
 interface IDiffEditorWidthBasedLayoutReset {
@@ -35,7 +42,11 @@ export interface IDiffEditorViewModeOwner {
 }
 
 function isDiffEditorViewModeOwner(pane: IEditorPane | undefined): pane is IEditorPane & IDiffEditorViewModeOwner {
-	return !!pane && typeof (pane as Partial<IDiffEditorViewModeOwner>).setDiffEditorViewMode === 'function' && typeof (pane as Partial<IDiffEditorViewModeOwner>).toggleDiffEditorRenderSideBySide === 'function';
+	return (
+		!!pane &&
+		typeof (pane as Partial<IDiffEditorViewModeOwner>).setDiffEditorViewMode === 'function' &&
+		typeof (pane as Partial<IDiffEditorViewModeOwner>).toggleDiffEditorRenderSideBySide === 'function'
+	);
 }
 
 export const IDiffEditorCommandsService = createDecorator<IDiffEditorCommandsService>('diffEditorCommandsService');
@@ -77,14 +88,13 @@ export interface IDiffEditorCommandsService {
 }
 
 export class DiffEditorCommandsService implements IDiffEditorCommandsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@IEditorService protected readonly editorService: IEditorService,
 		@ITextResourceConfigurationService private readonly textResourceConfigurationService: ITextResourceConfigurationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-	) { }
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
+	) {}
 
 	async toggleRenderSideBySide(args: unknown[]): Promise<void> {
 		const viewModeOwner = this.getActiveDiffEditorViewModeOwner(args);
@@ -124,13 +134,13 @@ export class DiffEditorCommandsService implements IDiffEditorCommandsService {
 			case 'sideBySide':
 				await Promise.all([
 					this.textResourceConfigurationService.updateValue(modifiedResource, 'diffEditor.renderSideBySide', true),
-					this.textResourceConfigurationService.updateValue(modifiedResource, 'diffEditor.useInlineViewWhenSpaceIsLimited', false),
+					this.textResourceConfigurationService.updateValue(modifiedResource, 'diffEditor.useInlineViewWhenSpaceIsLimited', false)
 				]);
 				break;
 			case 'automatic':
 				await Promise.all([
 					this.textResourceConfigurationService.updateValue(modifiedResource, 'diffEditor.renderSideBySide', true),
-					this.textResourceConfigurationService.updateValue(modifiedResource, 'diffEditor.useInlineViewWhenSpaceIsLimited', true),
+					this.textResourceConfigurationService.updateValue(modifiedResource, 'diffEditor.useInlineViewWhenSpaceIsLimited', true)
 				]);
 				if (activeDiffEditor && hasDiffEditorWidthBasedLayoutReset(activeDiffEditor.pane)) {
 					activeDiffEditor.pane.resetDiffEditorWidthBasedLayout();
@@ -218,7 +228,11 @@ export class DiffEditorCommandsService implements IDiffEditorCommandsService {
 		// sure to first open the modified side if it is not
 		// yet opened. This ensures that the swapping is not
 		// bringing up a confirmation dialog to save.
-		if (diffInput.modified.isModified() && this.editorService.findEditors({ resource: diffInput.modified.resource, typeId: diffInput.modified.typeId, editorId: diffInput.modified.editorId }).length === 0) {
+		if (
+			diffInput.modified.isModified() &&
+			this.editorService.findEditors({ resource: diffInput.modified.resource, typeId: diffInput.modified.typeId, editorId: diffInput.modified.editorId })
+				.length === 0
+		) {
 			const editorToOpen: IUntypedEditorInput = { ...untypedDiffInput.modified };
 			if (!editorToOpen.options) {
 				editorToOpen.options = {};
@@ -230,20 +244,23 @@ export class DiffEditorCommandsService implements IDiffEditorCommandsService {
 		}
 
 		// Replace the input with the swapped variant
-		await this.editorService.replaceEditors([
-			{
-				editor: diffInput,
-				replacement: {
-					...untypedDiffInput,
-					original: untypedDiffInput.modified,
-					modified: untypedDiffInput.original,
-					options: {
-						...untypedDiffInput.options,
-						pinned: true
+		await this.editorService.replaceEditors(
+			[
+				{
+					editor: diffInput,
+					replacement: {
+						...untypedDiffInput,
+						original: untypedDiffInput.modified,
+						modified: untypedDiffInput.original,
+						options: {
+							...untypedDiffInput.options,
+							pinned: true
+						}
 					}
 				}
-			}
-		], activeGroup);
+			],
+			activeGroup
+		);
 	}
 
 	/**
@@ -265,7 +282,10 @@ export class DiffEditorCommandsService implements IDiffEditorCommandsService {
 		const resource = args.length > 0 && args[0] instanceof URI ? args[0] : undefined;
 
 		for (const editor of [this.editorService.activeEditorPane, ...this.editorService.visibleEditorPanes]) {
-			if (editor instanceof TextDiffEditor && (!resource || editor.input instanceof DiffEditorInput && isEqual(editor.input.primary.resource, resource))) {
+			if (
+				editor instanceof TextDiffEditor &&
+				(!resource || (editor.input instanceof DiffEditorInput && isEqual(editor.input.primary.resource, resource)))
+			) {
 				return editor;
 			}
 		}
@@ -288,9 +308,7 @@ export class DiffEditorCommandsService implements IDiffEditorCommandsService {
 			}
 
 			const modifiedResource = control.getModifiedEditor().getModel()?.uri;
-			const inputResource = pane.input
-				? EditorResourceAccessor.getCanonicalUri(pane.input, { supportSideBySide: SideBySideEditor.PRIMARY })
-				: undefined;
+			const inputResource = pane.input ? EditorResourceAccessor.getCanonicalUri(pane.input, { supportSideBySide: SideBySideEditor.PRIMARY }) : undefined;
 			if (!resource || (modifiedResource && isEqual(modifiedResource, resource)) || (inputResource && isEqual(inputResource, resource))) {
 				return { pane, control };
 			}
@@ -307,7 +325,9 @@ export class DiffEditorCommandsService implements IDiffEditorCommandsService {
 
 		const resource = args.length > 0 && args[0] instanceof URI ? args[0] : undefined;
 		if (ActiveCustomEditorDiffCanToggleLayoutContext.getValue(this.contextKeyService)) {
-			const activeCustomDiffModifiedResource = EditorResourceAccessor.getOriginalUri(this.editorService.activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY });
+			const activeCustomDiffModifiedResource = EditorResourceAccessor.getOriginalUri(this.editorService.activeEditor, {
+				supportSideBySide: SideBySideEditor.PRIMARY
+			});
 			if (activeCustomDiffModifiedResource && (!resource || isEqual(activeCustomDiffModifiedResource, resource))) {
 				return activeCustomDiffModifiedResource;
 			}

@@ -22,13 +22,10 @@ export class CachedResponse<T extends Proto.Response> {
 	 *
 	 * Caller must ensure that all input `resolve` functions return equivilent results (keyed only off of document).
 	 */
-	public execute(
-		document: vscode.TextDocument,
-		resolve: Resolve<T>
-	): Promise<ServerResponse.Response<T>> {
+	public execute(document: vscode.TextDocument, resolve: Resolve<T>): Promise<ServerResponse.Response<T>> {
 		if (this.response && this.matches(document)) {
 			// Chain so that on cancellation we fall back to the next resolve
-			return this.response = this.response.then(result => result.type === 'cancelled' ? resolve() : result);
+			return (this.response = this.response.then(result => (result.type === 'cancelled' ? resolve() : result)));
 		}
 		return this.reset(document, resolve);
 	}
@@ -37,12 +34,9 @@ export class CachedResponse<T extends Proto.Response> {
 		return this.version === document.version && this.document?.deref() === document;
 	}
 
-	private async reset(
-		document: vscode.TextDocument,
-		resolve: Resolve<T>
-	): Promise<ServerResponse.Response<T>> {
+	private async reset(document: vscode.TextDocument, resolve: Resolve<T>): Promise<ServerResponse.Response<T>> {
 		this.version = document.version;
 		this.document = new WeakRef(document);
-		return this.response = resolve();
+		return (this.response = resolve());
 	}
 }

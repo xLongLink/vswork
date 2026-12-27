@@ -10,11 +10,7 @@ import type * as vscode from 'vscode';
 import { IExtHostCommands } from '../common/extHostCommands.js';
 
 export class ExtHostTerminalService extends BaseExtHostTerminalService {
-
-	constructor(
-		@IExtHostCommands extHostCommands: IExtHostCommands,
-		@IExtHostRpcService extHostRpc: IExtHostRpcService
-	) {
+	constructor(@IExtHostCommands extHostCommands: IExtHostCommands, @IExtHostRpcService extHostRpc: IExtHostRpcService) {
 		super(true, extHostCommands, extHostRpc);
 	}
 

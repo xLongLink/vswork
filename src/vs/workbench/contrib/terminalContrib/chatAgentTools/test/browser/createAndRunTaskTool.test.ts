@@ -30,7 +30,7 @@ suite('CreateAndRunTaskTool', () => {
 			label: 'build',
 			type: 'shell',
 			command: 'npm',
-			args: ['run', 'build'],
+			args: ['run', 'build']
 		}
 	};
 
@@ -40,7 +40,9 @@ suite('CreateAndRunTaskTool', () => {
 		const tasksService = {
 			tasks: async () => options.tasks ?? [],
 			getActiveTasks: async () => options.activeTasks ?? [],
-			run: async () => { runCount++; },
+			run: async () => {
+				runCount++;
+			}
 		} as unknown as ITaskService;
 		const fileService = {
 			exists: async (resource: URI) => {
@@ -49,7 +51,7 @@ suite('CreateAndRunTaskTool', () => {
 			},
 			createFile: async (resource: URI) => {
 				fileOperations.push(`createFile:${resource.toString()}`);
-			},
+			}
 		} as unknown as IFileService;
 		const folder = options.workspaceFolder ?? workspaceFolder;
 		const tool = new CreateAndRunTaskTool(
@@ -60,7 +62,7 @@ suite('CreateAndRunTaskTool', () => {
 			{} as IConfigurationService,
 			{} as IInstantiationService,
 			{ getWorkspace: () => ({ folders: [{ uri: folder }] }) } as IWorkspaceContextService,
-			{ extUri } as unknown as IUriIdentityService,
+			{ extUri } as unknown as IUriIdentityService
 		);
 		return { tool, fileOperations, getRunCount: () => runCount };
 	}
@@ -71,7 +73,7 @@ suite('CreateAndRunTaskTool', () => {
 			toolId: 'create_and_run_task',
 			parameters,
 			context: { sessionResource: URI.parse('vscode-chat-session://test') },
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -80,83 +82,105 @@ suite('CreateAndRunTaskTool', () => {
 			parameters,
 			toolCallId: 'call',
 			chatSessionResource: URI.parse('vscode-chat-session://test'),
-			...overrides,
+			...overrides
 		};
 	}
 
 	test('fails without a live invocation context even when its origin is known', async () => {
 		const { tool, fileOperations, getRunCount } = createTool();
-		const result = await tool.invoke(invocation({
-			context: undefined,
-			originatingChatResource: URI.parse('vscode-chat-session://test'),
-		}), async () => 0, { report: () => { } }, CancellationToken.None);
+		const result = await tool.invoke(
+			invocation({
+				context: undefined,
+				originatingChatResource: URI.parse('vscode-chat-session://test')
+			}),
+			async () => 0,
+			{ report: () => {} },
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({
-			error: result.toolResultError,
-			fileOperations,
-			runCount: getRunCount(),
-		}, {
-			error: 'This task tool requires a live chat request.',
-			fileOperations: [],
-			runCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				error: result.toolResultError,
+				fileOperations,
+				runCount: getRunCount()
+			},
+			{
+				error: 'This task tool requires a live chat request.',
+				fileOperations: [],
+				runCount: 0
+			}
+		);
 	});
 
 	test('rejects an existing task without writing or running', async () => {
 		const existingTask = { _label: parameters.task.label } as Task;
 		const { tool, fileOperations, getRunCount } = createTool({ tasks: [existingTask] });
 
-		const result = await tool.invoke(invocation(), async () => 0, { report: () => { } }, CancellationToken.None);
+		const result = await tool.invoke(invocation(), async () => 0, { report: () => {} }, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			message: result.content[0],
-			fileOperations,
-			runCount: getRunCount(),
-		}, {
-			message: { kind: 'text', value: 'Task \'build\' already exists. Use the run task tool to run it.' },
-			fileOperations: [],
-			runCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				message: result.content[0],
+				fileOperations,
+				runCount: getRunCount()
+			},
+			{
+				message: { kind: 'text', value: `Task 'build' already exists. Use the run task tool to run it.` },
+				fileOperations: [],
+				runCount: 0
+			}
+		);
 	});
 
 	test('rejects an active task without writing or running', async () => {
 		const activeTask = { _label: parameters.task.label } as Task;
 		const { tool, fileOperations, getRunCount } = createTool({ activeTasks: [activeTask] });
 
-		const result = await tool.invoke(invocation(), async () => 0, { report: () => { } }, CancellationToken.None);
+		const result = await tool.invoke(invocation(), async () => 0, { report: () => {} }, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			message: result.content[0],
-			fileOperations,
-			runCount: getRunCount(),
-		}, {
-			message: { kind: 'text', value: 'Task \'build\' is already running.' },
-			fileOperations: [],
-			runCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				message: result.content[0],
+				fileOperations,
+				runCount: getRunCount()
+			},
+			{
+				message: { kind: 'text', value: `Task 'build' is already running.` },
+				fileOperations: [],
+				runCount: 0
+			}
+		);
 	});
 
 	test('rejects a workspace folder outside the invocation working directory', async () => {
 		const { tool, fileOperations, getRunCount } = createTool();
 		const outsideParameters = { ...parameters, workspaceFolder: '/outside' };
 
-		const result = await tool.invoke(invocation({
-			parameters: outsideParameters,
-			context: {
-				sessionResource: URI.parse('vscode-chat-session://test'),
-				workingDirectory: workspaceFolder,
-			},
-		}), async () => 0, { report: () => { } }, CancellationToken.None);
+		const result = await tool.invoke(
+			invocation({
+				parameters: outsideParameters,
+				context: {
+					sessionResource: URI.parse('vscode-chat-session://test'),
+					workingDirectory: workspaceFolder
+				}
+			}),
+			async () => 0,
+			{ report: () => {} },
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({
-			message: result.content[0],
-			fileOperations,
-			runCount: getRunCount(),
-		}, {
-			message: { kind: 'text', value: 'Cannot create a task outside the current workspace folder: /outside' },
-			fileOperations: [],
-			runCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				message: result.content[0],
+				fileOperations,
+				runCount: getRunCount()
+			},
+			{
+				message: { kind: 'text', value: 'Cannot create a task outside the current workspace folder: /outside' },
+				fileOperations: [],
+				runCount: 0
+			}
+		);
 	});
 
 	test('preserves the scheme and authority of a remote working directory', async () => {
@@ -164,17 +188,22 @@ suite('CreateAndRunTaskTool', () => {
 		const { tool, fileOperations } = createTool({ workspaceFolder: remoteWorkspace });
 		const remoteParameters = { ...parameters, workspaceFolder: '/workspace' };
 
-		await tool.invoke(invocation({
-			parameters: remoteParameters,
-			context: {
-				sessionResource: URI.parse('vscode-chat-session://test'),
-				workingDirectory: remoteWorkspace,
-			},
-		}), async () => 0, { report: () => { } }, CancellationToken.Cancelled);
+		await tool.invoke(
+			invocation({
+				parameters: remoteParameters,
+				context: {
+					sessionResource: URI.parse('vscode-chat-session://test'),
+					workingDirectory: remoteWorkspace
+				}
+			}),
+			async () => 0,
+			{ report: () => {} },
+			CancellationToken.Cancelled
+		);
 
 		assert.deepStrictEqual(fileOperations, [
 			'exists:vscode-remote://ssh-remote%2Bhost/workspace/.vscode/tasks.json',
-			'createFile:vscode-remote://ssh-remote%2Bhost/workspace/.vscode/tasks.json',
+			'createFile:vscode-remote://ssh-remote%2Bhost/workspace/.vscode/tasks.json'
 		]);
 	});
 
@@ -185,24 +214,30 @@ suite('CreateAndRunTaskTool', () => {
 			task: {
 				...parameters.task,
 				label: '[build](command:workbench.action.closeWindow)',
-				command: 'echo ```',
+				command: 'echo ```'
 			}
 		};
 
 		const prepared = await tool.prepareToolInvocation(preparationContext({ parameters: maliciousParameters }), CancellationToken.None);
 		const escapedWorkspaceFolder = new MarkdownString().appendText(workspaceFolder.fsPath).value;
 
-		assert.deepStrictEqual({
-			requiresChatContext: CreateAndRunTaskToolData.requiresChatContext,
-			offersDefaultApproval: !!CreateAndRunTaskToolData.canRequestPreApproval,
-			allowAutoConfirm: prepared?.confirmationMessages?.allowAutoConfirm,
-			message: typeof prepared?.confirmationMessages?.message === 'string' ? prepared.confirmationMessages.message : prepared?.confirmationMessages?.message?.value,
-		}, {
-			requiresChatContext: true,
-			offersDefaultApproval: false,
-			allowAutoConfirm: false,
-			message: `Task&nbsp;'\\[build\\]\\(command:workbench.action.closeWindow\\)'&nbsp;will&nbsp;be&nbsp;created&nbsp;in&nbsp;'${escapedWorkspaceFolder}'&nbsp;and&nbsp;run&nbsp;with&nbsp;this&nbsp;command:\n\`\`\`shell\necho \`\`\` run build\n\`\`\`\n`,
-		});
+		assert.deepStrictEqual(
+			{
+				requiresChatContext: CreateAndRunTaskToolData.requiresChatContext,
+				offersDefaultApproval: !!CreateAndRunTaskToolData.canRequestPreApproval,
+				allowAutoConfirm: prepared?.confirmationMessages?.allowAutoConfirm,
+				message:
+					typeof prepared?.confirmationMessages?.message === 'string'
+						? prepared.confirmationMessages.message
+						: prepared?.confirmationMessages?.message?.value
+			},
+			{
+				requiresChatContext: true,
+				offersDefaultApproval: false,
+				allowAutoConfirm: false,
+				message: `Task&nbsp;'\\[build\\]\\(command:workbench.action.closeWindow\\)'&nbsp;will&nbsp;be&nbsp;created&nbsp;in&nbsp;'${escapedWorkspaceFolder}'&nbsp;and&nbsp;run&nbsp;with&nbsp;this&nbsp;command:\n\`\`\`shell\necho \`\`\` run build\n\`\`\`\n`
+			}
+		);
 	});
 
 	for (const taskState of ['tasks', 'activeTasks'] as const) {
@@ -213,17 +248,23 @@ suite('CreateAndRunTaskTool', () => {
 			const prepared = await tool.prepareToolInvocation(preparationContext(), CancellationToken.None);
 			const escapedWorkspaceFolder = new MarkdownString().appendText(workspaceFolder.fsPath).value;
 
-			assert.deepStrictEqual({
-				allowAutoConfirm: prepared?.confirmationMessages?.allowAutoConfirm,
-				message: typeof prepared?.confirmationMessages?.message === 'string' ? prepared.confirmationMessages.message : prepared?.confirmationMessages?.message?.value,
-				fileOperations,
-				runCount: getRunCount(),
-			}, {
-				allowAutoConfirm: false,
-				message: `Task&nbsp;'build'&nbsp;will&nbsp;be&nbsp;created&nbsp;in&nbsp;'${escapedWorkspaceFolder}'&nbsp;and&nbsp;run&nbsp;with&nbsp;this&nbsp;command:\n\`\`\`shell\nnpm run build\n\`\`\`\n`,
-				fileOperations: [],
-				runCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					allowAutoConfirm: prepared?.confirmationMessages?.allowAutoConfirm,
+					message:
+						typeof prepared?.confirmationMessages?.message === 'string'
+							? prepared.confirmationMessages.message
+							: prepared?.confirmationMessages?.message?.value,
+					fileOperations,
+					runCount: getRunCount()
+				},
+				{
+					allowAutoConfirm: false,
+					message: `Task&nbsp;'build'&nbsp;will&nbsp;be&nbsp;created&nbsp;in&nbsp;'${escapedWorkspaceFolder}'&nbsp;and&nbsp;run&nbsp;with&nbsp;this&nbsp;command:\n\`\`\`shell\nnpm run build\n\`\`\`\n`,
+					fileOperations: [],
+					runCount: 0
+				}
+			);
 		});
 	}
 });

@@ -10,7 +10,7 @@ import { EditorOption } from '../../../../../../../editor/common/config/editorOp
 import { localize } from '../../../../../../../nls.js';
 
 export function getSandboxPlaceholder(placeholder: string, sandboxToggleChecked: boolean): string {
-	return placeholder && sandboxToggleChecked ? localize('chat.input.placeholder.sandboxEnabled', "{0} (sandbox enabled)", placeholder) : placeholder;
+	return placeholder && sandboxToggleChecked ? localize('chat.input.placeholder.sandboxEnabled', '{0} (sandbox enabled)', placeholder) : placeholder;
 }
 
 /** Reconcile both base and decorated placeholders, since dictation restores the editor option it captured. */
@@ -33,6 +33,6 @@ export function bindSandboxPlaceholder(editor: ICodeEditor, getBasePlaceholder: 
 			if (e.hasChanged(EditorOption.placeholder)) {
 				update(checked.get());
 			}
-		}),
+		})
 	);
 }

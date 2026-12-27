@@ -5,14 +5,35 @@
 
 import { getCSSLanguageService } from 'vscode-css-languageservice';
 import {
-	DocumentContext, IHTMLDataProvider, ClientCapabilities as HtmlClientCapabilities, getLanguageService as getHTMLLanguageService, ClientCapabilities, TokenType
+	DocumentContext,
+	IHTMLDataProvider,
+	ClientCapabilities as HtmlClientCapabilities,
+	getLanguageService as getHTMLLanguageService,
+	ClientCapabilities,
+	TokenType
 } from 'vscode-html-languageservice';
 
 import {
 	SelectionRange,
-	CompletionItem, CompletionList, Definition, Diagnostic, DocumentHighlight, DocumentLink, FoldingRange, FormattingOptions,
-	Hover, Location, Position, Range, SignatureHelp, SymbolInformation, TextEdit,
-	Color, ColorInformation, ColorPresentation, WorkspaceEdit,
+	CompletionItem,
+	CompletionList,
+	Definition,
+	Diagnostic,
+	DocumentHighlight,
+	DocumentLink,
+	FoldingRange,
+	FormattingOptions,
+	Hover,
+	Location,
+	Position,
+	Range,
+	SignatureHelp,
+	SymbolInformation,
+	TextEdit,
+	Color,
+	ColorInformation,
+	ColorPresentation,
+	WorkspaceEdit,
 	WorkspaceFolder
 } from 'vscode-languageserver';
 import { DocumentUri, TextDocument } from 'vscode-languageserver-textdocument';
@@ -25,12 +46,35 @@ import { getJavaScriptMode } from './javascriptMode.js';
 import { FileSystemProvider } from '../requests.js';
 
 export {
-	WorkspaceFolder, CompletionItem, CompletionList, CompletionItemKind, type Definition, Diagnostic, DocumentHighlight, DocumentHighlightKind,
-	DocumentLink, FoldingRange, FoldingRangeKind, FormattingOptions,
-	Hover, Location, Position, Range, type SignatureHelp, SymbolInformation, SymbolKind, TextEdit,
-	Color, ColorInformation, ColorPresentation, WorkspaceEdit,
-	SignatureInformation, ParameterInformation, DiagnosticSeverity,
-	SelectionRange, TextDocumentIdentifier
+	WorkspaceFolder,
+	CompletionItem,
+	CompletionList,
+	CompletionItemKind,
+	type Definition,
+	Diagnostic,
+	DocumentHighlight,
+	DocumentHighlightKind,
+	DocumentLink,
+	FoldingRange,
+	FoldingRangeKind,
+	FormattingOptions,
+	Hover,
+	Location,
+	Position,
+	Range,
+	type SignatureHelp,
+	SymbolInformation,
+	SymbolKind,
+	TextEdit,
+	Color,
+	ColorInformation,
+	ColorPresentation,
+	WorkspaceEdit,
+	SignatureInformation,
+	ParameterInformation,
+	DiagnosticSeverity,
+	SelectionRange,
+	TextDocumentIdentifier
 } from 'vscode-languageserver';
 
 export type { DocumentContext, LanguageService, HTMLDocument, HTMLFormatConfiguration } from 'vscode-html-languageservice';
@@ -113,7 +157,12 @@ export interface LanguageModeRange extends Range {
 
 export const FILE_PROTOCOL = 'html-server';
 
-export function getLanguageModes(supportedLanguages: { [languageId: string]: boolean }, workspace: Workspace, clientCapabilities: HtmlClientCapabilities, requestService: FileSystemProvider): LanguageModes {
+export function getLanguageModes(
+	supportedLanguages: { [languageId: string]: boolean },
+	workspace: Workspace,
+	clientCapabilities: HtmlClientCapabilities,
+	requestService: FileSystemProvider
+): LanguageModes {
 	const htmlLanguageService = getHTMLLanguageService({ clientCapabilities, fileSystemProvider: requestService });
 	const cssLanguageService = getCSSLanguageService({ clientCapabilities, fileSystemProvider: requestService });
 
@@ -143,14 +192,17 @@ export function getLanguageModes(supportedLanguages: { [languageId: string]: boo
 			return undefined;
 		},
 		getModesInRange(document: TextDocument, range: Range): LanguageModeRange[] {
-			return documentRegions.get(document).getLanguageRanges(range).map((r): LanguageModeRange => {
-				return {
-					start: r.start,
-					end: r.end,
-					mode: r.languageId && modes[r.languageId],
-					attributeValue: r.attributeValue
-				};
-			});
+			return documentRegions
+				.get(document)
+				.getLanguageRanges(range)
+				.map((r): LanguageModeRange => {
+					return {
+						start: r.start,
+						end: r.end,
+						mode: r.languageId && modes[r.languageId],
+						attributeValue: r.attributeValue
+					};
+				});
 		},
 		getAllModesInDocument(document: TextDocument): LanguageMode[] {
 			const result = [];

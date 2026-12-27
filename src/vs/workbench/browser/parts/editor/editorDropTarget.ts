@@ -18,13 +18,37 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { activeContrastBorder } from '../../../../platform/theme/common/colorRegistry.js';
 import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
 import { isTemporaryWorkspace, IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { CodeDataTransfers, containsDragType, Extensions as DragAndDropExtensions, IDragAndDropContributionRegistry, LocalSelectionTransfer } from '../../../../platform/dnd/browser/dnd.js';
-import { DraggedEditorGroupIdentifier, DraggedEditorIdentifier, extractTreeDropData, InputDropTargetHints, isContentDropTarget, isInputDropTarget, isPassThroughModifierHeld, PASS_THROUGH_MODIFIER_LABEL, registerPassThroughDropTarget, ResourcesDropHandler } from '../../dnd.js';
+import {
+	CodeDataTransfers,
+	containsDragType,
+	Extensions as DragAndDropExtensions,
+	IDragAndDropContributionRegistry,
+	LocalSelectionTransfer
+} from '../../../../platform/dnd/browser/dnd.js';
+import {
+	DraggedEditorGroupIdentifier,
+	DraggedEditorIdentifier,
+	extractTreeDropData,
+	InputDropTargetHints,
+	isContentDropTarget,
+	isInputDropTarget,
+	isPassThroughModifierHeld,
+	PASS_THROUGH_MODIFIER_LABEL,
+	registerPassThroughDropTarget,
+	ResourcesDropHandler
+} from '../../dnd.js';
 import { DEFAULT_EDITOR_MIN_DIMENSIONS, GroupTransferKind, IEditorGroupsView, IEditorGroupView, prepareMoveCopyEditors } from './editor.js';
 import { EditorInputCapabilities, IEditorIdentifier, IUntypedEditorInput } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../../common/theme.js';
-import { GroupDirection, IEditorDropTargetDelegate, IEditorGroup, IEditorGroupsService, IMergeGroupOptions, MergeGroupMode } from '../../../services/editor/common/editorGroupsService.js';
+import {
+	GroupDirection,
+	IEditorDropTargetDelegate,
+	IEditorGroup,
+	IEditorGroupsService,
+	IMergeGroupOptions,
+	MergeGroupMode
+} from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ITreeViewsDnDService } from '../../../../editor/common/services/treeViewsDndService.js';
 import { DraggedTreeItemsIdentifier } from '../../../../editor/common/services/treeViewsDnd.js';
@@ -103,7 +127,15 @@ function isSplittingEnabled(e: DragEvent, groupView: IEditorGroupView, supportsS
  * unless the group only splits (`splitsOnly`), when it splits on the side of
  * the center nearest to the position.
  */
-function getSplitDirection(mousePosX: number, mousePosY: number, width: number, height: number, isDraggingGroup: boolean, preferSplitVertically: boolean, splitsOnly = false): GroupDirection | undefined {
+function getSplitDirection(
+	mousePosX: number,
+	mousePosY: number,
+	width: number,
+	height: number,
+	isDraggingGroup: boolean,
+	preferSplitVertically: boolean,
+	splitsOnly = false
+): GroupDirection | undefined {
 	let edgeWidthThresholdFactor: number;
 	if (isDraggingGroup) {
 		edgeWidthThresholdFactor = preferSplitVertically ? 0.3 : 0.1; // give larger threshold when dragging group depending on preferred split direction
@@ -121,14 +153,16 @@ function getSplitDirection(mousePosX: number, mousePosY: number, width: number, 
 	const edgeWidthThreshold = width * edgeWidthThresholdFactor;
 	const edgeHeightThreshold = height * edgeHeightThresholdFactor;
 
-	const splitWidthThreshold = width / 3;		// offer to split left/right at 33%
-	const splitHeightThreshold = height / 3;	// offer to split up/down at 33%
+	const splitWidthThreshold = width / 3; // offer to split left/right at 33%
+	const splitHeightThreshold = height / 3; // offer to split up/down at 33%
 
 	// No split if mouse is above certain threshold in the center of the view, or,
 	// where the group only splits, a split on the side nearest to the mouse
 	if (
-		mousePosX > edgeWidthThreshold && mousePosX < width - edgeWidthThreshold &&
-		mousePosY > edgeHeightThreshold && mousePosY < height - edgeHeightThreshold
+		mousePosX > edgeWidthThreshold &&
+		mousePosX < width - edgeWidthThreshold &&
+		mousePosY > edgeHeightThreshold &&
+		mousePosY < height - edgeHeightThreshold
 	) {
 		if (!splitsOnly) {
 			return undefined;
@@ -140,7 +174,7 @@ function getSplitDirection(mousePosX: number, mousePosY: number, width: number, 
 			[GroupDirection.UP, mousePosY / height],
 			[GroupDirection.DOWN, (height - mousePosY) / height]
 		];
-		return sides.reduce((nearest, side) => side[1] < nearest[1] ? side : nearest)[0];
+		return sides.reduce((nearest, side) => (side[1] < nearest[1] ? side : nearest))[0];
 	}
 
 	// User prefers to split vertically: offer a larger hitzone
@@ -224,7 +258,6 @@ export function disposeEditorDropOverlays(container: HTMLElement): void {
 }
 
 class DropOverlay extends Themable {
-
 	private static readonly OVERLAY_ID = 'monaco-workbench-editor-drop-overlay';
 
 	private container: HTMLElement | undefined;
@@ -235,7 +268,9 @@ class DropOverlay extends Themable {
 	private currentDropOperation: IDropOperation | undefined;
 
 	private _disposed: boolean | undefined;
-	get disposed(): boolean { return !!this._disposed; }
+	get disposed(): boolean {
+		return !!this._disposed;
+	}
 
 	private cleanupOverlayScheduler: RunOnceScheduler;
 
@@ -273,30 +308,37 @@ class DropOverlay extends Themable {
 		const overlayOffsetHeight = this.getOverlayOffsetHeight();
 
 		// Container
-		const container = this.container = $('div', { id: DropOverlay.OVERLAY_ID });
+		const container = (this.container = $('div', { id: DropOverlay.OVERLAY_ID }));
 		container.style.top = `${overlayOffsetHeight}px`;
 		container.style.height = `calc(100% - ${overlayOffsetHeight}px)`;
 
 		// Parent
 		this.groupView.element.appendChild(container);
 		this.groupView.element.classList.add('dragged-over');
-		this._register(toDisposable(() => {
-			container.remove();
-			this.groupView.element.classList.remove('dragged-over');
-		}));
+		this._register(
+			toDisposable(() => {
+				container.remove();
+				this.groupView.element.classList.remove('dragged-over');
+			})
+		);
 
 		// Overlay
 		this.overlay = $('.editor-group-overlay-indicator');
 		container.appendChild(this.overlay);
 
 		if (this.enableDropIntoEditor) {
-			this.dropIntoPromptElement = renderFormattedText(localize('dropIntoEditorPrompt', "Hold __{0}__ to drop into editor", DROP_INTO_EDITOR_MODIFIER_LABEL), {});
+			this.dropIntoPromptElement = renderFormattedText(
+				localize('dropIntoEditorPrompt', 'Hold __{0}__ to drop into editor', DROP_INTO_EDITOR_MODIFIER_LABEL),
+				{}
+			);
 			this.dropIntoPromptElement.classList.add('editor-group-overlay-drop-into-prompt', 'drop-overlay-label');
 			this.overlay.appendChild(this.dropIntoPromptElement);
 		}
 
 		// Inputs that take the drag when it moves over them, or, such as a chat input in a chat editor, when it drops into the editor
-		this.inputHints = this._register(new InputDropTargetHints(this.groupView.element, container, this.enableDropIntoEditor ? DROP_INTO_EDITOR_MODIFIER_LABEL : undefined));
+		this.inputHints = this._register(
+			new InputDropTargetHints(this.groupView.element, container, this.enableDropIntoEditor ? DROP_INTO_EDITOR_MODIFIER_LABEL : undefined)
+		);
 		this.updateInputHints(event);
 
 		// Overlay Event Handling
@@ -389,50 +431,58 @@ class DropOverlay extends Themable {
 	}
 
 	private registerListeners(container: HTMLElement): void {
-		this._register(new DragAndDropObserver(container, {
-			onDragOver: e => this.update(e),
-			onDragLeave: e => this.dispose(),
-			onDragEnd: e => this.dispose(),
+		this._register(
+			new DragAndDropObserver(container, {
+				onDragOver: e => this.update(e),
+				onDragLeave: e => this.dispose(),
+				onDragEnd: e => this.dispose(),
 
-			onDrop: e => {
-				if (isContentDropTargetEvent(e, this.groupView.element) && !(
-					(this.editorTransfer.hasData(DraggedEditorIdentifier.prototype) || this.groupTransfer.hasData(DraggedEditorGroupIdentifier.prototype)) &&
-					this.isSplittingEnabled(e)
-				)) {
+				onDrop: e => {
+					if (
+						isContentDropTargetEvent(e, this.groupView.element) &&
+						!(
+							(this.editorTransfer.hasData(DraggedEditorIdentifier.prototype) ||
+								this.groupTransfer.hasData(DraggedEditorGroupIdentifier.prototype)) &&
+							this.isSplittingEnabled(e)
+						)
+					) {
+						this.dispose();
+						return;
+					}
+
+					EventHelper.stop(e, true);
+
+					// An overlay that shows takes its drop, also when no drag moved
+					// over it yet, such as when it showed for the drag that created it
+					if (!this.currentDropOperation) {
+						this.update(e);
+					}
+
+					// Dispose overlay
 					this.dispose();
-					return;
+
+					// Handle drop if we have a valid operation
+					if (this.currentDropOperation) {
+						this.handleDrop(e, this.currentDropOperation);
+					}
 				}
+			})
+		);
 
-				EventHelper.stop(e, true);
-
-				// An overlay that shows takes its drop, also when no drag moved
-				// over it yet, such as when it showed for the drag that created it
-				if (!this.currentDropOperation) {
-					this.update(e);
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_OVER, () => {
+				// Under some circumstances we have seen reports where the drop overlay is not being
+				// cleaned up and as such the editor area remains under the overlay so that you cannot
+				// type into the editor anymore. This seems related to using VMs and DND via host and
+				// guest OS, though some users also saw it without VMs.
+				// To protect against this issue we always destroy the overlay as soon as we detect a
+				// mouse event over it. The delay is used to guarantee we are not interfering with the
+				// actual DROP event that can also trigger a mouse over event.
+				if (!this.cleanupOverlayScheduler.isScheduled()) {
+					this.cleanupOverlayScheduler.schedule();
 				}
-
-				// Dispose overlay
-				this.dispose();
-
-				// Handle drop if we have a valid operation
-				if (this.currentDropOperation) {
-					this.handleDrop(e, this.currentDropOperation);
-				}
-			}
-		}));
-
-		this._register(addDisposableListener(container, EventType.MOUSE_OVER, () => {
-			// Under some circumstances we have seen reports where the drop overlay is not being
-			// cleaned up and as such the editor area remains under the overlay so that you cannot
-			// type into the editor anymore. This seems related to using VMs and DND via host and
-			// guest OS, though some users also saw it without VMs.
-			// To protect against this issue we always destroy the overlay as soon as we detect a
-			// mouse event over it. The delay is used to guarantee we are not interfering with the
-			// actual DROP event that can also trigger a mouse over event.
-			if (!this.cleanupOverlayScheduler.isScheduled()) {
-				this.cleanupOverlayScheduler.schedule();
-			}
-		}));
+			})
+		);
 	}
 
 	private updateInputHints(event: DragEvent): void {
@@ -445,7 +495,6 @@ class DropOverlay extends Themable {
 	}
 
 	private findSourceGroupView(): IEditorGroup | undefined {
-
 		// Check for group transfer
 		if (this.groupTransfer.hasData(DraggedEditorGroupIdentifier.prototype)) {
 			const data = this.groupTransfer.getData(DraggedEditorGroupIdentifier.prototype);
@@ -507,7 +556,12 @@ class DropOverlay extends Themable {
 
 					// Into another part only when its editors can go there, before any group is added or moved. A split copies the
 					// group with its editors themselves (see `copyGroup`), so all are asked; a merge copies each editor
-					const kind = typeof splitDirection === 'number' ? (this.isCopyOperation(event) ? GroupTransferKind.CopyGroup : GroupTransferKind.MoveGroup) : GroupTransferKind.Merge;
+					const kind =
+						typeof splitDirection === 'number'
+							? this.isCopyOperation(event)
+								? GroupTransferKind.CopyGroup
+								: GroupTransferKind.MoveGroup
+							: GroupTransferKind.Merge;
 					if (this.isTransferVetoed(sourceGroup.editors, sourceGroup, this.isCopyOperation(event) && kind === GroupTransferKind.Merge, kind)) {
 						this.groupTransfer.clearData(DraggedEditorGroupIdentifier.prototype);
 						return;
@@ -559,11 +613,23 @@ class DropOverlay extends Themable {
 					// Optimization: if we move the last editor of an editor group
 					// and we are configured to close empty editor groups, we can
 					// rather move the entire editor group according to the direction
-					const moveGroup = this.groupView.groupsView.partOptions.closeEmptyGroups && sourceGroup.count === 1 && typeof splitDirection === 'number' && !copyEditor;
+					const moveGroup =
+						this.groupView.groupsView.partOptions.closeEmptyGroups && sourceGroup.count === 1 && typeof splitDirection === 'number' && !copyEditor;
 
 					// Into another part only when the dragged editors can go there, before any group is added or moved
-					const kind = moveGroup ? GroupTransferKind.MoveGroup : typeof splitDirection === 'number' ? GroupTransferKind.AddGroup : GroupTransferKind.Merge;
-					if (this.isTransferVetoed(draggedEditors.map(editor => editor.identifier.editor), sourceGroup, copyEditor, kind)) {
+					const kind = moveGroup
+						? GroupTransferKind.MoveGroup
+						: typeof splitDirection === 'number'
+							? GroupTransferKind.AddGroup
+							: GroupTransferKind.Merge;
+					if (
+						this.isTransferVetoed(
+							draggedEditors.map(editor => editor.identifier.editor),
+							sourceGroup,
+							copyEditor,
+							kind
+						)
+					) {
 						this.editorTransfer.clearData(DraggedEditorIdentifier.prototype);
 						return;
 					}
@@ -580,7 +646,10 @@ class DropOverlay extends Themable {
 							return;
 						}
 
-						const editorsWithOptions = prepareMoveCopyEditors(this.groupView, draggedEditors.map(editor => editor.identifier.editor));
+						const editorsWithOptions = prepareMoveCopyEditors(
+							this.groupView,
+							draggedEditors.map(editor => editor.identifier.editor)
+						);
 						if (!copyEditor) {
 							sourceGroup.moveEditors(editorsWithOptions, targetGroup);
 						} else {
@@ -594,7 +663,7 @@ class DropOverlay extends Themable {
 					// Announce a move into another part of the window
 					const targetPart = this.editorGroupService.getPart(targetGroup);
 					if (!copyEditor && targetPart !== sourcePart && targetPart.windowId === sourcePart.windowId) {
-						status(localize('movedEditorToPart', "Moved {0} to {1}", firstDraggedEditor.editor.getName(), getPartName(targetPart)));
+						status(localize('movedEditorToPart', 'Moved {0} to {1}', firstDraggedEditor.editor.getName(), getPartName(targetPart)));
 					}
 				}
 
@@ -624,8 +693,15 @@ class DropOverlay extends Themable {
 
 		// Check for URI transfer
 		else {
-			const dropHandler = this.instantiationService.createInstance(ResourcesDropHandler, { allowWorkspaceOpen: !isWeb || isTemporaryWorkspace(this.contextService.getWorkspace()) });
-			dropHandler.handleDrop(event, getWindow(this.groupView.element), () => ensureTargetGroup(), targetGroup => targetGroup?.focus());
+			const dropHandler = this.instantiationService.createInstance(ResourcesDropHandler, {
+				allowWorkspaceOpen: !isWeb || isTemporaryWorkspace(this.contextService.getWorkspace())
+			});
+			dropHandler.handleDrop(
+				event,
+				getWindow(this.groupView.element),
+				() => ensureTargetGroup(),
+				targetGroup => targetGroup?.focus()
+			);
 		}
 	}
 
@@ -634,7 +710,6 @@ class DropOverlay extends Themable {
 	 * the part they are dropped in stands for the group a split adds.
 	 */
 	private isTransferVetoed(editors: readonly EditorInput[], sourceGroup: IEditorGroup, copy: boolean, kind: GroupTransferKind): boolean {
-
 		// Where the operation puts them, such as the main window for a group added to a compact auxiliary window
 		const target = this.groupView.groupsView.getTransferTarget(kind, sourceGroup.id, this.groupView);
 		if (this.editorGroupService.getPart(sourceGroup) === this.editorGroupService.getPart(target)) {
@@ -665,7 +740,14 @@ class DropOverlay extends Themable {
 	 * @param splitsOnly the group only splits, also from its center
 	 * @param splitsEvenly a split gives the new group half of the group, as over content that handles drops
 	 */
-	private positionOverlay(mousePosX: number, mousePosY: number, isDraggingGroup: boolean, enableSplitting: boolean, splitsOnly: boolean, splitsEvenly: boolean): void {
+	private positionOverlay(
+		mousePosX: number,
+		mousePosY: number,
+		isDraggingGroup: boolean,
+		enableSplitting: boolean,
+		splitsOnly: boolean,
+		splitsEvenly: boolean
+	): void {
 		const preferSplitVertically = this.groupView.groupsView.partOptions.openSideBySideDirection === 'right';
 
 		const editorControlWidth = this.groupView.element.clientWidth;
@@ -681,7 +763,15 @@ class DropOverlay extends Themable {
 			return;
 		}
 
-		const splitDirection = getSplitDirection(mousePosX, mousePosY, editorControlWidth, editorControlHeight, isDraggingGroup, preferSplitVertically, splitsOnly);
+		const splitDirection = getSplitDirection(
+			mousePosX,
+			mousePosY,
+			editorControlWidth,
+			editorControlHeight,
+			isDraggingGroup,
+			preferSplitVertically,
+			splitsOnly
+		);
 
 		// An even split shows the size the new group gets: half, within the least sizes of the group and of an editor
 		const vertically = splitDirection === GroupDirection.UP || splitDirection === GroupDirection.DOWN;
@@ -690,8 +780,12 @@ class DropOverlay extends Themable {
 		if (splitsEvenly && typeof splitDirection === 'number') {
 			const size = this.editorGroupService.getSize(this.groupView);
 			const total = vertically ? size.height : size.width;
-			splitSize = getEvenSplitSize(total, vertically ? this.groupView.minimumHeight : this.groupView.minimumWidth, vertically ? DEFAULT_EDITOR_MIN_DIMENSIONS.height : DEFAULT_EDITOR_MIN_DIMENSIONS.width);
-			share = total > 0 ? `${Math.min(100, splitSize * 100 / total).toFixed(2)}%` : share;
+			splitSize = getEvenSplitSize(
+				total,
+				vertically ? this.groupView.minimumHeight : this.groupView.minimumWidth,
+				vertically ? DEFAULT_EDITOR_MIN_DIMENSIONS.height : DEFAULT_EDITOR_MIN_DIMENSIONS.width
+			);
+			share = total > 0 ? `${Math.min(100, (splitSize * 100) / total).toFixed(2)}%` : share;
 		}
 		const rest = share === '50%' ? '50%' : `calc(100% - ${share})`;
 
@@ -789,7 +883,6 @@ class DropOverlay extends Themable {
 }
 
 export class EditorDropTarget extends Themable {
-
 	private _overlay?: DropOverlay;
 
 	private counter = 0;
@@ -866,7 +959,17 @@ export class EditorDropTarget extends Themable {
 		) {
 			const dndContributions = Registry.as<IDragAndDropContributionRegistry>(DragAndDropExtensions.DragAndDropContribution).getAll();
 			const dndContributionKeys = Array.from(dndContributions).map(e => e.dataFormatKey);
-			if (!containsDragType(event, DataTransfers.FILES, CodeDataTransfers.FILES, DataTransfers.RESOURCES, CodeDataTransfers.EDITORS, ...dndContributionKeys)) { // see https://github.com/microsoft/vscode/issues/25789
+			if (
+				!containsDragType(
+					event,
+					DataTransfers.FILES,
+					CodeDataTransfers.FILES,
+					DataTransfers.RESOURCES,
+					CodeDataTransfers.EDITORS,
+					...dndContributionKeys
+				)
+			) {
+				// see https://github.com/microsoft/vscode/issues/25789
 				event.dataTransfer.dropEffect = 'none';
 				return; // unsupported transfer
 			}
@@ -885,7 +988,6 @@ export class EditorDropTarget extends Themable {
 
 		const target = event.target as HTMLElement;
 		if (target) {
-
 			// Somehow we managed to move the mouse quickly out of the current overlay, so destroy it
 			if (this.overlay && !this.overlay.contains(target)) {
 				this.disposeOverlay();

@@ -9,7 +9,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { ChatPerfMark, clearChatMarks, markChat } from '../../common/chatPerf.js';
 
 suite('chatPerf', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	let sessionResource: URI;

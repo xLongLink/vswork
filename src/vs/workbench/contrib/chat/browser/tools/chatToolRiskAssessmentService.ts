@@ -18,7 +18,7 @@ import { IToolData } from '../../common/tools/languageModelToolsService.js';
 export const enum ToolRiskLevel {
 	Green = 'green',
 	Orange = 'orange',
-	Red = 'red',
+	Red = 'red'
 }
 
 export interface IToolRiskAssessment {
@@ -46,7 +46,13 @@ export interface IChatToolRiskAssessmentService {
 	 * model is available or the assessment cannot be parsed, or when the feature is disabled unless
 	 * `options.ignoreEnablement` is set (used by the Autopilot risk gate).
 	 */
-	assess(tool: IToolData, parameters: unknown, token: CancellationToken, kind?: ToolRiskPromptKind, options?: { ignoreEnablement?: boolean }): Promise<IToolRiskAssessment | undefined>;
+	assess(
+		tool: IToolData,
+		parameters: unknown,
+		token: CancellationToken,
+		kind?: ToolRiskPromptKind,
+		options?: { ignoreEnablement?: boolean }
+	): Promise<IToolRiskAssessment | undefined>;
 }
 
 const MAX_PARAM_BYTES = 2000;
@@ -65,8 +71,8 @@ export class ChatToolRiskAssessmentService implements IChatToolRiskAssessmentSer
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
-		@IChatUtilityModelService private readonly _chatUtilityModelService: IChatUtilityModelService,
-	) { }
+		@IChatUtilityModelService private readonly _chatUtilityModelService: IChatUtilityModelService
+	) {}
 
 	isEnabled(): boolean {
 		return this._configurationService.getValue<boolean>(ChatConfiguration.ToolRiskAssessmentEnabled) !== false;
@@ -76,7 +82,13 @@ export class ChatToolRiskAssessmentService implements IChatToolRiskAssessmentSer
 		return this._cache.get(this._cacheKey(tool, parameters, resolveRiskPromptKind(tool, kind)))?.assessment;
 	}
 
-	async assess(tool: IToolData, parameters: unknown, token: CancellationToken, kind?: ToolRiskPromptKind, options?: { ignoreEnablement?: boolean }): Promise<IToolRiskAssessment | undefined> {
+	async assess(
+		tool: IToolData,
+		parameters: unknown,
+		token: CancellationToken,
+		kind?: ToolRiskPromptKind,
+		options?: { ignoreEnablement?: boolean }
+	): Promise<IToolRiskAssessment | undefined> {
 		if (!options?.ignoreEnablement && !this.isEnabled()) {
 			return undefined;
 		}
@@ -117,7 +129,12 @@ export class ChatToolRiskAssessmentService implements IChatToolRiskAssessmentSer
 		return kind + '::' + tool.id + '::' + stableStringify(normalizeRiskCacheParameters(parameters, kind));
 	}
 
-	private async _invokeModel(tool: IToolData, parameters: unknown, kind: ToolRiskPromptKind, token: CancellationToken): Promise<IToolRiskAssessment | undefined> {
+	private async _invokeModel(
+		tool: IToolData,
+		parameters: unknown,
+		kind: ToolRiskPromptKind,
+		token: CancellationToken
+	): Promise<IToolRiskAssessment | undefined> {
 		const modelId = this._configurationService.getValue<string>(ChatConfiguration.ToolRiskAssessmentModel) || 'copilot-utility-small';
 
 		const models = await this._languageModelsService.selectLanguageModels({ vendor: 'copilot', id: modelId });
@@ -126,11 +143,14 @@ export class ChatToolRiskAssessmentService implements IChatToolRiskAssessmentSer
 		}
 
 		const prompt = buildPrompt(tool, parameters, kind);
-		const text = await this._chatUtilityModelService.sendRequest({
-			purpose: 'toolRiskAssessment',
-			model: models[0],
-			messages: [{ role: ChatMessageRole.User, content: [{ type: 'text', value: prompt }] }],
-		}, token);
+		const text = await this._chatUtilityModelService.sendRequest(
+			{
+				purpose: 'toolRiskAssessment',
+				model: models[0],
+				messages: [{ role: ChatMessageRole.User, content: [{ type: 'text', value: prompt }] }]
+			},
+			token
+		);
 		if (text === undefined || token.isCancellationRequested) {
 			return undefined;
 		}
@@ -162,9 +182,7 @@ function normalizeRiskCacheParameters(parameters: unknown, kind: ToolRiskPromptK
 
 function buildPrompt(tool: IToolData, parameters: unknown, kind: ToolRiskPromptKind): string {
 	const argsJson = serializeParameters(parameters);
-	return kind === 'terminal'
-		? buildTerminalPrompt(tool, argsJson)
-		: buildGenericToolPrompt(tool, argsJson);
+	return kind === 'terminal' ? buildTerminalPrompt(tool, argsJson) : buildGenericToolPrompt(tool, argsJson);
 }
 
 function serializeParameters(parameters: unknown): string {
@@ -245,7 +263,7 @@ function buildTerminalPrompt(tool: IToolData, argsJson: string): string {
 		``,
 		`Tool: ${tool.displayName} (id: ${tool.id})`,
 		`Description: ${tool.modelDescription || tool.userDescription || ''}`,
-		`Arguments (JSON): ${argsJson}`,
+		`Arguments (JSON): ${argsJson}`
 	].join('\n');
 }
 
@@ -303,7 +321,7 @@ function buildGenericToolPrompt(tool: IToolData, argsJson: string): string {
 		``,
 		`Tool: ${tool.displayName} (id: ${tool.id})`,
 		`Description: ${tool.modelDescription || tool.userDescription || ''}`,
-		`Arguments (JSON): ${argsJson}`,
+		`Arguments (JSON): ${argsJson}`
 	].join('\n');
 }
 
@@ -335,9 +353,7 @@ function parseAssessment(rawText: string, tool: IToolData): IToolRiskAssessment 
 		return undefined;
 	}
 
-	const explanation = typeof obj.explanation === 'string'
-		? truncate(obj.explanation, 140)
-		: defaultExplanationFor(risk, tool);
+	const explanation = typeof obj.explanation === 'string' ? truncate(obj.explanation, 140) : defaultExplanationFor(risk, tool);
 
 	return { risk, explanation };
 }
@@ -347,24 +363,32 @@ function normalizeRisk(value: unknown): ToolRiskLevel | undefined {
 		return undefined;
 	}
 	const v = value.toLowerCase();
-	if (v === 'green') { return ToolRiskLevel.Green; }
-	if (v === 'orange' || v === 'yellow') { return ToolRiskLevel.Orange; }
-	if (v === 'red') { return ToolRiskLevel.Red; }
+	if (v === 'green') {
+		return ToolRiskLevel.Green;
+	}
+	if (v === 'orange' || v === 'yellow') {
+		return ToolRiskLevel.Orange;
+	}
+	if (v === 'red') {
+		return ToolRiskLevel.Red;
+	}
 	return undefined;
 }
 
 function truncate(s: string, max: number): string {
-	if (s.length <= max) { return s; }
+	if (s.length <= max) {
+		return s;
+	}
 	return s.slice(0, max - 1) + '…';
 }
 
 function defaultExplanationFor(risk: ToolRiskLevel, tool: IToolData): string {
 	switch (risk) {
 		case ToolRiskLevel.Green:
-			return localize('riskDefaultGreen', "{0} appears to have no observable side effects.", tool.displayName);
+			return localize('riskDefaultGreen', '{0} appears to have no observable side effects.', tool.displayName);
 		case ToolRiskLevel.Orange:
-			return localize('riskDefaultOrange', "{0} may modify your workspace or send data over the network.", tool.displayName);
+			return localize('riskDefaultOrange', '{0} may modify your workspace or send data over the network.', tool.displayName);
 		case ToolRiskLevel.Red:
-			return localize('riskDefaultRed', "{0} performs an action that is hard to undo.", tool.displayName);
+			return localize('riskDefaultRed', '{0} performs an action that is hard to undo.', tool.displayName);
 	}
 }

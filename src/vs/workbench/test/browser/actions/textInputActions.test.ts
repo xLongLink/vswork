@@ -27,7 +27,9 @@ suite('Text input actions', () => {
 	function createProvider() {
 		const delegates: IContextMenuDelegate[] = [];
 		const contextMenuService = upcastPartial<IContextMenuService>({
-			showContextMenu: delegate => { delegates.push(delegate as IContextMenuDelegate); }
+			showContextMenu: delegate => {
+				delegates.push(delegate as IContextMenuDelegate);
+			}
 		});
 		store.add(new TextInputActionsProvider(new TestLayoutService(), contextMenuService, new TestClipboardService(), new NullLogService()));
 		return delegates;
@@ -45,7 +47,7 @@ suite('Text input actions', () => {
 		return event;
 	}
 
-	test('hosts the menu as a popover at the right-clicked input\'s parent', () => {
+	test(`hosts the menu as a popover at the right-clicked input's parent`, () => {
 		const delegates = createProvider();
 		const owner = appendToBody($('.owner'));
 		const input = owner.appendChild($('input'));
@@ -54,10 +56,13 @@ suite('Text input actions', () => {
 		const inputEvent = rightClick(input);
 		rightClick(textarea);
 
-		assert.deepStrictEqual(delegates.map(d => ({ domForShadowRoot: d.domForShadowRoot === owner, hostAsPopover: d.hostAsPopover, context: d.getActionsContext?.() })), [
-			{ domForShadowRoot: true, hostAsPopover: true, context: input },
-			{ domForShadowRoot: true, hostAsPopover: true, context: textarea },
-		]);
+		assert.deepStrictEqual(
+			delegates.map(d => ({ domForShadowRoot: d.domForShadowRoot === owner, hostAsPopover: d.hostAsPopover, context: d.getActionsContext?.() })),
+			[
+				{ domForShadowRoot: true, hostAsPopover: true, context: input },
+				{ domForShadowRoot: true, hostAsPopover: true, context: textarea }
+			]
+		);
 		assert.strictEqual(inputEvent.defaultPrevented, true);
 	});
 
@@ -88,29 +93,35 @@ suite('Text input actions', () => {
 		const open = {
 			hostInOwner: !!host,
 			popoverOpen: !!host?.matches(':popover-open'),
-			block: !!host?.shadowRoot?.querySelector('.context-view-block'),
+			block: !!host?.shadowRoot?.querySelector('.context-view-block')
 		};
 		contextViewService.hideContextView();
 
-		assert.deepStrictEqual({
-			open,
-			afterHide: {
-				popoverOpen: !!host?.matches(':popover-open'),
-				hostConnected: !!host?.isConnected,
-				ownerChildren: Array.from(owner.children).map(child => child.tagName),
-				value: input.value,
-				focus: mainWindow.document.activeElement === input
+		assert.deepStrictEqual(
+			{
+				open,
+				afterHide: {
+					popoverOpen: !!host?.matches(':popover-open'),
+					hostConnected: !!host?.isConnected,
+					ownerChildren: Array.from(owner.children).map(child => child.tagName),
+					value: input.value,
+					focus: mainWindow.document.activeElement === input
+				}
+			},
+			{
+				open: { hostInOwner: true, popoverOpen: true, block: false },
+				afterHide: { popoverOpen: false, hostConnected: false, ownerChildren: ['INPUT'], value: '', focus: true }
 			}
-		}, {
-			open: { hostInOwner: true, popoverOpen: true, block: false },
-			afterHide: { popoverOpen: false, hostConnected: false, ownerChildren: ['INPUT'], value: '', focus: true }
-		});
+		);
 
 		// Reopening attaches the menu to the owner again
 		handler.showContextMenu(delegates[0]);
 		const reopened = { inOwner: host?.parentElement === owner, popoverOpen: !!host?.matches(':popover-open') };
 		contextViewService.hideContextView();
-		assert.deepStrictEqual({ reopened, ownerChildren: Array.from(owner.children).map(child => child.tagName) }, { reopened: { inOwner: true, popoverOpen: true }, ownerChildren: ['INPUT'] });
+		assert.deepStrictEqual(
+			{ reopened, ownerChildren: Array.from(owner.children).map(child => child.tagName) },
+			{ reopened: { inOwner: true, popoverOpen: true }, ownerChildren: ['INPUT'] }
+		);
 	});
 
 	async function paste(clipboardText: string | Error) {
@@ -139,6 +150,10 @@ suite('Text input actions', () => {
 	});
 
 	test('paste keeps the value and selection when reading the clipboard is denied', async () => {
-		assert.deepStrictEqual(await paste(new DOMException('Read permission denied.', 'NotAllowedError')), { value: 'harmless', selection: [2, 5], inputEvents: 0 });
+		assert.deepStrictEqual(await paste(new DOMException('Read permission denied.', 'NotAllowedError')), {
+			value: 'harmless',
+			selection: [2, 5],
+			inputEvents: 0
+		});
 	});
 });

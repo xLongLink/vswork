@@ -11,9 +11,41 @@ import { fileURLToPath } from 'url';
 import which from 'which';
 import { EventEmitter } from 'events';
 import { fileTypeFromBuffer } from 'file-type';
-import { assign, groupBy, IDisposable, toDisposable, dispose, mkdirp, readBytes, detectUnicodeEncoding, Encoding, onceEvent, splitInChunks, Limiter, Versions, isWindows, pathEquals, isMacintosh, isDescendant, relativePathWithNoFallback, Mutable } from './util';
+import {
+	assign,
+	groupBy,
+	IDisposable,
+	toDisposable,
+	dispose,
+	mkdirp,
+	readBytes,
+	detectUnicodeEncoding,
+	Encoding,
+	onceEvent,
+	splitInChunks,
+	Limiter,
+	Versions,
+	isWindows,
+	pathEquals,
+	isMacintosh,
+	isDescendant,
+	relativePathWithNoFallback,
+	Mutable
+} from './util';
 import { CancellationError, CancellationToken, ConfigurationChangeEvent, LogOutputChannel, Progress, Uri, workspace } from 'vscode';
-import type { Commit as ApiCommit, Ref, Branch, Remote, LogOptions, Change, CommitOptions, RefQuery as ApiRefQuery, InitOptions, DiffChange, Worktree as ApiWorktree } from './api/git';
+import type {
+	Commit as ApiCommit,
+	Ref,
+	Branch,
+	Remote,
+	LogOptions,
+	Change,
+	CommitOptions,
+	RefQuery as ApiRefQuery,
+	InitOptions,
+	DiffChange,
+	Worktree as ApiWorktree
+} from './api/git';
 import { RefType, ForcePushMode, GitErrorCodes, Status } from './api/git.constants';
 import * as byline from 'byline';
 import { StringDecoder } from 'string_decoder';
@@ -110,7 +142,9 @@ function findSpecificGit(path: string, onValidate: (path: string) => boolean): P
 		const child = cp.spawn(path, ['--version']);
 		child.stdout.on('data', (b: Buffer) => buffers.push(b));
 		child.on('error', cpErrorHandler(e));
-		child.on('close', code => code ? e(new Error(`Not found. Code: ${code}`)) : c({ path, version: parseVersion(Buffer.concat(buffers).toString('utf8').trim()) }));
+		child.on('close', code =>
+			code ? e(new Error(`Not found. Code: ${code}`)) : c({ path, version: parseVersion(Buffer.concat(buffers).toString('utf8').trim()) })
+		);
 	});
 }
 
@@ -130,7 +164,6 @@ function findGitDarwin(onValidate: (path: string) => boolean): Promise<IGit> {
 
 				// make sure git executes
 				cp.exec('git --version', (err, stdout) => {
-
 					if (err) {
 						return e(new Error(`Executing "git --version" failed: ${err.message}`));
 					}
@@ -144,7 +177,7 @@ function findGitDarwin(onValidate: (path: string) => boolean): Promise<IGit> {
 			}
 
 			// must check if XCode is installed
-			cp.exec('xcode-select -p', (err) => {
+			cp.exec('xcode-select -p', err => {
 				if (err && err.code === 2) {
 					// git is not installed, and launching /usr/bin/git
 					// will prompt the user to install it
@@ -191,9 +224,12 @@ export async function findGit(hints: string[], onValidate: (path: string) => boo
 
 	try {
 		switch (process.platform) {
-			case 'darwin': return await findGitDarwin(onValidate);
-			case 'win32': return await findGitWin32(onValidate);
-			default: return await findSpecificGit('git', onValidate);
+			case 'darwin':
+				return await findGitDarwin(onValidate);
+			case 'win32':
+				return await findGitWin32(onValidate);
+			default:
+				return await findSpecificGit('git', onValidate);
 		}
 	} catch (err) {
 		// noop
@@ -304,7 +340,6 @@ export interface IGitErrorData {
 }
 
 export class GitError extends Error {
-
 	error?: Error;
 	stdout?: string;
 	stderr?: string;
@@ -326,13 +361,20 @@ export class GitError extends Error {
 	}
 
 	override toString(): string {
-		let result = this.message + ' ' + JSON.stringify({
-			exitCode: this.exitCode,
-			gitErrorCode: this.gitErrorCode,
-			gitCommand: this.gitCommand,
-			stdout: this.stdout,
-			stderr: this.stderr
-		}, null, 2);
+		let result =
+			this.message +
+			' ' +
+			JSON.stringify(
+				{
+					exitCode: this.exitCode,
+					gitErrorCode: this.gitErrorCode,
+					gitCommand: this.gitCommand,
+					stdout: this.stdout,
+					stderr: this.stderr
+				},
+				null,
+				2
+			);
 
 		if (this.error?.stack) {
 			result += this.error.stack;
@@ -408,7 +450,6 @@ export interface ICloneOptions {
 }
 
 export class Git {
-
 	readonly path: string;
 	readonly userAgent: string;
 	readonly version: string;
@@ -417,7 +458,9 @@ export class Git {
 	private commandsToLog: string[] = [];
 
 	private _onOutput = new EventEmitter();
-	get onOutput(): EventEmitter { return this._onOutput; }
+	get onOutput(): EventEmitter {
+		return this._onOutput;
+	}
 
 	constructor(options: IGitOptions) {
 		this.path = options.gitPath;
@@ -457,13 +500,19 @@ export class Git {
 	}
 
 	async clone(url: string, options: ICloneOptions, cancellationToken?: CancellationToken): Promise<string> {
-		const baseFolderName = options.targetName || decodeURI(url).replace(/[\/]+$/, '').replace(/^.*[\/\\]/, '').replace(/\.git$/, '') || 'repository';
+		const baseFolderName =
+			options.targetName ||
+			decodeURI(url)
+				.replace(/[\/]+$/, '')
+				.replace(/^.*[\/\\]/, '')
+				.replace(/\.git$/, '') ||
+			'repository';
 		let folderName = baseFolderName;
 		let folderPath = path.join(options.parentPath, folderName);
 		let count = 1;
 
 		if (!options.targetName) {
-			while (count < 20 && await new Promise(c => exists(folderPath, c))) {
+			while (count < 20 && (await new Promise(c => exists(folderPath, c)))) {
 				folderName = `${baseFolderName}-${count++}`;
 				folderPath = path.join(options.parentPath, folderName);
 			}
@@ -482,13 +531,13 @@ export class Git {
 			lineStream.on('data', (line: string) => {
 				let match: RegExpExecArray | null = null;
 
-				if (match = /Counting objects:\s*(\d+)%/i.exec(line)) {
+				if ((match = /Counting objects:\s*(\d+)%/i.exec(line))) {
 					totalProgress = Math.floor(parseInt(match[1]) * 0.1);
-				} else if (match = /Compressing objects:\s*(\d+)%/i.exec(line)) {
+				} else if ((match = /Compressing objects:\s*(\d+)%/i.exec(line))) {
 					totalProgress = 10 + Math.floor(parseInt(match[1]) * 0.1);
-				} else if (match = /Receiving objects:\s*(\d+)%/i.exec(line)) {
+				} else if ((match = /Receiving objects:\s*(\d+)%/i.exec(line))) {
 					totalProgress = 20 + Math.floor(parseInt(match[1]) * 0.4);
-				} else if (match = /Resolving deltas:\s*(\d+)%/i.exec(line)) {
+				} else if ((match = /Resolving deltas:\s*(\d+)%/i.exec(line))) {
 					totalProgress = 60 + Math.floor(parseInt(match[1]) * 0.4);
 				}
 
@@ -510,7 +559,7 @@ export class Git {
 			await this.exec(options.parentPath, command, {
 				cancellationToken,
 				env: { 'GIT_HTTP_USER_AGENT': this.userAgent },
-				onSpawn,
+				onSpawn
 			});
 		} catch (err) {
 			if (err.stderr) {
@@ -533,11 +582,13 @@ export class Git {
 		// Handle symbolic links and UNC paths
 		// Git 2.31 added the `--path-format` flag to rev-parse which
 		// allows us to get the relative path of the repository root
-		if (!pathEquals(pathInsidePossibleRepository, repositoryRootPath) &&
+		if (
+			!pathEquals(pathInsidePossibleRepository, repositoryRootPath) &&
 			!isDescendant(repositoryRootPath, pathInsidePossibleRepository) &&
 			!isDescendant(pathInsidePossibleRepository, repositoryRootPath) &&
-			this.compareGitVersionTo('2.31.0') !== -1) {
-			const relativePathResult = await this.exec(pathInsidePossibleRepository, ['rev-parse', '--path-format=relative', '--show-toplevel',]);
+			this.compareGitVersionTo('2.31.0') !== -1
+		) {
+			const relativePathResult = await this.exec(pathInsidePossibleRepository, ['rev-parse', '--path-format=relative', '--show-toplevel']);
 			return path.resolve(pathInsidePossibleRepository, relativePathResult.stdout.trimStart().replace(/[\r\n]+$/, ''));
 		}
 
@@ -554,9 +605,7 @@ export class Git {
 
 					try {
 						const networkPath = await new Promise<string | undefined>(resolve =>
-							realpath.native(`${letter}:\\`, { encoding: 'utf8' }, (err, resolvedPath) =>
-								resolve(err !== null ? undefined : resolvedPath),
-							),
+							realpath.native(`${letter}:\\`, { encoding: 'utf8' }, (err, resolvedPath) => resolve(err !== null ? undefined : resolvedPath))
 						);
 						if (networkPath !== undefined) {
 							// If the repository is at the root of the mapped drive then we
@@ -564,13 +613,10 @@ export class Git {
 							const isDriveRoot = pathEquals(repoUri.fsPath, networkPath);
 
 							return path.normalize(
-								repoUri.fsPath.replace(
-									networkPath,
-									`${letter.toLowerCase()}:${isDriveRoot || networkPath.endsWith('\\') ? '\\' : ''}`
-								),
+								repoUri.fsPath.replace(networkPath, `${letter.toLowerCase()}:${isDriveRoot || networkPath.endsWith('\\') ? '\\' : ''}`)
 							);
 						}
-					} catch { }
+					} catch {}
 				}
 
 				return path.normalize(pathUri.fsPath);
@@ -630,7 +676,7 @@ export class Git {
 
 		if (options.log !== false) {
 			const startTime = Date.now();
-			child.on('exit', (_) => {
+			child.on('exit', _ => {
 				this.log(`> git ${args.join(' ')} [${Date.now() - startTime}ms]${child.killed ? ' (cancelled)' : ''}\n`);
 			});
 		}
@@ -682,15 +728,17 @@ export class Git {
 		};
 
 		if (bufferResult.exitCode) {
-			return Promise.reject<IExecutionResult<string>>(new GitError({
-				message: 'Failed to execute git',
-				stdout: result.stdout,
-				stderr: result.stderr,
-				exitCode: result.exitCode,
-				gitErrorCode: getGitErrorCode(result.stderr),
-				gitCommand: args[0],
-				gitArgs: args
-			}));
+			return Promise.reject<IExecutionResult<string>>(
+				new GitError({
+					message: 'Failed to execute git',
+					stdout: result.stdout,
+					stderr: result.stderr,
+					exitCode: result.exitCode,
+					gitErrorCode: getGitErrorCode(result.stderr),
+					gitCommand: args[0],
+					gitArgs: args
+				})
+			);
 		}
 
 		return result;
@@ -738,7 +786,7 @@ export class Git {
 		// Writing to stdin fails with EPIPE when git fails to spawn or exits before
 		// reading all of its input. The child's `error`/`exit` events already report
 		// the failure, so keep the stream error from becoming an uncaught exception.
-		child.stdin?.on('error', () => { });
+		child.stdin?.on('error', () => {});
 
 		return child;
 	}
@@ -834,7 +882,9 @@ class GitConfigParser {
 		let section: GitConfigSection = { name: 'DEFAULT', properties: {} };
 
 		const addSection = (section?: GitConfigSection) => {
-			if (!section) { return; }
+			if (!section) {
+				return;
+			}
 			config.sections.push(section);
 		};
 
@@ -862,7 +912,6 @@ class GitConfigParser {
 }
 
 export class GitStatusParser {
-
 	private lastRaw = '';
 	private result: IFileStatus[] = [];
 
@@ -1066,7 +1115,7 @@ export function stripCommitMessageComments(message: string): string {
 	return message
 		.split(/\r?\n/)
 		.filter(line => !/^\s*#/.test(line))
-		.map(line => line.trim().length === 0 ? '' : line)
+		.map(line => (line.trim().length === 0 ? '' : line))
 		.join('\n')
 		.replace(/\n{3,}/g, '\n\n')
 		.trim();
@@ -1094,7 +1143,8 @@ export interface LsTreeElement {
 }
 
 export function parseLsTree(raw: string): LsTreeElement[] {
-	return raw.split('\n')
+	return raw
+		.split('\n')
 		.filter(l => !!l)
 		.map(line => /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(.*)$/.exec(line)!)
 		.filter(m => !!m)
@@ -1109,7 +1159,8 @@ interface LsFilesElement {
 }
 
 export function parseLsFiles(raw: string): LsFilesElement[] {
-	return raw.split('\n')
+	return raw
+		.split('\n')
 		.filter(l => !!l)
 		.map(line => /^(\S+)\s+(\S+)\s+(\S+)\s+(.*)$/.exec(line)!)
 		.filter(m => !!m)
@@ -1148,7 +1199,7 @@ function parseGitStashes(raw: string): Stash[] {
 			branchName: branchName.trim(),
 			description: wip ? `WIP (${description.trim()})` : description.trim(),
 			authorDate: authorDate ? new Date(Number(authorDate) * 1000) : undefined,
-			commitDate: commitDate ? new Date(Number(commitDate) * 1000) : undefined,
+			commitDate: commitDate ? new Date(Number(commitDate) * 1000) : undefined
 		});
 	} while (true);
 
@@ -1158,10 +1209,12 @@ function parseGitStashes(raw: string): Stash[] {
 function parseGitChanges(repositoryRoot: string, raw: string): Change[] {
 	let index = 0;
 	const result: Change[] = [];
-	const segments = raw.trim().split('\x00').filter(s => s);
+	const segments = raw
+		.trim()
+		.split('\x00')
+		.filter(s => s);
 
-	segmentsLoop:
-	while (index < segments.length - 1) {
+	segmentsLoop: while (index < segments.length - 1) {
 		const change = segments[index++];
 		const resourcePath = segments[index++];
 
@@ -1221,10 +1274,12 @@ function parseGitChangesRaw(repositoryRoot: string, raw: string): DiffChange[] {
 	const numStats = new Map<string, { insertions: number; deletions: number }>();
 
 	let index = 0;
-	const segments = raw.trim().split('\x00').filter(s => s);
+	const segments = raw
+		.trim()
+		.split('\x00')
+		.filter(s => s);
 
-	segmentsLoop:
-	while (index < segments.length) {
+	segmentsLoop: while (index < segments.length) {
 		const segment = segments[index++];
 		if (!segment) {
 			break;
@@ -1288,7 +1343,7 @@ function parseGitChangesRaw(repositoryRoot: string, raw: string): DiffChange[] {
 
 			numStats.set(numstatPath, {
 				insertions: insertions === '-' ? 0 : parseInt(insertions),
-				deletions: deletions === '-' ? 0 : parseInt(deletions),
+				deletions: deletions === '-' ? 0 : parseInt(deletions)
 			});
 		}
 	}
@@ -1296,7 +1351,7 @@ function parseGitChangesRaw(repositoryRoot: string, raw: string): DiffChange[] {
 	return changes.map(change => ({
 		...change,
 		insertions: numStats.get(change.uri.fsPath)?.insertions ?? 0,
-		deletions: numStats.get(change.uri.fsPath)?.deletions ?? 0,
+		deletions: numStats.get(change.uri.fsPath)?.deletions ?? 0
 	}));
 }
 
@@ -1359,7 +1414,12 @@ function parseGitBlame(data: string): BlameInformation[] {
 				blameInformation.set(commitHash, existingCommit);
 			} else {
 				blameInformation.set(commitHash, {
-					hash: commitHash, authorName, authorEmail, authorDate: authorTime, subject: message, ranges: [{ startLineNumber, endLineNumber }]
+					hash: commitHash,
+					authorName,
+					authorEmail,
+					authorDate: authorTime,
+					subject: message,
+					ranges: [{ startLineNumber, endLineNumber }]
 				});
 			}
 
@@ -1407,31 +1467,34 @@ function parseRefs(data: string): (Ref | Branch)[] {
 		}
 
 		[, ref, commitHash, tagCommitHash, details] = match;
-		[commitParents, tagCommitParents, authorName, tagAuthorName, committerDate, tagCommitterDate, commitSubject, tagCommitSubject, status] = details?.split('\0') ?? [];
+		[commitParents, tagCommitParents, authorName, tagAuthorName, committerDate, tagCommitterDate, commitSubject, tagCommitSubject, status] =
+			details?.split('\0') ?? [];
 
 		const parents = tagCommitParents || commitParents;
 		const subject = tagCommitSubject || commitSubject;
 		const author = tagAuthorName || authorName;
 		const date = tagCommitterDate || committerDate;
 
-		const commitDetails = parents && subject && author && date
-			? {
-				hash: commitHash,
-				message: subject,
-				parents: parents.split(' '),
-				authorName: author,
-				commitDate: date ? new Date(Number(date) * 1000) : undefined,
-			} satisfies ApiCommit : undefined;
+		const commitDetails =
+			parents && subject && author && date
+				? ({
+						hash: commitHash,
+						message: subject,
+						parents: parents.split(' '),
+						authorName: author,
+						commitDate: date ? new Date(Number(date) * 1000) : undefined
+					} satisfies ApiCommit)
+				: undefined;
 
-		if (refMatch = headRegex.exec(ref)) {
+		if ((refMatch = headRegex.exec(ref))) {
 			const [, aheadCount, behindCount] = statusRegex.exec(status) ?? [];
-			const ahead = status ? aheadCount ? Number(aheadCount) : 0 : undefined;
-			const behind = status ? behindCount ? Number(behindCount) : 0 : undefined;
+			const ahead = status ? (aheadCount ? Number(aheadCount) : 0) : undefined;
+			const behind = status ? (behindCount ? Number(behindCount) : 0) : undefined;
 			refs.push({ name: refMatch[1], commit: commitHash, commitDetails, ahead, behind, type: RefType.Head });
-		} else if (refMatch = remoteHeadRegex.exec(ref)) {
+		} else if ((refMatch = remoteHeadRegex.exec(ref))) {
 			const name = `${refMatch[1]}/${refMatch[2]}`;
 			refs.push({ name, remote: refMatch[1], commit: commitHash, commitDetails, type: RefType.RemoteHead });
-		} else if (refMatch = tagRegex.exec(ref)) {
+		} else if ((refMatch = tagRegex.exec(ref))) {
 			refs.push({ name: refMatch[1], commit: tagCommitHash ?? commitHash, commitDetails, type: RefType.Tag });
 		}
 	} while (true);
@@ -1460,11 +1523,7 @@ export class Repository {
 		readonly dotGit: IDotGit,
 		private logger: LogOutputChannel
 	) {
-		this._kind = this.dotGit.commonPath
-			? 'worktree'
-			: this.dotGit.superProjectPath
-				? 'submodule'
-				: 'repository';
+		this._kind = this.dotGit.commonPath ? 'worktree' : this.dotGit.superProjectPath ? 'submodule' : 'repository';
 	}
 
 	private readonly _kind: 'repository' | 'submodule' | 'worktree';
@@ -1512,8 +1571,7 @@ export class Repository {
 		try {
 			const result = await this.exec(args, options);
 			return result.stdout.trim();
-		}
-		catch (err) {
+		} catch (err) {
 			this.logger.warn(`[Git][config] git config failed: ${err.message}`);
 			return '';
 		}
@@ -1668,8 +1726,7 @@ export class Repository {
 			return [];
 		}
 
-		return result.stdout.split('\n')
-			.filter(entry => !!entry);
+		return result.stdout.split('\n').filter(entry => !!entry);
 	}
 
 	async buffer(ref: string, filePath: string): Promise<Buffer> {
@@ -1677,7 +1734,7 @@ export class Repository {
 		const child = this.stream(['show', '--textconv', `${ref}:${relativePath}`]);
 
 		if (!child.stdout) {
-			return Promise.reject<Buffer>('Can\'t open file from git');
+			return Promise.reject<Buffer>(`Can't open file from git`);
 		}
 
 		const { exitCode, stdout, stderr } = await exec(child);
@@ -1699,16 +1756,15 @@ export class Repository {
 	}
 
 	async getObjectDetails(treeish: string, path: string): Promise<{ mode: string; object: string; size: number }> {
-		if (!treeish || treeish === ':1' || treeish === ':2' || treeish === ':3') { // index
+		if (!treeish || treeish === ':1' || treeish === ':2' || treeish === ':3') {
+			// index
 			const elements = await this.lsfiles(path);
 
 			if (elements.length === 0) {
 				throw new GitError({ message: 'Path not known by git', gitErrorCode: GitErrorCodes.UnknownPath });
 			}
 
-			const { mode, object } = treeish !== ''
-				? elements.find(e => e.stage === treeish.substring(1)) ?? elements[0]
-				: elements[0];
+			const { mode, object } = treeish !== '' ? (elements.find(e => e.stage === treeish.substring(1)) ?? elements[0]) : elements[0];
 
 			const catFile = await this.exec(['cat-file', '-s', object]);
 			const size = parseInt(catFile.stdout);
@@ -1757,13 +1813,11 @@ export class Repository {
 
 	async getGitFilePath(ref: string, filePath: string): Promise<string> {
 		const relativePath = this.sanitizeRelativePath(filePath);
-		const gitRelativePath = ref
-			? await this.findTreePathIgnoreCase(ref, relativePath)
-			: await this.findIndexPathIgnoreCase(relativePath);
+		const gitRelativePath = ref ? await this.findTreePathIgnoreCase(ref, relativePath) : await this.findIndexPathIgnoreCase(relativePath);
 
 		if (!gitRelativePath) {
 			throw new GitError({
-				message: `Git relative path not found. Was looking for ${relativePath}`,
+				message: `Git relative path not found. Was looking for ${relativePath}`
 			});
 		}
 
@@ -1989,7 +2043,7 @@ export class Repository {
 	}
 
 	async diffBetweenWithStats(ref: string, options: { path?: string; similarityThreshold?: number }): Promise<DiffChange[]> {
-		const args = ['diff', '--raw', '--numstat', '--diff-filter=ADMR', '-z',];
+		const args = ['diff', '--raw', '--numstat', '--diff-filter=ADMR', '-z'];
 
 		if (options.similarityThreshold) {
 			args.push(`--find-renames=${options.similarityThreshold}%`);
@@ -2058,7 +2112,6 @@ export class Repository {
 		return parseGitDiffShortStat(result.stdout.trim());
 	}
 
-
 	async diffTrees(treeish1: string, treeish2?: string, options?: { similarityThreshold?: number }): Promise<DiffChange[]> {
 		const args = ['diff-tree', '-r', '--raw', '--numstat', '--diff-filter=ADMR', '-z'];
 
@@ -2095,8 +2148,7 @@ export class Repository {
 			const result = await this.exec(args);
 
 			return result.stdout.trim();
-		}
-		catch (err) {
+		} catch (err) {
 			return undefined;
 		}
 	}
@@ -2118,7 +2170,10 @@ export class Repository {
 		}
 
 		if (paths && paths.length) {
-			for (const chunk of splitInChunks(paths.map(p => this.sanitizeRelativePath(p)), MAX_CLI_LENGTH)) {
+			for (const chunk of splitInChunks(
+				paths.map(p => this.sanitizeRelativePath(p)),
+				MAX_CLI_LENGTH
+			)) {
 				await this.exec(['--literal-pathspecs', ...args, '--', ...chunk]);
 			}
 		} else {
@@ -2161,7 +2216,10 @@ export class Repository {
 			});
 		}
 
-		const treeish = await this.getCommit('HEAD').then(() => 'HEAD', () => '');
+		const treeish = await this.getCommit('HEAD').then(
+			() => 'HEAD',
+			() => ''
+		);
 		let mode: string;
 		let add: string = '';
 
@@ -2197,7 +2255,10 @@ export class Repository {
 
 		try {
 			if (paths && paths.length > 0) {
-				for (const chunk of splitInChunks(paths.map(p => this.sanitizeRelativePath(p)), MAX_CLI_LENGTH)) {
+				for (const chunk of splitInChunks(
+					paths.map(p => this.sanitizeRelativePath(p)),
+					MAX_CLI_LENGTH
+				)) {
 					await this.exec([...args, '--', ...chunk]);
 				}
 			} else {
@@ -2294,7 +2355,6 @@ export class Repository {
 			await this.handleCommitError(commitErr);
 		}
 	}
-
 
 	private async handleCommitError(commitErr: unknown): Promise<void> {
 		if (commitErr instanceof GitError && /not possible because you have unmerged files/.test(commitErr.stderr || '')) {
@@ -2461,7 +2521,10 @@ export class Repository {
 		const args = ['clean', '-f', '-q'];
 
 		for (const paths of groups) {
-			for (const chunk of splitInChunks(paths.map(p => this.sanitizeRelativePath(p)), MAX_CLI_LENGTH)) {
+			for (const chunk of splitInChunks(
+				paths.map(p => this.sanitizeRelativePath(p)),
+				MAX_CLI_LENGTH
+			)) {
 				promises.push(limiter.queue(() => this.exec([...args, '--', ...chunk])));
 			}
 		}
@@ -2509,7 +2572,10 @@ export class Repository {
 
 		try {
 			if (paths && paths.length > 0) {
-				for (const chunk of splitInChunks(paths.map(p => this.sanitizeRelativePath(p)), MAX_CLI_LENGTH)) {
+				for (const chunk of splitInChunks(
+					paths.map(p => this.sanitizeRelativePath(p)),
+					MAX_CLI_LENGTH
+				)) {
 					await this.exec(['--literal-pathspecs', ...args, '--', ...chunk]);
 				}
 			} else {
@@ -2538,7 +2604,10 @@ export class Repository {
 		}
 
 		if (paths.length > 0) {
-			for (const chunk of splitInChunks(paths.map(p => this.sanitizeRelativePath(p)), MAX_CLI_LENGTH)) {
+			for (const chunk of splitInChunks(
+				paths.map(p => this.sanitizeRelativePath(p)),
+				MAX_CLI_LENGTH
+			)) {
 				await this.exec(['--literal-pathspecs', ...args, '--', ...chunk]);
 			}
 		} else {
@@ -2561,7 +2630,17 @@ export class Repository {
 		await this.exec(args);
 	}
 
-	async fetch(options: { remote?: string; ref?: string; all?: boolean; prune?: boolean; depth?: number; silent?: boolean; readonly cancellationToken?: CancellationToken } = {}): Promise<void> {
+	async fetch(
+		options: {
+			remote?: string;
+			ref?: string;
+			all?: boolean;
+			prune?: boolean;
+			depth?: number;
+			silent?: boolean;
+			readonly cancellationToken?: CancellationToken;
+		} = {}
+	): Promise<void> {
 		const args = ['fetch'];
 		const spawnOptions: SpawnOptions = {
 			cancellationToken: options.cancellationToken,
@@ -2662,7 +2741,11 @@ export class Repository {
 				err.gitErrorCode = GitErrorCodes.NoUserNameConfigured;
 			} else if (/Could not read from remote repository/.test(err.stderr || '')) {
 				err.gitErrorCode = GitErrorCodes.RemoteConnectionError;
-			} else if (/Pull(?:ing)? is not possible because you have unmerged files|Cannot pull with rebase: You have unstaged changes|Your local changes to the following files would be overwritten|Please, commit your changes before you can merge/i.test(err.stderr)) {
+			} else if (
+				/Pull(?:ing)? is not possible because you have unmerged files|Cannot pull with rebase: You have unstaged changes|Your local changes to the following files would be overwritten|Please, commit your changes before you can merge/i.test(
+					err.stderr
+				)
+			) {
 				err.stderr = err.stderr.replace(/Cannot pull with rebase: You have unstaged changes/i, 'Cannot pull with rebase, you have unstaged changes');
 				err.gitErrorCode = GitErrorCodes.DirtyWorkTree;
 			} else if (/cannot lock ref|unable to update local ref/i.test(err.stderr || '')) {
@@ -2703,7 +2786,15 @@ export class Repository {
 		}
 	}
 
-	async push(remote?: string, name?: string, setUpstream: boolean = false, followTags = false, forcePushMode?: ForcePushMode, tags = false, lease?: { branch: string; expectedSha: string }): Promise<void> {
+	async push(
+		remote?: string,
+		name?: string,
+		setUpstream: boolean = false,
+		followTags = false,
+		forcePushMode?: ForcePushMode,
+		tags = false,
+		lease?: { branch: string; expectedSha: string }
+	): Promise<void> {
 		const args = ['push'];
 
 		if (forcePushMode === ForcePushMode.ForceWithLease || forcePushMode === ForcePushMode.ForceWithLeaseIfIncludes) {
@@ -2743,7 +2834,10 @@ export class Repository {
 			if (/^error: failed to push some refs to\b/m.test(err.stderr || '')) {
 				if (forcePushMode === ForcePushMode.ForceWithLease && /! \[rejected\].*\(stale info\)/m.test(err.stderr || '')) {
 					err.gitErrorCode = GitErrorCodes.ForcePushWithLeaseRejected;
-				} else if (forcePushMode === ForcePushMode.ForceWithLeaseIfIncludes && /! \[rejected\].*\(remote ref updated since checkout\)/m.test(err.stderr || '')) {
+				} else if (
+					forcePushMode === ForcePushMode.ForceWithLeaseIfIncludes &&
+					/! \[rejected\].*\(remote ref updated since checkout\)/m.test(err.stderr || '')
+				) {
 					err.gitErrorCode = GitErrorCodes.ForcePushWithLeaseIfIncludesRejected;
 				} else {
 					err.gitErrorCode = GitErrorCodes.PushRejected;
@@ -2824,8 +2918,7 @@ export class Repository {
 			const result = await this.exec(args);
 
 			return parseGitBlame(result.stdout.trim());
-		}
-		catch (err) {
+		} catch (err) {
 			return undefined;
 		}
 	}
@@ -2932,7 +3025,13 @@ export class Repository {
 		}
 	}
 
-	async getStatus(opts?: { limit?: number; ignoreSubmodules?: boolean; similarityThreshold?: number; untrackedChanges?: 'mixed' | 'separate' | 'hidden'; cancellationToken?: CancellationToken }): Promise<{ status: IFileStatus[]; statusLength: number; didHitLimit: boolean }> {
+	async getStatus(opts?: {
+		limit?: number;
+		ignoreSubmodules?: boolean;
+		similarityThreshold?: number;
+		untrackedChanges?: 'mixed' | 'separate' | 'hidden';
+		cancellationToken?: CancellationToken;
+	}): Promise<{ status: IFileStatus[]; statusLength: number; didHitLimit: boolean }> {
 		if (opts?.cancellationToken && opts?.cancellationToken.isCancellationRequested) {
 			throw new CancellationError();
 		}
@@ -2965,14 +3064,16 @@ export class Repository {
 			const onClose = (exitCode: number) => {
 				if (exitCode !== 0) {
 					const stderr = stderrData.join('');
-					return e(new GitError({
-						message: 'Failed to execute git',
-						stderr,
-						exitCode,
-						gitErrorCode: getGitErrorCode(stderr),
-						gitCommand: 'status',
-						gitArgs: args
-					}));
+					return e(
+						new GitError({
+							message: 'Failed to execute git',
+							stderr,
+							exitCode,
+							gitErrorCode: getGitErrorCode(stderr),
+							gitCommand: 'status',
+							gitArgs: args
+						})
+					);
 				}
 
 				c({ status: parser.status, statusLength: parser.status.length, didHitLimit: false });
@@ -3008,15 +3109,17 @@ export class Repository {
 
 		if (opts?.cancellationToken) {
 			const cancellationPromise = new Promise<{ status: IFileStatus[]; statusLength: number; didHitLimit: boolean }>((_, e) => {
-				disposables.push(onceEvent(opts.cancellationToken!.onCancellationRequested)(() => {
-					try {
-						child.kill();
-					} catch (err) {
-						// noop
-					}
+				disposables.push(
+					onceEvent(opts.cancellationToken!.onCancellationRequested)(() => {
+						try {
+							child.kill();
+						} catch (err) {
+							// noop
+						}
 
-					e(new CancellationError());
-				}));
+						e(new CancellationError());
+					})
+				);
 			});
 
 			result = Promise.race([result, cancellationPromise]);
@@ -3025,8 +3128,7 @@ export class Repository {
 		try {
 			const { status, statusLength, didHitLimit } = await result;
 			return { status, statusLength, didHitLimit };
-		}
-		finally {
+		} finally {
 			dispose(disposables);
 		}
 	}
@@ -3043,9 +3145,8 @@ export class Repository {
 
 				// Upstream commit
 				if (HEAD && HEAD.upstream) {
-					const ref = HEAD.upstream.remote !== '.'
-						? `refs/remotes/${HEAD.upstream.remote}/${HEAD.upstream.name}`
-						: `refs/heads/${HEAD.upstream.name}`;
+					const ref =
+						HEAD.upstream.remote !== '.' ? `refs/remotes/${HEAD.upstream.remote}/${HEAD.upstream.name}` : `refs/heads/${HEAD.upstream.name}`;
 					const commit = await this.revParse(ref);
 					HEAD = { ...HEAD, upstream: { ...HEAD.upstream, commit } };
 				}
@@ -3081,8 +3182,7 @@ export class Repository {
 				} else {
 					return result;
 				}
-			}
-			catch (err) {
+			} catch (err) {
 				this.logger.warn(`[Git][getHEAD] Failed to parse HEAD file: ${err.message}`);
 			}
 		}
@@ -3096,8 +3196,7 @@ export class Repository {
 			}
 
 			return { name: result.stdout.trim(), commit: undefined, type: RefType.Head };
-		}
-		catch (err) { }
+		} catch (err) {}
 
 		// Detached HEAD
 		const result = await this.exec(['rev-parse', 'HEAD']);
@@ -3129,7 +3228,9 @@ export class Repository {
 
 	async findTrackingBranches(upstreamBranch: string): Promise<Branch[]> {
 		const result = await this.exec(['for-each-ref', '--format', '%(refname:short)%00%(upstream:short)', 'refs/heads']);
-		return result.stdout.trim().split('\n')
+		return result.stdout
+			.trim()
+			.split('\n')
 			.map(line => line.trim().split('\0'))
 			.filter(([_, upstream]) => upstream === upstreamBranch)
 			.map(([ref]): Branch => ({ name: ref, type: RefType.Head }));
@@ -3151,9 +3252,7 @@ export class Repository {
 		}
 
 		if (query.includeCommitDetails) {
-			const format = this._git.compareGitVersionTo('1.9.0') !== -1
-				? `${REFS_WITH_DETAILS_FORMAT}%00%(upstream:track)`
-				: REFS_WITH_DETAILS_FORMAT;
+			const format = this._git.compareGitVersionTo('1.9.0') !== -1 ? `${REFS_WITH_DETAILS_FORMAT}%00%(upstream:track)` : REFS_WITH_DETAILS_FORMAT;
 			args.push('--format', format);
 		} else {
 			args.push('--format', REFS_FORMAT);
@@ -3199,16 +3298,17 @@ export class Repository {
 		const fn = (line: string): Ref | null => {
 			let match: RegExpExecArray | null;
 
-			if (match = headRegex.exec(line)) {
+			if ((match = headRegex.exec(line))) {
 				return { name: match[2], commit: match[1], type: RefType.Head };
-			} else if (match = tagRegex.exec(line)) {
+			} else if ((match = tagRegex.exec(line))) {
 				return { name: match[2], commit: match[1], type: RefType.Tag };
 			}
 
 			return null;
 		};
 
-		return result.stdout.split('\n')
+		return result.stdout
+			.split('\n')
 			.filter(line => !!line)
 			.map(fn)
 			.filter(ref => !!ref) as Ref[];
@@ -3279,8 +3379,7 @@ export class Repository {
 			}
 
 			return result;
-		}
-		catch (err) {
+		} catch (err) {
 			if (/ENOENT/.test(err.message) || /ENOTDIR/.test(err.message)) {
 				return result;
 			}
@@ -3294,17 +3393,16 @@ export class Repository {
 
 		try {
 			// Attempt to parse the config file
-			remotes.push(...await this.getRemotesFS());
+			remotes.push(...(await this.getRemotesFS()));
 
 			if (remotes.length === 0) {
 				this.logger.info('[Git][getRemotes] No remotes found in the git config file');
 			}
-		}
-		catch (err) {
+		} catch (err) {
 			this.logger.warn(`[Git][getRemotes] Error: ${err.message}`);
 
 			// Fallback to using git to get the remotes
-			remotes.push(...await this.getRemotesGit());
+			remotes.push(...(await this.getRemotesGit()));
 		}
 
 		for (const remote of remotes) {
@@ -3324,7 +3422,10 @@ export class Repository {
 		const remotes: MutableRemote[] = [];
 
 		const result = await this.exec(['remote', '--verbose']);
-		const lines = result.stdout.trim().split('\n').filter(l => !!l);
+		const lines = result.stdout
+			.trim()
+			.split('\n')
+			.filter(l => !!l);
 
 		for (const line of lines) {
 			const parts = line.split(/\s/);
@@ -3382,57 +3483,69 @@ export class Repository {
 		}
 
 		const result = await this.exec(args);
-		const branches: Branch[] = result.stdout.trim().split('\n').map<Branch | undefined>(line => {
-			let [branchName, upstream, ref, status, remoteName, upstreamRef] = line.trim().split('\0');
+		const branches: Branch[] = result.stdout
+			.trim()
+			.split('\n')
+			.map<Branch | undefined>(line => {
+				let [branchName, upstream, ref, status, remoteName, upstreamRef] = line.trim().split('\0');
 
-			if (branchName.startsWith('refs/heads/')) {
-				branchName = branchName.substring(11);
-				const index = upstream.indexOf('/');
+				if (branchName.startsWith('refs/heads/')) {
+					branchName = branchName.substring(11);
+					const index = upstream.indexOf('/');
 
-				let ahead;
-				let behind;
-				const match = /\[(?:ahead ([0-9]+))?[,\s]*(?:behind ([0-9]+))?]|\[gone]/.exec(status);
-				if (match) {
-					[, ahead, behind] = match;
+					let ahead;
+					let behind;
+					const match = /\[(?:ahead ([0-9]+))?[,\s]*(?:behind ([0-9]+))?]|\[gone]/.exec(status);
+					if (match) {
+						[, ahead, behind] = match;
+					}
+
+					return {
+						type: RefType.Head,
+						name: branchName,
+						upstream:
+							upstream !== '' && status !== '[gone]'
+								? {
+										name: upstreamRef ? upstreamRef.substring(11) : upstream.substring(index + 1),
+										remote: remoteName ? remoteName : upstream.substring(0, index)
+									}
+								: undefined,
+						commit: ref || undefined,
+						ahead: Number(ahead) || 0,
+						behind: Number(behind) || 0
+					};
+				} else if (branchName.startsWith('refs/remotes/')) {
+					branchName = branchName.substring(13);
+					const index = branchName.indexOf('/');
+
+					return {
+						type: RefType.RemoteHead,
+						name: branchName.substring(index + 1),
+						remote: branchName.substring(0, index),
+						commit: ref
+					};
+				} else {
+					return undefined;
 				}
-
-				return {
-					type: RefType.Head,
-					name: branchName,
-					upstream: upstream !== '' && status !== '[gone]' ? {
-						name: upstreamRef ? upstreamRef.substring(11) : upstream.substring(index + 1),
-						remote: remoteName ? remoteName : upstream.substring(0, index)
-					} : undefined,
-					commit: ref || undefined,
-					ahead: Number(ahead) || 0,
-					behind: Number(behind) || 0,
-				};
-			} else if (branchName.startsWith('refs/remotes/')) {
-				branchName = branchName.substring(13);
-				const index = branchName.indexOf('/');
-
-				return {
-					type: RefType.RemoteHead,
-					name: branchName.substring(index + 1),
-					remote: branchName.substring(0, index),
-					commit: ref,
-				};
-			} else {
-				return undefined;
-			}
-		}).filter((b?: Branch): b is Branch => !!b);
+			})
+			.filter((b?: Branch): b is Branch => !!b);
 
 		if (branches.length) {
 			const [branch] = branches;
 
 			if (!supportsAheadBehind && branch.upstream) {
 				try {
-					const result = await this.exec(['rev-list', '--left-right', '--count', `${branch.name}...${branch.upstream.remote}/${branch.upstream.name}`]);
+					const result = await this.exec([
+						'rev-list',
+						'--left-right',
+						'--count',
+						`${branch.name}...${branch.upstream.remote}/${branch.upstream.name}`
+					]);
 					const [ahead, behind] = result.stdout.trim().split('\t');
 
 					(branch as Mutable<Branch>).ahead = Number(ahead) || 0;
 					(branch as Mutable<Branch>).behind = Number(behind) || 0;
-				} catch { }
+				} catch {}
 			}
 
 			return branch;
@@ -3483,8 +3596,7 @@ export class Repository {
 
 			// https://github.com/git/git/blob/3a0f269e7c82aa3a87323cb7ae04ac5f129f036b/path.c#L612
 			const homedir = os.homedir();
-			let templatePath = result.stdout.trim()
-				.replace(/^~([^\/]*)\//, (_, user) => `${user ? path.join(path.dirname(homedir), user) : homedir}/`);
+			let templatePath = result.stdout.trim().replace(/^~([^\/]*)\//, (_, user) => `${user ? path.join(path.dirname(homedir), user) : homedir}/`);
 
 			if (!path.isAbsolute(templatePath)) {
 				templatePath = path.join(this.repositoryRoot, templatePath);
@@ -3498,7 +3610,18 @@ export class Repository {
 	}
 
 	async getCommit(ref: string): Promise<Commit> {
-		const result = await this.exec(['-c', 'i18n.logOutputEncoding=UTF-8', 'show', '-s', '--decorate=full', '--shortstat', `--format=${COMMIT_FORMAT}`, '-z', ref, '--']);
+		const result = await this.exec([
+			'-c',
+			'i18n.logOutputEncoding=UTF-8',
+			'show',
+			'-s',
+			'--decorate=full',
+			'--shortstat',
+			`--format=${COMMIT_FORMAT}`,
+			'-z',
+			ref,
+			'--'
+		]);
 		const commits = parseGitCommits(result.stdout);
 		if (commits.length === 0) {
 			return Promise.reject<Commit>('bad commit format');
@@ -3568,7 +3691,10 @@ export class Repository {
 	async updateSubmodules(paths: string[]): Promise<void> {
 		const args = ['submodule', 'update'];
 
-		for (const chunk of splitInChunks(paths.map(p => this.sanitizeRelativePath(p)), MAX_CLI_LENGTH)) {
+		for (const chunk of splitInChunks(
+			paths.map(p => this.sanitizeRelativePath(p)),
+			MAX_CLI_LENGTH
+		)) {
 			await this.exec([...args, '--', ...chunk]);
 		}
 	}

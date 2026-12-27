@@ -28,7 +28,19 @@ import { INLINE_ATTACHMENT_ANCHOR } from '../../../../common/attachments/chatInl
 import { localize, localize2 } from '../../../../../../../nls.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import { chatSlashCommandBackground, chatSlashCommandForeground } from '../../../../common/widget/chatColors.js';
-import { ChatRequestAgentPart, ChatRequestAgentSubcommandPart, ChatRequestDynamicVariablePart, ChatRequestSlashCommandPart, ChatRequestSlashPromptPart, ChatRequestTextPart, ChatRequestToolPart, ChatRequestToolSetPart, IParsedChatRequestPart, chatAgentLeader, chatSubcommandLeader } from '../../../../common/requestParser/chatParserTypes.js';
+import {
+	ChatRequestAgentPart,
+	ChatRequestAgentSubcommandPart,
+	ChatRequestDynamicVariablePart,
+	ChatRequestSlashCommandPart,
+	ChatRequestSlashPromptPart,
+	ChatRequestTextPart,
+	ChatRequestToolPart,
+	ChatRequestToolSetPart,
+	IParsedChatRequestPart,
+	chatAgentLeader,
+	chatSubcommandLeader
+} from '../../../../common/requestParser/chatParserTypes.js';
 import { agentReg, slashReg, variableReg } from '../../../../common/requestParser/chatRequestParser.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat.js';
 import { CHAT_CATEGORY } from '../../../actions/chatActions.js';
@@ -56,7 +68,7 @@ function agentAndCommandToKey(agent: IChatAgentData, subcommand: string | undefi
 }
 
 function isWhitespaceOrPromptPart(p: IParsedChatRequestPart): boolean {
-	return (p instanceof ChatRequestTextPart && !p.text.trim().length) || (p instanceof ChatRequestSlashPromptPart);
+	return (p instanceof ChatRequestTextPart && !p.text.trim().length) || p instanceof ChatRequestSlashPromptPart;
 }
 
 function exactlyOneSpaceAfterPart(parsedRequest: readonly IParsedChatRequestPart[], part: IParsedChatRequestPart): boolean {
@@ -77,7 +89,6 @@ function getSkillResource(variable: ChatRequestDynamicVariablePart): URI | undef
 }
 
 class InputEditorDecorations extends Disposable {
-
 	private static readonly UPDATE_DELAY = 200;
 
 	static readonly ID = 'inputEditorDecorations';
@@ -100,43 +111,53 @@ class InputEditorDecorations extends Disposable {
 		@IChatAgentService private readonly chatAgentService: IChatAgentService,
 		@ILabelService private readonly labelService: ILabelService,
 		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
-		@IEditorService private readonly editorService: IEditorService,
+		@IEditorService private readonly editorService: IEditorService
 	) {
 		super();
 
 		this.registeredDecorationTypes();
 		this.registerInputEditorListeners();
 		this.triggerInputEditorDecorationsUpdate();
-		this._register(this.widget.onDidChangeActiveInputEditor(() => {
-			this.registerInputEditorListeners();
-			this.triggerInputEditorDecorationsUpdate();
-		}));
-		this._register(this.widget.onDidChangeParsedInput(() => this.triggerInputEditorDecorationsUpdate()));
-		this._register(this.widget.onDidChangeViewModel(() => {
-			this.registerViewModelListeners();
-			this.previouslyUsedAgents.clear();
-			this.triggerInputEditorDecorationsUpdate();
-		}));
-		this._register(this.widget.onDidSubmitAgent((e) => {
-			this.previouslyUsedAgents.add(agentAndCommandToKey(e.agent, e.slashCommand?.name));
-		}));
-		this._register(this.chatAgentService.onDidChangeAgents(() => this.triggerInputEditorDecorationsUpdate()));
-		this._register(this.customizationHarnessService.onDidChangeSlashCommands((e) => {
-			const sessionResource = this.widget.viewModel?.sessionResource;
-			if (sessionResource && e.sessionType === getChatSessionType(sessionResource)) {
+		this._register(
+			this.widget.onDidChangeActiveInputEditor(() => {
+				this.registerInputEditorListeners();
 				this.triggerInputEditorDecorationsUpdate();
-			}
-		}));
-		this._register(autorun(reader => {
-			this.widget.input.sandboxToggleChecked.read(reader);
-			const currentMode = this.widget.input.currentModeObs.read(reader);
-			if (currentMode) {
-				// Also watch the mode's description to react to any changes
-				currentMode.description.read(reader);
-			}
-			// Trigger decoration update when mode or its properties change
-			this.triggerInputEditorDecorationsUpdate();
-		}));
+			})
+		);
+		this._register(this.widget.onDidChangeParsedInput(() => this.triggerInputEditorDecorationsUpdate()));
+		this._register(
+			this.widget.onDidChangeViewModel(() => {
+				this.registerViewModelListeners();
+				this.previouslyUsedAgents.clear();
+				this.triggerInputEditorDecorationsUpdate();
+			})
+		);
+		this._register(
+			this.widget.onDidSubmitAgent(e => {
+				this.previouslyUsedAgents.add(agentAndCommandToKey(e.agent, e.slashCommand?.name));
+			})
+		);
+		this._register(this.chatAgentService.onDidChangeAgents(() => this.triggerInputEditorDecorationsUpdate()));
+		this._register(
+			this.customizationHarnessService.onDidChangeSlashCommands(e => {
+				const sessionResource = this.widget.viewModel?.sessionResource;
+				if (sessionResource && e.sessionType === getChatSessionType(sessionResource)) {
+					this.triggerInputEditorDecorationsUpdate();
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.widget.input.sandboxToggleChecked.read(reader);
+				const currentMode = this.widget.input.currentModeObs.read(reader);
+				if (currentMode) {
+					// Also watch the mode's description to react to any changes
+					currentMode.description.read(reader);
+				}
+				// Trigger decoration update when mode or its properties change
+				this.triggerInputEditorDecorationsUpdate();
+			})
+		);
 
 		this.registerViewModelListeners();
 	}
@@ -148,10 +169,12 @@ class InputEditorDecorations extends Disposable {
 			return;
 		}
 
-		const variable = this.widget.parsedInput.parts.find((part): part is ChatRequestDynamicVariablePart =>
-			part instanceof ChatRequestDynamicVariablePart
-			&& Range.containsPosition(part.editorRange, position)
-			&& !Position.equals(Range.getEndPosition(part.editorRange), position));
+		const variable = this.widget.parsedInput.parts.find(
+			(part): part is ChatRequestDynamicVariablePart =>
+				part instanceof ChatRequestDynamicVariablePart &&
+				Range.containsPosition(part.editorRange, position) &&
+				!Position.equals(Range.getEndPosition(part.editorRange), position)
+		);
 		const resource = variable && getSkillResource(variable);
 		if (resource && hasReadableCustomizationContent(resource)) {
 			await this.editorService.openEditor({ resource });
@@ -165,51 +188,61 @@ class InputEditorDecorations extends Disposable {
 		this.clickableReferences = [];
 		const editor = this.widget.inputEditor;
 		store.add(editor.onDidChangeModelContent(() => this.triggerInputEditorDecorationsUpdate()));
-		store.add(editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.placeholder)) {
-				this.triggerInputEditorDecorationsUpdate();
-			}
-		}));
+		store.add(
+			editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.placeholder)) {
+					this.triggerInputEditorDecorationsUpdate();
+				}
+			})
+		);
 		const inlineCompletions = InlineCompletionsController.get(editor);
 		if (inlineCompletions) {
-			store.add(autorun(reader => {
-				inlineCompletions.model.read(reader)?.state.read(reader);
-				this.updateInputPlaceholderDecoration();
-			}));
+			store.add(
+				autorun(reader => {
+					inlineCompletions.model.read(reader)?.state.read(reader);
+					this.updateInputPlaceholderDecoration();
+				})
+			);
 		}
-		store.add(editor.onMouseDown(e => {
-			this.mouseDownReference = undefined;
+		store.add(
+			editor.onMouseDown(e => {
+				this.mouseDownReference = undefined;
 
-			if (!e.event.leftButton || e.target.type !== MouseTargetType.CONTENT_TEXT || !e.target.position) {
-				return;
-			}
+				if (!e.event.leftButton || e.target.type !== MouseTargetType.CONTENT_TEXT || !e.target.position) {
+					return;
+				}
 
-			const position = e.target.position;
-			const reference = this.clickableReferences.find(reference => reference.range.containsPosition(position) && !Position.equals(reference.range.getEndPosition(), position));
-			if (!reference) {
-				return;
-			}
+				const position = e.target.position;
+				const reference = this.clickableReferences.find(
+					reference => reference.range.containsPosition(position) && !Position.equals(reference.range.getEndPosition(), position)
+				);
+				if (!reference) {
+					return;
+				}
 
-			this.mouseDownReference = {
-				position: Position.lift(position),
-				uri: reference.uri,
-				range: reference.range,
-			};
-		}));
-		store.add(editor.onMouseUp(e => {
-			const mouseDownReference = this.mouseDownReference;
-			this.mouseDownReference = undefined;
+				this.mouseDownReference = {
+					position: Position.lift(position),
+					uri: reference.uri,
+					range: reference.range
+				};
+			})
+		);
+		store.add(
+			editor.onMouseUp(e => {
+				const mouseDownReference = this.mouseDownReference;
+				this.mouseDownReference = undefined;
 
-			if (!mouseDownReference || !e.event.leftButton || e.target.type !== MouseTargetType.CONTENT_TEXT || !e.target.position) {
-				return;
-			}
+				if (!mouseDownReference || !e.event.leftButton || e.target.type !== MouseTargetType.CONTENT_TEXT || !e.target.position) {
+					return;
+				}
 
-			if (!mouseDownReference.range.containsPosition(e.target.position) || !Position.equals(mouseDownReference.position, e.target.position)) {
-				return;
-			}
+				if (!mouseDownReference.range.containsPosition(e.target.position) || !Position.equals(mouseDownReference.position, e.target.position)) {
+					return;
+				}
 
-			void this.editorService.openEditor({ resource: mouseDownReference.uri });
-		}));
+				void this.editorService.openEditor({ resource: mouseDownReference.uri });
+			})
+		);
 	}
 
 	private registerViewModelListeners(): void {
@@ -222,22 +255,28 @@ class InputEditorDecorations extends Disposable {
 
 	private registeredDecorationTypes() {
 		this._register(this.codeEditorService.registerDecorationType(decorationDescription, placeholderDecorationType, {}));
-		this._register(this.codeEditorService.registerDecorationType(decorationDescription, slashCommandTextDecorationType, {
-			color: themeColorFromId(chatSlashCommandForeground),
-			backgroundColor: themeColorFromId(chatSlashCommandBackground),
-			borderRadius: '3px'
-		}));
-		this._register(this.codeEditorService.registerDecorationType(decorationDescription, clickableSlashPromptTextDecorationType, {
-			color: themeColorFromId(chatSlashCommandForeground),
-			backgroundColor: themeColorFromId(chatSlashCommandBackground),
-			borderRadius: '3px',
-			cursor: 'pointer'
-		}));
-		this._register(this.codeEditorService.registerDecorationType(decorationDescription, variableTextDecorationType, {
-			color: themeColorFromId(chatSlashCommandForeground),
-			backgroundColor: themeColorFromId(chatSlashCommandBackground),
-			borderRadius: '3px'
-		}));
+		this._register(
+			this.codeEditorService.registerDecorationType(decorationDescription, slashCommandTextDecorationType, {
+				color: themeColorFromId(chatSlashCommandForeground),
+				backgroundColor: themeColorFromId(chatSlashCommandBackground),
+				borderRadius: '3px'
+			})
+		);
+		this._register(
+			this.codeEditorService.registerDecorationType(decorationDescription, clickableSlashPromptTextDecorationType, {
+				color: themeColorFromId(chatSlashCommandForeground),
+				backgroundColor: themeColorFromId(chatSlashCommandBackground),
+				borderRadius: '3px',
+				cursor: 'pointer'
+			})
+		);
+		this._register(
+			this.codeEditorService.registerDecorationType(decorationDescription, variableTextDecorationType, {
+				color: themeColorFromId(chatSlashCommandForeground),
+				backgroundColor: themeColorFromId(chatSlashCommandBackground),
+				borderRadius: '3px'
+			})
+		);
 		this._register(registerChatInputReferenceDecorationType(this.codeEditorService));
 	}
 
@@ -256,16 +295,18 @@ class InputEditorDecorations extends Disposable {
 			return;
 		}
 		this.updateCompletion = completion;
-		void completion.finally(() => {
-			if (this.updateCompletion === completion) {
-				this.updateCompletion = undefined;
-			}
-		}).catch(err => {
-			// Throttled delayers reject with CancellationError when disposed mid-flight.
-			if (!isCancellationError(err)) {
-				throw err;
-			}
-		});
+		void completion
+			.finally(() => {
+				if (this.updateCompletion === completion) {
+					this.updateCompletion = undefined;
+				}
+			})
+			.catch(err => {
+				// Throttled delayers reject with CancellationError when disposed mid-flight.
+				if (!isCancellationError(err)) {
+					throw err;
+				}
+			});
 	}
 
 	private updateInputPlaceholderDecoration(): void {
@@ -331,55 +372,74 @@ class InputEditorDecorations extends Disposable {
 		const agentPart = parsedRequest.find((p): p is ChatRequestAgentPart => p instanceof ChatRequestAgentPart);
 		const agentSubcommandPart = parsedRequest.find((p): p is ChatRequestAgentSubcommandPart => p instanceof ChatRequestAgentSubcommandPart);
 
-		const onlyAgentAndWhitespace = agentPart && parsedRequest.every(p => p instanceof ChatRequestTextPart && !p.text.trim().length || p instanceof ChatRequestAgentPart);
+		const onlyAgentAndWhitespace =
+			agentPart && parsedRequest.every(p => (p instanceof ChatRequestTextPart && !p.text.trim().length) || p instanceof ChatRequestAgentPart);
 		if (onlyAgentAndWhitespace) {
 			// Agent reference with no other text - show the placeholder
 			const isFollowupSlashCommand = this.previouslyUsedAgents.has(agentAndCommandToKey(agentPart.agent, undefined));
 			const shouldRenderFollowupPlaceholder = isFollowupSlashCommand && agentPart.agent.metadata.followupPlaceholder;
 			if (agentPart.agent.description && exactlyOneSpaceAfterPart(parsedRequest, agentPart)) {
-				placeholderDecoration = [{
-					range: getRangeForPlaceholder(agentPart.editorRange),
-					renderOptions: {
-						after: {
-							contentText: shouldRenderFollowupPlaceholder ? agentPart.agent.metadata.followupPlaceholder : agentPart.agent.description,
-							color: this.getPlaceholderColor(),
+				placeholderDecoration = [
+					{
+						range: getRangeForPlaceholder(agentPart.editorRange),
+						renderOptions: {
+							after: {
+								contentText: shouldRenderFollowupPlaceholder ? agentPart.agent.metadata.followupPlaceholder : agentPart.agent.description,
+								color: this.getPlaceholderColor()
+							}
 						}
 					}
-				}];
+				];
 			}
 		}
 
-		const onlyAgentAndAgentCommandAndWhitespace = agentPart && agentSubcommandPart && parsedRequest.every(p => p instanceof ChatRequestTextPart && !p.text.trim().length || p instanceof ChatRequestAgentPart || p instanceof ChatRequestAgentSubcommandPart);
+		const onlyAgentAndAgentCommandAndWhitespace =
+			agentPart &&
+			agentSubcommandPart &&
+			parsedRequest.every(
+				p =>
+					(p instanceof ChatRequestTextPart && !p.text.trim().length) ||
+					p instanceof ChatRequestAgentPart ||
+					p instanceof ChatRequestAgentSubcommandPart
+			);
 		if (onlyAgentAndAgentCommandAndWhitespace) {
 			// Agent reference and subcommand with no other text - show the placeholder
 			const isFollowupSlashCommand = this.previouslyUsedAgents.has(agentAndCommandToKey(agentPart.agent, agentSubcommandPart.command.name));
 			const shouldRenderFollowupPlaceholder = isFollowupSlashCommand && agentSubcommandPart.command.followupPlaceholder;
 			if (agentSubcommandPart?.command.description && exactlyOneSpaceAfterPart(parsedRequest, agentSubcommandPart)) {
-				placeholderDecoration = [{
-					range: getRangeForPlaceholder(agentSubcommandPart.editorRange),
-					renderOptions: {
-						after: {
-							contentText: shouldRenderFollowupPlaceholder ? agentSubcommandPart.command.followupPlaceholder : agentSubcommandPart.command.description,
-							color: this.getPlaceholderColor(),
+				placeholderDecoration = [
+					{
+						range: getRangeForPlaceholder(agentSubcommandPart.editorRange),
+						renderOptions: {
+							after: {
+								contentText: shouldRenderFollowupPlaceholder
+									? agentSubcommandPart.command.followupPlaceholder
+									: agentSubcommandPart.command.description,
+								color: this.getPlaceholderColor()
+							}
 						}
 					}
-				}];
+				];
 			}
 		}
 
-		const onlyAgentCommandAndWhitespace = agentSubcommandPart && parsedRequest.every(p => p instanceof ChatRequestTextPart && !p.text.trim().length || p instanceof ChatRequestAgentSubcommandPart);
+		const onlyAgentCommandAndWhitespace =
+			agentSubcommandPart &&
+			parsedRequest.every(p => (p instanceof ChatRequestTextPart && !p.text.trim().length) || p instanceof ChatRequestAgentSubcommandPart);
 		if (onlyAgentCommandAndWhitespace) {
 			// Agent subcommand with no other text - show the placeholder
 			if (agentSubcommandPart?.command.description && exactlyOneSpaceAfterPart(parsedRequest, agentSubcommandPart)) {
-				placeholderDecoration = [{
-					range: getRangeForPlaceholder(agentSubcommandPart.editorRange),
-					renderOptions: {
-						after: {
-							contentText: agentSubcommandPart.command.description,
-							color: this.getPlaceholderColor(),
+				placeholderDecoration = [
+					{
+						range: getRangeForPlaceholder(agentSubcommandPart.editorRange),
+						renderOptions: {
+							after: {
+								contentText: agentSubcommandPart.command.description,
+								color: this.getPlaceholderColor()
+							}
 						}
 					}
-				}];
+				];
 			}
 		}
 		this.widget.inputEditor.setDecorationsByType(decorationDescription, placeholderDecorationType, placeholderDecoration ?? []);
@@ -417,7 +477,9 @@ class InputEditorDecorations extends Disposable {
 		const slashPromptPart = parsedRequest.find((p): p is ChatRequestSlashPromptPart => p instanceof ChatRequestSlashPromptPart);
 
 		// first, fetch all async context
-		const promptSlashCommand = slashPromptPart ? await this.customizationHarnessService.resolvePromptSlashCommand(slashPromptPart.name, viewModel.sessionResource, token) : undefined;
+		const promptSlashCommand = slashPromptPart
+			? await this.customizationHarnessService.resolvePromptSlashCommand(slashPromptPart.name, viewModel.sessionResource, token)
+			: undefined;
 		if (token.isCancellationRequested || editor !== this.widget.inputEditor) {
 			// a new update came in while we were waiting
 			return;
@@ -428,15 +490,17 @@ class InputEditorDecorations extends Disposable {
 			if (onlyPromptCommandAndWhitespace && exactlyOneSpaceAfterPart(parsedRequest, slashPromptPart) && promptSlashCommand) {
 				const description = promptSlashCommand.argumentHint;
 				if (description) {
-					this.widget.inputEditor.setDecorationsByType(decorationDescription, placeholderDecorationType, [{
-						range: getRangeForPlaceholder(slashPromptPart.editorRange),
-						renderOptions: {
-							after: {
-								contentText: description,
-								color: this.getPlaceholderColor(),
+					this.widget.inputEditor.setDecorationsByType(decorationDescription, placeholderDecorationType, [
+						{
+							range: getRangeForPlaceholder(slashPromptPart.editorRange),
+							renderOptions: {
+								after: {
+									contentText: description,
+									color: this.getPlaceholderColor()
+								}
 							}
 						}
-					}]);
+					]);
 				}
 			}
 		}
@@ -454,10 +518,15 @@ class InputEditorDecorations extends Disposable {
 
 		if (slashPromptPart && promptSlashCommand) {
 			if (hasReadableCustomizationContent(promptSlashCommand.uri)) {
-				clickableDecorations.push(this.createClickableReferenceDecoration(slashPromptPart.editorRange, promptSlashCommand.uri, promptSlashCommand.description));
+				clickableDecorations.push(
+					this.createClickableReferenceDecoration(slashPromptPart.editorRange, promptSlashCommand.uri, promptSlashCommand.description)
+				);
 				this.widget.inputEditor.setDecorationsByType(decorationDescription, clickableSlashPromptTextDecorationType, clickableDecorations);
 			} else {
-				textDecorations.push({ range: slashPromptPart.editorRange, hoverMessage: new MarkdownString().appendText(promptSlashCommand.description ?? '') });
+				textDecorations.push({
+					range: slashPromptPart.editorRange,
+					hoverMessage: new MarkdownString().appendText(promptSlashCommand.description ?? '')
+				});
 			}
 		}
 
@@ -478,7 +547,12 @@ class InputEditorDecorations extends Disposable {
 		if (isEditingPreviousRequest) {
 			for (const variable of dynamicVariableParts) {
 				if (!isInlineAttachmentAnchor(variable.editorRange)) {
-					varDecorations.push({ range: variable.editorRange, hoverMessage: URI.isUri(variable.data) ? new MarkdownString(this.labelService.getUriLabel(variable.data, { relative: true })) : undefined });
+					varDecorations.push({
+						range: variable.editorRange,
+						hoverMessage: URI.isUri(variable.data)
+							? new MarkdownString(this.labelService.getUriLabel(variable.data, { relative: true }))
+							: undefined
+					});
 				}
 			}
 		}
@@ -493,11 +567,7 @@ class InputEditorDecorations extends Disposable {
 			hoverMessage.appendText(description);
 			hoverMessage.appendText('\n');
 		}
-		hoverMessage.appendText(localize(
-			'chatInput.promptSlashCommand.open',
-			"Click to open {0}",
-			this.labelService.getUriLabel(uri, { relative: true })
-		));
+		hoverMessage.appendText(localize('chatInput.promptSlashCommand.open', 'Click to open {0}', this.labelService.getUriLabel(uri, { relative: true })));
 		return { range, hoverMessage };
 	}
 
@@ -527,18 +597,20 @@ class InputEditorDecorations extends Disposable {
 class InputEditorSlashCommandMode extends Disposable {
 	public readonly id = 'InputEditorSlashCommandMode';
 
-	constructor(
-		private readonly widget: IChatWidget
-	) {
+	constructor(private readonly widget: IChatWidget) {
 		super();
-		this._register(this.widget.onDidChangeAgent(e => {
-			if (e.slashCommand && e.slashCommand.isSticky || !e.slashCommand && e.agent.metadata.isSticky) {
+		this._register(
+			this.widget.onDidChangeAgent(e => {
+				if ((e.slashCommand && e.slashCommand.isSticky) || (!e.slashCommand && e.agent.metadata.isSticky)) {
+					this.repopulateAgentCommand(e.agent, e.slashCommand);
+				}
+			})
+		);
+		this._register(
+			this.widget.onDidSubmitAgent(e => {
 				this.repopulateAgentCommand(e.agent, e.slashCommand);
-			}
-		}));
-		this._register(this.widget.onDidSubmitAgent(e => {
-			this.repopulateAgentCommand(e.agent, e.slashCommand);
-		}));
+			})
+		);
 	}
 
 	private async repopulateAgentCommand(agent: IChatAgentData, slashCommand: IChatAgentCommand | undefined) {
@@ -563,56 +635,64 @@ class InputEditorSlashCommandMode extends Disposable {
 
 ChatWidget.CONTRIBS.push(InputEditorDecorations, InputEditorSlashCommandMode);
 
-registerAction2(class OpenSkillAtCursorAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.openSkillAtCursor',
-			title: localize2('chat.openSkillAtCursor', "Open Skill at Cursor"),
-			category: CHAT_CATEGORY,
-			f1: true,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.inChatInput),
-		});
-	}
+registerAction2(
+	class OpenSkillAtCursorAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.openSkillAtCursor',
+				title: localize2('chat.openSkillAtCursor', 'Open Skill at Cursor'),
+				category: CHAT_CATEGORY,
+				f1: true,
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.inChatInput)
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const widget = accessor.get(IChatWidgetService).lastFocusedWidget;
-		await widget?.getContrib<InputEditorDecorations>(InputEditorDecorations.ID)?.openSkillAtCursor();
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const widget = accessor.get(IChatWidgetService).lastFocusedWidget;
+			await widget?.getContrib<InputEditorDecorations>(InputEditorDecorations.ID)?.openSkillAtCursor();
+		}
 	}
-});
+);
 
 class ChatTokenDeleter extends Disposable {
-
 	public readonly id = 'chatTokenDeleter';
 
-	constructor(
-		private readonly widget: IChatWidget,
-	) {
+	constructor(private readonly widget: IChatWidget) {
 		super();
 
 		let prevInsertTokenRange: Range | undefined;
 
 		// A simple heuristic to delete the previous insert token when the user presses backspace.
-		this._register(this.widget.inputEditor.onDidChangeModelContent(e => {
-			let insertedTokenRange: Range | undefined;
+		this._register(
+			this.widget.inputEditor.onDidChangeModelContent(e => {
+				let insertedTokenRange: Range | undefined;
 
-			// Don't try to handle multi-cursor edits right now
-			if (e.changes.length === 1) {
-				const change = e.changes[0];
-				if (change.text.length > 0 && change.rangeLength === 1) {
-					// A full slash command or agent reference was just inserted - store it so that if the user immediately deletes it, we can delete the whole thing instead of just one character
-					if (slashReg.test(change.text) || agentReg.test(change.text) || variableReg.test(change.text)) {
-						insertedTokenRange = new Range(change.range.startLineNumber, change.range.startColumn, change.range.endLineNumber, change.range.startColumn + change.text.length);
+				// Don't try to handle multi-cursor edits right now
+				if (e.changes.length === 1) {
+					const change = e.changes[0];
+					if (change.text.length > 0 && change.rangeLength === 1) {
+						// A full slash command or agent reference was just inserted - store it so that if the user immediately deletes it, we can delete the whole thing instead of just one character
+						if (slashReg.test(change.text) || agentReg.test(change.text) || variableReg.test(change.text)) {
+							insertedTokenRange = new Range(
+								change.range.startLineNumber,
+								change.range.startColumn,
+								change.range.endLineNumber,
+								change.range.startColumn + change.text.length
+							);
+						}
+					} else if (change.text.length === 0 && prevInsertTokenRange && change.range.endColumn === prevInsertTokenRange.endColumn) {
+						this.widget.inputEditor.executeEdits(this.id, [
+							{
+								range: prevInsertTokenRange,
+								text: ''
+							}
+						]);
+						this.widget.refreshParsedInput();
 					}
-				} else if (change.text.length === 0 && prevInsertTokenRange && change.range.endColumn === prevInsertTokenRange.endColumn) {
-					this.widget.inputEditor.executeEdits(this.id, [{
-						range: prevInsertTokenRange,
-						text: '',
-					}]);
-					this.widget.refreshParsedInput();
 				}
-			}
-			prevInsertTokenRange = insertedTokenRange;
-		}));
+				prevInsertTokenRange = insertedTokenRange;
+			})
+		);
 	}
 }
 ChatWidget.CONTRIBS.push(ChatTokenDeleter);

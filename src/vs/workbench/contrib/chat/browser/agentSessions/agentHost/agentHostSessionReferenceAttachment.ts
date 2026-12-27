@@ -19,11 +19,7 @@ interface IAgentHostSessionReferenceAttachmentMetadata {
 
 export function toSessionReferenceModelRepresentation(label: string, sessionResource: URI, trajectoryPath?: string): string {
 	const sessionID = chatSessionResourceToId(sessionResource);
-	const lines = [
-		`Attached chat session: ${label}`,
-		`Session ID: ${sessionID}`,
-		`Session resource: ${sessionResource.toString()}`,
-	];
+	const lines = [`Attached chat session: ${label}`, `Session ID: ${sessionID}`, `Session resource: ${sessionResource.toString()}`];
 	if (trajectoryPath) {
 		lines.push(`Session events file attached: ${trajectoryPath}`);
 	}
@@ -34,8 +30,8 @@ export function toSessionReferenceAttachmentMeta(sessionResource: URI): NonNulla
 	return {
 		[AgentHostSessionReferenceAttachmentMetadataKey]: {
 			sessionResource: sessionResource.toString(),
-			sessionID: chatSessionResourceToId(sessionResource),
-		} satisfies IAgentHostSessionReferenceAttachmentMetadata,
+			sessionID: chatSessionResourceToId(sessionResource)
+		} satisfies IAgentHostSessionReferenceAttachmentMetadata
 	};
 }
 
@@ -56,7 +52,7 @@ export function restoreSessionReferenceVariableEntryFromAttachment(attachment: S
 			id: sessionResource.toString(),
 			name: attachment.label,
 			value: sessionResource,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	} catch {
 		return undefined;
@@ -83,7 +79,7 @@ function getSessionReferenceAttachmentMetadata(attachment: SimpleMessageAttachme
 	}
 	return {
 		sessionResource,
-		sessionID,
+		sessionID
 	};
 }
 

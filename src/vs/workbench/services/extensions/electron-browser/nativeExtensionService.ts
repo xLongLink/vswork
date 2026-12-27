@@ -30,7 +30,14 @@ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { PersistentConnectionEventType } from '../../../../platform/remote/common/remoteAgentConnection.js';
 import { IRemoteAgentEnvironment } from '../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError, RemoteAuthorityResolverErrorCode, RemoteConnectionType, ResolverResult, getRemoteAuthorityPrefix } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+import {
+	IRemoteAuthorityResolverService,
+	RemoteAuthorityResolverError,
+	RemoteAuthorityResolverErrorCode,
+	RemoteConnectionType,
+	ResolverResult,
+	getRemoteAuthorityPrefix
+} from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteExtensionsScannerService } from '../../../../platform/remote/common/remoteExtensionsScanner.js';
 import { getRemoteName, isLoopbackHost, parseAuthorityWithPort } from '../../../../platform/remote/common/remoteHosts.js';
 import { updateProxyConfigurationsScope } from '../../../../platform/request/common/request.js';
@@ -38,18 +45,47 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { EnablementState, IWorkbenchExtensionEnablementService, IWorkbenchExtensionManagementService } from '../../extensionManagement/common/extensionManagement.js';
+import {
+	EnablementState,
+	IWorkbenchExtensionEnablementService,
+	IWorkbenchExtensionManagementService
+} from '../../extensionManagement/common/extensionManagement.js';
 import { IWebWorkerExtensionHostDataProvider, IWebWorkerExtensionHostInitData, WebWorkerExtensionHost } from '../browser/webWorkerExtensionHost.js';
-import { AbstractExtensionService, ExtensionHostCrashTracker, IExtensionHostFactory, LocalExtensions, RemoteExtensions, ResolvedExtensions, ResolverExtensions, checkEnabledAndProposedAPI, extensionIsEnabled, isResolverExtension } from '../common/abstractExtensionService.js';
+import {
+	AbstractExtensionService,
+	ExtensionHostCrashTracker,
+	IExtensionHostFactory,
+	LocalExtensions,
+	RemoteExtensions,
+	ResolvedExtensions,
+	ResolverExtensions,
+	checkEnabledAndProposedAPI,
+	extensionIsEnabled,
+	isResolverExtension
+} from '../common/abstractExtensionService.js';
 import { ExtensionDescriptionRegistrySnapshot } from '../common/extensionDescriptionRegistry.js';
 import { parseExtensionDevOptions } from '../common/extensionDevOptions.js';
-import { ExtensionHostKind, ExtensionRunningPreference, IExtensionHostKindPicker, extensionHostKindToString, extensionRunningPreferenceToString } from '../common/extensionHostKind.js';
+import {
+	ExtensionHostKind,
+	ExtensionRunningPreference,
+	IExtensionHostKindPicker,
+	extensionHostKindToString,
+	extensionRunningPreferenceToString
+} from '../common/extensionHostKind.js';
 import { IExtensionHostManager } from '../common/extensionHostManagers.js';
 import { ExtensionHostExitCode } from '../common/extensionHostProtocol.js';
 import { IExtensionManifestPropertiesService } from '../common/extensionManifestPropertiesService.js';
 import { ExtensionRunningLocation, LocalProcessRunningLocation, LocalWebWorkerRunningLocation } from '../common/extensionRunningLocation.js';
 import { ExtensionRunningLocationTracker, filterExtensionDescriptions } from '../common/extensionRunningLocationTracker.js';
-import { ExtensionHostExtensions, ExtensionHostStartup, IExtensionHost, IExtensionService, WebWorkerExtHostConfigValue, toExtension, webWorkerExtHostConfig } from '../common/extensions.js';
+import {
+	ExtensionHostExtensions,
+	ExtensionHostStartup,
+	IExtensionHost,
+	IExtensionService,
+	WebWorkerExtHostConfigValue,
+	toExtension,
+	webWorkerExtHostConfig
+} from '../common/extensions.js';
 import { ExtensionsProposedApi } from '../common/extensionsProposedApi.js';
 import { IRemoteExtensionHostDataProvider, IRemoteExtensionHostInitData, RemoteExtensionHost } from '../common/remoteExtensionHost.js';
 import { CachedExtensionScanner } from './cachedExtensionScanner.js';
@@ -61,7 +97,6 @@ import { IRemoteExplorerService } from '../../remote/common/remoteExplorerServic
 import { AsyncIterableEmitter, AsyncIterableProducer } from '../../../../base/common/async.js';
 
 export class NativeExtensionService extends AbstractExtensionService implements IExtensionService {
-
 	private readonly _extensionScanner: CachedExtensionScanner;
 	private readonly _localCrashTracker = new ExtensionHostCrashTracker();
 
@@ -87,7 +122,7 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 		@IRemoteExplorerService private readonly _remoteExplorerService: IRemoteExplorerService,
 		@IExtensionGalleryService private readonly _extensionGalleryService: IExtensionGalleryService,
 		@IWorkspaceTrustManagementService private readonly _workspaceTrustManagementService: IWorkspaceTrustManagementService,
-		@IDialogService dialogService: IDialogService,
+		@IDialogService dialogService: IDialogService
 	) {
 		const extensionsProposedApi = instantiationService.createInstance(ExtensionsProposedApi);
 		const extensionScanner = instantiationService.createInstance(CachedExtensionScanner);
@@ -137,9 +172,13 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 		// see https://github.com/microsoft/vscode/issues/41322
 		lifecycleService.when(LifecyclePhase.Ready).then(() => {
 			// reschedule to ensure this runs after restoring viewlets, panels, and editors
-			runWhenWindowIdle(mainWindow, () => {
-				this._initializeIfNeeded();
-			}, 50 /*max delay*/);
+			runWhenWindowIdle(
+				mainWindow,
+				() => {
+					this._initializeIfNeeded();
+				},
+				50 /*max delay*/
+			);
 		});
 	}
 
@@ -148,7 +187,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 	}
 
 	protected override _onExtensionHostCrashed(extensionHost: IExtensionHostManager, code: number, signal: string | null): void {
-
 		const activatedExtensions: ExtensionIdentifier[] = [];
 		const extensionsStatus = this.getExtensionsStatus();
 		for (const key of Object.keys(extensionsStatus)) {
@@ -164,17 +202,20 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 			if (code === ExtensionHostExitCode.VersionMismatch) {
 				this._notificationService.prompt(
 					Severity.Error,
-					nls.localize('extensionService.versionMismatchCrash', "Extension host cannot start: version mismatch."),
-					[{
-						telemetryId: NotificationActionTelemetryId.Relaunch,
-						label: nls.localize('relaunch', "Relaunch VS Code"),
-						run: () => {
-							this._instantiationService.invokeFunction((accessor) => {
-								const hostService = accessor.get(IHostService);
-								hostService.restart();
-							});
+					nls.localize('extensionService.versionMismatchCrash', 'Extension host cannot start: version mismatch.'),
+					[
+						{
+							telemetryId: NotificationActionTelemetryId.Relaunch,
+							label: nls.localize('relaunch', 'Relaunch VS Code'),
+							run: () => {
+								this._instantiationService.invokeFunction(accessor => {
+									const hostService = accessor.get(IHostService);
+									hostService.restart();
+								});
+							}
 						}
-					}], { telemetry: NotificationTelemetryId.ExtensionHostVersionMismatch }
+					],
+					{ telemetry: NotificationTelemetryId.ExtensionHostVersionMismatch }
 				);
 				return;
 			}
@@ -186,13 +227,15 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 
 			if (this._localCrashTracker.shouldAutomaticallyRestart()) {
 				this._logService.info(`Automatically restarting the extension host.`);
-				this._notificationService.status(nls.localize('extensionService.autoRestart', "The extension host terminated unexpectedly. Restarting..."), { hideAfter: 5000 });
+				this._notificationService.status(nls.localize('extensionService.autoRestart', 'The extension host terminated unexpectedly. Restarting...'), {
+					hideAfter: 5000
+				});
 				this.startExtensionHosts();
 			} else {
 				const choices: IPromptChoice[] = [];
 				if (this._environmentService.isBuilt) {
 					choices.push({
-						label: nls.localize('startBisect', "Start Extension Bisect"),
+						label: nls.localize('startBisect', 'Start Extension Bisect'),
 						run: () => {
 							this._instantiationService.invokeFunction(accessor => {
 								const commandService = accessor.get(ICommandService);
@@ -202,20 +245,20 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 					});
 				} else {
 					choices.push({
-						label: nls.localize('devTools', "Open Developer Tools"),
+						label: nls.localize('devTools', 'Open Developer Tools'),
 						run: () => this._nativeHostService.openDevTools()
 					});
 				}
 
 				choices.push({
 					telemetryId: NotificationActionTelemetryId.RestartExtensionHost,
-					label: nls.localize('restart', "Restart Extension Host"),
+					label: nls.localize('restart', 'Restart Extension Host'),
 					run: () => this.startExtensionHosts()
 				});
 
 				if (this._environmentService.isBuilt) {
 					choices.push({
-						label: nls.localize('learnMore', "Learn More"),
+						label: nls.localize('learnMore', 'Learn More'),
 						run: () => {
 							this._instantiationService.invokeFunction(accessor => {
 								const openerService = accessor.get(IOpenerService);
@@ -225,7 +268,12 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 					});
 				}
 
-				this._notificationService.prompt(Severity.Error, nls.localize('extensionService.crash', "Extension host terminated unexpectedly 3 times within the last 5 minutes."), choices, { telemetry: NotificationTelemetryId.ExtensionHostCrashRepeated });
+				this._notificationService.prompt(
+					Severity.Error,
+					nls.localize('extensionService.crash', 'Extension host terminated unexpectedly 3 times within the last 5 minutes.'),
+					choices,
+					{ telemetry: NotificationTelemetryId.ExtensionHostCrashRepeated }
+				);
 			}
 		}
 	}
@@ -235,7 +283,11 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 			owner: 'alexdima';
 			comment: 'The extension host has terminated unexpectedly';
 			code: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The exit code of the extension host process.' };
-			signal: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The signal that caused the extension host process to exit.' };
+			signal: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The signal that caused the extension host process to exit.';
+			};
 			extensionIds: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The list of loaded extensions.' };
 		};
 		type ExtensionHostCrashEvent = {
@@ -254,7 +306,11 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 				owner: 'alexdima';
 				comment: 'The extension host has terminated unexpectedly';
 				code: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The exit code of the extension host process.' };
-				signal: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The signal that caused the extension host process to exit.' };
+				signal: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: 'The signal that caused the extension host process to exit.';
+				};
 				extensionId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The identifier of the extension.' };
 			};
 			type ExtensionHostCrashExtensionEvent = {
@@ -273,7 +329,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 	// --- impl
 
 	protected async _resolveAuthority(remoteAuthority: string): Promise<ResolverResult> {
-
 		const authorityPlusIndex = remoteAuthority.indexOf('+');
 		if (authorityPlusIndex === -1) {
 			// This authority does not need to be resolved, simply parse the port number
@@ -309,8 +364,13 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 		const { confirmed } = await this._dialogService.confirm({
 			type: Severity.Warning,
 			message: nls.localize('remoteConnectionConfirm', "Allow connecting to the remote server '{0}:{1}'?", host, port),
-			detail: nls.localize('remoteConnectionConfirmDetail', "Code is about to connect to '{0}:{1}' to host a remote extension host. Only continue if you trust this server, as it will be able to run code and access files on your behalf.", host, port),
-			primaryButton: nls.localize('remoteConnectionConfirmButton', "Connect")
+			detail: nls.localize(
+				'remoteConnectionConfirmDetail',
+				"Code is about to connect to '{0}:{1}' to host a remote extension host. Only continue if you trust this server, as it will be able to run code and access files on your behalf.",
+				host,
+				port
+			),
+			primaryButton: nls.localize('remoteConnectionConfirmButton', 'Connect')
 		});
 
 		if (!confirmed) {
@@ -322,7 +382,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 	}
 
 	private async _getCanonicalURI(remoteAuthority: string, uri: URI): Promise<URI> {
-
 		const authorityPlusIndex = remoteAuthority.indexOf('+');
 		if (authorityPlusIndex === -1) {
 			// This authority does not use a resolver
@@ -360,8 +419,7 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 		let remoteExtensions: IExtensionDescription[] = [];
 
 		if (remoteAuthority) {
-
-			this._remoteAuthorityResolverService._setCanonicalURIProvider(async (uri) => {
+			this._remoteAuthorityResolverService._setCanonicalURIProvider(async uri => {
 				if (uri.scheme !== Schemas.vscodeRemote || uri.authority !== remoteAuthority) {
 					// The current remote authority resolver cannot give the canonical URI for this URI
 					return uri;
@@ -423,11 +481,13 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 			// monitor for breakage
 			const connection = this._remoteAgentService.getConnection();
 			if (connection) {
-				this._register(connection.onDidStateChange(async (e) => {
-					if (e.type === PersistentConnectionEventType.ConnectionLost) {
-						this._remoteAuthorityResolverService._clearResolvedAuthority(remoteAuthority);
-					}
-				}));
+				this._register(
+					connection.onDidStateChange(async e => {
+						if (e.type === PersistentConnectionEventType.ConnectionLost) {
+							this._remoteAuthorityResolverService._clearResolvedAuthority(remoteAuthority);
+						}
+					})
+				);
 				this._register(connection.onReconnecting(() => this._resolveAuthorityAgain()));
 			}
 
@@ -438,22 +498,25 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 			]);
 
 			if (!remoteEnv) {
-				this._notificationService.notify({ severity: Severity.Error, message: nls.localize('getEnvironmentFailure', "Could not fetch remote environment") });
+				this._notificationService.notify({
+					severity: Severity.Error,
+					message: nls.localize('getEnvironmentFailure', 'Could not fetch remote environment')
+				});
 				// Proceed with the local extension host
 				return this._startLocalExtensionHost(emitter);
 			}
 
 			const useHostProxyDefault = remoteEnv.useHostProxy;
-			this._register(this._configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration('http.useLocalProxyConfiguration')) {
-					updateProxyConfigurationsScope(this._configurationService.getValue('http.useLocalProxyConfiguration'), useHostProxyDefault);
-				}
-			}));
+			this._register(
+				this._configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration('http.useLocalProxyConfiguration')) {
+						updateProxyConfigurationsScope(this._configurationService.getValue('http.useLocalProxyConfiguration'), useHostProxyDefault);
+					}
+				})
+			);
 			updateProxyConfigurationsScope(this._configurationService.getValue('http.useLocalProxyConfiguration'), useHostProxyDefault);
 		} else {
-
-			this._remoteAuthorityResolverService._setCanonicalURIProvider(async (uri) => uri);
-
+			this._remoteAuthorityResolverService._setCanonicalURIProvider(async uri => uri);
 		}
 
 		return this._startLocalExtensionHost(emitter, remoteExtensions);
@@ -503,15 +566,23 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 		const extension = allExtensions.filter(e => e.identifier.value === resolverExtensionId)[0];
 		if (extension) {
 			if (!extensionIsEnabled(this._logService, this._extensionEnablementService, extension, false)) {
-				const message = nls.localize('enableResolver', "Extension '{0}' is required to open the remote window.\nOK to enable?", recommendation.friendlyName);
-				this._notificationService.prompt(Severity.Info, message,
-					[{
-						label: nls.localize('enable', 'Enable and Reload'),
-						run: async () => {
-							await this._extensionEnablementService.setEnablement([toExtension(extension)], EnablementState.EnabledGlobally);
-							await this._hostService.reload();
+				const message = nls.localize(
+					'enableResolver',
+					"Extension '{0}' is required to open the remote window.\nOK to enable?",
+					recommendation.friendlyName
+				);
+				this._notificationService.prompt(
+					Severity.Info,
+					message,
+					[
+						{
+							label: nls.localize('enable', 'Enable and Reload'),
+							run: async () => {
+								await this._extensionEnablementService.setEnablement([toExtension(extension)], EnablementState.EnabledGlobally);
+								await this._hostService.reload();
+							}
 						}
-					}],
+					],
 					{
 						sticky: true,
 						priority: NotificationPriority.URGENT
@@ -520,34 +591,41 @@ export class NativeExtensionService extends AbstractExtensionService implements 
 			}
 		} else {
 			// Install the Extension and reload the window to handle.
-			const message = nls.localize('installResolver', "Extension '{0}' is required to open the remote window.\nDo you want to install the extension?", recommendation.friendlyName);
-			this._notificationService.prompt(Severity.Info, message,
-				[{
-					label: nls.localize('install', 'Install and Reload'),
-					run: async () => {
-						const [galleryExtension] = await this._extensionGalleryService.getExtensions([{ id: resolverExtensionId }], CancellationToken.None);
-						if (galleryExtension) {
-							await this._extensionManagementService.installFromGallery(galleryExtension);
-							await this._hostService.reload();
-						} else {
-							this._notificationService.error(nls.localize('resolverExtensionNotFound', "`{0}` not found on marketplace", resolverExtensionId));
+			const message = nls.localize(
+				'installResolver',
+				"Extension '{0}' is required to open the remote window.\nDo you want to install the extension?",
+				recommendation.friendlyName
+			);
+			this._notificationService.prompt(
+				Severity.Info,
+				message,
+				[
+					{
+						label: nls.localize('install', 'Install and Reload'),
+						run: async () => {
+							const [galleryExtension] = await this._extensionGalleryService.getExtensions([{ id: resolverExtensionId }], CancellationToken.None);
+							if (galleryExtension) {
+								await this._extensionManagementService.installFromGallery(galleryExtension);
+								await this._hostService.reload();
+							} else {
+								this._notificationService.error(
+									nls.localize('resolverExtensionNotFound', '`{0}` not found on marketplace', resolverExtensionId)
+								);
+							}
 						}
-
 					}
-				}],
+				],
 				{
 					sticky: true,
-					priority: NotificationPriority.URGENT,
+					priority: NotificationPriority.URGENT
 				}
 			);
-
 		}
 		return true;
 	}
 }
 
 class NativeExtensionHostFactory implements IExtensionHostFactory {
-
 	private readonly _webWorkerExtHostEnablement: LocalWebWorkerExtHostEnablement;
 
 	constructor(
@@ -560,83 +638,136 @@ class NativeExtensionHostFactory implements IExtensionHostFactory {
 		@IConfigurationService configurationService: IConfigurationService,
 		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
 		@IRemoteAuthorityResolverService private readonly _remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._webWorkerExtHostEnablement = determineLocalWebWorkerExtHostEnablement(environmentService, configurationService);
 	}
 
-	public createExtensionHost(runningLocations: ExtensionRunningLocationTracker, runningLocation: ExtensionRunningLocation, isInitialStart: boolean): IExtensionHost | null {
+	public createExtensionHost(
+		runningLocations: ExtensionRunningLocationTracker,
+		runningLocation: ExtensionRunningLocation,
+		isInitialStart: boolean
+	): IExtensionHost | null {
 		switch (runningLocation.kind) {
 			case ExtensionHostKind.LocalProcess: {
-				const startup = (
-					isInitialStart
-						? ExtensionHostStartup.EagerManualStart
-						: ExtensionHostStartup.EagerAutoStart
+				const startup = isInitialStart ? ExtensionHostStartup.EagerManualStart : ExtensionHostStartup.EagerAutoStart;
+				return this._instantiationService.createInstance(
+					NativeLocalProcessExtensionHost,
+					runningLocation,
+					startup,
+					this._createLocalProcessExtensionHostDataProvider(runningLocations, isInitialStart, runningLocation)
 				);
-				return this._instantiationService.createInstance(NativeLocalProcessExtensionHost, runningLocation, startup, this._createLocalProcessExtensionHostDataProvider(runningLocations, isInitialStart, runningLocation));
 			}
 			case ExtensionHostKind.LocalWebWorker: {
 				if (this._webWorkerExtHostEnablement !== LocalWebWorkerExtHostEnablement.Disabled) {
-					const startup = this._webWorkerExtHostEnablement === LocalWebWorkerExtHostEnablement.Lazy ? ExtensionHostStartup.LazyAutoStart : ExtensionHostStartup.EagerManualStart;
-					return this._instantiationService.createInstance(WebWorkerExtensionHost, runningLocation, startup, this._createWebWorkerExtensionHostDataProvider(runningLocations, runningLocation));
+					const startup =
+						this._webWorkerExtHostEnablement === LocalWebWorkerExtHostEnablement.Lazy
+							? ExtensionHostStartup.LazyAutoStart
+							: ExtensionHostStartup.EagerManualStart;
+					return this._instantiationService.createInstance(
+						WebWorkerExtensionHost,
+						runningLocation,
+						startup,
+						this._createWebWorkerExtensionHostDataProvider(runningLocations, runningLocation)
+					);
 				}
 				return null;
 			}
 			case ExtensionHostKind.Remote: {
 				const remoteAgentConnection = this._remoteAgentService.getConnection();
 				if (remoteAgentConnection) {
-					return this._instantiationService.createInstance(RemoteExtensionHost, runningLocation, this._createRemoteExtensionHostDataProvider(runningLocations, remoteAgentConnection.remoteAuthority));
+					return this._instantiationService.createInstance(
+						RemoteExtensionHost,
+						runningLocation,
+						this._createRemoteExtensionHostDataProvider(runningLocations, remoteAgentConnection.remoteAuthority)
+					);
 				}
 				return null;
 			}
 		}
 	}
 
-	private _createLocalProcessExtensionHostDataProvider(runningLocations: ExtensionRunningLocationTracker, isInitialStart: boolean, desiredRunningLocation: LocalProcessRunningLocation): ILocalProcessExtensionHostDataProvider {
+	private _createLocalProcessExtensionHostDataProvider(
+		runningLocations: ExtensionRunningLocationTracker,
+		isInitialStart: boolean,
+		desiredRunningLocation: LocalProcessRunningLocation
+	): ILocalProcessExtensionHostDataProvider {
 		return {
 			getInitData: async (): Promise<ILocalProcessExtensionHostInitData> => {
 				if (isInitialStart) {
 					// Here we load even extensions that would be disabled by workspace trust
 					const scannedExtensions = await this._extensionScanner.scannedExtensions;
 					if (isCI) {
-						this._logService.info(`NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.scannedExtensions: ${scannedExtensions.map(ext => ext.identifier.value).join(',')}`);
+						this._logService.info(
+							`NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.scannedExtensions: ${scannedExtensions.map(ext => ext.identifier.value).join(',')}`
+						);
 					}
 
-					const localExtensions = checkEnabledAndProposedAPI(this._logService, this._extensionEnablementService, this._extensionsProposedApi, scannedExtensions, /* ignore workspace trust */true);
+					const localExtensions = checkEnabledAndProposedAPI(
+						this._logService,
+						this._extensionEnablementService,
+						this._extensionsProposedApi,
+						scannedExtensions,
+						/* ignore workspace trust */ true
+					);
 					if (isCI) {
-						this._logService.info(`NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.localExtensions: ${localExtensions.map(ext => ext.identifier.value).join(',')}`);
+						this._logService.info(
+							`NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.localExtensions: ${localExtensions.map(ext => ext.identifier.value).join(',')}`
+						);
 					}
 
 					const runningLocation = runningLocations.computeRunningLocation(localExtensions, [], false);
-					const myExtensions = filterExtensionDescriptions(localExtensions, runningLocation, extRunningLocation => desiredRunningLocation.equals(extRunningLocation));
-					const extensions = new ExtensionHostExtensions(0, localExtensions, myExtensions.map(extension => extension.identifier));
+					const myExtensions = filterExtensionDescriptions(localExtensions, runningLocation, extRunningLocation =>
+						desiredRunningLocation.equals(extRunningLocation)
+					);
+					const extensions = new ExtensionHostExtensions(
+						0,
+						localExtensions,
+						myExtensions.map(extension => extension.identifier)
+					);
 					if (isCI) {
-						this._logService.info(`NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.myExtensions: ${myExtensions.map(ext => ext.identifier.value).join(',')}`);
+						this._logService.info(
+							`NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.myExtensions: ${myExtensions.map(ext => ext.identifier.value).join(',')}`
+						);
 					}
 					return { extensions };
 				} else {
 					// restart case
 					const snapshot = await this._getExtensionRegistrySnapshotWhenReady();
 					const myExtensions = runningLocations.filterByRunningLocation(snapshot.extensions, desiredRunningLocation);
-					const extensions = new ExtensionHostExtensions(snapshot.versionId, snapshot.extensions, myExtensions.map(extension => extension.identifier));
+					const extensions = new ExtensionHostExtensions(
+						snapshot.versionId,
+						snapshot.extensions,
+						myExtensions.map(extension => extension.identifier)
+					);
 					return { extensions };
 				}
 			}
 		};
 	}
 
-	private _createWebWorkerExtensionHostDataProvider(runningLocations: ExtensionRunningLocationTracker, desiredRunningLocation: LocalWebWorkerRunningLocation): IWebWorkerExtensionHostDataProvider {
+	private _createWebWorkerExtensionHostDataProvider(
+		runningLocations: ExtensionRunningLocationTracker,
+		desiredRunningLocation: LocalWebWorkerRunningLocation
+	): IWebWorkerExtensionHostDataProvider {
 		return {
 			getInitData: async (): Promise<IWebWorkerExtensionHostInitData> => {
 				const snapshot = await this._getExtensionRegistrySnapshotWhenReady();
 				const myExtensions = runningLocations.filterByRunningLocation(snapshot.extensions, desiredRunningLocation);
-				const extensions = new ExtensionHostExtensions(snapshot.versionId, snapshot.extensions, myExtensions.map(extension => extension.identifier));
+				const extensions = new ExtensionHostExtensions(
+					snapshot.versionId,
+					snapshot.extensions,
+					myExtensions.map(extension => extension.identifier)
+				);
 				return { extensions };
 			}
 		};
 	}
 
-	private _createRemoteExtensionHostDataProvider(runningLocations: ExtensionRunningLocationTracker, remoteAuthority: string): IRemoteExtensionHostDataProvider {
+	private _createRemoteExtensionHostDataProvider(
+		runningLocations: ExtensionRunningLocationTracker,
+		remoteAuthority: string
+	): IRemoteExtensionHostDataProvider {
 		return {
 			remoteAuthority: remoteAuthority,
 			getInitData: async (): Promise<IRemoteExtensionHostInitData> => {
@@ -648,7 +779,11 @@ class NativeExtensionHostFactory implements IExtensionHostFactory {
 				}
 
 				const myExtensions = runningLocations.filterByExtensionHostKind(snapshot.extensions, ExtensionHostKind.Remote);
-				const extensions = new ExtensionHostExtensions(snapshot.versionId, snapshot.extensions, myExtensions.map(extension => extension.identifier));
+				const extensions = new ExtensionHostExtensions(
+					snapshot.versionId,
+					snapshot.extensions,
+					myExtensions.map(extension => extension.identifier)
+				);
 
 				return {
 					connectionData: this._remoteAuthorityResolverService.getConnectionData(remoteAuthority),
@@ -658,14 +793,17 @@ class NativeExtensionHostFactory implements IExtensionHostFactory {
 					extensionHostLogsPath: remoteEnv.extensionHostLogsPath,
 					globalStorageHome: remoteEnv.globalStorageHome,
 					workspaceStorageHome: remoteEnv.workspaceStorageHome,
-					extensions,
+					extensions
 				};
 			}
 		};
 	}
 }
 
-function determineLocalWebWorkerExtHostEnablement(environmentService: IWorkbenchEnvironmentService, configurationService: IConfigurationService): LocalWebWorkerExtHostEnablement {
+function determineLocalWebWorkerExtHostEnablement(
+	environmentService: IWorkbenchEnvironmentService,
+	configurationService: IConfigurationService
+): LocalWebWorkerExtHostEnablement {
 	if (environmentService.isExtensionDevelopment && environmentService.extensionDevelopmentKind?.some(k => k === 'web')) {
 		return LocalWebWorkerExtHostEnablement.Eager;
 	} else {
@@ -687,27 +825,48 @@ const enum LocalWebWorkerExtHostEnablement {
 }
 
 export class NativeExtensionHostKindPicker implements IExtensionHostKindPicker {
-
 	private readonly _hasRemoteExtHost: boolean;
 	private readonly _hasWebWorkerExtHost: boolean;
 
 	constructor(
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._hasRemoteExtHost = Boolean(environmentService.remoteAuthority);
 		const webWorkerExtHostEnablement = determineLocalWebWorkerExtHostEnablement(environmentService, configurationService);
-		this._hasWebWorkerExtHost = (webWorkerExtHostEnablement !== LocalWebWorkerExtHostEnablement.Disabled);
+		this._hasWebWorkerExtHost = webWorkerExtHostEnablement !== LocalWebWorkerExtHostEnablement.Disabled;
 	}
 
-	public pickExtensionHostKind(extensionId: ExtensionIdentifier, extensionKinds: ExtensionKind[], isInstalledLocally: boolean, isInstalledRemotely: boolean, preference: ExtensionRunningPreference): ExtensionHostKind | null {
-		const result = NativeExtensionHostKindPicker.pickExtensionHostKind(extensionKinds, isInstalledLocally, isInstalledRemotely, preference, this._hasRemoteExtHost, this._hasWebWorkerExtHost);
-		this._logService.trace(`pickRunningLocation for ${extensionId.value}, extension kinds: [${extensionKinds.join(', ')}], isInstalledLocally: ${isInstalledLocally}, isInstalledRemotely: ${isInstalledRemotely}, preference: ${extensionRunningPreferenceToString(preference)} => ${extensionHostKindToString(result)}`);
+	public pickExtensionHostKind(
+		extensionId: ExtensionIdentifier,
+		extensionKinds: ExtensionKind[],
+		isInstalledLocally: boolean,
+		isInstalledRemotely: boolean,
+		preference: ExtensionRunningPreference
+	): ExtensionHostKind | null {
+		const result = NativeExtensionHostKindPicker.pickExtensionHostKind(
+			extensionKinds,
+			isInstalledLocally,
+			isInstalledRemotely,
+			preference,
+			this._hasRemoteExtHost,
+			this._hasWebWorkerExtHost
+		);
+		this._logService.trace(
+			`pickRunningLocation for ${extensionId.value}, extension kinds: [${extensionKinds.join(', ')}], isInstalledLocally: ${isInstalledLocally}, isInstalledRemotely: ${isInstalledRemotely}, preference: ${extensionRunningPreferenceToString(preference)} => ${extensionHostKindToString(result)}`
+		);
 		return result;
 	}
 
-	public static pickExtensionHostKind(extensionKinds: ExtensionKind[], isInstalledLocally: boolean, isInstalledRemotely: boolean, preference: ExtensionRunningPreference, hasRemoteExtHost: boolean, hasWebWorkerExtHost: boolean): ExtensionHostKind | null {
+	public static pickExtensionHostKind(
+		extensionKinds: ExtensionKind[],
+		isInstalledLocally: boolean,
+		isInstalledRemotely: boolean,
+		preference: ExtensionRunningPreference,
+		hasRemoteExtHost: boolean,
+		hasWebWorkerExtHost: boolean
+	): ExtensionHostKind | null {
 		const result: ExtensionHostKind[] = [];
 		for (const extensionKind of extensionKinds) {
 			if (extensionKind === 'ui' && isInstalledLocally) {
@@ -743,16 +902,15 @@ export class NativeExtensionHostKindPicker implements IExtensionHostKindPicker {
 				}
 			}
 		}
-		return (result.length > 0 ? result[0] : null);
+		return result.length > 0 ? result[0] : null;
 	}
 }
 
 class RestartExtensionHostAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.restartExtensionHost',
-			title: nls.localize2('restartExtensionHost', "Restart Extension Host"),
+			title: nls.localize2('restartExtensionHost', 'Restart Extension Host'),
 			category: Categories.Developer,
 			f1: true
 		});
@@ -761,7 +919,7 @@ class RestartExtensionHostAction extends Action2 {
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const extensionService = accessor.get(IExtensionService);
 
-		const stopped = await extensionService.stopExtensionHosts(nls.localize('restartExtensionHost.reason', "An explicit request"));
+		const stopped = await extensionService.stopExtensionHosts(nls.localize('restartExtensionHost.reason', 'An explicit request'));
 		if (stopped) {
 			extensionService.startExtensionHosts();
 		}

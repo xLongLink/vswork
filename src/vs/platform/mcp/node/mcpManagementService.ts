@@ -8,8 +8,20 @@ import { IEnvironmentService } from '../../environment/common/environment.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
-import { IGalleryMcpServer, IMcpGalleryService, IMcpManagementService, InstallOptions, ILocalMcpServer, RegistryType, IInstallableMcpServer, IAllowedMcpServersService } from '../common/mcpManagement.js';
-import { McpUserResourceManagementService as CommonMcpUserResourceManagementService, McpManagementService as CommonMcpManagementService } from '../common/mcpManagementService.js';
+import {
+	IGalleryMcpServer,
+	IMcpGalleryService,
+	IMcpManagementService,
+	InstallOptions,
+	ILocalMcpServer,
+	RegistryType,
+	IInstallableMcpServer,
+	IAllowedMcpServersService
+} from '../common/mcpManagement.js';
+import {
+	McpUserResourceManagementService as CommonMcpUserResourceManagementService,
+	McpManagementService as CommonMcpManagementService
+} from '../common/mcpManagementService.js';
 import { IMcpResourceScannerService } from '../common/mcpResourceScannerService.js';
 
 export class McpUserResourceManagementService extends CommonMcpUserResourceManagementService {
@@ -21,9 +33,18 @@ export class McpUserResourceManagementService extends CommonMcpUserResourceManag
 		@ILogService logService: ILogService,
 		@IMcpResourceScannerService mcpResourceScannerService: IMcpResourceScannerService,
 		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService,
-		@IEnvironmentService environmentService: IEnvironmentService,
+		@IEnvironmentService environmentService: IEnvironmentService
 	) {
-		super(mcpResource, mcpGalleryService, fileService, uriIdentityService, logService, mcpResourceScannerService, allowedMcpServersService, environmentService);
+		super(
+			mcpResource,
+			mcpGalleryService,
+			fileService,
+			uriIdentityService,
+			logService,
+			mcpResourceScannerService,
+			allowedMcpServersService,
+			environmentService
+		);
 	}
 
 	override async installFromGallery(server: IGalleryMcpServer, options?: InstallOptions): Promise<ILocalMcpServer> {
@@ -33,11 +54,8 @@ export class McpUserResourceManagementService extends CommonMcpUserResourceManag
 
 		try {
 			const manifest = await this.updateMetadataFromGallery(server);
-			const packageType = options?.packageType ?? (
-				manifest.remotes?.length
-					? RegistryType.REMOTE
-					: (manifest.packages?.[0]?.registryType ?? RegistryType.REMOTE)
-			);
+			const packageType =
+				options?.packageType ?? (manifest.remotes?.length ? RegistryType.REMOTE : (manifest.packages?.[0]?.registryType ?? RegistryType.REMOTE));
 
 			const { mcpServerConfiguration, notices } = this.getMcpServerConfigurationFromManifest(manifest, packageType);
 
@@ -70,7 +88,6 @@ export class McpUserResourceManagementService extends CommonMcpUserResourceManag
 			throw e;
 		}
 	}
-
 }
 
 export class McpManagementService extends CommonMcpManagementService implements IMcpManagementService {

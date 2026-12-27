@@ -11,7 +11,12 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
 import { Separator } from '../../../../../../base/common/actions.js';
 import { ILanguageModelChatMetadata, ILanguageModelProviderDescriptor } from '../../../common/languageModels.js';
-import { buildAddModelsDropdownActions, getModelAriaLabel, getModelNameHoverContent, TokenLimitsColumnRenderer } from '../../../browser/chatManagement/chatModelsWidget.js';
+import {
+	buildAddModelsDropdownActions,
+	getModelAriaLabel,
+	getModelNameHoverContent,
+	TokenLimitsColumnRenderer
+} from '../../../browser/chatManagement/chatModelsWidget.js';
 import { ILanguageModel, ILanguageModelEntry } from '../../../browser/chatManagement/chatModelsViewModel.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
 import * as DOM from '../../../../../../base/browser/dom.js';
@@ -40,7 +45,7 @@ function createModel(overrides: Partial<ILanguageModelChatMetadata> = {}): ILang
 		provider: {
 			vendor: { vendor: 'copilot', displayName: 'GitHub Copilot', isDefault: true },
 			group: { name: 'GitHub Copilot' }
-		},
+		}
 	} as ILanguageModel;
 }
 
@@ -49,11 +54,9 @@ function createVendor(vendor: string, displayName: string, deprecation?: { link?
 }
 
 suite('ChatModelsWidget', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('context size', () => {
-
 		function renderContextSize(model: ILanguageModel) {
 			const hovers: string[] = [];
 			const hoverService: IHoverService = {
@@ -74,7 +77,9 @@ suite('ChatModelsWidget', () => {
 			return {
 				cell,
 				cellHover: hovers.join(''),
-				ariaLabel: getModelAriaLabel(model).split('. ').find(part => part.startsWith('Context size')),
+				ariaLabel: getModelAriaLabel(model)
+					.split('. ')
+					.find(part => part.startsWith('Context size'))
 			};
 		}
 
@@ -84,7 +89,7 @@ suite('ChatModelsWidget', () => {
 				{ maxInputTokens: 8_192, maxOutputTokens: 4_096 },
 				{ maxInputTokens: undefined, maxOutputTokens: undefined, maxContextWindowTokens: 100_000 },
 				{ maxInputTokens: undefined, maxOutputTokens: undefined },
-				{ maxInputTokens: 8_192, maxOutputTokens: 4_096, maxContextWindowTokens: 0 },
+				{ maxInputTokens: 8_192, maxOutputTokens: 4_096, maxContextWindowTokens: 0 }
 			].map(limits => renderContextSize(createModel(limits)));
 
 			assert.deepStrictEqual(results, [
@@ -92,13 +97,12 @@ suite('ChatModelsWidget', () => {
 				{ cell: ['12K'], cellHover: 'Context Size: 12K', ariaLabel: 'Context size: 12K tokens' },
 				{ cell: ['100K'], cellHover: 'Context Size: 100K', ariaLabel: 'Context size: 100K tokens' },
 				{ cell: [], cellHover: '', ariaLabel: undefined },
-				{ cell: [], cellHover: '', ariaLabel: undefined },
+				{ cell: [], cellHover: '', ariaLabel: undefined }
 			]);
 		});
 	});
 
 	suite('getModelNameHoverContent with untrusted metadata', () => {
-
 		const commandLink = 'x [y](command:test.injected) z';
 		const commandAutolink = 'x <command:test.injected> z';
 		const bareLinks = 'x https://example.com www.example.org user@example.com z';
@@ -112,7 +116,7 @@ suite('ChatModelsWidget', () => {
 				links: Array.from(element.getElementsByTagName('a'), link => link.dataset.href),
 				icons: element.getElementsByClassName('codicon').length,
 				headings: element.getElementsByTagName('h1').length,
-				text: element.textContent ?? '',
+				text: element.textContent ?? ''
 			};
 		}
 
@@ -127,17 +131,20 @@ suite('ChatModelsWidget', () => {
 				test(`renders ${payloadName} in ${field} as plain text`, () => {
 					const rendered = render(getModelNameHoverContent(createModel({ tooltip: 'Tooltip', statusIcon, [field]: payload })));
 
-					assert.deepStrictEqual({
-						links: rendered.links,
-						icons: rendered.icons,
-						headings: rendered.headings,
-						showsPayload: rendered.text.includes(literalText(payload)),
-					}, {
-						links: [],
-						icons: 1,
-						headings: 0,
-						showsPayload: true,
-					});
+					assert.deepStrictEqual(
+						{
+							links: rendered.links,
+							icons: rendered.icons,
+							headings: rendered.headings,
+							showsPayload: rendered.text.includes(literalText(payload))
+						},
+						{
+							links: [],
+							icons: 1,
+							headings: 0,
+							showsPayload: true
+						}
+					);
 				});
 			}
 		}
@@ -159,41 +166,54 @@ suite('ChatModelsWidget', () => {
 		});
 
 		test('keeps rendering ordinary metadata', () => {
-			const model = createModel({ name: 'Llama 3.2 (Ollama)', id: 'llama3.2:latest', version: '2024-09-25', tooltip: 'Contributed by Ollama @ localhost', statusIcon });
+			const model = createModel({
+				name: 'Llama 3.2 (Ollama)',
+				id: 'llama3.2:latest',
+				version: '2024-09-25',
+				tooltip: 'Contributed by Ollama @ localhost',
+				statusIcon
+			});
 
 			const nameHover = render(getModelNameHoverContent(model));
 
-			assert.deepStrictEqual({
-				links: nameHover.links,
-				icons: nameHover.icons,
-				text: [nameHover.text.includes('Llama 3.2 (Ollama)'), nameHover.text.includes('llama3.2:latest@2024-09-25'), nameHover.text.includes('Contributed by Ollama @ localhost')],
-			}, {
-				links: [],
-				icons: 1,
-				text: [true, true, true],
-			});
+			assert.deepStrictEqual(
+				{
+					links: nameHover.links,
+					icons: nameHover.icons,
+					text: [
+						nameHover.text.includes('Llama 3.2 (Ollama)'),
+						nameHover.text.includes('llama3.2:latest@2024-09-25'),
+						nameHover.text.includes('Contributed by Ollama @ localhost')
+					]
+				},
+				{
+					links: [],
+					icons: 1,
+					text: [true, true, true]
+				}
+			);
 		});
 	});
 
 	suite('buildAddModelsDropdownActions', () => {
-
 		test('returns no actions when adding models is not supported', () => {
 			const vendors = [createVendor('acme', 'Acme')];
 			let vendorRunCount = 0;
 
-			const actions = buildAddModelsDropdownActions(
-				vendors,
-				false,
-				() => { vendorRunCount++; },
-			);
-
-			assert.deepStrictEqual({
-				ids: actions.map(a => a.id),
-				vendorRunCount,
-			}, {
-				ids: [],
-				vendorRunCount: 0,
+			const actions = buildAddModelsDropdownActions(vendors, false, () => {
+				vendorRunCount++;
 			});
+
+			assert.deepStrictEqual(
+				{
+					ids: actions.map(a => a.id),
+					vendorRunCount
+				},
+				{
+					ids: [],
+					vendorRunCount: 0
+				}
+			);
 		});
 
 		test('returns configurable vendor actions sorted with custom vendors pinned at the end', async () => {
@@ -201,15 +221,13 @@ suite('ChatModelsWidget', () => {
 				createVendor('zebra', 'Zebra'),
 				createVendor('acme', 'Acme'),
 				createVendor('customoai', 'OpenAI Compatible (Deprecated)'),
-				createVendor('customendpoint', 'Custom Endpoint'),
+				createVendor('customendpoint', 'Custom Endpoint')
 			];
 			const ran: string[] = [];
 
-			const actions = buildAddModelsDropdownActions(
-				vendors,
-				true,
-				v => { ran.push(v.vendor); },
-			);
+			const actions = buildAddModelsDropdownActions(vendors, true, v => {
+				ran.push(v.vendor);
+			});
 
 			// Execute every non-separator action to capture which path each one runs.
 			for (const action of actions) {
@@ -218,13 +236,16 @@ suite('ChatModelsWidget', () => {
 				}
 			}
 
-			assert.deepStrictEqual({
-				shape: actions.map(a => a instanceof Separator ? 'separator' : a.id),
-				ran,
-			}, {
-				shape: ['enable-acme', 'enable-zebra', 'enable-customoai', 'separator', 'enable-customendpoint'],
-				ran: ['acme', 'zebra', 'customoai', 'customendpoint'],
-			});
+			assert.deepStrictEqual(
+				{
+					shape: actions.map(a => (a instanceof Separator ? 'separator' : a.id)),
+					ran
+				},
+				{
+					shape: ['enable-acme', 'enable-zebra', 'enable-customoai', 'separator', 'enable-customendpoint'],
+					ran: ['acme', 'zebra', 'customoai', 'customendpoint']
+				}
+			);
 		});
 
 		test('prepends GitHub Copilot sign-in when signed out', async () => {
@@ -232,8 +253,12 @@ suite('ChatModelsWidget', () => {
 			const actions = buildAddModelsDropdownActions(
 				[createVendor('anthropic', 'Anthropic')],
 				true,
-				vendor => { ran.push(vendor.vendor); },
-				() => { ran.push('copilot'); },
+				vendor => {
+					ran.push(vendor.vendor);
+				},
+				() => {
+					ran.push('copilot');
+				}
 			);
 
 			for (const action of actions) {
@@ -242,13 +267,16 @@ suite('ChatModelsWidget', () => {
 				}
 			}
 
-			assert.deepStrictEqual({
-				actions: actions.map(action => action instanceof Separator ? 'separator' : `${action.id}:${action.label}`),
-				ran,
-			}, {
-				actions: ['signIn-github-copilot:GitHub Copilot', 'separator', 'enable-anthropic:Anthropic'],
-				ran: ['copilot', 'anthropic'],
-			});
+			assert.deepStrictEqual(
+				{
+					actions: actions.map(action => (action instanceof Separator ? 'separator' : `${action.id}:${action.label}`)),
+					ran
+				},
+				{
+					actions: ['signIn-github-copilot:GitHub Copilot', 'separator', 'enable-anthropic:Anthropic'],
+					ran: ['copilot', 'anthropic']
+				}
+			);
 		});
 
 		test('offers GitHub Copilot sign-in when BYOK model addition is unavailable', () => {
@@ -256,53 +284,47 @@ suite('ChatModelsWidget', () => {
 				[createVendor('anthropic', 'Anthropic')],
 				false,
 				() => assert.fail('vendor action should not run'),
-				() => { },
+				() => {}
 			);
 
 			assert.deepStrictEqual(
-				actions.map(action => action instanceof Separator ? 'separator' : `${action.id}:${action.label}`),
-				['signIn-github-copilot:GitHub Copilot'],
+				actions.map(action => (action instanceof Separator ? 'separator' : `${action.id}:${action.label}`)),
+				['signIn-github-copilot:GitHub Copilot']
 			);
 		});
 
 		test('with no configurable vendors: no actions are returned', async () => {
-			const actions = buildAddModelsDropdownActions(
-				[],
-				true,
-				() => assert.fail('vendor run should not be called'),
-			);
+			const actions = buildAddModelsDropdownActions([], true, () => assert.fail('vendor run should not be called'));
 
 			assert.deepStrictEqual(
-				actions.map(a => a instanceof Separator ? 'separator' : a.id),
-				[],
+				actions.map(a => (a instanceof Separator ? 'separator' : a.id)),
+				[]
 			);
 		});
 
 		test('with configurable vendors: vendor actions are separated from the pinned custom endpoint vendor', async () => {
-			const vendors = [
-				createVendor('acme', 'Acme'),
-				createVendor('customendpoint', 'Custom Endpoint'),
-			];
+			const vendors = [createVendor('acme', 'Acme'), createVendor('customendpoint', 'Custom Endpoint')];
 			const ran: string[] = [];
 
-			const actions = buildAddModelsDropdownActions(
-				vendors,
-				true,
-				v => { ran.push(v.vendor); },
-			);
+			const actions = buildAddModelsDropdownActions(vendors, true, v => {
+				ran.push(v.vendor);
+			});
 			for (const action of actions) {
 				if (!(action instanceof Separator)) {
 					await action.run();
 				}
 			}
 
-			assert.deepStrictEqual({
-				shape: actions.map(a => a instanceof Separator ? 'separator' : a.id),
-				ran,
-			}, {
-				shape: ['enable-acme', 'separator', 'enable-customendpoint'],
-				ran: ['acme', 'customendpoint'],
-			});
+			assert.deepStrictEqual(
+				{
+					shape: actions.map(a => (a instanceof Separator ? 'separator' : a.id)),
+					ran
+				},
+				{
+					shape: ['enable-acme', 'separator', 'enable-customendpoint'],
+					ran: ['acme', 'customendpoint']
+				}
+			);
 		});
 
 		test('sinks deprecated providers to the end of the sorted list', () => {
@@ -311,14 +333,14 @@ suite('ChatModelsWidget', () => {
 				createVendor('ollama', 'Ollama (Deprecated)', { link: 'vscode:extension/Ollama.ollama' }),
 				createVendor('acme', 'Acme'),
 				createVendor('customoai', 'OpenAI Compatible (Deprecated)'),
-				createVendor('customendpoint', 'Custom Endpoint'),
+				createVendor('customendpoint', 'Custom Endpoint')
 			];
 
-			const actions = buildAddModelsDropdownActions(vendors, true, () => { });
+			const actions = buildAddModelsDropdownActions(vendors, true, () => {});
 
 			assert.deepStrictEqual(
-				actions.map(a => a instanceof Separator ? 'separator' : a.id),
-				['enable-acme', 'enable-zebra', 'enable-ollama', 'enable-customoai', 'separator', 'enable-customendpoint'],
+				actions.map(a => (a instanceof Separator ? 'separator' : a.id)),
+				['enable-acme', 'enable-zebra', 'enable-ollama', 'enable-customoai', 'separator', 'enable-customendpoint']
 			);
 		});
 	});

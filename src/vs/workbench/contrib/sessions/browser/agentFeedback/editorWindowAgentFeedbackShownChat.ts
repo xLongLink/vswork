@@ -22,13 +22,12 @@ import { IEditorWindowShownChatService } from '../agentsView/editorWindowMainSes
  * that can be a session's shows.
  */
 export class EditorWindowAgentFeedbackShownChat extends Disposable {
-
 	constructor(
 		@IAgentsViewProvidersService providersService: IAgentsViewProvidersService,
 		@IEditorWindowShownChatService shownChatService: IEditorWindowShownChatService,
 		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
-		@IChatViewHostService chatViewHostService: IChatViewHostService,
+		@IChatViewHostService chatViewHostService: IChatViewHostService
 	) {
 		super();
 
@@ -36,12 +35,14 @@ export class EditorWindowAgentFeedbackShownChat extends Disposable {
 		// The focused widget's chat changes with the focused session, the chats of the other widgets with this
 		const widgetChatChanged = observableSignal(this);
 		const widgetsChanged = observableSignalFromEvent(this, Event.any(chatWidgetService.onDidAddWidget, chatWidgetService.onDidRemoveWidget));
-		this._register(autorun(reader => {
-			widgetsChanged.read(reader);
-			for (const widget of chatWidgetService.getAllWidgets()) {
-				reader.store.add(widget.onDidChangeViewModel(() => widgetChatChanged.trigger(undefined)));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				widgetsChanged.read(reader);
+				for (const widget of chatWidgetService.getAllWidgets()) {
+					reader.store.add(widget.onDidChangeViewModel(() => widgetChatChanged.trigger(undefined)));
+				}
+			})
+		);
 		const sessionsChanged = observableSignalFromEvent(this, sessionsManagementService.onDidChangeSession);
 		const focusedChat = derived(this, reader => {
 			focusChanged.read(reader);
@@ -58,18 +59,25 @@ export class EditorWindowAgentFeedbackShownChat extends Disposable {
 			if (focused && sessionsManagementService.getSessionForChatResource(focused, reader)) {
 				return focused;
 			}
-			return last && chatWidgetService.getWidgetBySessionResource(last) && sessionsManagementService.getSessionForChatResource(last, reader) ? last : undefined;
+			return last && chatWidgetService.getWidgetBySessionResource(last) && sessionsManagementService.getSessionForChatResource(last, reader)
+				? last
+				: undefined;
 		});
 		const chatViewChat = derived(this, reader => chatViewHostService.shownSession.read(reader)?.resource);
 
 		// Local chats are of no session: no providers are held for them
-		const showsSessionChat = derived(this, reader => [focusedChat.read(reader), focusedSessionChat.read(reader), chatViewChat.read(reader)]
-			.some(resource => !!resource && !LocalChatSessionUri.isLocalSession(resource)));
-		this._register(autorun(reader => {
-			if (showsSessionChat.read(reader)) {
-				reader.store.add(providersService.acquire());
-			}
-		}));
+		const showsSessionChat = derived(this, reader =>
+			[focusedChat.read(reader), focusedSessionChat.read(reader), chatViewChat.read(reader)].some(
+				resource => !!resource && !LocalChatSessionUri.isLocalSession(resource)
+			)
+		);
+		this._register(
+			autorun(reader => {
+				if (showsSessionChat.read(reader)) {
+					reader.store.add(providersService.acquire());
+				}
+			})
+		);
 
 		const shown = derived(this, reader => {
 			sessionsChanged.read(reader);

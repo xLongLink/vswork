@@ -8,7 +8,6 @@ import * as fs from 'fs';
 import * as cp from 'child_process';
 import * as vscode from 'vscode';
 
-
 type AutoDetect = 'on' | 'off';
 
 /**
@@ -25,7 +24,6 @@ type AutoDetect = 'on' | 'off';
  */
 async function exists(filename: string): Promise<boolean> {
 	try {
-
 		if ((await fs.promises.stat(filename)).isFile()) {
 			return true;
 		}
@@ -78,8 +76,9 @@ function getOutputChannel(): vscode.OutputChannel {
 }
 
 function showError() {
-	vscode.window.showWarningMessage(vscode.l10n.t("Problem finding gulp tasks. See the output for more information."),
-		vscode.l10n.t("Go to output")).then((choice) => {
+	vscode.window
+		.showWarningMessage(vscode.l10n.t('Problem finding gulp tasks. See the output for more information.'), vscode.l10n.t('Go to output'))
+		.then(choice => {
 			if (choice !== undefined) {
 				_channel.show(true);
 			}
@@ -89,17 +88,16 @@ function showError() {
 async function findGulpCommand(rootPath: string): Promise<string> {
 	const platform = process.platform;
 
-	if (platform === 'win32' && await exists(path.join(rootPath, 'node_modules', '.bin', 'gulp.cmd'))) {
+	if (platform === 'win32' && (await exists(path.join(rootPath, 'node_modules', '.bin', 'gulp.cmd')))) {
 		const globalGulp = path.join(process.env.APPDATA ? process.env.APPDATA : '', 'npm', 'gulp.cmd');
 		if (await exists(globalGulp)) {
 			return `"${globalGulp}"`;
 		}
 
 		return path.join('.', 'node_modules', '.bin', 'gulp.cmd');
-
 	}
 
-	if ((platform === 'linux' || platform === 'darwin') && await exists(path.join(rootPath, 'node_modules', '.bin', 'gulp'))) {
+	if ((platform === 'linux' || platform === 'darwin') && (await exists(path.join(rootPath, 'node_modules', '.bin', 'gulp')))) {
 		return path.join('.', 'node_modules', '.bin', 'gulp');
 	}
 
@@ -112,14 +110,13 @@ interface GulpTaskDefinition extends vscode.TaskDefinition {
 }
 
 class FolderDetector {
-
 	private fileWatcher: vscode.FileSystemWatcher | undefined;
 	private promise: Thenable<vscode.Task[]> | undefined;
 
 	constructor(
 		private _workspaceFolder: vscode.WorkspaceFolder,
-		private _gulpCommand: Promise<string>) {
-	}
+		private _gulpCommand: Promise<string>
+	) {}
 
 	public get workspaceFolder(): vscode.WorkspaceFolder {
 		return this._workspaceFolder;
@@ -132,9 +129,9 @@ class FolderDetector {
 	public start(): void {
 		const pattern = path.join(this._workspaceFolder.uri.fsPath, '{node_modules,gulpfile{.babel.js,.esm.js,.js,.mjs,.cjs,.ts}}');
 		this.fileWatcher = vscode.workspace.createFileSystemWatcher(pattern);
-		this.fileWatcher.onDidChange(() => this.promise = undefined);
-		this.fileWatcher.onDidCreate(() => this.promise = undefined);
-		this.fileWatcher.onDidDelete(() => this.promise = undefined);
+		this.fileWatcher.onDidChange(() => (this.promise = undefined));
+		this.fileWatcher.onDidCreate(() => (this.promise = undefined));
+		this.fileWatcher.onDidDelete(() => (this.promise = undefined));
 	}
 
 	public async getTasks(): Promise<vscode.Task[]> {
@@ -173,9 +170,7 @@ class FolderDetector {
 	 *   the folder which should be checked.
 	 */
 	private async hasGulpfile(root: string): Promise<boolean | undefined> {
-
 		for (const filename of await fs.promises.readdir(root)) {
-
 			const ext = path.extname(filename);
 			if (ext !== '.js' && ext !== '.mjs' && ext !== '.cjs' && ext !== '.ts') {
 				continue;
@@ -207,7 +202,7 @@ class FolderDetector {
 			return emptyTasks;
 		}
 
-		if (!await this.hasGulpfile(rootPath)) {
+		if (!(await this.hasGulpfile(rootPath))) {
 			return emptyTasks;
 		}
 
@@ -254,7 +249,13 @@ class FolderDetector {
 			if (err.stdout) {
 				channel.appendLine(err.stdout);
 			}
-			channel.appendLine(vscode.l10n.t("Auto detecting gulp for folder {0} failed with error: {1}", this.workspaceFolder.name, err.error ? err.error.toString() : 'unknown'));
+			channel.appendLine(
+				vscode.l10n.t(
+					'Auto detecting gulp for folder {0} failed with error: {1}',
+					this.workspaceFolder.name,
+					err.error ? err.error.toString() : 'unknown'
+				)
+			);
 			showError();
 			return emptyTasks;
 		}
@@ -269,19 +270,17 @@ class FolderDetector {
 }
 
 class TaskDetector {
-
 	private taskProvider: vscode.Disposable | undefined;
 	private detectors: Map<string, FolderDetector> = new Map();
 
-	constructor() {
-	}
+	constructor() {}
 
 	public start(): void {
 		const folders = vscode.workspace.workspaceFolders;
 		if (folders) {
 			this.updateWorkspaceFolders(folders, []);
 		}
-		vscode.workspace.onDidChangeWorkspaceFolders((event) => this.updateWorkspaceFolders(event.added, event.removed));
+		vscode.workspace.onDidChangeWorkspaceFolders(event => this.updateWorkspaceFolders(event.added, event.removed));
 		vscode.workspace.onDidChangeConfiguration(this.updateConfiguration, this);
 	}
 
@@ -342,8 +341,7 @@ class TaskDetector {
 					return thisCapture.getTask(_task);
 				}
 			});
-		}
-		else if (this.taskProvider && this.detectors.size === 0) {
+		} else if (this.taskProvider && this.detectors.size === 0) {
 			this.taskProvider.dispose();
 			this.taskProvider = undefined;
 		}
@@ -361,9 +359,14 @@ class TaskDetector {
 		} else {
 			const promises: Promise<vscode.Task[]>[] = [];
 			for (const detector of this.detectors.values()) {
-				promises.push(detector.getTasks().then((value) => value, () => []));
+				promises.push(
+					detector.getTasks().then(
+						value => value,
+						() => []
+					)
+				);
 			}
-			return Promise.all(promises).then((values) => {
+			return Promise.all(promises).then(values => {
 				const result: vscode.Task[] = [];
 				for (const tasks of values) {
 					if (tasks && tasks.length > 0) {
@@ -381,7 +384,7 @@ class TaskDetector {
 		} else if (this.detectors.size === 1) {
 			return this.detectors.values().next().value!.getTask(task);
 		} else {
-			if ((task.scope === vscode.TaskScope.Workspace) || (task.scope === vscode.TaskScope.Global)) {
+			if (task.scope === vscode.TaskScope.Workspace || task.scope === vscode.TaskScope.Global) {
 				// Not supported, we don't have enough info to create the task.
 				return undefined;
 			} else if (task.scope) {

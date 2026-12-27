@@ -167,7 +167,7 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 	}
@@ -239,11 +239,19 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	private readonly _onPttDiagnostic = this._register(new Emitter<IPttDiagnostic>());
 	readonly onPttDiagnostic: Event<IPttDiagnostic> = this._onPttDiagnostic.event;
 
-	get isCapturing(): boolean { return this._isCapturing; }
-	get analyserNode(): AnalyserNode | undefined { return this._analyserNode; }
-	get mediaStream(): MediaStream | undefined { return this._micStream ?? undefined; }
+	get isCapturing(): boolean {
+		return this._isCapturing;
+	}
+	get analyserNode(): AnalyserNode | undefined {
+		return this._analyserNode;
+	}
+	get mediaStream(): MediaStream | undefined {
+		return this._micStream ?? undefined;
+	}
 
-	get isMuted(): boolean { return this._isMuted; }
+	get isMuted(): boolean {
+		return this._isMuted;
+	}
 	set isMuted(value: boolean) {
 		this._isMuted = value;
 		this._updateTrackEnabled();
@@ -268,7 +276,9 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	}
 
 	async pttDown(turnId: string, passive: boolean = false): Promise<void> {
-		if (this._pttHeld) { return; }
+		if (this._pttHeld) {
+			return;
+		}
 		const pttGeneration = ++this._pttGeneration;
 		// If a previous press is still in its drain window, finish it
 		// now: cancel the fallback timer, mark streaming closed, fire
@@ -297,8 +307,12 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 			this._onPttStart.fire(passive);
 			return;
 		}
-		if (!this._window) { return; }
-		if (this._pttAcquiring) { return; }
+		if (!this._window) {
+			return;
+		}
+		if (this._pttAcquiring) {
+			return;
+		}
 
 		this._pttAcquiring = true;
 		try {
@@ -334,7 +348,9 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	}
 
 	pttUp(): void {
-		if (!this._pttHeld) { return; }
+		if (!this._pttHeld) {
+			return;
+		}
 
 		if (this._pttAcquiring) {
 			this._pttReleasedDuringAcquire = true;
@@ -360,9 +376,7 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 		// drain once we've shipped a full window of samples, OR after
 		// the fallback timer trips if `onaudioprocess` stops firing.
 		const sampleRate = this._micCtx?.sampleRate ?? 16000;
-		this._pttDrainTargetSamples = Math.ceil(
-			sampleRate * MicCaptureService._PTT_DRAIN_WINDOW_MS / 1000
-		);
+		this._pttDrainTargetSamples = Math.ceil((sampleRate * MicCaptureService._PTT_DRAIN_WINDOW_MS) / 1000);
 		this._pttDrainSamplesSent = 0;
 		this._pttDrainFallbackTimer = setTimeout(() => {
 			this._pttDrainFallbackTimer = undefined;
@@ -372,7 +386,9 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	}
 
 	abortPtt(): void {
-		if (!this._pttHeld && !this._pttStreaming) { return; }
+		if (!this._pttHeld && !this._pttStreaming) {
+			return;
+		}
 		// Cancel any in-flight drain and stop streaming immediately. Unlike
 		// `pttUp()` this runs NO post-release drain and fires NO `_onPttEnd`:
 		// the backend already ended the turn, so we must not ship more audio
@@ -398,7 +414,9 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	async startCapture(window: Window & typeof globalThis): Promise<void> {
 		const captureWindow = this.getMediaCaptureWindow(window);
 		this._window = captureWindow;
-		if (this._isCapturing) { return; }
+		if (this._isCapturing) {
+			return;
+		}
 		if (this._capturePromise) {
 			return this._capturePromise;
 		}
@@ -420,7 +438,7 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 			channelCount: 1,
 			sampleRate: 16000,
 			echoCancellation: true,
-			noiseSuppression: true,
+			noiseSuppression: true
 		};
 		if (deviceId) {
 			audioConstraints.deviceId = { exact: deviceId };
@@ -429,19 +447,18 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 		let micStream: MediaStream;
 		try {
 			micStream = await window.navigator.mediaDevices.getUserMedia({
-				audio: audioConstraints,
+				audio: audioConstraints
 			});
 		} catch (err) {
 			// If the stored device is unavailable (unplugged/stale ID), fall back
 			// to system default. Only retry on device-specific errors.
-			const isDeviceError = deviceId && err instanceof DOMException &&
-				(err.name === 'OverconstrainedError' || err.name === 'NotFoundError');
+			const isDeviceError = deviceId && err instanceof DOMException && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError');
 			if (isDeviceError) {
 				this.logService.warn(`[mic] Preferred device ${deviceId.slice(0, 8)}… unavailable, falling back to default`);
 				delete audioConstraints.deviceId;
 				try {
 					micStream = await window.navigator.mediaDevices.getUserMedia({
-						audio: audioConstraints,
+						audio: audioConstraints
 					});
 				} catch (retryErr) {
 					this._notifyMicPermissionDenied(retryErr);
@@ -481,7 +498,11 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 					this._notifyMicrophoneMuted();
 				}
 				this._micTrackListeners.add(addDisposableListener(audioTrack, 'mute', () => this._notifyMicrophoneMuted()));
-				this._micTrackListeners.add(addDisposableListener(audioTrack, 'unmute', () => { this._micMutedNotified = false; }));
+				this._micTrackListeners.add(
+					addDisposableListener(audioTrack, 'unmute', () => {
+						this._micMutedNotified = false;
+					})
+				);
 			}
 
 			if (!this._micCtx) {
@@ -511,21 +532,26 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 			// still inside the wider diagnostic window. Audio in this
 			// window is currently DROPPED; the count is our signal that
 			// the drain window is too short.
-			const inDiagWindow =
-				ptUpTs > 0 &&
-				!this._pttHeld &&
-				nowTs <= ptUpTs + MicCaptureService._DIAG_POST_RELEASE_WINDOW_MS;
+			const inDiagWindow = ptUpTs > 0 && !this._pttHeld && nowTs <= ptUpTs + MicCaptureService._DIAG_POST_RELEASE_WINDOW_MS;
 			const isPostReleaseCallback = !this._pttStreaming && inDiagWindow;
 
 			if (this._isMuted) {
-				if (isDrainCallback) { this._diagDrainSkippedByMute++; }
-				if (isPostReleaseCallback) { this._diagPostReleaseSkippedByMute++; }
+				if (isDrainCallback) {
+					this._diagDrainSkippedByMute++;
+				}
+				if (isPostReleaseCallback) {
+					this._diagPostReleaseSkippedByMute++;
+				}
 				return;
 			}
 
 			if (nowTs < this._suppressUntilTs) {
-				if (isDrainCallback) { this._diagDrainSkippedBySuppression++; }
-				if (isPostReleaseCallback) { this._diagPostReleaseSkippedBySuppression++; }
+				if (isDrainCallback) {
+					this._diagDrainSkippedBySuppression++;
+				}
+				if (isPostReleaseCallback) {
+					this._diagPostReleaseSkippedBySuppression++;
+				}
 				return;
 			}
 
@@ -566,7 +592,11 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 
 		// stopCapture() may have run while the worklet module was loading.
 		if (this._micCtx !== ctx) {
-			try { node.disconnect(); } catch { /* ignore */ }
+			try {
+				node.disconnect();
+			} catch {
+				/* ignore */
+			}
 			return;
 		}
 
@@ -585,7 +615,10 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 		if (isMicrophonePermissionDeniedError(err)) {
 			this.notificationService.notify({
 				severity: Severity.Error,
-				message: localize('mic.permissionDenied', "Microphone access was denied. Grant microphone permission in your system settings to use Voice Mode."),
+				message: localize(
+					'mic.permissionDenied',
+					'Microphone access was denied. Grant microphone permission in your system settings to use Voice Mode.'
+				)
 			});
 		}
 	}
@@ -598,7 +631,10 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 		this.logService.warn('[mic] Microphone track is muted — likely a hardware mute switch is enabled');
 		this.notificationService.notify({
 			severity: Severity.Warning,
-			message: localize('mic.hardwareMuted', "Your microphone appears to be muted or disabled, possibly by a hardware switch. Voice Mode won't hear you until it's re-enabled."),
+			message: localize(
+				'mic.hardwareMuted',
+				"Your microphone appears to be muted or disabled, possibly by a hardware switch. Voice Mode won't hear you until it's re-enabled."
+			)
 		});
 	}
 
@@ -607,7 +643,11 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 		this._capturePromise = undefined;
 		if (this._workletNode) {
 			this._workletNode.port.onmessage = null;
-			try { this._workletNode.disconnect(); } catch { /* ignore */ }
+			try {
+				this._workletNode.disconnect();
+			} catch {
+				/* ignore */
+			}
 			this._workletNode = undefined;
 		}
 		this._analyserNode = undefined;
@@ -712,7 +752,9 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 	}
 
 	private _emitDiagnostic(): void {
-		if (!this._diagTurnId && this._diagPttDownTs === 0) { return; }
+		if (!this._diagTurnId && this._diagPttDownTs === 0) {
+			return;
+		}
 		const msHeld = this._diagPttUpTs > 0 ? this._diagPttUpTs - this._diagPttDownTs : 0;
 		this._onPttDiagnostic.fire({
 			turnId: this._diagTurnId,
@@ -731,7 +773,7 @@ export class MicCaptureService extends Disposable implements IMicCaptureService 
 			postReleaseSkippedBySuppression: this._diagPostReleaseSkippedBySuppression,
 			postReleaseWindowMs: MicCaptureService._DIAG_POST_RELEASE_WINDOW_MS,
 			releasedDuringAcquire: this._diagReleasedDuringAcquire,
-			pttUpWithoutCapture: this._diagPttUpWithoutCapture,
+			pttUpWithoutCapture: this._diagPttUpWithoutCapture
 		});
 	}
 }
@@ -744,7 +786,7 @@ function encodeRawPcm16Base64(samples: Float32Array, win: Window & typeof global
 	const view = new DataView(buf);
 	for (let i = 0; i < samples.length; i++) {
 		const s = Math.max(-1, Math.min(1, samples[i]));
-		view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+		view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
 	}
 	const bytes = new Uint8Array(buf);
 	let binaryStr = '';

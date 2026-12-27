@@ -27,7 +27,7 @@ suite('SandboxOutputAnalyzer', () => {
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(ITerminalSandboxService, {
 			_serviceBrand: undefined,
-			getOS: async () => OperatingSystem.Linux,
+			getOS: async () => OperatingSystem.Linux
 		} as unknown as ITerminalSandboxService);
 		analyzer = store.add(instantiationService.createInstance(SandboxOutputAnalyzer));
 	});
@@ -37,7 +37,7 @@ suite('SandboxOutputAnalyzer', () => {
 			exitCode: 1,
 			exitResult: '/bin/bash: /tmp/test.txt: Operation not permitted',
 			commandLine: 'echo test > /tmp/test.txt',
-			isSandboxWrapped: true,
+			isSandboxWrapped: true
 		});
 
 		ok(guidance?.includes('If you determine from the output that the failure was caused by blocked network access'));
@@ -51,7 +51,7 @@ suite('SandboxOutputAnalyzer', () => {
 			exitCode: 1,
 			exitResult: 'connect: Operation not permitted',
 			commandLine: 'curl https://example.com',
-			isSandboxWrapped: true,
+			isSandboxWrapped: true
 		});
 
 		ok(guidance?.includes('chat.agent.sandbox.retryWithAllowNetworkRequests'));
@@ -63,7 +63,7 @@ suite('SandboxOutputAnalyzer', () => {
 			exitCode: 1,
 			exitResult: '/bin/bash: /tmp/test.txt: No such file or directory',
 			commandLine: 'cat /tmp/test.txt',
-			isSandboxWrapped: true,
+			isSandboxWrapped: true
 		});
 
 		ok(guidance?.includes('No such file or directory'));
@@ -84,7 +84,7 @@ suite('outputLooksSandboxBlocked', () => {
 		['sandbox_violation', 'sandbox_violation: deny(1) file-write-create /tmp/foo'],
 		['missing file in sandbox', 'Error: ENOENT: no such file or directory'],
 		['case insensitive', '/bin/bash: OPERATION NOT PERMITTED'],
-		['wrapped across lines', '/bin/bash: Operation not\npermitted'],
+		['wrapped across lines', '/bin/bash: Operation not\npermitted']
 	];
 
 	for (const [label, output] of positives) {
@@ -96,7 +96,7 @@ suite('outputLooksSandboxBlocked', () => {
 	const negatives: [string, string][] = [
 		['normal output', 'hello world'],
 		['empty output', ''],
-		['unrelated error', 'Error: invalid configuration'],
+		['unrelated error', 'Error: invalid configuration']
 	];
 
 	for (const [label, output] of negatives) {
@@ -114,7 +114,7 @@ suite('outputLooksSandboxNetworkBlocked', () => {
 		['dns unavailable', 'getaddrinfo EAI_AGAIN registry.npmjs.org'],
 		['socket permission failure', 'connect: Operation not permitted'],
 		['network unreachable', 'connect: Network is unreachable'],
-		['CONNECT proxy HTTP 403', 'fatal: unable to access \'https://example.com/owner/repository.git/\':\nReceived HTTP code 403 from proxy after CONNECT'],
+		['CONNECT proxy HTTP 403', `fatal: unable to access 'https://example.com/owner/repository.git/':\nReceived HTTP code 403 from proxy after CONNECT`]
 	];
 
 	for (const [label, output] of positives) {
@@ -125,7 +125,7 @@ suite('outputLooksSandboxNetworkBlocked', () => {
 
 	const negatives: [string, string][] = [
 		['filesystem permission failure', '/bin/bash: /tmp/test.txt: Operation not permitted'],
-		['application error', 'Error: invalid configuration'],
+		['application error', 'Error: invalid configuration']
 	];
 
 	for (const [label, output] of negatives) {

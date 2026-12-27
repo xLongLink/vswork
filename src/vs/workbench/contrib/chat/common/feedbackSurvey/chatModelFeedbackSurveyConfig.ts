@@ -12,7 +12,16 @@
  * but cannot share code today because that renderer needs telemetry keys known at compile time.
  */
 
-import { expandModelMatchCandidates, ID_PATTERN, isObject, MAX_ID_LENGTH, normalizeSelector, parseExpPayloadEnvelope, readSelectorList, readText } from '../expPayload.js';
+import {
+	expandModelMatchCandidates,
+	ID_PATTERN,
+	isObject,
+	MAX_ID_LENGTH,
+	normalizeSelector,
+	parseExpPayloadEnvelope,
+	readSelectorList,
+	readText
+} from '../expPayload.js';
 
 /** Payload versions this build understands. Bump when making a breaking shape change. */
 export const CHAT_MODEL_FEEDBACK_SURVEY_CONFIG_VERSION = 1;
@@ -32,7 +41,7 @@ const MATCH_FIELDS = ['selectedModels', 'resolvedModels', 'modes', 'harnesses', 
 
 export const enum ChatModelFeedbackSurveyStepKind {
 	Choice = 'choice',
-	Text = 'text',
+	Text = 'text'
 }
 
 export interface IChatModelFeedbackSurveyOption {
@@ -125,8 +134,7 @@ export interface IChatModelFeedbackSurveyConfig {
 }
 
 export type ChatModelFeedbackSurveyParseResult =
-	| { readonly config: IChatModelFeedbackSurveyConfig; readonly error?: undefined }
-	| { readonly config?: undefined; readonly error: string };
+	{ readonly config: IChatModelFeedbackSurveyConfig; readonly error?: undefined } | { readonly config?: undefined; readonly error: string };
 
 /** Describes the response a survey is matched against. The caller resolves any model aliases. */
 export interface IChatModelFeedbackSurveyMatchContext {
@@ -200,10 +208,9 @@ function readMatch(raw: unknown): IChatModelFeedbackSurveyMatch | string {
 		resolvedModels: match.resolvedModels,
 		modes: match.modes,
 		harnesses: match.harnesses,
-		sessionTypes: match.sessionTypes,
+		sessionTypes: match.sessionTypes
 	};
 }
-
 
 /**
  * Reads the automatic prompting rules. An omitted `prompt` block gives a manual only survey, so
@@ -322,7 +329,7 @@ function readSteps(raw: unknown): ChatModelFeedbackSurveyStep[] | string {
 
 	// A text step is terminal because it carries the Submit button, so one in the middle would
 	// make every later step unreachable.
-	const textStepIndexes = steps.map((step, index) => step.kind === ChatModelFeedbackSurveyStepKind.Text ? index : -1).filter(index => index >= 0);
+	const textStepIndexes = steps.map((step, index) => (step.kind === ChatModelFeedbackSurveyStepKind.Text ? index : -1)).filter(index => index >= 0);
 	if (textStepIndexes.length > 1) {
 		return 'steps may contain at most one text step';
 	}
@@ -362,7 +369,7 @@ function readStep(raw: unknown, index: number): ChatModelFeedbackSurveyStep | st
 			id,
 			title,
 			placeholder,
-			maxLength: Math.min(requestedMaxLength, MAX_COMMENT_LENGTH),
+			maxLength: Math.min(requestedMaxLength, MAX_COMMENT_LENGTH)
 		};
 	}
 
@@ -399,8 +406,6 @@ function readStep(raw: unknown, index: number): ChatModelFeedbackSurveyStep | st
 	return { kind: ChatModelFeedbackSurveyStepKind.Choice, id, title, options };
 }
 
-
-
 function readPositiveInteger(raw: unknown, fallback: number): number | undefined {
 	if (raw === undefined) {
 		return fallback;
@@ -430,8 +435,6 @@ function readProbability(raw: unknown, fallback: number): number | undefined {
 	}
 	return raw;
 }
-
-
 
 /** Whether the response described by `context` should be offered `config`'s survey. */
 export function matchesChatModelFeedbackSurvey(config: IChatModelFeedbackSurveyConfig, context: IChatModelFeedbackSurveyMatchContext): boolean {
@@ -470,4 +473,3 @@ function matchesScalar(selectors: readonly string[], value: string | undefined):
 	const normalized = value === undefined ? undefined : normalizeSelector(value);
 	return !!normalized && selectors.includes(normalized);
 }
-

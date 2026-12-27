@@ -10,7 +10,6 @@ import { INotebookLoggingService } from '../../../../notebook/common/notebookLog
 import { INotebookEditorWorkerService } from '../../../../notebook/common/services/notebookWorkerService.js';
 import { IEditSessionEntryDiff, ISnapshotEntry } from '../../../common/editing/chatEditingService.js';
 
-
 export class ChatEditingModifiedNotebookDiff {
 	static NewModelCounter: number = 0;
 	constructor(
@@ -18,13 +17,10 @@ export class ChatEditingModifiedNotebookDiff {
 		private readonly modified: ISnapshotEntry,
 		@INotebookEditorWorkerService private readonly notebookEditorWorkerService: INotebookEditorWorkerService,
 		@INotebookLoggingService private readonly notebookLoggingService: INotebookLoggingService,
-		@INotebookEditorModelResolverService private readonly notebookEditorModelService: INotebookEditorModelResolverService,
-	) {
-
-	}
+		@INotebookEditorModelResolverService private readonly notebookEditorModelService: INotebookEditorModelResolverService
+	) {}
 
 	async computeDiff(): Promise<IEditSessionEntryDiff> {
-
 		let added = 0;
 		let removed = 0;
 
@@ -65,7 +61,7 @@ export class ChatEditingModifiedNotebookDiff {
 			isFinal: true,
 			modifiedURI: this.modified.snapshotUri,
 			originalURI: this.original.snapshotUri,
-			isBusy: false,
+			isBusy: false
 		};
 	}
 }

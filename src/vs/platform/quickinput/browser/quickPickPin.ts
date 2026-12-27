@@ -19,32 +19,47 @@ const buttonClasses = [pinButtonClass, pinnedButtonClass];
  * be removed if @param filterDupliates has been provided. Pin and pinned button events trigger updates to the underlying storage.
  * Shows the quickpick once formatted.
  */
-export function showWithPinnedItems(storageService: IStorageService, storageKey: string, quickPick: IQuickPick<IQuickPickItem, { useSeparators: true }>, filterDuplicates?: boolean): IDisposable {
+export function showWithPinnedItems(
+	storageService: IStorageService,
+	storageKey: string,
+	quickPick: IQuickPick<IQuickPickItem, { useSeparators: true }>,
+	filterDuplicates?: boolean
+): IDisposable {
 	const itemsWithoutPinned = quickPick.items;
 	let itemsWithPinned = _formatPinnedItems(storageKey, quickPick, storageService, undefined, filterDuplicates);
 	const disposables = new DisposableStore();
-	disposables.add(quickPick.onDidTriggerItemButton(async buttonEvent => {
-		const expectedButton = buttonEvent.button.iconClass && buttonClasses.includes(buttonEvent.button.iconClass);
-		if (expectedButton) {
-			quickPick.items = itemsWithoutPinned;
-			itemsWithPinned = _formatPinnedItems(storageKey, quickPick, storageService, buttonEvent.item, filterDuplicates);
-			quickPick.items = quickPick.value ? itemsWithoutPinned : itemsWithPinned;
-		}
-	}));
-	disposables.add(quickPick.onDidChangeValue(async value => {
-		if (quickPick.items === itemsWithPinned && value) {
-			quickPick.items = itemsWithoutPinned;
-		} else if (quickPick.items === itemsWithoutPinned && !value) {
-			quickPick.items = itemsWithPinned;
-		}
-	}));
+	disposables.add(
+		quickPick.onDidTriggerItemButton(async buttonEvent => {
+			const expectedButton = buttonEvent.button.iconClass && buttonClasses.includes(buttonEvent.button.iconClass);
+			if (expectedButton) {
+				quickPick.items = itemsWithoutPinned;
+				itemsWithPinned = _formatPinnedItems(storageKey, quickPick, storageService, buttonEvent.item, filterDuplicates);
+				quickPick.items = quickPick.value ? itemsWithoutPinned : itemsWithPinned;
+			}
+		})
+	);
+	disposables.add(
+		quickPick.onDidChangeValue(async value => {
+			if (quickPick.items === itemsWithPinned && value) {
+				quickPick.items = itemsWithoutPinned;
+			} else if (quickPick.items === itemsWithoutPinned && !value) {
+				quickPick.items = itemsWithPinned;
+			}
+		})
+	);
 
 	quickPick.items = quickPick.value ? itemsWithoutPinned : itemsWithPinned;
 	quickPick.show();
 	return disposables;
 }
 
-function _formatPinnedItems(storageKey: string, quickPick: IQuickPick<IQuickPickItem, { useSeparators: true }>, storageService: IStorageService, changedItem?: IQuickPickItem, filterDuplicates?: boolean): QuickPickItem[] {
+function _formatPinnedItems(
+	storageKey: string,
+	quickPick: IQuickPick<IQuickPickItem, { useSeparators: true }>,
+	storageService: IStorageService,
+	changedItem?: IQuickPickItem,
+	filterDuplicates?: boolean
+): QuickPickItem[] {
 	const formattedItems: QuickPickItem[] = [];
 	let pinnedItems;
 	if (changedItem) {
@@ -53,7 +68,7 @@ function _formatPinnedItems(storageKey: string, quickPick: IQuickPick<IQuickPick
 		pinnedItems = getPinnedItems(storageKey, storageService);
 	}
 	if (pinnedItems.length) {
-		formattedItems.push({ type: 'separator', label: localize("terminal.commands.pinned", 'pinned') });
+		formattedItems.push({ type: 'separator', label: localize('terminal.commands.pinned', 'pinned') });
 	}
 	const pinnedIds = new Set();
 	for (const itemToFind of pinnedItems) {
@@ -89,7 +104,7 @@ function updateButtons(item: QuickPickItem, removePin: boolean): void {
 	const newButtons = item.buttons?.filter(button => button.iconClass && !buttonClasses.includes(button.iconClass)) ?? [];
 	newButtons.unshift({
 		iconClass: removePin ? pinButtonClass : pinnedButtonClass,
-		tooltip: removePin ? localize('pinCommand', "Pin command") : localize('pinnedCommand', "Pinned command"),
+		tooltip: removePin ? localize('pinCommand', 'Pin command') : localize('pinnedCommand', 'Pinned command'),
 		alwaysVisible: false
 	});
 	item.buttons = newButtons;
@@ -120,6 +135,6 @@ function formatPinnedItemForStorage(item: IQuickPickItem): IQuickPickItem {
 	return {
 		label: item.label,
 		description: item.description,
-		detail: item.detail,
+		detail: item.detail
 	};
 }

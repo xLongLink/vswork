@@ -33,14 +33,26 @@ const fix = JSON.stringify({
 	solution: 'Undo now puts every cursor back where it was before the edit.',
 	metrics: [{ label: 'Undo tests', before: '3 failing', after: 'All passing', tone: 'positive' }],
 	openItems: [
-		{ title: 'Also restore the selection direction?', options: [{ label: 'Restore', prompt: 'Restore the selection direction too.' }, { label: 'Leave', prompt: 'Leave the selection direction as it is.' }] },
-		{ title: 'Add a setting to turn this off?', options: [{ label: 'Add Setting', prompt: 'Add a setting to turn this off.' }, { label: 'No Setting', prompt: 'Do not add a setting.' }] },
+		{
+			title: 'Also restore the selection direction?',
+			options: [
+				{ label: 'Restore', prompt: 'Restore the selection direction too.' },
+				{ label: 'Leave', prompt: 'Leave the selection direction as it is.' }
+			]
+		},
+		{
+			title: 'Add a setting to turn this off?',
+			options: [
+				{ label: 'Add Setting', prompt: 'Add a setting to turn this off.' },
+				{ label: 'No Setting', prompt: 'Do not add a setting.' }
+			]
+		}
 	],
 	changes: ['Undo stops record every cursor', 'Redo reapplies them in order'],
 	actions: [
 		{ label: 'Create PR', prompt: 'Create a pull request.', primary: true },
-		{ label: 'Create Draft PR', prompt: 'Create a draft pull request.' },
-	],
+		{ label: 'Create Draft PR', prompt: 'Create a draft pull request.' }
+	]
 });
 
 const variants = JSON.stringify({
@@ -49,9 +61,9 @@ const variants = JSON.stringify({
 	solution: 'Built both designs so you can compare them.',
 	variants: [
 		{ id: 'A', title: 'Inline', summary: 'The buttons sit next to the input.' },
-		{ id: 'B', title: 'Floating', summary: 'The buttons float above the input and take less room.' },
+		{ id: 'B', title: 'Floating', summary: 'The buttons float above the input and take less room.' }
 	],
-	actions: [{ label: 'Keep Both', prompt: 'Keep both designs behind a setting.' }],
+	actions: [{ label: 'Keep Both', prompt: 'Keep both designs behind a setting.' }]
 });
 
 /** Renders a presentation in a response, after which the user sent {@link next} as their next request, if any. */
@@ -64,36 +76,55 @@ function renderPresentation({ container, disposableStore, theme }: ComponentFixt
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
 		additionalServices: reg => {
-			reg.defineInstance(IChatService, new class extends mock<IChatService>() {
-				override getSession() { return upcastPartial<IChatModel>({ getRequests: () => requests, onDidChange: Event.None }); }
-			}());
-			reg.defineInstance(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-				override getWidgetBySessionResource() { return undefined; }
-			}());
-			reg.defineInstance(IChatOutputPartStateCache, new class extends mock<IChatOutputPartStateCache>() {
-				override get(key: string) { return states.get(key); }
-				override set(key: string, state: IOutputPartState) { states.set(key, state); }
-			}());
-			reg.defineInstance(IContextMenuService, new class extends mock<IContextMenuService>() { }());
-			reg.defineInstance(ILayoutService, new class extends mock<ILayoutService>() { }());
-			reg.defineInstance(IFileService, new class extends mock<IFileService>() { }());
-		},
+			reg.defineInstance(
+				IChatService,
+				new (class extends mock<IChatService>() {
+					override getSession() {
+						return upcastPartial<IChatModel>({ getRequests: () => requests, onDidChange: Event.None });
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatWidgetService,
+				new (class extends mock<IChatWidgetService>() {
+					override getWidgetBySessionResource() {
+						return undefined;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatOutputPartStateCache,
+				new (class extends mock<IChatOutputPartStateCache>() {
+					override get(key: string) {
+						return states.get(key);
+					}
+					override set(key: string, state: IOutputPartState) {
+						states.set(key, state);
+					}
+				})()
+			);
+			reg.defineInstance(IContextMenuService, new (class extends mock<IContextMenuService>() {})());
+			reg.defineInstance(ILayoutService, new (class extends mock<ILayoutService>() {})());
+			reg.defineInstance(IFileService, new (class extends mock<IFileService>() {})());
+		}
 	});
 
-	const element = upcastPartial<IChatResponseViewModel>({ id: 'response', requestId: 'presented', sessionResource, setVote: () => { } });
+	const element = upcastPartial<IChatResponseViewModel>({ id: 'response', requestId: 'presented', sessionResource, setVote: () => {} });
 	const context = upcastPartial<IChatContentPartRenderContext>({
 		element,
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
 		currentWidth: observableValue('currentWidth', 560),
-		onDidChangeVisibility: Event.None,
+		onDidChangeVisibility: Event.None
 	});
-	const part = disposableStore.add(chatWorkPresentationRenderer.createPart(
-		instantiationService,
-		{ codeBlockIndex: 0, element, text: source, languageId: 'vscode-presentation', chatSessionResource: sessionResource },
-		context,
-		upcastPartial<EditorPool>({}),
-		() => { },
-	));
+	const part = disposableStore.add(
+		chatWorkPresentationRenderer.createPart(
+			instantiationService,
+			{ codeBlockIndex: 0, element, text: source, languageId: 'vscode-presentation', chatSessionResource: sessionResource },
+			context,
+			upcastPartial<EditorPool>({}),
+			() => {}
+		)
+	);
 
 	container.style.width = '560px';
 	container.style.padding = '12px';
@@ -105,21 +136,24 @@ function renderPresentation({ container, disposableStore, theme }: ComponentFixt
 
 const { presentation: fixPresentation } = parseWorkPresentation(fix);
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	WorkPresentation: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderPresentation(context, fix),
-	}),
-	WorkPresentationDecisionsSent: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderPresentation(context, fix, toWorkPresentationDecisionsMessage(fixPresentation!, [0, undefined])),
-	}),
-	WorkPresentationActionChosen: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderPresentation(context, fix, 'Create a draft pull request.'),
-	}),
-	WorkPresentationVariantChosen: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderPresentation(context, variants, 'Go with variant A (Inline).'),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		WorkPresentation: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderPresentation(context, fix)
+		}),
+		WorkPresentationDecisionsSent: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderPresentation(context, fix, toWorkPresentationDecisionsMessage(fixPresentation!, [0, undefined]))
+		}),
+		WorkPresentationActionChosen: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderPresentation(context, fix, 'Create a draft pull request.')
+		}),
+		WorkPresentationVariantChosen: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderPresentation(context, variants, 'Go with variant A (Inline).')
+		})
+	}
+);

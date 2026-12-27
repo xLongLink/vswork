@@ -28,4 +28,8 @@ export interface IDiffEditorOptionsService {
 	setEditorWordWrap(wordWrap: SessionsWordWrap): Promise<void>;
 }
 
-export const SessionsDiffViewModeContext = new RawContextKey<DiffEditorViewMode>('sessionsDiffViewMode', 'automatic', localize('sessionsDiffViewMode', "The preferred layout mode for diffs in the Agents window"));
+export const SessionsDiffViewModeContext = new RawContextKey<DiffEditorViewMode>(
+	'sessionsDiffViewMode',
+	'automatic',
+	localize('sessionsDiffViewMode', 'The preferred layout mode for diffs in the Agents window')
+);

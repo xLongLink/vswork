@@ -17,7 +17,6 @@ import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobi
  * working.
  */
 export class MobileAuxiliaryBarPart extends AuxiliaryBarPart {
-
 	override updateStyles(): void {
 		// Always run the desktop implementation first so inline card styles
 		// are set on tablet/desktop transitions. In phone mode we then

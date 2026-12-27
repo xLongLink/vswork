@@ -19,7 +19,14 @@ import { localize } from '../../../../../../nls.js';
 import { IAccessibilityService } from '../../../../../../platform/accessibility/common/accessibility.js';
 import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { WorkbenchToolBar } from '../../../../../../platform/actions/browser/toolbar.js';
-import { ChatSessionArchiveActionWording, ChatSessionArchiveActionWordingSettingId, getChatSessionArchiveActionPresentation, getChatSessionArchiveActionWording, getChatSessionArchivedSectionLabel, SESSIONS_MARK_AS_DONE_CONFETTI_SETTING } from '../../../../../../platform/chat/common/sessionArchiveActions.js';
+import {
+	ChatSessionArchiveActionWording,
+	ChatSessionArchiveActionWordingSettingId,
+	getChatSessionArchiveActionPresentation,
+	getChatSessionArchiveActionWording,
+	getChatSessionArchivedSectionLabel,
+	SESSIONS_MARK_AS_DONE_CONFETTI_SETTING
+} from '../../../../../../platform/chat/common/sessionArchiveActions.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
@@ -77,7 +84,7 @@ export class ChatSessionArchiveNudge extends Disposable {
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IAccessibilitySignalService private readonly accessibilitySignalService: IAccessibilitySignalService,
 		@IHoverService hoverService: IHoverService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -98,19 +105,23 @@ export class ChatSessionArchiveNudge extends Disposable {
 		this.titleElement = dom.append(heading, dom.$('h3.chat-session-archive-nudge-title', { id: `${id}-title` }));
 		this._register(hoverService.setupDelayedHover(this.titleElement, () => ({ content: this.titleElement.textContent ?? '' })));
 		const actions = dom.append(header, dom.$('.chat-session-archive-nudge-actions'));
-		this.dismissAction = this._register(new Action(
-			'chat.sessionArchiveNudge.dismiss',
-			localize('chat.sessionArchiveNudge.dismiss', "Dismiss Archive Suggestion"),
-			ThemeIcon.asClassName(Codicon.close),
-			true,
-			() => this.dismiss(),
-		));
-		const toolbar = this._register(instantiationService.createInstance(WorkbenchToolBar, actions, {
-			ariaLabel: localize('chat.sessionArchiveNudge.sessionActions', "Session suggestion actions"),
-		}));
+		this.dismissAction = this._register(
+			new Action(
+				'chat.sessionArchiveNudge.dismiss',
+				localize('chat.sessionArchiveNudge.dismiss', 'Dismiss Archive Suggestion'),
+				ThemeIcon.asClassName(Codicon.close),
+				true,
+				() => this.dismiss()
+			)
+		);
+		const toolbar = this._register(
+			instantiationService.createInstance(WorkbenchToolBar, actions, {
+				ariaLabel: localize('chat.sessionArchiveNudge.sessionActions', 'Session suggestion actions')
+			})
+		);
 		toolbar.setActions([this.dismissAction]);
 
-		const body = this.bodyElement = dom.append(this.domNode, dom.$('.chat-session-archive-nudge-body'));
+		const body = (this.bodyElement = dom.append(this.domNode, dom.$('.chat-session-archive-nudge-body')));
 		this.descriptionElement = dom.append(body, dom.$('p.chat-session-archive-nudge-description', { id: `${id}-description` }));
 		const details = dom.append(body, dom.$('details.chat-session-archive-nudge-details'));
 		const summary = dom.append(details, dom.$('summary.chat-session-archive-nudge-summary'));
@@ -121,27 +132,36 @@ export class ChatSessionArchiveNudge extends Disposable {
 		this.recoveryElement = dom.append(details, dom.$('p'));
 		this.worktreeElement = dom.append(details, dom.$('p.chat-session-archive-nudge-worktree'));
 
-		const footer = this.footerElement = dom.append(this.domNode, dom.$('.chat-session-archive-nudge-footer'));
+		const footer = (this.footerElement = dom.append(this.domNode, dom.$('.chat-session-archive-nudge-footer')));
 		this.archiveButton = this._register(new Button(footer, defaultButtonStyles));
 		this.archiveButton.element.setAttribute('aria-describedby', this.descriptionElement.id);
 		this._register(this.archiveButton.onDidClick(() => this.archive()));
 		this.cleanupSettingsButton = this._register(new Button(footer, { ...defaultButtonStyles, secondary: true }));
 		this._register(this.cleanupSettingsButton.onDidClick(() => void this.openCleanupSettings()));
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyCode.Escape)) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				this.dismiss();
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this.domNode,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.Escape)) {
+						keyboardEvent.preventDefault();
+						keyboardEvent.stopPropagation();
+						this.dismiss();
+					}
+				},
+				true
+			)
+		);
 
 		this.setOptions(options);
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatSessionArchiveActionWordingSettingId)) {
-				this.updateContent();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatSessionArchiveActionWordingSettingId)) {
+					this.updateContent();
+				}
+			})
+		);
 		this._register(this.assignmentService.onDidRefetchAssignments(() => void this.updateTreatments()));
 		void this.updateTreatments();
 	}
@@ -155,8 +175,8 @@ export class ChatSessionArchiveNudge extends Disposable {
 		this.domNode.classList.toggle('compact', compact);
 		this.bodyElement.hidden = compact;
 		this.cleanupSettingsButton.label = compact
-			? localize('chat.sessionArchiveNudge.configure', "Configure")
-			: localize('chat.sessionArchiveNudge.configureAutomaticCleanup', "Configure Automatic Cleanup");
+			? localize('chat.sessionArchiveNudge.configure', 'Configure')
+			: localize('chat.sessionArchiveNudge.configureAutomaticCleanup', 'Configure Automatic Cleanup');
 		dom.setVisibility(!!options.onOpenCleanupSettings, this.cleanupSettingsButton.element);
 		const parent = compact ? this.contentElement : this.domNode;
 		if (this.footerElement.parentElement !== parent) {
@@ -178,21 +198,23 @@ export class ChatSessionArchiveNudge extends Disposable {
 
 	private updateTitle(): void {
 		const multiple = this.options.pullRequestCount > 1;
-		const title = (this.options.archivesChat ? undefined : this.titleTreatment) ?? (this.options.archivesChat
-			? this.markAsDone
-				? multiple
-					? localize('chat.sessionArchiveNudge.chatDoneQuestionAll', "All PRs merged. Mark this chat as done?")
-					: localize('chat.sessionArchiveNudge.chatDoneQuestion', "PR merged. Mark this chat as done?")
-				: multiple
-					? localize('chat.sessionArchiveNudge.chatArchiveQuestionAll', "All PRs merged. Archive this chat?")
-					: localize('chat.sessionArchiveNudge.chatArchiveQuestion', "PR merged. Archive this chat?")
-			: this.markAsDone
-				? multiple
-					? localize('chat.sessionArchiveNudge.doneQuestionAll', "All PRs merged. Mark this session as done?")
-					: localize('chat.sessionArchiveNudge.doneQuestion', "PR merged. Mark this session as done?")
-				: multiple
-					? localize('chat.sessionArchiveNudge.archiveQuestionAll', "All PRs merged. Archive this session?")
-					: localize('chat.sessionArchiveNudge.archiveQuestion', "PR merged. Archive this session?"));
+		const title =
+			(this.options.archivesChat ? undefined : this.titleTreatment) ??
+			(this.options.archivesChat
+				? this.markAsDone
+					? multiple
+						? localize('chat.sessionArchiveNudge.chatDoneQuestionAll', 'All PRs merged. Mark this chat as done?')
+						: localize('chat.sessionArchiveNudge.chatDoneQuestion', 'PR merged. Mark this chat as done?')
+					: multiple
+						? localize('chat.sessionArchiveNudge.chatArchiveQuestionAll', 'All PRs merged. Archive this chat?')
+						: localize('chat.sessionArchiveNudge.chatArchiveQuestion', 'PR merged. Archive this chat?')
+				: this.markAsDone
+					? multiple
+						? localize('chat.sessionArchiveNudge.doneQuestionAll', 'All PRs merged. Mark this session as done?')
+						: localize('chat.sessionArchiveNudge.doneQuestion', 'PR merged. Mark this session as done?')
+					: multiple
+						? localize('chat.sessionArchiveNudge.archiveQuestionAll', 'All PRs merged. Archive this session?')
+						: localize('chat.sessionArchiveNudge.archiveQuestion', 'PR merged. Archive this session?'));
 		if (this.titleElement.textContent !== title) {
 			this.titleElement.textContent = title;
 		}
@@ -209,34 +231,56 @@ export class ChatSessionArchiveNudge extends Disposable {
 		this.updateTitle();
 		if (this.options.archivesChat) {
 			this.descriptionElement.textContent = this.markAsDone
-				? localize('chat.sessionArchiveNudge.chatDoneOverview', "Mark this chat as done to set it aside and focus on the rest of this session.")
-				: localize('chat.sessionArchiveNudge.chatOverview', "Archive this chat to set it aside and focus on the rest of this session.");
+				? localize('chat.sessionArchiveNudge.chatDoneOverview', 'Mark this chat as done to set it aside and focus on the rest of this session.')
+				: localize('chat.sessionArchiveNudge.chatOverview', 'Archive this chat to set it aside and focus on the rest of this session.');
 			this.recoveryElement.textContent = this.markAsDone
-				? localize('chat.sessionArchiveNudge.chatDoneRecovery', "Other chats in this session are not affected. This chat is not deleted. Look in the \"{0}\" section of the sessions list. You can restore it anytime.", sectionLabel)
-				: localize('chat.sessionArchiveNudge.chatRecovery', "Other chats in this session are not affected. This chat is not deleted. Look in the \"{0}\" section of the sessions list. You can unarchive it anytime.", sectionLabel);
+				? localize(
+						'chat.sessionArchiveNudge.chatDoneRecovery',
+						'Other chats in this session are not affected. This chat is not deleted. Look in the "{0}" section of the sessions list. You can restore it anytime.',
+						sectionLabel
+					)
+				: localize(
+						'chat.sessionArchiveNudge.chatRecovery',
+						'Other chats in this session are not affected. This chat is not deleted. Look in the "{0}" section of the sessions list. You can unarchive it anytime.',
+						sectionLabel
+					);
 		} else {
 			this.descriptionElement.textContent = this.markAsDone
-				? localize('chat.sessionArchiveNudge.doneOverview', "Mark this session as done to set it aside and focus on your remaining tasks.")
-				: localize('chat.sessionArchiveNudge.overview', "Archive this session to set it aside and focus on your remaining tasks.");
+				? localize('chat.sessionArchiveNudge.doneOverview', 'Mark this session as done to set it aside and focus on your remaining tasks.')
+				: localize('chat.sessionArchiveNudge.overview', 'Archive this session to set it aside and focus on your remaining tasks.');
 			this.recoveryElement.textContent = this.markAsDone
-				? localize('chat.sessionArchiveNudge.doneRecovery', "The session is not deleted. Ask your agent to find it, or look in the \"{0}\" section of the sessions list. You can restore it anytime.", sectionLabel)
-				: localize('chat.sessionArchiveNudge.recovery', "The session is not deleted. Ask your agent to find it, or look in the \"{0}\" section of the sessions list. You can unarchive it anytime.", sectionLabel);
+				? localize(
+						'chat.sessionArchiveNudge.doneRecovery',
+						'The session is not deleted. Ask your agent to find it, or look in the "{0}" section of the sessions list. You can restore it anytime.',
+						sectionLabel
+					)
+				: localize(
+						'chat.sessionArchiveNudge.recovery',
+						'The session is not deleted. Ask your agent to find it, or look in the "{0}" section of the sessions list. You can unarchive it anytime.',
+						sectionLabel
+					);
 		}
-		this.detailsLabelElement.textContent = localize('chat.sessionArchiveNudge.actionDetails', "What Does \"{0}\" Do?", actionLabel);
+		this.detailsLabelElement.textContent = localize('chat.sessionArchiveNudge.actionDetails', 'What Does "{0}" Do?', actionLabel);
 		this.worktreeElement.textContent = this.markAsDone
-			? localize('chat.sessionArchiveNudge.doneWorktree', "The worktree created for this session will be deleted. You can recreate it by restoring the session.")
-			: localize('chat.sessionArchiveNudge.worktree', "The worktree created for this session will be deleted. You can recreate it by unarchiving the session.");
+			? localize(
+					'chat.sessionArchiveNudge.doneWorktree',
+					'The worktree created for this session will be deleted. You can recreate it by restoring the session.'
+				)
+			: localize(
+					'chat.sessionArchiveNudge.worktree',
+					'The worktree created for this session will be deleted. You can recreate it by unarchiving the session.'
+				);
 		this.dismissAction.label = this.markAsDone
-			? localize('chat.sessionArchiveNudge.dismissDone', "Dismiss Mark as Done Suggestion")
-			: localize('chat.sessionArchiveNudge.dismiss', "Dismiss Archive Suggestion");
+			? localize('chat.sessionArchiveNudge.dismissDone', 'Dismiss Mark as Done Suggestion')
+			: localize('chat.sessionArchiveNudge.dismiss', 'Dismiss Archive Suggestion');
 		this.updateButtonLabel();
 	}
 
 	private updateButtonLabel(): void {
 		this.archiveButton.label = this.archiving
 			? this.markAsDone
-				? localize('chat.sessionArchiveNudge.markingDone', "Marking as Done...")
-				: localize('chat.sessionArchiveNudge.archiving', "Archiving...")
+				? localize('chat.sessionArchiveNudge.markingDone', 'Marking as Done...')
+				: localize('chat.sessionArchiveNudge.archiving', 'Archiving...')
 			: getChatSessionArchiveActionPresentation(getChatSessionArchiveActionWording(this.configurationService)).archive.title.value;
 	}
 
@@ -247,7 +291,7 @@ export class ChatSessionArchiveNudge extends Disposable {
 		try {
 			[title, iconId] = await Promise.all([
 				this.assignmentService.getTreatment<string>(CHAT_SESSION_ARCHIVE_NUDGE_TITLE_TREATMENT),
-				this.assignmentService.getTreatment<string>(CHAT_SESSION_ARCHIVE_NUDGE_ICON_TREATMENT),
+				this.assignmentService.getTreatment<string>(CHAT_SESSION_ARCHIVE_NUDGE_ICON_TREATMENT)
 			]);
 		} catch (error) {
 			this.logService.warn('[ChatSessionArchiveNudge] Failed to resolve title and icon treatments', error);
@@ -291,13 +335,15 @@ export class ChatSessionArchiveNudge extends Disposable {
 		try {
 			await this.options.onArchive();
 		} catch (error) {
-			this.notificationService.error(this.options.archivesChat
-				? this.markAsDone
-					? localize('chat.sessionArchiveNudge.chatDoneError', "Unable to mark the chat as done: {0}", toErrorMessage(error))
-					: localize('chat.sessionArchiveNudge.chatArchiveError', "Unable to archive the chat: {0}", toErrorMessage(error))
-				: this.markAsDone
-					? localize('chat.sessionArchiveNudge.doneError', "Unable to mark the session as done: {0}", toErrorMessage(error))
-					: localize('chat.sessionArchiveNudge.archiveError', "Unable to archive the session: {0}", toErrorMessage(error)));
+			this.notificationService.error(
+				this.options.archivesChat
+					? this.markAsDone
+						? localize('chat.sessionArchiveNudge.chatDoneError', 'Unable to mark the chat as done: {0}', toErrorMessage(error))
+						: localize('chat.sessionArchiveNudge.chatArchiveError', 'Unable to archive the chat: {0}', toErrorMessage(error))
+					: this.markAsDone
+						? localize('chat.sessionArchiveNudge.doneError', 'Unable to mark the session as done: {0}', toErrorMessage(error))
+						: localize('chat.sessionArchiveNudge.archiveError', 'Unable to archive the session: {0}', toErrorMessage(error))
+			);
 		} finally {
 			if (!this._store.isDisposed) {
 				this.setArchiving(false);
@@ -309,7 +355,9 @@ export class ChatSessionArchiveNudge extends Disposable {
 		try {
 			await this.options.onOpenCleanupSettings?.();
 		} catch (error) {
-			this.notificationService.error(localize('chat.sessionArchiveNudge.openCleanupSettingsError', "Unable to open automatic cleanup settings: {0}", toErrorMessage(error)));
+			this.notificationService.error(
+				localize('chat.sessionArchiveNudge.openCleanupSettingsError', 'Unable to open automatic cleanup settings: {0}', toErrorMessage(error))
+			);
 		}
 	}
 

@@ -23,22 +23,62 @@ import { AgentHostExternalSessionsMode } from '../../../../platform/agentHost/co
 import { AgentMergeSettingId } from '../../../../platform/agentHost/common/agentMerge.js';
 
 import '../../../services/agentHost/browser/localModelService.js';
-import { ChatMicrosoftAuthenticationEnabledSettingId, ChatMicrosoftAuthenticationMode, DEFAULT_EDIT_AUTO_APPROVE_PATTERNS } from '../../../../platform/chat/common/chatSettings.js';
+import {
+	ChatMicrosoftAuthenticationEnabledSettingId,
+	ChatMicrosoftAuthenticationMode,
+	DEFAULT_EDIT_AUTO_APPROVE_PATTERNS
+} from '../../../../platform/chat/common/chatSettings.js';
 
 import { ChatSessionArchiveActionWordingSettingId } from '../../../../platform/chat/common/sessionArchiveActions.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { EditPresentationTypes, Extensions as ConfigurationExtensions, ConfigurationScope, IConfigurationNode, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	EditPresentationTypes,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope,
+	IConfigurationNode,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
 import { DEFAULT_LOCAL_TRANSCRIPTION_MODEL } from '../../../../platform/localTranscription/common/localTranscription.js';
-import { McpAccessValue, McpAutoStartValue, mcpAccessConfig, mcpAllowedServersConfig, mcpAppsEnabledConfig, mcpAutoStartConfig, mcpDeniedServersConfig, mcpGalleryServiceEnablementConfig, mcpGalleryServiceUrlConfig } from '../../../../platform/mcp/common/mcpManagement.js';
+import {
+	McpAccessValue,
+	McpAutoStartValue,
+	mcpAccessConfig,
+	mcpAllowedServersConfig,
+	mcpAppsEnabledConfig,
+	mcpAutoStartConfig,
+	mcpDeniedServersConfig,
+	mcpGalleryServiceEnablementConfig,
+	mcpGalleryServiceUrlConfig
+} from '../../../../platform/mcp/common/mcpManagement.js';
 import { AgentNetworkFilterService, IAgentNetworkFilterService } from '../../../../platform/networkFilter/common/networkFilterService.js';
 import { AgentNetworkDomainSettingId } from '../../../../platform/networkFilter/common/settings.js';
-import { COPILOT_ALLOWED_MCP_SERVERS_KEY, COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, COPILOT_ALLOW_MANAGED_HOOKS_ONLY_KEY, COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG, COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_KEY, COPILOT_DEFAULT_PERMISSIONS_MODE_KEY, COPILOT_DENIED_MCP_SERVERS_KEY, COPILOT_DISABLE_ASSISTED_PERMISSIONS_MODE_KEY, COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY, COPILOT_ENABLED_PLUGINS_KEY, COPILOT_EXTRA_MARKETPLACES_KEY, COPILOT_MODEL_DEFAULT_MODE_KEY, COPILOT_MODEL_KEY, COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG, COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_KEY, COPILOT_TOP_LEVEL_MODEL_KEY, managedDefaultConfigurationValue, managedDefaultModelPolicyValue, managedSettingValue } from '../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_ALLOWED_MCP_SERVERS_KEY,
+	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
+	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_KEY,
+	COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG,
+	COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_KEY,
+	COPILOT_DEFAULT_PERMISSIONS_MODE_KEY,
+	COPILOT_DENIED_MCP_SERVERS_KEY,
+	COPILOT_DISABLE_ASSISTED_PERMISSIONS_MODE_KEY,
+	COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY,
+	COPILOT_ENABLED_PLUGINS_KEY,
+	COPILOT_EXTRA_MARKETPLACES_KEY,
+	COPILOT_MODEL_DEFAULT_MODE_KEY,
+	COPILOT_MODEL_KEY,
+	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
+	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_KEY,
+	COPILOT_TOP_LEVEL_MODEL_KEY,
+	managedDefaultConfigurationValue,
+	managedDefaultModelPolicyValue,
+	managedSettingValue
+} from '../../../../platform/policy/common/copilotManagedSettings.js';
 import product from '../../../../platform/product/common/product.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { AgentSandboxSettingId } from '../../../../platform/sandbox/common/settings.js';
@@ -52,7 +92,17 @@ import { IEditorResolverService, RegisteredEditorPriority } from '../../../servi
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { AddConfigurationType, AssistedTypes } from '../../mcp/browser/mcpCommandsAddConfiguration.js';
-import { McpCollisionBehavior, allDiscoverySources, defaultDiscoverySourceEnablement, discoverySourceSettingsLabel, mcpDiscoverySection, mcpEnterpriseManagedAuthIdpSection, mcpServerCollisionBehaviorSection, mcpServerSamplingSection, mcpWorkspaceRootConfig } from '../../mcp/common/mcpConfiguration.js';
+import {
+	McpCollisionBehavior,
+	allDiscoverySources,
+	defaultDiscoverySourceEnablement,
+	discoverySourceSettingsLabel,
+	mcpDiscoverySection,
+	mcpEnterpriseManagedAuthIdpSection,
+	mcpServerCollisionBehaviorSection,
+	mcpServerSamplingSection,
+	mcpWorkspaceRootConfig
+} from '../../mcp/common/mcpConfiguration.js';
 import { autoApprovePolicyValue, getDefaultConfigurationPolicyDescription } from '../common/agentHostConfigPolicy.js';
 import { IChatVariablesService } from '../common/attachments/chatVariables.js';
 import { IChatDebugService } from '../common/chatDebugService.js';
@@ -64,7 +114,20 @@ import { ChatService } from '../common/chatService/chatServiceImpl.js';
 import { chatNetworkDomainConfigurationMigrations, chatNetworkDomainConfigurationProperties } from './chatNetworkConfiguration.js';
 import { IChatSessionsService } from '../common/chatSessionsService.js';
 import { ChatSideChatService, IChatSideChatService } from '../common/chatSideChatService.js';
-import { AgentsWindowGraphicVariant, AgentsWindowSectionStyle, BYOKUtilityModelDefault, ChatAIDisabledSettingId, ChatAgentLocation, ChatConfiguration, ChatClosedPromoNotification, ChatDefaultPermissionLevel, ChatNotificationMode, ChatPermissionLevel, WelcomePageCardSurface, WelcomeSignInStyle } from '../common/constants.js';
+import {
+	AgentsWindowGraphicVariant,
+	AgentsWindowSectionStyle,
+	BYOKUtilityModelDefault,
+	ChatAIDisabledSettingId,
+	ChatAgentLocation,
+	ChatConfiguration,
+	ChatClosedPromoNotification,
+	ChatDefaultPermissionLevel,
+	ChatNotificationMode,
+	ChatPermissionLevel,
+	WelcomePageCardSurface,
+	WelcomeSignInStyle
+} from '../common/constants.js';
 import { agentsWindowHandoffConfigurationProperties } from './agentSessionsConfiguration.js';
 import { chatProgressConfigurationProperties, legacyChatThinkingConfigurationProperties } from './chatProgressConfiguration.js';
 import { chatCustomizationsConfigurationMigrations, chatCustomizationsConfigurationProperties } from './aiCustomization/chatCustomizations.contribution.js';
@@ -81,11 +144,29 @@ import { ISessionChatPillVisibilityService, SessionChatPillVisibility } from '..
 import { AgentPluginDiscoveryPriority, IAgentPluginService, agentPluginDiscoveryRegistry } from '../common/plugins/agentPluginService.js';
 import { ChatPromptFilesExtensionPointHandler } from '../common/promptSyntax/chatPromptFilesContribution.js';
 import { PromptsConfig, isTildePath } from '../common/promptSyntax/config/config.js';
-import { AGENTS_SOURCE_FOLDER, AGENT_FILE_EXTENSION, CLAUDE_AGENTS_SOURCE_FOLDER, COPILOT_USER_AGENTS_SOURCE_FOLDER, DEFAULT_HOOK_FILE_PATHS, DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS, DEFAULT_SKILL_SOURCE_FOLDERS, INSTRUCTIONS_DEFAULT_SOURCE_FOLDER, INSTRUCTION_FILE_EXTENSION, LEGACY_MODE_DEFAULT_SOURCE_FOLDER, LEGACY_MODE_FILE_EXTENSION, PROMPT_DEFAULT_SOURCE_FOLDER, PROMPT_FILE_EXTENSION, SKILL_FILENAME } from '../common/promptSyntax/config/promptFileLocations.js';
+import {
+	AGENTS_SOURCE_FOLDER,
+	AGENT_FILE_EXTENSION,
+	CLAUDE_AGENTS_SOURCE_FOLDER,
+	COPILOT_USER_AGENTS_SOURCE_FOLDER,
+	DEFAULT_HOOK_FILE_PATHS,
+	DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS,
+	DEFAULT_SKILL_SOURCE_FOLDERS,
+	INSTRUCTIONS_DEFAULT_SOURCE_FOLDER,
+	INSTRUCTION_FILE_EXTENSION,
+	LEGACY_MODE_DEFAULT_SOURCE_FOLDER,
+	LEGACY_MODE_FILE_EXTENSION,
+	PROMPT_DEFAULT_SOURCE_FOLDER,
+	PROMPT_FILE_EXTENSION,
+	SKILL_FILENAME
+} from '../common/promptSyntax/config/promptFileLocations.js';
 import { HOOK_SCHEMA_URI, hookFileSchema } from '../common/promptSyntax/hookSchema.js';
 import { getDocumentationUrl, PromptFileSource, PromptsType } from '../common/promptSyntax/promptTypes.js';
 import { ICustomizationMigrationService } from '../common/promptSyntax/service/customizationMigrationService.js';
-import { CustomizationMigrationTelemetryService, ICustomizationMigrationTelemetryService } from '../common/promptSyntax/service/customizationMigrationTelemetryService.js';
+import {
+	CustomizationMigrationTelemetryService,
+	ICustomizationMigrationTelemetryService
+} from '../common/promptSyntax/service/customizationMigrationTelemetryService.js';
 import { CustomizationMigrationService } from './aiCustomization/customizationMigrationServiceImpl.js';
 import { IPromptsService } from '../common/promptSyntax/service/promptsService.js';
 import { PromptsService } from '../common/promptSyntax/service/promptsServiceImpl.js';
@@ -101,10 +182,19 @@ import { ILanguageModelToolsService } from '../common/tools/languageModelToolsSe
 import { IVoiceChatService, VoiceChatService } from '../common/voiceChatService.js';
 import '../common/widget/chatColors.js';
 import { IChatLayoutService } from '../common/widget/chatLayoutService.js';
-import { ChatResponseResourceFileSystemProvider, ChatResponseResourceWorkbenchContribution, IChatResponseResourceFileSystemProvider } from '../common/widget/chatResponseResourceFileSystemProvider.js';
+import {
+	ChatResponseResourceFileSystemProvider,
+	ChatResponseResourceWorkbenchContribution,
+	IChatResponseResourceFileSystemProvider
+} from '../common/widget/chatResponseResourceFileSystemProvider.js';
 import { ChatWidgetHistoryService, IChatWidgetHistoryService } from '../common/widget/chatWidgetHistoryService.js';
 import { registerChatAccessibilityActions } from './actions/chatAccessibilityActions.js';
-import { AgentChatAccessibilityHelp, EditsChatAccessibilityHelp, PanelChatAccessibilityHelp, QuickChatAccessibilityHelp } from './actions/chatAccessibilityHelp.js';
+import {
+	AgentChatAccessibilityHelp,
+	EditsChatAccessibilityHelp,
+	PanelChatAccessibilityHelp,
+	QuickChatAccessibilityHelp
+} from './actions/chatAccessibilityHelp.js';
 import { ModeOpenChatGlobalAction, registerChatActions } from './actions/chatActions.js';
 import { ChatAgentRecommendation } from './actions/chatAgentRecommendationActions.js';
 import { CodeBlockActionRendering, registerChatCodeBlockActions, registerChatCodeCompareBlockActions } from './actions/chatCodeblockActions.js';
@@ -144,7 +234,11 @@ import { ChatDebugEditorInput, ChatDebugEditorInputSerializer } from './chatDebu
 import { ChatGoalSummaryService, IChatGoalSummaryService } from './chatGoalSummaryService.js';
 import { ChatUtilityModelService, IChatUtilityModelService } from '../common/chatUtilityModelService.js';
 import { ChatThinkingTitleService, IChatThinkingTitleService } from '../common/chatThinkingTitleService.js';
-import { CustomizationsTelemetryContribution, CustomizationsTelemetryService, ICustomizationsTelemetryService } from './aiCustomization/customizationsTelemetryService.js';
+import {
+	CustomizationsTelemetryContribution,
+	CustomizationsTelemetryService,
+	ICustomizationsTelemetryService
+} from './aiCustomization/customizationsTelemetryService.js';
 import { ChatSubmitRequestHandlerService, IChatSubmitRequestHandlerService } from './chatSubmitRequestHandlerService.js';
 import { PromptsDebugContribution } from './promptsDebugContribution.js';
 import { ChatCustomizationFileTelemetryContribution } from './promptSyntax/customizationFileTelemetry.js';
@@ -163,7 +257,11 @@ import './voiceClient/voiceClientService.js';
 import './voiceClient/voiceSessionController.js';
 import './voiceClient/voiceToolDispatchService.js';
 import './voiceInputMode/voiceInputMode.js';
-import { ChatVoiceInputModeAction, ChatVoiceInputModeToggleListenAction, registerVoiceInputModeSimulateActions } from './voiceInputMode/voiceInputModeActionViewItem.js';
+import {
+	ChatVoiceInputModeAction,
+	ChatVoiceInputModeToggleListenAction,
+	registerVoiceInputModeSimulateActions
+} from './voiceInputMode/voiceInputModeActionViewItem.js';
 
 import { ChatContextKeys } from '../common/actions/chatContextKeys.js';
 import { AICustomizationManagementCommands } from '../common/aiCustomizationWorkspaceService.js';
@@ -178,7 +276,16 @@ import { ChatAttachmentResolveService, IChatAttachmentResolveService } from './a
 import { ChatContextPickService, IChatContextPickService } from './attachments/chatContextPickService.js';
 import { ChatReferenceAttachmentWidgetContribution } from './attachments/chatReferenceAttachmentWidget.contribution.js';
 import { TranscriptContextAttachmentWidgetContribution } from './attachments/transcriptContextAttachmentWidget.contribution.js';
-import { ChatViewId, IChatAccessibilityService, IChatCodeBlockContextProviderService, IChatPasteTargetService, IChatWidgetService, IQuickChatService, isIChatResourceViewContext, isIChatViewViewContext } from './chat.js';
+import {
+	ChatViewId,
+	IChatAccessibilityService,
+	IChatCodeBlockContextProviderService,
+	IChatPasteTargetService,
+	IChatWidgetService,
+	IQuickChatService,
+	isIChatResourceViewContext,
+	isIChatViewViewContext
+} from './chat.js';
 import { ChatEditingEditorAccessibility } from './chatEditing/chatEditingEditorAccessibility.js';
 import { registerChatEditorActions } from './chatEditing/chatEditingEditorActions.js';
 import { ChatEditingEditorContextKeys } from './chatEditing/chatEditingEditorContextKeys.js';
@@ -202,7 +309,12 @@ import { ChatEditorInput, ChatEditorInputSerializer } from './widgetHosts/editor
 import { ILanguageModelsConfigurationService } from '../common/languageModelsConfiguration.js';
 import { IAgentPluginRepositoryService } from '../common/plugins/agentPluginRepositoryService.js';
 import { AgentPluginEnablementService, IAgentPluginEnablementService } from '../common/plugins/agentPluginEnablement.js';
-import { AgentPluginService, ConfiguredAgentPluginDiscovery, ExtensionAgentPluginDiscovery, MarketplaceAgentPluginDiscovery } from '../common/plugins/agentPluginServiceImpl.js';
+import {
+	AgentPluginService,
+	ConfiguredAgentPluginDiscovery,
+	ExtensionAgentPluginDiscovery,
+	MarketplaceAgentPluginDiscovery
+} from '../common/plugins/agentPluginServiceImpl.js';
 import { IPluginGitService } from '../common/plugins/pluginGitService.js';
 import { IPluginInstallService } from '../common/plugins/pluginInstallService.js';
 import { DEFAULT_PLUGIN_MARKETPLACE } from '../common/plugins/marketplaceReference.js';
@@ -229,7 +341,12 @@ import { CustomAgentUsageContribution } from './customAgentUsage.contribution.js
 import { ChatDailyUsageContribution } from './chatDailyUsage.contribution.js';
 import { ChatOutputRendererService, IChatOutputRendererService } from './chatOutputItemRenderer.js';
 import { ChatCompatibilityNotifier, ChatExtensionPointHandler } from './chatParticipant.contribution.js';
-import { ChatPetAchievementsAccessibilityHelp, ChatPetContextContribution, ChatPetCustomizationAchievementContribution, ChatPetEditingAchievementContribution } from './chatPetAchievements.contribution.js';
+import {
+	ChatPetAchievementsAccessibilityHelp,
+	ChatPetContextContribution,
+	ChatPetCustomizationAchievementContribution,
+	ChatPetEditingAchievementContribution
+} from './chatPetAchievements.contribution.js';
 import { ChatPetService, IChatPetService } from './chatPetService.js';
 import { ChatPetWidgetService, IChatPetWidgetService } from './widget/chatPetWidgetService.js';
 import { ChatPromoNotificationContribution } from './chatPromoNotification.js';
@@ -238,7 +355,11 @@ import { ChatQuotaNotificationContribution } from './chatQuotaNotification.js';
 import { ChatRepoInfoContribution } from './chatRepoInfo.js';
 import { ChatSetupContribution, ChatTeardownContribution } from './chatSetup/chatSetupContributions.js';
 import { ChatEntitlementSimulationContribution, SimulateChatEntitlementAction } from './chatSetup/chatEntitlementSimulation.js';
-import { ChatMicrosoftSignInProbeContribution, ChatMicrosoftSignInProbeService, IChatMicrosoftSignInProbeService } from './chatSetup/chatSetupMicrosoftProbe.js';
+import {
+	ChatMicrosoftSignInProbeContribution,
+	ChatMicrosoftSignInProbeService,
+	IChatMicrosoftSignInProbeService
+} from './chatSetup/chatSetupMicrosoftProbe.js';
 import { ChatSessionOptionSlashCommandsContribution, ChatSlashCommandsContribution } from './chatSlashCommands.js';
 import { BtwSlashCommandContribution } from './btwSlashCommand.js';
 import { EditorSideChatProviderContribution } from './chatSideChatProvider.js';
@@ -289,29 +410,35 @@ import { ChatPasteProvidersFeature } from './widget/input/editor/chatPasteProvid
 import { QuickChatService } from './widgetHosts/chatQuick.js';
 import { IRepositoryPickerOptions, PICK_REPOSITORY_COMMAND_ID, RepositoryPicker } from './agentSessions/repositoryPicker.js';
 
-CommandsRegistry.registerCommand('_chat.notifyQuestionCarouselAnswer', (accessor: ServicesAccessor, resolveId: string, answers?: import('../common/chatService/chatService.js').IChatQuestionAnswers) => {
-	accessor.get(IChatService).notifyQuestionCarouselAnswer('', resolveId, answers);
-});
+CommandsRegistry.registerCommand(
+	'_chat.notifyQuestionCarouselAnswer',
+	(accessor: ServicesAccessor, resolveId: string, answers?: import('../common/chatService/chatService.js').IChatQuestionAnswers) => {
+		accessor.get(IChatService).notifyQuestionCarouselAnswer('', resolveId, answers);
+	}
+);
 
-CommandsRegistry.registerCommand(PICK_REPOSITORY_COMMAND_ID, async (accessor: ServicesAccessor, repositoriesCommand: string, options?: IRepositoryPickerOptions) => {
-	if (typeof repositoriesCommand !== 'string' || !repositoriesCommand || repositoriesCommand === PICK_REPOSITORY_COMMAND_ID) {
-		throw new Error('A repository search command is required');
+CommandsRegistry.registerCommand(
+	PICK_REPOSITORY_COMMAND_ID,
+	async (accessor: ServicesAccessor, repositoriesCommand: string, options?: IRepositoryPickerOptions) => {
+		if (typeof repositoriesCommand !== 'string' || !repositoriesCommand || repositoriesCommand === PICK_REPOSITORY_COMMAND_ID) {
+			throw new Error('A repository search command is required');
+		}
+		const commandService = accessor.get(ICommandService);
+		const store = new DisposableStore();
+		try {
+			const picker = store.add(accessor.get(IInstantiationService).createInstance(RepositoryPicker));
+			return await picker.pickRepository(async query => {
+				const repositories = await commandService.executeCommand<readonly string[]>(repositoriesCommand, query);
+				if (!Array.isArray(repositories) || !repositories.every(repository => typeof repository === 'string')) {
+					throw new Error('The repository search command did not return repository names');
+				}
+				return repositories;
+			}, options ?? undefined); // `undefined` arrives as `null` over the extension host RPC
+		} finally {
+			store.dispose();
+		}
 	}
-	const commandService = accessor.get(ICommandService);
-	const store = new DisposableStore();
-	try {
-		const picker = store.add(accessor.get(IInstantiationService).createInstance(RepositoryPicker));
-		return await picker.pickRepository(async query => {
-			const repositories = await commandService.executeCommand<readonly string[]>(repositoriesCommand, query);
-			if (!Array.isArray(repositories) || !repositories.every(repository => typeof repository === 'string')) {
-				throw new Error('The repository search command did not return repository names');
-			}
-			return repositories;
-		}, options ?? undefined); // `undefined` arrives as `null` over the extension host RPC
-	} finally {
-		store.dispose();
-	}
-});
+);
 
 const toolReferenceNameEnumValues: string[] = [];
 const toolReferenceNameEnumDescriptions: string[] = [];
@@ -324,37 +451,40 @@ jsonContributionRegistry.registerSchema(HOOK_SCHEMA_URI, hookFileSchema);
 const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 const migrationsTabLink = createMarkdownCommandLink({
 	id: AICustomizationManagementCommands.OpenEditor,
-	text: nls.localize('chat.locations.migrate', "Migrations tab"),
-	tooltip: nls.localize('chat.locations.migrate.tooltip', "Open the Migrations Tab"),
-	arguments: [{ migration: true }],
+	text: nls.localize('chat.locations.migrate', 'Migrations tab'),
+	tooltip: nls.localize('chat.locations.migrate.tooltip', 'Open the Migrations Tab'),
+	arguments: [{ migration: true }]
 });
 configurationRegistry.registerConfiguration({
 	id: 'chatSidebar',
-	title: nls.localize('interactiveSessionConfigurationTitle', "Chat"),
+	title: nls.localize('interactiveSessionConfigurationTitle', 'Chat'),
 	type: 'object',
 	properties: {
 		'chat.experimentalSessionsWindowOverride': {
 			type: 'boolean',
-			description: nls.localize('chat.experimentalSessionsWindowOverride', "When true, enables sessions-window-specific behavior for extensions."),
+			description: nls.localize('chat.experimentalSessionsWindowOverride', 'When true, enables sessions-window-specific behavior for extensions.'),
 			default: false,
 			tags: ['experimental'],
-			agentsWindow: { default: true },
+			agentsWindow: { default: true }
 		},
 		'chat.fontSize': {
 			type: 'number',
-			description: nls.localize('chat.fontSize', "Controls the font size in pixels in chat messages and the chat input."),
+			description: nls.localize('chat.fontSize', 'Controls the font size in pixels in chat messages and the chat input.'),
 			default: 13,
 			minimum: 6,
 			maximum: 100
 		},
 		'chat.fontFamily': {
 			type: 'string',
-			description: nls.localize('chat.fontFamily', "Controls the font family in chat messages."),
+			description: nls.localize('chat.fontFamily', 'Controls the font family in chat messages.'),
 			default: 'default'
 		},
 		'dictation.enabled': {
 			type: 'boolean',
-			markdownDescription: nls.localize('dictation.enabled', "Enables dictation across the product (chat input, editor, and terminal). When enabled, a microphone button appears in the chat input and the dictation shortcut becomes available. Desktop uses the selected transcription model; web uses cloud transcription."),
+			markdownDescription: nls.localize(
+				'dictation.enabled',
+				'Enables dictation across the product (chat input, editor, and terminal). When enabled, a microphone button appears in the chat input and the dictation shortcut becomes available. Desktop uses the selected transcription model; web uses cloud transcription.'
+			),
 			default: true,
 			tags: ['experimental'],
 			policy: {
@@ -364,26 +494,35 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'dictation.enabled.policy',
-						value: nls.localize('dictation.enabled.policy', "Controls whether dictation is available across the product (chat input, editor, and terminal).")
+						value: nls.localize(
+							'dictation.enabled.policy',
+							'Controls whether dictation is available across the product (chat input, editor, and terminal).'
+						)
 					}
-				},
+				}
 			}
 		},
 		'dictation.model': {
 			type: 'string',
-			enum: [
-				DEFAULT_LOCAL_TRANSCRIPTION_MODEL,
-				DICTATION_MAI_MODEL_ID,
-			],
+			enum: [DEFAULT_LOCAL_TRANSCRIPTION_MODEL, DICTATION_MAI_MODEL_ID],
 			enumItemLabels: [
-				nls.localize('dictation.model.nemotronMultilingual.label', "Nemotron 3.5 ASR (Multilingual) — On-Device"),
-				nls.localize('dictation.model.mai.label', "MAI — Cloud"),
+				nls.localize('dictation.model.nemotronMultilingual.label', 'Nemotron 3.5 ASR (Multilingual) — On-Device'),
+				nls.localize('dictation.model.mai.label', 'MAI — Cloud')
 			],
 			markdownEnumDescriptions: [
-				nls.localize('dictation.model.nemotronMultilingual', "NVIDIA Nemotron 3.5 multilingual streaming RNN-T, run on-device through Microsoft Foundry Local. Works offline; no audio leaves the device. Automatic language selection follows the Voice Mode language setting; when that setting is Automatic, dictation uses the configured display language when supported, then the system or browser locale, with model detection as a fallback. Downloaded on first use and cached on disk."),
-				nls.localize('dictation.model.mai', "Cloud transcription through the same Microsoft AI voice service used by Voice Mode. Requires a network connection and GitHub sign-in; audio is streamed to the service."),
+				nls.localize(
+					'dictation.model.nemotronMultilingual',
+					'NVIDIA Nemotron 3.5 multilingual streaming RNN-T, run on-device through Microsoft Foundry Local. Works offline; no audio leaves the device. Automatic language selection follows the Voice Mode language setting; when that setting is Automatic, dictation uses the configured display language when supported, then the system or browser locale, with model detection as a fallback. Downloaded on first use and cached on disk.'
+				),
+				nls.localize(
+					'dictation.model.mai',
+					'Cloud transcription through the same Microsoft AI voice service used by Voice Mode. Requires a network connection and GitHub sign-in; audio is streamed to the service.'
+				)
 			],
-			markdownDescription: nls.localize('dictation.model', "The model used for dictation. On-device models download on first use and run locally through Microsoft Foundry Local; the cloud option streams audio to the Microsoft AI voice service. On the web, user and default on-device selections use cloud transcription because local transcription is unsupported. If policy requires on-device transcription, dictation is unavailable on the web."),
+			markdownDescription: nls.localize(
+				'dictation.model',
+				'The model used for dictation. On-device models download on first use and run locally through Microsoft Foundry Local; the cloud option streams audio to the Microsoft AI voice service. On the web, user and default on-device selections use cloud transcription because local transcription is unsupported. If policy requires on-device transcription, dictation is unavailable on the web.'
+			),
 			default: isWeb ? DICTATION_MAI_MODEL_ID : DEFAULT_LOCAL_TRANSCRIPTION_MODEL,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
@@ -394,36 +533,49 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'dictation.model.policy',
-						value: nls.localize('dictation.model.policy', "Controls the transcription model used for dictation.")
+						value: nls.localize('dictation.model.policy', 'Controls the transcription model used for dictation.')
 					},
 					enumDescriptions: [
 						{
 							key: 'dictation.model.nemotronMultilingual.policy',
-							value: nls.localize('dictation.model.nemotronMultilingual.policy', "Use the on-device transcription model. Audio does not leave the device.")
+							value: nls.localize(
+								'dictation.model.nemotronMultilingual.policy',
+								'Use the on-device transcription model. Audio does not leave the device.'
+							)
 						},
 						{
 							key: 'dictation.model.mai.policy',
-							value: nls.localize('dictation.model.mai.policy', "Use the cloud transcription service. Audio is streamed to the service.")
-						},
+							value: nls.localize('dictation.model.mai.policy', 'Use the cloud transcription service. Audio is streamed to the service.')
+						}
 					]
-				},
+				}
 			}
 		},
 		[DictationSettingId.ShowTranscript]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('dictation.showTranscript', "Controls whether the transcript is shown while dictating. The final transcript is inserted when dictation ends."),
+			markdownDescription: nls.localize(
+				'dictation.showTranscript',
+				'Controls whether the transcript is shown while dictating. The final transcript is inserted when dictation ends.'
+			),
 			default: true,
 			tags: ['experimental']
 		},
 		[DictationSettingId.ShowButton]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('dictation.showButton', "Controls whether the dictation microphone button is shown in the chat input. When hidden, dictation can still be started with its keyboard shortcut."),
+			markdownDescription: nls.localize(
+				'dictation.showButton',
+				'Controls whether the dictation microphone button is shown in the chat input. When hidden, dictation can still be started with its keyboard shortcut.'
+			),
 			default: true,
 			tags: ['experimental']
 		},
 		'dictation.experimental.llmCleanup': {
 			type: 'boolean',
-			markdownDescription: nls.localize('dictation.experimental.llmCleanup', "Experimental: when dictation ends, the final transcript is passed through a small language model to restore punctuation, capitalization, paragraphs, and lists. Requires Copilot to be enabled; the transcript is sent to the language model for cleanup. Falls back to the raw transcript when no model is available. Use [dictation instructions](command:{0}) to customize terminology and formatting.", CONFIGURE_DICTATION_INSTRUCTIONS_ACTION_ID),
+			markdownDescription: nls.localize(
+				'dictation.experimental.llmCleanup',
+				'Experimental: when dictation ends, the final transcript is passed through a small language model to restore punctuation, capitalization, paragraphs, and lists. Requires Copilot to be enabled; the transcript is sent to the language model for cleanup. Falls back to the raw transcript when no model is available. Use [dictation instructions](command:{0}) to customize terminology and formatting.',
+				CONFIGURE_DICTATION_INSTRUCTIONS_ACTION_ID
+			),
 			default: true,
 			tags: ['experimental'],
 			policy: {
@@ -433,15 +585,21 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'dictation.experimental.llmCleanup.policy',
-						value: nls.localize('dictation.experimental.llmCleanup.policy', "Controls whether final dictation transcripts are sent to a language model for cleanup.")
+						value: nls.localize(
+							'dictation.experimental.llmCleanup.policy',
+							'Controls whether final dictation transcripts are sent to a language model for cleanup.'
+						)
 					}
-				},
+				}
 			}
 		},
 		'dictation.experimental.llmCleanupModel': {
 			type: 'string',
 			enum: ['auto', 'copilot-utility-small', 'gpt-5.6-luna'],
-			markdownDescription: nls.localize('dictation.experimental.llmCleanupModel', "Controls the language model used for experimental dictation cleanup. `auto` follows the experiment-provided default."),
+			markdownDescription: nls.localize(
+				'dictation.experimental.llmCleanupModel',
+				'Controls the language model used for experimental dictation cleanup. `auto` follows the experiment-provided default.'
+			),
 			default: 'auto',
 			tags: ['experimental'],
 			experiment: {
@@ -450,112 +608,153 @@ configurationRegistry.registerConfiguration({
 		},
 		'chat.editor.fontSize': {
 			type: 'number',
-			description: nls.localize('interactiveSession.editor.fontSize', "Controls the font size in pixels in chat codeblocks."),
-			default: isMacintosh ? 12 : 14,
+			description: nls.localize('interactiveSession.editor.fontSize', 'Controls the font size in pixels in chat codeblocks.'),
+			default: isMacintosh ? 12 : 14
 		},
 		'chat.editor.fontFamily': {
 			type: 'string',
-			description: nls.localize('interactiveSession.editor.fontFamily', "Controls the font family in chat codeblocks."),
+			description: nls.localize('interactiveSession.editor.fontFamily', 'Controls the font family in chat codeblocks.'),
 			default: 'default'
 		},
 		'chat.editor.fontWeight': {
 			type: 'string',
-			description: nls.localize('interactiveSession.editor.fontWeight', "Controls the font weight in chat codeblocks."),
+			description: nls.localize('interactiveSession.editor.fontWeight', 'Controls the font weight in chat codeblocks.'),
 			default: 'default'
 		},
 		'chat.editor.wordWrap': {
 			type: 'string',
-			description: nls.localize('interactiveSession.editor.wordWrap', "Controls whether lines should wrap in chat codeblocks."),
+			description: nls.localize('interactiveSession.editor.wordWrap', 'Controls whether lines should wrap in chat codeblocks.'),
 			default: 'off',
 			enum: ['on', 'off']
 		},
 		'chat.editor.lineHeight': {
 			type: 'number',
-			description: nls.localize('interactiveSession.editor.lineHeight', "Controls the line height in pixels in chat codeblocks. Use 0 to compute the line height from the font size."),
+			description: nls.localize(
+				'interactiveSession.editor.lineHeight',
+				'Controls the line height in pixels in chat codeblocks. Use 0 to compute the line height from the font size.'
+			),
 			default: 0
 		},
 		[ChatConfiguration.AgentStatusEnabled]: {
 			type: 'string',
 			enum: ['hidden', 'badge', 'compact'],
 			enumDescriptions: [
-				nls.localize('chat.agentsControl.hidden', "The agent status indicator is hidden from the title bar."),
-				nls.localize('chat.agentsControl.badge', "Shows the agent status as a badge next to the command center."),
-				nls.localize('chat.agentsControl.compact', "Replaces the command center search box with a compact agent status indicator and unified chat widget."),
+				nls.localize('chat.agentsControl.hidden', 'The agent status indicator is hidden from the title bar.'),
+				nls.localize('chat.agentsControl.badge', 'Shows the agent status as a badge next to the command center.'),
+				nls.localize(
+					'chat.agentsControl.compact',
+					'Replaces the command center search box with a compact agent status indicator and unified chat widget.'
+				)
 			],
-			markdownDescription: nls.localize('chat.agentsControl.enabled', "Controls how the 'Agent Status' indicator appears in the title bar command center. When set to `hidden`, the indicator is not shown. Other values show the indicator and automatically enable {0}. The unread and in-progress session indicators require {1} to be enabled.", '`#window.commandCenter#`', '`#chat.viewSessions.enabled#`'),
+			markdownDescription: nls.localize(
+				'chat.agentsControl.enabled',
+				"Controls how the 'Agent Status' indicator appears in the title bar command center. When set to `hidden`, the indicator is not shown. Other values show the indicator and automatically enable {0}. The unread and in-progress session indicators require {1} to be enabled.",
+				'`#window.commandCenter#`',
+				'`#chat.viewSessions.enabled#`'
+			),
 			default: 'compact',
 			tags: ['experimental']
 		},
 		[ChatConfiguration.UnifiedAgentsBar]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.unifiedAgentsBar.enabled', "Replaces the command center search box with a unified chat and search widget."),
+			markdownDescription: nls.localize('chat.unifiedAgentsBar.enabled', 'Replaces the command center search box with a unified chat and search widget.'),
 			default: false,
 			tags: ['experimental']
 		},
 		[ChatConfiguration.AgentSessionProjectionEnabled]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.agentSessionProjection.enabled', "Controls whether Agent Session Projection mode is enabled for reviewing agent sessions in a focused workspace."),
+			markdownDescription: nls.localize(
+				'chat.agentSessionProjection.enabled',
+				'Controls whether Agent Session Projection mode is enabled for reviewing agent sessions in a focused workspace.'
+			),
 			default: false,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.ShowExternalAgentSessions]: {
 			type: 'string',
-			enum: [AgentHostExternalSessionsMode.None, AgentHostExternalSessionsMode.Recent, AgentHostExternalSessionsMode.Last24Hours, AgentHostExternalSessionsMode.Last7Days, AgentHostExternalSessionsMode.Last30Days],
+			enum: [
+				AgentHostExternalSessionsMode.None,
+				AgentHostExternalSessionsMode.Recent,
+				AgentHostExternalSessionsMode.Last24Hours,
+				AgentHostExternalSessionsMode.Last7Days,
+				AgentHostExternalSessionsMode.Last30Days
+			],
 			enumDescriptions: [
-				nls.localize('chat.agentSessions.showExternal.none', "Do not show external sessions."),
-				nls.localize('chat.agentSessions.showExternal.recent', "Show the 2 most recently updated external sessions from the last 7 days, hiding any that are older than your 2 newest local sessions."),
-				nls.localize('chat.agentSessions.showExternal.last24Hours', "Show external sessions updated in the last 24 hours."),
-				nls.localize('chat.agentSessions.showExternal.last7Days', "Show external sessions updated in the last 7 days."),
-				nls.localize('chat.agentSessions.showExternal.last30Days', "Show external sessions updated in the last 30 days."),
+				nls.localize('chat.agentSessions.showExternal.none', 'Do not show external sessions.'),
+				nls.localize(
+					'chat.agentSessions.showExternal.recent',
+					'Show the 2 most recently updated external sessions from the last 7 days, hiding any that are older than your 2 newest local sessions.'
+				),
+				nls.localize('chat.agentSessions.showExternal.last24Hours', 'Show external sessions updated in the last 24 hours.'),
+				nls.localize('chat.agentSessions.showExternal.last7Days', 'Show external sessions updated in the last 7 days.'),
+				nls.localize('chat.agentSessions.showExternal.last30Days', 'Show external sessions updated in the last 30 days.')
 			],
 			default: AgentHostExternalSessionsMode.Last7Days,
-			markdownDescription: nls.localize('chat.agentSessions.showExternal', "Controls which external agent sessions are shown. External sessions are sessions that were created in a different application and have not received a message from this application yet."),
+			markdownDescription: nls.localize(
+				'chat.agentSessions.showExternal',
+				'Controls which external agent sessions are shown. External sessions are sessions that were created in a different application and have not received a message from this application yet.'
+			),
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.SaveBeforeSend]: {
 			type: 'boolean',
-			description: nls.localize('chat.saveBeforeSend', "Controls whether all dirty editors except untitled editors are saved before sending a chat message."),
-			default: true,
+			description: nls.localize(
+				'chat.saveBeforeSend',
+				'Controls whether all dirty editors except untitled editors are saved before sending a chat message.'
+			),
+			default: true
 		},
 		'chat.implicitContext.enabled': {
 			type: 'object',
-			description: nls.localize('chat.implicitContext.enabled.1', "Enables automatically using the active editor as chat context for specified chat locations."),
+			description: nls.localize(
+				'chat.implicitContext.enabled.1',
+				'Enables automatically using the active editor as chat context for specified chat locations.'
+			),
 			additionalProperties: {
 				type: 'string',
 				enum: ['never', 'first', 'always'],
-				description: nls.localize('chat.implicitContext.value', "The value for the implicit context."),
+				description: nls.localize('chat.implicitContext.value', 'The value for the implicit context.'),
 				enumDescriptions: [
-					nls.localize('chat.implicitContext.value.never', "Implicit context is never enabled."),
-					nls.localize('chat.implicitContext.value.first', "Implicit context is enabled for the first interaction."),
-					nls.localize('chat.implicitContext.value.always', "Implicit context is always enabled.")
+					nls.localize('chat.implicitContext.value.never', 'Implicit context is never enabled.'),
+					nls.localize('chat.implicitContext.value.first', 'Implicit context is enabled for the first interaction.'),
+					nls.localize('chat.implicitContext.value.always', 'Implicit context is always enabled.')
 				]
 			},
 			default: {
-				'panel': 'always',
+				'panel': 'always'
 			},
 			tags: ['experimental'],
 			experiment: {
 				mode: 'startup'
 			},
-			agentsWindow: { default: { 'panel': 'never' } },
+			agentsWindow: { default: { 'panel': 'never' } }
 		},
 		'chat.implicitContext.suggestedContext': {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.implicitContext.suggestedContext', "Controls whether the new implicit context flow is shown. In Ask and Edit modes, the context will automatically be included. When using an agent, context will be suggested as an attachment. Selections are always included as context."),
+			markdownDescription: nls.localize(
+				'chat.implicitContext.suggestedContext',
+				'Controls whether the new implicit context flow is shown. In Ask and Edit modes, the context will automatically be included. When using an agent, context will be suggested as an attachment. Selections are always included as context.'
+			),
 			default: true,
-			agentsWindow: { default: false },
+			agentsWindow: { default: false }
 		},
 		'chat.implicitContext.includeActiveEditor': {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.implicitContext.includeActiveEditor', "When enabled, the active editor is automatically forwarded as context, even when it would otherwise only be suggested. Selections and explicitly attached files are always included regardless of this setting.\n\nNote: this setting currently only applies to Agent Host sessions (such as Copilot)."),
+			markdownDescription: nls.localize(
+				'chat.implicitContext.includeActiveEditor',
+				'When enabled, the active editor is automatically forwarded as context, even when it would otherwise only be suggested. Selections and explicitly attached files are always included regardless of this setting.\n\nNote: this setting currently only applies to Agent Host sessions (such as Copilot).'
+			),
 			default: true,
 			tags: ['experimental'],
-			agentsWindow: { default: false },
+			agentsWindow: { default: false }
 		},
 		'chat.editing.autoAcceptDelay': {
 			type: 'number',
-			markdownDescription: nls.localize('chat.editing.autoAcceptDelay', "Delay after which changes made by chat are automatically accepted. Values are in seconds, `0` means disabled and `100` seconds is the maximum."),
+			markdownDescription: nls.localize(
+				'chat.editing.autoAcceptDelay',
+				'Delay after which changes made by chat are automatically accepted. Values are in seconds, `0` means disabled and `100` seconds is the maximum.'
+			),
 			default: 0,
 			minimum: 0,
 			maximum: 100
@@ -563,18 +762,27 @@ configurationRegistry.registerConfiguration({
 		'chat.editing.confirmEditRequestRemoval': {
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: nls.localize('chat.editing.confirmEditRequestRemoval', "Whether to show a confirmation before removing a request and its associated edits."),
-			default: true,
+			markdownDescription: nls.localize(
+				'chat.editing.confirmEditRequestRemoval',
+				'Whether to show a confirmation before removing a request and its associated edits.'
+			),
+			default: true
 		},
 		'chat.editing.confirmEditRequestRetry': {
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: nls.localize('chat.editing.confirmEditRequestRetry', "Whether to show a confirmation before retrying a request and its associated edits."),
-			default: true,
+			markdownDescription: nls.localize(
+				'chat.editing.confirmEditRequestRetry',
+				'Whether to show a confirmation before retrying a request and its associated edits.'
+			),
+			default: true
 		},
 		'chat.editing.explainChanges.enabled': {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.editing.explainChanges.enabled', "Controls whether the Explain button in the Chat panel and the Explain Changes context menu in the SCM view are shown. This is an experimental feature."),
+			markdownDescription: nls.localize(
+				'chat.editing.explainChanges.enabled',
+				'Controls whether the Explain button in the Chat panel and the Explain Changes context menu in the SCM view are shown. This is an experimental feature.'
+			),
 			default: false,
 			tags: ['experimental'],
 			experiment: {
@@ -583,149 +791,194 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.RevealNextChangeOnResolve]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.editing.revealNextChangeOnResolve', "Controls whether the editor automatically reveals the next change after keeping or undoing a chat edit."),
-			default: true,
+			markdownDescription: nls.localize(
+				'chat.editing.revealNextChangeOnResolve',
+				'Controls whether the editor automatically reveals the next change after keeping or undoing a chat edit.'
+			),
+			default: true
 		},
 		[ChatConfiguration.OpenChangedFileInDiffEditor]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.editing.openChangedFileInDiffEditor.modifier', "Controls whether selecting a file in the changed files list of a chat response opens it in a diff editor showing the changes made by chat, or in a regular editor. Holding `{0}` while selecting the file opens it with the opposite behavior.", isMacintosh ? 'Option' : 'Alt'),
-			default: true,
+			markdownDescription: nls.localize(
+				'chat.editing.openChangedFileInDiffEditor.modifier',
+				'Controls whether selecting a file in the changed files list of a chat response opens it in a diff editor showing the changes made by chat, or in a regular editor. Holding `{0}` while selecting the file opens it with the opposite behavior.',
+				isMacintosh ? 'Option' : 'Alt'
+			),
+			default: true
 		},
 		[ChatConfiguration.ReviewInDiffEditor]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.editing.reviewInDiffEditor', "Controls whether files changed by chat open in a diff editor instead of a regular editor that shows the changes inline. Applies when opening a file from the working set above the chat input or when navigating between changed files. The diff editor follows `#diffEditor.renderSideBySide#`."),
-			default: false,
+			markdownDescription: nls.localize(
+				'chat.editing.reviewInDiffEditor',
+				'Controls whether files changed by chat open in a diff editor instead of a regular editor that shows the changes inline. Applies when opening a file from the working set above the chat input or when navigating between changed files. The diff editor follows `#diffEditor.renderSideBySide#`.'
+			),
+			default: false
 		},
 		'chat.tips.enabled': {
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION,
-			description: nls.localize('chat.tips.enabled', "Controls whether tips are shown above user messages in chat. New tips are added frequently, so this is a helpful way to stay up to date with the latest features."),
-			default: true,
+			description: nls.localize(
+				'chat.tips.enabled',
+				'Controls whether tips are shown above user messages in chat. New tips are added frequently, so this is a helpful way to stay up to date with the latest features.'
+			),
+			default: true
 		},
 		'chat.upvoteAnimation': {
 			type: 'string',
 			enum: ['off', 'confetti', 'floatingThumbs', 'pulseWave', 'radiantLines'],
 			enumDescriptions: [
-				nls.localize('chat.upvoteAnimation.off', "No animation is shown."),
-				nls.localize('chat.upvoteAnimation.confetti', "Shows a confetti burst animation around the thumbs up button."),
-				nls.localize('chat.upvoteAnimation.floatingThumbs', "Shows floating thumbs up icons rising from the button."),
-				nls.localize('chat.upvoteAnimation.pulseWave', "Shows expanding pulse rings from the button."),
-				nls.localize('chat.upvoteAnimation.radiantLines', "Shows radiant lines emanating from the button."),
+				nls.localize('chat.upvoteAnimation.off', 'No animation is shown.'),
+				nls.localize('chat.upvoteAnimation.confetti', 'Shows a confetti burst animation around the thumbs up button.'),
+				nls.localize('chat.upvoteAnimation.floatingThumbs', 'Shows floating thumbs up icons rising from the button.'),
+				nls.localize('chat.upvoteAnimation.pulseWave', 'Shows expanding pulse rings from the button.'),
+				nls.localize('chat.upvoteAnimation.radiantLines', 'Shows radiant lines emanating from the button.')
 			],
-			description: nls.localize('chat.upvoteAnimation', "Controls whether an animation is shown when clicking the thumbs up button on a chat response."),
-			default: 'floatingThumbs',
+			description: nls.localize('chat.upvoteAnimation', 'Controls whether an animation is shown when clicking the thumbs up button on a chat response.'),
+			default: 'floatingThumbs'
 		},
 		'chat.experimental.detectParticipant.enabled': {
 			type: 'boolean',
-			deprecationMessage: nls.localize('chat.experimental.detectParticipant.enabled.deprecated', "This setting is deprecated. Please use `chat.detectParticipant.enabled` instead."),
-			description: nls.localize('chat.experimental.detectParticipant.enabled', "Enables chat participant autodetection for panel chat."),
+			deprecationMessage: nls.localize(
+				'chat.experimental.detectParticipant.enabled.deprecated',
+				'This setting is deprecated. Please use `chat.detectParticipant.enabled` instead.'
+			),
+			description: nls.localize('chat.experimental.detectParticipant.enabled', 'Enables chat participant autodetection for panel chat.'),
 			default: null
 		},
 		[ChatConfiguration.IncrementalRendering]: {
 			type: 'boolean',
-			description: nls.localize('chat.experimental.incrementalRendering.enabled', "Enables incremental rendering with optional block-level animation when streaming chat responses."),
+			description: nls.localize(
+				'chat.experimental.incrementalRendering.enabled',
+				'Enables incremental rendering with optional block-level animation when streaming chat responses.'
+			),
 			default: false,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.RichLinks]: {
 			type: 'boolean',
-			description: nls.localize('chat.experimental.richLinks.enabled', "Controls whether supported links in chat are rendered as rich links with live metadata. Enabling this may make authenticated requests to services such as GitHub."),
+			description: nls.localize(
+				'chat.experimental.richLinks.enabled',
+				'Controls whether supported links in chat are rendered as rich links with live metadata. Enabling this may make authenticated requests to services such as GitHub.'
+			),
 			default: false,
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.IncrementalRenderingStyle]: {
 			type: 'string',
 			enum: ['none', 'fade', 'rise', 'blur', 'scale', 'slide', 'reveal'],
 			enumDescriptions: [
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.none', "No animation. Content appears instantly."),
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.fade', "Simple opacity fade from 0 to 1."),
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.rise', "Content fades in while rising upward."),
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.blur', "Content fades in from a blurred state."),
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.scale', "Content scales up from slightly smaller."),
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.slide', "Content slides in from the left."),
-				nls.localize('chat.experimental.incrementalRendering.animationStyle.reveal', "Content reveals top-to-bottom with a soft gradient edge."),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.none', 'No animation. Content appears instantly.'),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.fade', 'Simple opacity fade from 0 to 1.'),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.rise', 'Content fades in while rising upward.'),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.blur', 'Content fades in from a blurred state.'),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.scale', 'Content scales up from slightly smaller.'),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.slide', 'Content slides in from the left.'),
+				nls.localize('chat.experimental.incrementalRendering.animationStyle.reveal', 'Content reveals top-to-bottom with a soft gradient edge.')
 			],
-			description: nls.localize('chat.experimental.incrementalRendering.animationStyle', "Controls the animation style for incremental rendering."),
+			description: nls.localize('chat.experimental.incrementalRendering.animationStyle', 'Controls the animation style for incremental rendering.'),
 			default: 'fade',
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.IncrementalRenderingBuffering]: {
 			type: 'string',
 			enum: ['off', 'word', 'paragraph'],
 			enumDescriptions: [
-				nls.localize('chat.experimental.incrementalRendering.buffering.off', "Renders content immediately as tokens arrive."),
-				nls.localize('chat.experimental.incrementalRendering.buffering.word', "Reveals content word by word."),
-				nls.localize('chat.experimental.incrementalRendering.buffering.paragraph', "Buffers content until a paragraph break before rendering."),
+				nls.localize('chat.experimental.incrementalRendering.buffering.off', 'Renders content immediately as tokens arrive.'),
+				nls.localize('chat.experimental.incrementalRendering.buffering.word', 'Reveals content word by word.'),
+				nls.localize('chat.experimental.incrementalRendering.buffering.paragraph', 'Buffers content until a paragraph break before rendering.')
 			],
-			description: nls.localize('chat.experimental.incrementalRendering.buffering', "Controls how content is buffered before rendering during incremental rendering. Lower buffering levels render faster but may show incomplete sentences or partially formed markdown."),
+			description: nls.localize(
+				'chat.experimental.incrementalRendering.buffering',
+				'Controls how content is buffered before rendering during incremental rendering. Lower buffering levels render faster but may show incomplete sentences or partially formed markdown.'
+			),
 			default: 'word',
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.CollapseCompletedResponses]: {
 			type: 'boolean',
-			description: nls.localize('chat.agent.collapseCompletedResponses', "Controls whether completed chat responses collapse intermediate work while keeping the final response visible."),
-			default: true,
+			description: nls.localize(
+				'chat.agent.collapseCompletedResponses',
+				'Controls whether completed chat responses collapse intermediate work while keeping the final response visible.'
+			),
+			default: true
 		},
 		'chat.detectParticipant.enabled': {
 			type: 'boolean',
-			description: nls.localize('chat.detectParticipant.enabled', "Enables chat participant autodetection for panel chat."),
+			description: nls.localize('chat.detectParticipant.enabled', 'Enables chat participant autodetection for panel chat.'),
 			default: true
 		},
 		[ChatConfiguration.ExperimentalStickyScrollEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.experimental.stickyScroll.enabled', "Controls whether chat requests use experimental tree-based sticky scroll instead of the sticky prompt header."),
+			description: nls.localize(
+				'chat.experimental.stickyScroll.enabled',
+				'Controls whether chat requests use experimental tree-based sticky scroll instead of the sticky prompt header.'
+			),
 			default: true,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.InlineReferencesStyle]: {
 			type: 'string',
 			enum: ['box', 'link'],
 			enumDescriptions: [
-				nls.localize('chat.inlineReferences.style.box', "Display file and symbol references as boxed widgets with icons."),
-				nls.localize('chat.inlineReferences.style.link', "Display file and symbol references as simple blue links without icons.")
+				nls.localize('chat.inlineReferences.style.box', 'Display file and symbol references as boxed widgets with icons.'),
+				nls.localize('chat.inlineReferences.style.link', 'Display file and symbol references as simple blue links without icons.')
 			],
-			description: nls.localize('chat.inlineReferences.style', "Controls how file and symbol references are displayed in chat messages."),
+			description: nls.localize('chat.inlineReferences.style', 'Controls how file and symbol references are displayed in chat messages.'),
 			default: 'box'
 		},
 		[ChatConfiguration.InlineAttachmentsEnabled]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.inlineAttachments.enabled', "Controls whether context attached to the chat input, such as files, folders, images, symbols, tools, and pull requests, is shown as pills inline with the prompt text at the position where it was added, instead of above the input. Each inline attachment behaves like a single character: move the cursor across it, select it, or delete it like text. Sent requests show the same pills inline, and still show attached images as thumbnails above their text. The prompt sent to the model mentions each pill by its attachment's name and location, and attaches each attachment once, however often it is mentioned."),
+			markdownDescription: nls.localize(
+				'chat.inlineAttachments.enabled',
+				"Controls whether context attached to the chat input, such as files, folders, images, symbols, tools, and pull requests, is shown as pills inline with the prompt text at the position where it was added, instead of above the input. Each inline attachment behaves like a single character: move the cursor across it, select it, or delete it like text. Sent requests show the same pills inline, and still show attached images as thumbnails above their text. The prompt sent to the model mentions each pill by its attachment's name and location, and attaches each attachment once, however often it is mentioned."
+			),
 			default: true,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.EditorAssociations]: {
 			type: 'object',
-			markdownDescription: nls.localize('chat.editorAssociations', "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for opening files from chat (for example `\"*.md\": \"vscode.markdown.preview.editor\"`)."),
+			markdownDescription: nls.localize(
+				'chat.editorAssociations',
+				'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for opening files from chat (for example `"*.md": "vscode.markdown.preview.editor"`).'
+			),
 			additionalProperties: {
 				type: 'string'
 			},
-			default: {
-			}
+			default: {}
 		},
 		[ChatConfiguration.NotifyWindowOnConfirmation]: {
 			type: 'string',
 			enum: ['off', 'windowNotFocused', 'always'],
 			enumDescriptions: [
-				nls.localize('chat.notifyWindowOnConfirmation.off', "Never show OS notifications for confirmations."),
-				nls.localize('chat.notifyWindowOnConfirmation.windowNotFocused', "Show OS notifications for confirmations when the window is not focused."),
-				nls.localize('chat.notifyWindowOnConfirmation.always', "Always show OS notifications for confirmations, even when the window is focused."),
+				nls.localize('chat.notifyWindowOnConfirmation.off', 'Never show OS notifications for confirmations.'),
+				nls.localize('chat.notifyWindowOnConfirmation.windowNotFocused', 'Show OS notifications for confirmations when the window is not focused.'),
+				nls.localize('chat.notifyWindowOnConfirmation.always', 'Always show OS notifications for confirmations, even when the window is focused.')
 			],
-			description: nls.localize('chat.notifyWindowOnConfirmation', "Controls whether a chat session should present the user with an OS notification when a confirmation or question needs attention. This includes a window badge as well as notification toast."),
-			default: 'windowNotFocused',
+			description: nls.localize(
+				'chat.notifyWindowOnConfirmation',
+				'Controls whether a chat session should present the user with an OS notification when a confirmation or question needs attention. This includes a window badge as well as notification toast.'
+			),
+			default: 'windowNotFocused'
 		},
 		[ChatConfiguration.AutoReply]: {
 			default: false,
-			markdownDescription: nls.localize('chat.autoReply.description', "Automatically skip question carousels by telling the agent that the user is not available and to use its best judgment. This is an advanced setting and can lead to unintended choices or actions based on incomplete context."),
+			markdownDescription: nls.localize(
+				'chat.autoReply.description',
+				'Automatically skip question carousels by telling the agent that the user is not available and to use its best judgment. This is an advanced setting and can lead to unintended choices or actions based on incomplete context.'
+			),
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION_MACHINE,
-			tags: ['experimental', 'advanced'],
+			tags: ['experimental', 'advanced']
 		},
 		[ChatConfiguration.AutopilotAdvancedEnabled]: {
 			type: 'boolean',
-			markdownDescription: nls.localize('chat.autopilot.advanced.enabled', "Enables **Advanced Autopilot**, a single switch that turns on all advanced Autopilot behaviors that delegate more of the loop to the agent. Currently, after each Autopilot turn a small, fast model evaluates whether your original request is complete; if not, Autopilot keeps working using that evaluation as guidance for the next turn, instead of relying on the agent to signal completion itself."),
+			markdownDescription: nls.localize(
+				'chat.autopilot.advanced.enabled',
+				'Enables **Advanced Autopilot**, a single switch that turns on all advanced Autopilot behaviors that delegate more of the loop to the agent. Currently, after each Autopilot turn a small, fast model evaluates whether your original request is complete; if not, Autopilot keeps working using that evaluation as guidance for the next turn, instead of relying on the agent to signal completion itself.'
+			),
 			default: false,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.DefaultPermissionLevel]: {
 			type: 'string',
@@ -733,17 +986,20 @@ configurationRegistry.registerConfiguration({
 			tags: ['chatPermissions'],
 			enum: [ChatPermissionLevel.Default, ChatPermissionLevel.AutoApprove, ChatPermissionLevel.Autopilot],
 			enumItemLabels: [
-				nls.localize('chat.permissions.default.default.label', "Default Permissions"),
-				nls.localize('chat.permissions.default.autoApprove.label', "Bypass Approvals"),
-				nls.localize('chat.permissions.default.autopilot.label', "Autopilot (Preview)"),
+				nls.localize('chat.permissions.default.default.label', 'Default Permissions'),
+				nls.localize('chat.permissions.default.autoApprove.label', 'Bypass Approvals'),
+				nls.localize('chat.permissions.default.autopilot.label', 'Autopilot (Preview)')
 			],
 			enumDescriptions: [
-				nls.localize('chat.permissions.default.default.description', "Start new chat sessions with Default Permissions."),
-				nls.localize('chat.permissions.default.autoApprove.description', "Start new chat sessions in Bypass Approvals mode."),
-				nls.localize('chat.permissions.default.autopilot.description', "Start new chat sessions in Autopilot mode."),
+				nls.localize('chat.permissions.default.default.description', 'Start new chat sessions with Default Permissions.'),
+				nls.localize('chat.permissions.default.autoApprove.description', 'Start new chat sessions in Bypass Approvals mode.'),
+				nls.localize('chat.permissions.default.autopilot.description', 'Start new chat sessions in Autopilot mode.')
 			],
-			description: nls.localize('chat.permissions.default.settingDescription', "Controls the default permissions picker mode for new local chat sessions. You can still change the permission mode per session, and each session remembers the permission mode that was used. If your organization disables auto approval, new sessions use Default Permissions."),
-			default: ChatPermissionLevel.Default,
+			description: nls.localize(
+				'chat.permissions.default.settingDescription',
+				'Controls the default permissions picker mode for new local chat sessions. You can still change the permission mode per session, and each session remembers the permission mode that was used. If your organization disables auto approval, new sessions use Default Permissions.'
+			),
+			default: ChatPermissionLevel.Default
 		},
 		[ChatConfiguration.DefaultConfiguration]: {
 			type: 'object',
@@ -754,27 +1010,33 @@ configurationRegistry.registerConfiguration({
 					type: 'string',
 					enum: ['interactive', 'plan', 'autopilot'],
 					enumDescriptions: [
-						nls.localize('chat.defaultConfiguration.mode.interactive', "Interactive — step-by-step collaboration."),
-						nls.localize('chat.defaultConfiguration.mode.plan', "Plan — plan first, execute when ready."),
-						nls.localize('chat.defaultConfiguration.mode.autopilot', "Autopilot — autonomously iterate from start to finish."),
+						nls.localize('chat.defaultConfiguration.mode.interactive', 'Interactive — step-by-step collaboration.'),
+						nls.localize('chat.defaultConfiguration.mode.plan', 'Plan — plan first, execute when ready.'),
+						nls.localize('chat.defaultConfiguration.mode.autopilot', 'Autopilot — autonomously iterate from start to finish.')
 					],
 					default: 'interactive',
-					description: nls.localize('chat.defaultConfiguration.mode.description', "The starting mode for new agent sessions."),
+					description: nls.localize('chat.defaultConfiguration.mode.description', 'The starting mode for new agent sessions.')
 				},
 				approvals: {
 					type: 'string',
 					enum: [ChatDefaultPermissionLevel.Manual, ChatDefaultPermissionLevel.Assisted, ChatDefaultPermissionLevel.AllowAll],
 					enumDescriptions: [
 						nls.localize('chat.defaultConfiguration.approvals.manual', "Manual permissions — asks when approval settings don't apply."),
-						nls.localize('chat.defaultConfiguration.approvals.assisted', "Assisted permissions — evaluates risk before running tools."),
-						nls.localize('chat.defaultConfiguration.approvals.allowAll', "Allow All — runs tool calls without asking."),
+						nls.localize('chat.defaultConfiguration.approvals.assisted', 'Assisted permissions — evaluates risk before running tools.'),
+						nls.localize('chat.defaultConfiguration.approvals.allowAll', 'Allow All — runs tool calls without asking.')
 					],
 					default: ChatDefaultPermissionLevel.Manual,
-					description: nls.localize('chat.defaultConfiguration.approvals.description', "The starting approval behavior for new agent sessions. If your organization disables auto approval, new sessions use Manual permissions."),
-				},
+					description: nls.localize(
+						'chat.defaultConfiguration.approvals.description',
+						'The starting approval behavior for new agent sessions. If your organization disables auto approval, new sessions use Manual permissions.'
+					)
+				}
 			},
 			default: { mode: 'interactive', approvals: ChatDefaultPermissionLevel.Manual },
-			markdownDescription: nls.localize('chat.defaultConfiguration.settingDescription', "Controls the default configuration for new agent sessions (such as Copilot). You can still change the mode and approval behavior per session, and each session remembers what was used."),
+			markdownDescription: nls.localize(
+				'chat.defaultConfiguration.settingDescription',
+				'Controls the default configuration for new agent sessions (such as Copilot). You can still change the mode and approval behavior per session, and each session remembers what was used.'
+			),
 			policyValueDescription: getDefaultConfigurationPolicyDescription,
 			policy: {
 				name: 'ChatDefaultConfiguration',
@@ -784,20 +1046,26 @@ configurationRegistry.registerConfiguration({
 				managedSettings: {
 					[COPILOT_DEFAULT_PERMISSIONS_MODE_KEY]: { type: 'string' },
 					[COPILOT_DISABLE_ASSISTED_PERMISSIONS_MODE_KEY]: { type: 'boolean' },
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'chat.defaultConfiguration.policy',
-						value: nls.localize('chat.defaultConfiguration.policy', "Sets the default configuration for new agent sessions, as a JSON object with an optional \"mode\" (\"interactive\", \"plan\", or \"autopilot\") and \"approvals\" (\"manual\", \"assisted\", or \"allowAll\"). Users can still change them for each session.")
+						value: nls.localize(
+							'chat.defaultConfiguration.policy',
+							'Sets the default configuration for new agent sessions, as a JSON object with an optional "mode" ("interactive", "plan", or "autopilot") and "approvals" ("manual", "assisted", or "allowAll"). Users can still change them for each session.'
+						)
 					}
-				},
-			},
+				}
+			}
 		},
 		[ChatConfiguration.DefaultModel]: {
 			type: 'string',
 			default: '',
-			markdownDescription: nls.localize('chat.defaultModel.description', "The default model for new chat conversations. Use \"auto\" to let Copilot pick a model, a model family name (such as \"opus\" or \"gemini\") to use the latest available model in that family, or a full model id. An organization-managed default takes precedence over your saved preference, unless your organization lets your saved preference apply first. You can still switch the model within a conversation; each new conversation starts at the effective default."),
+			markdownDescription: nls.localize(
+				'chat.defaultModel.description',
+				'The default model for new chat conversations. Use "auto" to let Copilot pick a model, a model family name (such as "opus" or "gemini") to use the latest available model in that family, or a full model id. An organization-managed default takes precedence over your saved preference, unless your organization lets your saved preference apply first. You can still switch the model within a conversation; each new conversation starts at the effective default.'
+			),
 			policyValueDescription: policyValue => getDefaultModelPolicyDescription(policyValue, ChatDefaultModelNames.nameModel),
 			managedDefaultDescription: managedSettings => getDefaultModelManagedDefaultDescription(managedSettings, ChatDefaultModelNames.nameModel),
 			experiment: {
@@ -811,15 +1079,18 @@ configurationRegistry.registerConfiguration({
 				managedSettings: {
 					[COPILOT_MODEL_KEY]: { type: 'string' },
 					[COPILOT_TOP_LEVEL_MODEL_KEY]: { type: 'string' },
-					[COPILOT_MODEL_DEFAULT_MODE_KEY]: { type: 'string' },
+					[COPILOT_MODEL_DEFAULT_MODE_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'chat.defaultModel.policy',
-						value: nls.localize('chat.defaultModel.policy', "Sets the default chat model for new conversations. Accepts \"auto\", a model family name (such as \"opus\" or \"gemini\"), or a full model id. Users can still switch the model within a conversation.")
+						value: nls.localize(
+							'chat.defaultModel.policy',
+							'Sets the default chat model for new conversations. Accepts "auto", a model family name (such as "opus" or "gemini"), or a full model id. Users can still switch the model within a conversation.'
+						)
 					}
-				},
-			},
+				}
+			}
 		},
 		[ChatConfiguration.GlobalAutoApprove]: {
 			default: false,
@@ -833,27 +1104,36 @@ configurationRegistry.registerConfiguration({
 				minimumVersion: '1.99',
 				value: autoApprovePolicyValue,
 				managedSettings: {
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'autoApprove3.description',
-						value: nls.localize('autoApprove3.description', 'Global auto approve also known as "YOLO mode" disables manual approval completely for all tools in all workspaces, allowing the agent to act fully autonomously. This is extremely dangerous and is *never* recommended, even containerized environments like Codespaces and Dev Containers have user keys forwarded into the container that could be compromised.\n\nThis feature disables critical security protections and makes it much easier for an attacker to compromise the machine.\n\nNote: This setting only controls tool approval and does not prevent the agent from asking questions. To automatically answer agent questions, use the `#chat.autoReply#` setting.')
+						value: nls.localize(
+							'autoApprove3.description',
+							'Global auto approve also known as "YOLO mode" disables manual approval completely for all tools in all workspaces, allowing the agent to act fully autonomously. This is extremely dangerous and is *never* recommended, even containerized environments like Codespaces and Dev Containers have user keys forwarded into the container that could be compromised.\n\nThis feature disables critical security protections and makes it much easier for an attacker to compromise the machine.\n\nNote: This setting only controls tool approval and does not prevent the agent from asking questions. To automatically answer agent questions, use the `#chat.autoReply#` setting.'
+						)
 					}
-				},
+				}
 			}
 		},
 		[ChatConfiguration.AssistedPermissionsInstructions]: {
 			type: 'string',
 			default: '',
 			editPresentation: EditPresentationTypes.Multiline,
-			description: nls.localize('chat.permissions.assisted.instructions', "Custom instructions for the reviewer that decides which tool calls can run without asking when a Copilot session uses Assisted permissions. They take precedence over the reviewer's default guidance but cannot override permission rules, organization policy, or the sandbox, and they are not sent to the agent. Leave empty to use the default guidance."),
+			description: nls.localize(
+				'chat.permissions.assisted.instructions',
+				"Custom instructions for the reviewer that decides which tool calls can run without asking when a Copilot session uses Assisted permissions. They take precedence over the reviewer's default guidance but cannot override permission rules, organization policy, or the sandbox, and they are not sent to the agent. Leave empty to use the default guidance."
+			),
 			scope: ConfigurationScope.APPLICATION,
-			tags: ['chatPermissions'],
+			tags: ['chatPermissions']
 		},
 		[ChatConfiguration.SessionSyncEnabled]: {
 			default: false,
-			markdownDescription: nls.localize('chat.sessionSync.enabled', "Enable session sync to GitHub.com. When enabled, Copilot session data is synced to your GitHub account for cross-device access and richer insights. Requires `#github.copilot.chat.localIndex.enabled#` to also be enabled."),
+			markdownDescription: nls.localize(
+				'chat.sessionSync.enabled',
+				'Enable session sync to GitHub.com. When enabled, Copilot session data is synced to your GitHub account for cross-device access and richer insights. Requires `#github.copilot.chat.localIndex.enabled#` to also be enabled.'
+			),
 			type: 'boolean',
 			tags: ['experimental'],
 			experiment: {
@@ -863,39 +1143,51 @@ configurationRegistry.registerConfiguration({
 				name: 'CopilotSessionSync',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.121',
-				value: (policyData) => policyData.cloud_session_storage_enabled === false ? false : undefined,
+				value: policyData => (policyData.cloud_session_storage_enabled === false ? false : undefined),
 				localization: {
 					description: {
 						key: 'chat.sessionSync.enabled.policy',
-						value: nls.localize('chat.sessionSync.enabled.policy', "Enable session sync to GitHub.com for cross-device Copilot session history. When disabled by organization policy, session data is kept local only."),
+						value: nls.localize(
+							'chat.sessionSync.enabled.policy',
+							'Enable session sync to GitHub.com for cross-device Copilot session history. When disabled by organization policy, session data is kept local only.'
+						)
 					}
-				},
-			},
+				}
+			}
 		},
 		[ChatConfiguration.SessionSyncExcludeRepositories]: {
 			type: 'array',
 			items: { type: 'string' },
 			default: [],
-			markdownDescription: nls.localize('chat.sessionSync.excludeRepositories', "Repository patterns to exclude from session sync. Use exact `owner/repo` names or glob patterns like `my-org/*`. Sessions from matching repositories will only be stored locally."),
-			tags: ['experimental', 'advanced'],
+			markdownDescription: nls.localize(
+				'chat.sessionSync.excludeRepositories',
+				'Repository patterns to exclude from session sync. Use exact `owner/repo` names or glob patterns like `my-org/*`. Sessions from matching repositories will only be stored locally.'
+			),
+			tags: ['experimental', 'advanced']
 		},
 		[ChatConfiguration.AutoApproveEdits]: {
 			default: DEFAULT_EDIT_AUTO_APPROVE_PATTERNS,
 			tags: ['chatPermissions'],
-			markdownDescription: nls.localize('chat.tools.autoApprove.edits', "Controls whether edits made by the agent are automatically approved. The default is to approve all edits except those made to certain files which have the potential to cause immediate unintended side-effects, such as `**/.vscode/*.json`.\n\nSet to `true` to automatically approve edits to matching files, `false` to always require explicit approval. The last pattern matching a given file will determine whether the edit is automatically approved."),
+			markdownDescription: nls.localize(
+				'chat.tools.autoApprove.edits',
+				'Controls whether edits made by the agent are automatically approved. The default is to approve all edits except those made to certain files which have the potential to cause immediate unintended side-effects, such as `**/.vscode/*.json`.\n\nSet to `true` to automatically approve edits to matching files, `false` to always require explicit approval. The last pattern matching a given file will determine whether the edit is automatically approved.'
+			),
 			type: 'object',
 			additionalProperties: {
-				type: 'boolean',
+				type: 'boolean'
 			},
-			scope: ConfigurationScope.APPLICATION,
+			scope: ConfigurationScope.APPLICATION
 		},
 		[ChatConfiguration.AutoApprovedUrls]: {
 			tags: ['chatPermissions'],
 			default: {
 				'https://code.visualstudio.com': true,
-				'https://github.com/microsoft/vscode/wiki/*': true,
+				'https://github.com/microsoft/vscode/wiki/*': true
 			},
-			markdownDescription: nls.localize('chat.tools.fetchPage.approvedUrls', "Controls which URLs are automatically approved when requested by chat tools. Keys are URL patterns and values can be `true` to approve both requests and responses, `false` to deny, or an object with `approveRequest` and `approveResponse` properties for granular control.\n\nExamples:\n- `\"https://example.com\": true` - Approve all requests to example.com\n- `\"https://*.example.com\": true` - Approve all requests to any subdomain of example.com\n- `\"https://example.com/api/*\": { \"approveRequest\": true, \"approveResponse\": false }` - Approve requests but not responses for example.com/api paths"),
+			markdownDescription: nls.localize(
+				'chat.tools.fetchPage.approvedUrls',
+				'Controls which URLs are automatically approved when requested by chat tools. Keys are URL patterns and values can be `true` to approve both requests and responses, `false` to deny, or an object with `approveRequest` and `approveResponse` properties for granular control.\n\nExamples:\n- `"https://example.com": true` - Approve all requests to example.com\n- `"https://*.example.com": true` - Approve all requests to any subdomain of example.com\n- `"https://example.com/api/*": { "approveRequest": true, "approveResponse": false }` - Approve requests but not responses for example.com/api paths'
+			),
 			type: 'object',
 			additionalProperties: {
 				oneOf: [
@@ -913,14 +1205,17 @@ configurationRegistry.registerConfiguration({
 		[ChatConfiguration.EligibleForAutoApproval]: {
 			default: {},
 			tags: ['chatPermissions'],
-			markdownDescription: nls.localize('chat.tools.eligibleForAutoApproval', 'Controls which tools are eligible for automatic approval. Tools set to \'false\' will always present a confirmation and will never offer the option to auto-approve. The default behavior (or setting a tool to \'true\') may result in the tool offering auto-approval options.'),
+			markdownDescription: nls.localize(
+				'chat.tools.eligibleForAutoApproval',
+				"Controls which tools are eligible for automatic approval. Tools set to 'false' will always present a confirmation and will never offer the option to auto-approve. The default behavior (or setting a tool to 'true') may result in the tool offering auto-approval options."
+			),
 			type: 'object',
 			propertyNames: {
 				enum: toolReferenceNameEnumValues,
-				enumDescriptions: toolReferenceNameEnumDescriptions,
+				enumDescriptions: toolReferenceNameEnumDescriptions
 			},
 			additionalProperties: {
-				type: 'boolean',
+				type: 'boolean'
 			},
 			examples: [
 				{
@@ -935,14 +1230,17 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'chat.tools.eligibleForAutoApproval',
-						value: nls.localize('chat.tools.eligibleForAutoApproval', 'Controls which tools are eligible for automatic approval. Tools set to \'false\' will always present a confirmation and will never offer the option to auto-approve. The default behavior (or setting a tool to \'true\') may result in the tool offering auto-approval options.')
+						value: nls.localize(
+							'chat.tools.eligibleForAutoApproval',
+							"Controls which tools are eligible for automatic approval. Tools set to 'false' will always present a confirmation and will never offer the option to auto-approve. The default behavior (or setting a tool to 'true') may result in the tool offering auto-approval options."
+						)
 					}
-				},
+				}
 			}
 		},
 		[ChatConfiguration.ArtifactsEnabled]: {
 			default: false,
-			description: nls.localize('chat.artifacts.enabled', "Controls whether the artifacts view is available in chat."),
+			description: nls.localize('chat.artifacts.enabled', 'Controls whether the artifacts view is available in chat.'),
 			type: 'boolean',
 			tags: ['experimental']
 		},
@@ -950,13 +1248,19 @@ configurationRegistry.registerConfiguration({
 			default: {
 				'image/*': { groupName: 'Screenshots', onlyShowGroup: true }
 			},
-			description: nls.localize('chat.artifacts.rules.byMimeType', "Rules for extracting artifacts from tool results by MIME type. Maps MIME type patterns (e.g. 'image/*') to group configuration."),
+			description: nls.localize(
+				'chat.artifacts.rules.byMimeType',
+				"Rules for extracting artifacts from tool results by MIME type. Maps MIME type patterns (e.g. 'image/*') to group configuration."
+			),
 			type: 'object',
 			additionalProperties: {
 				type: 'object',
 				properties: {
-					groupName: { type: 'string', description: nls.localize('chat.artifacts.rules.groupName', "Display name for the artifact group.") },
-					onlyShowGroup: { type: 'boolean', description: nls.localize('chat.artifacts.rules.onlyShowGroup', "When true, show only the group header instead of individual items.") }
+					groupName: { type: 'string', description: nls.localize('chat.artifacts.rules.groupName', 'Display name for the artifact group.') },
+					onlyShowGroup: {
+						type: 'boolean',
+						description: nls.localize('chat.artifacts.rules.onlyShowGroup', 'When true, show only the group header instead of individual items.')
+					}
 				},
 				required: ['groupName']
 			},
@@ -966,13 +1270,25 @@ configurationRegistry.registerConfiguration({
 			default: {
 				'**/*plan*.md': { groupName: 'Plans' }
 			},
-			description: nls.localize('chat.artifacts.rules.byFilePath', "Rules for extracting artifacts from written files by file path pattern. Maps glob patterns to group configuration."),
+			description: nls.localize(
+				'chat.artifacts.rules.byFilePath',
+				'Rules for extracting artifacts from written files by file path pattern. Maps glob patterns to group configuration.'
+			),
 			type: 'object',
 			additionalProperties: {
 				type: 'object',
 				properties: {
-					groupName: { type: 'string', description: nls.localize('chat.artifacts.rules.byFilePath.groupName', "Display name for the artifact group.") },
-					onlyShowGroup: { type: 'boolean', description: nls.localize('chat.artifacts.rules.byFilePath.onlyShowGroup', "When true, show only the group header instead of individual items.") }
+					groupName: {
+						type: 'string',
+						description: nls.localize('chat.artifacts.rules.byFilePath.groupName', 'Display name for the artifact group.')
+					},
+					onlyShowGroup: {
+						type: 'boolean',
+						description: nls.localize(
+							'chat.artifacts.rules.byFilePath.onlyShowGroup',
+							'When true, show only the group header instead of individual items.'
+						)
+					}
 				},
 				required: ['groupName']
 			},
@@ -982,13 +1298,25 @@ configurationRegistry.registerConfiguration({
 			default: {
 				'**/*plan*.md': { groupName: 'Plans' }
 			},
-			description: nls.localize('chat.artifacts.rules.byMemoryFilePath', "Rules for extracting artifacts from memory tool calls by memory file path pattern. Maps glob patterns to group configuration."),
+			description: nls.localize(
+				'chat.artifacts.rules.byMemoryFilePath',
+				'Rules for extracting artifacts from memory tool calls by memory file path pattern. Maps glob patterns to group configuration.'
+			),
 			type: 'object',
 			additionalProperties: {
 				type: 'object',
 				properties: {
-					groupName: { type: 'string', description: nls.localize('chat.artifacts.rules.byMemoryFilePath.groupName', "Display name for the artifact group.") },
-					onlyShowGroup: { type: 'boolean', description: nls.localize('chat.artifacts.rules.byMemoryFilePath.onlyShowGroup', "When true, show only the group header instead of individual items.") }
+					groupName: {
+						type: 'string',
+						description: nls.localize('chat.artifacts.rules.byMemoryFilePath.groupName', 'Display name for the artifact group.')
+					},
+					onlyShowGroup: {
+						type: 'boolean',
+						description: nls.localize(
+							'chat.artifacts.rules.byMemoryFilePath.onlyShowGroup',
+							'When true, show only the group header instead of individual items.'
+						)
+					}
 				},
 				required: ['groupName']
 			},
@@ -996,153 +1324,194 @@ configurationRegistry.registerConfiguration({
 		},
 		'chat.undoRequests.restoreInput': {
 			default: true,
-			markdownDescription: nls.localize('chat.undoRequests.restoreInput', "Controls whether the input of the chat should be restored when an undo request is made. The input will be filled with the text of the request that was restored."),
-			type: 'boolean',
+			markdownDescription: nls.localize(
+				'chat.undoRequests.restoreInput',
+				'Controls whether the input of the chat should be restored when an undo request is made. The input will be filled with the text of the request that was restored.'
+			),
+			type: 'boolean'
 		},
 		'chat.editRequests': {
-			markdownDescription: nls.localize('chat.editRequests', "Enables editing of requests in the chat. This allows you to change the request content and resubmit it to the model."),
+			markdownDescription: nls.localize(
+				'chat.editRequests',
+				'Enables editing of requests in the chat. This allows you to change the request content and resubmit it to the model.'
+			),
 			type: 'string',
 			enum: ['inline', 'hover', 'input', 'none'],
-			default: 'inline',
+			default: 'inline'
 		},
 		[ChatConfiguration.PasteAsAttachmentThreshold]: {
-			markdownDescription: nls.localize('chat.pasteAsAttachmentThreshold', "The number of characters a paste must exceed before it is added to the chat input as an attachment instead of being inserted inline. Set this to a very large number to always paste inline."),
+			markdownDescription: nls.localize(
+				'chat.pasteAsAttachmentThreshold',
+				'The number of characters a paste must exceed before it is added to the chat input as an attachment instead of being inserted inline. Set this to a very large number to always paste inline.'
+			),
 			type: 'number',
 			minimum: 0,
-			default: 10000,
+			default: 10000
 		},
 		[ChatConfiguration.ChatViewSessionsEnabled]: {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('chat.viewSessions.enabled', "Show chat agent sessions when chat is empty or to the side when chat view is wide enough."),
-			agentsWindow: { default: false },
+			description: nls.localize('chat.viewSessions.enabled', 'Show chat agent sessions when chat is empty or to the side when chat view is wide enough.'),
+			agentsWindow: { default: false }
 		},
 		[ChatConfiguration.ChatViewSessionsOrientation]: {
 			type: 'string',
 			enum: ['stacked', 'sideBySide'],
 			enumDescriptions: [
-				nls.localize('chat.viewSessions.orientation.stacked', "Display chat sessions vertically stacked above the chat input unless a chat session is visible."),
-				nls.localize('chat.viewSessions.orientation.sideBySide', "Display chat sessions side by side if space is sufficient, otherwise fallback to stacked above the chat input unless a chat session is visible.")
+				nls.localize(
+					'chat.viewSessions.orientation.stacked',
+					'Display chat sessions vertically stacked above the chat input unless a chat session is visible.'
+				),
+				nls.localize(
+					'chat.viewSessions.orientation.sideBySide',
+					'Display chat sessions side by side if space is sufficient, otherwise fallback to stacked above the chat input unless a chat session is visible.'
+				)
 			],
 			default: 'sideBySide',
-			description: nls.localize('chat.viewSessions.orientation', "Controls the orientation of the chat agent sessions view when it is shown alongside the chat."),
+			description: nls.localize(
+				'chat.viewSessions.orientation',
+				'Controls the orientation of the chat agent sessions view when it is shown alongside the chat.'
+			)
 		},
 		[ChatConfiguration.ChatViewProgressBadgeEnabled]: {
 			type: 'boolean',
 			default: false,
-			description: nls.localize('chat.viewProgressBadge.enabled', "Show a progress badge on the chat view when an agent session is in progress that is opened in that view."),
+			description: nls.localize(
+				'chat.viewProgressBadge.enabled',
+				'Show a progress badge on the chat view when an agent session is in progress that is opened in that view.'
+			)
 		},
 		[ChatSessionArchiveActionWordingSettingId]: {
 			type: 'string',
 			enum: ['archive', 'done'],
 			enumDescriptions: [
-				nls.localize('chat.experimental.sessionArchiveActionWording.archive', "Use Archive, Archive All, Unarchive, and Unarchive All."),
-				nls.localize('chat.experimental.sessionArchiveActionWording.done', "Use Mark as Done, Mark All as Done, Restore, and Restore All."),
+				nls.localize('chat.experimental.sessionArchiveActionWording.archive', 'Use Archive, Archive All, Unarchive, and Unarchive All.'),
+				nls.localize('chat.experimental.sessionArchiveActionWording.done', 'Use Mark as Done, Mark All as Done, Restore, and Restore All.')
 			],
 			default: 'done',
 			tags: ['experimental'],
 			experiment: { mode: 'startup' },
-			description: nls.localize('chat.experimental.sessionArchiveActionWording', "Controls the wording and icons used by actions that archive and unarchive chat sessions, as well as the label of the archived sessions section."),
+			description: nls.localize(
+				'chat.experimental.sessionArchiveActionWording',
+				'Controls the wording and icons used by actions that archive and unarchive chat sessions, as well as the label of the archived sessions section.'
+			)
 		},
 		[ChatConfiguration.AgentsHandoffTipMode]: {
 			type: 'string',
 			enum: ['hidden', 'default', 'custom'],
 			enumDescriptions: [
-				nls.localize('chat.agentsHandoffTip.mode.hidden', "Never show the handoff tip."),
-				nls.localize('chat.agentsHandoffTip.mode.default', "Show the handoff tip with the default description."),
-				nls.localize('chat.agentsHandoffTip.mode.custom', "Show the handoff tip with an alternate description."),
+				nls.localize('chat.agentsHandoffTip.mode.hidden', 'Never show the handoff tip.'),
+				nls.localize('chat.agentsHandoffTip.mode.default', 'Show the handoff tip with the default description.'),
+				nls.localize('chat.agentsHandoffTip.mode.custom', 'Show the handoff tip with an alternate description.')
 			],
 			default: 'hidden',
 			tags: ['experimental'],
 			experiment: { mode: 'startup' },
-			description: nls.localize('chat.agentsHandoffTip.mode', "Controls the tip shown above the chat input offering to continue eligible agent sessions in the Agents Window."),
-			deprecationMessage: nls.localize('chat.agentsHandoffTip.deprecated', "Use chat.agentsWindowBanner.enabled instead."),
+			description: nls.localize(
+				'chat.agentsHandoffTip.mode',
+				'Controls the tip shown above the chat input offering to continue eligible agent sessions in the Agents Window.'
+			),
+			deprecationMessage: nls.localize('chat.agentsHandoffTip.deprecated', 'Use chat.agentsWindowBanner.enabled instead.')
 		},
 		[ChatConfiguration.BtwTipEnabled]: {
 			type: 'boolean',
 			default: true,
 			tags: ['experimental'],
 			experiment: { mode: 'startup' },
-			markdownDescription: nls.localize('chat.btwTip.enabled', "Controls whether the Agents Window shows a tip about using `/btw` to ask side questions."),
+			markdownDescription: nls.localize('chat.btwTip.enabled', 'Controls whether the Agents Window shows a tip about using `/btw` to ask side questions.')
 		},
 		[ChatConfiguration.AutomateTipEnabled]: {
 			type: 'boolean',
 			default: false,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			markdownDescription: nls.localize('chat.automateTip.enabled', "Controls whether the Agents Window shows a tip about using `/automate` to create recurring automations."),
+			markdownDescription: nls.localize(
+				'chat.automateTip.enabled',
+				'Controls whether the Agents Window shows a tip about using `/automate` to create recurring automations.'
+			)
 		},
 		[ChatConfiguration.SendInBackgroundTipEnabled]: {
 			type: 'boolean',
 			default: false,
 			tags: ['experimental'],
 			experiment: { mode: 'startup' },
-			description: nls.localize('chat.sendInBackgroundTip.enabled', "Controls whether the Agents Window shows a tip about starting new sessions in the background."),
+			description: nls.localize(
+				'chat.sendInBackgroundTip.enabled',
+				'Controls whether the Agents Window shows a tip about starting new sessions in the background.'
+			)
 		},
 		[ChatConfiguration.ComputerUseTipEnabled]: {
 			type: 'boolean',
 			default: false,
 			tags: ['experimental'],
 			experiment: { mode: 'startup' },
-			description: nls.localize('chat.computerUseTip.enabled', "Controls whether chat tips can suggest turning on Computer Use in Copilot agent host chats where it is off."),
+			description: nls.localize(
+				'chat.computerUseTip.enabled',
+				'Controls whether chat tips can suggest turning on Computer Use in Copilot agent host chats where it is off.'
+			)
 		},
 		[ChatConfiguration.ChatContextUsageEnabled]: {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('chat.contextUsage.enabled', "Show the context window usage indicator in the chat input."),
+			description: nls.localize('chat.contextUsage.enabled', 'Show the context window usage indicator in the chat input.')
 		},
 		[ChatConfiguration.Verbose]: {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('chat.verbose', "Show request and completion timestamps. Hover over a completion timestamp to show the elapsed response time."),
+			description: nls.localize(
+				'chat.verbose',
+				'Show request and completion timestamps. Hover over a completion timestamp to show the elapsed response time.'
+			)
 		},
 		...chatProgressConfigurationProperties,
 		[ChatConfiguration.SessionStateIndicatorEnabled]: {
 			type: 'boolean',
 			default: false,
-			markdownDescription: nls.localize('chat.experimental.sessionStateIndicator.enabled', "Enable state indicators around chat editor sessions that are in progress, need attention, or have an unvisited completion. Customize the borders with `chat.sessionStateIndicator.inProgressBorder`, `chat.sessionStateIndicator.needsInputBorder`, and `chat.sessionStateIndicator.unvisitedBorder` in `#workbench.colorCustomizations#`."),
-			tags: ['experimental'],
+			markdownDescription: nls.localize(
+				'chat.experimental.sessionStateIndicator.enabled',
+				'Enable state indicators around chat editor sessions that are in progress, need attention, or have an unvisited completion. Customize the borders with `chat.sessionStateIndicator.inProgressBorder`, `chat.sessionStateIndicator.needsInputBorder`, and `chat.sessionStateIndicator.unvisitedBorder` in `#workbench.colorCustomizations#`.'
+			),
+			tags: ['experimental']
 		},
 		[ChatConfiguration.NotifyWindowOnResponseReceived]: {
 			type: 'string',
 			enum: ['off', 'windowNotFocused', 'always'],
 			enumDescriptions: [
-				nls.localize('chat.notifyWindowOnResponseReceived.off', "Never show OS notifications for responses."),
-				nls.localize('chat.notifyWindowOnResponseReceived.windowNotFocused', "Show OS notifications for responses when the window is not focused."),
-				nls.localize('chat.notifyWindowOnResponseReceived.always', "Always show OS notifications for responses, even when the window is focused."),
+				nls.localize('chat.notifyWindowOnResponseReceived.off', 'Never show OS notifications for responses.'),
+				nls.localize('chat.notifyWindowOnResponseReceived.windowNotFocused', 'Show OS notifications for responses when the window is not focused.'),
+				nls.localize('chat.notifyWindowOnResponseReceived.always', 'Always show OS notifications for responses, even when the window is focused.')
 			],
 			default: 'windowNotFocused',
-			description: nls.localize('chat.notifyWindowOnResponseReceived', "Controls whether a chat session should present the user with an OS notification when a response is received. This includes a window badge as well as notification toast."),
+			description: nls.localize(
+				'chat.notifyWindowOnResponseReceived',
+				'Controls whether a chat session should present the user with an OS notification when a response is received. This includes a window badge as well as notification toast.'
+			)
 		},
 		'chat.checkpoints.enabled': {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('chat.checkpoints.enabled', "Enables checkpoints in chat. Checkpoints allow you to restore the chat to a previous state."),
+			description: nls.localize('chat.checkpoints.enabled', 'Enables checkpoints in chat. Checkpoints allow you to restore the chat to a previous state.')
 		},
 		'chat.checkpoints.showFileChanges': {
 			type: 'boolean',
-			description: nls.localize('chat.checkpoints.showFileChanges', "Controls whether to show chat checkpoint file changes."),
+			description: nls.localize('chat.checkpoints.showFileChanges', 'Controls whether to show chat checkpoint file changes.'),
 			default: false
 		},
 		[mcpAccessConfig]: {
 			type: 'string',
-			description: nls.localize('chat.mcp.access', "Controls access to installed Model Context Protocol servers."),
-			enum: [
-				McpAccessValue.None,
-				McpAccessValue.Registry,
-				McpAccessValue.All
-			],
+			description: nls.localize('chat.mcp.access', 'Controls access to installed Model Context Protocol servers.'),
+			enum: [McpAccessValue.None, McpAccessValue.Registry, McpAccessValue.All],
 			enumDescriptions: [
-				nls.localize('chat.mcp.access.none', "No access to MCP servers."),
-				nls.localize('chat.mcp.access.registry', "Allows access to MCP servers listed in the registry that VS Code is connected to."),
-				nls.localize('chat.mcp.access.any', "Allow access to any installed MCP server.")
+				nls.localize('chat.mcp.access.none', 'No access to MCP servers.'),
+				nls.localize('chat.mcp.access.registry', 'Allows access to MCP servers listed in the registry that VS Code is connected to.'),
+				nls.localize('chat.mcp.access.any', 'Allow access to any installed MCP server.')
 			],
 			default: McpAccessValue.All,
 			policy: {
 				name: 'ChatMCP',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.99',
-				value: (policyData) => {
+				value: policyData => {
 					if (policyData.mcp === false) {
 						return McpAccessValue.None;
 					}
@@ -1154,20 +1523,23 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'chat.mcp.access',
-						value: nls.localize('chat.mcp.access', "Controls access to installed Model Context Protocol servers.")
+						value: nls.localize('chat.mcp.access', 'Controls access to installed Model Context Protocol servers.')
 					},
 					enumDescriptions: [
 						{
-							key: 'chat.mcp.access.none', value: nls.localize('chat.mcp.access.none', "No access to MCP servers."),
+							key: 'chat.mcp.access.none',
+							value: nls.localize('chat.mcp.access.none', 'No access to MCP servers.')
 						},
 						{
-							key: 'chat.mcp.access.registry', value: nls.localize('chat.mcp.access.registry', "Allows access to MCP servers listed in the registry that VS Code is connected to."),
+							key: 'chat.mcp.access.registry',
+							value: nls.localize('chat.mcp.access.registry', 'Allows access to MCP servers listed in the registry that VS Code is connected to.')
 						},
 						{
-							key: 'chat.mcp.access.any', value: nls.localize('chat.mcp.access.any', "Allow access to any installed MCP server.")
+							key: 'chat.mcp.access.any',
+							value: nls.localize('chat.mcp.access.any', 'Allow access to any installed MCP server.')
 						}
 					]
-				},
+				}
 			}
 		},
 		[mcpAllowedServersConfig]: {
@@ -1176,17 +1548,38 @@ configurationRegistry.registerConfiguration({
 				type: 'object',
 				additionalProperties: false,
 				properties: {
-					serverName: { type: 'string', minLength: 1, description: nls.localize('chat.mcp.allowedServers.serverName', "Match a server by its literal configured name. For local servers, names apply only when this allowlist has no command entries; for remote servers, only when it has no URL entries.") },
-					serverUrl: { type: 'string', minLength: 1, description: nls.localize('chat.mcp.allowedServers.serverUrl', "Match a remote server by its URL, with case-insensitive scheme and host and a case-sensitive path. Supports `*` wildcards; a pattern with no path matches any path. Environment variable references expand on the host that connects to the server.") },
-					serverCommand: { type: 'array', minItems: 1, items: { type: 'string' }, description: nls.localize('chat.mcp.allowedServers.serverCommand', "Match a local server by its exact command followed by its arguments, in order. Environment variable references expand on the host that runs the server.") },
+					serverName: {
+						type: 'string',
+						minLength: 1,
+						description: nls.localize(
+							'chat.mcp.allowedServers.serverName',
+							'Match a server by its literal configured name. For local servers, names apply only when this allowlist has no command entries; for remote servers, only when it has no URL entries.'
+						)
+					},
+					serverUrl: {
+						type: 'string',
+						minLength: 1,
+						description: nls.localize(
+							'chat.mcp.allowedServers.serverUrl',
+							'Match a remote server by its URL, with case-insensitive scheme and host and a case-sensitive path. Supports `*` wildcards; a pattern with no path matches any path. Environment variable references expand on the host that connects to the server.'
+						)
+					},
+					serverCommand: {
+						type: 'array',
+						minItems: 1,
+						items: { type: 'string' },
+						description: nls.localize(
+							'chat.mcp.allowedServers.serverCommand',
+							'Match a local server by its exact command followed by its arguments, in order. Environment variable references expand on the host that runs the server.'
+						)
+					}
 				},
-				oneOf: [
-					{ required: ['serverName'] },
-					{ required: ['serverUrl'] },
-					{ required: ['serverCommand'] },
-				],
+				oneOf: [{ required: ['serverName'] }, { required: ['serverUrl'] }, { required: ['serverCommand'] }]
 			},
-			markdownDescription: nls.localize('chat.mcp.allowedServers', "Enterprise-managed allowlist that controls which Model Context Protocol servers may be installed and run. When enforced by enterprise policy, this list replaces registry-only access restrictions, but MCP disablement and deny rules still apply. Local servers must match a command entry when any command entries exist; remote servers must match a URL entry when any URL entries exist. Otherwise, servers may match a literal name entry. An empty list allows no servers. If omitted, no allowlist restriction applies; the access setting (including registry-only access) and deny list still apply. Gallery checks evaluate available installation candidates; the selected command or URL is checked again after resolution. Delivered via enterprise policy for governance; this setting is not surfaced to end users."),
+			markdownDescription: nls.localize(
+				'chat.mcp.allowedServers',
+				'Enterprise-managed allowlist that controls which Model Context Protocol servers may be installed and run. When enforced by enterprise policy, this list replaces registry-only access restrictions, but MCP disablement and deny rules still apply. Local servers must match a command entry when any command entries exist; remote servers must match a URL entry when any URL entries exist. Otherwise, servers may match a literal name entry. An empty list allows no servers. If omitted, no allowlist restriction applies; the access setting (including registry-only access) and deny list still apply. Gallery checks evaluate available installation candidates; the selected command or URL is checked again after resolution. Delivered via enterprise policy for governance; this setting is not surfaced to end users.'
+			),
 			default: null,
 			scope: ConfigurationScope.APPLICATION,
 			// Governance-only: delivered via the `ChatAllowedMcpServers` enterprise policy and hidden
@@ -1198,14 +1591,17 @@ configurationRegistry.registerConfiguration({
 				minimumVersion: '1.130',
 				value: managedSettingValue(COPILOT_ALLOWED_MCP_SERVERS_KEY),
 				managedSettings: {
-					[COPILOT_ALLOWED_MCP_SERVERS_KEY]: { type: 'string' },
+					[COPILOT_ALLOWED_MCP_SERVERS_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'chat.mcp.allowedServers.policy',
-						value: nls.localize('chat.mcp.allowedServers.policy', "Allowlist of Model Context Protocol servers. When set, only servers matching an entry may be installed or run; omit entirely to allow all servers (subject to the deny list).")
+						value: nls.localize(
+							'chat.mcp.allowedServers.policy',
+							'Allowlist of Model Context Protocol servers. When set, only servers matching an entry may be installed or run; omit entirely to allow all servers (subject to the deny list).'
+						)
 					}
-				},
+				}
 			}
 		},
 		[mcpDeniedServersConfig]: {
@@ -1214,17 +1610,35 @@ configurationRegistry.registerConfiguration({
 				type: 'object',
 				additionalProperties: false,
 				properties: {
-					serverName: { type: 'string', minLength: 1, description: nls.localize('chat.mcp.deniedServers.serverName', "Match a server by its configured name.") },
-					serverUrl: { type: 'string', minLength: 1, description: nls.localize('chat.mcp.deniedServers.serverUrl', "Match a remote server by its URL, with case-insensitive scheme and host and a case-sensitive path. Supports `*` wildcards; a pattern with no path matches any path. Environment variable references expand on the host that connects to the server.") },
-					serverCommand: { type: 'array', minItems: 1, items: { type: 'string' }, description: nls.localize('chat.mcp.deniedServers.serverCommand', "Match a local server by its exact command followed by its arguments, in order. Environment variable references expand on the host that runs the server.") },
+					serverName: {
+						type: 'string',
+						minLength: 1,
+						description: nls.localize('chat.mcp.deniedServers.serverName', 'Match a server by its configured name.')
+					},
+					serverUrl: {
+						type: 'string',
+						minLength: 1,
+						description: nls.localize(
+							'chat.mcp.deniedServers.serverUrl',
+							'Match a remote server by its URL, with case-insensitive scheme and host and a case-sensitive path. Supports `*` wildcards; a pattern with no path matches any path. Environment variable references expand on the host that connects to the server.'
+						)
+					},
+					serverCommand: {
+						type: 'array',
+						minItems: 1,
+						items: { type: 'string' },
+						description: nls.localize(
+							'chat.mcp.deniedServers.serverCommand',
+							'Match a local server by its exact command followed by its arguments, in order. Environment variable references expand on the host that runs the server.'
+						)
+					}
 				},
-				oneOf: [
-					{ required: ['serverName'] },
-					{ required: ['serverUrl'] },
-					{ required: ['serverCommand'] },
-				],
+				oneOf: [{ required: ['serverName'] }, { required: ['serverUrl'] }, { required: ['serverCommand'] }]
 			},
-			markdownDescription: nls.localize('chat.mcp.deniedServers', "Enterprise-managed denylist of Model Context Protocol servers. Servers matching any entry are unconditionally blocked from being installed or run, even if they also match the allow list — deny rules always take precedence. Servers can be matched by name, remote URL pattern (with `*` wildcards), or local command invocation. Delivered via enterprise policy for governance; this setting is not surfaced to end users."),
+			markdownDescription: nls.localize(
+				'chat.mcp.deniedServers',
+				'Enterprise-managed denylist of Model Context Protocol servers. Servers matching any entry are unconditionally blocked from being installed or run, even if they also match the allow list — deny rules always take precedence. Servers can be matched by name, remote URL pattern (with `*` wildcards), or local command invocation. Delivered via enterprise policy for governance; this setting is not surfaced to end users.'
+			),
 			default: null,
 			scope: ConfigurationScope.APPLICATION,
 			// Governance-only: delivered via the `ChatDeniedMcpServers` enterprise policy and hidden
@@ -1236,14 +1650,17 @@ configurationRegistry.registerConfiguration({
 				minimumVersion: '1.130',
 				value: managedSettingValue(COPILOT_DENIED_MCP_SERVERS_KEY),
 				managedSettings: {
-					[COPILOT_DENIED_MCP_SERVERS_KEY]: { type: 'string' },
+					[COPILOT_DENIED_MCP_SERVERS_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'chat.mcp.deniedServers.policy',
-						value: nls.localize('chat.mcp.deniedServers.policy', "Denylist of Model Context Protocol servers. Servers matching any entry are blocked from being installed or run, even if they also match the allow list; deny rules always take precedence.")
+						value: nls.localize(
+							'chat.mcp.deniedServers.policy',
+							'Denylist of Model Context Protocol servers. Servers matching any entry are blocked from being installed or run, even if they also match the allow list; deny rules always take precedence.'
+						)
 					}
-				},
+				}
 			}
 		},
 		[COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG]: {
@@ -1251,44 +1668,46 @@ configurationRegistry.registerConfiguration({
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
 			included: false,
-			description: nls.localize('chat.mcp.allowManagedServersOnly', "Use only the enterprise-managed MCP allowlist when deciding which servers may run."),
+			description: nls.localize('chat.mcp.allowManagedServersOnly', 'Use only the enterprise-managed MCP allowlist when deciding which servers may run.'),
 			policy: {
 				name: 'ChatAllowManagedMcpServersOnly',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.132',
 				value: managedSettingValue(COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_KEY),
 				managedSettings: {
-					[COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_KEY]: { type: 'boolean' },
+					[COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_KEY]: { type: 'boolean' }
 				},
 				localization: {
 					description: {
 						key: 'chat.mcp.allowManagedServersOnly.policy',
-						value: nls.localize('chat.mcp.allowManagedServersOnly.policy', "Use only the enterprise-managed MCP allowlist when deciding which servers may run.")
+						value: nls.localize(
+							'chat.mcp.allowManagedServersOnly.policy',
+							'Use only the enterprise-managed MCP allowlist when deciding which servers may run.'
+						)
 					}
-				},
+				}
 			}
 		},
 		[mcpAutoStartConfig]: {
 			type: 'string',
-			description: nls.localize('chat.mcp.autostart', "Controls whether MCP servers should be automatically started when the chat messages are submitted."),
+			description: nls.localize(
+				'chat.mcp.autostart',
+				'Controls whether MCP servers should be automatically started when the chat messages are submitted.'
+			),
 			default: McpAutoStartValue.NewAndOutdated,
-			enum: [
-				McpAutoStartValue.Never,
-				McpAutoStartValue.OnlyNew,
-				McpAutoStartValue.NewAndOutdated
-			],
+			enum: [McpAutoStartValue.Never, McpAutoStartValue.OnlyNew, McpAutoStartValue.NewAndOutdated],
 			enumDescriptions: [
-				nls.localize('chat.mcp.autostart.never', "Never automatically start MCP servers."),
-				nls.localize('chat.mcp.autostart.onlyNew', "Only automatically start new MCP servers that have never been run."),
-				nls.localize('chat.mcp.autostart.newAndOutdated', "Automatically start new and outdated MCP servers that are not yet running.")
+				nls.localize('chat.mcp.autostart.never', 'Never automatically start MCP servers.'),
+				nls.localize('chat.mcp.autostart.onlyNew', 'Only automatically start new MCP servers that have never been run.'),
+				nls.localize('chat.mcp.autostart.newAndOutdated', 'Automatically start new and outdated MCP servers that are not yet running.')
 			],
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[mcpAppsEnabledConfig]: {
 			type: 'boolean',
-			description: nls.localize('chat.mcp.ui.enabled', "Controls whether MCP servers can provide custom UI for tool invocations."),
+			description: nls.localize('chat.mcp.ui.enabled', 'Controls whether MCP servers can provide custom UI for tool invocations.'),
 			default: true,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[mcpEnterpriseManagedAuthIdpSection]: {
 			type: 'object',
@@ -1301,18 +1720,30 @@ configurationRegistry.registerConfiguration({
 				issuer: {
 					type: 'string',
 					format: 'uri',
-					markdownDescription: nls.localize('mcp.enterpriseManagedAuth.idp.issuer', "The OAuth/OIDC issuer URL of the SSO authorization server. Must be an `https://` URL."),
+					markdownDescription: nls.localize(
+						'mcp.enterpriseManagedAuth.idp.issuer',
+						'The OAuth/OIDC issuer URL of the SSO authorization server. Must be an `https://` URL.'
+					)
 				},
 				clientId: {
 					type: 'string',
-					markdownDescription: nls.localize('mcp.enterpriseManagedAuth.idp.clientId', "The OAuth client ID registered with the SSO issuer for this device."),
+					markdownDescription: nls.localize(
+						'mcp.enterpriseManagedAuth.idp.clientId',
+						'The OAuth client ID registered with the SSO issuer for this device.'
+					)
 				},
 				clientSecret: {
 					type: 'string',
-					markdownDescription: nls.localize('mcp.enterpriseManagedAuth.idp.clientSecret', "The OAuth client secret paired with `clientId`. Intended for local development only."),
-				},
+					markdownDescription: nls.localize(
+						'mcp.enterpriseManagedAuth.idp.clientSecret',
+						'The OAuth client secret paired with `clientId`. Intended for local development only.'
+					)
+				}
 			},
-			markdownDescription: nls.localize('mcp.enterpriseManagedAuth.idp', "(Preview) The OAuth/OIDC IdP configuration used for enterprise-managed Model Context Protocol (MCP) servers. Typically delivered via enterprise policy (Windows Group Policy / macOS managed preferences / Linux `/etc/vscode/policy.json`); developers may hand-edit `settings.json` for local testing. Properties: `issuer` (HTTPS URL), `clientId`, `clientSecret`."),
+			markdownDescription: nls.localize(
+				'mcp.enterpriseManagedAuth.idp',
+				'(Preview) The OAuth/OIDC IdP configuration used for enterprise-managed Model Context Protocol (MCP) servers. Typically delivered via enterprise policy (Windows Group Policy / macOS managed preferences / Linux `/etc/vscode/policy.json`); developers may hand-edit `settings.json` for local testing. Properties: `issuer` (HTTPS URL), `clientId`, `clientSecret`.'
+			),
 			policy: {
 				name: 'McpEnterpriseManagedAuthIdp',
 				category: PolicyCategory.InteractiveSession,
@@ -1320,54 +1751,70 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'mcp.enterpriseManagedAuth.idp.policy',
-						value: nls.localize('mcp.enterpriseManagedAuth.idp.policy', "The OAuth/OIDC IdP configuration used for enterprise-managed Model Context Protocol (MCP) server authentication."),
+						value: nls.localize(
+							'mcp.enterpriseManagedAuth.idp.policy',
+							'The OAuth/OIDC IdP configuration used for enterprise-managed Model Context Protocol (MCP) server authentication.'
+						)
 					}
 				}
-			},
+			}
 		},
 		[mcpServerCollisionBehaviorSection]: {
 			type: 'string',
-			description: nls.localize('chat.mcp.collisionBehavior', "Controls behavior when multiple MCP servers are discovered with the same name. 'disable' disables lower-priority duplicates. 'suffix' appends numeric suffixes to disambiguate."),
-			enum: [
-				McpCollisionBehavior.Disable,
-				McpCollisionBehavior.Suffix,
-			],
+			description: nls.localize(
+				'chat.mcp.collisionBehavior',
+				"Controls behavior when multiple MCP servers are discovered with the same name. 'disable' disables lower-priority duplicates. 'suffix' appends numeric suffixes to disambiguate."
+			),
+			enum: [McpCollisionBehavior.Disable, McpCollisionBehavior.Suffix],
 			enumDescriptions: [
-				nls.localize('chat.mcp.collisionBehavior.disable', "Disable lower-priority servers with duplicate names."),
-				nls.localize('chat.mcp.collisionBehavior.suffix', "Append numeric suffixes to servers with duplicate names."),
+				nls.localize('chat.mcp.collisionBehavior.disable', 'Disable lower-priority servers with duplicate names.'),
+				nls.localize('chat.mcp.collisionBehavior.suffix', 'Append numeric suffixes to servers with duplicate names.')
 			],
-			default: McpCollisionBehavior.Disable,
+			default: McpCollisionBehavior.Disable
 		},
 		[mcpServerSamplingSection]: {
 			type: 'object',
-			description: nls.localize('chat.mcp.serverSampling', "Configures which models are exposed to MCP servers for sampling (making model requests in the background). This setting can be edited in a graphical way under the `{0}` command.", 'MCP: ' + nls.localize('mcp.list', 'List Servers')),
+			description: nls.localize(
+				'chat.mcp.serverSampling',
+				'Configures which models are exposed to MCP servers for sampling (making model requests in the background). This setting can be edited in a graphical way under the `{0}` command.',
+				'MCP: ' + nls.localize('mcp.list', 'List Servers')
+			),
 			scope: ConfigurationScope.RESOURCE,
 			additionalProperties: {
 				type: 'object',
 				properties: {
 					allowedDuringChat: {
 						type: 'boolean',
-						description: nls.localize('chat.mcp.serverSampling.allowedDuringChat', "Whether this server is allowed to make sampling requests during its tool calls in a chat session."),
-						default: true,
+						description: nls.localize(
+							'chat.mcp.serverSampling.allowedDuringChat',
+							'Whether this server is allowed to make sampling requests during its tool calls in a chat session.'
+						),
+						default: true
 					},
 					allowedOutsideChat: {
 						type: 'boolean',
-						description: nls.localize('chat.mcp.serverSampling.allowedOutsideChat', "Whether this server is allowed to make sampling requests outside of a chat session."),
-						default: false,
+						description: nls.localize(
+							'chat.mcp.serverSampling.allowedOutsideChat',
+							'Whether this server is allowed to make sampling requests outside of a chat session.'
+						),
+						default: false
 					},
 					allowedModels: {
 						type: 'array',
 						items: {
 							type: 'string',
-							description: nls.localize('chat.mcp.serverSampling.model', "A model the MCP server has access to."),
-						},
+							description: nls.localize('chat.mcp.serverSampling.model', 'A model the MCP server has access to.')
+						}
 					}
 				}
-			},
+			}
 		},
 		[AssistedTypes[AddConfigurationType.NuGetPackage].enabledConfigKey]: {
 			type: 'boolean',
-			description: nls.localize('chat.mcp.assisted.nuget.enabled.description', "Enables NuGet packages for AI-assisted MCP server installation. Used to install MCP servers by name from the central registry for .NET packages (NuGet.org)."),
+			description: nls.localize(
+				'chat.mcp.assisted.nuget.enabled.description',
+				'Enables NuGet packages for AI-assisted MCP server installation. Used to install MCP servers by name from the central registry for .NET packages (NuGet.org).'
+			),
 			default: false,
 			tags: ['experimental'],
 			experiment: {
@@ -1376,7 +1823,10 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.ExtensionToolsEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.extensionToolsEnabled', "Enable using tools contributed by third-party extensions. These tools are also disabled when your organization disables MCP."),
+			description: nls.localize(
+				'chat.extensionToolsEnabled',
+				'Enable using tools contributed by third-party extensions. These tools are also disabled when your organization disables MCP.'
+			),
 			default: true,
 			policy: {
 				name: 'ChatAgentExtensionTools',
@@ -1385,14 +1835,17 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'chat.extensionToolsEnabled',
-						value: nls.localize('chat.extensionToolsEnabled', "Enable using tools contributed by third-party extensions. These tools are also disabled when your organization disables MCP.")
+						value: nls.localize(
+							'chat.extensionToolsEnabled',
+							'Enable using tools contributed by third-party extensions. These tools are also disabled when your organization disables MCP.'
+						)
 					}
-				},
+				}
 			}
 		},
 		[ChatConfiguration.PluginsEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.plugins.enabled', "Enable agent plugin integration in chat."),
+			description: nls.localize('chat.plugins.enabled', 'Enable agent plugin integration in chat.'),
 			default: true,
 			policy: {
 				name: 'ChatPluginsEnabled',
@@ -1401,23 +1854,31 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'chat.plugins.enabled',
-						value: nls.localize('chat.plugins.enabled', "Enable agent plugin integration in chat."),
+						value: nls.localize('chat.plugins.enabled', 'Enable agent plugin integration in chat.')
 					}
-				},
-			},
+				}
+			}
 		},
 		[ChatConfiguration.PluginLocations]: {
 			type: 'object',
 			additionalProperties: { type: 'boolean' },
 			restricted: true,
-			markdownDescription: nls.localize('chat.pluginLocations', "Plugin directories to discover. Each key is a path that points directly to a plugin folder, and the value enables (`true`) or disables (`false`) it. Paths can be absolute, relative to the workspace root, or start with `~/` for the user's home directory."),
+			markdownDescription: nls.localize(
+				'chat.pluginLocations',
+				"Plugin directories to discover. Each key is a path that points directly to a plugin folder, and the value enables (`true`) or disables (`false`) it. Paths can be absolute, relative to the workspace root, or start with `~/` for the user's home directory."
+			),
 			scope: ConfigurationScope.MACHINE,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.EnabledPlugins]: {
 			type: 'object',
 			additionalProperties: { type: 'boolean' },
-			markdownDescription: nls.localize('chat.plugins.enabledPlugins', "Controls which [agent plugins](https://aka.ms/vscode-agent-plugins) are enabled or disabled. Keys are plugin IDs in `<plugin>@<marketplace>` form (where marketplace is defined in {1}); values enable (`true`) or disable (`false`) the plugin. Discovered alongside the path-keyed entries in {0}. When set by policy, entries are additive: plugins mapped to `true` are enabled in addition to the user's own plugins, and only plugins mapped to `false` are blocked from loading.", `\`#${ChatConfiguration.PluginLocations}#\``, `\`#${ChatConfiguration.PluginMarketplaces}#\``),
+			markdownDescription: nls.localize(
+				'chat.plugins.enabledPlugins',
+				"Controls which [agent plugins](https://aka.ms/vscode-agent-plugins) are enabled or disabled. Keys are plugin IDs in `<plugin>@<marketplace>` form (where marketplace is defined in {1}); values enable (`true`) or disable (`false`) the plugin. Discovered alongside the path-keyed entries in {0}. When set by policy, entries are additive: plugins mapped to `true` are enabled in addition to the user's own plugins, and only plugins mapped to `false` are blocked from loading.",
+				`\`#${ChatConfiguration.PluginLocations}#\``,
+				`\`#${ChatConfiguration.PluginMarketplaces}#\``
+			),
 			scope: ConfigurationScope.APPLICATION,
 			policy: {
 				name: 'ChatEnabledPlugins',
@@ -1425,25 +1886,31 @@ configurationRegistry.registerConfiguration({
 				minimumVersion: '1.122',
 				value: managedSettingValue(COPILOT_ENABLED_PLUGINS_KEY),
 				managedSettings: {
-					[COPILOT_ENABLED_PLUGINS_KEY]: { type: 'string' },
+					[COPILOT_ENABLED_PLUGINS_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'chat.plugins.enabledPlugins.policy',
-						value: nls.localize('chat.plugins.enabledPlugins.policy', "Plugin enablement. Keys are plugin IDs in `{plugin}@{marketplace}` form; values enable or disable the plugin."),
+						value: nls.localize(
+							'chat.plugins.enabledPlugins.policy',
+							'Plugin enablement. Keys are plugin IDs in `{plugin}@{marketplace}` form; values enable or disable the plugin.'
+						)
 					}
-				},
-			},
+				}
+			}
 		},
 		[ChatConfiguration.PluginMarketplaces]: {
 			type: 'array',
 			items: {
-				type: 'string',
+				type: 'string'
 			},
-			markdownDescription: nls.localize('chat.plugins.marketplaces', "Plugin marketplaces to query. Entries may be GitHub shorthand (`owner/repo` or `owner/repo#ref`), direct Git repository URIs (`https://...git`, `ssh://...git`, or `git@host:path.git`, each optionally suffixed with `#ref`), or local repository URIs (`file:///...`). Equivalent GitHub shorthand and URI entries are deduplicated."),
+			markdownDescription: nls.localize(
+				'chat.plugins.marketplaces',
+				'Plugin marketplaces to query. Entries may be GitHub shorthand (`owner/repo` or `owner/repo#ref`), direct Git repository URIs (`https://...git`, `ssh://...git`, or `git@host:path.git`, each optionally suffixed with `#ref`), or local repository URIs (`file:///...`). Equivalent GitHub shorthand and URI entries are deduplicated.'
+			),
 			default: [DEFAULT_PLUGIN_MARKETPLACE],
 			scope: ConfigurationScope.APPLICATION,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.ExtraMarketplaces]: {
 			// Policy-only delivery slot for enterprise-managed marketplace entries (via the
@@ -1461,43 +1928,57 @@ configurationRegistry.registerConfiguration({
 			default: {},
 			scope: ConfigurationScope.APPLICATION,
 			included: false,
-			markdownDescription: nls.localize('chat.plugins.extraMarketplaces', "Enterprise-managed additional plugin marketplaces. Unioned with {0}. An entry's `autoUpdate` value overrides {1} for plugins from that marketplace.", `\`#${ChatConfiguration.PluginMarketplaces}#\``, '`#extensions.autoUpdate#`'),
+			markdownDescription: nls.localize(
+				'chat.plugins.extraMarketplaces',
+				"Enterprise-managed additional plugin marketplaces. Unioned with {0}. An entry's `autoUpdate` value overrides {1} for plugins from that marketplace.",
+				`\`#${ChatConfiguration.PluginMarketplaces}#\``,
+				'`#extensions.autoUpdate#`'
+			),
 			policy: {
 				name: 'ChatExtraMarketplaces',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.122',
 				value: managedSettingValue(COPILOT_EXTRA_MARKETPLACES_KEY),
 				managedSettings: {
-					[COPILOT_EXTRA_MARKETPLACES_KEY]: { type: 'string' },
+					[COPILOT_EXTRA_MARKETPLACES_KEY]: { type: 'string' }
 				},
 				localization: {
 					description: {
 						key: 'chat.plugins.extraMarketplaces.policy',
-						value: nls.localize('chat.plugins.extraMarketplaces.policy', "Additional plugin marketplaces to query. Keys are marketplace names; values are GitHub shorthand (`owner/repo[#ref]`) or Git URIs (`{url}[#ref]`), optionally with an enterprise-managed auto-update override."),
+						value: nls.localize(
+							'chat.plugins.extraMarketplaces.policy',
+							'Additional plugin marketplaces to query. Keys are marketplace names; values are GitHub shorthand (`owner/repo[#ref]`) or Git URIs (`{url}[#ref]`), optionally with an enterprise-managed auto-update override.'
+						)
 					}
-				},
-			},
+				}
+			}
 		},
 		[COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG]: {
 			type: 'boolean',
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
 			included: false,
-			description: nls.localize('chat.customizations.strictPluginOnlyCustomization', "Blocks standalone user and workspace skills, agents, hooks, instructions, and MCP servers while keeping eligible plugin customizations available. When delivered through Copilot managed settings, also blocks executable Copilot extensions from user, workspace, and session directories."),
+			description: nls.localize(
+				'chat.customizations.strictPluginOnlyCustomization',
+				'Blocks standalone user and workspace skills, agents, hooks, instructions, and MCP servers while keeping eligible plugin customizations available. When delivered through Copilot managed settings, also blocks executable Copilot extensions from user, workspace, and session directories.'
+			),
 			policy: {
 				name: 'ChatStrictPluginOnlyCustomization',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.132',
 				value: managedSettingValue(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_KEY),
 				managedSettings: {
-					[COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_KEY]: { type: 'boolean' },
+					[COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_KEY]: { type: 'boolean' }
 				},
 				localization: {
 					description: {
 						key: 'chat.customizations.strictPluginOnlyCustomization.policy',
-						value: nls.localize('chat.customizations.strictPluginOnlyCustomization.policy', "Blocks standalone user and workspace skills, agents, hooks, instructions, and MCP servers while keeping eligible plugin customizations available. When delivered through Copilot managed settings, also blocks executable Copilot extensions from user, workspace, and session directories.")
+						value: nls.localize(
+							'chat.customizations.strictPluginOnlyCustomization.policy',
+							'Blocks standalone user and workspace skills, agents, hooks, instructions, and MCP servers while keeping eligible plugin customizations available. When delivered through Copilot managed settings, also blocks executable Copilot extensions from user, workspace, and session directories.'
+						)
 					}
-				},
+				}
 			}
 		},
 		[COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG]: {
@@ -1505,43 +1986,58 @@ configurationRegistry.registerConfiguration({
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
 			included: false,
-			description: nls.localize('chat.hooks.allowManagedOnly', "Allows hooks only from enterprise-managed sources and plugins force-enabled by policy."),
+			description: nls.localize('chat.hooks.allowManagedOnly', 'Allows hooks only from enterprise-managed sources and plugins force-enabled by policy.'),
 			policy: {
 				name: 'ChatAllowManagedHooksOnly',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.132',
 				value: managedSettingValue(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_KEY),
 				managedSettings: {
-					[COPILOT_ALLOW_MANAGED_HOOKS_ONLY_KEY]: { type: 'boolean' },
+					[COPILOT_ALLOW_MANAGED_HOOKS_ONLY_KEY]: { type: 'boolean' }
 				},
 				localization: {
 					description: {
 						key: 'chat.hooks.allowManagedOnly.policy',
-						value: nls.localize('chat.hooks.allowManagedOnly.policy', "Allows hooks only from enterprise-managed sources and plugins force-enabled by policy.")
+						value: nls.localize(
+							'chat.hooks.allowManagedOnly.policy',
+							'Allows hooks only from enterprise-managed sources and plugins force-enabled by policy.'
+						)
 					}
-				},
+				}
 			}
 		},
 		[ChatConfiguration.AgentEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.agent.enabled.description', "When enabled, agent mode can be activated from chat and tools in agentic contexts with side effects can be used."),
+			description: nls.localize(
+				'chat.agent.enabled.description',
+				'When enabled, agent mode can be activated from chat and tools in agentic contexts with side effects can be used.'
+			),
 			default: true,
 			order: 1,
 			policy: {
 				name: 'ChatAgentMode',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.99',
-				value: (policyData) => policyData.chat_agent_enabled === false ? false : undefined,
+				value: policyData => (policyData.chat_agent_enabled === false ? false : undefined),
 				localization: {
 					description: {
 						key: 'chat.agent.enabled.description',
-						value: nls.localize('chat.agent.enabled.description', "When enabled, agent mode can be activated from chat and tools in agentic contexts with side effects can be used."),
+						value: nls.localize(
+							'chat.agent.enabled.description',
+							'When enabled, agent mode can be activated from chat and tools in agentic contexts with side effects can be used.'
+						)
 					}
 				}
 			}
 		},
 		[AgentNetworkDomainSettingId.NetworkFilter]: {
-			markdownDescription: nls.localize('chat.agent.networkFilter', "When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.\n\nChanges may not take full effect until VS Code is restarted.", `\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``, `\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``),
+			markdownDescription: nls.localize(
+				'chat.agent.networkFilter',
+				'When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.\n\nChanges may not take full effect until VS Code is restarted.',
+				`\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``,
+				`\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``,
+				`\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``
+			),
 			type: 'boolean',
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
@@ -1553,7 +2049,13 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'chat.agent.networkFilter',
-						value: nls.localize('chat.agent.networkFilter', "When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.\n\nChanges may not take full effect until VS Code is restarted.", `\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``, `\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``, `\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``),
+						value: nls.localize(
+							'chat.agent.networkFilter',
+							'When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.\n\nChanges may not take full effect until VS Code is restarted.',
+							`\`#${AgentNetworkDomainSettingId.AllowedNetworkDomains}#\``,
+							`\`#${AgentNetworkDomainSettingId.DeniedNetworkDomains}#\``,
+							`\`#${AgentSandboxSettingId.AgentSandboxEnabled}#\``
+						)
 					}
 				}
 			}
@@ -1561,18 +2063,27 @@ configurationRegistry.registerConfiguration({
 		...chatNetworkDomainConfigurationProperties,
 		[ChatConfiguration.DefaultNewSessionMode]: {
 			type: 'string',
-			description: nls.localize('chat.newSession.defaultMode', "The default mode for new chat sessions. When empty, the chat view's default mode is used."),
-			default: '',
+			description: nls.localize(
+				'chat.newSession.defaultMode',
+				"The default mode for new chat sessions. When empty, the chat view's default mode is used."
+			),
+			default: ''
 		},
 		[ChatMicrosoftAuthenticationEnabledSettingId]: {
 			type: 'string',
 			enum: [ChatMicrosoftAuthenticationMode.Auto, ChatMicrosoftAuthenticationMode.Always, ChatMicrosoftAuthenticationMode.Never],
 			enumDescriptions: [
-				nls.localize('chat.microsoftAuthentication.enabled.auto', "Offer \"Continue with Microsoft\" only when a Microsoft work or school account on this device is linked to a GitHub account. This is checked silently in the background: Microsoft may record a sign-in, and the GitHub access used for the check is revoked when possible."),
-				nls.localize('chat.microsoftAuthentication.enabled.always', "Always offer \"Continue with Microsoft\", without checking for a linked account."),
-				nls.localize('chat.microsoftAuthentication.enabled.never', "Never offer \"Continue with Microsoft\", and never check for a linked account."),
+				nls.localize(
+					'chat.microsoftAuthentication.enabled.auto',
+					'Offer "Continue with Microsoft" only when a Microsoft work or school account on this device is linked to a GitHub account. This is checked silently in the background: Microsoft may record a sign-in, and the GitHub access used for the check is revoked when possible.'
+				),
+				nls.localize('chat.microsoftAuthentication.enabled.always', 'Always offer "Continue with Microsoft", without checking for a linked account.'),
+				nls.localize('chat.microsoftAuthentication.enabled.never', 'Never offer "Continue with Microsoft", and never check for a linked account.')
 			],
-			markdownDescription: nls.localize('chat.microsoftAuthentication.enabled', "Controls when sign-in surfaces, such as the sign-in dialog and the welcome screen, offer \"Continue with Microsoft\". Signing in with Microsoft exchanges your Microsoft account for the GitHub access your organization has linked to it. The resulting GitHub sign-in lasts for the current window session only and is not saved."),
+			markdownDescription: nls.localize(
+				'chat.microsoftAuthentication.enabled',
+				'Controls when sign-in surfaces, such as the sign-in dialog and the welcome screen, offer "Continue with Microsoft". Signing in with Microsoft exchanges your Microsoft account for the GitHub access your organization has linked to it. The resulting GitHub sign-in lasts for the current window session only and is not saved.'
+			),
 			default: ChatMicrosoftAuthenticationMode.Never,
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental', 'advanced'],
@@ -1583,30 +2094,42 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.ToolConfirmationCarousel]: {
 			type: 'boolean',
-			description: nls.localize('chat.tools.confirmationCarousel', "When enabled, tool confirmations are shown in a carousel above the input, including confirmations from subagents and earlier responses."),
-			default: true,
+			description: nls.localize(
+				'chat.tools.confirmationCarousel',
+				'When enabled, tool confirmations are shown in a carousel above the input, including confirmations from subagents and earlier responses.'
+			),
+			default: true
 		},
 		[ChatConfiguration.ToolRiskAssessmentEnabled]: {
 			type: 'boolean',
 			tags: ['chatPermissions'],
-			description: nls.localize('chat.tools.riskAssessment.enabled', "When enabled, tool confirmations show an LLM-generated risk level (Safe / Caution / Review carefully) and a short explanation."),
+			description: nls.localize(
+				'chat.tools.riskAssessment.enabled',
+				'When enabled, tool confirmations show an LLM-generated risk level (Safe / Caution / Review carefully) and a short explanation.'
+			),
 			default: true,
 			experiment: {
 				mode: 'auto'
-			},
+			}
 		},
 		[ChatConfiguration.ToolRiskAssessmentModel]: {
 			type: 'string',
-			description: nls.localize('chat.tools.riskAssessment.model', "The language model id used to generate tool risk assessments. Should be a small, fast model."),
+			description: nls.localize(
+				'chat.tools.riskAssessment.model',
+				'The language model id used to generate tool risk assessments. Should be a small, fast model.'
+			),
 			default: 'copilot-utility-small',
 			tags: ['experimental', 'advanced', 'chatPermissions'],
 			experiment: {
 				mode: 'auto'
-			},
+			}
 		},
 		[ChatConfiguration.PlanAgentDefaultModel]: {
 			type: 'string',
-			description: nls.localize('chat.planAgent.defaultModel.description', "Select the default language model to use for the Plan agent from the available providers."),
+			description: nls.localize(
+				'chat.planAgent.defaultModel.description',
+				'Select the default language model to use for the Plan agent from the available providers.'
+			),
 			default: '',
 			enum: PlanAgentDefaultModel.modelIds,
 			enumItemLabels: PlanAgentDefaultModel.modelLabels,
@@ -1614,7 +2137,10 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.ExploreAgentDefaultModel]: {
 			type: 'string',
-			description: nls.localize('chat.exploreAgent.defaultModel.description', "Select the default language model to use for the Explore subagent from the available providers."),
+			description: nls.localize(
+				'chat.exploreAgent.defaultModel.description',
+				'Select the default language model to use for the Explore subagent from the available providers.'
+			),
 			default: '',
 			enum: ExploreAgentDefaultModel.modelIds,
 			enumItemLabels: ExploreAgentDefaultModel.modelLabels,
@@ -1622,23 +2148,31 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.BYOKUtilityModelDefault]: {
 			type: 'string',
-			markdownDescription: nls.localize('chat.byokUtilityModelDefault.description', "Controls the default model used by built-in utility flows when the selected main agent model is a bring your own key (BYOK) model. This setting has no effect when the selected main agent model is provided by GitHub Copilot. A specific model configured in {0} or {1} takes precedence.", '`#chat.utilityModel#`', '`#chat.utilitySmallModel#`'),
+			markdownDescription: nls.localize(
+				'chat.byokUtilityModelDefault.description',
+				'Controls the default model used by built-in utility flows when the selected main agent model is a bring your own key (BYOK) model. This setting has no effect when the selected main agent model is provided by GitHub Copilot. A specific model configured in {0} or {1} takes precedence.',
+				'`#chat.utilityModel#`',
+				'`#chat.utilitySmallModel#`'
+			),
 			enum: [BYOKUtilityModelDefault.None, BYOKUtilityModelDefault.MainAgent, BYOKUtilityModelDefault.Copilot],
 			enumItemLabels: [
-				nls.localize('chat.byokUtilityModelDefault.none.label', "None"),
-				nls.localize('chat.byokUtilityModelDefault.mainAgent.label', "Main Agent Model"),
-				nls.localize('chat.byokUtilityModelDefault.copilot.label', "GitHub Copilot"),
+				nls.localize('chat.byokUtilityModelDefault.none.label', 'None'),
+				nls.localize('chat.byokUtilityModelDefault.mainAgent.label', 'Main Agent Model'),
+				nls.localize('chat.byokUtilityModelDefault.copilot.label', 'GitHub Copilot')
 			],
 			markdownEnumDescriptions: [
-				nls.localize('chat.byokUtilityModelDefault.none.description', "Do not use a default utility model."),
-				nls.localize('chat.byokUtilityModelDefault.mainAgent.description', "Use the selected BYOK main agent model."),
-				nls.localize('chat.byokUtilityModelDefault.copilot.description', "Use the default GitHub Copilot utility models."),
+				nls.localize('chat.byokUtilityModelDefault.none.description', 'Do not use a default utility model.'),
+				nls.localize('chat.byokUtilityModelDefault.mainAgent.description', 'Use the selected BYOK main agent model.'),
+				nls.localize('chat.byokUtilityModelDefault.copilot.description', 'Use the default GitHub Copilot utility models.')
 			],
-			default: BYOKUtilityModelDefault.Copilot,
+			default: BYOKUtilityModelDefault.Copilot
 		},
 		[ChatConfiguration.UtilityModel]: {
 			type: 'string',
-			description: nls.localize('chat.utilityModel.description', "Override the language model used by built-in utility flows. Leave empty to use the configured default behavior."),
+			description: nls.localize(
+				'chat.utilityModel.description',
+				'Override the language model used by built-in utility flows. Leave empty to use the configured default behavior.'
+			),
 			default: '',
 			enum: UtilityModelContribution.modelIds,
 			enumItemLabels: UtilityModelContribution.modelLabels,
@@ -1646,68 +2180,92 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.UtilitySmallModel]: {
 			type: 'string',
-			description: nls.localize('chat.utilitySmallModel.description', "Override the language model used by built-in small/fast utility flows. A fast and inexpensive model is recommended. Leave empty to use the configured default behavior."),
+			description: nls.localize(
+				'chat.utilitySmallModel.description',
+				'Override the language model used by built-in small/fast utility flows. A fast and inexpensive model is recommended. Leave empty to use the configured default behavior.'
+			),
 			default: '',
 			enum: UtilitySmallModelContribution.modelIds,
 			enumItemLabels: UtilitySmallModelContribution.modelLabels,
-			markdownEnumDescriptions: UtilitySmallModelContribution.modelDescriptions,
+			markdownEnumDescriptions: UtilitySmallModelContribution.modelDescriptions
 		},
 		[ChatConfiguration.RequestQueueingDefaultAction]: {
 			type: 'string',
 			enum: ['queue', 'steer'],
 			enumDescriptions: [
-				nls.localize('chat.requestQueuing.defaultAction.queue', "Queue the message to send after the current request completes."),
-				nls.localize('chat.requestQueuing.defaultAction.steer', "Steer the current request by sending the message immediately, signaling the current request to yield."),
+				nls.localize('chat.requestQueuing.defaultAction.queue', 'Queue the message to send after the current request completes.'),
+				nls.localize(
+					'chat.requestQueuing.defaultAction.steer',
+					'Steer the current request by sending the message immediately, signaling the current request to yield.'
+				)
 			],
-			description: nls.localize('chat.requestQueuing.defaultAction.description', "Controls which action is the default for the queue button when a request is in progress."),
-			default: 'steer',
+			description: nls.localize(
+				'chat.requestQueuing.defaultAction.description',
+				'Controls which action is the default for the queue button when a request is in progress.'
+			),
+			default: 'steer'
 		},
 		[ChatConfiguration.EnableMath]: {
 			type: 'boolean',
-			description: nls.localize('chat.mathEnabled.description', "Enable math rendering in chat responses using KaTeX."),
-			default: true,
+			description: nls.localize('chat.mathEnabled.description', 'Enable math rendering in chat responses using KaTeX.'),
+			default: true
 		},
 		[ChatConfiguration.HtmlPreviewEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.htmlPreview.enabled.description', "Render explicit html-preview code blocks as inline HTML previews in the Agents window. When disabled, these blocks are shown as source code."),
-			default: true,
+			description: nls.localize(
+				'chat.htmlPreview.enabled.description',
+				'Render explicit html-preview code blocks as inline HTML previews in the Agents window. When disabled, these blocks are shown as source code.'
+			),
+			default: true
 		},
 		[ChatConfiguration.NativeComponentsEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.nativeComponents.enabled.description', "Render explicit vscode-ui code blocks as native visuals, such as metrics, tables, and bar charts, in Agents window responses. When disabled, these blocks are shown as source code."),
+			description: nls.localize(
+				'chat.nativeComponents.enabled.description',
+				'Render explicit vscode-ui code blocks as native visuals, such as metrics, tables, and bar charts, in Agents window responses. When disabled, these blocks are shown as source code.'
+			),
 			default: true,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.ShowCodeBlockProgressAnimation]: {
 			type: 'boolean',
-			description: nls.localize('chat.codeBlock.showProgressAnimation.description', "When applying edits, show a progress animation in the code block pill. If disabled, shows the progress percentage instead."),
+			description: nls.localize(
+				'chat.codeBlock.showProgressAnimation.description',
+				'When applying edits, show a progress animation in the code block pill. If disabled, shows the progress percentage instead.'
+			),
 			default: true,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[mcpDiscoverySection]: {
 			type: 'object',
 			properties: Object.fromEntries(allDiscoverySources.map(k => [k, { type: 'boolean', description: discoverySourceSettingsLabel[k] }])),
 			additionalProperties: false,
 			default: { ...defaultDiscoverySourceEnablement },
-			markdownDescription: nls.localize('mcp.discovery.enabled', "Configures discovery of Model Context Protocol servers from configuration from various other applications. The GitHub Copilot CLI configuration is discovered by default; other applications must be enabled explicitly."),
+			markdownDescription: nls.localize(
+				'mcp.discovery.enabled',
+				'Configures discovery of Model Context Protocol servers from configuration from various other applications. The GitHub Copilot CLI configuration is discovered by default; other applications must be enabled explicitly.'
+			)
 		},
 		[mcpWorkspaceRootConfig]: {
 			type: 'boolean',
 			default: true,
 			scope: ConfigurationScope.WINDOW,
 			tags: ['experimental'],
-			markdownDescription: nls.localize('mcp.workspaceRootConfig.enabled', "Offer the workspace root `.mcp.json` file when adding MCP servers manually. When `.vscode/mcp.json` exists, choose which file to add to. Marketplace installations continue to use `.vscode/mcp.json`. Existing `.mcp.json` files can be opened and read independently of this setting."),
+			markdownDescription: nls.localize(
+				'mcp.workspaceRootConfig.enabled',
+				'Offer the workspace root `.mcp.json` file when adding MCP servers manually. When `.vscode/mcp.json` exists, choose which file to add to. Marketplace installations continue to use `.vscode/mcp.json`. Existing `.mcp.json` files can be opened and read independently of this setting.'
+			)
 		},
 		[mcpGalleryServiceEnablementConfig]: {
 			type: 'boolean',
 			default: false,
 			tags: ['preview'],
-			description: nls.localize('chat.mcp.gallery.enabled', "Enables the default Marketplace for Model Context Protocol (MCP) servers."),
+			description: nls.localize('chat.mcp.gallery.enabled', 'Enables the default Marketplace for Model Context Protocol (MCP) servers.'),
 			included: product.quality === 'stable'
 		},
 		[mcpGalleryServiceUrlConfig]: {
 			type: 'string',
-			description: nls.localize('mcp.gallery.serviceUrl', "Configure the MCP Gallery service URL to connect to"),
+			description: nls.localize('mcp.gallery.serviceUrl', 'Configure the MCP Gallery service URL to connect to'),
 			default: '',
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['usesOnlineServices', 'advanced'],
@@ -1717,99 +2275,104 @@ configurationRegistry.registerConfiguration({
 				name: 'McpGalleryServiceUrl',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.101',
-				value: (policyData) => policyData.mcpRegistryUrl,
+				value: policyData => policyData.mcpRegistryUrl,
 				localization: {
 					description: {
 						key: 'mcp.gallery.serviceUrl',
-						value: nls.localize('mcp.gallery.serviceUrl', "Configure the MCP Gallery service URL to connect to"),
+						value: nls.localize('mcp.gallery.serviceUrl', 'Configure the MCP Gallery service URL to connect to')
 					}
 				}
-			},
+			}
 		},
 		[PromptsConfig.INSTRUCTIONS_LOCATION_KEY]: {
 			type: 'object',
-			title: nls.localize(
-				'chat.instructions.config.locations.title',
-				"Instructions File Locations",
-			),
+			title: nls.localize('chat.instructions.config.locations.title', 'Instructions File Locations'),
 			markdownDescription: nls.localize(
 				'chat.instructions.config.locations.description2',
-				"Specify location(s) of instructions files (`*{0}`) that can be attached in Chat sessions. [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nLocations configured here are only observed by the Local agent harness. Other harnesses running in VS Code receive instructions from all additional locations configured here, in addition to their built-in locations. To use instructions with independent agent harnesses, such as Copilot CLI, review the {2} in the Agent Customizations editor to migrate them to supported locations.",
+				'Specify location(s) of instructions files (`*{0}`) that can be attached in Chat sessions. [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nLocations configured here are only observed by the Local agent harness. Other harnesses running in VS Code receive instructions from all additional locations configured here, in addition to their built-in locations. To use instructions with independent agent harnesses, such as Copilot CLI, review the {2} in the Agent Customizations editor to migrate them to supported locations.',
 				INSTRUCTION_FILE_EXTENSION,
 				getDocumentationUrl(PromptsType.instructions),
-				migrationsTabLink,
+				migrationsTabLink
 			),
 			default: {
-				...DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS.map((folder) => ({ [folder.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {}),
+				...DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS.map(folder => ({ [folder.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {})
 			},
 			additionalProperties: { type: 'boolean' },
 			propertyNames: {
 				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.instructionsLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported. Glob patterns are deprecated and will be removed in future versions."),
+				patternErrorMessage: nls.localize(
+					'chat.instructionsLocations.invalidPath',
+					"Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported. Glob patterns are deprecated and will be removed in future versions."
+				)
 			},
 			restricted: true,
 			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
 			examples: [
 				{
-					[DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS[0].path]: true,
+					[DEFAULT_INSTRUCTIONS_SOURCE_FOLDERS[0].path]: true
 				},
 				{
 					[INSTRUCTIONS_DEFAULT_SOURCE_FOLDER]: true,
-					'/Users/vscode/repos/instructions': true,
-				},
-			],
+					'/Users/vscode/repos/instructions': true
+				}
+			]
 		},
 		[PromptsConfig.PROMPT_LOCATIONS_KEY]: {
 			type: 'object',
-			title: nls.localize(
-				'chat.reusablePrompts.config.locations.title',
-				"Prompt File Locations",
-			),
+			title: nls.localize('chat.reusablePrompts.config.locations.title', 'Prompt File Locations'),
 			markdownDescription: nls.localize(
 				'chat.reusablePrompts.config.locations.description',
-				"Specify location(s) of reusable prompt files (`*{0}`) that can be run in Chat sessions. [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nThis setting is only used by the Local agent harness.",
+				'Specify location(s) of reusable prompt files (`*{0}`) that can be run in Chat sessions. [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nThis setting is only used by the Local agent harness.',
 				PROMPT_FILE_EXTENSION,
-				getDocumentationUrl(PromptsType.prompt),
+				getDocumentationUrl(PromptsType.prompt)
 			),
 			default: {
-				[PROMPT_DEFAULT_SOURCE_FOLDER]: true,
+				[PROMPT_DEFAULT_SOURCE_FOLDER]: true
 			},
-			markdownDeprecationMessage: nls.localize('chat.reusablePrompts.config.locations.deprecated', "This setting and the Local agent harness will be removed in a future release. Review the {0} in the Agent Customizations editor to convert prompt files into skills.", migrationsTabLink),
+			markdownDeprecationMessage: nls.localize(
+				'chat.reusablePrompts.config.locations.deprecated',
+				'This setting and the Local agent harness will be removed in a future release. Review the {0} in the Agent Customizations editor to convert prompt files into skills.',
+				migrationsTabLink
+			),
 			deprecationMessageSeverity: 'info',
 			additionalProperties: { type: 'boolean' },
 			unevaluatedProperties: { type: 'boolean' },
 			propertyNames: {
 				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.promptFileLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported. Glob patterns are deprecated and will be removed in future versions."),
+				patternErrorMessage: nls.localize(
+					'chat.promptFileLocations.invalidPath',
+					"Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported. Glob patterns are deprecated and will be removed in future versions."
+				)
 			},
 			restricted: true,
 			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
 			examples: [
 				{
-					[PROMPT_DEFAULT_SOURCE_FOLDER]: true,
+					[PROMPT_DEFAULT_SOURCE_FOLDER]: true
 				},
 				{
 					[PROMPT_DEFAULT_SOURCE_FOLDER]: true,
-					'/Users/vscode/repos/prompts': true,
-				},
-			],
+					'/Users/vscode/repos/prompts': true
+				}
+			]
 		},
 		[PromptsConfig.MODE_LOCATION_KEY]: {
 			type: 'object',
-			title: nls.localize(
-				'chat.mode.config.locations.title',
-				"Mode File Locations",
-			),
+			title: nls.localize('chat.mode.config.locations.title', 'Mode File Locations'),
 			markdownDescription: nls.localize(
 				'chat.mode.config.locations.description',
-				"Specify location(s) of custom chat mode files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nThis setting is only used by the Local agent harness.",
+				'Specify location(s) of custom chat mode files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nThis setting is only used by the Local agent harness.',
 				LEGACY_MODE_FILE_EXTENSION,
-				getDocumentationUrl(PromptsType.agent),
+				getDocumentationUrl(PromptsType.agent)
 			),
 			default: {
-				[LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
+				[LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true
 			},
-			markdownDeprecationMessage: nls.localize('chat.mode.config.locations.deprecated2', "This setting and the Local agent harness will be removed in a future release. Chat modes are now called custom agents and are located in `.github/agents`. Review the {0} in the Agent Customizations editor to move them into supported locations.", migrationsTabLink),
+			markdownDeprecationMessage: nls.localize(
+				'chat.mode.config.locations.deprecated2',
+				'This setting and the Local agent harness will be removed in a future release. Chat modes are now called custom agents and are located in `.github/agents`. Review the {0} in the Agent Customizations editor to move them into supported locations.',
+				migrationsTabLink
+			),
 			deprecationMessageSeverity: 'info',
 			additionalProperties: { type: 'boolean' },
 			unevaluatedProperties: { type: 'boolean' },
@@ -1817,55 +2380,58 @@ configurationRegistry.registerConfiguration({
 			tags: ['experimental', 'prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
 			examples: [
 				{
-					[LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
+					[LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true
 				},
 				{
 					[LEGACY_MODE_DEFAULT_SOURCE_FOLDER]: true,
-					'/Users/vscode/repos/chatmodes': true,
-				},
-			],
+					'/Users/vscode/repos/chatmodes': true
+				}
+			]
 		},
 		[PromptsConfig.AGENTS_LOCATION_KEY]: {
 			type: 'object',
-			title: nls.localize(
-				'chat.agents.config.locations.title',
-				"Agent File Locations",
-			),
+			title: nls.localize('chat.agents.config.locations.title', 'Agent File Locations'),
 			markdownDescription: nls.localize(
 				'chat.agents.config.locations.description2',
-				"Specify location(s) of custom agent files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nLocations configured here are only observed by the Local agent harness. Other harnesses running in VS Code receive agents from all additional locations configured here, in addition to their built-in locations. To use agents with independent agent harnesses, such as Copilot CLI, review the {2} in the Agent Customizations editor to migrate them to supported locations.",
+				'Specify location(s) of custom agent files (`*{0}`). [Learn More]({1}).\n\nRelative paths are resolved from the root folder(s) of your workspace.\n\nLocations configured here are only observed by the Local agent harness. Other harnesses running in VS Code receive agents from all additional locations configured here, in addition to their built-in locations. To use agents with independent agent harnesses, such as Copilot CLI, review the {2} in the Agent Customizations editor to migrate them to supported locations.',
 				AGENT_FILE_EXTENSION,
 				getDocumentationUrl(PromptsType.agent),
-				migrationsTabLink,
+				migrationsTabLink
 			),
 			default: {
 				[AGENTS_SOURCE_FOLDER]: true,
 				[CLAUDE_AGENTS_SOURCE_FOLDER]: true,
-				[COPILOT_USER_AGENTS_SOURCE_FOLDER]: true,
+				[COPILOT_USER_AGENTS_SOURCE_FOLDER]: true
 			},
 			additionalProperties: { type: 'boolean' },
 			propertyNames: {
 				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.agentLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
+				patternErrorMessage: nls.localize(
+					'chat.agentLocations.invalidPath',
+					"Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."
+				)
 			},
 			restricted: true,
 			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
 			examples: [
 				{
-					[AGENTS_SOURCE_FOLDER]: true,
+					[AGENTS_SOURCE_FOLDER]: true
 				},
 				{
 					[AGENTS_SOURCE_FOLDER]: true,
 					'my-agents': true,
 					'../shared-agents': true,
-					'~/.copilot/agents': true,
-				},
-			],
+					'~/.copilot/agents': true
+				}
+			]
 		},
 		[PromptsConfig.USE_AGENT_MD]: {
 			type: 'boolean',
-			title: nls.localize('chat.useAgentMd.title', "Use AGENTS.md file",),
-			markdownDescription: nls.localize('chat.useAgentMd.description', "Controls whether instructions from `AGENTS.md` file found in a workspace roots are attached to all chat requests. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.useAgentMd.title', 'Use AGENTS.md file'),
+			markdownDescription: nls.localize(
+				'chat.useAgentMd.description',
+				'Controls whether instructions from `AGENTS.md` file found in a workspace roots are attached to all chat requests. This setting is only used by the Local agent harness.'
+			),
 			default: true,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1873,8 +2439,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.USE_NESTED_AGENT_MD]: {
 			type: 'boolean',
-			title: nls.localize('chat.useNestedAgentMd.title', "Use nested AGENTS.md files",),
-			markdownDescription: nls.localize('chat.useNestedAgentMd.description', "Controls whether instructions from nested `AGENTS.md` files found in the workspace are listed in all chat requests. The language model can load these skills on-demand if the `read` tool is available. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.useNestedAgentMd.title', 'Use nested AGENTS.md files'),
+			markdownDescription: nls.localize(
+				'chat.useNestedAgentMd.description',
+				'Controls whether instructions from nested `AGENTS.md` files found in the workspace are listed in all chat requests. The language model can load these skills on-demand if the `read` tool is available. This setting is only used by the Local agent harness.'
+			),
 			default: false,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1882,8 +2451,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.USE_CLAUDE_MD]: {
 			type: 'boolean',
-			title: nls.localize('chat.useClaudeMd.title', "Use CLAUDE.md file",),
-			markdownDescription: nls.localize('chat.useClaudeMd.description', "Controls whether instructions from `CLAUDE.md` file found in workspace roots, .claude and ~/.claude folder are attached to all chat requests. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.useClaudeMd.title', 'Use CLAUDE.md file'),
+			markdownDescription: nls.localize(
+				'chat.useClaudeMd.description',
+				'Controls whether instructions from `CLAUDE.md` file found in workspace roots, .claude and ~/.claude folder are attached to all chat requests. This setting is only used by the Local agent harness.'
+			),
 			default: true,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1891,8 +2463,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.USE_AGENT_SKILLS]: {
 			type: 'boolean',
-			title: nls.localize('chat.useAgentSkills.title', "Use Agent skills",),
-			markdownDescription: nls.localize('chat.useAgentSkills.description', "Controls whether skills are provided as specialized capabilities to the chat requests. Skills are loaded from the folders configured in `#chat.agentSkillsLocations#`. The language model can load these skills on-demand if the `read` tool is available. Learn more about [Agent Skills](https://aka.ms/vscode-agent-skills). This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.useAgentSkills.title', 'Use Agent skills'),
+			markdownDescription: nls.localize(
+				'chat.useAgentSkills.description',
+				'Controls whether skills are provided as specialized capabilities to the chat requests. Skills are loaded from the folders configured in `#chat.agentSkillsLocations#`. The language model can load these skills on-demand if the `read` tool is available. Learn more about [Agent Skills](https://aka.ms/vscode-agent-skills). This setting is only used by the Local agent harness.'
+			),
 			default: true,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1900,8 +2475,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.USE_SKILL_ADHERENCE_PROMPT]: {
 			type: 'boolean',
-			title: nls.localize('chat.useSkillAdherencePrompt.title', "Use Skill Adherence Prompt",),
-			markdownDescription: nls.localize('chat.useSkillAdherencePrompt.description', "Controls whether a stronger skill adherence prompt is used that encourages the model to immediately invoke skills when relevant rather than just announcing them. This setting is only used by the Local agent harness."),
+			title: nls.localize('chat.useSkillAdherencePrompt.title', 'Use Skill Adherence Prompt'),
+			markdownDescription: nls.localize(
+				'chat.useSkillAdherencePrompt.description',
+				'Controls whether a stronger skill adherence prompt is used that encourages the model to immediately invoke skills when relevant rather than just announcing them. This setting is only used by the Local agent harness.'
+			),
 			default: false,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1912,8 +2490,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS]: {
 			type: 'boolean',
-			title: nls.localize('chat.includeApplyingInstructions.title', "Include Applying Instructions",),
-			markdownDescription: nls.localize('chat.includeApplyingInstructions.description', "Controls whether instructions with a matching 'applyTo' attribute are automatically included in chat requests. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.includeApplyingInstructions.title', 'Include Applying Instructions'),
+			markdownDescription: nls.localize(
+				'chat.includeApplyingInstructions.description',
+				"Controls whether instructions with a matching 'applyTo' attribute are automatically included in chat requests. This setting is only used by the Local agent harness."
+			),
 			default: true,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1921,8 +2502,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.INCLUDE_REFERENCED_INSTRUCTIONS]: {
 			type: 'boolean',
-			title: nls.localize('chat.includeReferencedInstructions.title', "Include Referenced Instructions",),
-			markdownDescription: nls.localize('chat.includeReferencedInstructions.description', "Controls whether referenced instructions are automatically included in chat requests. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.includeReferencedInstructions.title', 'Include Referenced Instructions'),
+			markdownDescription: nls.localize(
+				'chat.includeReferencedInstructions.description',
+				'Controls whether referenced instructions are automatically included in chat requests. This setting is only used by the Local agent harness.'
+			),
 			default: false,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1930,8 +2514,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS]: {
 			type: 'boolean',
-			title: nls.localize('chat.useCustomizationsInParentRepos.title', "Use Customizations in Parent Repositories",),
-			markdownDescription: nls.localize('chat.useCustomizationsInParentRepos.description', "Controls whether to use chat customization files in parent repositories. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.useCustomizationsInParentRepos.title', 'Use Customizations in Parent Repositories'),
+			markdownDescription: nls.localize(
+				'chat.useCustomizationsInParentRepos.description',
+				'Controls whether to use chat customization files in parent repositories. This setting is only used by the Local agent harness.'
+			),
 			default: false,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -1939,69 +2526,78 @@ configurationRegistry.registerConfiguration({
 		},
 		[PromptsConfig.SKILLS_LOCATION_KEY]: {
 			type: 'object',
-			title: nls.localize('chat.agentSkillsLocations.title', "Agent Skills Locations",),
+			title: nls.localize('chat.agentSkillsLocations.title', 'Agent Skills Locations'),
 			markdownDescription: nls.localize(
 				'chat.agentSkillsLocations.description2',
-				"Specify location(s) of agent skills (`{0}`) that can be used in Chat Sessions. [Learn More]({1}).\n\nEach path should contain skill subfolders with SKILL.md files (e.g., add `my-skills` if you have `my-skills/skillA/SKILL.md`). Relative paths are resolved from the root folder(s) of your workspace.\n\nLocations configured here are only observed by the Local agent harness. Other harnesses running in VS Code receive skills from all additional locations configured here, in addition to their built-in locations. To use skills with independent agent harnesses, such as Copilot CLI, review the {2} in the Agent Customizations editor to migrate them to supported locations.",
+				'Specify location(s) of agent skills (`{0}`) that can be used in Chat Sessions. [Learn More]({1}).\n\nEach path should contain skill subfolders with SKILL.md files (e.g., add `my-skills` if you have `my-skills/skillA/SKILL.md`). Relative paths are resolved from the root folder(s) of your workspace.\n\nLocations configured here are only observed by the Local agent harness. Other harnesses running in VS Code receive skills from all additional locations configured here, in addition to their built-in locations. To use skills with independent agent harnesses, such as Copilot CLI, review the {2} in the Agent Customizations editor to migrate them to supported locations.',
 				SKILL_FILENAME,
 				getDocumentationUrl(PromptsType.skill),
-				migrationsTabLink,
+				migrationsTabLink
 			),
 			default: {
-				...DEFAULT_SKILL_SOURCE_FOLDERS.map((folder) => ({ [folder.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {}),
+				...DEFAULT_SKILL_SOURCE_FOLDERS.map(folder => ({ [folder.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {})
 			},
 			additionalProperties: { type: 'boolean' },
 			propertyNames: {
 				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.agentSkillsLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
+				patternErrorMessage: nls.localize(
+					'chat.agentSkillsLocations.invalidPath',
+					"Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."
+				)
 			},
 			restricted: true,
 			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
 			examples: [
 				{
-					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true,
+					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true
 				},
 				{
 					[DEFAULT_SKILL_SOURCE_FOLDERS[0].path]: true,
 					'my-skills': true,
 					'../shared-skills': true,
-					'~/.custom/skills': true,
-				},
-			],
+					'~/.custom/skills': true
+				}
+			]
 		},
 		[PromptsConfig.HOOKS_LOCATION_KEY]: {
 			type: 'object',
-			title: nls.localize('chat.hookFilesLocations.title', "Hook File Locations",),
+			title: nls.localize('chat.hookFilesLocations.title', 'Hook File Locations'),
 			markdownDescription: nls.localize(
 				'chat.hookFilesLocations.description',
 				"Specify paths to hook configuration files that define custom shell commands to execute at strategic points in an agent's workflow. [Learn More]({0}).\n\nRelative paths are resolved from the root folder(s) of your workspace. Supports Copilot hooks (`*.json`) and Claude Code hooks (`settings.json`, `settings.local.json`).\n\nThis setting is only used by the Local agent harness.",
-				getDocumentationUrl(PromptsType.hook),
+				getDocumentationUrl(PromptsType.hook)
 			),
 			default: {
-				...DEFAULT_HOOK_FILE_PATHS.map((f) => ({ [f.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {}),
+				...DEFAULT_HOOK_FILE_PATHS.map(f => ({ [f.path]: true })).reduce((acc, curr) => ({ ...acc, ...curr }), {})
 			},
 			additionalProperties: { type: 'boolean' },
 			propertyNames: {
 				pattern: VALID_PROMPT_FOLDER_PATTERN,
-				patternErrorMessage: nls.localize('chat.hookFilesLocations.invalidPath', "Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."),
+				patternErrorMessage: nls.localize(
+					'chat.hookFilesLocations.invalidPath',
+					"Paths must be relative or start with '~/'. Absolute paths and '\\' separators are not supported."
+				)
 			},
 			restricted: true,
 			tags: ['preview', 'prompts', 'hooks', 'agent'],
 			examples: [
 				{
-					[DEFAULT_HOOK_FILE_PATHS[0].path]: true,
+					[DEFAULT_HOOK_FILE_PATHS[0].path]: true
 				},
 				{
 					[DEFAULT_HOOK_FILE_PATHS[0].path]: true,
-					'custom-hooks/hooks.json': true,
-				},
+					'custom-hooks/hooks.json': true
+				}
 			],
-			agentsWindow: { default: { '.claude/settings.local.json': false, '.claude/settings.json': false, '~/.claude/settings.json': false } },
+			agentsWindow: { default: { '.claude/settings.local.json': false, '.claude/settings.json': false, '~/.claude/settings.json': false } }
 		},
 		[PromptsConfig.USE_CHAT_HOOKS]: {
 			type: 'boolean',
-			title: nls.localize('chat.useHooks.title', "Use Chat Hooks",),
-			markdownDescription: nls.localize('chat.useHooks.description', "Controls whether chat hooks are executed at strategic points during an agent's workflow. The Local agent harness loads hooks from the files configured in `#chat.hookFilesLocations#`. In Copilot sessions, turning this off stops repository hooks, user hooks in `~/.copilot`, plugin hooks and hooks in custom agents from the next message. Hooks set by your organization's policy, and hooks of plugins it requires, still run. Copilot sessions use this setting from user settings or policy, not from workspace settings.",),
+			title: nls.localize('chat.useHooks.title', 'Use Chat Hooks'),
+			markdownDescription: nls.localize(
+				'chat.useHooks.description',
+				"Controls whether chat hooks are executed at strategic points during an agent's workflow. The Local agent harness loads hooks from the files configured in `#chat.hookFilesLocations#`. In Copilot sessions, turning this off stops repository hooks, user hooks in `~/.copilot`, plugin hooks and hooks in custom agents from the next message. Hooks set by your organization's policy, and hooks of plugins it requires, still run. Copilot sessions use this setting from user settings or policy, not from workspace settings."
+			),
 			default: true,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -2010,26 +2606,35 @@ configurationRegistry.registerConfiguration({
 				name: 'ChatHooks',
 				category: PolicyCategory.InteractiveSession,
 				minimumVersion: '1.109',
-				value: (policyData) => policyData.chat_preview_features_enabled === false ? false : undefined,
+				value: policyData => (policyData.chat_preview_features_enabled === false ? false : undefined),
 				localization: {
 					description: {
 						key: 'chat.useHooks.description',
-						value: nls.localize('chat.useHooks.description', "Controls whether chat hooks are executed at strategic points during an agent's workflow. The Local agent harness loads hooks from the files configured in `#chat.hookFilesLocations#`. In Copilot sessions, turning this off stops repository hooks, user hooks in `~/.copilot`, plugin hooks and hooks in custom agents from the next message. Hooks set by your organization's policy, and hooks of plugins it requires, still run. Copilot sessions use this setting from user settings or policy, not from workspace settings.",)
+						value: nls.localize(
+							'chat.useHooks.description',
+							"Controls whether chat hooks are executed at strategic points during an agent's workflow. The Local agent harness loads hooks from the files configured in `#chat.hookFilesLocations#`. In Copilot sessions, turning this off stops repository hooks, user hooks in `~/.copilot`, plugin hooks and hooks in custom agents from the next message. Hooks set by your organization's policy, and hooks of plugins it requires, still run. Copilot sessions use this setting from user settings or policy, not from workspace settings."
+						)
 					}
-				},
+				}
 			}
 		},
 		[ChatConfiguration.HooksShowWarnings]: {
 			type: 'boolean',
-			title: nls.localize('chat.hooks.showWarnings.title', "Show Hook Warnings",),
-			markdownDescription: nls.localize('chat.hooks.showWarnings.description', "Controls whether the chat shows a warning when a hook fails to start, exits with an error, or reports a warning. This setting is only used by the Copilot harness.",),
+			title: nls.localize('chat.hooks.showWarnings.title', 'Show Hook Warnings'),
+			markdownDescription: nls.localize(
+				'chat.hooks.showWarnings.description',
+				'Controls whether the chat shows a warning when a hook fails to start, exits with an error, or reports a warning. This setting is only used by the Copilot harness.'
+			),
 			default: product.quality !== 'stable',
-			tags: ['preview', 'hooks', 'agent'],
+			tags: ['preview', 'hooks', 'agent']
 		},
 		[PromptsConfig.USE_CLAUDE_HOOKS]: {
 			type: 'boolean',
-			title: nls.localize('chat.useClaudeHooks.title', "Use Claude Hooks",),
-			markdownDescription: nls.localize('chat.useClaudeHooks.description', "Controls whether hooks from Claude configuration files can execute. When disabled, only Copilot-format hooks are used. Hooks are loaded from the files configured in `#chat.hookFilesLocations#`. This setting is only used by the Local agent harness.",),
+			title: nls.localize('chat.useClaudeHooks.title', 'Use Claude Hooks'),
+			markdownDescription: nls.localize(
+				'chat.useClaudeHooks.description',
+				'Controls whether hooks from Claude configuration files can execute. When disabled, only Copilot-format hooks are used. Hooks are loaded from the files configured in `#chat.hookFilesLocations#`. This setting is only used by the Local agent harness.'
+			),
 			default: false,
 			restricted: true,
 			disallowConfigurationDefault: true,
@@ -2038,20 +2643,14 @@ configurationRegistry.registerConfiguration({
 		[PromptsConfig.PROMPT_FILES_SUGGEST_KEY]: {
 			type: 'object',
 			scope: ConfigurationScope.RESOURCE,
-			title: nls.localize(
-				'chat.promptFilesRecommendations.title',
-				"Prompt File Recommendations",
-			),
+			title: nls.localize('chat.promptFilesRecommendations.title', 'Prompt File Recommendations'),
 			markdownDescription: nls.localize(
 				'chat.promptFilesRecommendations.description',
-				"Configure which prompt files to recommend in the chat welcome view. Each key is a prompt file name, and the value can be `true` to always recommend, `false` to never recommend, or a [when clause](https://aka.ms/vscode-when-clause) expression like `resourceExtname == .js` or `resourceLangId == markdown`.",
+				'Configure which prompt files to recommend in the chat welcome view. Each key is a prompt file name, and the value can be `true` to always recommend, `false` to never recommend, or a [when clause](https://aka.ms/vscode-when-clause) expression like `resourceExtname == .js` or `resourceLangId == markdown`.'
 			),
 			default: {},
 			additionalProperties: {
-				oneOf: [
-					{ type: 'boolean' },
-					{ type: 'string' }
-				]
+				oneOf: [{ type: 'boolean' }, { type: 'string' }]
 			},
 			tags: ['prompts', 'reusable prompts', 'prompt snippets', 'instructions'],
 			examples: [
@@ -2060,29 +2659,41 @@ configurationRegistry.registerConfiguration({
 					'a11y-audit': 'resourceExtname == .html',
 					'document': 'resourceLangId == markdown'
 				}
-			],
+			]
 		},
 		[ChatConfiguration.TodosShowWidget]: {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('chat.tools.todos.showWidget', "Controls whether to show the todo list widget above the chat input. When enabled, the widget displays todo items created by the agent and updates as progress is made."),
+			description: nls.localize(
+				'chat.tools.todos.showWidget',
+				'Controls whether to show the todo list widget above the chat input. When enabled, the widget displays todo items created by the agent and updates as progress is made.'
+			)
 		},
 		...legacyChatThinkingConfigurationProperties,
 		[ChatConfiguration.SimpleTerminalCollapsible]: {
 			type: 'boolean',
 			default: true,
-			markdownDescription: nls.localize('chat.tools.terminal.simpleCollapsible', "When enabled, terminal tool calls are always displayed in a collapsible container with a simplified view."),
-			tags: ['experimental'],
+			markdownDescription: nls.localize(
+				'chat.tools.terminal.simpleCollapsible',
+				'When enabled, terminal tool calls are always displayed in a collapsible container with a simplified view.'
+			),
+			tags: ['experimental']
 		},
 		[ChatConfiguration.TerminalOutputReflow]: {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('chat.tools.terminal.outputReflow', "Controls whether terminal output in chat reflows to fit the available width. When disabled, previews use the terminal's column count, or 80 columns when no terminal is available, and scroll horizontally when needed. This does not resize the terminal running the command."),
+			description: nls.localize(
+				'chat.tools.terminal.outputReflow',
+				"Controls whether terminal output in chat reflows to fit the available width. When disabled, previews use the terminal's column count, or 80 columns when no terminal is available, and scroll horizontally when needed. This does not resize the terminal running the command."
+			)
 		},
 		[ChatConfiguration.CompressOutputEnabled]: {
 			type: 'boolean',
 			default: false,
-			markdownDescription: nls.localize('chat.tools.compressOutput.enabled', "Post-process tool output (for example `git diff`, `ls -l`, or `npm install`) to reduce token usage before it is sent to the model."),
+			markdownDescription: nls.localize(
+				'chat.tools.compressOutput.enabled',
+				'Post-process tool output (for example `git diff`, `ls -l`, or `npm install`) to reduce token usage before it is sent to the model.'
+			),
 			tags: ['preview'],
 			experiment: {
 				mode: 'auto'
@@ -2091,103 +2702,183 @@ configurationRegistry.registerConfiguration({
 		[ChatConfiguration.AutoExpandToolFailures]: {
 			type: 'boolean',
 			default: true,
-			markdownDescription: nls.localize('chat.tools.autoExpandFailures', "When enabled, terminal tool failures are automatically expanded in the chat UI to show error details."),
+			markdownDescription: nls.localize(
+				'chat.tools.autoExpandFailures',
+				'When enabled, terminal tool failures are automatically expanded in the chat UI to show error details.'
+			)
 		},
 		[ChatAIDisabledSettingId]: {
 			type: 'boolean',
-			description: nls.localize('chat.disableAIFeatures', "Disable and hide built-in AI features provided by GitHub Copilot, including chat and inline suggestions."),
+			description: nls.localize(
+				'chat.disableAIFeatures',
+				'Disable and hide built-in AI features provided by GitHub Copilot, including chat and inline suggestions.'
+			),
 			default: false,
-			scope: ConfigurationScope.WINDOW,
+			scope: ConfigurationScope.WINDOW
 		},
 		[ChatConfiguration.TitleBarSignInEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.titleBar.signIn.enabled', "Controls whether the Copilot Sign In button is shown in the title bar when signed out. When disabled, the Sign In affordance falls back to the status bar."),
-			default: true,
+			description: nls.localize(
+				'chat.titleBar.signIn.enabled',
+				'Controls whether the Copilot Sign In button is shown in the title bar when signed out. When disabled, the Sign In affordance falls back to the status bar.'
+			),
+			default: true
 		},
 		[ChatConfiguration.WelcomePageSignInEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.welcomePage.signIn.enabled', "Controls whether the Welcome page shows a GitHub sign-in button instead of the Agents window button when signed out."),
+			description: nls.localize(
+				'chat.welcomePage.signIn.enabled',
+				'Controls whether the Welcome page shows a GitHub sign-in button instead of the Agents window button when signed out.'
+			),
 			default: true,
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.WelcomePageSignInStyle]: {
 			type: 'string',
-			enum: [WelcomeSignInStyle.Button, WelcomeSignInStyle.CopilotCard, WelcomeSignInStyle.GitHubCard, WelcomeSignInStyle.CompactCard, WelcomeSignInStyle.ModelsCard, WelcomeSignInStyle.GitHubModelsCard, WelcomeSignInStyle.CopilotModelsCard, WelcomeSignInStyle.CompactModelsCard],
-			enumDescriptions: [
-				nls.localize('chat.welcomePage.signIn.style.button', "Show a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.copilotCard', "Show a card that lists what GitHub Copilot does, with a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.githubCard', "Show a card that lists what working with GitHub brings, such as pull requests, issues and GitHub Copilot, with a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.compactCard', "Show a card that sums up what signing in brings in one sentence, with a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.modelsCard', "Show a card that leads with the AI models that GitHub Copilot offers, then agents and GitHub, with a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.githubModelsCard', "Show a card that lists what working with GitHub brings, including GitHub Copilot with the AI models it offers, with a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.copilotModelsCard', "Show a card that lists what GitHub Copilot does, including the AI models it offers, with a sign-in button."),
-				nls.localize('chat.welcomePage.signIn.style.compactModelsCard', "Show a card that sums up what signing in brings in one sentence, including the AI models that GitHub Copilot offers, with a sign-in button."),
+			enum: [
+				WelcomeSignInStyle.Button,
+				WelcomeSignInStyle.CopilotCard,
+				WelcomeSignInStyle.GitHubCard,
+				WelcomeSignInStyle.CompactCard,
+				WelcomeSignInStyle.ModelsCard,
+				WelcomeSignInStyle.GitHubModelsCard,
+				WelcomeSignInStyle.CopilotModelsCard,
+				WelcomeSignInStyle.CompactModelsCard
 			],
-			markdownDescription: nls.localize('chat.welcomePage.signIn.style', "Controls how the Welcome page asks you to sign in with GitHub when signed out. Applies only while {0} is enabled.", '`#chat.welcomePage.signIn.enabled#`'),
+			enumDescriptions: [
+				nls.localize('chat.welcomePage.signIn.style.button', 'Show a sign-in button.'),
+				nls.localize('chat.welcomePage.signIn.style.copilotCard', 'Show a card that lists what GitHub Copilot does, with a sign-in button.'),
+				nls.localize(
+					'chat.welcomePage.signIn.style.githubCard',
+					'Show a card that lists what working with GitHub brings, such as pull requests, issues and GitHub Copilot, with a sign-in button.'
+				),
+				nls.localize(
+					'chat.welcomePage.signIn.style.compactCard',
+					'Show a card that sums up what signing in brings in one sentence, with a sign-in button.'
+				),
+				nls.localize(
+					'chat.welcomePage.signIn.style.modelsCard',
+					'Show a card that leads with the AI models that GitHub Copilot offers, then agents and GitHub, with a sign-in button.'
+				),
+				nls.localize(
+					'chat.welcomePage.signIn.style.githubModelsCard',
+					'Show a card that lists what working with GitHub brings, including GitHub Copilot with the AI models it offers, with a sign-in button.'
+				),
+				nls.localize(
+					'chat.welcomePage.signIn.style.copilotModelsCard',
+					'Show a card that lists what GitHub Copilot does, including the AI models it offers, with a sign-in button.'
+				),
+				nls.localize(
+					'chat.welcomePage.signIn.style.compactModelsCard',
+					'Show a card that sums up what signing in brings in one sentence, including the AI models that GitHub Copilot offers, with a sign-in button.'
+				)
+			],
+			markdownDescription: nls.localize(
+				'chat.welcomePage.signIn.style',
+				'Controls how the Welcome page asks you to sign in with GitHub when signed out. Applies only while {0} is enabled.',
+				'`#chat.welcomePage.signIn.enabled#`'
+			),
 			default: WelcomeSignInStyle.Button,
 			tags: ['advanced', 'experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.WelcomePageAgentsWindowGraphic]: {
 			type: 'string',
 			enum: [AgentsWindowGraphicVariant.None, AgentsWindowGraphicVariant.WindowComparison, AgentsWindowGraphicVariant.Banner],
 			enumDescriptions: [
-				nls.localize('chat.welcomePage.agentsWindowGraphic.none', "Show no graphic."),
-				nls.localize('chat.welcomePage.agentsWindowGraphic.windowComparison', "Show the editor window and the Agents window side by side, above the Agents window button."),
-				nls.localize('chat.welcomePage.agentsWindowGraphic.banner', "Show a banner at the top of the page that describes the Agents window next to a picture of it, with a button that opens it."),
+				nls.localize('chat.welcomePage.agentsWindowGraphic.none', 'Show no graphic.'),
+				nls.localize(
+					'chat.welcomePage.agentsWindowGraphic.windowComparison',
+					'Show the editor window and the Agents window side by side, above the Agents window button.'
+				),
+				nls.localize(
+					'chat.welcomePage.agentsWindowGraphic.banner',
+					'Show a banner at the top of the page that describes the Agents window next to a picture of it, with a button that opens it.'
+				)
 			],
-			description: nls.localize('chat.welcomePage.agentsWindowGraphic', "Controls which graphic explains the Agents window on the Welcome page. Graphics are only shown when signed in."),
+			description: nls.localize(
+				'chat.welcomePage.agentsWindowGraphic',
+				'Controls which graphic explains the Agents window on the Welcome page. Graphics are only shown when signed in.'
+			),
 			default: AgentsWindowGraphicVariant.Banner,
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.WelcomePageAgentsWindowSectionStyle]: {
 			type: 'string',
-			enum: [AgentsWindowSectionStyle.None, AgentsWindowSectionStyle.Card, AgentsWindowSectionStyle.Outline, AgentsWindowSectionStyle.Tint, AgentsWindowSectionStyle.Band, AgentsWindowSectionStyle.Separator],
+			enum: [
+				AgentsWindowSectionStyle.None,
+				AgentsWindowSectionStyle.Card,
+				AgentsWindowSectionStyle.Outline,
+				AgentsWindowSectionStyle.Tint,
+				AgentsWindowSectionStyle.Band,
+				AgentsWindowSectionStyle.Separator
+			],
 			enumDescriptions: [
 				nls.localize('chat.welcomePage.agentsWindowSectionStyle.none', "Don't set the section apart."),
-				nls.localize('chat.welcomePage.agentsWindowSectionStyle.card', "Show the section on a subtle surface, like the walkthrough tiles."),
-				nls.localize('chat.welcomePage.agentsWindowSectionStyle.outline', "Outline the section with a subtle border."),
-				nls.localize('chat.welcomePage.agentsWindowSectionStyle.tint', "Show the section on a surface tinted with the accent color."),
+				nls.localize('chat.welcomePage.agentsWindowSectionStyle.card', 'Show the section on a subtle surface, like the walkthrough tiles.'),
+				nls.localize('chat.welcomePage.agentsWindowSectionStyle.outline', 'Outline the section with a subtle border.'),
+				nls.localize('chat.welcomePage.agentsWindowSectionStyle.tint', 'Show the section on a surface tinted with the accent color.'),
 				nls.localize('chat.welcomePage.agentsWindowSectionStyle.band', "Show the section on a subtle surface across the width of the page's content."),
-				nls.localize('chat.welcomePage.agentsWindowSectionStyle.separator', "Separate the section from the rest of the page with lines above and below it."),
+				nls.localize(
+					'chat.welcomePage.agentsWindowSectionStyle.separator',
+					'Separate the section from the rest of the page with lines above and below it.'
+				)
 			],
-			markdownDescription: nls.localize('chat.welcomePage.agentsWindowSectionStyle', "Controls how the Agents window graphic, its captions and the Agents window button are set apart from the rest of the Welcome page. Applies only while {0} is `windowComparison`.", '`#chat.welcomePage.agentsWindowGraphic#`'),
+			markdownDescription: nls.localize(
+				'chat.welcomePage.agentsWindowSectionStyle',
+				'Controls how the Agents window graphic, its captions and the Agents window button are set apart from the rest of the Welcome page. Applies only while {0} is `windowComparison`.',
+				'`#chat.welcomePage.agentsWindowGraphic#`'
+			),
 			default: AgentsWindowSectionStyle.Outline,
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.WelcomePageCardSurface]: {
 			type: 'string',
 			enum: [WelcomePageCardSurface.Neutral, WelcomePageCardSurface.Tint],
 			enumDescriptions: [
-				nls.localize('chat.welcomePage.cardSurface.neutral', "Show the cards on a neutral surface, like the walkthrough tiles."),
-				nls.localize('chat.welcomePage.cardSurface.tint', "Show the cards on a surface tinted with the accent color."),
+				nls.localize('chat.welcomePage.cardSurface.neutral', 'Show the cards on a neutral surface, like the walkthrough tiles.'),
+				nls.localize('chat.welcomePage.cardSurface.tint', 'Show the cards on a surface tinted with the accent color.')
 			],
-			markdownDescription: nls.localize('chat.welcomePage.cardSurface', "Controls the surface of the Welcome page's cards that promote a feature: the Agents window banner, shown while {0} is `banner`, and the sign-in cards, shown while {1} is a card.", '`#chat.welcomePage.agentsWindowGraphic#`', '`#chat.welcomePage.signIn.style#`'),
+			markdownDescription: nls.localize(
+				'chat.welcomePage.cardSurface',
+				"Controls the surface of the Welcome page's cards that promote a feature: the Agents window banner, shown while {0} is `banner`, and the sign-in cards, shown while {1} is a card.",
+				'`#chat.welcomePage.agentsWindowGraphic#`',
+				'`#chat.welcomePage.signIn.style#`'
+			),
 			default: WelcomePageCardSurface.Neutral,
 			tags: ['advanced', 'experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.TitleBarOpenInAgentsWindowEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.titleBar.openInAgentsWindow.enabled', "Controls whether the Open in Agents Window button is shown in the title bar."),
-			default: true,
+			description: nls.localize(
+				'chat.titleBar.openInAgentsWindow.enabled',
+				'Controls whether the Open in Agents Window button is shown in the title bar.'
+			),
+			default: true
 		},
 		[ChatConfiguration.TitleBarOpenInAgentsWindowRevealCurrentSession]: {
 			type: 'boolean',
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: nls.localize('chat.titleBar.openInAgentsWindow.revealCurrentSession', "Open the chat you are working on when using the Open in Agents Window button in the title bar, if the Agents Window can show it. When disabled, show the New Session view instead. Requires `#chat.titleBar.openInAgentsWindow.enabled#`."),
+			markdownDescription: nls.localize(
+				'chat.titleBar.openInAgentsWindow.revealCurrentSession',
+				'Open the chat you are working on when using the Open in Agents Window button in the title bar, if the Agents Window can show it. When disabled, show the New Session view instead. Requires `#chat.titleBar.openInAgentsWindow.enabled#`.'
+			),
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		...agentsWindowHandoffConfigurationProperties,
 		'chat.approvedAccountOrganizations': {
 			type: 'array',
 			items: { type: 'string' },
-			description: nls.localize('chat.approvedAccountOrganizations', "List of GitHub organization logins whose members are permitted to use AI features. When set to a non-empty list, AI features are disabled until the user signs into a GitHub account that belongs to one of the specified organizations and account-level policy data has been resolved. Set to '*' to allow any authenticated GitHub or GitHub Enterprise account."),
+			description: nls.localize(
+				'chat.approvedAccountOrganizations',
+				"List of GitHub organization logins whose members are permitted to use AI features. When set to a non-empty list, AI features are disabled until the user signs into a GitHub account that belongs to one of the specified organizations and account-level policy data has been resolved. Set to '*' to allow any authenticated GitHub or GitHub Enterprise account."
+			),
 			default: [],
 			included: false,
 			policy: {
@@ -2197,14 +2888,18 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'chat.approvedAccountOrganizations.policy.description',
-						value: nls.localize('chat.approvedAccountOrganizations.policy.description', "Setting this policy to a non-empty list activates the Approved Account gate: all AI features are disabled until the user signs into a GitHub account whose organizations intersect this list AND the account-side policy data has resolved. Comparison is case-insensitive. Use '*' as a wildcard to accept any signed-in GitHub or GHE account (use this for GHE deployments where the organization list is not surfaced).")
+						value: nls.localize(
+							'chat.approvedAccountOrganizations.policy.description',
+							"Setting this policy to a non-empty list activates the Approved Account gate: all AI features are disabled until the user signs into a GitHub account whose organizations intersect this list AND the account-side policy data has resolved. Comparison is case-insensitive. Use '*' as a wildcard to accept any signed-in GitHub or GHE account (use this for GHE deployments where the organization list is not surfaced)."
+						)
 					}
 				}
 			}
 		},
-		'chat.allowAnonymousAccess': { // TODO@bpasero remove me eventually
+		'chat.allowAnonymousAccess': {
+			// TODO@bpasero remove me eventually
 			type: 'boolean',
-			description: nls.localize('chat.allowAnonymousAccess', "Controls whether anonymous access is allowed in chat."),
+			description: nls.localize('chat.allowAnonymousAccess', 'Controls whether anonymous access is allowed in chat.'),
 			default: false,
 			included: false,
 			tags: ['experimental'],
@@ -2214,7 +2909,10 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.GrowthNotificationEnabled]: {
 			type: 'boolean',
-			description: nls.localize('chat.growthNotification', "Controls whether to show a growth notification in the agent sessions view to encourage new users to try Copilot."),
+			description: nls.localize(
+				'chat.growthNotification',
+				'Controls whether to show a growth notification in the agent sessions view to encourage new users to try Copilot.'
+			),
 			default: false,
 			tags: ['experimental'],
 			experiment: {
@@ -2225,31 +2923,43 @@ configurationRegistry.registerConfiguration({
 			type: 'string',
 			enum: [ChatClosedPromoNotification.None, ChatClosedPromoNotification.CopilotIconPopup],
 			enumItemLabels: [
-				nls.localize('chat.closedPromoNotification.none.label', "None"),
-				nls.localize('chat.closedPromoNotification.copilotIconPopup.label', "Copilot Icon Popup"),
+				nls.localize('chat.closedPromoNotification.none.label', 'None'),
+				nls.localize('chat.closedPromoNotification.copilotIconPopup.label', 'Copilot Icon Popup')
 			],
 			enumDescriptions: [
-				nls.localize('chat.closedPromoNotification.none.description', "Do not show a promo on the Copilot icon when Chat is closed."),
-				nls.localize('chat.closedPromoNotification.copilotIconPopup.description', "Show a promo tooltip when hovering or clicking the Copilot status icon while Chat is closed. Viewing the offer clears its indicator; the offer remains available for the current window session. Choosing Try dismisses the offer and its chat banner."),
+				nls.localize('chat.closedPromoNotification.none.description', 'Do not show a promo on the Copilot icon when Chat is closed.'),
+				nls.localize(
+					'chat.closedPromoNotification.copilotIconPopup.description',
+					'Show a promo tooltip when hovering or clicking the Copilot status icon while Chat is closed. Viewing the offer clears its indicator; the offer remains available for the current window session. Choosing Try dismisses the offer and its chat banner.'
+				)
 			],
-			description: nls.localize('chat.closedPromoNotification', "Controls whether a live model promo is shown on the Copilot icon when Chat is closed. When explicitly set, this overrides the experiment without an experiment lookup. Otherwise, eligible promos use the experiment treatment."),
+			description: nls.localize(
+				'chat.closedPromoNotification',
+				'Controls whether a live model promo is shown on the Copilot icon when Chat is closed. When explicitly set, this overrides the experiment without an experiment lookup. Otherwise, eligible promos use the experiment treatment.'
+			),
 			default: ChatClosedPromoNotification.None,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[ChatConfiguration.RestoreLastPanelSession]: {
 			type: 'boolean',
-			description: nls.localize('chat.restoreLastPanelSession', "Controls whether the last session is restored in panel after restart."),
+			description: nls.localize('chat.restoreLastPanelSession', 'Controls whether the last session is restored in panel after restart.'),
 			default: false
 		},
 		[ChatConfiguration.ExitAfterDelegation]: {
 			type: 'boolean',
-			description: nls.localize('chat.exitAfterDelegation', "Controls whether the chat panel automatically exits after delegating a request to another session."),
+			description: nls.localize(
+				'chat.exitAfterDelegation',
+				'Controls whether the chat panel automatically exits after delegating a request to another session.'
+			),
 			default: false,
-			tags: ['preview'],
+			tags: ['preview']
 		},
 		'chat.extensionUnification.enabled': {
 			type: 'boolean',
-			description: nls.localize('chat.extensionUnification.enabled', "Enables the unification of GitHub Copilot extensions. When enabled, all GitHub Copilot functionality is served from the GitHub Copilot Chat extension. When disabled, the GitHub Copilot and GitHub Copilot Chat extensions operate independently."),
+			description: nls.localize(
+				'chat.extensionUnification.enabled',
+				'Enables the unification of GitHub Copilot extensions. When enabled, all GitHub Copilot functionality is served from the GitHub Copilot Chat extension. When disabled, the GitHub Copilot and GitHub Copilot Chat extensions operate independently.'
+			),
 			default: true,
 			tags: ['experimental'],
 			experiment: {
@@ -2258,8 +2968,11 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.SubagentsAllowInvocationsFromSubagents]: {
 			type: 'boolean',
-			description: nls.localize('chat.subagents.allowInvocationsFromSubagents', "Allow subagents to invoke subagents."),
-			markdownDescription: nls.localize('chat.subagents.allowInvocationsFromSubagents.md', "Controls whether subagents can invoke other subagents. When enabled, nesting is limited to a maximum depth of 5."),
+			description: nls.localize('chat.subagents.allowInvocationsFromSubagents', 'Allow subagents to invoke subagents.'),
+			markdownDescription: nls.localize(
+				'chat.subagents.allowInvocationsFromSubagents.md',
+				'Controls whether subagents can invoke other subagents. When enabled, nesting is limited to a maximum depth of 5.'
+			),
 			default: false,
 			experiment: {
 				mode: 'auto'
@@ -2267,102 +2980,102 @@ configurationRegistry.registerConfiguration({
 		},
 		[ChatConfiguration.SubagentsShowCreditUsage]: {
 			type: 'boolean',
-			description: nls.localize('chat.subagents.showCreditUsage', "Controls whether AI credit usage is shown next to the duration for subagents."),
-			default: false,
+			description: nls.localize('chat.subagents.showCreditUsage', 'Controls whether AI credit usage is shown next to the duration for subagents.'),
+			default: false
 		},
 		[ChatConfiguration.ModelLogos]: {
 			type: 'boolean',
-			description: nls.localize('chat.modelLogos.enabled', "Controls whether chat shows the logo of a model's provider where it names the model at work: on subagents, and when Auto or Copilot Fusion picks a model."),
+			description: nls.localize(
+				'chat.modelLogos.enabled',
+				"Controls whether chat shows the logo of a model's provider where it names the model at work: on subagents, and when Auto or Copilot Fusion picks a model."
+			),
 			default: true,
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.CollectInstructionsInExtension]: {
 			type: 'boolean',
-			description: nls.localize('chat.experimental.collectInstructionsInExtension', "When enabled, automatic instruction collection (.instructions.md, agent instructions, customizations index) is performed by the GitHub Copilot Chat extension instead of the core workbench."),
+			description: nls.localize(
+				'chat.experimental.collectInstructionsInExtension',
+				'When enabled, automatic instruction collection (.instructions.md, agent instructions, customizations index) is performed by the GitHub Copilot Chat extension instead of the core workbench.'
+			),
 			default: false,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		...chatCustomizationsConfigurationProperties,
 		[ChatConfiguration.ChatCustomizationsStructuredPreviewEnabled]: {
 			type: 'boolean',
 			tags: ['preview'],
-			description: nls.localize('chat.customizations.structuredPreview.enabled', "Controls whether the Chat Customizations editor shows a structured preview for markdown customization files (agents, skills, instructions, prompts). When disabled, the editor always opens the raw markdown in the embedded code editor."),
-			default: false,
+			description: nls.localize(
+				'chat.customizations.structuredPreview.enabled',
+				'Controls whether the Chat Customizations editor shows a structured preview for markdown customization files (agents, skills, instructions, prompts). When disabled, the editor always opens the raw markdown in the embedded code editor.'
+			),
+			default: false
 		},
 		...customizationMarketplaceConfigurationProperties,
 		[ChatConfiguration.ChatCustomizationsPromptMigrationEnabled]: {
 			type: 'boolean',
 			tags: ['experimental'],
-			description: nls.localize('chat.customizations.promptMigration.enabled', "Controls whether the Chat Customizations editor offers to convert prompt files into skills for agent-host harnesses, which ignore prompt files. When disabled, the migration card and sidebar shortcut are hidden."),
-			default: true,
+			description: nls.localize(
+				'chat.customizations.promptMigration.enabled',
+				'Controls whether the Chat Customizations editor offers to convert prompt files into skills for agent-host harnesses, which ignore prompt files. When disabled, the migration card and sidebar shortcut are hidden.'
+			),
+			default: true
 		},
 		[ChatConfiguration.ChatCustomizationsMigrationEnabled]: {
 			type: 'boolean',
 			tags: ['experimental'],
-			description: nls.localize('chat.customizations.migration.enabled', "Controls whether VS Code shows customization migration actions, hints, compatibility badges, and compatibility details for the active Agent Host harness."),
+			description: nls.localize(
+				'chat.customizations.migration.enabled',
+				'Controls whether VS Code shows customization migration actions, hints, compatibility badges, and compatibility details for the active Agent Host harness.'
+			),
 			default: true,
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[ChatConfiguration.ChatCustomizationsUserDataMigrationEnabled]: {
 			type: 'boolean',
 			tags: ['experimental'],
-			description: nls.localize('chat.customizations.userDataMigration.enabled', "Controls whether the Chat Customizations editor offers to move agents and instructions stored in user data to the active agent-host harness, which ignores the user data location. When disabled, the migration card and sidebar shortcut are hidden."),
-			default: false,
+			description: nls.localize(
+				'chat.customizations.userDataMigration.enabled',
+				'Controls whether the Chat Customizations editor offers to move agents and instructions stored in user data to the active agent-host harness, which ignores the user data location. When disabled, the migration card and sidebar shortcut are hidden.'
+			),
+			default: false
 		},
 		[ChatConfiguration.ChatCustomizationsLocationsMigrationEnabled]: {
 			type: 'boolean',
 			tags: ['experimental'],
-			description: nls.localize('chat.customizations.locationsMigration.enabled', "Controls whether the Chat Customizations editor offers to move agents, instructions, and skills from configured locations that are not supported by the active agent-host harness. When disabled, the migration card and sidebar shortcut are hidden."),
-			default: false,
+			description: nls.localize(
+				'chat.customizations.locationsMigration.enabled',
+				'Controls whether the Chat Customizations editor offers to move agents, instructions, and skills from configured locations that are not supported by the active agent-host harness. When disabled, the migration card and sidebar shortcut are hidden.'
+			),
+			default: false
 		},
 		[ChatConfiguration.ChatCustomizationsMcpServerMigrationEnabled]: {
 			type: 'boolean',
 			tags: ['experimental'],
-			description: nls.localize('chat.customizations.mcpServerMigration.enabled', "Controls whether VS Code shows MCP server migration actions, hints, compatibility badges, and compatibility details. Migration moves eligible workspace MCP servers out of .vscode/mcp.json and into a .mcp.json file at the workspace root, where the active agent-host harness discovers them directly."),
-			default: false,
-		},
+			description: nls.localize(
+				'chat.customizations.mcpServerMigration.enabled',
+				'Controls whether VS Code shows MCP server migration actions, hints, compatibility badges, and compatibility details. Migration moves eligible workspace MCP servers out of .vscode/mcp.json and into a .mcp.json file at the workspace root, where the active agent-host harness discovers them directly.'
+			),
+			default: false
+		}
 	}
 });
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		ChatEditor,
-		ChatEditorInput.EditorID,
-		nls.localize('chat', "Chat")
-	),
-	[
-		new SyncDescriptor(ChatEditorInput)
-	]
+	EditorPaneDescriptor.create(ChatEditor, ChatEditorInput.EditorID, nls.localize('chat', 'Chat')),
+	[new SyncDescriptor(ChatEditorInput)]
 );
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		ChatMcpAppEditor,
-		ChatMcpAppEditor.ID,
-		nls.localize('chatMcpApp', "MCP App")
-	),
-	[
-		new SyncDescriptor(ChatMcpAppEditorInput)
-	]
+	EditorPaneDescriptor.create(ChatMcpAppEditor, ChatMcpAppEditor.ID, nls.localize('chatMcpApp', 'MCP App')),
+	[new SyncDescriptor(ChatMcpAppEditorInput)]
 );
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		ChatDebugEditor,
-		ChatDebugEditorInput.ID,
-		nls.localize('chatDebug', "Debug View")
-	),
-	[
-		new SyncDescriptor(ChatDebugEditorInput)
-	]
+	EditorPaneDescriptor.create(ChatDebugEditor, ChatDebugEditorInput.ID, nls.localize('chatDebug', 'Debug View')),
+	[new SyncDescriptor(ChatDebugEditorInput)]
 );
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		AgentPluginEditor,
-		AgentPluginEditor.ID,
-		nls.localize('agentPlugin', "Agent Plugin")
-	),
-	[
-		new SyncDescriptor(AgentPluginEditorInput)
-	]
+	EditorPaneDescriptor.create(AgentPluginEditor, AgentPluginEditor.ID, nls.localize('agentPlugin', 'Agent Plugin')),
+	[new SyncDescriptor(AgentPluginEditorInput)]
 );
 function isStringKeyedObject(value: unknown): value is Record<string, unknown> {
 	return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -2396,10 +3109,10 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 	...chatCustomizationsConfigurationMigrations,
 	{
 		key: 'chat.agentSessions.defaultConfiguration',
-		migrateFn: (value, _accessor) => ([
+		migrateFn: (value, _accessor) => [
 			['chat.agentSessions.defaultConfiguration', { value: undefined }],
 			[ChatConfiguration.DefaultConfiguration, { value: migrateChatDefaultConfiguration(value) ?? value }]
-		])
+		]
 	},
 	{
 		key: ChatConfiguration.DefaultConfiguration,
@@ -2422,10 +3135,10 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 	})),
 	{
 		key: 'chat.experimental.detectParticipant.enabled',
-		migrateFn: (value, _accessor) => ([
+		migrateFn: (value, _accessor) => [
 			['chat.experimental.detectParticipant.enabled', { value: undefined }],
 			['chat.detectParticipant.enabled', { value: value !== false }]
-		])
+		]
 	},
 	{
 		key: 'chat.useCopilotModelsForUtilityModels',
@@ -2439,10 +3152,10 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 	},
 	{
 		key: 'chat.useClaudeSkills',
-		migrateFn: (value, _accessor) => ([
+		migrateFn: (value, _accessor) => [
 			['chat.useClaudeSkills', { value: undefined }],
 			['chat.useAgentSkills', { value }]
-		])
+		]
 	},
 	{
 		key: mcpDiscoverySection,
@@ -2457,9 +3170,7 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 	{
 		key: ChatConfiguration.ShowExternalAgentSessions,
 		migrateFn: (value: unknown) => ({
-			value: value === 'all'
-				? AgentHostExternalSessionsMode.Last30Days
-				: value,
+			value: value === 'all' ? AgentHostExternalSessionsMode.Last30Days : value
 		})
 	},
 	{
@@ -2486,10 +3197,10 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 	},
 	{
 		key: 'chat.plugins.paths',
-		migrateFn: (value: unknown, _accessor) => ([
+		migrateFn: (value: unknown, _accessor) => [
 			['chat.plugins.paths', { value: undefined }],
 			[ChatConfiguration.PluginLocations, { value }]
-		])
+		]
 	},
 	// Agent Merge settings dropped the `agentHost` segment from their ids. Without
 	// this an explicit opt-out (for example `fixCI: false`) would silently revert to
@@ -2533,11 +3244,9 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 				'onnx-community/whisper-base',
 				'onnx-community/whisper-small',
 				'onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4',
-				'nemotron-speech-streaming-en-0.6b',
+				'nemotron-speech-streaming-en-0.6b'
 			];
-			const migrated = (typeof value === 'string' && legacyModelIds.includes(value))
-				? DEFAULT_LOCAL_TRANSCRIPTION_MODEL
-				: value;
+			const migrated = typeof value === 'string' && legacyModelIds.includes(value) ? DEFAULT_LOCAL_TRANSCRIPTION_MODEL : value;
 			const pairs: ConfigurationKeyValuePairs = [['chat.speechToText.model', { value: undefined }]];
 			// Never clobber an explicitly configured new key (e.g. after settings
 			// sync brought both keys across versions).
@@ -2552,9 +3261,7 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 		// explicitly. Move them to the multilingual replacement as well.
 		key: 'dictation.model',
 		migrateFn: value => ({
-			value: value === 'nemotron-speech-streaming-en-0.6b'
-				? DEFAULT_LOCAL_TRANSCRIPTION_MODEL
-				: value
+			value: value === 'nemotron-speech-streaming-en-0.6b' ? DEFAULT_LOCAL_TRANSCRIPTION_MODEL : value
 		})
 	},
 	{
@@ -2573,12 +3280,11 @@ Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).
 		// `chat.speechToText.mode` was removed (the shortcut is always tap-toggle /
 		// hold-to-talk); clear it so it does not linger as an unknown setting.
 		key: 'chat.speechToText.mode',
-		migrateFn: () => ([['chat.speechToText.mode', { value: undefined }]])
-	},
+		migrateFn: () => [['chat.speechToText.mode', { value: undefined }]]
+	}
 ]);
 
 class ChatResolverContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.chatResolver';
 
 	private readonly _editorRegistrations = this._register(new DisposableMap<string>());
@@ -2586,21 +3292,23 @@ class ChatResolverContribution extends Disposable {
 	constructor(
 		@IChatSessionsService chatSessionsService: IChatSessionsService,
 		@IEditorResolverService private readonly editorResolverService: IEditorResolverService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
 		this._registerEditor(Schemas.vscodeChatEditor);
 		this._registerEditor(Schemas.vscodeLocalChatSession);
 
-		this._register(chatSessionsService.onDidChangeContentProviderSchemes((e) => {
-			for (const scheme of e.added) {
-				this._registerEditor(scheme);
-			}
-			for (const scheme of e.removed) {
-				this._editorRegistrations.deleteAndDispose(scheme);
-			}
-		}));
+		this._register(
+			chatSessionsService.onDidChangeContentProviderSchemes(e => {
+				for (const scheme of e.added) {
+					this._registerEditor(scheme);
+				}
+				for (const scheme of e.removed) {
+					this._editorRegistrations.deleteAndDispose(scheme);
+				}
+			})
+		);
 
 		for (const scheme of chatSessionsService.getContentProviderSchemes()) {
 			this._registerEditor(scheme);
@@ -2608,43 +3316,48 @@ class ChatResolverContribution extends Disposable {
 	}
 
 	private _registerEditor(scheme: string): void {
-		this._editorRegistrations.set(scheme, this.editorResolverService.registerEditor(`${scheme}:**/**`,
-			{
-				id: ChatEditorInput.EditorID,
-				label: nls.localize('chat', "Chat"),
-				priority: RegisteredEditorPriority.builtin
-			},
-			{
-				singlePerResource: true,
-				canSupportResource: resource => resource.scheme === scheme,
-			},
-			{
-				createEditorInput: ({ resource, options }) => {
-					return {
-						editor: this.instantiationService.createInstance(ChatEditorInput, resource, options as IChatEditorOptions),
-						options
-					};
+		this._editorRegistrations.set(
+			scheme,
+			this.editorResolverService.registerEditor(
+				`${scheme}:**/**`,
+				{
+					id: ChatEditorInput.EditorID,
+					label: nls.localize('chat', 'Chat'),
+					priority: RegisteredEditorPriority.builtin
+				},
+				{
+					singlePerResource: true,
+					canSupportResource: resource => resource.scheme === scheme
+				},
+				{
+					createEditorInput: ({ resource, options }) => {
+						return {
+							editor: this.instantiationService.createInstance(ChatEditorInput, resource, options as IChatEditorOptions),
+							options
+						};
+					}
 				}
-			}
-		));
+			)
+		);
 	}
 }
 
 class CopilotTelemetryContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.copilotTelemetry';
 
 	constructor(
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 
 		this.updateCommonProperties();
 
-		this._register(this.chatEntitlementService.onDidChangeEntitlement(() => {
-			this.updateCommonProperties();
-		}));
+		this._register(
+			this.chatEntitlementService.onDidChangeEntitlement(() => {
+				this.updateCommonProperties();
+			})
+		);
 	}
 
 	private updateCommonProperties(): void {
@@ -2661,17 +3374,14 @@ class CopilotTelemetryContribution extends Disposable implements IWorkbenchContr
 }
 
 class ChatDebugResolverContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatDebugResolver';
 
-	constructor(
-		@IEditorResolverService editorResolverService: IEditorResolverService,
-	) {
+	constructor(@IEditorResolverService editorResolverService: IEditorResolverService) {
 		editorResolverService.registerEditor(
 			`${ChatDebugEditorInput.RESOURCE.scheme}:**/**`,
 			{
 				id: ChatDebugEditorInput.ID,
-				label: nls.localize('chatDebug', "Debug View"),
+				label: nls.localize('chatDebug', 'Debug View'),
 				priority: RegisteredEditorPriority.exclusive
 			},
 			{
@@ -2691,14 +3401,13 @@ class ChatDebugResolverContribution implements IWorkbenchContribution {
 }
 
 class ChatAgentSettingContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatAgentSetting';
 	private readonly newChatButtonExperimentIcon;
 
 	constructor(
 		@IWorkbenchAssignmentService private readonly experimentService: IWorkbenchAssignmentService,
 		@IChatEntitlementService private readonly entitlementService: IChatEntitlementService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 		this.newChatButtonExperimentIcon = ChatContextKeys.newChatButtonExperimentIcon.bindTo(this.contextKeyService);
@@ -2710,33 +3419,39 @@ class ChatAgentSettingContribution extends Disposable implements IWorkbenchContr
 	private registerMaxRequestsSetting(): void {
 		let lastNode: IConfigurationNode | undefined;
 		const registerMaxRequestsSetting = () => {
-			const treatmentId = this.entitlementService.entitlement === ChatEntitlement.Free ?
-				'chatAgentMaxRequestsFree' :
-				'chatAgentMaxRequestsPro';
-			this.experimentService.getTreatment<number>(treatmentId).then((value) => {
+			const treatmentId = this.entitlementService.entitlement === ChatEntitlement.Free ? 'chatAgentMaxRequestsFree' : 'chatAgentMaxRequestsPro';
+			this.experimentService.getTreatment<number>(treatmentId).then(value => {
 				const node: IConfigurationNode = {
 					id: 'chatSidebar',
-					title: nls.localize('interactiveSessionConfigurationTitle', "Chat"),
+					title: nls.localize('interactiveSessionConfigurationTitle', 'Chat'),
 					type: 'object',
 					properties: {
 						'chat.agent.maxRequests': {
 							type: 'number',
-							markdownDescription: nls.localize('chat.agent.maxRequests', "The maximum number of requests to allow per-turn when using an agent. When the limit is reached, will ask to confirm to continue."),
+							markdownDescription: nls.localize(
+								'chat.agent.maxRequests',
+								'The maximum number of requests to allow per-turn when using an agent. When the limit is reached, will ask to confirm to continue.'
+							),
 							default: value ?? 50,
 							order: 2,
-							agentsWindow: { default: 1000 },
-						},
+							agentsWindow: { default: 1000 }
+						}
 					}
 				};
 				configurationRegistry.updateConfigurations({ remove: lastNode ? [lastNode] : [], add: [node] });
 				lastNode = node;
 			});
 		};
-		this._register(Event.runAndSubscribe(Event.debounce(this.entitlementService.onDidChangeEntitlement, () => { }, 1000), () => registerMaxRequestsSetting()));
+		this._register(
+			Event.runAndSubscribe(
+				Event.debounce(this.entitlementService.onDidChangeEntitlement, () => {}, 1000),
+				() => registerMaxRequestsSetting()
+			)
+		);
 	}
 
 	private registerNewChatButtonIcon(): void {
-		this.experimentService.getTreatment<string>('chatNewButtonIcon').then((value) => {
+		this.experimentService.getTreatment<string>('chatNewButtonIcon').then(value => {
 			const supportedValues = ['copilot', 'new-session', 'comment'];
 			if (typeof value === 'string' && supportedValues.includes(value)) {
 				this.newChatButtonExperimentIcon.set(value);
@@ -2750,13 +3465,16 @@ class ChatAgentSettingContribution extends Disposable implements IWorkbenchContr
 		this.experimentService.getTreatment<string>('chatDefaultNewSessionMode').then(value => {
 			const node: IConfigurationNode = {
 				id: 'chatSidebar',
-				title: nls.localize('interactiveSessionConfigurationTitle', "Chat"),
+				title: nls.localize('interactiveSessionConfigurationTitle', 'Chat'),
 				type: 'object',
 				properties: {
 					[ChatConfiguration.DefaultNewSessionMode]: {
 						type: 'string',
-						description: nls.localize('chat.newSession.defaultMode', "The default mode for new chat sessions. When empty, the chat view's default mode is used."),
-						default: typeof value === 'string' ? value : '',
+						description: nls.localize(
+							'chat.newSession.defaultMode',
+							"The default mode for new chat sessions. When empty, the chat view's default mode is used."
+						),
+						default: typeof value === 'string' ? value : ''
 					}
 				}
 			};
@@ -2766,7 +3484,6 @@ class ChatAgentSettingContribution extends Disposable implements IWorkbenchContr
 }
 
 class ChatForegroundSessionCountContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatForegroundSessionCount';
 
 	private readonly foregroundSessionCountContextKey: IContextKey<number>;
@@ -2774,22 +3491,31 @@ class ChatForegroundSessionCountContribution extends Disposable implements IWork
 	constructor(
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IViewsService private readonly viewsService: IViewsService,
+		@IViewsService private readonly viewsService: IViewsService
 	) {
 		super();
 		this.foregroundSessionCountContextKey = ChatContextKeys.foregroundSessionCount.bindTo(this.contextKeyService);
 
-		this._register(this.chatWidgetService.onDidAddWidget(() => {
-			this.updateForegroundSessionCount();
-		}));
+		this._register(
+			this.chatWidgetService.onDidAddWidget(() => {
+				this.updateForegroundSessionCount();
+			})
+		);
 
-		this._register(this.chatWidgetService.onDidChangeWidgetVisibility(() => {
-			this.updateForegroundSessionCount();
-		}));
+		this._register(
+			this.chatWidgetService.onDidChangeWidgetVisibility(() => {
+				this.updateForegroundSessionCount();
+			})
+		);
 
-		this._register(Event.filter(this.viewsService.onDidChangeViewVisibility, e => e.id === ChatViewId)(() => {
-			this.updateForegroundSessionCount();
-		}));
+		this._register(
+			Event.filter(
+				this.viewsService.onDidChangeViewVisibility,
+				e => e.id === ChatViewId
+			)(() => {
+				this.updateForegroundSessionCount();
+			})
+		);
 
 		this.updateForegroundSessionCount();
 	}
@@ -2852,23 +3578,24 @@ function getCustomModesWithUniqueNames(builtinModes: readonly IChatMode[], custo
  * Workbench contribution to register actions for custom chat modes via events
  */
 class ChatAgentActionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatAgentActions';
 
 	private readonly _modeActionDisposables = new DisposableMap<string>();
 
 	constructor(
 		@IChatModeService _chatModeService: IChatModeService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super();
 		this._store.add(this._modeActionDisposables);
 
 		const focusedWidget = observableFromEvent(this, this.chatWidgetService.onDidChangeFocusedSession, () => this.chatWidgetService.lastFocusedWidget);
-		this._register(autorun(reader => {
-			const chatModes = focusedWidget.read(reader)?.input.currentChatModesObs.read(reader);
-			this._syncModeActions(chatModes);
-		}));
+		this._register(
+			autorun(reader => {
+				const chatModes = focusedWidget.read(reader)?.input.currentChatModesObs.read(reader);
+				this._syncModeActions(chatModes);
+			})
+		);
 	}
 
 	private _syncModeActions(chatModes: IChatModes | undefined): void {
@@ -2906,22 +3633,23 @@ class ChatAgentActionsContribution extends Disposable implements IWorkbenchContr
 }
 
 class HookSchemaAssociationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.hookSchemaAssociation';
 
 	private readonly _registrations = this._register(new DisposableStore());
 
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IPathService private readonly _pathService: IPathService,
+		@IPathService private readonly _pathService: IPathService
 	) {
 		super();
 		this._updateAssociations();
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(PromptsConfig.HOOKS_LOCATION_KEY)) {
-				this._updateAssociations();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(PromptsConfig.HOOKS_LOCATION_KEY)) {
+					this._updateAssociations();
+				}
+			})
+		);
 	}
 
 	private async _updateAssociations(): Promise<void> {
@@ -2933,54 +3661,45 @@ class HookSchemaAssociationContribution extends Disposable implements IWorkbench
 
 		for (const folder of folders) {
 			// Skip Claude settings files — they use a different schema format
-			if (folder.source === PromptFileSource.ClaudeWorkspace || folder.source === PromptFileSource.ClaudeWorkspaceLocal || folder.source === PromptFileSource.ClaudePersonal) {
+			if (
+				folder.source === PromptFileSource.ClaudeWorkspace ||
+				folder.source === PromptFileSource.ClaudeWorkspaceLocal ||
+				folder.source === PromptFileSource.ClaudePersonal
+			) {
 				continue;
 			}
 
 			// Expand tilde paths to absolute paths so the JSON language service can match them
-			const resolvedPath = isTildePath(folder.path)
-				? userHome + folder.path.substring(1)
-				: folder.path;
+			const resolvedPath = isTildePath(folder.path) ? userHome + folder.path.substring(1) : folder.path;
 
 			// If it's a specific .json file, use it directly; otherwise treat as directory
-			const glob = resolvedPath.toLowerCase().endsWith('.json')
-				? resolvedPath
-				: `${resolvedPath}/*.json`;
+			const glob = resolvedPath.toLowerCase().endsWith('.json') ? resolvedPath : `${resolvedPath}/*.json`;
 
-			this._registrations.add(
-				jsonContributionRegistry.registerSchemaAssociation(HOOK_SCHEMA_URI, glob)
-			);
+			this._registrations.add(jsonContributionRegistry.registerSchemaAssociation(HOOK_SCHEMA_URI, glob));
 		}
 	}
 }
 
 class ToolReferenceNamesContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.toolReferenceNames';
 
-	constructor(
-		@ILanguageModelToolsService private readonly _languageModelToolsService: ILanguageModelToolsService,
-	) {
+	constructor(@ILanguageModelToolsService private readonly _languageModelToolsService: ILanguageModelToolsService) {
 		super();
 		this._updateToolReferenceNames();
 		this._register(this._languageModelToolsService.onDidChangeTools(() => this._updateToolReferenceNames()));
 	}
 
 	private _updateToolReferenceNames(): void {
-		const tools =
-			Array.from(this._languageModelToolsService.getAllToolsIncludingDisabled())
-				.filter((tool): tool is typeof tool & { toolReferenceName: string } => typeof tool.toolReferenceName === 'string')
-				.sort((a, b) => a.toolReferenceName.localeCompare(b.toolReferenceName));
+		const tools = Array.from(this._languageModelToolsService.getAllToolsIncludingDisabled())
+			.filter((tool): tool is typeof tool & { toolReferenceName: string } => typeof tool.toolReferenceName === 'string')
+			.sort((a, b) => a.toolReferenceName.localeCompare(b.toolReferenceName));
 		toolReferenceNameEnumValues.length = 0;
 		toolReferenceNameEnumDescriptions.length = 0;
 		for (const tool of tools) {
 			toolReferenceNameEnumValues.push(tool.toolReferenceName);
-			toolReferenceNameEnumDescriptions.push(nls.localize(
-				'chat.toolReferenceName.description',
-				"{0} - {1}",
-				tool.toolReferenceName,
-				tool.userDescription || tool.displayName
-			));
+			toolReferenceNameEnumDescriptions.push(
+				nls.localize('chat.toolReferenceName.description', '{0} - {1}', tool.toolReferenceName, tool.userDescription || tool.displayName)
+			);
 		}
 		configurationRegistry.notifyConfigurationSchemaUpdated({
 			id: 'chatSidebar',
@@ -2998,12 +3717,9 @@ class ToolReferenceNamesContribution extends Disposable implements IWorkbenchCon
  * access, so without this the key would never be set and the button never shows.
  */
 class ChatSpeechToTextInitContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatSpeechToTextInit';
 
-	constructor(
-		@IChatSpeechToTextService _chatSpeechToTextService: IChatSpeechToTextService,
-	) {
+	constructor(@IChatSpeechToTextService _chatSpeechToTextService: IChatSpeechToTextService) {
 		// Injecting the service is enough to construct it.
 	}
 }

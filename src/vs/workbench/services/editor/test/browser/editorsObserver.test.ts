@@ -6,7 +6,14 @@
 import assert from 'assert';
 import { IEditorFactoryRegistry, EditorExtensions, EditorInputCapabilities } from '../../../../common/editor.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { workbenchInstantiationService, TestFileEditorInput, registerTestEditor, TestEditorPart, createEditorPart, registerTestSideBySideEditor } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	TestFileEditorInput,
+	registerTestEditor,
+	TestEditorPart,
+	createEditorPart,
+	registerTestSideBySideEditor
+} from '../../../../test/browser/workbenchTestServices.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
@@ -22,7 +29,6 @@ import { IInstantiationService } from '../../../../../platform/instantiation/com
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('EditorsObserver', function () {
-
 	const TEST_EDITOR_ID = 'MyTestEditorForEditorsObserver';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForEditorsObserver';
 	const TEST_SERIALIZABLE_EDITOR_INPUT_ID = 'testSerializableEditorInputForEditorsObserver';
@@ -69,9 +75,11 @@ suite('EditorsObserver', function () {
 		const [part, observer] = await createEditorObserver();
 
 		let onDidMostRecentlyActiveEditorsChangeCalled = false;
-		disposables.add(observer.onDidMostRecentlyActiveEditorsChange(() => {
-			onDidMostRecentlyActiveEditorsChangeCalled = true;
-		}));
+		disposables.add(
+			observer.onDidMostRecentlyActiveEditorsChange(() => {
+				onDidMostRecentlyActiveEditorsChangeCalled = true;
+			})
+		);
 
 		let currentEditorsMRU = observer.editors;
 		assert.strictEqual(currentEditorsMRU.length, 0);
@@ -692,23 +700,26 @@ suite('EditorsObserver', function () {
 
 		// Excluded editors are never evicted (no open/close loop), while a normal
 		// editor still honors the limit of 1 (only the most recent survives).
-		assert.deepStrictEqual({
-			count: rootGroup.count,
-			managed1: rootGroup.contains(managed1),
-			managed2: rootGroup.contains(managed2),
-			file1: rootGroup.contains(file1),
-			file2: rootGroup.contains(file2),
-			file1Observed: observer.hasEditor({ resource: file1.resource, typeId: file1.typeId, editorId: file1.editorId }),
-			file2Observed: observer.hasEditor({ resource: file2.resource, typeId: file2.typeId, editorId: file2.editorId }),
-		}, {
-			count: 3,
-			managed1: true,
-			managed2: true,
-			file1: false,
-			file2: true,
-			file1Observed: false,
-			file2Observed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				count: rootGroup.count,
+				managed1: rootGroup.contains(managed1),
+				managed2: rootGroup.contains(managed2),
+				file1: rootGroup.contains(file1),
+				file2: rootGroup.contains(file2),
+				file1Observed: observer.hasEditor({ resource: file1.resource, typeId: file1.typeId, editorId: file1.editorId }),
+				file2Observed: observer.hasEditor({ resource: file2.resource, typeId: file2.typeId, editorId: file2.editorId })
+			},
+			{
+				count: 3,
+				managed1: true,
+				managed2: true,
+				file1: false,
+				file2: true,
+				file1Observed: false,
+				file2Observed: true
+			}
+		);
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

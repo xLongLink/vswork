@@ -49,7 +49,7 @@ suite('ChatPillHover', () => {
 				const container = createContainer();
 				container.style.display = 'inline-block';
 				container.style.maxWidth = '700px';
-				const entry: IChatPillEntry = { id: 'commit', label: 'Commit', tooltip: 'https://example.com/commit/abc123', open: () => { } };
+				const entry: IChatPillEntry = { id: 'commit', label: 'Commit', tooltip: 'https://example.com/commit/abc123', open: () => {} };
 				const first = cache.get(entry.id, entry, undefined, sizing);
 				const element = append(container, await render(first, density));
 				const measure = () => {
@@ -57,7 +57,7 @@ suite('ChatPillHover', () => {
 					const previewWidth = Math.min(420, mainWindow.innerWidth * 0.7);
 					return {
 						contentSized: element.classList.contains('content-sized'),
-						compact: width > 0 && width < previewWidth - 1 / 64,
+						compact: width > 0 && width < previewWidth - 1 / 64
 					};
 				};
 				const fallback = measure();
@@ -71,10 +71,16 @@ suite('ChatPillHover', () => {
 				cache.get(entry.id, entry, undefined, sizing === 'content' ? 'preview' : 'content');
 				const changedSizing = measure();
 				const expected = { contentSized: sizing === 'content', compact: sizing === 'content' };
-				assert.deepStrictEqual({ fallback, updatedFallback, ready, reopened, changedSizing }, {
-					fallback: expected, updatedFallback: expected, ready: expected, reopened: expected,
-					changedSizing: { contentSized: !expected.contentSized, compact: !expected.compact },
-				});
+				assert.deepStrictEqual(
+					{ fallback, updatedFallback, ready, reopened, changedSizing },
+					{
+						fallback: expected,
+						updatedFallback: expected,
+						ready: expected,
+						reopened: expected,
+						changedSizing: { contentSized: !expected.contentSized, compact: !expected.compact }
+					}
+				);
 			});
 		}
 
@@ -85,9 +91,12 @@ suite('ChatPillHover', () => {
 				const presentation = createChatPillHover({
 					fallback: 'Details',
 					sizing,
-					createContent: () => resolved ? createHover('Resolved details') : undefined,
-					resolve: async () => { await finish.p; resolved = true; },
-					isFresh: () => resolved,
+					createContent: () => (resolved ? createHover('Resolved details') : undefined),
+					resolve: async () => {
+						await finish.p;
+						resolved = true;
+					},
+					isFresh: () => resolved
 				});
 				const container = createContainer();
 				container.style.display = 'inline-block';
@@ -96,9 +105,10 @@ suite('ChatPillHover', () => {
 				const expectedWidth = Math.min(420, mainWindow.innerWidth * 0.7);
 				const measure = () => ({
 					contentSized: element.classList.contains('content-sized'),
-					width: sizing === 'preview'
-						? Math.abs(element.getBoundingClientRect().width - expectedWidth) < 1 / 64
-						: element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().width < expectedWidth,
+					width:
+						sizing === 'preview'
+							? Math.abs(element.getBoundingClientRect().width - expectedWidth) < 1 / 64
+							: element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().width < expectedWidth
 				});
 				const pending = measure();
 				finish.complete();
@@ -120,10 +130,13 @@ suite('ChatPillHover', () => {
 			content.classList.toggle('compact', density === 'compact');
 			container.appendChild(content);
 			const action = append(container, $('button', undefined, 'Copy Relative Path'));
-			assert.deepStrictEqual({
-				fillsHost: Math.abs(content.getBoundingClientRect().width - container.getBoundingClientRect().width) < 1 / 64,
-				footerFits: action.getBoundingClientRect().right <= container.getBoundingClientRect().right,
-			}, { fillsHost: true, footerFits: true });
+			assert.deepStrictEqual(
+				{
+					fillsHost: Math.abs(content.getBoundingClientRect().width - container.getBoundingClientRect().width) < 1 / 64,
+					footerFits: action.getBoundingClientRect().right <= container.getBoundingClientRect().right
+				},
+				{ fillsHost: true, footerFits: true }
+			);
 		});
 
 		for (const parentWidth of [180, 700]) {
@@ -142,17 +155,20 @@ suite('ChatPillHover', () => {
 					return {
 						compact: text.length < 100 ? width > 0 && width < Math.min(parentWidth, 420) : true,
 						bounded: width <= Math.min(parentWidth, 420, mainWindow.innerWidth * 0.7) + 1 / 64,
-						noOverflow: content.scrollWidth <= content.clientWidth,
+						noOverflow: content.scrollWidth <= content.clientWidth
 					};
 				});
-				assert.deepStrictEqual(measurements, Array.from({ length: 3 }, () => ({ compact: true, bounded: true, noOverflow: true })));
+				assert.deepStrictEqual(
+					measurements,
+					Array.from({ length: 3 }, () => ({ compact: true, bounded: true, noOverflow: true }))
+				);
 			});
 		}
 
 		test(`refreshes live ${density} status without replacing the title or focused control`, async () => {
 			const cache = store.add(new ChatPillHoverCache());
 			const container = createContainer();
-			const entry: IChatPillEntry = { id: 'issue', label: 'Original', open: () => { } };
+			const entry: IChatPillEntry = { id: 'issue', label: 'Original', open: () => {} };
 			const content = (title: string, status: string): IChatPillHoverContent => {
 				const element = $('div');
 				append(element, $('span.title', undefined, title));
@@ -169,26 +185,38 @@ suite('ChatPillHover', () => {
 			const liveContent = statusRow?.firstChild;
 			cache.get('owner/repo/1', { ...entry, label: 'Renamed' }, () => content('Renamed', 'Closed'));
 			const whileOpen = {
-				sameElement: element === await render(updated, density),
+				sameElement: element === (await render(updated, density)),
 				sameControl: element.querySelector('button') === button,
 				sameStatusRow: element.querySelector('.status') === statusRow,
 				unchangedStatusPreserved: statusRow?.firstChild === liveContent,
 				focusPreserved: mainWindow.document.activeElement === button,
 				title: element.querySelector('.title')?.textContent,
-				status: statusRow?.textContent,
+				status: statusRow?.textContent
 			};
 			element.remove();
 			const reopened = await render(updated, density);
-			assert.deepStrictEqual({ whileOpen, reopenedTitle: reopened.querySelector('.title')?.textContent, reopenedStatus: reopened.querySelector('.status')?.textContent }, {
-				whileOpen: { sameElement: true, sameControl: true, sameStatusRow: true, unchangedStatusPreserved: true, focusPreserved: true, title: 'Original', status: 'Closed' },
-				reopenedTitle: 'Renamed', reopenedStatus: 'Closed',
-			});
+			assert.deepStrictEqual(
+				{ whileOpen, reopenedTitle: reopened.querySelector('.title')?.textContent, reopenedStatus: reopened.querySelector('.status')?.textContent },
+				{
+					whileOpen: {
+						sameElement: true,
+						sameControl: true,
+						sameStatusRow: true,
+						unchangedStatusPreserved: true,
+						focusPreserved: true,
+						title: 'Original',
+						status: 'Closed'
+					},
+					reopenedTitle: 'Renamed',
+					reopenedStatus: 'Closed'
+				}
+			);
 		});
 
 		test(`preserves the open ${density} snapshot and focus, then renders fresh data on reopening`, async () => {
 			const cache = store.add(new ChatPillHoverCache());
 			const container = createContainer();
-			const entry: IChatPillEntry = { id: 'pr', label: 'Original', open: () => { } };
+			const entry: IChatPillEntry = { id: 'pr', label: 'Original', open: () => {} };
 			const first = cache.get('owner/repo/1', entry, () => createHover('Original'));
 			const element = append(container, await render(first, density));
 			const button = element.querySelector('button')!;
@@ -202,47 +230,57 @@ suite('ChatPillHover', () => {
 				sameElement: element === activeElement,
 				sameControl: activeElement.querySelector('button') === button,
 				focusPreserved: mainWindow.document.activeElement === button,
-				title: activeElement.textContent,
+				title: activeElement.textContent
 			};
 			element.remove();
 			const reopened = append(container, await render(refreshed, density));
 
-			assert.deepStrictEqual({
-				whileOpen,
-				reopenedTitle: reopened.textContent,
-				reopenedTabbableTitle: density === 'compact' ? refreshed.hover?.getTabbableElements?.()[0].textContent : undefined,
-			}, {
-				whileOpen: {
-					samePillHover: true, sameDropdownHover: true, sameElement: true,
-					sameControl: true, focusPreserved: true, title: 'Original',
+			assert.deepStrictEqual(
+				{
+					whileOpen,
+					reopenedTitle: reopened.textContent,
+					reopenedTabbableTitle: density === 'compact' ? refreshed.hover?.getTabbableElements?.()[0].textContent : undefined
 				},
-				reopenedTitle: 'Updated',
-				reopenedTabbableTitle: density === 'compact' ? 'Updated' : undefined,
-			});
+				{
+					whileOpen: {
+						samePillHover: true,
+						sameDropdownHover: true,
+						sameElement: true,
+						sameControl: true,
+						focusPreserved: true,
+						title: 'Original'
+					},
+					reopenedTitle: 'Updated',
+					reopenedTabbableTitle: density === 'compact' ? 'Updated' : undefined
+				}
+			);
 		});
 
 		test(`completes initial ${density} metadata in place and ignores subsequent refreshes`, async () => {
 			const cache = store.add(new ChatPillHoverCache());
 			const container = createContainer();
-			const entry: IChatPillEntry = { id: 'pr', label: 'Recorded title', open: () => { } };
+			const entry: IChatPillEntry = { id: 'pr', label: 'Recorded title', open: () => {} };
 			const first = cache.get('owner/repo/1', entry, undefined);
 			const element = append(container, await render(first, density));
 			const resolved = cache.get('owner/repo/1', entry, () => createHover('Resolved'));
 			const resolvedTitle = element.textContent;
 			cache.get('owner/repo/1', entry, () => createHover('Later update'));
 
-			assert.deepStrictEqual({
-				sameDescriptor: first.pillHover === resolved.pillHover,
-				sameElement: element === await render(resolved, density),
-				resolvedTitle,
-				snapshotTitle: element.textContent,
-			}, { sameDescriptor: true, sameElement: true, resolvedTitle: 'Resolved', snapshotTitle: 'Resolved' });
+			assert.deepStrictEqual(
+				{
+					sameDescriptor: first.pillHover === resolved.pillHover,
+					sameElement: element === (await render(resolved, density)),
+					resolvedTitle,
+					snapshotTitle: element.textContent
+				},
+				{ sameDescriptor: true, sameElement: true, resolvedTitle: 'Resolved', snapshotTitle: 'Resolved' }
+			);
 		});
 
 		test(`does not fill a dismissed ${density} hover when metadata arrives`, async () => {
 			const cache = store.add(new ChatPillHoverCache());
 			const container = createContainer();
-			const entry: IChatPillEntry = { id: 'pr', label: 'Recorded title', open: () => { } };
+			const entry: IChatPillEntry = { id: 'pr', label: 'Recorded title', open: () => {} };
 			const first = cache.get('owner/repo/1', entry, undefined);
 			const dismissed = append(container, await render(first, density));
 			dismissed.remove();
@@ -250,9 +288,13 @@ suite('ChatPillHover', () => {
 			const dismissedTitle = dismissed.textContent;
 			const reopened = await render(resolved, density);
 
-			assert.deepStrictEqual({ dismissedTitle, reopenedTitle: reopened.textContent }, {
-				dismissedTitle: 'Recorded title', reopenedTitle: 'Resolved',
-			});
+			assert.deepStrictEqual(
+				{ dismissedTitle, reopenedTitle: reopened.textContent },
+				{
+					dismissedTitle: 'Recorded title',
+					reopenedTitle: 'Resolved'
+				}
+			);
 		});
 	}
 
@@ -260,9 +302,11 @@ suite('ChatPillHover', () => {
 		const cache = store.add(new ChatPillHoverCache());
 		const calls: string[] = [];
 		const entry = (label: string): IChatPillEntry => ({
-			id: 'pr', label, open: () => { },
+			id: 'pr',
+			label,
+			open: () => {},
 			toolbarActions: [toAction({ id: 'copy', label: 'Copy URL', run: () => calls.push(label) })],
-			promotedAction: toAction({ id: 'remove', label: `Remove ${label}`, run: () => calls.push(`remove ${label}`) }),
+			promotedAction: toAction({ id: 'remove', label: `Remove ${label}`, run: () => calls.push(`remove ${label}`) })
 		});
 		cache.retain(new Set(['owner/repo/1']), 'session-1');
 		const first = cache.get('owner/repo/1', entry('Original'), () => createHover('Original'));
@@ -274,17 +318,24 @@ suite('ChatPillHover', () => {
 		cache.retain(new Set(['owner/repo/1']), 'session-2');
 		const afterScopeChange = cache.get('owner/repo/1', entry('Other session'), () => createHover('Other session'));
 
-		assert.deepStrictEqual({
-			sameCopy: first.toolbarActions?.[0] === updated.toolbarActions?.[0],
-			sameRemove: first.promotedAction === updated.promotedAction,
-			removeLabel: first.promotedAction?.label,
-			calls,
-			evicted: first.pillHover !== afterRemoval.pillHover,
-			newScope: afterRemoval.pillHover !== afterScopeChange.pillHover,
-		}, {
-			sameCopy: true, sameRemove: true, removeLabel: 'Remove Updated',
-			calls: ['Updated', 'remove Updated'], evicted: true, newScope: true,
-		});
+		assert.deepStrictEqual(
+			{
+				sameCopy: first.toolbarActions?.[0] === updated.toolbarActions?.[0],
+				sameRemove: first.promotedAction === updated.promotedAction,
+				removeLabel: first.promotedAction?.label,
+				calls,
+				evicted: first.pillHover !== afterRemoval.pillHover,
+				newScope: afterRemoval.pillHover !== afterScopeChange.pillHover
+			},
+			{
+				sameCopy: true,
+				sameRemove: true,
+				removeLabel: 'Remove Updated',
+				calls: ['Updated', 'remove Updated'],
+				evicted: true,
+				newScope: true
+			}
+		);
 	});
 
 	test('enriches non-GitHub content asynchronously through the common hover shell', async () => {
@@ -293,20 +344,42 @@ suite('ChatPillHover', () => {
 		let requests = 0;
 		const presentation = createChatPillHover({
 			fallback: '/workspace/design.png',
-			createContent: () => title ? createHover(title) : undefined,
-			resolve: async () => { requests++; await finish.p; title = 'Image details'; },
-			isFresh: () => !!title,
+			createContent: () => (title ? createHover(title) : undefined),
+			resolve: async () => {
+				requests++;
+				await finish.p;
+				title = 'Image details';
+			},
+			isFresh: () => !!title
 		});
 		const element = append(createContainer(), await render(presentation, 'compact'));
-		const initial = { text: element.textContent, busy: element.getAttribute('aria-busy'), sharedShell: element.classList.contains('chat-pill-hover-content') };
+		const initial = {
+			text: element.textContent,
+			busy: element.getAttribute('aria-busy'),
+			sharedShell: element.classList.contains('chat-pill-hover-content')
+		};
 		await render(presentation, 'compact');
 		const standalone = await render(presentation, 'default');
 		finish.complete();
 		await timeout(0);
-		assert.deepStrictEqual({ initial, requests, text: element.textContent, standalone: standalone.textContent, busy: element.getAttribute('aria-busy'), tabbable: presentation.hover.getTabbableElements?.().map(element => element.textContent) }, {
-			initial: { text: '/workspace/design.png', busy: 'true', sharedShell: true },
-			requests: 1, text: 'Image details', standalone: 'Image details', busy: 'false', tabbable: ['Image details'],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				requests,
+				text: element.textContent,
+				standalone: standalone.textContent,
+				busy: element.getAttribute('aria-busy'),
+				tabbable: presentation.hover.getTabbableElements?.().map(element => element.textContent)
+			},
+			{
+				initial: { text: '/workspace/design.png', busy: 'true', sharedShell: true },
+				requests: 1,
+				text: 'Image details',
+				standalone: 'Image details',
+				busy: 'false',
+				tabbable: ['Image details']
+			}
+		);
 	});
 
 	test('refreshes live content without replacing a focused control', async () => {
@@ -319,9 +392,12 @@ suite('ChatPillHover', () => {
 		let fresh = false;
 		const presentation = createChatPillHover({
 			fallback: 'Details',
-			createContent: () => fresh ? createContent('Updated', 'Ready') : createContent('Original', 'Pending'),
+			createContent: () => (fresh ? createContent('Updated', 'Ready') : createContent('Original', 'Pending')),
 			isFresh: () => fresh,
-			resolve: async () => { await finish.p; fresh = true; },
+			resolve: async () => {
+				await finish.p;
+				fresh = true;
+			}
 		});
 		const element = append(createContainer(), await render(presentation, 'compact'));
 		const button = element.querySelector('button')!;
@@ -331,8 +407,12 @@ suite('ChatPillHover', () => {
 		const updated = { text: element.textContent, sameButton: element.querySelector('button') === button, focused: document.activeElement === button };
 		element.remove();
 		const reopened = await render(presentation, 'compact');
-		assert.deepStrictEqual({ updated, reopened: reopened.textContent }, {
-			updated: { text: 'OriginalReady', sameButton: true, focused: true }, reopened: 'UpdatedReady',
-		});
+		assert.deepStrictEqual(
+			{ updated, reopened: reopened.textContent },
+			{
+				updated: { text: 'OriginalReady', sameButton: true, focused: true },
+				reopened: 'UpdatedReady'
+			}
+		);
 	});
 });

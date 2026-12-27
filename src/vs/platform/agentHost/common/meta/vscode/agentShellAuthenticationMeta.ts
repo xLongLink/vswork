@@ -35,21 +35,29 @@ type ChatInputRequestWithMeta = ChatInputRequest & { _meta?: Record<string, unkn
  */
 export function createShellAuthenticationRequest(id: string, prompt: IShellAuthenticationPrompt): ChatInputRequest {
 	const { program, prompt: text, inputKind, command } = prompt;
-	const request: ChatInputRequestWithMeta = withChatInputRequestPurpose({
-		id,
-		message: `${escapeMarkdownSyntaxTokens(getShellAuthenticationTitle(prompt))}\n\n${escapeMarkdownSyntaxTokens(text.trim())}`,
-		questions: [{
-			kind: ChatInputQuestionKind.SingleSelect,
-			id: UNSUPPORTED_CLIENT_QUESTION_ID,
-			message: localize('shellAuthentication.unsupportedClient', "To keep the answer out of the chat, answer this prompt in the latest version of VS Code. Here you can only cancel it."),
-			required: true,
-			allowFreeformInput: false,
-			options: [{ id: UNSUPPORTED_CLIENT_CANCEL_OPTION_ID, label: localize('shellAuthentication.cancelPrompt', "Cancel Prompt") }],
-		}],
-	}, ChatInputRequestPurpose.ShellAuthentication);
+	const request: ChatInputRequestWithMeta = withChatInputRequestPurpose(
+		{
+			id,
+			message: `${escapeMarkdownSyntaxTokens(getShellAuthenticationTitle(prompt))}\n\n${escapeMarkdownSyntaxTokens(text.trim())}`,
+			questions: [
+				{
+					kind: ChatInputQuestionKind.SingleSelect,
+					id: UNSUPPORTED_CLIENT_QUESTION_ID,
+					message: localize(
+						'shellAuthentication.unsupportedClient',
+						'To keep the answer out of the chat, answer this prompt in the latest version of VS Code. Here you can only cancel it.'
+					),
+					required: true,
+					allowFreeformInput: false,
+					options: [{ id: UNSUPPORTED_CLIENT_CANCEL_OPTION_ID, label: localize('shellAuthentication.cancelPrompt', 'Cancel Prompt') }]
+				}
+			]
+		},
+		ChatInputRequestPurpose.ShellAuthentication
+	);
 	const result: ChatInputRequestWithMeta = {
 		...request,
-		_meta: { ...request._meta, [SHELL_AUTHENTICATION_META_KEY]: { program, prompt: text, inputKind, command } satisfies IShellAuthenticationPrompt },
+		_meta: { ...request._meta, [SHELL_AUTHENTICATION_META_KEY]: { program, prompt: text, inputKind, command } satisfies IShellAuthenticationPrompt }
 	};
 	return result;
 }
@@ -64,8 +72,13 @@ export function readShellAuthentication(request: ChatInputRequest): IShellAuthen
 		return undefined;
 	}
 	const { program, prompt, inputKind, command } = value as Record<string, unknown>;
-	if (typeof program !== 'string' || !program || typeof prompt !== 'string' || typeof command !== 'string'
-		|| (inputKind !== 'secret' && inputKind !== 'text' && inputKind !== 'confirm')) {
+	if (
+		typeof program !== 'string' ||
+		!program ||
+		typeof prompt !== 'string' ||
+		typeof command !== 'string' ||
+		(inputKind !== 'secret' && inputKind !== 'text' && inputKind !== 'confirm')
+	) {
 		return undefined;
 	}
 	return { program, prompt, inputKind, command };
@@ -75,10 +88,10 @@ export function readShellAuthentication(request: ChatInputRequest): IShellAuthen
 export function getShellAuthenticationTitle({ program, inputKind }: Pick<IShellAuthenticationPrompt, 'program' | 'inputKind'>): string {
 	switch (inputKind) {
 		case 'secret':
-			return localize('shellAuthentication.title.secret', "{0} needs a password", program);
+			return localize('shellAuthentication.title.secret', '{0} needs a password', program);
 		case 'text':
-			return localize('shellAuthentication.title.text', "{0} needs your input", program);
+			return localize('shellAuthentication.title.text', '{0} needs your input', program);
 		case 'confirm':
-			return localize('shellAuthentication.title.confirm', "{0} needs confirmation", program);
+			return localize('shellAuthentication.title.confirm', '{0} needs confirmation', program);
 	}
 }

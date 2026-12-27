@@ -8,7 +8,6 @@ import * as arraysFind from '../../common/arraysFind.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('Arrays', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('removeFastWithoutKeepingOrder', () => {
@@ -49,7 +48,6 @@ suite('Arrays', () => {
 	});
 
 	test('quickSelect', () => {
-
 		function assertMedian(expected: number, data: number[], nth: number = Math.floor(data.length / 2)) {
 			const compare = (a: number, b: number) => a - b;
 			const actual1 = arrays.quickSelect(nth, data, compare);
@@ -87,14 +85,10 @@ suite('Arrays', () => {
 		}
 
 		let d = arrays.sortedDiff([1, 2, 4], [], compare);
-		assert.deepStrictEqual(d, [
-			{ start: 0, deleteCount: 3, toInsert: [] }
-		]);
+		assert.deepStrictEqual(d, [{ start: 0, deleteCount: 3, toInsert: [] }]);
 
 		d = arrays.sortedDiff([], [1, 2, 4], compare);
-		assert.deepStrictEqual(d, [
-			{ start: 0, deleteCount: 0, toInsert: [1, 2, 4] }
-		]);
+		assert.deepStrictEqual(d, [{ start: 0, deleteCount: 0, toInsert: [1, 2, 4] }]);
 
 		d = arrays.sortedDiff([1, 2, 4], [1, 2, 4], compare);
 		assert.deepStrictEqual(d, []);
@@ -103,14 +97,14 @@ suite('Arrays', () => {
 		assert.deepStrictEqual(d, [
 			{ start: 0, deleteCount: 1, toInsert: [] },
 			{ start: 2, deleteCount: 0, toInsert: [3] },
-			{ start: 3, deleteCount: 0, toInsert: [5] },
+			{ start: 3, deleteCount: 0, toInsert: [5] }
 		]);
 
 		d = arrays.sortedDiff([2, 3, 4, 5], [1, 2, 4], compare);
 		assert.deepStrictEqual(d, [
 			{ start: 0, deleteCount: 0, toInsert: [1] },
 			{ start: 1, deleteCount: 1, toInsert: [] },
-			{ start: 3, deleteCount: 1, toInsert: [] },
+			{ start: 3, deleteCount: 1, toInsert: [] }
 		]);
 
 		d = arrays.sortedDiff([1, 3, 5, 7], [5, 9, 11], compare);
@@ -120,9 +114,7 @@ suite('Arrays', () => {
 		]);
 
 		d = arrays.sortedDiff([1, 3, 7], [5, 9, 11], compare);
-		assert.deepStrictEqual(d, [
-			{ start: 0, deleteCount: 3, toInsert: [5, 9, 11] }
-		]);
+		assert.deepStrictEqual(d, [{ start: 0, deleteCount: 3, toInsert: [5, 9, 11] }]);
 	});
 
 	test('delta sorted arrays', function () {
@@ -406,7 +398,12 @@ suite('Arrays', () => {
 		const array = [{ v: 3 }, { v: 5 }, { v: 2 }, { v: 2 }, { v: 2 }, { v: 5 }];
 
 		assert.strictEqual(
-			array.indexOf(arraysFind.findFirstMax(array, arrays.compareBy(v => v.v, arrays.numberComparator))!),
+			array.indexOf(
+				arraysFind.findFirstMax(
+					array,
+					arrays.compareBy(v => v.v, arrays.numberComparator)
+				)!
+			),
 			1
 		);
 	});
@@ -415,7 +412,12 @@ suite('Arrays', () => {
 		const array = [{ v: 3 }, { v: 5 }, { v: 2 }, { v: 2 }, { v: 2 }, { v: 5 }];
 
 		assert.strictEqual(
-			array.indexOf(arraysFind.findLastMax(array, arrays.compareBy(v => v.v, arrays.numberComparator))!),
+			array.indexOf(
+				arraysFind.findLastMax(
+					array,
+					arrays.compareBy(v => v.v, arrays.numberComparator)
+				)!
+			),
 			5
 		);
 	});
@@ -424,37 +426,70 @@ suite('Arrays', () => {
 		const array = [{ v: 3 }, { v: 5 }, { v: 2 }, { v: 2 }, { v: 2 }, { v: 5 }];
 
 		assert.strictEqual(
-			array.indexOf(arraysFind.findFirstMin(array, arrays.compareBy(v => v.v, arrays.numberComparator))!),
+			array.indexOf(
+				arraysFind.findFirstMin(
+					array,
+					arrays.compareBy(v => v.v, arrays.numberComparator)
+				)!
+			),
 			2
 		);
 	});
-
-
 
 	suite('ArrayQueue', () => {
 		suite('takeWhile/takeFromEndWhile', () => {
 			test('TakeWhile 1', () => {
 				const queue1 = new arrays.ArrayQueue([9, 8, 1, 7, 6]);
-				assert.deepStrictEqual(queue1.takeWhile(x => x > 5), [9, 8]);
-				assert.deepStrictEqual(queue1.takeWhile(x => x < 7), [1]);
-				assert.deepStrictEqual(queue1.takeWhile(x => true), [7, 6]);
+				assert.deepStrictEqual(
+					queue1.takeWhile(x => x > 5),
+					[9, 8]
+				);
+				assert.deepStrictEqual(
+					queue1.takeWhile(x => x < 7),
+					[1]
+				);
+				assert.deepStrictEqual(
+					queue1.takeWhile(x => true),
+					[7, 6]
+				);
 			});
 
 			test('TakeFromEndWhile 1', () => {
 				const queue1 = new arrays.ArrayQueue([9, 8, 1, 7, 6]);
-				assert.deepStrictEqual(queue1.takeFromEndWhile(x => x > 5), [7, 6]);
-				assert.deepStrictEqual(queue1.takeFromEndWhile(x => x < 2), [1]);
-				assert.deepStrictEqual(queue1.takeFromEndWhile(x => true), [9, 8]);
+				assert.deepStrictEqual(
+					queue1.takeFromEndWhile(x => x > 5),
+					[7, 6]
+				);
+				assert.deepStrictEqual(
+					queue1.takeFromEndWhile(x => x < 2),
+					[1]
+				);
+				assert.deepStrictEqual(
+					queue1.takeFromEndWhile(x => true),
+					[9, 8]
+				);
 			});
 
 			test('takeWhile and takeFromEndWhile mixed', () => {
 				const queue1 = new arrays.ArrayQueue([1, 2, 3, 4, 5]);
-				assert.deepStrictEqual(queue1.takeFromEndWhile(x => x > 3), [4, 5]);
-				assert.deepStrictEqual(queue1.takeWhile(x => x > 0), [1, 2, 3]);
+				assert.deepStrictEqual(
+					queue1.takeFromEndWhile(x => x > 3),
+					[4, 5]
+				);
+				assert.deepStrictEqual(
+					queue1.takeWhile(x => x > 0),
+					[1, 2, 3]
+				);
 
 				const queue2 = new arrays.ArrayQueue([1, 2, 3, 4, 5]);
-				assert.deepStrictEqual(queue2.takeWhile(x => x < 3), [1, 2]);
-				assert.deepStrictEqual(queue2.takeFromEndWhile(x => x > 0), [3, 4, 5]);
+				assert.deepStrictEqual(
+					queue2.takeWhile(x => x < 3),
+					[1, 2]
+				);
+				assert.deepStrictEqual(
+					queue2.takeFromEndWhile(x => x > 0),
+					[3, 4, 5]
+				);
 			});
 		});
 
@@ -473,13 +508,19 @@ suite('Arrays', () => {
 					const queue1 = new arrays.ArrayQueue(array);
 					assert.deepStrictEqual(queue1.takeWhile(predicate), normalize(array.filter(predicate)));
 					assert.deepStrictEqual(queue1.length, array.length - array.filter(predicate).length);
-					assert.deepStrictEqual(queue1.takeWhile(() => true), normalize(array.filter(negatedPredicate)));
+					assert.deepStrictEqual(
+						queue1.takeWhile(() => true),
+						normalize(array.filter(negatedPredicate))
+					);
 				}
 				{
 					const queue3 = new arrays.ArrayQueue(array);
 					assert.deepStrictEqual(queue3.takeFromEndWhile(negatedPredicate), normalize(array.filter(negatedPredicate)));
 					assert.deepStrictEqual(queue3.length, array.length - array.filter(negatedPredicate).length);
-					assert.deepStrictEqual(queue3.takeFromEndWhile(() => true), normalize(array.filter(predicate)));
+					assert.deepStrictEqual(
+						queue3.takeFromEndWhile(() => true),
+						normalize(array.filter(predicate))
+					);
 				}
 			}
 

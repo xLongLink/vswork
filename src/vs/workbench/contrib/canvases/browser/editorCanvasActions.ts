@@ -17,7 +17,16 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { IProgressService } from '../../../../platform/progress/common/progress.js';
 import { ChatViewId, IChatWidget, IChatWidgetService, isIChatViewViewContext } from '../../chat/browser/chat.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-import { CanvasDefinitionOpener, getCanvasDefinitionLabels, getCanvasIconUri, getCanvasInstanceLabels, ICanvasContext, ICanvasDefinition, ICanvasService, isCanvasOwner } from '../common/canvas.js';
+import {
+	CanvasDefinitionOpener,
+	getCanvasDefinitionLabels,
+	getCanvasIconUri,
+	getCanvasInstanceLabels,
+	ICanvasContext,
+	ICanvasDefinition,
+	ICanvasService,
+	isCanvasOwner
+} from '../common/canvas.js';
 import { CanvasDefinitionStore } from '../common/canvasDefinitionStore.js';
 import { canvasOwnerKey, getCanvasReferenceKey, ICanvasOpenOptions, ICanvasOwner, ICanvasReference } from '../../../common/canvasReference.js';
 import { openCanvasForUser } from '../common/agentHostCanvasConsent.js';
@@ -31,11 +40,10 @@ const CanvasMenuGroup = {
 	/** The chat's running canvases, whether or not their tab is open. */
 	Running: '1_running',
 	/** The chat's canvas types, which open a canvas. */
-	Available: '2_available',
+	Available: '2_available'
 } as const;
 
 class CanvasMenuActionRegistration extends Disposable {
-
 	private readonly menuRegistration = this._register(new MutableDisposable<IDisposable>());
 	private title: string | undefined;
 	private group: string | undefined;
@@ -46,7 +54,7 @@ class CanvasMenuActionRegistration extends Disposable {
 
 	constructor(
 		readonly commandId: string,
-		run: () => Promise<void>,
+		run: () => Promise<void>
 	) {
 		super();
 		this.run = run;
@@ -68,11 +76,11 @@ class CanvasMenuActionRegistration extends Disposable {
 				id: this.commandId,
 				title,
 				icon: icon ? { dark: icon } : Codicon.preview,
-				precondition: ChatContextKeys.enabled,
+				precondition: ChatContextKeys.enabled
 			},
 			group,
 			order,
-			when: ChatContextKeys.enabled,
+			when: ChatContextKeys.enabled
 		});
 	}
 }
@@ -83,18 +91,16 @@ export function registerEditorCanvasActions(
 	widgetService: IChatWidgetService,
 	logService: ILogService,
 	notificationService: INotificationService,
-	progressService: IProgressService,
+	progressService: IProgressService
 ): IDisposable {
 	const store = new DisposableStore();
-	store.add(MenuRegistry.appendMenuGroup(ChatNewCanvasMenuId, { group: CanvasMenuGroup.Running, title: localize('editorCanvas.running', "Running") }));
-	store.add(MenuRegistry.appendMenuGroup(ChatNewCanvasMenuId, { group: CanvasMenuGroup.Available, title: localize('editorCanvas.available', "Available") }));
+	store.add(MenuRegistry.appendMenuGroup(ChatNewCanvasMenuId, { group: CanvasMenuGroup.Running, title: localize('editorCanvas.running', 'Running') }));
+	store.add(MenuRegistry.appendMenuGroup(ChatNewCanvasMenuId, { group: CanvasMenuGroup.Available, title: localize('editorCanvas.available', 'Available') }));
 	const registrations = store.add(new DisposableMap<string, CanvasMenuActionRegistration>());
 	const submenuRegistration = store.add(new MutableDisposable<IDisposable>());
 	const widgetStateChanged = observableSignal(store);
-	const widgets = observableFromEvent(
-		store,
-		Event.any(widgetService.onDidAddWidget, widgetService.onDidRemoveWidget),
-		() => widgetService.getAllWidgets().slice(),
+	const widgets = observableFromEvent(store, Event.any(widgetService.onDidAddWidget, widgetService.onDidRemoveWidget), () =>
+		widgetService.getAllWidgets().slice()
 	);
 	const currentContext = derived<ICanvasContext | undefined>(store, reader => {
 		const currentWidgets = widgets.read(reader);
@@ -106,86 +112,93 @@ export function registerEditorCanvasActions(
 		widgetStateChanged.read(reader);
 		return canvasService.enabled.read(reader) ? getChatViewCanvasContext(currentWidgets, reader) : undefined;
 	});
-	const availableDefinitions = store.add(new CanvasDefinitionStore(reader => {
-		const context = currentContext.read(reader);
-		const definitionProvider = context?.definitionProvider;
-		if (!context || !definitionProvider) {
-			return undefined;
-		}
-		observableSignalFromEvent(reader.store, definitionProvider.onDidChangeDefinitions).read(reader);
-		return { owner: context.owner, listCanvases: () => definitionProvider.listCanvases() };
-	}, '[EditorCanvasActions]', logService)).definitions;
+	const availableDefinitions = store.add(
+		new CanvasDefinitionStore(
+			reader => {
+				const context = currentContext.read(reader);
+				const definitionProvider = context?.definitionProvider;
+				if (!context || !definitionProvider) {
+					return undefined;
+				}
+				observableSignalFromEvent(reader.store, definitionProvider.onDidChangeDefinitions).read(reader);
+				return { owner: context.owner, listCanvases: () => definitionProvider.listCanvases() };
+			},
+			'[EditorCanvasActions]',
+			logService
+		)
+	).definitions;
 	const opener = new CanvasDefinitionOpener();
 	let commandSequence = 0;
 
-	store.add(autorun(reader => {
-		const context = currentContext.read(reader);
-		const definitions = availableDefinitions.read(reader);
-		// Running lists the canvases the chat's canvas pill does, whether or not their tab is open.
-		const targets = context
-			? (context.canvases.read(reader) ?? [])
-				.map(canvas => ({ reference: { ...context.owner, canvas: canvas.resource }, canvas }))
-				.filter(({ reference, canvas }) => canvas.source !== undefined && canvasService.isOwnerPresentable(reference, reader))
-			: [];
-		const activeKeys = new Set<string>();
-		if (context) {
-			const ownerKey = canvasOwnerKey(context.owner);
-			const definitionLabels = getCanvasDefinitionLabels(definitions);
-			for (let index = 0; index < definitions.length; index++) {
-				const canvas = definitions[index];
-				const label = definitionLabels[index];
-				const key = `definition:${ownerKey}\u0000${canvas.extensionId}\u0000${canvas.canvasId}`;
-				activeKeys.add(key);
-				let registration = registrations.get(key);
-				if (!registration) {
-					registration = new CanvasMenuActionRegistration(`${OPEN_EDITOR_CANVAS_COMMAND_ID}.${++commandSequence}`, () => openCanvasDefinition(context.owner, canvas, label));
-					registrations.set(key, registration);
+	store.add(
+		autorun(reader => {
+			const context = currentContext.read(reader);
+			const definitions = availableDefinitions.read(reader);
+			// Running lists the canvases the chat's canvas pill does, whether or not their tab is open.
+			const targets = context
+				? (context.canvases.read(reader) ?? [])
+						.map(canvas => ({ reference: { ...context.owner, canvas: canvas.resource }, canvas }))
+						.filter(({ reference, canvas }) => canvas.source !== undefined && canvasService.isOwnerPresentable(reference, reader))
+				: [];
+			const activeKeys = new Set<string>();
+			if (context) {
+				const ownerKey = canvasOwnerKey(context.owner);
+				const definitionLabels = getCanvasDefinitionLabels(definitions);
+				for (let index = 0; index < definitions.length; index++) {
+					const canvas = definitions[index];
+					const label = definitionLabels[index];
+					const key = `definition:${ownerKey}\u0000${canvas.extensionId}\u0000${canvas.canvasId}`;
+					activeKeys.add(key);
+					let registration = registrations.get(key);
+					if (!registration) {
+						registration = new CanvasMenuActionRegistration(`${OPEN_EDITOR_CANVAS_COMMAND_ID}.${++commandSequence}`, () =>
+							openCanvasDefinition(context.owner, canvas, label)
+						);
+						registrations.set(key, registration);
+					}
+					registration.update(
+						label,
+						CanvasMenuGroup.Available,
+						index,
+						() => openCanvasDefinition(context.owner, canvas, label),
+						getCanvasIconUri(canvas.icon)
+					);
 				}
-				registration.update(
-					label,
-					CanvasMenuGroup.Available,
-					index,
-					() => openCanvasDefinition(context.owner, canvas, label),
-					getCanvasIconUri(canvas.icon),
-				);
-			}
 
-			const targetLabels = getCanvasInstanceLabels(targets.map(target => target.canvas));
-			for (let index = 0; index < targets.length; index++) {
-				const target = targets[index];
-				const label = targetLabels[index];
-				const key = `reopen:${getCanvasReferenceKey(target.reference)}`;
-				activeKeys.add(key);
-				let registration = registrations.get(key);
-				if (!registration) {
-					registration = new CanvasMenuActionRegistration(`${REOPEN_EDITOR_CANVAS_COMMAND_ID}.${++commandSequence}`, () => revealCanvas(target.reference, label));
-					registrations.set(key, registration);
+				const targetLabels = getCanvasInstanceLabels(targets.map(target => target.canvas));
+				for (let index = 0; index < targets.length; index++) {
+					const target = targets[index];
+					const label = targetLabels[index];
+					const key = `reopen:${getCanvasReferenceKey(target.reference)}`;
+					activeKeys.add(key);
+					let registration = registrations.get(key);
+					if (!registration) {
+						registration = new CanvasMenuActionRegistration(`${REOPEN_EDITOR_CANVAS_COMMAND_ID}.${++commandSequence}`, () =>
+							revealCanvas(target.reference, label)
+						);
+						registrations.set(key, registration);
+					}
+					registration.update(label, CanvasMenuGroup.Running, index, () => revealCanvas(target.reference, label), target.canvas.icon);
 				}
-				registration.update(
-					label,
-					CanvasMenuGroup.Running,
-					index,
-					() => revealCanvas(target.reference, label),
-					target.canvas.icon,
-				);
 			}
-		}
-		for (const key of [...registrations.keys()]) {
-			if (!activeKeys.has(key)) {
-				registrations.deleteAndDispose(key);
+			for (const key of [...registrations.keys()]) {
+				if (!activeKeys.has(key)) {
+					registrations.deleteAndDispose(key);
+				}
 			}
-		}
-		submenuRegistration.value = activeKeys.size > 0
-			? MenuRegistry.appendMenuItem(MenuId.ChatNewMenu, {
-				submenu: ChatNewCanvasMenuId,
-				title: localize('editorCanvas.submenu', "Canvas"),
-				icon: Codicon.preview,
-				group: 'z_canvas',
-				order: 1,
-				when: ChatContextKeys.enabled,
-			})
-			: undefined;
-	}));
+			submenuRegistration.value =
+				activeKeys.size > 0
+					? MenuRegistry.appendMenuItem(MenuId.ChatNewMenu, {
+							submenu: ChatNewCanvasMenuId,
+							title: localize('editorCanvas.submenu', 'Canvas'),
+							icon: Codicon.preview,
+							group: 'z_canvas',
+							order: 1,
+							when: ChatContextKeys.enabled
+						})
+					: undefined;
+		})
+	);
 
 	/** Opens a new canvas of `canvas`'s type, beside any canvases of that type the chat already has. */
 	function openCanvasDefinition(owner: ICanvasOwner, canvas: ICanvasDefinition, label: string): Promise<void> {
@@ -197,7 +210,9 @@ export function registerEditorCanvasActions(
 		const context = currentContext.get();
 		const definitionProvider = context?.definitionProvider;
 		// A declined extension's canvases stay unregistered until the retry replaces the chat's runtime.
-		const definitionAvailable = options?.retryDeniedConsent || availableDefinitions.get().some(candidate => candidate.extensionId === canvas.extensionId && candidate.canvasId === canvas.canvasId);
+		const definitionAvailable =
+			options?.retryDeniedConsent ||
+			availableDefinitions.get().some(candidate => candidate.extensionId === canvas.extensionId && candidate.canvasId === canvas.canvasId);
 		if (!canvasService.enabled.get() || !context || !definitionProvider || !isCanvasOwner(context.owner, owner) || !definitionAvailable) {
 			return;
 		}
@@ -213,7 +228,7 @@ export function registerEditorCanvasActions(
 		try {
 			await canvasService.revealCanvas(reference);
 		} catch (error) {
-			notificationService.error(localize('editorCanvas.openFailed', "Could not open canvas {0}: {1}", label, toErrorMessage(error)));
+			notificationService.error(localize('editorCanvas.openFailed', 'Could not open canvas {0}: {1}', label, toErrorMessage(error)));
 		}
 	}
 

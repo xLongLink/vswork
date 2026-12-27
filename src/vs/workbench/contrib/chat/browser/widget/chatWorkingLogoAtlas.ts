@@ -7,7 +7,16 @@ import { $, addDisposableListener, onDidUnregisterWindow, runWhenWindowIdle } fr
 import { timeout } from '../../../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { CancellationError } from '../../../../../base/common/errors.js';
-import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, IReference, markAsSingleton, toDisposable } from '../../../../../base/common/lifecycle.js';
+import {
+	combinedDisposable,
+	Disposable,
+	DisposableMap,
+	DisposableStore,
+	IDisposable,
+	IReference,
+	markAsSingleton,
+	toDisposable
+} from '../../../../../base/common/lifecycle.js';
 import { CHAT_WORKING_LOGO_DRAW_PAINT_ORDER, chatWorkingLogoFacePaths, getChatWorkingLogoDrawFrame } from './chatWorkingLogoDraw.js';
 
 export const chatWorkingLogoAtlasFrameCount = 320;
@@ -45,7 +54,12 @@ class AtlasEntry extends Disposable {
 	value: IChatWorkingLogoAtlas | undefined;
 	references = 0;
 
-	constructor(targetWindow: Window, options: IChatWorkingLogoAtlasOptions, factory: AtlasFactory, readonly bytes: number) {
+	constructor(
+		targetWindow: Window,
+		options: IChatWorkingLogoAtlasOptions,
+		factory: AtlasFactory,
+		readonly bytes: number
+	) {
 		super();
 		this.promise = this.create(targetWindow, options, factory);
 	}
@@ -73,7 +87,7 @@ export class ChatWorkingLogoAtlasCache extends Disposable {
 
 	constructor(
 		private readonly targetWindow: Window,
-		private readonly factory: AtlasFactory = createChatWorkingLogoAtlas,
+		private readonly factory: AtlasFactory = createChatWorkingLogoAtlas
 	) {
 		super();
 	}
@@ -114,12 +128,15 @@ export class ChatWorkingLogoAtlasCache extends Disposable {
 		}
 		entry.references++;
 		const reference = entry;
-		return Object.assign(toDisposable(() => {
-			reference.references--;
-			if (reference.references === 0 && !reference.value) {
-				this.remove(key, reference);
-			}
-		}), { object: reference.promise });
+		return Object.assign(
+			toDisposable(() => {
+				reference.references--;
+				if (reference.references === 0 && !reference.value) {
+					this.remove(key, reference);
+				}
+			}),
+			{ object: reference.promise }
+		);
 	}
 
 	private remove(key: string, entry: AtlasEntry): void {
@@ -144,7 +161,7 @@ const retainedSheets = new WeakMap<Window, Map<string, AtlasSheet>>();
 function getRetainedSheets(targetWindow: Window): Map<string, AtlasSheet> {
 	let retained = retainedSheets.get(targetWindow);
 	if (!retained) {
-		const sheets = retained = new Map<string, AtlasSheet>();
+		const sheets = (retained = new Map<string, AtlasSheet>());
 		retainedSheets.set(targetWindow, sheets);
 		const listeners = markAsSingleton(new DisposableStore());
 		const release = () => {
@@ -158,11 +175,13 @@ function getRetainedSheets(targetWindow: Window): Map<string, AtlasSheet> {
 			sheets.clear();
 		};
 		listeners.add(addDisposableListener(targetWindow, 'pagehide', release));
-		listeners.add(onDidUnregisterWindow(window => {
-			if (window === targetWindow) {
-				release();
-			}
-		}));
+		listeners.add(
+			onDidUnregisterWindow(window => {
+				if (window === targetWindow) {
+					release();
+				}
+			})
+		);
 	}
 	return retained;
 }
@@ -188,7 +207,13 @@ function retainSheet(targetWindow: Window, key: string, atlas: IChatWorkingLogoA
 		URL.revokeObjectURL(sheet.url);
 		retainedBytes -= sheet.width * sheet.height * 4;
 	}
-	sheets.set(key, { url: URL.createObjectURL(atlas.blob), width: atlas.width, height: atlas.height, frameWidth: atlas.frameWidth, frameHeight: atlas.frameHeight });
+	sheets.set(key, {
+		url: URL.createObjectURL(atlas.blob),
+		width: atlas.width,
+		height: atlas.height,
+		frameWidth: atlas.frameWidth,
+		frameHeight: atlas.frameHeight
+	});
 }
 
 /**
@@ -203,7 +228,7 @@ export function acquireChatWorkingLogoAtlas(targetWindow: Window, options: IChat
 		// Refresh the least-recently-used order.
 		sheets.delete(key);
 		sheets.set(key, sheet);
-		return { object: Promise.resolve({ ...sheet, dispose: () => { } }), dispose: () => { } };
+		return { object: Promise.resolve({ ...sheet, dispose: () => {} }), dispose: () => {} };
 	}
 	let shared = caches.get(targetWindow);
 	if (!shared) {
@@ -212,11 +237,13 @@ export function acquireChatWorkingLogoAtlas(targetWindow: Window, options: IChat
 		caches.set(targetWindow, shared);
 		store.add(toDisposable(() => caches.delete(targetWindow)));
 		store.add(addDisposableListener(targetWindow, 'pagehide', () => store.dispose()));
-		store.add(onDidUnregisterWindow(window => {
-			if (window === targetWindow) {
-				store.dispose();
-			}
-		}));
+		store.add(
+			onDidUnregisterWindow(window => {
+				if (window === targetWindow) {
+					store.dispose();
+				}
+			})
+		);
 	}
 	let atlas: IReference<Promise<IChatWorkingLogoAtlas>>;
 	try {
@@ -227,14 +254,25 @@ export function acquireChatWorkingLogoAtlas(targetWindow: Window, options: IChat
 		}
 		throw error;
 	}
-	atlas.object.then(result => retainSheet(targetWindow, key, result), () => { /* Failures and cancellations are reported to the acquirer. */ });
+	atlas.object.then(
+		result => retainSheet(targetWindow, key, result),
+		() => {
+			/* Failures and cancellations are reported to the acquirer. */
+		}
+	);
 	const owner = shared;
 	owner.references++;
-	return Object.assign(combinedDisposable(atlas, toDisposable(() => {
-		if (--owner.references === 0) {
-			owner.store.dispose();
-		}
-	})), { object: atlas.object });
+	return Object.assign(
+		combinedDisposable(
+			atlas,
+			toDisposable(() => {
+				if (--owner.references === 0) {
+					owner.store.dispose();
+				}
+			})
+		),
+		{ object: atlas.object }
+	);
 }
 
 /** Whether the window has a retained or in-flight atlas for these options, so acquiring it adds no generation work. */
@@ -249,10 +287,12 @@ async function whenIdle(targetWindow: Window, token: CancellationToken): Promise
 	const store = new DisposableStore();
 	try {
 		await new Promise<void>((resolve, reject) => {
-			store.add(token.onCancellationRequested(() => {
-				store.dispose();
-				reject(new CancellationError());
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					store.dispose();
+					reject(new CancellationError());
+				})
+			);
 			store.add(runWhenWindowIdle(targetWindow, () => resolve(), 100));
 		});
 	} finally {
@@ -269,11 +309,13 @@ export async function loadChatWorkingLogoAtlasImage(image: HTMLImageElement, url
 		await new Promise<void>((resolve, reject) => {
 			store.add(addDisposableListener(image, 'load', () => resolve()));
 			store.add(addDisposableListener(image, 'error', () => reject(new Error('Unable to load Draw atlas image'))));
-			store.add(token.onCancellationRequested(() => {
-				image.removeAttribute('src');
-				store.dispose();
-				reject(new CancellationError());
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					image.removeAttribute('src');
+					store.dispose();
+					reject(new CancellationError());
+				})
+			);
 			image.src = url;
 			if (image.complete) {
 				if (image.naturalWidth && image.naturalHeight) {
@@ -289,7 +331,11 @@ export async function loadChatWorkingLogoAtlasImage(image: HTMLImageElement, url
 }
 
 /** Rasterizes padded, native-resolution tiles in yielding batches; playback never uses this path. */
-export async function createChatWorkingLogoAtlas(targetWindow: Window, options: IChatWorkingLogoAtlasOptions, token: CancellationToken): Promise<IChatWorkingLogoAtlas> {
+export async function createChatWorkingLogoAtlas(
+	targetWindow: Window,
+	options: IChatWorkingLogoAtlasOptions,
+	token: CancellationToken
+): Promise<IChatWorkingLogoAtlas> {
 	const { width, height, color } = options;
 	const canvas = $<HTMLCanvasElement>('canvas');
 	const tile = $<HTMLCanvasElement>('canvas');
@@ -313,8 +359,22 @@ export async function createChatWorkingLogoAtlas(targetWindow: Window, options: 
 		const artwork = $.SVG<SVGGElement>('g');
 		const masks: SVGPathElement[] = [];
 		for (const [index, band] of CHAT_WORKING_LOGO_DRAW_PAINT_ORDER.entries()) {
-			const mask = $.SVG<SVGMaskElement>('mask', { id: band, x: '0', y: '0', width: '96', height: '96', maskUnits: 'userSpaceOnUse', 'mask-type': 'alpha' });
-			const maskPath = $.SVG<SVGPathElement>('path', { fill: '#fff', stroke: '#fff', 'stroke-width': '4', 'stroke-linejoin': 'round', transform: 'translate(6 6) scale(0.84)' });
+			const mask = $.SVG<SVGMaskElement>('mask', {
+				id: band,
+				x: '0',
+				y: '0',
+				width: '96',
+				height: '96',
+				maskUnits: 'userSpaceOnUse',
+				'mask-type': 'alpha'
+			});
+			const maskPath = $.SVG<SVGPathElement>('path', {
+				fill: '#fff',
+				stroke: '#fff',
+				'stroke-width': '4',
+				'stroke-linejoin': 'round',
+				transform: 'translate(6 6) scale(0.84)'
+			});
 			mask.appendChild(maskPath);
 			defs.appendChild(mask);
 			masks.push(maskPath);
@@ -350,14 +410,19 @@ export async function createChatWorkingLogoAtlas(targetWindow: Window, options: 
 					URL.revokeObjectURL(url);
 				}
 			}
-			context.putImageData(pixels!, index % columns * (width + padding * 2) + padding, Math.floor(index / columns) * (height + padding * 2) + padding);
+			context.putImageData(pixels!, (index % columns) * (width + padding * 2) + padding, Math.floor(index / columns) * (height + padding * 2) + padding);
 		}
-		const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Unable to encode Draw atlas'))));
+		const blob = await new Promise<Blob>((resolve, reject) =>
+			canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Unable to encode Draw atlas'))))
+		);
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
 		const url = URL.createObjectURL(blob);
-		return Object.assign(toDisposable(() => URL.revokeObjectURL(url)), { url, blob, width: canvas.width, height: canvas.height, frameWidth: width, frameHeight: height });
+		return Object.assign(
+			toDisposable(() => URL.revokeObjectURL(url)),
+			{ url, blob, width: canvas.width, height: canvas.height, frameWidth: width, frameHeight: height }
+		);
 	} finally {
 		image.removeAttribute('src');
 		canvas.width = canvas.height = tile.width = tile.height = 0;
@@ -367,11 +432,12 @@ export async function createChatWorkingLogoAtlas(targetWindow: Window, options: 
 export function getChatWorkingLogoAtlasKeyframes(atlas: IChatWorkingLogoAtlas, width: number, height: number): Keyframe[] {
 	const scaleX = width / atlas.frameWidth;
 	const scaleY = height / atlas.frameHeight;
-	const transform = (index: number) => `translate3d(${-(index % columns * (atlas.frameWidth + padding * 2) + padding) * scaleX}px, ${-(Math.floor(index / columns) * (atlas.frameHeight + padding * 2) + padding) * scaleY}px, 0)`;
+	const transform = (index: number) =>
+		`translate3d(${-((index % columns) * (atlas.frameWidth + padding * 2) + padding) * scaleX}px, ${-(Math.floor(index / columns) * (atlas.frameHeight + padding * 2) + padding) * scaleY}px, 0)`;
 	const keyframes: Keyframe[] = Array.from({ length: chatWorkingLogoAtlasFrameCount }, (_, index) => ({
 		offset: index / chatWorkingLogoAtlasFrameCount,
 		transform: transform(index),
-		easing: 'steps(1, end)',
+		easing: 'steps(1, end)'
 	}));
 	keyframes.push({ offset: 1, transform: transform(0) });
 	return keyframes;

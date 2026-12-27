@@ -15,7 +15,6 @@ const TEXT_DECODER = new TextDecoder('utf-8');
 const TEXT_ENCODER = new TextEncoder();
 
 export class AutoInstallerFs extends Disposable implements vscode.FileSystemProvider {
-
 	private readonly memfs: MemFs;
 	private readonly packageManager: PackageManager;
 	private readonly _projectCache = new Map</* root */ string, Promise<void> | undefined>();
@@ -23,23 +22,29 @@ export class AutoInstallerFs extends Disposable implements vscode.FileSystemProv
 	private readonly _emitter = this._register(new vscode.EventEmitter<vscode.FileChangeEvent[]>());
 	readonly onDidChangeFile = this._emitter.event;
 
-	constructor(
-		private readonly logger: Logger
-	) {
+	constructor(private readonly logger: Logger) {
 		super();
 
 		const memfs = new MemFs('auto-installer', logger);
 		this.memfs = memfs;
-		memfs.onDidChangeFile((e) => {
-			this._emitter.fire(e.map(ev => ({
-				type: ev.type,
-				// TODO: we're gonna need a MappedUri dance...
-				uri: ev.uri.with({ scheme: 'memfs' })
-			})));
+		memfs.onDidChangeFile(e => {
+			this._emitter.fire(
+				e.map(ev => ({
+					type: ev.type,
+					// TODO: we're gonna need a MappedUri dance...
+					uri: ev.uri.with({ scheme: 'memfs' })
+				}))
+			);
 		});
 
 		this.packageManager = new PackageManager({
-			readDirectory(path: string, _extensions?: readonly string[], _exclude?: readonly string[], _include?: readonly string[], _depth?: number): string[] {
+			readDirectory(
+				path: string,
+				_extensions?: readonly string[],
+				_exclude?: readonly string[],
+				_include?: readonly string[],
+				_depth?: number
+			): string[] {
 				return memfs.readDirectory(URI.file(path)).map(([name, _]) => name);
 			},
 
@@ -188,12 +193,12 @@ export class AutoInstallerFs extends Disposable implements vscode.FileSystemProv
 		let kdlLock;
 		try {
 			kdlLock = TEXT_DECODER.decode(await vsfs.readFile(originalUri.with({ path: join(root, 'package-lock.kdl') })));
-		} catch (e) { }
+		} catch (e) {}
 
 		let npmLock;
 		try {
 			npmLock = TEXT_DECODER.decode(await vsfs.readFile(originalUri.with({ path: join(root, 'package-lock.json') })));
-		} catch (e) { }
+		} catch (e) {}
 
 		return {
 			pkgJson,
@@ -233,7 +238,7 @@ class MappedUri {
 		const scheme = parts[1];
 		const authority = parts[2] === 'ts-nul-authority' ? '' : parts[2];
 		const path = parts[3];
-		this.original = URI.from({ scheme, authority, path: (path ? '/' + path : path) });
+		this.original = URI.from({ scheme, authority, path: path ? '/' + path : path });
 		this.mapped = this.original.with({ scheme: this.raw.scheme, authority: this.raw.authority });
 	}
 

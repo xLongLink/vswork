@@ -13,7 +13,12 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { bindContextKey, observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
 import { AGENT_HOST_PULL_REQUEST_OPERATION_IDS } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
 import { ArtifactIntegrationsSettingId } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { DesktopChangesEditorTransitionContext, SessionArtifactIntegrationsEnabledContext, SessionHasOpenPullRequestContext, SessionPrimaryPullRequestOperationContext } from '../../sessions/common/contextkeys.js';
+import {
+	DesktopChangesEditorTransitionContext,
+	SessionArtifactIntegrationsEnabledContext,
+	SessionHasOpenPullRequestContext,
+	SessionPrimaryPullRequestOperationContext
+} from '../../sessions/common/contextkeys.js';
 import { IChat, ISession } from '../../../services/sessions/common/session.js';
 import { IGitHubSessionPullRequestObservables } from '../../sessions/browser/github/githubService.js';
 import { IChangesSessionObservables } from '../../sessions/common/changesViewService.js';
@@ -25,7 +30,17 @@ export interface ISessionActionContextKeysSource {
 	readonly session: IObservable<ISession | undefined>;
 	/** The chat the host shows of {@link session}. */
 	readonly chat: IObservable<IChat | undefined>;
-	readonly changes: Pick<IChangesSessionObservables, 'changesObs' | 'changesetsLoadingObs' | 'loadingObs' | 'changesetObs' | 'changesetOperationsObs' | 'stateObs' | 'operationsChangesetObs' | 'repositoryObs'>;
+	readonly changes: Pick<
+		IChangesSessionObservables,
+		| 'changesObs'
+		| 'changesetsLoadingObs'
+		| 'loadingObs'
+		| 'changesetObs'
+		| 'changesetOperationsObs'
+		| 'stateObs'
+		| 'operationsChangesetObs'
+		| 'repositoryObs'
+	>;
 	readonly pullRequest: Pick<IGitHubSessionPullRequestObservables, 'pullRequestCIObs'>;
 }
 
@@ -35,11 +50,16 @@ export interface ISessionActionContextKeysSource {
  * source and context key service it binds, followed by the services it injects,
  * and unbinds when disposed.
  */
-export type SessionActionContextKeyBinder = IConstructorSignature<IDisposable, [source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService]>;
+export type SessionActionContextKeyBinder = IConstructorSignature<
+	IDisposable,
+	[source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService]
+>;
 
 const sessionActionContextKeyBinders: SessionActionContextKeyBinder[] = [];
 
-export function registerSessionActionContextKeyBinder<Services extends BrandedService[]>(ctor: { new(source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService, ...services: Services): IDisposable }): IDisposable {
+export function registerSessionActionContextKeyBinder<Services extends BrandedService[]>(ctor: {
+	new (source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService, ...services: Services): IDisposable;
+}): IDisposable {
 	const binder = ctor as SessionActionContextKeyBinder;
 	sessionActionContextKeyBinders.push(binder);
 	return {
@@ -58,7 +78,11 @@ export function registerSessionActionContextKeyBinder<Services extends BrandedSe
  * given context key service. The title bar actions of a window evaluate these
  * on their own scoped context key service, so every window sees its session.
  */
-export function bindSessionActionContextKeys(instantiationService: IInstantiationService, source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService): IDisposable {
+export function bindSessionActionContextKeys(
+	instantiationService: IInstantiationService,
+	source: ISessionActionContextKeysSource,
+	contextKeyService: IContextKeyService
+): IDisposable {
 	return instantiationService.createInstance(SessionActionContextKeys, source, { contextKeyService });
 }
 
@@ -69,7 +93,7 @@ class SessionActionContextKeys extends Disposable {
 		{ contextKeyService }: { readonly contextKeyService: IContextKeyService },
 		@ILogService logService: ILogService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._register(bindChangesetOperationContextKeys(source, contextKeyService, logService));
@@ -81,13 +105,24 @@ class SessionActionContextKeys extends Disposable {
 	}
 }
 
-function bindArtifactIntegrationsContextKey(source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService, configurationService: IConfigurationService): IDisposable {
+function bindArtifactIntegrationsContextKey(
+	source: ISessionActionContextKeysSource,
+	contextKeyService: IContextKeyService,
+	configurationService: IConfigurationService
+): IDisposable {
 	const enabled = observableConfigValue(ArtifactIntegrationsSettingId, false, configurationService);
-	return bindContextKey(SessionArtifactIntegrationsEnabledContext, contextKeyService, reader =>
-		enabled.read(reader) === true && source.session.read(reader)?.capabilities.read(reader).supportsArtifactIntegrations === true);
+	return bindContextKey(
+		SessionArtifactIntegrationsEnabledContext,
+		contextKeyService,
+		reader => enabled.read(reader) === true && source.session.read(reader)?.capabilities.read(reader).supportsArtifactIntegrations === true
+	);
 }
 
-function bindChangesetOperationContextKeys(source: ISessionActionContextKeysSource, contextKeyService: IContextKeyService, logService: ILogService): IDisposable {
+function bindChangesetOperationContextKeys(
+	source: ISessionActionContextKeysSource,
+	contextKeyService: IContextKeyService,
+	logService: ILogService
+): IDisposable {
 	const store = new DisposableStore();
 	const { changes } = source;
 
@@ -101,51 +136,59 @@ function bindChangesetOperationContextKeys(source: ISessionActionContextKeysSour
 	// the client
 	const agentHostReviewedFilesObs = observableValue<string[]>('agentHostReviewedFiles', []);
 
-	store.add(autorun(reader => {
-		const reviewedFiles = changes.changesObs.read(reader)
-			.filter(change => change.reviewed)
-			.map(change => change.modifiedUri?.toString() ?? change.originalUri?.toString())
-			.filter((uri: string | undefined) => uri !== undefined);
+	store.add(
+		autorun(reader => {
+			const reviewedFiles = changes.changesObs
+				.read(reader)
+				.filter(change => change.reviewed)
+				.map(change => change.modifiedUri?.toString() ?? change.originalUri?.toString())
+				.filter((uri: string | undefined) => uri !== undefined);
 
-		transaction(tx => {
-			clientReviewedFilesObs.set(undefined, tx);
-			agentHostReviewedFilesObs.set(reviewedFiles, tx);
-		});
-	}));
+			transaction(tx => {
+				clientReviewedFilesObs.set(undefined, tx);
+				agentHostReviewedFilesObs.set(reviewedFiles, tx);
+			});
+		})
+	);
 
-	store.add(bindContextKey<string[]>(SessionChangesReviewedFilesContext, contextKeyService, reader => {
-		return clientReviewedFilesObs.read(reader) ?? agentHostReviewedFilesObs.read(reader);
-	}));
+	store.add(
+		bindContextKey<string[]>(SessionChangesReviewedFilesContext, contextKeyService, reader => {
+			return clientReviewedFilesObs.read(reader) ?? agentHostReviewedFilesObs.read(reader);
+		})
+	);
 
 	// Publish the Agent Merge title-menu inputs together after the incoming changes state resolves.
 	const primaryPullRequestOperationKey = SessionPrimaryPullRequestOperationContext.bindTo(contextKeyService);
 	const hasOpenPullRequestKey = SessionHasOpenPullRequestContext.bindTo(contextKeyService);
-	const changesEditorTransitionObs = observableFromEvent(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(new Set([DesktopChangesEditorTransitionContext.key]))), () =>
-		DesktopChangesEditorTransitionContext.getValue(contextKeyService) === true);
+	const changesEditorTransitionObs = observableFromEvent(
+		Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(new Set([DesktopChangesEditorTransitionContext.key]))),
+		() => DesktopChangesEditorTransitionContext.getValue(contextKeyService) === true
+	);
 	let lastPullRequestOperation: string | undefined;
-	store.add(autorun(reader => {
-		if (changesEditorTransitionObs.read(reader)
-			|| changes.changesetsLoadingObs.read(reader)
-			|| changes.loadingObs.read(reader)) {
-			return;
-		}
-		// The picked repository's own pull request, when one is picked; one without a changeset of its own, as for a
-		// changeset other than Branch, offers none of the chat's
-		const changeset = changes.operationsChangesetObs.read(reader);
-		const operations = changes.repositoryObs.read(reader) && changeset === changes.changesetObs.read(reader) ? [] : changeset?.operations.read(reader) ?? [];
-		const primary = operations.find(op => AGENT_HOST_PULL_REQUEST_OPERATION_IDS.has(op.id))?.id ?? '';
-		const hasOpenPullRequest = changes.stateObs.read(reader)?.hasOpenPullRequest === true;
-		contextKeyService.bufferChangeEvents(() => {
-			primaryPullRequestOperationKey.set(primary);
-			hasOpenPullRequestKey.set(hasOpenPullRequest);
-		});
-		if (lastPullRequestOperation !== primary) {
-			lastPullRequestOperation = primary;
-			// Gates which Agent Merge entries the dropdown offers, so it is
-			// logged alongside the button bar itself.
-			logService.info(`[ChangesetOperationsActionController] Primary pull request operation: ${primary || 'none'}`);
-		}
-	}));
+	store.add(
+		autorun(reader => {
+			if (changesEditorTransitionObs.read(reader) || changes.changesetsLoadingObs.read(reader) || changes.loadingObs.read(reader)) {
+				return;
+			}
+			// The picked repository's own pull request, when one is picked; one without a changeset of its own, as for a
+			// changeset other than Branch, offers none of the chat's
+			const changeset = changes.operationsChangesetObs.read(reader);
+			const operations =
+				changes.repositoryObs.read(reader) && changeset === changes.changesetObs.read(reader) ? [] : (changeset?.operations.read(reader) ?? []);
+			const primary = operations.find(op => AGENT_HOST_PULL_REQUEST_OPERATION_IDS.has(op.id))?.id ?? '';
+			const hasOpenPullRequest = changes.stateObs.read(reader)?.hasOpenPullRequest === true;
+			contextKeyService.bufferChangeEvents(() => {
+				primaryPullRequestOperationKey.set(primary);
+				hasOpenPullRequestKey.set(hasOpenPullRequest);
+			});
+			if (lastPullRequestOperation !== primary) {
+				lastPullRequestOperation = primary;
+				// Gates which Agent Merge entries the dropdown offers, so it is
+				// logged alongside the button bar itself.
+				logService.info(`[ChangesetOperationsActionController] Primary pull request operation: ${primary || 'none'}`);
+			}
+		})
+	);
 
 	return store;
 }

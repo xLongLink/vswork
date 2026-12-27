@@ -109,10 +109,7 @@ function expandBucket(bucket: PromptBucket, budget: number): PromptBucket[] {
 	const remainder = bucket.prompts.slice(0, bucket.count - expandedCount);
 	const expandedPrompts = bucket.prompts.slice(bucket.count - expandedCount);
 
-	return [
-		toBucket(remainder[0], remainder),
-		...expandedPrompts.map(prompt => toBucket(prompt))
-	];
+	return [toBucket(remainder[0], remainder), ...expandedPrompts.map(prompt => toBucket(prompt))];
 }
 
 function expandRecentBuckets(buckets: PromptBucket[], maxTicks: number): PromptBucket[] {
@@ -131,11 +128,7 @@ function expandRecentBuckets(buckets: PromptBucket[], maxTicks: number): PromptB
 
 		const replacement = expandBucket(bucket, maxTicks - total);
 		total += replacement.length - 1;
-		expanded = [
-			...expanded.slice(0, i),
-			...replacement,
-			...expanded.slice(i + 1)
-		];
+		expanded = [...expanded.slice(0, i), ...replacement, ...expanded.slice(i + 1)];
 	}
 
 	return expanded;

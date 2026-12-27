@@ -5,7 +5,7 @@
 
 export function findMatchingConnectorRecommendationIds(
 	input: string,
-	recommendationUrls: ReadonlyMap<string, readonly string[]> | undefined,
+	recommendationUrls: ReadonlyMap<string, readonly string[]> | undefined
 ): ReadonlySet<string> {
 	if (!input || !recommendationUrls) {
 		return new Set();
@@ -18,11 +18,14 @@ export function findMatchingConnectorRecommendationIds(
 
 	const matches = new Set<string>();
 	for (const [id, domains] of recommendationUrls) {
-		if (domains.some(domain => {
-			const normalizedDomain = domain.toLowerCase().replace(/\.$/, '');
-			return normalizedDomain.length > 0
-				&& [...hostnames].some(hostname => hostname === normalizedDomain || hostname.endsWith(`.${normalizedDomain}`));
-		})) {
+		if (
+			domains.some(domain => {
+				const normalizedDomain = domain.toLowerCase().replace(/\.$/, '');
+				return (
+					normalizedDomain.length > 0 && [...hostnames].some(hostname => hostname === normalizedDomain || hostname.endsWith(`.${normalizedDomain}`))
+				);
+			})
+		) {
 			matches.add(id);
 		}
 	}
@@ -88,7 +91,5 @@ function trimTrailingUrlPunctuation(candidate: string): string {
 }
 
 function isAsciiAlphaNumeric(charCode: number): boolean {
-	return charCode >= 48 && charCode <= 57
-		|| charCode >= 65 && charCode <= 90
-		|| charCode >= 97 && charCode <= 122;
+	return (charCode >= 48 && charCode <= 57) || (charCode >= 65 && charCode <= 90) || (charCode >= 97 && charCode <= 122);
 }

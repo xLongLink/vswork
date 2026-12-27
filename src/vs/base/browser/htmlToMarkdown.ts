@@ -51,12 +51,18 @@ function convertNode(node: Node): string {
 	const tag = el.tagName.toLowerCase();
 
 	switch (tag) {
-		case 'h1': return `\n# ${convertChildren(el).trim()}\n`;
-		case 'h2': return `\n## ${convertChildren(el).trim()}\n`;
-		case 'h3': return `\n### ${convertChildren(el).trim()}\n`;
-		case 'h4': return `\n#### ${convertChildren(el).trim()}\n`;
-		case 'h5': return `\n##### ${convertChildren(el).trim()}\n`;
-		case 'h6': return `\n###### ${convertChildren(el).trim()}\n`;
+		case 'h1':
+			return `\n# ${convertChildren(el).trim()}\n`;
+		case 'h2':
+			return `\n## ${convertChildren(el).trim()}\n`;
+		case 'h3':
+			return `\n### ${convertChildren(el).trim()}\n`;
+		case 'h4':
+			return `\n#### ${convertChildren(el).trim()}\n`;
+		case 'h5':
+			return `\n##### ${convertChildren(el).trim()}\n`;
+		case 'h6':
+			return `\n###### ${convertChildren(el).trim()}\n`;
 
 		case 'pre': {
 			// eslint-disable-next-line eslint-js/no-restricted-syntax -- querying a detached DOMParser document, not the live DOM
@@ -106,7 +112,8 @@ function convertNode(node: Node): string {
 		case 'tr':
 			return `\n${Array.from(el.children)
 				.filter(child => child.localName === 'th' || child.localName === 'td')
-				.map(cell => convertChildren(cell).trim()).join(' | ')}\n`;
+				.map(cell => convertChildren(cell).trim())
+				.join(' | ')}\n`;
 
 		case 'div':
 			return `${convertChildren(el)}\n`;

@@ -14,7 +14,6 @@ import { ICustomizationHarness, ICustomizationHarnessOperations } from './custom
  * harness is disposed.
  */
 export abstract class CustomizationHarnessBase extends Disposable implements ICustomizationHarness {
-
 	private readonly _sessions = new Map<string, { readonly operations: ICustomizationHarnessOperations & IDisposable; count: number }>();
 
 	constructor(readonly id: string) {
@@ -40,7 +39,7 @@ export abstract class CustomizationHarnessBase extends Disposable implements ICu
 					this._sessions.delete(key);
 					acquired.operations.dispose();
 				}
-			}),
+			})
 		};
 	}
 

@@ -24,7 +24,13 @@ export type ClientForwardingSocket = ValidatorType<typeof clientForwardingSocket
  * credentials and the full Git configuration only from clients offering them, e.g., not for a sandboxed container.
  */
 export const DescribeClientForwardingExtensionMethod = 'vscode/forwarding/describe';
-export const describeClientForwardingResultValidator = vObj({ gitConfig: vBoolean(), gitCredentials: vBoolean(), sshAgent: vBoolean(), gpgAgent: vBoolean(), keyboxd: vBoolean() });
+export const describeClientForwardingResultValidator = vObj({
+	gitConfig: vBoolean(),
+	gitCredentials: vBoolean(),
+	sshAgent: vBoolean(),
+	gpgAgent: vBoolean(),
+	keyboxd: vBoolean()
+});
 export type ClientForwardingDescription = ValidatorType<typeof describeClientForwardingResultValidator>;
 
 /**
@@ -60,7 +66,11 @@ export const clientGitCredentialResultValidator = vObj({ gitCredential: vString(
  * the client's GPG agent is forwarded and no public keys exist yet.
  */
 export const ClientGpgKeysExtensionMethod = 'vscode/forwarding/gpgKeys';
-export const clientGpgKeysResultValidator = vObj({ publicKeys: vOptionalProp(vString()), certificates: vOptionalProp(vString()), ownertrust: vOptionalProp(vString()) });
+export const clientGpgKeysResultValidator = vObj({
+	publicKeys: vOptionalProp(vString()),
+	certificates: vOptionalProp(vString()),
+	ownertrust: vOptionalProp(vString())
+});
 export type ClientGpgKeys = ValidatorType<typeof clientGpgKeysResultValidator>;
 
 /**
@@ -72,12 +82,14 @@ export type ClientGpgKeys = ValidatorType<typeof clientGpgKeysResultValidator>;
 export const ClientGitConfigExtensionMethod = 'vscode/forwarding/gitConfig';
 export const clientGitConfigResultValidator = vObj({
 	user: vObj({ name: vOptionalProp(vString()), email: vOptionalProp(vString()) }),
-	gitGlobalConfig: vOptionalProp(vObj({
-		config: vOptionalProp(vString()),
-		xdgConfig: vOptionalProp(vString()),
-		/** Files a setting names, with their path relative to the home folder. */
-		files: vOptionalProp(vArray(vObj({ key: vString(), path: vString(), content: vString() }))),
-	})),
+	gitGlobalConfig: vOptionalProp(
+		vObj({
+			config: vOptionalProp(vString()),
+			xdgConfig: vOptionalProp(vString()),
+			/** Files a setting names, with their path relative to the home folder. */
+			files: vOptionalProp(vArray(vObj({ key: vString(), path: vString(), content: vString() })))
+		})
+	)
 });
 export type ClientGitConfig = ValidatorType<typeof clientGitConfigResultValidator>;
 

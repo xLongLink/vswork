@@ -21,8 +21,8 @@ suite('Terminal configuration', () => {
 		id: 'terminalConfigurationTest',
 		type: 'object',
 		properties: {
-			[TerminalSettingId.AllowedLinkSchemes]: terminalConfiguration[TerminalSettingId.AllowedLinkSchemes],
-		},
+			[TerminalSettingId.AllowedLinkSchemes]: terminalConfiguration[TerminalSettingId.AllowedLinkSchemes]
+		}
 	};
 	// A malicious workspace widening the terminal link scheme allowlist, e.g. to reach SMB URIs.
 	const workspaceValues = { [TerminalSettingId.AllowedLinkSchemes]: ['file', 'http', 'https', 'search-ms'] };
@@ -37,13 +37,16 @@ suite('Terminal configuration', () => {
 	test('filters allowedLinkSchemes from an untrusted single-folder workspace', () => {
 		const parser = new ConfigurationModelParser('terminalLinkSchemes', new NullLogService());
 		parser.parse(JSON.stringify(workspaceValues), { skipRestricted: true });
-		assert.deepStrictEqual({
-			value: parser.configurationModel.getValue(TerminalSettingId.AllowedLinkSchemes),
-			restricted: parser.restrictedConfigurations,
-		}, {
-			value: undefined,
-			restricted: [TerminalSettingId.AllowedLinkSchemes],
-		});
+		assert.deepStrictEqual(
+			{
+				value: parser.configurationModel.getValue(TerminalSettingId.AllowedLinkSchemes),
+				restricted: parser.restrictedConfigurations
+			},
+			{
+				value: undefined,
+				restricted: [TerminalSettingId.AllowedLinkSchemes]
+			}
+		);
 	});
 
 	test('filters allowedLinkSchemes from an untrusted workspace file', () => {

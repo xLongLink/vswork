@@ -26,7 +26,6 @@ import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 export class TestParcelWatcher extends ParcelWatcher {
-
 	protected override readonly suspendedWatchRequestPollingInterval = 100;
 
 	private readonly _onDidWatch = this._register(new Emitter<void>());
@@ -35,7 +34,6 @@ export class TestParcelWatcher extends ParcelWatcher {
 	readonly onWatchFail = this._onDidWatchFail.event;
 
 	async testRemoveDuplicateRequests(paths: string[], excludes: string[] = []): Promise<string[]> {
-
 		// Work with strings as paths to simplify testing
 		const requests: IRecursiveWatchRequest[] = paths.map(path => {
 			return { path, excludes, recursive: true };
@@ -87,9 +85,7 @@ suite('File Watcher (parcel) request deduplication', () => {
 		const first: IRecursiveWatchRequest = { path: '/workspace', excludes: ['**/node_modules/**'], includes: ['mcp/*.mjs'], recursive: true };
 		const second: IRecursiveWatchRequest = { path: '/workspace', excludes: ['**/node_modules/**'], includes: ['.custom/agents/*.md'], recursive: true };
 
-		assert.deepStrictEqual(await watcher.deduplicateRequests([first, second]), [
-			{ ...first, includes: ['mcp/*.mjs', '.custom/agents/*.md'] }
-		]);
+		assert.deepStrictEqual(await watcher.deduplicateRequests([first, second]), [{ ...first, includes: ['mcp/*.mjs', '.custom/agents/*.md'] }]);
 	});
 
 	test('uncorrelated same-root requests combine overlapping narrow includes', async () => {
@@ -107,9 +103,7 @@ suite('File Watcher (parcel) request deduplication', () => {
 		const first: IRecursiveWatchRequest = { path: '/workspace', excludes: ['**/node_modules/**', '**/dist/**'], recursive: true };
 		const second: IRecursiveWatchRequest = { path: '/workspace', excludes: ['**/node_modules/**'], recursive: true };
 
-		assert.deepStrictEqual(await watcher.deduplicateRequests([first, second]), [
-			{ ...first, excludes: ['**/node_modules/**'] }
-		]);
+		assert.deepStrictEqual(await watcher.deduplicateRequests([first, second]), [{ ...first, excludes: ['**/node_modules/**'] }]);
 	});
 
 	test('uncorrelated same-root requests do not retain exclusions absent from another request', async () => {
@@ -154,25 +148,25 @@ suite('File Watcher (parcel) request deduplication', () => {
 		const first: IRecursiveWatchRequest = { path: 'C:\\workspace', excludes: ['foo\\**\\*.js'], recursive: true };
 		const second: IRecursiveWatchRequest = { path: 'C:\\workspace', excludes: ['foo/**/*.js'], recursive: true };
 
-		assert.deepStrictEqual(await watcher.deduplicateRequests([first, second]), [
-			{ ...first, excludes: ['foo\\**\\*.js'] }
-		]);
+		assert.deepStrictEqual(await watcher.deduplicateRequests([first, second]), [{ ...first, excludes: ['foo\\**\\*.js'] }]);
 	});
 
 	(!isWindows ? test.skip : test)('ParcelWatcherInstance.exclude matches normalized backslash globs and literal directory descendants', () => {
-		const worker = store.add(new RunOnceWorker<IFileChange>(() => { }, 0));
-		const instance = store.add(new ParcelWatcherInstance(
-			Promise.resolve(),
-			{
-				path: 'C:\\Users\\01056445',
-				excludes: ['foo\\**\\*.js', 'C:\\Users\\01056445\\.vscode-server\\extensions'],
-				recursive: true
-			},
-			0,
-			CancellationToken.None,
-			worker,
-			async () => { }
-		));
+		const worker = store.add(new RunOnceWorker<IFileChange>(() => {}, 0));
+		const instance = store.add(
+			new ParcelWatcherInstance(
+				Promise.resolve(),
+				{
+					path: 'C:\\Users\\01056445',
+					excludes: ['foo\\**\\*.js', 'C:\\Users\\01056445\\.vscode-server\\extensions'],
+					recursive: true
+				},
+				0,
+				CancellationToken.None,
+				worker,
+				async () => {}
+			)
+		);
 
 		assert.strictEqual(instance.exclude('C:\\Users\\01056445\\foo\\test.js'), true);
 		assert.strictEqual(instance.exclude('C:\\Users\\01056445\\foo\\test.ts'), false);
@@ -187,7 +181,6 @@ suite('File Watcher (parcel) request deduplication', () => {
 // whenever we update the watcher library.
 
 suite.skip('File Watcher (parcel)', function () {
-
 	this.timeout(10000);
 
 	let testDir: string;
@@ -253,13 +246,23 @@ suite.skip('File Watcher (parcel)', function () {
 
 	function toMsg(type: FileChangeType): string {
 		switch (type) {
-			case FileChangeType.ADDED: return 'added';
-			case FileChangeType.DELETED: return 'deleted';
-			default: return 'changed';
+			case FileChangeType.ADDED:
+				return 'added';
+			case FileChangeType.DELETED:
+				return 'deleted';
+			default:
+				return 'changed';
 		}
 	}
 
-	async function awaitEvent(watcher: TestParcelWatcher, path: string, type: FileChangeType, failOnEventReason?: string, correlationId?: number | null, expectedCount?: number): Promise<IFileChange[]> {
+	async function awaitEvent(
+		watcher: TestParcelWatcher,
+		path: string,
+		type: FileChangeType,
+		failOnEventReason?: string,
+		correlationId?: number | null,
+		expectedCount?: number
+	): Promise<IFileChange[]> {
 		if (loggingEnabled) {
 			console.log(`Awaiting change type '${toMsg(type)}' on file '${path}'`);
 		}
@@ -269,7 +272,11 @@ suite.skip('File Watcher (parcel)', function () {
 			let counter = 0;
 			const disposable = watcher.onDidChangeFile(events => {
 				for (const event of events) {
-					if (extUriBiasedIgnorePathCase.isEqual(event.resource, URI.file(path)) && event.type === type && (correlationId === null || event.cId === correlationId)) {
+					if (
+						extUriBiasedIgnorePathCase.isEqual(event.resource, URI.file(path)) &&
+						event.type === type &&
+						(correlationId === null || event.cId === correlationId)
+					) {
 						counter++;
 						if (typeof expectedCount === 'number' && counter < expectedCount) {
 							continue; // not yet
@@ -354,10 +361,7 @@ suite.skip('File Watcher (parcel)', function () {
 		// Rename file
 		let renamedFilePath = join(testDir, 'deep', 'renamedFile.txt');
 		disposables.add(instance.subscribe(renamedFilePath, change => subscriptions1.set(change.resource.fsPath, change.type)));
-		changeFuture = Promise.all([
-			awaitEvent(watcher, newFilePath, FileChangeType.DELETED),
-			awaitEvent(watcher, renamedFilePath, FileChangeType.ADDED)
-		]);
+		changeFuture = Promise.all([awaitEvent(watcher, newFilePath, FileChangeType.DELETED), awaitEvent(watcher, renamedFilePath, FileChangeType.ADDED)]);
 		await Promises.rename(newFilePath, renamedFilePath);
 		await changeFuture;
 		assert.strictEqual(subscriptions1.get(newFilePath), FileChangeType.DELETED);
@@ -366,10 +370,7 @@ suite.skip('File Watcher (parcel)', function () {
 		// Rename folder
 		let renamedFolderPath = join(testDir, 'deep', 'Renamed Folder');
 		disposables.add(instance.subscribe(renamedFolderPath, change => subscriptions1.set(change.resource.fsPath, change.type)));
-		changeFuture = Promise.all([
-			awaitEvent(watcher, newFolderPath, FileChangeType.DELETED),
-			awaitEvent(watcher, renamedFolderPath, FileChangeType.ADDED)
-		]);
+		changeFuture = Promise.all([awaitEvent(watcher, newFolderPath, FileChangeType.DELETED), awaitEvent(watcher, renamedFolderPath, FileChangeType.ADDED)]);
 		await Promises.rename(newFolderPath, renamedFolderPath);
 		await changeFuture;
 		assert.strictEqual(subscriptions1.get(newFolderPath), FileChangeType.DELETED);
@@ -397,10 +398,7 @@ suite.skip('File Watcher (parcel)', function () {
 
 		// Move file
 		const movedFilepath = join(testDir, 'movedFile.txt');
-		changeFuture = Promise.all([
-			awaitEvent(watcher, renamedFilePath, FileChangeType.DELETED),
-			awaitEvent(watcher, movedFilepath, FileChangeType.ADDED)
-		]);
+		changeFuture = Promise.all([awaitEvent(watcher, renamedFilePath, FileChangeType.DELETED), awaitEvent(watcher, movedFilepath, FileChangeType.ADDED)]);
 		await Promises.rename(renamedFilePath, movedFilepath);
 		await changeFuture;
 
@@ -486,7 +484,6 @@ suite.skip('File Watcher (parcel)', function () {
 	});
 
 	async function basicCrudTest(filePath: string, correlationId?: number | null, expectedCount?: number): Promise<void> {
-
 		// New file
 		let changeFuture = awaitEvent(watcher, filePath, FileChangeType.ADDED, undefined, correlationId, expectedCount);
 		await Promises.writeFile(filePath, 'Hello World');
@@ -590,7 +587,10 @@ suite.skip('File Watcher (parcel)', function () {
 		const deleteFolderFuture1 = awaitEvent(watcher, join(testDir, 'deep-multiple'), FileChangeType.DELETED);
 		const deleteFolderFuture2 = awaitEvent(watcher, join(testDir, 'deep-multiple-copy'), FileChangeType.DELETED);
 
-		await Promise.all([Promises.rm(join(testDir, 'deep-multiple'), RimRafMode.UNLINK), Promises.rm(join(testDir, 'deep-multiple-copy'), RimRafMode.UNLINK)]);
+		await Promise.all([
+			Promises.rm(join(testDir, 'deep-multiple'), RimRafMode.UNLINK),
+			Promises.rm(join(testDir, 'deep-multiple-copy'), RimRafMode.UNLINK)
+		]);
 
 		await Promise.all([deleteFolderFuture1, deleteFolderFuture2]);
 	});
@@ -673,13 +673,17 @@ suite.skip('File Watcher (parcel)', function () {
 		await promises.mkdir(excludedDir, { recursive: true });
 
 		let watchFailed = false;
-		const failDisposable = watcher.onWatchFail(() => { watchFailed = true; });
+		const failDisposable = watcher.onWatchFail(() => {
+			watchFailed = true;
+		});
 		try {
-			await watcher.watch([{
-				path: testDir,
-				excludes: ['foo\\01056445\\**', 'C:\\Users\\01056445\\.vscode-server\\extensions/**'],
-				recursive: true
-			}]);
+			await watcher.watch([
+				{
+					path: testDir,
+					excludes: ['foo\\01056445\\**', 'C:\\Users\\01056445\\.vscode-server\\extensions/**'],
+					recursive: true
+				}
+			]);
 
 			assert.strictEqual(watchFailed, false, 'Watcher should not fail when exclude glob contains Windows backslashes followed by digits');
 
@@ -688,10 +692,7 @@ suite.skip('File Watcher (parcel)', function () {
 			const excludedChangeFuture = awaitEvent(watcher, excludedFilePath, FileChangeType.ADDED);
 			await Promises.writeFile(excludedFilePath, 'Hello World');
 
-			const excluded = await Promise.any([
-				timeout(500).then(() => true),
-				excludedChangeFuture.then(() => false)
-			]);
+			const excluded = await Promise.any([timeout(500).then(() => true), excludedChangeFuture.then(() => false)]);
 			if (!excluded) {
 				assert.fail('Unexpected change event for excluded Windows backslash glob');
 			}
@@ -711,10 +712,7 @@ suite.skip('File Watcher (parcel)', function () {
 		const changeFuture = awaitEvent(watcher, newTextFilePath, FileChangeType.ADDED);
 		await Promises.writeFile(newTextFilePath, 'Hello World');
 
-		const res = await Promise.any([
-			timeout(500).then(() => true),
-			changeFuture.then(() => false)
-		]);
+		const res = await Promise.any([timeout(500).then(() => true), changeFuture.then(() => false)]);
 
 		if (!res) {
 			assert.fail('Unexpected change event');
@@ -731,15 +729,21 @@ suite.skip('File Watcher (parcel)', function () {
 		return basicCrudTest(join(link, 'newFile.txt'));
 	});
 
-	(isWindows /* windows: cannot create file symbolic link without elevated context */ ? test.skip : test)('symlink support (via extra watch)', async function () {
-		const link = join(testDir, 'deep-linked');
-		const linkTarget = join(testDir, 'deep');
-		await promises.symlink(linkTarget, link);
+	(isWindows /* windows: cannot create file symbolic link without elevated context */ ? test.skip : test)(
+		'symlink support (via extra watch)',
+		async function () {
+			const link = join(testDir, 'deep-linked');
+			const linkTarget = join(testDir, 'deep');
+			await promises.symlink(linkTarget, link);
 
-		await watcher.watch([{ path: testDir, excludes: [], recursive: true }, { path: link, excludes: [], recursive: true }]);
+			await watcher.watch([
+				{ path: testDir, excludes: [], recursive: true },
+				{ path: link, excludes: [], recursive: true }
+			]);
 
-		return basicCrudTest(join(link, 'newFile.txt'));
-	});
+			return basicCrudTest(join(link, 'newFile.txt'));
+		}
+	);
 
 	(!isWindows /* UNC is windows only */ ? test.skip : test)('unc support', async function () {
 		addUNCHostToAllowlist('localhost');
@@ -827,16 +831,14 @@ suite.skip('File Watcher (parcel)', function () {
 	});
 
 	test('watching same or overlapping paths supported when correlation is applied', async () => {
-		await watcher.watch([
-			{ path: testDir, excludes: [], recursive: true, correlationId: 1 }
-		]);
+		await watcher.watch([{ path: testDir, excludes: [], recursive: true, correlationId: 1 }]);
 
 		await basicCrudTest(join(testDir, 'newFile.txt'), null, 1);
 
 		// same path, same options
 		await watcher.watch([
 			{ path: testDir, excludes: [], recursive: true, correlationId: 1 },
-			{ path: testDir, excludes: [], recursive: true, correlationId: 2, },
+			{ path: testDir, excludes: [], recursive: true, correlationId: 2 },
 			{ path: testDir, excludes: [], recursive: true, correlationId: undefined }
 		]);
 
@@ -849,7 +851,7 @@ suite.skip('File Watcher (parcel)', function () {
 			{ path: testDir, excludes: [], recursive: true, correlationId: 2 },
 			{ path: testDir, excludes: [], recursive: true, correlationId: undefined },
 			{ path: testDir, excludes: [join(realpathSync(testDir), 'deep')], recursive: true, correlationId: 3 },
-			{ path: testDir, excludes: [join(realpathSync(testDir), 'other')], recursive: true, correlationId: 4 },
+			{ path: testDir, excludes: [join(realpathSync(testDir), 'other')], recursive: true, correlationId: 4 }
 		]);
 
 		await basicCrudTest(join(testDir, 'newFile.txt'), null, 5);
@@ -859,7 +861,7 @@ suite.skip('File Watcher (parcel)', function () {
 		await watcher.watch([
 			{ path: dirname(testDir), excludes: [], recursive: true, correlationId: 1 },
 			{ path: testDir, excludes: [], recursive: true, correlationId: 2 },
-			{ path: join(testDir, 'deep'), excludes: [], recursive: true, correlationId: 3 },
+			{ path: join(testDir, 'deep'), excludes: [], recursive: true, correlationId: 3 }
 		]);
 
 		await basicCrudTest(join(testDir, 'deep', 'newFile.txt'), null, 3);
@@ -869,7 +871,7 @@ suite.skip('File Watcher (parcel)', function () {
 		await watcher.watch([
 			{ path: dirname(testDir), excludes: [], recursive: true, correlationId: 1 },
 			{ path: testDir, excludes: [join(realpathSync(testDir), 'some')], recursive: true, correlationId: 2 },
-			{ path: join(testDir, 'deep'), excludes: [join(realpathSync(testDir), 'other')], recursive: true, correlationId: 3 },
+			{ path: join(testDir, 'deep'), excludes: [join(realpathSync(testDir), 'other')], recursive: true, correlationId: 3 }
 		]);
 
 		await basicCrudTest(join(testDir, 'deep', 'newFile.txt'), null, 3);
@@ -893,7 +895,7 @@ suite.skip('File Watcher (parcel)', function () {
 		let failed = false;
 		const instance = Array.from(watcher.watchers)[0];
 		assert.strictEqual(instance.include(folderPath), true);
-		instance.onDidFail(() => failed = true);
+		instance.onDidFail(() => (failed = true));
 
 		const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
 		const changeFuture = awaitEvent(watcher, folderPath, FileChangeType.DELETED, undefined, 1);
@@ -904,9 +906,12 @@ suite.skip('File Watcher (parcel)', function () {
 		assert.strictEqual(instance.failed, true);
 	});
 
-	(!isMacintosh /* Linux/Windows: times out for some reason */ ? test.skip : test)('watch requests support suspend/resume (folder, does not exist in beginning, not reusing watcher)', async () => {
-		await testWatchFolderDoesNotExist(false);
-	});
+	(!isMacintosh /* Linux/Windows: times out for some reason */ ? test.skip : test)(
+		'watch requests support suspend/resume (folder, does not exist in beginning, not reusing watcher)',
+		async () => {
+			await testWatchFolderDoesNotExist(false);
+		}
+	);
 
 	test('watch requests support suspend/resume (folder, does not exist in beginning, reusing watcher)', async () => {
 		await testWatchFolderDoesNotExist(true);
@@ -961,9 +966,12 @@ suite.skip('File Watcher (parcel)', function () {
 		}
 	}
 
-	(!isMacintosh /* Linux/Windows: times out for some reason */ ? test.skip : test)('watch requests support suspend/resume (folder, exist in beginning, not reusing watcher)', async () => {
-		await testWatchFolderExists(false);
-	});
+	(!isMacintosh /* Linux/Windows: times out for some reason */ ? test.skip : test)(
+		'watch requests support suspend/resume (folder, exist in beginning, not reusing watcher)',
+		async () => {
+			await testWatchFolderExists(false);
+		}
+	);
 
 	test('watch requests support suspend/resume (folder, exist in beginning, reusing watcher)', async () => {
 		await testWatchFolderExists(true);
@@ -1081,10 +1089,7 @@ suite.skip('File Watcher (parcel)', function () {
 		const changeFuture = awaitEvent(watcher, newTextFilePath, FileChangeType.ADDED);
 		await Promises.writeFile(newTextFilePath, 'Hello World');
 
-		const res = await Promise.any([
-			timeout(500).then(() => true),
-			changeFuture.then(() => false)
-		]);
+		const res = await Promise.any([timeout(500).then(() => true), changeFuture.then(() => false)]);
 
 		if (!res) {
 			assert.fail('Unexpected change event');
@@ -1099,10 +1104,7 @@ suite.skip('File Watcher (parcel)', function () {
 		const changeFuture = awaitEvent(watcher, newTextFilePath, FileChangeType.ADDED);
 		await Promises.writeFile(newTextFilePath, 'Hello World');
 
-		const res = await Promise.any([
-			timeout(500).then(() => true),
-			changeFuture.then(() => false)
-		]);
+		const res = await Promise.any([timeout(500).then(() => true), changeFuture.then(() => false)]);
 
 		if (!res) {
 			assert.fail('Unexpected change event');

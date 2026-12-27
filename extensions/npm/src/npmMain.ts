@@ -26,11 +26,13 @@ function invalidateScriptCaches() {
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
 	configureHttpRequest();
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration('http.proxy') || e.affectsConfiguration('http.proxyStrictSSL')) {
-			configureHttpRequest();
-		}
-	}));
+	context.subscriptions.push(
+		vscode.workspace.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration('http.proxy') || e.affectsConfiguration('http.proxyStrictSSL')) {
+				configureHttpRequest();
+			}
+		})
+	);
 
 	const npmCommandPath = await getNPMCommandPath();
 	context.subscriptions.push(addJSONProviders(httpRequest.xhr, npmCommandPath));
@@ -38,19 +40,28 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
 	treeDataProvider = registerExplorer(context);
 
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => {
-		if (e.affectsConfiguration('npm.exclude') || e.affectsConfiguration('npm.autoDetect') || e.affectsConfiguration('npm.scriptExplorerExclude') || e.affectsConfiguration('npm.runSilent') || e.affectsConfiguration('npm.packageManager') || e.affectsConfiguration('npm.scriptRunner')) {
-			invalidateTasksCache();
-			if (treeDataProvider) {
-				treeDataProvider.refresh();
+	context.subscriptions.push(
+		vscode.workspace.onDidChangeConfiguration(e => {
+			if (
+				e.affectsConfiguration('npm.exclude') ||
+				e.affectsConfiguration('npm.autoDetect') ||
+				e.affectsConfiguration('npm.scriptExplorerExclude') ||
+				e.affectsConfiguration('npm.runSilent') ||
+				e.affectsConfiguration('npm.packageManager') ||
+				e.affectsConfiguration('npm.scriptRunner')
+			) {
+				invalidateTasksCache();
+				if (treeDataProvider) {
+					treeDataProvider.refresh();
+				}
 			}
-		}
-		if (e.affectsConfiguration('npm.scriptExplorerAction')) {
-			if (treeDataProvider) {
-				treeDataProvider.refresh();
+			if (e.affectsConfiguration('npm.scriptExplorerAction')) {
+				if (treeDataProvider) {
+					treeDataProvider.refresh();
+				}
 			}
-		}
-	}));
+		})
+	);
 
 	registerHoverProvider(context);
 
@@ -61,56 +72,66 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	}
 
 	context.subscriptions.push(vscode.commands.registerCommand('npm.runScriptFromFolder', selectAndRunScriptFromFolder));
-	context.subscriptions.push(vscode.commands.registerCommand('npm.refresh', () => {
-		invalidateScriptCaches();
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('npm.scriptRunner', (args) => {
-		if (args instanceof vscode.Uri) {
-			return getScriptRunner(args, context, true);
-		}
-		return '';
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('npm.packageManager', (args) => {
-		if (args instanceof vscode.Uri) {
-			return getPackageManager(args, context, true);
-		}
-		return '';
-	}));
+	context.subscriptions.push(
+		vscode.commands.registerCommand('npm.refresh', () => {
+			invalidateScriptCaches();
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('npm.scriptRunner', args => {
+			if (args instanceof vscode.Uri) {
+				return getScriptRunner(args, context, true);
+			}
+			return '';
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('npm.packageManager', args => {
+			if (args instanceof vscode.Uri) {
+				return getPackageManager(args, context, true);
+			}
+			return '';
+		})
+	);
 	context.subscriptions.push(new NpmScriptLensProvider());
 
-	context.subscriptions.push(vscode.window.registerTerminalQuickFixProvider('ms-vscode.npm-command', {
-		provideTerminalQuickFixes({ outputMatch }) {
-			if (!outputMatch) {
-				return;
-			}
-
-			const lines = outputMatch.regexMatch[1];
-			const fixes: vscode.TerminalQuickFixTerminalCommand[] = [];
-			for (const line of lines.split('\n')) {
-				// search from the second char, since the lines might be prefixed with
-				// "npm ERR!" which comes before the actual command suggestion.
-				const begin = line.indexOf('npm', 1);
-				if (begin === -1) {
-					continue;
+	context.subscriptions.push(
+		vscode.window.registerTerminalQuickFixProvider('ms-vscode.npm-command', {
+			provideTerminalQuickFixes({ outputMatch }) {
+				if (!outputMatch) {
+					return;
 				}
 
-				const end = line.lastIndexOf('#');
-				fixes.push({ terminalCommand: line.slice(begin, end === -1 ? undefined : end - 1) });
+				const lines = outputMatch.regexMatch[1];
+				const fixes: vscode.TerminalQuickFixTerminalCommand[] = [];
+				for (const line of lines.split('\n')) {
+					// search from the second char, since the lines might be prefixed with
+					// "npm ERR!" which comes before the actual command suggestion.
+					const begin = line.indexOf('npm', 1);
+					if (begin === -1) {
+						continue;
+					}
+
+					const end = line.lastIndexOf('#');
+					fixes.push({ terminalCommand: line.slice(begin, end === -1 ? undefined : end - 1) });
+				}
+
+				return fixes;
 			}
+		})
+	);
 
-			return fixes;
-		},
-	}));
+	context.subscriptions.push(
+		vscode.window.registerTerminalQuickFixProvider('ms-vscode.npm-audit', {
+			provideTerminalQuickFixes({ outputMatch }) {
+				if (!outputMatch) {
+					return;
+				}
 
-	context.subscriptions.push(vscode.window.registerTerminalQuickFixProvider('ms-vscode.npm-audit', {
-		provideTerminalQuickFixes({ outputMatch }) {
-			if (!outputMatch) {
-				return;
+				return getNpmAuditCommands(outputMatch.regexMatch[1]).map(terminalCommand => ({ terminalCommand }));
 			}
-
-			return getNpmAuditCommands(outputMatch.regexMatch[1]).map(terminalCommand => ({ terminalCommand }));
-		},
-	}));
+		})
+	);
 }
 
 async function getNPMCommandPath(): Promise<string | undefined> {
@@ -135,12 +156,12 @@ let taskProvider: NpmTaskProvider;
 function registerTaskProvider(context: vscode.ExtensionContext): vscode.Disposable | undefined {
 	if (vscode.workspace.workspaceFolders) {
 		const watcher = vscode.workspace.createFileSystemWatcher('**/package.json');
-		watcher.onDidChange((_e) => invalidateScriptCaches());
-		watcher.onDidDelete((_e) => invalidateScriptCaches());
-		watcher.onDidCreate((_e) => invalidateScriptCaches());
+		watcher.onDidChange(_e => invalidateScriptCaches());
+		watcher.onDidDelete(_e => invalidateScriptCaches());
+		watcher.onDidCreate(_e => invalidateScriptCaches());
 		context.subscriptions.push(watcher);
 
-		const workspaceWatcher = vscode.workspace.onDidChangeWorkspaceFolders((_e) => invalidateScriptCaches());
+		const workspaceWatcher = vscode.workspace.onDidChangeWorkspaceFolders(_e => invalidateScriptCaches());
 		context.subscriptions.push(workspaceWatcher);
 
 		taskProvider = new NpmTaskProvider(context);
@@ -180,5 +201,4 @@ function configureHttpRequest() {
 	httpRequest.configure(httpSettings.get<string>('proxy', ''), httpSettings.get<boolean>('proxyStrictSSL', true));
 }
 
-export function deactivate(): void {
-}
+export function deactivate(): void {}

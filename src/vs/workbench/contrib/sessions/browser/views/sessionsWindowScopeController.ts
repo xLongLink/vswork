@@ -30,7 +30,6 @@ import { IInboxWorkspaceFilter, SessionsListFilters } from './sessionsListFilter
  * since.
  */
 export class SessionsWindowScopeController extends Disposable {
-
 	/** Where the window remembered switching its fixed pick to All Workspaces, which it no longer offers: removed as the window starts. */
 	private static readonly LEGACY_SHOW_ALL_WORKSPACES_STORAGE_KEY = 'sessions.agentsModeShowAllWorkspaces';
 
@@ -69,13 +68,20 @@ export class SessionsWindowScopeController extends Disposable {
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
 		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
 		@IStorageService storageService: IStorageService,
-		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService,
+		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService
 	) {
 		super();
 		const chatEnabled = observableContextKey<boolean>(ChatContextKeys.enabled.key, contextKeyService);
 		// One signal for every switch of the window, so its state is read live and consistently: switching delegates fires
 		// several events, and state derived from each of them separately would be stale while the others are delivered.
-		const windowChanged = observableSignalFromEvent(this, Event.any<unknown>(workspaceContextService.onDidChangeWorkbenchState, workspaceContextService.onDidChangeWorkbenchMode, agentsModeService.onDidChange));
+		const windowChanged = observableSignalFromEvent(
+			this,
+			Event.any<unknown>(
+				workspaceContextService.onDidChangeWorkbenchState,
+				workspaceContextService.onDidChangeWorkbenchMode,
+				agentsModeService.onDidChange
+			)
+		);
 		this.isScopeBarWindow = derived(this, reader => {
 			windowChanged.read(reader);
 			return workspaceContextService.getWorkbenchMode() === WorkbenchMode.Agents || workspaceContextService.getWorkbenchState() === WorkbenchState.EMPTY;
@@ -102,22 +108,24 @@ export class SessionsWindowScopeController extends Disposable {
 		// Not unfixed on dispose: the filters' list goes away with the view, and unfixing would update a list whose context key
 		// service is already disposed. Replacing the filters unfixes the old ones, which then read their stored pick again
 		let previousFilters: SessionsListFilters | undefined;
-		this._register(autorun(reader => {
-			const filters = this.scopeBarFilters.read(reader);
-			if (previousFilters && previousFilters !== filters) {
-				previousFilters.setInboxScopeFixed(false);
-			}
-			previousFilters = filters;
-			if (!filters) {
-				return;
-			}
-			if (this.scopePickFixed.read(reader)) {
-				filters.setInboxScopeFixed(true);
-				filters.pickInboxWorkspace(this.getWindowWorkspace(reader));
-			} else {
-				filters.setInboxScopeFixed(false);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const filters = this.scopeBarFilters.read(reader);
+				if (previousFilters && previousFilters !== filters) {
+					previousFilters.setInboxScopeFixed(false);
+				}
+				previousFilters = filters;
+				if (!filters) {
+					return;
+				}
+				if (this.scopePickFixed.read(reader)) {
+					filters.setInboxScopeFixed(true);
+					filters.pickInboxWorkspace(this.getWindowWorkspace(reader));
+				} else {
+					filters.setInboxScopeFixed(false);
+				}
+			})
+		);
 
 		let owned = false;
 		let lastScope: URI | undefined;
@@ -131,31 +139,39 @@ export class SessionsWindowScopeController extends Disposable {
 				}
 			}
 		};
-		this._register(autorun(reader => {
-			const filters = this.scopeBarFilters.read(reader);
-			if (!filters || !this.scopePickFixed.read(reader)) {
-				reset();
-				return;
-			}
-			this.scopeBarPickChanged.read(reader);
-			// Each mode has its own scope, so the pick applies again to the mode the window switched to
-			windowChanged.read(reader);
-			const workspace = filters.inboxScope.workspace;
-			// The window's own workspace file scopes the window to that file, as the scope of a workspace window is; another
-			// workspace file, to its default folder
-			lastScope = workspace && workspace !== 'none'
-				? workspace.workspaceRow ? this.getWorkspaceScope(URI.parse(workspace.resource), reader) : URI.parse(workspace.resource)
-				: undefined;
-			const mode = workspaceContextService.getWorkbenchMode();
-			// Skips only a write this controller already made in this mode: a pick equal to the mode's default scope is still set explicitly
-			const unchanged = owned && written?.mode === mode && uriIdentityService.extUri.isEqual(written.scope, lastScope)
-				&& uriIdentityService.extUri.isEqual(workspaceContextService.getWorkbenchScope(), lastScope);
-			owned = true;
-			if (!unchanged) {
-				written = { mode, scope: lastScope };
-				workspaceContextService.setWorkbenchScope(lastScope);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const filters = this.scopeBarFilters.read(reader);
+				if (!filters || !this.scopePickFixed.read(reader)) {
+					reset();
+					return;
+				}
+				this.scopeBarPickChanged.read(reader);
+				// Each mode has its own scope, so the pick applies again to the mode the window switched to
+				windowChanged.read(reader);
+				const workspace = filters.inboxScope.workspace;
+				// The window's own workspace file scopes the window to that file, as the scope of a workspace window is; another
+				// workspace file, to its default folder
+				lastScope =
+					workspace && workspace !== 'none'
+						? workspace.workspaceRow
+							? this.getWorkspaceScope(URI.parse(workspace.resource), reader)
+							: URI.parse(workspace.resource)
+						: undefined;
+				const mode = workspaceContextService.getWorkbenchMode();
+				// Skips only a write this controller already made in this mode: a pick equal to the mode's default scope is still set explicitly
+				const unchanged =
+					owned &&
+					written?.mode === mode &&
+					uriIdentityService.extUri.isEqual(written.scope, lastScope) &&
+					uriIdentityService.extUri.isEqual(workspaceContextService.getWorkbenchScope(), lastScope);
+				owned = true;
+				if (!unchanged) {
+					written = { mode, scope: lastScope };
+					workspaceContextService.setWorkbenchScope(lastScope);
+				}
+			})
+		);
 		this._register(toDisposable(reset));
 	}
 
@@ -167,7 +183,9 @@ export class SessionsWindowScopeController extends Disposable {
 		const workspaceFile = getAgentsModeWindowWorkspaceFile(this.agentsModeService);
 		if (workspaceFile) {
 			const fileName = basename(workspaceFile);
-			const name = this.readWorkspace(workspaceFile, reader)?.name ?? (fileName.endsWith(WORKSPACE_SUFFIX) ? fileName.slice(0, -WORKSPACE_SUFFIX.length) : fileName);
+			const name =
+				this.readWorkspace(workspaceFile, reader)?.name ??
+				(fileName.endsWith(WORKSPACE_SUFFIX) ? fileName.slice(0, -WORKSPACE_SUFFIX.length) : fileName);
 			return SessionsListFilters.toLocalInboxWorkspaceFile(workspaceFile, name);
 		}
 		const folder = this.agentsModeService.windowFolders.at(0);

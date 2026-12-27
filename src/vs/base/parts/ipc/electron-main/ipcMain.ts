@@ -11,7 +11,6 @@ import { VSCODE_AUTHORITY } from '../../../common/network.js';
 type ipcMainListener = (event: electron.IpcMainEvent, ...args: any[]) => void;
 
 class ValidatedIpcMain implements Event.NodeEventEmitter {
-
 	// We need to keep a map of original listener to the wrapped variant in order
 	// to properly implement `removeListener`. We use a `WeakMap` because we do
 	// not want to prevent the `key` of the map to get garbage collected.
@@ -22,7 +21,6 @@ class ValidatedIpcMain implements Event.NodeEventEmitter {
 	 * `listener(event, args...)`.
 	 */
 	on(channel: string, listener: ipcMainListener): this {
-
 		// Remember the wrapped listener so that later we can
 		// properly implement `removeListener`.
 		const wrappedListener = (event: electron.IpcMainEvent, ...args: unknown[]) => {

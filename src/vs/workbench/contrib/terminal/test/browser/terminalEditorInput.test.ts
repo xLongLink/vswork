@@ -23,7 +23,6 @@ import { ITerminalInstance, ITerminalInstanceService } from '../../browser/termi
 import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
 
 suite('TerminalEditorInput', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createInput(shouldPersist: boolean, calls: string[]) {
@@ -33,9 +32,9 @@ suite('TerminalEditorInput', () => {
 		instantiationService.stub(IConfigurationService, new TestConfigurationService({ [TerminalSettingId.EnablePersistentSessions]: true }));
 		instantiationService.stub(IThemeService, new TestThemeService());
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(IDialogService, new class extends mock<IDialogService>() { }());
-		instantiationService.stub(ITerminalInstanceService, new class extends mock<ITerminalInstanceService>() { }());
-		const instance = new class extends mock<ITerminalInstance>() {
+		instantiationService.stub(IDialogService, new (class extends mock<IDialogService>() {})());
+		instantiationService.stub(ITerminalInstanceService, new (class extends mock<ITerminalInstanceService>() {})());
+		const instance = new (class extends mock<ITerminalInstance>() {
 			override readonly shouldPersist = shouldPersist;
 			override readonly onExit = Event.None;
 			override readonly onDisposed = Event.None;
@@ -43,10 +42,16 @@ suite('TerminalEditorInput', () => {
 			override readonly onIconChanged = Event.None;
 			override readonly onDidFocus = Event.None;
 			override readonly onDidBlur = Event.None;
-			override readonly statusList = new class extends mock<ITerminalInstance['statusList']>() { override readonly onDidChangePrimaryStatus = Event.None; }();
-			override dispose(reason?: TerminalExitReason) { calls.push(`dispose:${reason}`); }
-			override async detachProcessAndDispose(reason: TerminalExitReason) { calls.push(`detach:${reason}`); }
-		}();
+			override readonly statusList = new (class extends mock<ITerminalInstance['statusList']>() {
+				override readonly onDidChangePrimaryStatus = Event.None;
+			})();
+			override dispose(reason?: TerminalExitReason) {
+				calls.push(`dispose:${reason}`);
+			}
+			override async detachProcessAndDispose(reason: TerminalExitReason) {
+				calls.push(`detach:${reason}`);
+			}
+		})();
 		const input = disposables.add(instantiationService.createInstance(TerminalEditorInput, URI.parse('vscode-terminal:/1/1'), instance));
 		return { input, lifecycleService };
 	}
@@ -57,9 +62,12 @@ suite('TerminalEditorInput', () => {
 		createInput(true, persisting).lifecycleService.fireShutdown(ShutdownReason.RELOAD);
 		createInput(false, notPersisting).lifecycleService.fireShutdown(ShutdownReason.RELOAD);
 
-		assert.deepStrictEqual({ persisting, notPersisting }, {
-			persisting: [`detach:${TerminalExitReason.Shutdown}`],
-			notPersisting: [`dispose:${TerminalExitReason.Shutdown}`],
-		});
+		assert.deepStrictEqual(
+			{ persisting, notPersisting },
+			{
+				persisting: [`detach:${TerminalExitReason.Shutdown}`],
+				notPersisting: [`dispose:${TerminalExitReason.Shutdown}`]
+			}
+		);
 	});
 });

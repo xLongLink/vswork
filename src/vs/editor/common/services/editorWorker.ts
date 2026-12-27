@@ -42,7 +42,13 @@ export interface IEditorWorkerService {
 	 * If `verify` is set, the worker also checks that the diff reproduces the modified text, see {@link IDocumentDiff.validity}.
 	 * This is linear in the document size, so it should only be requested for a sample of diffs.
 	 */
-	computeDiff(original: URI, modified: URI, options: IDocumentDiffProviderOptions, algorithm: DiffAlgorithmName, verify?: boolean): Promise<IDocumentDiff | null>;
+	computeDiff(
+		original: URI,
+		modified: URI,
+		options: IDocumentDiffProviderOptions,
+		algorithm: DiffAlgorithmName,
+		verify?: boolean
+	): Promise<IDocumentDiff | null>;
 
 	canComputeDirtyDiff(original: URI, modified: URI): boolean;
 	computeDirtyDiff(original: URI, modified: URI, ignoreTrimWhitespace: boolean): Promise<IChange[] | null>;
@@ -51,7 +57,12 @@ export interface IEditorWorkerService {
 	computeHumanReadableDiff(resource: URI, edits: TextEdit[] | null | undefined): Promise<TextEdit[] | undefined>;
 
 	computeStringEditFromDiff(original: string, modified: string, options: IStringDiffOptions, algorithm: DiffAlgorithmName): Promise<StringEdit>;
-	computeStringEditFromDiffWithMetadata(original: string, modified: string, options: IStringDiffOptions, algorithm: DiffAlgorithmName): Promise<IStringEditFromDiff>;
+	computeStringEditFromDiffWithMetadata(
+		original: string,
+		modified: string,
+		options: IStringDiffOptions,
+		algorithm: DiffAlgorithmName
+	): Promise<IStringEditFromDiff>;
 
 	canComputeWordRanges(resource: URI): boolean;
 	computeWordRanges(resource: URI, range: IRange): Promise<{ [word: string]: IRange[] } | null>;
@@ -62,7 +73,6 @@ export interface IEditorWorkerService {
 	findSectionHeaders(uri: URI, options: FindSectionHeaderOptions): Promise<SectionHeader[]>;
 
 	computeDefaultDocumentColors(uri: URI): Promise<IColorInformation[] | null>;
-
 }
 
 export interface IDiffComputationResult {
@@ -81,7 +91,7 @@ export type ILineChange = [
 	originalEndLine: number,
 	modifiedStartLine: number,
 	modifiedEndLine: number,
-	charChanges: ICharChange[] | undefined,
+	charChanges: ICharChange[] | undefined
 ];
 
 export type ICharChange = [
@@ -93,16 +103,10 @@ export type ICharChange = [
 	modifiedStartLine: number,
 	modifiedStartColumn: number,
 	modifiedEndLine: number,
-	modifiedEndColumn: number,
+	modifiedEndColumn: number
 ];
 
-export type ITextMove = [
-	originalStartLine: number,
-	originalEndLine: number,
-	modifiedStartLine: number,
-	modifiedEndLine: number,
-	changes: ILineChange[],
-];
+export type ITextMove = [originalStartLine: number, originalEndLine: number, modifiedStartLine: number, modifiedEndLine: number, changes: ILineChange[]];
 
 export interface IUnicodeHighlightsResult {
 	ranges: IRange[];

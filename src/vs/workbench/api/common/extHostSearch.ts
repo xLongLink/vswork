@@ -11,7 +11,17 @@ import { FileSearchManager } from '../../services/search/common/fileSearchManage
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { IURITransformerService } from './extHostUriTransformerService.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { IRawFileQuery, ISearchCompleteStats, IFileQuery, IRawTextQuery, IRawQuery, ITextQuery, IFolderQuery, IRawAITextQuery, IAITextQuery } from '../../services/search/common/search.js';
+import {
+	IRawFileQuery,
+	ISearchCompleteStats,
+	IFileQuery,
+	IRawTextQuery,
+	IRawQuery,
+	ITextQuery,
+	IFolderQuery,
+	IRawAITextQuery,
+	IAITextQuery
+} from '../../services/search/common/search.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { TextSearchManager } from '../../services/search/common/textSearchManager.js';
 import { CancellationToken } from '../../../base/common/cancellation.js';
@@ -30,7 +40,6 @@ export interface IExtHostSearch extends ExtHostSearchShape {
 export const IExtHostSearch = createDecorator<IExtHostSearch>('IExtHostSearch');
 
 export class ExtHostSearch implements IExtHostSearch {
-
 	protected readonly _proxy: MainThreadSearchShape;
 	protected _handlePool: number;
 
@@ -48,7 +57,7 @@ export class ExtHostSearch implements IExtHostSearch {
 	constructor(
 		@IExtHostRpcService private extHostRpc: IExtHostRpcService,
 		@IURITransformerService protected _uriTransformer: IURITransformerService,
-		@ILogService protected _logService: ILogService,
+		@ILogService protected _logService: ILogService
 	) {
 		this._proxy = this.extHostRpc.getProxy(MainContext.MainThreadSearch);
 		this._handlePool = 0;
@@ -149,15 +158,28 @@ export class ExtHostSearch implements IExtHostSearch {
 		const query = reviveQuery(rawQuery);
 		const provider = this._fileSearchProvider.get(handle);
 		if (provider) {
-			return this._fileSearchManager.fileSearch(query, provider, batch => {
-				this._proxy.$handleFileMatch(handle, session, batch.map(p => p.resource));
-			}, token);
+			return this._fileSearchManager.fileSearch(
+				query,
+				provider,
+				batch => {
+					this._proxy.$handleFileMatch(
+						handle,
+						session,
+						batch.map(p => p.resource)
+					);
+				},
+				token
+			);
 		} else {
 			throw new Error('unknown provider: ' + handle);
 		}
 	}
 
-	async doInternalFileSearchWithCustomCallback(query: IFileQuery, token: CancellationToken, handleFileMatch: (data: URI[]) => void): Promise<ISearchCompleteStats> {
+	async doInternalFileSearchWithCustomCallback(
+		query: IFileQuery,
+		token: CancellationToken,
+		handleFileMatch: (data: URI[]) => void
+	): Promise<ISearchCompleteStats> {
 		return { messages: [] };
 	}
 
@@ -186,10 +208,14 @@ export class ExtHostSearch implements IExtHostSearch {
 
 		const query = reviveQuery(rawQuery);
 		const engine = this.createAITextSearchManager(query, provider);
-		return engine.search(progress => this._proxy.$handleTextMatch(handle, session, progress), token, result => this._proxy.$handleKeywordResult(handle, session, result));
+		return engine.search(
+			progress => this._proxy.$handleTextMatch(handle, session, progress),
+			token,
+			result => this._proxy.$handleKeywordResult(handle, session, result)
+		);
 	}
 
-	$enableExtensionHostSearch(): void { }
+	$enableExtensionHostSearch(): void {}
 
 	async $getAIName(handle: number): Promise<string | undefined> {
 		const provider = this._aiTextSearchProvider.get(handle);
@@ -202,24 +228,32 @@ export class ExtHostSearch implements IExtHostSearch {
 	}
 
 	protected createTextSearchManager(query: ITextQuery, provider: vscode.TextSearchProvider2): TextSearchManager {
-		return new TextSearchManager({ query, provider }, {
-			readdir: resource => Promise.resolve([]),
-			toCanonicalName: encoding => encoding
-		}, 'textSearchProvider');
+		return new TextSearchManager(
+			{ query, provider },
+			{
+				readdir: resource => Promise.resolve([]),
+				toCanonicalName: encoding => encoding
+			},
+			'textSearchProvider'
+		);
 	}
 
 	protected createAITextSearchManager(query: IAITextQuery, provider: vscode.AITextSearchProvider): TextSearchManager {
-		return new TextSearchManager({ query, provider }, {
-			readdir: resource => Promise.resolve([]),
-			toCanonicalName: encoding => encoding
-		}, 'aiTextSearchProvider');
+		return new TextSearchManager(
+			{ query, provider },
+			{
+				readdir: resource => Promise.resolve([]),
+				toCanonicalName: encoding => encoding
+			},
+			'aiTextSearchProvider'
+		);
 	}
 }
 
 export function reviveQuery<U extends IRawQuery>(rawQuery: U): U extends IRawTextQuery ? ITextQuery : U extends IRawAITextQuery ? IAITextQuery : IFileQuery {
 	return {
 		// eslint-disable-next-line local/code-no-any-casts
-		...<any>rawQuery, // TODO@rob ???
+		...(<any>rawQuery), // TODO@rob ???
 		...{
 			folderQueries: rawQuery.folderQueries && rawQuery.folderQueries.map(reviveFolderQuery),
 			extraFileResources: rawQuery.extraFileResources && rawQuery.extraFileResources.map(components => URI.revive(components))

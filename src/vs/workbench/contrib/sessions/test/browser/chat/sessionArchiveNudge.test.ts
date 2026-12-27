@@ -41,7 +41,17 @@ import { IOnboardingPresentation, onboardingPresentationRegistry } from '../../.
 import { OnboardingDismissReason, OnboardingOutcome } from '../../../../onboarding/common/onboardingScenario.js';
 import { ONBOARDING_DEVELOPER_MODE_CONFIG, ONBOARDING_ENABLED_CONFIG } from '../../../../onboarding/common/onboardingScenarioService.js';
 import { hashSessionIdForTelemetry } from '../../../common/sessionsTelemetry.js';
-import { IChat, IGitHubInfo, IGitHubPullRequestRef, ISession, ISessionArtifact, ISessionWorkspace, SessionArtifactKind, SessionRemoteConnectionStatus, SessionStatus } from '../../../../../services/sessions/common/session.js';
+import {
+	IChat,
+	IGitHubInfo,
+	IGitHubPullRequestRef,
+	ISession,
+	ISessionArtifact,
+	ISessionWorkspace,
+	SessionArtifactKind,
+	SessionRemoteConnectionStatus,
+	SessionStatus
+} from '../../../../../services/sessions/common/session.js';
 import { ISessionsChangeEvent, ISessionsManagementService } from '../../../common/sessionsManagement.js';
 import { ISessionsService } from '../../../browser/sessionsService.js';
 import { IGitHubService } from '../../../browser/github/githubService.js';
@@ -69,12 +79,12 @@ suite('SessionArchiveNudge', () => {
 			isGitHub: true,
 			label: `Pull request ${number}`,
 			link: URI.parse(`https://github.com/owner/repo/pull/${number}`),
-			...overrides,
+			...overrides
 		};
 	}
 
 	function createSession(id: string = 'session') {
-		return new class extends mock<ITestSessionWithChat>() {
+		return new (class extends mock<ITestSessionWithChat>() {
 			override readonly sessionId = `test:${id}`;
 			override readonly resource = URI.from({ scheme: 'test-session', path: `/${id}` });
 			override readonly status = observableValue<SessionStatus>(this, SessionStatus.Completed);
@@ -84,37 +94,53 @@ suite('SessionArchiveNudge', () => {
 			override readonly worktreePending = observableValue(this, false);
 			override readonly artifacts = observableValue<readonly ISessionArtifact[]>(this, [artifact(1)]);
 			override readonly chats = observableValue<readonly IChat[]>(this, []);
-			override readonly mainChat = observableValue<IChat>(this, new class extends mock<IChat>() {
-				override readonly resource = URI.from({ scheme: 'test-chat', path: `/${id}` });
-			}());
+			override readonly mainChat = observableValue<IChat>(
+				this,
+				new (class extends mock<IChat>() {
+					override readonly resource = URI.from({ scheme: 'test-chat', path: `/${id}` });
+				})()
+			);
 			override readonly workspace = observableValue<ISessionWorkspace | undefined>(this, undefined);
 			override readonly remoteConnectionStatus = observableValue<SessionRemoteConnectionStatus>(this, { kind: 'connected' });
-		}();
+		})();
 	}
 
 	function createPeerChat(path: string, canArchive = true) {
-		return new class extends mock<IChat>() {
+		return new (class extends mock<IChat>() {
 			override readonly resource = URI.from({ scheme: 'test-chat', path: `/${path}` });
 			override readonly status = observableValue<SessionStatus>(this, SessionStatus.Completed);
 			override readonly workspace = observableValue<ISessionWorkspace | undefined>(this, undefined);
 			override readonly isArchived = observableValue(this, false);
 			override readonly capabilities = constObservable({ canRename: true, canArchive, canDelete: true });
-		}();
+		})();
 	}
 
 	function pullRequestRef(number: number, overrides: Partial<IGitHubPullRequestRef> = {}): IGitHubPullRequestRef {
-		return { owner: 'owner', repo: 'repo', number, uri: URI.parse(`https://github.com/owner/repo/pull/${number}`), createdByThisSession: true, ...overrides };
+		return {
+			owner: 'owner',
+			repo: 'repo',
+			number,
+			uri: URI.parse(`https://github.com/owner/repo/pull/${number}`),
+			createdByThisSession: true,
+			...overrides
+		};
 	}
 
 	function setGitHubInfo(session: ReturnType<typeof createSession>, ...infos: IGitHubInfo[]) {
 		const values = infos.map(info => observableValue<IGitHubInfo | undefined>('gitHubInfo', info));
-		session.workspace.set(upcastPartial<ISessionWorkspace>({
-			folders: values.map((gitHubInfo, index) => ({
-				root: URI.file(`/repo${index}`), workingDirectory: URI.file(`/repo${index}`), name: `repo${index}`, description: undefined,
-				gitRepository: { uri: URI.file(`/repo${index}`), workTreeUri: undefined, baseBranchName: undefined, gitHubInfo },
-			})),
-			isVirtualWorkspace: false,
-		}), undefined);
+		session.workspace.set(
+			upcastPartial<ISessionWorkspace>({
+				folders: values.map((gitHubInfo, index) => ({
+					root: URI.file(`/repo${index}`),
+					workingDirectory: URI.file(`/repo${index}`),
+					name: `repo${index}`,
+					description: undefined,
+					gitRepository: { uri: URI.file(`/repo${index}`), workTreeUri: undefined, baseBranchName: undefined, gitHubInfo }
+				})),
+				isVirtualWorkspace: false
+			}),
+			undefined
+		);
 		return values;
 	}
 
@@ -129,7 +155,7 @@ suite('SessionArchiveNudge', () => {
 		const changed = store.add(new Emitter<ISessionsChangeEvent>());
 		const events: { name: string; data: object | undefined }[] = [];
 		const triggerTelemetry = new TestExperimentTriggerTelemetryService();
-		const telemetry = new class extends mock<ITelemetryService>() {
+		const telemetry = new (class extends mock<ITelemetryService>() {
 			override publicLog2(name: string, data?: object): void {
 				if (name === 'experimentTrigger') {
 					triggerTelemetry.publicLog2(name, data);
@@ -137,18 +163,20 @@ suite('SessionArchiveNudge', () => {
 					events.push({ name, data });
 				}
 			}
-		}();
+		})();
 		let catalog: ISession[] = sessions;
 		let archiveError: Error | undefined;
 		let archiveNoop = false;
 		const archiveTargets: ISession[] = [];
 		const chatArchiveTargets: string[] = [];
-		const management = new class extends mock<ISessionsManagementService>() {
+		const management = new (class extends mock<ISessionsManagementService>() {
 			override readonly onDidArchiveSession = archived.event;
 			override readonly onDidUnarchiveSession = unarchived.event;
 			override readonly onDidDeleteSession = deleted.event;
 			override readonly onDidChangeSessions = changed.event;
-			override getSessions(): ISession[] { return catalog; }
+			override getSessions(): ISession[] {
+				return catalog;
+			}
 			override async archiveSession(session: ISession): Promise<void> {
 				archiveTargets.push(session);
 				if (archiveError) {
@@ -165,21 +193,21 @@ suite('SessionArchiveNudge', () => {
 					throw archiveError;
 				}
 			}
-		}();
+		})();
 		const closedChats: string[] = [];
-		const sessionsService = new class extends mock<ISessionsService>() {
+		const sessionsService = new (class extends mock<ISessionsService>() {
 			override async closeChat(session: ISession, chat: IChat): Promise<void> {
 				closedChats.push(chat.resource.path);
 			}
-		}();
+		})();
 		const requests: string[] = [];
 		const commands: { id: string; args: readonly unknown[] }[] = [];
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T | undefined> {
 				commands.push({ id, args });
 				return undefined;
 			}
-		}();
+		})();
 		let references = 0;
 		let polling = 0;
 		let refreshes = 0;
@@ -188,15 +216,19 @@ suite('SessionArchiveNudge', () => {
 			const pullRequest = observableValue<IGitHubPullRequest | undefined>('pullRequest', undefined);
 			const model = upcastPartial<GitHubPullRequestModel>({
 				pullRequest,
-				refresh: async () => { refreshes++; },
+				refresh: async () => {
+					refreshes++;
+				},
 				startPolling: () => {
 					polling++;
-					return toDisposable(() => { polling--; });
-				},
+					return toDisposable(() => {
+						polling--;
+					});
+				}
 			});
 			return { pullRequest, model };
 		}
-		const github = new class extends mock<IGitHubService>() {
+		const github = new (class extends mock<IGitHubService>() {
 			override readonly enterpriseHost = enterpriseHost;
 			override createPullRequestModelReference(owner: string, repo: string, number: number): IReference<GitHubPullRequestModel> {
 				const key = getPullRequestKey(owner, repo, number);
@@ -209,10 +241,12 @@ suite('SessionArchiveNudge', () => {
 				}
 				return {
 					object: entry.model,
-					dispose: () => { references--; },
+					dispose: () => {
+						references--;
+					}
 				};
 			}
-		}();
+		})();
 		const onboardingEvents: string[] = [];
 		const onboardingPayloads: ISpotlightPayload[] = [];
 		const onboardingStarted = new DeferredPromise<void>();
@@ -220,13 +254,16 @@ suite('SessionArchiveNudge', () => {
 		let onboardingPresentation: IOnboardingPresentation | undefined;
 		let viewAvailable = true;
 		const view = upcastPartial<SessionsView>({
-			setExpanded: expanded => { onboardingEvents.push(`expanded:${expanded}`); return true; },
+			setExpanded: expanded => {
+				onboardingEvents.push(`expanded:${expanded}`);
+				return true;
+			},
 			sessionsControl: upcastPartial<SessionsList>({
 				revealArchiveAction: session => {
 					onboardingEvents.push(`reveal:${session.sessionId}`);
 					return { targetId: 'archive', dispose: () => onboardingEvents.push('released') };
-				},
-			}),
+				}
+			})
 		});
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IViewsService, {});
@@ -252,41 +289,48 @@ suite('SessionArchiveNudge', () => {
 		for (const session of sessions) {
 			setChatRequest(session, 'turn-1', undefined, 1);
 		}
-		const chatService = new class extends mock<IChatService>() {
+		const chatService = new (class extends mock<IChatService>() {
 			override readonly chatModels = chatModels;
-		}();
-		store.add(onboardingPresentationRegistry.register({
-			kind: SPOTLIGHT_PRESENTATION_KIND,
-			async run(scenario, runContext) {
-				const payload = scenario.presentation.payload as ISpotlightPayload;
-				onboardingPayloads.push(payload);
-				if (onboardingPresentation) {
-					return onboardingPresentation.run(scenario, runContext);
+		})();
+		store.add(
+			onboardingPresentationRegistry.register({
+				kind: SPOTLIGHT_PRESENTATION_KIND,
+				async run(scenario, runContext) {
+					const payload = scenario.presentation.payload as ISpotlightPayload;
+					onboardingPayloads.push(payload);
+					if (onboardingPresentation) {
+						return onboardingPresentation.run(scenario, runContext);
+					}
+					await payload.steps[0].onBeforeShow?.();
+					onboardingStarted.complete();
+					const outcome = await onboardingResult;
+					return {
+						outcome,
+						shown: true,
+						dismissReason:
+							outcome === OnboardingOutcome.Aborted
+								? OnboardingDismissReason.Aborted
+								: outcome === OnboardingOutcome.Skipped
+									? OnboardingDismissReason.EscapeKey
+									: OnboardingDismissReason.Completed,
+						lastStepIndex: 0,
+						stepCount: payload.steps.length
+					};
 				}
-				await payload.steps[0].onBeforeShow?.();
-				onboardingStarted.complete();
-				const outcome = await onboardingResult;
-				return {
-					outcome,
-					shown: true,
-					dismissReason: outcome === OnboardingOutcome.Aborted ? OnboardingDismissReason.Aborted
-						: outcome === OnboardingOutcome.Skipped ? OnboardingDismissReason.EscapeKey
-							: OnboardingDismissReason.Completed,
-					lastStepIndex: 0,
-					stepCount: payload.steps.length,
-				};
-			},
-		}));
-		const onboardingService = store.add(new OnboardingScenarioService(
-			storage,
-			store.add(new ContextKeyService(configuration)),
-			configuration,
-			store.add(new TestLifecycleService()),
-			new NullWorkbenchAssignmentService(),
-			NullTelemetryService,
-			new TestDialogService(),
-			new TestQuickInputService(),
-		));
+			})
+		);
+		const onboardingService = store.add(
+			new OnboardingScenarioService(
+				storage,
+				store.add(new ContextKeyService(configuration)),
+				configuration,
+				store.add(new TestLifecycleService()),
+				new NullWorkbenchAssignmentService(),
+				NullTelemetryService,
+				new TestDialogService(),
+				new TestQuickInputService()
+			)
+		);
 		let service = store.add(new SessionArchiveNudgeService(storage, management, telemetry, configuration, viewsService, onboardingService, chatService));
 		const current = observableValue<ISession | undefined>('current', sessions[0]);
 		function createNudge(chat?: IObservable<IChat | undefined>) {
@@ -300,10 +344,27 @@ suite('SessionArchiveNudge', () => {
 			return nudge;
 		}
 		return {
-			current, configuration, entitlement, storage, archived, unarchived, deleted, changed, events, requests, archiveTargets, chatArchiveTargets, closedChats, commands,
+			current,
+			configuration,
+			entitlement,
+			storage,
+			archived,
+			unarchived,
+			deleted,
+			changed,
+			events,
+			requests,
+			archiveTargets,
+			chatArchiveTargets,
+			closedChats,
+			commands,
 			triggers: triggerTelemetry.triggers,
-			get service() { return service; },
-			get counts() { return { references, polling, refreshes }; },
+			get service() {
+				return service;
+			},
+			get counts() {
+				return { references, polling, refreshes };
+			},
 			createNudge,
 			setChatRequest,
 			onboarding: {
@@ -311,26 +372,40 @@ suite('SessionArchiveNudge', () => {
 				events: onboardingEvents,
 				payloads: onboardingPayloads,
 				started: onboardingStarted.p,
-				setResult(result: Promise<OnboardingOutcome>) { onboardingResult = result; },
-				setPresentation(presentation: IOnboardingPresentation) { onboardingPresentation = presentation; },
-				setViewAvailable(value: boolean) { viewAvailable = value; },
+				setResult(result: Promise<OnboardingOutcome>) {
+					onboardingResult = result;
+				},
+				setPresentation(presentation: IOnboardingPresentation) {
+					onboardingPresentation = presentation;
+				},
+				setViewAvailable(value: boolean) {
+					viewAvailable = value;
+				}
 			},
 			reloadService() {
 				service.dispose();
-				service = store.add(new SessionArchiveNudgeService(storage, management, telemetry, configuration, viewsService, onboardingService, chatService));
+				service = store.add(
+					new SessionArchiveNudgeService(storage, management, telemetry, configuration, viewsService, onboardingService, chatService)
+				);
 			},
-			setArchiveError(error: Error | undefined) { archiveError = error; },
-			setArchiveNoop() { archiveNoop = true; },
+			setArchiveError(error: Error | undefined) {
+				archiveError = error;
+			},
+			setArchiveNoop() {
+				archiveNoop = true;
+			},
 			setCatalog(next: ISession[], event: ISessionsChangeEvent) {
 				catalog = next;
 				changed.fire(event);
 			},
 			async setEnabled(value: boolean) {
 				await configuration.setUserConfiguration(SESSION_ARCHIVE_NUDGE_SETTING, value);
-				configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-					affectedKeys: new Set([SESSION_ARCHIVE_NUDGE_SETTING]),
-					affectsConfiguration: key => key === SESSION_ARCHIVE_NUDGE_SETTING,
-				}));
+				configuration.onDidChangeConfigurationEmitter.fire(
+					upcastPartial<IConfigurationChangeEvent>({
+						affectedKeys: new Set([SESSION_ARCHIVE_NUDGE_SETTING]),
+						affectsConfiguration: key => key === SESSION_ARCHIVE_NUDGE_SETTING
+					})
+				);
 			},
 			setPullRequest(number: number, state: GitHubPullRequestState | undefined, owner = 'owner', repo = 'repo') {
 				const key = getPullRequestKey(owner, repo, number);
@@ -340,7 +415,7 @@ suite('SessionArchiveNudge', () => {
 					models.set(key, entry);
 				}
 				entry.pullRequest.set(state === undefined ? undefined : upcastPartial<IGitHubPullRequest>({ number, state }), undefined);
-			},
+			}
 		};
 	}
 
@@ -360,9 +435,16 @@ suite('SessionArchiveNudge', () => {
 		states.push(!!nudge.options.get());
 		nudge.markShown();
 		// A disabled suggestion resolves its pull requests only until this window reports the experiment trigger.
-		assert.deepStrictEqual({ states, requestsWhileDisabled, live: context.counts.references, polling: context.counts.polling, events: context.events }, {
-			states: [false, true, false, true, false], requestsWhileDisabled: [getPullRequestKey('owner', 'repo', 1)], live: 0, polling: 0, events: [],
-		});
+		assert.deepStrictEqual(
+			{ states, requestsWhileDisabled, live: context.counts.references, polling: context.counts.polling, events: context.events },
+			{
+				states: [false, true, false, true, false],
+				requestsWhileDisabled: [getPullRequestKey('owner', 'repo', 1)],
+				live: 0,
+				polling: 0,
+				events: []
+			}
+		);
 	});
 
 	for (const enabled of [true, false]) {
@@ -373,11 +455,14 @@ suite('SessionArchiveNudge', () => {
 			const beforeMerge = [...context.triggers];
 			context.setPullRequest(1, GitHubPullRequestState.Merged);
 
-			assert.deepStrictEqual({ beforeMerge, afterMerge: context.triggers, shown: !!nudge.options.get() }, {
-				beforeMerge: [],
-				afterMerge: [`config.${SESSION_ARCHIVE_NUDGE_SETTING}`],
-				shown: enabled,
-			});
+			assert.deepStrictEqual(
+				{ beforeMerge, afterMerge: context.triggers, shown: !!nudge.options.get() },
+				{
+					beforeMerge: [],
+					afterMerge: [`config.${SESSION_ARCHIVE_NUDGE_SETTING}`],
+					shown: enabled
+				}
+			);
 		});
 	}
 
@@ -387,23 +472,29 @@ suite('SessionArchiveNudge', () => {
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
 		const nudge = context.createNudge();
 
-		assert.deepStrictEqual({ triggers: context.triggers, shown: !!nudge.options.get(), counts: context.counts }, {
-			triggers: [`config.${SESSION_ARCHIVE_NUDGE_SETTING}`],
-			shown: false,
-			counts: { references: 0, polling: 0, refreshes: 1 },
-		});
+		assert.deepStrictEqual(
+			{ triggers: context.triggers, shown: !!nudge.options.get(), counts: context.counts },
+			{
+				triggers: [`config.${SESSION_ARCHIVE_NUDGE_SETTING}`],
+				shown: false,
+				counts: { references: 0, polling: 0, refreshes: 1 }
+			}
+		);
 	});
 
 	test('waits for every PR artifact, ignoring references and unrelated links', () => {
 		const session = createSession();
-		session.artifacts.set([
-			artifact(1),
-			artifact(2),
-			artifact(3, { isArtifact: false }),
-			artifact(4, { isGitHub: false, link: URI.parse('https://example.com/pull/4') }),
-			artifact(5, { kind: SessionArtifactKind.Issue }),
-			artifact(1, { id: 'duplicate', link: URI.parse('https://github.com/OWNER/REPO/pull/1/') }),
-		], undefined);
+		session.artifacts.set(
+			[
+				artifact(1),
+				artifact(2),
+				artifact(3, { isArtifact: false }),
+				artifact(4, { isGitHub: false, link: URI.parse('https://example.com/pull/4') }),
+				artifact(5, { kind: SessionArtifactKind.Issue }),
+				artifact(1, { id: 'duplicate', link: URI.parse('https://github.com/OWNER/REPO/pull/1/') })
+			],
+			undefined
+		);
 		const context = setup([session]);
 		const nudge = context.createNudge();
 		const states = [!!nudge.options.get()];
@@ -415,9 +506,15 @@ suite('SessionArchiveNudge', () => {
 		states.push(!!nudge.options.get());
 		context.setPullRequest(2, GitHubPullRequestState.Merged);
 		states.push(!!nudge.options.get());
-		assert.deepStrictEqual({ states, count: nudge.options.get()?.pullRequestCount, requests: context.requests, refreshes: context.counts.refreshes }, {
-			states: [false, false, false, false, true], count: 2, requests: ['owner/repo/1', 'owner/repo/2'], refreshes: 2,
-		});
+		assert.deepStrictEqual(
+			{ states, count: nudge.options.get()?.pullRequestCount, requests: context.requests, refreshes: context.counts.refreshes },
+			{
+				states: [false, false, false, false, true],
+				count: 2,
+				requests: ['owner/repo/1', 'owner/repo/2'],
+				refreshes: 2
+			}
+		);
 	});
 
 	test('waits for authoritative merged state of an association without artifacts', () => {
@@ -465,9 +562,10 @@ suite('SessionArchiveNudge', () => {
 	test('deduplicates artifacts and associations across folders without restarting unchanged models', () => {
 		const session = createSession();
 		const duplicate = pullRequestRef(1, { owner: 'OWNER', repo: 'REPO', uri: URI.parse('https://github.com/OWNER/REPO/pull/01/') });
-		const [gitHubInfo] = setGitHubInfo(session,
+		const [gitHubInfo] = setGitHubInfo(
+			session,
 			{ owner: 'owner', repo: 'repo', pullRequests: [duplicate, pullRequestRef(2)] },
-			{ owner: 'owner', repo: 'repo', pullRequests: [pullRequestRef(1), pullRequestRef(2)] },
+			{ owner: 'owner', repo: 'repo', pullRequests: [pullRequestRef(1), pullRequestRef(2)] }
 		);
 		const context = setup([session]);
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
@@ -476,19 +574,43 @@ suite('SessionArchiveNudge', () => {
 		gitHubInfo.set({ owner: 'owner', repo: 'repo', pullRequests: [pullRequestRef(2), duplicate] }, undefined);
 		session.artifacts.set([], undefined);
 		nudge.markShown();
-		assert.deepStrictEqual({
-			count: nudge.options.get()?.pullRequestCount, requests: context.requests, counts: context.counts, events: context.events,
-		}, {
-			count: 2, requests: ['owner/repo/1', 'owner/repo/2'], counts: { references: 2, polling: 2, refreshes: 2 },
-			events: [{ name: 'agents/sessionArchiveNudge', data: { agentSessionId: hashSessionIdForTelemetry(session.sessionId), action: 'shown', pullRequestCount: 2, hasWorktree: false, archivesChat: false } }],
-		});
+		assert.deepStrictEqual(
+			{
+				count: nudge.options.get()?.pullRequestCount,
+				requests: context.requests,
+				counts: context.counts,
+				events: context.events
+			},
+			{
+				count: 2,
+				requests: ['owner/repo/1', 'owner/repo/2'],
+				counts: { references: 2, polling: 2, refreshes: 2 },
+				events: [
+					{
+						name: 'agents/sessionArchiveNudge',
+						data: {
+							agentSessionId: hashSessionIdForTelemetry(session.sessionId),
+							action: 'shown',
+							pullRequestCount: 2,
+							hasWorktree: false,
+							archivesChat: false
+						}
+					}
+				]
+			}
+		);
 	});
 
 	test('waits for mixed artifacts and associations in every repository and reacts to their removal', () => {
 		const session = createSession();
-		const [gitHubInfo] = setGitHubInfo(session,
-			{ owner: 'other', repo: 'project', pullRequests: [pullRequestRef(2, { owner: 'other', repo: 'project', uri: URI.parse('https://github.com/other/project/pull/2') })] },
-			{ owner: 'owner', repo: 'repo', pullRequests: [pullRequestRef(3)] },
+		const [gitHubInfo] = setGitHubInfo(
+			session,
+			{
+				owner: 'other',
+				repo: 'project',
+				pullRequests: [pullRequestRef(2, { owner: 'other', repo: 'project', uri: URI.parse('https://github.com/other/project/pull/2') })]
+			},
+			{ owner: 'owner', repo: 'repo', pullRequests: [pullRequestRef(3)] }
 		);
 		const context = setup([session]);
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
@@ -505,9 +627,14 @@ suite('SessionArchiveNudge', () => {
 		session.workspace.set(undefined, undefined);
 		states.push(nudge.options.get()?.pullRequestCount);
 		context.current.set(undefined, undefined);
-		assert.deepStrictEqual({ states, references: context.counts.references, polling: context.counts.polling }, {
-			states: [undefined, undefined, 3, undefined, 2, 1], references: 0, polling: 0,
-		});
+		assert.deepStrictEqual(
+			{ states, references: context.counts.references, polling: context.counts.polling },
+			{
+				states: [undefined, undefined, 3, undefined, 2, 1],
+				references: 0,
+				polling: 0
+			}
+		);
 	});
 
 	test('invalid GitHub artifacts still block merged associations', () => {
@@ -522,7 +649,7 @@ suite('SessionArchiveNudge', () => {
 			artifact(2, { link: URI.parse('https://github.com/owner/repo/pull/invalid'), isGitHub: undefined }),
 			artifact(0),
 			artifact(Number.MAX_SAFE_INTEGER + 1),
-			artifact(2, { link: URI.parse('https://github.example.com/owner/repo/pull/2') }),
+			artifact(2, { link: URI.parse('https://github.example.com/owner/repo/pull/2') })
 		]) {
 			session.artifacts.set([invalid], undefined);
 			states.push(!!nudge.options.get());
@@ -543,7 +670,7 @@ suite('SessionArchiveNudge', () => {
 			'https://github.com/owner/repo/pull/invalid',
 			'https://github.com/owner/repo/pull/0',
 			'https://github.com/owner/repo/pull/9007199254740992',
-			'https://github.example.com/owner/repo/pull/2',
+			'https://github.example.com/owner/repo/pull/2'
 		]) {
 			gitHubInfo.set({ owner: 'owner', repo: 'repo', pullRequests: [pullRequestRef(2, { uri: URI.parse(uri) })] }, undefined);
 			states.push(!!nudge.options.get());
@@ -574,7 +701,7 @@ suite('SessionArchiveNudge', () => {
 			[artifact(1), artifact(0)],
 			[artifact(1), artifact(2, { link: URI.parse('https://github.example.com/owner/repo/pull/2') })],
 			[artifact(1, { isGitHub: undefined })],
-			[artifact(1), artifact(1, { id: 'other-repo', link: URI.parse('https://github.com/other/project/pull/1') })],
+			[artifact(1), artifact(1, { id: 'other-repo', link: URI.parse('https://github.com/other/project/pull/1') })]
 		]) {
 			session.artifacts.set(artifacts, undefined);
 			states.push(nudge.options.get()?.pullRequestCount);
@@ -597,18 +724,24 @@ suite('SessionArchiveNudge', () => {
 		const nested = context.createNudge(constObservable(nestedChat));
 		const counts = () => ({ main: main.options.get()?.pullRequestCount, nested: nested.options.get()?.pullRequestCount });
 		const states = [counts()];
-		session.artifacts.set([artifact(1, { chat: nestedChat.resource }), artifact(2), artifact(3, { chat: nestedChat.resource, link: undefined })], undefined);
+		session.artifacts.set(
+			[artifact(1, { chat: nestedChat.resource }), artifact(2), artifact(3, { chat: nestedChat.resource, link: undefined })],
+			undefined
+		);
 		states.push(counts());
 		context.setPullRequest(2, GitHubPullRequestState.Merged);
 		states.push(counts());
-		assert.deepStrictEqual({ states, requests: context.requests }, {
-			states: [
-				{ main: undefined, nested: 1 },
-				{ main: undefined, nested: undefined },
-				{ main: 1, nested: undefined },
-			],
-			requests: ['owner/repo/1', 'owner/repo/2'],
-		});
+		assert.deepStrictEqual(
+			{ states, requests: context.requests },
+			{
+				states: [
+					{ main: undefined, nested: 1 },
+					{ main: undefined, nested: undefined },
+					{ main: 1, nested: undefined }
+				],
+				requests: ['owner/repo/1', 'owner/repo/2']
+			}
+		);
 	});
 
 	test('archives and closes only the peer chat showing the suggestion, and the whole session only from its main chat', async () => {
@@ -617,13 +750,26 @@ suite('SessionArchiveNudge', () => {
 		const unarchivablePeer = createPeerChat('unarchivable', false);
 		session.chats.set([peer, unarchivablePeer], undefined);
 		session.artifacts.set([artifact(1), artifact(2, { chat: peer.resource }), artifact(3, { chat: unarchivablePeer.resource })], undefined);
-		session.workspace.set(upcastPartial<ISessionWorkspace>({
-			folders: [{
-				root: URI.file('/folder'), workingDirectory: URI.file('/folder'), name: 'folder', description: undefined,
-				gitRepository: { uri: URI.file('/repo'), workTreeUri: URI.file('/worktree'), baseBranchName: undefined, gitHubInfo: observableValue('gitHubInfo', undefined) },
-			}],
-			isVirtualWorkspace: false,
-		}), undefined);
+		session.workspace.set(
+			upcastPartial<ISessionWorkspace>({
+				folders: [
+					{
+						root: URI.file('/folder'),
+						workingDirectory: URI.file('/folder'),
+						name: 'folder',
+						description: undefined,
+						gitRepository: {
+							uri: URI.file('/repo'),
+							workTreeUri: URI.file('/worktree'),
+							baseBranchName: undefined,
+							gitHubInfo: observableValue('gitHubInfo', undefined)
+						}
+					}
+				],
+				isVirtualWorkspace: false
+			}),
+			undefined
+		);
 		const context = setup([session], true, undefined, true);
 		for (const number of [1, 2, 3]) {
 			context.setPullRequest(number, GitHubPullRequestState.Merged);
@@ -644,31 +790,40 @@ suite('SessionArchiveNudge', () => {
 		await peerNudge.options.get()!.onArchive();
 		peer.isArchived.set(true, undefined);
 
-		assert.deepStrictEqual({
-			before,
-			after: { main: describe(main), peer: describe(peerNudge) },
-			chatArchiveTargets: context.chatArchiveTargets,
-			closedAfterFailure,
-			closedChats: context.closedChats,
-			sessionArchiveTargets: context.archiveTargets,
-			sessionArchived: session.isArchived.get(),
-			onboarding: context.onboarding.events,
-			events: context.events.map(event => event.data),
-		}, {
-			before: {
-				main: { archivesChat: false, hasWorktree: true },
-				peer: { archivesChat: true, hasWorktree: false },
-				unarchivable: undefined,
+		assert.deepStrictEqual(
+			{
+				before,
+				after: { main: describe(main), peer: describe(peerNudge) },
+				chatArchiveTargets: context.chatArchiveTargets,
+				closedAfterFailure,
+				closedChats: context.closedChats,
+				sessionArchiveTargets: context.archiveTargets,
+				sessionArchived: session.isArchived.get(),
+				onboarding: context.onboarding.events,
+				events: context.events.map(event => event.data)
 			},
-			after: { main: { archivesChat: false, hasWorktree: true }, peer: undefined },
-			chatArchiveTargets: ['/peer', '/peer'],
-			closedAfterFailure: [],
-			closedChats: ['/peer'],
-			sessionArchiveTargets: [],
-			sessionArchived: false,
-			onboarding: [],
-			events: ['shown', 'archived'].map(action => ({ agentSessionId: hashSessionIdForTelemetry(session.sessionId), action, pullRequestCount: 1, hasWorktree: false, archivesChat: true })),
-		});
+			{
+				before: {
+					main: { archivesChat: false, hasWorktree: true },
+					peer: { archivesChat: true, hasWorktree: false },
+					unarchivable: undefined
+				},
+				after: { main: { archivesChat: false, hasWorktree: true }, peer: undefined },
+				chatArchiveTargets: ['/peer', '/peer'],
+				closedAfterFailure: [],
+				closedChats: ['/peer'],
+				sessionArchiveTargets: [],
+				sessionArchived: false,
+				onboarding: [],
+				events: ['shown', 'archived'].map(action => ({
+					agentSessionId: hashSessionIdForTelemetry(session.sessionId),
+					action,
+					pullRequestCount: 1,
+					hasWorktree: false,
+					archivesChat: true
+				}))
+			}
+		);
 	});
 
 	test('hides during work, input requests, loading, disconnection, and archiving', () => {
@@ -711,9 +866,14 @@ suite('SessionArchiveNudge', () => {
 		states.push(!!nudge.options.get());
 		context.current.set(undefined, undefined);
 		states.push(!!nudge.options.get());
-		assert.deepStrictEqual({ states, references: context.counts.references, polling: context.counts.polling }, {
-			states: [false, false, true, false], references: 0, polling: 0,
-		});
+		assert.deepStrictEqual(
+			{ states, references: context.counts.references, polling: context.counts.polling },
+			{
+				states: [false, false, true, false],
+				references: 0,
+				polling: 0
+			}
+		);
 	});
 
 	test('suppresses an exposed PR set after sending a new turn, not before exposure', () => {
@@ -735,32 +895,39 @@ suite('SessionArchiveNudge', () => {
 		context.setChatRequest(session, 'turn-4');
 		states.push(!!nudge.options.get());
 
-		assert.deepStrictEqual({ states, live: context.counts.references, polling: context.counts.polling, impressions: context.events.length }, {
-			states: [true, true, false, false, false], live: 0, polling: 0, impressions: 1,
-		});
+		assert.deepStrictEqual(
+			{ states, live: context.counts.references, polling: context.counts.polling, impressions: context.events.length },
+			{
+				states: [true, true, false, false, false],
+				live: 0,
+				polling: 0,
+				impressions: 1
+			}
+		);
 	});
 
-	test('removing the latest request does not suppress the nudge', () => runWithFakedTimers({ startTime: 100 }, async () => {
-		const session = createSession();
-		const context = setup([session]);
-		context.setChatRequest(session, 'turn-2', undefined, 80);
-		context.setPullRequest(1, GitHubPullRequestState.Merged);
-		const nudge = context.createNudge();
-		nudge.markShown();
-		const states = [!!nudge.options.get()];
-		context.setChatRequest(session, 'turn-1', undefined, 40);
-		states.push(!!nudge.options.get());
-		context.setChatRequest(session, undefined);
-		states.push(!!nudge.options.get());
-		nudge.dispose();
-		context.reloadService();
-		const reloaded = context.createNudge();
-		states.push(!!reloaded.options.get());
-		context.setChatRequest(session, 'turn-3', undefined, 101);
-		states.push(!!reloaded.options.get());
+	test('removing the latest request does not suppress the nudge', () =>
+		runWithFakedTimers({ startTime: 100 }, async () => {
+			const session = createSession();
+			const context = setup([session]);
+			context.setChatRequest(session, 'turn-2', undefined, 80);
+			context.setPullRequest(1, GitHubPullRequestState.Merged);
+			const nudge = context.createNudge();
+			nudge.markShown();
+			const states = [!!nudge.options.get()];
+			context.setChatRequest(session, 'turn-1', undefined, 40);
+			states.push(!!nudge.options.get());
+			context.setChatRequest(session, undefined);
+			states.push(!!nudge.options.get());
+			nudge.dispose();
+			context.reloadService();
+			const reloaded = context.createNudge();
+			states.push(!!reloaded.options.get());
+			context.setChatRequest(session, 'turn-3', undefined, 101);
+			states.push(!!reloaded.options.get());
 
-		assert.deepStrictEqual(states, [true, true, true, true, false]);
-	}));
+			assert.deepStrictEqual(states, [true, true, true, true, false]);
+		}));
 
 	test('remembers the shown turn across hidden views and reloads, and observes new turns without a view', () => {
 		const session = createSession();
@@ -796,7 +963,10 @@ suite('SessionArchiveNudge', () => {
 		nudge.markShown();
 		context.setChatRequest(session, 'turn-2');
 		const states: (number | undefined)[] = [nudge.options.get()?.pullRequestCount];
-		session.artifacts.set([artifact(1, { label: 'Renamed', link: URI.parse('https://github.com/OWNER/REPO/pull/1/') }), artifact(2, { isArtifact: false })], undefined);
+		session.artifacts.set(
+			[artifact(1, { label: 'Renamed', link: URI.parse('https://github.com/OWNER/REPO/pull/1/') }), artifact(2, { isArtifact: false })],
+			undefined
+		);
 		states.push(nudge.options.get()?.pullRequestCount);
 		context.setPullRequest(2, GitHubPullRequestState.Open);
 		session.artifacts.set([artifact(2), artifact(1)], undefined);
@@ -857,11 +1027,13 @@ suite('SessionArchiveNudge', () => {
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
 		context.setPullRequest(2, GitHubPullRequestState.Merged);
 		const nudge = context.createNudge();
-		store.add(autorun(reader => {
-			if (nudge.options.read(reader)) {
-				nudge.markShown();
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				if (nudge.options.read(reader)) {
+					nudge.markShown();
+				}
+			})
+		);
 		session.artifacts.set([artifact(2)], undefined);
 		context.setChatRequest(session, 'turn-2');
 		session.artifacts.set([artifact(1)], undefined);
@@ -872,10 +1044,15 @@ suite('SessionArchiveNudge', () => {
 	test('a new turn in a peer chat suppresses the session but loading older history does not', () => {
 		const session = createSession();
 		const peerResource = URI.from({ scheme: 'test-chat', path: '/peer' });
-		session.chats.set([upcastPartial<IChat>({
-			resource: peerResource,
-			status: observableValue('peerStatus', SessionStatus.Completed),
-		})], undefined);
+		session.chats.set(
+			[
+				upcastPartial<IChat>({
+					resource: peerResource,
+					status: observableValue('peerStatus', SessionStatus.Completed)
+				})
+			],
+			undefined
+		);
 		const context = setup([session]);
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
 		const nudge = context.createNudge();
@@ -900,7 +1077,10 @@ suite('SessionArchiveNudge', () => {
 		main.markShown();
 		context.setChatRequest(session, 'turn-2');
 		const nested = context.createNudge(constObservable(nestedChat));
-		const visible = (mainNudge: SessionArchiveNudge, nestedNudge: SessionArchiveNudge) => ({ main: !!mainNudge.options.get(), nested: !!nestedNudge.options.get() });
+		const visible = (mainNudge: SessionArchiveNudge, nestedNudge: SessionArchiveNudge) => ({
+			main: !!mainNudge.options.get(),
+			nested: !!nestedNudge.options.get()
+		});
 		const states = [visible(main, nested)];
 		nested.markShown();
 		states.push(visible(main, nested));
@@ -917,7 +1097,7 @@ suite('SessionArchiveNudge', () => {
 			{ main: false, nested: true },
 			{ main: false, nested: true },
 			{ main: false, nested: true },
-			{ main: false, nested: false },
+			{ main: false, nested: false }
 		]);
 	});
 
@@ -957,10 +1137,13 @@ suite('SessionArchiveNudge', () => {
 				({ archive: context.archived, unarchive: context.unarchived, delete: context.deleted })[lifecycle].fire(session);
 			}
 
-			assert.deepStrictEqual({
-				visible: !!nudge.options.get(),
-				keys: context.storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE),
-			}, { visible: true, keys: [] });
+			assert.deepStrictEqual(
+				{
+					visible: !!nudge.options.get(),
+					keys: context.storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE)
+				},
+				{ visible: true, keys: [] }
+			);
 		});
 	}
 
@@ -972,16 +1155,24 @@ suite('SessionArchiveNudge', () => {
 		const states = [nudge.options.get()?.hasWorktree];
 		const folder = upcastPartial<ISessionWorkspace>({
 			folders: [{ root: URI.file('/folder'), workingDirectory: URI.file('/folder'), name: 'folder', description: undefined }],
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		});
 		session.workspace.set(folder, undefined);
 		states.push(nudge.options.get()?.hasWorktree);
 		const worktree = upcastPartial<ISessionWorkspace>({
 			...folder,
-			folders: [...folder.folders, {
-				...folder.folders[0],
-				gitRepository: { uri: URI.file('/repo'), workTreeUri: URI.file('/worktree'), baseBranchName: undefined, gitHubInfo: observableValue('gitHubInfo', undefined) },
-			}],
+			folders: [
+				...folder.folders,
+				{
+					...folder.folders[0],
+					gitRepository: {
+						uri: URI.file('/repo'),
+						workTreeUri: URI.file('/worktree'),
+						baseBranchName: undefined,
+						gitHubInfo: observableValue('gitHubInfo', undefined)
+					}
+				}
+			]
 		});
 		session.workspace.set(worktree, undefined);
 		states.push(nudge.options.get()?.hasWorktree);
@@ -1007,9 +1198,13 @@ suite('SessionArchiveNudge', () => {
 		context.setCatalog([first, second], { added: [first], removed: [], changed: [] });
 		context.current.set(first, undefined);
 		states.push(!!reloaded.options.get());
-		assert.deepStrictEqual({ states, keys: context.storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE).length }, {
-			states: [false, false, true, false], keys: 1,
-		});
+		assert.deepStrictEqual(
+			{ states, keys: context.storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE).length },
+			{
+				states: [false, false, true, false],
+				keys: 1
+			}
+		);
 	});
 
 	test('clears dismissals on observed archive and explicit deletion even without a chat view', () => {
@@ -1023,9 +1218,13 @@ suite('SessionArchiveNudge', () => {
 		first.isArchived.set(false, undefined);
 		const afterArchive = [context.service.isDismissed(first, undefined), context.service.isDismissed(second, undefined)];
 		context.deleted.fire(second);
-		assert.deepStrictEqual({ afterArchive, keys: context.storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE) }, {
-			afterArchive: [false, true], keys: [],
-		});
+		assert.deepStrictEqual(
+			{ afterArchive, keys: context.storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE) },
+			{
+				afterArchive: [false, true],
+				keys: []
+			}
+		);
 	});
 
 	test('clears dismissal when an archived session is discovered after reload', () => {
@@ -1070,31 +1269,39 @@ suite('SessionArchiveNudge', () => {
 		nudge.markShown();
 		await nudge.options.get()!.onArchive();
 		const payload = { agentSessionId: hashSessionIdForTelemetry(session.sessionId), pullRequestCount: 1, hasWorktree: false, archivesChat: false };
-		assert.deepStrictEqual({
-			events: context.events,
-			targets: context.archiveTargets.map(target => target.sessionId),
-			visible: !!nudge.options.get(),
-		}, {
-			events: ['shown', 'dismissed', 'shown', 'archived'].map(action => ({ name: 'agents/sessionArchiveNudge', data: { ...payload, action } })),
-			targets: [session.sessionId],
-			visible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				events: context.events,
+				targets: context.archiveTargets.map(target => target.sessionId),
+				visible: !!nudge.options.get()
+			},
+			{
+				events: ['shown', 'dismissed', 'shown', 'archived'].map(action => ({ name: 'agents/sessionArchiveNudge', data: { ...payload, action } })),
+				targets: [session.sessionId],
+				visible: false
+			}
+		);
 	});
 
 	test('opens both automatic cleanup settings from the nudge when the settings editor exists', async () => {
 		const context = setup();
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
 		const withoutSettingsEditor = context.createNudge().options.get()!.onOpenCleanupSettings;
-		store.add(CommandsRegistry.registerCommand('workbench.action.openSettings', () => { }));
+		store.add(CommandsRegistry.registerCommand('workbench.action.openSettings', () => {}));
 		await context.createNudge().options.get()!.onOpenCleanupSettings?.();
 
-		assert.deepStrictEqual({ withoutSettingsEditor, commands: context.commands }, {
-			withoutSettingsEditor: undefined,
-			commands: [{
-				id: 'workbench.action.openSettings',
-				args: [AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY],
-			}],
-		});
+		assert.deepStrictEqual(
+			{ withoutSettingsEditor, commands: context.commands },
+			{
+				withoutSettingsEditor: undefined,
+				commands: [
+					{
+						id: 'workbench.action.openSettings',
+						args: [AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY]
+					}
+				]
+			}
+		);
 	});
 
 	test('shows the compact nudge only after three successful uses and remembers across reloads', async () => {
@@ -1111,13 +1318,16 @@ suite('SessionArchiveNudge', () => {
 			context.reloadService();
 		}
 
-		assert.deepStrictEqual({
-			compact,
-			archiveCount: context.storage.getNumber('sessions.archiveNudge.archiveCount', StorageScope.PROFILE),
-		}, {
-			compact: [false, false, false, true, true],
-			archiveCount: 3,
-		});
+		assert.deepStrictEqual(
+			{
+				compact,
+				archiveCount: context.storage.getNumber('sessions.archiveNudge.archiveCount', StorageScope.PROFILE)
+			},
+			{
+				compact: [false, false, false, true, true],
+				archiveCount: 3
+			}
+		);
 	});
 
 	test('does not count impressions, dismissals, or archiving outside the nudge', () => {
@@ -1142,10 +1352,12 @@ suite('SessionArchiveNudge', () => {
 		const context = setup(sessions);
 		context.setPullRequest(1, GitHubPullRequestState.Merged);
 		const nudge = context.createNudge();
-		store.add(context.archived.event(session => {
-			const index = sessions.findIndex(candidate => candidate === session);
-			context.current.set(sessions[index + 1], undefined);
-		}));
+		store.add(
+			context.archived.event(session => {
+				const index = sessions.findIndex(candidate => candidate === session);
+				context.current.set(sessions[index + 1], undefined);
+			})
+		);
 		const compact = [nudge.options.get()?.compact];
 		for (let index = 0; index < 3; index++) {
 			await nudge.options.get()!.onArchive();
@@ -1186,12 +1398,17 @@ suite('SessionArchiveNudge', () => {
 		const options = nudge.options.get()!;
 		context.setArchiveError(new Error('Archive failed'));
 		await assert.rejects(options.onArchive(), /Archive failed/);
-		assert.deepStrictEqual({ visible: !!nudge.options.get(), dismissed: context.service.isDismissed(session, undefined), events: context.events }, {
-			visible: true, dismissed: false, events: [],
-		});
+		assert.deepStrictEqual(
+			{ visible: !!nudge.options.get(), dismissed: context.service.isDismissed(session, undefined), events: context.events },
+			{
+				visible: true,
+				dismissed: false,
+				events: []
+			}
+		);
 		session.status.set(SessionStatus.InProgress, undefined);
 		await assert.rejects(options.onArchive(), {
-			message: 'This suggestion is no longer available. Review the session before trying again.',
+			message: 'This suggestion is no longer available. Review the session before trying again.'
 		});
 		assert.strictEqual(context.archiveTargets.length, 1);
 	});
@@ -1202,7 +1419,7 @@ suite('SessionArchiveNudge', () => {
 		const nudge = context.createNudge();
 		context.setArchiveNoop();
 		await assert.rejects(nudge.options.get()!.onArchive(), {
-			message: 'The session could not be updated. Check its connection and try again.',
+			message: 'The session could not be updated. Check its connection and try again.'
 		});
 		assert.deepStrictEqual({ visible: !!nudge.options.get(), events: context.events }, { visible: true, events: [] });
 	});
@@ -1217,22 +1434,28 @@ suite('SessionArchiveNudge', () => {
 			context.onboarding.setResult(finish.p);
 			const archive = nudge.options.get()!.onArchive();
 			await context.onboarding.started;
-			assert.deepStrictEqual({
-				targets: context.archiveTargets,
-				events: context.onboarding.events,
-			}, {
-				targets: [],
-				events: [`open:${SessionsViewId}:true`, 'expanded:true', `reveal:${session.sessionId}`],
-			});
+			assert.deepStrictEqual(
+				{
+					targets: context.archiveTargets,
+					events: context.onboarding.events
+				},
+				{
+					targets: [],
+					events: [`open:${SessionsViewId}:true`, 'expanded:true', `reveal:${session.sessionId}`]
+				}
+			);
 			finish.complete(outcome);
 			await archive;
 			context.reloadService();
 			await context.service.showArchiveOnboarding(createSession('another'));
-			assert.deepStrictEqual({
-				targets: context.archiveTargets.map(target => target.sessionId),
-				tours: context.onboarding.payloads.length,
-				released: context.onboarding.events.at(-1),
-			}, { targets: [session.sessionId], tours: 1, released: 'released' });
+			assert.deepStrictEqual(
+				{
+					targets: context.archiveTargets.map(target => target.sessionId),
+					tours: context.onboarding.payloads.length,
+					released: context.onboarding.events.at(-1)
+				},
+				{ targets: [session.sessionId], tours: 1, released: 'released' }
+			);
 		});
 	}
 
@@ -1242,23 +1465,27 @@ suite('SessionArchiveNudge', () => {
 			await context.configuration.setUserConfiguration(ChatSessionArchiveActionWordingSettingId, wording);
 			await context.service.showArchiveOnboarding(createSession());
 			const step = context.onboarding.payloads[0].steps[0];
-			assert.deepStrictEqual({
-				title: step.title,
-				description: step.description,
-				button: step.nextButtonLabel,
-				advanceOnTargetClick: step.advanceOnTargetClick,
-				hideNext: step.hideNext,
-				missingTarget: step.missingTarget,
-			}, {
-				title: wording === 'done' ? 'Mark sessions as done from the list' : 'Archive sessions from the list',
-				description: wording === 'done'
-					? 'You can mark any session as done directly from the sessions list. Hover over a session or focus it to show Mark as Done.'
-					: 'You can archive any session directly from the sessions list. Hover over a session or focus it to show Archive.',
-				button: 'Understood',
-				advanceOnTargetClick: 'advanceOnly',
-				hideNext: false,
-				missingTarget: { kind: 'wait', timeoutMs: 2000, onTimeout: 'abort' },
-			});
+			assert.deepStrictEqual(
+				{
+					title: step.title,
+					description: step.description,
+					button: step.nextButtonLabel,
+					advanceOnTargetClick: step.advanceOnTargetClick,
+					hideNext: step.hideNext,
+					missingTarget: step.missingTarget
+				},
+				{
+					title: wording === 'done' ? 'Mark sessions as done from the list' : 'Archive sessions from the list',
+					description:
+						wording === 'done'
+							? 'You can mark any session as done directly from the sessions list. Hover over a session or focus it to show Mark as Done.'
+							: 'You can archive any session directly from the sessions list. Hover over a session or focus it to show Archive.',
+					button: 'Understood',
+					advanceOnTargetClick: 'advanceOnly',
+					hideNext: false,
+					missingTarget: { kind: 'wait', timeoutMs: 2000, onTimeout: 'abort' }
+				}
+			);
 		});
 	}
 
@@ -1266,27 +1493,32 @@ suite('SessionArchiveNudge', () => {
 		const container = $('div');
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
-		const layoutService = new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return container; }
-		}();
-		const presentation = store.add(new SpotlightPresentation(
-			layoutService,
-			new TestHostService(),
-			store.add(new ContextKeyService(context.configuration)),
-			context.configuration,
-			NullTelemetryService,
-			new TestDialogService(),
-			new TestQuickInputService(),
-		));
+		const layoutService = new (class extends TestLayoutService {
+			override getContainer(): HTMLElement {
+				return container;
+			}
+		})();
+		const presentation = store.add(
+			new SpotlightPresentation(
+				layoutService,
+				new TestHostService(),
+				store.add(new ContextKeyService(context.configuration)),
+				context.configuration,
+				NullTelemetryService,
+				new TestDialogService(),
+				new TestQuickInputService()
+			)
+		);
 		context.onboarding.setPresentation({
 			kind: presentation.kind,
-			run: (scenario, runContext) => presentation.run(scenario, {
-				...runContext,
-				onDidShow: () => {
-					runContext.onDidShow?.();
-					onDidShow();
-				},
-			}),
+			run: (scenario, runContext) =>
+				presentation.run(scenario, {
+					...runContext,
+					onDidShow: () => {
+						runContext.onDidShow?.();
+						onDidShow();
+					}
+				})
 		});
 		return {
 			createTarget(session: ISession, delayMs: number): HTMLElement {
@@ -1295,84 +1527,92 @@ suite('SessionArchiveNudge', () => {
 				store.add(markOnboardingTarget(target, getSessionArchiveOnboardingTargetId(session)));
 				store.add(disposableTimeout(() => container.appendChild(target), delayMs));
 				return target;
-			},
+			}
 		};
 	}
 
-	test('waits for a late archive target before showing the spotlight and archiving exactly once', () => runWithFakedTimers({ startTime: 1 }, async () => {
-		const session = createSession();
-		const context = setup([session], true, undefined, true);
-		context.setPullRequest(1, GitHubPullRequestState.Merged);
-		const nudge = context.createNudge();
-		let archiveCountWhenShown: number | undefined;
-		let nativeActions = 0;
-		const spotlight = setupSpotlight(context, () => {
-			archiveCountWhenShown = context.archiveTargets.length;
-			target.click();
-		});
-		const target = spotlight.createTarget(session, 100);
-		store.add(addDisposableListener(target, EventType.CLICK, () => nativeActions++));
-
-		await nudge.options.get()!.onArchive();
-		await context.service.showArchiveOnboarding(createSession('after-completion'));
-
-		assert.deepStrictEqual({
-			archiveCountWhenShown,
-			nativeActions,
-			targets: context.archiveTargets,
-			archived: session.isArchived.get(),
-			tours: context.onboarding.payloads.length,
-			released: context.onboarding.events.at(-1),
-		}, {
-			archiveCountWhenShown: 0,
-			nativeActions: 0,
-			targets: [session],
-			archived: true,
-			tours: 1,
-			released: 'released',
-		});
-	}));
-
-	for (const developerMode of [false, true]) {
-		test(`archives after the archive target times out and retries the unseen spotlight (developer mode: ${developerMode})`, () => runWithFakedTimers({ startTime: 1 }, async () => {
+	test('waits for a late archive target before showing the spotlight and archiving exactly once', () =>
+		runWithFakedTimers({ startTime: 1 }, async () => {
 			const session = createSession();
 			const context = setup([session], true, undefined, true);
-			await context.configuration.setUserConfiguration(ONBOARDING_DEVELOPER_MODE_CONFIG, { [SESSION_ARCHIVE_TOUR_ID]: developerMode });
 			context.setPullRequest(1, GitHubPullRequestState.Merged);
 			const nudge = context.createNudge();
-			let shown = 0;
+			let archiveCountWhenShown: number | undefined;
+			let nativeActions = 0;
 			const spotlight = setupSpotlight(context, () => {
-				shown++;
+				archiveCountWhenShown = context.archiveTargets.length;
 				target.click();
 			});
+			const target = spotlight.createTarget(session, 100);
+			store.add(addDisposableListener(target, EventType.CLICK, () => nativeActions++));
 
-			const startTime = Date.now();
 			await nudge.options.get()!.onArchive();
-			const afterTimeout = {
-				elapsed: Date.now() - startTime,
-				shown,
-				hasBeenShown: context.onboarding.service.hasBeenShown(SESSION_ARCHIVE_TOUR_ID),
-				archived: session.isArchived.get(),
-			};
-			const nextSession = createSession('retry');
-			const target = spotlight.createTarget(nextSession, 100);
-			await context.service.showArchiveOnboarding(nextSession);
 			await context.service.showArchiveOnboarding(createSession('after-completion'));
 
-			assert.deepStrictEqual({
-				afterTimeout,
-				shown,
-				tours: context.onboarding.payloads.length,
-				targets: context.archiveTargets,
-				released: context.onboarding.events.at(-1),
-			}, {
-				afterTimeout: { elapsed: 2000, shown: 0, hasBeenShown: false, archived: true },
-				shown: 1,
-				tours: 2,
-				targets: [session],
-				released: 'released',
-			});
+			assert.deepStrictEqual(
+				{
+					archiveCountWhenShown,
+					nativeActions,
+					targets: context.archiveTargets,
+					archived: session.isArchived.get(),
+					tours: context.onboarding.payloads.length,
+					released: context.onboarding.events.at(-1)
+				},
+				{
+					archiveCountWhenShown: 0,
+					nativeActions: 0,
+					targets: [session],
+					archived: true,
+					tours: 1,
+					released: 'released'
+				}
+			);
 		}));
+
+	for (const developerMode of [false, true]) {
+		test(`archives after the archive target times out and retries the unseen spotlight (developer mode: ${developerMode})`, () =>
+			runWithFakedTimers({ startTime: 1 }, async () => {
+				const session = createSession();
+				const context = setup([session], true, undefined, true);
+				await context.configuration.setUserConfiguration(ONBOARDING_DEVELOPER_MODE_CONFIG, { [SESSION_ARCHIVE_TOUR_ID]: developerMode });
+				context.setPullRequest(1, GitHubPullRequestState.Merged);
+				const nudge = context.createNudge();
+				let shown = 0;
+				const spotlight = setupSpotlight(context, () => {
+					shown++;
+					target.click();
+				});
+
+				const startTime = Date.now();
+				await nudge.options.get()!.onArchive();
+				const afterTimeout = {
+					elapsed: Date.now() - startTime,
+					shown,
+					hasBeenShown: context.onboarding.service.hasBeenShown(SESSION_ARCHIVE_TOUR_ID),
+					archived: session.isArchived.get()
+				};
+				const nextSession = createSession('retry');
+				const target = spotlight.createTarget(nextSession, 100);
+				await context.service.showArchiveOnboarding(nextSession);
+				await context.service.showArchiveOnboarding(createSession('after-completion'));
+
+				assert.deepStrictEqual(
+					{
+						afterTimeout,
+						shown,
+						tours: context.onboarding.payloads.length,
+						targets: context.archiveTargets,
+						released: context.onboarding.events.at(-1)
+					},
+					{
+						afterTimeout: { elapsed: 2000, shown: 0, hasBeenShown: false, archived: true },
+						shown: 1,
+						tours: 2,
+						targets: [session],
+						released: 'released'
+					}
+				);
+			}));
 	}
 
 	test('clicking the spotlighted action completes onboarding before archiving exactly once', async () => {
@@ -1394,28 +1634,37 @@ suite('SessionArchiveNudge', () => {
 		store.add(addDisposableListener(target, EventType.CLICK, () => nativeActions++));
 		const step = context.onboarding.payloads[0].steps[0];
 		const overlay = store.add(new SpotlightOverlay(container));
-		store.add(overlay.onDidClickNext(() => {
-			overlay.hide();
-			void finish.complete(OnboardingOutcome.Completed);
-		}));
-		overlay.show(target, {
-			title: step.title,
-			description: step.description,
-			nextButtonLabel: step.nextButtonLabel,
-			stepIndex: 0,
-			stepCount: 1,
-			canGoBack: false,
-			isLastStep: true,
-		}, { advanceOnTargetClick: step.advanceOnTargetClick, hideNext: step.hideNext });
+		store.add(
+			overlay.onDidClickNext(() => {
+				overlay.hide();
+				void finish.complete(OnboardingOutcome.Completed);
+			})
+		);
+		overlay.show(
+			target,
+			{
+				title: step.title,
+				description: step.description,
+				nextButtonLabel: step.nextButtonLabel,
+				stepIndex: 0,
+				stepCount: 1,
+				canGoBack: false,
+				isLastStep: true
+			},
+			{ advanceOnTargetClick: step.advanceOnTargetClick, hideNext: step.hideNext }
+		);
 		target.click();
 		const archivesBeforeTourFinished = context.archiveTargets.length;
 		await archiving;
-		assert.deepStrictEqual({
-			archivesBeforeTourFinished,
-			nativeActions,
-			targets: context.archiveTargets,
-			released: context.onboarding.events.at(-1),
-		}, { archivesBeforeTourFinished: 0, nativeActions: 0, targets: [session], released: 'released' });
+		assert.deepStrictEqual(
+			{
+				archivesBeforeTourFinished,
+				nativeActions,
+				targets: context.archiveTargets,
+				released: context.onboarding.events.at(-1)
+			},
+			{ archivesBeforeTourFinished: 0, nativeActions: 0, targets: [session], released: 'released' }
+		);
 	});
 
 	for (const outcome of [OnboardingOutcome.Aborted, OnboardingOutcome.Dismissed]) {
@@ -1428,12 +1677,15 @@ suite('SessionArchiveNudge', () => {
 				const nudge = context.createNudge();
 				context.onboarding.setResult(Promise.resolve(outcome));
 				await nudge.options.get()!.onArchive();
-				assert.deepStrictEqual({
-					targets: context.archiveTargets,
-					archived: session.isArchived.get(),
-					visible: !!nudge.options.get(),
-					released: context.onboarding.events.at(-1),
-				}, { targets: [session], archived: true, visible: false, released: 'released' });
+				assert.deepStrictEqual(
+					{
+						targets: context.archiveTargets,
+						archived: session.isArchived.get(),
+						visible: !!nudge.options.get(),
+						released: context.onboarding.events.at(-1)
+					},
+					{ targets: [session], archived: true, visible: false, released: 'released' }
+				);
 
 				context.onboarding.setResult(Promise.resolve(OnboardingOutcome.Completed));
 				await context.service.showArchiveOnboarding(createSession('another'));
@@ -1450,12 +1702,15 @@ suite('SessionArchiveNudge', () => {
 		context.onboarding.setResult(Promise.resolve(OnboardingOutcome.Aborted));
 		context.setArchiveError(new Error('Archive failed'));
 		await assert.rejects(nudge.options.get()!.onArchive(), /Archive failed/);
-		assert.deepStrictEqual({
-			targets: context.archiveTargets.length,
-			visible: !!nudge.options.get(),
-			events: context.events,
-			released: context.onboarding.events.at(-1),
-		}, { targets: 1, visible: true, events: [], released: 'released' });
+		assert.deepStrictEqual(
+			{
+				targets: context.archiveTargets.length,
+				visible: !!nudge.options.get(),
+				events: context.events,
+				released: context.onboarding.events.at(-1)
+			},
+			{ targets: 1, visible: true, events: [], released: 'released' }
+		);
 	});
 
 	for (const outcome of [OnboardingOutcome.Completed, OnboardingOutcome.Aborted, OnboardingOutcome.Dismissed]) {

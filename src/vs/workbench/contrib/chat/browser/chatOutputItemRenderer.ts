@@ -50,9 +50,21 @@ export interface IChatOutputRendererService {
 
 	hasCodeBlockRenderer(languageIdentifier: string): boolean;
 
-	renderOutputPart(mime: string, data: Uint8Array, parent: HTMLElement, webviewOptions: RenderOutputPartWebviewOptions, token: CancellationToken): Promise<RenderedOutputPart>;
+	renderOutputPart(
+		mime: string,
+		data: Uint8Array,
+		parent: HTMLElement,
+		webviewOptions: RenderOutputPartWebviewOptions,
+		token: CancellationToken
+	): Promise<RenderedOutputPart>;
 
-	renderCodeBlock(languageIdentifier: string, data: Uint8Array, parent: HTMLElement, webviewOptions: RenderCodeBlockWebviewOptions, token: CancellationToken): Promise<RenderedOutputPart>;
+	renderCodeBlock(
+		languageIdentifier: string,
+		data: Uint8Array,
+		parent: HTMLElement,
+		webviewOptions: RenderCodeBlockWebviewOptions,
+		token: CancellationToken
+	): Promise<RenderedOutputPart>;
 }
 
 export interface RenderedOutputPart extends IDisposable {
@@ -97,14 +109,16 @@ export class ChatOutputRendererService extends Disposable implements IChatOutput
 		@IExtensionService private readonly _extensionService: IExtensionService,
 		@IWebviewService private readonly _webviewService: IWebviewService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super();
 		this._originStore = new ExtensionKeyedWebviewOriginStore('chatOutputRenderer.origins', storageService);
 
-		this._register(chatOutputRenderContributionPoint.setHandler(extensions => {
-			this.updateContributions(extensions);
-		}));
+		this._register(
+			chatOutputRenderContributionPoint.setHandler(extensions => {
+				this.updateContributions(extensions);
+			})
+		);
 	}
 
 	registerRenderer(viewType: string, renderer: IChatOutputItemRenderer, options: RegisterOptions): IDisposable {
@@ -117,10 +131,18 @@ export class ChatOutputRendererService extends Disposable implements IChatOutput
 	}
 
 	hasCodeBlockRenderer(languageIdentifier: string): boolean {
-		return Array.from(this._contributions.values()).some(value => value.codeBlockLanguageIdentifiers.some(identifier => equalsIgnoreCase(identifier, languageIdentifier)));
+		return Array.from(this._contributions.values()).some(value =>
+			value.codeBlockLanguageIdentifiers.some(identifier => equalsIgnoreCase(identifier, languageIdentifier))
+		);
 	}
 
-	async renderOutputPart(mime: string, data: Uint8Array, parent: HTMLElement, webviewOptions: RenderOutputPartWebviewOptions, token: CancellationToken): Promise<RenderedOutputPart> {
+	async renderOutputPart(
+		mime: string,
+		data: Uint8Array,
+		parent: HTMLElement,
+		webviewOptions: RenderOutputPartWebviewOptions,
+		token: CancellationToken
+	): Promise<RenderedOutputPart> {
 		const rendererData = await this.getRendererForMime(mime, token);
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
@@ -133,7 +155,13 @@ export class ChatOutputRendererService extends Disposable implements IChatOutput
 		return this.doRenderOutputPart(rendererData, mime, data, {}, parent, webviewOptions, token);
 	}
 
-	async renderCodeBlock(languageIdentifier: string, data: Uint8Array, parent: HTMLElement, webviewOptions: RenderCodeBlockWebviewOptions, token: CancellationToken): Promise<RenderedOutputPart> {
+	async renderCodeBlock(
+		languageIdentifier: string,
+		data: Uint8Array,
+		parent: HTMLElement,
+		webviewOptions: RenderCodeBlockWebviewOptions,
+		token: CancellationToken
+	): Promise<RenderedOutputPart> {
 		const rendererData = await this.getRendererForCodeBlock(languageIdentifier, token);
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
@@ -143,38 +171,57 @@ export class ChatOutputRendererService extends Disposable implements IChatOutput
 			throw new Error(`No renderer registered found for code block language identifier: ${languageIdentifier}`);
 		}
 
-		return this.doRenderOutputPart(rendererData, 'text/x-vscode-chat-code-block', data, { codeBlockContext: { languageIdentifier } }, parent, webviewOptions, token);
+		return this.doRenderOutputPart(
+			rendererData,
+			'text/x-vscode-chat-code-block',
+			data,
+			{ codeBlockContext: { languageIdentifier } },
+			parent,
+			webviewOptions,
+			token
+		);
 	}
 
-	private async doRenderOutputPart(rendererData: RendererEntry, mime: string, data: Uint8Array, context: IChatOutputRenderContext, parent: HTMLElement, webviewOptions: RenderOutputPartWebviewOptions, token: CancellationToken): Promise<RenderedOutputPart> {
-
+	private async doRenderOutputPart(
+		rendererData: RendererEntry,
+		mime: string,
+		data: Uint8Array,
+		context: IChatOutputRenderContext,
+		parent: HTMLElement,
+		webviewOptions: RenderOutputPartWebviewOptions,
+		token: CancellationToken
+	): Promise<RenderedOutputPart> {
 		const store = new DisposableStore();
 
-		const webview = store.add(this._webviewService.createWebviewElement({
-			title: webviewOptions.title ?? '',
-			origin: this.getOrigin(rendererData),
-			providedViewType: rendererData.viewType,
-			options: {
-				enableFindWidget: false,
-				purpose: WebviewContentPurpose.ChatOutputItem,
-				tryRestoreScrollPosition: false,
-			},
-			contentOptions: {},
-			extension: rendererData.options.extension ? rendererData.options.extension : undefined,
-		}));
+		const webview = store.add(
+			this._webviewService.createWebviewElement({
+				title: webviewOptions.title ?? '',
+				origin: this.getOrigin(rendererData),
+				providedViewType: rendererData.viewType,
+				options: {
+					enableFindWidget: false,
+					purpose: WebviewContentPurpose.ChatOutputItem,
+					tryRestoreScrollPosition: false
+				},
+				contentOptions: {},
+				extension: rendererData.options.extension ? rendererData.options.extension : undefined
+			})
+		);
 		webview.setContextKeyService(store.add(this._contextKeyService.createScoped(parent)));
 		if (webviewOptions.chatSessionResource) {
 			store.add(delegateWebviewScrollToChatWidget(webview, webviewOptions.chatSessionResource, this._chatWidgetService));
 		}
 
 		const onDidChangeHeight = store.add(new Emitter<number>());
-		store.add(autorun(reader => {
-			const height = reader.readObservable(webview.intrinsicContentSize);
-			if (height) {
-				onDidChangeHeight.fire(height.height);
-				parent.style.height = `${height.height}px`;
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const height = reader.readObservable(webview.intrinsicContentSize);
+				if (height) {
+					onDidChangeHeight.fire(height.height);
+					parent.style.height = `${height.height}px`;
+				}
+			})
+		);
 
 		if (webviewOptions.webviewState) {
 			webview.state = webviewOptions.webviewState;
@@ -184,14 +231,16 @@ export class ChatOutputRendererService extends Disposable implements IChatOutput
 		await rendererData.renderer.renderOutputPart(mime, data, webview, context, token);
 
 		return {
-			get webview() { return webview; },
+			get webview() {
+				return webview;
+			},
 			onDidChangeHeight: onDidChangeHeight.event,
 			dispose: () => {
 				store.dispose();
 			},
 			reinitialize: () => {
 				webview.reinitializeAfterDismount();
-			},
+			}
 		};
 	}
 
@@ -238,13 +287,15 @@ export class ChatOutputRendererService extends Disposable implements IChatOutput
 				const mimeTypes = contribution.mimeTypes ?? [];
 				const codeBlockLanguageIdentifiers = contribution.codeBlockLanguageIdentifiers ?? [];
 				if (!mimeTypes.length && !codeBlockLanguageIdentifiers.length) {
-					extension.collector.error(`Chat output renderer with view type '${contribution.viewType}' must specify at least one mime type or code block language identifier`);
+					extension.collector.error(
+						`Chat output renderer with view type '${contribution.viewType}' must specify at least one mime type or code block language identifier`
+					);
 					continue;
 				}
 
 				this._contributions.set(contribution.viewType, {
 					mimes: mimeTypes,
-					codeBlockLanguageIdentifiers,
+					codeBlockLanguageIdentifiers
 				});
 			}
 		}
@@ -255,8 +306,8 @@ export function delegateWebviewScrollToChatWidget(webview: IWebview, chatSession
 	return webview.onDidWheel(e => {
 		chatWidgetService.getWidgetBySessionResource(chatSessionResource)?.delegateScrollFromMouseWheelEvent({
 			...e,
-			preventDefault: () => { },
-			stopPropagation: () => { }
+			preventDefault: () => {},
+			stopPropagation: () => {}
 		});
 	});
 }
@@ -268,7 +319,7 @@ const chatOutputRendererContributionSchema = {
 	properties: {
 		viewType: {
 			type: 'string',
-			description: nls.localize('chatOutputRenderer.viewType', 'Unique identifier for the renderer.'),
+			description: nls.localize('chatOutputRenderer.viewType', 'Unique identifier for the renderer.')
 		},
 		mimeTypes: {
 			type: 'array',
@@ -299,9 +350,11 @@ const chatOutputRenderContributionPoint = ExtensionsRegistry.registerExtensionPo
 		}
 	},
 	jsonSchema: {
-		description: nls.localize('vscode.extension.contributes.chatOutputRenderer', 'Contributes a renderer for specific MIME types and code block language identifiers in chat outputs'),
+		description: nls.localize(
+			'vscode.extension.contributes.chatOutputRenderer',
+			'Contributes a renderer for specific MIME types and code block language identifiers in chat outputs'
+		),
 		type: 'array',
-		items: chatOutputRendererContributionSchema,
+		items: chatOutputRendererContributionSchema
 	}
 });
-

@@ -19,16 +19,15 @@ import { ISessionsManagementService } from '../../../../workbench/contrib/sessio
 import { getUntitledSessionTitle, ISession } from '../../../../workbench/services/sessions/common/session.js';
 
 class ShowSessionDetailsAction extends Action2 {
-
 	static readonly ID = 'sessions.showSessionDetails';
 
 	constructor() {
 		super({
 			id: ShowSessionDetailsAction.ID,
-			title: localize2('sessions.showSessionDetails', "Show Session Details"),
+			title: localize2('sessions.showSessionDetails', 'Show Session Details'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled),
+			precondition: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled)
 		});
 	}
 
@@ -36,14 +35,14 @@ class ShowSessionDetailsAction extends Action2 {
 		const contents = formatSessionDetails(accessor.get(ISessionsManagementService).getSessions(), accessor.get(ILabelService));
 		const resource = URI.from({
 			scheme: Schemas.untitled,
-			path: localize('sessions.details.editorTitle', "Session Details"),
-			query: generateUuid(),
+			path: localize('sessions.details.editorTitle', 'Session Details'),
+			query: generateUuid()
 		});
 		await accessor.get(IEditorService).openEditor({
 			resource,
 			contents,
 			languageId: 'plaintext',
-			options: { pinned: true },
+			options: { pinned: true }
 		});
 	}
 }

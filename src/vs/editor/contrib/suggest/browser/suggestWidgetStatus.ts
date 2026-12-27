@@ -21,7 +21,6 @@ export interface ISuggestWidgetStatusOptions {
 }
 
 export class SuggestWidgetStatus {
-
 	readonly element: HTMLElement;
 
 	private readonly _leftActions: ActionBar;
@@ -34,7 +33,7 @@ export class SuggestWidgetStatus {
 		options: ISuggestWidgetStatusOptions | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IMenuService private _menuService: IMenuService,
-		@IContextKeyService private _contextKeyService: IContextKeyService,
+		@IContextKeyService private _contextKeyService: IContextKeyService
 	) {
 		this.element = dom.append(container, dom.$('.suggest-status-bar'));
 
@@ -42,7 +41,9 @@ export class SuggestWidgetStatus {
 			if (options?.showIconsNoKeybindings) {
 				return action instanceof MenuItemAction ? instantiationService.createInstance(MenuEntryActionViewItem, action, undefined) : undefined;
 			} else {
-				return action instanceof MenuItemAction ? instantiationService.createInstance(TextOnlyMenuEntryActionViewItem, action, { useComma: false }) : undefined;
+				return action instanceof MenuItemAction
+					? instantiationService.createInstance(TextOnlyMenuEntryActionViewItem, action, { useComma: false })
+					: undefined;
 			}
 		});
 		this._leftActions = new ActionBar(this.element, { actionViewItemProvider });

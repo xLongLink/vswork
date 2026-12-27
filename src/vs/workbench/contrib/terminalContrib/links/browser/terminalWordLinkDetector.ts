@@ -40,16 +40,18 @@ export class TerminalWordLinkDetector extends Disposable implements ITerminalLin
 	constructor(
 		readonly xterm: Terminal,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IProductService private readonly _productService: IProductService,
+		@IProductService private readonly _productService: IProductService
 	) {
 		super();
 
 		this._refreshSeparatorCodes();
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalSettingId.WordSeparators)) {
-				this._refreshSeparatorCodes();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TerminalSettingId.WordSeparators)) {
+					this._refreshSeparatorCodes();
+				}
+			})
+		);
 	}
 
 	detect(lines: IBufferLine[], startLine: number): ITerminalSimpleLink[] {

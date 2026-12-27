@@ -12,8 +12,11 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { isMarkdownString } from '../../../../base/common/htmlContent.js';
 
 export function threadHasMeaningfulComments(thread: CommentThread): boolean {
-	return !!thread.comments && !!thread.comments.length && thread.comments.some(comment => isMarkdownString(comment.body) ? comment.body.value.length > 0 : comment.body.length > 0);
-
+	return (
+		!!thread.comments &&
+		!!thread.comments.length &&
+		thread.comments.some(comment => (isMarkdownString(comment.body) ? comment.body.value.length > 0 : comment.body.length > 0))
+	);
 }
 
 export interface ICommentsModel {
@@ -26,11 +29,12 @@ export interface ICommentsModel {
 export class CommentsModel extends Disposable implements ICommentsModel {
 	readonly _serviceBrand: undefined;
 	private _resourceCommentThreads: ResourceWithCommentThreads[];
-	get resourceCommentThreads(): ResourceWithCommentThreads[] { return this._resourceCommentThreads; }
+	get resourceCommentThreads(): ResourceWithCommentThreads[] {
+		return this._resourceCommentThreads;
+	}
 	readonly commentThreadsMap: Map<string, { resourceWithCommentThreads: ResourceWithCommentThreads[]; ownerLabel?: string }>;
 
-	constructor(
-	) {
+	constructor() {
 		super();
 		this._resourceCommentThreads = [];
 		this.commentThreadsMap = new Map<string, { resourceWithCommentThreads: ResourceWithCommentThreads[]; ownerLabel: string }>();
@@ -38,12 +42,16 @@ export class CommentsModel extends Disposable implements ICommentsModel {
 
 	private updateResourceCommentThreads() {
 		const includeLabel = this.commentThreadsMap.size > 1;
-		this._resourceCommentThreads = [...this.commentThreadsMap.values()].map(value => {
-			return value.resourceWithCommentThreads.map(resource => {
-				resource.ownerLabel = includeLabel ? value.ownerLabel : undefined;
-				return resource;
-			}).flat();
-		}).flat();
+		this._resourceCommentThreads = [...this.commentThreadsMap.values()]
+			.map(value => {
+				return value.resourceWithCommentThreads
+					.map(resource => {
+						resource.ownerLabel = includeLabel ? value.ownerLabel : undefined;
+						return resource;
+					})
+					.flat();
+			})
+			.flat();
 	}
 
 	public setCommentThreads(uniqueOwner: string, owner: string, ownerLabel: string, commentThreads: CommentThread[]): void {
@@ -68,11 +76,11 @@ export class CommentsModel extends Disposable implements ICommentsModel {
 
 		removed.forEach(thread => {
 			// Find resource that has the comment thread
-			const matchingResourceIndex = threadsForOwner.findIndex((resourceData) => resourceData.id === thread.resource);
+			const matchingResourceIndex = threadsForOwner.findIndex(resourceData => resourceData.id === thread.resource);
 			const matchingResourceData = matchingResourceIndex >= 0 ? threadsForOwner[matchingResourceIndex] : undefined;
 
 			// Find comment node on resource that is that thread and remove it
-			const index = matchingResourceData?.commentThreads.findIndex((commentThread) => commentThread.threadId === thread.threadId) ?? 0;
+			const index = matchingResourceData?.commentThreads.findIndex(commentThread => commentThread.threadId === thread.threadId) ?? 0;
 			if (index >= 0) {
 				matchingResourceData?.commentThreads.splice(index, 1);
 			}
@@ -85,18 +93,25 @@ export class CommentsModel extends Disposable implements ICommentsModel {
 
 		changed.forEach(thread => {
 			// Find resource that has the comment thread
-			const matchingResourceIndex = threadsForOwner.findIndex((resourceData) => resourceData.id === thread.resource);
+			const matchingResourceIndex = threadsForOwner.findIndex(resourceData => resourceData.id === thread.resource);
 			const matchingResourceData = matchingResourceIndex >= 0 ? threadsForOwner[matchingResourceIndex] : undefined;
 			if (!matchingResourceData) {
 				return;
 			}
 
 			// Find comment node on resource that is that thread and replace it
-			const index = matchingResourceData.commentThreads.findIndex((commentThread) => commentThread.threadId === thread.threadId);
+			const index = matchingResourceData.commentThreads.findIndex(commentThread => commentThread.threadId === thread.threadId);
 			if (index >= 0) {
-				matchingResourceData.commentThreads[index] = ResourceWithCommentThreads.createCommentNode(uniqueOwner, owner, URI.parse(matchingResourceData.id), thread);
+				matchingResourceData.commentThreads[index] = ResourceWithCommentThreads.createCommentNode(
+					uniqueOwner,
+					owner,
+					URI.parse(matchingResourceData.id),
+					thread
+				);
 			} else if (thread.comments && thread.comments.length) {
-				matchingResourceData.commentThreads.push(ResourceWithCommentThreads.createCommentNode(uniqueOwner, owner, URI.parse(matchingResourceData.id), thread));
+				matchingResourceData.commentThreads.push(
+					ResourceWithCommentThreads.createCommentNode(uniqueOwner, owner, URI.parse(matchingResourceData.id), thread)
+				);
 			}
 		});
 
@@ -120,18 +135,24 @@ export class CommentsModel extends Disposable implements ICommentsModel {
 
 	public hasCommentThreads(): boolean {
 		// There's a resource with at least one thread
-		return !!this._resourceCommentThreads.length && this._resourceCommentThreads.some(resource => {
-			// At least one of the threads in the resource has comments
-			return (resource.commentThreads.length > 0) && resource.commentThreads.some(thread => {
-				// At least one of the comments in the thread is not empty
-				return threadHasMeaningfulComments(thread.thread);
-			});
-		});
+		return (
+			!!this._resourceCommentThreads.length &&
+			this._resourceCommentThreads.some(resource => {
+				// At least one of the threads in the resource has comments
+				return (
+					resource.commentThreads.length > 0 &&
+					resource.commentThreads.some(thread => {
+						// At least one of the comments in the thread is not empty
+						return threadHasMeaningfulComments(thread.thread);
+					})
+				);
+			})
+		);
 	}
 
 	public getMessage(): string {
 		if (!this._resourceCommentThreads.length) {
-			return localize('noComments', "There are no comments in this workspace yet.");
+			return localize('noComments', 'There are no comments in this workspace yet.');
 		} else {
 			return '';
 		}

@@ -16,7 +16,6 @@ import { IAgentFeedbackChangeEvent, IAgentFeedbackService } from '../../../brows
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../browser/agentFeedbackModel.js';
 
 suite('AgentFeedbackPRThreadResolverContribution', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const session = URI.parse('agent-host-copilot:/session-1');
 	const file = URI.file('/workspace/a.ts');
@@ -34,7 +33,7 @@ suite('AgentFeedbackPRThreadResolverContribution', () => {
 			kind: AgentFeedbackKind.PRReview,
 			sourcePRReviewCommentId: threadId,
 			sourcePullRequest: { owner: 'owner', repo: 'repo', number: 42 },
-			state,
+			state
 		};
 	}
 
@@ -46,18 +45,21 @@ suite('AgentFeedbackPRThreadResolverContribution', () => {
 		onDidChangeFeedback = store.add(new Emitter<IAgentFeedbackChangeEvent>());
 		resolvedThreads = [];
 
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override onDidChangeFeedback = onDidChangeFeedback.event;
-		};
-		const codeReviewService = new class extends mock<ICodeReviewService>() {
-			override async resolvePRReviewThread(_sessionResource: URI, threadId: string, pullRequest?: { readonly owner: string; readonly repo: string; readonly number: number }): Promise<void> {
+		})();
+		const codeReviewService = new (class extends mock<ICodeReviewService>() {
+			override async resolvePRReviewThread(
+				_sessionResource: URI,
+				threadId: string,
+				pullRequest?: { readonly owner: string; readonly repo: string; readonly number: number }
+			): Promise<void> {
 				resolvedThreads.push({ threadId, prNumber: pullRequest?.number });
 			}
-		};
+		})();
 
 		store.add(new AgentFeedbackPRThreadResolverContribution(feedbackService, codeReviewService, new NullLogService()));
 	});
-
 
 	test('resolves the GitHub thread when a submitted PR comment transitions to resolved', () => {
 		fire(pr('1', AgentFeedbackState.Submitted));
@@ -94,7 +96,7 @@ suite('AgentFeedbackPRThreadResolverContribution', () => {
 			range: new Range(1, 1, 1, 5),
 			sessionResource: session,
 			kind: AgentFeedbackKind.UserReview,
-			state: AgentFeedbackState.Submitted,
+			state: AgentFeedbackState.Submitted
 		};
 		onDidChangeFeedback.fire({ sessionResource: session, feedbackItems: [userComment] });
 		onDidChangeFeedback.fire({ sessionResource: session, feedbackItems: [] });

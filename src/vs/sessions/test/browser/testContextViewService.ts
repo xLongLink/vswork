@@ -11,7 +11,6 @@ import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../
 
 /** Renders context views into the document so the real submenu `Menu` can be driven. */
 export class TestContextViewService extends mock<IContextViewService>() {
-
 	private current: { readonly delegate: IContextViewDelegate; readonly container: HTMLElement; readonly rendered: IDisposable } | undefined;
 
 	get openSubmenu(): { items: (string | null)[]; focused: boolean } | undefined {
@@ -21,7 +20,7 @@ export class TestContextViewService extends mock<IContextViewService>() {
 		const container = this.current.container;
 		return {
 			items: [...container.querySelectorAll('.action-item .action-label')].map(label => label.textContent),
-			focused: container.contains(getActiveElement()),
+			focused: container.contains(getActiveElement())
 		};
 	}
 
@@ -64,5 +63,5 @@ export class TestContextViewService extends mock<IContextViewService>() {
 		current.container.remove();
 	}
 
-	override layout(): void { }
+	override layout(): void {}
 }

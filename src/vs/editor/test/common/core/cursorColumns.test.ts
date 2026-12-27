@@ -7,11 +7,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { CursorColumns } from '../../../common/core/cursorColumns.js';
 
 suite('CursorColumns', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('visibleColumnFromColumn', () => {
-
 		function testVisibleColumnFromColumn(text: string, tabSize: number, column: number, expected: number): void {
 			assert.strictEqual(CursorColumns.visibleColumnFromColumn(text, column, tabSize), expected);
 		}
@@ -70,7 +68,6 @@ suite('CursorColumns', () => {
 	});
 
 	test('toStatusbarColumn', () => {
-
 		function t(text: string, tabSize: number, column: number, expected: number): void {
 			assert.strictEqual(CursorColumns.toStatusbarColumn(text, column, tabSize), expected, `<<t('${text}', ${tabSize}, ${column}, ${expected})>>`);
 		}
@@ -126,7 +123,6 @@ suite('CursorColumns', () => {
 	});
 
 	test('columnFromVisibleColumn', () => {
-
 		function testColumnFromVisibleColumn(text: string, tabSize: number, visibleColumn: number, expected: number): void {
 			assert.strictEqual(CursorColumns.columnFromVisibleColumn(text, visibleColumn, tabSize), expected);
 		}
@@ -203,7 +199,7 @@ suite('CursorColumns', () => {
 
 	for (const [name, fn] of [
 		['nextRenderTabStop', CursorColumns.nextRenderTabStop],
-		['nextIndentTabStop', CursorColumns.nextIndentTabStop],
+		['nextIndentTabStop', CursorColumns.nextIndentTabStop]
 	] as const) {
 		test(name, () => {
 			assert.strictEqual(fn(0, 4), 4);
@@ -240,7 +236,7 @@ suite('CursorColumns', () => {
 
 	for (const [name, fn] of [
 		['prevRenderTabStop', CursorColumns.prevRenderTabStop],
-		['prevIndentTabStop', CursorColumns.prevIndentTabStop],
+		['prevIndentTabStop', CursorColumns.prevIndentTabStop]
 	] as const) {
 		test(name, () => {
 			assert.strictEqual(fn(0, 4), 0);
@@ -277,5 +273,4 @@ suite('CursorColumns', () => {
 			assert.strictEqual(fn(9, 1), 8);
 		});
 	}
-
 });

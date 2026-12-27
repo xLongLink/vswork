@@ -39,13 +39,22 @@ class TestAssignmentService extends NullWorkbenchAssignmentService {
 }
 
 suite('registerExperimentTreatments', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function register(service: TestAssignmentService, isValid?: (value: TreatmentValue, name: string) => boolean): Call[] {
 		const calls: Call[] = [];
 		store.add(service);
-		store.add(registerExperimentTreatments<TreatmentValue>(['a', 'b'], 'Test', values => calls.push(values), service, new NullLogService(), isValid, pending => calls.push(pending ? 'pending' : 'done')));
+		store.add(
+			registerExperimentTreatments<TreatmentValue>(
+				['a', 'b'],
+				'Test',
+				values => calls.push(values),
+				service,
+				new NullLogService(),
+				isValid,
+				pending => calls.push(pending ? 'pending' : 'done')
+			)
+		);
 		return calls;
 	}
 
@@ -66,13 +75,25 @@ suite('registerExperimentTreatments', () => {
 		await service.refetch();
 
 		assert.deepStrictEqual(calls, [
-			'pending', [undefined, undefined], 'done',
-			'pending', 'done',
-			'pending', ['1', undefined], 'done',
-			'pending', [1, undefined], 'done',
-			'pending', [1, false], 'done',
-			'pending', 'done',
-			'pending', [1, undefined], 'done',
+			'pending',
+			[undefined, undefined],
+			'done',
+			'pending',
+			'done',
+			'pending',
+			['1', undefined],
+			'done',
+			'pending',
+			[1, undefined],
+			'done',
+			'pending',
+			[1, false],
+			'done',
+			'pending',
+			'done',
+			'pending',
+			[1, undefined],
+			'done'
 		]);
 	});
 
@@ -87,11 +108,7 @@ suite('registerExperimentTreatments', () => {
 		service.values.set('a', 'x');
 		await service.refetch();
 
-		assert.deepStrictEqual(calls, [
-			'pending', [undefined, undefined], 'done',
-			'pending', 'done',
-			'pending', ['x', undefined], 'done',
-		]);
+		assert.deepStrictEqual(calls, ['pending', [undefined, undefined], 'done', 'pending', 'done', 'pending', ['x', undefined], 'done']);
 	});
 
 	test('does not call onChange again when a lookup after a failed first lookup resolves to no values', async () => {
@@ -103,9 +120,6 @@ suite('registerExperimentTreatments', () => {
 		service.fail = false;
 		await service.refetch();
 
-		assert.deepStrictEqual(calls, [
-			'pending', [undefined, undefined], 'done',
-			'pending', 'done',
-		]);
+		assert.deepStrictEqual(calls, ['pending', [undefined, undefined], 'done', 'pending', 'done']);
 	});
 });

@@ -53,30 +53,38 @@ export interface FormatBrowserEditorLinesOptions {
  * provided, pages whose URL is blocked by network policy are masked to avoid
  * leaking title or URL to the model.
  */
-export function formatBrowserEditorList(editorService: IEditorService, editors: readonly BrowserEditorInput[], options?: FormatBrowserEditorLinesOptions): string {
+export function formatBrowserEditorList(
+	editorService: IEditorService,
+	editors: readonly BrowserEditorInput[],
+	options?: FormatBrowserEditorLinesOptions
+): string {
 	const activeEditor = editorService.activeEditor;
 	const visibleEditors = new Set(editorService.visibleEditors);
 	const indent = options?.indent ?? '';
 	const filterService = options?.agentNetworkFilterService;
-	return editors.map((editor, index) => {
-		const url = editor.url || 'about:blank';
+	return editors
+		.map((editor, index) => {
+			const url = editor.url || 'about:blank';
 
-		// If the page URL is blocked by network policy, mask its details.
-		let blocked = false;
-		if (filterService && url !== 'about:blank') {
-			try { blocked = !filterService.isUriAllowed(URI.parse(url)); } catch { }
-		}
+			// If the page URL is blocked by network policy, mask its details.
+			let blocked = false;
+			if (filterService && url !== 'about:blank') {
+				try {
+					blocked = !filterService.isUriAllowed(URI.parse(url));
+				} catch {}
+			}
 
-		const title = blocked ? localize('browser.blockedByPolicy', "Blocked by network domain policy") : (editor.title || 'Untitled');
-		const displayUrl = blocked ? '' : ` (${url})`;
-		const resourceNavigationHint = editor.associatedResource ? ' (resource-backed; navigation is limited to this resource)' : '';
-		const hint = editor === activeEditor ? ' (active)' : visibleEditors.has(editor) ? ' (visible)' : ' (not visible)';
-		const id = options?.excludeIds ? '' : `[${editor.id}] `;
+			const title = blocked ? localize('browser.blockedByPolicy', 'Blocked by network domain policy') : editor.title || 'Untitled';
+			const displayUrl = blocked ? '' : ` (${url})`;
+			const resourceNavigationHint = editor.associatedResource ? ' (resource-backed; navigation is limited to this resource)' : '';
+			const hint = editor === activeEditor ? ' (active)' : visibleEditors.has(editor) ? ' (visible)' : ' (not visible)';
+			const id = options?.excludeIds ? '' : `[${editor.id}] `;
 
-		// By default, use numbers only if we're excluding IDs, so models don't get confused about which ID to use.
-		const bullet = (options?.numbered ?? options?.excludeIds) ? `${index + 1}. ` : '- ';
-		return `${indent}${bullet}${id}${title}${displayUrl}${resourceNavigationHint}${hint}`;
-	}).join('\n');
+			// By default, use numbers only if we're excluding IDs, so models don't get confused about which ID to use.
+			const bullet = (options?.numbered ?? options?.excludeIds) ? `${index + 1}. ` : '- ';
+			return `${indent}${bullet}${id}${title}${displayUrl}${resourceNavigationHint}${hint}`;
+		})
+		.join('\n');
 }
 
 export function getBrowserPageResourceNavigationError(editor: BrowserEditorInput | undefined, target: string): string | undefined {
@@ -95,12 +103,16 @@ export function getBrowserPagesContext(
 		activeSessionId?: string;
 		sandboxSessionId?: string;
 		canPromptUser?: boolean;
-	},
+	}
 ): string | undefined {
-	const views = [...browserViewService.getContextualBrowserViews({
-		activeSessionId: options?.activeSessionId,
-		...(options?.sandboxSessionId !== undefined ? { sandboxSessionId: options.sandboxSessionId } : {}),
-	}).values()];
+	const views = [
+		...browserViewService
+			.getContextualBrowserViews({
+				activeSessionId: options?.activeSessionId,
+				...(options?.sandboxSessionId !== undefined ? { sandboxSessionId: options.sandboxSessionId } : {})
+			})
+			.values()
+	];
 	const sharedViews = views.filter(view => view.model?.sharingState === BrowserViewSharingState.Shared);
 	const unsharedCount = views.filter(view => !view.model || view.model.sharingState === BrowserViewSharingState.Available).length;
 	const blockedCount = views.filter(view => view.model?.sharingState === BrowserViewSharingState.BlockedByNetworkPolicy).length;
@@ -189,7 +201,7 @@ export async function playwrightInvoke<TArgs extends unknown[], TReturn>(
  * Without one, a completed call keeps whatever label the tool prepared, so a
  * failure reads as a success.
  */
-const failedMessage = localize('browser.actionFailed', "Browser action failed");
+const failedMessage = localize('browser.actionFailed', 'Browser action failed');
 
 /**
  * Convert an {@link IInvokeFunctionResult} to an {@link IToolResult},
@@ -204,22 +216,28 @@ export function invokeFunctionResultToToolResult(result: IInvokeFunctionResult, 
 		content.push({ kind: 'text', value: result.error });
 	}
 	if (result.deferredResultId) {
-		content.push({ kind: 'text', value: `[deferredResultId=${result.deferredResultId}] The code has not finished executing yet. Call run_playwright_code again with this deferredResultId and the same pageId (no code) to continue waiting.` });
+		content.push({
+			kind: 'text',
+			value: `[deferredResultId=${result.deferredResultId}] The code has not finished executing yet. Call run_playwright_code again with this deferredResultId and the same pageId (no code) to continue waiting.`
+		});
 	}
 	content.push({ kind: 'text', value: result.summary });
 	return {
 		content,
 		...(result.error !== undefined ? { toolResultError: result.error || failedMessage, toolResultMessage: failedMessage } : {}),
-		...(code ? {
-			toolResultDetails: {
-				input: code,
-				inputLanguage: 'javascript',
-				output: result.result || result.error
-					? [{ type: 'embed' as const, isText: true, value: JSON.stringify(result.result ?? result.error, null, 2) }]
-					: [],
-				isError: result.error !== undefined,
-			},
-		} : {}),
+		...(code
+			? {
+					toolResultDetails: {
+						input: code,
+						inputLanguage: 'javascript',
+						output:
+							result.result || result.error
+								? [{ type: 'embed' as const, isText: true, value: JSON.stringify(result.result ?? result.error, null, 2) }]
+								: [],
+						isError: result.error !== undefined
+					}
+				}
+			: {})
 	};
 }
 
@@ -228,7 +246,7 @@ export function errorResult(message: string): IToolResult {
 	return {
 		content: [{ kind: 'text', value: error }],
 		toolResultError: error,
-		toolResultMessage: failedMessage,
+		toolResultMessage: failedMessage
 	};
 }
 
@@ -239,15 +257,13 @@ export function getBrowserNetworkPolicyError(url: string, agentNetworkFilterServ
 
 export function getExternalTunnelNetworkPolicyError(
 	rewrite: { url: string; rewritten: boolean },
-	agentNetworkFilterService: IAgentNetworkFilterService,
+	agentNetworkFilterService: IAgentNetworkFilterService
 ): string | undefined {
 	if (!rewrite.rewritten) {
 		return undefined;
 	}
 	const uri = URI.parse(rewrite.url);
-	return isLocalhostAuthority(uri.authority)
-		? undefined
-		: getBrowserNetworkPolicyError(rewrite.url, agentNetworkFilterService);
+	return isLocalhostAuthority(uri.authority) ? undefined : getBrowserNetworkPolicyError(rewrite.url, agentNetworkFilterService);
 }
 
 /**
@@ -263,7 +279,7 @@ export function getExternalTunnelNetworkPolicyError(
 export function rewriteRemoteLocalhostUrl(
 	url: string,
 	remoteExplorerService: IRemoteExplorerService,
-	usesRemoteNetwork: boolean,
+	usesRemoteNetwork: boolean
 ): { url: string; rewritten: boolean } {
 	// A page on the remote network reaches the remote's localhost directly, so no rewriting is needed.
 	if (usesRemoteNetwork) {
@@ -284,8 +300,9 @@ export function rewriteRemoteLocalhostUrl(
 	}
 
 	const tunnelModel = remoteExplorerService.tunnelModel;
-	const forwarded = mapHasAddressLocalhostOrAllInterfaces(tunnelModel.forwarded, portMapping.address, portMapping.port)
-		?? mapHasAddressLocalhostOrAllInterfaces(tunnelModel.detected, portMapping.address, portMapping.port);
+	const forwarded =
+		mapHasAddressLocalhostOrAllInterfaces(tunnelModel.forwarded, portMapping.address, portMapping.port) ??
+		mapHasAddressLocalhostOrAllInterfaces(tunnelModel.detected, portMapping.address, portMapping.port);
 	if (!forwarded?.localUri) {
 		return { url, rewritten: false }; // The remote port has not been forwarded; leave the URL as-is
 	}
@@ -303,7 +320,7 @@ export function rewriteRemoteLocalhostUrl(
 export function remoteUrlRewriteNotice(originalUrl: string, rewrittenUrl: string): { kind: 'text'; value: string } {
 	return {
 		kind: 'text',
-		value: `Note: \`${originalUrl}\` was rewritten to \`${rewrittenUrl}\` because this is a remote workspace and the remote port is forwarded to a local address.`,
+		value: `Note: \`${originalUrl}\` was rewritten to \`${rewrittenUrl}\` because this is a remote workspace and the remote port is forwarded to a local address.`
 	};
 }
 
@@ -312,13 +329,16 @@ export function remoteUrlRewriteNotice(originalUrl: string, rewrittenUrl: string
  * requested a remote one (`requested`), for example because the agent host
  * cannot proxy browsers. `used` is the network the pages actually use.
  */
-export function localNetworkFallbackNotice(requested: IBrowserViewNetwork | undefined, used: IBrowserViewNetwork | undefined): { kind: 'text'; value: string } | undefined {
+export function localNetworkFallbackNotice(
+	requested: IBrowserViewNetwork | undefined,
+	used: IBrowserViewNetwork | undefined
+): { kind: 'text'; value: string } | undefined {
 	if (!requested || used) {
 		return undefined;
 	}
 	return {
 		kind: 'text',
-		value: 'Note: These browser pages load from the user\'s local network, not the remote host\'s network, so `localhost` refers to the user\'s machine. Services running on the remote host are not reachable from them.',
+		value: `Note: These browser pages load from the user's local network, not the remote host's network, so \`localhost\` refers to the user's machine. Services running on the remote host are not reachable from them.`
 	};
 }
 
@@ -374,10 +394,12 @@ export async function getExistingPagesResult(
 	const list = formatBrowserEditorList(editorService, existing, { indent: '  ', ...formatOptions });
 	const links = existing.map(e => createBrowserPageLink(e.id));
 	return {
-		content: [{
-			kind: 'text',
-			value: `At least one similar page is already open:\n${list}\n\nUse an existing page or pass \`forceNew: true\` to open a new one.`
-		}],
-		toolResultMessage: new MarkdownString(localize('browser.open.alreadyOpen', "Already open: {0}", links.join(', '))),
+		content: [
+			{
+				kind: 'text',
+				value: `At least one similar page is already open:\n${list}\n\nUse an existing page or pass \`forceNew: true\` to open a new one.`
+			}
+		],
+		toolResultMessage: new MarkdownString(localize('browser.open.alreadyOpen', 'Already open: {0}', links.join(', ')))
 	};
 }

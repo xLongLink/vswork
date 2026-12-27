@@ -66,7 +66,7 @@ const SESSION_ARGUMENTS: readonly (keyof NativeParsedArgs)[] = [
 	'inspect-brk-extensions',
 	'profile',
 	'profile-temp',
-	'use-inmemory-secretstorage',
+	'use-inmemory-secretstorage'
 ];
 
 /**
@@ -114,14 +114,17 @@ function createElectronHost(): IUnattendedRestartHost {
 		onDidUnlockScreen: Event.fromNodeEventEmitter<void>(powerMonitor, 'unlock-screen'),
 		onDidSuspend: Event.fromNodeEventEmitter<void>(powerMonitor, 'suspend'),
 		onDidResume: Event.fromNodeEventEmitter<void>(powerMonitor, 'resume'),
-		onDidSwitchToBattery: Event.map(Event.filter(onDidChangeOnBatteryPower, onBattery => onBattery), () => undefined),
+		onDidSwitchToBattery: Event.map(
+			Event.filter(onDidChangeOnBatteryPower, onBattery => onBattery),
+			() => undefined
+		),
 		onDidChangeThermalState: Event.map(Event.fromNodeEventEmitter<{ state: ThermalState }>(powerMonitor, 'thermal-state-change'), e => e.state),
 		onDidBlurWindow: Event.fromNodeEventEmitter<void>(app, 'browser-window-blur'),
 		isWindowFocused: () => !!BrowserWindow.getFocusedWindow(),
 		getIdleState: () => powerMonitor.getSystemIdleState(60),
 		isOnBatteryPower,
 		getThermalState: () => powerMonitor.getCurrentThermalState(),
-		preventSleep: () => createPowerSaveBlocker('prevent-app-suspension'),
+		preventSleep: () => createPowerSaveBlocker('prevent-app-suspension')
 	};
 }
 
@@ -224,11 +227,34 @@ type UnattendedRestartEvent = {
 type UnattendedRestartClassification = {
 	owner: 'alexdima';
 	comment: 'Tracks whether a downloaded update could be applied by restarting while the screen was locked, to learn how often this applies and what prevents it.';
-	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the application restarted (reported once the restart completed, with or without the update installed), would have restarted if the setting was enabled, was blocked by the last check before the screen got unlocked, or could have restarted but the machine went to sleep before the restart was due, for example because the lid got closed.' };
-	blockers: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Sorted, comma separated identifiers of all the conditions that blocked the most recent attempt.' };
-	inBackground: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether another application was active when the screen got locked, so that the restart must not take focus.' };
-	attempts: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of checks while the screen was locked, including the one right after it got locked.' };
-	lockedMinutes: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Minutes since the screen was locked or the machine resumed while locked.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the application restarted (reported once the restart completed, with or without the update installed), would have restarted if the setting was enabled, was blocked by the last check before the screen got unlocked, or could have restarted but the machine went to sleep before the restart was due, for example because the lid got closed.';
+	};
+	blockers: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Sorted, comma separated identifiers of all the conditions that blocked the most recent attempt.';
+	};
+	inBackground: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether another application was active when the screen got locked, so that the restart must not take focus.';
+	};
+	attempts: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of checks while the screen was locked, including the one right after it got locked.';
+	};
+	lockedMinutes: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Minutes since the screen was locked or the machine resumed while locked.';
+	};
 };
 
 interface IPendingUnattendedRestart {
@@ -241,11 +267,16 @@ interface IPendingUnattendedRestart {
 
 function isPendingUnattendedRestart(value: unknown): value is IPendingUnattendedRestart {
 	const candidate = value as Partial<IPendingUnattendedRestart> | undefined;
-	return !!candidate && typeof candidate === 'object' && typeof candidate.inBackground === 'boolean' && typeof candidate.attempts === 'number' && typeof candidate.lockedMinutes === 'number';
+	return (
+		!!candidate &&
+		typeof candidate === 'object' &&
+		typeof candidate.inBackground === 'boolean' &&
+		typeof candidate.attempts === 'number' &&
+		typeof candidate.lockedMinutes === 'number'
+	);
 }
 
 interface IFailedUnattendedUpdate {
-
 	/**
 	 * The commit that the update was not installed on.
 	 */
@@ -269,10 +300,11 @@ function isFailedUnattendedUpdate(value: unknown): value is IFailedUnattendedUpd
  * without keeping the machine awake, to measure how often a restart would apply.
  */
 export class UnattendedRestartScheduler extends Disposable {
-
-	private readonly evaluation = this._register(new RunOnceScheduler(() => {
-		this.evaluate().catch(error => this.logService.error('update#unattendedRestart - evaluation failed', error));
-	}, 0));
+	private readonly evaluation = this._register(
+		new RunOnceScheduler(() => {
+			this.evaluate().catch(error => this.logService.error('update#unattendedRestart - evaluation failed', error));
+		}, 0)
+	);
 
 	private readonly keepAwake = this._register(new MutableDisposable());
 	private readonly keepAwakeLimit = this._register(new RunOnceScheduler(() => this.allowSleep('the restart did not happen in time'), KEEP_AWAKE_LIMIT));
@@ -308,7 +340,7 @@ export class UnattendedRestartScheduler extends Disposable {
 		@ILogService private readonly logService: ILogService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILifecycleMainService lifecycleMainService: ILifecycleMainService,
-		@IStateService private readonly stateService: IStateService,
+		@IStateService private readonly stateService: IStateService
 	) {
 		super();
 
@@ -320,42 +352,50 @@ export class UnattendedRestartScheduler extends Disposable {
 		this.failedUpdateVersion = this.readFailedUpdateVersion();
 		this.reportCompletedRestart();
 
-		this._register(this.host.onDidBlurWindow(() => this.lastWindowBlur = Date.now()));
+		this._register(this.host.onDidBlurWindow(() => (this.lastWindowBlur = Date.now())));
 		this._register(this.host.onDidLockScreen(() => this.onDidLockScreen()));
 		this._register(this.host.onDidUnlockScreen(() => this.onDidUnlockScreen()));
 		this._register(this.host.onDidSuspend(() => this.onDidSuspend()));
 		this._register(this.host.onDidResume(() => this.onDidResume()));
-		this._register(this.host.onDidSwitchToBattery(() => {
-			this.restartCancellation?.cancel();
-			this.allowSleep('the machine runs on battery');
-		}));
-		this._register(this.host.onDidChangeThermalState(state => {
-			if (isUnderThermalPressure(state)) {
+		this._register(
+			this.host.onDidSwitchToBattery(() => {
 				this.restartCancellation?.cancel();
-				this.allowSleep('the machine is under thermal pressure');
-			}
-		}));
-		this._register(updateService.onStateChange(state => {
-			if (state.type !== StateType.Ready) {
-				if (state.type !== StateType.Restarting) {
-					this.allowSleep('the update is no longer ready');
+				this.allowSleep('the machine runs on battery');
+			})
+		);
+		this._register(
+			this.host.onDidChangeThermalState(state => {
+				if (isUnderThermalPressure(state)) {
+					this.restartCancellation?.cancel();
+					this.allowSleep('the machine is under thermal pressure');
 				}
-				return;
-			}
+			})
+		);
+		this._register(
+			updateService.onStateChange(state => {
+				if (state.type !== StateType.Ready) {
+					if (state.type !== StateType.Restarting) {
+						this.allowSleep('the update is no longer ready');
+					}
+					return;
+				}
 
-			if (this.pendingRestart) {
-				this.onDidVetoRestart(); // the update service restores `Ready` when the shutdown is vetoed
-			} else {
-				this.scheduleEvaluation(0);
-			}
-		}));
+				if (this.pendingRestart) {
+					this.onDidVetoRestart(); // the update service restores `Ready` when the shutdown is vetoed
+				} else {
+					this.scheduleEvaluation(0);
+				}
+			})
+		);
 
 		// Fires only once no window vetoed the shutdown; the state service is flushed afterwards
-		this._register(lifecycleMainService.onWillShutdown(() => {
-			if (this.pendingRestart && this.hasUpdateState(StateType.Restarting)) {
-				this.stateService.setItem(PENDING_RESTART_STATE_KEY, this.pendingRestart);
-			}
-		}));
+		this._register(
+			lifecycleMainService.onWillShutdown(() => {
+				if (this.pendingRestart && this.hasUpdateState(StateType.Restarting)) {
+					this.stateService.setItem(PENDING_RESTART_STATE_KEY, this.pendingRestart);
+				}
+			})
+		);
 	}
 
 	/**
@@ -377,7 +417,10 @@ export class UnattendedRestartScheduler extends Disposable {
 		if (!updated && restart.toVersion) {
 			// Restarting for the same update would most likely not install it either
 			this.failedUpdateVersion = restart.toVersion;
-			this.stateService.setItem(FAILED_UPDATE_STATE_KEY, { commit: this.productService.commit, version: restart.toVersion } satisfies IFailedUnattendedUpdate);
+			this.stateService.setItem(FAILED_UPDATE_STATE_KEY, {
+				commit: this.productService.commit,
+				version: restart.toVersion
+			} satisfies IFailedUnattendedUpdate);
 		}
 
 		this.logOutcome({
@@ -385,7 +428,7 @@ export class UnattendedRestartScheduler extends Disposable {
 			blockers: '',
 			inBackground: restart.inBackground,
 			attempts: restart.attempts,
-			lockedMinutes: restart.lockedMinutes,
+			lockedMinutes: restart.lockedMinutes
 		});
 	}
 
@@ -419,7 +462,8 @@ export class UnattendedRestartScheduler extends Disposable {
 
 	private onDidLockScreen(): void {
 		this.lockedSince = Date.now();
-		this.activeWhenLocked = this.host.isWindowFocused() || (this.lastWindowBlur !== undefined && this.lockedSince - this.lastWindowBlur <= FOCUS_LOSS_AT_LOCK_GRACE_PERIOD);
+		this.activeWhenLocked =
+			this.host.isWindowFocused() || (this.lastWindowBlur !== undefined && this.lockedSince - this.lastWindowBlur <= FOCUS_LOSS_AT_LOCK_GRACE_PERIOD);
 		this.attempts = 0;
 		this.lastBlockers = undefined;
 		this.hasCheckedSinceLock = false;
@@ -544,11 +588,19 @@ export class UnattendedRestartScheduler extends Disposable {
 				return;
 			}
 
-			this.logService.info(`update#unattendedRestart - restarting ${inBackground ? 'in the background' : 'in the foreground'} to apply the update while the screen is locked`);
+			this.logService.info(
+				`update#unattendedRestart - restarting ${inBackground ? 'in the background' : 'in the foreground'} to apply the update while the screen is locked`
+			);
 			const toVersion = this.updateService.state.type === StateType.Ready ? this.updateService.state.update.version : undefined;
-			this.pendingRestart = { fromCommit: this.productService.commit, toVersion, inBackground, attempts: this.attempts, lockedMinutes: this.getLockedMinutes() };
+			this.pendingRestart = {
+				fromCommit: this.productService.commit,
+				toVersion,
+				inBackground,
+				attempts: this.attempts,
+				lockedMinutes: this.getLockedMinutes()
+			};
 			this.windowsMainService.restoreExactlyOnNextStartup(true);
-			const cancellation = this.restartCancellation = new CancellationTokenSource();
+			const cancellation = (this.restartCancellation = new CancellationTokenSource());
 			try {
 				await this.updateService.quitAndInstall({ unattended: true, relaunchInBackground: inBackground, token: cancellation.token });
 			} finally {
@@ -578,7 +630,9 @@ export class UnattendedRestartScheduler extends Disposable {
 		return this.configurationService.getValue<boolean>(RESTART_WHEN_IDLE_SETTING) === true;
 	}
 
-	private async getBlockers(isDue: boolean): Promise<{ readonly blockers: string[]; readonly details: ReadonlyMap<string, string>; readonly enabled: boolean }> {
+	private async getBlockers(
+		isDue: boolean
+	): Promise<{ readonly blockers: string[]; readonly details: ReadonlyMap<string, string>; readonly enabled: boolean }> {
 		const windows = this.windowsMainService.getWindows();
 
 		// Ask the windows even when something else blocks already, so that the outcome tells everything
@@ -641,7 +695,11 @@ export class UnattendedRestartScheduler extends Disposable {
 				return { blockers: ['window.noResponse'], enabled: false };
 			}
 
-			if (!Array.isArray(readiness.blockers) || !readiness.blockers.every(blocker => typeof blocker === 'string' && /^[\w.]+$/.test(blocker)) || typeof readiness.enabled !== 'boolean') {
+			if (
+				!Array.isArray(readiness.blockers) ||
+				!readiness.blockers.every(blocker => typeof blocker === 'string' && /^[\w.]+$/.test(blocker)) ||
+				typeof readiness.enabled !== 'boolean'
+			) {
 				return { blockers: ['window.invalidResponse'], enabled: false };
 			}
 
@@ -663,7 +721,7 @@ export class UnattendedRestartScheduler extends Disposable {
 			blockers: blockers.join(','),
 			inBackground: !this.activeWhenLocked,
 			attempts: this.attempts,
-			lockedMinutes: this.getLockedMinutes(),
+			lockedMinutes: this.getLockedMinutes()
 		});
 	}
 

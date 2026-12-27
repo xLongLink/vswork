@@ -37,8 +37,10 @@ function isSameRowData(a: unknown, b: unknown, depth = 0): boolean {
 		return false;
 	}
 	const keys = Object.keys(a);
-	return keys.length === Object.keys(b).length
-		&& keys.every(key => Object.hasOwn(b, key) && isSameRowData((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth + 1));
+	return (
+		keys.length === Object.keys(b).length &&
+		keys.every(key => Object.hasOwn(b, key) && isSameRowData((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth + 1))
+	);
 }
 
 /** Whether the row of `rendered` shows `element`, which the list built again for the same row. */
@@ -48,9 +50,15 @@ function isSameElement(rendered: SessionListItem, element: SessionListItem): boo
 		return rendered === element;
 	}
 	if (isSessionChatItem(rendered) || isSessionChatItem(element)) {
-		return isSessionChatItem(rendered) && isSessionChatItem(element)
-			&& rendered.session === element.session && rendered.chat === element.chat && rendered.isLast === element.isLast
-			&& rendered.standalone === element.standalone && rendered.movingFrom === element.movingFrom;
+		return (
+			isSessionChatItem(rendered) &&
+			isSessionChatItem(element) &&
+			rendered.session === element.session &&
+			rendered.chat === element.chat &&
+			rendered.isLast === element.isLast &&
+			rendered.standalone === element.standalone &&
+			rendered.movingFrom === element.movingFrom
+		);
 	}
 	return isSameRowData(rendered, element);
 }
@@ -62,10 +70,15 @@ function isSameElement(rendered: SessionListItem, element: SessionListItem): boo
 function keepsCollapseState(element: IObjectTreeElement<SessionListItem>, node: ITreeNode<SessionListItem | null, unknown>): boolean {
 	const collapsible = typeof element.collapsible === 'boolean' ? element.collapsible : node.collapsible;
 	const requested = element.collapsed;
-	if (requested === undefined || requested === ObjectTreeElementCollapseState.PreserveOrCollapsed || requested === ObjectTreeElementCollapseState.PreserveOrExpanded) {
+	if (
+		requested === undefined ||
+		requested === ObjectTreeElementCollapseState.PreserveOrCollapsed ||
+		requested === ObjectTreeElementCollapseState.PreserveOrExpanded
+	) {
 		return collapsible === node.collapsible;
 	}
-	const collapsed = requested === ObjectTreeElementCollapseState.Collapsed ? true : requested === ObjectTreeElementCollapseState.Expanded ? false : Boolean(requested);
+	const collapsed =
+		requested === ObjectTreeElementCollapseState.Collapsed ? true : requested === ObjectTreeElementCollapseState.Expanded ? false : Boolean(requested);
 	return collapsible === node.collapsible && collapsed === node.collapsed;
 }
 
@@ -76,14 +89,13 @@ function keepsCollapseState(element: IObjectTreeElement<SessionListItem>, node: 
  * heights are not part of this: the list sets them again itself, as it does when a row that the tree shows changes height.
  */
 export class SessionsListRenderedRows {
-
 	/**
 	 * @param getItemId the identity of the row of an element, which stays the same when the list builds the element again
 	 */
 	constructor(
 		private readonly tree: ISessionsListRenderedRowsTree,
-		private readonly getItemId: (element: SessionListItem) => string,
-	) { }
+		private readonly getItemId: (element: SessionListItem) => string
+	) {}
 
 	/** Whether the tree shows `children` as they are, with equal elements and the same collapse state in every row. */
 	isRendered(children: readonly IObjectTreeElement<SessionListItem>[]): boolean {
@@ -93,11 +105,13 @@ export class SessionsListRenderedRows {
 			}
 			return elements.every((child, index) => {
 				const rendered = node.children[index];
-				return rendered.element !== null
-					&& this.getItemId(rendered.element) === this.getItemId(child.element)
-					&& isSameElement(rendered.element, child.element)
-					&& keepsCollapseState(child, rendered)
-					&& matches(rendered, child.children ? [...child.children] : []);
+				return (
+					rendered.element !== null &&
+					this.getItemId(rendered.element) === this.getItemId(child.element) &&
+					isSameElement(rendered.element, child.element) &&
+					keepsCollapseState(child, rendered) &&
+					matches(rendered, child.children ? [...child.children] : [])
+				);
 			});
 		};
 		return matches(this.tree.getNode(null), children);

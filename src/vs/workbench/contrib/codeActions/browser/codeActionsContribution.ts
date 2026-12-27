@@ -12,7 +12,13 @@ import { ILanguageFeaturesService } from '../../../../editor/common/services/lan
 import { codeActionCommandId, refactorCommandId, sourceActionCommandId } from '../../../../editor/contrib/codeAction/browser/codeAction.js';
 import { CodeActionKind } from '../../../../editor/contrib/codeAction/common/types.js';
 import * as nls from '../../../../nls.js';
-import { ConfigurationScope, Extensions, IConfigurationNode, IConfigurationPropertySchema, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions,
+	IConfigurationNode,
+	IConfigurationPropertySchema,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -48,28 +54,31 @@ const createNotebookCodeActionsAutoSave = (description: string): IJSONSchema => 
 	};
 };
 
-
 const codeActionsOnSaveSchema: IConfigurationPropertySchema = {
 	oneOf: [
 		{
 			type: 'object',
 			additionalProperties: {
 				type: 'string'
-			},
+			}
 		},
 		{
 			type: 'array',
 			items: { type: 'string' }
 		}
 	],
-	markdownDescription: nls.localize('editor.codeActionsOnSave', 'Run Code Actions for the editor on save. Code Actions must be specified and the editor must not be shutting down. When {0} is set to `afterDelay`, Code Actions will only be run when the file is saved explicitly. Example: `"source.organizeImports": "explicit" `', '`#files.autoSave#`'),
+	markdownDescription: nls.localize(
+		'editor.codeActionsOnSave',
+		'Run Code Actions for the editor on save. Code Actions must be specified and the editor must not be shutting down. When {0} is set to `afterDelay`, Code Actions will only be run when the file is saved explicitly. Example: `"source.organizeImports": "explicit" `',
+		'`#files.autoSave#`'
+	),
 	type: ['object', 'array'],
 	additionalProperties: {
 		type: 'string',
-		enum: ['always', 'explicit', 'never', true, false],
+		enum: ['always', 'explicit', 'never', true, false]
 	},
 	default: {},
-	scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
+	scope: ConfigurationScope.LANGUAGE_OVERRIDABLE
 };
 
 export const editorConfiguration = Object.freeze<IConfigurationNode>({
@@ -85,18 +94,22 @@ const notebookCodeActionsOnSaveSchema: IConfigurationPropertySchema = {
 			type: 'object',
 			additionalProperties: {
 				type: 'string'
-			},
+			}
 		},
 		{
 			type: 'array',
 			items: { type: 'string' }
 		}
 	],
-	markdownDescription: nls.localize('notebook.codeActionsOnSave', 'Run a series of Code Actions for a notebook on save. Code Actions must be specified and the editor must not be shutting down. When {0} is set to `afterDelay`, Code Actions will only be run when the file is saved explicitly. Example: `"notebook.source.organizeImports": "explicit"`', '`#files.autoSave#`'),
+	markdownDescription: nls.localize(
+		'notebook.codeActionsOnSave',
+		'Run a series of Code Actions for a notebook on save. Code Actions must be specified and the editor must not be shutting down. When {0} is set to `afterDelay`, Code Actions will only be run when the file is saved explicitly. Example: `"notebook.source.organizeImports": "explicit"`',
+		'`#files.autoSave#`'
+	),
 	type: 'object',
 	additionalProperties: {
 		type: ['string', 'boolean'],
-		enum: ['explicit', 'never', true, false],
+		enum: ['explicit', 'never', true, false]
 		// enum: ['explicit', 'always', 'never'], -- autosave support needs to be built first
 		// nls.localize('always', 'Always triggers Code Actions on save, including autosave, focus, and window change events.'),
 	},
@@ -111,7 +124,6 @@ export const notebookEditorConfiguration = Object.freeze<IConfigurationNode>({
 });
 
 export class CodeActionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.codeActions.kindsSchema';
 
 	private readonly _onDidChangeSchemaContributions = this._register(new Emitter<void>());
@@ -127,17 +139,21 @@ export class CodeActionsContribution extends Disposable implements IWorkbenchCon
 		// TODO: @justschen caching of code actions based on extensions loaded: https://github.com/microsoft/vscode/issues/216019
 		this._register(
 			Event.runAndSubscribe(
-				Event.debounce(languageFeatures.codeActionProvider.onDidChange, () => { }, 1000),
+				Event.debounce(languageFeatures.codeActionProvider.onDidChange, () => {}, 1000),
 				() => {
 					this._allProvidedCodeActionKinds = this.getAllProvidedCodeActionKinds();
 					this.updateConfigurationSchema(this._allProvidedCodeActionKinds);
 					this._onDidChangeSchemaContributions.fire();
-				}));
+				}
+			)
+		);
 
-		this._register(keybindingService.registerSchemaContribution({
-			getSchemaAdditions: () => this.getKeybindingSchemaAdditions(),
-			onDidChange: this._onDidChangeSchemaContributions.event,
-		}));
+		this._register(
+			keybindingService.registerSchemaContribution({
+				getSchemaAdditions: () => this.getKeybindingSchemaAdditions(),
+				onDidChange: this._onDidChangeSchemaContributions.event
+			})
+		);
 	}
 
 	private getAllProvidedCodeActionKinds(): Array<HierarchicalKind> {
@@ -155,15 +171,18 @@ export class CodeActionsContribution extends Disposable implements IWorkbenchCon
 		const notebookProperties: IJSONSchemaMap = { ...notebookCodeActionsOnSaveSchema.properties };
 		for (const codeActionKind of allProvidedKinds) {
 			if (CodeActionKind.Source.contains(codeActionKind) && !properties[codeActionKind.value]) {
-				properties[codeActionKind.value] = createCodeActionsAutoSave(nls.localize('codeActionsOnSave.generic', "Controls whether '{0}' actions should be run on file save.", codeActionKind.value));
-				notebookProperties[codeActionKind.value] = createNotebookCodeActionsAutoSave(nls.localize('codeActionsOnSave.generic', "Controls whether '{0}' actions should be run on file save.", codeActionKind.value));
+				properties[codeActionKind.value] = createCodeActionsAutoSave(
+					nls.localize('codeActionsOnSave.generic', "Controls whether '{0}' actions should be run on file save.", codeActionKind.value)
+				);
+				notebookProperties[codeActionKind.value] = createNotebookCodeActionsAutoSave(
+					nls.localize('codeActionsOnSave.generic', "Controls whether '{0}' actions should be run on file save.", codeActionKind.value)
+				);
 			}
 		}
 		codeActionsOnSaveSchema.properties = properties;
 		notebookCodeActionsOnSaveSchema.properties = notebookProperties;
 
-		Registry.as<IConfigurationRegistry>(Extensions.Configuration)
-			.notifyConfigurationSchemaUpdated(editorConfiguration);
+		Registry.as<IConfigurationRegistry>(Extensions.Configuration).notifyConfigurationSchemaUpdated(editorConfiguration);
 	}
 
 	private getKeybindingSchemaAdditions(): IJSONSchema[] {
@@ -181,10 +200,7 @@ export class CodeActionsContribution extends Disposable implements IWorkbenchCon
 							required: ['kind'],
 							properties: {
 								'kind': {
-									anyOf: [
-										{ enum: Array.from(kinds) },
-										{ type: 'string' },
-									]
+									anyOf: [{ enum: Array.from(kinds) }, { type: 'string' }]
 								}
 							}
 						}
@@ -206,7 +222,7 @@ export class CodeActionsContribution extends Disposable implements IWorkbenchCon
 		return [
 			conditionalSchema(codeActionCommandId, filterProvidedKinds(HierarchicalKind.Empty)),
 			conditionalSchema(refactorCommandId, filterProvidedKinds(CodeActionKind.Refactor)),
-			conditionalSchema(sourceActionCommandId, filterProvidedKinds(CodeActionKind.Source)),
+			conditionalSchema(sourceActionCommandId, filterProvidedKinds(CodeActionKind.Source))
 		];
 	}
 }

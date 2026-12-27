@@ -8,8 +8,20 @@ import * as DOM from '../../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { Button } from '../../../../../base/browser/ui/button/button.js';
 import { IManagedHover } from '../../../../../base/browser/ui/hover/hover.js';
-import { CustomizationMarketplaceIcon, CustomizationMarketplaceMediaType, getCustomizationMarketplaceResourceKey, ICustomizationMarketplaceCursor, ICustomizationMarketplacePage, ICustomizationMarketplaceResource, ICustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { CustomizationMarketplaceConfiguration, CustomizationMarketplaceSources, getVisibleCustomizationMarketplaceSources } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import {
+	CustomizationMarketplaceIcon,
+	CustomizationMarketplaceMediaType,
+	getCustomizationMarketplaceResourceKey,
+	ICustomizationMarketplaceCursor,
+	ICustomizationMarketplacePage,
+	ICustomizationMarketplaceResource,
+	ICustomizationMarketplaceService
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceConfiguration,
+	CustomizationMarketplaceSources,
+	getVisibleCustomizationMarketplaceSources
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { mcpAccessConfig, McpAccessValue, normalizeMcpGalleryUrl } from '../../../../../platform/mcp/common/mcpManagement.js';
 import { getGitHubMcpRegistryIdentity, getGitHubMcpRegistryResourceIdentity } from '../../common/githubMcpRegistryIcons.js';
 import { dirname as dirnamePath } from '../../../../../base/common/path.js';
@@ -76,7 +88,7 @@ import {
 	SIDEBAR_DEFAULT_WIDTH,
 	SIDEBAR_MIN_WIDTH,
 	SIDEBAR_MAX_WIDTH,
-	CONTENT_MIN_WIDTH,
+	CONTENT_MIN_WIDTH
 } from './aiCustomizationManagement.js';
 import { skillIcon } from './aiCustomizationIcons.js';
 import { ChatModelsWidget } from '../chatManagement/chatModelsWidget.js';
@@ -85,14 +97,38 @@ import { IChatService } from '../../common/chatService/chatService.js';
 import { startCopilotChatWithPrompt } from '../agentSessions/copilotChatPrompt.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { PromptsType, Target } from '../../common/promptSyntax/promptTypes.js';
-import { CustomizationMigration, CustomizationMigrationCandidate, CustomizationMigrationType, FileCustomizationMigrationFailureReason, getCustomizationMigrationTargetType, getMcpServerCustomizationMigrationCandidateKey, GuidanceCustomizationMigration, ICustomizationMigrationService, IMcpServerCustomizationMigrationCandidate, IMcpServerCustomizationMigrationExclusion, IMcpServerCustomizationMigrationResult, IPluginMarketplaceCustomizationMigrationCandidate, IPluginMarketplaceCustomizationMigrationResult, isFileCustomizationMigrationCandidate, isMcpServerCustomizationMigrationCandidate, isPluginMarketplaceCustomizationMigrationCandidate, MigratableConfiguration } from '../../common/promptSyntax/service/customizationMigrationService.js';
+import {
+	CustomizationMigration,
+	CustomizationMigrationCandidate,
+	CustomizationMigrationType,
+	FileCustomizationMigrationFailureReason,
+	getCustomizationMigrationTargetType,
+	getMcpServerCustomizationMigrationCandidateKey,
+	GuidanceCustomizationMigration,
+	ICustomizationMigrationService,
+	IMcpServerCustomizationMigrationCandidate,
+	IMcpServerCustomizationMigrationExclusion,
+	IMcpServerCustomizationMigrationResult,
+	IPluginMarketplaceCustomizationMigrationCandidate,
+	IPluginMarketplaceCustomizationMigrationResult,
+	isFileCustomizationMigrationCandidate,
+	isMcpServerCustomizationMigrationCandidate,
+	isPluginMarketplaceCustomizationMigrationCandidate,
+	MigratableConfiguration
+} from '../../common/promptSyntax/service/customizationMigrationService.js';
 import { ICustomizationMigrationTelemetryService } from '../../common/promptSyntax/service/customizationMigrationTelemetryService.js';
 import { IPromptsService, PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
 import { IHeaderAttribute, IValue, ParsedPromptFile, PromptHeaderAttributes } from '../../common/promptSyntax/promptFileParser.js';
 import { AGENT_MD_FILENAME } from '../../common/promptSyntax/config/promptFileLocations.js';
 import { PromptsConfig } from '../../common/promptSyntax/config/config.js';
 import { getAttributeDefinition, getTarget } from '../../common/promptSyntax/languageProviders/promptFileAttributes.js';
-import { INewPromptOptions, NEW_PROMPT_COMMAND_ID, NEW_INSTRUCTIONS_COMMAND_ID, NEW_AGENT_COMMAND_ID, NEW_SKILL_COMMAND_ID } from '../promptSyntax/newPromptFileActions.js';
+import {
+	INewPromptOptions,
+	NEW_PROMPT_COMMAND_ID,
+	NEW_INSTRUCTIONS_COMMAND_ID,
+	NEW_AGENT_COMMAND_ID,
+	NEW_SKILL_COMMAND_ID
+} from '../promptSyntax/newPromptFileActions.js';
 import { createCopilotHook } from '../promptSyntax/hookActions.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { resolveWorkspaceTargetDirectory, resolveUserTargetDirectory, CustomizationLocationPicker } from './customizationCreatorService.js';
@@ -123,28 +159,76 @@ import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quic
 import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
 import { isHarnessPluginDetailInput, PluginDetailInput } from './customizationHarnessPlugins.js';
-import { createWorkbenchMcpServerDetailInput, EmbeddedMcpServerDetail, findMcpServerDetailMigrationEntry, IMcpServerDetailInput, isMcpServerDetailMigratable } from './embeddedMcpServerDetail.js';
+import {
+	createWorkbenchMcpServerDetailInput,
+	EmbeddedMcpServerDetail,
+	findMcpServerDetailMigrationEntry,
+	IMcpServerDetailInput,
+	isMcpServerDetailMigratable
+} from './embeddedMcpServerDetail.js';
 import { EmbeddedAgentPluginDetail, resolvePluginSkillUri } from './embeddedAgentPluginDetail.js';
 import { EmbeddedConnectorDetail } from './embeddedConnectorDetail.js';
 import { ICopilotConnector, ICopilotConnectorsService } from './copilotConnectorsService.js';
 import { EmbeddedMarketplaceDetail } from './embeddedMarketplaceDetail.js';
-import { IMcpService, IMcpWorkbenchService, isMcpOAuthClientSecretStorageKey, type IWorkbenchMcpServer, McpServerInstallState } from '../../../mcp/common/mcpTypes.js';
+import {
+	IMcpService,
+	IMcpWorkbenchService,
+	isMcpOAuthClientSecretStorageKey,
+	type IWorkbenchMcpServer,
+	McpServerInstallState
+} from '../../../mcp/common/mcpTypes.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { IAgentHostCustomizationService } from '../agentSessions/agentHost/agentHostCustomizationService.js';
 import { IAgentHostActiveClientService } from '../agentSessions/agentHost/agentHostActiveClientService.js';
 import { ICustomizationInstallationConfigurationService } from '../agentSessions/agentHost/customizationInstallationConfigurationService.js';
 import { McpServerInstallForm } from '../agentSessions/agentHost/mcpServerInstallForm.js';
-import { type CustomizationSourceFolderReadiness, ICustomizationHarnessService, type ICustomizationSourceFolder } from '../../common/customizationHarnessService.js';
+import {
+	type CustomizationSourceFolderReadiness,
+	ICustomizationHarnessService,
+	type ICustomizationSourceFolder
+} from '../../common/customizationHarnessService.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { getChatSessionType, isUntitledChatSession } from '../../common/model/chatUri.js';
 import { openCustomizationChat } from '../actions/chatActions.js';
-import { AICustomizationWelcomePage, type ICustomizationMarketplaceOrigin, type ICustomizationMigrationCategorySummary, type IInstalledCustomizationTarget } from './aiCustomizationWelcomePage.js';
+import {
+	AICustomizationWelcomePage,
+	type ICustomizationMarketplaceOrigin,
+	type ICustomizationMigrationCategorySummary,
+	type IInstalledCustomizationTarget
+} from './aiCustomizationWelcomePage.js';
 import { ICustomizationMarketplaceInstallService } from '../../common/customizationMarketplaceInstallService.js';
-import { createCustomizationMigrationAgentPrompt, getCustomizationMigrationConflictTarget, type CustomizationMigrationTargetFolders, type ICustomizationMigrationFailure, type ICustomizationMigrationNameConflict, type IMigratedCustomizationsWithFailureReasonsResult, migrateCustomizations, resolveWorkspaceMigrationTargetFolder } from './customizationMigration.js';
+import {
+	createCustomizationMigrationAgentPrompt,
+	getCustomizationMigrationConflictTarget,
+	type CustomizationMigrationTargetFolders,
+	type ICustomizationMigrationFailure,
+	type ICustomizationMigrationNameConflict,
+	type IMigratedCustomizationsWithFailureReasonsResult,
+	migrateCustomizations,
+	resolveWorkspaceMigrationTargetFolder
+} from './customizationMigration.js';
 import { getLocalFormatHookMessage, resolveHookCommandFiles } from './localFormatHooks.js';
-import { CUSTOMIZATION_MIGRATION_CATEGORIES, CustomizationMigrationCategoryId, customizationMigrationGuidance, getCustomizationMigrationCategory, homepageMigrationCategories, type ICustomizationMigrationCategory } from './customizationMigrationCategories.js';
-import { getCustomizationMigrationGroupIgnoreKey, getIgnoredCustomizationMigrationGroupKeys, storeIgnoredCustomizationMigrationGroupKeys } from './customizationMigrationIgnoredGroups.js';
-import { createCustomizationMigrationRecoveryPlan, ICustomizationMigrationRecoveryManifest, listCustomizationMigrationRecoveries, prepareCustomizationMigrationRecovery, restoreCustomizationMigrationSources, updateCustomizationMigrationRecovery } from './customizationMigrationRecovery.js';
+import {
+	CUSTOMIZATION_MIGRATION_CATEGORIES,
+	CustomizationMigrationCategoryId,
+	customizationMigrationGuidance,
+	getCustomizationMigrationCategory,
+	homepageMigrationCategories,
+	type ICustomizationMigrationCategory
+} from './customizationMigrationCategories.js';
+import {
+	getCustomizationMigrationGroupIgnoreKey,
+	getIgnoredCustomizationMigrationGroupKeys,
+	storeIgnoredCustomizationMigrationGroupKeys
+} from './customizationMigrationIgnoredGroups.js';
+import {
+	createCustomizationMigrationRecoveryPlan,
+	ICustomizationMigrationRecoveryManifest,
+	listCustomizationMigrationRecoveries,
+	prepareCustomizationMigrationRecovery,
+	restoreCustomizationMigrationSources,
+	updateCustomizationMigrationRecovery
+} from './customizationMigrationRecovery.js';
 import { CustomizationMigrationResultToolId } from './customizationMigrationResultTool.js';
 import {
 	CustomizationMigrationDashboard,
@@ -152,7 +236,7 @@ import {
 	type ICustomizationMigrationDashboardOverview,
 	type ICustomizationMigrationDashboardCategory,
 	type ICustomizationMigrationDashboardItem,
-	type ICustomizationMigrationDashboardRecovery,
+	type ICustomizationMigrationDashboardRecovery
 } from './customizationMigrationDashboard.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -204,7 +288,7 @@ export function isCurrentPluginContributionNavigation(
 	currentGeneration: number,
 	requestedSection: AICustomizationManagementSection,
 	selectedSection: AICustomizationManagementSection | undefined,
-	isListView: boolean,
+	isListView: boolean
 ): boolean {
 	return requestGeneration === currentGeneration && requestedSection === selectedSection && isListView;
 }
@@ -213,7 +297,7 @@ export function isCurrentConnectorDetailNavigation(
 	requestGeneration: number,
 	currentGeneration: number,
 	requestInput: object | undefined,
-	currentInput: object | undefined,
+	currentInput: object | undefined
 ): boolean {
 	return requestGeneration === currentGeneration && requestInput !== undefined && requestInput === currentInput;
 }
@@ -221,7 +305,7 @@ export function isCurrentConnectorDetailNavigation(
 export const enum CopilotConnectorDetailOpenResult {
 	Opened = 'opened',
 	NotFound = 'notFound',
-	Superseded = 'superseded',
+	Superseded = 'superseded'
 }
 
 type CustomizationEditorItemSelectedEvent = {
@@ -233,7 +317,11 @@ type CustomizationEditorItemSelectedEvent = {
 type CustomizationEditorItemSelectedClassification = {
 	section: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The active section when the item was selected.' };
 	promptType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The prompt type of the selected item.' };
-	storage: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The storage location of the selected item (local, user, extension, plugin, builtin).' };
+	storage: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The storage location of the selected item (local, user, extension, plugin, builtin).';
+	};
 	owner: 'joshspicer';
 	comment: 'Tracks item selection in the Agent Customizations editor.';
 };
@@ -248,7 +336,11 @@ type CustomizationEditorCreateItemEvent = {
 type CustomizationEditorCreateItemClassification = {
 	section: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The active section when the item was created.' };
 	promptType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The type of customization being created.' };
-	creationMode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the item was created via AI-guided flow or manual creation.' };
+	creationMode: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the item was created via AI-guided flow or manual creation.';
+	};
 	target: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The target storage for the new item (workspace, user).' };
 	owner: 'joshspicer';
 	comment: 'Tracks customization creation in the Agent Customizations editor.';
@@ -339,7 +431,7 @@ interface ISectionItemTemplateData {
 class SectionItemRenderer implements IListRenderer<ISectionItem, ISectionItemTemplateData> {
 	readonly templateId = 'sectionItem';
 
-	constructor(private readonly hoverService: IHoverService) { }
+	constructor(private readonly hoverService: IHoverService) {}
 
 	renderTemplate(container: HTMLElement): ISectionItemTemplateData {
 		container.classList.add('section-list-item');
@@ -366,7 +458,9 @@ class SectionItemRenderer implements IListRenderer<ISectionItem, ISectionItemTem
 			templateData.count.textContent = '';
 			templateData.count.style.display = 'none';
 		}
-		templateData.templateDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), templateData.container, element.badge ?? element.description));
+		templateData.templateDisposables.add(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), templateData.container, element.badge ?? element.description)
+		);
 	}
 
 	disposeTemplate(templateData: ISectionItemTemplateData): void {
@@ -382,8 +476,7 @@ type CustomizationDetailBaseOrigin =
 	| { readonly kind: 'migration' };
 
 type CustomizationDetailOrigin =
-	| CustomizationDetailBaseOrigin
-	| { readonly kind: 'pluginDetail'; readonly item: PluginDetailInput; readonly origin: CustomizationDetailBaseOrigin };
+	CustomizationDetailBaseOrigin | { readonly kind: 'pluginDetail'; readonly item: PluginDetailInput; readonly origin: CustomizationDetailBaseOrigin };
 
 interface IMigrationDetailContext {
 	readonly item: ICustomizationMigrationDashboardItem;
@@ -401,7 +494,6 @@ interface IMigrationDetailActions {
  * and a content area showing a searchable list of items.
  */
 export class AICustomizationManagementEditor extends EditorPane {
-
 	static readonly ID = AI_CUSTOMIZATION_MANAGEMENT_EDITOR_ID;
 
 	private container!: HTMLElement;
@@ -466,11 +558,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private readonly editorModelChangeDisposables = this._register(new DisposableStore());
 	private readonly editorPreviewDisposables = this._register(new DisposableStore());
 	private readonly editorItemIconDisposables = this._register(new DisposableStore());
-	private readonly editorPreviewRenderScheduler = this._register(new RunOnceScheduler(() => {
-		if (this.viewMode === 'editor' && this.editorDisplayMode === 'preview') {
-			this.renderCurrentEditorPreview();
-		}
-	}, 200));
+	private readonly editorPreviewRenderScheduler = this._register(
+		new RunOnceScheduler(() => {
+			if (this.viewMode === 'editor' && this.editorDisplayMode === 'preview') {
+				this.renderCurrentEditorPreview();
+			}
+		}, 200)
+	);
 	private readonly builtinEditingSessions = new Map<string, { model: ITextModel; originalContent: string }>();
 	private currentEditingUri: URI | undefined;
 	private currentEditingProjectRoot: URI | undefined;
@@ -538,7 +632,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private pluginDetailOrigin: CustomizationDetailBaseOrigin | undefined;
 
 	// The form that configures an MCP server installation, shown over the current page
-	private readonly mcpInstallPage = this._register(new MutableDisposable<IDisposable & { readonly form: McpServerInstallForm; readonly returnFocus: Element | null }>());
+	private readonly mcpInstallPage = this._register(
+		new MutableDisposable<IDisposable & { readonly form: McpServerInstallForm; readonly returnFocus: Element | null }>()
+	);
 	private readonly mcpInstallPresenter = this._register(new MutableDisposable());
 
 	private dimension: DOM.Dimension | undefined;
@@ -632,7 +728,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		@IAgentHostActiveClientService private readonly agentHostActiveClientService: IAgentHostActiveClientService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@ISecretStorageService private readonly secretStorageService: ISecretStorageService,
-		@ICustomizationInstallationConfigurationService private readonly installationConfigurationService: ICustomizationInstallationConfigurationService,
+		@ICustomizationInstallationConfigurationService private readonly installationConfigurationService: ICustomizationInstallationConfigurationService
 	) {
 		super(AICustomizationManagementEditor.ID, group, telemetryService, themeService, storageService);
 
@@ -643,32 +739,63 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this._register(this.themeService.onDidColorThemeChange(() => this.renderEditorItemIcon()));
 
 		// Track workspace changes for embedded editor
-		this._register(autorun(reader => {
-			this.workspaceService.activeProjectRoot.read(reader);
-			this.workspaceService.activeProjectLabel.read(reader);
-			this.workspaceService.activeTargetLabels?.read(reader);
-			this.updateTargetLabelPresentation();
-			if (this.viewMode === 'editor') {
-				this.currentEditingProjectRoot = this.workspaceService.getActiveProjectRoot();
-			}
-		}));
-		this._register(toDisposable(() => {
-			this.currentModelRef?.dispose();
-			this.currentModelRef = undefined;
-		}));
+		this._register(
+			autorun(reader => {
+				this.workspaceService.activeProjectRoot.read(reader);
+				this.workspaceService.activeProjectLabel.read(reader);
+				this.workspaceService.activeTargetLabels?.read(reader);
+				this.updateTargetLabelPresentation();
+				if (this.viewMode === 'editor') {
+					this.currentEditingProjectRoot = this.workspaceService.getActiveProjectRoot();
+				}
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				this.currentModelRef?.dispose();
+				this.currentModelRef = undefined;
+			})
+		);
 		this._register(toDisposable(() => this.disposeBuiltinEditingSessions()));
 
 		// Build sections from the workspace service configuration
 		const sectionInfo: Record<string, { label: string; description: string }> = {
-			[AICustomizationManagementSection.Agents]: { label: localize('agents', "Agents"), description: localize('agentsDesc', "Define custom agents with specialized personas, tool access, and instructions for specific tasks.") },
-			[AICustomizationManagementSection.Skills]: { label: localize('skills', "Skills"), description: localize('skillsDesc', "Create reusable skill files that provide domain-specific knowledge and workflows.") },
-			[AICustomizationManagementSection.Instructions]: { label: localize('instructions', "Instructions"), description: localize('instructionsDesc', "Set always-on instructions that guide AI behavior across your workspace or user profile.") },
-			[AICustomizationManagementSection.Prompts]: { label: localize('prompts', "Prompts"), description: localize('promptsDesc', "Reusable prompt templates that can be invoked as slash commands.") },
-			[AICustomizationManagementSection.Hooks]: { label: localize('hooks', "Hooks"), description: localize('hooksDesc', "Configure automated actions triggered by events like saving files or running tasks.") },
-			[AICustomizationManagementSection.McpServers]: { label: localize('mcpServers', "MCP Servers"), description: localize('mcpServersDesc', "Connect external tool servers that extend AI capabilities with custom tools and data sources.") },
-			[AICustomizationManagementSection.Plugins]: { label: localize('plugins', "Plugins"), description: localize('pluginsDesc', "Install and manage agent plugins that add additional tools, skills, and integrations.") },
-			[AICustomizationManagementSection.Models]: { label: localize('models', "Models"), description: localize('modelsDesc', "Configure and manage language models available for use.") },
-			[AICustomizationManagementSection.Tools]: { label: localize('tools', "Tools"), description: localize('toolsDesc', "Enable or disable groups of language model tools available to chat.") },
+			[AICustomizationManagementSection.Agents]: {
+				label: localize('agents', 'Agents'),
+				description: localize('agentsDesc', 'Define custom agents with specialized personas, tool access, and instructions for specific tasks.')
+			},
+			[AICustomizationManagementSection.Skills]: {
+				label: localize('skills', 'Skills'),
+				description: localize('skillsDesc', 'Create reusable skill files that provide domain-specific knowledge and workflows.')
+			},
+			[AICustomizationManagementSection.Instructions]: {
+				label: localize('instructions', 'Instructions'),
+				description: localize('instructionsDesc', 'Set always-on instructions that guide AI behavior across your workspace or user profile.')
+			},
+			[AICustomizationManagementSection.Prompts]: {
+				label: localize('prompts', 'Prompts'),
+				description: localize('promptsDesc', 'Reusable prompt templates that can be invoked as slash commands.')
+			},
+			[AICustomizationManagementSection.Hooks]: {
+				label: localize('hooks', 'Hooks'),
+				description: localize('hooksDesc', 'Configure automated actions triggered by events like saving files or running tasks.')
+			},
+			[AICustomizationManagementSection.McpServers]: {
+				label: localize('mcpServers', 'MCP Servers'),
+				description: localize('mcpServersDesc', 'Connect external tool servers that extend AI capabilities with custom tools and data sources.')
+			},
+			[AICustomizationManagementSection.Plugins]: {
+				label: localize('plugins', 'Plugins'),
+				description: localize('pluginsDesc', 'Install and manage agent plugins that add additional tools, skills, and integrations.')
+			},
+			[AICustomizationManagementSection.Models]: {
+				label: localize('models', 'Models'),
+				description: localize('modelsDesc', 'Configure and manage language models available for use.')
+			},
+			[AICustomizationManagementSection.Tools]: {
+				label: localize('tools', 'Tools'),
+				description: localize('toolsDesc', 'Enable or disable groups of language model tools available to chat.')
+			}
 		};
 		const activeHarnessId = this.harnessService.activeHarness.get();
 		for (const id of this.workspaceService.managementSections) {
@@ -722,97 +849,113 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.createSidebar();
 		this.createContent();
 
-		this.splitView = this.editorDisposables.add(new SplitView(this.splitViewContainer, {
-			orientation: Orientation.HORIZONTAL,
-			proportionalLayout: true,
-		}));
+		this.splitView = this.editorDisposables.add(
+			new SplitView(this.splitViewContainer, {
+				orientation: Orientation.HORIZONTAL,
+				proportionalLayout: true
+			})
+		);
 
 		const savedWidth = this.storageService.getNumber(AI_CUSTOMIZATION_MANAGEMENT_SIDEBAR_WIDTH_KEY, StorageScope.PROFILE, SIDEBAR_DEFAULT_WIDTH);
 
 		// Sidebar view
-		this.splitView.addView({
-			onDidChange: Event.None,
-			element: this.sidebarContainer,
-			minimumSize: SIDEBAR_MIN_WIDTH,
-			maximumSize: SIDEBAR_MAX_WIDTH,
-			layout: (width, _, height) => {
-				this.sidebarContainer.style.width = `${width}px`;
-				if (height !== undefined) {
-					this.layoutSidebar(width, height);
+		this.splitView.addView(
+			{
+				onDidChange: Event.None,
+				element: this.sidebarContainer,
+				minimumSize: SIDEBAR_MIN_WIDTH,
+				maximumSize: SIDEBAR_MAX_WIDTH,
+				layout: (width, _, height) => {
+					this.sidebarContainer.style.width = `${width}px`;
+					if (height !== undefined) {
+						this.layoutSidebar(width, height);
+					}
 				}
 			},
-		}, savedWidth, undefined, true);
+			savedWidth,
+			undefined,
+			true
+		);
 
 		// Content view
-		this.splitView.addView({
-			onDidChange: Event.None,
-			element: this.contentContainer,
-			minimumSize: CONTENT_MIN_WIDTH,
-			maximumSize: Number.POSITIVE_INFINITY,
-			layout: (width, _, height) => {
-				this.contentContainer.style.width = `${width}px`;
-				if (height !== undefined) {
-					if (this.promptsContentContainer?.style.display !== 'none') {
-						this.listWidget.layout(height - 8, width - 16);
-					}
-					if (this.mcpContentContainer?.style.display !== 'none') {
-						this.mcpListWidget?.layout(height - 8, width - 16);
-					}
-					if (this.pluginContentContainer?.style.display !== 'none') {
-						if (this.pluginMarketplacesVisible) {
-							this.pluginMarketplacesWidget?.layout(height - 8, width - 16);
-						} else {
-							this.pluginListWidget?.layout(height - 8, width - 16);
+		this.splitView.addView(
+			{
+				onDidChange: Event.None,
+				element: this.contentContainer,
+				minimumSize: CONTENT_MIN_WIDTH,
+				maximumSize: Number.POSITIVE_INFINITY,
+				layout: (width, _, height) => {
+					this.contentContainer.style.width = `${width}px`;
+					if (height !== undefined) {
+						if (this.promptsContentContainer?.style.display !== 'none') {
+							this.listWidget.layout(height - 8, width - 16);
 						}
-					}
-					if (this.toolsContentContainer?.style.display !== 'none') {
-						this.toolsListWidget?.layout(height - 8, width - 16);
-					}
-					const modelsFooterHeight = this.modelsFooterElement?.offsetHeight || 80;
-					this.modelsWidget?.layout(height - 8 - modelsFooterHeight, width);
-					if (this.viewMode === 'editor' && this.embeddedEditor && this.embeddedEditorContainer) {
-						// Use the actual rendered size of the embedded editor container so
-						// the Monaco editor (and its scrollbars) stay within the rounded
-						// panel chrome regardless of header/margin changes. Guard against
-						// the container being hidden (clientHeight === 0); re-layout once
-						// it becomes visible to avoid a zero-height editor.
-						const { clientWidth, clientHeight } = this.embeddedEditorContainer;
-						if (clientWidth > 0 && clientHeight > 0) {
-							this.embeddedEditor.layout({ width: clientWidth, height: clientHeight });
-						} else if (this.dimension) {
-							DOM.getWindow(this.embeddedEditorContainer).requestAnimationFrame(() => {
-								if (this.embeddedEditor && this.embeddedEditorContainer) {
-									const { clientWidth: w, clientHeight: h } = this.embeddedEditorContainer;
-									if (w > 0 && h > 0) {
-										this.embeddedEditor.layout({ width: w, height: h });
+						if (this.mcpContentContainer?.style.display !== 'none') {
+							this.mcpListWidget?.layout(height - 8, width - 16);
+						}
+						if (this.pluginContentContainer?.style.display !== 'none') {
+							if (this.pluginMarketplacesVisible) {
+								this.pluginMarketplacesWidget?.layout(height - 8, width - 16);
+							} else {
+								this.pluginListWidget?.layout(height - 8, width - 16);
+							}
+						}
+						if (this.toolsContentContainer?.style.display !== 'none') {
+							this.toolsListWidget?.layout(height - 8, width - 16);
+						}
+						const modelsFooterHeight = this.modelsFooterElement?.offsetHeight || 80;
+						this.modelsWidget?.layout(height - 8 - modelsFooterHeight, width);
+						if (this.viewMode === 'editor' && this.embeddedEditor && this.embeddedEditorContainer) {
+							// Use the actual rendered size of the embedded editor container so
+							// the Monaco editor (and its scrollbars) stay within the rounded
+							// panel chrome regardless of header/margin changes. Guard against
+							// the container being hidden (clientHeight === 0); re-layout once
+							// it becomes visible to avoid a zero-height editor.
+							const { clientWidth, clientHeight } = this.embeddedEditorContainer;
+							if (clientWidth > 0 && clientHeight > 0) {
+								this.embeddedEditor.layout({ width: clientWidth, height: clientHeight });
+							} else if (this.dimension) {
+								DOM.getWindow(this.embeddedEditorContainer).requestAnimationFrame(() => {
+									if (this.embeddedEditor && this.embeddedEditorContainer) {
+										const { clientWidth: w, clientHeight: h } = this.embeddedEditorContainer;
+										if (w > 0 && h > 0) {
+											this.embeddedEditor.layout({ width: w, height: h });
+										}
 									}
-								}
-							});
+								});
+							}
 						}
+						// The MCP detail editor uses automatic layout; plugin details flow with
+						// their container, so neither requires an explicit layout call here.
 					}
-					// The MCP detail editor uses automatic layout; plugin details flow with
-					// their container, so neither requires an explicit layout call here.
 				}
 			},
-		}, Sizing.Distribute, undefined, true);
+			Sizing.Distribute,
+			undefined,
+			true
+		);
 
 		// Persist sidebar width
-		this.editorDisposables.add(this.splitView.onDidSashChange(() => {
-			const width = this.splitView.getViewSize(0);
-			this.storageService.store(AI_CUSTOMIZATION_MANAGEMENT_SIDEBAR_WIDTH_KEY, width, StorageScope.PROFILE, StorageTarget.USER);
-		}));
+		this.editorDisposables.add(
+			this.splitView.onDidSashChange(() => {
+				const width = this.splitView.getViewSize(0);
+				this.storageService.store(AI_CUSTOMIZATION_MANAGEMENT_SIDEBAR_WIDTH_KEY, width, StorageScope.PROFILE, StorageTarget.USER);
+			})
+		);
 
 		// Reset on double-click
-		this.editorDisposables.add(this.splitView.onDidSashReset(() => {
-			const totalWidth = this.splitView.getViewSize(0) + this.splitView.getViewSize(1);
-			this.splitView.resizeView(0, SIDEBAR_DEFAULT_WIDTH);
-			this.splitView.resizeView(1, totalWidth - SIDEBAR_DEFAULT_WIDTH);
-		}));
+		this.editorDisposables.add(
+			this.splitView.onDidSashReset(() => {
+				const totalWidth = this.splitView.getViewSize(0) + this.splitView.getViewSize(1);
+				this.splitView.resizeView(0, SIDEBAR_DEFAULT_WIDTH);
+				this.splitView.resizeView(1, totalWidth - SIDEBAR_DEFAULT_WIDTH);
+			})
+		);
 	}
 
 	private getActiveHarnessLabel(): string {
 		const label = this.harnessService.getActiveDescriptor().label;
-		return label || (this.workspaceService.isSessionsWindow ? '' : localize('localHarnessLabel', "Local"));
+		return label || (this.workspaceService.isSessionsWindow ? '' : localize('localHarnessLabel', 'Local'));
 	}
 
 	private updateTargetLabelPresentation(): void {
@@ -838,12 +981,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 			const contribution = aiCustomizationManagementSectionRegistry.get(s.id, activeId);
 			if (aiCustomizationManagementSectionRegistry.isVisible(s.id, activeId, this.harnessService, this.configurationService)) {
 				s.badge = this.sectionBadges.get(s.id);
-				this.sections.push(contribution ? {
-					...s,
-					label: contribution.label,
-					description: contribution.description,
-					separatorBefore: contribution.separatorBefore,
-				} : s);
+				this.sections.push(
+					contribution
+						? {
+								...s,
+								label: contribution.label,
+								description: contribution.description,
+								separatorBefore: contribution.separatorBefore
+							}
+						: s
+				);
 			}
 		}
 		this.updateSidebarMigrationSeparator();
@@ -866,7 +1013,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private isContributedSectionEnabled(section: AICustomizationManagementSection): boolean {
-		return aiCustomizationManagementSectionRegistry.isEnabled(aiCustomizationManagementSectionRegistry.get(section, this.harnessService.activeHarness.get()), this.configurationService);
+		return aiCustomizationManagementSectionRegistry.isEnabled(
+			aiCustomizationManagementSectionRegistry.get(section, this.harnessService.activeHarness.get()),
+			this.configurationService
+		);
 	}
 
 	private updateContributedSectionEnablement(): void {
@@ -885,33 +1035,33 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.createSidebarHeader(sidebarContent);
 
 		// Main sections list container (takes remaining space)
-		const sectionsListContainer = this.sectionsListContainer = DOM.append(sidebarContent, $('.sidebar-sections-list'));
+		const sectionsListContainer = (this.sectionsListContainer = DOM.append(sidebarContent, $('.sidebar-sections-list')));
 
-		this.sectionsList = this.editorDisposables.add(this.instantiationService.createInstance(
-			WorkbenchList<ISectionItem>,
-			'AICustomizationManagementSections',
-			sectionsListContainer,
-			new SectionItemDelegate(),
-			[new SectionItemRenderer(this.hoverService)],
-			{
-				multipleSelectionSupport: false,
-				setRowLineHeight: false,
-				horizontalScrolling: false,
-				accessibilityProvider: {
-					getAriaLabel: (item: ISectionItem) => {
-						const label = item.count > 0
-							? localize('sectionAriaLabelWithCount', "{0}, {1} items", item.label, item.count)
-							: item.label;
-						return item.badge ? localize('sectionAriaLabelWithBadge', "{0}, {1}", label, item.badge) : label;
+		this.sectionsList = this.editorDisposables.add(
+			this.instantiationService.createInstance(
+				WorkbenchList<ISectionItem>,
+				'AICustomizationManagementSections',
+				sectionsListContainer,
+				new SectionItemDelegate(),
+				[new SectionItemRenderer(this.hoverService)],
+				{
+					multipleSelectionSupport: false,
+					setRowLineHeight: false,
+					horizontalScrolling: false,
+					accessibilityProvider: {
+						getAriaLabel: (item: ISectionItem) => {
+							const label = item.count > 0 ? localize('sectionAriaLabelWithCount', '{0}, {1} items', item.label, item.count) : item.label;
+							return item.badge ? localize('sectionAriaLabelWithBadge', '{0}, {1}', label, item.badge) : label;
+						},
+						getWidgetAriaLabel: () => localize('sectionsAriaLabel', 'Agent Customization Sections')
 					},
-					getWidgetAriaLabel: () => localize('sectionsAriaLabel', "Agent Customization Sections"),
-				},
-				openOnSingleClick: true,
-				identityProvider: {
-					getId: (item: ISectionItem) => item.id,
-				},
-			}
-		));
+					openOnSingleClick: true,
+					identityProvider: {
+						getId: (item: ISectionItem) => item.id
+					}
+				}
+			)
+		);
 
 		this.sectionsList.splice(0, this.sectionsList.length, this.sections);
 		this.ensureSectionsListReflectsActiveSection();
@@ -921,56 +1071,70 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 		// React to harness changes — rebuild visible sections and refresh counts.
 		// Also track availableHarnesses to handle agent registration/unregistration.
-		this.editorDisposables.add(autorun(reader => {
-			this.harnessService.availableHarnesses.read(reader);
-			const activeId = this.harnessService.activeHarness.read(reader);
-			this.harnessContextKey.set(activeId);
-			this.updateHomeButtonHarnessPresentation();
-			this.rebuildVisibleSections();
-			// Reset counts to zero immediately on harness switch to prevent
-			// stale counts from the previous harness flashing before the async
-			// count refresh completes. Only reset when the active harness
-			// actually changed to avoid flicker on harness registration events.
-			if (this._previousActiveHarnessId !== undefined && this._previousActiveHarnessId !== activeId) {
-				for (const section of [...this.contributedSectionWidgets.keys()]) {
-					this.disposeContributedSectionWidget(section);
+		this.editorDisposables.add(
+			autorun(reader => {
+				this.harnessService.availableHarnesses.read(reader);
+				const activeId = this.harnessService.activeHarness.read(reader);
+				this.harnessContextKey.set(activeId);
+				this.updateHomeButtonHarnessPresentation();
+				this.rebuildVisibleSections();
+				// Reset counts to zero immediately on harness switch to prevent
+				// stale counts from the previous harness flashing before the async
+				// count refresh completes. Only reset when the active harness
+				// actually changed to avoid flicker on harness registration events.
+				if (this._previousActiveHarnessId !== undefined && this._previousActiveHarnessId !== activeId) {
+					for (const section of [...this.contributedSectionWidgets.keys()]) {
+						this.disposeContributedSectionWidget(section);
+					}
+					for (const section of this.sections) {
+						this.updateSectionCount(section.id, 0);
+					}
+					this.updateContentVisibility();
+					this.initializeContributedSectionWidgets();
 				}
-				for (const section of this.sections) {
-					this.updateSectionCount(section.id, 0);
-				}
-				this.updateContentVisibility();
-				this.initializeContributedSectionWidgets();
-			}
-			this._previousActiveHarnessId = activeId;
-		}));
+				this._previousActiveHarnessId = activeId;
+			})
+		);
 		this.registerSectionBadges();
 
-		this.editorDisposables.add(this.configurationService.onDidChangeConfiguration(e => {
-			if (this.welcomePage?.isMarketplaceConfigurationChange(e)) {
-				this.updateHomeButtonHarnessPresentation();
-				if (this.marketplaceDetailResource && this.marketplaceDetailOrigin && !this.isMarketplaceSourceEnabled(this.marketplaceDetailResource.sourceId)) {
-					this.embeddedPluginDetail?.clearInput();
-					this.showGenericMarketplaceDetail(this.marketplaceDetailResource, this.marketplaceDetailOrigin);
+		this.editorDisposables.add(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (this.welcomePage?.isMarketplaceConfigurationChange(e)) {
+					this.updateHomeButtonHarnessPresentation();
+					if (
+						this.marketplaceDetailResource &&
+						this.marketplaceDetailOrigin &&
+						!this.isMarketplaceSourceEnabled(this.marketplaceDetailResource.sourceId)
+					) {
+						this.embeddedPluginDetail?.clearInput();
+						this.showGenericMarketplaceDetail(this.marketplaceDetailResource, this.marketplaceDetailOrigin);
+					}
 				}
-			}
-			if (this.allSections.some(section => {
-				const settings = aiCustomizationManagementSectionRegistry.get(section.id, this.harnessService.activeHarness.get())?.enablementSettings;
-				return settings?.some(setting => e.affectsConfiguration(setting));
-			})) {
-				this.updateContributedSectionEnablement();
-			}
+				if (
+					this.allSections.some(section => {
+						const settings = aiCustomizationManagementSectionRegistry.get(section.id, this.harnessService.activeHarness.get())?.enablementSettings;
+						return settings?.some(setting => e.affectsConfiguration(setting));
+					})
+				) {
+					this.updateContributedSectionEnablement();
+				}
 
-			if (e.affectsConfiguration(ChatConfiguration.ChatCustomizationsStructuredPreviewEnabled)) {
-				this.onStructuredPreviewSettingChanged();
-			}
-			// Candidates are only collected for enabled categories, so enabling one must re-scan.
-			if (!this.customizationMigrationWritesInProgress && CUSTOMIZATION_MIGRATION_CATEGORIES.some(category =>
-				e.affectsConfiguration(category.enablementSetting)
-				|| category.configurationSettingIds?.some(settingId => e.affectsConfiguration(settingId))
-			)) {
-				void this.refreshCustomizationMigrationInfo();
-			}
-		}));
+				if (e.affectsConfiguration(ChatConfiguration.ChatCustomizationsStructuredPreviewEnabled)) {
+					this.onStructuredPreviewSettingChanged();
+				}
+				// Candidates are only collected for enabled categories, so enabling one must re-scan.
+				if (
+					!this.customizationMigrationWritesInProgress &&
+					CUSTOMIZATION_MIGRATION_CATEGORIES.some(
+						category =>
+							e.affectsConfiguration(category.enablementSetting) ||
+							category.configurationSettingIds?.some(settingId => e.affectsConfiguration(settingId))
+					)
+				) {
+					void this.refreshCustomizationMigrationInfo();
+				}
+			})
+		);
 		this.editorDisposables.add(this.marketplaceInstallService.onDidChange(() => this.ensureMarketplaceDetailInstallState()));
 
 		this.createSidebarMigrationShortcut(sidebarContent);
@@ -1009,26 +1173,29 @@ export class AICustomizationManagementEditor extends EditorPane {
 		// and the optional migration row so the sections list only occupies the
 		// space it needs and the migration entry can sit directly beneath it.
 		const headerHeight = this.sidebarHeaderContainer?.offsetHeight ?? 0;
-		const migrationHeight = this.migrationShortcutContainer?.style.display !== 'none'
-			? (this.migrationShortcutContainer?.offsetHeight ?? 0)
-			: 0;
+		const migrationHeight = this.migrationShortcutContainer?.style.display !== 'none' ? (this.migrationShortcutContainer?.offsetHeight ?? 0) : 0;
 		const availableListHeight = Math.max(0, height - 8 - headerHeight - migrationHeight);
-		const listHeight = Math.min(availableListHeight, this.sections.reduce((height, section) => height + getSectionItemHeight(section), 0));
+		const listHeight = Math.min(
+			availableListHeight,
+			this.sections.reduce((height, section) => height + getSectionItemHeight(section), 0)
+		);
 		this.sectionsListContainer.style.height = `${listHeight}px`;
 		this.sectionsList.layout(listHeight, width);
 	}
 
 	private createSidebarHeader(sidebarContent: HTMLElement): void {
-		const headerRow = this.sidebarHeaderContainer = DOM.append(sidebarContent, $('.sidebar-header-row'));
+		const headerRow = (this.sidebarHeaderContainer = DOM.append(sidebarContent, $('.sidebar-header-row')));
 
 		// Home/overview button
-		const homeButton = this.homeButton = DOM.append(headerRow, $('button.sidebar-home-button'));
+		const homeButton = (this.homeButton = DOM.append(headerRow, $('button.sidebar-home-button')));
 		homeButton.classList.add('sidebar-harness-home-button');
 		this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), homeButton, () => this.getHomeButtonTooltip()));
 		this.homeButtonLabel = DOM.append(homeButton, $('span.sidebar-home-label'));
-		this.editorDisposables.add(DOM.addDisposableListener(homeButton, 'click', () => {
-			this.showWelcomePage({ resetFilters: true });
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(homeButton, 'click', () => {
+				this.showWelcomePage({ resetFilters: true });
+			})
+		);
 		this.updateHomeButtonHarnessPresentation();
 
 		this.updateHomeButtonStyle();
@@ -1039,23 +1206,27 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (!homeButton) {
 			return;
 		}
-		this.editorDisposables.add(DOM.addDisposableListener(homeButton, DOM.EventType.KEY_DOWN, event => {
-			if (event.key !== 'ArrowDown' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || this.sectionsList.length === 0) {
-				return;
-			}
-			event.preventDefault();
-			event.stopPropagation();
-			this.sectionsList.setFocus([0]);
-			this.sectionsList.domFocus();
-		}));
-		this.editorDisposables.add(DOM.addDisposableListener(this.sectionsList.getHTMLElement(), DOM.EventType.KEY_DOWN, event => {
-			if (event.key !== 'ArrowUp' || event.target !== this.sectionsList.getHTMLElement() || this.sectionsList.getFocus()[0] !== 0) {
-				return;
-			}
-			event.preventDefault();
-			event.stopPropagation();
-			homeButton.focus();
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(homeButton, DOM.EventType.KEY_DOWN, event => {
+				if (event.key !== 'ArrowDown' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || this.sectionsList.length === 0) {
+					return;
+				}
+				event.preventDefault();
+				event.stopPropagation();
+				this.sectionsList.setFocus([0]);
+				this.sectionsList.domFocus();
+			})
+		);
+		this.editorDisposables.add(
+			DOM.addDisposableListener(this.sectionsList.getHTMLElement(), DOM.EventType.KEY_DOWN, event => {
+				if (event.key !== 'ArrowUp' || event.target !== this.sectionsList.getHTMLElement() || this.sectionsList.getFocus()[0] !== 0) {
+					return;
+				}
+				event.preventDefault();
+				event.stopPropagation();
+				homeButton.focus();
+			})
+		);
 	}
 
 	private updateHomeButtonStyle(): void {
@@ -1073,9 +1244,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return;
 		}
 
-		const label = this.welcomePage?.isDiscover
-			? localize('homeButtonLabel', "Browse")
-			: localize('overviewButtonLabel', "Overview");
+		const label = this.welcomePage?.isDiscover ? localize('homeButtonLabel', 'Browse') : localize('overviewButtonLabel', 'Overview');
 		this.homeButton.setAttribute('aria-label', label);
 		this.homeButtonLabel.textContent = label;
 		this.homeButton.removeAttribute('title');
@@ -1083,32 +1252,36 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private getHomeButtonTooltip(): string {
 		return this.welcomePage?.isDiscover
-			? localize('discoverButtonTooltip', "Browse available customizations")
-			: localize('homeButtonTooltip', "Back to overview");
+			? localize('discoverButtonTooltip', 'Browse available customizations')
+			: localize('homeButtonTooltip', 'Back to overview');
 	}
 
 	private createSidebarMigrationShortcut(sidebarContent: HTMLElement): void {
-		const container = this.migrationShortcutContainer = DOM.append(sidebarContent, $('.sidebar-migration-shortcut'));
+		const container = (this.migrationShortcutContainer = DOM.append(sidebarContent, $('.sidebar-migration-shortcut')));
 		container.style.display = 'none';
 
 		DOM.append(container, $('div.sidebar-migration-separator'));
 		this.updateSidebarMigrationSeparator();
 
-		const button = this.migrationShortcutButton = DOM.append(container, $('button.sidebar-migration-button')) as HTMLButtonElement;
+		const button = (this.migrationShortcutButton = DOM.append(container, $('button.sidebar-migration-button')) as HTMLButtonElement);
 		button.type = 'button';
-		button.setAttribute('aria-label', localize('customizationMigrationShortcut', "Migrations"));
-		this.editorDisposables.add(this.hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'),
-			button,
-			localize('customizationMigrationShortcutTooltip', "Review customizations that need migration"),
-		));
+		button.setAttribute('aria-label', localize('customizationMigrationShortcut', 'Migrations'));
+		this.editorDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				button,
+				localize('customizationMigrationShortcutTooltip', 'Review customizations that need migration')
+			)
+		);
 
-		DOM.append(button, $('span.sidebar-migration-label')).textContent = localize('customizationMigrationShortcutLabel', "Migrations");
+		DOM.append(button, $('span.sidebar-migration-label')).textContent = localize('customizationMigrationShortcutLabel', 'Migrations');
 		this.migrationShortcutCount = DOM.append(button, $('span.sidebar-migration-count'));
-		this.editorDisposables.add(DOM.addDisposableListener(button, 'click', () => {
-			this.customizationMigrationTelemetryService.actionClicked('migrationOverviewClicked');
-			void this.startCustomizationMigration();
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(button, 'click', () => {
+				this.customizationMigrationTelemetryService.actionClicked('migrationOverviewClicked');
+				void this.startCustomizationMigration();
+			})
+		);
 	}
 
 	private updateSidebarMigrationSeparator(): void {
@@ -1116,59 +1289,64 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private createWelcomePage(parent: HTMLElement): void {
-		this.welcomePage = this.editorDisposables.add(this.instantiationService.createInstance(
-			AICustomizationWelcomePage,
-			parent,
-			this.workspaceService.welcomePageFeatures,
-			{
-				selectSection: (section) => this.selectSection(section),
-				createCustomization: section => this.createCustomization(section),
-				selectSectionWithMarketplace: (section) => this.selectSection(section, { showMarketplace: true }),
-				openInstalled: target => void this.revealInstalledCustomization(target),
-				openMarketplaceItem: (resource, origin) => {
-					this.showMarketplaceDetail(resource, origin);
-				},
-				marketplaceNavigationChanged: () => this.contentNavigationGeneration++,
-				closeEditor: () => {
-					if (this.input) {
-						this.group.closeEditor(this.input);
-					}
-				},
-				reviewMigrations: () => {
-					this.customizationMigrationTelemetryService.actionClicked('migrationOverviewClicked');
-					void this.startCustomizationMigration();
-				},
-				prefillChat: async (query, options) => {
-					try {
-						if (this.workspaceService.isSessionsWindow) {
-							const sessionsViewId = 'workbench.view.sessions.chat';
-							if (options?.newChat) {
-								await this.commandService.executeCommand('workbench.action.sessions.newChat');
-							}
-							const view = await this.viewsService.openView(sessionsViewId, true);
-							const chatView = view as unknown as { prefillInput?(text: string): void; sendQuery?(text: string): void } | undefined;
-							if (options?.isPartialQuery && chatView?.prefillInput) {
-								chatView.prefillInput(query);
-							} else if (chatView?.sendQuery) {
-								chatView.sendQuery(query);
-							}
-						} else {
-							if (options?.newChat) {
-								await this.commandService.executeCommand('workbench.action.chat.newChat');
-							}
-							if (options?.generateCustomizations) {
-								await this.instantiationService.invokeFunction(openCustomizationChat, 'init', undefined, query);
-							} else {
-								await this.commandService.executeCommand('workbench.action.chat.open', { query, isPartialQuery: options?.isPartialQuery ?? false });
-							}
+		this.welcomePage = this.editorDisposables.add(
+			this.instantiationService.createInstance(
+				AICustomizationWelcomePage,
+				parent,
+				this.workspaceService.welcomePageFeatures,
+				{
+					selectSection: section => this.selectSection(section),
+					createCustomization: section => this.createCustomization(section),
+					selectSectionWithMarketplace: section => this.selectSection(section, { showMarketplace: true }),
+					openInstalled: target => void this.revealInstalledCustomization(target),
+					openMarketplaceItem: (resource, origin) => {
+						this.showMarketplaceDetail(resource, origin);
+					},
+					marketplaceNavigationChanged: () => this.contentNavigationGeneration++,
+					closeEditor: () => {
+						if (this.input) {
+							this.group.closeEditor(this.input);
 						}
-					} catch (err) {
-						onUnexpectedError(err);
+					},
+					reviewMigrations: () => {
+						this.customizationMigrationTelemetryService.actionClicked('migrationOverviewClicked');
+						void this.startCustomizationMigration();
+					},
+					prefillChat: async (query, options) => {
+						try {
+							if (this.workspaceService.isSessionsWindow) {
+								const sessionsViewId = 'workbench.view.sessions.chat';
+								if (options?.newChat) {
+									await this.commandService.executeCommand('workbench.action.sessions.newChat');
+								}
+								const view = await this.viewsService.openView(sessionsViewId, true);
+								const chatView = view as unknown as { prefillInput?(text: string): void; sendQuery?(text: string): void } | undefined;
+								if (options?.isPartialQuery && chatView?.prefillInput) {
+									chatView.prefillInput(query);
+								} else if (chatView?.sendQuery) {
+									chatView.sendQuery(query);
+								}
+							} else {
+								if (options?.newChat) {
+									await this.commandService.executeCommand('workbench.action.chat.newChat');
+								}
+								if (options?.generateCustomizations) {
+									await this.instantiationService.invokeFunction(openCustomizationChat, 'init', undefined, query);
+								} else {
+									await this.commandService.executeCommand('workbench.action.chat.open', {
+										query,
+										isPartialQuery: options?.isPartialQuery ?? false
+									});
+								}
+							}
+						} catch (err) {
+							onUnexpectedError(err);
+						}
 					}
 				},
-			},
-			this.getActiveHarnessLabel(),
-		));
+				this.getActiveHarnessLabel()
+			)
+		);
 		this.welcomePage.rebuildCards(new Set(this.sections.map(s => s.id)));
 		this.welcomePage.setMigrationCategories(this.getMigrationCategorySummaries());
 		this.updateHomeButtonHarnessPresentation();
@@ -1184,8 +1362,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private createBackArrowButton(
 		onClick?: () => void,
-		ariaLabel = localize('backToOverview', "Back to overview"),
-		tooltip = localize('backToOverviewTooltip', "Back to overview"),
+		ariaLabel = localize('backToOverview', 'Back to overview'),
+		tooltip = localize('backToOverviewTooltip', 'Back to overview')
 	): HTMLButtonElement {
 		const button = $('button.section-back-arrow-button') as HTMLButtonElement;
 		button.type = 'button';
@@ -1194,13 +1372,15 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const icon = DOM.append(button, $('span.section-back-arrow-icon'));
 		icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.arrowLeft));
 		icon.setAttribute('aria-hidden', 'true');
-		this.editorDisposables.add(DOM.addDisposableListener(button, 'click', () => {
-			if (onClick) {
-				onClick();
-			} else {
-				this.showWelcomePage();
-			}
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(button, 'click', () => {
+				if (onClick) {
+					onClick();
+				} else {
+					this.showWelcomePage();
+				}
+			})
+		);
 		return button;
 	}
 
@@ -1208,41 +1388,42 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.migrationContentContainer = DOM.append(contentInner, $('.prompt-migration-content-container'));
 		const targetWindow = DOM.getWindow(this.migrationContentContainer);
 		this.migrationDashboardContainer = $('.customization-migration-dashboard-container');
-		this.migrationDashboardScrollable = this.editorDisposables.add(new DomScrollableElement(this.migrationDashboardContainer, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-			useShadows: false,
-		}));
+		this.migrationDashboardScrollable = this.editorDisposables.add(
+			new DomScrollableElement(this.migrationDashboardContainer, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto,
+				useShadows: false
+			})
+		);
 		const dashboardScrollableNode = this.migrationDashboardScrollable.getDomNode();
 		dashboardScrollableNode.classList.add('customization-migration-dashboard-scrollable');
 		this.migrationContentContainer.appendChild(dashboardScrollableNode);
-		const migrationDashboardResizeObserver = this.editorDisposables.add(new DOM.DisposableResizeObserver(
-			'AICustomizationManagementEditor.customizationMigrationDashboard',
-			() => this.layoutMigrationDashboard(),
-			targetWindow,
-		));
+		const migrationDashboardResizeObserver = this.editorDisposables.add(
+			new DOM.DisposableResizeObserver(
+				'AICustomizationManagementEditor.customizationMigrationDashboard',
+				() => this.layoutMigrationDashboard(),
+				targetWindow
+			)
+		);
 		this.editorDisposables.add(migrationDashboardResizeObserver.observe(dashboardScrollableNode));
 		this.editorDisposables.add(migrationDashboardResizeObserver.observe(this.migrationDashboardContainer));
-		this.migrationDashboard = this.editorDisposables.add(this.instantiationService.createInstance(
-			CustomizationMigrationDashboard,
-			this.migrationDashboardContainer,
-			{
+		this.migrationDashboard = this.editorDisposables.add(
+			this.instantiationService.createInstance(CustomizationMigrationDashboard, this.migrationDashboardContainer, {
 				onDidChangeContent: () => this.migrationDashboardScrollable?.scanDomNode(),
-				actionClicked: (action, categoryId) => this.customizationMigrationTelemetryService.actionClicked(
-					action,
-					categoryId ? getCustomizationMigrationCategory(categoryId).migrationType : undefined,
-				),
+				actionClicked: (action, categoryId) =>
+					this.customizationMigrationTelemetryService.actionClicked(
+						action,
+						categoryId ? getCustomizationMigrationCategory(categoryId).migrationType : undefined
+					),
 				configureLocations: (id, storage) => {
-					void this.configureCustomizationMigrationLocations(id, storage)
-						.finally(() => this.migrationDashboard?.focusDestination(storage));
+					void this.configureCustomizationMigrationLocations(id, storage).finally(() => this.migrationDashboard?.focusDestination(storage));
 				},
 				migrateWithAgent: () => {
 					void this.startCustomizationMigrationWithAgent();
 				},
 				migrateCategory: (id, storage) => {
 					const category = getCustomizationMigrationCategory(id);
-					const candidates = this.getMigrationCandidates(category, storage)
-						.filter(candidate => this.isCustomizationSelectedForMigration(candidate));
+					const candidates = this.getMigrationCandidates(category, storage).filter(candidate => this.isCustomizationSelectedForMigration(candidate));
 					this.customizationMigrationTelemetryService.migrationClicked(category.migrationType, candidates.length, this.migrationFlowId);
 					void this.migrateSelectedCustomizations(category, candidates);
 				},
@@ -1250,43 +1431,55 @@ export class AICustomizationManagementEditor extends EditorPane {
 				showItemActions: (item, storage, anchor) => this.showMigrationItemActions(item, storage, anchor),
 				ignoreCategory: (id, storage) => void this.ignoreMigrationCategory(id, storage),
 				restoreIgnoredCategories: () => void this.restoreIgnoredMigrationCategories(),
-				restoreAgentMigration: recovery => void this.restoreAgentMigration(recovery).catch(error => {
-					this.notificationService.error(localize('restoreAgentMigrationFailed', "Could not restore the original customization sources: {0}", getErrorMessage(error)));
-				}),
-				deleteAgentMigrationRecovery: recovery => void this.deleteAgentMigrationRecovery(recovery).catch(error => {
-					this.notificationService.error(localize('deleteAgentMigrationRecoveryFailed', "Could not delete the agent migration backup: {0}", getErrorMessage(error)));
-				}),
+				restoreAgentMigration: recovery =>
+					void this.restoreAgentMigration(recovery).catch(error => {
+						this.notificationService.error(
+							localize('restoreAgentMigrationFailed', 'Could not restore the original customization sources: {0}', getErrorMessage(error))
+						);
+					}),
+				deleteAgentMigrationRecovery: recovery =>
+					void this.deleteAgentMigrationRecovery(recovery).catch(error => {
+						this.notificationService.error(
+							localize('deleteAgentMigrationRecoveryFailed', 'Could not delete the agent migration backup: {0}', getErrorMessage(error))
+						);
+					}),
 				retryCategory: () => void this.refreshCustomizationMigrationInfo(),
 				openCustomization: (item, storage) => {
 					void this.openMigrationCustomization(item, storage);
 				},
 				openGuidanceSource: item => {
 					void this.openMigrationGuidanceSource(item);
-				},
-			},
-		));
+				}
+			})
+		);
 		this.renderCustomizationMigrationDashboardState();
 	}
 
 	private createContent(): void {
-		const contentInner = this.contentInner = DOM.append(this.contentContainer, $('.content-inner'));
+		const contentInner = (this.contentInner = DOM.append(this.contentContainer, $('.content-inner')));
 
 		// Welcome page (shown when no section is selected)
 		this.createWelcomePage(contentInner);
 		this.createMarketplaceDetail(contentInner);
-		this.editorDisposables.add(Event.any(
-			this.promptsService.onDidChangeCustomAgents,
-			this.customizationMigrationService.onDidChangeCustomizations,
-		)(() => this.refreshCustomizationMigrationInfoFromPromptChange()));
+		this.editorDisposables.add(
+			Event.any(
+				this.promptsService.onDidChangeCustomAgents,
+				this.customizationMigrationService.onDidChangeCustomizations
+			)(() => this.refreshCustomizationMigrationInfoFromPromptChange())
+		);
 		this.editorDisposables.add(this.agentHostCustomizationService.onDidChangeCustomizations(() => this.refreshCustomizationMigrationInfoFromMcpChange()));
-		this.editorDisposables.add(Event.any(this.mcpWorkbenchService.onChange, this.mcpWorkbenchService.onReset)(() => this.refreshCustomizationMigrationInfoFromMcpChange()));
-		this.editorDisposables.add(autorun(reader => {
-			for (const server of this.mcpService.servers.read(reader)) {
-				server.enablement.read(reader);
-				server.readDefinitions().read(reader);
-			}
-			this.refreshCustomizationMigrationInfoFromMcpChange();
-		}));
+		this.editorDisposables.add(
+			Event.any(this.mcpWorkbenchService.onChange, this.mcpWorkbenchService.onReset)(() => this.refreshCustomizationMigrationInfoFromMcpChange())
+		);
+		this.editorDisposables.add(
+			autorun(reader => {
+				for (const server of this.mcpService.servers.read(reader)) {
+					server.enablement.read(reader);
+					server.readDefinitions().read(reader);
+				}
+				this.refreshCustomizationMigrationInfoFromMcpChange();
+			})
+		);
 		this.registerCustomizationMigrationSessionRefresh();
 		this.registerCustomizationMigrationSecretRefresh();
 
@@ -1297,30 +1490,43 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.createCustomizationMigrationContent(contentInner);
 
 		// Handle item selection
-		this.editorDisposables.add(this.listWidget.onDidSelectItem(item => {
-			this.telemetryService.publicLog2<CustomizationEditorItemSelectedEvent, CustomizationEditorItemSelectedClassification>('chatCustomizationEditor.itemSelected', {
-				section: this.selectedSection ?? 'welcome',
-				promptType: item.promptType,
-				storage: item.source ?? 'external',
-			});
-			void this.openCustomizationItem(item);
-		}));
+		this.editorDisposables.add(
+			this.listWidget.onDidSelectItem(item => {
+				this.telemetryService.publicLog2<CustomizationEditorItemSelectedEvent, CustomizationEditorItemSelectedClassification>(
+					'chatCustomizationEditor.itemSelected',
+					{
+						section: this.selectedSection ?? 'welcome',
+						promptType: item.promptType,
+						storage: item.source ?? 'external'
+					}
+				);
+				void this.openCustomizationItem(item);
+			})
+		);
 
 		// Handle create actions - AI-guided creation
-		this.editorDisposables.add(this.listWidget.onDidRequestCreate(({ type, workspaceFolder }) => {
-			this.createNewItemWithAI(type, workspaceFolder);
-		}));
+		this.editorDisposables.add(
+			this.listWidget.onDidRequestCreate(({ type, workspaceFolder }) => {
+				this.createNewItemWithAI(type, workspaceFolder);
+			})
+		);
 
 		// Handle manual create actions - open editor directly
-		this.editorDisposables.add(this.listWidget.onDidRequestCreateManual(({ type, target, rootFileName, workspaceFolder }) => {
-			this.createNewItemManual(type, target, rootFileName, workspaceFolder);
-		}));
-		this.editorDisposables.add(this.listWidget.onDidRequestBrowse(() => {
-			this.selectSection(AICustomizationManagementSection.Skills, { showMarketplace: true });
-		}));
-		this.editorDisposables.add(this.listWidget.onDidRequestShowPlugin(({ plugin, name }) => {
-			void this.showPluginDetail(plugin?.uri, name);
-		}));
+		this.editorDisposables.add(
+			this.listWidget.onDidRequestCreateManual(({ type, target, rootFileName, workspaceFolder }) => {
+				this.createNewItemManual(type, target, rootFileName, workspaceFolder);
+			})
+		);
+		this.editorDisposables.add(
+			this.listWidget.onDidRequestBrowse(() => {
+				this.selectSection(AICustomizationManagementSection.Skills, { showMarketplace: true });
+			})
+		);
+		this.editorDisposables.add(
+			this.listWidget.onDidRequestShowPlugin(({ plugin, name }) => {
+				void this.showPluginDetail(plugin?.uri, name);
+			})
+		);
 
 		// Container for Models content (only in sessions)
 		const hasSections = new Set(this.workspaceService.managementSections);
@@ -1333,14 +1539,19 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 			this.modelsFooterElement = DOM.append(this.modelsContentContainer, $('.section-footer'));
 			const modelsDescription = DOM.append(this.modelsFooterElement, $('p.section-footer-description'));
-			modelsDescription.textContent = localize('modelsDescription', "Browse and manage language models from different providers. Select models for use in chat, code completion, and other AI features.");
+			modelsDescription.textContent = localize(
+				'modelsDescription',
+				'Browse and manage language models from different providers. Select models for use in chat, code completion, and other AI features.'
+			);
 			const modelsLink = DOM.append(this.modelsFooterElement, $('a.section-footer-link')) as HTMLAnchorElement;
-			modelsLink.textContent = localize('learnMoreModels', "Learn more about language models");
+			modelsLink.textContent = localize('learnMoreModels', 'Learn more about language models');
 			modelsLink.href = 'https://code.visualstudio.com/docs/agent-customization/language-models?referrer=in-product';
-			this.editorDisposables.add(DOM.addDisposableListener(modelsLink, 'click', (e) => {
-				e.preventDefault();
-				this.openerService.open(URI.parse(modelsLink.href));
-			}));
+			this.editorDisposables.add(
+				DOM.addDisposableListener(modelsLink, 'click', e => {
+					e.preventDefault();
+					this.openerService.open(URI.parse(modelsLink.href));
+				})
+			);
 		}
 
 		// Container for MCP content
@@ -1359,28 +1570,38 @@ export class AICustomizationManagementEditor extends EditorPane {
 			// Embedded MCP server detail view
 			this.mcpDetailContainer = DOM.append(contentInner, $('.mcp-detail-container'));
 
-			this.editorDisposables.add(this.mcpListWidget.onDidSelectServer(server => {
-				this.showEmbeddedMcpDetail(server);
-			}));
+			this.editorDisposables.add(
+				this.mcpListWidget.onDidSelectServer(server => {
+					this.showEmbeddedMcpDetail(server);
+				})
+			);
 
 			this.editorDisposables.add(this.mcpListWidget.onDidUpdateServerDetail(() => this.refreshEmbeddedMcpDetail()));
 
-			this.editorDisposables.add(this.mcpListWidget.onDidRequestShowPlugin(({ uri, name }) => {
-				void this.showPluginDetail(uri, name);
-			}));
+			this.editorDisposables.add(
+				this.mcpListWidget.onDidRequestShowPlugin(({ uri, name }) => {
+					void this.showPluginDetail(uri, name);
+				})
+			);
 
 			this.connectorDetailContainer = DOM.append(contentInner, $('.connector-detail-container'));
 			this.createEmbeddedConnectorDetail();
-			this.editorDisposables.add(this.mcpListWidget.onDidSelectConnector(connector => {
-				this.showEmbeddedConnectorDetail(connector);
-			}));
+			this.editorDisposables.add(
+				this.mcpListWidget.onDidSelectConnector(connector => {
+					this.showEmbeddedConnectorDetail(connector);
+				})
+			);
 
-			this.editorDisposables.add(this.mcpListWidget.onDidRequestOpenMigrations(() => {
-				void this.startCustomizationMigration(CustomizationMigrationCategoryId.McpServers);
-			}));
-			this.editorDisposables.add(this.mcpListWidget.onDidRequestBrowse(() => {
-				this.selectSection(AICustomizationManagementSection.McpServers, { showMarketplace: true });
-			}));
+			this.editorDisposables.add(
+				this.mcpListWidget.onDidRequestOpenMigrations(() => {
+					void this.startCustomizationMigration(CustomizationMigrationCategoryId.McpServers);
+				})
+			);
+			this.editorDisposables.add(
+				this.mcpListWidget.onDidRequestBrowse(() => {
+					this.selectSection(AICustomizationManagementSection.McpServers, { showMarketplace: true });
+				})
+			);
 		}
 
 		// Container for Plugins content
@@ -1388,10 +1609,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this.pluginContentContainer = DOM.append(contentInner, $('.plugin-content-container'));
 			this.pluginListWidget = this.editorDisposables.add(this.instantiationService.createInstance(PluginListWidget, undefined));
 			this.pluginContentContainer.appendChild(this.pluginListWidget.element);
-			this.pluginMarketplacesWidget = this.editorDisposables.add(this.instantiationService.createInstance(PluginMarketplacesWidget, () => {
-				this.selectSectionById(AICustomizationManagementSection.Plugins);
-				this.pluginListWidget?.focusManageMarketplaces();
-			}));
+			this.pluginMarketplacesWidget = this.editorDisposables.add(
+				this.instantiationService.createInstance(PluginMarketplacesWidget, () => {
+					this.selectSectionById(AICustomizationManagementSection.Plugins);
+					this.pluginListWidget?.focusManageMarketplaces();
+				})
+			);
 			this.pluginContentContainer.appendChild(this.pluginMarketplacesWidget.element);
 			this.pluginMarketplacesWidget.element.style.display = 'none';
 
@@ -1399,12 +1622,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this.pluginDetailContainer = DOM.append(contentInner, $('.plugin-detail-container'));
 			this.createEmbeddedPluginDetail();
 
-			this.editorDisposables.add(this.pluginListWidget.onDidSelectPlugin(item => {
-				this.showEmbeddedPluginDetail(item);
-			}));
-			this.editorDisposables.add(this.pluginListWidget.onDidRequestBrowse(() => {
-				this.selectSection(AICustomizationManagementSection.Plugins, { showMarketplace: true });
-			}));
+			this.editorDisposables.add(
+				this.pluginListWidget.onDidSelectPlugin(item => {
+					this.showEmbeddedPluginDetail(item);
+				})
+			);
+			this.editorDisposables.add(
+				this.pluginListWidget.onDidRequestBrowse(() => {
+					this.selectSection(AICustomizationManagementSection.Plugins, { showMarketplace: true });
+				})
+			);
 		}
 
 		// Container for Tools content.
@@ -1415,12 +1642,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this.toolsListWidget.setCloseCustomizationEditor(() => this.closeCustomizationEditor());
 			this.toolsContentContainer.appendChild(this.toolsListWidget.element);
 
-			this.editorDisposables.add(this.toolsListWidget.onDidSelectServer(server => {
-				this.showEmbeddedMcpDetail(server);
-			}));
-			this.editorDisposables.add(this.toolsListWidget.onDidRequestShowPlugin(({ uri, name }) => {
-				void this.showPluginDetail(uri, name);
-			}));
+			this.editorDisposables.add(
+				this.toolsListWidget.onDidSelectServer(server => {
+					this.showEmbeddedMcpDetail(server);
+				})
+			);
+			this.editorDisposables.add(
+				this.toolsListWidget.onDidRequestShowPlugin(({ uri, name }) => {
+					void this.showPluginDetail(uri, name);
+				})
+			);
 		}
 
 		for (const section of this.workspaceService.managementSections) {
@@ -1441,33 +1672,43 @@ export class AICustomizationManagementEditor extends EditorPane {
 		// Wire up section count updates — active prompts section gets its count
 		// from the list widget; all prompts sections are also refreshed from
 		// the prompts service on every change event for consistency.
-		this.editorDisposables.add(this.listWidget.onDidChangeItemCount(count => {
-			if (this.isPromptsSection(this.selectedSection)) {
-				this.updateSectionCount(this.selectedSection, count);
-			}
-		}));
+		this.editorDisposables.add(
+			this.listWidget.onDidChangeItemCount(count => {
+				if (this.isPromptsSection(this.selectedSection)) {
+					this.updateSectionCount(this.selectedSection, count);
+				}
+			})
+		);
 		if (this.mcpListWidget) {
-			this.editorDisposables.add(this.mcpListWidget.onDidChangeItemCount(count => {
-				this.updateSectionCount(AICustomizationManagementSection.McpServers, count);
-			}));
+			this.editorDisposables.add(
+				this.mcpListWidget.onDidChangeItemCount(count => {
+					this.updateSectionCount(AICustomizationManagementSection.McpServers, count);
+				})
+			);
 			this.mcpListWidget.fireItemCount();
 		}
 		if (this.pluginListWidget) {
 			const pluginCount = this.itemsModel.getPluginCount();
-			this.editorDisposables.add(autorun(reader => {
-				this.updateSectionCount(AICustomizationManagementSection.Plugins, pluginCount.read(reader));
-			}));
+			this.editorDisposables.add(
+				autorun(reader => {
+					this.updateSectionCount(AICustomizationManagementSection.Plugins, pluginCount.read(reader));
+				})
+			);
 		}
 		if (this.modelsWidget) {
-			this.editorDisposables.add(this.modelsWidget.onDidChangeItemCount(count => {
-				this.updateSectionCount(AICustomizationManagementSection.Models, count);
-			}));
+			this.editorDisposables.add(
+				this.modelsWidget.onDidChangeItemCount(count => {
+					this.updateSectionCount(AICustomizationManagementSection.Models, count);
+				})
+			);
 			this.modelsWidget.fireItemCount();
 		}
 		if (this.toolsListWidget) {
-			this.editorDisposables.add(this.toolsListWidget.onDidChangeItemCount(count => {
-				this.updateSectionCount(AICustomizationManagementSection.Tools, count);
-			}));
+			this.editorDisposables.add(
+				this.toolsListWidget.onDidChangeItemCount(count => {
+					this.updateSectionCount(AICustomizationManagementSection.Tools, count);
+				})
+			);
 			this.toolsListWidget.fireItemCount();
 		}
 
@@ -1475,9 +1716,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 		// the same source the editor list widget renders from.
 		for (const section of ITEMS_MODEL_SECTIONS) {
 			const observable = this.itemsModel.getCount(section);
-			this.editorDisposables.add(autorun(reader => {
-				this.updateSectionCount(section, observable.read(reader));
-			}));
+			this.editorDisposables.add(
+				autorun(reader => {
+					this.updateSectionCount(section, observable.read(reader));
+				})
+			);
 		}
 		this.initializeContributedSectionWidgets();
 
@@ -1490,20 +1733,24 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private registerCustomizationMigrationSessionRefresh(): void {
-		this.editorDisposables.add(autorun(reader => {
-			this.harnessService.activeSessionResource.read(reader);
-			this.workspaceService.activeProjectRoot.read(reader);
-			void this.refreshCustomizationMigrationInfo();
-		}));
+		this.editorDisposables.add(
+			autorun(reader => {
+				this.harnessService.activeSessionResource.read(reader);
+				this.workspaceService.activeProjectRoot.read(reader);
+				void this.refreshCustomizationMigrationInfo();
+			})
+		);
 	}
 
 	/** Whether a stored OAuth client secret blocks an MCP server's migration, so refresh when one is set or deleted. */
 	private registerCustomizationMigrationSecretRefresh(): void {
-		this.editorDisposables.add(this.secretStorageService.onDidChangeSecret(key => {
-			if (isMcpOAuthClientSecretStorageKey(key)) {
-				this.refreshCustomizationMigrationInfoFromMcpChange();
-			}
-		}));
+		this.editorDisposables.add(
+			this.secretStorageService.onDidChangeSecret(key => {
+				if (isMcpOAuthClientSecretStorageKey(key)) {
+					this.refreshCustomizationMigrationInfoFromMcpChange();
+				}
+			})
+		);
 	}
 
 	private refreshCustomizationMigrationInfoFromPromptChange(): void {
@@ -1526,7 +1773,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.customizationMigrationRequest.clear();
 		try {
 			await this.customizationMigrationRefreshDelayer.trigger(() =>
-				this.computeCustomizationMigrationInfo(refreshSequence, cancelOnDispose(this.customizationMigrationRequest)));
+				this.computeCustomizationMigrationInfo(refreshSequence, cancelOnDispose(this.customizationMigrationRequest))
+			);
 		} catch (error) {
 			if (!isCancellationError(error)) {
 				onUnexpectedError(error);
@@ -1568,8 +1816,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this.customizationMigrationTargetFoldersByType.clear();
 			this.customizationMigrationResultsSettled = false;
 		}
-		const showLoadingState = !this.customizationMigrationResultsSettled
-			|| this.customizationMigrationLoadError !== undefined;
+		const showLoadingState = !this.customizationMigrationResultsSettled || this.customizationMigrationLoadError !== undefined;
 		this.customizationMigrationLoading = showLoadingState;
 		this.customizationMigrationLoadError = undefined;
 		if (showLoadingState) {
@@ -1595,44 +1842,71 @@ export class AICustomizationManagementEditor extends EditorPane {
 			}
 
 			const [migrationsByCategory, guidanceMigrations] = await Promise.all([
-				Promise.all(enabledCategories.map(async category => {
-					let migration: Exclude<CustomizationMigration, GuidanceCustomizationMigration>;
-					switch (category.migrationType) {
-						case CustomizationMigrationType.McpServers:
-							migration = await this.customizationMigrationService.computeMigration(activeSessionResource, CustomizationMigrationType.McpServers, token);
-							break;
-						case CustomizationMigrationType.PluginMarketplaces:
-							migration = await this.customizationMigrationService.computeMigration(activeSessionResource, CustomizationMigrationType.PluginMarketplaces, token);
-							break;
-						default:
-							migration = await this.customizationMigrationService.computeMigration(activeSessionResource, category.migrationType, token);
-							break;
-					}
-					return [category.id, migration] as const;
-				})),
-				Promise.all(customizationMigrationGuidance.map(category =>
-					this.customizationMigrationService.computeMigration(activeSessionResource, category.migrationType, token))),
+				Promise.all(
+					enabledCategories.map(async category => {
+						let migration: Exclude<CustomizationMigration, GuidanceCustomizationMigration>;
+						switch (category.migrationType) {
+							case CustomizationMigrationType.McpServers:
+								migration = await this.customizationMigrationService.computeMigration(
+									activeSessionResource,
+									CustomizationMigrationType.McpServers,
+									token
+								);
+								break;
+							case CustomizationMigrationType.PluginMarketplaces:
+								migration = await this.customizationMigrationService.computeMigration(
+									activeSessionResource,
+									CustomizationMigrationType.PluginMarketplaces,
+									token
+								);
+								break;
+							default:
+								migration = await this.customizationMigrationService.computeMigration(activeSessionResource, category.migrationType, token);
+								break;
+						}
+						return [category.id, migration] as const;
+					})
+				),
+				Promise.all(
+					customizationMigrationGuidance.map(category =>
+						this.customizationMigrationService.computeMigration(activeSessionResource, category.migrationType, token)
+					)
+				)
 			]);
-			if (token.isCancellationRequested || refreshSequence !== this.customizationMigrationRefreshSequence || activeHarnessId !== this.harnessService.activeHarness.get() || !isEqual(activeSessionResource, this.harnessService.activeSessionResource.get())) {
+			if (
+				token.isCancellationRequested ||
+				refreshSequence !== this.customizationMigrationRefreshSequence ||
+				activeHarnessId !== this.harnessService.activeHarness.get() ||
+				!isEqual(activeSessionResource, this.harnessService.activeSessionResource.get())
+			) {
 				return;
 			}
 
 			const candidatesByCategory = new Map<CustomizationMigrationCategoryId, readonly CustomizationMigrationCandidate[]>(
-				migrationsByCategory.map(([categoryId, migration]) => [categoryId, migration.candidates]),
+				migrationsByCategory.map(([categoryId, migration]) => [categoryId, migration.candidates])
 			);
-			const mcpServerMigrationExclusions = migrationsByCategory
-				.flatMap(([, migration]) => migration.type === CustomizationMigrationType.McpServers ? migration.exclusions : []);
-			const pluginMarketplaceMigrationDiscoveryError = migrationsByCategory
-				.find(([, migration]) => migration.type === CustomizationMigrationType.PluginMarketplaces)?.[1];
+			const mcpServerMigrationExclusions = migrationsByCategory.flatMap(([, migration]) =>
+				migration.type === CustomizationMigrationType.McpServers ? migration.exclusions : []
+			);
+			const pluginMarketplaceMigrationDiscoveryError = migrationsByCategory.find(
+				([, migration]) => migration.type === CustomizationMigrationType.PluginMarketplaces
+			)?.[1];
 			const provider = this.harnessService.findHarnessById(activeHarnessId)?.itemProvider;
-			const targetTypes = new Set([...candidatesByCategory.values()].flat()
-				.filter(isFileCustomizationMigrationCandidate)
-				.map(getCustomizationMigrationTargetType));
-			const targetFolderEntries = await Promise.all([...targetTypes].map(async targetType => {
-				const folders = await provider?.provideSourceFolders?.(activeSessionResource, targetType, token);
-				return [targetType, folders ?? []] as const;
-			}));
-			if (token.isCancellationRequested || refreshSequence !== this.customizationMigrationRefreshSequence || activeHarnessId !== this.harnessService.activeHarness.get() || !isEqual(activeSessionResource, this.harnessService.activeSessionResource.get())) {
+			const targetTypes = new Set(
+				[...candidatesByCategory.values()].flat().filter(isFileCustomizationMigrationCandidate).map(getCustomizationMigrationTargetType)
+			);
+			const targetFolderEntries = await Promise.all(
+				[...targetTypes].map(async targetType => {
+					const folders = await provider?.provideSourceFolders?.(activeSessionResource, targetType, token);
+					return [targetType, folders ?? []] as const;
+				})
+			);
+			if (
+				token.isCancellationRequested ||
+				refreshSequence !== this.customizationMigrationRefreshSequence ||
+				activeHarnessId !== this.harnessService.activeHarness.get() ||
+				!isEqual(activeSessionResource, this.harnessService.activeSessionResource.get())
+			) {
 				return;
 			}
 			const targetFoldersByType = new Map<PromptsType, readonly ICustomizationSourceFolder[]>(targetFolderEntries);
@@ -1644,7 +1918,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 				mcpServerMigrationExclusions,
 				pluginMarketplaceMigrationDiscoveryError?.type === CustomizationMigrationType.PluginMarketplaces
 					? pluginMarketplaceMigrationDiscoveryError.discoveryError
-					: undefined,
+					: undefined
 			);
 		} catch (error) {
 			if (isCancellationError(error)) {
@@ -1663,18 +1937,22 @@ export class AICustomizationManagementEditor extends EditorPane {
 		candidatesByCategory: Map<CustomizationMigrationCategoryId, readonly CustomizationMigrationCandidate[]>,
 		targetFoldersByType: Map<PromptsType, readonly ICustomizationSourceFolder[]>,
 		mcpServerMigrationExclusions: readonly IMcpServerCustomizationMigrationExclusion[] = this.mcpServerMigrationExclusions,
-		pluginMarketplaceMigrationDiscoveryError: Error | undefined = this.pluginMarketplaceMigrationDiscoveryError,
+		pluginMarketplaceMigrationDiscoveryError: Error | undefined = this.pluginMarketplaceMigrationDiscoveryError
 	): void {
-		const discoveredCandidateKeys = new Set([...candidatesByCategory.values()].flat().map(candidate => this.getCustomizationMigrationCandidateKey(candidate)));
+		const discoveredCandidateKeys = new Set(
+			[...candidatesByCategory.values()].flat().map(candidate => this.getCustomizationMigrationCandidateKey(candidate))
+		);
 		for (const key of this.recentlyMigratedCustomizationItems) {
 			if (!discoveredCandidateKeys.has(key)) {
 				this.recentlyMigratedCustomizationItems.delete(key);
 			}
 		}
-		candidatesByCategory = new Map([...candidatesByCategory].map(([categoryId, candidates]) => [
-			categoryId,
-			candidates.filter(candidate => !this.recentlyMigratedCustomizationItems.has(this.getCustomizationMigrationCandidateKey(candidate))),
-		]));
+		candidatesByCategory = new Map(
+			[...candidatesByCategory].map(([categoryId, candidates]) => [
+				categoryId,
+				candidates.filter(candidate => !this.recentlyMigratedCustomizationItems.has(this.getCustomizationMigrationCandidateKey(candidate)))
+			])
+		);
 		const previousFileItems = this.createCustomizationMigrationItemMap(this.getAllMigrationCandidates().filter(isFileCustomizationMigrationCandidate));
 		const selectedItems = new ResourceMap<Set<PromptsStorage>>();
 		for (const customization of [...candidatesByCategory.values()].flat()) {
@@ -1823,7 +2101,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 			}
 		}
 		const currentCandidates = this.customizationsByMigrationCategory.get(category.id) ?? [];
-		this.customizationsByMigrationCategory.set(category.id, currentCandidates.filter(candidate => !completedKeys.has(this.getCustomizationMigrationCandidateKey(candidate))));
+		this.customizationsByMigrationCategory.set(
+			category.id,
+			currentCandidates.filter(candidate => !completedKeys.has(this.getCustomizationMigrationCandidateKey(candidate)))
+		);
 		this.refreshCustomizationMigrationUi();
 	}
 
@@ -1844,8 +2125,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private getMcpMigrationExclusionReason(exclusion: IMcpServerCustomizationMigrationExclusion): string {
-		return getCustomizationMigrationCategory(CustomizationMigrationCategoryId.McpServers).getMcpServerExclusionReason?.(exclusion)
-			|| localize('migrationNeedsManualReviewReason', "This server cannot be migrated automatically. Update it by hand in its configuration file.");
+		return (
+			getCustomizationMigrationCategory(CustomizationMigrationCategoryId.McpServers).getMcpServerExclusionReason?.(exclusion) ||
+			localize('migrationNeedsManualReviewReason', 'This server cannot be migrated automatically. Update it by hand in its configuration file.')
+		);
 	}
 
 	private getAllMigrationCandidates(): readonly CustomizationMigrationCandidate[] {
@@ -1867,9 +2150,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 		});
 		const inventoryCounts = new Map<CustomizationMigrationType, number>();
 		for (const [categoryId, candidates] of this.customizationsByMigrationCategory) {
-			const count = candidates.filter(candidate =>
-				!this.isMigrationCategoryIgnored(categoryId, candidate.storage)
-				&& !isPluginMarketplaceCustomizationMigrationCandidate(candidate)
+			const count = candidates.filter(
+				candidate => !this.isMigrationCategoryIgnored(categoryId, candidate.storage) && !isPluginMarketplaceCustomizationMigrationCandidate(candidate)
 			).length;
 			if (count > 0) {
 				const category = getCustomizationMigrationCategory(categoryId);
@@ -1883,61 +2165,65 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 		try {
 			// Hooks are migrated in place, so the agent is given no destination folders for them.
-			const targetTypes = new Set(customizations
-				.map(({ customization }) => customization)
-				.filter(isFileCustomizationMigrationCandidate)
-				.map(getCustomizationMigrationTargetType)
-				.filter(type => type !== PromptsType.hook));
-			const targetFolderEntries = await Promise.all([...targetTypes].map(async type => [
-				type,
-				await harness.itemProvider?.provideSourceFolders?.(sessionResource, type, CancellationToken.None) ?? [],
-			] as const));
+			const targetTypes = new Set(
+				customizations
+					.map(({ customization }) => customization)
+					.filter(isFileCustomizationMigrationCandidate)
+					.map(getCustomizationMigrationTargetType)
+					.filter(type => type !== PromptsType.hook)
+			);
+			const targetFolderEntries = await Promise.all(
+				[...targetTypes].map(
+					async type => [type, (await harness.itemProvider?.provideSourceFolders?.(sessionResource, type, CancellationToken.None)) ?? []] as const
+				)
+			);
 			if (!isEqual(sessionResource, this.harnessService.activeSessionResource.get()) || harness.id !== this.harnessService.activeHarness.get()) {
 				return;
 			}
 
 			const recoveryBundleFolder = URI.joinPath(this.getCustomizationMigrationRecoveryRoot(), migrationFlowId);
 			const hookScripts = await this.getHookScriptRecoverySources(customizations.map(({ customization }) => customization));
-			const recovery = await prepareCustomizationMigrationRecovery(
-				this.fileService,
-				recoveryBundleFolder,
-				migrationFlowId,
-				harness,
-				[
-					...customizations.map(({ customization }) => isMcpServerCustomizationMigrationCandidate(customization)
+			const recovery = await prepareCustomizationMigrationRecovery(this.fileService, recoveryBundleFolder, migrationFlowId, harness, [
+				...customizations.map(({ customization }) =>
+					isMcpServerCustomizationMigrationCandidate(customization)
 						? { uri: customization.sourceUri, storage: customization.storage, type: 'mcpServer' as const }
 						: {
-							uri: customization.type === PromptsType.skill ? dirname(customization.uri) : customization.uri,
-							storage: customization.storage,
-							type: customization.type,
-						}),
-					...[...hookScripts].flatMap(([hookFile, scripts]) => scripts.map(uri => ({ uri, storage: hookFile.storage, type: PromptsType.hook }))),
-				],
-			);
+								uri: customization.type === PromptsType.skill ? dirname(customization.uri) : customization.uri,
+								storage: customization.storage,
+								type: customization.type
+							}
+				),
+				...[...hookScripts].flatMap(([hookFile, scripts]) => scripts.map(uri => ({ uri, storage: hookFile.storage, type: PromptsType.hook })))
+			]);
 
-			const prompt = createCustomizationMigrationAgentPrompt(harness, migrationFlowId, customizations, new Map(targetFolderEntries), new ResourceMap([...hookScripts].map(([hookFile, scripts]) => [hookFile.uri, scripts] as const)));
-			if (!await this.closeCustomizationEditor()) {
+			const prompt = createCustomizationMigrationAgentPrompt(
+				harness,
+				migrationFlowId,
+				customizations,
+				new Map(targetFolderEntries),
+				new ResourceMap([...hookScripts].map(([hookFile, scripts]) => [hookFile.uri, scripts] as const))
+			);
+			if (!(await this.closeCustomizationEditor())) {
 				return;
 			}
 			await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, { status: 'running' });
 			let migrationSessionResource: URI | undefined;
-			const resultRegistration = this.customizationMigrationTelemetryService.prepareAgentMigrationResult(
-				migrationFlowId,
-				inventoryCounts,
-				{
-					onDidFinish: async status => {
-						await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, { status });
-						if (migrationSessionResource) {
-							this.agentHostActiveClientService.clearSessionTools(migrationSessionResource);
-						}
-					},
-				},
-			);
+			const resultRegistration = this.customizationMigrationTelemetryService.prepareAgentMigrationResult(migrationFlowId, inventoryCounts, {
+				onDidFinish: async status => {
+					await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, { status });
+					if (migrationSessionResource) {
+						this.agentHostActiveClientService.clearSessionTools(migrationSessionResource);
+					}
+				}
+			});
 			try {
-				migrationSessionResource = await this.commandService.executeCommand<URI | undefined>(`workbench.action.chat.openNewSessionSidebar.${harness.id}`, {
-					prompt,
-					sessionToolIds: [CustomizationMigrationResultToolId],
-				});
+				migrationSessionResource = await this.commandService.executeCommand<URI | undefined>(
+					`workbench.action.chat.openNewSessionSidebar.${harness.id}`,
+					{
+						prompt,
+						sessionToolIds: [CustomizationMigrationResultToolId]
+					}
+				);
 			} catch (error) {
 				resultRegistration.dispose();
 				await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, { status: 'unknown' });
@@ -1945,7 +2231,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			}
 			if (migrationSessionResource) {
 				await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, {
-					sessionResource: migrationSessionResource,
+					sessionResource: migrationSessionResource
 				});
 				this.customizationMigrationTelemetryService.bindAgentMigrationSession(migrationFlowId, migrationSessionResource);
 			} else {
@@ -1954,7 +2240,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			}
 		} catch (error) {
 			onUnexpectedError(error);
-			this.notificationService.error(localize('startAgentMigrationFailed', "Could not start the agent-guided customization migration."));
+			this.notificationService.error(localize('startAgentMigrationFailed', 'Could not start the agent-guided customization migration.'));
 		}
 	}
 
@@ -1963,7 +2249,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 	 * named in each hook's commands are backed up too. Returns the scripts backed up for each hook
 	 * file; the agent may edit only those in place.
 	 */
-	private async getHookScriptRecoverySources(customizations: readonly CustomizationMigrationCandidate[]): Promise<Map<MigratableConfiguration, readonly URI[]>> {
+	private async getHookScriptRecoverySources(
+		customizations: readonly CustomizationMigrationCandidate[]
+	): Promise<Map<MigratableConfiguration, readonly URI[]>> {
 		const hookFiles = customizations.filter(isFileCustomizationMigrationCandidate).filter(customization => customization.type === PromptsType.hook);
 		if (hookFiles.length === 0) {
 			return new Map();
@@ -1971,13 +2259,18 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const userHomeUri = await this.pathService.userHome();
 		const userHome = userHomeUri.scheme === Schemas.file ? userHomeUri.fsPath : userHomeUri.path;
 		const activeRoot = this.workspaceService.activeProjectRoot.get();
-		return new Map(await Promise.all(hookFiles.map(async hookFile => {
-			// Like hook discovery, resolve commands against the workspace folder that contains the hook file.
-			const workspaceRoot = this.workspaceContextService.getWorkspaceFolder(hookFile.uri)?.uri ?? activeRoot;
-			const scripts = (await resolveHookCommandFiles(hookFile.uri, workspaceRoot, userHome, this.fileService))
-				.filter(uri => !hookFiles.some(other => isEqual(other.uri, uri)));
-			return [hookFile, scripts] as const;
-		})));
+		return new Map(
+			await Promise.all(
+				hookFiles.map(async hookFile => {
+					// Like hook discovery, resolve commands against the workspace folder that contains the hook file.
+					const workspaceRoot = this.workspaceContextService.getWorkspaceFolder(hookFile.uri)?.uri ?? activeRoot;
+					const scripts = (await resolveHookCommandFiles(hookFile.uri, workspaceRoot, userHome, this.fileService)).filter(
+						uri => !hookFiles.some(other => isEqual(other.uri, uri))
+					);
+					return [hookFile, scripts] as const;
+				})
+			)
+		);
 	}
 
 	private async closeCustomizationEditor(): Promise<boolean> {
@@ -1993,8 +2286,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const summaries: ICustomizationMigrationCategorySummary[] = [];
 		for (const id of homepageMigrationCategories) {
 			const category = getCustomizationMigrationCategory(id);
-			const candidates = this.getMigrationCandidates(category)
-				.filter(candidate => !this.isMigrationCategoryIgnored(id, candidate.storage));
+			const candidates = this.getMigrationCandidates(category).filter(candidate => !this.isMigrationCategoryIgnored(id, candidate.storage));
 			if (candidates.length === 0) {
 				continue;
 			}
@@ -2004,7 +2296,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 				description: category.getCardDescription(candidates, harnessLabel),
 				actionLabel: category.cardActionLabel,
 				actionAriaLabel: category.cardActionAriaLabel,
-				count: candidates.length,
+				count: candidates.length
 			});
 		}
 		for (const category of this.getAllGuidanceMigrationCategories()) {
@@ -2012,9 +2304,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 				id: category.id,
 				label: category.label,
 				description: category.description,
-				actionLabel: localize('migrationLearnMore', "Learn More"),
-				actionAriaLabel: localize('migrationReviewGuidance', "Review migration guidance for {0}", category.label),
-				count: category.count,
+				actionLabel: localize('migrationLearnMore', 'Learn More'),
+				actionAriaLabel: localize('migrationReviewGuidance', 'Review migration guidance for {0}', category.label),
+				count: category.count
 			});
 		}
 		return summaries;
@@ -2031,26 +2323,30 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return;
 		}
 
-		const candidates = homepageMigrationCategories.flatMap(id => this.getMigrationCandidates(getCustomizationMigrationCategory(id))
-			.filter(candidate => !this.isMigrationCategoryIgnored(id, candidate.storage)));
+		const candidates = homepageMigrationCategories.flatMap(id =>
+			this.getMigrationCandidates(getCustomizationMigrationCategory(id)).filter(candidate => !this.isMigrationCategoryIgnored(id, candidate.storage))
+		);
 		const count = candidates.length + this.getAllGuidanceMigrationCategories().reduce((count, category) => count + category.count, 0);
-		const hasPendingMigrations = this.pluginMarketplaceMigrationDiscoveryError !== undefined
-			|| count > 0;
-		const enabled = isAgentHostTarget(this.harnessService.activeHarness.get())
-			&& homepageMigrationCategories.some(id => this.isMigrationCategoryEnabled(getCustomizationMigrationCategory(id)))
-			&& hasPendingMigrations;
+		const hasPendingMigrations = this.pluginMarketplaceMigrationDiscoveryError !== undefined || count > 0;
+		const enabled =
+			isAgentHostTarget(this.harnessService.activeHarness.get()) &&
+			homepageMigrationCategories.some(id => this.isMigrationCategoryEnabled(getCustomizationMigrationCategory(id))) &&
+			hasPendingMigrations;
 		this.migrationShortcutContainer.style.display = enabled ? '' : 'none';
 		this.migrationShortcutCount.textContent = count > 0 ? String(count) : '';
 		this.migrationShortcutButton.setAttribute(
 			'aria-label',
 			count === 1
-				? localize('customizationMigrationShortcutAriaLabelSingle', "Migrations, 1 customization needs attention")
-				: localize('customizationMigrationShortcutAriaLabel', "Migrations, {0} customizations need attention", count),
+				? localize('customizationMigrationShortcutAriaLabelSingle', 'Migrations, 1 customization needs attention')
+				: localize('customizationMigrationShortcutAriaLabel', 'Migrations, {0} customizations need attention', count)
 		);
 		this.layoutSidebar(this.sidebarWidth, this.sidebarHeight);
 	}
 
-	private async migrateSelectedCustomizations(category: ICustomizationMigrationCategory, customizations: readonly CustomizationMigrationCandidate[]): Promise<void> {
+	private async migrateSelectedCustomizations(
+		category: ICustomizationMigrationCategory,
+		customizations: readonly CustomizationMigrationCandidate[]
+	): Promise<void> {
 		if (this.customizationMigrationInProgress || customizations.length === 0 || !this.isMigrationCategoryEnabled(category)) {
 			return;
 		}
@@ -2061,11 +2357,21 @@ export class AICustomizationManagementEditor extends EditorPane {
 			const migrationFlowId = this.migrationFlowId;
 			const sessionResource = this.harnessService.activeSessionResource.get();
 			if (category.migrationType === CustomizationMigrationType.PluginMarketplaces) {
-				await this.migrateSelectedPluginMarketplaces(category, customizations.filter(isPluginMarketplaceCustomizationMigrationCandidate), sessionResource, migrationFlowId);
+				await this.migrateSelectedPluginMarketplaces(
+					category,
+					customizations.filter(isPluginMarketplaceCustomizationMigrationCandidate),
+					sessionResource,
+					migrationFlowId
+				);
 				return;
 			}
 			if (category.migrationType === CustomizationMigrationType.McpServers) {
-				await this.migrateSelectedMcpServers(category, customizations.filter(isMcpServerCustomizationMigrationCandidate), sessionResource, migrationFlowId);
+				await this.migrateSelectedMcpServers(
+					category,
+					customizations.filter(isMcpServerCustomizationMigrationCandidate),
+					sessionResource,
+					migrationFlowId
+				);
 				return;
 			}
 			const files = customizations.filter(isFileCustomizationMigrationCandidate);
@@ -2074,18 +2380,22 @@ export class AICustomizationManagementEditor extends EditorPane {
 			if (!targetFolders || !this.isCustomizationMigrationSessionActive(sessionResource)) {
 				return;
 			}
-			const confirmation = category.getConfirmation(files, this.getActiveHarnessLabel(), this.getCustomizationMigrationDestinationLabel(
-				files.flatMap(file => {
-					const folder = this.getEffectiveCustomizationMigrationTargetFolder(file, targetFolders);
-					return folder ? [folder] : [];
-				}),
-			));
+			const confirmation = category.getConfirmation(
+				files,
+				this.getActiveHarnessLabel(),
+				this.getCustomizationMigrationDestinationLabel(
+					files.flatMap(file => {
+						const folder = this.getEffectiveCustomizationMigrationTargetFolder(file, targetFolders);
+						return folder ? [folder] : [];
+					})
+				)
+			);
 			const confirmed = await this.dialogService.confirm({
 				type: 'question',
 				message: confirmation.message,
 				detail: confirmation.detail,
 				primaryButton: confirmation.primaryButton,
-				...(confirmation.deleteOriginalsLabel ? { checkbox: { label: confirmation.deleteOriginalsLabel, checked: true } } : {}),
+				...(confirmation.deleteOriginalsLabel ? { checkbox: { label: confirmation.deleteOriginalsLabel, checked: true } } : {})
 			});
 			if (!confirmed.confirmed || !this.isCustomizationMigrationSessionActive(sessionResource)) {
 				return;
@@ -2099,7 +2409,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 					result.migratedCount,
 					result.failedCustomizationFileNames.length,
 					result.failureReasons,
-					migrationFlowId,
+					migrationFlowId
 				);
 				if (result.failedCustomizationFileNames.length > 0) {
 					if (result.nameConflicts.length > 0) {
@@ -2123,18 +2433,28 @@ export class AICustomizationManagementEditor extends EditorPane {
 					try {
 						await this.clearConfiguredLocationSettings(settingsToClear);
 					} catch (error) {
-						this.notificationService.error(localize('customizationMigrationClearSettingsFailed', "Customizations were migrated, but the custom location settings could not be cleared: {0}", getErrorMessage(error)));
+						this.notificationService.error(
+							localize(
+								'customizationMigrationClearSettingsFailed',
+								'Customizations were migrated, but the custom location settings could not be cleared: {0}',
+								getErrorMessage(error)
+							)
+						);
 					}
 				}
 				if (deleteOriginalFiles) {
-					const migratedFiles = result.migratedSources.flatMap(source => files.filter(file => file.storage === source.storage && isEqual(file.uri, source.uri)));
+					const migratedFiles = result.migratedSources.flatMap(source =>
+						files.filter(file => file.storage === source.storage && isEqual(file.uri, source.uri))
+					);
 					this.markCustomizationMigrationsCompleted(category, migratedFiles);
 					await this.refreshCustomizationMigrationInfo();
 				}
 				const unsupportedKeys = result.unsupportedHeaderKeys.join(', ');
-				this.notificationService.info(unsupportedKeys && category.getMigratedWithReviewMessage
-					? category.getMigratedWithReviewMessage(result.migratedCount, unsupportedKeys)
-					: category.getMigratedMessage(result.migratedCount));
+				this.notificationService.info(
+					unsupportedKeys && category.getMigratedWithReviewMessage
+						? category.getMigratedWithReviewMessage(result.migratedCount, unsupportedKeys)
+						: category.getMigratedMessage(result.migratedCount)
+				);
 				this.showCustomizationMigrationDashboard();
 			});
 		} finally {
@@ -2147,7 +2467,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		category: ICustomizationMigrationCategory,
 		servers: readonly IMcpServerCustomizationMigrationCandidate[],
 		sessionResource: URI,
-		migrationFlowId: string | undefined,
+		migrationFlowId: string | undefined
 	): Promise<void> {
 		if (servers.length === 0) {
 			return;
@@ -2158,7 +2478,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			type: servers.some(server => (category.getCandidateWarnings?.(server, this.getActiveHarnessLabel()).length ?? 0) > 0) ? 'warning' : 'question',
 			message: confirmation.message,
 			detail: confirmation.detail,
-			primaryButton: confirmation.primaryButton,
+			primaryButton: confirmation.primaryButton
 		});
 		if (!confirmResult.confirmed || !this.isCustomizationMigrationSessionActive(sessionResource)) {
 			return;
@@ -2179,9 +2499,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 				result.migratedCount,
 				result.failures.length,
 				result.failures.map(failure => failure.reason),
-				migrationFlowId,
+				migrationFlowId
 			);
-			const migratedServers = servers.filter(server => !result.failures.some(failure => failure.id === server.id && isEqual(failure.sourceUri, server.sourceUri)));
+			const migratedServers = servers.filter(
+				server => !result.failures.some(failure => failure.id === server.id && isEqual(failure.sourceUri, server.sourceUri))
+			);
 			if (result.migratedCount > 0) {
 				this.markCustomizationMigrationsCompleted(category, migratedServers);
 			}
@@ -2193,8 +2515,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 				}
 			}
 			if (result.failures.length > 0) {
-				const message = category.getMcpServerFailureMessage?.(result.failures)
-					?? category.getFailedMessage(result.failures.slice(0, 3).map(failure => failure.name), Math.max(0, result.failures.length - 3));
+				const message =
+					category.getMcpServerFailureMessage?.(result.failures) ??
+					category.getFailedMessage(
+						result.failures.slice(0, 3).map(failure => failure.name),
+						Math.max(0, result.failures.length - 3)
+					);
 				this.notificationService.error(message);
 			}
 			if (result.migratedCount > 0) {
@@ -2210,7 +2536,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		category: ICustomizationMigrationCategory,
 		marketplaces: readonly IPluginMarketplaceCustomizationMigrationCandidate[],
 		sessionResource: URI,
-		migrationFlowId: string | undefined,
+		migrationFlowId: string | undefined
 	): Promise<void> {
 		if (marketplaces.length === 0) {
 			return;
@@ -2221,7 +2547,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			type: 'question',
 			message: confirmation.message,
 			detail: confirmation.detail,
-			primaryButton: confirmation.primaryButton,
+			primaryButton: confirmation.primaryButton
 		});
 		if (!confirmResult.confirmed || !this.isCustomizationMigrationSessionActive(sessionResource)) {
 			return;
@@ -2242,7 +2568,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 				result.migratedCount,
 				result.failures.length,
 				result.failures.map(failure => failure.reason),
-				migrationFlowId,
+				migrationFlowId
 			);
 			const migratedMarketplaces = marketplaces.filter(marketplace => !result.failures.some(failure => failure.canonicalId === marketplace.canonicalId));
 			if (migratedMarketplaces.length > 0) {
@@ -2256,10 +2582,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 				}
 			}
 			if (result.failures.length > 0) {
-				this.notificationService.error(category.getFailedMessage(
-					result.failures.slice(0, 3).map(failure => failure.name),
-					Math.max(0, result.failures.length - 3),
-				));
+				this.notificationService.error(
+					category.getFailedMessage(
+						result.failures.slice(0, 3).map(failure => failure.name),
+						Math.max(0, result.failures.length - 3)
+					)
+				);
 			}
 			if (result.migratedCount > 0) {
 				this.notificationService.info(category.getMigratedMessage(result.migratedCount));
@@ -2273,21 +2601,24 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private async runCustomizationMigrationWithProgress<T>(
 		category: ICustomizationMigrationCategory,
 		customizations: readonly CustomizationMigrationCandidate[],
-		task: () => Promise<T>,
+		task: () => Promise<T>
 	): Promise<T> {
 		const activeMigration = {
 			categoryId: category.id,
-			storage: customizations[0].storage,
+			storage: customizations[0].storage
 		};
 		this.activeCustomizationMigration = activeMigration;
 		this.renderCustomizationMigrationDashboardState();
 		try {
-			return await this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				telemetry: NotificationTelemetryId.CustomizationMigration,
-				title: category.getProgressTitle(customizations.length),
-				cancellable: false,
-			}, task);
+			return await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					telemetry: NotificationTelemetryId.CustomizationMigration,
+					title: category.getProgressTitle(customizations.length),
+					cancellable: false
+				},
+				task
+			);
 		} finally {
 			if (this.activeCustomizationMigration === activeMigration) {
 				this.activeCustomizationMigration = undefined;
@@ -2296,7 +2627,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 	}
 
-	private getConfiguredLocationSettingsToClear(category: ICustomizationMigrationCategory, customizations: readonly MigratableConfiguration[]): readonly string[] {
+	private getConfiguredLocationSettingsToClear(
+		category: ICustomizationMigrationCategory,
+		customizations: readonly MigratableConfiguration[]
+	): readonly string[] {
 		if (category.id !== CustomizationMigrationCategoryId.ConfiguredLocations) {
 			return [];
 		}
@@ -2305,11 +2639,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const remainingCustomizations = this.getMigrationCandidates(category)
 			.filter(isFileCustomizationMigrationCandidate)
 			.filter(customization => !this.hasCustomizationMigrationItem(selectedCustomizations, customization));
-		return this.getModifiedConfiguredLocationSettingIds(category)
-			.filter(settingId =>
-				customizations.some(customization => this.configuredLocationSettingAppliesTo(settingId, customization))
-				&& !remainingCustomizations.some(customization => this.configuredLocationSettingAppliesTo(settingId, customization))
-			);
+		return this.getModifiedConfiguredLocationSettingIds(category).filter(
+			settingId =>
+				customizations.some(customization => this.configuredLocationSettingAppliesTo(settingId, customization)) &&
+				!remainingCustomizations.some(customization => this.configuredLocationSettingAppliesTo(settingId, customization))
+		);
 	}
 
 	private getModifiedConfiguredLocationSettingIds(category: ICustomizationMigrationCategory): readonly string[] {
@@ -2343,7 +2677,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 	 */
 	private getEffectiveCustomizationMigrationTargetFolder(
 		customization: MigratableConfiguration,
-		targetFolders: CustomizationMigrationTargetFolders,
+		targetFolders: CustomizationMigrationTargetFolders
 	): ICustomizationSourceFolder | undefined {
 		const targetType = getCustomizationMigrationTargetType(customization);
 		const targetFolder = targetFolders.get(targetType)?.get(customization.storage);
@@ -2358,7 +2692,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 		return resolveWorkspaceMigrationTargetFolder(customization.workspaceGroupId, targetFolder, availableFolders);
 	}
 
-	private async runCustomizationMigration(customizations: readonly MigratableConfiguration[], targetFolders: CustomizationMigrationTargetFolders, deleteOriginalFiles: boolean): Promise<IMigratedCustomizationsWithFailureReasonsResult> {
+	private async runCustomizationMigration(
+		customizations: readonly MigratableConfiguration[],
+		targetFolders: CustomizationMigrationTargetFolders,
+		deleteOriginalFiles: boolean
+	): Promise<IMigratedCustomizationsWithFailureReasonsResult> {
 		this.customizationMigrationWritesInProgress = true;
 		try {
 			const failureReasons: FileCustomizationMigrationFailureReason[] = [];
@@ -2373,21 +2711,21 @@ export class AICustomizationManagementEditor extends EditorPane {
 					failures.push({
 						sourceUri: sourceCustomization.uri,
 						sourceFileName: basename(sourceCustomization.uri),
-						reasons,
+						reasons
 					});
 					const targetUri = getCustomizationMigrationConflictTarget(error);
 					if (targetUri) {
 						nameConflicts.push({
 							sourceFileName: basename(sourceCustomization.uri),
-							targetUri,
+							targetUri
 						});
 					}
 					onUnexpectedError(error);
 				},
 				{
 					deleteOriginalFiles,
-					resolveTargetFolder: customization => this.getEffectiveCustomizationMigrationTargetFolder(customization, targetFolders),
-				},
+					resolveTargetFolder: customization => this.getEffectiveCustomizationMigrationTargetFolder(customization, targetFolders)
+				}
 			);
 			return { ...result, failureReasons, nameConflicts, failures };
 		} finally {
@@ -2401,27 +2739,32 @@ export class AICustomizationManagementEditor extends EditorPane {
 			const conflict = conflicts[0];
 			return localize(
 				'customizationMigrationNameConflict',
-				"Could not migrate {0} because a customization already exists at {1}. Rename or remove the existing customization, then try again.",
+				'Could not migrate {0} because a customization already exists at {1}. Rename or remove the existing customization, then try again.',
 				conflict.sourceFileName,
-				this.labelService.getUriLabel(conflict.targetUri, { relative: true }),
+				this.labelService.getUriLabel(conflict.targetUri, { relative: true })
 			);
 		}
 
-		const displayedConflicts = conflicts.slice(0, 3).map(conflict => localize(
-			'customizationMigrationNameConflictEntry',
-			"{0} to {1}",
-			conflict.sourceFileName,
-			this.labelService.getUriLabel(conflict.targetUri, { relative: true }),
-		));
+		const displayedConflicts = conflicts
+			.slice(0, 3)
+			.map(conflict =>
+				localize(
+					'customizationMigrationNameConflictEntry',
+					'{0} to {1}',
+					conflict.sourceFileName,
+					this.labelService.getUriLabel(conflict.targetUri, { relative: true })
+				)
+			);
 		const hiddenConflictCount = conflicts.length - displayedConflicts.length;
-		const destinations = hiddenConflictCount > 0
-			? localize('customizationMigrationNameConflictsWithRemainder', "{0}, and {1} more", displayedConflicts.join(', '), hiddenConflictCount)
-			: displayedConflicts.join(', ');
+		const destinations =
+			hiddenConflictCount > 0
+				? localize('customizationMigrationNameConflictsWithRemainder', '{0}, and {1} more', displayedConflicts.join(', '), hiddenConflictCount)
+				: displayedConflicts.join(', ');
 		return localize(
 			'customizationMigrationNameConflicts',
-			"Could not migrate {0} files because customizations already exist at their destinations: {1}. Rename or remove the existing customizations, then try again.",
+			'Could not migrate {0} files because customizations already exist at their destinations: {1}. Rename or remove the existing customizations, then try again.',
 			conflicts.length,
-			destinations,
+			destinations
 		);
 	}
 
@@ -2432,17 +2775,17 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 		if (this.customizationMigrationLoading) {
 			this.migrationDashboard.showLoading(
-				localize('customizationMigrationLoading', "Loading customizations..."),
-				localize('customizationMigrationLoadingDescription', "Checking the active harness and available destinations."),
+				localize('customizationMigrationLoading', 'Loading customizations...'),
+				localize('customizationMigrationLoadingDescription', 'Checking the active harness and available destinations.')
 			);
 			return;
 		}
 
 		if (this.customizationMigrationLoadError) {
 			this.migrationDashboard.showLoading(
-				localize('customizationMigrationLoadError', "Customizations could not be loaded"),
-				localize('customizationMigrationLoadErrorDescription', "Check the active agent connection, then try again."),
-				() => void this.refreshCustomizationMigrationInfo(),
+				localize('customizationMigrationLoadError', 'Customizations could not be loaded'),
+				localize('customizationMigrationLoadErrorDescription', 'Check the active agent connection, then try again.'),
+				() => void this.refreshCustomizationMigrationInfo()
 			);
 			return;
 		}
@@ -2471,40 +2814,30 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return;
 		}
 		if (item.promptType) {
-			await this.showEmbeddedEditor(
-				item.resource,
-				item.label,
-				item.promptType,
-				storage,
-				storage === PromptsStorage.local,
-				false,
-				{ item, storage },
-			);
+			await this.showEmbeddedEditor(item.resource, item.label, item.promptType, storage, storage === PromptsStorage.local, false, { item, storage });
 			return;
 		}
 		if (!item.mcpServerId) {
 			return;
 		}
 
-		const workbenchServer = this.mcpWorkbenchService.local.find(server =>
-			server.name === item.label
-			&& server.local !== undefined
-			&& isEqual(server.local.mcpResource, item.resource)
+		const workbenchServer = this.mcpWorkbenchService.local.find(
+			server => server.name === item.label && server.local !== undefined && isEqual(server.local.mcpResource, item.resource)
 		);
 		const detail: IMcpServerDetailInput = workbenchServer
 			? {
-				...createWorkbenchMcpServerDetailInput(workbenchServer),
-				compatibilityId: item.mcpServerId,
-				source: { uri: item.resource },
-			}
+					...createWorkbenchMcpServerDetailInput(workbenchServer),
+					compatibilityId: item.mcpServerId,
+					source: { uri: item.resource }
+				}
 			: {
-				id: item.mcpServerId,
-				name: item.label,
-				label: item.label,
-				installState: McpServerInstallState.Installed,
-				compatibilityId: item.mcpServerId,
-				source: { uri: item.resource },
-			};
+					id: item.mcpServerId,
+					name: item.label,
+					label: item.label,
+					installState: McpServerInstallState.Installed,
+					compatibilityId: item.mcpServerId,
+					source: { uri: item.resource }
+				};
 		await this.showEmbeddedMcpDetail(detail, { kind: 'migration' }, { item, storage });
 	}
 
@@ -2512,7 +2845,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (item.resource) {
 			await this.editorService.openEditor({
 				resource: item.resource,
-				options: { pinned: true },
+				options: { pinned: true }
 			});
 			return;
 		}
@@ -2537,13 +2870,17 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 	}
 
-	private findMigrationCandidate(item: ICustomizationMigrationDashboardItem): { readonly category: ICustomizationMigrationCategory; readonly candidate: CustomizationMigrationCandidate } | undefined {
+	private findMigrationCandidate(
+		item: ICustomizationMigrationDashboardItem
+	): { readonly category: ICustomizationMigrationCategory; readonly candidate: CustomizationMigrationCandidate } | undefined {
 		if (!item.candidateKey) {
 			return undefined;
 		}
 		for (const id of homepageMigrationCategories) {
 			const category = getCustomizationMigrationCategory(id);
-			const candidate = this.getMigrationCandidates(category).find(candidate => this.getCustomizationMigrationCandidateKey(candidate) === item.candidateKey);
+			const candidate = this.getMigrationCandidates(category).find(
+				candidate => this.getCustomizationMigrationCandidateKey(candidate) === item.candidateKey
+			);
 			if (candidate) {
 				return { category, candidate };
 			}
@@ -2554,20 +2891,20 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private showMigrationItemActions(item: ICustomizationMigrationDashboardItem, _storage: PromptsStorage, anchor: HTMLElement): void {
 		const disposables = new DisposableStore();
 		const actionState = this.getMigrationItemActionState(item);
-		const migrate = disposables.add(new Action(
-			'customizationMigration.migrateItem',
-			localize('migrateThisCustomization', "Migrate This Item..."),
-			undefined,
-			actionState.canMigrate,
-			() => this.migrateMigrationItem(item),
-		));
-		const deleteAction = disposables.add(new Action(
-			'customizationMigration.deleteItem',
-			localize('deleteCustomization', "Delete"),
-			undefined,
-			actionState.canDelete,
-			() => this.deleteMigrationItem(item),
-		));
+		const migrate = disposables.add(
+			new Action(
+				'customizationMigration.migrateItem',
+				localize('migrateThisCustomization', 'Migrate This Item...'),
+				undefined,
+				actionState.canMigrate,
+				() => this.migrateMigrationItem(item)
+			)
+		);
+		const deleteAction = disposables.add(
+			new Action('customizationMigration.deleteItem', localize('deleteCustomization', 'Delete'), undefined, actionState.canDelete, () =>
+				this.deleteMigrationItem(item)
+			)
+		);
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => anchor,
 			getActions: () => [migrate, deleteAction],
@@ -2576,18 +2913,23 @@ export class AICustomizationManagementEditor extends EditorPane {
 				if (anchor.isConnected) {
 					anchor.focus();
 				}
-			},
+			}
 		});
 	}
 
-	private getMigrationItemActionState(item: ICustomizationMigrationDashboardItem): { readonly isMigratable: boolean; readonly canMigrate: boolean; readonly canDelete: boolean } {
+	private getMigrationItemActionState(item: ICustomizationMigrationDashboardItem): {
+		readonly isMigratable: boolean;
+		readonly canMigrate: boolean;
+		readonly canDelete: boolean;
+	} {
 		const match = this.findMigrationCandidate(item);
 		// Agent-only categories (hooks) have no direct migration, so their Migrate actions are hidden.
 		const isMigratable = match !== undefined && !match.category.agentOnly;
 		return {
 			isMigratable,
 			canMigrate: isMigratable && !this.customizationMigrationInProgress,
-			canDelete: (match !== undefined && isFileCustomizationMigrationCandidate(match.candidate)) || this.findMigrationMcpWorkbenchServer(item) !== undefined,
+			canDelete:
+				(match !== undefined && isFileCustomizationMigrationCandidate(match.candidate)) || this.findMigrationMcpWorkbenchServer(item) !== undefined
 		};
 	}
 
@@ -2613,19 +2955,20 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (!item.mcpServerId || !item.resource) {
 			return undefined;
 		}
-		return this.mcpWorkbenchService.local.find(server =>
-			server.name === item.label
-			&& server.local !== undefined
-			&& isEqual(server.local.mcpResource, item.resource)
+		return this.mcpWorkbenchService.local.find(
+			server => server.name === item.label && server.local !== undefined && isEqual(server.local.mcpResource, item.resource)
 		);
 	}
 
 	private async deleteMigrationMcpServer(label: string, server: IWorkbenchMcpServer): Promise<boolean> {
 		const confirmation = await this.dialogService.confirm({
 			message: localize('confirmDeleteMigrationMcpServer', "Delete MCP server '{0}'?", label),
-			detail: localize('confirmDeleteMigrationMcpServerDetail', "This removes the server from its current MCP configuration. This action cannot be undone."),
-			primaryButton: localize('delete', "Delete"),
-			type: 'warning',
+			detail: localize(
+				'confirmDeleteMigrationMcpServerDetail',
+				'This removes the server from its current MCP configuration. This action cannot be undone.'
+			),
+			primaryButton: localize('delete', 'Delete'),
+			type: 'warning'
 		});
 		if (!confirmation.confirmed) {
 			return false;
@@ -2642,9 +2985,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const fileName = customization.name ?? basename(customization.uri);
 		const confirmation = await this.dialogService.confirm({
 			message: localize('confirmDeleteCustomizationFile', "Delete '{0}'?", fileName),
-			detail: localize('confirmDeleteDetail', "This action cannot be undone."),
-			primaryButton: localize('delete', "Delete"),
-			type: 'warning',
+			detail: localize('confirmDeleteDetail', 'This action cannot be undone.'),
+			primaryButton: localize('delete', 'Delete'),
+			type: 'warning'
 		});
 		if (!confirmation.confirmed) {
 			return false;
@@ -2662,16 +3005,17 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private async ignoreMigrationCategory(id: CustomizationMigrationCategoryId, storage: PromptsStorage): Promise<void> {
-		const scope = storage === PromptsStorage.local
-			? localize('migrationWorkspaceScope', "Workspace")
-			: storage === PromptsStorage.extension
-				? localize('migrationExtensionsScope', "Extensions")
-				: localize('migrationUserScope', "User");
+		const scope =
+			storage === PromptsStorage.local
+				? localize('migrationWorkspaceScope', 'Workspace')
+				: storage === PromptsStorage.extension
+					? localize('migrationExtensionsScope', 'Extensions')
+					: localize('migrationUserScope', 'User');
 		const confirmation = await this.dialogService.confirm({
-			message: localize('ignoreMigrationCategoryConfirmation', "Ignore {0} ({1}) migrations?", this.getMigrationDashboardCategoryLabel(id), scope),
-			detail: localize('ignoreMigrationCategoryDetail', "This migration group stays hidden until you restore it from Show Ignored Migrations."),
-			primaryButton: localize('ignoreMigrationGroup', "Ignore"),
-			type: 'question',
+			message: localize('ignoreMigrationCategoryConfirmation', 'Ignore {0} ({1}) migrations?', this.getMigrationDashboardCategoryLabel(id), scope),
+			detail: localize('ignoreMigrationCategoryDetail', 'This migration group stays hidden until you restore it from Show Ignored Migrations.'),
+			primaryButton: localize('ignoreMigrationGroup', 'Ignore'),
+			type: 'question'
 		});
 		if (!confirmation.confirmed) {
 			return;
@@ -2684,14 +3028,17 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private async restoreIgnoredMigrationCategories(): Promise<void> {
 		const groups = this.getIgnoredMigrationGroups();
-		const selected = await this.quickInputService.pick(groups.map(group => ({
-			label: group.label,
-			group,
-			picked: true,
-		})), {
-			canPickMany: true,
-			placeHolder: localize('restoreIgnoredMigrationGroups', "Select migration groups to restore"),
-		});
+		const selected = await this.quickInputService.pick(
+			groups.map(group => ({
+				label: group.label,
+				group,
+				picked: true
+			})),
+			{
+				canPickMany: true,
+				placeHolder: localize('restoreIgnoredMigrationGroups', 'Select migration groups to restore')
+			}
+		);
 		if (!selected?.length) {
 			return;
 		}
@@ -2716,61 +3063,96 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 		const overview = this.getCustomizationMigrationDashboardOverview();
 		return [
-			localize('migrationAccessibleTitle', "Customization migrations"),
-			...overview.scopes.flatMap(scope => scope.categories.map(category => [
-				localize('migrationAccessibleCategory', "{0} ({1}): {2}. {3}{4}",
-					category.label,
-					scope.storage === PromptsStorage.local
-						? localize('migrationAccessibleWorkspace', "Workspace")
-						: scope.storage === PromptsStorage.extension
-							? localize('migrationAccessibleExtensions', "Extensions")
-							: localize('migrationAccessibleUser', "User"),
-					category.countLabel,
-					category.highRisk ? localize('migrationAccessibleHighRisk', "High risk. ") : '',
-					category.description),
-				...(category.destinationLabel ? [localize('migrationAccessibleDestination', "Destination: {0}", category.destinationLabel)] : []),
-				...(category.learnMoreUrl ? [localize('migrationAccessibleLearnMore', "Learn More: {0}", category.learnMoreUrl)] : []),
-				...category.items.map(item => category.learnMoreUrl
-					? localize('migrationAccessibleGuidanceItem', "{0}, source {1}. Documentation-only migration guidance.", item.label, item.sourceLabel)
-					: category.agentOnly
-						? localize('migrationAccessibleAgentOnlyItem', "{0}, source {1}. Migrate with the agent.", item.label, item.sourceLabel)
-						: item.changesLabel
-							? localize(
-								'migrationAccessibleSelectableItemWithChanges',
-								"{0}, {1}, source {2}. Migration changes: {3}",
-								item.label,
-								item.selected === false ? localize('migrationNotSelected', "not selected") : localize('migrationSelected', "selected"),
-								item.sourceLabel,
-								item.changesLabel,
+			localize('migrationAccessibleTitle', 'Customization migrations'),
+			...overview.scopes.flatMap(scope =>
+				scope.categories.map(category =>
+					[
+						localize(
+							'migrationAccessibleCategory',
+							'{0} ({1}): {2}. {3}{4}',
+							category.label,
+							scope.storage === PromptsStorage.local
+								? localize('migrationAccessibleWorkspace', 'Workspace')
+								: scope.storage === PromptsStorage.extension
+									? localize('migrationAccessibleExtensions', 'Extensions')
+									: localize('migrationAccessibleUser', 'User'),
+							category.countLabel,
+							category.highRisk ? localize('migrationAccessibleHighRisk', 'High risk. ') : '',
+							category.description
+						),
+						...(category.destinationLabel ? [localize('migrationAccessibleDestination', 'Destination: {0}', category.destinationLabel)] : []),
+						...(category.learnMoreUrl ? [localize('migrationAccessibleLearnMore', 'Learn More: {0}', category.learnMoreUrl)] : []),
+						...category.items.map(item =>
+							category.learnMoreUrl
+								? localize(
+										'migrationAccessibleGuidanceItem',
+										'{0}, source {1}. Documentation-only migration guidance.',
+										item.label,
+										item.sourceLabel
+									)
+								: category.agentOnly
+									? localize('migrationAccessibleAgentOnlyItem', '{0}, source {1}. Migrate with the agent.', item.label, item.sourceLabel)
+									: item.changesLabel
+										? localize(
+												'migrationAccessibleSelectableItemWithChanges',
+												'{0}, {1}, source {2}. Migration changes: {3}',
+												item.label,
+												item.selected === false
+													? localize('migrationNotSelected', 'not selected')
+													: localize('migrationSelected', 'selected'),
+												item.sourceLabel,
+												item.changesLabel
+											)
+										: localize(
+												'migrationAccessibleSelectableItem',
+												'{0}, {1}, source {2}',
+												item.label,
+												item.selected === false
+													? localize('migrationNotSelected', 'not selected')
+													: localize('migrationSelected', 'selected'),
+												item.sourceLabel
+											)
+						)
+					].join('\n')
+				)
+			),
+			...(overview.manualReviewItems?.length
+				? [
+						[
+							localize('migrationAccessibleManualReview', 'Needs manual review'),
+							...overview.manualReviewItems.map(item =>
+								localize(
+									'migrationAccessibleItemWithStatus',
+									'{0}, needs manual review: {1}, source {2}',
+									item.label,
+									item.manualReviewReason ?? '',
+									item.sourceLabel
+								)
 							)
-							: localize(
-								'migrationAccessibleSelectableItem',
-								"{0}, {1}, source {2}",
-								item.label,
-								item.selected === false ? localize('migrationNotSelected', "not selected") : localize('migrationSelected', "selected"),
-								item.sourceLabel,
-							)),
-			].join('\n'))),
-			...(overview.manualReviewItems?.length ? [[
-				localize('migrationAccessibleManualReview', "Needs manual review"),
-				...overview.manualReviewItems.map(item => localize('migrationAccessibleItemWithStatus', "{0}, needs manual review: {1}, source {2}", item.label, item.manualReviewReason ?? '', item.sourceLabel)),
-			].join('\n')] : []),
-			...(overview.recoveries?.length ? [[
-				localize('migrationAccessibleRecovery', "Agent migration recovery"),
-				...overview.recoveries.map(recovery => localize('migrationAccessibleRecoveryItem', "{0}. {1}", recovery.label, recovery.description)),
-			].join('\n')] : []),
-			...(overview.categoryErrors ?? []).map(error => localize(
-				'migrationAccessibleCategoryError',
-				"{0}. {1} Use Retry to check again.",
-				error.label,
-				error.description,
-			)),
+						].join('\n')
+					]
+				: []),
+			...(overview.recoveries?.length
+				? [
+						[
+							localize('migrationAccessibleRecovery', 'Agent migration recovery'),
+							...overview.recoveries.map(recovery =>
+								localize('migrationAccessibleRecoveryItem', '{0}. {1}', recovery.label, recovery.description)
+							)
+						].join('\n')
+					]
+				: []),
+			...(overview.categoryErrors ?? []).map(error =>
+				localize('migrationAccessibleCategoryError', '{0}. {1} Use Retry to check again.', error.label, error.description)
+			)
 		].join('\n\n');
 	}
 
 	private getGuidanceMigrationCategories(storage: PromptsStorage.user | PromptsStorage.extension): ICustomizationMigrationDashboardCategory[] {
-		if (!isAgentHostTarget(this.harnessService.activeHarness.get())
-			|| !this.configurationService.getValue<boolean>(ChatConfiguration.ChatCustomizationsMigrationEnabled)) {
+		if (
+			!isAgentHostTarget(this.harnessService.activeHarness.get()) ||
+			!this.configurationService.getValue<boolean>(ChatConfiguration.ChatCustomizationsMigrationEnabled)
+		) {
 			return [];
 		}
 		return customizationMigrationGuidance.flatMap(category => {
@@ -2779,34 +3161,33 @@ export class AICustomizationManagementEditor extends EditorPane {
 			if (!items.length || this.isMigrationCategoryIgnored(category.id, storage)) {
 				return [];
 			}
-			return [{
-				id: category.id,
-				label: category.label,
-				description: category.description,
-				learnMoreUrl: category.learnMoreUrl,
-				count: items.length,
-				countLabel: items.length === 1
-					? localize('migrationGuidanceOneItem', "1 customization")
-					: localize('migrationGuidanceItems', "{0} customizations", items.length),
-				items: items.map(item => ({
-					id: `${category.id}:${item.id}`,
-					label: item.name,
-					sourceLabel: item.sourceUri ? this.labelService.getUriLabel(item.sourceUri, { relative: true }) : item.sourceLabel,
-					scopeLabel: storage === PromptsStorage.extension
-						? localize('migrationExtensionScope', "Extension")
-						: localize('migrationUserScope', "User"),
-					resource: item.sourceUri,
-					extensionId: item.extensionId,
-				})),
-			}];
+			return [
+				{
+					id: category.id,
+					label: category.label,
+					description: category.description,
+					learnMoreUrl: category.learnMoreUrl,
+					count: items.length,
+					countLabel:
+						items.length === 1
+							? localize('migrationGuidanceOneItem', '1 customization')
+							: localize('migrationGuidanceItems', '{0} customizations', items.length),
+					items: items.map(item => ({
+						id: `${category.id}:${item.id}`,
+						label: item.name,
+						sourceLabel: item.sourceUri ? this.labelService.getUriLabel(item.sourceUri, { relative: true }) : item.sourceLabel,
+						scopeLabel:
+							storage === PromptsStorage.extension ? localize('migrationExtensionScope', 'Extension') : localize('migrationUserScope', 'User'),
+						resource: item.sourceUri,
+						extensionId: item.extensionId
+					}))
+				}
+			];
 		});
 	}
 
 	private getAllGuidanceMigrationCategories(): ICustomizationMigrationDashboardCategory[] {
-		return [
-			...this.getGuidanceMigrationCategories(PromptsStorage.user),
-			...this.getGuidanceMigrationCategories(PromptsStorage.extension),
-		];
+		return [...this.getGuidanceMigrationCategories(PromptsStorage.user), ...this.getGuidanceMigrationCategories(PromptsStorage.extension)];
 	}
 
 	private getCustomizationMigrationDashboardOverview(): ICustomizationMigrationDashboardOverview {
@@ -2832,35 +3213,45 @@ export class AICustomizationManagementEditor extends EditorPane {
 				storage,
 				label: this.getMigrationScopeLabel(storage),
 				count: categories.reduce((count, category) => count + category.count, 0),
-				hasConfigurableDestinations: categories.some(category =>
-					!category.learnMoreUrl && !category.agentOnly && category.id !== CustomizationMigrationCategoryId.McpServers
-					&& category.id !== CustomizationMigrationCategoryId.PluginMarketplaces
+				hasConfigurableDestinations: categories.some(
+					category =>
+						!category.learnMoreUrl &&
+						!category.agentOnly &&
+						category.id !== CustomizationMigrationCategoryId.McpServers &&
+						category.id !== CustomizationMigrationCategoryId.PluginMarketplaces
 				),
-				categories,
+				categories
 			};
 		});
 		return {
 			scopes,
 			migrationInProgress: this.activeCustomizationMigration !== undefined,
 			recoveries: this.agentMigrationRecoveries.map(({ manifest }) => this.getAgentMigrationRecoveryDashboardItem(manifest)),
-			supportsAgentMigration: !isRemoteAgentHostTarget(this.harnessService.activeHarness.get())
-				&& this.getAllMigrationCandidates().some(candidate => !isPluginMarketplaceCustomizationMigrationCandidate(candidate)),
-			categoryErrors: this.pluginMarketplaceMigrationDiscoveryError ? [{
-				id: CustomizationMigrationCategoryId.PluginMarketplaces,
-				label: localize('pluginMarketplaceMigrationLoadError', "Couldn't load Copilot's plugin marketplaces"),
-				description: localize('pluginMarketplaceMigrationLoadErrorDescription', "Check the Copilot connection, then try again."),
-			}] : undefined,
-			manualReviewItems: storages.flatMap(storage => this.getMcpMigrationExclusions(storage).map(exclusion => ({
-				id: `${CustomizationMigrationCategoryId.McpServers}:${storage}:exclusion:${exclusion.id}`,
-				label: exclusion.name,
-				scopeLabel: storage === PromptsStorage.local ? localize('migrationWorkspaceScope', "Workspace") : localize('migrationUserScope', "User"),
-				sourceLabel: this.labelService.getUriLabel(exclusion.sourceUri, { relative: true }),
-				resource: exclusion.sourceUri,
-				mcpServerId: exclusion.id,
-				storage,
-				manualReviewReason: this.getMcpMigrationExclusionReason(exclusion),
-			}))),
-			hasIgnoredGroups: this.getIgnoredMigrationGroups().length > 0,
+			supportsAgentMigration:
+				!isRemoteAgentHostTarget(this.harnessService.activeHarness.get()) &&
+				this.getAllMigrationCandidates().some(candidate => !isPluginMarketplaceCustomizationMigrationCandidate(candidate)),
+			categoryErrors: this.pluginMarketplaceMigrationDiscoveryError
+				? [
+						{
+							id: CustomizationMigrationCategoryId.PluginMarketplaces,
+							label: localize('pluginMarketplaceMigrationLoadError', "Couldn't load Copilot's plugin marketplaces"),
+							description: localize('pluginMarketplaceMigrationLoadErrorDescription', 'Check the Copilot connection, then try again.')
+						}
+					]
+				: undefined,
+			manualReviewItems: storages.flatMap(storage =>
+				this.getMcpMigrationExclusions(storage).map(exclusion => ({
+					id: `${CustomizationMigrationCategoryId.McpServers}:${storage}:exclusion:${exclusion.id}`,
+					label: exclusion.name,
+					scopeLabel: storage === PromptsStorage.local ? localize('migrationWorkspaceScope', 'Workspace') : localize('migrationUserScope', 'User'),
+					sourceLabel: this.labelService.getUriLabel(exclusion.sourceUri, { relative: true }),
+					resource: exclusion.sourceUri,
+					mcpServerId: exclusion.id,
+					storage,
+					manualReviewReason: this.getMcpMigrationExclusionReason(exclusion)
+				}))
+			),
+			hasIgnoredGroups: this.getIgnoredMigrationGroups().length > 0
 		};
 	}
 
@@ -2870,19 +3261,21 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private async refreshAgentMigrationRecoveries(): Promise<void> {
 		const result = await listCustomizationMigrationRecoveries(this.fileService, this.getCustomizationMigrationRecoveryRoot());
-		this.agentMigrationRecoveries = await Promise.all(result.recoveries.map(async recovery => {
-			if (recovery.manifest.status !== 'running') {
-				return recovery;
-			}
-			const session = recovery.manifest.sessionResource ? this.chatService.getSession(URI.parse(recovery.manifest.sessionResource)) : undefined;
-			if (session?.hasActiveRequest.get()) {
-				return recovery;
-			}
-			return {
-				manifestResource: recovery.manifestResource,
-				manifest: await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, { status: 'unknown' }),
-			};
-		}));
+		this.agentMigrationRecoveries = await Promise.all(
+			result.recoveries.map(async recovery => {
+				if (recovery.manifest.status !== 'running') {
+					return recovery;
+				}
+				const session = recovery.manifest.sessionResource ? this.chatService.getSession(URI.parse(recovery.manifest.sessionResource)) : undefined;
+				if (session?.hasActiveRequest.get()) {
+					return recovery;
+				}
+				return {
+					manifestResource: recovery.manifestResource,
+					manifest: await updateCustomizationMigrationRecovery(this.fileService, recovery.manifestResource, { status: 'unknown' })
+				};
+			})
+		);
 		for (const error of result.errors) {
 			onUnexpectedError(error);
 		}
@@ -2890,23 +3283,28 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private getAgentMigrationRecoveryDashboardItem(manifest: ICustomizationMigrationRecoveryManifest): ICustomizationMigrationDashboardRecovery {
 		const statusLabel = manifest.restoredAt
-			? localize('agentMigrationRecoveryRestored', "restored")
+			? localize('agentMigrationRecoveryRestored', 'restored')
 			: manifest.status === 'prepared'
-				? localize('agentMigrationRecoveryPrepared', "prepared")
+				? localize('agentMigrationRecoveryPrepared', 'prepared')
 				: manifest.status === 'running'
-					? localize('agentMigrationRecoveryRunning', "in progress")
+					? localize('agentMigrationRecoveryRunning', 'in progress')
 					: manifest.status === 'completed'
-						? localize('agentMigrationRecoveryCompleted', "completed")
+						? localize('agentMigrationRecoveryCompleted', 'completed')
 						: manifest.status === 'cancelled'
-							? localize('agentMigrationRecoveryCancelled', "cancelled")
-							: localize('agentMigrationRecoveryUnknown', "outcome unknown");
+							? localize('agentMigrationRecoveryCancelled', 'cancelled')
+							: localize('agentMigrationRecoveryUnknown', 'outcome unknown');
 		return {
 			id: manifest.migrationFlowId,
-			label: localize('agentMigrationRecoveryLabel', "{0} migration from {1}", manifest.harnessLabel, new Date(manifest.createdAt).toLocaleString()),
+			label: localize('agentMigrationRecoveryLabel', '{0} migration from {1}', manifest.harnessLabel, new Date(manifest.createdAt).toLocaleString()),
 			description: manifest.sources.some(source => source.types.includes(PromptsType.hook))
-				? localize('agentMigrationRecoveryDescriptionWithHooks', "{0} original sources backed up, including the scripts named in hook commands that are in the workspace or next to the hook file. Other files that hooks run or load are not backed up. Status: {1}.", manifest.sources.length, statusLabel)
-				: localize('agentMigrationRecoveryDescription', "{0} original sources backed up. Status: {1}.", manifest.sources.length, statusLabel),
-			canModify: manifest.status !== 'running',
+				? localize(
+						'agentMigrationRecoveryDescriptionWithHooks',
+						'{0} original sources backed up, including the scripts named in hook commands that are in the workspace or next to the hook file. Other files that hooks run or load are not backed up. Status: {1}.',
+						manifest.sources.length,
+						statusLabel
+					)
+				: localize('agentMigrationRecoveryDescription', '{0} original sources backed up. Status: {1}.', manifest.sources.length, statusLabel),
+			canModify: manifest.status !== 'running'
 		};
 	}
 
@@ -2919,20 +3317,20 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const changedSources = plan.entries.filter(entry => entry.state === 'changed');
 		const sourcesToRestore = plan.entries.filter(entry => entry.state !== 'unchanged');
 		if (sourcesToRestore.length === 0) {
-			this.notificationService.info(localize('agentMigrationSourcesAlreadyRestored', "The original customization sources are already restored."));
+			this.notificationService.info(localize('agentMigrationSourcesAlreadyRestored', 'The original customization sources are already restored.'));
 			return;
 		}
 		const confirmation = await this.dialogService.confirm({
 			message: changedSources.length
-				? localize('restoreChangedAgentMigrationSources', "Restore original sources and overwrite {0} changed sources?", changedSources.length)
-				: localize('restoreMissingAgentMigrationSources', "Restore {0} missing original sources?", sourcesToRestore.length),
+				? localize('restoreChangedAgentMigrationSources', 'Restore original sources and overwrite {0} changed sources?', changedSources.length)
+				: localize('restoreMissingAgentMigrationSources', 'Restore {0} missing original sources?', sourcesToRestore.length),
 			detail: localize(
 				'restoreAgentMigrationSourcesDetail',
-				"The following original sources will be restored:\n{0}\n\nDestination files created or changed by the agent are not removed.",
-				sourcesToRestore.map(entry => this.labelService.getUriLabel(URI.parse(entry.source.source))).join('\n'),
+				'The following original sources will be restored:\n{0}\n\nDestination files created or changed by the agent are not removed.',
+				sourcesToRestore.map(entry => this.labelService.getUriLabel(URI.parse(entry.source.source))).join('\n')
 			),
-			primaryButton: localize('restoreSources', "Restore Sources"),
-			type: changedSources.length ? 'warning' : 'question',
+			primaryButton: localize('restoreSources', 'Restore Sources'),
+			type: changedSources.length ? 'warning' : 'question'
 		});
 		if (!confirmation.confirmed) {
 			return;
@@ -2940,11 +3338,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const result = await restoreCustomizationMigrationSources(this.fileService, plan, true);
 		await updateCustomizationMigrationRecovery(this.fileService, record.manifestResource, {
 			status: record.manifest.status,
-			restoredAt: new Date().toISOString(),
+			restoredAt: new Date().toISOString()
 		});
 		await this.refreshAgentMigrationRecoveries();
 		await this.refreshCustomizationMigrationInfo();
-		this.notificationService.info(localize('agentMigrationSourcesRestored', "Restored {0} original customization sources.", result.restored));
+		this.notificationService.info(localize('agentMigrationSourcesRestored', 'Restored {0} original customization sources.', result.restored));
 	}
 
 	private async deleteAgentMigrationRecovery(recovery: ICustomizationMigrationDashboardRecovery): Promise<void> {
@@ -2953,10 +3351,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return;
 		}
 		const confirmation = await this.dialogService.confirm({
-			message: localize('deleteAgentMigrationRecoveryConfirmation', "Delete this agent migration backup?"),
-			detail: localize('deleteAgentMigrationRecoveryDetail', "The original customization sources in this backup can no longer be restored."),
-			primaryButton: localize('deleteBackup', "Delete Backup"),
-			type: 'warning',
+			message: localize('deleteAgentMigrationRecoveryConfirmation', 'Delete this agent migration backup?'),
+			detail: localize('deleteAgentMigrationRecoveryDetail', 'The original customization sources in this backup can no longer be restored.'),
+			primaryButton: localize('deleteBackup', 'Delete Backup'),
+			type: 'warning'
 		});
 		if (!confirmation.confirmed) {
 			return;
@@ -2966,9 +3364,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.renderCustomizationMigrationDashboard();
 	}
 
-	private getHomepageMigrationCategory(id: CustomizationMigrationCategoryId, candidates: readonly CustomizationMigrationCandidate[], storage: PromptsStorage): ICustomizationMigrationDashboardCategory {
+	private getHomepageMigrationCategory(
+		id: CustomizationMigrationCategoryId,
+		candidates: readonly CustomizationMigrationCandidate[],
+		storage: PromptsStorage
+	): ICustomizationMigrationDashboardCategory {
 		const count = candidates.length;
-		const scopeLabel = storage === PromptsStorage.local ? localize('migrationWorkspaceScope', "Workspace") : localize('migrationUserScope', "User");
+		const scopeLabel = storage === PromptsStorage.local ? localize('migrationWorkspaceScope', 'Workspace') : localize('migrationUserScope', 'User');
 		const category = getCustomizationMigrationCategory(id);
 		const items = candidates.map((candidate, index) => {
 			const sourceUri = isMcpServerCustomizationMigrationCandidate(candidate)
@@ -2980,7 +3382,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			if (sourceUri) {
 				sourceLabel = this.labelService.getUriLabel(sourceUri, { relative: true });
 			} else if (isPluginMarketplaceCustomizationMigrationCandidate(candidate)) {
-				sourceLabel = localize('pluginMarketplaceMigrationSource', "Configured in VS Code settings");
+				sourceLabel = localize('pluginMarketplaceMigrationSource', 'Configured in VS Code settings');
 			} else {
 				throw new Error(`Unsupported migration candidate: ${candidate.type}`);
 			}
@@ -2995,108 +3397,137 @@ export class AICustomizationManagementEditor extends EditorPane {
 				promptType: isFileCustomizationMigrationCandidate(candidate) ? candidate.type : undefined,
 				mcpServerId: isMcpServerCustomizationMigrationCandidate(candidate) ? candidate.id : undefined,
 				candidateKey,
-				selected: this.isCustomizationSelectedForMigration(candidate),
+				selected: this.isCustomizationSelectedForMigration(candidate)
 			};
 		});
 		const selectedCount = candidates.filter(candidate => this.isCustomizationSelectedForMigration(candidate)).length;
 		const destination = this.getMigrationCategoryDestination(id, candidates, storage);
-		const migrationInProgress = this.activeCustomizationMigration?.categoryId === id
-			&& this.activeCustomizationMigration.storage === storage;
+		const migrationInProgress = this.activeCustomizationMigration?.categoryId === id && this.activeCustomizationMigration.storage === storage;
 		const migrationState = {
 			migrationInProgress,
 			migrateDisabled: this.customizationMigrationInProgress || selectedCount === 0,
-			...(migrationInProgress ? { actionLabel: localize('migrationInProgressAction', "Migrating...") } : {}),
+			...(migrationInProgress ? { actionLabel: localize('migrationInProgressAction', 'Migrating...') } : {})
 		};
 		switch (id) {
 			case CustomizationMigrationCategoryId.PromptFiles:
 				return {
-					id, count,
+					id,
+					count,
 					label: this.getMigrationDashboardCategoryLabel(id),
 					description: category.preMigrationConsequences ?? '',
-					countLabel: count === 1 ? localize('migrationChecklistOnePrompt', "1 prompt") : localize('migrationChecklistPromptsCount', "{0} prompts", count),
+					countLabel:
+						count === 1 ? localize('migrationChecklistOnePrompt', '1 prompt') : localize('migrationChecklistPromptsCount', '{0} prompts', count),
 					highRisk: true,
 					...migrationState,
 					selectedCount,
 					...destination,
-					items,
+					items
 				};
 			case CustomizationMigrationCategoryId.McpServers: {
 				return {
-					id, count,
+					id,
+					count,
 					label: this.getMigrationDashboardCategoryLabel(id),
-					description: storage === PromptsStorage.user
-						? localize('migrationChecklistUserMcpDescription', "Move eligible user servers to mcp-config.json in Copilot home.")
-						: localize('migrationChecklistMcpDescription', "Move eligible workspace servers to the root .mcp.json."),
-					countLabel: count === 1 ? localize('migrationChecklistOneMcpServer', "1 server") : localize('migrationChecklistMcpServers', "{0} servers", count),
+					description:
+						storage === PromptsStorage.user
+							? localize('migrationChecklistUserMcpDescription', 'Move eligible user servers to mcp-config.json in Copilot home.')
+							: localize('migrationChecklistMcpDescription', 'Move eligible workspace servers to the root .mcp.json.'),
+					countLabel:
+						count === 1 ? localize('migrationChecklistOneMcpServer', '1 server') : localize('migrationChecklistMcpServers', '{0} servers', count),
 					...migrationState,
 					selectedCount,
 					...destination,
-					items,
+					items
 				};
 			}
 			case CustomizationMigrationCategoryId.PluginMarketplaces:
 				return {
-					id, count,
+					id,
+					count,
 					label: this.getMigrationDashboardCategoryLabel(id),
-					description: localize('migrationChecklistPluginMarketplacesDescription', "Migrate plugin marketplaces to Copilot settings while keeping them available to the Local agent."),
+					description: localize(
+						'migrationChecklistPluginMarketplacesDescription',
+						'Migrate plugin marketplaces to Copilot settings while keeping them available to the Local agent.'
+					),
 					actionLabel: migrationInProgress
-						? localize('migrationInProgressAction', "Migrating...")
-						: localize('migratePluginMarketplaces', "Migrate..."),
-					countLabel: count === 1
-						? localize('migrationChecklistOnePluginMarketplace', "1 marketplace")
-						: localize('migrationChecklistPluginMarketplacesCount', "{0} marketplaces", count),
+						? localize('migrationInProgressAction', 'Migrating...')
+						: localize('migratePluginMarketplaces', 'Migrate...'),
+					countLabel:
+						count === 1
+							? localize('migrationChecklistOnePluginMarketplace', '1 marketplace')
+							: localize('migrationChecklistPluginMarketplacesCount', '{0} marketplaces', count),
 					...migrationState,
 					selectedCount,
 					...destination,
-					items,
+					items
 				};
 			case CustomizationMigrationCategoryId.UserData: {
 				const agents = candidates.filter(candidate => candidate.type === PromptsType.agent).length;
 				const instructions = candidates.filter(candidate => candidate.type === PromptsType.instructions).length;
 				const counts = [];
 				if (agents) {
-					counts.push(agents === 1 ? localize('migrationChecklistOneAgent', "1 agent") : localize('migrationChecklistAgentsCount', "{0} agents", agents));
+					counts.push(
+						agents === 1 ? localize('migrationChecklistOneAgent', '1 agent') : localize('migrationChecklistAgentsCount', '{0} agents', agents)
+					);
 				}
 				if (instructions) {
-					counts.push(instructions === 1 ? localize('migrationChecklistOneInstruction', "1 instruction") : localize('migrationChecklistInstructionsCount', "{0} instructions", instructions));
+					counts.push(
+						instructions === 1
+							? localize('migrationChecklistOneInstruction', '1 instruction')
+							: localize('migrationChecklistInstructionsCount', '{0} instructions', instructions)
+					);
 				}
 				return {
-					id, count,
+					id,
+					count,
 					label: this.getMigrationDashboardCategoryLabel(id),
-					description: localize('migrationChecklistUserDataDescription', "Move agents and instructions to shared locations so they remain available to supported agent experiences."),
+					description: localize(
+						'migrationChecklistUserDataDescription',
+						'Move agents and instructions to shared locations so they remain available to supported agent experiences.'
+					),
 					countLabel: counts.join(' · '),
 					...migrationState,
 					selectedCount,
 					...destination,
-					items,
+					items
 				};
 			}
 			case CustomizationMigrationCategoryId.ConfiguredLocations:
 				return {
-					id, count,
+					id,
+					count,
 					label: this.getMigrationDashboardCategoryLabel(id),
-					description: localize('migrationChecklistConfiguredLocationsDescription', "Move customizations out of locations configured in settings that the active agent no longer uses."),
-					countLabel: count === 1
-						? localize('migrationChecklistOneConfiguredLocationCustomization', "1 customization")
-						: localize('migrationChecklistConfiguredLocationCustomizationsCount', "{0} customizations", count),
+					description: localize(
+						'migrationChecklistConfiguredLocationsDescription',
+						'Move customizations out of locations configured in settings that the active agent no longer uses.'
+					),
+					countLabel:
+						count === 1
+							? localize('migrationChecklistOneConfiguredLocationCustomization', '1 customization')
+							: localize('migrationChecklistConfiguredLocationCustomizationsCount', '{0} customizations', count),
 					...migrationState,
 					selectedCount,
 					...destination,
-					items,
+					items
 				};
 			case CustomizationMigrationCategoryId.Hooks:
 				return {
-					id, count,
+					id,
+					count,
 					label: this.getMigrationDashboardCategoryLabel(id),
-					description: localize('migrationChecklistHooksDescription', "These hooks use the deprecated Local hook format and may not work in Copilot sessions. Migrate them with the agent in a local Copilot session, which updates each hook file and its scripts and asks you to review the changes."),
-					countLabel: count === 1
-						? localize('migrationChecklistOneHookFile', "1 hook file")
-						: localize('migrationChecklistHookFilesCount', "{0} hook files", count),
+					description: localize(
+						'migrationChecklistHooksDescription',
+						'These hooks use the deprecated Local hook format and may not work in Copilot sessions. Migrate them with the agent in a local Copilot session, which updates each hook file and its scripts and asks you to review the changes.'
+					),
+					countLabel:
+						count === 1
+							? localize('migrationChecklistOneHookFile', '1 hook file')
+							: localize('migrationChecklistHookFilesCount', '{0} hook files', count),
 					agentOnly: true,
 					migrationInProgress: false,
 					migrateDisabled: true,
 					selectedCount: 0,
-					items: items.map(item => ({ ...item, selected: false })),
+					items: items.map(item => ({ ...item, selected: false }))
 				};
 			default:
 				throw new Error(`Unsupported migration checklist category: ${id}`);
@@ -3106,44 +3537,48 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private getMigrationScopeLabel(storage: PromptsStorage): string {
 		switch (storage) {
 			case PromptsStorage.user:
-				return localize('migrationChecklistProfile', "Your profile");
+				return localize('migrationChecklistProfile', 'Your profile');
 			case PromptsStorage.extension:
-				return localize('migrationChecklistExtensions', "Extensions");
+				return localize('migrationChecklistExtensions', 'Extensions');
 			default:
-				return this.workspaceService.activeProjectLabel.get() || localize('migrationChecklistWorkspace', "Workspace");
+				return this.workspaceService.activeProjectLabel.get() || localize('migrationChecklistWorkspace', 'Workspace');
 		}
 	}
 
 	private getMigrationCategoryDestination(
 		id: CustomizationMigrationCategoryId,
 		candidates: readonly CustomizationMigrationCandidate[],
-		storage: PromptsStorage,
+		storage: PromptsStorage
 	): Pick<ICustomizationMigrationDashboardCategory, 'destinationLabel' | 'destinationAriaLabel'> {
 		if (getCustomizationMigrationCategory(id).agentOnly) {
 			return {};
 		}
-		const destinationLabel = id === CustomizationMigrationCategoryId.McpServers
-			? this.getMcpMigrationDestinationLabel(candidates.filter(isMcpServerCustomizationMigrationCandidate))
-			: id === CustomizationMigrationCategoryId.PluginMarketplaces
-				? '~/.copilot/settings.json'
-				: this.getCustomizationMigrationDestinationLabel(candidates
-					.filter(isFileCustomizationMigrationCandidate)
-					.flatMap(candidate => {
-						const folder = this.selectedCustomizationMigrationTargets.get(this.getCustomizationMigrationTargetKey(
-							getCustomizationMigrationTargetType(candidate),
-							candidate.storage,
-						));
-						return folder ? [{ ...folder, label: this.getCustomizationMigrationFolderLabel(folder) }] : [];
-					}));
+		const destinationLabel =
+			id === CustomizationMigrationCategoryId.McpServers
+				? this.getMcpMigrationDestinationLabel(candidates.filter(isMcpServerCustomizationMigrationCandidate))
+				: id === CustomizationMigrationCategoryId.PluginMarketplaces
+					? '~/.copilot/settings.json'
+					: this.getCustomizationMigrationDestinationLabel(
+							candidates.filter(isFileCustomizationMigrationCandidate).flatMap(candidate => {
+								const folder = this.selectedCustomizationMigrationTargets.get(
+									this.getCustomizationMigrationTargetKey(getCustomizationMigrationTargetType(candidate), candidate.storage)
+								);
+								return folder ? [{ ...folder, label: this.getCustomizationMigrationFolderLabel(folder) }] : [];
+							})
+						);
 		if (!destinationLabel) {
 			return {};
 		}
-		const scope = storage === PromptsStorage.local
-			? localize('migrationWorkspaceScope', "Workspace")
-			: localize('migrationUserScope', "User");
+		const scope = storage === PromptsStorage.local ? localize('migrationWorkspaceScope', 'Workspace') : localize('migrationUserScope', 'User');
 		return {
 			destinationLabel,
-			destinationAriaLabel: localize('changeMigrationGroupDestination', "Change destination for {0} {1} migrations, currently {2}", scope, getCustomizationMigrationCategory(id).cardLabel, destinationLabel),
+			destinationAriaLabel: localize(
+				'changeMigrationGroupDestination',
+				'Change destination for {0} {1} migrations, currently {2}',
+				scope,
+				getCustomizationMigrationCategory(id).cardLabel,
+				destinationLabel
+			)
 		};
 	}
 
@@ -3157,18 +3592,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return this.labelService.getUriLabel(first, { relative: true });
 		}
 		const parent = dirname(first);
-		return [...targets].every(target => isEqual(dirname(target), parent))
-			? this.labelService.getUriLabel(parent, { relative: true })
-			: undefined;
+		return [...targets].every(target => isEqual(dirname(target), parent)) ? this.labelService.getUriLabel(parent, { relative: true }) : undefined;
 	}
 
 	private getMigrationGroupIgnoreKey(id: CustomizationMigrationCategoryId, storage: PromptsStorage): string {
-		return getCustomizationMigrationGroupIgnoreKey(
-			this.harnessService.activeHarness.get(),
-			id,
-			storage,
-			this.workspaceService.activeProjectRoot.get(),
-		);
+		return getCustomizationMigrationGroupIgnoreKey(this.harnessService.activeHarness.get(), id, storage, this.workspaceService.activeProjectRoot.get());
 	}
 
 	private getIgnoredMigrationGroupKeys(): Set<string> {
@@ -3179,24 +3607,32 @@ export class AICustomizationManagementEditor extends EditorPane {
 		return this.getIgnoredMigrationGroupKeys().has(this.getMigrationGroupIgnoreKey(id, storage));
 	}
 
-	private getIgnoredMigrationGroups(): readonly { readonly id: CustomizationMigrationCategoryId; readonly storage: PromptsStorage; readonly key: string; readonly label: string }[] {
+	private getIgnoredMigrationGroups(): readonly {
+		readonly id: CustomizationMigrationCategoryId;
+		readonly storage: PromptsStorage;
+		readonly key: string;
+		readonly label: string;
+	}[] {
 		const ignoredKeys = this.getIgnoredMigrationGroupKeys();
 		const storages = this.workspaceService.activeProjectRoot.get()
 			? [PromptsStorage.user, PromptsStorage.extension, PromptsStorage.local]
 			: [PromptsStorage.user, PromptsStorage.extension];
-		return storages.flatMap(storage => [...homepageMigrationCategories, ...customizationMigrationGuidance.map(category => category.id)].flatMap(id => {
-			const key = this.getMigrationGroupIgnoreKey(id, storage);
-			if (!ignoredKeys.has(key)) {
-				return [];
-			}
-			const scope = storage === PromptsStorage.local
-				? localize('migrationWorkspaceScope', "Workspace")
-				: storage === PromptsStorage.extension
-					? localize('migrationExtensionsScope', "Extensions")
-					: localize('migrationUserScope', "User");
-			const label = localize('ignoredMigrationGroup', "{0} ({1})", this.getMigrationDashboardCategoryLabel(id), scope);
-			return [{ id, storage, key, label }];
-		}));
+		return storages.flatMap(storage =>
+			[...homepageMigrationCategories, ...customizationMigrationGuidance.map(category => category.id)].flatMap(id => {
+				const key = this.getMigrationGroupIgnoreKey(id, storage);
+				if (!ignoredKeys.has(key)) {
+					return [];
+				}
+				const scope =
+					storage === PromptsStorage.local
+						? localize('migrationWorkspaceScope', 'Workspace')
+						: storage === PromptsStorage.extension
+							? localize('migrationExtensionsScope', 'Extensions')
+							: localize('migrationUserScope', 'User');
+				const label = localize('ignoredMigrationGroup', '{0} ({1})', this.getMigrationDashboardCategoryLabel(id), scope);
+				return [{ id, storage, key, label }];
+			})
+		);
 	}
 
 	private getMigrationDashboardCategoryLabel(id: CustomizationMigrationCategoryId): string {
@@ -3206,17 +3642,17 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 		switch (id) {
 			case CustomizationMigrationCategoryId.PromptFiles:
-				return localize('migrationChecklistPrompts', "Convert Prompt to Skills");
+				return localize('migrationChecklistPrompts', 'Convert Prompt to Skills');
 			case CustomizationMigrationCategoryId.McpServers:
-				return localize('migrationChecklistMcp', "MCP Servers");
+				return localize('migrationChecklistMcp', 'MCP Servers');
 			case CustomizationMigrationCategoryId.PluginMarketplaces:
-				return localize('migrationChecklistPluginMarketplaces', "Plugin Marketplaces");
+				return localize('migrationChecklistPluginMarketplaces', 'Plugin Marketplaces');
 			case CustomizationMigrationCategoryId.UserData:
-				return localize('migrationChecklistUserData', "User Data");
+				return localize('migrationChecklistUserData', 'User Data');
 			case CustomizationMigrationCategoryId.ConfiguredLocations:
-				return localize('migrationChecklistConfiguredLocations', "Custom location settings");
+				return localize('migrationChecklistConfiguredLocations', 'Custom location settings');
 			case CustomizationMigrationCategoryId.Hooks:
-				return localize('migrationChecklistHooks', "Local-Format Hooks");
+				return localize('migrationChecklistHooks', 'Local-Format Hooks');
 			default:
 				throw new Error(`Unknown customization migration category: ${id}`);
 		}
@@ -3226,7 +3662,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 		storeIgnoredCustomizationMigrationGroupKeys(this.storageService, groupKeys);
 	}
 
-	private getCustomizationMigrationDashboardDestinations(customizations: readonly MigratableConfiguration[]): readonly ICustomizationMigrationDashboardDestination[] {
+	private getCustomizationMigrationDashboardDestinations(
+		customizations: readonly MigratableConfiguration[]
+	): readonly ICustomizationMigrationDashboardDestination[] {
 		const destinations = new Map<string, ICustomizationMigrationDashboardDestination>();
 		for (const customization of customizations) {
 			const targetType = getCustomizationMigrationTargetType(customization);
@@ -3237,13 +3675,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 			const folder = this.selectedCustomizationMigrationTargets.get(key);
 			const contextLabel = this.getCustomizationMigrationDestinationContextLabel(targetType, customization.storage);
 			if (!folder) {
-				const label = localize('customizationMigrationDestinationNotConfigured', "Not configured");
+				const label = localize('customizationMigrationDestinationNotConfigured', 'Not configured');
 				destinations.set(key, {
 					targetType,
 					storage: customization.storage,
 					contextLabel,
 					label,
-					ariaLabel: localize('configureCustomizationMigrationDestination', "Configure destination for {0}", contextLabel),
+					ariaLabel: localize('configureCustomizationMigrationDestination', 'Configure destination for {0}', contextLabel)
 				});
 				continue;
 			}
@@ -3253,7 +3691,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 				storage: customization.storage,
 				contextLabel,
 				label: folderLabel,
-				ariaLabel: localize('changeCustomizationMigrationDestination', "Change destination for {0}, currently {1}", contextLabel, folderLabel),
+				ariaLabel: localize('changeCustomizationMigrationDestination', 'Change destination for {0}, currently {1}', contextLabel, folderLabel)
 			});
 		}
 		return [...destinations.values()];
@@ -3262,26 +3700,33 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private async configureCustomizationMigrationLocations(id: CustomizationMigrationCategoryId, storage: PromptsStorage): Promise<void> {
 		const sessionResource = this.harnessService.activeSessionResource.get();
 		const destinations = this.getCustomizationMigrationDashboardDestinations(
-			this.getMigrationCandidates(getCustomizationMigrationCategory(id), storage)
-				.filter(isFileCustomizationMigrationCandidate),
+			this.getMigrationCandidates(getCustomizationMigrationCategory(id), storage).filter(isFileCustomizationMigrationCandidate)
 		);
 		if (destinations.length === 0) {
-			this.notificationService.info(localize('migrationNoEditableDestinations', "There are no file migration destinations to configure. Workspace MCP servers migrate to the root .mcp.json; user MCP servers migrate to mcp-config.json in Copilot home."));
+			this.notificationService.info(
+				localize(
+					'migrationNoEditableDestinations',
+					'There are no file migration destinations to configure. Workspace MCP servers migrate to the root .mcp.json; user MCP servers migrate to mcp-config.json in Copilot home.'
+				)
+			);
 			return;
 		}
 		if (destinations.length === 1) {
 			await this.chooseCustomizationMigrationDestination(destinations[0]);
 			return;
 		}
-		const selected = await this.quickInputService.pick(destinations.map(destination => ({
-			label: destination.contextLabel,
-			description: destination.label,
-			destination,
-		})), {
-			canPickMany: false,
-			placeHolder: localize('chooseMigrationLocationToCustomize', "Choose a migration location to customize"),
-			matchOnDescription: true,
-		});
+		const selected = await this.quickInputService.pick(
+			destinations.map(destination => ({
+				label: destination.contextLabel,
+				description: destination.label,
+				destination
+			})),
+			{
+				canPickMany: false,
+				placeHolder: localize('chooseMigrationLocationToCustomize', 'Choose a migration location to customize'),
+				matchOnDescription: true
+			}
+		);
 		if (!selected || !this.isCustomizationMigrationSessionActive(sessionResource)) {
 			return;
 		}
@@ -3289,16 +3734,17 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private getCustomizationMigrationDestinationContextLabel(targetType: PromptsType, storage: PromptsStorage): string {
-		const scope = storage === PromptsStorage.local
-			? localize('customizationMigrationWorkspaceScope', "Workspace")
-			: localize('customizationMigrationUserScope', "User");
+		const scope =
+			storage === PromptsStorage.local
+				? localize('customizationMigrationWorkspaceScope', 'Workspace')
+				: localize('customizationMigrationUserScope', 'User');
 		switch (targetType) {
 			case PromptsType.skill:
-				return localize('customizationMigrationSkillsDestination', "{0} skills", scope);
+				return localize('customizationMigrationSkillsDestination', '{0} skills', scope);
 			case PromptsType.agent:
-				return localize('customizationMigrationAgentsDestination', "{0} agents", scope);
+				return localize('customizationMigrationAgentsDestination', '{0} agents', scope);
 			default:
-				return localize('customizationMigrationInstructionsDestination', "{0} instructions", scope);
+				return localize('customizationMigrationInstructionsDestination', '{0} instructions', scope);
 		}
 	}
 
@@ -3307,26 +3753,25 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const key = this.getCustomizationMigrationTargetKey(destination.targetType, destination.storage);
 		const currentFolder = this.selectedCustomizationMigrationTargets.get(key);
 		const availableFolders = this.getCustomizationMigrationFolders(destination.targetType, destination.storage);
-		const folders = currentFolder && !availableFolders.some(folder => isEqual(folder.uri, currentFolder.uri))
-			? [...availableFolders, currentFolder]
-			: availableFolders;
+		const folders =
+			currentFolder && !availableFolders.some(folder => isEqual(folder.uri, currentFolder.uri)) ? [...availableFolders, currentFolder] : availableFolders;
 		const picks: IMigrationDestinationQuickPickItem[] = folders.map(folder => ({
 			label: folder.label,
 			description: this.getCustomizationMigrationFolderPickDescription(folder, this.getCustomizationMigrationFolderLabel(folder)),
-			folder,
+			folder
 		}));
 		const activeItem = currentFolder ? picks.find(pick => pick.folder && isEqual(pick.folder.uri, currentFolder.uri)) : undefined;
 		picks.push({
-			label: localize('chooseAnotherMigrationFolder', "Choose another folder..."),
-			description: localize('chooseAnotherMigrationFolderDescription', "Use a custom migration destination"),
-			chooseAnother: true,
+			label: localize('chooseAnotherMigrationFolder', 'Choose another folder...'),
+			description: localize('chooseAnotherMigrationFolderDescription', 'Use a custom migration destination'),
+			chooseAnother: true
 		});
 
 		const selected = await this.quickInputService.pick(picks, {
 			canPickMany: false,
-			placeHolder: localize('chooseMigrationDestination', "Choose a destination for {0}", destination.contextLabel),
+			placeHolder: localize('chooseMigrationDestination', 'Choose a destination for {0}', destination.contextLabel),
 			matchOnDescription: true,
-			activeItem,
+			activeItem
 		});
 		if (!selected || !this.isCustomizationMigrationSessionActive(sessionResource)) {
 			return;
@@ -3350,12 +3795,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const key = this.getCustomizationMigrationTargetKey(destination.targetType, destination.storage);
 		const currentFolder = this.selectedCustomizationMigrationTargets.get(key);
 		const folders = await this.fileDialogService.showOpenDialog({
-			title: localize('chooseCustomMigrationDestination', "Choose a Custom Migration Destination"),
-			openLabel: localize('selectFolder', "Select Folder"),
+			title: localize('chooseCustomMigrationDestination', 'Choose a Custom Migration Destination'),
+			openLabel: localize('selectFolder', 'Select Folder'),
 			canSelectFiles: false,
 			canSelectFolders: true,
 			canSelectMany: false,
-			defaultUri: currentFolder?.uri,
+			defaultUri: currentFolder?.uri
 		});
 		const uri = folders?.[0];
 		if (!uri || !this.isCustomizationMigrationSessionActive(sessionResource)) {
@@ -3364,7 +3809,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.selectedCustomizationMigrationTargets.set(key, {
 			uri,
 			label: this.labelService.getUriLabel(uri, { relative: true }),
-			source: destination.storage,
+			source: destination.storage
 		});
 		this.explicitlySelectedCustomizationMigrationTargets.add(key);
 		this.renderCustomizationMigrationDashboardState();
@@ -3385,7 +3830,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private async resolveCustomizationMigrationTargetFolders(
 		customizations: readonly MigratableConfiguration[],
 		availableSourceFolders: ReadonlyMap<PromptsType, readonly ICustomizationSourceFolder[]>,
-		sessionResource: URI,
+		sessionResource: URI
 	): Promise<CustomizationMigrationTargetFolders | undefined> {
 		const requiredStorageByTargetType = new Map<PromptsType, Set<PromptsStorage>>();
 		for (const customization of customizations) {
@@ -3443,102 +3888,144 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private showMissingMigrationTargetFolderNotification(targetType: PromptsType, storage: PromptsStorage, sessionResource: URI): void {
-		const targetLabel = targetType === PromptsType.skill
-			? localize('migrationSkillFolderType', "skills")
-			: targetType === PromptsType.agent
-				? localize('migrationAgentFolderType', "agents")
-				: localize('migrationInstructionsFolderType', "instructions");
+		const targetLabel =
+			targetType === PromptsType.skill
+				? localize('migrationSkillFolderType', 'skills')
+				: targetType === PromptsType.agent
+					? localize('migrationAgentFolderType', 'agents')
+					: localize('migrationInstructionsFolderType', 'instructions');
 		const harnessLabel = this.getActiveHarnessLabel();
 		if (isUntitledChatSession(sessionResource)) {
-			const message = storage === PromptsStorage.local
-				? localize(
-					'migrationWorkspaceTargetNeedsSession',
-					"{0} needs an active session before it can report a writable {1} folder for this workspace. Start a new session, send a message, then try the migration again.",
-					harnessLabel,
-					targetLabel,
-				)
-				: localize(
-					'migrationUserTargetNeedsSession',
-					"{0} needs an active session before it can report a writable {1} folder for your user profile. Start a new session, send a message, then try the migration again.",
-					harnessLabel,
-					targetLabel,
-				);
-			this.notificationService.prompt(Severity.Error, message, [{
-				label: localize('startNewHarnessSession', "Start new session"),
-				run: () => this.openMigrationHarnessSession(sessionResource),
-			}]);
+			const message =
+				storage === PromptsStorage.local
+					? localize(
+							'migrationWorkspaceTargetNeedsSession',
+							'{0} needs an active session before it can report a writable {1} folder for this workspace. Start a new session, send a message, then try the migration again.',
+							harnessLabel,
+							targetLabel
+						)
+					: localize(
+							'migrationUserTargetNeedsSession',
+							'{0} needs an active session before it can report a writable {1} folder for your user profile. Start a new session, send a message, then try the migration again.',
+							harnessLabel,
+							targetLabel
+						);
+			this.notificationService.prompt(Severity.Error, message, [
+				{
+					label: localize('startNewHarnessSession', 'Start new session'),
+					run: () => this.openMigrationHarnessSession(sessionResource)
+				}
+			]);
 			return;
 		}
 
 		const provider = this.harnessService.findHarnessById(getChatSessionType(sessionResource))?.itemProvider;
 		const readiness: CustomizationSourceFolderReadiness = provider?.getSourceFolderReadiness?.(sessionResource) ?? 'ready';
 		if (readiness !== 'ready') {
-			const message = readiness === 'loading'
-				? storage === PromptsStorage.local
-					? localize('migrationWorkspaceTargetLoading', "{0} is still loading writable {1} folders for this workspace. Wait for the session to finish starting, then try again.", harnessLabel, targetLabel)
-					: localize('migrationUserTargetLoading', "{0} is still loading writable {1} folders for your user profile. Wait for the session to finish starting, then try again.", harnessLabel, targetLabel)
-				: storage === PromptsStorage.local
-					? localize('migrationWorkspaceTargetUnavailable', "Could not load writable {0} folders from {1} for this workspace. Check the active agent connection, then try again.", targetLabel, harnessLabel)
-					: localize('migrationUserTargetUnavailable', "Could not load writable {0} folders from {1} for your user profile. Check the active agent connection, then try again.", targetLabel, harnessLabel);
-			this.notificationService.prompt(Severity.Error, message, [{
-				label: localize('retryMigrationDestinations', "Retry"),
-				run: () => this.refreshCustomizationMigrationInfo(),
-			}]);
+			const message =
+				readiness === 'loading'
+					? storage === PromptsStorage.local
+						? localize(
+								'migrationWorkspaceTargetLoading',
+								'{0} is still loading writable {1} folders for this workspace. Wait for the session to finish starting, then try again.',
+								harnessLabel,
+								targetLabel
+							)
+						: localize(
+								'migrationUserTargetLoading',
+								'{0} is still loading writable {1} folders for your user profile. Wait for the session to finish starting, then try again.',
+								harnessLabel,
+								targetLabel
+							)
+					: storage === PromptsStorage.local
+						? localize(
+								'migrationWorkspaceTargetUnavailable',
+								'Could not load writable {0} folders from {1} for this workspace. Check the active agent connection, then try again.',
+								targetLabel,
+								harnessLabel
+							)
+						: localize(
+								'migrationUserTargetUnavailable',
+								'Could not load writable {0} folders from {1} for your user profile. Check the active agent connection, then try again.',
+								targetLabel,
+								harnessLabel
+							);
+			this.notificationService.prompt(Severity.Error, message, [
+				{
+					label: localize('retryMigrationDestinations', 'Retry'),
+					run: () => this.refreshCustomizationMigrationInfo()
+				}
+			]);
 			return;
 		}
 
-		const message = storage === PromptsStorage.local
-			? localize('migrationWorkspaceTargetUnsupported', "{0} does not provide a writable {1} folder for this workspace. Select a different agent target or configure a supported destination before migrating.", harnessLabel, targetLabel)
-			: localize('migrationUserTargetUnsupported', "{0} does not provide a writable {1} folder for your user profile. Select a different agent target or configure a supported destination before migrating.", harnessLabel, targetLabel);
+		const message =
+			storage === PromptsStorage.local
+				? localize(
+						'migrationWorkspaceTargetUnsupported',
+						'{0} does not provide a writable {1} folder for this workspace. Select a different agent target or configure a supported destination before migrating.',
+						harnessLabel,
+						targetLabel
+					)
+				: localize(
+						'migrationUserTargetUnsupported',
+						'{0} does not provide a writable {1} folder for your user profile. Select a different agent target or configure a supported destination before migrating.',
+						harnessLabel,
+						targetLabel
+					);
 		this.notificationService.error(message);
 	}
 
 	private async openMigrationHarnessSession(sessionResource: URI): Promise<void> {
-		if (!await this.closeCustomizationEditor()) {
+		if (!(await this.closeCustomizationEditor())) {
 			return;
 		}
 		const sessionType = getChatSessionType(sessionResource);
 		if (this.workspaceService.isSessionsWindow) {
 			const provider = isRemoteAgentHostSessionType(sessionType) ? undefined : parseAgentHostHarness(sessionType);
-			await this.commandService.executeCommand(
-				NEW_SESSION_IN_AGENTS_WINDOW_COMMAND_ID,
-				...(provider ? [{ agentHostProvider: provider }] : []),
-			);
+			await this.commandService.executeCommand(NEW_SESSION_IN_AGENTS_WINDOW_COMMAND_ID, ...(provider ? [{ agentHostProvider: provider }] : []));
 			return;
 		}
 		await this.commandService.executeCommand(`workbench.action.chat.openNewSessionSidebar.${sessionType}`);
 	}
 
-	private async pickCustomizationMigrationTargetFolder(sourceFolders: readonly ICustomizationSourceFolder[], targetType: PromptsType, selectsMultipleTypes: boolean): Promise<ICustomizationSourceFolder | undefined> {
+	private async pickCustomizationMigrationTargetFolder(
+		sourceFolders: readonly ICustomizationSourceFolder[],
+		targetType: PromptsType,
+		selectsMultipleTypes: boolean
+	): Promise<ICustomizationSourceFolder | undefined> {
 		const picks: IMigrationTargetQuickPickItem[] = this.sortCustomizationMigrationFolders(sourceFolders).map(folder => ({
 			label: folder.label,
 			description: this.getCustomizationMigrationFolderPickDescription(folder, this.labelService.getUriLabel(folder.uri, { relative: true })),
-			folder,
+			folder
 		}));
 
 		const selected = await this.quickInputService.pick(picks, {
 			canPickMany: false,
 			placeHolder: this.getMigrationTargetFolderPlaceholder(targetType, selectsMultipleTypes),
-			matchOnDescription: true,
+			matchOnDescription: true
 		});
 		return selected?.folder;
 	}
 
 	private sortCustomizationMigrationFolders(folders: readonly ICustomizationSourceFolder[]): readonly ICustomizationSourceFolder[] {
-		return [...folders].sort((first, second) =>
-			Number(this.isRecommendedCustomizationMigrationFolder(second)) - Number(this.isRecommendedCustomizationMigrationFolder(first))
+		return [...folders].sort(
+			(first, second) => Number(this.isRecommendedCustomizationMigrationFolder(second)) - Number(this.isRecommendedCustomizationMigrationFolder(first))
 		);
 	}
 
 	private getCustomizationMigrationFolders(
 		type: PromptsType,
 		storage: PromptsStorage,
-		availableFolders: readonly ICustomizationSourceFolder[] = this.customizationMigrationTargetFoldersByType.get(type) ?? [],
+		availableFolders: readonly ICustomizationSourceFolder[] = this.customizationMigrationTargetFoldersByType.get(type) ?? []
 	): readonly ICustomizationSourceFolder[] {
-		return this.sortCustomizationMigrationFolders(availableFolders.filter(folder =>
-			folder.source === storage
-			&& !(type === PromptsType.skill && storage === PromptsStorage.local && basename(dirname(folder.uri)).toLowerCase() === '.claude')
-		));
+		return this.sortCustomizationMigrationFolders(
+			availableFolders.filter(
+				folder =>
+					folder.source === storage &&
+					!(type === PromptsType.skill && storage === PromptsStorage.local && basename(dirname(folder.uri)).toLowerCase() === '.claude')
+			)
+		);
 	}
 
 	private isRecommendedCustomizationMigrationFolder(folder: ICustomizationSourceFolder): boolean {
@@ -3548,29 +4035,27 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private getCustomizationMigrationFolderPickDescription(folder: ICustomizationSourceFolder, description: string): string {
 		return this.isRecommendedCustomizationMigrationFolder(folder)
-			? localize('recommendedCustomizationMigrationFolder', "{0} (Recommended)", description)
+			? localize('recommendedCustomizationMigrationFolder', '{0} (Recommended)', description)
 			: description;
 	}
 
 	private getMigrationTargetFolderPlaceholder(targetType: PromptsType, selectsMultipleTypes: boolean): string {
 		if (selectsMultipleTypes) {
-			return localize('migrationPickCustomizationFolder', "Select a destination for the migrated customizations");
+			return localize('migrationPickCustomizationFolder', 'Select a destination for the migrated customizations');
 		}
 		switch (targetType) {
 			case PromptsType.skill:
-				return localize('migrationPickSkillFolder', "Select a destination folder for migrated skills");
+				return localize('migrationPickSkillFolder', 'Select a destination folder for migrated skills');
 			case PromptsType.agent:
-				return localize('migrationPickAgentFolder', "Select a destination folder for migrated agents");
+				return localize('migrationPickAgentFolder', 'Select a destination folder for migrated agents');
 			default:
-				return localize('migrationPickInstructionsFolder', "Select a destination folder for migrated instructions");
+				return localize('migrationPickInstructionsFolder', 'Select a destination folder for migrated instructions');
 		}
 	}
 
 	private getCustomizationMigrationFolderLabel(folder: ICustomizationSourceFolder): string {
 		const useSourceLabel = folder.label.startsWith('~') || (folder.source === PromptsStorage.local && folder.label.startsWith('.'));
-		let label = useSourceLabel
-			? folder.label
-			: this.labelService.getUriLabel(folder.uri, { relative: folder.source === PromptsStorage.local });
+		let label = useSourceLabel ? folder.label : this.labelService.getUriLabel(folder.uri, { relative: folder.source === PromptsStorage.local });
 		const folderName = basename(folder.uri);
 		const normalizedLabel = label.replaceAll('\\', '/');
 		if (useSourceLabel && normalizedLabel.split('/').at(-1) !== folderName) {
@@ -3612,11 +4097,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private isPromptsSection(section: AICustomizationManagementSection | undefined): section is AICustomizationManagementSection {
-		return section === AICustomizationManagementSection.Agents ||
+		return (
+			section === AICustomizationManagementSection.Agents ||
 			section === AICustomizationManagementSection.Skills ||
 			section === AICustomizationManagementSection.Instructions ||
 			section === AICustomizationManagementSection.Prompts ||
-			section === AICustomizationManagementSection.Hooks;
+			section === AICustomizationManagementSection.Hooks
+		);
 	}
 
 	private getCurrentDetailBaseOrigin(): CustomizationDetailBaseOrigin {
@@ -3631,18 +4118,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private getDetailOriginLabel(origin: CustomizationDetailOrigin | undefined): string {
 		if (!origin || origin.kind === 'discover') {
-			return localize('backToCustomizationDiscovery', "Back to Browse");
+			return localize('backToCustomizationDiscovery', 'Back to Browse');
 		}
 		if (origin.kind === 'migration') {
-			return localize('backToCustomizationMigrations', "Back to migrations");
+			return localize('backToCustomizationMigrations', 'Back to migrations');
 		}
 		if (origin.kind === 'pluginDetail') {
-			return localize('backToPluginDetail', "Back to plugin details");
+			return localize('backToPluginDetail', 'Back to plugin details');
 		}
 		const sectionLabel = this.allSections.find(section => section.id === origin.section)?.label;
-		return sectionLabel
-			? localize('backToCustomizationSection', "Back to {0}", sectionLabel)
-			: localize('backToList', "Back to list");
+		return sectionLabel ? localize('backToCustomizationSection', 'Back to {0}', sectionLabel) : localize('backToList', 'Back to list');
 	}
 
 	private async restoreDetailOrigin(origin: CustomizationDetailOrigin | undefined, preserveFocus?: boolean): Promise<void> {
@@ -3683,7 +4168,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 		if (origin.kind === 'pluginDetail') {
 			// The active session's harness may have changed while the plugin's customization was shown.
-			const item = isHarnessPluginDetailInput(origin.item) ? this.pluginListWidget?.resolveInstalledPluginDetailInput(origin.item) : this.pluginListWidget?.resolveMarketplacePluginDetailInput(origin.item);
+			const item = isHarnessPluginDetailInput(origin.item)
+				? this.pluginListWidget?.resolveInstalledPluginDetailInput(origin.item)
+				: this.pluginListWidget?.resolveMarketplacePluginDetailInput(origin.item);
 			if (item) {
 				await this.showEmbeddedPluginDetail(item, origin.origin, preserveFocus);
 			} else {
@@ -3735,14 +4222,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 			instantiationService: this.instantiationService,
 			harnessService: this.harnessService,
 			workspaceService: this.workspaceService,
-			configurationService: this.configurationService,
+			configurationService: this.configurationService
 		});
-		this.editorDisposables.add(autorun(reader => {
-			const badges = new Map(visibleBadges.read(reader).map(({ section, badge }) => [section, badge]));
-			for (const section of this.workspaceService.managementSections) {
-				this.updateSectionBadge(section, badges.get(section));
-			}
-		}));
+		this.editorDisposables.add(
+			autorun(reader => {
+				const badges = new Map(visibleBadges.read(reader).map(({ section, badge }) => [section, badge]));
+				for (const section of this.workspaceService.managementSections) {
+					this.updateSectionBadge(section, badges.get(section));
+				}
+			})
+		);
 	}
 
 	/**
@@ -3820,8 +4309,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private async createCustomization(section: AICustomizationManagementSection): Promise<void> {
 		this.selectSection(section);
 		// Keep the section's disabled-state explanation visible instead of opening its creation flow.
-		if (section === AICustomizationManagementSection.Plugins && this.configurationService.getValue(ChatConfiguration.PluginsEnabled) === false
-			|| section === AICustomizationManagementSection.McpServers && this.configurationService.getValue(mcpAccessConfig) === McpAccessValue.None) {
+		if (
+			(section === AICustomizationManagementSection.Plugins && this.configurationService.getValue(ChatConfiguration.PluginsEnabled) === false) ||
+			(section === AICustomizationManagementSection.McpServers && this.configurationService.getValue(mcpAccessConfig) === McpAccessValue.None)
+		) {
 			return;
 		}
 		if (section === AICustomizationManagementSection.McpServers) {
@@ -3833,19 +4324,26 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (this.selectedSection !== section) {
 			return;
 		}
-		const actions = section === AICustomizationManagementSection.Plugins
-			? this.pluginListWidget?.getAddActions() ?? []
-			: this.listWidget.getCreateActions();
-		const action = actions.length === 1 && actions[0].enabled !== false ? actions[0] : (await this.quickInputService.pick(
-			actions.map(action => ({ label: action.label, disabled: action.enabled === false, action })),
-			{ placeHolder: localize('chooseCustomizationCreationAction', "Choose how to add a customization") },
-		))?.action;
+		const actions =
+			section === AICustomizationManagementSection.Plugins ? (this.pluginListWidget?.getAddActions() ?? []) : this.listWidget.getCreateActions();
+		const action =
+			actions.length === 1 && actions[0].enabled !== false
+				? actions[0]
+				: (
+						await this.quickInputService.pick(
+							actions.map(action => ({ label: action.label, disabled: action.enabled === false, action })),
+							{ placeHolder: localize('chooseCustomizationCreationAction', 'Choose how to add a customization') }
+						)
+					)?.action;
 		if (action && action.enabled !== false && this.selectedSection === section) {
 			await action.run();
 		}
 	}
 
-	private selectSection(section: AICustomizationManagementSection, options?: { showMarketplace?: boolean; marketplaceSourceId?: string; preserveFocus?: boolean }): void {
+	private selectSection(
+		section: AICustomizationManagementSection,
+		options?: { showMarketplace?: boolean; marketplaceSourceId?: string; preserveFocus?: boolean }
+	): void {
 		if (this.showMarketplaceInDiscover(section, options)) {
 			return;
 		}
@@ -3855,9 +4353,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 		this.pluginMarketplacesVisible = false;
 
-		this.telemetryService.publicLog2<CustomizationEditorSectionChangedEvent, CustomizationEditorSectionChangedClassification>('chatCustomizationEditor.sectionChanged', {
-			section,
-		});
+		this.telemetryService.publicLog2<CustomizationEditorSectionChangedEvent, CustomizationEditorSectionChangedClassification>(
+			'chatCustomizationEditor.sectionChanged',
+			{
+				section
+			}
+		);
 
 		if (this.viewMode === 'marketplaceDetail') {
 			this.goBackFromMarketplaceDetail(options?.preserveFocus);
@@ -4119,7 +4620,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	getWelcomePage(): AICustomizationWelcomePage | undefined {
-		return (this.viewMode === 'list' || this.viewMode === 'marketplaceDetail' || this.marketplaceDetailOrigin !== undefined) && this.selectedSection === undefined ? this.welcomePage : undefined;
+		return (this.viewMode === 'list' || this.viewMode === 'marketplaceDetail' || this.marketplaceDetailOrigin !== undefined) &&
+			this.selectedSection === undefined
+			? this.welcomePage
+			: undefined;
 	}
 
 	isCustomizationDiscoveryDetailVisible(): boolean {
@@ -4127,27 +4631,28 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	getCustomizationDiscoveryAccessibilityContent(): string {
-		const contributedContent = this.selectedSection
-			? this.contributedSectionWidgets.get(this.selectedSection)?.getAccessibilityContent?.()
-			: undefined;
+		const contributedContent = this.selectedSection ? this.contributedSectionWidgets.get(this.selectedSection)?.getAccessibilityContent?.() : undefined;
 		if (contributedContent !== undefined) {
 			return contributedContent;
 		}
 		return this.isCustomizationDiscoveryDetailVisible()
-			? this.embeddedMarketplaceDetail?.getAccessibilityContent() ?? ''
-			: this.welcomePage?.getAccessibilityContent() ?? '';
+			? (this.embeddedMarketplaceDetail?.getAccessibilityContent() ?? '')
+			: (this.welcomePage?.getAccessibilityContent() ?? '');
 	}
 
 	/**
 	 * Creates a new customization using the AI-guided flow.
 	 */
 	private async createNewItemWithAI(type: PromptsType, workspaceFolder?: URI): Promise<void> {
-		this.telemetryService.publicLog2<CustomizationEditorCreateItemEvent, CustomizationEditorCreateItemClassification>('chatCustomizationEditor.createItem', {
-			section: this.selectedSection ?? 'welcome',
-			promptType: type,
-			creationMode: 'ai',
-			target: 'workspace',
-		});
+		this.telemetryService.publicLog2<CustomizationEditorCreateItemEvent, CustomizationEditorCreateItemClassification>(
+			'chatCustomizationEditor.createItem',
+			{
+				section: this.selectedSection ?? 'welcome',
+				promptType: type,
+				creationMode: 'ai',
+				target: 'workspace'
+			}
+		);
 		if (this.input) {
 			this.group.closeEditor(this.input);
 		}
@@ -4157,13 +4662,21 @@ export class AICustomizationManagementEditor extends EditorPane {
 	/**
 	 * Creates a new prompt file and opens it in the embedded editor.
 	 */
-	private async createNewItemManual(type: PromptsType, target: 'local' | 'user' | 'workspace-root', rootFileName?: string, workspaceFolder?: URI): Promise<void> {
-		this.telemetryService.publicLog2<CustomizationEditorCreateItemEvent, CustomizationEditorCreateItemClassification>('chatCustomizationEditor.createItem', {
-			section: this.selectedSection ?? 'welcome',
-			promptType: type,
-			creationMode: 'manual',
-			target: target === 'workspace-root' ? 'workspace' : target,
-		});
+	private async createNewItemManual(
+		type: PromptsType,
+		target: 'local' | 'user' | 'workspace-root',
+		rootFileName?: string,
+		workspaceFolder?: URI
+	): Promise<void> {
+		this.telemetryService.publicLog2<CustomizationEditorCreateItemEvent, CustomizationEditorCreateItemClassification>(
+			'chatCustomizationEditor.createItem',
+			{
+				section: this.selectedSection ?? 'welcome',
+				promptType: type,
+				creationMode: 'manual',
+				target: target === 'workspace-root' ? 'workspace' : target
+			}
+		);
 
 		// Handle workspace-root files (e.g. AGENTS.md or CLAUDE.md at project root).
 		// rootFileName is passed from rootFileShortcuts; falls back to
@@ -4196,23 +4709,23 @@ export class AICustomizationManagementEditor extends EditorPane {
 				openEditor: async (resource, selection) => {
 					await this.showEmbeddedEditor(resource, basename(resource), PromptsType.hook, preferredStorage, isWorkspace);
 					if (selection) {
-						const range = new Range(selection.startLineNumber, selection.startColumn, selection.endLineNumber ?? selection.startLineNumber, selection.endColumn ?? selection.startColumn);
+						const range = new Range(
+							selection.startLineNumber,
+							selection.startColumn,
+							selection.endLineNumber ?? selection.startLineNumber,
+							selection.endColumn ?? selection.startColumn
+						);
 						this.embeddedEditor?.setSelection(range);
 						this.embeddedEditor?.revealRangeInCenter(range);
 					}
-				},
+				}
 			});
 			this.listWidget.refresh();
 			return;
 		}
 		const sessionResource = this.harnessService.activeSessionResource.get();
 		const picker = this.instantiationService.createInstance(CustomizationLocationPicker);
-		const targetDir = await picker.resolveTargetDirectoryWithPicker(
-			sessionResource,
-			type,
-			target,
-			workspaceFolder,
-		);
+		const targetDir = await picker.resolveTargetDirectoryWithPicker(sessionResource, type, target, workspaceFolder);
 		if (targetDir === null) {
 			return; // User cancelled the picker
 		}
@@ -4233,20 +4746,29 @@ export class AICustomizationManagementEditor extends EditorPane {
 			targetFolder: targetDir,
 			targetStorage: target === AICustomizationSources.user ? PromptsStorage.user : PromptsStorage.local,
 			fileExtension: override?.fileExtension,
-			openFile: async (uri) => {
+			openFile: async uri => {
 				const isWorkspace = target === AICustomizationSources.local;
 				await this.showEmbeddedEditor(uri, basename(uri), type, target, isWorkspace);
 				return this.embeddedEditor;
-			},
+			}
 		};
 
 		let commandId: string;
 		switch (type) {
-			case PromptsType.prompt: commandId = NEW_PROMPT_COMMAND_ID; break;
-			case PromptsType.instructions: commandId = NEW_INSTRUCTIONS_COMMAND_ID; break;
-			case PromptsType.agent: commandId = NEW_AGENT_COMMAND_ID; break;
-			case PromptsType.skill: commandId = NEW_SKILL_COMMAND_ID; break;
-			default: return;
+			case PromptsType.prompt:
+				commandId = NEW_PROMPT_COMMAND_ID;
+				break;
+			case PromptsType.instructions:
+				commandId = NEW_INSTRUCTIONS_COMMAND_ID;
+				break;
+			case PromptsType.agent:
+				commandId = NEW_AGENT_COMMAND_ID;
+				break;
+			case PromptsType.skill:
+				commandId = NEW_SKILL_COMMAND_ID;
+				break;
+			default:
+				return;
 		}
 
 		await this.commandService.executeCommand(commandId, options);
@@ -4259,7 +4781,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.splitView?.style({ separatorBorder: Color.transparent });
 	}
 
-	override async setInput(input: AICustomizationManagementEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: AICustomizationManagementEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		// On (re)open, clear any override so the root comes from the default source
 		this.workspaceService.clearOverrideProjectRoot();
 
@@ -4272,7 +4799,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			logSettingExperimentTrigger(this.telemetryService, CustomizationMarketplaceConfiguration.MarketplaceEnabled);
 		}
 		this.telemetryService.publicLog2<CustomizationEditorOpenedEvent, CustomizationEditorOpenedClassification>('chatCustomizationEditor.opened', {
-			section: this.selectedSection ?? 'welcome',
+			section: this.selectedSection ?? 'welcome'
 		});
 
 		await super.setInput(input, options, context, token);
@@ -4280,7 +4807,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		input.setTargetLabels(
 			targetLabels?.harness ?? this.getActiveHarnessLabel(),
 			targetLabels?.workspace ?? this.workspaceService.activeProjectLabel.get(),
-			targetLabels?.environment,
+			targetLabels?.environment
 		);
 		if (!token.isCancellationRequested) {
 			this.initializeContributedSectionWidgets();
@@ -4289,7 +4816,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 			}
 			this.welcomePage?.setVisible(this.isVisible() && this.viewMode === 'list' && this.selectedSection === undefined);
 			for (const [section, widget] of this.contributedSectionWidgets) {
-				widget.setVisible?.(this.isVisible() && this.viewMode === 'list' && this.selectedSection === section && this.isContributedSectionEnabled(section));
+				widget.setVisible?.(
+					this.isVisible() && this.viewMode === 'list' && this.selectedSection === section && this.isContributedSectionEnabled(section)
+				);
 			}
 			void this.refreshCustomizationMigrationInfo();
 		}
@@ -4344,14 +4873,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (visible) {
 			// Installations started here ask for their configuration here.
 			this.mcpInstallPresenter.value = this.installationConfigurationService.registerPresenter({
-				collect: (request, token) => this.collectMcpServerInstallConfiguration(request, token),
+				collect: (request, token) => this.collectMcpServerInstallConfiguration(request, token)
 			});
 		} else {
 			this.mcpInstallPresenter.clear();
 			this.mcpInstallPage.clear();
 		}
 		this.welcomePage?.setVisible(visible && this.viewMode === 'list' && this.selectedSection === undefined);
-		this.pluginMarketplacesWidget?.setVisible(visible && this.pluginMarketplacesVisible && this.viewMode === 'list' && this.selectedSection === AICustomizationManagementSection.Plugins);
+		this.pluginMarketplacesWidget?.setVisible(
+			visible && this.pluginMarketplacesVisible && this.viewMode === 'list' && this.selectedSection === AICustomizationManagementSection.Plugins
+		);
 		for (const [section, widget] of this.contributedSectionWidgets) {
 			widget.setVisible?.(visible && this.viewMode === 'list' && this.selectedSection === section && this.isContributedSectionEnabled(section));
 		}
@@ -4431,7 +4962,14 @@ export class AICustomizationManagementEditor extends EditorPane {
 		return true;
 	}
 
-	private getVisibleDetailPage(): { readonly primaryAction: Button | undefined; readonly backButton: HTMLElement | undefined; readonly backHover: IManagedHover | undefined; focusEditor(): boolean } | undefined {
+	private getVisibleDetailPage():
+		| {
+				readonly primaryAction: Button | undefined;
+				readonly backButton: HTMLElement | undefined;
+				readonly backHover: IManagedHover | undefined;
+				focusEditor(): boolean;
+		  }
+		| undefined {
 		switch (this.viewMode) {
 			case 'editor':
 				return {
@@ -4444,21 +4982,36 @@ export class AICustomizationManagementEditor extends EditorPane {
 						}
 						this.embeddedEditor.focus();
 						return true;
-					},
+					}
 				};
 			case 'mcpDetail':
 				return {
 					primaryAction: this.mcpMigrationDetailActions?.migrate,
 					backButton: this.mcpDetailBackButton,
 					backHover: this.mcpDetailBackHover,
-					focusEditor: () => this.embeddedMcpDetail?.focusDefinitionEditor() ?? false,
+					focusEditor: () => this.embeddedMcpDetail?.focusDefinitionEditor() ?? false
 				};
 			case 'marketplaceDetail':
-				return { primaryAction: this.embeddedMarketplaceDetail?.primaryAction, backButton: this.marketplaceDetailBackButton, backHover: this.marketplaceDetailBackHover, focusEditor: () => false };
+				return {
+					primaryAction: this.embeddedMarketplaceDetail?.primaryAction,
+					backButton: this.marketplaceDetailBackButton,
+					backHover: this.marketplaceDetailBackHover,
+					focusEditor: () => false
+				};
 			case 'connectorDetail':
-				return { primaryAction: this.embeddedConnectorDetail?.primaryAction, backButton: this.connectorDetailBackButton, backHover: this.connectorDetailBackHover, focusEditor: () => false };
+				return {
+					primaryAction: this.embeddedConnectorDetail?.primaryAction,
+					backButton: this.connectorDetailBackButton,
+					backHover: this.connectorDetailBackHover,
+					focusEditor: () => false
+				};
 			case 'pluginDetail':
-				return { primaryAction: this.embeddedPluginDetail?.primaryAction, backButton: this.pluginDetailBackButton, backHover: this.pluginDetailBackHover, focusEditor: () => false };
+				return {
+					primaryAction: this.embeddedPluginDetail?.primaryAction,
+					backButton: this.pluginDetailBackButton,
+					backHover: this.pluginDetailBackHover,
+					focusEditor: () => false
+				};
 			default:
 				return undefined;
 		}
@@ -4467,7 +5020,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 	/**
 	 * Selects a specific section programmatically.
 	 */
-	public selectSectionById(sectionId: AICustomizationManagementSection, options?: { showMarketplace?: boolean; marketplaceSourceId?: string; preserveFocus?: boolean }): boolean {
+	public selectSectionById(
+		sectionId: AICustomizationManagementSection,
+		options?: { showMarketplace?: boolean; marketplaceSourceId?: string; preserveFocus?: boolean }
+	): boolean {
 		this.pluginMarketplacesVisible = false;
 		if (this.showMarketplaceInDiscover(sectionId, options)) {
 			return true;
@@ -4541,18 +5097,25 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	public getPluginMarketplacesWidget(): PluginMarketplacesWidget | undefined {
 		return this.pluginMarketplacesVisible && this.viewMode === 'list' && this.selectedSection === AICustomizationManagementSection.Plugins
-			? this.pluginMarketplacesWidget : undefined;
+			? this.pluginMarketplacesWidget
+			: undefined;
 	}
 
-	private showMarketplaceInDiscover(section: AICustomizationManagementSection, options?: { showMarketplace?: boolean; marketplaceSourceId?: string; preserveFocus?: boolean }): boolean {
-		if (!options?.showMarketplace ||
-			!isCustomizationDiscoveryAvailable(this.configurationService, this.marketplaceService)) {
+	private showMarketplaceInDiscover(
+		section: AICustomizationManagementSection,
+		options?: { showMarketplace?: boolean; marketplaceSourceId?: string; preserveFocus?: boolean }
+	): boolean {
+		if (!options?.showMarketplace || !isCustomizationDiscoveryAvailable(this.configurationService, this.marketplaceService)) {
 			return false;
 		}
-		const type = section === AICustomizationManagementSection.Skills ? 'skill'
-			: section === AICustomizationManagementSection.Plugins ? 'plugin'
-				: section === AICustomizationManagementSection.McpServers ? 'mcp'
-					: undefined;
+		const type =
+			section === AICustomizationManagementSection.Skills
+				? 'skill'
+				: section === AICustomizationManagementSection.Plugins
+					? 'plugin'
+					: section === AICustomizationManagementSection.McpServers
+						? 'mcp'
+						: undefined;
 		if (!type) {
 			return false;
 		}
@@ -4598,8 +5161,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	public async startCustomizationMigration(categoryId?: CustomizationMigrationCategoryId, migrationFlowId?: string): Promise<void> {
 		this.migrationFlowId = migrationFlowId;
-		if (categoryId && !customizationMigrationGuidance.some(category => category.id === categoryId)
-			&& !this.isMigrationCategoryEnabled(getCustomizationMigrationCategory(categoryId))) {
+		if (
+			categoryId &&
+			!customizationMigrationGuidance.some(category => category.id === categoryId) &&
+			!this.isMigrationCategoryEnabled(getCustomizationMigrationCategory(categoryId))
+		) {
 			return;
 		}
 		await this.refreshCustomizationMigrationInfo();
@@ -4621,7 +5187,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const navigationGeneration = this.contentNavigationGeneration;
 		const sessionResource = this.harnessService.activeSessionResource.get();
 		await this.listWidgetSectionLoad;
-		if (navigationGeneration === this.contentNavigationGeneration && this.selectedSection === AICustomizationManagementSection.Skills && isEqual(sessionResource, this.harnessService.activeSessionResource.get())) {
+		if (
+			navigationGeneration === this.contentNavigationGeneration &&
+			this.selectedSection === AICustomizationManagementSection.Skills &&
+			isEqual(sessionResource, this.harnessService.activeSessionResource.get())
+		) {
 			this.listWidget.showSkillBundle(bundleId);
 		}
 	}
@@ -4654,9 +5224,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return;
 		}
 		for (let attempt = 0; attempt < 10; attempt++) {
-			const revealed = isPlugin
-				? await this.pluginListWidget?.revealAndSelectItemByUri(uri)
-				: this.listWidget.revealAndSelectFirstItemByUri([uri]);
+			const revealed = isPlugin ? await this.pluginListWidget?.revealAndSelectItemByUri(uri) : this.listWidget.revealAndSelectFirstItemByUri([uri]);
 			if (revealed) {
 				return;
 			}
@@ -4676,11 +5244,12 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 
 		for (let attempt = 0; attempt < 10; attempt++) {
-			const revealed = target.section === AICustomizationManagementSection.Plugins && target.uri
-				? await this.pluginListWidget?.revealAndSelectItemByUri(target.uri)
-				: target.section === AICustomizationManagementSection.McpServers
-					? this.mcpListWidget?.revealAndSelectServer(target.mcpServerId, target.name, target.mcpConnectorName)
-					: true;
+			const revealed =
+				target.section === AICustomizationManagementSection.Plugins && target.uri
+					? await this.pluginListWidget?.revealAndSelectItemByUri(target.uri)
+					: target.section === AICustomizationManagementSection.McpServers
+						? this.mcpListWidget?.revealAndSelectServer(target.mcpServerId, target.name, target.mcpConnectorName)
+						: true;
 			if (revealed !== false) {
 				return;
 			}
@@ -4692,15 +5261,20 @@ export class AICustomizationManagementEditor extends EditorPane {
 	 * Shows the detail of a connector.
 	 * @param connect Whether to start connecting it, as its Connect button does.
 	 */
-	public async showCopilotConnectorDetail(connectorName: string, connectorDisplayName?: string, connect?: boolean): Promise<CopilotConnectorDetailOpenResult> {
+	public async showCopilotConnectorDetail(
+		connectorName: string,
+		connectorDisplayName?: string,
+		connect?: boolean
+	): Promise<CopilotConnectorDetailOpenResult> {
 		const navigationGeneration = this.contentNavigationGeneration;
 		const input = this.input;
 		const connectors = await this.copilotConnectorsService.getConnectors(CancellationToken.None);
 		if (!isCurrentConnectorDetailNavigation(navigationGeneration, this.contentNavigationGeneration, input, this.input)) {
 			return CopilotConnectorDetailOpenResult.Superseded;
 		}
-		const connector = connectors.find(candidate => candidate.name === connectorName)
-			?? (connectorDisplayName ? connectors.find(candidate => candidate.displayName === connectorDisplayName) : undefined);
+		const connector =
+			connectors.find(candidate => candidate.name === connectorName) ??
+			(connectorDisplayName ? connectors.find(candidate => candidate.displayName === connectorDisplayName) : undefined);
 		if (!connector) {
 			return CopilotConnectorDetailOpenResult.NotFound;
 		}
@@ -4719,13 +5293,15 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const isCurrent = () => isCurrentConnectorDetailNavigation(navigationGeneration, this.contentNavigationGeneration, input, this.input);
 		const sources = getVisibleCustomizationMarketplaceSources(this.configurationService, this.marketplaceService.sources);
 		const githubRegistry = !registryUrl || URI.parse(registryUrl).authority === 'api.mcp.github.com';
-		const sourceIds = (githubRegistry
-			? [CustomizationMarketplaceSources.AgentFinderPublicFeed.id, CustomizationMarketplaceSources.McpGallery.id]
-			: [CustomizationMarketplaceSources.McpGallery.id])
-			.filter(id => sources.some(source => source.id === id));
+		const sourceIds = (
+			githubRegistry
+				? [CustomizationMarketplaceSources.AgentFinderPublicFeed.id, CustomizationMarketplaceSources.McpGallery.id]
+				: [CustomizationMarketplaceSources.McpGallery.id]
+		).filter(id => sources.some(source => source.id === id));
 
 		for (const sourceId of sourceIds) {
-			const isSourceVisible = () => getVisibleCustomizationMarketplaceSources(this.configurationService, this.marketplaceService.sources).some(source => source.id === sourceId);
+			const isSourceVisible = () =>
+				getVisibleCustomizationMarketplaceSources(this.configurationService, this.marketplaceService.sources).some(source => source.id === sourceId);
 			let cursor: ICustomizationMarketplaceCursor | undefined;
 			do {
 				if (!isSourceVisible()) {
@@ -4733,18 +5309,23 @@ export class AICustomizationManagementEditor extends EditorPane {
 				}
 				let page: ICustomizationMarketplacePage;
 				try {
-					page = await this.marketplaceService.query({
-						query: name,
-						mediaType: CustomizationMarketplaceMediaType.McpServer,
-						sourceIds: [sourceId],
-						cursor,
-					}, CancellationToken.None);
+					page = await this.marketplaceService.query(
+						{
+							query: name,
+							mediaType: CustomizationMarketplaceMediaType.McpServer,
+							sourceIds: [sourceId],
+							cursor
+						},
+						CancellationToken.None
+					);
 				} catch (error) {
 					if (!isCurrent()) {
 						return;
 					}
 					if (!isCancellationError(error)) {
-						this.notificationService.warn(localize('mcpLinkLookupFailed', "Could not search for the linked MCP server: {0}", getErrorMessage(error)));
+						this.notificationService.warn(
+							localize('mcpLinkLookupFailed', 'Could not search for the linked MCP server: {0}', getErrorMessage(error))
+						);
 					}
 					break;
 				}
@@ -4755,7 +5336,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 					break;
 				}
 				if (page.sourceErrors?.length) {
-					this.notificationService.warn(localize('mcpLinkSourceError', "Could not search for the linked MCP server: {0}", page.sourceErrors.map(error => error.message).join('\n')));
+					this.notificationService.warn(
+						localize(
+							'mcpLinkSourceError',
+							'Could not search for the linked MCP server: {0}',
+							page.sourceErrors.map(error => error.message).join('\n')
+						)
+					);
 				}
 				const resource = page.items.find(item => {
 					if (item.mediaType !== CustomizationMarketplaceMediaType.McpServer) {
@@ -4763,11 +5350,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 					}
 					const installation = item.installation;
 					if (sourceId === CustomizationMarketplaceSources.McpGallery.id) {
-						return installation?.kind === 'mcpGallery' && installation.name === name
-							&& (!registryUrl || normalizeMcpGalleryUrl(installation.registryUrl) === normalizeMcpGalleryUrl(registryUrl));
+						return (
+							installation?.kind === 'mcpGallery' &&
+							installation.name === name &&
+							(!registryUrl || normalizeMcpGalleryUrl(installation.registryUrl) === normalizeMcpGalleryUrl(registryUrl))
+						);
 					}
-					return (getGitHubMcpRegistryResourceIdentity(item.identifier)
-						?? getGitHubMcpRegistryIdentity(installation?.kind === 'providerCatalog' ? installation.itemUrl : undefined)) === name;
+					return (
+						(getGitHubMcpRegistryResourceIdentity(item.identifier) ??
+							getGitHubMcpRegistryIdentity(installation?.kind === 'providerCatalog' ? installation.itemUrl : undefined)) === name
+					);
 				});
 				if (resource) {
 					this.showMarketplaceDetail(resource, { resourceKey: getCustomizationMarketplaceResourceKey(resource), mode: 'browse' }, preserveFocus);
@@ -4779,7 +5371,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 		if (isCurrent()) {
 			this.setSearchQuery(`@type:mcp ${name}`, preserveFocus);
-			this.notificationService.info(localize('mcpLinkNotFound', "The MCP server '{0}' is not available in the enabled marketplace sources. You can browse MCP servers in Customizations.", name));
+			this.notificationService.info(
+				localize(
+					'mcpLinkNotFound',
+					"The MCP server '{0}' is not available in the enabled marketplace sources. You can browse MCP servers in Customizations.",
+					name
+				)
+			);
 		}
 	}
 
@@ -4813,107 +5411,136 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const editorHeader = DOM.append(this.editorContentContainer, $('.editor-header'));
 
 		this.editorActionButton = DOM.append(editorHeader, $('button.editor-back-button'));
-		this.editorActionButton.setAttribute('aria-label', localize('backToList', "Back to list"));
-		this.editorActionButtonHover = this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this.editorActionButton, localize('backToListTooltip', "Back to list")));
+		this.editorActionButton.setAttribute('aria-label', localize('backToList', 'Back to list'));
+		this.editorActionButtonHover = this.editorDisposables.add(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this.editorActionButton, localize('backToListTooltip', 'Back to list'))
+		);
 		this.editorActionButtonIcon = DOM.append(this.editorActionButton, $(`.codicon.codicon-${Codicon.arrowLeft.id}.editor-action-button-icon`));
 		this.editorActionButtonIcon.setAttribute('aria-hidden', 'true');
-		this.editorDisposables.add(DOM.addDisposableListener(this.editorActionButton, 'click', () => {
-			void this.handleEditorActionButton().catch(error => {
-				console.error('Failed to handle editor back action:', error);
-				this.notificationService.error(localize('editorActionButtonFailed', "Failed to finish the prompt action."));
-			});
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(this.editorActionButton, 'click', () => {
+				void this.handleEditorActionButton().catch(error => {
+					console.error('Failed to handle editor back action:', error);
+					this.notificationService.error(localize('editorActionButtonFailed', 'Failed to finish the prompt action.'));
+				});
+			})
+		);
 
 		this.editorItemIconElement = DOM.append(editorHeader, $('.editor-item-icon'));
 		const itemInfo = DOM.append(editorHeader, $('.editor-item-info'));
 		this.editorItemNameElement = DOM.append(itemInfo, $('.editor-item-name'));
 		this.editorItemDescriptionElement = DOM.append(itemInfo, $('.editor-item-description'));
 		this.editorItemPathElement = DOM.append(itemInfo, $('a.editor-item-path')) as HTMLAnchorElement;
-		this.editorDisposables.add(DOM.addDisposableListener(this.editorItemPathElement, DOM.EventType.CLICK, event => {
-			if (!this.currentCustomizationDetail || !this.currentEditingUri) {
-				return;
-			}
-			event.preventDefault();
-			void this.openCurrentCustomizationFile();
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(this.editorItemPathElement, DOM.EventType.CLICK, event => {
+				if (!this.currentCustomizationDetail || !this.currentEditingUri) {
+					return;
+				}
+				event.preventDefault();
+				void this.openCurrentCustomizationFile();
+			})
+		);
 
 		this.editorMigrationDetailActions = this.createMigrationDetailActions(editorHeader);
 
 		this.editorModeButton = DOM.append(editorHeader, $('button.editor-mode-button'));
 		this.editorModeButton.type = 'button';
 		this.editorModeButton.setAttribute('aria-pressed', 'false');
-		this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this.editorModeButton, () => this.getEditorModeButtonTooltip()));
-		this.editorDisposables.add(DOM.addDisposableListener(this.editorModeButton, 'click', () => {
-			this.toggleEditorDisplayMode();
-		}));
+		this.editorDisposables.add(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this.editorModeButton, () => this.getEditorModeButtonTooltip())
+		);
+		this.editorDisposables.add(
+			DOM.addDisposableListener(this.editorModeButton, 'click', () => {
+				this.toggleEditorDisplayMode();
+			})
+		);
 
 		this.editorSaveIndicator = DOM.append(editorHeader, $('.editor-save-indicator'));
 
-		this.editorMigrationDetailWarning = DOM.append(this.editorContentContainer, $('section.mcp-detail-diagnostic-card.migration.warning.migration-detail-warning'));
+		this.editorMigrationDetailWarning = DOM.append(
+			this.editorContentContainer,
+			$('section.mcp-detail-diagnostic-card.migration.warning.migration-detail-warning')
+		);
 		const migrationWarningHeader = DOM.append(this.editorMigrationDetailWarning, $('.mcp-detail-diagnostic-header'));
 		const migrationWarningIcon = DOM.append(migrationWarningHeader, $('.mcp-detail-diagnostic-icon'));
 		migrationWarningIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.warning));
 		migrationWarningIcon.setAttribute('aria-hidden', 'true');
-		DOM.append(migrationWarningHeader, $('.mcp-detail-diagnostic-summary', {}, localize('promptMigrationWarningSummary', "Prompt-to-skill conversion changes")));
+		DOM.append(
+			migrationWarningHeader,
+			$('.mcp-detail-diagnostic-summary', {}, localize('promptMigrationWarningSummary', 'Prompt-to-skill conversion changes'))
+		);
 		const migrationWarningDetails = DOM.append(this.editorMigrationDetailWarning, $('.mcp-detail-diagnostic-details'));
-		DOM.append(migrationWarningDetails, $('p.mcp-detail-diagnostic-message', {},
-			getCustomizationMigrationCategory(CustomizationMigrationCategoryId.PromptFiles).preMigrationConsequences ?? ''));
+		DOM.append(
+			migrationWarningDetails,
+			$(
+				'p.mcp-detail-diagnostic-message',
+				{},
+				getCustomizationMigrationCategory(CustomizationMigrationCategoryId.PromptFiles).preMigrationConsequences ?? ''
+			)
+		);
 
-		this.editorHookMigrationNotice = DOM.append(this.editorContentContainer, $('section.mcp-detail-diagnostic-card.migration.warning.migration-detail-warning.hook-migration-notice'));
+		this.editorHookMigrationNotice = DOM.append(
+			this.editorContentContainer,
+			$('section.mcp-detail-diagnostic-card.migration.warning.migration-detail-warning.hook-migration-notice')
+		);
 		const hookNoticeHeader = DOM.append(this.editorHookMigrationNotice, $('.mcp-detail-diagnostic-header'));
 		const hookNoticeIcon = DOM.append(hookNoticeHeader, $('.mcp-detail-diagnostic-icon'));
 		hookNoticeIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.warning));
 		hookNoticeIcon.setAttribute('aria-hidden', 'true');
-		DOM.append(hookNoticeHeader, $('.mcp-detail-diagnostic-summary', {}, localize('hookMigrationNoticeSummary', "Migrate Hook")));
+		DOM.append(hookNoticeHeader, $('.mcp-detail-diagnostic-summary', {}, localize('hookMigrationNoticeSummary', 'Migrate Hook')));
 		const hookNoticeDetails = DOM.append(this.editorHookMigrationNotice, $('.mcp-detail-diagnostic-details'));
 		this.editorHookMigrationNoticeMessage = DOM.append(hookNoticeDetails, $('p.mcp-detail-migration-description'));
 		this.editorHookMigrationNoticeLink = DOM.append(hookNoticeDetails, $('a.mcp-detail-migration-link')) as HTMLAnchorElement;
 		this.editorHookMigrationNoticeLink.href = '#';
-		this.editorHookMigrationNoticeLink.textContent = localize('hookReviewMigrations', "Review Migrations...");
-		this.editorDisposables.add(DOM.addDisposableListener(this.editorHookMigrationNoticeLink, DOM.EventType.CLICK, event => {
-			event.preventDefault();
-			void this.startCustomizationMigration(CustomizationMigrationCategoryId.Hooks);
-		}));
+		this.editorHookMigrationNoticeLink.textContent = localize('hookReviewMigrations', 'Review Migrations...');
+		this.editorDisposables.add(
+			DOM.addDisposableListener(this.editorHookMigrationNoticeLink, DOM.EventType.CLICK, event => {
+				event.preventDefault();
+				void this.startCustomizationMigration(CustomizationMigrationCategoryId.Hooks);
+			})
+		);
 
 		this.editorPreviewContainer = DOM.append(this.editorContentContainer, $('.editor-preview-container'));
 		this.editorPreviewScrollContainer = DOM.append(this.editorPreviewContainer, $('.editor-preview-scroll-container'));
 		this.editorPreviewScrollContainer.setAttribute('role', 'region');
-		this.editorPreviewScrollContainer.setAttribute('aria-label', localize('customizationPreviewAriaLabel', "Customization preview"));
+		this.editorPreviewScrollContainer.setAttribute('aria-label', localize('customizationPreviewAriaLabel', 'Customization preview'));
 
 		this.editorPreviewIssuesContainer = DOM.append(this.editorPreviewScrollContainer, $('.editor-preview-issues'));
 
 		this.editorPreviewFrontMatterSection = DOM.append(this.editorPreviewScrollContainer, $('.editor-preview-section.editor-preview-frontmatter-section'));
 		this.editorPreviewFrontMatterTitle = DOM.append(this.editorPreviewFrontMatterSection, $('h2.editor-preview-section-title'));
-		this.editorPreviewFrontMatterTitle.textContent = localize('previewDetailsTitle', "Details");
+		this.editorPreviewFrontMatterTitle.textContent = localize('previewDetailsTitle', 'Details');
 		this.editorPreviewFrontMatterContainer = DOM.append(this.editorPreviewFrontMatterSection, $('.editor-preview-frontmatter-list'));
 
 		this.editorPreviewBodySection = DOM.append(this.editorPreviewScrollContainer, $('.editor-preview-section.editor-preview-body-section'));
 		this.editorPreviewBodyTitle = DOM.append(this.editorPreviewBodySection, $('h2.editor-preview-section-title'));
-		this.editorPreviewBodyTitle.textContent = localize('previewInstructionsTitle', "Instructions");
+		this.editorPreviewBodyTitle.textContent = localize('previewInstructionsTitle', 'Instructions');
 		this.editorPreviewBodyContainer = DOM.append(this.editorPreviewBodySection, $('.editor-preview-body-content'));
 
 		this.embeddedEditorContainer = DOM.append(this.editorContentContainer, $('.embedded-editor-container'));
 		const overflowWidgetsDomNode = DOM.append(this.editorContentContainer, $('.embedded-editor-overflow-widgets.monaco-editor'));
 		this.editorDisposables.add(toDisposable(() => overflowWidgetsDomNode.remove()));
 
-		this.embeddedEditor = this.editorDisposables.add(this.instantiationService.createInstance(
-			CodeEditorWidget,
-			this.embeddedEditorContainer,
-			{
-				...getSimpleEditorOptions(this.configurationService),
-				readOnly: false,
-				minimap: { enabled: false },
-				lineNumbers: 'on' as const,
-				wordWrap: 'on' as const,
-				scrollBeyondLastLine: false,
-				automaticLayout: false,
-				folding: true,
-				renderLineHighlight: 'all' as const,
-				scrollbar: { vertical: 'auto' as const, horizontal: 'auto' as const },
-				overflowWidgetsDomNode,
-			},
-			{ isSimpleWidget: false }
-		));
+		this.embeddedEditor = this.editorDisposables.add(
+			this.instantiationService.createInstance(
+				CodeEditorWidget,
+				this.embeddedEditorContainer,
+				{
+					...getSimpleEditorOptions(this.configurationService),
+					readOnly: false,
+					minimap: { enabled: false },
+					lineNumbers: 'on' as const,
+					wordWrap: 'on' as const,
+					scrollBeyondLastLine: false,
+					automaticLayout: false,
+					folding: true,
+					renderLineHighlight: 'all' as const,
+					scrollbar: { vertical: 'auto' as const, horizontal: 'auto' as const },
+					overflowWidgetsDomNode
+				},
+				{ isSimpleWidget: false }
+			)
+		);
 
 		this.updateEditorDisplayMode();
 	}
@@ -4930,11 +5557,32 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 		const source = item.source;
 		const isWorkspaceFile = source === AICustomizationSources.local;
-		const isReadOnly = !source || source === AICustomizationSources.extension || source === AICustomizationSources.plugin || source === AICustomizationSources.builtin;
-		await this.showCustomizationDetail(item.uri, item.name, item.promptType, source ?? AICustomizationSources.builtin, isWorkspaceFile, isReadOnly, origin, item.marketplace, item.localFormatHook ? item.statusMessage : undefined);
+		const isReadOnly =
+			!source || source === AICustomizationSources.extension || source === AICustomizationSources.plugin || source === AICustomizationSources.builtin;
+		await this.showCustomizationDetail(
+			item.uri,
+			item.name,
+			item.promptType,
+			source ?? AICustomizationSources.builtin,
+			isWorkspaceFile,
+			isReadOnly,
+			origin,
+			item.marketplace,
+			item.localFormatHook ? item.statusMessage : undefined
+		);
 	}
 
-	private async showCustomizationDetail(uri: URI, displayName: string, promptType: PromptsType, source: AICustomizationSource, isWorkspaceFile: boolean, isReadOnly: boolean, origin: CustomizationDetailOrigin, marketplace?: IAICustomizationListItem['marketplace'], localFormatHookMessage?: string): Promise<void> {
+	private async showCustomizationDetail(
+		uri: URI,
+		displayName: string,
+		promptType: PromptsType,
+		source: AICustomizationSource,
+		isWorkspaceFile: boolean,
+		isReadOnly: boolean,
+		origin: CustomizationDetailOrigin,
+		marketplace?: IAICustomizationListItem['marketplace'],
+		localFormatHookMessage?: string
+	): Promise<void> {
 		if (!hasReadableCustomizationContent(uri)) {
 			return;
 		}
@@ -4944,7 +5592,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.prepareCustomizationView(uri, displayName, promptType, source, isWorkspaceFile, isReadOnly, true, marketplace);
 
 		try {
-			if (!await this.loadCustomizationEditorModel(uri, promptType, source, isReadOnly)) {
+			if (!(await this.loadCustomizationEditorModel(uri, promptType, source, isReadOnly))) {
 				return;
 			}
 			if (this.dimension) {
@@ -4959,7 +5607,15 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 	}
 
-	private async showEmbeddedEditor(uri: URI, displayName: string, promptType: PromptsType, source: AICustomizationSource, isWorkspaceFile = false, isReadOnly = false, migrationDetail?: IMigrationDetailContext): Promise<void> {
+	private async showEmbeddedEditor(
+		uri: URI,
+		displayName: string,
+		promptType: PromptsType,
+		source: AICustomizationSource,
+		isWorkspaceFile = false,
+		isReadOnly = false,
+		migrationDetail?: IMigrationDetailContext
+	): Promise<void> {
 		if (!hasReadableCustomizationContent(uri)) {
 			return;
 		}
@@ -4969,7 +5625,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.prepareCustomizationView(uri, displayName, promptType, source, isWorkspaceFile, isReadOnly, false);
 
 		try {
-			if (!await this.loadCustomizationEditorModel(uri, promptType, source, isReadOnly)) {
+			if (!(await this.loadCustomizationEditorModel(uri, promptType, source, isReadOnly))) {
 				return;
 			}
 
@@ -4997,11 +5653,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this._editorContentChanged = session.model.getValue() !== session.originalContent;
 			this.renderCurrentEditorPreview();
 			this.updateEditorActionButton();
-			this.editorModelChangeDisposables.add(session.model.onDidChangeContent(() => {
-				this._editorContentChanged = session.model.getValue() !== session.originalContent;
-				this.scheduleCurrentEditorPreviewRender();
-				this.updateEditorActionButton();
-			}));
+			this.editorModelChangeDisposables.add(
+				session.model.onDidChangeContent(() => {
+					this._editorContentChanged = session.model.getValue() !== session.originalContent;
+					this.scheduleCurrentEditorPreviewRender();
+					this.updateEditorActionButton();
+				})
+			);
 			return true;
 		}
 
@@ -5016,20 +5674,31 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.embeddedEditor!.updateOptions({ readOnly: isReadOnly });
 		this._editorContentChanged = !isReadOnly && this.workingCopyService.isDirty(uri);
 		this.renderCurrentEditorPreview();
-		this.editorModelChangeDisposables.add(ref.object.textEditorModel.onDidChangeContent(() => {
-			this.scheduleCurrentEditorPreviewRender();
-			if (!isReadOnly) {
-				this._editorContentChanged = true;
-				this.resetEditorSaveIndicator();
-			}
-		}));
+		this.editorModelChangeDisposables.add(
+			ref.object.textEditorModel.onDidChangeContent(() => {
+				this.scheduleCurrentEditorPreviewRender();
+				if (!isReadOnly) {
+					this._editorContentChanged = true;
+					this.resetEditorSaveIndicator();
+				}
+			})
+		);
 		if (!isReadOnly) {
 			this.registerWorkingCopySaveListener(uri);
 		}
 		return true;
 	}
 
-	private prepareCustomizationView(uri: URI, displayName: string, promptType: PromptsType, source: AICustomizationSource, isWorkspaceFile: boolean, isReadOnly: boolean, customizationDetail: boolean, marketplace?: IAICustomizationListItem['marketplace']): void {
+	private prepareCustomizationView(
+		uri: URI,
+		displayName: string,
+		promptType: PromptsType,
+		source: AICustomizationSource,
+		isWorkspaceFile: boolean,
+		isReadOnly: boolean,
+		customizationDetail: boolean,
+		marketplace?: IAICustomizationListItem['marketplace']
+	): void {
 		this.editorReturnViewMode = this.viewMode === 'migration' ? 'migration' : 'list';
 		this.currentModelRef?.dispose();
 		this.currentModelRef = undefined;
@@ -5056,7 +5725,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.editorItemPathElement.classList.toggle('source-link', customizationDetail);
 		if (customizationDetail) {
 			this.editorItemPathElement.href = '#';
-			this.editorItemPathElement.setAttribute('aria-label', localize('openCustomizationSourceAriaLabel', "Open {0} in the editor", basename(uri)));
+			this.editorItemPathElement.setAttribute('aria-label', localize('openCustomizationSourceAriaLabel', 'Open {0} in the editor', basename(uri)));
 		} else {
 			this.editorItemPathElement.removeAttribute('href');
 			this.editorItemPathElement.removeAttribute('aria-label');
@@ -5076,7 +5745,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 		await this.editorService.openEditor({
 			resource: this.currentEditingUri,
-			options: { pinned: true },
+			options: { pinned: true }
 		});
 	}
 
@@ -5094,7 +5763,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this.telemetryService.publicLog2<CustomizationEditorSaveItemEvent, CustomizationEditorSaveItemClassification>('chatCustomizationEditor.saveItem', {
 				promptType: this.currentEditingPromptType ?? '',
 				storage: String(this.currentEditingSource ?? ''),
-				saveTarget: 'existing',
+				saveTarget: 'existing'
 			});
 		}
 		if (fileUri && this.currentEditingSource === AICustomizationSources.builtin) {
@@ -5153,7 +5822,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			const saveRequest = backgroundSaveRequest;
 			void this.saveExistingCustomization(saveRequest).catch(error => {
 				console.error('Failed to save customization changes on exit:', error);
-				this.notificationService.warn(localize('saveCustomizationOnExitFailed', "Could not save changes to {0}.", basename(saveRequest.fileUri)));
+				this.notificationService.warn(localize('saveCustomizationOnExitFailed', 'Could not save changes to {0}.', basename(saveRequest.fileUri)));
 			});
 		}
 	}
@@ -5166,7 +5835,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 		this.editorItemIconDisposables.clear();
 		this.editorItemIconElement.style.display = icon ? 'flex' : 'none';
 		if (icon) {
-			renderCustomizationMarketplaceIcon(this.editorItemIconElement, skillIcon, icon, this.themeService.getColorTheme().type, this.editorItemIconDisposables);
+			renderCustomizationMarketplaceIcon(
+				this.editorItemIconElement,
+				skillIcon,
+				icon,
+				this.themeService.getColorTheme().type,
+				this.editorItemIconDisposables
+			);
 		}
 	}
 
@@ -5188,7 +5863,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 					URI.from({ scheme: 'ai-customization-builtin', path: uri.path, query: generateUuid() }),
 					false
 				),
-				originalContent: ref.object.textEditorModel.getValue(),
+				originalContent: ref.object.textEditorModel.getValue()
 			};
 			this.builtinEditingSessions.set(key, session);
 			return session;
@@ -5200,7 +5875,13 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private createBuiltinPromptSaveRequest(target: ISaveTargetQuickPickItem): IBuiltinPromptSaveRequest | undefined {
 		const sourceUri = this.currentEditingUri;
 		const promptType = this.currentEditingPromptType;
-		if (!sourceUri || this.currentEditingSource !== AICustomizationSources.builtin || (promptType !== PromptsType.prompt && promptType !== PromptsType.skill) || !target.folder || target.target === 'cancel') {
+		if (
+			!sourceUri ||
+			this.currentEditingSource !== AICustomizationSources.builtin ||
+			(promptType !== PromptsType.prompt && promptType !== PromptsType.skill) ||
+			!target.folder ||
+			target.target === 'cancel'
+		) {
 			return;
 		}
 
@@ -5215,12 +5896,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 			sourceUri,
 			content: session.model.getValue(),
 			promptType,
-			projectRoot: target.target === 'workspace' ? this.workspaceService.getActiveProjectRoot() : undefined,
+			projectRoot: target.target === 'workspace' ? this.workspaceService.getActiveProjectRoot() : undefined
 		};
 	}
 
 	private createExistingCustomizationSaveRequest(): IExistingCustomizationSaveRequest | undefined {
-		if ((!this._editorContentChanged && !this._editorHasUncommittedSave) || this.currentEditingSource === AICustomizationSources.builtin || !this.currentEditingUri) {
+		if (
+			(!this._editorContentChanged && !this._editorHasUncommittedSave) ||
+			this.currentEditingSource === AICustomizationSources.builtin ||
+			!this.currentEditingUri
+		) {
 			return undefined;
 		}
 
@@ -5232,7 +5917,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		return {
 			fileUri: this.currentEditingUri,
 			content: model.getValue(),
-			projectRoot: this.currentEditingProjectRoot,
+			projectRoot: this.currentEditingProjectRoot
 		};
 	}
 
@@ -5272,32 +5957,32 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const workspaceFolder = resolveWorkspaceTargetDirectory(this.workspaceService, promptType);
 		if (workspaceFolder) {
 			items.push({
-				label: localize('workspaceSaveTarget', "Workspace"),
+				label: localize('workspaceSaveTarget', 'Workspace'),
 				description: this.labelService.getUriLabel(workspaceFolder, { relative: true }),
 				target: 'workspace',
-				folder: workspaceFolder,
+				folder: workspaceFolder
 			});
 		}
 
 		const userFolder = await resolveUserTargetDirectory(this.promptsService, promptType);
 		if (userFolder) {
 			items.push({
-				label: localize('userSaveTarget', "User"),
+				label: localize('userSaveTarget', 'User'),
 				description: this.labelService.getUriLabel(userFolder, { relative: true }),
 				target: 'user',
-				folder: userFolder,
+				folder: userFolder
 			});
 		}
 
 		items.push({
-			label: localize('cancelSaveTarget', "Cancel"),
-			target: 'cancel',
+			label: localize('cancelSaveTarget', 'Cancel'),
+			target: 'cancel'
 		});
 
 		return this.quickInputService.pick(items, {
 			canPickMany: false,
-			placeHolder: localize('saveBuiltinCopyPlaceholder', "Select Workspace, User, or Cancel"),
-			matchOnDescription: true,
+			placeHolder: localize('saveBuiltinCopyPlaceholder', 'Select Workspace, User, or Cancel'),
+			matchOnDescription: true
 		});
 	}
 
@@ -5323,25 +6008,33 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 				backgroundSaveRequest = this.createBuiltinPromptSaveRequest(selection);
 				if (backgroundSaveRequest) {
-					this.telemetryService.publicLog2<CustomizationEditorSaveItemEvent, CustomizationEditorSaveItemClassification>('chatCustomizationEditor.saveItem', {
-						promptType: this.currentEditingPromptType ?? '',
-						storage: String(this.currentEditingSource ?? ''),
-						saveTarget: selection.target,
-					});
+					this.telemetryService.publicLog2<CustomizationEditorSaveItemEvent, CustomizationEditorSaveItemClassification>(
+						'chatCustomizationEditor.saveItem',
+						{
+							promptType: this.currentEditingPromptType ?? '',
+							storage: String(this.currentEditingSource ?? ''),
+							saveTarget: selection.target
+						}
+					);
 				}
 			}
 
 			this.goBackToList();
 			if (backgroundSaveRequest) {
 				const saveRequest = backgroundSaveRequest;
-				void this.saveBuiltinPromptCopy(saveRequest).then(() => {
-					void this.listWidget?.refresh();
-				}, error => {
-					console.error('Failed to save built-in override:', error);
-					this.notificationService.warn(saveRequest.target === 'workspace'
-						? localize('saveBuiltinCopyFailedWorkspace', "Could not save the override to the workspace.")
-						: localize('saveBuiltinCopyFailedUser', "Could not save the override to your user folder."));
-				});
+				void this.saveBuiltinPromptCopy(saveRequest).then(
+					() => {
+						void this.listWidget?.refresh();
+					},
+					error => {
+						console.error('Failed to save built-in override:', error);
+						this.notificationService.warn(
+							saveRequest.target === 'workspace'
+								? localize('saveBuiltinCopyFailedWorkspace', 'Could not save the override to the workspace.')
+								: localize('saveBuiltinCopyFailedUser', 'Could not save the override to your user folder.')
+						);
+					}
+				);
 			}
 		} finally {
 			this.editorActionButtonInProgress = false;
@@ -5359,26 +6052,31 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const shouldShowBuiltinSaveAction = this.shouldShowBuiltinSaveAction();
 		this.editorActionButtonIcon.className = `codicon codicon-${shouldShowBuiltinSaveAction ? Codicon.save.id : Codicon.arrowLeft.id} editor-action-button-icon`;
 		this.editorActionButton.disabled = this.editorActionButtonInProgress;
-		this.editorActionButton.setAttribute('aria-label', shouldShowBuiltinSaveAction
-			? localize('saveBuiltinCopyAndChooseLocation', "Save override")
-			: this.editorReturnViewMode === 'migration'
-				? localize('backToCustomizationMigrations', "Back to migrations")
-				: this.currentCustomizationDetail
-					? this.getDetailOriginLabel(this.customizationDetailOrigin)
-					: localize('backToList', "Back to list"));
+		this.editorActionButton.setAttribute(
+			'aria-label',
+			shouldShowBuiltinSaveAction
+				? localize('saveBuiltinCopyAndChooseLocation', 'Save override')
+				: this.editorReturnViewMode === 'migration'
+					? localize('backToCustomizationMigrations', 'Back to migrations')
+					: this.currentCustomizationDetail
+						? this.getDetailOriginLabel(this.customizationDetailOrigin)
+						: localize('backToList', 'Back to list')
+		);
 		this.editorActionButton.title = shouldShowBuiltinSaveAction
-			? localize('saveBuiltinCopyAndChooseLocationTooltip', "Save override (choose Workspace, User, or Cancel)")
+			? localize('saveBuiltinCopyAndChooseLocationTooltip', 'Save override (choose Workspace, User, or Cancel)')
 			: this.editorReturnViewMode === 'migration'
-				? localize('backToCustomizationMigrations', "Back to migrations")
+				? localize('backToCustomizationMigrations', 'Back to migrations')
 				: this.currentCustomizationDetail
 					? this.getDetailOriginLabel(this.customizationDetailOrigin)
-					: localize('backToList', "Back to list");
+					: localize('backToList', 'Back to list');
 	}
 
 	private shouldShowBuiltinSaveAction(): boolean {
-		return this._editorContentChanged
-			&& this.currentEditingSource === AICustomizationSources.builtin
-			&& (this.currentEditingPromptType === PromptsType.prompt || this.currentEditingPromptType === PromptsType.skill);
+		return (
+			this._editorContentChanged &&
+			this.currentEditingSource === AICustomizationSources.builtin &&
+			(this.currentEditingPromptType === PromptsType.prompt || this.currentEditingPromptType === PromptsType.skill)
+		);
 	}
 
 	private updateInputDirtyState(): void {
@@ -5404,7 +6102,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 		try {
 			for (const workingCopy of this.workingCopyService.getAll(fileUri) ?? []) {
-				if (workingCopy.isDirty() && !await workingCopy.save({ reason: SaveReason.EXPLICIT })) {
+				if (workingCopy.isDirty() && !(await workingCopy.save({ reason: SaveReason.EXPLICIT }))) {
 					// The edit was not written (error, conflict or cancellation), so committing would only commit the previous content
 					return false;
 				}
@@ -5424,7 +6122,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return true;
 		} catch (error) {
 			onUnexpectedError(error);
-			this.notificationService.warn(localize('saveCustomizationFailed', "Could not save changes to {0}.", basename(fileUri)));
+			this.notificationService.warn(localize('saveCustomizationFailed', 'Could not save changes to {0}.', basename(fileUri)));
 			return false;
 		}
 	}
@@ -5449,7 +6147,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 			this.telemetryService.publicLog2<CustomizationEditorSaveItemEvent, CustomizationEditorSaveItemClassification>('chatCustomizationEditor.saveItem', {
 				promptType: this.currentEditingPromptType ?? '',
 				storage: String(this.currentEditingSource ?? ''),
-				saveTarget: target.target,
+				saveTarget: target.target
 			});
 
 			this._editorContentChanged = false;
@@ -5458,9 +6156,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return true;
 		} catch (error) {
 			console.error('Failed to save built-in override:', error);
-			this.notificationService.warn(target.target === 'workspace'
-				? localize('saveBuiltinCopyFailedWorkspace', "Could not save the override to the workspace.")
-				: localize('saveBuiltinCopyFailedUser', "Could not save the override to your user folder."));
+			this.notificationService.warn(
+				target.target === 'workspace'
+					? localize('saveBuiltinCopyFailedWorkspace', 'Could not save the override to the workspace.')
+					: localize('saveBuiltinCopyFailedUser', 'Could not save the override to your user folder.')
+			);
 			return false;
 		}
 	}
@@ -5475,10 +6175,9 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (this.configurationService.getValue<boolean>(ChatConfiguration.ChatCustomizationsStructuredPreviewEnabled) !== true) {
 			return false;
 		}
-		return promptType === PromptsType.agent
-			|| promptType === PromptsType.skill
-			|| promptType === PromptsType.instructions
-			|| promptType === PromptsType.prompt;
+		return (
+			promptType === PromptsType.agent || promptType === PromptsType.skill || promptType === PromptsType.instructions || promptType === PromptsType.prompt
+		);
 	}
 
 	private onStructuredPreviewSettingChanged(): void {
@@ -5566,14 +6265,14 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 
 		if (this.editorDisplayMode === 'raw') {
-			return localize('editorPreviewButtonLabel', "Preview");
+			return localize('editorPreviewButtonLabel', 'Preview');
 		}
 
 		return this.canEditCurrentRaw()
 			? this.currentEditingPromptType === PromptsType.skill
-				? localize('editorEditSkillButtonLabel', "Edit Source")
-				: localize('editorEditRawButtonLabel', "Edit")
-			: localize('editorViewRawButtonLabel', "View Raw");
+				? localize('editorEditSkillButtonLabel', 'Edit Source')
+				: localize('editorEditRawButtonLabel', 'Edit')
+			: localize('editorViewRawButtonLabel', 'View Raw');
 	}
 
 	private getEditorModeButtonTooltip(): string {
@@ -5582,14 +6281,14 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 
 		if (this.editorDisplayMode === 'raw') {
-			return localize('editorPreviewButtonTooltip', "Show structured preview");
+			return localize('editorPreviewButtonTooltip', 'Show structured preview');
 		}
 
 		return this.canEditCurrentRaw()
 			? this.currentEditingPromptType === PromptsType.skill
-				? localize('editorEditSkillButtonTooltip', "Edit this skill directly in the source editor")
-				: localize('editorEditRawButtonTooltip', "Edit the raw markdown file")
-			: localize('editorViewRawButtonTooltip', "Show the raw markdown file");
+				? localize('editorEditSkillButtonTooltip', 'Edit this skill directly in the source editor')
+				: localize('editorEditRawButtonTooltip', 'Edit the raw markdown file')
+			: localize('editorViewRawButtonTooltip', 'Show the raw markdown file');
 	}
 
 	private canEditCurrentRaw(): boolean {
@@ -5598,8 +6297,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return false;
 		}
 
-		return (this.currentEditingSource === AICustomizationSources.builtin && (promptType === PromptsType.prompt || promptType === PromptsType.skill))
-			|| !this.currentEditingReadOnly;
+		return (
+			(this.currentEditingSource === AICustomizationSources.builtin && (promptType === PromptsType.prompt || promptType === PromptsType.skill)) ||
+			!this.currentEditingReadOnly
+		);
 	}
 
 	private canToggleEditorDisplayMode(): boolean {
@@ -5607,19 +6308,21 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private registerWorkingCopySaveListener(uri: URI): void {
-		this.editorModelChangeDisposables.add(this.workingCopyService.onDidSave(e => {
-			if (isEqual(e.workingCopy.resource, uri)) {
-				this._editorContentChanged = this.workingCopyService.isDirty(uri);
-				this.editorSaveIndicator.className = 'editor-save-indicator visible saved';
-				this.editorSaveIndicator.classList.add(...ThemeIcon.asClassNameArray(Codicon.check));
-				this.editorSaveIndicator.title = localize('saved', "Saved");
-				this.editorSaveIndicator.setAttribute('aria-label', localize('saved', "Saved"));
-				status(localize('saved', "Saved"));
+		this.editorModelChangeDisposables.add(
+			this.workingCopyService.onDidSave(e => {
+				if (isEqual(e.workingCopy.resource, uri)) {
+					this._editorContentChanged = this.workingCopyService.isDirty(uri);
+					this.editorSaveIndicator.className = 'editor-save-indicator visible saved';
+					this.editorSaveIndicator.classList.add(...ThemeIcon.asClassNameArray(Codicon.check));
+					this.editorSaveIndicator.title = localize('saved', 'Saved');
+					this.editorSaveIndicator.setAttribute('aria-label', localize('saved', 'Saved'));
+					status(localize('saved', 'Saved'));
 
-				// Auto save clears the dirty state, so remember that this save still has to be committed
-				this._editorHasUncommittedSave = true;
-			}
-		}));
+					// Auto save clears the dirty state, so remember that this save still has to be committed
+					this._editorHasUncommittedSave = true;
+				}
+			})
+		);
 	}
 
 	private scheduleCurrentEditorPreviewRender(): void {
@@ -5653,7 +6356,15 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private renderEditorPreview(parsedPromptFile: ParsedPromptFile, promptType: PromptsType): void {
-		if (!this.editorPreviewIssuesContainer || !this.editorPreviewFrontMatterSection || !this.editorPreviewFrontMatterTitle || !this.editorPreviewFrontMatterContainer || !this.editorPreviewBodySection || !this.editorPreviewBodyTitle || !this.editorPreviewBodyContainer) {
+		if (
+			!this.editorPreviewIssuesContainer ||
+			!this.editorPreviewFrontMatterSection ||
+			!this.editorPreviewFrontMatterTitle ||
+			!this.editorPreviewFrontMatterContainer ||
+			!this.editorPreviewBodySection ||
+			!this.editorPreviewBodyTitle ||
+			!this.editorPreviewBodyContainer
+		) {
 			return;
 		}
 
@@ -5670,8 +6381,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const hasDetails = this.renderPreviewFrontMatter(parsedPromptFile, promptType, target);
 		const hasInstructions = this.renderPreviewBody(parsedPromptFile);
 		this.editorPreviewBodyTitle.textContent = this.currentCustomizationDetail
-			? localize('customizationDetailPreviewTitle', "Preview")
-			: localize('previewInstructionsTitle', "Instructions");
+			? localize('customizationDetailPreviewTitle', 'Preview')
+			: localize('previewInstructionsTitle', 'Instructions');
 		this.editorPreviewFrontMatterSection.style.display = hasDetails ? '' : 'none';
 		this.editorPreviewBodySection.style.display = hasInstructions ? '' : 'none';
 		const showSectionTitles = !this.currentCustomizationDetail || !!description;
@@ -5685,8 +6396,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 
 		const issuesContainer = DOM.append(this.editorPreviewIssuesContainer, $('.editor-preview-issues-box'));
-		DOM.append(issuesContainer, $('div.editor-preview-issues-title')).textContent = localize('previewHeaderIssuesTitle', "Header issues detected");
-		DOM.append(issuesContainer, $('div.editor-preview-issues-description')).textContent = localize('previewHeaderIssuesDescription', "Switch to raw view to fix invalid or unsupported metadata entries.");
+		DOM.append(issuesContainer, $('div.editor-preview-issues-title')).textContent = localize('previewHeaderIssuesTitle', 'Header issues detected');
+		DOM.append(issuesContainer, $('div.editor-preview-issues-description')).textContent = localize(
+			'previewHeaderIssuesDescription',
+			'Switch to raw view to fix invalid or unsupported metadata entries.'
+		);
 		const list = DOM.append(issuesContainer, $('ul.editor-preview-issues-list'));
 		for (const error of parsedPromptFile.header.errors) {
 			DOM.append(list, $('li.editor-preview-issues-item')).textContent = error.message;
@@ -5698,12 +6412,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return false;
 		}
 
-		const attributes = (parsedPromptFile.header?.attributes ?? []).filter(attribute =>
-			!this.currentCustomizationDetail
-			|| (attribute.key !== PromptHeaderAttributes.name && attribute.key !== PromptHeaderAttributes.description));
+		const attributes = (parsedPromptFile.header?.attributes ?? []).filter(
+			attribute =>
+				!this.currentCustomizationDetail || (attribute.key !== PromptHeaderAttributes.name && attribute.key !== PromptHeaderAttributes.description)
+		);
 		if (!attributes.length) {
 			if (!this.currentCustomizationDetail) {
-				DOM.append(this.editorPreviewFrontMatterContainer, $('div.editor-preview-empty-state')).textContent = localize('previewNoFrontMatter', "No metadata found in this file.");
+				DOM.append(this.editorPreviewFrontMatterContainer, $('div.editor-preview-empty-state')).textContent = localize(
+					'previewNoFrontMatter',
+					'No metadata found in this file.'
+				);
 			}
 			return !this.currentCustomizationDetail;
 		}
@@ -5730,16 +6448,22 @@ export class AICustomizationManagementEditor extends EditorPane {
 		helpIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.info));
 		helpIcon.setAttribute('aria-hidden', 'true');
 
-		const description = getAttributeDefinition(attribute.key, promptType, target)?.description ?? localize('previewUnknownFieldDescription', "Custom metadata field `{0}`.", attribute.key);
-		const helpHover = this.editorPreviewDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), helpButton, {
-			markdown: new MarkdownString(description),
-			markdownNotSupportedFallback: description,
-		}));
-		this.editorPreviewDisposables.add(DOM.addDisposableListener(helpButton, 'click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			helpHover.show(true);
-		}));
+		const description =
+			getAttributeDefinition(attribute.key, promptType, target)?.description ??
+			localize('previewUnknownFieldDescription', 'Custom metadata field `{0}`.', attribute.key);
+		const helpHover = this.editorPreviewDisposables.add(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), helpButton, {
+				markdown: new MarkdownString(description),
+				markdownNotSupportedFallback: description
+			})
+		);
+		this.editorPreviewDisposables.add(
+			DOM.addDisposableListener(helpButton, 'click', e => {
+				e.preventDefault();
+				e.stopPropagation();
+				helpHover.show(true);
+			})
+		);
 
 		const valueElement = DOM.append(row, $('div.editor-preview-row-value'));
 		const valueText = this.stringifyPreviewValue(attribute.value);
@@ -5755,7 +6479,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const bodyContent = parsedPromptFile.body?.getContent() ?? '';
 		if (!bodyContent.trim()) {
 			if (!this.currentCustomizationDetail) {
-				DOM.append(this.editorPreviewBodyContainer, $('div.editor-preview-empty-state')).textContent = localize('previewNoBody', "No markdown body found in this file.");
+				DOM.append(this.editorPreviewBodyContainer, $('div.editor-preview-empty-state')).textContent = localize(
+					'previewNoBody',
+					'No markdown body found in this file.'
+				);
 			}
 			return !this.currentCustomizationDetail;
 		}
@@ -5843,83 +6570,106 @@ export class AICustomizationManagementEditor extends EditorPane {
 	private createMarketplaceDetail(parent: HTMLElement): void {
 		this.marketplaceDetailContainer = DOM.append(parent, $('.marketplace-detail-container'));
 		const detailBody = $('.marketplace-detail-editor-container');
-		this.marketplaceDetailScrollable = this.editorDisposables.add(new DomScrollableElement(detailBody, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Visible,
-			useShadows: false,
-		}));
+		this.marketplaceDetailScrollable = this.editorDisposables.add(
+			new DomScrollableElement(detailBody, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Visible,
+				useShadows: false
+			})
+		);
 		const scrollableNode = this.marketplaceDetailScrollable.getDomNode();
 		scrollableNode.classList.add('marketplace-detail-scrollable');
 		this.marketplaceDetailContainer.appendChild(scrollableNode);
-		this.embeddedMarketplaceDetail = this.editorDisposables.add(this.instantiationService.createInstance(EmbeddedMarketplaceDetail, detailBody, {
-			getSourceLabel: sourceId => this.marketplaceService.sources.find(source => source.id === sourceId)?.displayName ?? sourceId,
-			install: resource => this.marketplaceInstallService.install(resource),
-			runPrompt: prompt => this.runMarketplacePrompt(prompt),
-			openExternal: resource => this.openMarketplaceExternal(resource),
-		}));
-		const resizeObserver = this.editorDisposables.add(new DOM.DisposableResizeObserver(
-			'AICustomizationManagementEditor.marketplaceDetailScrollable',
-			() => this.scheduleDetailScrollableScan(this.marketplaceDetailScrollable, this.marketplaceDetailScrollUpdate),
-			DOM.getWindow(scrollableNode),
-		));
+		this.embeddedMarketplaceDetail = this.editorDisposables.add(
+			this.instantiationService.createInstance(EmbeddedMarketplaceDetail, detailBody, {
+				getSourceLabel: sourceId => this.marketplaceService.sources.find(source => source.id === sourceId)?.displayName ?? sourceId,
+				install: resource => this.marketplaceInstallService.install(resource),
+				runPrompt: prompt => this.runMarketplacePrompt(prompt),
+				openExternal: resource => this.openMarketplaceExternal(resource)
+			})
+		);
+		const resizeObserver = this.editorDisposables.add(
+			new DOM.DisposableResizeObserver(
+				'AICustomizationManagementEditor.marketplaceDetailScrollable',
+				() => this.scheduleDetailScrollableScan(this.marketplaceDetailScrollable, this.marketplaceDetailScrollUpdate),
+				DOM.getWindow(scrollableNode)
+			)
+		);
 		this.editorDisposables.add(resizeObserver.observe(scrollableNode));
-		this.editorDisposables.add(this.embeddedMarketplaceDetail.onDidChangeContent(() => {
-			this.scheduleDetailScrollableScan(this.marketplaceDetailScrollable, this.marketplaceDetailScrollUpdate);
-		}));
+		this.editorDisposables.add(
+			this.embeddedMarketplaceDetail.onDidChangeContent(() => {
+				this.scheduleDetailScrollableScan(this.marketplaceDetailScrollable, this.marketplaceDetailScrollUpdate);
+			})
+		);
 		const backButton = DOM.append(this.embeddedMarketplaceDetail.leadingSlot, $('button.editor-back-button')) as HTMLButtonElement;
 		this.marketplaceDetailBackButton = backButton;
 		backButton.type = 'button';
-		backButton.setAttribute('aria-label', localize('backToCustomizationDiscovery', "Back to Browse"));
-		this.marketplaceDetailBackHover = this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), backButton, localize('backToCustomizationDiscoveryTooltip', "Back to Browse")));
+		backButton.setAttribute('aria-label', localize('backToCustomizationDiscovery', 'Back to Browse'));
+		this.marketplaceDetailBackHover = this.editorDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				backButton,
+				localize('backToCustomizationDiscoveryTooltip', 'Back to Browse')
+			)
+		);
 		const backIcon = DOM.append(backButton, $(`.codicon.codicon-${Codicon.arrowLeft.id}.editor-action-button-icon`));
 		backIcon.setAttribute('aria-hidden', 'true');
 		this.editorDisposables.add(DOM.addDisposableListener(backButton, DOM.EventType.CLICK, () => this.goBackFromMarketplaceDetail()));
 		const marketplaceHeader = this.embeddedMarketplaceDetail.headerElement;
-		this.editorDisposables.add(DOM.addDisposableListener(detailBody, DOM.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.keyCode === KeyCode.Escape && !event.defaultPrevented) {
+		this.editorDisposables.add(
+			DOM.addDisposableListener(detailBody, DOM.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (keyboardEvent.keyCode === KeyCode.Escape && !event.defaultPrevented) {
+					keyboardEvent.preventDefault();
+					keyboardEvent.stopPropagation();
+					this.goBackFromMarketplaceDetail();
+					return;
+				}
+				const isArrowKey = keyboardEvent.keyCode === KeyCode.UpArrow || keyboardEvent.keyCode === KeyCode.DownArrow;
+				if (
+					event.defaultPrevented ||
+					(isArrowKey && !isHeaderControl(marketplaceHeader, event.target)) ||
+					event.altKey ||
+					event.ctrlKey ||
+					event.metaKey ||
+					event.shiftKey
+				) {
+					return;
+				}
+				const scrollable = this.marketplaceDetailScrollable;
+				if (!scrollable) {
+					return;
+				}
+				const { scrollTop } = scrollable.getScrollPosition();
+				const { height, scrollHeight } = scrollable.getScrollDimensions();
+				let nextScrollTop: number;
+				switch (keyboardEvent.keyCode) {
+					case KeyCode.UpArrow:
+						nextScrollTop = scrollTop - 40;
+						break;
+					case KeyCode.DownArrow:
+						nextScrollTop = scrollTop + 40;
+						break;
+					case KeyCode.PageUp:
+						nextScrollTop = scrollTop - height;
+						break;
+					case KeyCode.PageDown:
+						nextScrollTop = scrollTop + height;
+						break;
+					case KeyCode.Home:
+						nextScrollTop = 0;
+						break;
+					case KeyCode.End:
+						nextScrollTop = scrollHeight;
+						break;
+					default:
+						return;
+				}
+				scrollable.setScrollPosition({ scrollTop: nextScrollTop });
 				keyboardEvent.preventDefault();
 				keyboardEvent.stopPropagation();
-				this.goBackFromMarketplaceDetail();
-				return;
-			}
-			const isArrowKey = keyboardEvent.keyCode === KeyCode.UpArrow || keyboardEvent.keyCode === KeyCode.DownArrow;
-			if (event.defaultPrevented || (isArrowKey && !isHeaderControl(marketplaceHeader, event.target)) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-				return;
-			}
-			const scrollable = this.marketplaceDetailScrollable;
-			if (!scrollable) {
-				return;
-			}
-			const { scrollTop } = scrollable.getScrollPosition();
-			const { height, scrollHeight } = scrollable.getScrollDimensions();
-			let nextScrollTop: number;
-			switch (keyboardEvent.keyCode) {
-				case KeyCode.UpArrow:
-					nextScrollTop = scrollTop - 40;
-					break;
-				case KeyCode.DownArrow:
-					nextScrollTop = scrollTop + 40;
-					break;
-				case KeyCode.PageUp:
-					nextScrollTop = scrollTop - height;
-					break;
-				case KeyCode.PageDown:
-					nextScrollTop = scrollTop + height;
-					break;
-				case KeyCode.Home:
-					nextScrollTop = 0;
-					break;
-				case KeyCode.End:
-					nextScrollTop = scrollHeight;
-					break;
-				default:
-					return;
-			}
-			scrollable.setScrollPosition({ scrollTop: nextScrollTop });
-			keyboardEvent.preventDefault();
-			keyboardEvent.stopPropagation();
-		}));
+			})
+		);
 	}
 
 	private showMarketplaceDetail(resource: ICustomizationMarketplaceResource, origin: ICustomizationMarketplaceOrigin, preserveFocus?: boolean): void {
@@ -5976,7 +6726,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 		try {
 			await this.openerService.open(resource, { openExternal: true, allowCommands: false, allowContributedOpeners: false });
 		} catch (error) {
-			this.notificationService.error(localize('marketplaceDetail.openError', "Could not open the customization resource. {0}", getErrorMessage(error)));
+			this.notificationService.error(localize('marketplaceDetail.openError', 'Could not open the customization resource. {0}', getErrorMessage(error)));
 		}
 	}
 
@@ -5989,7 +6739,10 @@ export class AICustomizationManagementEditor extends EditorPane {
 	 * back as it was once the form closes. Resolves with the submitted answers, or with `undefined`
 	 * when the form is cancelled or the user navigates elsewhere.
 	 */
-	private collectMcpServerInstallConfiguration(request: IAgentCustomizationInstallationConfigurationRequest, token: CancellationToken): Promise<IAgentCustomizationInstallationAnswers | undefined> {
+	private collectMcpServerInstallConfiguration(
+		request: IAgentCustomizationInstallationConfigurationRequest,
+		token: CancellationToken
+	): Promise<IAgentCustomizationInstallationAnswers | undefined> {
 		// A newer installation replaces one that is still being configured.
 		this.mcpInstallPage.clear();
 		if (token.isCancellationRequested) {
@@ -6003,16 +6756,20 @@ export class AICustomizationManagementEditor extends EditorPane {
 			const form = store.add(this.instantiationService.createInstance(McpServerInstallForm, container, request));
 			// Hides the current page without changing it.
 			content.classList.add('configuring-installation');
-			store.add(toDisposable(() => {
-				container.remove();
-				content.classList.remove('configuring-installation');
-				// Has no effect once the form was submitted.
-				resolve(undefined);
-			}));
-			store.add(form.onDidSubmit(answers => {
-				resolve(answers);
-				this.closeMcpServerInstallPage();
-			}));
+			store.add(
+				toDisposable(() => {
+					container.remove();
+					content.classList.remove('configuring-installation');
+					// Has no effect once the form was submitted.
+					resolve(undefined);
+				})
+			);
+			store.add(
+				form.onDidSubmit(answers => {
+					resolve(answers);
+					this.closeMcpServerInstallPage();
+				})
+			);
 			store.add(form.onDidCancel(() => this.closeMcpServerInstallPage()));
 			store.add(token.onCancellationRequested(() => this.closeMcpServerInstallPage()));
 			this.mcpInstallPage.value = { form, returnFocus, dispose: () => store.dispose() };
@@ -6045,48 +6802,68 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 
 		const detailBody = $('.mcp-detail-editor-container');
-		this.mcpDetailScrollable = this.editorDisposables.add(new DomScrollableElement(detailBody, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-			useShadows: false,
-		}));
+		this.mcpDetailScrollable = this.editorDisposables.add(
+			new DomScrollableElement(detailBody, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto,
+				useShadows: false
+			})
+		);
 		const scrollableNode = this.mcpDetailScrollable.getDomNode();
 		scrollableNode.classList.add('mcp-detail-editor-scrollable');
 		this.mcpDetailContainer.appendChild(scrollableNode);
-		const resizeObserver = this.editorDisposables.add(new DOM.DisposableResizeObserver(
-			'AICustomizationManagementEditor.mcpDetailScrollable',
-			() => this.scheduleDetailScrollableScan(this.mcpDetailScrollable, this.mcpDetailScrollUpdate),
-			DOM.getWindow(scrollableNode),
-		));
+		const resizeObserver = this.editorDisposables.add(
+			new DOM.DisposableResizeObserver(
+				'AICustomizationManagementEditor.mcpDetailScrollable',
+				() => this.scheduleDetailScrollableScan(this.mcpDetailScrollable, this.mcpDetailScrollUpdate),
+				DOM.getWindow(scrollableNode)
+			)
+		);
 		this.editorDisposables.add(resizeObserver.observe(scrollableNode));
 
-		this.embeddedMcpDetail = this.editorDisposables.add(this.instantiationService.createInstance(EmbeddedMcpServerDetail, detailBody, {
-			openMigrationPage: () => void this.startCustomizationMigration(CustomizationMigrationCategoryId.McpServers),
-		}));
+		this.embeddedMcpDetail = this.editorDisposables.add(
+			this.instantiationService.createInstance(EmbeddedMcpServerDetail, detailBody, {
+				openMigrationPage: () => void this.startCustomizationMigration(CustomizationMigrationCategoryId.McpServers)
+			})
+		);
 		const firstTitleAction = this.embeddedMcpDetail.titleActions.firstChild;
 		this.mcpMigrationDetailActions = this.createMigrationDetailActions(this.embeddedMcpDetail.titleActions);
 		if (firstTitleAction) {
 			this.embeddedMcpDetail.titleActions.insertBefore(this.mcpMigrationDetailActions.delete.element, firstTitleAction);
 			this.embeddedMcpDetail.titleActions.insertBefore(this.mcpMigrationDetailActions.migrate.element, firstTitleAction);
 		}
-		this.editorDisposables.add(this.embeddedMcpDetail.onDidChangeContent(() => {
-			this.scheduleDetailScrollableScan(this.mcpDetailScrollable, this.mcpDetailScrollUpdate);
-		}));
+		this.editorDisposables.add(
+			this.embeddedMcpDetail.onDidChangeContent(() => {
+				this.scheduleDetailScrollableScan(this.mcpDetailScrollable, this.mcpDetailScrollUpdate);
+			})
+		);
 
 		// Back button rendered into the detail's leading slot
 		const backButton = DOM.append(this.embeddedMcpDetail.leadingSlot, $<HTMLButtonElement>('button.editor-back-button'));
 		this.mcpDetailBackButton = backButton;
 		backButton.setAttribute('type', 'button');
-		backButton.setAttribute('aria-label', localize('backToCustomizationDiscovery', "Back to Browse"));
-		this.mcpDetailBackHover = this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), backButton, localize('backToCustomizationDiscoveryTooltip', "Back to Browse")));
+		backButton.setAttribute('aria-label', localize('backToCustomizationDiscovery', 'Back to Browse'));
+		this.mcpDetailBackHover = this.editorDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				backButton,
+				localize('backToCustomizationDiscoveryTooltip', 'Back to Browse')
+			)
+		);
 		const backIconEl = DOM.append(backButton, $(`.codicon.codicon-${Codicon.arrowLeft.id}.editor-action-button-icon`));
 		backIconEl.setAttribute('aria-hidden', 'true');
-		this.editorDisposables.add(DOM.addDisposableListener(backButton, 'click', () => {
-			this.goBackFromMcpDetail();
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(backButton, 'click', () => {
+				this.goBackFromMcpDetail();
+			})
+		);
 	}
 
-	private async showEmbeddedMcpDetail(server: IMcpServerDetailInput, origin: CustomizationDetailBaseOrigin = this.getCurrentDetailBaseOrigin(), migrationDetail?: IMigrationDetailContext): Promise<void> {
+	private async showEmbeddedMcpDetail(
+		server: IMcpServerDetailInput,
+		origin: CustomizationDetailBaseOrigin = this.getCurrentDetailBaseOrigin(),
+		migrationDetail?: IMigrationDetailContext
+	): Promise<void> {
 		if (!this.embeddedMcpDetail) {
 			this.createEmbeddedMcpDetail();
 		}
@@ -6152,39 +6929,48 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	private getMcpServerMigrationCandidates(): readonly IMcpServerCustomizationMigrationCandidate[] {
-		return (this.customizationsByMigrationCategory.get(CustomizationMigrationCategoryId.McpServers) ?? [])
-			.filter(isMcpServerCustomizationMigrationCandidate);
+		return (this.customizationsByMigrationCategory.get(CustomizationMigrationCategoryId.McpServers) ?? []).filter(
+			isMcpServerCustomizationMigrationCandidate
+		);
 	}
 
 	private createMigrationDetailActions(parent: HTMLElement): IMigrationDetailActions {
-		const deleteAction = this.editorDisposables.add(new Button(parent, {
-			...defaultButtonStyles,
-			secondary: true,
-			buttonSecondaryBackground: 'transparent',
-			buttonSecondaryForeground: 'var(--vscode-foreground)',
-			buttonSecondaryHoverBackground: 'var(--vscode-toolbar-hoverBackground)',
-			buttonSecondaryBorder: 'transparent',
-			ariaLabel: localize('deleteCustomizationActionAriaLabel', "Delete customization"),
-		}));
+		const deleteAction = this.editorDisposables.add(
+			new Button(parent, {
+				...defaultButtonStyles,
+				secondary: true,
+				buttonSecondaryBackground: 'transparent',
+				buttonSecondaryForeground: 'var(--vscode-foreground)',
+				buttonSecondaryHoverBackground: 'var(--vscode-toolbar-hoverBackground)',
+				buttonSecondaryBorder: 'transparent',
+				ariaLabel: localize('deleteCustomizationActionAriaLabel', 'Delete customization')
+			})
+		);
 		deleteAction.element.classList.add('migration-detail-action');
-		deleteAction.label = localize('delete', "Delete");
-		this.editorDisposables.add(deleteAction.onDidClick(() => {
-			void this.deleteCurrentMigrationDetail().catch(error => this.notificationService.error(
-				localize('deleteCustomizationFailed', "Could not delete the customization: {0}", getErrorMessage(error))
-			));
-		}));
+		deleteAction.label = localize('delete', 'Delete');
+		this.editorDisposables.add(
+			deleteAction.onDidClick(() => {
+				void this.deleteCurrentMigrationDetail().catch(error =>
+					this.notificationService.error(localize('deleteCustomizationFailed', 'Could not delete the customization: {0}', getErrorMessage(error)))
+				);
+			})
+		);
 
-		const migrate = this.editorDisposables.add(new Button(parent, {
-			...defaultButtonStyles,
-			ariaLabel: localize('migrateCustomization', "Migrate customization"),
-		}));
+		const migrate = this.editorDisposables.add(
+			new Button(parent, {
+				...defaultButtonStyles,
+				ariaLabel: localize('migrateCustomization', 'Migrate customization')
+			})
+		);
 		migrate.element.classList.add('migration-detail-action');
-		migrate.label = localize('migrate', "Migrate...");
-		this.editorDisposables.add(migrate.onDidClick(() => {
-			void this.migrateCurrentMigrationDetail().catch(error => this.notificationService.error(
-				localize('migrateCustomizationFailed', "Could not migrate the customization: {0}", getErrorMessage(error))
-			));
-		}));
+		migrate.label = localize('migrate', 'Migrate...');
+		this.editorDisposables.add(
+			migrate.onDidClick(() => {
+				void this.migrateCurrentMigrationDetail().catch(error =>
+					this.notificationService.error(localize('migrateCustomizationFailed', 'Could not migrate the customization: {0}', getErrorMessage(error)))
+				);
+			})
+		);
 
 		const actions = { migrate, delete: deleteAction };
 		this.updateMigrationDetailActionButtons(actions, undefined);
@@ -6213,8 +6999,11 @@ export class AICustomizationManagementEditor extends EditorPane {
 			return;
 		}
 		const uri = this.viewMode === 'editor' && this.currentEditingPromptType === PromptsType.hook ? this.currentEditingUri : undefined;
-		const isCandidate = !!uri && (this.customizationsByMigrationCategory.get(CustomizationMigrationCategoryId.Hooks) ?? [])
-			.some(candidate => isFileCustomizationMigrationCandidate(candidate) && isEqual(candidate.uri, uri));
+		const isCandidate =
+			!!uri &&
+			(this.customizationsByMigrationCategory.get(CustomizationMigrationCategoryId.Hooks) ?? []).some(
+				candidate => isFileCustomizationMigrationCandidate(candidate) && isEqual(candidate.uri, uri)
+			);
 		const message = isCandidate ? getLocalFormatHookMessage() : uri ? this.currentLocalFormatHookMessage : undefined;
 		const wasVisible = this.editorHookMigrationNotice.style.display !== 'none';
 		this.editorHookMigrationNotice.style.display = message ? '' : 'none';
@@ -6238,8 +7027,8 @@ export class AICustomizationManagementEditor extends EditorPane {
 		actions.migrate.element.style.display = actionState.isMigratable ? '' : 'none';
 		actions.migrate.enabled = actionState.canMigrate;
 		actions.delete.enabled = actionState.canDelete;
-		actions.migrate.element.setAttribute('aria-label', localize('migrateNamedCustomization', "Migrate {0}", detail.item.label));
-		actions.delete.element.setAttribute('aria-label', localize('deleteNamedCustomization', "Delete {0}", detail.item.label));
+		actions.migrate.element.setAttribute('aria-label', localize('migrateNamedCustomization', 'Migrate {0}', detail.item.label));
+		actions.delete.element.setAttribute('aria-label', localize('deleteNamedCustomization', 'Delete {0}', detail.item.label));
 	}
 
 	private async migrateCurrentMigrationDetail(): Promise<void> {
@@ -6259,7 +7048,7 @@ export class AICustomizationManagementEditor extends EditorPane {
 
 	private async deleteCurrentMigrationDetail(): Promise<void> {
 		const detail = this.currentMigrationDetail;
-		if (!detail || !await this.deleteMigrationItem(detail.item) || this.currentMigrationDetail !== detail) {
+		if (!detail || !(await this.deleteMigrationItem(detail.item)) || this.currentMigrationDetail !== detail) {
 			return;
 		}
 		this._editorContentChanged = false;
@@ -6275,16 +7064,16 @@ export class AICustomizationManagementEditor extends EditorPane {
 		if (!this.connectorDetailContainer) {
 			return;
 		}
-		this.embeddedConnectorDetail = this.editorDisposables.add(this.instantiationService.createInstance(
-			EmbeddedConnectorDetail,
-			this.connectorDetailContainer,
-			() => this.goBackFromConnectorDetail(),
-		));
+		this.embeddedConnectorDetail = this.editorDisposables.add(
+			this.instantiationService.createInstance(EmbeddedConnectorDetail, this.connectorDetailContainer, () => this.goBackFromConnectorDetail())
+		);
 		const backButton = DOM.append(this.embeddedConnectorDetail.leadingSlot, $<HTMLButtonElement>('button.editor-back-button'));
 		this.connectorDetailBackButton = backButton;
 		backButton.type = 'button';
-		backButton.setAttribute('aria-label', localize('backToMcpServersList', "Back to MCP servers"));
-		this.connectorDetailBackHover = this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), backButton, localize('backToMcpServersListTooltip', "Back to MCP servers")));
+		backButton.setAttribute('aria-label', localize('backToMcpServersList', 'Back to MCP servers'));
+		this.connectorDetailBackHover = this.editorDisposables.add(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), backButton, localize('backToMcpServersListTooltip', 'Back to MCP servers'))
+		);
 		const backIcon = DOM.append(backButton, $(`.codicon.codicon-${Codicon.arrowLeft.id}`));
 		backIcon.setAttribute('aria-hidden', 'true');
 		this.editorDisposables.add(DOM.addDisposableListener(backButton, 'click', () => this.goBackFromConnectorDetail()));
@@ -6325,106 +7114,143 @@ export class AICustomizationManagementEditor extends EditorPane {
 		}
 
 		const detailBody = $('.plugin-detail-editor-container');
-		this.pluginDetailScrollable = this.editorDisposables.add(new DomScrollableElement(detailBody, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Visible,
-			useShadows: false,
-		}));
+		this.pluginDetailScrollable = this.editorDisposables.add(
+			new DomScrollableElement(detailBody, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Visible,
+				useShadows: false
+			})
+		);
 		const scrollableNode = this.pluginDetailScrollable.getDomNode();
 		scrollableNode.classList.add('plugin-detail-editor-scrollable');
 		this.pluginDetailContainer.appendChild(scrollableNode);
-		const resizeObserver = this.editorDisposables.add(new DOM.DisposableResizeObserver(
-			'AICustomizationManagementEditor.pluginDetailScrollable',
-			() => this.scheduleDetailScrollableScan(this.pluginDetailScrollable, this.pluginDetailScrollUpdate),
-			DOM.getWindow(scrollableNode),
-		));
+		const resizeObserver = this.editorDisposables.add(
+			new DOM.DisposableResizeObserver(
+				'AICustomizationManagementEditor.pluginDetailScrollable',
+				() => this.scheduleDetailScrollableScan(this.pluginDetailScrollable, this.pluginDetailScrollUpdate),
+				DOM.getWindow(scrollableNode)
+			)
+		);
 		this.editorDisposables.add(resizeObserver.observe(scrollableNode));
 
 		this.embeddedPluginDetail = this.editorDisposables.add(this.instantiationService.createInstance(EmbeddedAgentPluginDetail, detailBody));
-		this.editorDisposables.add(this.embeddedPluginDetail.onDidChangeContent(() => {
-			this.scheduleDetailScrollableScan(this.pluginDetailScrollable, this.pluginDetailScrollUpdate);
-		}));
-		this.editorDisposables.add(this.embeddedPluginDetail.onDidRequestOpenSkill(uri => {
-			this.openSkillFromPluginDetail(uri);
-		}));
-		this.editorDisposables.add(this.embeddedPluginDetail.onDidRequestOpenAgent(uri => {
-			this.openPromptsItemFromPluginDetail(AICustomizationManagementSection.Agents, uri);
-		}));
-		this.editorDisposables.add(this.embeddedPluginDetail.onDidRequestOpenSection(section => {
-			this.openSectionFromPluginDetail(section);
-		}));
-		this.editorDisposables.add(this.embeddedPluginDetail.onDidUninstall(() => {
-			this.goBackFromPluginDetail();
-		}));
-		this.editorDisposables.add(this.embeddedPluginDetail.onDidBecomeUnavailable(() => {
-			if (this.viewMode === 'pluginDetail') {
-				// The user didn't navigate, for example they switched to another chat, so focus only moves if it was on the page.
-				this.goBackFromPluginDetail(!!this.embeddedPluginDetail && !DOM.isAncestorOfActiveElement(this.embeddedPluginDetail.element));
-			}
-		}));
+		this.editorDisposables.add(
+			this.embeddedPluginDetail.onDidChangeContent(() => {
+				this.scheduleDetailScrollableScan(this.pluginDetailScrollable, this.pluginDetailScrollUpdate);
+			})
+		);
+		this.editorDisposables.add(
+			this.embeddedPluginDetail.onDidRequestOpenSkill(uri => {
+				this.openSkillFromPluginDetail(uri);
+			})
+		);
+		this.editorDisposables.add(
+			this.embeddedPluginDetail.onDidRequestOpenAgent(uri => {
+				this.openPromptsItemFromPluginDetail(AICustomizationManagementSection.Agents, uri);
+			})
+		);
+		this.editorDisposables.add(
+			this.embeddedPluginDetail.onDidRequestOpenSection(section => {
+				this.openSectionFromPluginDetail(section);
+			})
+		);
+		this.editorDisposables.add(
+			this.embeddedPluginDetail.onDidUninstall(() => {
+				this.goBackFromPluginDetail();
+			})
+		);
+		this.editorDisposables.add(
+			this.embeddedPluginDetail.onDidBecomeUnavailable(() => {
+				if (this.viewMode === 'pluginDetail') {
+					// The user didn't navigate, for example they switched to another chat, so focus only moves if it was on the page.
+					this.goBackFromPluginDetail(!!this.embeddedPluginDetail && !DOM.isAncestorOfActiveElement(this.embeddedPluginDetail.element));
+				}
+			})
+		);
 
 		// Back button rendered into the detail's leading slot
 		const backButton = DOM.append(this.embeddedPluginDetail.leadingSlot, $<HTMLButtonElement>('button.editor-back-button'));
 		this.pluginDetailBackButton = backButton;
 		backButton.setAttribute('type', 'button');
-		backButton.setAttribute('aria-label', localize('backToCustomizationDiscovery', "Back to Browse"));
-		this.pluginDetailBackHover = this.editorDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), backButton, localize('backToCustomizationDiscoveryTooltip', "Back to Browse")));
+		backButton.setAttribute('aria-label', localize('backToCustomizationDiscovery', 'Back to Browse'));
+		this.pluginDetailBackHover = this.editorDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				backButton,
+				localize('backToCustomizationDiscoveryTooltip', 'Back to Browse')
+			)
+		);
 		const backIconEl = DOM.append(backButton, $(`.codicon.codicon-${Codicon.arrowLeft.id}`));
 		backIconEl.setAttribute('aria-hidden', 'true');
-		this.editorDisposables.add(DOM.addDisposableListener(backButton, 'click', () => {
-			this.goBackFromPluginDetail();
-		}));
+		this.editorDisposables.add(
+			DOM.addDisposableListener(backButton, 'click', () => {
+				this.goBackFromPluginDetail();
+			})
+		);
 		const pluginHeader = this.embeddedPluginDetail.headerElement;
-		this.editorDisposables.add(DOM.addDisposableListener(detailBody, DOM.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.keyCode === KeyCode.Escape && !event.defaultPrevented) {
+		this.editorDisposables.add(
+			DOM.addDisposableListener(detailBody, DOM.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (keyboardEvent.keyCode === KeyCode.Escape && !event.defaultPrevented) {
+					keyboardEvent.preventDefault();
+					keyboardEvent.stopPropagation();
+					this.goBackFromPluginDetail();
+					return;
+				}
+				const isArrowKey = keyboardEvent.keyCode === KeyCode.UpArrow || keyboardEvent.keyCode === KeyCode.DownArrow;
+				if (
+					event.defaultPrevented ||
+					(isArrowKey && !isHeaderControl(pluginHeader, event.target)) ||
+					event.altKey ||
+					event.ctrlKey ||
+					event.metaKey ||
+					event.shiftKey
+				) {
+					return;
+				}
+
+				const scrollable = this.pluginDetailScrollable;
+				if (!scrollable) {
+					return;
+				}
+				const { scrollTop } = scrollable.getScrollPosition();
+				const { height, scrollHeight } = scrollable.getScrollDimensions();
+				let nextScrollTop: number;
+				switch (keyboardEvent.keyCode) {
+					case KeyCode.UpArrow:
+						nextScrollTop = scrollTop - 40;
+						break;
+					case KeyCode.DownArrow:
+						nextScrollTop = scrollTop + 40;
+						break;
+					case KeyCode.PageUp:
+						nextScrollTop = scrollTop - height;
+						break;
+					case KeyCode.PageDown:
+						nextScrollTop = scrollTop + height;
+						break;
+					case KeyCode.Home:
+						nextScrollTop = 0;
+						break;
+					case KeyCode.End:
+						nextScrollTop = scrollHeight;
+						break;
+					default:
+						return;
+				}
+
+				scrollable.setScrollPosition({ scrollTop: nextScrollTop });
 				keyboardEvent.preventDefault();
 				keyboardEvent.stopPropagation();
-				this.goBackFromPluginDetail();
-				return;
-			}
-			const isArrowKey = keyboardEvent.keyCode === KeyCode.UpArrow || keyboardEvent.keyCode === KeyCode.DownArrow;
-			if (event.defaultPrevented || (isArrowKey && !isHeaderControl(pluginHeader, event.target)) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-				return;
-			}
-
-			const scrollable = this.pluginDetailScrollable;
-			if (!scrollable) {
-				return;
-			}
-			const { scrollTop } = scrollable.getScrollPosition();
-			const { height, scrollHeight } = scrollable.getScrollDimensions();
-			let nextScrollTop: number;
-			switch (keyboardEvent.keyCode) {
-				case KeyCode.UpArrow:
-					nextScrollTop = scrollTop - 40;
-					break;
-				case KeyCode.DownArrow:
-					nextScrollTop = scrollTop + 40;
-					break;
-				case KeyCode.PageUp:
-					nextScrollTop = scrollTop - height;
-					break;
-				case KeyCode.PageDown:
-					nextScrollTop = scrollTop + height;
-					break;
-				case KeyCode.Home:
-					nextScrollTop = 0;
-					break;
-				case KeyCode.End:
-					nextScrollTop = scrollHeight;
-					break;
-				default:
-					return;
-			}
-
-			scrollable.setScrollPosition({ scrollTop: nextScrollTop });
-			keyboardEvent.preventDefault();
-			keyboardEvent.stopPropagation();
-		}));
+			})
+		);
 	}
 
-	private async showEmbeddedPluginDetail(item: PluginDetailInput, origin: CustomizationDetailBaseOrigin = this.getCurrentDetailBaseOrigin(), preserveFocus?: boolean): Promise<void> {
+	private async showEmbeddedPluginDetail(
+		item: PluginDetailInput,
+		origin: CustomizationDetailBaseOrigin = this.getCurrentDetailBaseOrigin(),
+		preserveFocus?: boolean
+	): Promise<void> {
 		if (!this.embeddedPluginDetail) {
 			return;
 		}
@@ -6476,14 +7302,23 @@ export class AICustomizationManagementEditor extends EditorPane {
 		const modelSection = ITEMS_MODEL_SECTIONS.find(s => s === section);
 		if (modelSection) {
 			await this.itemsModel.whenSectionLoaded(modelSection);
-			if (!isCurrentPluginContributionNavigation(navigationGeneration, this.contentNavigationGeneration, section, this.selectedSection, this.viewMode === 'list')) {
+			if (
+				!isCurrentPluginContributionNavigation(
+					navigationGeneration,
+					this.contentNavigationGeneration,
+					section,
+					this.selectedSection,
+					this.viewMode === 'list'
+				)
+			) {
 				return;
 			}
 			const pluginUri = isHarnessPluginDetailInput(pluginItem) ? pluginItem.plugin.contentUri : undefined;
-			const items = this.itemsModel.getItems(modelSection).get().filter(item => pluginUri && item.pluginUri && isEqual(item.pluginUri, pluginUri));
-			const resolvedUri = section === AICustomizationManagementSection.Skills
-				? resolvePluginSkillUri(uri, items)
-				: uri;
+			const items = this.itemsModel
+				.getItems(modelSection)
+				.get()
+				.filter(item => pluginUri && item.pluginUri && isEqual(item.pluginUri, pluginUri));
+			const resolvedUri = section === AICustomizationManagementSection.Skills ? resolvePluginSkillUri(uri, items) : uri;
 			const item = resolvedUri ? items.find(item => isEqual(item.uri, resolvedUri)) : undefined;
 			if (item) {
 				void this.openCustomizationItem(item, { kind: 'pluginDetail', item: pluginItem, origin: pluginOrigin });
@@ -6534,5 +7369,4 @@ export class AICustomizationManagementEditor extends EditorPane {
 	}
 
 	//#endregion
-
 }

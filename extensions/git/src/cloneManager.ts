@@ -14,7 +14,12 @@ import { Model } from './model';
 import { getSafeNotificationMessage } from './notification';
 
 type ApiPostCloneAction = 'none';
-enum PostCloneAction { Open, OpenNewWindow, AddToWorkspace, None }
+enum PostCloneAction {
+	Open,
+	OpenNewWindow,
+	AddToWorkspace,
+	None
+}
 
 export interface CloneOptions {
 	parentPath?: string;
@@ -25,9 +30,11 @@ export interface CloneOptions {
 }
 
 export class CloneManager {
-	constructor(private readonly model: Model,
+	constructor(
+		private readonly model: Model,
 		private readonly telemetryReporter: TelemetryReporter,
-		private readonly repositoryCache: RepositoryCache) { }
+		private readonly repositoryCache: RepositoryCache
+	) {}
 
 	async clone(url?: string, options: CloneOptions = {}) {
 		if (!url || typeof url !== 'string') {
@@ -52,13 +59,17 @@ export class CloneManager {
 		url = url.trim().replace(/^git\s+clone\s+/, '');
 
 		const cachedRepository = this.repositoryCache.get(url);
-		if (cachedRepository && (cachedRepository.length > 0)) {
+		if (cachedRepository && cachedRepository.length > 0) {
 			return this.tryOpenExistingRepository(cachedRepository, url, options);
 		}
 		return this.cloneRepository(url, options.parentPath, options);
 	}
 
-	private async cloneRepository(url: string, parentPath?: string, options: { recursive?: boolean; ref?: string; postCloneAction?: ApiPostCloneAction } = {}): Promise<string | undefined> {
+	private async cloneRepository(
+		url: string,
+		parentPath?: string,
+		options: { recursive?: boolean; ref?: string; postCloneAction?: ApiPostCloneAction } = {}
+	): Promise<string | undefined> {
 		if (!parentPath) {
 			const config = workspace.getConfiguration('git');
 			let defaultCloneDirectory = config.get<string>('defaultCloneDirectory') || os.homedir();
@@ -92,23 +103,19 @@ export class CloneManager {
 		try {
 			const opts = {
 				location: ProgressLocation.Notification,
-				title: getSafeNotificationMessage(
-					l10n.t('Cloning git repository "{0}"...', url),
-					l10n.t('Cloning git repository...'),
-				),
+				title: getSafeNotificationMessage(l10n.t('Cloning git repository "{0}"...', url), l10n.t('Cloning git repository...')),
 				cancellable: true
 			};
 
-			const repositoryPath = await window.withProgress(
-				opts,
-				(progress, token) => this.model.git.clone(url!, { parentPath: parentPath!, progress, recursive: options.recursive, ref: options.ref }, token)
+			const repositoryPath = await window.withProgress(opts, (progress, token) =>
+				this.model.git.clone(url!, { parentPath: parentPath!, progress, recursive: options.recursive, ref: options.ref }, token)
 			);
 
 			await this.doPostCloneAction(repositoryPath, options.postCloneAction);
 
 			return repositoryPath;
 		} catch (err) {
-			if (/already exists and is not an empty directory/.test(err && err.stderr || '')) {
+			if (/already exists and is not an empty directory/.test((err && err.stderr) || '')) {
 				/* __GDPR__
 					"clone" : {
 						"owner": "lszomoru",
@@ -166,9 +173,14 @@ export class CloneManager {
 
 			const result = await window.showInformationMessage(message, { modal: true }, ...choices);
 
-			action = result === open ? PostCloneAction.Open
-				: result === openNewWindow ? PostCloneAction.OpenNewWindow
-					: result === addToWorkspace ? PostCloneAction.AddToWorkspace : undefined;
+			action =
+				result === open
+					? PostCloneAction.Open
+					: result === openNewWindow
+						? PostCloneAction.OpenNewWindow
+						: result === addToWorkspace
+							? PostCloneAction.AddToWorkspace
+							: undefined;
 		}
 
 		/* __GDPR__
@@ -178,7 +190,11 @@ export class CloneManager {
 				"openFolder": { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth", "isMeasurement": true, "comment": "Indicates whether the folder is opened following the clone operation" }
 			}
 		*/
-		this.telemetryReporter.sendTelemetryEvent('clone', { outcome: 'success' }, { openFolder: action === PostCloneAction.Open || action === PostCloneAction.OpenNewWindow ? 1 : 0 });
+		this.telemetryReporter.sendTelemetryEvent(
+			'clone',
+			{ outcome: 'success' },
+			{ openFolder: action === PostCloneAction.Open || action === PostCloneAction.OpenNewWindow ? 1 : 0 }
+		);
 
 		const uri = Uri.file(target);
 
@@ -195,7 +211,9 @@ export class CloneManager {
 		try {
 			const items: { label: string; description?: string; item?: RepositoryCacheInfo }[] = existingCachedRepositories.map(knownFolder => {
 				const isWorkspace = knownFolder.workspacePath.endsWith('.code-workspace');
-				const label = isWorkspace ? l10n.t('Workspace: {0}', path.basename(knownFolder.workspacePath, '.code-workspace')) : path.basename(knownFolder.workspacePath);
+				const label = isWorkspace
+					? l10n.t('Workspace: {0}', path.basename(knownFolder.workspacePath, '.code-workspace'))
+					: path.basename(knownFolder.workspacePath);
 				return { label, description: knownFolder.workspacePath, item: knownFolder };
 			});
 			const cloneAgain = { label: l10n.t('Clone again') };
@@ -214,19 +232,22 @@ export class CloneManager {
 	private async tryOpenExistingRepository(cachedRepository: RepositoryCacheInfo[], url: string, options: CloneOptions): Promise<string | undefined> {
 		const { postCloneAction, returnRepositoryPath } = options;
 		// Ignore cached entries whose repository, or the workspace that would be opened, no longer exists.
-		const existingCachedRepositories: RepositoryCacheInfo[] = (await Promise.all<RepositoryCacheInfo | undefined>(cachedRepository.map(async folder => {
-			const cachedPaths = returnRepositoryPath ? [folder.repositoryPath] : [folder.repositoryPath, folder.workspacePath];
-			const stats = await Promise.all(cachedPaths.map(cachedPath => fs.promises.stat(cachedPath).catch(() => undefined)));
-			if (stats.every(stat => stat !== undefined)) {
-				return folder;
-			}
-			return undefined;
-		}
-		))).filter<RepositoryCacheInfo>((folder): folder is RepositoryCacheInfo => folder !== undefined);
+		const existingCachedRepositories: RepositoryCacheInfo[] = (
+			await Promise.all<RepositoryCacheInfo | undefined>(
+				cachedRepository.map(async folder => {
+					const cachedPaths = returnRepositoryPath ? [folder.repositoryPath] : [folder.repositoryPath, folder.workspacePath];
+					const stats = await Promise.all(cachedPaths.map(cachedPath => fs.promises.stat(cachedPath).catch(() => undefined)));
+					if (stats.every(stat => stat !== undefined)) {
+						return folder;
+					}
+					return undefined;
+				})
+			)
+		).filter<RepositoryCacheInfo>((folder): folder is RepositoryCacheInfo => folder !== undefined);
 
 		if (!existingCachedRepositories.length) {
 			// fallback to clone
-			return (await this.cloneRepository(url, options.parentPath, options) ?? undefined);
+			return (await this.cloneRepository(url, options.parentPath, options)) ?? undefined;
 		}
 
 		// First, find the cached repo that exists in the current workspace
@@ -241,7 +262,8 @@ export class CloneManager {
 		// Only reuse a single existing clone silently for programmatic callers. When a user
 		// runs the clone command, let them choose between the existing clone and cloning again.
 		const isInteractive = !returnRepositoryPath && postCloneAction !== 'none';
-		let existingRepository: RepositoryCacheInfo | undefined = !isInteractive && existingCachedRepositories.length === 1 ? existingCachedRepositories[0] : undefined;
+		let existingRepository: RepositoryCacheInfo | undefined =
+			!isInteractive && existingCachedRepositories.length === 1 ? existingCachedRepositories[0] : undefined;
 		if (!existingRepository) {
 			const pick = await this.chooseExistingRepository(existingCachedRepositories);
 			if (pick === 'cloneAgain') {

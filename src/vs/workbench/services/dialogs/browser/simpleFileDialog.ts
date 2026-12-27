@@ -6,7 +6,14 @@
 import * as nls from '../../../../nls.js';
 import * as resources from '../../../../base/common/resources.js';
 import * as objects from '../../../../base/common/objects.js';
-import { IFileService, IFileStat, FileKind, IFileStatWithPartialMetadata, FileSystemProviderErrorCode, toFileSystemProviderErrorCode } from '../../../../platform/files/common/files.js';
+import {
+	IFileService,
+	IFileStat,
+	FileKind,
+	IFileStatWithPartialMetadata,
+	FileSystemProviderErrorCode,
+	toFileSystemProviderErrorCode
+} from '../../../../platform/files/common/files.js';
 import { IQuickInputService, IQuickPickItem, IQuickPick, ItemActivation } from '../../../../platform/quickinput/common/quickInput.js';
 import { URI } from '../../../../base/common/uri.js';
 import { isWindows, OperatingSystem } from '../../../../base/common/platform.js';
@@ -44,7 +51,7 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 
 export namespace OpenLocalFileCommand {
 	export const ID = 'workbench.action.files.openLocalFile';
-	export const LABEL = nls.localize('openLocalFile', "Open Local File...");
+	export const LABEL = nls.localize('openLocalFile', 'Open Local File...');
 	export function handler(): ICommandHandler {
 		return accessor => {
 			const dialogService = accessor.get(IFileDialogService);
@@ -55,13 +62,16 @@ export namespace OpenLocalFileCommand {
 
 export namespace SaveLocalFileCommand {
 	export const ID = 'workbench.action.files.saveLocalFile';
-	export const LABEL = nls.localize('saveLocalFile', "Save Local File...");
+	export const LABEL = nls.localize('saveLocalFile', 'Save Local File...');
 	export function handler(): ICommandHandler {
 		return accessor => {
 			const editorService = accessor.get(IEditorService);
 			const activeEditorPane = editorService.activeEditorPane;
 			if (activeEditorPane) {
-				return editorService.save({ groupId: activeEditorPane.group.id, editor: activeEditorPane.input }, { saveAs: true, availableFileSystems: [Schemas.file], reason: SaveReason.EXPLICIT });
+				return editorService.save(
+					{ groupId: activeEditorPane.group.id, editor: activeEditorPane.input },
+					{ saveAs: true, availableFileSystems: [Schemas.file], reason: SaveReason.EXPLICIT }
+				);
 			}
 
 			return Promise.resolve(undefined);
@@ -71,7 +81,7 @@ export namespace SaveLocalFileCommand {
 
 export namespace OpenLocalFolderCommand {
 	export const ID = 'workbench.action.files.openLocalFolder';
-	export const LABEL = nls.localize('openLocalFolder', "Open Local Folder...");
+	export const LABEL = nls.localize('openLocalFolder', 'Open Local Folder...');
 	export function handler(): ICommandHandler {
 		return accessor => {
 			const dialogService = accessor.get(IFileDialogService);
@@ -82,7 +92,7 @@ export namespace OpenLocalFolderCommand {
 
 export namespace OpenLocalFileFolderCommand {
 	export const ID = 'workbench.action.files.openLocalFileFolder';
-	export const LABEL = nls.localize('openLocalFileFolder', "Open Local...");
+	export const LABEL = nls.localize('openLocalFileFolder', 'Open Local...');
 	export function handler(): ICommandHandler {
 		return accessor => {
 			const dialogService = accessor.get(IFileDialogService);
@@ -170,15 +180,21 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 
 		this.getShowDotFiles();
 		const disposableStore = this._register(new DisposableStore());
-		disposableStore.add(this.storageService.onDidChangeValue(StorageScope.WORKSPACE, 'remoteFileDialog.showDotFiles', disposableStore)(async _ => {
-			this.getShowDotFiles();
-			this.setButtons();
-			const startingValue = this.filePickBox.value;
-			const folderValue = this.pathFromUri(this.currentFolder, true);
-			this.filePickBox.value = folderValue;
-			await this.tryUpdateItems(folderValue, this.currentFolder, true);
-			this.filePickBox.value = startingValue;
-		}));
+		disposableStore.add(
+			this.storageService.onDidChangeValue(
+				StorageScope.WORKSPACE,
+				'remoteFileDialog.showDotFiles',
+				disposableStore
+			)(async _ => {
+				this.getShowDotFiles();
+				this.setButtons();
+				const startingValue = this.filePickBox.value;
+				const folderValue = this.pathFromUri(this.currentFolder, true);
+				this.filePickBox.value = folderValue;
+				await this.tryUpdateItems(folderValue, this.currentFolder, true);
+				this.filePickBox.value = startingValue;
+			})
+		);
 	}
 
 	private setShowDotFiles(showDotFiles: boolean) {
@@ -231,7 +247,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		this.options.canSelectFolders = true;
 		this.options.canSelectFiles = true;
 
-		return new Promise<URI | undefined>((resolve) => {
+		return new Promise<URI | undefined>(resolve => {
 			this.pickResource(true).then(result => {
 				resolve(Array.isArray(result) ? result[0] : result);
 			});
@@ -242,7 +258,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		let defaultUri: URI | undefined = undefined;
 		let filename: string | undefined = undefined;
 		if (options.defaultUri) {
-			defaultUri = (this.scheme === options.defaultUri.scheme) ? options.defaultUri : undefined;
+			defaultUri = this.scheme === options.defaultUri.scheme ? options.defaultUri : undefined;
 			filename = isSave ? resources.basename(options.defaultUri) : undefined;
 		}
 		if (!defaultUri) {
@@ -251,8 +267,10 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 				defaultUri = resources.joinPath(defaultUri, filename);
 			}
 		}
-		if ((this.scheme !== Schemas.file) && !this.fileService.hasProvider(defaultUri)) {
-			this.notificationService.info(nls.localize('remoteFileDialog.notConnectedToRemote', 'File system provider for {0} is not available.', defaultUri.toString()));
+		if (this.scheme !== Schemas.file && !this.fileService.hasProvider(defaultUri)) {
+			this.notificationService.info(
+				nls.localize('remoteFileDialog.notConnectedToRemote', 'File system provider for {0} is not available.', defaultUri.toString())
+			);
 			return undefined;
 		}
 		const newOptions: IOpenDialogOptions = objects.deepClone(options);
@@ -271,18 +289,22 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		if (!path.startsWith('\\\\')) {
 			path = path.replace(/\\/g, '/');
 		}
-		const uri: URI = this.scheme === Schemas.file ? URI.file(path) : URI.from({ scheme: this.scheme, path, query: hintUri?.query, fragment: hintUri?.fragment });
+		const uri: URI =
+			this.scheme === Schemas.file ? URI.file(path) : URI.from({ scheme: this.scheme, path, query: hintUri?.query, fragment: hintUri?.fragment });
 		// If the default scheme is file, then we don't care about the remote authority or the hint authority
-		const authority = (uri.scheme === Schemas.file) ? undefined : (this.remoteAuthority ?? hintUri?.authority);
-		return resources.toLocalResource(uri, authority,
+		const authority = uri.scheme === Schemas.file ? undefined : (this.remoteAuthority ?? hintUri?.authority);
+		return resources.toLocalResource(
+			uri,
+			authority,
 			// If there is a remote authority, then we should use the system's default URI as the local scheme.
 			// If there is *no* remote authority, then we should use the default scheme for this dialog as that is already local.
-			authority ? this.pathService.defaultUriScheme : uri.scheme);
+			authority ? this.pathService.defaultUriScheme : uri.scheme
+		);
 	}
 
 	private getScheme(available: readonly string[] | undefined, defaultUri: URI | undefined): string {
 		if (available && available.length > 0) {
-			if (defaultUri && (available.indexOf(defaultUri.scheme) >= 0)) {
+			if (defaultUri && available.indexOf(defaultUri.scheme) >= 0) {
 				return defaultUri.scheme;
 			}
 			return available[0];
@@ -301,10 +323,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 	 * already handled by the existing logic.
 	 */
 	private getScopedAuthority(defaultUri: URI | undefined): string | undefined {
-		if (defaultUri
-			&& defaultUri.scheme === this.scheme
-			&& defaultUri.authority
-			&& defaultUri.authority !== this.remoteAuthority) {
+		if (defaultUri && defaultUri.scheme === this.scheme && defaultUri.authority && defaultUri.authority !== this.remoteAuthority) {
 			return defaultUri.authority;
 		}
 		return undefined;
@@ -329,9 +348,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		if (this.scopedAuthority) {
 			return Promise.resolve(URI.from({ scheme: this.scheme, authority: this.scopedAuthority, path: '/' }));
 		}
-		return trueHome
-			? this.pathService.userHome({ preferLocal: this.scheme === Schemas.file })
-			: this.fileDialogService.preferredHome(this.scheme);
+		return trueHome ? this.pathService.userHome({ preferLocal: this.scheme === Schemas.file }) : this.fileDialogService.preferredHome(this.scheme);
 	}
 
 	private normalizeUri(uri: URI): URI {
@@ -361,7 +378,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			}
 		}
 
-		return new Promise<URI[] | URI | undefined>((resolve) => {
+		return new Promise<URI[] | URI | undefined>(resolve => {
 			this.filePickBox = this._register(this.quickInputService.createQuickPick<FileQuickPickItem>());
 			this.busy = true;
 			// In a multi-select quick pick, clicking a selectable folder toggles it instead of navigating into it,
@@ -371,11 +388,17 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			this.filePickBox.sortByLabel = false;
 			this.filePickBox.ignoreFocusOut = true;
 			this.filePickBox.placeholder = this.filePickBox.canSelectMany
-				? nls.localize('remoteFileDialog.multiSelectPlaceholder', "Folder path (use Space to select items)")
-				: nls.localize('remoteFileDialog.placeholder', "Folder path");
+				? nls.localize('remoteFileDialog.multiSelectPlaceholder', 'Folder path (use Space to select items)')
+				: nls.localize('remoteFileDialog.placeholder', 'Folder path');
 			this.filePickBox.ok = true;
 			this.filePickBox.okLabel = typeof this.options.openLabel === 'string' ? this.options.openLabel : this.options.openLabel?.withoutMnemonic;
-			if ((this.scheme !== Schemas.file) && this.options && this.options.availableFileSystems && (this.options.availableFileSystems.length > 1) && (this.options.availableFileSystems.indexOf(Schemas.file) > -1)) {
+			if (
+				this.scheme !== Schemas.file &&
+				this.options &&
+				this.options.availableFileSystems &&
+				this.options.availableFileSystems.length > 1 &&
+				this.options.availableFileSystems.indexOf(Schemas.file) > -1
+			) {
 				this.filePickBox.customButton = true;
 				this.filePickBox.customLabel = nls.localize('remoteFileDialog.local', 'Show Local');
 				this.filePickBox.customButtonSecondary = true;
@@ -395,9 +418,11 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			}
 
 			this.setButtons();
-			this._register(this.filePickBox.onDidTriggerButton(e => {
-				this.setShowDotFiles(!this._showDotFiles);
-			}));
+			this._register(
+				this.filePickBox.onDidTriggerButton(e => {
+					this.setShowDotFiles(!this._showDotFiles);
+				})
+			);
 
 			let isResolving: number = 0;
 			let isAcceptHandled = false;
@@ -422,27 +447,29 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 				this.dispose();
 			};
 
-			this._register(this.filePickBox.onDidCustom(() => {
-				if (isAcceptHandled || this.busy) {
-					return;
-				}
+			this._register(
+				this.filePickBox.onDidCustom(() => {
+					if (isAcceptHandled || this.busy) {
+						return;
+					}
 
-				isAcceptHandled = true;
-				isResolving++;
-				if (this.options.availableFileSystems && (this.options.availableFileSystems.length > 1)) {
-					this.options.availableFileSystems = this.options.availableFileSystems.slice(1);
-				}
-				this.filePickBox.hide();
-				if (isSave) {
-					return this.fileDialogService.showSaveDialog(this.options).then(result => {
-						doResolve(result);
-					});
-				} else {
-					return this.fileDialogService.showOpenDialog(this.options).then(result => {
-						doResolve(result);
-					});
-				}
-			}));
+					isAcceptHandled = true;
+					isResolving++;
+					if (this.options.availableFileSystems && this.options.availableFileSystems.length > 1) {
+						this.options.availableFileSystems = this.options.availableFileSystems.slice(1);
+					}
+					this.filePickBox.hide();
+					if (isSave) {
+						return this.fileDialogService.showSaveDialog(this.options).then(result => {
+							doResolve(result);
+						});
+					} else {
+						return this.fileDialogService.showOpenDialog(this.options).then(result => {
+							doResolve(result);
+						});
+					}
+				})
+			);
 
 			const busyDisposable = this._register(new MutableDisposable());
 			const handleAccept = () => {
@@ -473,33 +500,41 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 				});
 			};
 
-			this._register(this.filePickBox.onDidAccept(_ => {
-				handleAccept();
-			}));
+			this._register(
+				this.filePickBox.onDidAccept(_ => {
+					handleAccept();
+				})
+			);
 
-			this._register(this.filePickBox.onDidChangeActive(i => {
-				isAcceptHandled = false;
-				// update input box to match the first selected item
-				if ((i.length === 1) && this.isSelectionChangeFromUser()) {
-					this.filePickBox.validationMessage = undefined;
-					const userPath = this.constructFullUserPath();
-					if (!equalsIgnoreCase(this.filePickBox.value.substring(0, userPath.length), userPath)) {
-						this.filePickBox.valueSelection = [0, this.filePickBox.value.length];
-						this.insertText(userPath, userPath);
+			this._register(
+				this.filePickBox.onDidChangeActive(i => {
+					isAcceptHandled = false;
+					// update input box to match the first selected item
+					if (i.length === 1 && this.isSelectionChangeFromUser()) {
+						this.filePickBox.validationMessage = undefined;
+						const userPath = this.constructFullUserPath();
+						if (!equalsIgnoreCase(this.filePickBox.value.substring(0, userPath.length), userPath)) {
+							this.filePickBox.valueSelection = [0, this.filePickBox.value.length];
+							this.insertText(userPath, userPath);
+						}
+						this.setAutoComplete(userPath, this.userEnteredPathSegment, i[0], true);
 					}
-					this.setAutoComplete(userPath, this.userEnteredPathSegment, i[0], true);
-				}
-			}));
+				})
+			);
 
-			this._register(this.filePickBox.onDidChangeValue(async value => {
-				return this.handleValueChange(value);
-			}));
-			this._register(this.filePickBox.onDidHide(() => {
-				this.hidden = true;
-				if (isResolving === 0) {
-					doResolve(undefined);
-				}
-			}));
+			this._register(
+				this.filePickBox.onDidChangeValue(async value => {
+					return this.handleValueChange(value);
+				})
+			);
+			this._register(
+				this.filePickBox.onDidHide(() => {
+					this.hidden = true;
+					if (isResolving === 0) {
+						doResolve(undefined);
+					}
+				})
+			);
 
 			this.filePickBox.show();
 			this.contextKey.set(true);
@@ -516,7 +551,6 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		});
 	}
 
-
 	private async handleValueChange(value: string) {
 		try {
 			// onDidChangeValue can also be triggered by the auto complete, so if it looks like the auto complete, don't do anything
@@ -532,7 +566,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 					} else if (!resources.extUriIgnorePathCase.isEqual(this.currentFolder, filePickBoxUri)) {
 						updated = await this.tryUpdateItems(value, filePickBoxUri);
 					}
-					if ((updated === UpdateResult.NotUpdated) || (updated === UpdateResult.UpdatedWithTrailing)) {
+					if (updated === UpdateResult.NotUpdated || updated === UpdateResult.UpdatedWithTrailing) {
 						this.setActiveItems(value);
 					}
 				} else {
@@ -546,15 +580,19 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 	}
 
 	private setButtons() {
-		this.filePickBox.buttons = [{
-			iconClass: this._showDotFiles ? ThemeIcon.asClassName(Codicon.eye) : ThemeIcon.asClassName(Codicon.eyeClosed),
-			tooltip: this._showDotFiles ? nls.localize('remoteFileDialog.hideDotFiles', "Hide dot files") : nls.localize('remoteFileDialog.showDotFiles', "Show dot files"),
-			alwaysVisible: true
-		}];
+		this.filePickBox.buttons = [
+			{
+				iconClass: this._showDotFiles ? ThemeIcon.asClassName(Codicon.eye) : ThemeIcon.asClassName(Codicon.eyeClosed),
+				tooltip: this._showDotFiles
+					? nls.localize('remoteFileDialog.hideDotFiles', 'Hide dot files')
+					: nls.localize('remoteFileDialog.showDotFiles', 'Show dot files'),
+				alwaysVisible: true
+			}
+		];
 	}
 
 	private isBadSubpath(value: string) {
-		return this.badPath && (value.length > this.badPath.length) && equalsIgnoreCase(value.substring(0, this.badPath.length), this.badPath);
+		return this.badPath && value.length > this.badPath.length && equalsIgnoreCase(value.substring(0, this.badPath.length), this.badPath);
 	}
 
 	private isValueChangeFromUser(): boolean {
@@ -593,11 +631,14 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		}
 		const currentDisplayUri = this.remoteUriFrom(currentPath, this.currentFolder);
 		const relativePath = resources.relativePath(currentDisplayUri, directUri);
-		const isSameRoot = (this.filePickBox.value.length > 1 && currentPath.length > 1) ? equalsIgnoreCase(this.filePickBox.value.substr(0, 2), currentPath.substr(0, 2)) : false;
+		const isSameRoot =
+			this.filePickBox.value.length > 1 && currentPath.length > 1
+				? equalsIgnoreCase(this.filePickBox.value.substr(0, 2), currentPath.substr(0, 2))
+				: false;
 		if (relativePath && isSameRoot) {
 			let path = resources.joinPath(this.currentFolder, relativePath);
 			const directBasename = resources.basename(directUri);
-			if ((directBasename === '.') || (directBasename === '..')) {
+			if (directBasename === '.' || directBasename === '..') {
 				path = this.remoteUriFrom(this.pathAppend(path, directBasename), this.currentFolder);
 			}
 			return resources.hasTrailingPathSeparator(directUri) ? resources.addTrailingPathSeparator(path) : path;
@@ -611,7 +652,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		const selectedItems = this.filePickBox.selectedItems;
 		if (!this.updatingPromise && this.filePickBox.canSelectMany && selectedItems.length && selectedItems.every(item => item.pickable !== false)) {
 			for (const item of selectedItems) {
-				if (!await this.validate(item.uri)) {
+				if (!(await this.validate(item.uri))) {
 					this.busy = false;
 					return undefined;
 				}
@@ -628,10 +669,10 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 					// When possible, cause the update to happen by modifying the input box.
 					// This allows all input box updates to happen first, and uses the same code path as the user typing.
 					const newPath = this.pathFromUri(item.uri);
-					if (startsWithIgnoreCase(newPath, this.filePickBox.value) && (equalsIgnoreCase(item.label, resources.basename(item.uri)))) {
+					if (startsWithIgnoreCase(newPath, this.filePickBox.value) && equalsIgnoreCase(item.label, resources.basename(item.uri))) {
 						this.filePickBox.valueSelection = [this.pathFromUri(this.currentFolder).length, this.filePickBox.value.length];
 						this.insertText(newPath, this.basenameWithTrailingSlash(item.uri));
-					} else if ((item.label === '..') && startsWithIgnoreCase(this.filePickBox.value, newPath)) {
+					} else if (item.label === '..' && startsWithIgnoreCase(this.filePickBox.value, newPath)) {
 						this.filePickBox.valueSelection = [newPath.length, this.filePickBox.value.length];
 						this.insertText(newPath, '');
 					} else {
@@ -683,7 +724,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 
 	private tildaReplace(value: string): URI {
 		const home = this.trueHome;
-		if ((value.length > 0) && (value[0] === '~')) {
+		if (value.length > 0 && value[0] === '~') {
 			return resources.joinPath(home, value.substring(1));
 		} else if (this.canTildaEscapeHatch(value)) {
 			return home;
@@ -702,13 +743,13 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 	}
 
 	private async tryUpdateItems(value: string, valueUri: URI, reset: boolean = false): Promise<UpdateResult> {
-		if ((value.length > 0) && ((value[0] === '~') || this.canTildaEscapeHatch(value))) {
+		if (value.length > 0 && (value[0] === '~' || this.canTildaEscapeHatch(value))) {
 			const newDir = this.tildaReplace(value);
-			return await this.updateItems(newDir, true) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
+			return (await this.updateItems(newDir, true)) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
 		} else if (value === '\\') {
 			valueUri = this.root(this.currentFolder);
 			value = this.pathFromUri(valueUri);
-			return await this.updateItems(valueUri, true) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
+			return (await this.updateItems(valueUri, true)) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
 		} else {
 			const newFolderIsOldFolder = resources.extUriIgnorePathCase.isEqual(this.currentFolder, valueUri);
 			const newFolderIsSubFolder = resources.extUriIgnorePathCase.isEqual(this.currentFolder, resources.dirname(valueUri));
@@ -721,12 +762,15 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 				} catch (e) {
 					// do nothing
 				}
-				if (stat?.isDirectory && (resources.basename(valueUri) !== '.') && this.endsWithSlash(value)) {
+				if (stat?.isDirectory && resources.basename(valueUri) !== '.' && this.endsWithSlash(value)) {
 					valueUri = this.tryAddTrailingSeparatorToDirectory(valueUri, stat);
-					return await this.updateItems(valueUri) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
+					return (await this.updateItems(valueUri)) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
 				} else if (this.endsWithSlash(value)) {
 					// The input box contains a path that doesn't exist on the system.
-					this.filePickBox.validationMessage = nls.localize('remoteFileDialog.badPath', 'The path does not exist. Use ~ to go to your home directory.');
+					this.filePickBox.validationMessage = nls.localize(
+						'remoteFileDialog.badPath',
+						'The path does not exist. Use ~ to go to your home directory.'
+					);
 					// Save this bad path. It can take too long to a stat on every user entered character, but once a user enters a bad path they are likely
 					// to keep typing more bad path. We can compare against this bad path and see if the user entered path starts with it.
 					this.badPath = value;
@@ -735,9 +779,11 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 					let inputUriDirname = resources.dirname(valueUri);
 					const currentFolderWithoutSep = resources.removeTrailingPathSeparator(resources.addTrailingPathSeparator(this.currentFolder));
 					const inputUriDirnameWithoutSep = resources.removeTrailingPathSeparator(resources.addTrailingPathSeparator(inputUriDirname));
-					if (!resources.extUriIgnorePathCase.isEqual(currentFolderWithoutSep, inputUriDirnameWithoutSep)
-						&& (!/^[a-zA-Z]:$/.test(this.filePickBox.value)
-							|| !equalsIgnoreCase(this.pathFromUri(this.currentFolder).substring(0, this.filePickBox.value.length), this.filePickBox.value))) {
+					if (
+						!resources.extUriIgnorePathCase.isEqual(currentFolderWithoutSep, inputUriDirnameWithoutSep) &&
+						(!/^[a-zA-Z]:$/.test(this.filePickBox.value) ||
+							!equalsIgnoreCase(this.pathFromUri(this.currentFolder).substring(0, this.filePickBox.value.length), this.filePickBox.value))
+					) {
 						let statWithoutTrailing: IFileStatWithPartialMetadata | undefined;
 						try {
 							statWithoutTrailing = await this.fileService.stat(inputUriDirname);
@@ -747,7 +793,9 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 						if (statWithoutTrailing?.isDirectory) {
 							this.badPath = undefined;
 							inputUriDirname = this.tryAddTrailingSeparatorToDirectory(inputUriDirname, statWithoutTrailing);
-							return await this.updateItems(inputUriDirname, false, resources.basename(valueUri)) ? UpdateResult.UpdatedWithTrailing : UpdateResult.Updated;
+							return (await this.updateItems(inputUriDirname, false, resources.basename(valueUri)))
+								? UpdateResult.UpdatedWithTrailing
+								: UpdateResult.Updated;
 						}
 					}
 				}
@@ -770,8 +818,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		const inputBasename = resources.basename(asUri);
 		const userPath = this.constructFullUserPath();
 		// Make sure that the folder whose children we are currently viewing matches the path in the input
-		const pathsEqual = equalsIgnoreCase(userPath, value.substring(0, userPath.length)) ||
-			equalsIgnoreCase(value, userPath.substring(0, value.length));
+		const pathsEqual = equalsIgnoreCase(userPath, value.substring(0, userPath.length)) || equalsIgnoreCase(value, userPath.substring(0, value.length));
 		if (pathsEqual) {
 			let hasMatch = false;
 			for (let i = 0; i < this.filePickBox.items.length; i++) {
@@ -783,7 +830,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			}
 			if (!hasMatch) {
 				const userBasename = inputBasename.length >= 2 ? userPath.substring(userPath.length - inputBasename.length + 2) : '';
-				this.userEnteredPathSegment = (userBasename === inputBasename) ? inputBasename : '';
+				this.userEnteredPathSegment = userBasename === inputBasename ? inputBasename : '';
 				this.autoCompletePathSegment = '';
 				this.filePickBox.activeItems = [];
 				this.tryUpdateTrailing(asUri);
@@ -815,7 +862,11 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 				getActiveDocument().execCommand('insertText', false, '');
 			}
 			return false;
-		} else if (!force && (itemBasename.length >= startingBasename.length) && equalsIgnoreCase(itemBasename.substr(0, startingBasename.length), startingBasename)) {
+		} else if (
+			!force &&
+			itemBasename.length >= startingBasename.length &&
+			equalsIgnoreCase(itemBasename.substr(0, startingBasename.length), startingBasename)
+		) {
 			this.userEnteredPathSegment = startingBasename;
 			this.activeItem = quickPickItem;
 			// Changing the active items will trigger the onDidActiveItemsChanged. Clear the autocomplete first, then set it after.
@@ -826,7 +877,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 				this.filePickBox.activeItems = [];
 			}
 			return true;
-		} else if (force && (!equalsIgnoreCase(this.basenameWithTrailingSlash(quickPickItem.uri), (this.userEnteredPathSegment + this.autoCompletePathSegment)))) {
+		} else if (force && !equalsIgnoreCase(this.basenameWithTrailingSlash(quickPickItem.uri), this.userEnteredPathSegment + this.autoCompletePathSegment)) {
 			this.userEnteredPathSegment = '';
 			if (!this.accessibilityService.isScreenReaderOptimized()) {
 				this.autoCompletePathSegment = this.trimTrailingSlash(itemBasename);
@@ -867,7 +918,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			const currentExt = resources.extname(uri).substr(1);
 			for (let i = 0; i < this.options.filters.length; i++) {
 				for (let j = 0; j < this.options.filters[i].extensions.length; j++) {
-					if ((this.options.filters[i].extensions[j] === '*') || (this.options.filters[i].extensions[j] === currentExt)) {
+					if (this.options.filters[i].extensions[j] === '*' || this.options.filters[i].extensions[j] === currentExt) {
 						hasExt = true;
 						break;
 					}
@@ -884,7 +935,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 	}
 
 	private trimTrailingSlash(path: string): string {
-		return ((path.length > 1) && this.endsWithSlash(path)) ? path.substr(0, path.length - 1) : path;
+		return path.length > 1 && this.endsWithSlash(path) ? path.substr(0, path.length - 1) : path;
 	}
 
 	private yesNoPrompt(uri: URI, message: string): Promise<boolean> {
@@ -905,36 +956,44 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		let isResolving = false;
 		let editedValue: { value: string; selection: Readonly<[number, number]> | undefined } | undefined;
 		return new Promise<boolean>(resolve => {
-			disposableStore.add(prompt.onDidAccept(() => {
-				isResolving = true;
-				prompt.hide();
-				resolve(true);
-			}));
-			disposableStore.add(prompt.onDidHide(() => {
-				if (!isResolving) {
-					resolve(false);
-					this.filePickBox.show();
-					// The quick pick UI's list is shared between quick picks, so showing the
-					// yes/no prompt above replaced the items in the underlying list. Re-assign
-					// the items so they are rendered again when the file picker is shown.
-					const currentItems = this.filePickBox.items;
-					this.filePickBox.items = currentItems;
-					if (editedValue) {
-						// The user started editing the path in the prompt: continue the edit in the file picker.
-						this.filePickBox.value = editedValue.value;
-						this.filePickBox.valueSelection = editedValue.selection;
+			disposableStore.add(
+				prompt.onDidAccept(() => {
+					isResolving = true;
+					prompt.hide();
+					resolve(true);
+				})
+			);
+			disposableStore.add(
+				prompt.onDidHide(() => {
+					if (!isResolving) {
+						resolve(false);
+						this.filePickBox.show();
+						// The quick pick UI's list is shared between quick picks, so showing the
+						// yes/no prompt above replaced the items in the underlying list. Re-assign
+						// the items so they are rendered again when the file picker is shown.
+						const currentItems = this.filePickBox.items;
+						this.filePickBox.items = currentItems;
+						if (editedValue) {
+							// The user started editing the path in the prompt: continue the edit in the file picker.
+							this.filePickBox.value = editedValue.value;
+							this.filePickBox.valueSelection = editedValue.selection;
+						}
 					}
-				}
-				this.hidden = false;
-				disposableStore.dispose();
-			}));
-			disposableStore.add(prompt.onDidChangeValue(value => {
-				editedValue = { value, selection: prompt.valueSelection };
-				prompt.hide();
-			}));
-			disposableStore.add(prompt.onDidCustom(() => {
-				prompt.hide();
-			}));
+					this.hidden = false;
+					disposableStore.dispose();
+				})
+			);
+			disposableStore.add(
+				prompt.onDidChangeValue(value => {
+					editedValue = { value, selection: prompt.valueSelection };
+					prompt.hide();
+				})
+			);
+			disposableStore.add(
+				prompt.onDidCustom(() => {
+					prompt.hide();
+				})
+			);
 			prompt.show();
 		});
 	}
@@ -946,14 +1005,12 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		}
 
 		// A granted workspace root can be accessible even when its parent is not.
-		const [parentResult, targetResult] = await Promise.allSettled([
-			this.fileService.stat(resources.dirname(uri)),
-			this.fileService.stat(uri),
-		]);
+		const [parentResult, targetResult] = await Promise.allSettled([this.fileService.stat(resources.dirname(uri)), this.fileService.stat(uri)]);
 		const statDirname = parentResult.status === 'fulfilled' ? parentResult.value : undefined;
 		const stat = targetResult.status === 'fulfilled' ? targetResult.value : undefined;
 
-		if (this.requiresTrailing) { // save
+		if (this.requiresTrailing) {
+			// save
 			if (stat?.isDirectory) {
 				// Can't do this
 				this.filePickBox.validationMessage = nls.localize('remoteFileDialog.validateFolder', 'The folder already exists. Please use a new file name.');
@@ -961,29 +1018,44 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			} else if (stat) {
 				// Replacing a file.
 				// Show a yes/no prompt
-				const message = nls.localize('remoteFileDialog.validateExisting', '{0} already exists. Are you sure you want to overwrite it?', resources.basename(uri));
+				const message = nls.localize(
+					'remoteFileDialog.validateExisting',
+					'{0} already exists. Are you sure you want to overwrite it?',
+					resources.basename(uri)
+				);
 				return this.yesNoPrompt(uri, message);
-			} else if (!(isValidBasename(resources.basename(uri), this.isWindows))) {
+			} else if (!isValidBasename(resources.basename(uri), this.isWindows)) {
 				// Filename not allowed
 				this.filePickBox.validationMessage = nls.localize('remoteFileDialog.validateBadFilename', 'Please enter a valid file name.');
 				return false;
 			} else if (!statDirname) {
 				// Folder to save in doesn't exist
-				const message = nls.localize('remoteFileDialog.validateCreateDirectory', 'The folder {0} does not exist. Would you like to create it?', resources.basename(resources.dirname(uri)));
+				const message = nls.localize(
+					'remoteFileDialog.validateCreateDirectory',
+					'The folder {0} does not exist. Would you like to create it?',
+					resources.basename(resources.dirname(uri))
+				);
 				return this.yesNoPrompt(uri, message);
 			} else if (!statDirname.isDirectory) {
 				this.filePickBox.validationMessage = nls.localize('remoteFileDialog.validateNonexistentDir', 'Please enter a path that exists.');
 				return false;
 			} else if (statDirname.readonly) {
-				this.filePickBox.validationMessage = nls.localize('remoteFileDialog.validateReadonlyFolder', 'This folder cannot be used as a save destination. Please choose another folder');
+				this.filePickBox.validationMessage = nls.localize(
+					'remoteFileDialog.validateReadonlyFolder',
+					'This folder cannot be used as a save destination. Please choose another folder'
+				);
 				return false;
 			}
-		} else { // open
+		} else {
+			// open
 			if (!stat) {
 				// For a folder-only picker, offer to create the folder if a writable ancestor exists.
-				if (this.allowFolderSelection && !this.allowFileSelection
-					&& await this.canCreateFolder(uri, statDirname)) {
-					const message = nls.localize('remoteFileDialog.validateCreateDirectoryOpen', 'The folder {0} does not exist. Would you like to create it?', resources.basename(uri));
+				if (this.allowFolderSelection && !this.allowFileSelection && (await this.canCreateFolder(uri, statDirname))) {
+					const message = nls.localize(
+						'remoteFileDialog.validateCreateDirectoryOpen',
+						'The folder {0} does not exist. Would you like to create it?',
+						resources.basename(uri)
+					);
 					const shouldCreate = await this.yesNoPrompt(uri, message);
 					if (!shouldCreate) {
 						return false;
@@ -1140,7 +1212,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 	}
 
 	private pathAppend(uri: URI, additional: string): string {
-		if ((additional === '..') || (additional === '.')) {
+		if (additional === '..' || additional === '.') {
 			const basePath = this.pathFromUri(uri, true);
 			return basePath + additional;
 		} else {
@@ -1225,7 +1297,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 			for (let i = 0; i < this.options.filters.length; i++) {
 				for (let j = 0; j < this.options.filters[i].extensions.length; j++) {
 					const testExt = this.options.filters[i].extensions[j];
-					if ((testExt === '*') || (file.path.endsWith('.' + testExt))) {
+					if (testExt === '*' || file.path.endsWith('.' + testExt)) {
 						return true;
 					}
 				}
@@ -1243,9 +1315,20 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
 		if (stat.isDirectory) {
 			const filename = resources.basename(fullPath);
 			fullPath = resources.addTrailingPathSeparator(fullPath, this.separator);
-			return { label: filename, uri: fullPath, isFolder: true, pickable: this.allowFolderSelection, iconClasses: getIconClasses(this.modelService, this.languageService, fullPath || undefined, FileKind.FOLDER) };
+			return {
+				label: filename,
+				uri: fullPath,
+				isFolder: true,
+				pickable: this.allowFolderSelection,
+				iconClasses: getIconClasses(this.modelService, this.languageService, fullPath || undefined, FileKind.FOLDER)
+			};
 		} else if (!stat.isDirectory && this.allowFileSelection && this.filterFile(fullPath)) {
-			return { label: stat.name, uri: fullPath, isFolder: false, iconClasses: getIconClasses(this.modelService, this.languageService, fullPath || undefined) };
+			return {
+				label: stat.name,
+				uri: fullPath,
+				isFolder: false,
+				iconClasses: getIconClasses(this.modelService, this.languageService, fullPath || undefined)
+			};
 		}
 		return undefined;
 	}

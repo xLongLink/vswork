@@ -12,7 +12,10 @@ import { OnPortForward, PortsAttributes } from '../../common/tunnelModel.js';
 suite('PortsAttributes', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createAttributes(portsAttributes: Record<string, { label?: string; requireLocalPort?: boolean; protocol?: TunnelProtocol }>, otherPortsAttributes = {}) {
+	function createAttributes(
+		portsAttributes: Record<string, { label?: string; requireLocalPort?: boolean; protocol?: TunnelProtocol }>,
+		otherPortsAttributes = {}
+	) {
 		const configurationService = new TestConfigurationService({
 			'remote.portsAttributes': portsAttributes,
 			'remote.otherPortsAttributes': otherPortsAttributes
@@ -56,13 +59,16 @@ suite('PortsAttributes', () => {
 				return attributes.getAttributes(3000, host, commandLine);
 			});
 
-			assert.deepStrictEqual(actual, [true, false].map(requireLocalPort => ({
-				label: undefined,
-				onAutoForward: undefined,
-				elevateIfNeeded: undefined,
-				requireLocalPort,
-				protocol: undefined
-			})));
+			assert.deepStrictEqual(
+				actual,
+				[true, false].map(requireLocalPort => ({
+					label: undefined,
+					onAutoForward: undefined,
+					elevateIfNeeded: undefined,
+					requireLocalPort,
+					protocol: undefined
+				}))
+			);
 		});
 
 		test(`uses fallback attributes when a matching ${name} rule has no defined attributes`, () => {
@@ -153,10 +159,13 @@ suite('PortsAttributes', () => {
 
 	test('does not use fallback attributes when an empty exact-port rule follows a protocol-only range', () => {
 		const actual = [{}, { protocol: undefined }].map(rule => {
-			const attributes = createAttributes({
-				'3000-4000': { protocol: TunnelProtocol.Https },
-				'3500': rule
-			}, { label: 'Fallback', protocol: TunnelProtocol.Http });
+			const attributes = createAttributes(
+				{
+					'3000-4000': { protocol: TunnelProtocol.Https },
+					'3500': rule
+				},
+				{ label: 'Fallback', protocol: TunnelProtocol.Http }
+			);
 			return attributes.getAttributes(3500, 'localhost');
 		});
 		const expected = {

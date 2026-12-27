@@ -61,8 +61,8 @@ registerSingleton(ITerminalSandboxService, TerminalSandboxService, Instantiation
 // #endregion Services
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(SandboxProfilesEditor, SandboxProfilesEditor.ID, localize('sandboxProfiles', "Sandbox Profiles")),
-	[new SyncDescriptor(SandboxProfilesInput)],
+	EditorPaneDescriptor.create(SandboxProfilesEditor, SandboxProfilesEditor.ID, localize('sandboxProfiles', 'Sandbox Profiles')),
+	[new SyncDescriptor(SandboxProfilesInput)]
 );
 AccessibleViewRegistry.register({
 	name: 'sandboxProfiles',
@@ -74,28 +74,47 @@ AccessibleViewRegistry.register({
 		if (!isHTMLElement(focused) || !focused.closest('.sandbox-profiles-editor')) {
 			return undefined;
 		}
-		return new AccessibleContentProvider(AccessibleViewProviderId.SandboxProfiles, { type: AccessibleViewType.Help },
-			() => localize('sandboxProfilesHelp', "Sandbox Profiles lists the profiles saved on this machine on the left and the selected profile's settings on the right. Use New Profile to create and save a profile from your current VS Code sandbox settings, then rename it in the Name field. Use the arrow keys to move between profiles; each profile has a Delete Profile action. Use Tab to move between settings. Changes to a profile are saved automatically on this machine; changes that aren't valid, such as a duplicate name or invalid JSON, are not saved."),
-			() => focused.focus(), AccessibilityVerbositySettingId.SandboxProfiles);
+		return new AccessibleContentProvider(
+			AccessibleViewProviderId.SandboxProfiles,
+			{ type: AccessibleViewType.Help },
+			() =>
+				localize(
+					'sandboxProfilesHelp',
+					"Sandbox Profiles lists the profiles saved on this machine on the left and the selected profile's settings on the right. Use New Profile to create and save a profile from your current VS Code sandbox settings, then rename it in the Name field. Use the arrow keys to move between profiles; each profile has a Delete Profile action. Use Tab to move between settings. Changes to a profile are saved automatically on this machine; changes that aren't valid, such as a duplicate name or invalid JSON, are not saved."
+				),
+			() => focused.focus(),
+			AccessibilityVerbositySettingId.SandboxProfiles
+		);
 	}
 });
-registerAction2(class extends Action2 {
-	constructor() {
-		super({ id: 'workbench.action.manageSandboxProfiles', title: localize2('manageSandboxProfiles', "Manage Sandbox Profiles"), category: localize2('sandboxCategory', "Sandbox"), f1: true, precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${AgentSandboxSettingId.AgentSandboxProfilesEnabled}`, true)) });
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.manageSandboxProfiles',
+				title: localize2('manageSandboxProfiles', 'Manage Sandbox Profiles'),
+				category: localize2('sandboxCategory', 'Sandbox'),
+				f1: true,
+				precondition: ContextKeyExpr.and(
+					ChatContextKeys.enabled,
+					ContextKeyExpr.equals(`config.${AgentSandboxSettingId.AgentSandboxProfilesEnabled}`, true)
+				)
+			});
+		}
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const editors = accessor.get(IEditorService);
+			const input =
+				editors.editors.find(editor => editor instanceof SandboxProfilesInput) ??
+				accessor.get(IInstantiationService).createInstance(SandboxProfilesInput);
+			await editors.openEditor(input, { pinned: true, revealIfOpened: true });
+		}
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const editors = accessor.get(IEditorService);
-		const input = editors.editors.find(editor => editor instanceof SandboxProfilesInput) ?? accessor.get(IInstantiationService).createInstance(SandboxProfilesInput);
-		await editors.openEditor(input, { pinned: true, revealIfOpened: true });
-	}
-});
+);
 
 class ShellIntegrationTimeoutMigrationContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'terminal.shellIntegrationTimeoutMigration';
 
-	constructor(
-		@IConfigurationService configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService configurationService: IConfigurationService) {
 		super();
 		const deprecated = configurationService.inspect<number>(TerminalChatAgentToolsSettingId.ShellIntegrationTimeout);
 		const target = configurationService.inspect<number>(TerminalSettingId.ShellIntegrationTimeout);
@@ -112,9 +131,7 @@ registerWorkbenchContribution2(ShellIntegrationTimeoutMigrationContribution.ID, 
 class OutputLocationMigrationContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'terminal.outputLocationMigration';
 
-	constructor(
-		@IConfigurationService configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService configurationService: IConfigurationService) {
 		super();
 		// Migrate legacy 'none' value to 'chat'
 		const currentValue = configurationService.getValue<unknown>(TerminalChatAgentToolsSettingId.OutputLocation);
@@ -126,7 +143,6 @@ class OutputLocationMigrationContribution extends Disposable implements IWorkben
 registerWorkbenchContribution2(OutputLocationMigrationContribution.ID, OutputLocationMigrationContribution, WorkbenchPhase.Eventually);
 
 export class ChatAgentToolsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'terminal.chatAgentTools';
 
 	private readonly _runInTerminalToolRegistration = this._register(new MutableDisposable<DisposableStore>());
@@ -137,7 +153,7 @@ export class ChatAgentToolsContribution extends Disposable implements IWorkbench
 		@ILanguageModelToolsService private readonly _toolsService: ILanguageModelToolsService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IToolResultCompressor toolResultCompressor: IToolResultCompressor,
-		@ILanguageModelToolsConfirmationService private readonly _confirmationService: ILanguageModelToolsConfirmationService,
+		@ILanguageModelToolsConfirmationService private readonly _confirmationService: ILanguageModelToolsConfirmationService
 	) {
 		super();
 
@@ -189,22 +205,24 @@ export class ChatAgentToolsContribution extends Disposable implements IWorkbench
 		// #endregion
 
 		// Keep the tool description and input schema in sync with sandbox and approval settings.
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(ChatConfiguration.DefaultPermissionLevel) ||
-				e.affectsConfiguration(ChatConfiguration.GlobalAutoApprove) ||
-				e.affectsConfiguration(TerminalChatAgentToolsSettingId.EnableAutoApprove) ||
-				e.affectsConfiguration(AgentSandboxSettingId.AgentSandboxEnabled) ||
-				e.affectsConfiguration(AgentSandboxSettingId.AgentSandboxAllowNetwork) ||
-				e.affectsConfiguration(AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands) ||
-				e.affectsConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains) ||
-				e.affectsConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains) ||
-				e.affectsConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem) ||
-				e.affectsConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem)
-			) {
-				this._registerRunInTerminalTool();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(ChatConfiguration.DefaultPermissionLevel) ||
+					e.affectsConfiguration(ChatConfiguration.GlobalAutoApprove) ||
+					e.affectsConfiguration(TerminalChatAgentToolsSettingId.EnableAutoApprove) ||
+					e.affectsConfiguration(AgentSandboxSettingId.AgentSandboxEnabled) ||
+					e.affectsConfiguration(AgentSandboxSettingId.AgentSandboxAllowNetwork) ||
+					e.affectsConfiguration(AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands) ||
+					e.affectsConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains) ||
+					e.affectsConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains) ||
+					e.affectsConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem) ||
+					e.affectsConfiguration(TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem)
+				) {
+					this._registerRunInTerminalTool();
+				}
+			})
+		);
 	}
 
 	private _runInTerminalTool: RunInTerminalTool | undefined;
@@ -224,7 +242,12 @@ export class ChatAgentToolsContribution extends Disposable implements IWorkbench
 			const store = new DisposableStore();
 			store.add(this._toolsService.registerToolData(runInTerminalToolData));
 			store.add(this._toolsService.registerToolImplementation(runInTerminalToolData.id, this._runInTerminalTool));
-			store.add(this._confirmationService.registerConfirmationContribution(TerminalToolId.RunInTerminal, this._instantiationService.createInstance(TerminalToolConfirmationContribution)));
+			store.add(
+				this._confirmationService.registerConfirmationContribution(
+					TerminalToolId.RunInTerminal,
+					this._instantiationService.createInstance(TerminalToolConfirmationContribution)
+				)
+			);
 			store.add(this._toolsService.executeToolSet.addTool(runInTerminalToolData));
 			this._runInTerminalToolRegistration.value = store;
 		});
@@ -246,7 +269,7 @@ registerActiveInstanceAction({
 			group: TerminalContextMenuGroup.Chat,
 			order: 1,
 			when: ContextKeyExpr.and(ChatContextKeys.enabled, TerminalContextKeys.textSelected)
-		},
+		}
 	],
 	run: async (activeInstance, _c, accessor) => {
 		const chatWidgetService = accessor.get(IChatWidgetService);
@@ -256,7 +279,7 @@ registerActiveInstanceAction({
 			return;
 		}
 
-		const chatView = chatWidgetService.lastFocusedWidget ?? await chatWidgetService.revealWidget();
+		const chatView = chatWidgetService.lastFocusedWidget ?? (await chatWidgetService.revealWidget());
 		if (!chatView) {
 			return;
 		}

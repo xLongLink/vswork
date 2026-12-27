@@ -72,7 +72,7 @@ export const enum SessionConfigKey {
 	/** `'shellInitScripts'` — scripts a client generated for the session, sourced before built-in shell tool commands. */
 	ShellInitScripts = 'shellInitScripts',
 	/** `'sensitiveEditLocations'` — workspace-relative client customization locations that must always require edit confirmation. */
-	SensitiveEditLocations = 'sensitiveEditLocations',
+	SensitiveEditLocations = 'sensitiveEditLocations'
 }
 
 export type SessionSandboxEnabled = 'default' | 'on' | 'off';
@@ -113,7 +113,11 @@ export function omitTransientSessionConfigValues<T>(values: Record<string, T>): 
 }
 
 /** Persists confirmed sandbox enablement, retaining the stored selection until runtime confirmation is available. */
-export function getPersistedSessionConfigValues(values: Record<string, unknown>, appliedSandboxEnabled: boolean | undefined, persistedValues?: string): Record<string, unknown> {
+export function getPersistedSessionConfigValues(
+	values: Record<string, unknown>,
+	appliedSandboxEnabled: boolean | undefined,
+	persistedValues?: string
+): Record<string, unknown> {
 	const result = omitTransientSessionConfigValues(values);
 	if (appliedSandboxEnabled === undefined && persistedValues !== undefined) {
 		const persisted: unknown = JSON.parse(persistedValues);
@@ -149,7 +153,7 @@ const automationDefinitionOwnedConfigKeys = [
 	SessionConfigKey.AgentMergeFolders,
 	SessionConfigKey.AgentMergeControllerFolders,
 	SessionConfigKey.AgentMergeInjectedConfiguration,
-	SessionConfigKey.AgentMergeChatInjectedConfiguration,
+	SessionConfigKey.AgentMergeChatInjectedConfiguration
 ] as const;
 
 /**

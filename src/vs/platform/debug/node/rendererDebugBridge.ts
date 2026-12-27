@@ -17,12 +17,14 @@ export function isAllowedRendererDebugHost(hostHeader: string | string[] | undef
 	}
 
 	const host = hostHeader.trim().toLowerCase();
-	return host === '127.0.0.1'
-		|| host === `127.0.0.1:${port}`
-		|| host === 'localhost'
-		|| host === `localhost:${port}`
-		|| host === '[::1]'
-		|| host === `[::1]:${port}`;
+	return (
+		host === '127.0.0.1' ||
+		host === `127.0.0.1:${port}` ||
+		host === 'localhost' ||
+		host === `localhost:${port}` ||
+		host === '[::1]' ||
+		host === `[::1]:${port}`
+	);
 }
 
 export function hasRequestOrigin(origin: string | string[] | undefined): boolean {
@@ -68,23 +70,29 @@ export async function createRendererDebugBridge(ident: string, onSocket: (socket
 		const webSocketDebuggerUrl = `ws://127.0.0.1:${port}/devtools`;
 		if (req.url === '/json/list' || req.url === '/json') {
 			res.setHeader('Content-Type', 'application/json');
-			res.end(JSON.stringify([{
-				description: 'VS Code Renderer',
-				devtoolsFrontendUrl: '',
-				id: 'renderer',
-				title: 'VS Code Renderer',
-				type: 'page',
-				url: 'vscode://renderer',
-				webSocketDebuggerUrl,
-			}]));
+			res.end(
+				JSON.stringify([
+					{
+						description: 'VS Code Renderer',
+						devtoolsFrontendUrl: '',
+						id: 'renderer',
+						title: 'VS Code Renderer',
+						type: 'page',
+						url: 'vscode://renderer',
+						webSocketDebuggerUrl
+					}
+				])
+			);
 			return;
 		} else if (req.url === '/json/version') {
 			res.setHeader('Content-Type', 'application/json');
-			res.end(JSON.stringify({
-				'Browser': 'VS Code Renderer',
-				'Protocol-Version': '1.3',
-				'webSocketDebuggerUrl': webSocketDebuggerUrl,
-			}));
+			res.end(
+				JSON.stringify({
+					'Browser': 'VS Code Renderer',
+					'Protocol-Version': '1.3',
+					'webSocketDebuggerUrl': webSocketDebuggerUrl
+				})
+			);
 			return;
 		}
 
@@ -100,7 +108,7 @@ export async function createRendererDebugBridge(ident: string, onSocket: (socket
 
 		const upgraded = upgradeToISocket(req, socket as Socket, {
 			debugLabel: 'extension-host-cdp-' + generateUuid(),
-			enableMessageSplitting: false,
+			enableMessageSplitting: false
 		});
 		if (upgraded) {
 			onSocket(upgraded);

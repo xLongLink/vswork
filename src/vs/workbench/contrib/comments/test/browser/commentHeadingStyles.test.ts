@@ -69,7 +69,7 @@ suite('Floating comment heading styles', () => {
 					hoverOptions.set(target, options);
 				}
 				return Disposable.None;
-			},
+			}
 		});
 		const iconStyles = store.add(getIconsStyleSheet(undefined));
 		const style = dom.append(mainWindow.document.head, dom.$('style'));
@@ -77,21 +77,23 @@ suite('Floating comment heading styles', () => {
 		store.add(toDisposable(() => style.remove()));
 		const comment: Comment = { body: 'A review comment', uniqueIdInThread: 1, userName: 'Reviewer name' };
 		const createHeader = (label: string | undefined, comments: readonly Comment[], defaultTitle: string | undefined, showTitleIcon: boolean) => {
-			const thread = new class extends mock<CommentThread<IRange>>() {
+			const thread = new (class extends mock<CommentThread<IRange>>() {
 				override label = label;
 				override comments = comments;
 				override readonly onDidChangeComments = Event.None;
-			};
+			})();
 			const container = showTitleIcon ? createWidget() : dom.$('div');
-			const header = store.add(instantiationService.createInstance(
-				CommentThreadHeader,
-				container,
-				{ collapse: () => { } },
-				store.add(instantiationService.createInstance(CommentMenus)),
-				thread,
-				defaultTitle,
-				showTitleIcon
-			));
+			const header = store.add(
+				instantiationService.createInstance(
+					CommentThreadHeader,
+					container,
+					{ collapse: () => {} },
+					store.add(instantiationService.createInstance(CommentMenus)),
+					thread,
+					defaultTitle,
+					showTitleIcon
+				)
+			);
 			header.updateHeight(23);
 			return { header, thread, title: container.querySelector<HTMLElement>('.review-title')! };
 		};
@@ -104,22 +106,25 @@ suite('Floating comment heading styles', () => {
 		const state = (title: HTMLElement) => ({
 			title: title.textContent,
 			ariaLabel: title.querySelector('.filename')?.getAttribute('aria-label'),
-			icons: Array.from(title.querySelectorAll('.comment-thread-title-icon'), icon => icon.getAttribute('aria-hidden')),
+			icons: Array.from(title.querySelectorAll('.comment-thread-title-icon'), icon => icon.getAttribute('aria-hidden'))
 		});
 
-		assert.deepStrictEqual({
-			unlabeled: state(unlabeled.title),
-			labeled: state(labeled.title),
-			empty: state(empty.title),
-			inline: state(inline.title),
-			withoutIcon: state(withoutIcon.title),
-		}, {
-			unlabeled: { title: 'Discussion', ariaLabel: 'Discussion', icons: ['true'] },
-			labeled: { title: 'Performance', ariaLabel: 'Performance', icons: ['true'] },
-			empty: { title: 'Start discussion', ariaLabel: 'Start discussion', icons: ['true'] },
-			inline: { title: 'Inline', ariaLabel: 'Inline', icons: [] },
-			withoutIcon: { title: 'Discussion', ariaLabel: 'Discussion', icons: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				unlabeled: state(unlabeled.title),
+				labeled: state(labeled.title),
+				empty: state(empty.title),
+				inline: state(inline.title),
+				withoutIcon: state(withoutIcon.title)
+			},
+			{
+				unlabeled: { title: 'Discussion', ariaLabel: 'Discussion', icons: ['true'] },
+				labeled: { title: 'Performance', ariaLabel: 'Performance', icons: ['true'] },
+				empty: { title: 'Start discussion', ariaLabel: 'Start discussion', icons: ['true'] },
+				inline: { title: 'Inline', ariaLabel: 'Inline', icons: [] },
+				withoutIcon: { title: 'Discussion', ariaLabel: 'Discussion', icons: [] }
+			}
+		);
 
 		labeled.thread.label = undefined;
 		labeled.header.updateCommentThread(labeled.thread);
@@ -130,15 +135,18 @@ suite('Floating comment heading styles', () => {
 		labeled.thread.label = 'Bot';
 		labeled.header.updateCommentThread(labeled.thread);
 
-		assert.deepStrictEqual({
-			renamed,
-			cleared,
-			relabelled: state(labeled.title),
-		}, {
-			renamed: { title: 'Discussion', ariaLabel: 'Discussion', icons: ['true'] },
-			cleared: { title: 'Start discussion', ariaLabel: 'Start discussion', icons: ['true'] },
-			relabelled: { title: 'Bot', ariaLabel: 'Bot', icons: ['true'] },
-		});
+		assert.deepStrictEqual(
+			{
+				renamed,
+				cleared,
+				relabelled: state(labeled.title)
+			},
+			{
+				renamed: { title: 'Discussion', ariaLabel: 'Discussion', icons: ['true'] },
+				cleared: { title: 'Start discussion', ariaLabel: 'Start discussion', icons: ['true'] },
+				relabelled: { title: 'Bot', ariaLabel: 'Bot', icons: ['true'] }
+			}
+		);
 
 		const icon = long.title.querySelector<HTMLElement>('.comment-thread-title-icon')!;
 		const label = long.title.querySelector<HTMLElement>('.filename')!;
@@ -153,18 +161,21 @@ suite('Floating comment heading styles', () => {
 				titleClearOfActions: long.title.getBoundingClientRect().right <= actions.getBoundingClientRect().left,
 				titleTruncated: label.scrollWidth > label.clientWidth,
 				ellipsis: mainWindow.getComputedStyle(label).textOverflow,
-				naturalWidth: long.header.measureWidths().natural,
+				naturalWidth: long.header.measureWidths().natural
 			};
 		});
 		const naturalWidth = layout[0].naturalWidth;
-		assert.deepStrictEqual(layout, [200, 100].map(() => ({
-			iconVisible: true,
-			iconBeforeLabel: true,
-			titleClearOfActions: true,
-			titleTruncated: true,
-			ellipsis: 'ellipsis',
-			naturalWidth,
-		})));
+		assert.deepStrictEqual(
+			layout,
+			[200, 100].map(() => ({
+				iconVisible: true,
+				iconBeforeLabel: true,
+				titleClearOfActions: true,
+				titleTruncated: true,
+				ellipsis: 'ellipsis',
+				naturalWidth
+			}))
+		);
 		const getHover = hoverOptions.get(label)!;
 		const truncatedHover = getHover().content;
 		long.thread.label = 'Short title';
@@ -172,11 +183,14 @@ suite('Floating comment heading styles', () => {
 		floating.style.width = '200px';
 		const fittingHover = getHover().content;
 		floating.style.width = '60px';
-		assert.deepStrictEqual({ truncatedHover, fittingHover, renamedHover: getHover().content }, {
-			truncatedHover: 'A very long title that must not cover the actions',
-			fittingHover: '',
-			renamedHover: 'Short title',
-		});
+		assert.deepStrictEqual(
+			{ truncatedHover, fittingHover, renamedHover: getHover().content },
+			{
+				truncatedHover: 'A very long title that must not cover the actions',
+				fittingHover: '',
+				renamedHover: 'Short title'
+			}
+		);
 	});
 
 	test('keeps message focus inside the rounded card without moving its contents', () => {
@@ -191,30 +205,40 @@ suite('Floating comment heading styles', () => {
 			comment.textContent = text;
 			return comment;
 		});
-		const bounds = () => comments.map(comment => {
-			const rect = comment.getBoundingClientRect();
-			return [rect.x, rect.y, rect.width, rect.height];
-		});
+		const bounds = () =>
+			comments.map(comment => {
+				const rect = comment.getBoundingClientRect();
+				return [rect.x, rect.y, rect.width, rect.height];
+			});
 		const before = bounds();
 		const canAssertFocusStyles = mainWindow.document.hasFocus();
 		const states = comments.map(comment => {
 			comment.focus();
 			const style = mainWindow.getComputedStyle(comment);
 			return {
-				...(canAssertFocusStyles ? { outline: [style.outlineColor, style.outlineStyle, style.outlineWidth], offset: style.outlineOffset, onlyFocusedMessageOutlined: comments.filter(element => mainWindow.getComputedStyle(element).outlineStyle === 'solid').length === 1 } : {}),
+				...(canAssertFocusStyles
+					? {
+							outline: [style.outlineColor, style.outlineStyle, style.outlineWidth],
+							offset: style.outlineOffset,
+							onlyFocusedMessageOutlined: comments.filter(element => mainWindow.getComputedStyle(element).outlineStyle === 'solid').length === 1
+						}
+					: {}),
 				radius: style.borderRadius,
-				focused: mainWindow.document.activeElement === comment,
+				focused: mainWindow.document.activeElement === comment
 			};
 		});
 
-		assert.deepStrictEqual({ states, after: bounds() }, {
-			states: comments.map(() => ({
-				...(canAssertFocusStyles ? { outline: ['rgb(0, 120, 212)', 'solid', '1px'], offset: '-4px', onlyFocusedMessageOutlined: true } : {}),
-				radius: '6px',
-				focused: true,
-			})),
-			after: before,
-		});
+		assert.deepStrictEqual(
+			{ states, after: bounds() },
+			{
+				states: comments.map(() => ({
+					...(canAssertFocusStyles ? { outline: ['rgb(0, 120, 212)', 'solid', '1px'], offset: '-4px', onlyFocusedMessageOutlined: true } : {}),
+					radius: '6px',
+					focused: true
+				})),
+				after: before
+			}
+		);
 	});
 
 	test('aligns message content with the author name with or without an avatar', () => {
@@ -247,13 +271,16 @@ suite('Floating comment heading styles', () => {
 				return [message, reactions, edit].map(element => ({
 					alignedWithAuthor: Math.abs(element.getBoundingClientRect().left - author.getBoundingClientRect().left) <= 1,
 					inset: element.getBoundingClientRect().left - left,
-					fits: element.getBoundingClientRect().right <= right,
+					fits: element.getBoundingClientRect().right <= right
 				}));
 			});
 		});
 		const expectedForAvatar = [0, 1, 2].map(() => ({ alignedWithAuthor: true, inset: 26, fits: true }));
 		const expectedWithoutAvatar = [0, 1, 2].map(() => ({ alignedWithAuthor: true, inset: 0, fits: true }));
-		assert.deepStrictEqual(layouts, [0, 1].map(() => [expectedForAvatar, expectedWithoutAvatar]));
+		assert.deepStrictEqual(
+			layouts,
+			[0, 1].map(() => [expectedForAvatar, expectedWithoutAvatar])
+		);
 	});
 
 	test('uses a neutral floating avatar for missing and failed author images', async () => {
@@ -267,12 +294,23 @@ suite('Floating comment heading styles', () => {
 		const style = dom.append(mainWindow.document.head, dom.$('style'));
 		style.textContent = iconStyles.getCSS();
 		store.add(toDisposable(() => style.remove()));
-		const thread = new class extends mock<CommentThread<IRange>>() { };
+		const thread = new (class extends mock<CommentThread<IRange>>() {})();
 		const comment: Comment = { body: 'A review comment', uniqueIdInThread: 1, userName: 'Reviewer' };
-		const node = store.add(instantiationService.createInstance(
-			CommentNode<IRange>, { getLayoutInfo: () => ({ height: 500 }) }, thread, comment, undefined, 'test', URI.parse('test:/file'),
-			{ submitComment: async () => { }, collapse: () => { } }, {}, false, true
-		));
+		const node = store.add(
+			instantiationService.createInstance(
+				CommentNode<IRange>,
+				{ getLayoutInfo: () => ({ height: 500 }) },
+				thread,
+				comment,
+				undefined,
+				'test',
+				URI.parse('test:/file'),
+				{ submitComment: async () => {}, collapse: () => {} },
+				{},
+				false,
+				true
+			)
+		);
 		const widget = createWidget();
 		const body = dom.append(widget, dom.$('.body'));
 		dom.append(body, node.domNode);
@@ -288,7 +326,7 @@ suite('Floating comment heading styles', () => {
 				hiddenFromAccessibility: avatar.getAttribute('aria-hidden'),
 				iconVisible: !!icon && mainWindow.getComputedStyle(icon).display !== 'none',
 				iconGlyph: !!icon && !['none', 'normal'].includes(mainWindow.getComputedStyle(icon, '::before').content),
-				aligned: Math.abs(author.getBoundingClientRect().left - message.getBoundingClientRect().left) <= 1,
+				aligned: Math.abs(author.getBoundingClientRect().left - message.getBoundingClientRect().left) <= 1
 			};
 		};
 		const initial = state();
@@ -306,13 +344,32 @@ suite('Floating comment heading styles', () => {
 		await node.update(comment);
 		const removed = state();
 
-		assert.deepStrictEqual({ initial, withImage, failed, replacement, removed }, {
-			initial: { fallback: true, fallbackCount: 1, image: false, hiddenFromAccessibility: 'true', iconVisible: true, iconGlyph: true, aligned: true },
-			withImage: { fallback: false, fallbackCount: 0, image: true, hiddenFromAccessibility: 'true', iconVisible: false, iconGlyph: false, aligned: true },
-			failed: { fallback: true, fallbackCount: 1, image: false, hiddenFromAccessibility: 'true', iconVisible: true, iconGlyph: true, aligned: true },
-			replacement: { fallback: false, fallbackCount: 0, image: true, hiddenFromAccessibility: 'true', iconVisible: false, iconGlyph: false, aligned: true },
-			removed: { fallback: true, fallbackCount: 1, image: false, hiddenFromAccessibility: 'true', iconVisible: true, iconGlyph: true, aligned: true },
-		});
+		assert.deepStrictEqual(
+			{ initial, withImage, failed, replacement, removed },
+			{
+				initial: { fallback: true, fallbackCount: 1, image: false, hiddenFromAccessibility: 'true', iconVisible: true, iconGlyph: true, aligned: true },
+				withImage: {
+					fallback: false,
+					fallbackCount: 0,
+					image: true,
+					hiddenFromAccessibility: 'true',
+					iconVisible: false,
+					iconGlyph: false,
+					aligned: true
+				},
+				failed: { fallback: true, fallbackCount: 1, image: false, hiddenFromAccessibility: 'true', iconVisible: true, iconGlyph: true, aligned: true },
+				replacement: {
+					fallback: false,
+					fallbackCount: 0,
+					image: true,
+					hiddenFromAccessibility: 'true',
+					iconVisible: false,
+					iconGlyph: false,
+					aligned: true
+				},
+				removed: { fallback: true, fallbackCount: 1, image: false, hiddenFromAccessibility: 'true', iconVisible: true, iconGlyph: true, aligned: true }
+			}
+		);
 		widget.parentElement!.classList.remove('comment-thread-floating-widget');
 		assert.strictEqual(mainWindow.getComputedStyle(avatar.querySelector<HTMLElement>('.comment-avatar-default')!).display, 'none');
 	});
@@ -328,12 +385,15 @@ suite('Floating comment heading styles', () => {
 		const actionBar = dom.append(actions, dom.$('.monaco-action-bar'));
 		actionBar.style.width = '48px';
 
-		assert.deepStrictEqual({
-			titleTruncated: title.scrollWidth > title.clientWidth,
-			titleNotClippedVertically: title.scrollHeight <= title.clientHeight,
-			actionsFit: actions.getBoundingClientRect().right <= head.getBoundingClientRect().right,
-			titleWeight: mainWindow.getComputedStyle(title).fontWeight,
-		}, { titleTruncated: true, titleNotClippedVertically: true, actionsFit: true, titleWeight: '600' });
+		assert.deepStrictEqual(
+			{
+				titleTruncated: title.scrollWidth > title.clientWidth,
+				titleNotClippedVertically: title.scrollHeight <= title.clientHeight,
+				actionsFit: actions.getBoundingClientRect().right <= head.getBoundingClientRect().right,
+				titleWeight: mainWindow.getComputedStyle(title).fontWeight
+			},
+			{ titleTruncated: true, titleNotClippedVertically: true, actionsFit: true, titleWeight: '600' }
+		);
 	});
 
 	test('keeps the header controls equally inset from the top and right edges', () => {
@@ -350,10 +410,10 @@ suite('Floating comment heading styles', () => {
 		title.textContent = 'A very long comment thread title that must not cover the actions';
 		const actions = dom.append(head, dom.$('.review-actions'));
 		const actionBar = store.add(new ActionBar(actions));
-		actionBar.push([
-			store.add(new Action('resolve', 'Resolve', 'codicon-check')),
-			store.add(new Action('close', 'Close', 'codicon-close'))
-		], { label: false, icon: true });
+		actionBar.push([store.add(new Action('resolve', 'Resolve', 'codicon-check')), store.add(new Action('close', 'Close', 'codicon-close'))], {
+			label: false,
+			icon: true
+		});
 		const closeAction = actions.querySelector<HTMLElement>('.codicon-close')!;
 
 		const measure = (width: number) => {
@@ -363,11 +423,11 @@ suite('Floating comment heading styles', () => {
 			const hit = mainWindow.document.elementFromPoint(close.right - 1, close.top + close.height / 2);
 			const firstAction = actions.querySelector<HTMLElement>('.action-label')!;
 			return {
-				equalInsets: Math.abs((close.top - frame.top) - (frame.right - close.right)) <= 1,
+				equalInsets: Math.abs(close.top - frame.top - (frame.right - close.right)) <= 1,
 				closeInsideFrame: close.right <= frame.right && close.top >= frame.top,
 				closeEdgeClickable: hit !== null && closeAction.contains(hit),
 				titleTruncated: title.scrollWidth > title.clientWidth,
-				titleClearOfActions: title.getBoundingClientRect().right <= firstAction.getBoundingClientRect().left,
+				titleClearOfActions: title.getBoundingClientRect().right <= firstAction.getBoundingClientRect().left
 			};
 		};
 
@@ -379,7 +439,7 @@ suite('Floating comment heading styles', () => {
 			closeInsideFrame: true,
 			closeEdgeClickable: true,
 			titleTruncated: true,
-			titleClearOfActions: true,
+			titleClearOfActions: true
 		}));
 		assert.deepStrictEqual({ twoActions, oneAction }, { twoActions: expected, oneAction: expected });
 	});
@@ -402,11 +462,14 @@ suite('Floating comment heading styles', () => {
 		actions.style.height = '22px';
 
 		const infoRect = info.getBoundingClientRect();
-		assert.deepStrictEqual({
-			wrapped: infoRect.height > actions.getBoundingClientRect().height,
-			avatarAtFirstLine: Math.abs(image.getBoundingClientRect().top - infoRect.top) <= 1,
-			actionsAtFirstLine: Math.abs(actions.getBoundingClientRect().top - infoRect.top) <= 1,
-			metadataIsQuieter: parseFloat(mainWindow.getComputedStyle(timestamp).fontSize) < parseFloat(mainWindow.getComputedStyle(author).fontSize),
-		}, { wrapped: true, avatarAtFirstLine: true, actionsAtFirstLine: true, metadataIsQuieter: true });
+		assert.deepStrictEqual(
+			{
+				wrapped: infoRect.height > actions.getBoundingClientRect().height,
+				avatarAtFirstLine: Math.abs(image.getBoundingClientRect().top - infoRect.top) <= 1,
+				actionsAtFirstLine: Math.abs(actions.getBoundingClientRect().top - infoRect.top) <= 1,
+				metadataIsQuieter: parseFloat(mainWindow.getComputedStyle(timestamp).fontSize) < parseFloat(mainWindow.getComputedStyle(author).fontSize)
+			},
+			{ wrapped: true, avatarAtFirstLine: true, actionsAtFirstLine: true, metadataIsQuieter: true }
+		);
 	});
 });

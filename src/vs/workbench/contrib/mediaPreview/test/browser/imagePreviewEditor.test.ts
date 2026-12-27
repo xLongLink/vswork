@@ -42,7 +42,10 @@ function createPng(width: number, height: number): VSBuffer {
  * Resolves once the editor shows an image with the given width.
  */
 function whenImageWidth(editor: ImagePreviewEditor, width: number, disposables: DisposableStore): Promise<void> {
-	return Event.toPromise(Event.filter(editor.onDidChangeImageInfo, () => editor.imageViewer?.naturalSize?.width === width), disposables);
+	return Event.toPromise(
+		Event.filter(editor.onDidChangeImageInfo, () => editor.imageViewer?.naturalSize?.width === width),
+		disposables
+	);
 }
 
 suite('Media Preview - ImagePreviewEditor', () => {
@@ -52,11 +55,14 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		const disposables = store.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IClipboardService, new TestClipboardService());
-		instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() { }());
+		instantiationService.stub(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
 
 		const imageA = URI.file('/images/a.png');
 		const imageB = URI.file('/images/b.png');
-		const contents = new ResourceMap<VSBuffer>([[imageA, createPng(40, 20)], [imageB, createPng(10, 10)]]);
+		const contents = new ResourceMap<VSBuffer>([
+			[imageA, createPng(40, 20)],
+			[imageB, createPng(10, 10)]
+		]);
 		let pendingRead: DeferredPromise<IFileContent> | undefined;
 		const fileService = instantiationService.get(IFileService);
 		fileService.readFile = async resource => {
@@ -91,22 +97,25 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		await staleRead.complete({ resource: imageA, value: imageAContent, size: imageAContent.byteLength } as IFileContent);
 		await reload;
 
-		assert.deepStrictEqual({
-			input: editor.input?.resource?.toString(),
-			naturalSize: editor.imageViewer?.naturalSize,
-			fileSize: editor.fileSize,
-		}, {
-			input: imageB.toString(),
-			naturalSize: { width: 10, height: 10 },
-			fileSize: contents.get(imageB)!.byteLength,
-		});
+		assert.deepStrictEqual(
+			{
+				input: editor.input?.resource?.toString(),
+				naturalSize: editor.imageViewer?.naturalSize,
+				fileSize: editor.fileSize
+			},
+			{
+				input: imageB.toString(),
+				naturalSize: { width: 10, height: 10 },
+				fileSize: contents.get(imageB)!.byteLength
+			}
+		);
 	});
 
 	test('reloads an image that changes while it is loading', async () => {
 		const disposables = store.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IClipboardService, new TestClipboardService());
-		instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() { }());
+		instantiationService.stub(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
 
 		const image = URI.file('/images/generated.png');
 		const versions = [createPng(40, 20), createPng(10, 10)];
@@ -115,7 +124,7 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		let reads = 0;
 		const onDidChange = disposables.add(new Emitter<FileChangesEvent>());
 		const fileService = instantiationService.get(IFileService);
-		fileService.createWatcher = () => ({ onDidChange: onDidChange.event, dispose: () => { } });
+		fileService.createWatcher = () => ({ onDidChange: onDidChange.event, dispose: () => {} });
 		fileService.readFile = async resource => {
 			if (reads++ === 0) {
 				initialReadStarted.complete();
@@ -149,7 +158,7 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		const disposables = store.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IClipboardService, new TestClipboardService());
-		instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() { }());
+		instantiationService.stub(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
 
 		// Extension file systems report changes to `IFileService.onDidFilesChange` only
 		const image = URI.from({ scheme: 'extension-fs', path: '/images/generated.png' });
@@ -182,13 +191,13 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		const clipboardService = new TestClipboardService();
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() { }());
+		instantiationService.stub(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
 
 		const image = URI.file('/images/generated.png');
 		const displayed = createPng(40, 20);
 		let current = displayed;
 		const fileService = instantiationService.get(IFileService);
-		fileService.readFile = async resource => ({ resource, value: current, size: current.byteLength } as IFileContent);
+		fileService.readFile = async resource => ({ resource, value: current, size: current.byteLength }) as IFileContent;
 
 		const container = $('div');
 		mainWindow.document.body.appendChild(container);
@@ -211,13 +220,15 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		const disposables = store.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IClipboardService, new TestClipboardService());
-		instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() { }());
+		instantiationService.stub(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
 
 		const image = URI.from({ scheme: Schemas.git, path: '/images/stored-in-lfs.png' });
-		const pointer = VSBuffer.fromString('version https://git-lfs.github.com/spec/v1\noid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n');
+		const pointer = VSBuffer.fromString(
+			'version https://git-lfs.github.com/spec/v1\noid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n'
+		);
 		const fileService = instantiationService.get(IFileService);
-		fileService.stat = async resource => ({ resource, size: pointer.byteLength } as IFileStatWithMetadata);
-		fileService.readFile = async resource => ({ resource, value: pointer, size: pointer.byteLength } as IFileContent);
+		fileService.stat = async resource => ({ resource, size: pointer.byteLength }) as IFileStatWithMetadata;
+		fileService.readFile = async resource => ({ resource, value: pointer, size: pointer.byteLength }) as IFileContent;
 
 		const container = $('div');
 		mainWindow.document.body.appendChild(container);
@@ -228,14 +239,17 @@ suite('Media Preview - ImagePreviewEditor', () => {
 		const input = disposables.add(instantiationService.createInstance(ImagePreviewEditorInput, image, undefined));
 		await editor.setInput(input, undefined, {}, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			hasImage: editor.imageViewer?.hasImage,
-			showsMessage: container.querySelector('.image-preview-editor')?.classList.contains('has-message'),
-			message: container.querySelector('.image-preview-message .editor-placeholder-label-container')?.textContent,
-		}, {
-			hasImage: false,
-			showsMessage: true,
-			message: 'The image is stored with Git LFS and is not available for preview.',
-		});
+		assert.deepStrictEqual(
+			{
+				hasImage: editor.imageViewer?.hasImage,
+				showsMessage: container.querySelector('.image-preview-editor')?.classList.contains('has-message'),
+				message: container.querySelector('.image-preview-message .editor-placeholder-label-container')?.textContent
+			},
+			{
+				hasImage: false,
+				showsMessage: true,
+				message: 'The image is stored with Git LFS and is not available for preview.'
+			}
+		);
 	});
 });

@@ -23,5 +23,5 @@ export class NullWorkbenchAssignmentService implements IWorkbenchAssignmentServi
 		return { value: await this.getTreatment<T>(name), hasAssignment: Promise.resolve(false) };
 	}
 
-	addTelemetryAssignmentFilter(filter: IAssignmentFilter): void { }
+	addTelemetryAssignmentFilter(filter: IAssignmentFilter): void {}
 }

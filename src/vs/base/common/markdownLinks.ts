@@ -51,7 +51,7 @@ export function markdownTokensToPlainText(tokens: readonly marked.Token[]): stri
 		const children = (token as { tokens?: marked.Token[] }).tokens;
 		text += children?.length
 			? markdownTokensToPlainText(children)
-			: (token as { text?: string; raw?: string }).text ?? (token as { raw?: string }).raw ?? '';
+			: ((token as { text?: string; raw?: string }).text ?? (token as { raw?: string }).raw ?? '');
 	}
 	return text;
 }
@@ -81,7 +81,15 @@ export interface IMarkdownRewriter {
  * Known limitation: a link label spanning lines inside a blockquote or list has its block
  * prefixes stripped from `raw`, so the offset lookup fails and the link is left alone.
  */
-function collectEdits(tokens: readonly marked.Token[], markdown: string, cursor: number, rewriter: IMarkdownRewriter, edits: IMarkdownEdit[], codeRanges: { start: number; end: number }[], unlocatable: (marked.Tokens.Link | marked.Tokens.Image)[]): number {
+function collectEdits(
+	tokens: readonly marked.Token[],
+	markdown: string,
+	cursor: number,
+	rewriter: IMarkdownRewriter,
+	edits: IMarkdownEdit[],
+	codeRanges: { start: number; end: number }[],
+	unlocatable: (marked.Tokens.Link | marked.Tokens.Image)[]
+): number {
 	for (const token of tokens) {
 		if (!isOpaque(token)) {
 			const children = childrenOf(token);
@@ -176,11 +184,13 @@ export function rewriteMarkdownLinks(markdown: string, rewriter: IMarkdownRewrit
 	const codeRanges: { start: number; end: number }[] = [];
 	const unlocatable: (marked.Tokens.Link | marked.Tokens.Image)[] = [];
 	collectEdits(tokens, markdown, 0, rewriter, edits, codeRanges, unlocatable);
-	edits.push(...(rewriter.additionalEdits?.(markdown, {
-		codeRanges,
-		definitionRanges: findDefinitionRanges(tokens, markdown),
-		unlocatable,
-	}) ?? []));
+	edits.push(
+		...(rewriter.additionalEdits?.(markdown, {
+			codeRanges,
+			definitionRanges: findDefinitionRanges(tokens, markdown),
+			unlocatable
+		}) ?? [])
+	);
 	if (!edits.length) {
 		return markdown;
 	}

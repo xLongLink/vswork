@@ -7,7 +7,18 @@ import { CancellationToken, CancellationTokenSource } from '../../../base/common
 import { CancellationError } from '../../../base/common/errors.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../base/common/lifecycle.js';
 import { IRequestScheduler, systemRequestScheduler } from './scheduler.js';
-import { IRequestQueueTelemetry, IRequestTiming, RequestAccount, RequestContext, RequestError, RequestOutcome, RequestPriority, RequestTimeoutError, compareRequestPriority, requestOutcome } from './types.js';
+import {
+	IRequestQueueTelemetry,
+	IRequestTiming,
+	RequestAccount,
+	RequestContext,
+	RequestError,
+	RequestOutcome,
+	RequestPriority,
+	RequestTimeoutError,
+	compareRequestPriority,
+	requestOutcome
+} from './types.js';
 
 /** Hard admission/concurrency limits and reserved capacity for interactive callers. */
 export interface RequestQueueOptions {
@@ -37,7 +48,7 @@ const defaultOptions: RequestQueueOptions = {
 	maximumRequests: 256,
 	maximumAccountRequests: 64,
 	maximumCallerRequests: 64,
-	reservedInteractiveRequests: 8,
+	reservedInteractiveRequests: 8
 };
 
 /** Retained admission state and completion callbacks for one pending or active operation. */
@@ -55,7 +66,6 @@ interface IQueuedRequest {
 
 /** Fair bounded admission with domain-provided quota delays and optional timing diagnostics. */
 export class RequestQueue extends Disposable {
-
 	private readonly _pending: IQueuedRequest[] = [];
 	private readonly _active = new Set<IQueuedRequest>();
 	private readonly _lastServed = new Map<string, number>();
@@ -69,7 +79,7 @@ export class RequestQueue extends Disposable {
 		private readonly _scheduler: IRequestScheduler = systemRequestScheduler,
 		private readonly _getDelay: (context: RequestContext) => number = () => 0,
 		options: Partial<RequestQueueOptions> = {},
-		private readonly _telemetry?: IRequestQueueTelemetry,
+		private readonly _telemetry?: IRequestQueueTelemetry
 	) {
 		super();
 		this._options = { ...defaultOptions, ...options };
@@ -81,7 +91,11 @@ export class RequestQueue extends Disposable {
 	}
 
 	/** Calls onAdmitted synchronously only after retaining a request slot. */
-	enqueue<T>(context: RequestContext, task: (cancellationToken: CancellationToken, onDispatch: () => void) => Promise<T>, onAdmitted?: () => void): Promise<T> {
+	enqueue<T>(
+		context: RequestContext,
+		task: (cancellationToken: CancellationToken, onDispatch: () => void) => Promise<T>,
+		onAdmitted?: () => void
+	): Promise<T> {
 		if (context.cancellationToken.isCancellationRequested) {
 			return Promise.reject(new CancellationError());
 		}
@@ -97,12 +111,17 @@ export class RequestQueue extends Disposable {
 		this._drain();
 		const accountKey = RequestQueue.accountKey(context.account);
 		const requests = [...this._pending, ...this._active];
-		const limit = (maximum: number) => maximum - (compareRequestPriority(context.priority, 'interactive') <= 0
-			? 0 : Math.min(this._options.reservedInteractiveRequests, Math.floor(maximum / 4)));
-		const rejection = requests.length >= limit(this._options.maximumRequests) ? 'engine'
-			: requests.filter(request => request.accountKey === accountKey).length >= limit(this._options.maximumAccountRequests) ? 'account'
-				: requests.filter(request => request.context.caller === context.caller).length >= limit(this._options.maximumCallerRequests) ? 'caller'
-					: undefined;
+		const limit = (maximum: number) =>
+			maximum -
+			(compareRequestPriority(context.priority, 'interactive') <= 0 ? 0 : Math.min(this._options.reservedInteractiveRequests, Math.floor(maximum / 4)));
+		const rejection =
+			requests.length >= limit(this._options.maximumRequests)
+				? 'engine'
+				: requests.filter(request => request.accountKey === accountKey).length >= limit(this._options.maximumAccountRequests)
+					? 'account'
+					: requests.filter(request => request.context.caller === context.caller).length >= limit(this._options.maximumCallerRequests)
+						? 'caller'
+						: undefined;
 		if (rejection) {
 			this._telemetry?.recordRejection(rejection, context.domain);
 			return Promise.reject(new RequestError('Request capacity exceeded', 'overloaded'));
@@ -145,36 +164,35 @@ export class RequestQueue extends Disposable {
 				sequence: this._sequence++,
 				timing,
 				run: () => {
-					void Promise.resolve().then(() => {
-						checkDeadline();
-						CancellationToken.throwIfCanceled(controller.token);
-						return task(controller.token, () => {
+					void Promise.resolve()
+						.then(() => {
 							checkDeadline();
 							CancellationToken.throwIfCanceled(controller.token);
-							dispatched = true;
-						});
-					}).then(
-						value => {
-							checkDeadline();
-							finish(() => resolve(value), 'success');
-						},
-						error => {
-							checkDeadline();
-							finish(() => reject(error), requestOutcome(error, controller.token.isCancellationRequested));
-						},
-					);
+							return task(controller.token, () => {
+								checkDeadline();
+								CancellationToken.throwIfCanceled(controller.token);
+								dispatched = true;
+							});
+						})
+						.then(
+							value => {
+								checkDeadline();
+								finish(() => resolve(value), 'success');
+							},
+							error => {
+								checkDeadline();
+								finish(() => reject(error), requestOutcome(error, controller.token.isCancellationRequested));
+							}
+						);
 				},
 				cancel: reason => {
 					controller.cancel();
 					finish(() => reject(reason), requestOutcome(reason, true));
 				},
-				expire: () => request.cancel(new RequestTimeoutError(dispatched)),
+				expire: () => request.cancel(new RequestTimeoutError(dispatched))
 			};
 			store.add(context.cancellationToken.onCancellationRequested(() => request.cancel(new CancellationError())));
-			store.add(this._scheduler.schedule(
-				request.expire,
-				context.deadline - this._scheduler.now(),
-			));
+			store.add(this._scheduler.schedule(request.expire, context.deadline - this._scheduler.now()));
 			this._pending.push(request);
 			onAdmitted?.();
 			this._telemetry?.recordQueueSize(this._active.size, this._pending.length);
@@ -286,10 +304,12 @@ export class RequestQueue extends Disposable {
 			}
 			const active = [...this._active];
 			const delay = getDelay(candidate);
-			if (delay > 0
-				|| active.filter(request => request.accountKey === candidate.accountKey).length >= this._options.maximumAccountConcurrency
-				|| active.filter(request => request.host === candidate.host).length >= this._options.maximumHostConcurrency
-				|| active.filter(request => request.context.caller === candidate.context.caller).length >= this._options.maximumCallerConcurrency) {
+			if (
+				delay > 0 ||
+				active.filter(request => request.accountKey === candidate.accountKey).length >= this._options.maximumAccountConcurrency ||
+				active.filter(request => request.host === candidate.host).length >= this._options.maximumHostConcurrency ||
+				active.filter(request => request.context.caller === candidate.context.caller).length >= this._options.maximumCallerConcurrency
+			) {
 				continue;
 			}
 			if (selected < 0 || this._compare(candidate, this._pending[selected]) < 0) {
@@ -300,9 +320,11 @@ export class RequestQueue extends Disposable {
 	}
 
 	private _compare(left: IQueuedRequest, right: IQueuedRequest): number {
-		return compareRequestPriority(left.priority, right.priority)
-			|| (this._lastServed.get(left.context.caller) ?? -1) - (this._lastServed.get(right.context.caller) ?? -1)
-			|| left.sequence - right.sequence;
+		return (
+			compareRequestPriority(left.priority, right.priority) ||
+			(this._lastServed.get(left.context.caller) ?? -1) - (this._lastServed.get(right.context.caller) ?? -1) ||
+			left.sequence - right.sequence
+		);
 	}
 
 	static accountKey(account: RequestAccount): string {

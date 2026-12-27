@@ -19,11 +19,7 @@ import { ITestResult, LiveTestResult, TestResultItemChange, TestResultItemChange
 import { ITestResultStorage, RETAIN_MAX_RESULTS } from './testResultStorage.js';
 import { ExtensionRunTestsRequest, ITestRunProfile, ResolvedTestRunRequest, TestResultItem, TestResultState, TestRunProfileBitset } from './testTypes.js';
 
-export type ResultChangeEvent =
-	| { completed: LiveTestResult }
-	| { started: LiveTestResult }
-	| { inserted: ITestResult }
-	| { removed: ITestResult[] };
+export type ResultChangeEvent = { completed: LiveTestResult } | { started: LiveTestResult } | { inserted: ITestResult } | { removed: ITestResult[] };
 
 export interface ITestResultService {
 	readonly _serviceBrand: undefined;
@@ -68,8 +64,7 @@ export interface ITestResultService {
 	getStateById(extId: string): [results: ITestResult, item: TestResultItem] | undefined;
 }
 
-const isRunningTests = (service: ITestResultService) =>
-	service.results.length > 0 && service.results[0].completedAt === undefined;
+const isRunningTests = (service: ITestResultService) => service.results.length > 0 && service.results[0].completedAt === undefined;
 
 export const ITestResultService = createDecorator<ITestResultService>('testResultService');
 
@@ -101,11 +96,13 @@ export class TestResultService extends Disposable implements ITestResultService 
 
 	private readonly isRunning: IContextKey<boolean>;
 	private readonly hasAnyResults: IContextKey<boolean>;
-	private readonly loadResults = createSingleCallFunction(() => this.storage.read().then(loaded => {
-		for (let i = loaded.length - 1; i >= 0; i--) {
-			this.push(loaded[i]);
-		}
-	}));
+	private readonly loadResults = createSingleCallFunction(() =>
+		this.storage.read().then(loaded => {
+			for (let i = loaded.length - 1; i >= 0; i--) {
+				this.push(loaded[i]);
+			}
+		})
+	);
 
 	protected readonly persistScheduler = this._register(new RunOnceScheduler(() => this.persistImmediately(), 500));
 
@@ -113,7 +110,7 @@ export class TestResultService extends Disposable implements ITestResultService 
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ITestResultStorage private readonly storage: ITestResultStorage,
 		@ITestProfileService private readonly testProfiles: ITestProfileService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this.isRunning = TestingContextKeys.isRunning.bindTo(contextKeyService);
@@ -154,14 +151,14 @@ export class TestResultService extends Disposable implements ITestResultService 
 			targets: [],
 			exclude: req.exclude,
 			continuous: req.continuous,
-			group: profile?.group ?? TestRunProfileBitset.Run,
+			group: profile?.group ?? TestRunProfileBitset.Run
 		};
 
 		if (profile) {
 			resolved.targets.push({
 				profileId: profile.profileId,
 				controllerId: req.controllerId,
-				testIds: req.include,
+				testIds: req.include
 			});
 		}
 

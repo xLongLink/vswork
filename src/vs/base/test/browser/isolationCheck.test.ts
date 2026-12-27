@@ -6,7 +6,15 @@
 import assert from 'assert';
 import { mainWindow } from '../../browser/window.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
-import { createAnimationFrameQueueDetector, fakeTimersDetector, focusDetector, getIsolationFindings, installIsolationCheck, leftoverDomDetector, scrollDetector } from './isolationCheck.js';
+import {
+	createAnimationFrameQueueDetector,
+	fakeTimersDetector,
+	focusDetector,
+	getIsolationFindings,
+	installIsolationCheck,
+	leftoverDomDetector,
+	scrollDetector
+} from './isolationCheck.js';
 
 suite('Isolation check', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -22,10 +30,13 @@ suite('Isolation check', () => {
 		const findings = leftoverDomDetector.check(before);
 		leftover.remove();
 		existing.remove();
-		assert.deepStrictEqual({ findings, restored: leftoverDomDetector.check(before) }, {
-			findings: ['left div#leftover.monaco-workbench.extra in body'],
-			restored: [],
-		});
+		assert.deepStrictEqual(
+			{ findings, restored: leftoverDomDetector.check(before) },
+			{
+				findings: ['left div#leftover.monaco-workbench.extra in body'],
+				restored: []
+			}
+		);
 	});
 
 	test('reports focus left on an element, but not on the body or an element that had focus before', () => {
@@ -40,11 +51,14 @@ suite('Isolation check', () => {
 		const stillFocused = focusDetector.check(focusDetector.snapshot());
 		input.blur();
 		container.remove();
-		assert.deepStrictEqual({ findings, stillFocused, restored: focusDetector.check(before) }, {
-			findings: ['left focus on div.list > input'],
-			stillFocused: [],
-			restored: [],
-		});
+		assert.deepStrictEqual(
+			{ findings, stillFocused, restored: focusDetector.check(before) },
+			{
+				findings: ['left focus on div.list > input'],
+				stillFocused: [],
+				restored: []
+			}
+		);
 	});
 
 	test('reports a page the suite scrolled, but not one that was already scrolled', () => {
@@ -104,7 +118,7 @@ suite('Isolation check', () => {
 		const realDate = globalThis.Date;
 		const before = fakeTimersDetector.snapshot();
 		globalThis.setTimeout = (() => 0) as unknown as typeof globalThis.setTimeout;
-		globalThis.Date = class extends realDate { } as DateConstructor;
+		globalThis.Date = class extends realDate {} as DateConstructor;
 		let findings: string[];
 		let stillInstalled: string[];
 		try {
@@ -114,11 +128,14 @@ suite('Isolation check', () => {
 			globalThis.setTimeout = realSetTimeout;
 			globalThis.Date = realDate;
 		}
-		assert.deepStrictEqual({ findings, stillInstalled, restored: fakeTimersDetector.check(before) }, {
-			findings: ['left fake setTimeout, Date installed'],
-			stillInstalled: [],
-			restored: [],
-		});
+		assert.deepStrictEqual(
+			{ findings, stillInstalled, restored: fakeTimersDetector.check(before) },
+			{
+				findings: ['left fake setTimeout, Date installed'],
+				stillInstalled: [],
+				restored: []
+			}
+		);
 	});
 
 	test('reports a fake timer installed over one that an earlier suite left', () => {
@@ -143,20 +160,31 @@ suite('Isolation check', () => {
 		const findingsBefore = findings.length;
 		try {
 			const order: string[] = [];
-			let finishReset: () => void = () => { };
+			let finishReset: () => void = () => {};
 			const root = new Mocha.Suite('');
 			installIsolationCheck(root, [
 				{
-					kind: 'async-reset', snapshot: () => undefined, check: () => [], reset: () => new Promise<void>(resolve => {
-						order.push('reset started');
-						finishReset = () => {
-							order.push('reset finished');
-							resolve();
-						};
-					})
+					kind: 'async-reset',
+					snapshot: () => undefined,
+					check: () => [],
+					reset: () =>
+						new Promise<void>(resolve => {
+							order.push('reset started');
+							finishReset = () => {
+								order.push('reset finished');
+								resolve();
+							};
+						})
 				},
 				{ kind: 'failing-reset', snapshot: () => undefined, check: () => [], reset: () => Promise.reject(new Error('no pointer')) },
-				{ kind: 'later-reset', snapshot: () => undefined, check: () => [], reset: () => { order.push('later reset'); } },
+				{
+					kind: 'later-reset',
+					snapshot: () => undefined,
+					check: () => [],
+					reset: () => {
+						order.push('later reset');
+					}
+				}
 			]);
 			const checkedSuite = Mocha.Suite.create(root, 'checked suite');
 			root.emit('post-require');
@@ -165,21 +193,26 @@ suite('Isolation check', () => {
 			await runHook(hooks._beforeAll[0]);
 
 			let afterAllDone = false;
-			const afterAll = Promise.resolve(runHook(hooks._afterAll[0])).then(() => { afterAllDone = true; });
+			const afterAll = Promise.resolve(runHook(hooks._afterAll[0])).then(() => {
+				afterAllDone = true;
+			});
 			await new Promise(resolve => setTimeout(resolve, 0));
 			const doneBeforeReset = afterAllDone;
 			finishReset();
 			await afterAll;
 
-			assert.deepStrictEqual({
-				doneBeforeReset,
-				order,
-				findings: findings.slice(findingsBefore).map(({ kind, suite, details }) => ({ kind, suite, details })),
-			}, {
-				doneBeforeReset: false,
-				order: ['reset started', 'reset finished', 'later reset'],
-				findings: [{ kind: 'failing-reset', suite: 'checked suite', details: ['reset failed: Error: no pointer'] }],
-			});
+			assert.deepStrictEqual(
+				{
+					doneBeforeReset,
+					order,
+					findings: findings.slice(findingsBefore).map(({ kind, suite, details }) => ({ kind, suite, details }))
+				},
+				{
+					doneBeforeReset: false,
+					order: ['reset started', 'reset finished', 'later reset'],
+					findings: [{ kind: 'failing-reset', suite: 'checked suite', details: ['reset failed: Error: no pointer'] }]
+				}
+			);
 		} finally {
 			findings.splice(findingsBefore);
 			global.__vscodeTestIsolationFlush = runnerFlush;
@@ -187,7 +220,8 @@ suite('Isolation check', () => {
 	});
 
 	suite('animation frame queue', () => {
-		const stuckFinding = 'scheduleAtNextAnimationFrame runners stopped running before this suite started: a native frame ran but the runner scheduled at the end of the previous suite did not';
+		const stuckFinding =
+			'scheduleAtNextAnimationFrame runners stopped running before this suite started: a native frame ran but the runner scheduled at the end of the previous suite did not';
 
 		/**
 		 * A queue and native frames that run only when the test says so, so each `check` sees exactly the frames
@@ -201,10 +235,16 @@ suite('Isolation check', () => {
 				fakeTimers: false,
 				requests: 0,
 				/** Expires the pending `timeout`, as the real clock would. */
-				expireTimeout: () => { },
-				timeout: () => new Promise<void>(resolve => host.expireTimeout = resolve),
-				scheduleAtNextAnimationFrame: (runner: () => void) => { host.requests++; queued.push(runner); },
-				requestNativeAnimationFrame: (callback: () => void) => { host.requests++; native.push(callback); },
+				expireTimeout: () => {},
+				timeout: () => new Promise<void>(resolve => (host.expireTimeout = resolve)),
+				scheduleAtNextAnimationFrame: (runner: () => void) => {
+					host.requests++;
+					queued.push(runner);
+				},
+				requestNativeAnimationFrame: (callback: () => void) => {
+					host.requests++;
+					native.push(callback);
+				},
 				hasFakeTimers: () => host.fakeTimers,
 				/** Runs one frame: the queue's runners unless it is stuck, then the native callbacks, in request order. */
 				runFrame: () => {
@@ -216,7 +256,7 @@ suite('Isolation check', () => {
 					native = [];
 					runners.forEach(runner => runner());
 					callbacks.forEach(callback => callback());
-				},
+				}
 			};
 			return host;
 		}
@@ -277,9 +317,16 @@ suite('Isolation check', () => {
 			host.fakeTimers = false;
 			const afterFakes = detector.check();
 			host.runFrame();
-			assert.deepStrictEqual({ withFakes, requestsWithFakes, afterFakes, requestsAfterFakes: host.requests, next: detector.check() }, {
-				withFakes: [], requestsWithFakes: 0, afterFakes: [], requestsAfterFakes: 2, next: [],
-			});
+			assert.deepStrictEqual(
+				{ withFakes, requestsWithFakes, afterFakes, requestsAfterFakes: host.requests, next: detector.check() },
+				{
+					withFakes: [],
+					requestsWithFakes: 0,
+					afterFakes: [],
+					requestsAfterFakes: 2,
+					next: []
+				}
+			);
 		});
 
 		test('finalize reports a queue that got stuck in the last suite, once a native frame runs', async () => {
@@ -289,10 +336,15 @@ suite('Isolation check', () => {
 			host.stuck = true;
 			const finalized = detector.finalize!();
 			host.runFrame();
-			assert.deepStrictEqual({ findings: await finalized, again: await detector.finalize!() }, {
-				findings: ['scheduleAtNextAnimationFrame runners stopped running by the end of the last suite: a native frame ran but the runner scheduled at the end of this suite did not'],
-				again: [],
-			});
+			assert.deepStrictEqual(
+				{ findings: await finalized, again: await detector.finalize!() },
+				{
+					findings: [
+						'scheduleAtNextAnimationFrame runners stopped running by the end of the last suite: a native frame ran but the runner scheduled at the end of this suite did not'
+					],
+					again: []
+				}
+			);
 		});
 
 		test('finalize reports nothing for a healthy queue, or when no native frame runs before the timeout', async () => {

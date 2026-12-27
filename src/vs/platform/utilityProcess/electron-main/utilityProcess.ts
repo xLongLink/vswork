@@ -22,7 +22,6 @@ import { isWindows } from '../../../base/common/platform.js';
 import { isUNCAccessRestrictionsDisabled, getUNCHostAllowlist } from '../../../base/node/unc.js';
 
 export interface IUtilityProcessConfiguration {
-
 	/**
 	 * A way to group utility processes of same type together.
 	 */
@@ -87,7 +86,6 @@ export interface IUtilityProcessConfiguration {
 }
 
 export interface IWindowUtilityProcessConfiguration extends IUtilityProcessConfiguration {
-
 	// --- message port response related
 
 	readonly responseWindowId: number;
@@ -118,7 +116,6 @@ function isWindowUtilityProcessConfiguration(config: IUtilityProcessConfiguratio
 }
 
 interface IUtilityProcessExitBaseEvent {
-
 	/**
 	 * The process id of the process that exited.
 	 */
@@ -131,7 +128,6 @@ interface IUtilityProcessExitBaseEvent {
 }
 
 export interface IUtilityProcessExitEvent extends IUtilityProcessExitBaseEvent {
-
 	/**
 	 * The signal that caused the process to exit is unknown
 	 * for utility processes.
@@ -140,7 +136,6 @@ export interface IUtilityProcessExitEvent extends IUtilityProcessExitBaseEvent {
 }
 
 export interface IUtilityProcessCrashEvent extends IUtilityProcessExitBaseEvent {
-
 	/**
 	 * The reason of the utility process crash.
 	 */
@@ -165,7 +160,6 @@ function toWindowTelemetryAttribution(window: ICodeWindow): IWindowTelemetryAttr
 }
 
 export class UtilityProcess extends Disposable {
-
 	private static ID_COUNTER = 0;
 
 	private static readonly all = new Map<number, IUtilityProcessInfo>();
@@ -324,91 +318,136 @@ export class UtilityProcess extends Disposable {
 	}
 
 	private registerListeners(process: ElectronUtilityProcess, configuration: IUtilityProcessConfiguration, serviceName: string): void {
-
 		// Stdout
 		if (process.stdout) {
 			const stdoutDecoder = new StringDecoder('utf-8');
-			this._register(Event.fromNodeEventEmitter<string | Buffer>(process.stdout, 'data')(chunk => this._onStdout.fire(typeof chunk === 'string' ? chunk : stdoutDecoder.write(chunk))));
+			this._register(
+				Event.fromNodeEventEmitter<string | Buffer>(
+					process.stdout,
+					'data'
+				)(chunk => this._onStdout.fire(typeof chunk === 'string' ? chunk : stdoutDecoder.write(chunk)))
+			);
 		}
 
 		// Stderr
 		if (process.stderr) {
 			const stderrDecoder = new StringDecoder('utf-8');
-			this._register(Event.fromNodeEventEmitter<string | Buffer>(process.stderr, 'data')(chunk => this._onStderr.fire(typeof chunk === 'string' ? chunk : stderrDecoder.write(chunk))));
+			this._register(
+				Event.fromNodeEventEmitter<string | Buffer>(
+					process.stderr,
+					'data'
+				)(chunk => this._onStderr.fire(typeof chunk === 'string' ? chunk : stderrDecoder.write(chunk)))
+			);
 		}
 
 		// Messages
 		this._register(Event.fromNodeEventEmitter(process, 'message')(msg => this._onMessage.fire(msg)));
 
 		// Spawn
-		this._register(Event.fromNodeEventEmitter<void>(process, 'spawn')(() => {
-			this.processPid = process.pid;
+		this._register(
+			Event.fromNodeEventEmitter<void>(
+				process,
+				'spawn'
+			)(() => {
+				this.processPid = process.pid;
 
-			if (typeof process.pid === 'number') {
-				UtilityProcess.all.set(process.pid, { pid: process.pid, name: isWindowUtilityProcessConfiguration(configuration) ? `${configuration.name} [${configuration.responseWindowId}]` : configuration.name });
-			}
+				if (typeof process.pid === 'number') {
+					UtilityProcess.all.set(process.pid, {
+						pid: process.pid,
+						name: isWindowUtilityProcessConfiguration(configuration)
+							? `${configuration.name} [${configuration.responseWindowId}]`
+							: configuration.name
+					});
+				}
 
-			this.log('successfully created', Severity.Info);
-			this._onSpawn.fire(process.pid);
-		}));
+				this.log('successfully created', Severity.Info);
+				this._onSpawn.fire(process.pid);
+			})
+		);
 
 		// Exit
-		this._register(Event.fromNodeEventEmitter<number>(process, 'exit')(code => {
-			this.log(`received exit event with code ${code}`, Severity.Info);
-
-			// Event
-			this._onExit.fire({ pid: this.processPid!, code, signal: 'unknown' });
-
-			// Cleanup
-			this.onDidExitOrCrashOrKill();
-		}));
-
-		// Child process gone
-		this._register(Event.fromNodeEventEmitter<{ details: Details }>(app, 'child-process-gone', (event, details) => ({ event, details }))(({ details }) => {
-			if (details.type === 'Utility' && details.name === serviceName) {
-				this.log(`crashed with code ${details.exitCode} and reason '${details.reason}'`, Severity.Error);
-
-				// Telemetry
-				type UtilityProcessCrashClassification = {
-					type: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The type of utility process to understand the origin of the crash better.' };
-					reason: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The reason of the utility process crash to understand the nature of the crash better.' };
-					code: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The exit code of the utility process to understand the nature of the crash better' };
-					isAgentsWindow: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the utility process belongs to an Agents window, to attribute its crashes to it.' };
-					owner: 'bpasero';
-					comment: 'Provides insight into reasons the utility process crashed.';
-				};
-				type UtilityProcessCrashEvent = {
-					type: string;
-					reason: string;
-					code: number;
-					isAgentsWindow: boolean;
-				};
-				const attribution = this.getWindowTelemetryAttribution();
-				this.telemetryService.publicLog2<UtilityProcessCrashEvent, UtilityProcessCrashClassification>('utilityprocesscrash', {
-					type: configuration.type,
-					reason: details.reason,
-					code: details.exitCode,
-					isAgentsWindow: !!attribution?.isAgentsWindow,
-					...toAssignmentContextTelemetry(attribution?.assignmentContext)
-				});
+		this._register(
+			Event.fromNodeEventEmitter<number>(
+				process,
+				'exit'
+			)(code => {
+				this.log(`received exit event with code ${code}`, Severity.Info);
 
 				// Event
-				this._onCrash.fire({ pid: this.processPid!, code: details.exitCode, reason: details.reason });
+				this._onExit.fire({ pid: this.processPid!, code, signal: 'unknown' });
 
 				// Cleanup
 				this.onDidExitOrCrashOrKill();
-			}
-		}));
+			})
+		);
+
+		// Child process gone
+		this._register(
+			Event.fromNodeEventEmitter<{ details: Details }>(app, 'child-process-gone', (event, details) => ({ event, details }))(({ details }) => {
+				if (details.type === 'Utility' && details.name === serviceName) {
+					this.log(`crashed with code ${details.exitCode} and reason '${details.reason}'`, Severity.Error);
+
+					// Telemetry
+					type UtilityProcessCrashClassification = {
+						type: {
+							classification: 'SystemMetaData';
+							purpose: 'PerformanceAndHealth';
+							comment: 'The type of utility process to understand the origin of the crash better.';
+						};
+						reason: {
+							classification: 'SystemMetaData';
+							purpose: 'PerformanceAndHealth';
+							comment: 'The reason of the utility process crash to understand the nature of the crash better.';
+						};
+						code: {
+							classification: 'SystemMetaData';
+							purpose: 'PerformanceAndHealth';
+							comment: 'The exit code of the utility process to understand the nature of the crash better';
+						};
+						isAgentsWindow: {
+							classification: 'SystemMetaData';
+							purpose: 'PerformanceAndHealth';
+							isMeasurement: true;
+							comment: 'Whether the utility process belongs to an Agents window, to attribute its crashes to it.';
+						};
+						owner: 'bpasero';
+						comment: 'Provides insight into reasons the utility process crashed.';
+					};
+					type UtilityProcessCrashEvent = {
+						type: string;
+						reason: string;
+						code: number;
+						isAgentsWindow: boolean;
+					};
+					const attribution = this.getWindowTelemetryAttribution();
+					this.telemetryService.publicLog2<UtilityProcessCrashEvent, UtilityProcessCrashClassification>('utilityprocesscrash', {
+						type: configuration.type,
+						reason: details.reason,
+						code: details.exitCode,
+						isAgentsWindow: !!attribution?.isAgentsWindow,
+						...toAssignmentContextTelemetry(attribution?.assignmentContext)
+					});
+
+					// Event
+					this._onCrash.fire({ pid: this.processPid!, code: details.exitCode, reason: details.reason });
+
+					// Cleanup
+					this.onDidExitOrCrashOrKill();
+				}
+			})
+		);
 	}
 
 	once(message: unknown, callback: () => void): void {
-		const disposable = this._register(this._onMessage.event(msg => {
-			if (msg === message) {
-				disposable.dispose();
+		const disposable = this._register(
+			this._onMessage.event(msg => {
+				if (msg === message) {
+					disposable.dispose();
 
-				callback();
-			}
-		}));
+					callback();
+				}
+			})
+		);
 	}
 
 	postMessage(message: unknown, transfer?: Electron.MessagePortMain[]): boolean {
@@ -490,7 +529,6 @@ export class UtilityProcess extends Disposable {
 }
 
 export class WindowUtilityProcess extends UtilityProcess {
-
 	private responseWindow: ICodeWindow | undefined;
 	private responseWindowAttribution: IWindowTelemetryAttribution | undefined;
 
@@ -533,7 +571,6 @@ export class WindowUtilityProcess extends UtilityProcess {
 	}
 
 	private registerWindowListeners(window: BrowserWindow, configuration: IWindowUtilityProcessConfiguration): void {
-
 		// Once the window closes or loads another workbench, keep attributing
 		// crashes to the workbench that started the process.
 		const keepAttribution = () => {
@@ -552,9 +589,7 @@ export class WindowUtilityProcess extends UtilityProcess {
 
 		if (configuration.windowLifecycleBound) {
 			const graceTime = configuration.windowLifecycleGraceTime;
-			const terminate = graceTime && graceTime > 0
-				? () => this.waitForExit(graceTime)
-				: () => this.kill();
+			const terminate = graceTime && graceTime > 0 ? () => this.waitForExit(graceTime) : () => this.kill();
 			this._register(Event.filter(this.lifecycleMainService.onWillLoadWindow, e => e.window.win === window)(terminate));
 			this._register(Event.fromNodeEventEmitter(window, 'closed')(terminate));
 		}

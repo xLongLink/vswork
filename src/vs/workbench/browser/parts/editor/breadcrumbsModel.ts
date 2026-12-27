@@ -25,7 +25,7 @@ export class FileElement {
 		readonly uri: URI,
 		readonly kind: FileKind,
 		readonly label?: string
-	) { }
+	) {}
 
 	equals(other: FileElement): boolean {
 		return isEqual(this.uri, other.uri) && this.label === other.label;
@@ -38,11 +38,10 @@ export class OutlineElement2 {
 	constructor(
 		readonly element: IOutline<unknown> | unknown,
 		readonly outline: IOutline<unknown>
-	) { }
+	) {}
 }
 
 export class BreadcrumbsModel {
-
 	private readonly _disposables = new DisposableStore();
 	private _fileInfo: FileInfo;
 
@@ -63,7 +62,7 @@ export class BreadcrumbsModel {
 		@IWorkspaceFolderLabelService private readonly _workspaceFolderLabelService: IWorkspaceFolderLabelService,
 		@IOutlineService private readonly _outlineService: IOutlineService,
 		@ILabelService private readonly _labelService: ILabelService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		this._cfgFilePath = BreadcrumbsConfig.FilePath.bindTo(configurationService);
 		this._cfgSymbolPath = BreadcrumbsConfig.SymbolPath.bindTo(configurationService);
@@ -71,11 +70,13 @@ export class BreadcrumbsModel {
 		this._disposables.add(this._cfgFilePath.onDidChange(_ => this._onDidUpdate.fire(this)));
 		this._disposables.add(this._cfgSymbolPath.onDidChange(_ => this._onDidUpdate.fire(this)));
 		this._workspaceService.onDidChangeWorkspaceFolders(this._onDidChangeWorkspaceFolders, this, this._disposables);
-		this._disposables.add(this._labelService.onDidChangeFormatters(e => {
-			if (e.scheme === this.resource.scheme) {
-				this._updateFileInfo();
-			}
-		}));
+		this._disposables.add(
+			this._labelService.onDidChangeFormatters(e => {
+				if (e.scheme === this.resource.scheme) {
+					this._updateFileInfo();
+				}
+			})
+		);
 		this._fileInfo = this._initFilePathInfo(resource);
 
 		if (editor) {
@@ -118,7 +119,11 @@ export class BreadcrumbsModel {
 		}
 
 		const breadcrumbsElements = this._currentOutline.value.config.breadcrumbsDataSource.getBreadcrumbElements();
-		for (let i = this._cfgSymbolPath.getValue() === 'last' && breadcrumbsElements.length > 0 ? breadcrumbsElements.length - 1 : 0; i < breadcrumbsElements.length; i++) {
+		for (
+			let i = this._cfgSymbolPath.getValue() === 'last' && breadcrumbsElements.length > 0 ? breadcrumbsElements.length - 1 : 0;
+			i < breadcrumbsElements.length;
+			i++
+		) {
 			result.push(new OutlineElement2(breadcrumbsElements[i].element, this._currentOutline.value));
 		}
 
@@ -130,7 +135,6 @@ export class BreadcrumbsModel {
 	}
 
 	private _initFilePathInfo(uri: URI): FileInfo {
-
 		if (matchesSomeScheme(uri, Schemas.untitled, Schemas.data)) {
 			return {
 				folder: undefined,
@@ -141,12 +145,15 @@ export class BreadcrumbsModel {
 		const info: FileInfo = {
 			folder: this._workspaceService.getWorkspaceFolder(uri) ?? undefined,
 			path: [],
-			home: this._labelService.getUriHome(uri),
+			home: this._labelService.getUriHome(uri)
 		};
 
 		let uriPrefix: URI | null = uri;
 		while (uriPrefix && uriPrefix.path !== '/') {
-			if ((info.folder && isEqual(info.folder.uri, uriPrefix)) || (info.home && this._uriIdentityService.extUri.isEqual(info.home, uriPrefix.with({ query: null, fragment: null })))) {
+			if (
+				(info.folder && isEqual(info.folder.uri, uriPrefix)) ||
+				(info.home && this._uriIdentityService.extUri.isEqual(info.home, uriPrefix.with({ query: null, fragment: null })))
+			) {
 				break;
 			}
 			info.path.unshift(new FileElement(uriPrefix, info.path.length === 0 ? FileKind.FILE : FileKind.FOLDER));
@@ -168,11 +175,9 @@ export class BreadcrumbsModel {
 		if (info.folder && this._workspaceService.getWorkbenchState() === WorkbenchState.WORKSPACE) {
 			const folderCount = this._workspaceService.getWorkspace().folders.length;
 			if (folderCount > 1 || isEqual(info.folder.uri, this.resource)) {
-				info.path.unshift(new FileElement(
-					info.folder.uri,
-					FileKind.ROOT_FOLDER,
-					this._workspaceFolderLabelService.getWorkspaceFolderLabel(info.folder)
-				));
+				info.path.unshift(
+					new FileElement(info.folder.uri, FileKind.ROOT_FOLDER, this._workspaceFolderLabelService.getWorkspaceFolderLabel(info.folder))
+				);
 			}
 		}
 		return info;
@@ -193,21 +198,23 @@ export class BreadcrumbsModel {
 		this._outlineDisposables.clear();
 		this._outlineDisposables.add(toDisposable(() => newCts.dispose(true)));
 
-		this._outlineService.createOutline(editor, OutlineTarget.Breadcrumbs, newCts.token).then(outline => {
-			if (newCts.token.isCancellationRequested) {
-				// cancelled: dispose new outline and reset
-				outline?.dispose();
-				outline = undefined;
-			}
-			this._currentOutline.value = outline;
-			this._onDidUpdate.fire(this);
-			if (outline) {
-				this._outlineDisposables.add(outline.onDidChange(() => this._onDidUpdate.fire(this)));
-			}
-
-		}).catch(err => {
-			this._onDidUpdate.fire(this);
-			onUnexpectedError(err);
-		});
+		this._outlineService
+			.createOutline(editor, OutlineTarget.Breadcrumbs, newCts.token)
+			.then(outline => {
+				if (newCts.token.isCancellationRequested) {
+					// cancelled: dispose new outline and reset
+					outline?.dispose();
+					outline = undefined;
+				}
+				this._currentOutline.value = outline;
+				this._onDidUpdate.fire(this);
+				if (outline) {
+					this._outlineDisposables.add(outline.onDidChange(() => this._onDidUpdate.fire(this)));
+				}
+			})
+			.catch(err => {
+				this._onDidUpdate.fire(this);
+				onUnexpectedError(err);
+			});
 	}
 }

@@ -5,12 +5,24 @@
 
 import assert from 'assert';
 import { Emitter } from '../../common/event.js';
-import { DisposableSet, DisposableStore, DisposableTracker, dispose, IDisposable, markAsSingleton, ReferenceCollection, thenIfNotDisposed, toDisposable } from '../../common/lifecycle.js';
+import {
+	DisposableSet,
+	DisposableStore,
+	DisposableTracker,
+	dispose,
+	IDisposable,
+	markAsSingleton,
+	ReferenceCollection,
+	thenIfNotDisposed,
+	toDisposable
+} from '../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite, throwIfDisposablesAreLeaked } from './utils.js';
 
 class Disposable implements IDisposable {
 	isDisposed = false;
-	dispose() { this.isDisposed = true; }
+	dispose() {
+		this.isDisposed = true;
+	}
 }
 
 // Leaks are allowed here since we test lifecycle stuff:
@@ -59,9 +71,15 @@ suite('Lifecycle', () => {
 		let thrownError: any;
 		try {
 			dispose([
-				toDisposable(() => { disposedValues.add(1); }),
-				toDisposable(() => { throw new Error('I am error'); }),
-				toDisposable(() => { disposedValues.add(3); }),
+				toDisposable(() => {
+					disposedValues.add(1);
+				}),
+				toDisposable(() => {
+					throw new Error('I am error');
+				}),
+				toDisposable(() => {
+					disposedValues.add(3);
+				})
 			]);
 		} catch (e) {
 			thrownError = e;
@@ -78,10 +96,18 @@ suite('Lifecycle', () => {
 		let thrownError: any;
 		try {
 			dispose([
-				toDisposable(() => { disposedValues.add(1); }),
-				toDisposable(() => { throw new Error('I am error 1'); }),
-				toDisposable(() => { throw new Error('I am error 2'); }),
-				toDisposable(() => { disposedValues.add(4); }),
+				toDisposable(() => {
+					disposedValues.add(1);
+				}),
+				toDisposable(() => {
+					throw new Error('I am error 1');
+				}),
+				toDisposable(() => {
+					throw new Error('I am error 2');
+				}),
+				toDisposable(() => {
+					disposedValues.add(4);
+				})
 			]);
 		} catch (e) {
 			thrownError = e;
@@ -96,14 +122,14 @@ suite('Lifecycle', () => {
 	});
 
 	test('Action bar has broken accessibility #100273', function () {
-		const array = [{ dispose() { } }, { dispose() { } }];
+		const array = [{ dispose() {} }, { dispose() {} }];
 		const array2 = dispose(array);
 
 		assert.strictEqual(array.length, 2);
 		assert.strictEqual(array2.length, 0);
 		assert.ok(array !== array2);
 
-		const set = new Set<IDisposable>([{ dispose() { } }, { dispose() { } }]);
+		const set = new Set<IDisposable>([{ dispose() {} }, { dispose() {} }]);
 		const setValues = set.values();
 		const setValues2 = dispose(setValues);
 		assert.ok(setValues === setValues2);
@@ -121,7 +147,7 @@ suite('DisposableTracker', () => {
 			get: () => {
 				stackReads++;
 				return 'Error\n    at allocation (test.js:1:1)';
-			},
+			}
 		});
 
 		const disposed = new Disposable();
@@ -138,17 +164,20 @@ suite('DisposableTracker', () => {
 		tracker.markAsDisposed(disposed);
 		tracker.markAsSingleton(singleton);
 
-		assert.deepStrictEqual({
-			initiallyTracked,
-			tracked: tracker.getTrackedDisposables(),
-			leaks: tracker.computeLeakingDisposables(),
-			stackReads,
-		}, {
-			initiallyTracked: [disposed, singleton, child],
-			tracked: [],
-			leaks: undefined,
-			stackReads: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyTracked,
+				tracked: tracker.getTrackedDisposables(),
+				leaks: tracker.computeLeakingDisposables(),
+				stackReads
+			},
+			{
+				initiallyTracked: [disposed, singleton, child],
+				tracked: [],
+				leaks: undefined,
+				stackReads: 0
+			}
+		);
 	});
 
 	test('formats allocation stacks when reporting leaks', () => {
@@ -159,24 +188,27 @@ suite('DisposableTracker', () => {
 			get: () => {
 				stackReads++;
 				return 'Error\n    at allocation (test.js:1:1)';
-			},
+			}
 		});
 		const disposable = new Disposable();
 		tracker.trackDisposable(disposable, source);
 		const readsBeforeReporting = stackReads;
 		const result = tracker.computeLeakingDisposables();
 
-		assert.deepStrictEqual({
-			readsBeforeReporting,
-			formatted: stackReads > 0,
-			leaks: result?.leaks.map(leak => leak.value),
-			hasAllocationSite: result?.details.includes('at allocation (test.js:1:1)'),
-		}, {
-			readsBeforeReporting: 0,
-			formatted: true,
-			leaks: [disposable],
-			hasAllocationSite: true,
-		});
+		assert.deepStrictEqual(
+			{
+				readsBeforeReporting,
+				formatted: stackReads > 0,
+				leaks: result?.leaks.map(leak => leak.value),
+				hasAllocationSite: result?.details.includes('at allocation (test.js:1:1)')
+			},
+			{
+				readsBeforeReporting: 0,
+				formatted: true,
+				leaks: [disposable],
+				hasAllocationSite: true
+			}
+		);
 	});
 
 	test('retains the original allocation site when tracking a disposable again', () => {
@@ -188,13 +220,16 @@ suite('DisposableTracker', () => {
 		originalAllocationSite();
 		tracker.trackDisposable(disposable);
 
-		assert.deepStrictEqual({
-			leaks: tracker.getTrackedDisposables(),
-			hasOriginalSite: tracker.computeLeakingDisposables()?.details.includes('originalAllocationSite'),
-		}, {
-			leaks: [disposable],
-			hasOriginalSite: true,
-		});
+		assert.deepStrictEqual(
+			{
+				leaks: tracker.getTrackedDisposables(),
+				hasOriginalSite: tracker.computeLeakingDisposables()?.details.includes('originalAllocationSite')
+			},
+			{
+				leaks: [disposable],
+				hasOriginalSite: true
+			}
+		);
 	});
 });
 
@@ -205,9 +240,21 @@ suite('DisposableStore', () => {
 		const disposedValues = new Set<number>();
 
 		const store = new DisposableStore();
-		store.add(toDisposable(() => { disposedValues.add(1); }));
-		store.add(toDisposable(() => { throw new Error('I am error'); }));
-		store.add(toDisposable(() => { disposedValues.add(3); }));
+		store.add(
+			toDisposable(() => {
+				disposedValues.add(1);
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				throw new Error('I am error');
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				disposedValues.add(3);
+			})
+		);
 
 		let thrownError: any;
 		try {
@@ -225,10 +272,26 @@ suite('DisposableStore', () => {
 		const disposedValues = new Set<number>();
 
 		const store = new DisposableStore();
-		store.add(toDisposable(() => { disposedValues.add(1); }));
-		store.add(toDisposable(() => { throw new Error('I am error 1'); }));
-		store.add(toDisposable(() => { throw new Error('I am error 2'); }));
-		store.add(toDisposable(() => { disposedValues.add(4); }));
+		store.add(
+			toDisposable(() => {
+				disposedValues.add(1);
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				throw new Error('I am error 1');
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				throw new Error('I am error 2');
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				disposedValues.add(4);
+			})
+		);
 
 		let thrownError: any;
 		try {
@@ -248,8 +311,12 @@ suite('DisposableStore', () => {
 	test('delete should evict and dispose of the disposables', () => {
 		const disposedValues = new Set<number>();
 		const disposables: IDisposable[] = [
-			toDisposable(() => { disposedValues.add(1); }),
-			toDisposable(() => { disposedValues.add(2); })
+			toDisposable(() => {
+				disposedValues.add(1);
+			}),
+			toDisposable(() => {
+				disposedValues.add(2);
+			})
 		];
 
 		const store = new DisposableStore();
@@ -270,8 +337,12 @@ suite('DisposableStore', () => {
 	test('deleteAndLeak should evict and not dispose of the disposables', () => {
 		const disposedValues = new Set<number>();
 		const disposables: IDisposable[] = [
-			toDisposable(() => { disposedValues.add(1); }),
-			toDisposable(() => { disposedValues.add(2); })
+			toDisposable(() => {
+				disposedValues.add(1);
+			}),
+			toDisposable(() => {
+				disposedValues.add(2);
+			})
 		];
 
 		const store = new DisposableStore();
@@ -299,9 +370,21 @@ suite('DisposableSet', () => {
 		const disposedValues = new Set<number>();
 
 		const set = new DisposableSet<IDisposable>();
-		set.add(toDisposable(() => { disposedValues.add(1); }));
-		set.add(toDisposable(() => { disposedValues.add(2); }));
-		set.add(toDisposable(() => { disposedValues.add(3); }));
+		set.add(
+			toDisposable(() => {
+				disposedValues.add(1);
+			})
+		);
+		set.add(
+			toDisposable(() => {
+				disposedValues.add(2);
+			})
+		);
+		set.add(
+			toDisposable(() => {
+				disposedValues.add(3);
+			})
+		);
 
 		assert.strictEqual(set.size, 3);
 
@@ -317,9 +400,21 @@ suite('DisposableSet', () => {
 		const disposedValues = new Set<number>();
 
 		const set = new DisposableSet<IDisposable>();
-		set.add(toDisposable(() => { disposedValues.add(1); }));
-		set.add(toDisposable(() => { throw new Error('I am error'); }));
-		set.add(toDisposable(() => { disposedValues.add(3); }));
+		set.add(
+			toDisposable(() => {
+				disposedValues.add(1);
+			})
+		);
+		set.add(
+			toDisposable(() => {
+				throw new Error('I am error');
+			})
+		);
+		set.add(
+			toDisposable(() => {
+				disposedValues.add(3);
+			})
+		);
 
 		let thrownError: any;
 		try {
@@ -337,7 +432,9 @@ suite('DisposableSet', () => {
 		const disposedValues = new Set<number>();
 
 		const set = new DisposableSet<IDisposable>();
-		const d1 = toDisposable(() => { disposedValues.add(1); });
+		const d1 = toDisposable(() => {
+			disposedValues.add(1);
+		});
 		set.add(d1);
 
 		set.clearAndDisposeAll();
@@ -346,7 +443,9 @@ suite('DisposableSet', () => {
 		assert.strictEqual(set.size, 0);
 
 		// Can still add new values
-		const d2 = toDisposable(() => { disposedValues.add(2); });
+		const d2 = toDisposable(() => {
+			disposedValues.add(2);
+		});
 		set.add(d2);
 		assert.strictEqual(set.size, 1);
 
@@ -356,10 +455,10 @@ suite('DisposableSet', () => {
 
 	test('has should return true if value exists', () => {
 		const set = new DisposableSet<IDisposable>();
-		const d = toDisposable(() => { });
+		const d = toDisposable(() => {});
 		set.add(d);
 
-		const other = toDisposable(() => { });
+		const other = toDisposable(() => {});
 		assert.ok(set.has(d));
 		assert.ok(!set.has(other));
 
@@ -371,8 +470,12 @@ suite('DisposableSet', () => {
 		const disposedValues = new Set<number>();
 
 		const set = new DisposableSet<IDisposable>();
-		const d1 = toDisposable(() => { disposedValues.add(1); });
-		const d2 = toDisposable(() => { disposedValues.add(2); });
+		const d1 = toDisposable(() => {
+			disposedValues.add(1);
+		});
+		const d2 = toDisposable(() => {
+			disposedValues.add(2);
+		});
 		set.add(d1);
 		set.add(d2);
 
@@ -392,8 +495,12 @@ suite('DisposableSet', () => {
 		const disposedValues = new Set<number>();
 
 		const set = new DisposableSet<IDisposable>();
-		const d1 = toDisposable(() => { disposedValues.add(1); });
-		const d2 = toDisposable(() => { disposedValues.add(2); });
+		const d1 = toDisposable(() => {
+			disposedValues.add(1);
+		});
+		const d2 = toDisposable(() => {
+			disposedValues.add(2);
+		});
 		set.add(d1);
 		set.add(d2);
 
@@ -415,7 +522,7 @@ suite('DisposableSet', () => {
 
 	test('deleteAndLeak should return undefined if value not in set', () => {
 		const set = new DisposableSet<IDisposable>();
-		const d = toDisposable(() => { });
+		const d = toDisposable(() => {});
 
 		const leaked = set.deleteAndLeak(d);
 
@@ -427,8 +534,8 @@ suite('DisposableSet', () => {
 
 	test('values should iterate over all values', () => {
 		const set = new DisposableSet<IDisposable>();
-		const d1 = toDisposable(() => { });
-		const d2 = toDisposable(() => { });
+		const d1 = toDisposable(() => {});
+		const d2 = toDisposable(() => {});
 		set.add(d1);
 		set.add(d2);
 
@@ -442,8 +549,8 @@ suite('DisposableSet', () => {
 
 	test('Symbol.iterator should allow for-of iteration', () => {
 		const set = new DisposableSet<IDisposable>();
-		const d1 = toDisposable(() => { });
-		const d2 = toDisposable(() => { });
+		const d1 = toDisposable(() => {});
+		const d2 = toDisposable(() => {});
 		set.add(d1);
 		set.add(d2);
 
@@ -465,9 +572,16 @@ suite('Reference Collection', () => {
 
 	class Collection extends ReferenceCollection<number> {
 		private _count = 0;
-		get count() { return this._count; }
-		protected createReferencedObject(key: string): number { this._count++; return key.length; }
-		protected destroyReferencedObject(key: string, object: number): void { this._count--; }
+		get count() {
+			return this._count;
+		}
+		protected createReferencedObject(key: string): number {
+			this._count++;
+			return key.length;
+		}
+		protected destroyReferencedObject(key: string, object: number): void {
+			this._count--;
+		}
 	}
 
 	test('simple', () => {
@@ -514,46 +628,54 @@ suite('No Leakage Utilities', () => {
 		test('throws if an event subscription is not cleaned up', () => {
 			const eventEmitter = new Emitter();
 
-			assertThrows(() => {
-				throwIfDisposablesAreLeaked(() => {
-					eventEmitter.event(() => {
-						// noop
-					});
-				}, false);
-			}, e => e.message.indexOf('undisposed disposables') !== -1);
+			assertThrows(
+				() => {
+					throwIfDisposablesAreLeaked(() => {
+						eventEmitter.event(() => {
+							// noop
+						});
+					}, false);
+				},
+				e => e.message.indexOf('undisposed disposables') !== -1
+			);
 		});
 
 		test('throws if a disposable is not disposed', () => {
-			assertThrows(() => {
-				throwIfDisposablesAreLeaked(() => {
-					new DisposableStore();
-				}, false);
-			}, e => e.message.indexOf('undisposed disposables') !== -1);
+			assertThrows(
+				() => {
+					throwIfDisposablesAreLeaked(() => {
+						new DisposableStore();
+					}, false);
+				},
+				e => e.message.indexOf('undisposed disposables') !== -1
+			);
 		});
 
 		test('does not throw if all event subscriptions are cleaned up', () => {
 			const eventEmitter = new Emitter();
 			throwIfDisposablesAreLeaked(() => {
-				eventEmitter.event(() => {
-					// noop
-				}).dispose();
+				eventEmitter
+					.event(() => {
+						// noop
+					})
+					.dispose();
 			});
 		});
 
 		test('does not throw if all disposables are disposed', () => {
 			// This disposable is reported before the test and not tracked.
-			toDisposable(() => { });
+			toDisposable(() => {});
 
 			throwIfDisposablesAreLeaked(() => {
 				// This disposable is marked as singleton
-				markAsSingleton(toDisposable(() => { }));
+				markAsSingleton(toDisposable(() => {}));
 
 				// These disposables are also marked as singleton
 				const disposableStore = new DisposableStore();
-				disposableStore.add(toDisposable(() => { }));
+				disposableStore.add(toDisposable(() => {}));
 				markAsSingleton(disposableStore);
 
-				toDisposable(() => { }).dispose();
+				toDisposable(() => {}).dispose();
 			});
 		});
 	});
@@ -562,7 +684,7 @@ suite('No Leakage Utilities', () => {
 		ensureNoDisposablesAreLeakedInTestSuite();
 
 		test('Basic Test', () => {
-			toDisposable(() => { }).dispose();
+			toDisposable(() => {}).dispose();
 		});
 	});
 
@@ -571,10 +693,12 @@ suite('No Leakage Utilities', () => {
 
 		test('normal case', async () => {
 			let called = false;
-			store.add(thenIfNotDisposed(Promise.resolve(123), (result: number) => {
-				assert.strictEqual(result, 123);
-				called = true;
-			}));
+			store.add(
+				thenIfNotDisposed(Promise.resolve(123), (result: number) => {
+					assert.strictEqual(result, 123);
+					called = true;
+				})
+			);
 
 			await new Promise(resolve => setTimeout(resolve, 0));
 			assert.strictEqual(called, true);

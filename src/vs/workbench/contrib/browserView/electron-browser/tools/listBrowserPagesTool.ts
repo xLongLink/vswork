@@ -7,7 +7,15 @@ import type { CancellationToken } from '../../../../../base/common/cancellation.
 import { localize } from '../../../../../nls.js';
 import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { CountTokensCallback, IToolData, IToolImpl, IToolInvocation, IToolResult, ToolDataSource, ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { getBrowserPagesContext } from './browserToolHelpers.js';
 
@@ -24,34 +32,31 @@ export const ListBrowserPagesToolData: IToolData = {
 
 	inputSchema: {
 		type: 'object',
-		properties: {},
-	},
+		properties: {}
+	}
 };
 
 export class ListBrowserPagesTool implements IToolImpl {
 	constructor(
 		@IEditorService private readonly editorService: IEditorService,
 		@IBrowserViewWorkbenchService private readonly browserViewService: IBrowserViewWorkbenchService,
-		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-	) { }
+		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService
+	) {}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, _token: CancellationToken): Promise<IToolResult> {
 		const activeSessionId = invocation.context?.sessionResource.toString();
-		const value = getBrowserPagesContext(
-			this.editorService,
-			this.browserViewService,
-			this.agentNetworkFilterService,
-			{
-				activeSessionId,
-				sandboxSessionId: invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled ? activeSessionId : undefined,
-				canPromptUser: activeSessionId !== undefined && !invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled,
-			},
-		);
+		const value = getBrowserPagesContext(this.editorService, this.browserViewService, this.agentNetworkFilterService, {
+			activeSessionId,
+			sandboxSessionId: invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled ? activeSessionId : undefined,
+			canPromptUser: activeSessionId !== undefined && !invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled
+		});
 		return {
-			content: [{
-				kind: 'text',
-				value: value ?? 'No browser pages are currently open.',
-			}],
+			content: [
+				{
+					kind: 'text',
+					value: value ?? 'No browser pages are currently open.'
+				}
+			]
 		};
 	}
 }

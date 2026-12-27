@@ -56,14 +56,12 @@ interface IMarkerFileColumnTemplateData {
 	readonly positionLabel: HighlightedLabel;
 }
 
-
 interface IMarkerHighlightedLabelColumnTemplateData {
 	readonly columnElement: HTMLElement;
 	readonly highlightedLabel: HighlightedLabel;
 }
 
 class MarkerSeverityColumnRenderer implements ITableRenderer<MarkerTableItem, IMarkerIconColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'severity';
 
 	readonly templateId: string = MarkerSeverityColumnRenderer.TEMPLATE_ID;
@@ -71,7 +69,7 @@ class MarkerSeverityColumnRenderer implements ITableRenderer<MarkerTableItem, IM
 	constructor(
 		private readonly markersViewModel: MarkersViewModel,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): IMarkerIconColumnTemplateData {
 		const severityColumn = DOM.append(container, $('.severity'));
@@ -79,7 +77,8 @@ class MarkerSeverityColumnRenderer implements ITableRenderer<MarkerTableItem, IM
 
 		const actionBarColumn = DOM.append(container, $('.actions'));
 		const actionBar = new ActionBar(actionBarColumn, {
-			actionViewItemProvider: (action: IAction, options) => action.id === QuickFixAction.ID ? this.instantiationService.createInstance(QuickFixActionViewItem, <QuickFixAction>action, options) : undefined
+			actionViewItemProvider: (action: IAction, options) =>
+				action.id === QuickFixAction.ID ? this.instantiationService.createInstance(QuickFixActionViewItem, <QuickFixAction>action, options) : undefined
 		});
 
 		return { actionBar, icon, elementDisposables: new DisposableStore() };
@@ -106,12 +105,14 @@ class MarkerSeverityColumnRenderer implements ITableRenderer<MarkerTableItem, IM
 			toggleQuickFix(viewModel.quickFixAction.enabled);
 
 			templateData.elementDisposables.add(quickFixAction.onDidChange(({ enabled }) => toggleQuickFix(enabled)));
-			templateData.elementDisposables.add(quickFixAction.onShowQuickFixes(() => {
-				const quickFixActionViewItem = <QuickFixActionViewItem>templateData.actionBar.viewItems[0];
-				if (quickFixActionViewItem) {
-					quickFixActionViewItem.showQuickFixes();
-				}
-			}));
+			templateData.elementDisposables.add(
+				quickFixAction.onShowQuickFixes(() => {
+					const quickFixActionViewItem = <QuickFixActionViewItem>templateData.actionBar.viewItems[0];
+					if (quickFixActionViewItem) {
+						quickFixActionViewItem.showQuickFixes();
+					}
+				})
+			);
 		}
 	}
 
@@ -134,7 +135,7 @@ class MarkerCodeColumnRenderer implements ITableRenderer<MarkerTableItem, IMarke
 	constructor(
 		@IHoverService private readonly hoverService: IHoverService,
 		@IOpenerService private readonly openerService: IOpenerService
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): IMarkerCodeColumnTemplateData {
 		const templateDisposables = new DisposableStore();
@@ -174,7 +175,7 @@ class MarkerCodeColumnRenderer implements ITableRenderer<MarkerTableItem, IMarke
 				templateData.codeLink.link = {
 					href: element.marker.code.target.toString(true),
 					title: element.marker.code.target.toString(true),
-					label: codeLinkLabel.element,
+					label: codeLinkLabel.element
 				};
 			}
 		} else {
@@ -193,7 +194,6 @@ class MarkerCodeColumnRenderer implements ITableRenderer<MarkerTableItem, IMarke
 }
 
 class MarkerMessageColumnRenderer implements ITableRenderer<MarkerTableItem, IMarkerHighlightedLabelColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'message';
 
 	readonly templateId: string = MarkerMessageColumnRenderer.TEMPLATE_ID;
@@ -216,14 +216,11 @@ class MarkerMessageColumnRenderer implements ITableRenderer<MarkerTableItem, IMa
 }
 
 class MarkerFileColumnRenderer implements ITableRenderer<MarkerTableItem, IMarkerFileColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'file';
 
 	readonly templateId: string = MarkerFileColumnRenderer.TEMPLATE_ID;
 
-	constructor(
-		@ILabelService private readonly labelService: ILabelService
-	) { }
+	constructor(@ILabelService private readonly labelService: ILabelService) {}
 
 	renderTemplate(container: HTMLElement): IMarkerFileColumnTemplateData {
 		const columnElement = DOM.append(container, $('.file'));
@@ -250,7 +247,6 @@ class MarkerFileColumnRenderer implements ITableRenderer<MarkerTableItem, IMarke
 }
 
 class MarkerSourceColumnRenderer implements ITableRenderer<MarkerTableItem, IMarkerHighlightedLabelColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'source';
 
 	readonly templateId: string = MarkerSourceColumnRenderer.TEMPLATE_ID;
@@ -282,7 +278,6 @@ class MarkersTableVirtualDelegate implements ITableVirtualDelegate<MarkerTableIt
 }
 
 export class MarkersTable extends Disposable implements IProblemsWidget {
-
 	private _itemCount: number = 0;
 	private readonly table: WorkbenchTable<MarkerTableItem>;
 
@@ -293,66 +288,79 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
 		private filterOptions: FilterOptions,
 		options: IWorkbenchTableOptions<MarkerTableItem>,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@ILabelService private readonly labelService: ILabelService,
+		@ILabelService private readonly labelService: ILabelService
 	) {
 		super();
 
-		this.table = this._register(this.instantiationService.createInstance(WorkbenchTable,
-			'Markers',
-			this.container,
-			new MarkersTableVirtualDelegate(),
-			[
-				{
-					label: '',
-					tooltip: '',
-					weight: 0,
-					minimumWidth: 36,
-					maximumWidth: 36,
-					templateId: MarkerSeverityColumnRenderer.TEMPLATE_ID,
-					project(row: Marker): Marker { return row; }
-				},
-				{
-					label: localize('codeColumnLabel', "Code"),
-					tooltip: '',
-					weight: 1,
-					minimumWidth: 100,
-					maximumWidth: 300,
-					templateId: MarkerCodeColumnRenderer.TEMPLATE_ID,
-					project(row: Marker): Marker { return row; }
-				},
-				{
-					label: localize('messageColumnLabel', "Message"),
-					tooltip: '',
-					weight: 4,
-					templateId: MarkerMessageColumnRenderer.TEMPLATE_ID,
-					project(row: Marker): Marker { return row; }
-				},
-				{
-					label: localize('fileColumnLabel', "File"),
-					tooltip: '',
-					weight: 2,
-					templateId: MarkerFileColumnRenderer.TEMPLATE_ID,
-					project(row: Marker): Marker { return row; }
-				},
-				{
-					label: localize('sourceColumnLabel', "Source"),
-					tooltip: '',
-					weight: 1,
-					minimumWidth: 100,
-					maximumWidth: 300,
-					templateId: MarkerSourceColumnRenderer.TEMPLATE_ID,
-					project(row: Marker): Marker { return row; }
-				}
-			],
-			[
-				this.instantiationService.createInstance(MarkerSeverityColumnRenderer, this.markersViewModel),
-				this.instantiationService.createInstance(MarkerCodeColumnRenderer),
-				this.instantiationService.createInstance(MarkerMessageColumnRenderer),
-				this.instantiationService.createInstance(MarkerFileColumnRenderer),
-				this.instantiationService.createInstance(MarkerSourceColumnRenderer),
-			],
-			options
-		) as WorkbenchTable<MarkerTableItem>);
+		this.table = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchTable,
+				'Markers',
+				this.container,
+				new MarkersTableVirtualDelegate(),
+				[
+					{
+						label: '',
+						tooltip: '',
+						weight: 0,
+						minimumWidth: 36,
+						maximumWidth: 36,
+						templateId: MarkerSeverityColumnRenderer.TEMPLATE_ID,
+						project(row: Marker): Marker {
+							return row;
+						}
+					},
+					{
+						label: localize('codeColumnLabel', 'Code'),
+						tooltip: '',
+						weight: 1,
+						minimumWidth: 100,
+						maximumWidth: 300,
+						templateId: MarkerCodeColumnRenderer.TEMPLATE_ID,
+						project(row: Marker): Marker {
+							return row;
+						}
+					},
+					{
+						label: localize('messageColumnLabel', 'Message'),
+						tooltip: '',
+						weight: 4,
+						templateId: MarkerMessageColumnRenderer.TEMPLATE_ID,
+						project(row: Marker): Marker {
+							return row;
+						}
+					},
+					{
+						label: localize('fileColumnLabel', 'File'),
+						tooltip: '',
+						weight: 2,
+						templateId: MarkerFileColumnRenderer.TEMPLATE_ID,
+						project(row: Marker): Marker {
+							return row;
+						}
+					},
+					{
+						label: localize('sourceColumnLabel', 'Source'),
+						tooltip: '',
+						weight: 1,
+						minimumWidth: 100,
+						maximumWidth: 300,
+						templateId: MarkerSourceColumnRenderer.TEMPLATE_ID,
+						project(row: Marker): Marker {
+							return row;
+						}
+					}
+				],
+				[
+					this.instantiationService.createInstance(MarkerSeverityColumnRenderer, this.markersViewModel),
+					this.instantiationService.createInstance(MarkerCodeColumnRenderer),
+					this.instantiationService.createInstance(MarkerMessageColumnRenderer),
+					this.instantiationService.createInstance(MarkerFileColumnRenderer),
+					this.instantiationService.createInstance(MarkerSourceColumnRenderer)
+				],
+				options
+			) as WorkbenchTable<MarkerTableItem>
+		);
 
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const list = this.table.domNode.querySelector('.monaco-list-rows')! as HTMLElement;
@@ -369,11 +377,13 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
 		const onRowHoverOrLeave = Event.latch(Event.any(onRowHover, onListLeave));
 		const onRowPermanentHover = Event.debounce(onRowHoverOrLeave, (_, e) => e, 500);
 
-		this._register(onRowPermanentHover(e => {
-			if (e !== -1 && this.table.row(e)) {
-				this.markersViewModel.onMarkerMouseHover(this.table.row(e));
-			}
-		}));
+		this._register(
+			onRowPermanentHover(e => {
+				if (e !== -1 && this.table.row(e)) {
+					this.markersViewModel.onMarkerMouseHover(this.table.row(e));
+				}
+			})
+		);
 	}
 
 	get contextKeyService(): IContextKeyService {
@@ -396,7 +406,7 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
 		return this.table.onDidChangeSelection;
 	}
 
-	collapseMarkers(): void { }
+	collapseMarkers(): void {}
 
 	domFocus(): void {
 		this.table.domFocus();
@@ -460,9 +470,10 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
 				}
 
 				// Severity filter
-				const matchesSeverity = this.filterOptions.showErrors && MarkerSeverity.Error === marker.marker.severity ||
-					this.filterOptions.showWarnings && MarkerSeverity.Warning === marker.marker.severity ||
-					this.filterOptions.showInfos && MarkerSeverity.Info === marker.marker.severity;
+				const matchesSeverity =
+					(this.filterOptions.showErrors && MarkerSeverity.Error === marker.marker.severity) ||
+					(this.filterOptions.showWarnings && MarkerSeverity.Warning === marker.marker.severity) ||
+					(this.filterOptions.showInfos && MarkerSeverity.Info === marker.marker.severity);
 
 				if (!matchesSeverity) {
 					continue;
@@ -475,10 +486,19 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
 
 				// Text filter
 				if (this.filterOptions.textFilter.text) {
-					const sourceMatches = marker.marker.source ? FilterOptions._filter(this.filterOptions.textFilter.text, marker.marker.source) ?? undefined : undefined;
-					const codeMatches = marker.marker.code ? FilterOptions._filter(this.filterOptions.textFilter.text, typeof marker.marker.code === 'string' ? marker.marker.code : marker.marker.code.value) ?? undefined : undefined;
+					const sourceMatches = marker.marker.source
+						? (FilterOptions._filter(this.filterOptions.textFilter.text, marker.marker.source) ?? undefined)
+						: undefined;
+					const codeMatches = marker.marker.code
+						? (FilterOptions._filter(
+								this.filterOptions.textFilter.text,
+								typeof marker.marker.code === 'string' ? marker.marker.code : marker.marker.code.value
+							) ?? undefined)
+						: undefined;
 					const messageMatches = FilterOptions._messageFilter(this.filterOptions.textFilter.text, marker.marker.message) ?? undefined;
-					const fileMatches = FilterOptions._messageFilter(this.filterOptions.textFilter.text, this.labelService.getUriLabel(marker.resource, { relative: true })) ?? undefined;
+					const fileMatches =
+						FilterOptions._messageFilter(this.filterOptions.textFilter.text, this.labelService.getUriLabel(marker.resource, { relative: true })) ??
+						undefined;
 
 					const matched = sourceMatches || codeMatches || messageMatches || fileMatches;
 					if ((matched && !this.filterOptions.textFilter.negate) || (!matched && this.filterOptions.textFilter.negate)) {
@@ -492,19 +512,23 @@ export class MarkersTable extends Disposable implements IProblemsWidget {
 			}
 		}
 		this._itemCount = items.length;
-		this.table.splice(0, Number.POSITIVE_INFINITY, items.sort((a, b) => {
-			let result = MarkerSeverity.compare(a.marker.severity, b.marker.severity);
+		this.table.splice(
+			0,
+			Number.POSITIVE_INFINITY,
+			items.sort((a, b) => {
+				let result = MarkerSeverity.compare(a.marker.severity, b.marker.severity);
 
-			if (result === 0) {
-				result = compareMarkersByUri(a.marker, b.marker);
-			}
+				if (result === 0) {
+					result = compareMarkersByUri(a.marker, b.marker);
+				}
 
-			if (result === 0) {
-				result = Range.compareRangesUsingStarts(a.marker, b.marker);
-			}
+				if (result === 0) {
+					result = Range.compareRangesUsingStarts(a.marker, b.marker);
+				}
 
-			return result;
-		}));
+				return result;
+			})
+		);
 	}
 
 	revealMarkers(activeResource: ResourceMarkers | null, focus: boolean, lastSelectedRelativeTop: number): void {

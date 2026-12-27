@@ -10,7 +10,12 @@ import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { IAccessibleViewService, AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	IAccessibleViewService,
+	AccessibleViewProviderId,
+	AccessibleViewType,
+	AccessibleContentProvider
+} from '../../../../platform/accessibility/browser/accessibleView.js';
 import { IAccessibleViewImplementation } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { IAccessibilitySignalService, AccessibilitySignal } from '../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -60,13 +65,16 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
 					list.domFocus();
 					try {
 						list.setFocus([notificationIndex]);
-					} catch { }
+					} catch {}
 				}
 			}
 
 			function getContentForNotification(): string {
 				const message = notification.message.original.toString();
-				return withSeverityPrefix(notification.source ? localize('notification.accessibleViewSrc', '{0} Source: {1}', message, notification.source) : message, notification.severity);
+				return withSeverityPrefix(
+					notification.source ? localize('notification.accessibleViewSrc', '{0} Source: {1}', message, notification.source) : message,
+					notification.severity
+				);
 			}
 			let content = getContentForNotification();
 			if (!content) {
@@ -87,12 +95,18 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
 				}
 				notificationListeners.clear();
 				notificationListeners.add(Event.once(notification.onDidClose)(() => accessibleViewService.next()));
-				notificationListeners.add(notification.onDidChangeContent(event => {
-					if (event.kind === NotificationViewItemContentChangeKind.MESSAGE || event.kind === NotificationViewItemContentChangeKind.ACTIONS || event.kind === NotificationViewItemContentChangeKind.SEVERITY) {
-						updateContent();
-						onDidChangeContent.fire();
-					}
-				}));
+				notificationListeners.add(
+					notification.onDidChangeContent(event => {
+						if (
+							event.kind === NotificationViewItemContentChangeKind.MESSAGE ||
+							event.kind === NotificationViewItemContentChangeKind.ACTIONS ||
+							event.kind === NotificationViewItemContentChangeKind.SEVERITY
+						) {
+							updateContent();
+							onDidChangeContent.fire();
+						}
+					})
+				);
 			}
 
 			function updateNotification(): string | undefined {
@@ -141,7 +155,7 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
 					list.focusPrevious();
 					return updateNotification();
 				},
-				onDidChangeContent.event,
+				onDidChangeContent.event
 			);
 			provider.onDispose = () => {
 				notificationListeners?.dispose();
@@ -153,22 +167,28 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
 	}
 }
 
-
-function getActionsFromNotification(notification: INotificationViewItem, accessibilitySignalService: IAccessibilitySignalService, openerService: IOpenerService, telemetryService: ITelemetryService): IAction[] {
-	const actions = [...notification.actions?.primary ?? [], ...notification.actions?.secondary ?? []].map(action => toAction({
-		id: action.id,
-		label: action.label,
-		tooltip: action.tooltip,
-		enabled: action.enabled,
-		checked: action.checked,
-		class: ThemeIcon.asClassName(Codicon.bell),
-		run: () => {
-			logNotificationAction(telemetryService, notification, action, 'accessibleView');
-			const result = action.run();
-			notification.close();
-			return result;
-		},
-	}));
+function getActionsFromNotification(
+	notification: INotificationViewItem,
+	accessibilitySignalService: IAccessibilitySignalService,
+	openerService: IOpenerService,
+	telemetryService: ITelemetryService
+): IAction[] {
+	const actions = [...(notification.actions?.primary ?? []), ...(notification.actions?.secondary ?? [])].map(action =>
+		toAction({
+			id: action.id,
+			label: action.label,
+			tooltip: action.tooltip,
+			enabled: action.enabled,
+			checked: action.checked,
+			class: ThemeIcon.asClassName(Codicon.bell),
+			run: () => {
+				logNotificationAction(telemetryService, notification, action, 'accessibleView');
+				const result = action.run();
+				notification.close();
+				return result;
+			}
+		})
+	);
 	const manageExtension = actions.find(a => a.label.includes('Manage Extension'));
 	if (manageExtension) {
 		manageExtension.class = ThemeIcon.asClassName(Codicon.gear);
@@ -176,24 +196,31 @@ function getActionsFromNotification(notification: INotificationViewItem, accessi
 	const nodes = notification.message.original instanceof NotificationText ? notification.message.original.nodes : notification.message.linkedText.nodes;
 	for (const [index, node] of nodes.entries()) {
 		if (typeof node !== 'string') {
-			actions.push(toAction({
-				id: `notification.link.${index}`,
-				label: node.label,
-				tooltip: node.title || node.href,
-				class: ThemeIcon.asClassName(Codicon.link),
-				run: () => {
-					logNotificationInteraction(telemetryService, notification, 'link', 'accessibleView');
-					return openerService.open(URI.parse(node.href), { allowCommands: true });
-				},
-			}));
+			actions.push(
+				toAction({
+					id: `notification.link.${index}`,
+					label: node.label,
+					tooltip: node.title || node.href,
+					class: ThemeIcon.asClassName(Codicon.link),
+					run: () => {
+						logNotificationInteraction(telemetryService, notification, 'link', 'accessibleView');
+						return openerService.open(URI.parse(node.href), { allowCommands: true });
+					}
+				})
+			);
 		}
 	}
 	actions.push({
-		id: 'clearNotification', label: localize('clearNotification', "Clear Notification"), tooltip: localize('clearNotification', "Clear Notification"), run: () => {
+		id: 'clearNotification',
+		label: localize('clearNotification', 'Clear Notification'),
+		tooltip: localize('clearNotification', 'Clear Notification'),
+		run: () => {
 			logNotificationInteraction(telemetryService, notification, 'dismiss', 'accessibleView');
 			notification.close();
 			accessibilitySignalService.playSignal(AccessibilitySignal.clear);
-		}, enabled: true, class: ThemeIcon.asClassName(Codicon.clearAll)
+		},
+		enabled: true,
+		class: ThemeIcon.asClassName(Codicon.clearAll)
 	});
 	return actions;
 }

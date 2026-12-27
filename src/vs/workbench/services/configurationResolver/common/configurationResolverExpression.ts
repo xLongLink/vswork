@@ -100,7 +100,7 @@ export class ConfigurationResolverExpression<T> implements IConfigurationResolve
 		const key = isWindows ? 'windows' : isMacintosh ? 'osx' : isLinux ? 'linux' : undefined;
 
 		if (key && config && typeof config === 'object' && config.hasOwnProperty(key)) {
-			Object.keys(config[key]).forEach(k => config[k] = config[key][k]);
+			Object.keys(config[key]).forEach(k => (config[k] = config[key][k]));
 		}
 
 		delete config.windows;
@@ -195,7 +195,10 @@ export class ConfigurationResolverExpression<T> implements IConfigurationResolve
 	}
 
 	public resolved(): Iterable<[Replacement, IResolvedValue]> {
-		return Iterable.map(Iterable.filter(this.locations.values(), l => !!l.resolved), l => [l.replacement, l.resolved!]);
+		return Iterable.map(
+			Iterable.filter(this.locations.values(), l => !!l.resolved),
+			l => [l.replacement, l.resolved!]
+		);
 	}
 
 	public resolve(replacement: Replacement, data: string | IResolvedValue): void {
@@ -217,7 +220,12 @@ export class ConfigurationResolverExpression<T> implements IConfigurationResolve
 		}
 	}
 
-	private _resolveAtLocation(replacement: Replacement, { replaceKeyName, propertyName, object }: PropertyLocation, data: IResolvedValue, path: string[] = []) {
+	private _resolveAtLocation(
+		replacement: Replacement,
+		{ replaceKeyName, propertyName, object }: PropertyLocation,
+		data: IResolvedValue,
+		path: string[] = []
+	) {
 		const resolvedValue = data.value;
 		if (resolvedValue === undefined) {
 			return;

@@ -46,8 +46,20 @@ import { setHostSessionContextKeys } from '../../../../workbench/contrib/session
 import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
 import { ISession } from '../../../../workbench/services/sessions/common/session.js';
 import { createSessionHostServices, ISessionHostService, SessionHost, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ChatWindowComposerBackgroundSends, ChatWindowComposerModel, createChatWindowComposerResource } from '../../../../workbench/contrib/sessions/browser/chatEditor/chatWindowComposer.js';
-import { AgentsLauncherClickThrough, AgentsLauncherPresenter, computeAgentsLauncherLayout, DismissalCheck, dismissWhenAllowed, followOrdinarySend, IAgentsLauncherLayout } from './agentsLauncher.js';
+import {
+	ChatWindowComposerBackgroundSends,
+	ChatWindowComposerModel,
+	createChatWindowComposerResource
+} from '../../../../workbench/contrib/sessions/browser/chatEditor/chatWindowComposer.js';
+import {
+	AgentsLauncherClickThrough,
+	AgentsLauncherPresenter,
+	computeAgentsLauncherLayout,
+	DismissalCheck,
+	dismissWhenAllowed,
+	followOrdinarySend,
+	IAgentsLauncherLayout
+} from './agentsLauncher.js';
 
 const AGENTS_LAUNCHER_INITIAL_HEIGHT = 180;
 const AGENTS_LAUNCHER_BLUR_HIDE_DELAY = 150;
@@ -56,7 +68,11 @@ const AGENTS_LAUNCHER_REVEAL_TIMEOUT = 150;
 const HIDE_AGENTS_LAUNCHER_COMMAND_ID = 'workbench.action.hideAgentsLauncher';
 const AGENTS_LAUNCHER_SEND_IN_BACKGROUND_COMMAND_ID = 'workbench.action.agentsLauncher.sendInBackground';
 
-const AgentsLauncherFocusContext = new RawContextKey<boolean>('agentsLauncherFocus', false, localize('agentsLauncherFocus', "Whether focus is inside the Agents Launcher"));
+const AgentsLauncherFocusContext = new RawContextKey<boolean>(
+	'agentsLauncherFocus',
+	false,
+	localize('agentsLauncherFocus', 'Whether focus is inside the Agents Launcher')
+);
 
 export const IAgentsLauncherService = createDecorator<IAgentsLauncherService>('agentsLauncherService');
 
@@ -98,12 +114,14 @@ function containsPoint(bounds: IRectangle, point: IPoint): boolean {
 /** Resolves once `targetWindow` has rendered a frame since the call, or after a timeout should it render none. */
 function whenRendered(targetWindow: Window): Promise<unknown> {
 	// The second callback runs once the frame of the first one has been produced.
-	return raceTimeout(new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => targetWindow.requestAnimationFrame(() => resolve()))), AGENTS_LAUNCHER_REVEAL_TIMEOUT);
+	return raceTimeout(
+		new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => targetWindow.requestAnimationFrame(() => resolve()))),
+		AGENTS_LAUNCHER_REVEAL_TIMEOUT
+	);
 }
 
 /** Hosts the existing new-session composer in a reusable, always-on-top auxiliary window. */
 export class AgentsLauncherService extends Disposable implements IAgentsLauncherService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _presenter = new AgentsLauncherPresenter({
@@ -136,7 +154,7 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			if (!this._presenter.visible.get()) {
 				this._view?.setVisible(false);
 			}
-		},
+		}
 	});
 	readonly isVisible: IObservable<boolean> = this._presenter.visible;
 
@@ -179,17 +197,15 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
 		@ISessionHostService private readonly _sessionHostService: ISessionHostService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
 		this._backgroundSends = this._register(this._instantiationService.createInstance(ChatWindowComposerBackgroundSends));
-		const composer = this._composer = this._register(this._instantiationService.createInstance(
-			ChatWindowComposerModel,
-			createChatWindowComposerResource(),
-			{},
-			this._backgroundSends,
-			session => this._openStartedSession(session),
+		const composer = (this._composer = this._register(
+			this._instantiationService.createInstance(ChatWindowComposerModel, createChatWindowComposerResource(), {}, this._backgroundSends, session =>
+				this._openStartedSession(session)
+			)
 		));
 		// The composer sends in the background, so that a failure gives its prompt back here. A send the user did not ask to
 		// send in the background, as Send in Background does, also leaves the Agents Launcher for the Agents window.
@@ -203,27 +219,37 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			trackBackgroundSend: send => {
 				const tracking = composer.trackBackgroundSend(send);
 				return send.requestedInBackground ? tracking : combinedDisposable(tracking, this._openWhenShown(send.session));
-			},
+			}
 		};
 
 		this._register(this._nativeHostService.onDidBlurMainOrAuxiliaryWindow(windowId => this._onWindowBlur(windowId)));
-		this._register(this._nativeHostService.onDidChangeDisplay(() => void this._onDidChangeDisplay().catch(error => this._logService.error('[AgentsLauncher] Failed to lay out for the displays', error))));
-		this._register(this._nativeHostService.onDidFocusMainOrAuxiliaryWindow(windowId => {
-			if (windowId === this._window?.window.vscodeWindowId) {
-				this._blurHide.clear();
-			}
-		}));
-		this._register(this._chatEntitlementService.onDidChangeSentiment(() => {
-			if (this._chatEntitlementService.sentiment.hidden) {
-				this._destroyWindow('AI features hidden');
-			}
-		}));
+		this._register(
+			this._nativeHostService.onDidChangeDisplay(
+				() => void this._onDidChangeDisplay().catch(error => this._logService.error('[AgentsLauncher] Failed to lay out for the displays', error))
+			)
+		);
+		this._register(
+			this._nativeHostService.onDidFocusMainOrAuxiliaryWindow(windowId => {
+				if (windowId === this._window?.window.vscodeWindowId) {
+					this._blurHide.clear();
+				}
+			})
+		);
+		this._register(
+			this._chatEntitlementService.onDidChangeSentiment(() => {
+				if (this._chatEntitlementService.sentiment.hidden) {
+					this._destroyWindow('AI features hidden');
+				}
+			})
+		);
 		const enabledKeys = new Set([ChatContextKeys.enabled.key]);
-		this._register(this._contextKeyService.onDidChangeContext(event => {
-			if (event.affectsSome(enabledKeys) && !this._contextKeyService.contextMatchesRules(ChatContextKeys.enabled)) {
-				this._destroyWindow('Chat disabled');
-			}
-		}));
+		this._register(
+			this._contextKeyService.onDidChangeContext(event => {
+				if (event.affectsSome(enabledKeys) && !this._contextKeyService.contextMatchesRules(ChatContextKeys.enabled)) {
+					this._destroyWindow('Chat disabled');
+				}
+			})
+		);
 	}
 
 	/** Shows, positions, and focuses the Agents Launcher. */
@@ -245,8 +271,12 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			return;
 		}
 		const target = this._composer.requestedTarget.get();
-		const keepsAgent = !!target?.providerId && this._sessionsManagementService.isQuickChatTargetAvailable({ providerId: target.providerId, sessionTypeId: target.sessionTypeId });
-		this._composer.requestTarget(keepsAgent ? { providerId: target.providerId, sessionTypeId: target.sessionTypeId, modelId: target.modelId, modeId: target.modeId } : {});
+		const keepsAgent =
+			!!target?.providerId &&
+			this._sessionsManagementService.isQuickChatTargetAvailable({ providerId: target.providerId, sessionTypeId: target.sessionTypeId });
+		this._composer.requestTarget(
+			keepsAgent ? { providerId: target.providerId, sessionTypeId: target.sessionTypeId, modelId: target.modelId, modeId: target.modeId } : {}
+		);
 	}
 
 	/** Lays out the composer for a show, creating its window should there be none: resolves to the window to show, if any. */
@@ -265,7 +295,7 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 		if (!this._window && !this._windowCreation) {
 			this._transparent = transparent;
 		}
-		const display = this._display = { bounds, workArea };
+		const display = (this._display = { bounds, workArea });
 		// Created at the zoom level of the Agents window.
 		const auxiliaryWindow = await this._ensureWindow(this._computeLayout(display, getZoomFactor(mainWindow)));
 		if (!this._isEnabled()) {
@@ -444,7 +474,7 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			disableMaximize: true,
 			nativeTitlebar: false,
 			// A transparent window is not resized but laid out, as resizing can break its transparency, and the card draws its own shadow.
-			...(this._transparent ? { transparent: true, notResizable: true, noShadow: true } : { backgroundColor }),
+			...(this._transparent ? { transparent: true, notResizable: true, noShadow: true } : { backgroundColor })
 		});
 		await auxiliaryWindow.whenStylesHaveLoaded;
 
@@ -462,7 +492,7 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 	}
 
 	private _renderComposer(auxiliaryWindow: IAuxiliaryWindow, layout: IAgentsLauncherLayout): void {
-		const title = localize('agentsLauncher.title', "Agents Launcher");
+		const title = localize('agentsLauncher.title', 'Agents Launcher');
 		auxiliaryWindow.window.document.title = title;
 		// An element of its own rather than the window's container, whose classes follow those of the Agents window's container.
 		const surface = dom.append(auxiliaryWindow.container, dom.$('.agents-launcher', { role: 'dialog', 'aria-label': title }));
@@ -488,86 +518,125 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			session: this._composer.session,
 			chat: constObservable(undefined),
 			windowId: constObservable(auxiliaryWindow.window.vscodeWindowId),
-			contextKeyService: scopedContextKeyService,
+			contextKeyService: scopedContextKeyService
 		});
 		this._windowDisposables.add(this._sessionHostService.registerHost(host));
 		// The composer's controls are scoped to its draft, such as its repository pickers, rather than to the Agents window's active session.
-		this._windowDisposables.add(autorun(reader => setHostSessionContextKeys(host.session.read(reader), host.chat.read(reader), undefined, scopedContextKeyService, reader)));
-		const scopedInstantiationService = this._windowDisposables.add(this._instantiationService.createChild(createSessionHostServices(scopedContextKeyService, host)));
-		const view = this._windowDisposables.add(this._chatViewFactory.createNewChatView(false, {
-			backgroundSend: true,
-			newSessionDraft: this._draftHost,
-			session: this._composer.session,
-			hostVisible: constObservable(true),
-			// Kept rendered while hidden, it is a foreground chat only while visible.
-			hideChatWidgetWhileHidden: true,
-			renderChatPet: false,
-			renderAquarium: false,
-		}, scopedInstantiationService));
+		this._windowDisposables.add(
+			autorun(reader => setHostSessionContextKeys(host.session.read(reader), host.chat.read(reader), undefined, scopedContextKeyService, reader))
+		);
+		const scopedInstantiationService = this._windowDisposables.add(
+			this._instantiationService.createChild(createSessionHostServices(scopedContextKeyService, host))
+		);
+		const view = this._windowDisposables.add(
+			this._chatViewFactory.createNewChatView(
+				false,
+				{
+					backgroundSend: true,
+					newSessionDraft: this._draftHost,
+					session: this._composer.session,
+					hostVisible: constObservable(true),
+					// Kept rendered while hidden, it is a foreground chat only while visible.
+					hideChatWidgetWhileHidden: true,
+					renderChatPet: false,
+					renderAquarium: false
+				},
+				scopedInstantiationService
+			)
+		);
 		this._view = view;
 		surface.appendChild(view.element);
 		view.setActive(true);
 		view.setVisible(true);
 		this._layoutView(auxiliaryWindow, view, layout);
 
-		this._windowDisposables.add(auxiliaryWindow.onDidLayout(dimension => {
-			if (this._transparent) {
-				// A transparent window keeps the size it was laid out for, which it cannot be resized from and is laid out again for as
-				// displays change: a change of its zoom changes the CSS pixels of the card, and of the pointer in it.
-				this._layoutView(auxiliaryWindow, view, this._lastLayout ?? layout);
-				void this._relocatePointer(auxiliaryWindow).catch(error => this._logService.error('[AgentsLauncher] Failed to locate the pointer', error));
-			} else {
-				// The window is the card, at the size the user or the system resized it to.
-				view.layout(dimension.width, dimension.height, 0, 0);
-			}
-		}));
+		this._windowDisposables.add(
+			auxiliaryWindow.onDidLayout(dimension => {
+				if (this._transparent) {
+					// A transparent window keeps the size it was laid out for, which it cannot be resized from and is laid out again for as
+					// displays change: a change of its zoom changes the CSS pixels of the card, and of the pointer in it.
+					this._layoutView(auxiliaryWindow, view, this._lastLayout ?? layout);
+					void this._relocatePointer(auxiliaryWindow).catch(error => this._logService.error('[AgentsLauncher] Failed to locate the pointer', error));
+				} else {
+					// The window is the card, at the size the user or the system resized it to.
+					view.layout(dimension.width, dimension.height, 0, 0);
+				}
+			})
+		);
 		// A keyboard submit acts on the chat widget focused last, which a widget of the main window can become while this
 		// composer keeps the keyboard focus. Reclaim it before the keybinding service, which listens on the window, resolves
 		// the key. Only for keys typed into the input, which focusing the input then leaves focused rather than moving focus.
-		this._windowDisposables.add(dom.addDisposableListener(auxiliaryWindow.container, dom.EventType.KEY_DOWN, () => {
-			const lastFocused = this._chatWidgetService.lastFocusedWidget;
-			if (lastFocused && dom.isAncestor(lastFocused.domNode, auxiliaryWindow.container)) {
-				return;
-			}
-			const widget = this._getChatWidget();
-			if (widget?.inputEditor.hasTextFocus()) {
-				this._logService.trace('[AgentsLauncher] Reclaiming the focused chat widget');
-				widget.focusInput();
-			}
-		}, true));
+		this._windowDisposables.add(
+			dom.addDisposableListener(
+				auxiliaryWindow.container,
+				dom.EventType.KEY_DOWN,
+				() => {
+					const lastFocused = this._chatWidgetService.lastFocusedWidget;
+					if (lastFocused && dom.isAncestor(lastFocused.domNode, auxiliaryWindow.container)) {
+						return;
+					}
+					const widget = this._getChatWidget();
+					if (widget?.inputEditor.hasTextFocus()) {
+						this._logService.trace('[AgentsLauncher] Reclaiming the focused chat widget');
+						widget.focusInput();
+					}
+				},
+				true
+			)
+		);
 		this._windowDisposables.add(Event.once(auxiliaryWindow.onUnload)(() => this._onWindowUnload(auxiliaryWindow)));
 
 		const inputContent = view.inputContentElement;
 		if (inputContent) {
-			const resizeObserver = this._windowDisposables.add(new dom.DisposableResizeObserver(
-				'AgentsLauncher.inputContent',
-				() => void this._resizeToContent(auxiliaryWindow, surface, inputContent).catch(error => this._logService.error('[AgentsLauncher] Failed to resize', error)),
-				dom.getWindow(inputContent),
-			));
+			const resizeObserver = this._windowDisposables.add(
+				new dom.DisposableResizeObserver(
+					'AgentsLauncher.inputContent',
+					() =>
+						void this._resizeToContent(auxiliaryWindow, surface, inputContent).catch(error =>
+							this._logService.error('[AgentsLauncher] Failed to resize', error)
+						),
+					dom.getWindow(inputContent)
+				)
+			);
 			this._windowDisposables.add(resizeObserver.observe(inputContent));
-			this._windowDisposables.add(dom.scheduleAtNextAnimationFrame(auxiliaryWindow.window, () => void this._resizeToContent(auxiliaryWindow, surface, inputContent).catch(error => this._logService.error('[AgentsLauncher] Failed to resize', error))));
+			this._windowDisposables.add(
+				dom.scheduleAtNextAnimationFrame(
+					auxiliaryWindow.window,
+					() =>
+						void this._resizeToContent(auxiliaryWindow, surface, inputContent).catch(error =>
+							this._logService.error('[AgentsLauncher] Failed to resize', error)
+						)
+				)
+			);
 		}
 	}
 
 	/** Lets clicks through the transparent window where it renders nothing. */
 	private _trackClickThrough(auxiliaryWindow: IAuxiliaryWindow, surface: HTMLElement): void {
 		const targetWindowId = auxiliaryWindow.window.vscodeWindowId;
-		const clickThrough = this._clickThrough = this._windowDisposables.add(new AgentsLauncherClickThrough(
-			auxiliaryWindow.container,
-			surface,
-			ignore => void this._nativeHostService.setWindowIgnoreMouseEvents(ignore, { targetWindowId }).catch(error => this._logService.error('[AgentsLauncher] Failed to let clicks through', error)),
-			// Hides the launcher as a click that goes through does. With a popup open, the click closes only the popup, which loses focus to it.
-			() => {
-				if (!this._hasOwnedPopupOpen()) {
-					void this.hide().catch(error => this._logService.error('[AgentsLauncher] Failed to hide after a click outside', error));
+		const clickThrough = (this._clickThrough = this._windowDisposables.add(
+			new AgentsLauncherClickThrough(
+				auxiliaryWindow.container,
+				surface,
+				ignore =>
+					void this._nativeHostService
+						.setWindowIgnoreMouseEvents(ignore, { targetWindowId })
+						.catch(error => this._logService.error('[AgentsLauncher] Failed to let clicks through', error)),
+				// Hides the launcher as a click that goes through does. With a popup open, the click closes only the popup, which loses focus to it.
+				() => {
+					if (!this._hasOwnedPopupOpen()) {
+						void this.hide().catch(error => this._logService.error('[AgentsLauncher] Failed to hide after a click outside', error));
+					}
 				}
-			},
+			)
 		));
-		this._windowDisposables.add(toDisposable(() => {
-			if (this._clickThrough === clickThrough) {
-				this._clickThrough = undefined;
-			}
-		}));
+		this._windowDisposables.add(
+			toDisposable(() => {
+				if (this._clickThrough === clickThrough) {
+					this._clickThrough = undefined;
+				}
+			})
+		);
 	}
 
 	private async _resizeToContent(auxiliaryWindow: IAuxiliaryWindow, surface: HTMLElement, inputContent: HTMLElement): Promise<void> {
@@ -605,7 +674,8 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 		const contentRect = inputContent.getBoundingClientRect();
 		const contentTop = contentRect.top - surface.getBoundingClientRect().top;
 		const contentHeight = Math.max(inputContent.scrollHeight, contentRect.height);
-		const below = (this._view ? parseFloat(dom.getComputedStyle(this._view.element).paddingBottom) : 0) + parseFloat(dom.getComputedStyle(surface).borderBottomWidth);
+		const below =
+			(this._view ? parseFloat(dom.getComputedStyle(this._view.element).paddingBottom) : 0) + parseFloat(dom.getComputedStyle(surface).borderBottomWidth);
 		return Math.ceil(contentTop + contentHeight + below);
 	}
 
@@ -615,16 +685,20 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			return;
 		}
 		// Focusing the launcher again or hiding it clears the check; until then, a send or a popup of the launcher only defers hiding.
-		this._blurHide.value = dismissWhenAllowed(() => {
-			if (auxiliaryWindow !== this._window || !this._presenter.visible.get() || auxiliaryWindow.window.document.hasFocus()) {
-				return DismissalCheck.Keep;
-			}
-			return this._composer.input.get().attempt || this._hasOwnedPopupOpen() ? DismissalCheck.Defer : DismissalCheck.Dismiss;
-		}, AGENTS_LAUNCHER_BLUR_HIDE_DELAY, () => void this.hide().catch(error => this._logService.error('[AgentsLauncher] Failed to hide after blur', error)));
+		this._blurHide.value = dismissWhenAllowed(
+			() => {
+				if (auxiliaryWindow !== this._window || !this._presenter.visible.get() || auxiliaryWindow.window.document.hasFocus()) {
+					return DismissalCheck.Keep;
+				}
+				return this._composer.input.get().attempt || this._hasOwnedPopupOpen() ? DismissalCheck.Defer : DismissalCheck.Dismiss;
+			},
+			AGENTS_LAUNCHER_BLUR_HIDE_DELAY,
+			() => void this.hide().catch(error => this._logService.error('[AgentsLauncher] Failed to hide after blur', error))
+		);
 	}
 
 	private _hasOwnedPopupOpen(): boolean {
-		return !!this._quickInputService.currentQuickInput || !!this._window && isContextViewVisible(this._contextViewService, this._window.window);
+		return !!this._quickInputService.currentQuickInput || (!!this._window && isContextViewVisible(this._contextViewService, this._window.window));
 	}
 
 	private async _openStartedSession(session: ISession): Promise<void> {
@@ -658,9 +732,10 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 			},
 			open: session => {
 				this._logService.trace(`[AgentsLauncher] Opening session=${session.sessionId} status=${session.status.get()}`);
-				void this._sessionsService.openSession(session.resource, { source: 'chat', forceMainChat: true })
+				void this._sessionsService
+					.openSession(session.resource, { source: 'chat', forceMainChat: true })
 					.catch(error => this._logService.error('[AgentsLauncher] Failed to open the sent session', error));
-			},
+			}
 		});
 		this._pendingOpen.value = pending;
 		return toDisposable(() => {
@@ -716,16 +791,14 @@ export class AgentsLauncherService extends Disposable implements IAgentsLauncher
 
 /** Toggles the Agents Launcher when an editor window, such as the owner of a system-wide keybinding, asks the Agents window to. */
 class AgentsLauncherContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.agentsLauncher';
 
-	constructor(
-		@IAgentsLauncherService agentsLauncherService: IAgentsLauncherService,
-		@ILogService logService: ILogService,
-	) {
+	constructor(@IAgentsLauncherService agentsLauncherService: IAgentsLauncherService, @ILogService logService: ILogService) {
 		super();
 		const handleToggle = (_event: unknown, ...argsRaw: unknown[]) => {
-			void agentsLauncherService.toggle(argsRaw[0] as IAgentsLauncherOptions | undefined).catch(error => logService.error('[AgentsLauncher] Failed to handle IPC toggle', error));
+			void agentsLauncherService
+				.toggle(argsRaw[0] as IAgentsLauncherOptions | undefined)
+				.catch(error => logService.error('[AgentsLauncher] Failed to handle IPC toggle', error));
 		};
 		ipcRenderer.on(AGENTS_LAUNCHER_IPC_CHANNEL, handleToggle);
 		this._register(toDisposable(() => ipcRenderer.removeListener(AGENTS_LAUNCHER_IPC_CHANNEL, handleToggle)));
@@ -735,77 +808,83 @@ class AgentsLauncherContribution extends Disposable implements IWorkbenchContrib
 registerSingleton(IAgentsLauncherService, AgentsLauncherService, InstantiationType.Delayed);
 registerWorkbenchContribution2(AgentsLauncherContribution.ID, AgentsLauncherContribution, WorkbenchPhase.BlockStartup);
 
-registerAction2(class ShowAgentsLauncherAction extends Action2 {
-	constructor() {
-		super({
-			id: AGENTS_LAUNCHER_COMMAND_ID,
-			title: localize2('showAgentsLauncher', "Show Agents Launcher"),
-			category: SessionsCategories.Sessions,
-			f1: true,
-			precondition: ChatContextKeys.enabled,
-			metadata: AGENTS_LAUNCHER_COMMAND_METADATA,
-		});
-	}
-
-	override run(accessor: ServicesAccessor, options?: IAgentsLauncherOptions): Promise<void> {
-		return accessor.get(IAgentsLauncherService).toggle(options);
-	}
-});
-
-registerAction2(class SendInBackgroundFromAgentsLauncherAction extends Action2 {
-	constructor() {
-		super({
-			id: AGENTS_LAUNCHER_SEND_IN_BACKGROUND_COMMAND_ID,
-			title: localize2('agentsLauncherSendInBackground', "Start Session in Background"),
-			f1: false,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ChatInputSupportsBackgroundContext,
-				ChatContextKeys.inputHasSendableContent,
-				ChatContextKeys.inputBlocked.negate(),
-				ChatContextKeys.chatSessionOptionsValid,
-			),
-			keybinding: {
-				primary: KeyMod.CtrlCmd | KeyCode.Enter,
-				secondary: [KeyMod.Alt | KeyCode.Enter],
-				when: ContextKeyExpr.and(AgentsLauncherFocusContext, ChatContextKeys.inChatInput),
-				// Above the chat input's own Send in Background, which takes Cmd+Enter only with the inbox enabled, and sends the
-				// chat widget focused last rather than this one.
-				weight: KeybindingWeight.SessionsContrib + 1,
-			},
-		});
-	}
-
-	override run(accessor: ServicesAccessor): Promise<void> {
-		return accessor.get(IAgentsLauncherService).sendInBackground();
-	}
-});
-
-registerAction2(class HideAgentsLauncherAction extends Action2 {
-	constructor() {
-		super({
-			id: HIDE_AGENTS_LAUNCHER_COMMAND_ID,
-			title: localize2('hideAgentsLauncher', "Hide Agents Launcher"),
-			f1: false,
-			keybinding: {
-				primary: KeyCode.Escape,
-				weight: KeybindingWeight.SessionsContrib,
-				when: ContextKeyExpr.and(
-					AgentsLauncherFocusContext,
-					SuggestContext.Visible.toNegated(),
-					InQuickInputContextKey.toNegated(),
-					EditorContextKeys.hoverVisible.toNegated(),
-					EditorContextKeys.hasNonEmptySelection.toNegated(),
-					EditorContextKeys.hasMultipleSelections.toNegated(),
-				),
-			},
-		});
-	}
-
-	override run(accessor: ServicesAccessor): Promise<void> | undefined {
-		if (accessor.get(IQuickInputService).currentQuickInput || isContextViewVisible(accessor.get(IContextViewService))) {
-			return undefined;
+registerAction2(
+	class ShowAgentsLauncherAction extends Action2 {
+		constructor() {
+			super({
+				id: AGENTS_LAUNCHER_COMMAND_ID,
+				title: localize2('showAgentsLauncher', 'Show Agents Launcher'),
+				category: SessionsCategories.Sessions,
+				f1: true,
+				precondition: ChatContextKeys.enabled,
+				metadata: AGENTS_LAUNCHER_COMMAND_METADATA
+			});
 		}
-		return accessor.get(IAgentsLauncherService).hide();
+
+		override run(accessor: ServicesAccessor, options?: IAgentsLauncherOptions): Promise<void> {
+			return accessor.get(IAgentsLauncherService).toggle(options);
+		}
 	}
-});
+);
+
+registerAction2(
+	class SendInBackgroundFromAgentsLauncherAction extends Action2 {
+		constructor() {
+			super({
+				id: AGENTS_LAUNCHER_SEND_IN_BACKGROUND_COMMAND_ID,
+				title: localize2('agentsLauncherSendInBackground', 'Start Session in Background'),
+				f1: false,
+				precondition: ContextKeyExpr.and(
+					ChatContextKeys.enabled,
+					ChatInputSupportsBackgroundContext,
+					ChatContextKeys.inputHasSendableContent,
+					ChatContextKeys.inputBlocked.negate(),
+					ChatContextKeys.chatSessionOptionsValid
+				),
+				keybinding: {
+					primary: KeyMod.CtrlCmd | KeyCode.Enter,
+					secondary: [KeyMod.Alt | KeyCode.Enter],
+					when: ContextKeyExpr.and(AgentsLauncherFocusContext, ChatContextKeys.inChatInput),
+					// Above the chat input's own Send in Background, which takes Cmd+Enter only with the inbox enabled, and sends the
+					// chat widget focused last rather than this one.
+					weight: KeybindingWeight.SessionsContrib + 1
+				}
+			});
+		}
+
+		override run(accessor: ServicesAccessor): Promise<void> {
+			return accessor.get(IAgentsLauncherService).sendInBackground();
+		}
+	}
+);
+
+registerAction2(
+	class HideAgentsLauncherAction extends Action2 {
+		constructor() {
+			super({
+				id: HIDE_AGENTS_LAUNCHER_COMMAND_ID,
+				title: localize2('hideAgentsLauncher', 'Hide Agents Launcher'),
+				f1: false,
+				keybinding: {
+					primary: KeyCode.Escape,
+					weight: KeybindingWeight.SessionsContrib,
+					when: ContextKeyExpr.and(
+						AgentsLauncherFocusContext,
+						SuggestContext.Visible.toNegated(),
+						InQuickInputContextKey.toNegated(),
+						EditorContextKeys.hoverVisible.toNegated(),
+						EditorContextKeys.hasNonEmptySelection.toNegated(),
+						EditorContextKeys.hasMultipleSelections.toNegated()
+					)
+				}
+			});
+		}
+
+		override run(accessor: ServicesAccessor): Promise<void> | undefined {
+			if (accessor.get(IQuickInputService).currentQuickInput || isContextViewVisible(accessor.get(IContextViewService))) {
+				return undefined;
+			}
+			return accessor.get(IAgentsLauncherService).hide();
+		}
+	}
+);

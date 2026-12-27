@@ -3,12 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import * as path from 'path';
 import * as vscode from 'vscode';
 
 class File implements vscode.FileStat {
-
 	type: vscode.FileType;
 	ctime: number;
 	mtime: number;
@@ -27,7 +25,6 @@ class File implements vscode.FileStat {
 }
 
 class Directory implements vscode.FileStat {
-
 	type: vscode.FileType;
 	ctime: number;
 	mtime: number;
@@ -49,11 +46,10 @@ class Directory implements vscode.FileStat {
 export type Entry = File | Directory;
 
 export class TestFS implements vscode.FileSystemProvider {
-
 	constructor(
 		readonly scheme: string,
 		readonly isCaseSensitive: boolean
-	) { }
+	) {}
 
 	readonly root = new Directory('');
 
@@ -110,7 +106,6 @@ export class TestFS implements vscode.FileSystemProvider {
 	// --- manage files/folders
 
 	rename(oldUri: vscode.Uri, newUri: vscode.Uri, options: { overwrite: boolean }): void {
-
 		if (!options.overwrite && this._lookup(newUri, true)) {
 			throw vscode.FileSystemError.FileExists(newUri);
 		}
@@ -125,10 +120,7 @@ export class TestFS implements vscode.FileSystemProvider {
 		entry.name = newName;
 		newParent.entries.set(newName, entry);
 
-		this._fireSoon(
-			{ type: vscode.FileChangeType.Deleted, uri: oldUri },
-			{ type: vscode.FileChangeType.Created, uri: newUri }
-		);
+		this._fireSoon({ type: vscode.FileChangeType.Deleted, uri: oldUri }, { type: vscode.FileChangeType.Created, uri: newUri });
 	}
 
 	delete(uri: vscode.Uri): void {
@@ -224,7 +216,7 @@ export class TestFS implements vscode.FileSystemProvider {
 
 	watch(_resource: vscode.Uri, _options: { recursive: boolean; excludes: string[] }): vscode.Disposable {
 		// ignore, fires for all changes...
-		return new vscode.Disposable(() => { });
+		return new vscode.Disposable(() => {});
 	}
 
 	private _fireSoon(...events: vscode.FileChangeEvent[]): void {

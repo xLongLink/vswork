@@ -17,31 +17,39 @@ const dateWithYearFormat = safeIntl.DateTimeFormat(language, { month: 'short', d
 export function getScheduledRequestTimeLabel(runAt: string, actionLabel = false): string {
 	const timestamp = Date.parse(runAt);
 	const remaining = timestamp - Date.now();
-	return remaining <= 0 ? localize('scheduledRequestDue', "Waiting to send")
-		: remaining < 60_000 ? actionLabel ? localize('scheduledRequestSendSoon', "Send in less than a minute") : localize('scheduledRequestSoon', "Sends in less than a minute")
-			: actionLabel ? localize('scheduledRequestSendRelativeTime', "Send {0}", fromNow(timestamp, false, true)) : localize('scheduledRequestRelativeTime', "Sends {0}", fromNow(timestamp, false, true));
+	return remaining <= 0
+		? localize('scheduledRequestDue', 'Waiting to send')
+		: remaining < 60_000
+			? actionLabel
+				? localize('scheduledRequestSendSoon', 'Send in less than a minute')
+				: localize('scheduledRequestSoon', 'Sends in less than a minute')
+			: actionLabel
+				? localize('scheduledRequestSendRelativeTime', 'Send {0}', fromNow(timestamp, false, true))
+				: localize('scheduledRequestRelativeTime', 'Sends {0}', fromNow(timestamp, false, true));
 }
 
 export function getScheduledRequestAbsoluteTimeLabel(runAt: string, now: number = Date.now()): string {
 	const timestamp = Date.parse(runAt);
 	if (!Number.isFinite(timestamp)) {
-		return localize('scheduledRequestTimeUnavailable', "Time unavailable");
+		return localize('scheduledRequestTimeUnavailable', 'Time unavailable');
 	}
 	const date = new Date(timestamp);
 	const today = new Date(now);
-	const days = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000);
+	const days = Math.round(
+		(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000
+	);
 	const clock = clockFormat.value.format(date);
 	if (days === 0) {
-		return localize('scheduledRequestTodayAt', "Today at {0}", clock);
+		return localize('scheduledRequestTodayAt', 'Today at {0}', clock);
 	}
 	if (days === 1) {
-		return localize('scheduledRequestTomorrowAt', "Tomorrow at {0}", clock);
+		return localize('scheduledRequestTomorrowAt', 'Tomorrow at {0}', clock);
 	}
 	if (days > 1 && days < 7) {
-		return localize('scheduledRequestWeekdayAt', "{0} at {1}", weekdayFormat.value.format(date), clock);
+		return localize('scheduledRequestWeekdayAt', '{0} at {1}', weekdayFormat.value.format(date), clock);
 	}
 	const day = (date.getFullYear() === today.getFullYear() ? dateFormat : dateWithYearFormat).value.format(date);
-	return localize('scheduledRequestDateAt', "{0} at {1}", day, clock);
+	return localize('scheduledRequestDateAt', '{0} at {1}', day, clock);
 }
 
 export function renderScheduledRequestTime(runAt: string, element: HTMLElement, render: (label: string) => void, actionLabel = false): IDisposable {

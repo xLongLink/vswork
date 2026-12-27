@@ -26,7 +26,6 @@ import { AgentsWindowOpenSource } from '../../../../../platform/window/common/wi
 import { AGENTS_WINDOW_BANNER_DESCRIPTION_TREATMENT, AGENTS_WINDOW_BANNER_TITLE_TREATMENT, AgentsWindowGraphicDesign } from './agentsWindowGraphic.js';
 import { WelcomeSignInCardStyle } from './welcomeSignInCard.js';
 
-
 type AgentsBannerClickedEvent = {
 	source: string;
 	action: string;
@@ -129,18 +128,20 @@ export function createAgentsBanner(
 	configurationService: IConfigurationService,
 	chatEntitlementService: IChatEntitlementService,
 	defaultAccountService: IDefaultAccountService,
-	contextMenuService: IContextMenuService,
+	contextMenuService: IContextMenuService
 ): IAgentsBannerResult {
 	const disposables = new DisposableStore();
-	const label = localize('agentsBanner.tryAgentsAppLabel', "Try out the new Agents window");
+	const label = localize('agentsBanner.tryAgentsAppLabel', 'Try out the new Agents window');
 
 	const icon = $('.codicon.icon-widget', { 'aria-hidden': 'true' });
 	const buttonLabel = $('span.category-title');
 	const button = $<HTMLButtonElement>('button.agents-banner-button', {}, icon, buttonLabel);
-	const element = $(`.${options.cssClass}`, {},
+	const element = $(
+		`.${options.cssClass}`,
+		{},
 		...(options.graphic ? [options.graphic.element] : []),
 		...(options.signInCard ? [options.signInCard.element] : []),
-		button,
+		button
 	);
 	const visible = observableValue<boolean>('agentsBannerVisible', false);
 	const updateVisibility = () => {
@@ -151,24 +152,29 @@ export function createAgentsBanner(
 	};
 	updateVisibility();
 	disposables.add(chatEntitlementService.onDidChangeSentiment(updateVisibility));
-	disposables.add(configurationService.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration(ChatConfiguration.AgentEnabled)) {
-			updateVisibility();
-		}
-	}));
+	disposables.add(
+		configurationService.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration(ChatConfiguration.AgentEnabled)) {
+				updateVisibility();
+			}
+		})
+	);
 
 	// The default account is `null` until it has been resolved, also for signed-in users, so sign-in is only offered once it has.
 	const signedOut = observableValue<boolean>('agentsBannerSignedOut', false);
 	const updateAccount = () => signedOut.set(defaultAccountService.currentDefaultAccount === null, undefined);
 	disposables.add(defaultAccountService.onDidChangeDefaultAccount(updateAccount));
-	defaultAccountService.getDefaultAccount().then(() => {
-		if (!disposables.isDisposed) {
-			updateAccount();
-		}
-	}).catch(onUnexpectedError);
+	defaultAccountService
+		.getDefaultAccount()
+		.then(() => {
+			if (!disposables.isDisposed) {
+				updateAccount();
+			}
+		})
+		.catch(onUnexpectedError);
 	const signInEnabled = observableFromEvent(
 		Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.WelcomePageSignInEnabled)),
-		() => configurationService.getValue<boolean>(ChatConfiguration.WelcomePageSignInEnabled) !== false,
+		() => configurationService.getValue<boolean>(ChatConfiguration.WelcomePageSignInEnabled) !== false
 	);
 	const offerSignIn = derived(reader => signedOut.read(reader) && signInEnabled.read(reader));
 	const shownSignInCard = derived(reader => {
@@ -182,79 +188,108 @@ export function createAgentsBanner(
 
 	if (options.graphic) {
 		const { design, signedIn, isExposed, bannerCopyResolved } = options.graphic;
-		disposables.add(autorun(reader => {
-			if (!visible.read(reader) || !signedIn.read(reader) || !isExposed.read(reader)) {
-				return;
-			}
-			logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageAgentsWindowGraphic);
-			const selected = design.read(reader);
-			if (selected === AgentsWindowGraphicVariant.WindowComparison) {
-				logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageAgentsWindowSectionStyle);
-			}
-			if (selected === AgentsWindowGraphicVariant.Banner) {
-				logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageCardSurface);
-				if (bannerCopyResolved.read(reader)) {
-					logExperimentTrigger(telemetryService, AGENTS_WINDOW_BANNER_TITLE_TREATMENT);
-					logExperimentTrigger(telemetryService, AGENTS_WINDOW_BANNER_DESCRIPTION_TREATMENT);
+		disposables.add(
+			autorun(reader => {
+				if (!visible.read(reader) || !signedIn.read(reader) || !isExposed.read(reader)) {
+					return;
 				}
-			}
-		}));
+				logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageAgentsWindowGraphic);
+				const selected = design.read(reader);
+				if (selected === AgentsWindowGraphicVariant.WindowComparison) {
+					logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageAgentsWindowSectionStyle);
+				}
+				if (selected === AgentsWindowGraphicVariant.Banner) {
+					logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageCardSurface);
+					if (bannerCopyResolved.read(reader)) {
+						logExperimentTrigger(telemetryService, AGENTS_WINDOW_BANNER_TITLE_TREATMENT);
+						logExperimentTrigger(telemetryService, AGENTS_WINDOW_BANNER_DESCRIPTION_TREATMENT);
+					}
+				}
+			})
+		);
 	}
 	if (options.signInCard) {
 		const { element: cardElement, style, isExposed } = options.signInCard;
-		disposables.add(autorun(reader => {
-			setVisibility(shownSignInCard.read(reader) !== undefined, cardElement);
-		}));
-		disposables.add(autorun(reader => {
-			if (!visible.read(reader) || !signedOut.read(reader) || !isExposed.read(reader)) {
-				return;
-			}
-			logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageSignInEnabled);
-			if (signInEnabled.read(reader)) {
-				logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageSignInStyle);
-				if (style.read(reader) !== WelcomeSignInStyle.Button) {
-					logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageCardSurface);
+		disposables.add(
+			autorun(reader => {
+				setVisibility(shownSignInCard.read(reader) !== undefined, cardElement);
+			})
+		);
+		disposables.add(
+			autorun(reader => {
+				if (!visible.read(reader) || !signedOut.read(reader) || !isExposed.read(reader)) {
+					return;
 				}
-			}
-		}));
+				logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageSignInEnabled);
+				if (signInEnabled.read(reader)) {
+					logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageSignInStyle);
+					if (style.read(reader) !== WelcomeSignInStyle.Button) {
+						logUnconfiguredSettingExperimentTrigger(telemetryService, configurationService, ChatConfiguration.WelcomePageCardSurface);
+					}
+				}
+			})
+		);
 	}
 
-	disposables.add(autorun(reader => {
-		const signIn = offerSignIn.read(reader);
-		const isBanner = options.graphic?.shownDesign.read(reader) === AgentsWindowGraphicVariant.Banner;
-		// The banner's or card's text already explains the button, so it is their plain primary action.
-		const isPrimary = isBanner || shownSignInCard.read(reader) !== undefined;
-		const buttonText = signIn ? localize('agentsBanner.signIn', "Sign in to GitHub") : isBanner ? localize('agentsBanner.openAgentsWindow', "Open Agents Window") : label;
-		button.title = buttonText;
-		buttonLabel.textContent = buttonText;
-		button.classList.toggle('emphasis', isPrimary);
-		icon.style.display = isPrimary ? 'none' : '';
-		icon.classList.toggle('codicon-github', signIn);
-		icon.classList.toggle('codicon-agent', !signIn);
-	}));
+	disposables.add(
+		autorun(reader => {
+			const signIn = offerSignIn.read(reader);
+			const isBanner = options.graphic?.shownDesign.read(reader) === AgentsWindowGraphicVariant.Banner;
+			// The banner's or card's text already explains the button, so it is their plain primary action.
+			const isPrimary = isBanner || shownSignInCard.read(reader) !== undefined;
+			const buttonText = signIn
+				? localize('agentsBanner.signIn', 'Sign in to GitHub')
+				: isBanner
+					? localize('agentsBanner.openAgentsWindow', 'Open Agents Window')
+					: label;
+			button.title = buttonText;
+			buttonLabel.textContent = buttonText;
+			button.classList.toggle('emphasis', isPrimary);
+			icon.style.display = isPrimary ? 'none' : '';
+			icon.classList.toggle('codicon-github', signIn);
+			icon.classList.toggle('codicon-agent', !signIn);
+		})
+	);
 
-	registerHideContextMenu(element, button, () => {
-		const { graphic, signInCard } = options;
-		// The page can also drop the graphic when it doesn't fit.
-		if (graphic && graphic.shownDesign.get() !== undefined && getWindow(element).getComputedStyle(graphic.element).display !== 'none') {
-			return { action: 'hideGraphic', hide: () => graphic.hide() };
-		}
-		if (signInCard && shownSignInCard.get() !== undefined) {
-			return { action: 'hideSignInCard', hide: () => signInCard.hide() };
-		}
-		return undefined;
-	}, contextMenuService, telemetryService, disposables);
+	registerHideContextMenu(
+		element,
+		button,
+		() => {
+			const { graphic, signInCard } = options;
+			// The page can also drop the graphic when it doesn't fit.
+			if (graphic && graphic.shownDesign.get() !== undefined && getWindow(element).getComputedStyle(graphic.element).display !== 'none') {
+				return { action: 'hideGraphic', hide: () => graphic.hide() };
+			}
+			if (signInCard && shownSignInCard.get() !== undefined) {
+				return { action: 'hideSignInCard', hide: () => signInCard.hide() };
+			}
+			return undefined;
+		},
+		contextMenuService,
+		telemetryService,
+		disposables
+	);
 
-	disposables.add(addDisposableListener(button, 'click', () => {
-		if (offerSignIn.get()) {
-			telemetryService.publicLog2<AgentsBannerClickedEvent, AgentsBannerClickedClassification>('agentsBanner.clicked', { source: 'welcomePage', action: 'signIn' });
-			defaultAccountService.signIn().catch(onUnexpectedError);
-			return;
-		}
+	disposables.add(
+		addDisposableListener(button, 'click', () => {
+			if (offerSignIn.get()) {
+				telemetryService.publicLog2<AgentsBannerClickedEvent, AgentsBannerClickedClassification>('agentsBanner.clicked', {
+					source: 'welcomePage',
+					action: 'signIn'
+				});
+				defaultAccountService.signIn().catch(onUnexpectedError);
+				return;
+			}
 
-		telemetryService.publicLog2<AgentsBannerClickedEvent, AgentsBannerClickedClassification>('agentsBanner.clicked', { source: 'welcomePage', action: 'openAgentsWindow' });
-		commandService.executeCommand(OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID, { source: AgentsWindowOpenSource.WelcomeTryOut }).catch(onUnexpectedError);
-	}));
+			telemetryService.publicLog2<AgentsBannerClickedEvent, AgentsBannerClickedClassification>('agentsBanner.clicked', {
+				source: 'welcomePage',
+				action: 'openAgentsWindow'
+			});
+			commandService
+				.executeCommand(OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID, { source: AgentsWindowOpenSource.WelcomeTryOut })
+				.catch(onUnexpectedError);
+		})
+	);
 
 	return { element, disposables, visible, shownSignInCard };
 }
@@ -264,42 +299,58 @@ export function createAgentsBanner(
  * or the context menu key in it, offers to hide it. The button stays. When the menu was opened from the keyboard, the button keeps
  * focus, even if the page moves it.
  */
-function registerHideContextMenu(element: HTMLElement, button: HTMLButtonElement, getHideable: () => { readonly action: string; hide(): void } | undefined, contextMenuService: IContextMenuService, telemetryService: ITelemetryService, disposables: DisposableStore): void {
+function registerHideContextMenu(
+	element: HTMLElement,
+	button: HTMLButtonElement,
+	getHideable: () => { readonly action: string; hide(): void } | undefined,
+	contextMenuService: IContextMenuService,
+	telemetryService: ITelemetryService,
+	disposables: DisposableStore
+): void {
 	const showContextMenu = (hideable: { readonly action: string; hide(): void }, mouseEvent: StandardMouseEvent | undefined) => {
 		const hadFocus = isAncestorOfActiveElement(element);
 		contextMenuService.showContextMenu({
 			getAnchor: () => mouseEvent ?? button,
 			// From the keyboard, select the action so that Enter runs it.
 			autoSelectItem: !mouseEvent,
-			getActions: () => [toAction({
-				id: `agentsBanner.${hideable.action}`,
-				label: localize('agentsBanner.hide', "Hide"),
-				run: () => {
-					telemetryService.publicLog2<AgentsBannerClickedEvent, AgentsBannerClickedClassification>('agentsBanner.clicked', { source: 'welcomePage', action: hideable.action });
-					hideable.hide();
-					if (hadFocus) {
-						button.focus();
+			getActions: () => [
+				toAction({
+					id: `agentsBanner.${hideable.action}`,
+					label: localize('agentsBanner.hide', 'Hide'),
+					run: () => {
+						telemetryService.publicLog2<AgentsBannerClickedEvent, AgentsBannerClickedClassification>('agentsBanner.clicked', {
+							source: 'welcomePage',
+							action: hideable.action
+						});
+						hideable.hide();
+						if (hadFocus) {
+							button.focus();
+						}
 					}
-				},
-			})],
+				})
+			]
 		});
 	};
-	disposables.add(addDisposableListener(element, EventType.CONTEXT_MENU, e => {
-		const hideable = getHideable();
-		if (hideable) {
-			EventHelper.stop(e, true);
-			showContextMenu(hideable, new StandardMouseEvent(getWindow(element), e));
-		}
-	}));
-	disposables.add(addDisposableListener(element, EventType.KEY_DOWN, e => {
-		const event = new StandardKeyboardEvent(e);
-		if (event.equals(KeyMod.Shift | KeyCode.F10) || event.equals(KeyCode.ContextMenu)) {
+	disposables.add(
+		addDisposableListener(element, EventType.CONTEXT_MENU, e => {
 			const hideable = getHideable();
 			if (hideable) {
-				event.preventDefault();
-				event.stopPropagation();
-				showContextMenu(hideable, undefined);
+				EventHelper.stop(e, true);
+				showContextMenu(hideable, new StandardMouseEvent(getWindow(element), e));
 			}
-		}
-	}));
+		})
+	);
+	disposables.add(
+		addDisposableListener(element, EventType.KEY_DOWN, e => {
+			const event = new StandardKeyboardEvent(e);
+			if (event.equals(KeyMod.Shift | KeyCode.F10) || event.equals(KeyCode.ContextMenu)) {
+				const hideable = getHideable();
+				if (hideable) {
+					event.preventDefault();
+					event.stopPropagation();
+					showContextMenu(hideable, undefined);
+				}
+			}
+		})
+	);
 }

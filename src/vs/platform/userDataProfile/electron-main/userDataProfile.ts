@@ -11,7 +11,13 @@ import { refineServiceDecorator } from '../../instantiation/common/instantiation
 import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
-import { IUserDataProfilesService, WillCreateProfileEvent, WillRemoveProfileEvent, IUserDataProfile, AGENTS_WINDOW_PROFILE_ID } from '../common/userDataProfile.js';
+import {
+	IUserDataProfilesService,
+	WillCreateProfileEvent,
+	WillRemoveProfileEvent,
+	IUserDataProfile,
+	AGENTS_WINDOW_PROFILE_ID
+} from '../common/userDataProfile.js';
 import { UserDataProfilesService } from '../node/userDataProfile.js';
 import { IAnyWorkspaceIdentifier, IEmptyWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import { IStateService } from '../../state/node/state.js';
@@ -31,7 +37,6 @@ export interface IUserDataProfilesMainService extends IUserDataProfilesService {
 }
 
 export class UserDataProfilesMainService extends UserDataProfilesService implements IUserDataProfilesMainService {
-
 	private readonly agentPluginsHome: URI;
 
 	constructor(
@@ -40,7 +45,7 @@ export class UserDataProfilesMainService extends UserDataProfilesService impleme
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
 		@IFileService fileService: IFileService,
 		@ILogService logService: ILogService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super(stateService, uriIdentityService, environmentService, fileService, logService);
 		this.agentPluginsHome = URI.file(getAgentPluginsPath(environmentService.args, joinPath(environmentService.userHome, productService.dataFolderName)));

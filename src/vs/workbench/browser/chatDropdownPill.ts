@@ -22,7 +22,19 @@ import { ILanguageService } from '../../editor/common/languages/language.js';
 import { IModelService } from '../../editor/common/services/model.js';
 import { FileKind, IFileService } from '../../platform/files/common/files.js';
 import { IHoverService } from '../../platform/hover/browser/hover.js';
-import { ChatPillActionViewItem, createChatPillMediaPreview, getChatPillEntries, getChatPillEntryHoverContents, getChatPillEntryHoverOptions, getChatPillEntryToolbarActions, hasChatPillMediaPreview, type IChatInlinePillViewItemOptions, type IChatPill, type IChatPillEntry, type IChatPillSection } from './chatPills.js';
+import {
+	ChatPillActionViewItem,
+	createChatPillMediaPreview,
+	getChatPillEntries,
+	getChatPillEntryHoverContents,
+	getChatPillEntryHoverOptions,
+	getChatPillEntryToolbarActions,
+	hasChatPillMediaPreview,
+	type IChatInlinePillViewItemOptions,
+	type IChatPill,
+	type IChatPillEntry,
+	type IChatPillSection
+} from './chatPills.js';
 import { IAccessibilityService } from '../../platform/accessibility/common/accessibility.js';
 import { ILayoutService } from '../../platform/layout/browser/layoutService.js';
 import { ChatResourcePillActionViewItem } from './chatResourcePill.js';
@@ -42,7 +54,7 @@ export const enum ChatPillSingleEntry {
 	 */
 	InlineResource = 'inlineResource',
 	/** The summary and its dropdown, as for several entries. */
-	Summary = 'summary',
+	Summary = 'summary'
 }
 
 /** Presentation of a {@link ChatDropdownPillActionViewItem}. */
@@ -89,9 +101,12 @@ export function getChatPillInlineEntry(entries: readonly IChatPillEntry[], optio
 		return entry;
 	}
 	switch (options.singleEntry ?? ChatPillSingleEntry.Inline) {
-		case ChatPillSingleEntry.Inline: return entry;
-		case ChatPillSingleEntry.InlineResource: return entry.resource ? entry : undefined;
-		case ChatPillSingleEntry.Summary: return undefined;
+		case ChatPillSingleEntry.Inline:
+			return entry;
+		case ChatPillSingleEntry.InlineResource:
+			return entry.resource ? entry : undefined;
+		case ChatPillSingleEntry.Summary:
+			return undefined;
 	}
 }
 
@@ -101,9 +116,12 @@ export function getChatPillInlineEntry(entries: readonly IChatPillEntry[], optio
  * a summary whose dropdown lists them grouped by section.
  */
 export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
-
-	protected override get itemModifierClass(): string { return 'chat-dropdown-pill'; }
-	protected override get buttonModifierClass(): string { return 'chat-dropdown-pill-button'; }
+	protected override get itemModifierClass(): string {
+		return 'chat-dropdown-pill';
+	}
+	protected override get buttonModifierClass(): string {
+		return 'chat-dropdown-pill-button';
+	}
 
 	constructor(
 		action: IAction,
@@ -116,7 +134,7 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 		@IFileService private readonly _fileService: IFileService,
 		@IHoverService private readonly _hoverService: IHoverService,
 		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
-		@ILayoutService private readonly _layoutService: ILayoutService,
+		@ILayoutService private readonly _layoutService: ILayoutService
 	) {
 		super(undefined, action, options);
 	}
@@ -131,48 +149,68 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 	private readonly _resourceDropdownHovers = new Map<string, { readonly entry: IChatPillEntry; readonly hover: IActionListItemHover }>();
 
 	protected override renderContent(): void {
-		this._register(autorun(reader => {
-			const previous = this._getPresentation();
-			this._entries = getChatPillEntries(this._sections.read(reader));
-			for (const id of this._dropdownLabels.keys()) {
-				if (!this._entries.some(entry => entry.id === id)) {
-					this._dropdownLabels.delete(id);
+		this._register(
+			autorun(reader => {
+				const previous = this._getPresentation();
+				this._entries = getChatPillEntries(this._sections.read(reader));
+				for (const id of this._dropdownLabels.keys()) {
+					if (!this._entries.some(entry => entry.id === id)) {
+						this._dropdownLabels.delete(id);
+					}
 				}
-			}
-			for (const [id, cached] of this._resourceDropdownHovers) {
-				const entry = this._entries.find(entry => entry.id === id);
-				if (!entry || !sameResourceHover(cached.entry, entry)) {
-					this._evictResourceHover(id, entry);
+				for (const [id, cached] of this._resourceDropdownHovers) {
+					const entry = this._entries.find(entry => entry.id === id);
+					if (!entry || !sameResourceHover(cached.entry, entry)) {
+						this._evictResourceHover(id, entry);
+					}
 				}
-			}
-			this._summaryIcon = ThemeIcon.isThemeIcon(this._pillOptions.icon) ? this._pillOptions.icon : this._pillOptions.icon.read(reader);
-			const current = this._getPresentation();
-			if (previous.label !== current.label || previous.summarized !== current.summarized || !iconsEqual(previous.icon, current.icon) || !equals(previous.iconClasses, current.iconClasses)) {
-				this.updateLabel();
-			}
-			if (previous.hoverContent !== current.hoverContent || !actionsEqual(previous.toolbarActions, current.toolbarActions)) {
-				this.updateTooltip();
-			}
-			if (previous.ariaLabel !== current.ariaLabel) {
-				this.updateAriaLabel();
-			}
-			if (previous.ariaDescription !== current.ariaDescription) {
-				this._updateAriaDescription(current.ariaDescription);
-			}
-			this._updatePopupState();
-			this._updatePromotedAction();
-			this.updateEntryChecked(this.isSummarized ? undefined : this.entries.at(0)?.checked);
-			if (this._dropdownVisible) {
-				if (this.opensDropdown) {
-					this._actionWidgetService.updateItems(this._getDropdownItems(), undefined, { preserveHover: true, preserveScrollPosition: true, animateItemMove: true });
-				} else {
-					this._actionWidgetService.hide();
+				this._summaryIcon = ThemeIcon.isThemeIcon(this._pillOptions.icon) ? this._pillOptions.icon : this._pillOptions.icon.read(reader);
+				const current = this._getPresentation();
+				if (
+					previous.label !== current.label ||
+					previous.summarized !== current.summarized ||
+					!iconsEqual(previous.icon, current.icon) ||
+					!equals(previous.iconClasses, current.iconClasses)
+				) {
+					this.updateLabel();
 				}
-			}
-		}));
+				if (previous.hoverContent !== current.hoverContent || !actionsEqual(previous.toolbarActions, current.toolbarActions)) {
+					this.updateTooltip();
+				}
+				if (previous.ariaLabel !== current.ariaLabel) {
+					this.updateAriaLabel();
+				}
+				if (previous.ariaDescription !== current.ariaDescription) {
+					this._updateAriaDescription(current.ariaDescription);
+				}
+				this._updatePopupState();
+				this._updatePromotedAction();
+				this.updateEntryChecked(this.isSummarized ? undefined : this.entries.at(0)?.checked);
+				if (this._dropdownVisible) {
+					if (this.opensDropdown) {
+						this._actionWidgetService.updateItems(this._getDropdownItems(), undefined, {
+							preserveHover: true,
+							preserveScrollPosition: true,
+							animateItemMove: true
+						});
+					} else {
+						this._actionWidgetService.hide();
+					}
+				}
+			})
+		);
 	}
 
-	private _getPresentation(): { readonly summarized: boolean; readonly icon: ThemeIcon | undefined; readonly iconClasses: readonly string[] | undefined; readonly label: string; readonly hoverContent: IManagedHoverContent; readonly toolbarActions: readonly IAction[]; readonly ariaLabel: string | undefined; readonly ariaDescription: string | undefined } {
+	private _getPresentation(): {
+		readonly summarized: boolean;
+		readonly icon: ThemeIcon | undefined;
+		readonly iconClasses: readonly string[] | undefined;
+		readonly label: string;
+		readonly hoverContent: IManagedHoverContent;
+		readonly toolbarActions: readonly IAction[];
+		readonly ariaLabel: string | undefined;
+		readonly ariaDescription: string | undefined;
+	} {
 		const entry = this.isSummarized ? undefined : this.entries.at(0);
 		return {
 			summarized: this.isSummarized,
@@ -182,7 +220,7 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 			hoverContent: this.getHoverContents(),
 			toolbarActions: entry ? getChatPillEntryToolbarActions(entry) : [],
 			ariaLabel: this.getAriaLabel(),
-			ariaDescription: entry?.ariaDescription,
+			ariaDescription: entry?.ariaDescription
 		};
 	}
 
@@ -262,9 +300,7 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 	}
 
 	protected override getLabelText(): string {
-		return this.isSummarized
-			? this._pillOptions.summaryLabel(this.entries.length)
-			: this.entries.at(0)?.pillLabel ?? this.entries.at(0)?.label ?? '';
+		return this.isSummarized ? this._pillOptions.summaryLabel(this.entries.length) : (this.entries.at(0)?.pillLabel ?? this.entries.at(0)?.label ?? '');
 	}
 
 	protected override getAdditionalLabelContent(): Array<HTMLElement | string> {
@@ -283,13 +319,15 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 		if (this.isSummarized) {
 			return super.getHoverContents();
 		}
-		return getChatPillEntryHoverContents(this.entries.at(0), this._fileService, this._mediaHoverContents, { isMotionReduced: () => this._accessibilityService.isMotionReduced() }) ?? super.getHoverContents();
+		return (
+			getChatPillEntryHoverContents(this.entries.at(0), this._fileService, this._mediaHoverContents, {
+				isMotionReduced: () => this._accessibilityService.isMotionReduced()
+			}) ?? super.getHoverContents()
+		);
 	}
 
 	protected override getAriaLabel(): string | undefined {
-		return this.isSummarized
-			? this._pillOptions.summaryAriaLabel(this.entries.length)
-			: this.entries.at(0)?.ariaLabel ?? super.getAriaLabel();
+		return this.isSummarized ? this._pillOptions.summaryAriaLabel(this.entries.length) : (this.entries.at(0)?.ariaLabel ?? super.getAriaLabel());
 	}
 
 	protected override getHoverOptions(): IManagedHoverOptions | undefined {
@@ -330,7 +368,11 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 
 		this._prefetchedEntries.clear();
 		this._dropdownLabels.clear();
-		sections.flatMap(section => section.entries).filter(entry => entry.prefetch).slice(0, 5).forEach(entry => this._prefetchEntry(entry));
+		sections
+			.flatMap(section => section.entries)
+			.filter(entry => entry.prefetch)
+			.slice(0, 5)
+			.forEach(entry => this._prefetchEntry(entry));
 		sections = this._sections.get().filter(section => section.entries.length > 0);
 		const items = this._getDropdownItems(sections);
 		const delegate: IActionListDelegate<IChatPillEntry> = {
@@ -346,7 +388,7 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 				if (trigger.isConnected) {
 					trigger.focus();
 				}
-			},
+			}
 		};
 		this._dropdownVisible = true;
 		this._updatePopupState();
@@ -365,9 +407,14 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 					const label = item.item?.dropdownAriaLabel ?? (item.badgeBeforeLabel ? [item.badge, entryLabel].filter(Boolean).join(', ') : entryLabel);
 					return [label, item.ariaDescription].filter(Boolean).join(', ');
 				},
-				getWidgetAriaLabel: () => this._pillOptions.title,
+				getWidgetAriaLabel: () => this._pillOptions.title
 			},
-			{ minWidth: 240, maxWidth: 460, widgetClassName: 'show-file-icons chat-pill-dropdown', preferredAnchorPosition: this._pillOptions.preferredAnchorPosition },
+			{
+				minWidth: 240,
+				maxWidth: 460,
+				widgetClassName: 'show-file-icons chat-pill-dropdown',
+				preferredAnchorPosition: this._pillOptions.preferredAnchorPosition
+			}
 		);
 	}
 
@@ -381,7 +428,11 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 			for (const entry of section.entries) {
 				let displayedEntry = entry;
 				if (entry.preserveLabelOnRefresh) {
-					const label = this._dropdownLabels.get(entry.id) ?? { label: entry.label, ariaLabel: entry.ariaLabel, dropdownAriaLabel: entry.dropdownAriaLabel };
+					const label = this._dropdownLabels.get(entry.id) ?? {
+						label: entry.label,
+						ariaLabel: entry.ariaLabel,
+						dropdownAriaLabel: entry.dropdownAriaLabel
+					};
 					this._dropdownLabels.set(entry.id, label);
 					displayedEntry = { ...entry, ...label };
 				} else {
@@ -394,13 +445,17 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 					...(entry.badgeBeforeLabel ? { badgeBeforeLabel: true } : {}),
 					...(entry.className ? { className: entry.className } : {}),
 					group: { title: '', ...(entry.icon ? { icon: entry.icon } : {}) },
-					...(entry.iconClasses ? { iconClasses: ['chat-pill-image-icon', ...entry.iconClasses] } : entry.resource ? { iconClasses: getIconClasses(this._modelService, this._languageService, entry.resource, FileKind.FILE) } : {}),
-					...((entry.toolbarActions?.length || entry.promotedAction) ? { toolbarActions: [...getChatPillEntryToolbarActions(entry)] } : {}),
+					...(entry.iconClasses
+						? { iconClasses: ['chat-pill-image-icon', ...entry.iconClasses] }
+						: entry.resource
+							? { iconClasses: getIconClasses(this._modelService, this._languageService, entry.resource, FileKind.FILE) }
+							: {}),
+					...(entry.toolbarActions?.length || entry.promotedAction ? { toolbarActions: [...getChatPillEntryToolbarActions(entry)] } : {}),
 					ariaDescription: entry.ariaDescription,
 					hover: this._getDropdownHover(entry),
 					onDidBecomeVisible: entry.prefetch ? () => this._prefetchEntry(entry) : undefined,
 					...(this._pillOptions.openHoverOnSelect ? { openSubmenuOnClick: true } : {}),
-					item: displayedEntry,
+					item: displayedEntry
 				});
 			}
 		}
@@ -414,15 +469,19 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 				commandId: action.id,
 				label: action.hoverLabel ?? action.label,
 				iconClass: action.class,
-				run: () => { void action.run(); },
+				run: () => {
+					void action.run();
+				}
 			}));
-			baseHover = actions.length ? {
-				...entry.hover,
-				actions,
-				expandable: true,
-				showIndicator: false,
-				tabThroughPanel: true,
-			} : entry.hover;
+			baseHover = actions.length
+				? {
+						...entry.hover,
+						actions,
+						expandable: true,
+						showIndicator: false,
+						tabThroughPanel: true
+					}
+				: entry.hover;
 			if (baseHover) {
 				this._dropdownHovers.set(entry, baseHover);
 			}
@@ -442,7 +501,7 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 				alignToAnchorTop: cached.hover.alignToAnchorTop,
 				preserveVerticalPosition: cached.hover.preserveVerticalPosition,
 				tabThroughPanel: cached.hover.tabThroughPanel,
-				getTabbableElements: cached.hover.getTabbableElements,
+				getTabbableElements: cached.hover.getTabbableElements
 			};
 			this._resourceDropdownHovers.set(entry.id, { entry, hover });
 			return hover;
@@ -460,7 +519,9 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 		const hover: IActionListItemHover = {
 			...baseHover,
 			content: () => {
-				preview ??= createChatPillMediaPreview(entry, this._fileService, undefined, { isMotionReduced: () => this._accessibilityService.isMotionReduced() })!;
+				preview ??= createChatPillMediaPreview(entry, this._fileService, undefined, {
+					isMotionReduced: () => this._accessibilityService.isMotionReduced()
+				})!;
 				preview.element.classList.add('compact');
 				return preview.element;
 			},
@@ -474,16 +535,18 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 				dispose: () => {
 					preview?.disposable.dispose();
 					preview = undefined;
-				},
+				}
 			},
 			contentOwnsPadding: true,
 			alignToAnchorTop: true,
 			preserveVerticalPosition: true,
 			// With reduced motion a video shows playback controls, which Tab must be able to reach.
-			...(entry.videoPreview ? {
-				tabThroughPanel: true,
-				getTabbableElements: () => [...baseHover?.getTabbableElements?.() ?? [], ...preview?.getTabbableElements?.() ?? []],
-			} : {}),
+			...(entry.videoPreview
+				? {
+						tabThroughPanel: true,
+						getTabbableElements: () => [...(baseHover?.getTabbableElements?.() ?? []), ...(preview?.getTabbableElements?.() ?? [])]
+					}
+				: {})
 		};
 		this._resourceDropdownHovers.set(entry.id, { entry, hover });
 		return hover;
@@ -528,19 +591,19 @@ export class ChatDropdownPillActionViewItem extends ChatPillActionViewItem {
 }
 
 function sameResourceHover(first: IChatPillEntry, second: IChatPillEntry): boolean {
-	return first.label === second.label
-		&& first.ariaDescription === second.ariaDescription
-		&& first.tooltip === second.tooltip
-		&& isEqual(first.resource, second.resource)
-		&& isEqual(first.imagePreview?.resource, second.imagePreview?.resource)
-		&& first.imagePreview?.mimeType === second.imagePreview?.mimeType
-		&& isEqual(first.videoPreview?.resource, second.videoPreview?.resource)
-		&& first.videoPreview?.mimeType === second.videoPreview?.mimeType
-		&& first.hover?.panelClassName === second.hover?.panelClassName
-		&& first.hover?.getTabbableElements === second.hover?.getTabbableElements
-		&& (typeof first.hover?.content === 'function'
-			? first.hover.content === second.hover?.content
-			: typeof second.hover?.content !== 'function');
+	return (
+		first.label === second.label &&
+		first.ariaDescription === second.ariaDescription &&
+		first.tooltip === second.tooltip &&
+		isEqual(first.resource, second.resource) &&
+		isEqual(first.imagePreview?.resource, second.imagePreview?.resource) &&
+		first.imagePreview?.mimeType === second.imagePreview?.mimeType &&
+		isEqual(first.videoPreview?.resource, second.videoPreview?.resource) &&
+		first.videoPreview?.mimeType === second.videoPreview?.mimeType &&
+		first.hover?.panelClassName === second.hover?.panelClassName &&
+		first.hover?.getTabbableElements === second.hover?.getTabbableElements &&
+		(typeof first.hover?.content === 'function' ? first.hover.content === second.hover?.content : typeof second.hover?.content !== 'function')
+	);
 }
 
 function iconsEqual(first: ThemeIcon | undefined, second: ThemeIcon | undefined): boolean {
@@ -565,7 +628,7 @@ export function createChatSectionPill(
 	sections: IObservable<readonly IChatPillSection[]>,
 	options: IChatDropdownPillOptions,
 	resourceLabels: ResourceLabels,
-	instantiationService: IInstantiationService,
+	instantiationService: IInstantiationService
 ): IObservable<IChatPill> {
 	const singleResourceEntry = derived<IChatPillEntry | undefined>(reader => {
 		const entry = getChatPillInlineEntry(getChatPillEntries(sections.read(reader)), options);
@@ -574,14 +637,21 @@ export function createChatSectionPill(
 	const isResource = derived(reader => !!singleResourceEntry.read(reader));
 	const resourcePill: IChatPill = {
 		action,
-		createActionViewItem: viewItemOptions => instantiationService.createInstance(ChatResourcePillActionViewItem, action, { ...viewItemOptions, promotedActionIcon: options.promotedActionIcon }, singleResourceEntry, resourceLabels),
+		createActionViewItem: viewItemOptions =>
+			instantiationService.createInstance(
+				ChatResourcePillActionViewItem,
+				action,
+				{ ...viewItemOptions, promotedActionIcon: options.promotedActionIcon },
+				singleResourceEntry,
+				resourceLabels
+			)
 	};
 	const dropdownPill: IChatPill = {
 		action,
-		createActionViewItem: viewItemOptions => instantiationService.createInstance(ChatDropdownPillActionViewItem, action, viewItemOptions, sections, options),
+		createActionViewItem: viewItemOptions => instantiationService.createInstance(ChatDropdownPillActionViewItem, action, viewItemOptions, sections, options)
 	};
 	// A lone entry's own pill shows its promoted action, such as Unpin, as the other renderings do.
-	const promotedAction = derived(reader => options.promotedActionIcon ? getChatPillEntries(sections.read(reader)).at(0)?.promotedAction : undefined);
+	const promotedAction = derived(reader => (options.promotedActionIcon ? getChatPillEntries(sections.read(reader)).at(0)?.promotedAction : undefined));
 	const inlinePills = new WeakMap<IChatPill, IChatPill>();
 	const getInlinePill = (pill: IChatPill): IChatPill => {
 		const createActionViewItem = pill.createActionViewItem;
@@ -593,9 +663,13 @@ export function createChatSectionPill(
 			result = {
 				action: pill.action,
 				createActionViewItem: viewItemOptions => {
-					const inlineOptions: IChatInlinePillViewItemOptions = { ...viewItemOptions, promotedAction, promotedActionIcon: options.promotedActionIcon };
+					const inlineOptions: IChatInlinePillViewItemOptions = {
+						...viewItemOptions,
+						promotedAction,
+						promotedActionIcon: options.promotedActionIcon
+					};
 					return createActionViewItem(inlineOptions);
-				},
+				}
 			};
 			inlinePills.set(pill, result);
 		}

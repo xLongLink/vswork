@@ -8,7 +8,6 @@ import { DEFAULT_PANE_HEADER_SIZE, Pane, PaneView, setGlobalPaneHeaderSize } fro
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 class TestPane extends Pane {
-
 	lastLayout: { height: number; width: number } | undefined;
 
 	constructor(expanded = true) {
@@ -16,8 +15,8 @@ class TestPane extends Pane {
 		this.render();
 	}
 
-	protected renderHeader(container: HTMLElement): void { }
-	protected renderBody(container: HTMLElement): void { }
+	protected renderHeader(container: HTMLElement): void {}
+	protected renderBody(container: HTMLElement): void {}
 
 	protected layoutBody(height: number, width: number): void {
 		this.lastLayout = { height, width };
@@ -25,7 +24,6 @@ class TestPane extends Pane {
 }
 
 suite('Paneview', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	teardown(() => setGlobalPaneHeaderSize(DEFAULT_PANE_HEADER_SIZE));
@@ -43,17 +41,20 @@ suite('Paneview', () => {
 		const overrideSizes = { minimumSize: pane.minimumSize, maximumSize: pane.maximumSize };
 		pane.layout(50);
 
-		assert.deepStrictEqual({
-			defaultSizes,
-			defaultLayout,
-			overrideSizes,
-			overrideLayout: pane.lastLayout,
-		}, {
-			defaultSizes: { minimumSize: 32, maximumSize: 122 },
-			defaultLayout: { height: 28, width: 200 },
-			overrideSizes: { minimumSize: 38, maximumSize: 128 },
-			overrideLayout: { height: 22, width: 200 },
-		});
+		assert.deepStrictEqual(
+			{
+				defaultSizes,
+				defaultLayout,
+				overrideSizes,
+				overrideLayout: pane.lastLayout
+			},
+			{
+				defaultSizes: { minimumSize: 32, maximumSize: 122 },
+				defaultLayout: { height: 28, width: 200 },
+				overrideSizes: { minimumSize: 38, maximumSize: 128 },
+				overrideLayout: { height: 22, width: 200 }
+			}
+		);
 	});
 
 	test('reclamps a collapsed pane when the global header size changes', () => {
@@ -70,10 +71,13 @@ suite('Paneview', () => {
 		setGlobalPaneHeaderSize(DEFAULT_PANE_HEADER_SIZE);
 		paneView.layout(100, 200);
 
-		assert.deepStrictEqual({ defaultSize, overrideSize, restoredSize: paneView.getPaneSize(pane) }, {
-			defaultSize: 22,
-			overrideSize: 28,
-			restoredSize: 22,
-		});
+		assert.deepStrictEqual(
+			{ defaultSize, overrideSize, restoredSize: paneView.getPaneSize(pane) },
+			{
+				defaultSize: 22,
+				overrideSize: 28,
+				restoredSize: 22
+			}
+		);
 	});
 });

@@ -4,7 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Registry } from '../../../platform/registry/common/platform.js';
-import { Extensions, IOutputChannelRegistry, IOutputService, IOutputChannel, OUTPUT_VIEW_ID, OutputChannelUpdateMode } from '../../services/output/common/output.js';
+import {
+	Extensions,
+	IOutputChannelRegistry,
+	IOutputService,
+	IOutputChannel,
+	OUTPUT_VIEW_ID,
+	OutputChannelUpdateMode
+} from '../../services/output/common/output.js';
 import { MainThreadOutputServiceShape, MainContext, ExtHostOutputServiceShape, ExtHostContext } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { UriComponents, URI } from '../../../base/common/uri.js';
@@ -18,7 +25,6 @@ import { localize } from '../../../nls.js';
 
 @extHostNamedCustomer(MainContext.MainThreadOutputService)
 export class MainThreadOutputService extends Disposable implements MainThreadOutputServiceShape {
-
 	private static _extensionIdPool = new Map<string, number>();
 
 	private readonly _proxy: ExtHostOutputServiceShape;
@@ -34,7 +40,7 @@ export class MainThreadOutputService extends Disposable implements MainThreadOut
 		@IOutputService outputService: IOutputService,
 		@IViewsService viewsService: IViewsService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IStatusbarService statusbarService: IStatusbarService,
+		@IStatusbarService statusbarService: IStatusbarService
 	) {
 		super();
 		this._outputService = outputService;
@@ -49,7 +55,12 @@ export class MainThreadOutputService extends Disposable implements MainThreadOut
 			this._proxy.$setVisibleChannel(visibleChannel ? visibleChannel.id : null);
 			this._outputStatusItem.value = undefined;
 		};
-		this._register(Event.any<unknown>(this._outputService.onActiveOutputChannel, Event.filter(this._viewsService.onDidChangeViewVisibility, ({ id }) => id === OUTPUT_VIEW_ID))(() => setVisibleChannel()));
+		this._register(
+			Event.any<unknown>(
+				this._outputService.onActiveOutputChannel,
+				Event.filter(this._viewsService.onDidChangeViewVisibility, ({ id }) => id === OUTPUT_VIEW_ID)
+			)(() => setVisibleChannel())
+		);
 		setVisibleChannel();
 	}
 
@@ -59,7 +70,14 @@ export class MainThreadOutputService extends Disposable implements MainThreadOut
 		const id = `extension-output-${extensionId}-#${idCounter}-${label}`;
 		const resource = URI.revive(file);
 
-		Registry.as<IOutputChannelRegistry>(Extensions.OutputChannels).registerChannel({ id, label, source: { resource }, log: false, languageId, extensionId });
+		Registry.as<IOutputChannelRegistry>(Extensions.OutputChannels).registerChannel({
+			id,
+			label,
+			source: { resource },
+			log: false,
+			languageId,
+			extensionId
+		});
 		this._register(toDisposable(() => this.$dispose(id)));
 		return id;
 	}
@@ -93,21 +111,19 @@ export class MainThreadOutputService extends Disposable implements MainThreadOut
 	// Show status bar indicator
 	private _showChannelQuietly(channel: IOutputChannel) {
 		const statusProperties: IStatusbarEntry = {
-			name: localize('status.showOutput', "Show Output"),
+			name: localize('status.showOutput', 'Show Output'),
 			text: '$(output)',
-			ariaLabel: localize('status.showOutputAria', "Show {0} Output Channel", channel.label),
+			ariaLabel: localize('status.showOutputAria', 'Show {0} Output Channel', channel.label),
 			command: `workbench.action.output.show.${channel.id}`,
-			tooltip: localize('status.showOutputTooltip', "Show {0} Output Channel", channel.label),
+			tooltip: localize('status.showOutputTooltip', 'Show {0} Output Channel', channel.label),
 			kind: 'prominent'
 		};
 
 		if (!this._outputStatusItem.value) {
-			this._outputStatusItem.value = this._statusbarService.addEntry(
-				statusProperties,
-				'status.view.showQuietly',
-				StatusbarAlignment.RIGHT,
-				{ location: { id: 'status.notifications', priority: Number.NEGATIVE_INFINITY }, alignment: StatusbarAlignment.LEFT }
-			);
+			this._outputStatusItem.value = this._statusbarService.addEntry(statusProperties, 'status.view.showQuietly', StatusbarAlignment.RIGHT, {
+				location: { id: 'status.notifications', priority: Number.NEGATIVE_INFINITY },
+				alignment: StatusbarAlignment.LEFT
+			});
 		} else {
 			this._outputStatusItem.value.update(statusProperties);
 		}

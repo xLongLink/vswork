@@ -70,7 +70,6 @@ interface IWebkitDataTransferItemEntryReader {
 }
 
 export class BrowserFileUpload {
-
 	private static readonly MAX_PARALLEL_UPLOADS = 20;
 
 	constructor(
@@ -79,8 +78,7 @@ export class BrowserFileUpload {
 		@IExplorerService private readonly explorerService: IExplorerService,
 		@IEditorService private readonly editorService: IEditorService,
 		@IFileService private readonly fileService: IFileService
-	) {
-	}
+	) {}
 
 	upload(target: ExplorerItem, source: DragEvent | FileList): Promise<void> {
 		const cts = new CancellationTokenSource();
@@ -91,7 +89,7 @@ export class BrowserFileUpload {
 				location: ProgressLocation.Window,
 				delay: 800,
 				cancellable: true,
-				title: localize('uploadingFiles', "Uploading")
+				title: localize('uploadingFiles', 'Uploading')
 			},
 			async progress => this.doUpload(target, this.toTransfer(source), progress, cts.token),
 			() => cts.dispose(true)
@@ -121,7 +119,9 @@ export class BrowserFileUpload {
 						name: file.name,
 						isDirectory: false,
 						isFile: true,
-						createReader: () => { throw new Error('Unsupported for files'); },
+						createReader: () => {
+							throw new Error('Unsupported for files');
+						},
 						file: resolve => resolve(file)
 					};
 				}
@@ -151,7 +151,9 @@ export class BrowserFileUpload {
 		const results: { isFile: boolean; resource: URI }[] = [];
 		const operation: IBrowserUploadOperation = {
 			startTime: Date.now(),
-			progressScheduler: new RunOnceWorker<IProgressStep>(steps => { progress.report(steps[steps.length - 1]); }, 1000),
+			progressScheduler: new RunOnceWorker<IProgressStep>(steps => {
+				progress.report(steps[steps.length - 1]);
+			}, 1000),
 
 			filesTotal: entries.length,
 			filesUploaded: 0,
@@ -162,36 +164,46 @@ export class BrowserFileUpload {
 		// Upload all entries in parallel up to a
 		// certain maximum leveraging the `Limiter`
 		const uploadLimiter = new Limiter(BrowserFileUpload.MAX_PARALLEL_UPLOADS);
-		await Promises.settled(entries.map(entry => {
-			return uploadLimiter.queue(async () => {
-				if (token.isCancellationRequested) {
-					return;
-				}
-
-				// Confirm overwrite as needed
-				if (target && entry.name && target.getChild(entry.name)) {
-					const { confirmed } = await this.dialogService.confirm(getFileOverwriteConfirm(entry.name));
-					if (!confirmed) {
-						return;
-					}
-
-					await this.explorerService.applyBulkEdit([new ResourceFileEdit(joinPath(target.resource, entry.name), undefined, { recursive: true, folder: target.getChild(entry.name)?.isDirectory })], {
-						undoLabel: localize('overwrite', "Overwrite {0}", entry.name),
-						progressLabel: localize('overwriting', "Overwriting {0}", entry.name),
-					});
-
+		await Promises.settled(
+			entries.map(entry => {
+				return uploadLimiter.queue(async () => {
 					if (token.isCancellationRequested) {
 						return;
 					}
-				}
 
-				// Upload entry
-				const result = await this.doUploadEntry(entry, target.resource, target, progress, operation, token);
-				if (result) {
-					results.push(result);
-				}
-			});
-		}));
+					// Confirm overwrite as needed
+					if (target && entry.name && target.getChild(entry.name)) {
+						const { confirmed } = await this.dialogService.confirm(getFileOverwriteConfirm(entry.name));
+						if (!confirmed) {
+							return;
+						}
+
+						await this.explorerService.applyBulkEdit(
+							[
+								new ResourceFileEdit(joinPath(target.resource, entry.name), undefined, {
+									recursive: true,
+									folder: target.getChild(entry.name)?.isDirectory
+								})
+							],
+							{
+								undoLabel: localize('overwrite', 'Overwrite {0}', entry.name),
+								progressLabel: localize('overwriting', 'Overwriting {0}', entry.name)
+							}
+						);
+
+						if (token.isCancellationRequested) {
+							return;
+						}
+					}
+
+					// Upload entry
+					const result = await this.doUploadEntry(entry, target.resource, target, progress, operation, token);
+					if (result) {
+						results.push(result);
+					}
+				});
+			})
+		);
 
 		operation.progressScheduler.dispose();
 
@@ -202,7 +214,14 @@ export class BrowserFileUpload {
 		}
 	}
 
-	private async doUploadEntry(entry: IWebkitDataTransferItemEntry, parentResource: URI, target: ExplorerItem | undefined, progress: IProgress<IProgressStep>, operation: IBrowserUploadOperation, token: CancellationToken): Promise<{ isFile: boolean; resource: URI } | undefined> {
+	private async doUploadEntry(
+		entry: IWebkitDataTransferItemEntry,
+		parentResource: URI,
+		target: ExplorerItem | undefined,
+		progress: IProgress<IProgressStep>,
+		operation: IBrowserUploadOperation,
+		token: CancellationToken
+	): Promise<{ isFile: boolean; resource: URI } | undefined> {
 		if (token.isCancellationRequested || !entry.name || (!entry.isFile && !entry.isDirectory)) {
 			return undefined;
 		}
@@ -221,13 +240,26 @@ export class BrowserFileUpload {
 				if (operation.filesTotal === 1) {
 					message = `${entry.name}`;
 				} else {
-					message = localize('uploadProgressSmallMany', "{0} of {1} files ({2}/s)", operation.filesUploaded, operation.filesTotal, ByteSize.formatSize(bytesUploadedPerSecond));
+					message = localize(
+						'uploadProgressSmallMany',
+						'{0} of {1} files ({2}/s)',
+						operation.filesUploaded,
+						operation.filesTotal,
+						ByteSize.formatSize(bytesUploadedPerSecond)
+					);
 				}
 			}
 
 			// Large file
 			else {
-				message = localize('uploadProgressLarge', "{0} ({1} of {2}, {3}/s)", entry.name, ByteSize.formatSize(fileBytesUploaded), ByteSize.formatSize(fileSize), ByteSize.formatSize(bytesUploadedPerSecond));
+				message = localize(
+					'uploadProgressLarge',
+					'{0} ({1} of {2}, {3}/s)',
+					entry.name,
+					ByteSize.formatSize(fileBytesUploaded),
+					ByteSize.formatSize(fileSize),
+					ByteSize.formatSize(bytesUploadedPerSecond)
+				);
 			}
 
 			// Report progress but limit to update only once per second
@@ -261,7 +293,6 @@ export class BrowserFileUpload {
 
 		// Handle folder upload
 		else {
-
 			// Create target folder
 			await this.fileService.createFolder(resource);
 
@@ -299,9 +330,11 @@ export class BrowserFileUpload {
 
 			// Upload files (up to `MAX_PARALLEL_UPLOADS` in parallel)
 			const fileUploadQueue = new Limiter(BrowserFileUpload.MAX_PARALLEL_UPLOADS);
-			await Promises.settled(fileChildEntries.map(fileChildEntry => {
-				return fileUploadQueue.queue(() => this.doUploadEntry(fileChildEntry, resource, folderTarget, progress, operation, token));
-			}));
+			await Promises.settled(
+				fileChildEntries.map(fileChildEntry => {
+					return fileUploadQueue.queue(() => this.doUploadEntry(fileChildEntry, resource, folderTarget, progress, operation, token));
+				})
+			);
 
 			// Upload folders (sequentially give we don't know their sizes)
 			for (const folderChildEntry of folderChildEntries) {
@@ -312,7 +345,12 @@ export class BrowserFileUpload {
 		}
 	}
 
-	private async doUploadFileBuffered(resource: URI, file: File, progressReporter: (fileSize: number, bytesUploaded: number) => void, token: CancellationToken): Promise<void> {
+	private async doUploadFileBuffered(
+		resource: URI,
+		file: File,
+		progressReporter: (fileSize: number, bytesUploaded: number) => void,
+		token: CancellationToken
+	): Promise<void> {
 		const writeableStream = newWriteableBufferStream({
 			// Set a highWaterMark to prevent the stream
 			// for file upload to produce large buffers
@@ -391,7 +429,6 @@ export class BrowserFileUpload {
 //#region External File Import (drag and drop)
 
 export class ExternalFileImport {
-
 	constructor(
 		@IFileService private readonly fileService: IFileService,
 		@IHostService private readonly hostService: IHostService,
@@ -404,8 +441,7 @@ export class ExternalFileImport {
 		@IProgressService private readonly progressService: IProgressService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) {
-	}
+	) {}
 
 	async import(target: ExplorerItem, source: DragEvent, targetWindow: Window): Promise<void> {
 		const cts = new CancellationTokenSource();
@@ -419,7 +455,7 @@ export class ExternalFileImport {
 				cancellable: true
 			},
 			async progress => {
-				progress.report({ message: localize('copyingFiles', "Copying...") });
+				progress.report({ message: localize('copyingFiles', 'Copying...') });
 				await this.doImport(target, source, targetWindow, progress, cts.token);
 			},
 			() => cts.dispose(true)
@@ -431,10 +467,17 @@ export class ExternalFileImport {
 		return importPromise;
 	}
 
-	private async doImport(target: ExplorerItem, source: DragEvent, targetWindow: Window, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
-
+	private async doImport(
+		target: ExplorerItem,
+		source: DragEvent,
+		targetWindow: Window,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
 		// Activate all providers for the resources dropped
-		const candidateFiles = coalesce((await this.instantiationService.invokeFunction(accessor => extractEditorsAndFilesDropData(accessor, source))).map(editor => editor.resource));
+		const candidateFiles = coalesce(
+			(await this.instantiationService.invokeFunction(accessor => extractEditorsAndFilesDropData(accessor, source))).map(editor => editor.resource)
+		);
 		await Promise.all(candidateFiles.map(resource => this.fileService.activateProvider(resource.scheme)));
 
 		// Check for dropped external files to be folders
@@ -449,7 +492,9 @@ export class ExternalFileImport {
 		this.hostService.focus(targetWindow);
 
 		// Handle folders by adding to workspace if we are in workspace context and if dropped on top
-		const folders = resolvedFiles.filter(resolvedFile => resolvedFile.success && resolvedFile.stat?.isDirectory).map(resolvedFile => ({ uri: resolvedFile.stat!.resource }));
+		const folders = resolvedFiles
+			.filter(resolvedFile => resolvedFile.success && resolvedFile.stat?.isDirectory)
+			.map(resolvedFile => ({ uri: resolvedFile.stat!.resource }));
 		if (folders.length > 0 && target.isRoot) {
 			enum ImportChoice {
 				Copy = 1,
@@ -458,9 +503,7 @@ export class ExternalFileImport {
 
 			const buttons: IPromptButton<ImportChoice | undefined>[] = [
 				{
-					label: folders.length > 1 ?
-						localize('copyFolders', "&&Copy Folders") :
-						localize('copyFolder', "&&Copy Folder"),
+					label: folders.length > 1 ? localize('copyFolders', '&&Copy Folders') : localize('copyFolder', '&&Copy Folder'),
 					run: () => ImportChoice.Copy
 				}
 			];
@@ -471,18 +514,18 @@ export class ExternalFileImport {
 			const workspaceFolderSchemas = this.contextService.getWorkspace().folders.map(folder => folder.uri.scheme);
 			if (folders.some(folder => workspaceFolderSchemas.indexOf(folder.uri.scheme) >= 0)) {
 				buttons.unshift({
-					label: folders.length > 1 ?
-						localize('addFolders', "&&Add Folders to Workspace") :
-						localize('addFolder', "&&Add Folder to Workspace"),
+					label: folders.length > 1 ? localize('addFolders', '&&Add Folders to Workspace') : localize('addFolder', '&&Add Folder to Workspace'),
 					run: () => ImportChoice.Add
 				});
-				message = folders.length > 1 ?
-					localize('dropFolders', "Do you want to copy the folders or add the folders to the workspace?") :
-					localize('dropFolder', "Do you want to copy '{0}' or add '{0}' as a folder to the workspace?", basename(folders[0].uri));
+				message =
+					folders.length > 1
+						? localize('dropFolders', 'Do you want to copy the folders or add the folders to the workspace?')
+						: localize('dropFolder', "Do you want to copy '{0}' or add '{0}' as a folder to the workspace?", basename(folders[0].uri));
 			} else {
-				message = folders.length > 1 ?
-					localize('copyfolders', "Are you sure to want to copy folders?") :
-					localize('copyfolder', "Are you sure to want to copy '{0}'?", basename(folders[0].uri));
+				message =
+					folders.length > 1
+						? localize('copyfolders', 'Are you sure to want to copy folders?')
+						: localize('copyfolder', "Are you sure to want to copy '{0}'?", basename(folders[0].uri));
 			}
 
 			const { result } = await this.dialogService.prompt({
@@ -511,7 +554,6 @@ export class ExternalFileImport {
 
 	private async importResources(target: ExplorerItem, resources: URI[], progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
 		if (resources && resources.length > 0) {
-
 			// Resolve target to check for name collisions and ask user
 			const targetStat = await this.fileService.resolve(target.resource);
 
@@ -528,63 +570,92 @@ export class ExternalFileImport {
 				});
 			}
 
-
 			let inaccessibleFileCount = 0;
-			const resourcesFiltered = coalesce((await Promises.settled(resources.map(async resource => {
-				const fileDoesNotExist = !(await this.fileService.exists(resource));
-				if (fileDoesNotExist) {
-					inaccessibleFileCount++;
-					return undefined;
-				}
-
-				if (targetNames.has(caseSensitive ? basename(resource) : basename(resource).toLowerCase())) {
-					const targetFile = joinPath(target.resource, basename(resource));
-					if (await canMergeFolders(this.fileService, resource, targetFile)) {
-						const choice = await confirmMergeOrReplace(this.dialogService, [targetFile]);
-						if (choice === FolderConflictChoice.Cancel) {
+			const resourcesFiltered = coalesce(
+				await Promises.settled(
+					resources.map(async resource => {
+						const fileDoesNotExist = !(await this.fileService.exists(resource));
+						if (fileDoesNotExist) {
+							inaccessibleFileCount++;
 							return undefined;
 						}
 
-						return { resource, merge: choice === FolderConflictChoice.Merge };
-					}
+						if (targetNames.has(caseSensitive ? basename(resource) : basename(resource).toLowerCase())) {
+							const targetFile = joinPath(target.resource, basename(resource));
+							if (await canMergeFolders(this.fileService, resource, targetFile)) {
+								const choice = await confirmMergeOrReplace(this.dialogService, [targetFile]);
+								if (choice === FolderConflictChoice.Cancel) {
+									return undefined;
+								}
 
-					const confirmationResult = await this.dialogService.confirm(getFileOverwriteConfirm(basename(resource)));
-					if (!confirmationResult.confirmed) {
-						return undefined;
-					}
-				}
+								return { resource, merge: choice === FolderConflictChoice.Merge };
+							}
 
-				return { resource, merge: false };
-			}))));
+							const confirmationResult = await this.dialogService.confirm(getFileOverwriteConfirm(basename(resource)));
+							if (!confirmationResult.confirmed) {
+								return undefined;
+							}
+						}
+
+						return { resource, merge: false };
+					})
+				)
+			);
 
 			if (inaccessibleFileCount > 0) {
-				this.notificationService.error(inaccessibleFileCount > 1 ? localize('filesInaccessible', "Some or all of the dropped files could not be accessed for import.") : localize('fileInaccessible', "The dropped file could not be accessed for import."));
+				this.notificationService.error(
+					inaccessibleFileCount > 1
+						? localize('filesInaccessible', 'Some or all of the dropped files could not be accessed for import.')
+						: localize('fileInaccessible', 'The dropped file could not be accessed for import.')
+				);
 			}
 
 			// Copy resources through bulk edit API
-			const resourceFileEdits = (await Promise.all(resourcesFiltered.map(async ({ resource, merge }) => {
-				if (merge) {
-					return getMergeFileEdits(this.fileService, [resource], target.resource, true);
-				}
+			const resourceFileEdits = (
+				await Promise.all(
+					resourcesFiltered.map(async ({ resource, merge }) => {
+						if (merge) {
+							return getMergeFileEdits(this.fileService, [resource], target.resource, true);
+						}
 
-				const sourceFileName = basename(resource);
-				const targetFile = joinPath(target.resource, sourceFileName);
+						const sourceFileName = basename(resource);
+						const targetFile = joinPath(target.resource, sourceFileName);
 
-				return [new ResourceFileEdit(resource, targetFile, { overwrite: true, copy: true })];
-			}))).flat();
+						return [new ResourceFileEdit(resource, targetFile, { overwrite: true, copy: true })];
+					})
+				)
+			).flat();
 
 			const undoLevel = this.configurationService.getValue<IFilesConfiguration>().explorer.confirmUndo;
-			const progressLabel = resourcesFiltered.length === 1 ?
-				localize({ comment: ['substitution will be the name of the file that was copied'], key: 'copyingFile' }, "Copying {0}", basename(resourcesFiltered[0].resource)) :
-				localize({ comment: ['substitution will be the number of files that were copied'], key: 'copyingnFile' }, "Copying {0} resources", resourcesFiltered.length);
+			const progressLabel =
+				resourcesFiltered.length === 1
+					? localize(
+							{ comment: ['substitution will be the name of the file that was copied'], key: 'copyingFile' },
+							'Copying {0}',
+							basename(resourcesFiltered[0].resource)
+						)
+					: localize(
+							{ comment: ['substitution will be the number of files that were copied'], key: 'copyingnFile' },
+							'Copying {0} resources',
+							resourcesFiltered.length
+						);
 			progress.report({ message: progressLabel });
 
 			// The import notification is cancellable and shows the progress, so
 			// only indicate the progress of the copy in the Explorer
 			await this.explorerService.applyBulkEdit(resourceFileEdits, {
-				undoLabel: resourcesFiltered.length === 1 ?
-					localize({ comment: ['substitution will be the name of the file that was imported'], key: 'importFile' }, "Import {0}", basename(resourcesFiltered[0].resource)) :
-					localize({ comment: ['substitution will be the number of files that were imported'], key: 'importnFile' }, "Import {0} resources", resourcesFiltered.length),
+				undoLabel:
+					resourcesFiltered.length === 1
+						? localize(
+								{ comment: ['substitution will be the name of the file that was imported'], key: 'importFile' },
+								'Import {0}',
+								basename(resourcesFiltered[0].resource)
+							)
+						: localize(
+								{ comment: ['substitution will be the number of files that were imported'], key: 'importnFile' },
+								'Import {0} resources',
+								resourcesFiltered.length
+							),
 				progressLabel,
 				progressLocation: ProgressLocation.Explorer,
 				confirmBeforeUndo: undoLevel === UndoConfirmLevel.Verbose || undoLevel === UndoConfirmLevel.Default,
@@ -629,7 +700,6 @@ interface IDownloadSource {
 }
 
 export class FileDownload {
-
 	private static readonly LAST_USED_DOWNLOAD_PATH_STORAGE_KEY = 'workbench.explorer.downloadPath';
 
 	constructor(
@@ -639,8 +709,7 @@ export class FileDownload {
 		@ILogService private readonly logService: ILogService,
 		@IFileDialogService private readonly fileDialogService: IFileDialogService,
 		@IStorageService private readonly storageService: IStorageService
-	) {
-	}
+	) {}
 
 	download(source: readonly IDownloadSource[]): Promise<void> {
 		const cts = new CancellationTokenSource();
@@ -651,7 +720,7 @@ export class FileDownload {
 				location: ProgressLocation.Window,
 				delay: 800,
 				cancellable: true,
-				title: localize('downloadingFiles', "Downloading")
+				title: localize('downloadingFiles', 'Downloading')
 			},
 			async progress => this.doDownload(source, progress, cts),
 			() => cts.dispose(true)
@@ -699,7 +768,9 @@ export class FileDownload {
 				const parentFolder: FileSystemDirectoryHandle = await activeWindow.showDirectoryPicker();
 				const operation: IDownloadOperation = {
 					startTime: Date.now(),
-					progressScheduler: new RunOnceWorker<IProgressStep>(steps => { progress.report(steps[steps.length - 1]); }, 1000),
+					progressScheduler: new RunOnceWorker<IProgressStep>(steps => {
+						progress.report(steps[steps.length - 1]);
+					}, 1000),
 
 					filesTotal: stat.isDirectory ? 0 : 1, // folders increment filesTotal within downloadFolder method
 					filesDownloaded: 0,
@@ -737,7 +808,12 @@ export class FileDownload {
 		}
 	}
 
-	private async downloadFileBufferedBrowser(resource: URI, target: FileSystemWritableFileStream, operation: IDownloadOperation, token: CancellationToken): Promise<void> {
+	private async downloadFileBufferedBrowser(
+		resource: URI,
+		target: FileSystemWritableFileStream,
+		operation: IDownloadOperation,
+		token: CancellationToken
+	): Promise<void> {
 		const contents = await this.fileService.readFileStream(resource, undefined, token);
 		if (token.isCancellationRequested) {
 			target.close();
@@ -750,29 +826,40 @@ export class FileDownload {
 			const disposables = new DisposableStore();
 			disposables.add(toDisposable(() => target.close()));
 
-			disposables.add(createSingleCallFunction(token.onCancellationRequested)(() => {
-				disposables.dispose();
-				reject(canceled());
-			}));
+			disposables.add(
+				createSingleCallFunction(token.onCancellationRequested)(() => {
+					disposables.dispose();
+					reject(canceled());
+				})
+			);
 
-			listenStream(sourceStream, {
-				onData: data => {
-					target.write(data.buffer as Uint8Array<ArrayBuffer>);
-					this.reportProgress(contents.name, contents.size, data.byteLength, operation);
+			listenStream(
+				sourceStream,
+				{
+					onData: data => {
+						target.write(data.buffer as Uint8Array<ArrayBuffer>);
+						this.reportProgress(contents.name, contents.size, data.byteLength, operation);
+					},
+					onError: error => {
+						disposables.dispose();
+						reject(error);
+					},
+					onEnd: () => {
+						disposables.dispose();
+						resolve();
+					}
 				},
-				onError: error => {
-					disposables.dispose();
-					reject(error);
-				},
-				onEnd: () => {
-					disposables.dispose();
-					resolve();
-				}
-			}, token);
+				token
+			);
 		});
 	}
 
-	private async downloadFileUnbufferedBrowser(resource: URI, target: FileSystemWritableFileStream, operation: IDownloadOperation, token: CancellationToken): Promise<void> {
+	private async downloadFileUnbufferedBrowser(
+		resource: URI,
+		target: FileSystemWritableFileStream,
+		operation: IDownloadOperation,
+		token: CancellationToken
+	): Promise<void> {
 		const contents = await this.fileService.readFile(resource, undefined, token);
 		if (!token.isCancellationRequested) {
 			target.write(contents.value.buffer as Uint8Array<ArrayBuffer>);
@@ -782,8 +869,12 @@ export class FileDownload {
 		target.close();
 	}
 
-	private async downloadFileBrowser(targetFolder: FileSystemDirectoryHandle, file: IFileStatWithMetadata, operation: IDownloadOperation, token: CancellationToken): Promise<void> {
-
+	private async downloadFileBrowser(
+		targetFolder: FileSystemDirectoryHandle,
+		file: IFileStatWithMetadata,
+		operation: IDownloadOperation,
+		token: CancellationToken
+	): Promise<void> {
 		// Report progress
 		operation.filesDownloaded++;
 		operation.fileBytesDownloaded = 0; // reset for this file
@@ -802,9 +893,14 @@ export class FileDownload {
 		return this.downloadFileUnbufferedBrowser(file.resource, targetFileWriter, operation, token);
 	}
 
-	private async downloadFolderBrowser(folder: IFileStatWithMetadata, targetFolder: FileSystemDirectoryHandle, operation: IDownloadOperation, token: CancellationToken): Promise<void> {
+	private async downloadFolderBrowser(
+		folder: IFileStatWithMetadata,
+		targetFolder: FileSystemDirectoryHandle,
+		operation: IDownloadOperation,
+		token: CancellationToken
+	): Promise<void> {
 		if (folder.children) {
-			operation.filesTotal += (folder.children.map(child => child.isFile)).length;
+			operation.filesTotal += folder.children.map(child => child.isFile).length;
 
 			for (const child of folder.children) {
 				if (token.isCancellationRequested) {
@@ -835,13 +931,26 @@ export class FileDownload {
 			if (operation.filesTotal === 1) {
 				message = name;
 			} else {
-				message = localize('downloadProgressSmallMany', "{0} of {1} files ({2}/s)", operation.filesDownloaded, operation.filesTotal, ByteSize.formatSize(bytesDownloadedPerSecond));
+				message = localize(
+					'downloadProgressSmallMany',
+					'{0} of {1} files ({2}/s)',
+					operation.filesDownloaded,
+					operation.filesTotal,
+					ByteSize.formatSize(bytesDownloadedPerSecond)
+				);
 			}
 		}
 
 		// Large file
 		else {
-			message = localize('downloadProgressLarge', "{0} ({1} of {2}, {3}/s)", name, ByteSize.formatSize(operation.fileBytesDownloaded), ByteSize.formatSize(fileSize), ByteSize.formatSize(bytesDownloadedPerSecond));
+			message = localize(
+				'downloadProgressLarge',
+				'{0} ({1} of {2}, {3}/s)',
+				name,
+				ByteSize.formatSize(operation.fileBytesDownloaded),
+				ByteSize.formatSize(fileSize),
+				ByteSize.formatSize(bytesDownloadedPerSecond)
+			);
 		}
 
 		// Report progress but limit to update only once per second
@@ -857,30 +966,34 @@ export class FileDownload {
 			defaultUri = joinPath(URI.file(lastUsedDownloadPath), explorerItem.name);
 		} else {
 			defaultUri = joinPath(
-				explorerItem.isDirectory ?
-					await this.fileDialogService.defaultFolderPath(Schemas.file) :
-					await this.fileDialogService.defaultFilePath(Schemas.file),
+				explorerItem.isDirectory
+					? await this.fileDialogService.defaultFolderPath(Schemas.file)
+					: await this.fileDialogService.defaultFilePath(Schemas.file),
 				explorerItem.name
 			);
 		}
 
 		const destination = await this.fileDialogService.showSaveDialog({
 			availableFileSystems: [Schemas.file],
-			saveLabel: localize('downloadButton', "Download"),
-			title: localize('chooseWhereToDownload', "Choose Where to Download"),
+			saveLabel: localize('downloadButton', 'Download'),
+			title: localize('chooseWhereToDownload', 'Choose Where to Download'),
 			defaultUri
 		});
 
 		if (destination) {
-
 			// Remember as last used download folder
-			this.storageService.store(FileDownload.LAST_USED_DOWNLOAD_PATH_STORAGE_KEY, dirname(destination).fsPath, StorageScope.APPLICATION, StorageTarget.MACHINE);
+			this.storageService.store(
+				FileDownload.LAST_USED_DOWNLOAD_PATH_STORAGE_KEY,
+				dirname(destination).fsPath,
+				StorageScope.APPLICATION,
+				StorageTarget.MACHINE
+			);
 
 			// Perform download. The download notification is cancellable and shows
 			// the progress, so only indicate the progress of the copy in the Explorer
 			await this.explorerService.applyBulkEdit([new ResourceFileEdit(explorerItem.resource, destination, { overwrite: true, copy: true })], {
-				undoLabel: localize('downloadBulkEdit', "Download {0}", explorerItem.name),
-				progressLabel: localize('downloadingBulkEdit', "Downloading {0}", explorerItem.name),
+				undoLabel: localize('downloadBulkEdit', 'Download {0}', explorerItem.name),
+				progressLabel: localize('downloadingBulkEdit', 'Downloading {0}', explorerItem.name),
 				progressLocation: ProgressLocation.Explorer,
 				token: cts.token
 			});
@@ -896,9 +1009,13 @@ export class FileDownload {
 
 export function getFileOverwriteConfirm(name: string): IConfirmation {
 	return {
-		message: localize('confirmOverwrite', "A file or folder with the name '{0}' already exists in the destination folder. Do you want to replace it?", name),
-		detail: localize('irreversible', "This action is irreversible!"),
-		primaryButton: localize({ key: 'replaceButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Replace"),
+		message: localize(
+			'confirmOverwrite',
+			"A file or folder with the name '{0}' already exists in the destination folder. Do you want to replace it?",
+			name
+		),
+		detail: localize('irreversible', 'This action is irreversible!'),
+		primaryButton: localize({ key: 'replaceButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Replace'),
 		type: 'warning'
 	};
 }
@@ -906,9 +1023,13 @@ export function getFileOverwriteConfirm(name: string): IConfirmation {
 export function getMultipleFilesOverwriteConfirm(files: URI[]): IConfirmation {
 	if (files.length > 1) {
 		return {
-			message: localize('confirmManyOverwrites', "The following {0} files and/or folders already exist in the destination folder. Do you want to replace them?", files.length),
-			detail: getFileNamesMessage(files) + '\n' + localize('irreversible', "This action is irreversible!"),
-			primaryButton: localize({ key: 'replaceButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Replace"),
+			message: localize(
+				'confirmManyOverwrites',
+				'The following {0} files and/or folders already exist in the destination folder. Do you want to replace them?',
+				files.length
+			),
+			detail: getFileNamesMessage(files) + '\n' + localize('irreversible', 'This action is irreversible!'),
+			primaryButton: localize({ key: 'replaceButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Replace'),
 			type: 'warning'
 		};
 	}
@@ -928,8 +1049,8 @@ export enum FolderConflictChoice {
  */
 export async function confirmMergeOrReplace(dialogService: IDialogService, files: URI[]): Promise<FolderConflictChoice> {
 	const detail = [
-		localize('mergeDetail', "Merging combines the contents of the folders and replaces files with the same name."),
-		localize('irreversible', "This action is irreversible!")
+		localize('mergeDetail', 'Merging combines the contents of the folders and replaces files with the same name.'),
+		localize('irreversible', 'This action is irreversible!')
 	];
 	if (files.length > 1) {
 		detail.unshift(getFileNamesMessage(files));
@@ -937,17 +1058,26 @@ export async function confirmMergeOrReplace(dialogService: IDialogService, files
 
 	const { result } = await dialogService.prompt<FolderConflictChoice>({
 		type: Severity.Warning,
-		message: files.length > 1 ?
-			localize('confirmManyMerges', "The following {0} files and/or folders already exist in the destination folder. Do you want to merge or replace them?", files.length) :
-			localize('confirmMerge', "A folder with the name '{0}' already exists in the destination folder. Do you want to merge or replace it?", basename(files[0])),
+		message:
+			files.length > 1
+				? localize(
+						'confirmManyMerges',
+						'The following {0} files and/or folders already exist in the destination folder. Do you want to merge or replace them?',
+						files.length
+					)
+				: localize(
+						'confirmMerge',
+						"A folder with the name '{0}' already exists in the destination folder. Do you want to merge or replace it?",
+						basename(files[0])
+					),
 		detail: detail.join('\n'),
 		buttons: [
 			{
-				label: localize({ key: 'mergeButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Merge"),
+				label: localize({ key: 'mergeButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Merge'),
 				run: () => FolderConflictChoice.Merge
 			},
 			{
-				label: localize({ key: 'replaceButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Replace"),
+				label: localize({ key: 'replaceButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Replace'),
 				run: () => FolderConflictChoice.Replace
 			}
 		],
@@ -963,7 +1093,7 @@ export async function confirmMergeOrReplace(dialogService: IDialogService, files
  * Returns whether `source` is a folder that can be merged into the existing folder `target`.
  */
 export async function canMergeFolders(fileService: IFileService, source: URI, target: URI): Promise<boolean> {
-	return await isExistingMergeableFolder(fileService, source) && await isExistingMergeableFolder(fileService, target);
+	return (await isExistingMergeableFolder(fileService, source)) && (await isExistingMergeableFolder(fileService, target));
 }
 
 /**
@@ -985,7 +1115,7 @@ type MergeSource = Pick<IFileStat, 'resource' | 'name' | 'isDirectory' | 'isSymb
 
 async function collectMergeFileEdits(fileService: IFileService, source: MergeSource, target: URI, copy: boolean, edits: ResourceFileEdit[]): Promise<void> {
 	const newResource = joinPath(target, source.name);
-	if (isMergeableFolder(source) && await isExistingMergeableFolder(fileService, newResource)) {
+	if (isMergeableFolder(source) && (await isExistingMergeableFolder(fileService, newResource))) {
 		const { children } = await fileService.resolve(source.resource);
 		for (const child of children ?? []) {
 			await collectMergeFileEdits(fileService, child, newResource, copy, edits);

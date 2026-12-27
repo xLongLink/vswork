@@ -31,7 +31,12 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { readNewChatDraftState } from '../../../../workbench/contrib/sessions/common/newChatDraftState.js';
 import { IAgentsWindowRemoteWorkspace } from './agentsWindowOpenIntent.js';
 import { ISessionWorkspace, ISessionWorkspaceConfig, isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
-import { IRecentSessionWorkspace, isSameSessionWorkspaceFolders, ISessionWorkspacesService, SessionWorkspaceError } from '../../../../workbench/services/sessions/common/sessionWorkspaces.js';
+import {
+	IRecentSessionWorkspace,
+	isSameSessionWorkspaceFolders,
+	ISessionWorkspacesService,
+	SessionWorkspaceError
+} from '../../../../workbench/services/sessions/common/sessionWorkspaces.js';
 import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../../../workbench/services/environment/common/environmentService.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
@@ -105,11 +110,11 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this._register(lifecycleService.onWillShutdown(() => this.cancel()));
-		whenStartupProvidersRegistered.finally(() => this._startupProvidersRegistered = true).catch(() => undefined);
+		whenStartupProvidersRegistered.finally(() => (this._startupProvidersRegistered = true)).catch(() => undefined);
 	}
 
 	cancel(): void {
@@ -131,42 +136,50 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 			}
 		};
 		this._cancelPending = cancel;
-		store.add(toDisposable(() => {
-			cancel('cancelled');
-			source.dispose(true);
-			if (this._cancelPending === cancel) {
-				this._cancelPending = undefined;
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				cancel('cancelled');
+				source.dispose(true);
+				if (this._cancelPending === cancel) {
+					this._cancelPending = undefined;
+				}
+			})
+		);
 		const selectionVersion = this.composerService.userWorkspaceSelectionVersion.get();
 		const navigationVersion = this.composerService.userNavigationVersion.get();
 		const draftInputVersion = this.composerService.draftInputVersion.get();
 		const navigationRequest = this.sessionsService.navigationRequest.get();
-		store.add(autorun(reader => {
-			const currentNavigation = this.sessionsService.navigationRequest.read(reader);
-			if (this.composerService.userWorkspaceSelectionVersion.read(reader) !== selectionVersion
-				|| this.composerService.userNavigationVersion.read(reader) !== navigationVersion
-				|| (intent.draft && this.composerService.draftInputVersion.read(reader) !== draftInputVersion)
-				|| (currentNavigation !== navigationRequest && currentNavigation?.token !== source.token)) {
-				cancel('userChanged');
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const currentNavigation = this.sessionsService.navigationRequest.read(reader);
+				if (
+					this.composerService.userWorkspaceSelectionVersion.read(reader) !== selectionVersion ||
+					this.composerService.userNavigationVersion.read(reader) !== navigationVersion ||
+					(intent.draft && this.composerService.draftInputVersion.read(reader) !== draftInputVersion) ||
+					(currentNavigation !== navigationRequest && currentNavigation?.token !== source.token)
+				) {
+					cancel('userChanged');
+				}
+			})
+		);
 		store.add(Event.once(this.sessionsManagementService.onWillSendRequest)(() => cancel('sessionAlreadyCreated')));
 		store.add(Event.once(this.composerService.onWillSendRequest)(() => cancel('sessionAlreadyCreated')));
 		let restoreComplete = this.sessionsService.initialRestoreComplete.get();
 		let previousSession = this._focusedSessionHostService.focusedHost.get().session.get();
 		let previousCreated = isSessionCreated(previousSession);
-		store.add(autorun(reader => {
-			const restored = this.sessionsService.initialRestoreComplete.read(reader);
-			const session = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-			const created = isSessionCreated(session, reader);
-			if (restoreComplete && created && (session !== previousSession || !previousCreated)) {
-				cancel('sessionAlreadyCreated');
-			}
-			restoreComplete = restored;
-			previousSession = session;
-			previousCreated = created;
-		}));
+		store.add(
+			autorun(reader => {
+				const restored = this.sessionsService.initialRestoreComplete.read(reader);
+				const session = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
+				const created = isSessionCreated(session, reader);
+				if (restoreComplete && created && (session !== previousSession || !previousCreated)) {
+					cancel('sessionAlreadyCreated');
+				}
+				restoreComplete = restored;
+				previousSession = session;
+				previousCreated = created;
+			})
+		);
 		try {
 			if (intent.draft && !intent.revealNewSession && this._hasDraftInput()) {
 				onState('preservedSession');
@@ -206,13 +219,22 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 			let folderUri = intent.folderUri;
 			if (folderUri && !this._startupProvidersRegistered) {
 				onState('waitingForProvider');
-				await raceCancellationError(this.whenStartupProvidersRegistered.catch(() => undefined), source.token);
+				await raceCancellationError(
+					this.whenStartupProvidersRegistered.catch(() => undefined),
+					source.token
+				);
 			}
 			// Resolving can add the workspace to the known workspaces. As for a remote host, an inferred default does so only
 			// once restore leaves no session to keep.
-			const resolvesWorkspace = !!intent.workspace && !intent.remote && !intent.draft
-				&& !(inferredDefault && isSessionCreated(this._focusedSessionHostService.focusedHost.get().session.get()));
-			const workspaceSelection = resolvesWorkspace && intent.workspace ? await raceCancellationError(this._resolveWorkspaceSelection(intent.workspace, source.token), source.token) : undefined;
+			const resolvesWorkspace =
+				!!intent.workspace &&
+				!intent.remote &&
+				!intent.draft &&
+				!(inferredDefault && isSessionCreated(this._focusedSessionHostService.focusedHost.get().session.get()));
+			const workspaceSelection =
+				resolvesWorkspace && intent.workspace
+					? await raceCancellationError(this._resolveWorkspaceSelection(intent.workspace, source.token), source.token)
+					: undefined;
 			folderUri = workspaceSelection?.folderUri ?? folderUri;
 			// A remote editor window must not fall back to an unrelated local folder.
 			const remoteWithoutFolder = !!intent.remote && !intent.draft && !folderUri;
@@ -230,7 +252,13 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 
 				const resolved = folderUri ? this.sessionsManagementService.resolveWorkspace(folderUri) : undefined;
 				const providerReady = !folderUri || !!resolved;
-				if (!intent.draft && !noWorkspaceNeedsSelection && resolved && folderUri && !this.uriIdentityService.extUri.isEqual(checkedTrustForFolder, folderUri)) {
+				if (
+					!intent.draft &&
+					!noWorkspaceNeedsSelection &&
+					resolved &&
+					folderUri &&
+					!this.uriIdentityService.extUri.isEqual(checkedTrustForFolder, folderUri)
+				) {
 					checkedTrustForFolder = folderUri;
 					if (await this._isWorkspaceUntrusted(folderUri, resolved.workspace, workspaceSelection, source.token)) {
 						noWorkspaceNeedsSelection = true;
@@ -258,7 +286,7 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 						userSelection: false,
 						preserveNavigation: true,
 						isDefault: intent.isDefault && !intent.draft,
-						...(untrustedFallback ? { persist: false, automaticFallback: true } : undefined),
+						...(untrustedFallback ? { persist: false, automaticFallback: true } : undefined)
 					});
 					if (intent.draft) {
 						noWorkspaceNeedsSelection = false;
@@ -284,13 +312,17 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 					selectionOrigin: intent.isDefault && !intent.draft ? WorkspaceSelectionOrigin.WindowContext : WorkspaceSelectionOrigin.WindowOpen,
 					isDefault: intent.isDefault && !intent.draft,
 					...(workspaceSelection?.workspaceConfig ? { workspaceConfig: workspaceSelection.workspaceConfig } : undefined),
-					...(workspaceSelection?.folders ? { folders: workspaceSelection.folders } : undefined),
+					...(workspaceSelection?.folders ? { folders: workspaceSelection.folders } : undefined)
 				};
 				const result = noWorkspaceNeedsSelection
 					? undefined
 					: intent.draft
-						? providerReady ? await view?.applyDraft(intent.draft, folderUri, options, source.token) : undefined
-						: resolved && folderUri ? view?.selectWorkspace(folderUri, options) : undefined;
+						? providerReady
+							? await view?.applyDraft(intent.draft, folderUri, options, source.token)
+							: undefined
+						: resolved && folderUri
+							? view?.selectWorkspace(folderUri, options)
+							: undefined;
 				if (source.token.isCancellationRequested) {
 					return;
 				}
@@ -352,14 +384,22 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 	}
 
 	private _showRecovery(intent: IAgentsWindowWorkspaceHandoff, onState: (state: WorkspaceHandoffState) => void): void {
-		const notification = this.notificationService.prompt(Severity.Warning,
+		const notification = this.notificationService.prompt(
+			Severity.Warning,
 			intent.draft
-				? localize('agentsHandoff.draftUnavailable', "The draft could not be copied to the Agents Window. Your prompt and attachments are still in the editor. Try again or choose a workspace to continue.")
-				: localize('agentsHandoff.workspaceUnavailable', "The workspace could not be selected. Try again or choose a workspace to continue."),
+				? localize(
+						'agentsHandoff.draftUnavailable',
+						'The draft could not be copied to the Agents Window. Your prompt and attachments are still in the editor. Try again or choose a workspace to continue.'
+					)
+				: localize('agentsHandoff.workspaceUnavailable', 'The workspace could not be selected. Try again or choose a workspace to continue.'),
 			[
-				{ label: localize('agentsHandoff.retry', "Retry"), run: () => this.selectWorkspace(intent, onState) },
-				{ label: localize('agentsHandoff.chooseWorkspace', "Choose Workspace"), run: () => this.commandService.executeCommand('workbench.action.sessions.newSession.pickFolderQuickPick') },
-			]);
+				{ label: localize('agentsHandoff.retry', 'Retry'), run: () => this.selectWorkspace(intent, onState) },
+				{
+					label: localize('agentsHandoff.chooseWorkspace', 'Choose Workspace'),
+					run: () => this.commandService.executeCommand('workbench.action.sessions.newSession.pickFolderQuickPick')
+				}
+			]
+		);
 		this._notification.value = toDisposable(() => notification.close());
 	}
 
@@ -369,7 +409,8 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 	 * its folders, as for an untitled workspace or a workspace file that can't be read.
 	 */
 	private async _resolveWorkspaceSelection(workspace: IAgentsWindowWorkspaceFolders, token: CancellationToken): Promise<IWorkspaceSelection | undefined> {
-		const folders: IWorkspaceSelection | undefined = workspace.folders.length > 1 ? { folderUri: workspace.folders[0], folders: workspace.folders } : undefined;
+		const folders: IWorkspaceSelection | undefined =
+			workspace.folders.length > 1 ? { folderUri: workspace.folders[0], folders: workspace.folders } : undefined;
 		// A session works in several folders also where workspaces are disabled; only the workspace of the file needs them
 		if (workspace.folders.length === 0 || !workspace.file || !this.sessionWorkspacesService.enabled.get()) {
 			return folders;
@@ -385,11 +426,24 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 		try {
 			known = await this.sessionWorkspacesService.openWorkspace(this.sessionWorkspacesService.getWorkspace(workspace.file)?.uri ?? workspace.file);
 		} catch (error) {
-			logSessionWorkspaceAction(this.telemetryService, { action: 'open', kind: 'workspace', source: 'editorWindow', outcome: 'failed', errorCode: error instanceof SessionWorkspaceError ? error.code : 'unknown', folderCount: workspace.folders.length });
-			this.logService.warn('[AgentsHandoff] Could not add the editor window\'s workspace; selecting its folders', error);
+			logSessionWorkspaceAction(this.telemetryService, {
+				action: 'open',
+				kind: 'workspace',
+				source: 'editorWindow',
+				outcome: 'failed',
+				errorCode: error instanceof SessionWorkspaceError ? error.code : 'unknown',
+				folderCount: workspace.folders.length
+			});
+			this.logService.warn(`[AgentsHandoff] Could not add the editor window's workspace; selecting its folders`, error);
 			return folders;
 		}
-		logSessionWorkspaceAction(this.telemetryService, { action: 'open', kind: 'workspace', source: 'editorWindow', outcome: 'done', folderCount: known.folders.length });
+		logSessionWorkspaceAction(this.telemetryService, {
+			action: 'open',
+			kind: 'workspace',
+			source: 'editorWindow',
+			outcome: 'done',
+			folderCount: known.folders.length
+		});
 		// A file it can't read the folders of now leaves the workspace as it last read it, marked missing, or, when it can't
 		// tell whether they are on this computer, unmarked: the editor window has the folders the file has now, so a
 		// workspace whose folders are not those selects the editor window's folders
@@ -404,27 +458,34 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 		folderUri: URI,
 		workspace: ISessionWorkspace,
 		workspaceSelection: IWorkspaceSelection | undefined,
-		token: CancellationToken,
+		token: CancellationToken
 	): Promise<boolean> {
 		if (!workspace.requiresWorkspaceTrust) {
 			return false;
 		}
 		const trustRequest = getNewSessionTrustRequest(folderUri, workspaceSelection, this.environmentService);
 		const uris = trustRequest.workspaceFile ? [...trustRequest.uris, trustRequest.workspaceFile] : trustRequest.uris;
-		const trustInfos = await raceCancellationError(
-			Promise.all(uris.map(uri => this.workspaceTrustManagementService.getUriTrustInfo(uri))),
-			token,
-		);
+		const trustInfos = await raceCancellationError(Promise.all(uris.map(uri => this.workspaceTrustManagementService.getUriTrustInfo(uri))), token);
 		return !trustInfos.every(info => info.trusted);
 	}
 
 	/** Explains why the remote editor window's folder is not selected after starting without a workspace. */
 	private _showRemoteUnavailable(intent: IAgentsWindowWorkspaceHandoff): void {
-		const message = intent.remote?.kind === 'codespaces'
-			? localize('agentsHandoff.codespacesUnsupported', "The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.")
-			: localize('agentsHandoff.remoteUnsupported', "The Agents Window cannot open folders from this kind of remote yet. Choose a workspace to continue.");
+		const message =
+			intent.remote?.kind === 'codespaces'
+				? localize(
+						'agentsHandoff.codespacesUnsupported',
+						'The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.'
+					)
+				: localize(
+						'agentsHandoff.remoteUnsupported',
+						'The Agents Window cannot open folders from this kind of remote yet. Choose a workspace to continue.'
+					);
 		const notification = this.notificationService.prompt(Severity.Warning, message, [
-			{ label: localize('agentsHandoff.chooseWorkspace', "Choose Workspace"), run: () => this.commandService.executeCommand('workbench.action.sessions.newSession.pickFolderQuickPick') },
+			{
+				label: localize('agentsHandoff.chooseWorkspace', 'Choose Workspace'),
+				run: () => this.commandService.executeCommand('workbench.action.sessions.newSession.pickFolderQuickPick')
+			}
 		]);
 		this._notification.value = toDisposable(() => notification.close());
 	}

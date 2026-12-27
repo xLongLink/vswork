@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { parseNextChatResponseChunk, StartVoiceChatAction, StopListeningAction } from '../../../electron-browser/actions/voiceChatActions.js';
 
 suite('VoiceChatActions', function () {
-
 	test('keeps voice action menu conditions below the expression size budget', () => {
 		for (const action of [new StartVoiceChatAction(), new StopListeningAction()]) {
 			const menus = action.desc.menu;
@@ -27,7 +26,6 @@ suite('VoiceChatActions', function () {
 	}
 
 	test('parseNextChatResponseChunk', function () {
-
 		// Simple, no offset
 		assertChunk('Hello World', undefined, 0);
 		assertChunk('Hello World.', undefined, 0);

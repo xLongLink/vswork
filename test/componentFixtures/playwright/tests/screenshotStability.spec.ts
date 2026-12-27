@@ -27,16 +27,19 @@ test.afterEach(async ({ page }) => {
 
 async function renderFixture(page: Page, fixtureId: string): Promise<void> {
 	const report = await page.evaluate(id => __componentExplorer__.renderFixture(id), fixtureId);
-	expect({
-		renderError: report.hasError,
-		disposeError: report.previousDispose?.hasError ?? false,
-	}, JSON.stringify(report)).toEqual({ renderError: false, disposeError: false });
+	expect(
+		{
+			renderError: report.hasError,
+			disposeError: report.previousDispose?.hasError ?? false
+		},
+		JSON.stringify(report)
+	).toEqual({ renderError: false, disposeError: false });
 }
 
 const sessionGridScenarios = [
 	{ name: 'NestedSplits', visibleSessions: 3, visibleChats: 3 },
 	{ name: 'Maximized', visibleSessions: 1, visibleChats: 1 },
-	{ name: 'MultipleChats', visibleSessions: 3, visibleChats: 4 },
+	{ name: 'MultipleChats', visibleSessions: 3, visibleChats: 4 }
 ];
 
 for (const theme of ['Dark', 'Light', 'DarkHighContrast', 'LightHighContrast']) {
@@ -48,10 +51,14 @@ for (const theme of ['Dark', 'Light', 'DarkHighContrast', 'LightHighContrast']) 
 			await renderFixture(page, fixtureId);
 
 			const titlebar = page.locator('.part.titlebar');
-			expect(await titlebar.locator('[aria-label]').evaluateAll(elements => elements.map(element => ({
-				label: element.getAttribute('aria-label'),
-				disabled: element.getAttribute('aria-disabled') === 'true',
-			})))).toEqual([
+			expect(
+				await titlebar.locator('[aria-label]').evaluateAll(elements =>
+					elements.map(element => ({
+						label: element.getAttribute('aria-label'),
+						disabled: element.getAttribute('aria-disabled') === 'true'
+					}))
+				)
+			).toEqual([
 				{ label: 'Toggle Side Bar', disabled: false },
 				{ label: 'New Session', disabled: false },
 				{ label: 'Go Back One Session', disabled: false },
@@ -61,17 +68,24 @@ for (const theme of ['Dark', 'Light', 'DarkHighContrast', 'LightHighContrast']) 
 				{ label: 'Open in VS Code Editor Window', disabled: false },
 				{ label: 'Show Panel', disabled: false },
 				{ label: 'Toggle Side Panel', disabled: false },
-				{ label: 'Signed in as Developer with GitHub', disabled: false },
+				{ label: 'Signed in as Developer with GitHub', disabled: false }
 			]);
 			await expect(page.locator('.session-view:visible')).toHaveCount(scenario.visibleSessions);
 			await expect(page.locator('.chat-group-view:visible')).toHaveCount(scenario.visibleChats);
-			await expect(page.locator('.session-view:visible').first().getByRole('button', { name: 'Unpin', exact: true })).toHaveCount(scenario.visibleChats - scenario.visibleSessions + 1);
-			await expect(page.locator('.session-view:visible').getByRole('button', { name: 'More Actions...', exact: true })).toHaveCount(scenario.visibleChats);
+			await expect(page.locator('.session-view:visible').first().getByRole('button', { name: 'Unpin', exact: true })).toHaveCount(
+				scenario.visibleChats - scenario.visibleSessions + 1
+			);
+			await expect(page.locator('.session-view:visible').getByRole('button', { name: 'More Actions...', exact: true })).toHaveCount(
+				scenario.visibleChats
+			);
 
-			const border = await page.locator('.session-view:visible').first().evaluate(element => {
-				const style = getComputedStyle(element, '::after');
-				return { width: style.borderTopWidth, style: style.borderTopStyle, transparent: style.borderTopColor === 'rgba(0, 0, 0, 0)' };
-			});
+			const border = await page
+				.locator('.session-view:visible')
+				.first()
+				.evaluate(element => {
+					const style = getComputedStyle(element, '::after');
+					return { width: style.borderTopWidth, style: style.borderTopStyle, transparent: style.borderTopColor === 'rgba(0, 0, 0, 0)' };
+				});
 			expect(border).toEqual({ width: '1px', style: 'solid', transparent: false });
 			await expectStableScreenshot(page, fixtureId, `sessions/grid/sessionsGrid/${scenario.name === 'Maximized' ? 'NestedSplits' : 'Maximized'}/Light`);
 		});
@@ -87,11 +101,16 @@ test('sessions grid header actions update their owning state', async ({ page }) 
 	const overflow = () => session.getByRole('button', { name: 'More Actions...', exact: true });
 	const openOverflow = async (expectedAction: string) => {
 		// Overflow menus snapshot actions; reopen if a debounced toolbar update is still pending.
-		await expect.poll(async () => {
-			await page.keyboard.press('Escape');
-			await overflow().click();
-			return page.getByRole('menuitemcheckbox', { name: new RegExp(`${expectedAction}$`) }).count();
-		}, { timeout: 5000 }).toBe(1);
+		await expect
+			.poll(
+				async () => {
+					await page.keyboard.press('Escape');
+					await overflow().click();
+					return page.getByRole('menuitemcheckbox', { name: new RegExp(`${expectedAction}$`) }).count();
+				},
+				{ timeout: 5000 }
+			)
+			.toBe(1);
 	};
 	const activate = async (role: 'menuitem' | 'menuitemcheckbox', name: string) => {
 		const item = page.getByRole(role, { name: new RegExp(`${name}$`) });
@@ -101,7 +120,14 @@ test('sessions grid header actions update their owning state', async ({ page }) 
 	};
 	await overflow().click();
 	await expect(page.locator('.context-view .action-label:not(.separator)')).toHaveText([
-		'Close', 'Maximize', 'Session Layout', 'Show Chat Tabs', 'Mark as Unread', 'Archive', 'Unpin', 'Open in New Window',
+		'Close',
+		'Maximize',
+		'Session Layout',
+		'Show Chat Tabs',
+		'Mark as Unread',
+		'Archive',
+		'Unpin',
+		'Open in New Window'
 	]);
 	await activate('menuitemcheckbox', 'Maximize');
 	await expect(page.locator('.session-view:visible')).toHaveCount(1);
@@ -134,7 +160,11 @@ async function expectStableScreenshot(page: Page, fixtureId: string, precedingFi
 	const expected = hash(initial);
 	const actual = [hash(idle), hash(remounted)];
 	if (actual.some(value => value !== expected)) {
-		for (const [name, body] of [['initial', initial], ['idle', idle], ['remounted', remounted]] as const) {
+		for (const [name, body] of [
+			['initial', initial],
+			['idle', idle],
+			['remounted', remounted]
+		] as const) {
 			await test.info().attach(`${name}.png`, { body, contentType: 'image/png' });
 		}
 	}
@@ -146,14 +176,14 @@ const scrollScenarios = [
 	{ name: 'StreamingOffscreenHeader', header: '.chat-tool-chain-collapsible > .chat-used-context-label', offscreen: true },
 	{ name: 'CompletedVisibleHeader', header: '.completed-response-summary', offscreen: false },
 	{ name: 'CompletedOffscreenHeader', header: '.completed-response-summary', offscreen: true },
-	{ name: 'StreamingReasoningHeader', header: '.chat-persistent-reasoning > .chat-used-context-label', offscreen: false },
+	{ name: 'StreamingReasoningHeader', header: '.chat-persistent-reasoning > .chat-used-context-label', offscreen: false }
 ];
 
 const carouselScenarios = [
 	{ name: 'SingleSection', imageCount: 5, selectedIndex: 0 },
 	{ name: 'SingleSectionMiddleImage', imageCount: 5, selectedIndex: 2 },
 	{ name: 'MultipleSections', imageCount: 5, selectedIndex: 0 },
-	{ name: 'SingleImage', imageCount: 1, selectedIndex: 0 },
+	{ name: 'SingleImage', imageCount: 1, selectedIndex: 0 }
 ];
 
 for (const theme of ['Dark', 'Light']) {
@@ -174,13 +204,13 @@ for (const theme of ['Dark', 'Light']) {
 				return {
 					viewportMatchesLayout: document.querySelector('.scroll-anchoring-measurements')?.textContent?.endsWith(`Viewport: ${viewport.height}px`),
 					aboveViewport: bounds.bottom < viewport.top,
-					fullyVisible: bounds.top >= Math.max(viewport.top, sticky?.bottom ?? viewport.top) && bounds.bottom <= viewport.bottom,
+					fullyVisible: bounds.top >= Math.max(viewport.top, sticky?.bottom ?? viewport.top) && bounds.bottom <= viewport.bottom
 				};
 			}, scenario.header);
 			expect(geometry).toEqual({
 				viewportMatchesLayout: true,
 				aboveViewport: scenario.offscreen,
-				fullyVisible: !scenario.offscreen,
+				fullyVisible: !scenario.offscreen
 			});
 			await expect(page.locator('.scroll-anchoring-measurements')).toContainText('Extra collapse padding: 0px');
 
@@ -224,7 +254,7 @@ for (const theme of ['Dark', 'Light']) {
 					decoded: images.every(image => image.complete && image.naturalWidth === 64 && image.naturalHeight === 64),
 					thumbnailCount: thumbnails.length,
 					selectedIndex: thumbnails.findIndex(thumbnail => thumbnail.getAttribute('aria-current') === 'page'),
-					counter: element.querySelector('.image-counter')?.textContent,
+					counter: element.querySelector('.image-counter')?.textContent
 				};
 			});
 			expect(state).toEqual({
@@ -232,7 +262,7 @@ for (const theme of ['Dark', 'Light']) {
 				decoded: true,
 				thumbnailCount: scenario.imageCount,
 				selectedIndex: scenario.selectedIndex,
-				counter: `${scenario.selectedIndex + 1} / ${scenario.imageCount}`,
+				counter: `${scenario.selectedIndex + 1} / ${scenario.imageCount}`
 			});
 
 			const preceding = carouselScenarios[(index + 1) % carouselScenarios.length];

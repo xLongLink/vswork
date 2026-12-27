@@ -60,21 +60,37 @@ suite('TerminalVoiceSession', () => {
 		activeInstanceChanged = store.add(new Emitter<ITerminalInstance | undefined>());
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(IKeybindingService, new class extends mock<IKeybindingService>() {
-			override lookupKeybinding() { return undefined; }
-		});
-		instantiationService.stub(IHoverService, new class extends mock<IHoverService>() { });
-		const activeInstance = new class extends mock<ITerminalInstance>() {
-			override async sendText(text: string): Promise<void> { sentTexts.push(text); }
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends mock<IKeybindingService>() {
+				override lookupKeybinding() {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(IHoverService, new (class extends mock<IHoverService>() {})());
+		const activeInstance = new (class extends mock<ITerminalInstance>() {
+			override async sendText(text: string): Promise<void> {
+				sentTexts.push(text);
+			}
 			override xterm = undefined;
-			override registerMarker() { return undefined; }
-			override getContribution<T extends ITerminalContribution>(): T | null { return null; }
-		};
-		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
-			override onDidChangeActiveInstance = activeInstanceChanged.event;
-			override onDidDisposeInstance = Event.None;
-			override get activeInstance() { return activeInstance as unknown as ITerminalInstance; }
-		});
+			override registerMarker() {
+				return undefined;
+			}
+			override getContribution<T extends ITerminalContribution>(): T | null {
+				return null;
+			}
+		})();
+		instantiationService.stub(
+			ITerminalService,
+			new (class extends mock<ITerminalService>() {
+				override onDidChangeActiveInstance = activeInstanceChanged.event;
+				override onDidDisposeInstance = Event.None;
+				override get activeInstance() {
+					return activeInstance as unknown as ITerminalInstance;
+				}
+			})()
+		);
 	});
 
 	teardown(() => {
@@ -85,26 +101,37 @@ suite('TerminalVoiceSession', () => {
 	});
 
 	/** Lets tests control completion of the built-in engine's final transcription. */
-	function stubBuiltinEngine(transcriptEmitter: Emitter<IChatDictationTranscript>, stateEmitter: Emitter<ChatSpeechToTextState>, transcribe: () => Promise<string | undefined>): void {
+	function stubBuiltinEngine(
+		transcriptEmitter: Emitter<IChatDictationTranscript>,
+		stateEmitter: Emitter<ChatSpeechToTextState>,
+		transcribe: () => Promise<string | undefined>
+	): void {
 		let state = ChatSpeechToTextState.Idle;
-		instantiationService.stub(ISpeechService, new class extends mock<ISpeechService>() { });
-		instantiationService.stub(IChatSpeechToTextService, new class extends mock<IChatSpeechToTextService>() {
-			override readonly isConfigured = true;
-			override get state() { return state; }
-			override readonly onDidUpdateTranscript = transcriptEmitter.event;
-			override readonly onDidChangeState = stateEmitter.event;
-			override readonly onDidChangePreparingModel = Event.None;
-			override readonly onDidChangeModelDownloadProgress = Event.None;
-			override readonly isPreparingModel = false;
-			override async start(): Promise<void> { state = ChatSpeechToTextState.Recording; }
-			override async stopAndTranscribe(): Promise<string | undefined> {
-				const finalText = await transcribe();
-				state = ChatSpeechToTextState.Idle;
-				stateEmitter.fire(state);
-				return finalText;
-			}
-			override async cancel(): Promise<void> { }
-		});
+		instantiationService.stub(ISpeechService, new (class extends mock<ISpeechService>() {})());
+		instantiationService.stub(
+			IChatSpeechToTextService,
+			new (class extends mock<IChatSpeechToTextService>() {
+				override readonly isConfigured = true;
+				override get state() {
+					return state;
+				}
+				override readonly onDidUpdateTranscript = transcriptEmitter.event;
+				override readonly onDidChangeState = stateEmitter.event;
+				override readonly onDidChangePreparingModel = Event.None;
+				override readonly onDidChangeModelDownloadProgress = Event.None;
+				override readonly isPreparingModel = false;
+				override async start(): Promise<void> {
+					state = ChatSpeechToTextState.Recording;
+				}
+				override async stopAndTranscribe(): Promise<string | undefined> {
+					const finalText = await transcribe();
+					state = ChatSpeechToTextState.Idle;
+					stateEmitter.fire(state);
+					return finalText;
+				}
+				override async cancel(): Promise<void> {}
+			})()
+		);
 	}
 
 	// Stopping the built-in engine fetches its final transcript asynchronously.
@@ -126,21 +153,30 @@ suite('TerminalVoiceSession', () => {
 		transcribed.complete('echo hello');
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.ok(sentTexts.some(t => t.includes('echo hello')), `expected dictated text to be sent, got ${JSON.stringify(sentTexts)}`);
+		assert.ok(
+			sentTexts.some(t => t.includes('echo hello')),
+			`expected dictated text to be sent, got ${JSON.stringify(sentTexts)}`
+		);
 		session.dispose();
 	});
 
 	test('falls back to the speech provider when built-in dictation is not configured', async () => {
 		let providerStarts = 0;
-		instantiationService.stub(ISpeechService, new class extends mock<ISpeechService>() {
-			override async createSpeechToTextSession() {
-				providerStarts++;
-				return { onDidChange: Event.None };
-			}
-		});
-		instantiationService.stub(IChatSpeechToTextService, new class extends mock<IChatSpeechToTextService>() {
-			override readonly isConfigured = false;
-		});
+		instantiationService.stub(
+			ISpeechService,
+			new (class extends mock<ISpeechService>() {
+				override async createSpeechToTextSession() {
+					providerStarts++;
+					return { onDidChange: Event.None };
+				}
+			})()
+		);
+		instantiationService.stub(
+			IChatSpeechToTextService,
+			new (class extends mock<IChatSpeechToTextService>() {
+				override readonly isConfigured = false;
+			})()
+		);
 
 		const session = TerminalVoiceSession.getInstance(instantiationService as unknown as IInstantiationService);
 		await session.start();

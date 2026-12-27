@@ -46,11 +46,13 @@ export class ExperimentalSettingsService extends Disposable implements IExperime
 	readonly onDidChangeAssignments = this._onDidChangeAssignments.event;
 	private readonly _onDidRequestKeys = this._register(new Emitter<string>());
 	readonly onDidRequestKeys = this._onDidRequestKeys.event;
-	private readonly changeScheduler = this._register(new RunOnceScheduler(() => {
-		const changes = this.pendingChanges;
-		this.pendingChanges = new Set();
-		this._onDidChangeAssignments.fire(changes);
-	}, 0));
+	private readonly changeScheduler = this._register(
+		new RunOnceScheduler(() => {
+			const changes = this.pendingChanges;
+			this.pendingChanges = new Set();
+			this._onDidChangeAssignments.fire(changes);
+		}, 0)
+	);
 
 	hasAssignment(setting: string): boolean {
 		return this.assignments.has(setting);

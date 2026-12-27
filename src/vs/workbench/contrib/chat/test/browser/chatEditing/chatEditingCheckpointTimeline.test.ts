@@ -24,7 +24,6 @@ import { FileOperation, FileOperationType } from '../../../browser/chatEditing/c
 import { IModifiedEntryTelemetryInfo } from '../../../common/editing/chatEditingService.js';
 
 suite('ChatEditingCheckpointTimeline', function () {
-
 	const store = new DisposableStore();
 	let timeline: ChatEditingCheckpointTimelineImpl;
 	let fileContents: ResourceMap<string>;
@@ -39,7 +38,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 		modelId: undefined,
 		modeId: undefined,
 		applyCodeBlockSuggestionId: undefined,
-		feature: undefined,
+		feature: undefined
 	});
 
 	function createTextEditOperation(uri: URI, requestId: string, epoch: number, edits: readonly TextEdit[]): FileOperation {
@@ -182,12 +181,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 	test('recordFileOperation stores operation', function () {
 		const uri = URI.parse('file:///test.txt');
-		const operation = createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 1), text: 'hello' }]
-		);
+		const operation = createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 1), text: 'hello' }]);
 
 		timeline.recordFileOperation(operation);
 
@@ -201,25 +195,22 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Record baseline
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'hello',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'hello',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		// Create checkpoint before edit - marks state with baseline
 		timeline.createCheckpoint('req1', undefined, 'Start of Request');
 
 		// Record edit at a new epoch
 		const editEpoch = timeline.incrementEpoch();
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			editEpoch,
-			[{ range: new Range(1, 1, 1, 6), text: 'goodbye' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', editEpoch, [{ range: new Range(1, 1, 1, 6), text: 'goodbye' }]));
 
 		// Create checkpoint after edit - marks state with edit applied
 		timeline.createCheckpoint('req1', 'stop1', 'After Edit');
@@ -254,20 +245,17 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const createEpoch = timeline.incrementEpoch();
 
 		// Record baseline for the created file
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'new file content',
-			epoch: createEpoch,
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'new file content',
+				epoch: createEpoch,
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri,
-			'req1',
-			createEpoch,
-			'new file content'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri, 'req1', createEpoch, 'new file content'));
 
 		// Checkpoint marks state after file creation
 		timeline.createCheckpoint('req1', 'created', 'File Created');
@@ -282,12 +270,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 		// Delete file
 		const deleteEpoch = timeline.incrementEpoch();
-		timeline.recordFileOperation(createFileDeleteOperation(
-			uri,
-			'req1',
-			deleteEpoch,
-			'new file content'
-		));
+		timeline.recordFileOperation(createFileDeleteOperation(uri, 'req1', deleteEpoch, 'new file content'));
 
 		timeline.createCheckpoint('req1', 'deleted', 'File Deleted');
 
@@ -313,20 +296,17 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const createEpoch = timeline.incrementEpoch();
 
 		// Record baseline for the created file
-		timeline.recordFileBaseline(upcastPartial({
-			uri: oldUri,
-			requestId: 'req1',
-			content: 'content',
-			epoch: createEpoch,
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri: oldUri,
+				requestId: 'req1',
+				content: 'content',
+				epoch: createEpoch,
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createFileCreateOperation(
-			oldUri,
-			'req1',
-			createEpoch,
-			'content'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(oldUri, 'req1', createEpoch, 'content'));
 
 		timeline.createCheckpoint('req1', 'created', 'File Created');
 
@@ -337,12 +317,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 		// Rename file
 		const renameEpoch = timeline.incrementEpoch();
-		timeline.recordFileOperation(createFileRenameOperation(
-			oldUri,
-			newUri,
-			'req1',
-			renameEpoch
-		));
+		timeline.recordFileOperation(createFileRenameOperation(oldUri, newUri, 'req1', renameEpoch));
 
 		timeline.createCheckpoint('req1', 'renamed', 'File Renamed');
 
@@ -362,33 +337,25 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Record baseline
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'line1\nline2\nline3',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'line1\nline2\nline3',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start');
 
 		// First edit
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 6), text: 'LINE1' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 6), text: 'LINE1' }]));
 
 		timeline.createCheckpoint('req1', 'edit1', 'Edit 1');
 
 		// Second edit
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(2, 1, 2, 6), text: 'LINE2' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(2, 1, 2, 6), text: 'LINE2' }]));
 
 		timeline.createCheckpoint('req1', 'edit2', 'Edit 2');
 
@@ -443,22 +410,20 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 		await timeline.undoToLastCheckpoint();
 		assert.strictEqual(fileContents.get(uri), 'b');
-		assert.deepStrictEqual(timeline.requestDisablement.get(), [
-			{ requestId: 'req2', afterUndoStop: undefined },
-		]);
+		assert.deepStrictEqual(timeline.requestDisablement.get(), [{ requestId: 'req2', afterUndoStop: undefined }]);
 
 		await timeline.undoToLastCheckpoint();
 		assert.strictEqual(fileContents.get(uri), 'a');
 		assert.deepStrictEqual(timeline.requestDisablement.get(), [
 			{ requestId: 'req2', afterUndoStop: undefined },
-			{ requestId: 'req1', afterUndoStop: 'stop1' },
+			{ requestId: 'req1', afterUndoStop: 'stop1' }
 		]);
 
 		await timeline.undoToLastCheckpoint();
 		assert.strictEqual(fileContents.get(uri), undefined);
 		assert.deepStrictEqual(timeline.requestDisablement.get(), [
 			{ requestId: 'req2', afterUndoStop: undefined },
-			{ requestId: 'req1', afterUndoStop: undefined },
+			{ requestId: 'req1', afterUndoStop: undefined }
 		]);
 
 		// Redo sequence:
@@ -466,14 +431,12 @@ suite('ChatEditingCheckpointTimeline', function () {
 		assert.strictEqual(fileContents.get(uri), 'a');
 		assert.deepStrictEqual(timeline.requestDisablement.get(), [
 			{ requestId: 'req2', afterUndoStop: undefined },
-			{ requestId: 'req1', afterUndoStop: 'stop1' },
+			{ requestId: 'req1', afterUndoStop: 'stop1' }
 		]);
 
 		await timeline.redoToNextCheckpoint();
 		assert.strictEqual(fileContents.get(uri), 'b');
-		assert.deepStrictEqual(timeline.requestDisablement.get(), [
-			{ requestId: 'req2', afterUndoStop: undefined },
-		]);
+		assert.deepStrictEqual(timeline.requestDisablement.get(), [{ requestId: 'req2', afterUndoStop: undefined }]);
 
 		await timeline.redoToNextCheckpoint();
 		assert.strictEqual(fileContents.get(uri), 'c');
@@ -483,22 +446,19 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Setup some state
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start');
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 8), text: 'modified' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 8), text: 'modified' }]));
 
 		timeline.createCheckpoint('req1', 'stop1', 'Edit Complete');
 
@@ -510,11 +470,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 		collection.set(INotebookService, new SyncDescriptor(TestNotebookService));
 		const insta = store.add(workbenchInstantiationService(undefined, store).createChild(collection));
 
-		const newTimeline = insta.createInstance(
-			ChatEditingCheckpointTimelineImpl,
-			URI.parse('chat://test-session-2'),
-			fileDelegate
-		);
+		const newTimeline = insta.createInstance(ChatEditingCheckpointTimelineImpl, URI.parse('chat://test-session-2'), fileDelegate);
 
 		transaction(tx => {
 			newTimeline.restoreFromState(savedState, tx);
@@ -536,20 +492,17 @@ suite('ChatEditingCheckpointTimeline', function () {
 		timeline.createCheckpoint('req1', undefined, 'Start req1');
 
 		const create1Epoch = timeline.incrementEpoch();
-		timeline.recordFileBaseline(upcastPartial({
-			uri: uri1,
-			requestId: 'req1',
-			content: 'file1 modified',
-			epoch: create1Epoch,
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri: uri1,
+				requestId: 'req1',
+				content: 'file1 modified',
+				epoch: create1Epoch,
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri1,
-			'req1',
-			create1Epoch,
-			'file1 modified'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri1, 'req1', create1Epoch, 'file1 modified'));
 
 		timeline.createCheckpoint('req1', 'stop1', 'Req1 complete');
 
@@ -557,20 +510,17 @@ suite('ChatEditingCheckpointTimeline', function () {
 		timeline.createCheckpoint('req2', undefined, 'Start req2');
 
 		const create2Epoch = timeline.incrementEpoch();
-		timeline.recordFileBaseline(upcastPartial({
-			uri: uri2,
-			requestId: 'req2',
-			content: 'file2 modified',
-			epoch: create2Epoch,
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri: uri2,
+				requestId: 'req2',
+				content: 'file2 modified',
+				epoch: create2Epoch,
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri2,
-			'req2',
-			create2Epoch,
-			'file2 modified'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri2, 'req2', create2Epoch, 'file2 modified'));
 
 		timeline.createCheckpoint('req2', 'stop1', 'Req2 complete');
 
@@ -605,23 +555,20 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Create initial baseline and checkpoint
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start req1');
 
 		// Single edit with checkpoint
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 8), text: 'modified' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 8), text: 'modified' }]));
 
 		timeline.createCheckpoint('req1', 'stop1', 'Edit complete');
 
@@ -640,20 +587,10 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		const epoch1 = timeline.incrementEpoch();
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			epoch1,
-			[{ range: new Range(1, 1, 1, 1), text: 'edit1' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', epoch1, [{ range: new Range(1, 1, 1, 1), text: 'edit1' }]));
 
 		const epoch2 = timeline.incrementEpoch();
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			epoch2,
-			[{ range: new Range(2, 1, 2, 1), text: 'edit2' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', epoch2, [{ range: new Range(2, 1, 2, 1), text: 'edit2' }]));
 
 		// Both operations should be recorded
 		const operations = timeline.getStateForPersistence().operations;
@@ -678,21 +615,18 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Record baseline and operation
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		const createEpoch = timeline.incrementEpoch();
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			createEpoch,
-			[{ range: new Range(1, 1, 1, 8), text: 'modified' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', createEpoch, [{ range: new Range(1, 1, 1, 8), text: 'modified' }]));
 
 		timeline.createCheckpoint('req1', 'stop1', 'Checkpoint');
 
@@ -712,31 +646,23 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Setup initial operations
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start');
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 8), text: 'edit1' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 8), text: 'edit1' }]));
 
 		timeline.createCheckpoint('req1', 'stop1', 'Edit 1');
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 6), text: 'edit2' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 6), text: 'edit2' }]));
 
 		timeline.createCheckpoint('req1', 'stop2', 'Edit 2');
 
@@ -747,12 +673,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 		await timeline.navigateToCheckpoint(timeline.getCheckpointIdForRequest('req1', 'stop1')!);
 
 		// Record new operation - this should truncate the second edit
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 6), text: 'edit3' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 6), text: 'edit3' }]));
 
 		const stateAfterNewEdit = timeline.getStateForPersistence();
 		assert.strictEqual(stateAfterNewEdit.operations.length, 2);
@@ -763,22 +684,19 @@ suite('ChatEditingCheckpointTimeline', function () {
 	test('redo after recording new operation should work', async function () {
 		const uri = URI.parse('file:///test.txt');
 
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start');
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 8), text: 'edit1' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 8), text: 'edit1' }]));
 
 		timeline.createCheckpoint('req1', 'stop1', 'Edit 1');
 
@@ -798,23 +716,20 @@ suite('ChatEditingCheckpointTimeline', function () {
 	test('redo when there is no checkpoint after operation', async function () {
 		const uri = URI.parse('file:///test.txt');
 
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start');
 
 		// Record operation but don't create checkpoint after it
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 8), text: 'edit1' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 8), text: 'edit1' }]));
 
 		// Undo to start
 		const startCheckpoint = timeline.getCheckpointIdForRequest('req1', undefined)!;
@@ -839,21 +754,18 @@ suite('ChatEditingCheckpointTimeline', function () {
 	test('getContentAtStop with epoch-based stopId', async function () {
 		const uri = URI.parse('file:///test.txt');
 
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		const editEpoch = timeline.incrementEpoch();
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			editEpoch,
-			[{ range: new Range(1, 1, 1, 8), text: 'modified' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', editEpoch, [{ range: new Range(1, 1, 1, 8), text: 'modified' }]));
 
 		// Use epoch-based stop ID
 		const content = await timeline.getContentAtStop('req1', uri, `__epoch_${editEpoch + 1}`);
@@ -867,13 +779,15 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), false);
 
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'initial',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'initial',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), true);
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req2'), false);
@@ -886,12 +800,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), false);
 
 		// Record a create operation without recording an explicit baseline
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			'created content'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri, 'req1', timeline.incrementEpoch(), 'created content'));
 
 		// hasFileBaseline should now return true because of the create operation
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), true);
@@ -902,12 +811,7 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///created.txt');
 
 		// Record a create operation for req1
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			'content from req1'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri, 'req1', timeline.incrementEpoch(), 'content from req1'));
 
 		// hasFileBaseline should only return true for req1
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), true);
@@ -919,20 +823,17 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// Record both a baseline and a create operation
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'baseline content',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'baseline content',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			'created content'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri, 'req1', timeline.incrementEpoch(), 'created content'));
 
 		// Should return true (checking either source)
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), true);
@@ -942,23 +843,15 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///created-and-edited.txt');
 
 		// Record a create operation
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			'initial content'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri, 'req1', timeline.incrementEpoch(), 'initial content'));
 
 		// hasFileBaseline should return true
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), true);
 
 		// Record an edit operation on the created file
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 16), text: 'edited content' }]
-		));
+		timeline.recordFileOperation(
+			createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 16), text: 'edited content' }])
+		);
 
 		// hasFileBaseline should still return true
 		assert.strictEqual(timeline.hasFileBaseline(uri, 'req1'), true);
@@ -967,39 +860,26 @@ suite('ChatEditingCheckpointTimeline', function () {
 	test('multiple text edits to same file are properly replayed', async function () {
 		const uri = URI.parse('file:///test.txt');
 
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'line1\nline2\nline3',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'line1\nline2\nline3',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', undefined, 'Start');
 
 		// First edit - uppercase line 1
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 6), text: 'LINE1' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 6), text: 'LINE1' }]));
 
 		// Second edit - uppercase line 2
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(2, 1, 2, 6), text: 'LINE2' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(2, 1, 2, 6), text: 'LINE2' }]));
 
 		// Third edit - uppercase line 3
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(3, 1, 3, 6), text: 'LINE3' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(3, 1, 3, 6), text: 'LINE3' }]));
 
 		timeline.createCheckpoint('req1', 'all-edits', 'All edits');
 
@@ -1010,15 +890,18 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const buffersDisposed = sinon.spy(PieceTreeTextBuffer.prototype, 'dispose');
 		await timeline.navigateToCheckpoint(timeline.getCheckpointIdForRequest('req1', 'all-edits')!);
 
-		assert.deepStrictEqual({
-			content: fileContents.get(uri),
-			buffersCreated: buffersCreated.callCount,
-			buffersDisposed: buffersDisposed.callCount,
-		}, {
-			content: 'LINE1\nLINE2\nLINE3',
-			buffersCreated: 1,
-			buffersDisposed: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				content: fileContents.get(uri),
+				buffersCreated: buffersCreated.callCount,
+				buffersDisposed: buffersDisposed.callCount
+			},
+			{
+				content: 'LINE1\nLINE2\nLINE3',
+				buffersCreated: 1,
+				buffersDisposed: 1
+			}
+		);
 	});
 
 	suite('text edit replay', () => {
@@ -1026,9 +909,11 @@ suite('ChatEditingCheckpointTimeline', function () {
 			const uri = URI.parse('file:///test.txt');
 			timeline.createCheckpoint('req1', undefined, 'Start');
 			timeline.recordFileBaseline({
-				uri, requestId: 'req1', content,
+				uri,
+				requestId: 'req1',
+				content,
 				epoch: timeline.incrementEpoch(),
-				telemetryInfo: DEFAULT_TELEMETRY_INFO,
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
 			});
 			for (const [index, edits] of editGroups.entries()) {
 				timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), edits));
@@ -1043,9 +928,9 @@ suite('ChatEditingCheckpointTimeline', function () {
 				const uri = recordEdits(['alpha', 'beta', 'gamma'].join(eol), [
 					[
 						{ range: new Range(3, 1, 3, 6), text: 'GAMMA' },
-						{ range: new Range(1, 1, 1, 1), text: 'prefix\n' },
+						{ range: new Range(1, 1, 1, 1), text: 'prefix\n' }
 					],
-					[{ range: new Range(3, 1, 3, 5), text: 'BETA' }],
+					[{ range: new Range(3, 1, 3, 5), text: 'BETA' }]
 				]);
 
 				assert.strictEqual(await timeline.getContentAtStop('req1', uri, 'end'), ['prefix', 'alpha', 'BETA', 'GAMMA'].join(eol));
@@ -1053,28 +938,19 @@ suite('ChatEditingCheckpointTimeline', function () {
 		}
 
 		test('preserves empty content and UTF-16 edit coordinates', async () => {
-			const uri = recordEdits('', [
-				[{ range: new Range(1, 1, 1, 1), text: '\u{1F600}\ntext' }],
-				[{ range: new Range(1, 3, 1, 3), text: '!' }],
-			]);
+			const uri = recordEdits('', [[{ range: new Range(1, 1, 1, 1), text: '\u{1F600}\ntext' }], [{ range: new Range(1, 3, 1, 3), text: '!' }]]);
 
 			assert.strictEqual(await timeline.getContentAtStop('req1', uri, 'end'), '\u{1F600}!\ntext');
 		});
 
 		test('uses the default EOL after a batch removes all line breaks', async () => {
-			const uri = recordEdits('a\r\nb', [
-				[{ range: new Range(1, 1, 2, 2), text: 'one' }],
-				[{ range: new Range(1, 4, 1, 4), text: '\ntwo' }],
-			]);
+			const uri = recordEdits('a\r\nb', [[{ range: new Range(1, 1, 2, 2), text: 'one' }], [{ range: new Range(1, 4, 1, 4), text: '\ntwo' }]]);
 
 			assert.strictEqual(await timeline.getContentAtStop('req1', uri, 'end'), 'one\ntwo');
 		});
 
 		test('preserves BOM handling between batches', async () => {
-			const uri = recordEdits('\uFEFFone\n', [
-				[{ range: new Range(1, 1, 1, 1), text: '\uFEFF' }],
-				[{ range: new Range(1, 1, 1, 1), text: 'A' }],
-			]);
+			const uri = recordEdits('\uFEFFone\n', [[{ range: new Range(1, 1, 1, 1), text: '\uFEFF' }], [{ range: new Range(1, 1, 1, 1), text: 'A' }]]);
 
 			assert.strictEqual(await timeline.getContentAtStop('req1', uri, 'end'), 'Aone\n');
 		});
@@ -1084,22 +960,22 @@ suite('ChatEditingCheckpointTimeline', function () {
 			const uri = recordEdits(content, []);
 			const buffersCreated = sinon.spy(PieceTreeTextBufferBuilder.prototype, 'finish');
 
-			assert.deepStrictEqual({
-				content: await timeline.getContentAtStop('req1', uri, 'end'),
-				buffersCreated: buffersCreated.callCount,
-			}, { content, buffersCreated: 0 });
+			assert.deepStrictEqual(
+				{
+					content: await timeline.getContentAtStop('req1', uri, 'end'),
+					buffersCreated: buffersCreated.callCount
+				},
+				{ content, buffersCreated: 0 }
+			);
 		});
 
 		test('isolates concurrent checkpoint reconstructions', async () => {
-			const uri = recordEdits('a\nb', [
-				[{ range: new Range(1, 1, 1, 2), text: 'A' }],
-				[{ range: new Range(2, 1, 2, 2), text: 'B' }],
-			]);
+			const uri = recordEdits('a\nb', [[{ range: new Range(1, 1, 1, 2), text: 'A' }], [{ range: new Range(2, 1, 2, 2), text: 'B' }]]);
 
-			assert.deepStrictEqual(await Promise.all([
-				timeline.getContentAtStop('req1', uri, 'stop0'),
-				timeline.getContentAtStop('req1', uri, 'end'),
-			]), ['A\nb', 'A\nB']);
+			assert.deepStrictEqual(await Promise.all([timeline.getContentAtStop('req1', uri, 'stop0'), timeline.getContentAtStop('req1', uri, 'end')]), [
+				'A\nb',
+				'A\nB'
+			]);
 		});
 
 		test('releases the buffer when a later edit batch fails', async () => {
@@ -1107,17 +983,20 @@ suite('ChatEditingCheckpointTimeline', function () {
 				[{ range: new Range(1, 1, 1, 2), text: 'A' }],
 				[
 					{ range: new Range(1, 1, 1, 3), text: 'X' },
-					{ range: new Range(1, 2, 1, 4), text: 'Y' },
-				],
+					{ range: new Range(1, 2, 1, 4), text: 'Y' }
+				]
 			]);
 			const buffersCreated = sinon.spy(PieceTreeTextBufferBuilder.prototype, 'finish');
 			const buffersDisposed = sinon.spy(PieceTreeTextBuffer.prototype, 'dispose');
 
 			await assert.rejects(timeline.getContentAtStop('req1', uri, 'end'), /Overlapping ranges/);
-			assert.deepStrictEqual({
-				buffersCreated: buffersCreated.callCount,
-				buffersDisposed: buffersDisposed.callCount,
-			}, { buffersCreated: 1, buffersDisposed: 1 });
+			assert.deepStrictEqual(
+				{
+					buffersCreated: buffersCreated.callCount,
+					buffersDisposed: buffersDisposed.callCount
+				},
+				{ buffersCreated: 1, buffersDisposed: 1 }
+			);
 		});
 
 		test('reconstructs edits after file recreation from the new content', async () => {
@@ -1128,10 +1007,10 @@ suite('ChatEditingCheckpointTimeline', function () {
 			timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(2, 1, 2, 5), text: 'FILE' }]));
 			timeline.createCheckpoint('req1', 'recreated', 'Recreated');
 
-			assert.deepStrictEqual(await Promise.all([
-				timeline.getContentAtStop('req1', uri, 'end'),
-				timeline.getContentAtStop('req1', uri, 'recreated'),
-			]), ['OLD', 'NEW\nFILE']);
+			assert.deepStrictEqual(await Promise.all([timeline.getContentAtStop('req1', uri, 'end'), timeline.getContentAtStop('req1', uri, 'recreated')]), [
+				'OLD',
+				'NEW\nFILE'
+			]);
 		});
 	});
 
@@ -1151,29 +1030,23 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const newUri = URI.parse('file:///new.txt');
 
 		// Create baseline for old URI
-		timeline.recordFileBaseline(upcastPartial({
-			uri: oldUri,
-			requestId: 'req1',
-			content: 'initial content',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri: oldUri,
+				requestId: 'req1',
+				content: 'initial content',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		// Edit the file before rename (replace entire content)
-		timeline.recordFileOperation(createTextEditOperation(
-			oldUri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 16), text: 'modified content' }]
-		));
+		timeline.recordFileOperation(
+			createTextEditOperation(oldUri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 16), text: 'modified content' }])
+		);
 
 		// Rename operation
-		timeline.recordFileOperation(createFileRenameOperation(
-			oldUri,
-			newUri,
-			'req1',
-			timeline.incrementEpoch()
-		));
+		timeline.recordFileOperation(createFileRenameOperation(oldUri, newUri, 'req1', timeline.incrementEpoch()));
 
 		timeline.createCheckpoint('req1', 'renamed', 'After rename');
 
@@ -1186,36 +1059,34 @@ suite('ChatEditingCheckpointTimeline', function () {
 		const uri = URI.parse('file:///test.txt');
 
 		// First request baseline
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'req1 content',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'req1 content',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 13), text: 'req1 modified' }]
-		));
+		timeline.recordFileOperation(
+			createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 13), text: 'req1 modified' }])
+		);
 
 		// Second request baseline
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req2',
-			content: 'req2 content',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req2',
+				content: 'req2 content',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req2',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 13), text: 'req2 modified' }]
-		));
+		timeline.recordFileOperation(
+			createTextEditOperation(uri, 'req2', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 13), text: 'req2 modified' }])
+		);
 
 		timeline.createCheckpoint('req2', 'stop1', 'Req2 checkpoint');
 
@@ -1227,13 +1098,15 @@ suite('ChatEditingCheckpointTimeline', function () {
 	test('getContentAtStop with file that does not exist in operations', async function () {
 		const uri = URI.parse('file:///test.txt');
 
-		timeline.recordFileBaseline(upcastPartial({
-			uri,
-			requestId: 'req1',
-			content: 'content',
-			epoch: timeline.incrementEpoch(),
-			telemetryInfo: DEFAULT_TELEMETRY_INFO
-		}));
+		timeline.recordFileBaseline(
+			upcastPartial({
+				uri,
+				requestId: 'req1',
+				content: 'content',
+				epoch: timeline.incrementEpoch(),
+				telemetryInfo: DEFAULT_TELEMETRY_INFO
+			})
+		);
 
 		timeline.createCheckpoint('req1', 'stop1', 'Checkpoint');
 
@@ -1274,31 +1147,16 @@ suite('ChatEditingCheckpointTimeline', function () {
 		// Create the file first
 		const createEpoch = timeline.incrementEpoch();
 
-		timeline.recordFileOperation(createFileCreateOperation(
-			uri,
-			'req1',
-			createEpoch,
-			'initial content'
-		));
+		timeline.recordFileOperation(createFileCreateOperation(uri, 'req1', createEpoch, 'initial content'));
 
 		timeline.createCheckpoint('req1', undefined, 'Start req1');
 
 		// First set of changes
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 16), text: 'first edit' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 16), text: 'first edit' }]));
 
 		timeline.createCheckpoint('req1', 'stop1', 'First Edit');
 
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 11), text: 'second edit' }]
-		));
+		timeline.recordFileOperation(createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 11), text: 'second edit' }]));
 
 		timeline.createCheckpoint('req1', 'stop2', 'Second Edit');
 
@@ -1312,12 +1170,9 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 		// Record a new operation - this should truncate the "second edit" operation
 		// and remove the stop2 checkpoint
-		timeline.recordFileOperation(createTextEditOperation(
-			uri,
-			'req1',
-			timeline.incrementEpoch(),
-			[{ range: new Range(1, 1, 1, 11), text: 'replacement edit' }]
-		));
+		timeline.recordFileOperation(
+			createTextEditOperation(uri, 'req1', timeline.incrementEpoch(), [{ range: new Range(1, 1, 1, 11), text: 'replacement edit' }])
+		);
 
 		timeline.createCheckpoint('req1', 'stop2-new', 'Replacement Edit');
 
@@ -1395,16 +1250,28 @@ suite('ChatEditingCheckpointTimeline', function () {
 		assert.strictEqual(timeline.canUndo.get(), true);
 
 		await timeline.undoToLastCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4']
+		);
 
 		await timeline.undoToLastCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4', 'req3']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4', 'req3']
+		);
 
 		await timeline.undoToLastCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4', 'req3', 'req2']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4', 'req3', 'req2']
+		);
 
 		await timeline.undoToLastCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4', 'req3', 'req2', 'req1']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4', 'req3', 'req2', 'req1']
+		);
 
 		assert.strictEqual(timeline.canUndo.get(), false);
 
@@ -1412,16 +1279,28 @@ suite('ChatEditingCheckpointTimeline', function () {
 		assert.strictEqual(timeline.canRedo.get(), true);
 
 		await timeline.redoToNextCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4', 'req3', 'req2']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4', 'req3', 'req2']
+		);
 
 		await timeline.redoToNextCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4', 'req3']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4', 'req3']
+		);
 
 		await timeline.redoToNextCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), ['req4']);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			['req4']
+		);
 
 		await timeline.redoToNextCheckpoint();
-		assert.deepStrictEqual(timeline.requestDisablement.get().map(d => d.requestId), []);
+		assert.deepStrictEqual(
+			timeline.requestDisablement.get().map(d => d.requestId),
+			[]
+		);
 
 		assert.strictEqual(timeline.canRedo.get(), false);
 	});
@@ -1429,6 +1308,10 @@ suite('ChatEditingCheckpointTimeline', function () {
 
 // Mock notebook service for tests that don't need notebook functionality
 class TestNotebookService {
-	getNotebookTextModel() { return undefined; }
-	hasSupportedNotebooks() { return false; }
+	getNotebookTextModel() {
+		return undefined;
+	}
+	hasSupportedNotebooks() {
+		return false;
+	}
 }

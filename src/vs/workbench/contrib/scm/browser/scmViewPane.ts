@@ -6,12 +6,37 @@
 import './media/scm.css';
 import { Event, Emitter } from '../../../../base/common/event.js';
 import { basename, dirname, IExtUri } from '../../../../base/common/resources.js';
-import { IDisposable, Disposable, DisposableStore, combinedDisposable, dispose, toDisposable, MutableDisposable, DisposableMap } from '../../../../base/common/lifecycle.js';
+import {
+	IDisposable,
+	Disposable,
+	DisposableStore,
+	combinedDisposable,
+	dispose,
+	toDisposable,
+	MutableDisposable,
+	DisposableMap
+} from '../../../../base/common/lifecycle.js';
 import { ViewPane, IViewPaneOptions, ViewAction } from '../../../browser/parts/views/viewPane.js';
 import { append, $, clearNode, isPointerEvent, isActiveElement, DisposableResizeObserver, getWindow } from '../../../../base/browser/dom.js';
 import { asCSSUrl } from '../../../../base/browser/cssValue.js';
 import { IListVirtualDelegate, IIdentityProvider } from '../../../../base/browser/ui/list/list.js';
-import { ISCMResourceGroup, ISCMResource, ISCMRepository, ISCMInput, ISCMViewService, ISCMViewVisibleRepositoryChangeEvent, ISCMService, VIEW_PANE_ID, ISCMActionButton, ISCMActionButtonDescriptor, ISCMRepositorySortKey, ViewMode, ISCMRepositorySelectionMode, ISCMRepositoryNotice, ISCMRepositoryNoticeElement } from '../common/scm.js';
+import {
+	ISCMResourceGroup,
+	ISCMResource,
+	ISCMRepository,
+	ISCMInput,
+	ISCMViewService,
+	ISCMViewVisibleRepositoryChangeEvent,
+	ISCMService,
+	VIEW_PANE_ID,
+	ISCMActionButton,
+	ISCMActionButtonDescriptor,
+	ISCMRepositorySortKey,
+	ViewMode,
+	ISCMRepositorySelectionMode,
+	ISCMRepositoryNotice,
+	ISCMRepositoryNoticeElement
+} from '../common/scm.js';
 import { ResourceLabels, IResourceLabel, IFileLabelOptions } from '../../../browser/labels.js';
 import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
@@ -20,15 +45,44 @@ import { IContextMenuService } from '../../../../platform/contextview/browser/co
 import { IContextKeyService, IContextKey, ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
-import { MenuItemAction, IMenuService, registerAction2, MenuId, IAction2Options, MenuRegistry, Action2, IMenu } from '../../../../platform/actions/common/actions.js';
+import {
+	MenuItemAction,
+	IMenuService,
+	registerAction2,
+	MenuId,
+	IAction2Options,
+	MenuRegistry,
+	Action2,
+	IMenu
+} from '../../../../platform/actions/common/actions.js';
 import { Action, IAction, ActionRunner, Separator, IActionRunner, toAction } from '../../../../base/common/actions.js';
 import { ActionBar, IActionViewItemProvider } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { IThemeService, IFileIconTheme } from '../../../../platform/theme/common/themeService.js';
-import { isSCMResource, isSCMResourceGroup, isSCMRepository, isSCMInput, collectContextMenuActions, getActionViewItemProvider, isSCMActionButton, isSCMViewService, isSCMResourceNode, connectPrimaryMenu, isSCMRepositoryNotice } from './util.js';
+import {
+	isSCMResource,
+	isSCMResourceGroup,
+	isSCMRepository,
+	isSCMInput,
+	collectContextMenuActions,
+	getActionViewItemProvider,
+	isSCMActionButton,
+	isSCMViewService,
+	isSCMResourceNode,
+	connectPrimaryMenu,
+	isSCMRepositoryNotice
+} from './util.js';
 import { WorkbenchCompressibleAsyncDataTree, IOpenEvent } from '../../../../platform/list/browser/listService.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { disposableTimeout, Sequencer, Throttler } from '../../../../base/common/async.js';
-import { ITreeNode, ITreeFilter, ITreeSorter, ITreeContextMenuEvent, ITreeDragAndDrop, ITreeDragOverReaction, IAsyncDataSource } from '../../../../base/browser/ui/tree/tree.js';
+import {
+	ITreeNode,
+	ITreeFilter,
+	ITreeSorter,
+	ITreeContextMenuEvent,
+	ITreeDragAndDrop,
+	ITreeDragOverReaction,
+	IAsyncDataSource
+} from '../../../../base/browser/ui/tree/tree.js';
 import { ResourceTree, IResourceNode } from '../../../../base/common/resourceTree.js';
 import { ICompressibleTreeRenderer, ICompressibleKeyboardNavigationLabelProvider } from '../../../../base/browser/ui/tree/objectTree.js';
 import { Iterable } from '../../../../base/common/iterator.js';
@@ -75,14 +129,29 @@ import { AccessibilityVerbositySettingId } from '../../accessibility/browser/acc
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
 import { SCMInputWidget } from './scmInput.js';
-import { SCM_STRUCTURAL_DIFF_ID_PREFIX, SCMStructuralDiffElement, SCMStructuralDiffModel, getSCMStructuralDiffAriaLabel, getSCMStructuralDiffLabel, isSCMStructuralDiffElement } from '../common/scmStructuralDiff.js';
+import {
+	SCM_STRUCTURAL_DIFF_ID_PREFIX,
+	SCMStructuralDiffElement,
+	SCMStructuralDiffModel,
+	getSCMStructuralDiffAriaLabel,
+	getSCMStructuralDiffLabel,
+	isSCMStructuralDiffElement
+} from '../common/scmStructuralDiff.js';
 import { SCMStructuralDiffRenderer, openSCMStructuralDiff } from './scmStructuralDiffRenderer.js';
 import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { IMarkdownRendererService } from '../../../../platform/markdown/browser/markdownRenderer.js';
 import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
 import { getDefaultHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 
-type TreeElement = ISCMRepository | ISCMInput | ISCMActionButton | ISCMRepositoryNoticeElement | ISCMResourceGroup | ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup> | SCMStructuralDiffElement;
+type TreeElement =
+	| ISCMRepository
+	| ISCMInput
+	| ISCMActionButton
+	| ISCMRepositoryNoticeElement
+	| ISCMResourceGroup
+	| ISCMResource
+	| IResourceNode<ISCMResource, ISCMResourceGroup>
+	| SCMStructuralDiffElement;
 
 export function isSCMTreeElementCollapsedByDefault(element: unknown): boolean {
 	return !(isSCMRepository(element) || isSCMResourceGroup(element) || isSCMResourceNode(element) || isSCMStructuralDiffElement(element));
@@ -110,7 +179,11 @@ export function getSCMTreeTwistieCssClass(element: unknown, dataSource: SCMTreeD
  * every file icon theme, unless files can expand to show their structural changes. Then all files keep their twistie
  * space, so that their icons stay aligned whether or not they can expand.
  */
-export function shouldAlignSCMTreeIconsAndTwisties(viewMode: ViewMode, theme: Pick<IFileIconTheme, 'hasFileIcons' | 'hasFolderIcons'>, canExpandFiles: boolean): boolean {
+export function shouldAlignSCMTreeIconsAndTwisties(
+	viewMode: ViewMode,
+	theme: Pick<IFileIconTheme, 'hasFileIcons' | 'hasFolderIcons'>,
+	canExpandFiles: boolean
+): boolean {
 	if (!theme.hasFileIcons) {
 		return false;
 	}
@@ -183,15 +256,17 @@ export class ActionButtonRenderer implements ICompressibleTreeRenderer<ISCMActio
 	static readonly DEFAULT_HEIGHT = 28;
 
 	static readonly TEMPLATE_ID = 'actionButton';
-	get templateId(): string { return ActionButtonRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return ActionButtonRenderer.TEMPLATE_ID;
+	}
 
 	private actionButtons = new Map<ISCMActionButton, SCMActionButton>();
 
 	constructor(
 		@ICommandService private commandService: ICommandService,
 		@IContextMenuService private contextMenuService: IContextMenuService,
-		@INotificationService private notificationService: INotificationService,
-	) { }
+		@INotificationService private notificationService: INotificationService
+	) {}
 
 	renderTemplate(container: HTMLElement): ActionButtonTemplate {
 		// Use default cursor & disable hover for list item
@@ -235,7 +310,6 @@ export class ActionButtonRenderer implements ICompressibleTreeRenderer<ISCMActio
 	}
 }
 
-
 interface RepositoryNoticeTemplate {
 	readonly container: HTMLElement;
 	readonly notice: HTMLElement;
@@ -247,11 +321,12 @@ interface RepositoryNoticeTemplate {
  * which wraps in narrow views.
  */
 class RepositoryNoticeRenderer implements ICompressibleTreeRenderer<ISCMRepositoryNoticeElement, FuzzyScore, RepositoryNoticeTemplate> {
-
 	static readonly DEFAULT_HEIGHT = 72;
 
 	static readonly TEMPLATE_ID = 'repositoryNotice';
-	get templateId(): string { return RepositoryNoticeRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return RepositoryNoticeRenderer.TEMPLATE_ID;
+	}
 
 	private readonly heights = new WeakMap<ISCMRepositoryNotice, number>();
 	private readonly renderedNotices = new WeakSet<ISCMRepositoryNotice>();
@@ -259,8 +334,8 @@ class RepositoryNoticeRenderer implements ICompressibleTreeRenderer<ISCMReposito
 
 	constructor(
 		private readonly updateHeight: (element: ISCMRepositoryNoticeElement, height: number) => void,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
-	) { }
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
+	) {}
 
 	renderTemplate(container: HTMLElement): RepositoryNoticeTemplate {
 		// Use default cursor & disable hover for list item
@@ -287,13 +362,22 @@ class RepositoryNoticeRenderer implements ICompressibleTreeRenderer<ISCMReposito
 
 		if (notice.dismiss) {
 			const dismiss = notice.dismiss;
-			const toolbar = store.add(new ActionBar(append(templateData.notice, $('.scm-repository-notice-dismiss')), { hoverDelegate: getDefaultHoverDelegate('element') }));
-			toolbar.push(store.add(new Action('scm.repositoryNotice.dismiss', dismiss.tooltip, ThemeIcon.asClassName(Codicon.closeCompact), true, async () => dismiss.run())), { icon: true, label: false });
+			const toolbar = store.add(
+				new ActionBar(append(templateData.notice, $('.scm-repository-notice-dismiss')), { hoverDelegate: getDefaultHoverDelegate('element') })
+			);
+			toolbar.push(
+				store.add(
+					new Action('scm.repositoryNotice.dismiss', dismiss.tooltip, ThemeIcon.asClassName(Codicon.closeCompact), true, async () => dismiss.run())
+				),
+				{ icon: true, label: false }
+			);
 		}
 
 		if (notice.action) {
 			const action = notice.action;
-			const button = store.add(new Button(append(templateData.notice, $('.scm-repository-notice-action')), { ...defaultButtonStyles, secondary: true, title: false }));
+			const button = store.add(
+				new Button(append(templateData.notice, $('.scm-repository-notice-action')), { ...defaultButtonStyles, secondary: true, title: false })
+			);
 			button.label = action.label;
 			store.add(button.onDidClick(() => action.run()));
 			this.actionButtons.set(element, button);
@@ -339,7 +423,7 @@ class RepositoryNoticeRenderer implements ICompressibleTreeRenderer<ISCMReposito
 }
 
 class SCMTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
-	constructor(private readonly instantiationService: IInstantiationService) { }
+	constructor(private readonly instantiationService: IInstantiationService) {}
 
 	getDragURI(element: TreeElement): string | null {
 		if (isSCMResource(element)) {
@@ -372,15 +456,27 @@ class SCMTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
 		return String(elements.length);
 	}
 
-	onDragOver(data: IDragAndDropData, targetElement: TreeElement | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean | ITreeDragOverReaction {
+	onDragOver(
+		data: IDragAndDropData,
+		targetElement: TreeElement | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean | ITreeDragOverReaction {
 		return true;
 	}
 
-	drop(data: IDragAndDropData, targetElement: TreeElement | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): void { }
+	drop(
+		data: IDragAndDropData,
+		targetElement: TreeElement | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): void {}
 
 	private static getResourcesFromDragAndDropData(data: ElementsDragAndDropData<TreeElement, TreeElement[]>): URI[] {
 		const uris: URI[] = [];
-		for (const element of [...data.context ?? [], ...data.elements]) {
+		for (const element of [...(data.context ?? []), ...data.elements]) {
 			if (isSCMResource(element)) {
 				uris.push(element.sourceUri);
 			}
@@ -388,7 +484,7 @@ class SCMTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
 		return uris;
 	}
 
-	dispose(): void { }
+	dispose(): void {}
 }
 
 interface InputTemplate {
@@ -399,11 +495,12 @@ interface InputTemplate {
 }
 
 class InputRenderer implements ICompressibleTreeRenderer<ISCMInput, FuzzyScore, InputTemplate> {
-
 	static readonly DEFAULT_HEIGHT = 26;
 
 	static readonly TEMPLATE_ID = 'input';
-	get templateId(): string { return InputRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return InputRenderer.TEMPLATE_ID;
+	}
 
 	private inputWidgets = new Map<ISCMInput, SCMInputWidget>();
 	private contentHeights = new WeakMap<ISCMInput, number>();
@@ -414,7 +511,7 @@ class InputRenderer implements ICompressibleTreeRenderer<ISCMInput, FuzzyScore, 
 		private overflowWidgetsDomNode: HTMLElement,
 		private updateHeight: (input: ISCMInput, height: number) => void,
 		@IInstantiationService private instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): InputTemplate {
 		// Disable hover for list item
@@ -445,13 +542,15 @@ class InputRenderer implements ICompressibleTreeRenderer<ISCMInput, FuzzyScore, 
 			templateData.inputWidget.selections = selections;
 		}
 
-		templateData.elementDisposables.add(toDisposable(() => {
-			const selections = templateData.inputWidget.selections;
+		templateData.elementDisposables.add(
+			toDisposable(() => {
+				const selections = templateData.inputWidget.selections;
 
-			if (selections) {
-				this.editorSelections.set(input, selections);
-			}
-		}));
+				if (selections) {
+					this.editorSelections.set(input, selections);
+				}
+			})
+		);
 
 		// Reset widget height so it's recalculated
 		templateData.inputWidgetHeight = InputRenderer.DEFAULT_HEIGHT;
@@ -529,9 +628,10 @@ interface ResourceGroupTemplate {
 }
 
 class ResourceGroupRenderer implements ICompressibleTreeRenderer<ISCMResourceGroup, FuzzyScore, ResourceGroupTemplate> {
-
 	static readonly TEMPLATE_ID = 'resource group';
-	get templateId(): string { return ResourceGroupRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return ResourceGroupRenderer.TEMPLATE_ID;
+	}
 
 	constructor(
 		private actionViewItemProvider: IActionViewItemProvider,
@@ -543,16 +643,25 @@ class ResourceGroupRenderer implements ICompressibleTreeRenderer<ISCMResourceGro
 		@IMenuService private menuService: IMenuService,
 		@ISCMViewService private scmViewService: ISCMViewService,
 		@ITelemetryService private telemetryService: ITelemetryService
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): ResourceGroupTemplate {
 		const element = append(container, $('.resource-group'));
 		const name = append(element, $('.name'));
 		const actionsContainer = append(element, $('.actions'));
-		const actionBar = new WorkbenchToolBar(actionsContainer, {
-			actionViewItemProvider: this.actionViewItemProvider,
-			actionRunner: this.actionRunner
-		}, this.menuService, this.contextKeyService, this.contextMenuService, this.keybindingService, this.commandService, this.telemetryService);
+		const actionBar = new WorkbenchToolBar(
+			actionsContainer,
+			{
+				actionViewItemProvider: this.actionViewItemProvider,
+				actionRunner: this.actionRunner
+			},
+			this.menuService,
+			this.contextKeyService,
+			this.contextMenuService,
+			this.keybindingService,
+			this.commandService,
+			this.telemetryService
+		);
 		const countContainer = append(element, $('.count'));
 		const count = new CountBadge(countContainer, {}, getCountBadgeStyle({ badgeBackground: undefined, badgeBorder: undefined }));
 		const disposables = combinedDisposable(actionBar, count);
@@ -566,9 +675,15 @@ class ResourceGroupRenderer implements ICompressibleTreeRenderer<ISCMResourceGro
 		template.count.setCount(group.resources.length);
 
 		const menus = this.scmViewService.menus.getRepositoryMenus(group.provider);
-		template.elementDisposables.add(connectPrimaryMenu(menus.getResourceGroupMenu(group), primary => {
-			template.actionBar.setActions(primary);
-		}, 'inline'));
+		template.elementDisposables.add(
+			connectPrimaryMenu(
+				menus.getResourceGroupMenu(group),
+				primary => {
+					template.actionBar.setActions(primary);
+				},
+				'inline'
+			)
+		);
 		template.actionBar.context = group;
 	}
 
@@ -606,12 +721,14 @@ interface RenderedResourceData {
 }
 
 class RepositoryPaneActionRunner extends ActionRunner {
-
 	constructor(private getSelectedResources: () => (ISCMResourceGroup | ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>)[]) {
 		super();
 	}
 
-	protected override async runAction(action: IAction, context: ISCMResourceGroup | ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>): Promise<void> {
+	protected override async runAction(
+		action: IAction,
+		context: ISCMResourceGroup | ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>
+	): Promise<void> {
 		if (!(action instanceof MenuItemAction)) {
 			return super.runAction(action, context);
 		}
@@ -621,15 +738,20 @@ class RepositoryPaneActionRunner extends ActionRunner {
 
 		const contextIsSelected = selection.some(s => s === context);
 		const actualContext = contextIsSelected ? selection : [context];
-		const args = actualContext.map(e => ResourceTree.isResourceNode(e) ? ResourceTree.collect(e) : [e]).flat();
+		const args = actualContext.map(e => (ResourceTree.isResourceNode(e) ? ResourceTree.collect(e) : [e])).flat();
 		await action.run(...args);
 	}
 }
 
-class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>, FuzzyScore | LabelFuzzyScore, ResourceTemplate> {
-
+class ResourceRenderer implements ICompressibleTreeRenderer<
+	ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>,
+	FuzzyScore | LabelFuzzyScore,
+	ResourceTemplate
+> {
 	static readonly TEMPLATE_ID = 'resource';
-	get templateId(): string { return ResourceRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return ResourceRenderer.TEMPLATE_ID;
+	}
 
 	private readonly disposables = new DisposableStore();
 	private renderedResources = new Map<ResourceTemplate, RenderedResourceData>();
@@ -657,24 +779,49 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 		const name = append(element, $('.name'));
 		const fileLabel = this.labels.create(name, { supportDescriptionHighlights: true, supportHighlights: true });
 		const actionsContainer = append(fileLabel.element, $('.actions'));
-		const actionBar = new WorkbenchToolBar(actionsContainer, {
-			actionViewItemProvider: this.actionViewItemProvider,
-			actionRunner: this.actionRunner
-		}, this.menuService, this.contextKeyService, this.contextMenuService, this.keybindingService, this.commandService, this.telemetryService);
+		const actionBar = new WorkbenchToolBar(
+			actionsContainer,
+			{
+				actionViewItemProvider: this.actionViewItemProvider,
+				actionRunner: this.actionRunner
+			},
+			this.menuService,
+			this.contextKeyService,
+			this.contextMenuService,
+			this.keybindingService,
+			this.commandService,
+			this.telemetryService
+		);
 
 		const decorationIcon = append(element, $('.decoration-icon'));
 		const actionBarMenuListener = new MutableDisposable<IDisposable>();
 		const disposables = combinedDisposable(actionBar, fileLabel, actionBarMenuListener);
 
-		return { element, name, fileLabel, decorationIcon, actionBar, actionBarMenu: undefined, actionBarMenuListener, elementDisposables: new DisposableStore(), disposables };
+		return {
+			element,
+			name,
+			fileLabel,
+			decorationIcon,
+			actionBar,
+			actionBarMenu: undefined,
+			actionBarMenuListener,
+			elementDisposables: new DisposableStore(),
+			disposables
+		};
 	}
 
-	renderElement(node: ITreeNode<ISCMResource, FuzzyScore | LabelFuzzyScore> | ITreeNode<ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>, FuzzyScore | LabelFuzzyScore>, index: number, template: ResourceTemplate): void {
+	renderElement(
+		node:
+			| ITreeNode<ISCMResource, FuzzyScore | LabelFuzzyScore>
+			| ITreeNode<ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>, FuzzyScore | LabelFuzzyScore>,
+		index: number,
+		template: ResourceTemplate
+	): void {
 		const resourceOrFolder = node.element;
 		const iconResource = ResourceTree.isResourceNode(resourceOrFolder) ? resourceOrFolder.element : resourceOrFolder;
 		const uri = ResourceTree.isResourceNode(resourceOrFolder) ? resourceOrFolder.uri : resourceOrFolder.sourceUri;
 		const fileKind = ResourceTree.isResourceNode(resourceOrFolder) ? FileKind.FOLDER : FileKind.FILE;
-		const tooltip = !ResourceTree.isResourceNode(resourceOrFolder) && resourceOrFolder.decorations.tooltip || '';
+		const tooltip = (!ResourceTree.isResourceNode(resourceOrFolder) && resourceOrFolder.decorations.tooltip) || '';
 		const hidePath = this.viewMode() === ViewMode.Tree;
 
 		let matches: IMatch[] | undefined;
@@ -705,7 +852,10 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 		}
 
 		const renderedData: RenderedResourceData = {
-			tooltip, uri, fileLabelOptions: { hidePath, fileKind, matches, descriptionMatches, strikethrough }, iconResource
+			tooltip,
+			uri,
+			fileLabelOptions: { hidePath, fileKind, matches, descriptionMatches, strikethrough },
+			iconResource
 		};
 
 		this.renderIcon(template, renderedData);
@@ -716,11 +866,20 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 		template.element.setAttribute('data-tooltip', tooltip);
 	}
 
-	disposeElement(resource: ITreeNode<ISCMResource, FuzzyScore | LabelFuzzyScore> | ITreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>, FuzzyScore | LabelFuzzyScore>, index: number, template: ResourceTemplate): void {
+	disposeElement(
+		resource:
+			ITreeNode<ISCMResource, FuzzyScore | LabelFuzzyScore> | ITreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>, FuzzyScore | LabelFuzzyScore>,
+		index: number,
+		template: ResourceTemplate
+	): void {
 		template.elementDisposables.clear();
 	}
 
-	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<ISCMResource> | ICompressedTreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>>, FuzzyScore | LabelFuzzyScore>, index: number, template: ResourceTemplate): void {
+	renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<ISCMResource> | ICompressedTreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>>, FuzzyScore | LabelFuzzyScore>,
+		index: number,
+		template: ResourceTemplate
+	): void {
 		const compressed = node.element as ICompressedTreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>>;
 		const folder = compressed.elements[compressed.elements.length - 1];
 
@@ -728,12 +887,15 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 		const fileKind = FileKind.FOLDER;
 
 		const matches = createMatches(node.filterData as FuzzyScore | undefined);
-		template.fileLabel.setResource({ resource: folder.uri, name: label }, {
-			fileDecorations: { colors: false, badges: true, alignBadgeLastCharacter: true },
-			fileKind,
-			matches,
-			separator: this.labelService.getSeparator(folder.uri.scheme)
-		});
+		template.fileLabel.setResource(
+			{ resource: folder.uri, name: label },
+			{
+				fileDecorations: { colors: false, badges: true, alignBadgeLastCharacter: true },
+				fileKind,
+				matches,
+				separator: this.labelService.getSeparator(folder.uri.scheme)
+			}
+		);
 
 		const menus = this.scmViewService.menus.getRepositoryMenus(folder.context.provider);
 		this._renderActionBar(template, folder, menus.getResourceFolderMenu(folder.context));
@@ -746,7 +908,11 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 		template.element.setAttribute('data-tooltip', '');
 	}
 
-	disposeCompressedElements(node: ITreeNode<ICompressedTreeNode<ISCMResource> | ICompressedTreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>>, FuzzyScore | LabelFuzzyScore>, index: number, template: ResourceTemplate): void {
+	disposeCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<ISCMResource> | ICompressedTreeNode<IResourceNode<ISCMResource, ISCMResourceGroup>>, FuzzyScore | LabelFuzzyScore>,
+		index: number,
+		template: ResourceTemplate
+	): void {
 		template.elementDisposables.clear();
 	}
 
@@ -758,9 +924,13 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 	private _renderActionBar(template: ResourceTemplate, resourceOrFolder: ISCMResource | IResourceNode<ISCMResource, ISCMResourceGroup>, menu: IMenu): void {
 		if (!template.actionBarMenu || template.actionBarMenu !== menu) {
 			template.actionBarMenu = menu;
-			template.actionBarMenuListener.value = connectPrimaryMenu(menu, primary => {
-				template.actionBar.setActions(primary);
-			}, 'inline');
+			template.actionBarMenuListener.value = connectPrimaryMenu(
+				menu,
+				primary => {
+					template.actionBar.setActions(primary);
+				},
+				'inline'
+			);
 		}
 
 		template.actionBar.context = resourceOrFolder;
@@ -778,7 +948,7 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 
 		template.fileLabel.setFile(data.uri, {
 			...data.fileLabelOptions,
-			fileDecorations: { colors: false, badges: !icon, alignBadgeLastCharacter: true },
+			fileDecorations: { colors: false, badges: !icon, alignBadgeLastCharacter: true }
 		});
 
 		if (icon) {
@@ -811,8 +981,10 @@ class ResourceRenderer implements ICompressibleTreeRenderer<ISCMResource | IReso
 }
 
 class ListDelegate implements IListVirtualDelegate<TreeElement> {
-
-	constructor(private readonly inputRenderer: InputRenderer, private readonly noticeRenderer: RepositoryNoticeRenderer) { }
+	constructor(
+		private readonly inputRenderer: InputRenderer,
+		private readonly noticeRenderer: RepositoryNoticeRenderer
+	) {}
 
 	getHeight(element: TreeElement) {
 		if (isSCMInput(element)) {
@@ -848,7 +1020,6 @@ class ListDelegate implements IListVirtualDelegate<TreeElement> {
 }
 
 class SCMTreeCompressionDelegate implements ITreeCompressionDelegate<TreeElement> {
-
 	isIncompressible(element: TreeElement): boolean {
 		if (ResourceTree.isResourceNode(element)) {
 			return element.childrenCount === 0 || !element.parent || !element.parent.parent;
@@ -856,11 +1027,9 @@ class SCMTreeCompressionDelegate implements ITreeCompressionDelegate<TreeElement
 
 		return true;
 	}
-
 }
 
 class SCMTreeFilter implements ITreeFilter<TreeElement> {
-
 	filter(element: TreeElement): boolean {
 		if (isSCMResourceGroup(element)) {
 			return element.resources.length > 0 || !element.hideWhenEmpty;
@@ -871,10 +1040,10 @@ class SCMTreeFilter implements ITreeFilter<TreeElement> {
 }
 
 export class SCMTreeSorter implements ITreeSorter<TreeElement> {
-
 	constructor(
 		private readonly viewMode: () => ViewMode,
-		private readonly viewSortKey: () => ViewSortKey) { }
+		private readonly viewSortKey: () => ViewSortKey
+	) {}
 
 	compare(one: TreeElement, other: TreeElement): number {
 		if (isSCMRepository(one)) {
@@ -908,9 +1077,7 @@ export class SCMTreeSorter implements ITreeSorter<TreeElement> {
 		}
 
 		if (isSCMStructuralDiffElement(one) || isSCMStructuralDiffElement(other)) {
-			return isSCMStructuralDiffElement(one) && isSCMStructuralDiffElement(other)
-				? one.order - other.order
-				: isSCMStructuralDiffElement(one) ? 1 : -1;
+			return isSCMStructuralDiffElement(one) && isSCMStructuralDiffElement(other) ? one.order - other.order : isSCMStructuralDiffElement(one) ? 1 : -1;
 		}
 
 		// Resource (List)
@@ -956,11 +1123,10 @@ export class SCMTreeSorter implements ITreeSorter<TreeElement> {
 }
 
 export class SCMTreeKeyboardNavigationLabelProvider implements ICompressibleKeyboardNavigationLabelProvider<TreeElement> {
-
 	constructor(
 		private viewMode: () => ViewMode,
-		@ILabelService private readonly labelService: ILabelService,
-	) { }
+		@ILabelService private readonly labelService: ILabelService
+	) {}
 
 	getKeyboardNavigationLabel(element: TreeElement): { toString(): string } | { toString(): string }[] | undefined {
 		if (isSCMStructuralDiffElement(element)) {
@@ -1025,23 +1191,21 @@ function getSCMResourceId(element: TreeElement): string {
 }
 
 class SCMResourceIdentityProvider implements IIdentityProvider<TreeElement> {
-
 	getId(element: TreeElement): string {
 		return getSCMResourceId(element);
 	}
 }
 
 export class SCMAccessibilityProvider implements IListAccessibilityProvider<TreeElement> {
-
 	constructor(
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@ILabelService private readonly labelService: ILabelService
-	) { }
+	) {}
 
 	getWidgetAriaLabel(): string {
-		return localize('scm', "Source Control Management");
+		return localize('scm', 'Source Control Management');
 	}
 
 	getAriaLabel(element: TreeElement): string {
@@ -1055,13 +1219,13 @@ export class SCMAccessibilityProvider implements IListAccessibilityProvider<Tree
 			const verbosity = this.configurationService.getValue<boolean>(AccessibilityVerbositySettingId.SourceControl) === true;
 
 			if (!verbosity || !this.accessibilityService.isScreenReaderOptimized()) {
-				return localize('scmInput', "Source Control Input");
+				return localize('scmInput', 'Source Control Input');
 			}
 
 			const kbLabel = this.keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getLabel();
 			return kbLabel
-				? localize('scmInputRow.accessibilityHelp', "Source Control Input, Use {0} to open Source Control Accessibility Help.", kbLabel)
-				: localize('scmInputRow.accessibilityHelpNoKb', "Source Control Input, Run the Open Accessibility Help command for more information.");
+				? localize('scmInputRow.accessibilityHelp', 'Source Control Input, Use {0} to open Source Control Accessibility Help.', kbLabel)
+				: localize('scmInputRow.accessibilityHelpNoKb', 'Source Control Input, Run the Open Accessibility Help command for more information.');
 		} else if (isSCMActionButton(element)) {
 			return element.button?.command.title ?? '';
 		} else if (isSCMRepositoryNotice(element)) {
@@ -1098,7 +1262,7 @@ const enum ViewSortKey {
 const Menus = {
 	ViewSort: new MenuId('SCMViewSort'),
 	Repositories: new MenuId('SCMRepositories'),
-	ChangesSettings: new MenuId('SCMChangesSettings'),
+	ChangesSettings: new MenuId('SCMChangesSettings')
 };
 
 export const ContextKeys = {
@@ -1125,7 +1289,7 @@ export const ContextKeys = {
 };
 
 MenuRegistry.appendMenuItem(MenuId.SCMTitle, {
-	title: localize('sortAction', "View & Sort"),
+	title: localize('sortAction', 'View & Sort'),
 	submenu: Menus.ViewSort,
 	when: ContextKeyExpr.and(ContextKeyExpr.equals('view', VIEW_PANE_ID), ContextKeys.RepositoryCount.notEqualsTo(0)),
 	group: '0_view&sort',
@@ -1133,14 +1297,13 @@ MenuRegistry.appendMenuItem(MenuId.SCMTitle, {
 });
 
 MenuRegistry.appendMenuItem(Menus.ViewSort, {
-	title: localize('repositories', "Repositories"),
+	title: localize('repositories', 'Repositories'),
 	submenu: Menus.Repositories,
 	when: ContextKeyExpr.greater(ContextKeys.RepositoryCount.key, 1),
 	group: '0_repositories'
 });
 
 class RepositoryVisibilityAction extends Action2 {
-
 	private repository: ISCMRepository;
 
 	constructor(repository: ISCMRepository) {
@@ -1148,7 +1311,10 @@ class RepositoryVisibilityAction extends Action2 {
 			id: `workbench.scm.action.toggleRepositoryVisibility.${repository.provider.id}`,
 			title: repository.provider.name,
 			f1: false,
-			precondition: ContextKeyExpr.or(ContextKeys.RepositoryVisibilityCount.notEqualsTo(1), ContextKeys.RepositoryVisibility(repository).isEqualTo(false)),
+			precondition: ContextKeyExpr.or(
+				ContextKeys.RepositoryVisibilityCount.notEqualsTo(1),
+				ContextKeys.RepositoryVisibility(repository).isEqualTo(false)
+			),
 			toggled: ContextKeys.RepositoryVisibility(repository).isEqualTo(true),
 			menu: { id: Menus.Repositories, group: '0_repositories' }
 		});
@@ -1167,7 +1333,6 @@ interface RepositoryVisibilityItem {
 }
 
 class RepositoryVisibilityActionController {
-
 	private items = new Map<ISCMRepository, RepositoryVisibilityItem>();
 	private repositoryCountContextKey: IContextKey<number>;
 	private repositoryVisibilityCountContextKey: IContextKey<number>;
@@ -1191,11 +1356,13 @@ class RepositoryVisibilityActionController {
 	}
 
 	private onDidAddRepository(repository: ISCMRepository): void {
-		const action = registerAction2(class extends RepositoryVisibilityAction {
-			constructor() {
-				super(repository);
+		const action = registerAction2(
+			class extends RepositoryVisibilityAction {
+				constructor() {
+					super(repository);
+				}
 			}
-		});
+		);
 
 		const contextKey = ContextKeys.RepositoryVisibility(repository).bindTo(this.contextKeyService);
 		contextKey.set(this.scmViewService.isVisible(repository));
@@ -1235,7 +1402,9 @@ class RepositoryVisibilityActionController {
 
 	private updateRepositoryContextKeys(): void {
 		this.repositoryCountContextKey.set(this.items.size);
-		this.repositoryVisibilityCountContextKey.set(Iterable.reduce(this.items.keys(), (r, repository) => r + (this.scmViewService.isVisible(repository) ? 1 : 0), 0));
+		this.repositoryVisibilityCountContextKey.set(
+			Iterable.reduce(this.items.keys(), (r, repository) => r + (this.scmViewService.isVisible(repository) ? 1 : 0), 0)
+		);
 	}
 
 	dispose(): void {
@@ -1246,12 +1415,10 @@ class RepositoryVisibilityActionController {
 }
 
 class SetListViewModeAction extends ViewAction<SCMViewPane> {
-	constructor(
-		id = 'workbench.scm.action.setListViewMode',
-		menu: Partial<IAction2Options['menu']> = {}) {
+	constructor(id = 'workbench.scm.action.setListViewMode', menu: Partial<IAction2Options['menu']> = {}) {
 		super({
 			id,
-			title: localize('setListViewMode', "View as List"),
+			title: localize('setListViewMode', 'View as List'),
 			viewId: VIEW_PANE_ID,
 			f1: false,
 			icon: Codicon.listTree,
@@ -1267,32 +1434,31 @@ class SetListViewModeAction extends ViewAction<SCMViewPane> {
 
 class SetListViewModeNavigationAction extends SetListViewModeAction {
 	constructor() {
-		super(
-			'workbench.scm.action.setListViewModeNavigation',
-			{
-				id: MenuId.SCMTitle,
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', VIEW_PANE_ID), ContextKeys.RepositoryCount.notEqualsTo(0), ContextKeys.SCMViewMode.isEqualTo(ViewMode.Tree)),
-				group: 'navigation',
-				isHiddenByDefault: true,
-				order: -1000
-			});
+		super('workbench.scm.action.setListViewModeNavigation', {
+			id: MenuId.SCMTitle,
+			when: ContextKeyExpr.and(
+				ContextKeyExpr.equals('view', VIEW_PANE_ID),
+				ContextKeys.RepositoryCount.notEqualsTo(0),
+				ContextKeys.SCMViewMode.isEqualTo(ViewMode.Tree)
+			),
+			group: 'navigation',
+			isHiddenByDefault: true,
+			order: -1000
+		});
 	}
 }
 
 class SetTreeViewModeAction extends ViewAction<SCMViewPane> {
-	constructor(
-		id = 'workbench.scm.action.setTreeViewMode',
-		menu: Partial<IAction2Options['menu']> = {}) {
-		super(
-			{
-				id,
-				title: localize('setTreeViewMode', "View as Tree"),
-				viewId: VIEW_PANE_ID,
-				f1: false,
-				icon: Codicon.listFlat,
-				toggled: ContextKeys.SCMViewMode.isEqualTo(ViewMode.Tree),
-				menu: { id: Menus.ViewSort, group: '1_viewmode', ...menu }
-			});
+	constructor(id = 'workbench.scm.action.setTreeViewMode', menu: Partial<IAction2Options['menu']> = {}) {
+		super({
+			id,
+			title: localize('setTreeViewMode', 'View as Tree'),
+			viewId: VIEW_PANE_ID,
+			f1: false,
+			icon: Codicon.listFlat,
+			toggled: ContextKeys.SCMViewMode.isEqualTo(ViewMode.Tree),
+			menu: { id: Menus.ViewSort, group: '1_viewmode', ...menu }
+		});
 	}
 
 	async runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
@@ -1302,15 +1468,17 @@ class SetTreeViewModeAction extends ViewAction<SCMViewPane> {
 
 class SetTreeViewModeNavigationAction extends SetTreeViewModeAction {
 	constructor() {
-		super(
-			'workbench.scm.action.setTreeViewModeNavigation',
-			{
-				id: MenuId.SCMTitle,
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', VIEW_PANE_ID), ContextKeys.RepositoryCount.notEqualsTo(0), ContextKeys.SCMViewMode.isEqualTo(ViewMode.List)),
-				group: 'navigation',
-				isHiddenByDefault: true,
-				order: -1000
-			});
+		super('workbench.scm.action.setTreeViewModeNavigation', {
+			id: MenuId.SCMTitle,
+			when: ContextKeyExpr.and(
+				ContextKeyExpr.equals('view', VIEW_PANE_ID),
+				ContextKeys.RepositoryCount.notEqualsTo(0),
+				ContextKeys.SCMViewMode.isEqualTo(ViewMode.List)
+			),
+			group: 'navigation',
+			isHiddenByDefault: true,
+			order: -1000
+		});
 	}
 }
 
@@ -1320,7 +1488,10 @@ registerAction2(SetListViewModeNavigationAction);
 registerAction2(SetTreeViewModeNavigationAction);
 
 abstract class RepositorySortAction extends Action2 {
-	constructor(private sortKey: ISCMRepositorySortKey, title: string) {
+	constructor(
+		private sortKey: ISCMRepositorySortKey,
+		title: string
+	) {
 		super({
 			id: `workbench.scm.action.repositories.setSortKey.${sortKey}`,
 			title,
@@ -1333,8 +1504,8 @@ abstract class RepositorySortAction extends Action2 {
 				},
 				{
 					id: MenuId.SCMSourceControlTitle,
-					group: '1_sort',
-				},
+					group: '1_sort'
+				}
 			]
 		});
 	}
@@ -1344,22 +1515,21 @@ abstract class RepositorySortAction extends Action2 {
 	}
 }
 
-
 class RepositorySortByDiscoveryTimeAction extends RepositorySortAction {
 	constructor() {
-		super(ISCMRepositorySortKey.DiscoveryTime, localize('repositorySortByDiscoveryTime', "Sort by Discovery Time"));
+		super(ISCMRepositorySortKey.DiscoveryTime, localize('repositorySortByDiscoveryTime', 'Sort by Discovery Time'));
 	}
 }
 
 class RepositorySortByNameAction extends RepositorySortAction {
 	constructor() {
-		super(ISCMRepositorySortKey.Name, localize('repositorySortByName', "Sort by Name"));
+		super(ISCMRepositorySortKey.Name, localize('repositorySortByName', 'Sort by Name'));
 	}
 }
 
 class RepositorySortByPathAction extends RepositorySortAction {
 	constructor() {
-		super(ISCMRepositorySortKey.Path, localize('repositorySortByPath', "Sort by Path"));
+		super(ISCMRepositorySortKey.Path, localize('repositorySortByPath', 'Sort by Path'));
 	}
 }
 
@@ -1368,7 +1538,11 @@ registerAction2(RepositorySortByNameAction);
 registerAction2(RepositorySortByPathAction);
 
 abstract class RepositorySelectionModeAction extends Action2 {
-	constructor(private readonly selectionMode: ISCMRepositorySelectionMode, title: string, order: number) {
+	constructor(
+		private readonly selectionMode: ISCMRepositorySelectionMode,
+		title: string,
+		order: number
+	) {
 		super({
 			id: `workbench.scm.action.repositories.setSelectionMode.${selectionMode}`,
 			title,
@@ -1377,20 +1551,16 @@ abstract class RepositorySelectionModeAction extends Action2 {
 			menu: [
 				{
 					id: Menus.Repositories,
-					when: ContextKeyExpr.and(
-						ContextKeyExpr.has('scm.providerCount'),
-						ContextKeyExpr.greater('scm.providerCount', 1)),
+					when: ContextKeyExpr.and(ContextKeyExpr.has('scm.providerCount'), ContextKeyExpr.greater('scm.providerCount', 1)),
 					group: '2_selectionMode',
 					order
 				},
 				{
 					id: MenuId.SCMSourceControlTitle,
-					when: ContextKeyExpr.and(
-						ContextKeyExpr.has('scm.providerCount'),
-						ContextKeyExpr.greater('scm.providerCount', 1)),
+					when: ContextKeyExpr.and(ContextKeyExpr.has('scm.providerCount'), ContextKeyExpr.greater('scm.providerCount', 1)),
 					group: '2_selectionMode',
 					order
-				},
+				}
 			]
 		});
 	}
@@ -1402,13 +1572,13 @@ abstract class RepositorySelectionModeAction extends Action2 {
 
 class RepositorySingleSelectionModeAction extends RepositorySelectionModeAction {
 	constructor() {
-		super(ISCMRepositorySelectionMode.Single, localize('repositorySingleSelectionMode', "Select Single Repository"), 1);
+		super(ISCMRepositorySelectionMode.Single, localize('repositorySingleSelectionMode', 'Select Single Repository'), 1);
 	}
 }
 
 class RepositoryMultiSelectionModeAction extends RepositorySelectionModeAction {
 	constructor() {
-		super(ISCMRepositorySelectionMode.Multiple, localize('repositoryMultiSelectionMode', "Select Multiple Repositories"), 2);
+		super(ISCMRepositorySelectionMode.Multiple, localize('repositoryMultiSelectionMode', 'Select Multiple Repositories'), 2);
 	}
 }
 
@@ -1416,7 +1586,10 @@ registerAction2(RepositorySingleSelectionModeAction);
 registerAction2(RepositoryMultiSelectionModeAction);
 
 abstract class SetSortKeyAction extends ViewAction<SCMViewPane> {
-	constructor(private sortKey: ViewSortKey, title: string) {
+	constructor(
+		private sortKey: ViewSortKey,
+		title: string
+	) {
 		super({
 			id: `workbench.scm.action.setSortKey.${sortKey}`,
 			title,
@@ -1435,19 +1608,19 @@ abstract class SetSortKeyAction extends ViewAction<SCMViewPane> {
 
 class SetSortByNameAction extends SetSortKeyAction {
 	constructor() {
-		super(ViewSortKey.Name, localize('sortChangesByName', "Sort Changes by Name"));
+		super(ViewSortKey.Name, localize('sortChangesByName', 'Sort Changes by Name'));
 	}
 }
 
 class SetSortByPathAction extends SetSortKeyAction {
 	constructor() {
-		super(ViewSortKey.Path, localize('sortChangesByPath', "Sort Changes by Path"));
+		super(ViewSortKey.Path, localize('sortChangesByPath', 'Sort Changes by Path'));
 	}
 }
 
 class SetSortByStatusAction extends SetSortKeyAction {
 	constructor() {
-		super(ViewSortKey.Status, localize('sortChangesByStatus', "Sort Changes by Status"));
+		super(ViewSortKey.Status, localize('sortChangesByStatus', 'Sort Changes by Status'));
 	}
 }
 
@@ -1462,21 +1635,28 @@ type StructuralDiffToggledEvent = {
 type StructuralDiffToggledClassification = {
 	owner: 'dbaeumer';
 	comment: 'Reports when the user shows or hides structural diffs in the Source Control view, to understand whether they are used.';
-	enabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: '1 if structural diffs are shown after the toggle, otherwise 0.' };
+	enabled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: '1 if structural diffs are shown after the toggle, otherwise 0.';
+	};
 };
 
 class ToggleShowStructuralDiffAction extends ViewAction<SCMViewPane> {
 	constructor() {
 		super({
 			id: 'workbench.scm.action.toggleShowStructuralDiff',
-			title: localize('showStructuralDiff', "Show Structural Diff"),
+			title: localize('showStructuralDiff', 'Show Structural Diff'),
 			viewId: VIEW_PANE_ID,
 			f1: false,
 			toggled: ContextKeys.SCMViewShowStructuralDiff,
 			menu: {
-				id: Menus.ViewSort, group: '3_structuralDiff', order: 1,
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('config.scm.structuralDiff.enabled', true), ContextKeys.SCMViewHasStructuralDiffProvider),
-			},
+				id: Menus.ViewSort,
+				group: '3_structuralDiff',
+				order: 1,
+				when: ContextKeyExpr.and(ContextKeyExpr.equals('config.scm.structuralDiff.enabled', true), ContextKeys.SCMViewHasStructuralDiffProvider)
+			}
 		});
 	}
 
@@ -1485,25 +1665,30 @@ class ToggleShowStructuralDiffAction extends ViewAction<SCMViewPane> {
 		const show = !scmViewService.showStructuralDiff.get();
 		scmViewService.setShowStructuralDiff(show);
 		// Reported here rather than in the service, which also updates when another window changes the choice.
-		accessor.get(ITelemetryService).publicLog2<StructuralDiffToggledEvent, StructuralDiffToggledClassification>('scmStructuralDiffToggled', { enabled: show ? 1 : 0 });
+		accessor
+			.get(ITelemetryService)
+			.publicLog2<StructuralDiffToggledEvent, StructuralDiffToggledClassification>('scmStructuralDiffToggled', { enabled: show ? 1 : 0 });
 	}
 }
 
 registerAction2(ToggleShowStructuralDiffAction);
 
 class CollapseAllRepositoriesAction extends ViewAction<SCMViewPane> {
-
 	constructor() {
 		super({
 			id: `workbench.scm.action.collapseAllRepositories`,
-			title: localize('collapse all', "Collapse All Repositories"),
+			title: localize('collapse all', 'Collapse All Repositories'),
 			viewId: VIEW_PANE_ID,
 			f1: false,
 			icon: Codicon.collapseAll,
 			menu: {
 				id: MenuId.SCMTitle,
 				group: 'navigation',
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', VIEW_PANE_ID), ContextKeys.SCMViewIsAnyRepositoryCollapsible.isEqualTo(true), ContextKeys.SCMViewAreAllRepositoriesCollapsed.isEqualTo(false))
+				when: ContextKeyExpr.and(
+					ContextKeyExpr.equals('view', VIEW_PANE_ID),
+					ContextKeys.SCMViewIsAnyRepositoryCollapsible.isEqualTo(true),
+					ContextKeys.SCMViewAreAllRepositoriesCollapsed.isEqualTo(false)
+				)
 			}
 		});
 	}
@@ -1514,18 +1699,21 @@ class CollapseAllRepositoriesAction extends ViewAction<SCMViewPane> {
 }
 
 class ExpandAllRepositoriesAction extends ViewAction<SCMViewPane> {
-
 	constructor() {
 		super({
 			id: `workbench.scm.action.expandAllRepositories`,
-			title: localize('expand all', "Expand All Repositories"),
+			title: localize('expand all', 'Expand All Repositories'),
 			viewId: VIEW_PANE_ID,
 			f1: false,
 			icon: Codicon.expandAll,
 			menu: {
 				id: MenuId.SCMTitle,
 				group: 'navigation',
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', VIEW_PANE_ID), ContextKeys.SCMViewIsAnyRepositoryCollapsible.isEqualTo(true), ContextKeys.SCMViewAreAllRepositoriesCollapsed.isEqualTo(true))
+				when: ContextKeyExpr.and(
+					ContextKeyExpr.equals('view', VIEW_PANE_ID),
+					ContextKeys.SCMViewIsAnyRepositoryCollapsible.isEqualTo(true),
+					ContextKeys.SCMViewAreAllRepositoriesCollapsed.isEqualTo(true)
+				)
 			}
 		});
 	}
@@ -1542,14 +1730,14 @@ class CollapseAllAction extends ViewAction<SCMViewPane> {
 	constructor() {
 		super({
 			id: `workbench.scm.action.collapseAll`,
-			title: localize('scmCollapseAll', "Collapse All"),
+			title: localize('scmCollapseAll', 'Collapse All'),
 			viewId: VIEW_PANE_ID,
 			f1: false,
 			icon: Codicon.collapseAll,
 			menu: {
 				id: MenuId.SCMResourceGroupContext,
 				group: '9_collapse',
-				when: ContextKeys.SCMViewMode.isEqualTo(ViewMode.Tree),
+				when: ContextKeys.SCMViewMode.isEqualTo(ViewMode.Tree)
 			}
 		});
 	}
@@ -1572,7 +1760,6 @@ registerAction2(CollapseAllAction);
  * editor change.
  */
 export class SCMRevealQueue extends Disposable {
-
 	private readonly throttler = this._register(new Throttler());
 	private queued: { readonly uri: URI; readonly expandCollapsed: boolean } | undefined;
 
@@ -1599,7 +1786,6 @@ export class SCMRevealQueue extends Disposable {
 }
 
 export class SCMViewPane extends ViewPane {
-
 	private readonly _onDidLayout: Emitter<void>;
 	private layoutCache: ISCMLayout;
 
@@ -1613,7 +1799,9 @@ export class SCMViewPane extends ViewPane {
 	private noticeRenderer!: RepositoryNoticeRenderer;
 
 	private _viewMode: ViewMode;
-	get viewMode(): ViewMode { return this._viewMode; }
+	get viewMode(): ViewMode {
+		return this._viewMode;
+	}
 	set viewMode(mode: ViewMode) {
 		if (this._viewMode === mode) {
 			return;
@@ -1637,7 +1825,9 @@ export class SCMViewPane extends ViewPane {
 	readonly onDidChangeViewMode = this._onDidChangeViewMode.event;
 
 	private _viewSortKey: ViewSortKey;
-	get viewSortKey(): ViewSortKey { return this._viewSortKey; }
+	get viewSortKey(): ViewSortKey {
+		return this._viewSortKey;
+	}
 	set viewSortKey(sortKey: ViewSortKey) {
 		if (this._viewSortKey === sortKey) {
 			return;
@@ -1662,7 +1852,7 @@ export class SCMViewPane extends ViewPane {
 			return;
 		}
 		if (!enabled && this.tree) {
-			const toResource = (element: TreeElement) => isSCMStructuralDiffElement(element) ? element.resource : element;
+			const toResource = (element: TreeElement) => (isSCMStructuralDiffElement(element) ? element.resource : element);
 			this.tree.setFocus([...new Set(this.tree.getFocus().map(toResource))]);
 			this.tree.setSelection([...new Set(this.tree.getSelection().map(toResource))]);
 		}
@@ -1710,9 +1900,20 @@ export class SCMViewPane extends ViewPane {
 		@IConfigurationService configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IOpenerService openerService: IOpenerService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
-		super({ ...options, titleMenuId: MenuId.SCMTitle }, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			{ ...options, titleMenuId: MenuId.SCMTitle },
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
 		this.structuralDiff = this.disposables.add(instantiationService.createInstance(SCMStructuralDiffModel));
 
@@ -1727,7 +1928,9 @@ export class SCMViewPane extends ViewPane {
 		this.viewSortKeyContextKey.set(this.viewSortKey);
 		this.showStructuralDiffContextKey = ContextKeys.SCMViewShowStructuralDiff.bindTo(contextKeyService);
 		this.disposables.add(autorun(reader => this.updateStructuralDiffEnablement(this.scmViewService.showStructuralDiff.read(reader))));
-		this.disposables.add(bindContextKey(ContextKeys.SCMViewHasStructuralDiffProvider, contextKeyService, reader => this.structuralDiff.hasProvider.read(reader)));
+		this.disposables.add(
+			bindContextKey(ContextKeys.SCMViewHasStructuralDiffProvider, contextKeyService, reader => this.structuralDiff.hasProvider.read(reader))
+		);
 		this.areAllRepositoriesCollapsedContextKey = ContextKeys.SCMViewAreAllRepositoriesCollapsed.bindTo(contextKeyService);
 		this.isAnyRepositoryCollapsibleContextKey = ContextKeys.SCMViewIsAnyRepositoryCollapsible.bindTo(contextKeyService);
 		this.scmProviderContextKey = ContextKeys.SCMProvider.bindTo(contextKeyService);
@@ -1737,28 +1940,43 @@ export class SCMViewPane extends ViewPane {
 		this._onDidLayout = this._register(new Emitter<void>());
 		this.layoutCache = { height: undefined, width: undefined, onDidChange: this._onDidLayout.event };
 
-		this.storageService.onDidChangeValue(StorageScope.WORKSPACE, undefined, this.disposables)(e => {
-			switch (e.key) {
-				case 'scm.viewMode':
-					this.viewMode = this.getViewMode();
-					break;
-				case 'scm.viewSortKey':
-					this.viewSortKey = this.getViewSortKey();
-					break;
-			}
-		}, this, this.disposables);
+		this.storageService.onDidChangeValue(StorageScope.WORKSPACE, undefined, this.disposables)(
+			e => {
+				switch (e.key) {
+					case 'scm.viewMode':
+						this.viewMode = this.getViewMode();
+						break;
+					case 'scm.viewSortKey':
+						this.viewSortKey = this.getViewSortKey();
+						break;
+				}
+			},
+			this,
+			this.disposables
+		);
 
-		this.storageService.onWillSaveState(e => {
-			this.viewMode = this.getViewMode();
-			this.viewSortKey = this.getViewSortKey();
+		this.storageService.onWillSaveState(
+			e => {
+				this.viewMode = this.getViewMode();
+				this.viewSortKey = this.getViewSortKey();
 
-			this.storeTreeViewState();
-		}, this, this.disposables);
+				this.storeTreeViewState();
+			},
+			this,
+			this.disposables
+		);
 
-		Event.any(this.scmService.onDidAddRepository, this.scmService.onDidRemoveRepository)(() => this._onDidChangeViewWelcomeState.fire(), this, this.disposables);
+		Event.any(this.scmService.onDidAddRepository, this.scmService.onDidRemoveRepository)(
+			() => this._onDidChangeViewWelcomeState.fire(),
+			this,
+			this.disposables
+		);
 
-		this.revealQueue = this.disposables.add(new SCMRevealQueue(this.uriIdentityService.extUri,
-			(uri, expandCollapsed) => this.treeOperationSequencer.queue(() => this.revealResource(uri, expandCollapsed))));
+		this.revealQueue = this.disposables.add(
+			new SCMRevealQueue(this.uriIdentityService.extUri, (uri, expandCollapsed) =>
+				this.treeOperationSequencer.queue(() => this.revealResource(uri, expandCollapsed))
+			)
+		);
 		this.disposables.add(this.updateChildrenThrottler);
 	}
 
@@ -1787,8 +2005,13 @@ export class SCMViewPane extends ViewPane {
 		this.treeContainer.classList.add('file-icon-themable-tree');
 		this.treeContainer.classList.add('show-file-icons');
 
-		const updateActionsVisibility = () => this.treeContainer.classList.toggle('show-actions', this.configurationService.getValue<boolean>('scm.alwaysShowActions'));
-		Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('scm.alwaysShowActions'), this.disposables)(updateActionsVisibility, this, this.disposables);
+		const updateActionsVisibility = () =>
+			this.treeContainer.classList.toggle('show-actions', this.configurationService.getValue<boolean>('scm.alwaysShowActions'));
+		Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('scm.alwaysShowActions'), this.disposables)(
+			updateActionsVisibility,
+			this,
+			this.disposables
+		);
 		updateActionsVisibility();
 
 		const updateProviderCountVisibility = () => {
@@ -1796,56 +2019,69 @@ export class SCMViewPane extends ViewPane {
 			this.treeContainer.classList.toggle('hide-provider-counts', value === 'hidden');
 			this.treeContainer.classList.toggle('auto-provider-counts', value === 'auto');
 		};
-		Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('scm.providerCountBadge'), this.disposables)(updateProviderCountVisibility, this, this.disposables);
+		Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('scm.providerCountBadge'), this.disposables)(
+			updateProviderCountVisibility,
+			this,
+			this.disposables
+		);
 		updateProviderCountVisibility();
 
 		const viewState = this.loadTreeViewState();
 		this.createTree(this.treeContainer, viewState);
 
-		this.onDidChangeBodyVisibility(async visible => {
-			this.structuralDiff.setVisible(visible);
-			if (visible) {
-				this.treeOperationSequencer.queue(async () => {
-					await this.tree.setInput(this.scmViewService, viewState);
+		this.onDidChangeBodyVisibility(
+			async visible => {
+				this.structuralDiff.setVisible(visible);
+				if (visible) {
+					this.treeOperationSequencer.queue(async () => {
+						await this.tree.setInput(this.scmViewService, viewState);
 
-					Event.filter(this.configurationService.onDidChangeConfiguration,
-						e =>
-							e.affectsConfiguration('scm.alwaysShowRepositories'),
-						this.visibilityDisposables)
-						(() => {
-							this.updateActions();
-							this.updateChildren();
-						}, this, this.visibilityDisposables);
+						Event.filter(
+							this.configurationService.onDidChangeConfiguration,
+							e => e.affectsConfiguration('scm.alwaysShowRepositories'),
+							this.visibilityDisposables
+						)(
+							() => {
+								this.updateActions();
+								this.updateChildren();
+							},
+							this,
+							this.visibilityDisposables
+						);
 
-					Event.filter(this.configurationService.onDidChangeConfiguration,
-						e =>
-							e.affectsConfiguration('scm.inputMinLineCount') ||
-							e.affectsConfiguration('scm.inputMaxLineCount') ||
-							e.affectsConfiguration('scm.showActionButton'),
-						this.visibilityDisposables)
-						(() => this.updateChildren(), this, this.visibilityDisposables);
+						Event.filter(
+							this.configurationService.onDidChangeConfiguration,
+							e =>
+								e.affectsConfiguration('scm.inputMinLineCount') ||
+								e.affectsConfiguration('scm.inputMaxLineCount') ||
+								e.affectsConfiguration('scm.showActionButton'),
+							this.visibilityDisposables
+						)(() => this.updateChildren(), this, this.visibilityDisposables);
 
-					// Add visible repositories
-					this.editorService.onDidActiveEditorChange(this.onDidActiveEditorChange, this, this.visibilityDisposables);
-					this.scmViewService.onDidChangeVisibleRepositories(this.onDidChangeVisibleRepositories, this, this.visibilityDisposables);
-					this.onDidChangeVisibleRepositories({ added: this.scmViewService.visibleRepositories, removed: Iterable.empty() });
+						// Add visible repositories
+						this.editorService.onDidActiveEditorChange(this.onDidActiveEditorChange, this, this.visibilityDisposables);
+						this.scmViewService.onDidChangeVisibleRepositories(this.onDidChangeVisibleRepositories, this, this.visibilityDisposables);
+						this.onDidChangeVisibleRepositories({ added: this.scmViewService.visibleRepositories, removed: Iterable.empty() });
 
-					// Restore scroll position
-					if (typeof this.treeScrollTop === 'number') {
-						this.tree.scrollTop = this.treeScrollTop;
-						this.treeScrollTop = undefined;
-					}
+						// Restore scroll position
+						if (typeof this.treeScrollTop === 'number') {
+							this.tree.scrollTop = this.treeScrollTop;
+							this.treeScrollTop = undefined;
+						}
+
+						this.updateRepositoryCollapseAllContextKeys();
+					});
+				} else {
+					this.visibilityDisposables.clear();
+					this.onDidChangeVisibleRepositories({ added: Iterable.empty(), removed: [...this.items.keys()] });
+					this.treeScrollTop = this.tree.scrollTop;
 
 					this.updateRepositoryCollapseAllContextKeys();
-				});
-			} else {
-				this.visibilityDisposables.clear();
-				this.onDidChangeVisibleRepositories({ added: Iterable.empty(), removed: [...this.items.keys()] });
-				this.treeScrollTop = this.tree.scrollTop;
-
-				this.updateRepositoryCollapseAllContextKeys();
-			}
-		}, this, this.disposables);
+				}
+			},
+			this,
+			this.disposables
+		);
 
 		this.disposables.add(this.instantiationService.createInstance(RepositoryVisibilityActionController));
 
@@ -1863,16 +2099,14 @@ export class SCMViewPane extends ViewPane {
 				// edge case where the input has already been disposed and
 				// updating the height would fail.
 				this.tree.updateElementHeight(input, height);
-			}
-			catch { }
+			} catch {}
 		});
 		this.actionButtonRenderer = this.instantiationService.createInstance(ActionButtonRenderer);
 		this.noticeRenderer = this.instantiationService.createInstance(RepositoryNoticeRenderer, (element, height) => {
 			try {
 				// The notice may have been removed meanwhile
 				this.tree.updateElementHeight(element, height);
-			}
-			catch { }
+			} catch {}
 		});
 
 		this.listLabels = this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this.onDidChangeBodyVisibility });
@@ -1899,8 +2133,16 @@ export class SCMViewPane extends ViewPane {
 				this.noticeRenderer,
 				this.instantiationService.createInstance(RepositoryRenderer, MenuId.SCMTitle, getActionViewItemProvider(this.instantiationService)),
 				this.instantiationService.createInstance(ResourceGroupRenderer, getActionViewItemProvider(this.instantiationService), resourceActionRunner),
-				this.disposables.add(this.instantiationService.createInstance(ResourceRenderer, () => this.viewMode, this.listLabels, getActionViewItemProvider(this.instantiationService), resourceActionRunner)),
-				this.instantiationService.createInstance(SCMStructuralDiffRenderer),
+				this.disposables.add(
+					this.instantiationService.createInstance(
+						ResourceRenderer,
+						() => this.viewMode,
+						this.listLabels,
+						getActionViewItemProvider(this.instantiationService),
+						resourceActionRunner
+					)
+				),
+				this.instantiationService.createInstance(SCMStructuralDiffRenderer)
 			],
 			treeDataSource,
 			{
@@ -1910,36 +2152,52 @@ export class SCMViewPane extends ViewPane {
 				filter: new SCMTreeFilter(),
 				dnd: new SCMTreeDragAndDrop(this.instantiationService),
 				identityProvider: new SCMResourceIdentityProvider(),
-				sorter: new SCMTreeSorter(() => this.viewMode, () => this.viewSortKey),
+				sorter: new SCMTreeSorter(
+					() => this.viewMode,
+					() => this.viewSortKey
+				),
 				keyboardNavigationLabelProvider: this.instantiationService.createInstance(SCMTreeKeyboardNavigationLabelProvider, () => this.viewMode),
 				overrideStyles: this.getLocationBasedColors().listOverrideStyles,
 				compressionEnabled: compressionEnabled.get(),
 				collapseByDefault: isSCMTreeElementCollapsedByDefault,
 				accessibilityProvider: this.instantiationService.createInstance(SCMAccessibilityProvider),
-				expandOnlyOnTwistieClick: element => isSCMResource(element) || isSCMStructuralDiffElement(element)
-					|| this.configurationService.getValue<string>('workbench.tree.expandMode') === 'doubleClick',
-				twistieAdditionalCssClass: (element: unknown) => getSCMTreeTwistieCssClass(element, treeDataSource),
-			}) as WorkbenchCompressibleAsyncDataTree<ISCMViewService, TreeElement, FuzzyScore>;
+				expandOnlyOnTwistieClick: element =>
+					isSCMResource(element) ||
+					isSCMStructuralDiffElement(element) ||
+					this.configurationService.getValue<string>('workbench.tree.expandMode') === 'doubleClick',
+				twistieAdditionalCssClass: (element: unknown) => getSCMTreeTwistieCssClass(element, treeDataSource)
+			}
+		) as WorkbenchCompressibleAsyncDataTree<ISCMViewService, TreeElement, FuzzyScore>;
 
 		this.disposables.add(this.tree);
 
 		this.tree.onDidOpen(this.open, this, this.disposables);
 		this.structuralDiff.onDidChange(resource => this.updateStructuralChildren(resource), this, this.disposables);
-		this.tree.onDidChangeCollapseState(e => {
-			const element = e.node.element?.element;
-			if (e.node.collapsed && isSCMResource(element)) {
-				this.structuralDiff.release(element);
-			}
-		}, this, this.disposables);
+		this.tree.onDidChangeCollapseState(
+			e => {
+				const element = e.node.element?.element;
+				if (e.node.collapsed && isSCMResource(element)) {
+					this.structuralDiff.release(element);
+				}
+			},
+			this,
+			this.disposables
+		);
 		this.tree.onContextMenu(this.onListContextMenu, this, this.disposables);
 		this.tree.onDidScroll(this.inputRenderer.clearValidation, this.inputRenderer, this.disposables);
-		Event.filter(this.tree.onDidChangeCollapseState, e => isSCMRepository(e.node.element?.element), this.disposables)(this.updateRepositoryCollapseAllContextKeys, this, this.disposables);
+		Event.filter(this.tree.onDidChangeCollapseState, e => isSCMRepository(e.node.element?.element), this.disposables)(
+			this.updateRepositoryCollapseAllContextKeys,
+			this,
+			this.disposables
+		);
 
-		this.disposables.add(autorun(reader => {
-			this.tree.updateOptions({
-				compressionEnabled: compressionEnabled.read(reader)
-			});
-		}));
+		this.disposables.add(
+			autorun(reader => {
+				this.tree.updateOptions({
+					compressionEnabled: compressionEnabled.read(reader)
+				});
+			})
+		);
 
 		append(container, overflowWidgetsDomNode);
 	}
@@ -2011,11 +2269,11 @@ export class SCMViewPane extends ViewPane {
 							revealData: {
 								resource: {
 									original: e.element.multiDiffEditorOriginalUri,
-									modified: e.element.multiDiffEditorModifiedUri,
+									modified: e.element.multiDiffEditorModifiedUri
 								}
 							}
 						},
-						preserveFocus: true,
+						preserveFocus: true
 					});
 				} else {
 					await this.commandService.executeCommand(e.element.command.id, ...(e.element.command.arguments || []), e);
@@ -2084,8 +2342,9 @@ export class SCMViewPane extends ViewPane {
 	 * the modified side of its diff, which may not be the source file.
 	 */
 	private matchesUri(resource: ISCMResource, uri: URI): boolean {
-		return this.uriIdentityService.extUri.isEqual(resource.sourceUri, uri)
-			|| this.uriIdentityService.extUri.isEqual(resource.multiDiffEditorModifiedUri, uri);
+		return (
+			this.uriIdentityService.extUri.isEqual(resource.sourceUri, uri) || this.uriIdentityService.extUri.isEqual(resource.multiDiffEditorModifiedUri, uri)
+		);
 	}
 
 	private async revealResource(uri: URI, expandCollapsed: boolean): Promise<void> {
@@ -2099,8 +2358,9 @@ export class SCMViewPane extends ViewPane {
 			// go backwards from last group
 			for (let j = repository.provider.groups.length - 1; j >= 0; j--) {
 				const groupItem = repository.provider.groups[j];
-				const resource = (this.viewMode === ViewMode.Tree ? groupItem.resourceTree.getNode(uri)?.element : undefined)
-					?? groupItem.resources.find(r => this.matchesUri(r, uri));
+				const resource =
+					(this.viewMode === ViewMode.Tree ? groupItem.resourceTree.getNode(uri)?.element : undefined) ??
+					groupItem.resources.find(r => this.matchesUri(r, uri));
 
 				if (resource) {
 					if (!expandCollapsed && this.isHiddenByCollapsedAncestor(resource)) {
@@ -2140,12 +2400,14 @@ export class SCMViewPane extends ViewPane {
 		for (const repository of added) {
 			const repositoryDisposables = new DisposableStore();
 
-			repositoryDisposables.add(autorun(reader => {
-				/** @description action button */
-				repository.provider.actionButton.read(reader);
-				this.scmViewService.getRepositoryNotice(repository).read(reader);
-				this.updateChildren(repository);
-			}));
+			repositoryDisposables.add(
+				autorun(reader => {
+					/** @description action button */
+					repository.provider.actionButton.read(reader);
+					this.scmViewService.getRepositoryNotice(repository).read(reader);
+					this.updateChildren(repository);
+				})
+			);
 
 			repositoryDisposables.add(repository.input.onDidChangeVisibility(() => this.updateChildren(repository)));
 			repositoryDisposables.add(repository.provider.onDidChangeResourceGroups(() => this.updateChildren(repository)));
@@ -2165,10 +2427,12 @@ export class SCMViewPane extends ViewPane {
 						const disposableStore = new DisposableStore();
 
 						disposableStore.add(resourceGroup.onDidChange(() => this.updateChildren(repository)));
-						disposableStore.add(resourceGroup.onDidChangeResources(() => {
-							this.structuralDiff.releaseRemovedResources(resourceGroup);
-							this.updateChildren(repository);
-						}));
+						disposableStore.add(
+							resourceGroup.onDidChangeResources(() => {
+								this.structuralDiff.releaseRemovedResources(resourceGroup);
+								this.updateChildren(repository);
+							})
+						);
 						resourceGroupDisposables.set(resourceGroup, disposableStore);
 					}
 				}
@@ -2198,7 +2462,7 @@ export class SCMViewPane extends ViewPane {
 			return this.contextMenuService.showContextMenu({
 				getAnchor: () => e.anchor,
 				getActions: () => actions,
-				onHide: () => { }
+				onHide: () => {}
 			});
 		}
 
@@ -2321,12 +2585,17 @@ export class SCMViewPane extends ViewPane {
 		if (this.tree) {
 			const state = this.tree.getViewState();
 			const isPersistent = (id: string) => !id.startsWith(SCM_STRUCTURAL_DIFF_ID_PREFIX);
-			this.storageService.store('scm.viewState2', JSON.stringify({
-				...state,
-				focus: state.focus?.filter(isPersistent),
-				selection: state.selection?.filter(isPersistent),
-				expanded: state.expanded?.filter(isPersistent),
-			}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			this.storageService.store(
+				'scm.viewState2',
+				JSON.stringify({
+					...state,
+					focus: state.focus?.filter(isPersistent),
+					selection: state.selection?.filter(isPersistent),
+					expanded: state.expanded?.filter(isPersistent)
+				}),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		}
 	}
 
@@ -2338,34 +2607,36 @@ export class SCMViewPane extends ViewPane {
 			this.updateChildren();
 			return;
 		}
-		this.treeOperationSequencer.queue(async () => {
-			if (this.tree.hasNode(resource)) {
-				await this.tree.updateChildren(resource, true, true);
-			}
-		}).catch(onUnexpectedError);
+		this.treeOperationSequencer
+			.queue(async () => {
+				if (this.tree.hasNode(resource)) {
+					await this.tree.updateChildren(resource, true, true);
+				}
+			})
+			.catch(onUnexpectedError);
 	}
 
 	private updateChildren(element?: ISCMRepository) {
-		this.updateChildrenThrottler.queue(
-			() => this.treeOperationSequencer.queue(
-				async () => {
-					const focusedInput = this.inputRenderer.getFocusedInput();
+		this.updateChildrenThrottler.queue(() =>
+			this.treeOperationSequencer.queue(async () => {
+				const focusedInput = this.inputRenderer.getFocusedInput();
 
-					if (element && this.tree.hasNode(element)) {
-						// Refresh specific repository
-						await this.tree.updateChildren(element);
-					} else {
-						// Refresh the entire tree
-						await this.tree.updateChildren(undefined);
-					}
+				if (element && this.tree.hasNode(element)) {
+					// Refresh specific repository
+					await this.tree.updateChildren(element);
+				} else {
+					// Refresh the entire tree
+					await this.tree.updateChildren(undefined);
+				}
 
-					if (focusedInput) {
-						this.inputRenderer.getRenderedInputWidget(focusedInput)?.focus();
-					}
+				if (focusedInput) {
+					this.inputRenderer.getRenderedInputWidget(focusedInput)?.focus();
+				}
 
-					this.updateScmProviderContextKeys();
-					this.updateRepositoryCollapseAllContextKeys();
-				}));
+				this.updateScmProviderContextKeys();
+				this.updateRepositoryCollapseAllContextKeys();
+			})
+		);
 	}
 
 	private updateIndentStyles(theme: IFileIconTheme): void {
@@ -2399,7 +2670,9 @@ export class SCMViewPane extends ViewPane {
 		}
 
 		this.isAnyRepositoryCollapsibleContextKey.set(this.scmViewService.visibleRepositories.some(r => this.tree.hasNode(r) && this.tree.isCollapsible(r)));
-		this.areAllRepositoriesCollapsedContextKey.set(this.scmViewService.visibleRepositories.every(r => this.tree.hasNode(r) && (!this.tree.isCollapsible(r) || this.tree.isCollapsed(r))));
+		this.areAllRepositoriesCollapsedContextKey.set(
+			this.scmViewService.visibleRepositories.every(r => this.tree.hasNode(r) && (!this.tree.isCollapsible(r) || this.tree.isCollapsed(r)))
+		);
 	}
 
 	collapseAllRepositories(): void {
@@ -2435,8 +2708,7 @@ export class SCMViewPane extends ViewPane {
 	}
 
 	private async focusInput(delta: number): Promise<void> {
-		if (!this.scmViewService.focusedRepository ||
-			this.scmViewService.visibleRepositories.length === 0) {
+		if (!this.scmViewService.focusedRepository || this.scmViewService.visibleRepositories.length === 0) {
 			return;
 		}
 
@@ -2470,8 +2742,7 @@ export class SCMViewPane extends ViewPane {
 	}
 
 	private async focusResourceGroup(delta: number): Promise<void> {
-		if (!this.scmViewService.focusedRepository ||
-			this.scmViewService.visibleRepositories.length === 0) {
+		if (!this.scmViewService.focusedRepository || this.scmViewService.visibleRepositories.length === 0) {
 			return;
 		}
 
@@ -2556,7 +2827,6 @@ export class SCMViewPane extends ViewPane {
 }
 
 export class SCMTreeDataSource extends Disposable implements IAsyncDataSource<ISCMViewService, TreeElement> {
-
 	private readonly noticeElements = new WeakMap<ISCMRepositoryNotice, ISCMRepositoryNoticeElement>();
 
 	constructor(
@@ -2728,8 +2998,7 @@ export class SCMActionButton implements IDisposable {
 		private readonly contextMenuService: IContextMenuService,
 		private readonly commandService: ICommandService,
 		private readonly notificationService: INotificationService
-	) {
-	}
+	) {}
 
 	dispose(): void {
 		this.disposables?.dispose();
@@ -2747,14 +3016,16 @@ export class SCMActionButton implements IDisposable {
 			for (let index = 0; index < button.secondaryCommands.length; index++) {
 				const commands = button.secondaryCommands[index];
 				for (const command of commands) {
-					actions.push(toAction({
-						id: command.id,
-						label: command.title,
-						enabled: true,
-						run: async () => {
-							await this.executeCommand(command.id, ...(command.arguments || []));
-						}
-					}));
+					actions.push(
+						toAction({
+							id: command.id,
+							label: command.title,
+							enabled: true,
+							run: async () => {
+								await this.executeCommand(command.id, ...(command.arguments || []));
+							}
+						})
+					);
 				}
 				if (commands.length) {
 					actions.push(new Separator());
@@ -2774,7 +3045,12 @@ export class SCMActionButton implements IDisposable {
 			});
 		} else {
 			// Button
-			this.button = new Button(this.container, { supportIcons: true, supportShortLabel: !!button.command.shortTitle, title: button.command.tooltip, ...defaultButtonStyles });
+			this.button = new Button(this.container, {
+				supportIcons: true,
+				supportShortLabel: !!button.command.shortTitle,
+				title: button.command.tooltip,
+				...defaultButtonStyles
+			});
 		}
 
 		this.button.enabled = button.enabled;

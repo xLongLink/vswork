@@ -36,13 +36,11 @@ const $ = dom.$;
 export function resolveContextWindowInputTokens(
 	modelConfiguration: IStringDictionary<unknown> | undefined,
 	configurationSchema: ILanguageModelConfigurationSchema | undefined,
-	maxInputTokens?: number,
+	maxInputTokens?: number
 ): number | undefined {
 	const configuredContextSize = typeof modelConfiguration?.contextSize === 'number' ? modelConfiguration.contextSize : undefined;
 	const schemaDefaultContextSize = configurationSchema?.properties?.contextSize?.default;
-	return configuredContextSize
-		?? (typeof schemaDefaultContextSize === 'number' ? schemaDefaultContextSize : undefined)
-		?? maxInputTokens;
+	return configuredContextSize ?? (typeof schemaDefaultContextSize === 'number' ? schemaDefaultContextSize : undefined) ?? maxInputTokens;
 }
 
 /**
@@ -57,14 +55,19 @@ export function isSameContextUsageData(a: IChatContextUsageData | undefined, b: 
 	if (!a || !b) {
 		return false;
 	}
-	return a.usedTokens === b.usedTokens
-		&& a.completionTokens === b.completionTokens
-		&& a.totalContextWindow === b.totalContextWindow
-		&& a.percentage === b.percentage
-		&& a.outputBufferPercentage === b.outputBufferPercentage
-		&& a.sessionCost === b.sessionCost
-		&& equals(a.promptTokenDetails, b.promptTokenDetails, (x, y) =>
-			x.category === y.category && x.label === y.label && x.percentageOfPrompt === y.percentageOfPrompt);
+	return (
+		a.usedTokens === b.usedTokens &&
+		a.completionTokens === b.completionTokens &&
+		a.totalContextWindow === b.totalContextWindow &&
+		a.percentage === b.percentage &&
+		a.outputBufferPercentage === b.outputBufferPercentage &&
+		a.sessionCost === b.sessionCost &&
+		equals(
+			a.promptTokenDetails,
+			b.promptTokenDetails,
+			(x, y) => x.category === y.category && x.label === y.label && x.percentageOfPrompt === y.percentageOfPrompt
+		)
+	);
 }
 
 /**
@@ -72,7 +75,6 @@ export function isSameContextUsageData(a: IChatContextUsageData | undefined, b: 
  * The ring fills clockwise from the top based on the percentage value.
  */
 export class CircularProgressIndicator {
-
 	readonly domNode: SVGSVGElement;
 
 	private readonly progressCircle: SVGCircleElement;
@@ -126,7 +128,6 @@ export class CircularProgressIndicator {
  * and on click shows the detailed context usage widget.
  */
 export class ChatContextUsageWidget extends Disposable {
-
 	private readonly _onDidChangeVisibility = this._register(new Emitter<void>());
 	readonly onDidChangeVisibility: Event<void> = this._onDidChangeVisibility.event;
 
@@ -136,7 +137,9 @@ export class ChatContextUsageWidget extends Disposable {
 	private readonly percentageLabel: HTMLElement;
 
 	private readonly _isVisible = observableValue<boolean>(this, false);
-	get isVisible(): IObservable<boolean> { return this._isVisible; }
+	get isVisible(): IObservable<boolean> {
+		return this._isVisible;
+	}
 
 	private readonly _lastRequestDisposable = this._register(new MutableDisposable());
 	private readonly _modelConfigurationListener = this._register(new MutableDisposable());
@@ -176,7 +179,7 @@ export class ChatContextUsageWidget extends Disposable {
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
@@ -184,7 +187,7 @@ export class ChatContextUsageWidget extends Disposable {
 		this.domNode.style.display = 'none';
 		this.domNode.setAttribute('tabindex', '0');
 		this.domNode.setAttribute('role', 'button');
-		this.domNode.setAttribute('aria-label', localize('contextUsageLabel', "Context window usage"));
+		this.domNode.setAttribute('aria-label', localize('contextUsageLabel', 'Context window usage'));
 
 		// Icon container (always visible, contains the pie chart)
 		const iconContainer = this.domNode.appendChild($('.icon-container'));
@@ -204,16 +207,18 @@ export class ChatContextUsageWidget extends Disposable {
 
 		// Track enabled state from configuration
 		this._enabled = this.configurationService.getValue<boolean>(ChatConfiguration.ChatContextUsageEnabled) !== false;
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.ChatContextUsageEnabled)) {
-				this._enabled = this.configurationService.getValue<boolean>(ChatConfiguration.ChatContextUsageEnabled) !== false;
-				if (!this._enabled) {
-					this.hide();
-				} else if (this._currentData.get()) {
-					this.show();
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.ChatContextUsageEnabled)) {
+					this._enabled = this.configurationService.getValue<boolean>(ChatConfiguration.ChatContextUsageEnabled) !== false;
+					if (!this._enabled) {
+						this.hide();
+					} else if (this._currentData.get()) {
+						this.show();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Set up hover - will be configured when data is available
 		this.setupHover();
@@ -269,25 +274,31 @@ export class ChatContextUsageWidget extends Disposable {
 		const store = new DisposableStore();
 		this._hoverDisposable.value = store;
 
-		store.add(this.hoverService.setupDelayedHover(this.domNode, () => ({
-			...this._hoverOptions,
-			content: this._createDetails()?.domNode ?? ''
-		})));
+		store.add(
+			this.hoverService.setupDelayedHover(this.domNode, () => ({
+				...this._hoverOptions,
+				content: this._createDetails()?.domNode ?? ''
+			}))
+		);
 
 		// Show sticky + focused hover on click
-		store.add(addDisposableListener(this.domNode, EventType.CLICK, e => {
-			e.stopPropagation();
-			this.showDetails();
-		}));
+		store.add(
+			addDisposableListener(this.domNode, EventType.CLICK, e => {
+				e.stopPropagation();
+				this.showDetails();
+			})
+		);
 
 		// Show sticky + focused hover on keyboard activation (Space/Enter)
-		store.add(addDisposableListener(this.domNode, EventType.KEY_DOWN, e => {
-			const evt = new StandardKeyboardEvent(e);
-			if (evt.equals(KeyCode.Space) || evt.equals(KeyCode.Enter)) {
-				e.preventDefault();
-				this.showDetails();
-			}
-		}));
+		store.add(
+			addDisposableListener(this.domNode, EventType.KEY_DOWN, e => {
+				const evt = new StandardKeyboardEvent(e);
+				if (evt.equals(KeyCode.Space) || evt.equals(KeyCode.Enter)) {
+					e.preventDefault();
+					this.showDetails();
+				}
+			})
+		);
 	}
 
 	/**
@@ -343,10 +354,7 @@ export class ChatContextUsageWidget extends Disposable {
 	 * the widget falls back to the profile-global value, which can drift from
 	 * the editor's actual selection (see issue #320393).
 	 */
-	setModelConfigurationResolver(
-		resolver: (modelId: string) => IStringDictionary<unknown> | undefined,
-		onDidChange: Event<readonly string[]>,
-	): void {
+	setModelConfigurationResolver(resolver: (modelId: string) => IStringDictionary<unknown> | undefined, onDidChange: Event<readonly string[]>): void {
 		this._modelConfigurationResolver = resolver;
 		this._modelConfigurationListener.value = onDidChange(modelIds => {
 			const affectsDisplayedModel = modelIds.some(modelId => this._currentModelId === modelId || this._selectedModelId === modelId);
@@ -408,10 +416,14 @@ export class ChatContextUsageWidget extends Disposable {
 		// immediately; the numerator (usage) still comes from the last response. A meta-model such as "auto" has no
 		// context window of its own, so fall back to the model that actually served the request (see issue #321781).
 		const contextWindow = this.resolveContextWindow(this._selectedModelId) ?? this.resolveContextWindow(effectiveModelId);
-		const reportedContext = usage?.contextUsage
-			&& Number.isFinite(usage.contextUsage.currentTokens) && usage.contextUsage.currentTokens >= 0
-			&& Number.isFinite(usage.contextUsage.tokenLimit) && usage.contextUsage.tokenLimit > 0
-			? usage.contextUsage : undefined;
+		const reportedContext =
+			usage?.contextUsage &&
+			Number.isFinite(usage.contextUsage.currentTokens) &&
+			usage.contextUsage.currentTokens >= 0 &&
+			Number.isFinite(usage.contextUsage.tokenLimit) &&
+			usage.contextUsage.tokenLimit > 0
+				? usage.contextUsage
+				: undefined;
 		if (!usage || (!contextWindow && !reportedContext)) {
 			if (!this._currentData.get()) {
 				this.hide();
@@ -434,14 +446,16 @@ export class ChatContextUsageWidget extends Disposable {
 		// tokens rather than `usage`. Remaining reserve = that reserve minus what
 		// completions have already consumed; once completions exceed it, it drops
 		// to 0.
-		const outputBufferPercentage = maxOutputTokens !== undefined
-			? (Math.max(0, maxOutputTokens - completionTokens) / totalContextWindow) * 100
-			: undefined;
+		const outputBufferPercentage = maxOutputTokens !== undefined ? (Math.max(0, maxOutputTokens - completionTokens) / totalContextWindow) * 100 : undefined;
 
 		this.render({
-			usedTokens, completionTokens, totalContextWindow,
-			percentage, outputBufferPercentage,
-			promptTokenDetails, sessionCost: response.session.sessionCost,
+			usedTokens,
+			completionTokens,
+			totalContextWindow,
+			percentage,
+			outputBufferPercentage,
+			promptTokenDetails,
+			sessionCost: response.session.sessionCost
 		});
 		this.show();
 	}
@@ -458,7 +472,7 @@ export class ChatContextUsageWidget extends Disposable {
 		// Update percentage label and aria-label (clamp display to 100)
 		const roundedPercentage = Math.min(100, Math.round(data.percentage));
 		this.percentageLabel.textContent = `${roundedPercentage}%`;
-		this.domNode.setAttribute('aria-label', localize('contextUsagePercentageLabel', "Context window usage: {0}%", roundedPercentage));
+		this.domNode.setAttribute('aria-label', localize('contextUsagePercentageLabel', 'Context window usage: {0}%', roundedPercentage));
 
 		// Color based on actual usage percentage
 		this.domNode.classList.remove('warning', 'error');

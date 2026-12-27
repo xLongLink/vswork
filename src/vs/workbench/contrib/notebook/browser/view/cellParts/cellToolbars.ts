@@ -9,7 +9,12 @@ import { IAction } from '../../../../../../base/common/actions.js';
 import { disposableTimeout } from '../../../../../../base/common/async.js';
 import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { MarshalledId } from '../../../../../../base/common/marshallingIds.js';
-import { createActionViewItem, getActionBarActions, MenuEntryActionViewItem, PrimaryAndSecondaryActions } from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
+import {
+	createActionViewItem,
+	getActionBarActions,
+	MenuEntryActionViewItem,
+	PrimaryAndSecondaryActions
+} from '../../../../../../platform/actions/browser/menuEntryActionViewItem.js';
 import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
 import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
@@ -42,19 +47,21 @@ export class BetweenCellToolbar extends CellOverlayPart {
 			return this._betweenCellToolbar;
 		}
 
-		const betweenCellToolbar = this._register(new ToolBar(this._bottomCellToolbarContainer, this.contextMenuService, {
-			actionViewItemProvider: (action, options) => {
-				if (action instanceof MenuItemAction) {
-					if (this._notebookEditor.notebookOptions.getDisplayOptions().insertToolbarAlignment === 'center') {
-						return this.instantiationService.createInstance(CodiconActionViewItem, action, { hoverDelegate: options.hoverDelegate });
-					} else {
-						return this.instantiationService.createInstance(MenuEntryActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+		const betweenCellToolbar = this._register(
+			new ToolBar(this._bottomCellToolbarContainer, this.contextMenuService, {
+				actionViewItemProvider: (action, options) => {
+					if (action instanceof MenuItemAction) {
+						if (this._notebookEditor.notebookOptions.getDisplayOptions().insertToolbarAlignment === 'center') {
+							return this.instantiationService.createInstance(CodiconActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+						} else {
+							return this.instantiationService.createInstance(MenuEntryActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+						}
 					}
-				}
 
-				return undefined;
-			}
-		}));
+					return undefined;
+				}
+			})
+		);
 
 		this._betweenCellToolbar = betweenCellToolbar;
 		const menu = this._register(this.menuService.createMenu(this._notebookEditor.creationOptions.menuIds.cellInsertToolbar, this.contextKeyService));
@@ -64,11 +71,13 @@ export class BetweenCellToolbar extends CellOverlayPart {
 		};
 
 		this._register(menu.onDidChange(() => updateActions()));
-		this._register(this._notebookEditor.notebookOptions.onDidChangeOptions((e) => {
-			if (e.insertToolbarAlignment) {
-				updateActions();
-			}
-		}));
+		this._register(
+			this._notebookEditor.notebookOptions.onDidChangeOptions(e => {
+				if (e.insertToolbarAlignment) {
+					updateActions();
+				}
+			})
+		);
 
 		updateActions();
 
@@ -84,7 +93,7 @@ export class BetweenCellToolbar extends CellOverlayPart {
 				notebookEditor: this._notebookEditor,
 				source: 'insertToolbar',
 				$mid: MarshalledId.NotebookCellActionContext
-			} satisfies (INotebookCellActionContext & { source?: string; $mid: number });
+			} satisfies INotebookCellActionContext & { source?: string; $mid: number };
 		}
 		this.updateInternalLayoutNow(element);
 	}
@@ -94,7 +103,6 @@ export class BetweenCellToolbar extends CellOverlayPart {
 		this._bottomCellToolbarContainer.style.transform = `translateY(${bottomToolbarOffset}px)`;
 	}
 }
-
 
 export interface ICssClassDelegate {
 	toggle: (className: string, force?: boolean) => void;
@@ -122,11 +130,13 @@ export class CellTitleToolbarPart extends CellOverlayPart {
 			return false;
 		}
 
-		return this._model.actions.primary.length
-			+ this._model.actions.secondary.length
-			+ this._model.deleteActions.primary.length
-			+ this._model.deleteActions.secondary.length
-			> 0;
+		return (
+			this._model.actions.primary.length +
+				this._model.actions.secondary.length +
+				this._model.deleteActions.primary.length +
+				this._model.deleteActions.secondary.length >
+			0
+		);
 	}
 
 	constructor(
@@ -137,7 +147,7 @@ export class CellTitleToolbarPart extends CellOverlayPart {
 		private readonly _notebookEditor: INotebookEditorDelegate,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IMenuService private readonly menuService: IMenuService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 	}
@@ -167,16 +177,18 @@ export class CellTitleToolbarPart extends CellOverlayPart {
 			return this._view;
 		}
 		const hoverDelegate = this._register(createInstantHoverDelegate());
-		const toolbar = this._register(this.instantiationService.createInstance(WorkbenchToolBar, this.toolbarContainer, {
-			actionViewItemProvider: (action, options) => {
-				return createActionViewItem(this.instantiationService, action, options);
-			},
-			getSecondaryActionsPosition: primaryActions => {
-				const firstDeleteAction = primaryActions.findIndex(action => model.deleteActions.primary.includes(action));
-				return firstDeleteAction < 0 ? primaryActions.length : firstDeleteAction;
-			},
-			hoverDelegate
-		}));
+		const toolbar = this._register(
+			this.instantiationService.createInstance(WorkbenchToolBar, this.toolbarContainer, {
+				actionViewItemProvider: (action, options) => {
+					return createActionViewItem(this.instantiationService, action, options);
+				},
+				getSecondaryActionsPosition: primaryActions => {
+					const firstDeleteAction = primaryActions.findIndex(action => model.deleteActions.primary.includes(action));
+					return firstDeleteAction < 0 ? primaryActions.length : firstDeleteAction;
+				},
+				hoverDelegate
+			})
+		);
 
 		this.setupChangeListeners(toolbar, model);
 
@@ -232,16 +244,18 @@ export class CellTitleToolbarPart extends CellOverlayPart {
 		this._register(model.titleMenu.onDidChange(onMenuChanged));
 		this._register(model.deleteMenu.onDidChange(onMenuChanged));
 		this._rootClassDelegate.toggle('cell-toolbar-dropdown-active', false);
-		this._register(toolbar.onDidChangeDropdownVisibility(visible => {
-			dropdownIsVisible = visible;
-			this._rootClassDelegate.toggle('cell-toolbar-dropdown-active', visible);
+		this._register(
+			toolbar.onDidChangeDropdownVisibility(visible => {
+				dropdownIsVisible = visible;
+				this._rootClassDelegate.toggle('cell-toolbar-dropdown-active', visible);
 
-			if (deferredUpdate && !visible) {
-				const update = deferredUpdate;
-				deferredUpdate = undefined;
-				disposableTimeout(update, 0, this._store);
-			}
-		}));
+				if (deferredUpdate && !visible) {
+					const update = deferredUpdate;
+					deferredUpdate = undefined;
+					disposableTimeout(update, 0, this._store);
+				}
+			})
+		);
 	}
 
 	private updateActions(toolbar: ToolBar, model: CellTitleToolbarModel) {

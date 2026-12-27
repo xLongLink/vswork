@@ -61,7 +61,6 @@ export interface ISystemWideKeybindingTipOptions {
  * session, with a link to the Keyboard Shortcuts editor, and then shows no more while the keybinding stays enabled.
  */
 export class SystemWideKeybindingTip extends Disposable implements IChatTipProvider {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
@@ -80,7 +79,7 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 		private readonly _keybindingEditingService: IKeybindingEditingService,
 		private readonly _storageService: IStorageService,
 		private readonly _notificationService: INotificationService,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 
@@ -107,14 +106,14 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 
 			const commandArgs = encodeURIComponent(JSON.stringify([createKeybindingCommandQuery(this._options.commandId)]));
 			const content = new MarkdownString('', {
-				isTrusted: { enabledCommands: [OPEN_GLOBAL_KEYBINDINGS_COMMAND_ID] },
+				isTrusted: { enabledCommands: [OPEN_GLOBAL_KEYBINDINGS_COMMAND_ID] }
 			});
 			this._options.copy.appendEnabled(content, this._enabledKeybindingLabel, `command:${OPEN_GLOBAL_KEYBINDINGS_COMMAND_ID}?${commandArgs}`);
 
 			return {
 				id: this._options.tipId,
 				content,
-				enabledCommands: [OPEN_GLOBAL_KEYBINDINGS_COMMAND_ID],
+				enabledCommands: [OPEN_GLOBAL_KEYBINDINGS_COMMAND_ID]
 			};
 		}
 
@@ -125,14 +124,14 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 			return undefined;
 		}
 		const content = new MarkdownString('', {
-			isTrusted: { enabledCommands: [this._options.enableCommandId] },
+			isTrusted: { enabledCommands: [this._options.enableCommandId] }
 		});
 		this._options.copy.appendOffer(content, keybindingLabel, `command:${this._options.enableCommandId}`);
 
 		return {
 			id: this._options.tipId,
 			content,
-			enabledCommands: [this._options.enableCommandId],
+			enabledCommands: [this._options.enableCommandId]
 		};
 	}
 
@@ -162,8 +161,7 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 		const enabledKeybinding = this._getSystemWideKeybinding();
 		const enabled = !!enabledKeybinding;
 		const enabledKeybindingLabel = this._getKeybindingLabel(enabledKeybinding);
-		const didChange = this._enabled !== enabled
-			|| (this._showEnabledConfirmation && this._enabledKeybindingLabel !== enabledKeybindingLabel);
+		const didChange = this._enabled !== enabled || (this._showEnabledConfirmation && this._enabledKeybindingLabel !== enabledKeybindingLabel);
 		this._enabled = enabled;
 		this._enabledKeybindingLabel = enabledKeybindingLabel;
 		if (!enabled) {
@@ -175,8 +173,9 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 	}
 
 	private _getSystemWideKeybinding(): ISystemWideKeybindingCandidate | undefined {
-		return selectSystemWideKeybindings(this._keybindingService.getKeybindings()).candidates
-			.find(keybinding => keybinding.commandId === this._options.commandId);
+		return selectSystemWideKeybindings(this._keybindingService.getKeybindings()).candidates.find(
+			keybinding => keybinding.commandId === this._options.commandId
+		);
 	}
 
 	private _getKeybindingLabel(keybinding: ISystemWideKeybindingCandidate | undefined): string | undefined {
@@ -191,7 +190,7 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 			return Promise.resolve();
 		}
 		if (!this._enablement) {
-			this._enablement = this._doEnable().finally(() => this._enablement = undefined);
+			this._enablement = this._doEnable().finally(() => (this._enablement = undefined));
 		}
 		return this._enablement;
 	}
@@ -202,38 +201,36 @@ export class SystemWideKeybindingTip extends Disposable implements IChatTipProvi
 		const accelerator = keybinding?.getElectronGlobalShortcutAccelerator();
 		const key = keybinding?.getUserSettingsLabel();
 		if (!keybinding || !accelerator || !key) {
-			this._notificationService.error(localize('systemWideKeybindingTip.unresolved', "Unable to enable the keybinding in all apps because its key combination could not be resolved."));
+			this._notificationService.error(
+				localize('systemWideKeybindingTip.unresolved', 'Unable to enable the keybinding in all apps because its key combination could not be resolved.')
+			);
 			return;
 		}
 
 		const keybindingLabel = keybinding.getLabel() ?? key;
-		const existing = selectSystemWideKeybindings(this._keybindingService.getKeybindings()).candidates
-			.find(candidate => candidate.accelerator === accelerator);
+		const existing = selectSystemWideKeybindings(this._keybindingService.getKeybindings()).candidates.find(
+			candidate => candidate.accelerator === accelerator
+		);
 		if (existing) {
 			if (existing.commandId === this._options.commandId) {
 				this._updateEnabled();
 				return;
 			}
 
-			this._notificationService.error(localize('systemWideKeybindingTip.conflict', "Unable to enable {0} because another system-wide keybinding already uses it.", keybindingLabel));
+			this._notificationService.error(
+				localize('systemWideKeybindingTip.conflict', 'Unable to enable {0} because another system-wide keybinding already uses it.', keybindingLabel)
+			);
 			return;
 		}
 
-		const item = new ResolvedKeybindingItem(
-			undefined,
-			this._options.commandId,
-			this._options.commandArgs,
-			undefined,
-			false,
-			null,
-			false,
-			true,
-		);
+		const item = new ResolvedKeybindingItem(undefined, this._options.commandId, this._options.commandArgs, undefined, false, null, false, true);
 		try {
 			await this._keybindingEditingService.addKeybinding(item, key, undefined);
 		} catch (error) {
 			this._logService.error(`[SystemWideKeybindingTip] Adding the system-wide keybinding of ${this._options.commandId} failed:`, error);
-			this._notificationService.error(localize('systemWideKeybindingTip.error', "Unable to enable the keybinding in all apps: {0}", getErrorMessage(error)));
+			this._notificationService.error(
+				localize('systemWideKeybindingTip.error', 'Unable to enable the keybinding in all apps: {0}', getErrorMessage(error))
+			);
 			return;
 		}
 

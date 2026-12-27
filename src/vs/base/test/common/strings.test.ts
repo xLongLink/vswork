@@ -87,7 +87,6 @@ suite('Strings', () => {
 	});
 
 	test('compareIgnoreCase', () => {
-
 		function assertCompareIgnoreCase(a: string, b: string, recurse = true): void {
 			let actual = strings.compareIgnoreCase(a, b);
 			actual = actual > 0 ? 1 : actual < 0 ? -1 : actual;
@@ -124,7 +123,6 @@ suite('Strings', () => {
 	});
 
 	test('compareIgnoreCase (substring)', () => {
-
 		function assertCompareIgnoreCase(a: string, b: string, aStart: number, aEnd: number, bStart: number, bEnd: number, recurse = true): void {
 			let actual = strings.compareSubstringIgnoreCase(a, b, aStart, aEnd, bStart, bEnd);
 			actual = actual > 0 ? 1 : actual < 0 ? -1 : actual;
@@ -240,15 +238,12 @@ suite('Strings', () => {
 	});
 
 	test('escapeControlAndFormatCharacters', () => {
-		assert.deepStrictEqual([
-			'C:\\Users\\me\\My Project',
-			'/work/api\n\nWorking directory: /work/web',
-			'root-\u202ea-toor\u200b\t\u2028end\u{e0001}',
-		].map(strings.escapeControlAndFormatCharacters), [
-			'C:\\Users\\me\\My Project',
-			'/work/api\\u{a}\\u{a}Working directory: /work/web',
-			'root-\\u{202e}a-toor\\u{200b}\\u{9}\\u{2028}end\\u{e0001}',
-		]);
+		assert.deepStrictEqual(
+			['C:\\Users\\me\\My Project', '/work/api\n\nWorking directory: /work/web', 'root-\u202ea-toor\u200b\t\u2028end\u{e0001}'].map(
+				strings.escapeControlAndFormatCharacters
+			),
+			['C:\\Users\\me\\My Project', '/work/api\\u{a}\\u{a}Working directory: /work/web', 'root-\\u{202e}a-toor\\u{200b}\\u{9}\\u{2028}end\\u{e0001}']
+		);
 	});
 
 	test('ltrim', () => {
@@ -415,7 +410,7 @@ suite('Strings', () => {
 	});
 
 	test('fuzzyContains', () => {
-		assert.ok(!strings.fuzzyContains((undefined)!, null!));
+		assert.ok(!strings.fuzzyContains(undefined!, null!));
 		assert.ok(strings.fuzzyContains('hello world', 'h'));
 		assert.ok(!strings.fuzzyContains('hello world', 'q'));
 		assert.ok(strings.fuzzyContains('hello world', 'hw'));
@@ -463,7 +458,7 @@ suite('Strings', () => {
 			['FOO', true],
 			['FöÖ', true],
 			['FöÖ', true],
-			['\\Foo', true],
+			['\\Foo', true]
 		].forEach(([str, result]) => {
 			assert.strictEqual(strings.containsUppercaseCharacter(<string>str), result, `Wrong result for ${str}`);
 		});
@@ -475,7 +470,7 @@ suite('Strings', () => {
 			['f\\S\\S', false],
 			['foo', false],
 
-			['Foo', true],
+			['Foo', true]
 		].forEach(([str, result]) => {
 			assert.strictEqual(strings.containsUppercaseCharacter(<string>str, true), result, `Wrong result for ${str}`);
 		});
@@ -487,7 +482,7 @@ suite('Strings', () => {
 			['foo', 'Foo'],
 			['f', 'F'],
 			['123', '123'],
-			['.a', '.a'],
+			['.a', '.a']
 		].forEach(([inStr, result]) => {
 			assert.strictEqual(strings.uppercaseFirstLetter(inStr), result, `Wrong result for ${inStr}`);
 		});
@@ -506,7 +501,7 @@ suite('Strings', () => {
 	});
 
 	test('getGraphemeBreakType', () => {
-		assert.strictEqual(strings.getGraphemeBreakType(0xBC1), strings.GraphemeBreakType.SpacingMark);
+		assert.strictEqual(strings.getGraphemeBreakType(0xbc1), strings.GraphemeBreakType.SpacingMark);
 	});
 
 	test('truncate', () => {
@@ -527,36 +522,42 @@ suite('Strings', () => {
 
 	test('truncateLongLines', () => {
 		const long = 'x'.repeat(20);
-		assert.deepStrictEqual([
-			strings.truncateLongLines('short', 10),
-			strings.truncateLongLines(long, 10),
-			strings.truncateLongLines(`ab\n${long}\ncd`, 10),
-			strings.truncateLongLines(`${long}\n${long}`, 10),
-			strings.truncateLongLines('aaaaa\nbbbbb\nccccc', 10),
-			strings.truncateLongLines(`${'x'.repeat(10)}\r\n${'y'.repeat(10)}`, 10),
-			strings.truncateLongLines(`${long}\r\ncd`, 10),
-			strings.truncateLongLines('ab😀cd\nef', 3),
-			strings.truncateLongLines(long, 5, '...'),
-		], [
-			'short',
-			'xxxxxxxxxx\u2026',
-			'ab\nxxxxxxxxxx\u2026\ncd',
-			'xxxxxxxxxx\u2026\nxxxxxxxxxx\u2026',
-			'aaaaa\nbbbbb\nccccc',
-			'xxxxxxxxxx\r\nyyyyyyyyyy',
-			'xxxxxxxxxx\u2026\r\ncd',
-			'ab\u2026\nef',
-			'xxxxx...',
-		]);
+		assert.deepStrictEqual(
+			[
+				strings.truncateLongLines('short', 10),
+				strings.truncateLongLines(long, 10),
+				strings.truncateLongLines(`ab\n${long}\ncd`, 10),
+				strings.truncateLongLines(`${long}\n${long}`, 10),
+				strings.truncateLongLines('aaaaa\nbbbbb\nccccc', 10),
+				strings.truncateLongLines(`${'x'.repeat(10)}\r\n${'y'.repeat(10)}`, 10),
+				strings.truncateLongLines(`${long}\r\ncd`, 10),
+				strings.truncateLongLines('ab😀cd\nef', 3),
+				strings.truncateLongLines(long, 5, '...')
+			],
+			[
+				'short',
+				'xxxxxxxxxx\u2026',
+				'ab\nxxxxxxxxxx\u2026\ncd',
+				'xxxxxxxxxx\u2026\nxxxxxxxxxx\u2026',
+				'aaaaa\nbbbbb\nccccc',
+				'xxxxxxxxxx\r\nyyyyyyyyyy',
+				'xxxxxxxxxx\u2026\r\ncd',
+				'ab\u2026\nef',
+				'xxxxx...'
+			]
+		);
 	});
 
 	test('replaceAsync', async () => {
 		let i = 0;
-		assert.strictEqual(await strings.replaceAsync('abcabcabcabc', /b(.)/g, async (match, after) => {
-			assert.strictEqual(match, 'bc');
-			assert.strictEqual(after, 'c');
-			return `${i++}${after}`;
-		}), 'a0ca1ca2ca3c');
+		assert.strictEqual(
+			await strings.replaceAsync('abcabcabcabc', /b(.)/g, async (match, after) => {
+				assert.strictEqual(match, 'bc');
+				assert.strictEqual(after, 'c');
+				return `${i++}${after}`;
+			}),
+			'a0ca1ca2ca3c'
+		);
 	});
 
 	suite('removeAnsiEscapeCodes', () => {
@@ -564,7 +565,11 @@ suite('Strings', () => {
 			assert.strictEqual(strings.removeAnsiEscapeCodes(`hello${sequence}world`), 'helloworld', `expect to remove ${JSON.stringify(sequence)}`);
 			assert.deepStrictEqual(
 				[...strings.forAnsiStringParts(`hello${sequence}world`)],
-				[{ isCode: false, str: 'hello' }, { isCode: true, str: sequence }, { isCode: false, str: 'world' }],
+				[
+					{ isCode: false, str: 'hello' },
+					{ isCode: true, str: sequence },
+					{ isCode: false, str: 'world' }
+				],
 				`expect to forAnsiStringParts ${JSON.stringify(sequence)}`
 			);
 		}
@@ -683,7 +688,7 @@ suite('Strings', () => {
 				`${CSI}48:5:128m`, // 256 indexed color
 				`${CSI}48;5;128m`, // 256 indexed color alt
 				`${CSI}38:2:0:255:255:255m`, // truecolor
-				`${CSI}38;2;255;255;255m`, // truecolor alt
+				`${CSI}38;2;255;255;255m` // truecolor alt
 			];
 
 			for (const sequence of sequences) {
@@ -693,11 +698,7 @@ suite('Strings', () => {
 
 		suite('OSC sequences', () => {
 			function testOscSequence(prefix: string, suffix: string) {
-				const sequenceContent = [
-					`633;SetMark;`,
-					`633;P;Cwd=/foo`,
-					`7;file://local/Users/me/foo/bar`
-				];
+				const sequenceContent = [`633;SetMark;`, `633;P;Cwd=/foo`, `7;file://local/Users/me/foo/bar`];
 
 				const sequences = [];
 				for (const content of sequenceContent) {
@@ -728,27 +729,7 @@ suite('Strings', () => {
 		});
 
 		test('ESC sequences', () => {
-			const sequenceContent = [
-				` F`,
-				` G`,
-				` L`,
-				` M`,
-				` N`,
-				`#3`,
-				`#4`,
-				`#5`,
-				`#6`,
-				`#8`,
-				`%@`,
-				`%G`,
-				`(C`,
-				`)C`,
-				`*C`,
-				`+C`,
-				`-C`,
-				`.C`,
-				`/C`
-			];
+			const sequenceContent = [` F`, ` G`, ` L`, ` M`, ` N`, `#3`, `#4`, `#5`, `#6`, `#8`, `%@`, `%G`, `(C`, `)C`, `*C`, `+C`, `-C`, `.C`, `/C`];
 			const sequences = [];
 			for (const content of sequenceContent) {
 				sequences.push(`\x1b${content}`);
@@ -760,17 +741,17 @@ suite('Strings', () => {
 
 		suite('regression tests', () => {
 			test('#209937', () => {
-				assert.strictEqual(
-					strings.removeAnsiEscapeCodes(`localhost:\x1b[31m1234`),
-					'localhost:1234'
-				);
+				assert.strictEqual(strings.removeAnsiEscapeCodes(`localhost:\x1b[31m1234`), 'localhost:1234');
 			});
 		});
 	});
 
 	test('removeAnsiEscapeCodesFromPrompt', () => {
 		assert.strictEqual(strings.removeAnsiEscapeCodesFromPrompt('\u001b[31m$ \u001b[0m'), '$ ');
-		assert.strictEqual(strings.removeAnsiEscapeCodesFromPrompt('\n\\[\u001b[01;34m\\]\\w\\[\u001b[00m\\]\n\\[\u001b[1;32m\\]> \\[\u001b[0m\\]'), '\n\\w\n> ');
+		assert.strictEqual(
+			strings.removeAnsiEscapeCodesFromPrompt('\n\\[\u001b[01;34m\\]\\w\\[\u001b[00m\\]\n\\[\u001b[1;32m\\]> \\[\u001b[0m\\]'),
+			'\n\\w\n> '
+		);
 	});
 
 	test('count', () => {
@@ -814,6 +795,6 @@ test('htmlAttributeEncodeValue', () => {
 	assert.strictEqual(strings.htmlAttributeEncodeValue('<script>alert("Hello")</script>'), '&lt;script&gt;alert(&quot;Hello&quot;)&lt;/script&gt;');
 	assert.strictEqual(strings.htmlAttributeEncodeValue('Hello & World'), 'Hello &amp; World');
 	assert.strictEqual(strings.htmlAttributeEncodeValue('"Hello"'), '&quot;Hello&quot;');
-	assert.strictEqual(strings.htmlAttributeEncodeValue('\'Hello\''), '&apos;Hello&apos;');
+	assert.strictEqual(strings.htmlAttributeEncodeValue(`'Hello'`), '&apos;Hello&apos;');
 	assert.strictEqual(strings.htmlAttributeEncodeValue('<>&\'"'), '&lt;&gt;&amp;&apos;&quot;');
 });

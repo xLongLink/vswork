@@ -38,13 +38,10 @@ suite('Errors', () => {
 
 	test('Get Error Code', () => {
 		const inherited = Object.create({ code: 'inherited' });
-		assert.deepStrictEqual([
-			getErrorCode({ code: 'ENOENT' }),
-			getErrorCode({ code: -32603 }),
-			getErrorCode({ code: true }),
-			getErrorCode(inherited),
-			getErrorCode(undefined),
-		], ['ENOENT', '-32603', undefined, undefined, undefined]);
+		assert.deepStrictEqual(
+			[getErrorCode({ code: 'ENOENT' }), getErrorCode({ code: -32603 }), getErrorCode({ code: true }), getErrorCode(inherited), getErrorCode(undefined)],
+			['ENOENT', '-32603', undefined, undefined, undefined]
+		);
 	});
 
 	test('Transform Error for Serialization', function () {

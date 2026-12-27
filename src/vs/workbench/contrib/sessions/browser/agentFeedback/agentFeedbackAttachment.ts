@@ -18,7 +18,6 @@ import { isAgentHostProviderId } from '../../common/agentHostSessionsProvider.js
  * Clears feedback after the chat prompt is sent.
  */
 export class AgentFeedbackAttachmentContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.agentFeedbackAttachment';
 
 	/** Track onDidAcceptInput subscriptions per widget session */
@@ -27,17 +26,19 @@ export class AgentFeedbackAttachmentContribution extends Disposable {
 	constructor(
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
+		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService
 	) {
 		super();
 
-		this._store.add(this._agentFeedbackService.onDidChangeFeedback(e => {
-			if (this._isAgentHostSession(e.sessionResource)) {
-				return;
-			}
-			this._updateAttachment(e.sessionResource);
-			this._ensureAcceptListener(e.sessionResource);
-		}));
+		this._store.add(
+			this._agentFeedbackService.onDidChangeFeedback(e => {
+				if (this._isAgentHostSession(e.sessionResource)) {
+					return;
+				}
+				this._updateAttachment(e.sessionResource);
+				this._ensureAcceptListener(e.sessionResource);
+			})
+		);
 	}
 
 	private _isAgentHostSession(sessionResource: URI): boolean {
@@ -80,9 +81,12 @@ export class AgentFeedbackAttachmentContribution extends Disposable {
 			return;
 		}
 
-		this._widgetListeners.set(key, widget.onDidSubmitAgent(() => {
-			this._agentFeedbackService.markFeedbackSubmitted(sessionResource);
-			this._widgetListeners.deleteAndDispose(key);
-		}));
+		this._widgetListeners.set(
+			key,
+			widget.onDidSubmitAgent(() => {
+				this._agentFeedbackService.markFeedbackSubmitted(sessionResource);
+				this._widgetListeners.deleteAndDispose(key);
+			})
+		);
 	}
 }

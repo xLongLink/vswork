@@ -21,9 +21,10 @@ suite('ChatToolInvocation permission provenance', () => {
 		test(`records image generation duration after execution begins and persists it (${initialState})`, async () => {
 			const clock = useFakeTimers({ toFake: ['Date'] });
 			disposables.add(toDisposable(() => clock.restore()));
-			const invocation = initialState === 'streaming'
-				? ChatToolInvocation.createStreaming({ toolCallId: 'image', toolId: tool.id, toolData: tool })
-				: new ChatToolInvocation(initialState === 'confirmation' ? prepared : undefined, tool, 'image', undefined, {});
+			const invocation =
+				initialState === 'streaming'
+					? ChatToolInvocation.createStreaming({ toolCallId: 'image', toolId: tool.id, toolData: tool })
+					: new ChatToolInvocation(initialState === 'confirmation' ? prepared : undefined, tool, 'image', undefined, {});
 			if (initialState !== 'executing') {
 				clock.tick(10_000);
 				if (initialState === 'streaming') {
@@ -36,10 +37,13 @@ suite('ChatToolInvocation permission provenance', () => {
 			await invocation.didExecuteTool({ content: [], toolSpecificData: { kind: 'generatedImage' } });
 			clock.tick(1000);
 			await invocation.didExecuteTool({ content: [], toolSpecificData: { kind: 'generatedImage' } });
-			assert.deepStrictEqual([invocation.toolSpecificData, invocation.toJSON().toolSpecificData], [
-				{ kind: 'generatedImage', durationMs: 43_500 },
-				{ kind: 'generatedImage', durationMs: 43_500 },
-			]);
+			assert.deepStrictEqual(
+				[invocation.toolSpecificData, invocation.toJSON().toolSpecificData],
+				[
+					{ kind: 'generatedImage', durationMs: 43_500 },
+					{ kind: 'generatedImage', durationMs: 43_500 }
+				]
+			);
 		});
 	}
 
@@ -67,10 +71,13 @@ suite('ChatToolInvocation permission provenance', () => {
 			clock.tick(3000);
 			await invocation.didExecuteTool({ content: [], toolSpecificData: { kind: 'generatedImage' } });
 
-			assert.deepStrictEqual([invocation.toolSpecificData, invocation.toJSON().toolSpecificData], [
-				{ kind: 'generatedImage', durationMs: 6000 },
-				{ kind: 'generatedImage', durationMs: 6000 },
-			]);
+			assert.deepStrictEqual(
+				[invocation.toolSpecificData, invocation.toJSON().toolSpecificData],
+				[
+					{ kind: 'generatedImage', durationMs: 6000 },
+					{ kind: 'generatedImage', durationMs: 6000 }
+				]
+			);
 		});
 	}
 
@@ -103,7 +110,11 @@ suite('ChatToolInvocation permission provenance', () => {
 		const completed = ChatToolInvocation.createStreaming({ toolCallId: 'completed', toolId: tool.id, toolData: tool });
 		const denied = new ChatToolInvocation(prepared, tool, 'denied', undefined, {});
 		const cancelled = new ChatToolInvocation(undefined, tool, 'cancelled', undefined, {});
-		const blocked = ChatToolInvocation.createCancelled({ toolCallId: 'blocked', toolId: tool.id, toolData: tool }, {}, { type: ToolConfirmKind.Denied, source: 'hook' });
+		const blocked = ChatToolInvocation.createCancelled(
+			{ toolCallId: 'blocked', toolId: tool.id, toolData: tool },
+			{},
+			{ type: ToolConfirmKind.Denied, source: 'hook' }
+		);
 		const pending = new ChatToolInvocation(prepared, tool, 'pending', undefined, {});
 		const rebuilt = new ChatToolInvocation(undefined, tool, 'rebuilt', undefined, {});
 		rebuilt.forgetTiming();
@@ -116,17 +127,20 @@ suite('ChatToolInvocation permission provenance', () => {
 		cancelled.didCancelTool({ type: ToolConfirmKind.Skipped });
 		rebuilt.didCancelTool({ type: ToolConfirmKind.Skipped });
 
-		assert.deepStrictEqual([completed, denied, cancelled, blocked, pending, rebuilt].map(invocation => ({
-			live: [invocation.startedAt, invocation.completedAt],
-			serialized: Object.fromEntries(Object.entries(invocation.toJSON()).filter(([key]) => key === 'startedAt' || key === 'completedAt')),
-		})), [
-			{ live: [1000, 3000], serialized: { startedAt: 1000, completedAt: 3000 } },
-			{ live: [1000, 3000], serialized: { startedAt: 1000, completedAt: 3000 } },
-			{ live: [1000, 4000], serialized: { startedAt: 1000, completedAt: 4000 } },
-			{ live: [1000, 1000], serialized: { startedAt: 1000, completedAt: 1000 } },
-			{ live: [1000, undefined], serialized: { startedAt: 1000 } },
-			{ live: [undefined, undefined], serialized: {} },
-		]);
+		assert.deepStrictEqual(
+			[completed, denied, cancelled, blocked, pending, rebuilt].map(invocation => ({
+				live: [invocation.startedAt, invocation.completedAt],
+				serialized: Object.fromEntries(Object.entries(invocation.toJSON()).filter(([key]) => key === 'startedAt' || key === 'completedAt'))
+			})),
+			[
+				{ live: [1000, 3000], serialized: { startedAt: 1000, completedAt: 3000 } },
+				{ live: [1000, 3000], serialized: { startedAt: 1000, completedAt: 3000 } },
+				{ live: [1000, 4000], serialized: { startedAt: 1000, completedAt: 4000 } },
+				{ live: [1000, 1000], serialized: { startedAt: 1000, completedAt: 1000 } },
+				{ live: [1000, undefined], serialized: { startedAt: 1000 } },
+				{ live: [undefined, undefined], serialized: {} }
+			]
+		);
 	});
 
 	test('preserves explicit denial sources through confirmation and serialization', async () => {
@@ -136,7 +150,7 @@ suite('ChatToolInvocation permission provenance', () => {
 			{ type: ToolConfirmKind.Denied, source: 'hook' },
 			{ type: ToolConfirmKind.Skipped, source: 'riskAssessment' },
 			{ type: ToolConfirmKind.Denied },
-			{ type: ToolConfirmKind.Skipped },
+			{ type: ToolConfirmKind.Skipped }
 		];
 		const results = [];
 		for (const reason of reasons) {
@@ -145,7 +159,10 @@ suite('ChatToolInvocation permission provenance', () => {
 			IChatToolInvocation.confirmWith(invocation, reason);
 			results.push([await confirmation, IChatToolInvocation.executionConfirmedOrDenied(invocation.toJSON())]);
 		}
-		assert.deepStrictEqual(results, reasons.map(reason => [reason, reason]));
+		assert.deepStrictEqual(
+			results,
+			reasons.map(reason => [reason, reason])
+		);
 	});
 
 	test('automatic streaming and initially cancelled invocations preserve their source', () => {
@@ -157,13 +174,19 @@ suite('ChatToolInvocation permission provenance', () => {
 			streaming.cancelFromStreaming(reason);
 			results.push([
 				IChatToolInvocation.executionConfirmedOrDenied(cancelled.toJSON()),
-				IChatToolInvocation.executionConfirmedOrDenied(streaming.toJSON()),
+				IChatToolInvocation.executionConfirmedOrDenied(streaming.toJSON())
 			]);
 		}
 		assert.deepStrictEqual(results, [
-			[{ type: ToolConfirmKind.Denied, source: 'hook' }, { type: ToolConfirmKind.Denied, source: 'hook' }],
-			[{ type: ToolConfirmKind.Denied, source: 'riskAssessment' }, { type: ToolConfirmKind.Denied, source: 'riskAssessment' }],
-			[{ type: ToolConfirmKind.Denied }, { type: ToolConfirmKind.Denied }],
+			[
+				{ type: ToolConfirmKind.Denied, source: 'hook' },
+				{ type: ToolConfirmKind.Denied, source: 'hook' }
+			],
+			[
+				{ type: ToolConfirmKind.Denied, source: 'riskAssessment' },
+				{ type: ToolConfirmKind.Denied, source: 'riskAssessment' }
+			],
+			[{ type: ToolConfirmKind.Denied }, { type: ToolConfirmKind.Denied }]
 		]);
 	});
 
@@ -171,11 +194,17 @@ suite('ChatToolInvocation permission provenance', () => {
 		const reasons: ToolDeniedReason[] = [
 			{ type: ToolConfirmKind.Denied, source: 'user' },
 			{ type: ToolConfirmKind.Skipped, source: 'riskAssessment' },
-			{ type: ToolConfirmKind.Denied },
+			{ type: ToolConfirmKind.Denied }
 		];
 		const results: ConfirmedReason[] = [];
 		for (const reason of reasons) {
-			const invocation = new ChatToolInvocation({ invocationMessage: 'Run tool', confirmationMessages: { confirmResults: true } }, tool, 'post', undefined, {});
+			const invocation = new ChatToolInvocation(
+				{ invocationMessage: 'Run tool', confirmationMessages: { confirmResults: true } },
+				tool,
+				'post',
+				undefined,
+				{}
+			);
 			await invocation.didExecuteTool({ content: [] });
 			const confirmation = IChatToolInvocation.awaitPostConfirmation(invocation);
 			IChatToolInvocation.confirmWith(invocation, reason);
@@ -190,25 +219,28 @@ suite('ChatToolInvocation permission provenance', () => {
 		const details: IToolResultInputOutputDetails = {
 			input: '{"prompt":"Draw a puppy"}',
 			output: [{ type: 'embed', value: 'Stopped by the user', isText: true }],
-			isError: true,
+			isError: true
 		};
 		invocation.didCancelTool(reason, 'Stopped by the user', details);
 		const cancelledState = invocation.state.get();
 		await invocation.didExecuteTool({ content: [] });
 		invocation.didCancelTool({ type: ToolConfirmKind.Denied });
-		assert.deepStrictEqual({
-			state: invocation.state.get().type,
-			sameState: invocation.state.get() === cancelledState,
-			confirmation: IChatToolInvocation.executionConfirmedOrDenied(invocation),
-			details: IChatToolInvocation.resultDetails(invocation),
-			serializedDetails: invocation.toJSON().resultDetails,
-		}, {
-			state: IChatToolInvocation.StateKind.Cancelled,
-			sameState: true,
-			confirmation: reason,
-			details,
-			serializedDetails: details,
-		});
+		assert.deepStrictEqual(
+			{
+				state: invocation.state.get().type,
+				sameState: invocation.state.get() === cancelledState,
+				confirmation: IChatToolInvocation.executionConfirmedOrDenied(invocation),
+				details: IChatToolInvocation.resultDetails(invocation),
+				serializedDetails: invocation.toJSON().resultDetails
+			},
+			{
+				state: IChatToolInvocation.StateKind.Cancelled,
+				sameState: true,
+				confirmation: reason,
+				details,
+				serializedDetails: details
+			}
+		);
 	});
 
 	test('token cancellation and legacy denials remain unattributed', async () => {
@@ -219,14 +251,9 @@ suite('ChatToolInvocation permission provenance', () => {
 		const hookDenied = ChatToolInvocation.createCancelled({ toolCallId: 'hook', toolId: tool.id, toolData: tool }, {}, { type: ToolConfirmKind.Denied });
 		const streaming = ChatToolInvocation.createStreaming({ toolCallId: 'streaming', toolId: tool.id, toolData: tool });
 		streaming.cancelFromStreaming({ type: ToolConfirmKind.Denied });
-		assert.deepStrictEqual([
-			await confirmation,
-			IChatToolInvocation.executionConfirmedOrDenied(hookDenied),
-			IChatToolInvocation.executionConfirmedOrDenied(streaming),
-		], [
-			{ type: ToolConfirmKind.Denied },
-			{ type: ToolConfirmKind.Denied },
-			{ type: ToolConfirmKind.Denied },
-		]);
+		assert.deepStrictEqual(
+			[await confirmation, IChatToolInvocation.executionConfirmedOrDenied(hookDenied), IChatToolInvocation.executionConfirmedOrDenied(streaming)],
+			[{ type: ToolConfirmKind.Denied }, { type: ToolConfirmKind.Denied }, { type: ToolConfirmKind.Denied }]
+		);
 	});
 });

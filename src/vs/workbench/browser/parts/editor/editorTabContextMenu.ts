@@ -54,7 +54,10 @@ const adapters = new Map<string, IConstructorSignature<IEditorTabContextMenuAdap
 /**
  * Registers the tab context menu adapter for editors whose {@link EditorInput.typeId} is {@link typeId}.
  */
-export function registerEditorTabContextMenuAdapter<Services extends BrandedService[]>(typeId: string, ctor: EditorTabContextMenuAdapterCtor<Services>): IDisposable {
+export function registerEditorTabContextMenuAdapter<Services extends BrandedService[]>(
+	typeId: string,
+	ctor: EditorTabContextMenuAdapterCtor<Services>
+): IDisposable {
 	const signature = ctor as IConstructorSignature<IEditorTabContextMenuAdapter>;
 	adapters.set(typeId, signature);
 	return toDisposable(() => {

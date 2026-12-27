@@ -47,7 +47,13 @@ import { ITelemetryService } from '../../../../../platform/telemetry/common/tele
 import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { AuxiliaryWindowMode, BeforeAuxiliaryWindowUnloadEvent, IAuxiliaryWindow, IAuxiliaryWindowOpenOptions, IAuxiliaryWindowService } from '../../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import {
+	AuxiliaryWindowMode,
+	BeforeAuxiliaryWindowUnloadEvent,
+	IAuxiliaryWindow,
+	IAuxiliaryWindowOpenOptions,
+	IAuxiliaryWindowService
+} from '../../../../services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService, PreferredGroup } from '../../../../services/editor/common/editorService.js';
 import { IFilesConfigurationService } from '../../../../services/filesConfiguration/common/filesConfigurationService.js';
@@ -63,7 +69,11 @@ import { createTestScreenshotToolService } from '../../../screenshotTool/test/br
 import { IIssueFormService, IssueReporterData, IssueSource } from '../../common/issue.js';
 import { IssueReporterController } from '../../electron-browser/issueReporterController.js';
 import { IssueReporterEditorPane } from '../../electron-browser/issueReporterEditorPane.js';
-import { ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID, IssueReporterOpenStateContribution } from '../../electron-browser/issueReporterKeybindings.js';
+import {
+	ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID,
+	ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID,
+	IssueReporterOpenStateContribution
+} from '../../electron-browser/issueReporterKeybindings.js';
 import { getReporterWindowBounds, NativeIssueFormService } from '../../electron-browser/nativeIssueFormService.js';
 import { issueReporterImageFixture } from '../common/issueReporterMediaFixtures.js';
 import '../../electron-browser/issue.contribution.js';
@@ -111,18 +121,26 @@ class TestAuxiliaryWindow extends Disposable implements IAuxiliaryWindow {
 			this.closeCalls++;
 			this.lastClose = this.requestClose();
 		};
-		this.window = new class extends mock<CodeWindow>() {
+		this.window = new (class extends mock<CodeWindow>() {
 			override readonly document = targetWindow.document;
 			override readonly vscodeWindowId = id;
 			override close = close;
-			override readonly addEventListener = (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void => {
+			override readonly addEventListener = (
+				type: string,
+				listener: EventListenerOrEventListenerObject,
+				options?: boolean | AddEventListenerOptions
+			): void => {
 				targetWindow.addEventListener(type, listener, options);
 			};
-			override readonly removeEventListener = (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void => {
+			override readonly removeEventListener = (
+				type: string,
+				listener: EventListenerOrEventListenerObject,
+				options?: boolean | EventListenerOptions
+			): void => {
 				targetWindow.removeEventListener(type, listener, options);
 			};
 			override readonly dispatchEvent = (event: globalThis.Event): boolean => targetWindow.dispatchEvent(event);
-		}();
+		})();
 		this.onBeforeUnload = (listener, thisArgs, disposables) => {
 			const registration = this.beforeUnload.event(listener, thisArgs, disposables);
 			if (closeOnRegister) {
@@ -133,7 +151,9 @@ class TestAuxiliaryWindow extends Disposable implements IAuxiliaryWindow {
 		};
 	}
 
-	get hasVetoListener(): boolean { return this.beforeUnload.hasListeners(); }
+	get hasVetoListener(): boolean {
+		return this.beforeUnload.hasListeners();
+	}
 
 	private async requestClose(): Promise<boolean> {
 		if (this.blockNativeClose) {
@@ -164,10 +184,14 @@ class TestAuxiliaryWindow extends Disposable implements IAuxiliaryWindow {
 		this.window.dispatchEvent(new mainWindow.Event('unload'));
 	}
 
-	updateOptions(): void { }
-	async setBounds(): Promise<void> { }
-	layout(): void { this.didLayout.fire(new Dimension(800, 900)); }
-	createState(): IAuxiliaryWindowOpenOptions { return {}; }
+	updateOptions(): void {}
+	async setBounds(): Promise<void> {}
+	layout(): void {
+		this.didLayout.fire(new Dimension(800, 900));
+	}
+	createState(): IAuxiliaryWindowOpenOptions {
+		return {};
+	}
 
 	override dispose(): void {
 		if (this._store.isDisposed || this.disposing) {
@@ -191,10 +215,17 @@ suite('NativeIssueFormService reporter windows', () => {
 
 	function data(overrides: Partial<IssueReporterData> = {}): IssueReporterData {
 		return {
-			styles: {}, zoomLevel: 0, enabledExtensions: [], restrictedMode: false,
-			isInstallationPure: true, isSessionsWindow: false, githubAccessToken: '',
-			issueSource: IssueSource.VSCode, issueTitle: 'Original report', issueBody: 'Original description',
-			...overrides,
+			styles: {},
+			zoomLevel: 0,
+			enabledExtensions: [],
+			restrictedMode: false,
+			isInstallationPure: true,
+			isSessionsWindow: false,
+			githubAccessToken: '',
+			issueSource: IssueSource.VSCode,
+			issueTitle: 'Original report',
+			issueBody: 'Original description',
+			...overrides
 		};
 	}
 
@@ -209,34 +240,56 @@ suite('NativeIssueFormService reporter windows', () => {
 		}
 		const configuration = new TestConfigurationService({
 			'issueReporter.wizard.enabled': wizard,
-			'issueReporter.wizard.openLocation': location,
+			'issueReporter.wizard.openLocation': location
 		});
 		instantiation.stub(IConfigurationService, configuration);
 		const telemetry = new TestExperimentTriggerTelemetryService();
 		instantiation.stub(ITelemetryService, telemetry);
 		instantiation.stub(ILogService, new NullLogService());
-		const lifecycle = store.add(new class extends TestLifecycleService {
-			private readonly vetoed = this._register(new Emitter<void>());
-			override get onShutdownVeto(): Event<void> { return this.vetoed.event; }
-			fireVeto(): void { this.vetoed.fire(); }
-		}());
+		const lifecycle = store.add(
+			new (class extends TestLifecycleService {
+				private readonly vetoed = this._register(new Emitter<void>());
+				override get onShutdownVeto(): Event<void> {
+					return this.vetoed.event;
+				}
+				fireVeto(): void {
+					this.vetoed.fire();
+				}
+			})()
+		);
 		instantiation.stub(ILifecycleService, lifecycle);
-		const keybindings = new class extends MockKeybindingService {
+		const keybindings = new (class extends MockKeybindingService {
 			bindings: { command: string; key: number }[] = [
 				{ command: ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, key: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyS },
-				{ command: ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID, key: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR },
+				{ command: ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID, key: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR }
 			];
 
 			override softDispatch(event: IKeyboardEvent) {
-				const items = this.bindings.map(binding => new ResolvedKeybindingItem(this.resolveKeybinding(decodeKeybinding(binding.key, OS)!)[0], binding.command, undefined, undefined, false, null, false));
-				const resolver = new KeybindingResolver([], items, () => { });
+				const items = this.bindings.map(
+					binding =>
+						new ResolvedKeybindingItem(
+							this.resolveKeybinding(decodeKeybinding(binding.key, OS)!)[0],
+							binding.command,
+							undefined,
+							undefined,
+							false,
+							null,
+							false
+						)
+				);
+				const resolver = new KeybindingResolver([], items, () => {});
 				const chord = this.resolveKeyboardEvent(event).getDispatchChords()[0];
 				return chord ? resolver.resolve({ getValue: () => undefined }, [], chord) : NoMatchingKb;
 			}
-		}();
+		})();
 		instantiation.stub(IKeybindingService, keybindings);
 		const previews: string[] = [];
-		instantiation.stub(IOpenerService, { open: async resource => { previews.push(resource.toString()); return true; } });
+		instantiation.stub(IOpenerService, {
+			open: async resource => {
+				previews.push(resource.toString());
+				return true;
+			}
+		});
 		const confirmations: string[] = [];
 		/** The window that took focus last when each question was asked, which is where it opens. */
 		const focusedOnConfirm: (Window | undefined)[] = [];
@@ -258,17 +311,20 @@ suite('NativeIssueFormService reporter windows', () => {
 				void confirmStarted.complete();
 				await controls.confirmGate?.p;
 				return { confirmed: controls.confirm };
-			},
+			}
 		});
 		let osReads = 0;
 		instantiation.stub(INativeHostService, {
-			getOSProperties: async () => { osReads++; return { arch: 'test', release: 'test', type: 'test', platform: 'test', cpus: [] }; },
+			getOSProperties: async () => {
+				osReads++;
+				return { arch: 'test', release: 'test', type: 'test', platform: 'test', cpus: [] };
+			},
 			closeWindow: async options => {
 				const window = windows.find(window => window.window.vscodeWindowId === options?.targetWindowId);
 				assert.ok(window);
 				window.window.close();
 				await window.lastClose;
-			},
+			}
 		});
 		const focused: Window[] = [];
 		instantiation.stub(IHostService, {
@@ -284,35 +340,61 @@ suite('NativeIssueFormService reporter windows', () => {
 		instantiation.stub(IScreenshotToolService, screenshotTool);
 		instantiation.stub(IUpdateService, { state: { type: StateType.Uninitialized }, onStateChange: Event.None });
 		instantiation.stub(IContextViewService, { getContextViewElement: () => $('div') });
-		instantiation.stub(IMarkdownRendererService, { render: () => ({ element: $('div'), dispose: () => { } }) });
+		instantiation.stub(IMarkdownRendererService, { render: () => ({ element: $('div'), dispose: () => {} }) });
 		const source = $('div.monaco-workbench');
 		document.body.appendChild(source);
 		store.add(toDisposable(() => source.remove()));
-		instantiation.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return source; }
-		}());
+		instantiation.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return source;
+				}
+			})()
+		);
 		const readonlyUpdates: string[] = [];
-		instantiation.stub(IFilesConfigurationService, { updateReadonly: async resource => { readonlyUpdates.push(...(Array.isArray(resource) ? resource : [resource]).map(resource => resource.path)); } });
+		instantiation.stub(IFilesConfigurationService, {
+			updateReadonly: async resource => {
+				readonlyUpdates.push(...(Array.isArray(resource) ? resource : [resource]).map(resource => resource.path));
+			}
+		});
 		const writes: string[] = [];
-		instantiation.stub(IFileService, { writeFile: async resource => { writes.push(resource.path); throw new Error('Unexpected write'); } });
+		instantiation.stub(IFileService, {
+			writeFile: async resource => {
+				writes.push(resource.path);
+				throw new Error('Unexpected write');
+			}
+		});
 		class TestGroup extends mock<IEditorGroup>() {
 			override readonly editors: EditorInput[] = [];
-			constructor(override readonly id: number, override readonly windowId: number) { super(); }
+			constructor(
+				override readonly id: number,
+				override readonly windowId: number
+			) {
+				super();
+			}
 		}
 		const main = new TestGroup(1, 1);
 		const groups = [main];
 		let activeGroup = main;
 		let editorParts = 0;
 		instantiation.stub(IEditorGroupsService, {
-			groups, mainPart: new class extends mock<IEditorPart>() { override readonly activeGroup = main; }(),
-			createAuxiliaryEditorPart: async () => { editorParts++; throw new Error('A reporter must not create an editor part'); },
-			activateGroup: group => group as IEditorGroup,
+			groups,
+			mainPart: new (class extends mock<IEditorPart>() {
+				override readonly activeGroup = main;
+			})(),
+			createAuxiliaryEditorPart: async () => {
+				editorParts++;
+				throw new Error('A reporter must not create an editor part');
+			},
+			activateGroup: group => group as IEditorGroup
 		});
 		const opens: { input: EditorInput | IUntypedEditorInput; group: PreferredGroup; explicit: boolean }[] = [];
 		instantiation.stub(IEditorService, {
-			editors: [], onDidEditorsChange: Event.None,
+			editors: [],
+			onDidEditorsChange: Event.None,
 			openEditor: async (input: EditorInput | IUntypedEditorInput, options?: IEditorOptions | PreferredGroup, preferredGroup?: PreferredGroup) => {
-				const group = (input instanceof EditorInput ? preferredGroup : options as PreferredGroup) ?? activeGroup;
+				const group = (input instanceof EditorInput ? preferredGroup : (options as PreferredGroup)) ?? activeGroup;
 				opens.push({ input, group, explicit: (input instanceof EditorInput ? preferredGroup : options) !== undefined });
 				if (input instanceof IssueReporterEditorInput) {
 					assert.ok(group instanceof TestGroup);
@@ -325,7 +407,7 @@ suite('NativeIssueFormService reporter windows', () => {
 					}
 				}
 				return undefined;
-			},
+			}
 		});
 		const windows: TestAuxiliaryWindow[] = [];
 		const windowOptions: (IAuxiliaryWindowOpenOptions | undefined)[] = [];
@@ -345,18 +427,46 @@ suite('NativeIssueFormService reporter windows', () => {
 		const service = store.add(instantiation.createInstance(TestNativeIssueFormService));
 		instantiation.stub(IIssueFormService, service);
 		return {
-			service, controls, configuration, confirmations, focusedOnConfirm, confirmStarted, screenshotStarted, opens, main, windows, windowOptions, focused, source, instantiation, readonlyUpdates, writes, lifecycle, keybindings, previews, telemetry, screenshotTool,
+			service,
+			controls,
+			configuration,
+			confirmations,
+			focusedOnConfirm,
+			confirmStarted,
+			screenshotStarted,
+			opens,
+			main,
+			windows,
+			windowOptions,
+			focused,
+			source,
+			instantiation,
+			readonlyUpdates,
+			writes,
+			lifecycle,
+			keybindings,
+			previews,
+			telemetry,
+			screenshotTool,
 			shutdown: async (reason: ShutdownReason) => {
 				if (reason === ShutdownReason.QUIT) {
-					windows.forEach(window => window.blockNativeClose = true);
+					windows.forEach(window => (window.blockNativeClose = true));
 				}
 				const vetos: (boolean | Promise<boolean>)[] = [];
-				lifecycle.fireBeforeShutdown({ reason, veto: value => { vetos.push(value); }, finalVeto: () => { throw new Error('Unexpected final veto'); } });
+				lifecycle.fireBeforeShutdown({
+					reason,
+					veto: value => {
+						vetos.push(value);
+					},
+					finalVeto: () => {
+						throw new Error('Unexpected final veto');
+					}
+				});
 				const vetoed = (await Promise.all(vetos)).some(Boolean);
 				if (!vetoed) {
 					lifecycle.fireShutdown(reason);
 				} else {
-					windows.forEach(window => window.blockNativeClose = false);
+					windows.forEach(window => (window.blockNativeClose = false));
 					lifecycle.fireVeto();
 				}
 				return { vetoed, participants: vetos.length };
@@ -369,15 +479,31 @@ suite('NativeIssueFormService reporter windows', () => {
 				activeGroup = group;
 				return group;
 			},
-			editorParts: () => editorParts, osReads: () => osReads,
+			editorParts: () => editorParts,
+			osReads: () => osReads
 		};
 	}
 
 	test('registers an application-scoped window default without a policy or experiment', () => {
 		const setting = Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties()['issueReporter.wizard.openLocation'];
-		assert.deepStrictEqual({ type: setting.type, values: setting.enum, default: setting.default, scope: setting.scope, policy: setting.policy, experiment: setting.experiment }, {
-			type: 'string', values: ['editor', 'window'], default: 'window', scope: ConfigurationScope.APPLICATION, policy: undefined, experiment: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				type: setting.type,
+				values: setting.enum,
+				default: setting.default,
+				scope: setting.scope,
+				policy: setting.policy,
+				experiment: setting.experiment
+			},
+			{
+				type: 'string',
+				values: ['editor', 'window'],
+				default: 'window',
+				scope: ConfigurationScope.APPLICATION,
+				policy: undefined,
+				experiment: undefined
+			}
+		);
 	});
 
 	test('opens each new report in the layout of the setting, and in the simple layout attaches the window it covers', async () => {
@@ -390,56 +516,87 @@ suite('NativeIssueFormService reporter windows', () => {
 			await service.openReporter(data());
 			reports.push({
 				layout: inputs().map(input => input.layout),
-				attached: inputs().map(input => input.savedAttachments?.map(attachment => attachment.kind === 'screenshot' && attachment === input.automaticScreenshot ? attachment.screenshot : attachment)),
+				attached: inputs().map(input =>
+					input.savedAttachments?.map(attachment =>
+						attachment.kind === 'screenshot' && attachment === input.automaticScreenshot ? attachment.screenshot : attachment
+					)
+				),
 				tool: screenshotTool.requests,
-				triggers: telemetry.triggers,
+				triggers: telemetry.triggers
 			});
 		}
 		const triggers = ['config.issueReporter.wizard.layout'];
 		assert.deepStrictEqual(reports, [
 			{ layout: ['detailed'], attached: [undefined], tool: [], triggers },
 			{ layout: ['simple'], attached: [[window]], tool: ['captureWindow'], triggers },
-			{ layout: ['detailed'], attached: [undefined], tool: [], triggers },
+			{ layout: ['detailed'], attached: [undefined], tool: [], triggers }
 		]);
 	});
 
 	test('places a reporter window at the bottom right of the window it reports on, or at the top left of a smaller one', () => {
-		assert.deepStrictEqual([
-			getReporterWindowBounds({ screenX: 100, screenY: 50, outerWidth: 1600, outerHeight: 1000 }),
-			getReporterWindowBounds({ screenX: 100, screenY: 50, outerWidth: 600, outerHeight: 500 }),
-		], [
-			{ x: 900, y: 150, width: 800, height: 900 },
-			{ x: 100, y: 50, width: 800, height: 900 },
-		]);
+		assert.deepStrictEqual(
+			[
+				getReporterWindowBounds({ screenX: 100, screenY: 50, outerWidth: 1600, outerHeight: 1000 }),
+				getReporterWindowBounds({ screenX: 100, screenY: 50, outerWidth: 600, outerHeight: 500 })
+			],
+			[
+				{ x: 900, y: 150, width: 800, height: 900 },
+				{ x: 100, y: 50, width: 800, height: 900 }
+			]
+		);
 	});
 
 	for (const isSessionsWindow of [false, true]) {
 		test(`hosts ${isSessionsWindow ? 'Agents' : 'Editor'} reports without any editor part or editor`, async () => {
 			const { service, opens, windows, windowOptions, source, editorParts, osReads, main } = createService();
 			await service.openReporter(data({ isSessionsWindow }));
-			assert.deepStrictEqual({
-				editorParts: editorParts(), opens: opens.length, editors: main.editors.length, osReads: osReads(),
-				mode: windowOptions[0]?.mode, nativeTitlebar: windowOptions[0]?.nativeTitlebar, bounds: windowOptions[0]?.bounds,
-				form: windows[0].container.querySelectorAll('.issue-reporter-wizard').length,
-				textarea: windows[0].container.querySelectorAll('textarea.wizard-description-input').length,
-				chrome: windows[0].container.querySelectorAll('.editor-group-container, .tabs-container, .command-center, .statusbar, .monaco-editor').length,
-				sourceCaptureBar: source.querySelectorAll('.issue-reporter-floating-bar').length,
-				reporterCaptureBar: windows[0].container.querySelectorAll('.issue-reporter-floating-bar').length,
-			}, {
-				editorParts: 0, opens: 0, editors: 0, osReads: 0, mode: AuxiliaryWindowMode.Normal, nativeTitlebar: true,
-				// The reporter opens at the bottom right of the window it reports on.
-				bounds: getReporterWindowBounds(mainWindow),
-				form: 1, textarea: 1, chrome: 0, sourceCaptureBar: 1, reporterCaptureBar: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					editorParts: editorParts(),
+					opens: opens.length,
+					editors: main.editors.length,
+					osReads: osReads(),
+					mode: windowOptions[0]?.mode,
+					nativeTitlebar: windowOptions[0]?.nativeTitlebar,
+					bounds: windowOptions[0]?.bounds,
+					form: windows[0].container.querySelectorAll('.issue-reporter-wizard').length,
+					textarea: windows[0].container.querySelectorAll('textarea.wizard-description-input').length,
+					chrome: windows[0].container.querySelectorAll('.editor-group-container, .tabs-container, .command-center, .statusbar, .monaco-editor')
+						.length,
+					sourceCaptureBar: source.querySelectorAll('.issue-reporter-floating-bar').length,
+					reporterCaptureBar: windows[0].container.querySelectorAll('.issue-reporter-floating-bar').length
+				},
+				{
+					editorParts: 0,
+					opens: 0,
+					editors: 0,
+					osReads: 0,
+					mode: AuxiliaryWindowMode.Normal,
+					nativeTitlebar: true,
+					// The reporter opens at the bottom right of the window it reports on.
+					bounds: getReporterWindowBounds(mainWindow),
+					form: 1,
+					textarea: 1,
+					chrome: 0,
+					sourceCaptureBar: 1,
+					reporterCaptureBar: 0
+				}
+			);
 		});
 
 		test(`preserves editor routing for ${isSessionsWindow ? 'Agents' : 'Editor'} with the editor preference`, async () => {
 			const { service, opens, addGroup, main, windowOptions } = createService('editor');
 			const auxiliary = addGroup(20);
 			await service.openReporter(data({ isSessionsWindow }));
-			assert.deepStrictEqual({ windows: windowOptions.length, main: opens[0].group === main, auxiliary: opens[0].group === auxiliary, explicit: opens[0].explicit }, {
-				windows: 0, main: isSessionsWindow, auxiliary: !isSessionsWindow, explicit: isSessionsWindow,
-			});
+			assert.deepStrictEqual(
+				{ windows: windowOptions.length, main: opens[0].group === main, auxiliary: opens[0].group === auxiliary, explicit: opens[0].explicit },
+				{
+					windows: 0,
+					main: isSessionsWindow,
+					auxiliary: !isSessionsWindow,
+					explicit: isSessionsWindow
+				}
+			);
 		});
 	}
 
@@ -450,9 +607,15 @@ suite('NativeIssueFormService reporter windows', () => {
 			const input = createInput();
 			group.editors.push(input);
 			await service.openReporter(data({ issueTitle: 'Replacement' }));
-			assert.deepStrictEqual({ windows: windowOptions.length, sameInput: opens[0].input === input, sameGroup: opens[0].group === group, title: input.data?.issueTitle }, {
-				windows: 0, sameInput: true, sameGroup: true, title: 'Original report',
-			});
+			assert.deepStrictEqual(
+				{ windows: windowOptions.length, sameInput: opens[0].input === input, sameGroup: opens[0].group === group, title: input.data?.issueTitle },
+				{
+					windows: 0,
+					sameInput: true,
+					sameGroup: true,
+					title: 'Original report'
+				}
+			);
 		});
 	}
 
@@ -462,9 +625,22 @@ suite('NativeIssueFormService reporter windows', () => {
 		inputs()[0].descriptionInput.setSelectionRange(2, 7);
 		await configuration.setUserConfiguration('issueReporter.wizard.openLocation', 'editor');
 		await service.openReporter(data({ issueTitle: 'Replacement' }));
-		assert.deepStrictEqual({ windows: windowOptions.length, opens: opens.length, focus: focused[0] === windows[0].window, selection: inputs()[0].descriptionInput.selectionEnd, title: inputs()[0].data?.issueTitle }, {
-			windows: 1, opens: 0, focus: true, selection: 7, title: 'Original report',
-		});
+		assert.deepStrictEqual(
+			{
+				windows: windowOptions.length,
+				opens: opens.length,
+				focus: focused[0] === windows[0].window,
+				selection: inputs()[0].descriptionInput.selectionEnd,
+				title: inputs()[0].data?.issueTitle
+			},
+			{
+				windows: 1,
+				opens: 0,
+				focus: true,
+				selection: 7,
+				title: 'Original report'
+			}
+		);
 	});
 
 	test('coalesces concurrent opens before a native window exists', async () => {
@@ -476,7 +652,10 @@ suite('NativeIssueFormService reporter windows', () => {
 		const pendingCreates = windowOptions.length;
 		await controls.createGate.complete();
 		await Promise.all([first, second]);
-		assert.deepStrictEqual({ pendingCreates, windows: windowOptions.length, inputs: inputs().length, title: inputs()[0].data?.issueTitle }, { pendingCreates: 1, windows: 1, inputs: 1, title: 'Original report' });
+		assert.deepStrictEqual(
+			{ pendingCreates, windows: windowOptions.length, inputs: inputs().length, title: inputs()[0].data?.issueTitle },
+			{ pendingCreates: 1, windows: 1, inputs: 1, title: 'Original report' }
+		);
 	});
 
 	test('installs the singleton guard before synchronous editor callbacks', async () => {
@@ -510,9 +689,30 @@ suite('NativeIssueFormService reporter windows', () => {
 		windows[0].window.close();
 		await timeout(0);
 		const closed = await windows[0].lastClose;
-		assert.deepStrictEqual({ pendingDecisions, cancelled, retained, closed, disposed: inputs()[0].isDisposed(), confirmations, registered: windows[0].hasVetoListener, opens: opens.length, editors: main.editors.length }, {
-			pendingDecisions: 1, cancelled: false, retained: true, closed: true, disposed: true, confirmations: ['Discard issue report?', 'Discard issue report?'], registered: false, opens: 0, editors: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				pendingDecisions,
+				cancelled,
+				retained,
+				closed,
+				disposed: inputs()[0].isDisposed(),
+				confirmations,
+				registered: windows[0].hasVetoListener,
+				opens: opens.length,
+				editors: main.editors.length
+			},
+			{
+				pendingDecisions: 1,
+				cancelled: false,
+				retained: true,
+				closed: true,
+				disposed: true,
+				confirmations: ['Discard issue report?', 'Discard issue report?'],
+				registered: false,
+				opens: 0,
+				editors: 0
+			}
+		);
 	});
 
 	test('asks whether to discard a report in its own window, which takes focus first', async () => {
@@ -523,9 +723,20 @@ suite('NativeIssueFormService reporter windows', () => {
 		windows[0].document.hasFocus = () => false;
 		windows[0].window.close();
 		await timeout(0);
-		assert.deepStrictEqual({ closed: await windows[0].lastClose, confirmations, inReporterWindow: focusedOnConfirm.map(window => window === windows[0].window), disposed: inputs()[0].isDisposed() }, {
-			closed: true, confirmations: ['Discard issue report?'], inReporterWindow: [true], disposed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				closed: await windows[0].lastClose,
+				confirmations,
+				inReporterWindow: focusedOnConfirm.map(window => window === windows[0].window),
+				disposed: inputs()[0].isDisposed()
+			},
+			{
+				closed: true,
+				confirmations: ['Discard issue report?'],
+				inReporterWindow: [true],
+				disposed: true
+			}
+		);
 	});
 
 	for (const prefilled of [false, true]) {
@@ -533,9 +744,15 @@ suite('NativeIssueFormService reporter windows', () => {
 			const { service, windows, inputs, confirmations } = createService();
 			await service.openReporter(data(prefilled ? {} : { issueTitle: '', issueBody: '' }));
 			windows[0].window.close();
-			assert.deepStrictEqual({ closed: await windows[0].lastClose, vetoes: windows[0].vetoReasons, confirmations, disposed: inputs()[0].isDisposed() }, {
-				closed: true, vetoes: [], confirmations: [], disposed: true,
-			});
+			assert.deepStrictEqual(
+				{ closed: await windows[0].lastClose, vetoes: windows[0].vetoReasons, confirmations, disposed: inputs()[0].isDisposed() },
+				{
+					closed: true,
+					vetoes: [],
+					confirmations: [],
+					disposed: true
+				}
+			);
 		});
 	}
 
@@ -547,13 +764,24 @@ suite('NativeIssueFormService reporter windows', () => {
 				editDraft(inputs()[0]);
 				controls.confirm = discard;
 				const result = await shutdown(reason);
-				assert.deepStrictEqual({
-					result, disposed: inputs()[0].isDisposed(), connected: windows[0].frame.isConnected,
-					registered: windows[0].hasVetoListener, captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length, confirmations,
-				}, {
-					result: { vetoed: !discard, participants: 1 }, disposed: discard, connected: !discard,
-					registered: !discard, captureBars: discard ? 0 : 1, confirmations: ['Discard issue report?'],
-				});
+				assert.deepStrictEqual(
+					{
+						result,
+						disposed: inputs()[0].isDisposed(),
+						connected: windows[0].frame.isConnected,
+						registered: windows[0].hasVetoListener,
+						captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length,
+						confirmations
+					},
+					{
+						result: { vetoed: !discard, participants: 1 },
+						disposed: discard,
+						connected: !discard,
+						registered: !discard,
+						captureBars: discard ? 0 : 1,
+						confirmations: ['Discard issue report?']
+					}
+				);
 			});
 		}
 
@@ -561,9 +789,14 @@ suite('NativeIssueFormService reporter windows', () => {
 			const { service, inputs, confirmations, shutdown } = createService('editor');
 			await service.openReporter(data());
 			const result = await shutdown(reason);
-			assert.deepStrictEqual({ result, confirmations, disposed: inputs()[0].isDisposed() }, {
-				result: { vetoed: false, participants: 0 }, confirmations: [], disposed: false,
-			});
+			assert.deepStrictEqual(
+				{ result, confirmations, disposed: inputs()[0].isDisposed() },
+				{
+					result: { vetoed: false, participants: 0 },
+					confirmations: [],
+					disposed: false
+				}
+			);
 		});
 	}
 
@@ -583,16 +816,26 @@ suite('NativeIssueFormService reporter windows', () => {
 		const beforeVeto = { disposed: input.isDisposed(), connected: windows[0].frame.isConnected, cleanup: cleanup.callCount };
 		await otherVeto.complete(true);
 		const vetoed = await pending;
-		const afterVeto = { disposed: input.isDisposed(), registered: windows[0].hasVetoListener, captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length, cleanup: cleanup.callCount };
+		const afterVeto = {
+			disposed: input.isDisposed(),
+			registered: windows[0].hasVetoListener,
+			captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length,
+			cleanup: cleanup.callCount
+		};
 		participant.dispose();
 		const committed = await shutdown(ShutdownReason.QUIT);
-		assert.deepStrictEqual({ beforeVeto, vetoed, afterVeto, committed, disposed: input.isDisposed(), cleanup: cleanup.callCount, confirmations }, {
-			beforeVeto: { disposed: false, connected: true, cleanup: 0 },
-			vetoed: { vetoed: true, participants: 2 },
-			afterVeto: { disposed: false, registered: true, captureBars: 1, cleanup: 0 },
-			committed: { vetoed: false, participants: 1 }, disposed: true, cleanup: 1,
-			confirmations: ['Discard issue report?', 'Discard issue report?'],
-		});
+		assert.deepStrictEqual(
+			{ beforeVeto, vetoed, afterVeto, committed, disposed: input.isDisposed(), cleanup: cleanup.callCount, confirmations },
+			{
+				beforeVeto: { disposed: false, connected: true, cleanup: 0 },
+				vetoed: { vetoed: true, participants: 2 },
+				afterVeto: { disposed: false, registered: true, captureBars: 1, cleanup: 0 },
+				committed: { vetoed: false, participants: 1 },
+				disposed: true,
+				cleanup: 1,
+				confirmations: ['Discard issue report?', 'Discard issue report?']
+			}
+		);
 	});
 
 	test('retains an edited draft when Close overlaps a Quit veto, while cancelling its old submission', async () => {
@@ -610,19 +853,37 @@ suite('NativeIssueFormService reporter windows', () => {
 		const quitting = shutdown(ShutdownReason.QUIT);
 		await controls.confirmGate.complete();
 		await timeout(0);
-		const afterDiscard = { disposed: input.isDisposed(), description: input.descriptionInput.value, oldSubmissionAborted: cancellationToken.isCancellationRequested, nextSubmissionAborted: input.submissionToken.isCancellationRequested };
+		const afterDiscard = {
+			disposed: input.isDisposed(),
+			description: input.descriptionInput.value,
+			oldSubmissionAborted: cancellationToken.isCancellationRequested,
+			nextSubmissionAborted: input.submissionToken.isCancellationRequested
+		};
 		await otherVeto.complete(true);
 		const quitResult = await quitting;
 		controls.confirmGate = undefined;
 		controls.confirm = false;
 		windows[0].window.close();
 		await timeout(0);
-		assert.deepStrictEqual({ afterDiscard, quitResult, stillOpen: windows[0].frame.isConnected, disposed: input.isDisposed(), confirmations, closeVetoes: { reasons: windows[0].vetoReasons, silent: windows[0].silentVetoes } }, {
-			afterDiscard: { disposed: false, description, oldSubmissionAborted: true, nextSubmissionAborted: false },
-			quitResult: { vetoed: true, participants: 2 }, stillOpen: true, disposed: false,
-			// The reporter asks itself whether to discard the report, so its vetoes show no other dialog.
-			confirmations: ['Discard issue report?', 'Discard issue report?'], closeVetoes: { reasons: [], silent: 2 },
-		});
+		assert.deepStrictEqual(
+			{
+				afterDiscard,
+				quitResult,
+				stillOpen: windows[0].frame.isConnected,
+				disposed: input.isDisposed(),
+				confirmations,
+				closeVetoes: { reasons: windows[0].vetoReasons, silent: windows[0].silentVetoes }
+			},
+			{
+				afterDiscard: { disposed: false, description, oldSubmissionAborted: true, nextSubmissionAborted: false },
+				quitResult: { vetoed: true, participants: 2 },
+				stillOpen: true,
+				disposed: false,
+				// The reporter asks itself whether to discard the report, so its vetoes show no other dialog.
+				confirmations: ['Discard issue report?', 'Discard issue report?'],
+				closeVetoes: { reasons: [], silent: 2 }
+			}
+		);
 	});
 
 	for (const failure of ['creation', 'mount'] as const) {
@@ -633,7 +894,12 @@ suite('NativeIssueFormService reporter windows', () => {
 			if (failure === 'creation') {
 				controls.createError = error;
 			} else {
-				instantiation.stubInstance(IssueReporterController, { setInput: () => { throw error; }, dispose: () => { } });
+				instantiation.stubInstance(IssueReporterController, {
+					setInput: () => {
+						throw error;
+					},
+					dispose: () => {}
+				});
 			}
 			const opening = service.openReporter(data());
 			const rejected = assert.rejects(opening, error);
@@ -641,9 +907,20 @@ suite('NativeIssueFormService reporter windows', () => {
 			const quitting = shutdown(ShutdownReason.QUIT);
 			await controls.createGate.complete();
 			await rejected;
-			assert.deepStrictEqual({ quitting: await quitting, confirmations, disposed: inputs()[0].isDisposed(), openWindows: windows.filter(window => window.frame.isConnected).length }, {
-				quitting: { vetoed: false, participants: 1 }, confirmations: [], disposed: true, openWindows: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					quitting: await quitting,
+					confirmations,
+					disposed: inputs()[0].isDisposed(),
+					openWindows: windows.filter(window => window.frame.isConnected).length
+				},
+				{
+					quitting: { vetoed: false, participants: 1 },
+					confirmations: [],
+					disposed: true,
+					openWindows: 0
+				}
+			);
 		});
 	}
 
@@ -656,9 +933,14 @@ suite('NativeIssueFormService reporter windows', () => {
 		const closing = shutdown(ShutdownReason.QUIT);
 		await controls.createGate.complete();
 		await opening;
-		assert.deepStrictEqual({ result: await closing, disposed: inputs()[0].isDisposed(), registered: windows[0].hasVetoListener }, {
-			result: { vetoed: false, participants: 1 }, disposed: true, registered: false,
-		});
+		assert.deepStrictEqual(
+			{ result: await closing, disposed: inputs()[0].isDisposed(), registered: windows[0].hasVetoListener },
+			{
+				result: { vetoed: false, participants: 1 },
+				disposed: true,
+				registered: false
+			}
+		);
 	});
 
 	test('closes an accepted draft without another discard prompt', async () => {
@@ -666,12 +948,20 @@ suite('NativeIssueFormService reporter windows', () => {
 		await service.openReporter(data({ issueBody: '', issueTitle: '' }));
 		IssueReporterController.getAnyLiveInstance()!.getWizard()!.markPreviewOpened();
 		windows[0].window.close();
-		assert.deepStrictEqual({ closed: await windows[0].lastClose, confirmations, disposed: inputs()[0].isDisposed() }, { closed: true, confirmations: [], disposed: true });
+		assert.deepStrictEqual(
+			{ closed: await windows[0].lastClose, confirmations, disposed: inputs()[0].isDisposed() },
+			{ closed: true, confirmations: [], disposed: true }
+		);
 	});
 
 	test('never touches unrelated main or auxiliary editors during close', async () => {
 		const { service, windows, main, addGroup, confirmations, inputs } = createService();
-		const other = store.add(new class extends EditorInput { override readonly typeId = 'unrelated'; override readonly resource = undefined; }());
+		const other = store.add(
+			new (class extends EditorInput {
+				override readonly typeId = 'unrelated';
+				override readonly resource = undefined;
+			})()
+		);
 		main.editors.push(other);
 		const group = addGroup(20);
 		group.editors.push(other);
@@ -680,9 +970,15 @@ suite('NativeIssueFormService reporter windows', () => {
 		windows[0].window.close();
 		await timeout(0);
 		await windows[0].lastClose;
-		assert.deepStrictEqual({ disposed: other.isDisposed(), main: main.editors[0] === other, auxiliary: group.editors[0] === other, confirmations }, {
-			disposed: false, main: true, auxiliary: true, confirmations: ['Discard issue report?'],
-		});
+		assert.deepStrictEqual(
+			{ disposed: other.isDisposed(), main: main.editors[0] === other, auxiliary: group.editors[0] === other, confirmations },
+			{
+				disposed: false,
+				main: true,
+				auxiliary: true,
+				confirmations: ['Discard issue report?']
+			}
+		);
 	});
 
 	test('reveals only the reporter after styles settle without blocking native input focus', async () => {
@@ -691,11 +987,19 @@ suite('NativeIssueFormService reporter windows', () => {
 		const window = windows[0];
 		const editor = inputs()[0].descriptionInput;
 		editor.focus();
-		const pending = { opacity: window.container.style.opacity, focused: window.document.activeElement === editor, mounted: window.container.contains(editor) };
+		const pending = {
+			opacity: window.container.style.opacity,
+			focused: window.document.activeElement === editor,
+			mounted: window.container.contains(editor)
+		};
 		await window.stylesReady.complete();
-		assert.deepStrictEqual({ pending, ready: { opacity: window.container.style.opacity, focused: window.document.activeElement === editor } }, {
-			pending: { opacity: '0', focused: true, mounted: true }, ready: { opacity: '', focused: true },
-		});
+		assert.deepStrictEqual(
+			{ pending, ready: { opacity: window.container.style.opacity, focused: window.document.activeElement === editor } },
+			{
+				pending: { opacity: '0', focused: true, mounted: true },
+				ready: { opacity: '', focused: true }
+			}
+		);
 	});
 
 	test('does not reveal a disposed reporter when styles settle', async () => {
@@ -704,18 +1008,29 @@ suite('NativeIssueFormService reporter windows', () => {
 		const window = windows[0];
 		service.dispose();
 		await window.stylesReady.complete();
-		assert.deepStrictEqual({ opacity: window.container.style.opacity, disposed: inputs()[0].isDisposed(), hostDisposals: window.disposeCalls }, {
-			opacity: '0', disposed: true, hostDisposals: 1,
-		});
+		assert.deepStrictEqual(
+			{ opacity: window.container.style.opacity, disposed: inputs()[0].isDisposed(), hostDisposals: window.disposeCalls },
+			{
+				opacity: '0',
+				disposed: true,
+				hostDisposals: 1
+			}
+		);
 	});
 
 	test('handles close during initialization before styles settle', async () => {
 		const { service, controls, windows, confirmations, inputs } = createService();
 		controls.closeOnRegister = true;
 		await service.openReporter(data());
-		assert.deepStrictEqual({ closed: await windows[0].lastClose, styled: windows[0].stylesReady.isSettled, confirmations, disposed: inputs()[0].isDisposed() }, {
-			closed: true, styled: false, confirmations: [], disposed: true,
-		});
+		assert.deepStrictEqual(
+			{ closed: await windows[0].lastClose, styled: windows[0].stylesReady.isSettled, confirmations, disposed: inputs()[0].isDisposed() },
+			{
+				closed: true,
+				styled: false,
+				confirmations: [],
+				disposed: true
+			}
+		);
 	});
 
 	for (const discard of [false, true]) {
@@ -731,15 +1046,25 @@ suite('NativeIssueFormService reporter windows', () => {
 			await controls.confirmGate.complete();
 			await windows[0].lastClose;
 			await reopening;
-			assert.deepStrictEqual({ windows: windows.length, oldDisposed: inputs()[0].isDisposed(), title: inputs().at(-1)?.data?.issueTitle }, {
-				windows: discard ? 2 : 1, oldDisposed: discard, title: discard ? 'New report' : 'Original report',
-			});
+			assert.deepStrictEqual(
+				{ windows: windows.length, oldDisposed: inputs()[0].isDisposed(), title: inputs().at(-1)?.data?.issueTitle },
+				{
+					windows: discard ? 2 : 1,
+					oldDisposed: discard,
+					title: discard ? 'New report' : 'Original report'
+				}
+			);
 		});
 	}
 
 	test('cleans failed form initialization and allows a fresh report', async () => {
 		const { service, instantiation, windows, inputs } = createService();
-		instantiation.stubInstance(IssueReporterController, { setInput: () => { throw new Error('Mount failed'); }, dispose: () => { } });
+		instantiation.stubInstance(IssueReporterController, {
+			setInput: () => {
+				throw new Error('Mount failed');
+			},
+			dispose: () => {}
+		});
 		await assert.rejects(service.openReporter(data()), /Mount failed/);
 		await windows[0].lastClose;
 		assert.deepStrictEqual({ disposed: inputs()[0].isDisposed(), closeRegistered: windows[0].hasVetoListener }, { disposed: true, closeRegistered: false });
@@ -761,9 +1086,14 @@ suite('NativeIssueFormService reporter windows', () => {
 		wizard.restoreAttachments([{ id: 'file', kind: 'file', file: { filePath: '/owned/report.txt', name: 'report.txt', mimeType: 'text/plain' } }]);
 		windows[0].container.querySelector<HTMLElement>('.wizard-file-card')!.click();
 		await timeout(0);
-		assert.deepStrictEqual({ group: opens[0].group === main, readonlyUpdates, nativeEditors: windows[0].container.querySelectorAll('.editor-group-container').length }, {
-			group: true, readonlyUpdates: ['/owned/report.txt'], nativeEditors: 0,
-		});
+		assert.deepStrictEqual(
+			{ group: opens[0].group === main, readonlyUpdates, nativeEditors: windows[0].container.querySelectorAll('.editor-group-container').length },
+			{
+				group: true,
+				readonlyUpdates: ['/owned/report.txt'],
+				nativeEditors: 0
+			}
+		);
 	});
 
 	test('discard cancels a pending screenshot without attaching its late result', async () => {
@@ -777,9 +1107,15 @@ suite('NativeIssueFormService reporter windows', () => {
 		await timeout(0);
 		await capture.complete(capturedWindow);
 		await timeout(0);
-		assert.deepStrictEqual({ disposed: inputs()[0].isDisposed(), attachments: inputs()[0].savedAttachments, writes, live: !!IssueReporterController.getAnyLiveInstance() }, {
-			disposed: true, attachments: undefined, writes: [], live: false,
-		});
+		assert.deepStrictEqual(
+			{ disposed: inputs()[0].isDisposed(), attachments: inputs()[0].savedAttachments, writes, live: !!IssueReporterController.getAnyLiveInstance() },
+			{
+				disposed: true,
+				attachments: undefined,
+				writes: [],
+				live: false
+			}
+		);
 	});
 
 	test('discard cancels a pending file read without writing a late owned copy', async () => {
@@ -787,12 +1123,12 @@ suite('NativeIssueFormService reporter windows', () => {
 		await service.openReporter(data());
 		const reading = new DeferredPromise<void>();
 		const bytes = new DeferredPromise<ArrayBuffer>();
-		const file = new class extends File {
+		const file = new (class extends File {
 			override arrayBuffer(): Promise<ArrayBuffer> {
 				void reading.complete();
 				return bytes.p;
 			}
-		}(['report'], 'report.zip', { type: 'application/zip' });
+		})(['report'], 'report.zip', { type: 'application/zip' });
 		const transfer = new DataTransfer();
 		transfer.items.add(file);
 		inputs()[0].descriptionInput.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }));
@@ -802,9 +1138,15 @@ suite('NativeIssueFormService reporter windows', () => {
 		await timeout(0);
 		await bytes.complete(new ArrayBuffer(6));
 		await timeout(0);
-		assert.deepStrictEqual({ pending, disposed: inputs()[0].isDisposed(), attachments: inputs()[0].savedAttachments, writes }, {
-			pending: true, disposed: true, attachments: undefined, writes: [],
-		});
+		assert.deepStrictEqual(
+			{ pending, disposed: inputs()[0].isDisposed(), attachments: inputs()[0].savedAttachments, writes },
+			{
+				pending: true,
+				disposed: true,
+				attachments: undefined,
+				writes: []
+			}
+		);
 	});
 
 	test('service disposal during native window creation never mounts a late report', async () => {
@@ -816,9 +1158,22 @@ suite('NativeIssueFormService reporter windows', () => {
 		await controls.createGate.complete();
 		await opening;
 		await windows[0].lastClose;
-		assert.deepStrictEqual({ disposed: inputs()[0].isDisposed(), mounted: windows[0].container.children.length, live: !!IssueReporterController.getAnyLiveInstance(), connected: windows[0].frame.isConnected, disposals: windows[0].disposeCalls }, {
-			disposed: true, mounted: 0, live: false, connected: false, disposals: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: inputs()[0].isDisposed(),
+				mounted: windows[0].container.children.length,
+				live: !!IssueReporterController.getAnyLiveInstance(),
+				connected: windows[0].frame.isConnected,
+				disposals: windows[0].disposeCalls
+			},
+			{
+				disposed: true,
+				mounted: 0,
+				live: false,
+				connected: false,
+				disposals: 1
+			}
+		);
 	});
 
 	test('service disposal closes a mounted auxiliary and ignores late capture work', async () => {
@@ -833,11 +1188,19 @@ suite('NativeIssueFormService reporter windows', () => {
 		await capture.complete(capturedWindow);
 		await timeout(0);
 		await service.openReporter(data());
-		assert.deepStrictEqual({
-			disposed: inputs()[0].isDisposed(), connected: windows[0].frame.isConnected, disposals: windows[0].disposeCalls,
-			registered: windows[0].hasVetoListener, captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length,
-			live: !!IssueReporterController.getAnyLiveInstance(), windows: windows.length, writes,
-		}, { disposed: true, connected: false, disposals: 1, registered: false, captureBars: 0, live: false, windows: 1, writes: [] });
+		assert.deepStrictEqual(
+			{
+				disposed: inputs()[0].isDisposed(),
+				connected: windows[0].frame.isConnected,
+				disposals: windows[0].disposeCalls,
+				registered: windows[0].hasVetoListener,
+				captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length,
+				live: !!IssueReporterController.getAnyLiveInstance(),
+				windows: windows.length,
+				writes
+			},
+			{ disposed: true, connected: false, disposals: 1, registered: false, captureBars: 0, live: false, windows: 1, writes: [] }
+		);
 	});
 
 	test('host-originated auxiliary disposal does not recursively dispose it or complete a pending close', async () => {
@@ -849,10 +1212,17 @@ suite('NativeIssueFormService reporter windows', () => {
 		await confirmStarted.p;
 		windows[0].dispose();
 		await controls.confirmGate.complete();
-		assert.deepStrictEqual({
-			closed: await windows[0].lastClose, disposed: inputs()[0].isDisposed(), disposals: windows[0].disposeCalls,
-			connected: windows[0].frame.isConnected, registered: windows[0].hasVetoListener, captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length,
-		}, { closed: false, disposed: true, disposals: 1, connected: false, registered: false, captureBars: 0 });
+		assert.deepStrictEqual(
+			{
+				closed: await windows[0].lastClose,
+				disposed: inputs()[0].isDisposed(),
+				disposals: windows[0].disposeCalls,
+				connected: windows[0].frame.isConnected,
+				registered: windows[0].hasVetoListener,
+				captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length
+			},
+			{ closed: false, disposed: true, disposals: 1, connected: false, registered: false, captureBars: 0 }
+		);
 	});
 
 	test('discard cancels an attachment-free submission waiting for its GitHub session', async () => {
@@ -867,20 +1237,35 @@ suite('NativeIssueFormService reporter windows', () => {
 		const cancelled = assert.rejects(submission.firstCall.returnValue, isCancellationError);
 		await token.complete('late-token');
 		await cancelled;
-		assert.deepStrictEqual({ disposed: inputs()[0].isDisposed(), cancelled: inputs()[0].submissionToken.isCancellationRequested, previews }, {
-			disposed: true, cancelled: true, previews: [],
-		});
+		assert.deepStrictEqual(
+			{ disposed: inputs()[0].isDisposed(), cancelled: inputs()[0].submissionToken.isCancellationRequested, previews },
+			{
+				disposed: true,
+				cancelled: true,
+				previews: []
+			}
+		);
 	});
 
 	test('native unload releases the auxiliary host, source capture bar and draft before reopening', async () => {
 		const { service, windows, inputs, source } = createService();
 		await service.openReporter(data());
 		windows[0].fireUnload();
-		const closed = { disposed: inputs()[0].isDisposed(), registered: windows[0].hasVetoListener, connected: windows[0].frame.isConnected, captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length };
+		const closed = {
+			disposed: inputs()[0].isDisposed(),
+			registered: windows[0].hasVetoListener,
+			connected: windows[0].frame.isConnected,
+			captureBars: source.querySelectorAll('.issue-reporter-floating-bar').length
+		};
 		await service.openReporter(data());
-		assert.deepStrictEqual({ closed, windows: windows.length, newDisposed: inputs()[1].isDisposed() }, {
-			closed: { disposed: true, registered: false, connected: false, captureBars: 0 }, windows: 2, newDisposed: false,
-		});
+		assert.deepStrictEqual(
+			{ closed, windows: windows.length, newDisposed: inputs()[1].isDisposed() },
+			{
+				closed: { disposed: true, registered: false, connected: false, captureBars: 0 },
+				windows: 2,
+				newDisposed: false
+			}
+		);
 	});
 
 	test('isolates workbench key dispatch without cancelling native editing or Tab', async () => {
@@ -894,7 +1279,14 @@ suite('NativeIssueFormService reporter windows', () => {
 		store.add(addDisposableListener(editor, 'keydown', (event: KeyboardEvent) => received.push(event.key)));
 		const keys = ['p', 'P', '\\', 'o', 'n', 'F1', 'a', 'c', 'x', 'v', 'z', 'Z', 'y', 'Tab', 'ArrowLeft'];
 		const prevented = keys.map(key => {
-			const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ctrlKey: !isMacintosh, metaKey: isMacintosh, shiftKey: key === key.toUpperCase() && key.length === 1 });
+			const event = new KeyboardEvent('keydown', {
+				key,
+				bubbles: true,
+				cancelable: true,
+				ctrlKey: !isMacintosh,
+				metaKey: isMacintosh,
+				shiftKey: key === key.toUpperCase() && key.length === 1
+			});
 			editor.dispatchEvent(event);
 			editor.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
 			return event.defaultPrevented;
@@ -904,9 +1296,24 @@ suite('NativeIssueFormService reporter windows', () => {
 		const close = new KeyboardEvent('keydown', { key: 'w', keyCode: 87, bubbles: true, cancelable: true, ctrlKey: !isMacintosh, metaKey: isMacintosh });
 		editor.dispatchEvent(close);
 		await windows[0].lastClose;
-		assert.deepStrictEqual({ dispatched, received: received.slice(0, keys.length), prevented, closePrevented: close.defaultPrevented, retained: !inputs()[0].isDisposed(), opens: opens.length }, {
-			dispatched: [], received: keys, prevented: keys.map(() => false), closePrevented: true, retained: true, opens: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				dispatched,
+				received: received.slice(0, keys.length),
+				prevented,
+				closePrevented: close.defaultPrevented,
+				retained: !inputs()[0].isDisposed(),
+				opens: opens.length
+			},
+			{
+				dispatched: [],
+				received: keys,
+				prevented: keys.map(() => false),
+				closePrevented: true,
+				retained: true,
+				opens: 0
+			}
+		);
 	});
 
 	test('does not isolate source-window or ordinary auxiliary-editor key events', async () => {
@@ -928,19 +1335,25 @@ suite('NativeIssueFormService reporter windows', () => {
 			keybindings.bindings = [
 				{ command: 'undo', key: KeyMod.CtrlCmd | KeyCode.KeyZ },
 				{ command: 'redo', key: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyZ },
-				{ command: 'editor.action.selectAll', key: KeyMod.CtrlCmd | KeyCode.KeyA },
+				{ command: 'editor.action.selectAll', key: KeyMod.CtrlCmd | KeyCode.KeyA }
 			];
 			await service.openReporter(data({ issueTitle: '', issueBody: '' }));
 			const sourceInput = source.appendChild($<HTMLTextAreaElement>('textarea'));
 			sourceInput.focus();
 			sourceInput.ownerDocument.execCommand('insertText', false, 'source edit');
-			const input = field === 'description' ? inputs()[0].descriptionInput : windows[0].container.querySelector<HTMLInputElement>('input[aria-label="Title"]')!;
+			const input =
+				field === 'description' ? inputs()[0].descriptionInput : windows[0].container.querySelector<HTMLInputElement>('input[aria-label="Title"]')!;
 			const text = 'report edit';
 			input.focus();
 			input.ownerDocument.execCommand('insertText', false, text);
 			const commands = spy(windows[0].document, 'execCommand');
 			store.add(toDisposable(() => commands.restore()));
-			const send = (keyCode: number, key: string, modifiers: KeyboardEventInit = { metaKey: isMacintosh, ctrlKey: !isMacintosh }, target: HTMLElement = input) => {
+			const send = (
+				keyCode: number,
+				key: string,
+				modifiers: KeyboardEventInit = { metaKey: isMacintosh, ctrlKey: !isMacintosh },
+				target: HTMLElement = input
+			) => {
 				const event = new KeyboardEvent('keydown', { ...modifiers, keyCode, key, bubbles: true, cancelable: true });
 				target.dispatchEvent(event);
 				return { prevented: event.defaultPrevented, value: input.value, selection: [input.selectionStart, input.selectionEnd] };
@@ -953,7 +1366,7 @@ suite('NativeIssueFormService reporter windows', () => {
 				{ command: 'editor.action.selectAll', key: KeyMod.Alt | KeyCode.F8 },
 				{ command: 'undo', key: KeyMod.Alt | KeyCode.F9 },
 				{ command: 'redo', key: KeyMod.Alt | KeyCode.F10 },
-				{ command: 'workbench.action.quickOpen', key: KeyMod.CtrlCmd | KeyCode.KeyA },
+				{ command: 'workbench.action.quickOpen', key: KeyMod.CtrlCmd | KeyCode.KeyA }
 			];
 			input.setSelectionRange(3, 3);
 			const remapped = send(65, 'a');
@@ -961,24 +1374,36 @@ suite('NativeIssueFormService reporter windows', () => {
 			const preview = windows[0].container.querySelector<HTMLElement>('.wizard-preview')!;
 			preview.focus();
 			const outsideTextInput = send(120, 'F9', { altKey: true }, preview);
-			assert.deepStrictEqual({
-				selected, undone, exhausted, redone, remapped, customized,
-				outsideTextInput: { prevented: outsideTextInput.prevented, value: outsideTextInput.value },
-				commands: commands.args.map(([command]) => command), source: sourceInput.value, opens,
-			}, {
-				selected: { prevented: true, value: text, selection: [0, text.length] },
-				undone: { prevented: true, value: '', selection: [0, 0] },
-				exhausted: { prevented: true, value: '', selection: [0, 0] },
-				redone: { prevented: true, value: text, selection: [text.length, text.length] },
-				remapped: { prevented: false, value: text, selection: [3, 3] },
-				customized: [
-					{ prevented: true, value: text, selection: [0, text.length] },
-					{ prevented: true, value: '', selection: [0, 0] },
-					{ prevented: true, value: text, selection: [text.length, text.length] },
-				],
-				outsideTextInput: { prevented: false, value: text },
-				commands: ['selectAll', 'undo', 'undo', 'redo', 'selectAll', 'undo', 'redo'], source: 'source edit', opens: [],
-			});
+			assert.deepStrictEqual(
+				{
+					selected,
+					undone,
+					exhausted,
+					redone,
+					remapped,
+					customized,
+					outsideTextInput: { prevented: outsideTextInput.prevented, value: outsideTextInput.value },
+					commands: commands.args.map(([command]) => command),
+					source: sourceInput.value,
+					opens
+				},
+				{
+					selected: { prevented: true, value: text, selection: [0, text.length] },
+					undone: { prevented: true, value: '', selection: [0, 0] },
+					exhausted: { prevented: true, value: '', selection: [0, 0] },
+					redone: { prevented: true, value: text, selection: [text.length, text.length] },
+					remapped: { prevented: false, value: text, selection: [3, 3] },
+					customized: [
+						{ prevented: true, value: text, selection: [0, text.length] },
+						{ prevented: true, value: '', selection: [0, 0] },
+						{ prevented: true, value: text, selection: [text.length, text.length] }
+					],
+					outsideTextInput: { prevented: false, value: text },
+					commands: ['selectAll', 'undo', 'undo', 'redo', 'selectAll', 'undo', 'redo'],
+					source: 'source edit',
+					opens: []
+				}
+			);
 		});
 	}
 
@@ -991,7 +1416,7 @@ suite('NativeIssueFormService reporter windows', () => {
 			{ command: 'workbench.action.zoomOut', key: KeyMod.CtrlCmd | KeyCode.Minus },
 			{ command: 'workbench.action.zoomReset', key: KeyMod.CtrlCmd | KeyCode.Numpad0 },
 			{ command: 'workbench.action.quickOpen', key: KeyMod.CtrlCmd | KeyCode.KeyP },
-			{ command: 'workbench.action.splitEditorRight', key: KeyMod.CtrlCmd | KeyCode.Backslash },
+			{ command: 'workbench.action.splitEditorRight', key: KeyMod.CtrlCmd | KeyCode.Backslash }
 		];
 		await service.openReporter(data());
 		const sourceLevel = getZoomLevel(mainWindow);
@@ -1007,70 +1432,158 @@ suite('NativeIssueFormService reporter windows', () => {
 			{ command: 'workbench.action.zoomIn', key: KeyMod.Alt | KeyCode.F8 },
 			{ command: 'workbench.action.zoomOut', key: KeyMod.Alt | KeyCode.F9 },
 			{ command: 'workbench.action.zoomReset', key: KeyMod.Alt | KeyCode.F10 },
-			{ command: 'workbench.action.quickOpen', key: KeyMod.CtrlCmd | KeyCode.Equal },
+			{ command: 'workbench.action.quickOpen', key: KeyMod.CtrlCmd | KeyCode.Equal }
 		];
 		const customized = [send(119, 'F8', { altKey: true }), send(120, 'F9', { altKey: true }), send(121, 'F10', { altKey: true }), send(187, '=')];
-		assert.deepStrictEqual({ ordinary, customized, sourceUnchanged: getZoomLevel(mainWindow) === sourceLevel, opens }, {
-			ordinary: [{ prevented: true, level: initialLevel + 1 }, { prevented: true, level: initialLevel }, { prevented: true, level: 2 }, { prevented: false, level: 2 }, { prevented: false, level: 2 }],
-			customized: [{ prevented: true, level: 3 }, { prevented: true, level: 2 }, { prevented: true, level: 2 }, { prevented: false, level: 2 }],
-			sourceUnchanged: true, opens: [],
-		});
+		assert.deepStrictEqual(
+			{ ordinary, customized, sourceUnchanged: getZoomLevel(mainWindow) === sourceLevel, opens },
+			{
+				ordinary: [
+					{ prevented: true, level: initialLevel + 1 },
+					{ prevented: true, level: initialLevel },
+					{ prevented: true, level: 2 },
+					{ prevented: false, level: 2 },
+					{ prevented: false, level: 2 }
+				],
+				customized: [
+					{ prevented: true, level: 3 },
+					{ prevented: true, level: 2 },
+					{ prevented: true, level: 2 },
+					{ prevented: false, level: 2 }
+				],
+				sourceUnchanged: true,
+				opens: []
+			}
+		);
 	});
 
 	test('a customized zoom shortcut is not stolen by the capture-phase screenshot handler', async () => {
 		const { service, instantiation, windows, inputs, keybindings } = createService();
 		const commands: string[] = [];
-		instantiation.stub(ICommandService, { executeCommand: async id => { commands.push(id); } });
+		instantiation.stub(ICommandService, {
+			executeCommand: async id => {
+				commands.push(id);
+			}
+		});
 		store.add(instantiation.createInstance(IssueReporterOpenStateContribution));
 		keybindings.bindings = [
 			{ command: 'workbench.action.zoomIn', key: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyS },
-			{ command: ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, key: KeyMod.Alt | KeyCode.F8 },
+			{ command: ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, key: KeyMod.Alt | KeyCode.F8 }
 		];
 		await service.openReporter(data());
 		const editor = inputs()[0].descriptionInput;
 		const initialLevel = getZoomLevel(windows[0].window);
-		const zoom = new KeyboardEvent('keydown', { key: 's', keyCode: 83, ctrlKey: !isMacintosh, metaKey: isMacintosh, shiftKey: true, bubbles: true, cancelable: true });
+		const zoom = new KeyboardEvent('keydown', {
+			key: 's',
+			keyCode: 83,
+			ctrlKey: !isMacintosh,
+			metaKey: isMacintosh,
+			shiftKey: true,
+			bubbles: true,
+			cancelable: true
+		});
 		editor.dispatchEvent(zoom);
 		const capture = new KeyboardEvent('keydown', { key: 'F8', keyCode: 119, altKey: true, bubbles: true, cancelable: true });
 		editor.dispatchEvent(capture);
-		assert.deepStrictEqual({ zoom: getZoomLevel(windows[0].window), zoomPrevented: zoom.defaultPrevented, capturePrevented: capture.defaultPrevented, commands }, {
-			zoom: initialLevel + 1, zoomPrevented: true, capturePrevented: true, commands: [ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID],
-		});
+		assert.deepStrictEqual(
+			{ zoom: getZoomLevel(windows[0].window), zoomPrevented: zoom.defaultPrevented, capturePrevented: capture.defaultPrevented, commands },
+			{
+				zoom: initialLevel + 1,
+				zoomPrevented: true,
+				capturePrevented: true,
+				commands: [ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID]
+			}
+		);
 	});
 
 	test('completes capture chords through the dispatcher before ordinary typing', async () => {
 		const { service, instantiation, source } = createService();
 		const commands: string[] = [];
-		instantiation.stub(ICommandService, { executeCommand: async id => { commands.push(id); } });
+		instantiation.stub(ICommandService, {
+			executeCommand: async id => {
+				commands.push(id);
+			}
+		});
 		const mapper = new MockKeybindingService();
 		const binding = decodeKeybinding(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyS), OS)!;
-		const resolver = new KeybindingResolver([], [new ResolvedKeybindingItem(mapper.resolveKeybinding(binding)[0], ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, undefined, undefined, false, null, false)], () => { });
-		const keybindings = store.add(new class extends AbstractKeybindingService {
-			protected override _getResolver() { return resolver; }
-			protected override _documentHasFocus() { return true; }
-			override resolveKeybinding(keybinding: Keybinding) { return mapper.resolveKeybinding(keybinding); }
-			override resolveKeyboardEvent(event: IKeyboardEvent) { return mapper.resolveKeyboardEvent(event); }
-			override resolveUserBinding() { return []; }
-			override registerSchemaContribution() { return Disposable.None; }
-			override enableKeybindingHoldMode() { return undefined; }
-			override _dumpDebugInfo() { return ''; }
-			override _dumpDebugInfoJSON() { return ''; }
-		}(instantiation.get(IContextKeyService), instantiation.get(ICommandService), NullTelemetryService, new class extends mock<INotificationService>() {
-			override status() { return { close: () => { } }; }
-		}(), store.add(new NullLogService())));
+		const resolver = new KeybindingResolver(
+			[],
+			[
+				new ResolvedKeybindingItem(
+					mapper.resolveKeybinding(binding)[0],
+					ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID,
+					undefined,
+					undefined,
+					false,
+					null,
+					false
+				)
+			],
+			() => {}
+		);
+		const keybindings = store.add(
+			new (class extends AbstractKeybindingService {
+				protected override _getResolver() {
+					return resolver;
+				}
+				protected override _documentHasFocus() {
+					return true;
+				}
+				override resolveKeybinding(keybinding: Keybinding) {
+					return mapper.resolveKeybinding(keybinding);
+				}
+				override resolveKeyboardEvent(event: IKeyboardEvent) {
+					return mapper.resolveKeyboardEvent(event);
+				}
+				override resolveUserBinding() {
+					return [];
+				}
+				override registerSchemaContribution() {
+					return Disposable.None;
+				}
+				override enableKeybindingHoldMode() {
+					return undefined;
+				}
+				override _dumpDebugInfo() {
+					return '';
+				}
+				override _dumpDebugInfoJSON() {
+					return '';
+				}
+			})(
+				instantiation.get(IContextKeyService),
+				instantiation.get(ICommandService),
+				NullTelemetryService,
+				new (class extends mock<INotificationService>() {
+					override status() {
+						return { close: () => {} };
+					}
+				})(),
+				store.add(new NullLogService())
+			)
+		);
 		instantiation.stub(IKeybindingService, keybindings);
 		store.add(instantiation.createInstance(IssueReporterOpenStateContribution));
-		store.add(addDisposableListener(mainWindow, 'keydown', event => {
-			const key = new StandardKeyboardEvent(event);
-			if (keybindings.dispatchEvent(key, key.target ?? source)) {
-				event.preventDefault();
-			}
-		}));
+		store.add(
+			addDisposableListener(mainWindow, 'keydown', event => {
+				const key = new StandardKeyboardEvent(event);
+				if (keybindings.dispatchEvent(key, key.target ?? source)) {
+					event.preventDefault();
+				}
+			})
+		);
 		await service.openReporter(data());
 		const editor = source.appendChild($<HTMLTextAreaElement>('textarea'));
 		editor.focus();
 		const press = (key: string, keyCode: number, primary = false) => {
-			const event = new KeyboardEvent('keydown', { key, keyCode, ctrlKey: primary && !isMacintosh, metaKey: primary && isMacintosh, bubbles: true, cancelable: true });
+			const event = new KeyboardEvent('keydown', {
+				key,
+				keyCode,
+				ctrlKey: primary && !isMacintosh,
+				metaKey: primary && isMacintosh,
+				bubbles: true,
+				cancelable: true
+			});
 			editor.dispatchEvent(event);
 			return event.defaultPrevented;
 		};
@@ -1082,9 +1595,18 @@ suite('NativeIssueFormService reporter windows', () => {
 		if (!typingPrevented) {
 			editor.ownerDocument.execCommand('insertText', false, 'x');
 		}
-		assert.deepStrictEqual({ prefixPrevented, chordStarted, capturePrevented, afterCapture, typingPrevented, text: editor.value, commands }, {
-			prefixPrevented: true, chordStarted: true, capturePrevented: true, afterCapture: { chord: false, imeEnabled: true }, typingPrevented: false, text: 'x', commands: [ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID],
-		});
+		assert.deepStrictEqual(
+			{ prefixPrevented, chordStarted, capturePrevented, afterCapture, typingPrevented, text: editor.value, commands },
+			{
+				prefixPrevented: true,
+				chordStarted: true,
+				capturePrevented: true,
+				afterCapture: { chord: false, imeEnabled: true },
+				typingPrevented: false,
+				text: 'x',
+				commands: [ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID]
+			}
+		);
 	});
 
 	for (const location of ['editor', 'window'] as const) {
@@ -1096,7 +1618,9 @@ suite('NativeIssueFormService reporter windows', () => {
 				input = inputs()[0];
 			} else {
 				class TestPane extends IssueReporterEditorPane {
-					mount(container: HTMLElement): void { this.createEditor(container); }
+					mount(container: HTMLElement): void {
+						this.createEditor(container);
+					}
 				}
 				const pane = store.add(instantiation.createInstance(TestPane, main));
 				pane.mount(source);
@@ -1107,14 +1631,18 @@ suite('NativeIssueFormService reporter windows', () => {
 			const document = editor.ownerDocument;
 			const bodyEvents: string[] = [];
 			for (const type of ['dragover', 'drop']) {
-				store.add(addDisposableListener(document.body, type, event => {
-					bodyEvents.push(type);
-					EventHelper.stop(event);
-				}));
+				store.add(
+					addDisposableListener(document.body, type, event => {
+						bodyEvents.push(type);
+						EventHelper.stop(event);
+					})
+				);
 			}
 			const transfer = new DataTransfer();
 			transfer.setData('text/plain', 'replacement');
-			const defaults = ['dragover', 'drop'].map(type => editor.dispatchEvent(new DragEvent(type, { dataTransfer: transfer, bubbles: true, cancelable: true })));
+			const defaults = ['dragover', 'drop'].map(type =>
+				editor.dispatchEvent(new DragEvent(type, { dataTransfer: transfer, bubbles: true, cancelable: true }))
+			);
 			const nativeBodyEvents = [...bodyEvents];
 			const outsideDefault = editor.parentElement!.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }));
 			editor.focus();
@@ -1122,9 +1650,18 @@ suite('NativeIssueFormService reporter windows', () => {
 			document.execCommand('insertText', false, transfer.getData('text/plain'));
 			const inserted = editor.value;
 			document.execCommand('undo');
-			assert.deepStrictEqual({ defaults, nativeBodyEvents, outsideDefault, bodyEvents, inserted, undone: editor.value, attachments: input.savedAttachments }, {
-				defaults: [true, true], nativeBodyEvents: [], outsideDefault: false, bodyEvents: ['drop'], inserted: 'before replacement after', undone: 'before selected after', attachments: undefined,
-			});
+			assert.deepStrictEqual(
+				{ defaults, nativeBodyEvents, outsideDefault, bodyEvents, inserted, undone: editor.value, attachments: input.savedAttachments },
+				{
+					defaults: [true, true],
+					nativeBodyEvents: [],
+					outsideDefault: false,
+					bodyEvents: ['drop'],
+					inserted: 'before replacement after',
+					undone: 'before selected after',
+					attachments: undefined
+				}
+			);
 		});
 	}
 
@@ -1132,22 +1669,42 @@ suite('NativeIssueFormService reporter windows', () => {
 		test(`routes capture commands from the ${isSessionsWindow ? 'Agents' : 'Editor'} source and standalone reporter`, async () => {
 			const { service, instantiation, windows, source } = createService();
 			const commands: string[] = [];
-			instantiation.stub(ICommandService, { executeCommand: async id => { commands.push(id); } });
+			instantiation.stub(ICommandService, {
+				executeCommand: async id => {
+					commands.push(id);
+				}
+			});
 			store.add(instantiation.createInstance(IssueReporterOpenStateContribution));
 			await service.openReporter(data({ isSessionsWindow }));
 			for (const target of [source, windows[0].container]) {
-				target.dispatchEvent(new KeyboardEvent('keydown', { key: 's', keyCode: 83, shiftKey: true, ctrlKey: !isMacintosh, metaKey: isMacintosh, bubbles: true, cancelable: true }));
+				target.dispatchEvent(
+					new KeyboardEvent('keydown', {
+						key: 's',
+						keyCode: 83,
+						shiftKey: true,
+						ctrlKey: !isMacintosh,
+						metaKey: isMacintosh,
+						bubbles: true,
+						cancelable: true
+					})
+				);
 			}
-			assert.deepStrictEqual({ commands, context: instantiation.get(IContextKeyService).getContextKeyValue('issueReporterOpen') }, {
-				commands: [ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID], context: true,
-			});
+			assert.deepStrictEqual(
+				{ commands, context: instantiation.get(IContextKeyService).getContextKeyValue('issueReporterOpen') },
+				{
+					commands: [ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID, ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID],
+					context: true
+				}
+			);
 		});
 	}
 
 	test('keeps native text, selection and attachments when an editor tab is detached, without retaining undo', async () => {
 		const { instantiation, createInput, source, main } = createService('editor');
 		class TestPane extends IssueReporterEditorPane {
-			mount(container: HTMLElement): void { this.createEditor(container); }
+			mount(container: HTMLElement): void {
+				this.createEditor(container);
+			}
 		}
 		const pane = store.add(instantiation.createInstance(TestPane, main));
 		pane.mount(source);
@@ -1164,18 +1721,33 @@ suite('NativeIssueFormService reporter windows', () => {
 		page.remove();
 		source.appendChild(page);
 		await pane.setInput(input, undefined, {}, CancellationToken.None);
-		const restored = { same: controller === IssueReporterController.getAnyLiveInstance(), text: input.descriptionInput.value, selection: [input.descriptionInput.selectionStart, input.descriptionInput.selectionEnd], attachments: controller?.getWizard()?.getAttachments().map(attachment => attachment.id) };
+		const restored = {
+			same: controller === IssueReporterController.getAnyLiveInstance(),
+			text: input.descriptionInput.value,
+			selection: [input.descriptionInput.selectionStart, input.descriptionInput.selectionEnd],
+			attachments: controller
+				?.getWizard()
+				?.getAttachments()
+				.map(attachment => attachment.id)
+		};
 		input.descriptionInput.focus();
 		document.execCommand('undo');
-		assert.deepStrictEqual({ restored, undone: input.descriptionInput.value }, {
-			restored: { same: true, text: 'Edited description', selection: [2, 6], attachments: ['kept-file'] }, undone: 'Edited description',
-		});
+		assert.deepStrictEqual(
+			{ restored, undone: input.descriptionInput.value },
+			{
+				restored: { same: true, text: 'Edited description', selection: [2, 6], attachments: ['kept-file'] },
+				undone: 'Edited description'
+			}
+		);
 	});
 
 	test('leaves classic reporter opening on the original path', async () => {
 		const { service, opens, windowOptions, osReads } = createService('window', false);
 		const initial = data();
 		await service.openReporter(initial);
-		assert.deepStrictEqual({ legacy: service.legacy, editorOpens: opens.length, windows: windowOptions.length, osReads: osReads() }, { legacy: [initial], editorOpens: 0, windows: 0, osReads: 1 });
+		assert.deepStrictEqual(
+			{ legacy: service.legacy, editorOpens: opens.length, windows: windowOptions.length, osReads: osReads() },
+			{ legacy: [initial], editorOpens: 0, windows: 0, osReads: 1 }
+		);
 	});
 });

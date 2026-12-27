@@ -6,18 +6,23 @@
 import assert from 'assert';
 import { IAction } from '../../../../../../base/common/actions.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ChatModelFeedbackSurveyActionId, focusChatModelFeedbackSurveyAction, IFeedbackSurveyToolBar } from '../../../browser/actions/chatModelFeedbackSurveyActions.js';
+import {
+	ChatModelFeedbackSurveyActionId,
+	focusChatModelFeedbackSurveyAction,
+	IFeedbackSurveyToolBar
+} from '../../../browser/actions/chatModelFeedbackSurveyActions.js';
 
 suite('ChatModelFeedbackSurveyActions', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createToolBar(actionIds: readonly string[]): IFeedbackSurveyToolBar & { focused: number | undefined } {
 		return {
 			focused: undefined,
 			getItemsLength: () => actionIds.length,
-			getItemAction: (index: number) => ({ id: actionIds[index] } as IAction),
-			focus(index?: number) { this.focused = index; },
+			getItemAction: (index: number) => ({ id: actionIds[index] }) as IAction,
+			focus(index?: number) {
+				this.focused = index;
+			}
 		};
 	}
 

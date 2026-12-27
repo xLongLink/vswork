@@ -44,7 +44,18 @@ import { AgentPluginEditorInput } from './agentPluginEditorInput.js';
 import { AgentPluginItemKind, findInstalledMarketplacePlugin, findInstalledPlugin, IAgentPluginItem, IInstalledPluginItem } from './agentPluginItems.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { EnablementStatusWidget, pluginEnablementLabels } from '../enablementStatusWidget.js';
-import { InstallPluginAction, createUninstallPluginAction, createEnablePluginDropDown, createDisablePluginDropDown, createPolicyManagedEnablementAction, getPluginPolicyEnablement, EnablementDropDownAction, EnablementDropdownActionViewItem, OrganizationRequiredUninstallActionViewItem, UninstallPluginAction } from '../agentPluginActions.js';
+import {
+	InstallPluginAction,
+	createUninstallPluginAction,
+	createEnablePluginDropDown,
+	createDisablePluginDropDown,
+	createPolicyManagedEnablementAction,
+	getPluginPolicyEnablement,
+	EnablementDropDownAction,
+	EnablementDropdownActionViewItem,
+	OrganizationRequiredUninstallActionViewItem,
+	UninstallPluginAction
+} from '../agentPluginActions.js';
 import './media/agentPluginEditor.css';
 
 interface IAgentPluginEditorTemplate {
@@ -66,11 +77,10 @@ interface IActiveElement {
 }
 
 const enum WebviewIndex {
-	Readme,
+	Readme
 }
 
 export class AgentPluginEditor extends EditorPane {
-
 	static readonly ID: string = 'workbench.editor.agentPlugin';
 
 	private template: IAgentPluginEditorTemplate | undefined;
@@ -104,7 +114,7 @@ export class AgentPluginEditor extends EditorPane {
 		@ILabelService private readonly labelService: ILabelService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super(AgentPluginEditor.ID, group, telemetryService, themeService, storageService);
 	}
@@ -132,29 +142,31 @@ export class AgentPluginEditor extends EditorPane {
 		const marketplace = append(subtitle, $('span.subtitle-entry.last-non-empty'));
 
 		const actionsAndStatusContainer = append(details, $('.actions-status-container'));
-		const actionBar = this._register(new ActionBar(actionsAndStatusContainer, {
-			actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
-				if (action instanceof UninstallPluginAction && action.requiredByOrganization) {
-					return new OrganizationRequiredUninstallActionViewItem(action, options, this.hoverService);
-				}
-				if (action instanceof EnablementDropDownAction) {
-					return new EnablementDropdownActionViewItem(
-						action,
-						{
-							...options,
-							icon: true,
-							label: true,
-							menuActionsOrProvider: { getActions: () => action.menuActions },
-							menuActionClassNames: action.menuActionClassNames,
-							filledSplitButton: true,
-						},
-						this.contextMenuService,
-					);
-				}
-				return undefined;
-			},
-			focusOnlyEnabledItems: true
-		}));
+		const actionBar = this._register(
+			new ActionBar(actionsAndStatusContainer, {
+				actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
+					if (action instanceof UninstallPluginAction && action.requiredByOrganization) {
+						return new OrganizationRequiredUninstallActionViewItem(action, options, this.hoverService);
+					}
+					if (action instanceof EnablementDropDownAction) {
+						return new EnablementDropdownActionViewItem(
+							action,
+							{
+								...options,
+								icon: true,
+								label: true,
+								menuActionsOrProvider: { getActions: () => action.menuActions },
+								menuActionClassNames: action.menuActionClassNames,
+								filledSplitButton: true
+							},
+							this.contextMenuService
+						);
+					}
+					return undefined;
+				},
+				focusOnlyEnabledItems: true
+			})
+		);
 		actionBar.setFocusable(true);
 
 		const statusContainer = append(actionsAndStatusContainer, $('.status'));
@@ -170,7 +182,7 @@ export class AgentPluginEditor extends EditorPane {
 			name,
 			marketplace,
 			actionBar,
-			statusContainer,
+			statusContainer
 		};
 	}
 
@@ -205,17 +217,18 @@ export class AgentPluginEditor extends EditorPane {
 
 		// Set up marketplace link
 		const marketplaceLabel = item.marketplace ?? '';
-		const githubRepo = item.kind === AgentPluginItemKind.Marketplace
-			? item.marketplaceReference.githubRepo
-			: item.plugin.fromMarketplace?.marketplaceReference.githubRepo;
+		const githubRepo =
+			item.kind === AgentPluginItemKind.Marketplace ? item.marketplaceReference.githubRepo : item.plugin.fromMarketplace?.marketplaceReference.githubRepo;
 		if (marketplaceLabel && githubRepo) {
 			const url = `https://github.com/${githubRepo}`;
 			const link = $('a.marketplace-link', { href: url }, marketplaceLabel);
-			this.transientDisposables.add(addDisposableListener(link, EventType.CLICK, (e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				this.openerService.open(URI.parse(url));
-			}));
+			this.transientDisposables.add(
+				addDisposableListener(link, EventType.CLICK, e => {
+					e.preventDefault();
+					e.stopPropagation();
+					this.openerService.open(URI.parse(url));
+				})
+			);
 			reset(template.marketplace, link);
 		} else {
 			reset(template.marketplace, marketplaceLabel);
@@ -229,10 +242,12 @@ export class AgentPluginEditor extends EditorPane {
 
 			// If this was a marketplace item, check if it got installed
 			if (item.kind === AgentPluginItemKind.Marketplace) {
-				const installedPlugin = findInstalledMarketplacePlugin(allPlugins, item, plugin => this.pluginInstallService.getPluginInstallUri({
-					...plugin,
-					version: plugin.version ?? '',
-				}));
+				const installedPlugin = findInstalledMarketplacePlugin(allPlugins, item, plugin =>
+					this.pluginInstallService.getPluginInstallUri({
+						...plugin,
+						version: plugin.version ?? ''
+					})
+				);
 				if (installedPlugin) {
 					currentItem = this.installedPluginToItem(installedPlugin);
 				}
@@ -253,7 +268,7 @@ export class AgentPluginEditor extends EditorPane {
 							marketplace: mp.marketplace,
 							marketplaceReference: mp.marketplaceReference,
 							marketplaceType: mp.marketplaceType,
-							readmeUri: mp.readmeUri,
+							readmeUri: mp.readmeUri
 						};
 					} else {
 						// Non-marketplace plugin was uninstalled — no actions to show
@@ -274,45 +289,50 @@ export class AgentPluginEditor extends EditorPane {
 				return undefined;
 			}
 
-			return this.pluginMarketplaceService.installedPlugins.read(r)
-				.find(e => e.pluginUri.toString() === item.plugin.uri.toString())?.plugin
-				?? item.plugin.fromMarketplace;
+			return (
+				this.pluginMarketplaceService.installedPlugins.read(r).find(e => e.pluginUri.toString() === item.plugin.uri.toString())?.plugin ??
+				item.plugin.fromMarketplace
+			);
 		});
 
 		// Set up actions reactively
 		const actionDisposables = this.transientDisposables.add(new DisposableStore());
-		this.transientDisposables.add(autorun(reader => {
-			actionDisposables.clear();
-			template.actionBar.clear();
+		this.transientDisposables.add(
+			autorun(reader => {
+				actionDisposables.clear();
+				template.actionBar.clear();
 
-			const current = currentItem.read(reader);
-			if (!current) {
-				return;
-			}
+				const current = currentItem.read(reader);
+				if (!current) {
+					return;
+				}
 
-			this.pluginMarketplaceService.lastFetchedPlugins.read(reader);
-			if (current.kind === AgentPluginItemKind.Installed) {
-				getPluginPolicyEnablement(current.plugin, reader);
-			}
+				this.pluginMarketplaceService.lastFetchedPlugins.read(reader);
+				if (current.kind === AgentPluginItemKind.Installed) {
+					getPluginPolicyEnablement(current.plugin, reader);
+				}
 
-			const actions = this.getItemActions(current, storedPlugin.read(reader));
-			if (actions.length > 0) {
-				template.actionBar.push(actions, { icon: true, label: true });
-			}
-			for (const action of actions) {
-				actionDisposables.add(action);
-			}
+				const actions = this.getItemActions(current, storedPlugin.read(reader));
+				if (actions.length > 0) {
+					template.actionBar.push(actions, { icon: true, label: true });
+				}
+				for (const action of actions) {
+					actionDisposables.add(action);
+				}
 
-			// Update enablement status widget
-			if (current.kind === AgentPluginItemKind.Installed) {
-				actionDisposables.add(this.instantiationService.createInstance(
-					EnablementStatusWidget,
-					template.statusContainer,
-					current.plugin.enablement,
-					pluginEnablementLabels,
-				));
-			}
-		}));
+				// Update enablement status widget
+				if (current.kind === AgentPluginItemKind.Installed) {
+					actionDisposables.add(
+						this.instantiationService.createInstance(
+							EnablementStatusWidget,
+							template.statusContainer,
+							current.plugin.enablement,
+							pluginEnablementLabels
+						)
+					);
+				}
+			})
+		);
 
 		// Open readme
 		this.activeElement = await this.openDetails(item, template, token);
@@ -329,10 +349,13 @@ export class AgentPluginEditor extends EditorPane {
 		if (storedPlugin) {
 			const cachedMarketplace = this.pluginMarketplaceService.lastFetchedPlugins.get();
 			const key = `${storedPlugin.marketplaceReference.canonicalId}::${storedPlugin.name}`;
-			const livePlugin = cachedMarketplace.find(mp =>
-				`${mp.marketplaceReference.canonicalId}::${mp.name}` === key
-			);
-			if (livePlugin && isPluginSourceSupported(livePlugin.sourceDescriptor.kind) && (hasSourceChanged(storedPlugin.sourceDescriptor, livePlugin.sourceDescriptor) || !isEqual(item.plugin.uri, this.pluginInstallService.getPluginInstallUri(livePlugin)))) {
+			const livePlugin = cachedMarketplace.find(mp => `${mp.marketplaceReference.canonicalId}::${mp.name}` === key);
+			if (
+				livePlugin &&
+				isPluginSourceSupported(livePlugin.sourceDescriptor.kind) &&
+				(hasSourceChanged(storedPlugin.sourceDescriptor, livePlugin.sourceDescriptor) ||
+					!isEqual(item.plugin.uri, this.pluginInstallService.getPluginInstallUri(livePlugin)))
+			) {
 				actions.push(this.instantiationService.createInstance(UpdatePluginEditorAction, livePlugin));
 			}
 		}
@@ -406,26 +429,42 @@ export class AgentPluginEditor extends EditorPane {
 		layout();
 		this.contentDisposables.add(toDisposable(arrays.insert(this.layoutParticipants, { layout })));
 
-		return this.openMarkdown(this.pluginReadme!.get(), localize('noReadme', "No README available."), readmeContainer, WebviewIndex.Readme, localize('Readme title', "Readme"), token);
+		return this.openMarkdown(
+			this.pluginReadme!.get(),
+			localize('noReadme', 'No README available.'),
+			readmeContainer,
+			WebviewIndex.Readme,
+			localize('Readme title', 'Readme'),
+			token
+		);
 	}
 
-	private async openMarkdown(cacheResult: CacheResult<string>, noContentCopy: string, container: HTMLElement, webviewIndex: WebviewIndex, title: string, token: CancellationToken): Promise<IActiveElement | null> {
+	private async openMarkdown(
+		cacheResult: CacheResult<string>,
+		noContentCopy: string,
+		container: HTMLElement,
+		webviewIndex: WebviewIndex,
+		title: string,
+		token: CancellationToken
+	): Promise<IActiveElement | null> {
 		try {
 			const body = await this.renderMarkdown(cacheResult, container, token);
 			if (token.isCancellationRequested) {
 				return null;
 			}
 
-			const webview = this.contentDisposables.add(this.webviewService.createWebviewOverlay({
-				title,
-				options: {
-					enableFindWidget: true,
-					tryRestoreScrollPosition: true,
-					disableServiceWorker: true,
-				},
-				contentOptions: {},
-				extension: undefined,
-			}));
+			const webview = this.contentDisposables.add(
+				this.webviewService.createWebviewOverlay({
+					title,
+					options: {
+						enableFindWidget: true,
+						tryRestoreScrollPosition: true,
+						disableServiceWorker: true
+					},
+					contentOptions: {},
+					extension: undefined
+				})
+			);
 
 			webview.initialScrollProgress = this.initialScrollProgress.get(webviewIndex) || 0;
 
@@ -448,23 +487,31 @@ export class AgentPluginEditor extends EditorPane {
 			this.contentDisposables.add(toDisposable(removeLayoutParticipant));
 
 			let isDisposed = false;
-			this.contentDisposables.add(toDisposable(() => { isDisposed = true; }));
+			this.contentDisposables.add(
+				toDisposable(() => {
+					isDisposed = true;
+				})
+			);
 
-			this.contentDisposables.add(this.themeService.onDidColorThemeChange(async () => {
-				const body = await this.renderMarkdown(cacheResult, container);
-				if (!isDisposed) {
-					webview.setHtml(body);
-				}
-			}));
+			this.contentDisposables.add(
+				this.themeService.onDidColorThemeChange(async () => {
+					const body = await this.renderMarkdown(cacheResult, container);
+					if (!isDisposed) {
+						webview.setHtml(body);
+					}
+				})
+			);
 
-			this.contentDisposables.add(webview.onDidClickLink(link => {
-				if (!link) {
-					return;
-				}
-				if (matchesScheme(link, Schemas.http) || matchesScheme(link, Schemas.https) || matchesScheme(link, Schemas.mailto)) {
-					this.openerService.open(link);
-				}
-			}));
+			this.contentDisposables.add(
+				webview.onDidClickLink(link => {
+					if (!link) {
+						return;
+					}
+					if (matchesScheme(link, Schemas.http) || matchesScheme(link, Schemas.https) || matchesScheme(link, Schemas.mailto)) {
+						this.openerService.open(link);
+					}
+				})
+			);
 
 			return webview;
 		} catch (e) {
@@ -589,9 +636,9 @@ class UpdatePluginEditorAction extends Action {
 
 	constructor(
 		private readonly liveMarketplacePlugin: IMarketplacePlugin,
-		@IPluginInstallService private readonly pluginInstallService: IPluginInstallService,
+		@IPluginInstallService private readonly pluginInstallService: IPluginInstallService
 	) {
-		super(UpdatePluginEditorAction.ID, localize('update', "Update"), 'extension-action label filled-label prominent install');
+		super(UpdatePluginEditorAction.ID, localize('update', 'Update'), 'extension-action label filled-label prominent install');
 	}
 
 	override async run(): Promise<void> {

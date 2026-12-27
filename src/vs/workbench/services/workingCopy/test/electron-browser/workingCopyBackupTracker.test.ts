@@ -29,7 +29,16 @@ import { INativeHostService } from '../../../../../platform/native/common/native
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { createEditorPart, registerTestFileEditor, TestBeforeShutdownEvent, TestEnvironmentService, TestFilesConfigurationService, TestFileService, TestTextResourceConfigurationService, workbenchTeardown } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorPart,
+	registerTestFileEditor,
+	TestBeforeShutdownEvent,
+	TestEnvironmentService,
+	TestFilesConfigurationService,
+	TestFileService,
+	TestTextResourceConfigurationService,
+	workbenchTeardown
+} from '../../../../test/browser/workbenchTestServices.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
@@ -48,9 +57,7 @@ import { TestServiceAccessor, workbenchInstantiationService } from '../../../../
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
 
 suite('WorkingCopyBackupTracker (native)', function () {
-
 	class TestWorkingCopyBackupTracker extends NativeWorkingCopyBackupTracker {
-
 		constructor(
 			@IWorkingCopyBackupService workingCopyBackupService: IWorkingCopyBackupService,
 			@IFilesConfigurationService filesConfigurationService: IFilesConfigurationService,
@@ -65,9 +72,24 @@ suite('WorkingCopyBackupTracker (native)', function () {
 			@IEnvironmentService environmentService: IEnvironmentService,
 			@IProgressService progressService: IProgressService,
 			@IWorkingCopyEditorService workingCopyEditorService: IWorkingCopyEditorService,
-			@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
+			@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService
 		) {
-			super(workingCopyBackupService, filesConfigurationService, workingCopyService, lifecycleService, fileDialogService, dialogService, contextService, nativeHostService, logService, environmentService, progressService, workingCopyEditorService, editorService, unattendedRestartService);
+			super(
+				workingCopyBackupService,
+				filesConfigurationService,
+				workingCopyService,
+				lifecycleService,
+				fileDialogService,
+				dialogService,
+				contextService,
+				nativeHostService,
+				logService,
+				environmentService,
+				progressService,
+				workingCopyEditorService,
+				editorService,
+				unattendedRestartService
+			);
 		}
 
 		protected override getBackupScheduleDelay(): number {
@@ -78,7 +100,9 @@ suite('WorkingCopyBackupTracker (native)', function () {
 			return this.whenReady;
 		}
 
-		get pendingBackupOperationCount(): number { return this.pendingBackupOperations.size; }
+		get pendingBackupOperationCount(): number {
+			return this.pendingBackupOperations.size;
+		}
 
 		override dispose() {
 			super.dispose();
@@ -128,7 +152,7 @@ suite('WorkingCopyBackupTracker (native)', function () {
 
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		accessor = instantiationService.createInstance(TestServiceAccessor);
-		disposables.add((<TextFileEditorModelManager>accessor.textFileService.files));
+		disposables.add(<TextFileEditorModelManager>accessor.textFileService.files);
 
 		disposables.add(registerTestFileEditor());
 
@@ -142,7 +166,13 @@ suite('WorkingCopyBackupTracker (native)', function () {
 		disposables.clear();
 	});
 
-	async function createTracker(autoSaveEnabled = false): Promise<{ accessor: TestServiceAccessor; part: EditorPart; tracker: TestWorkingCopyBackupTracker; instantiationService: IInstantiationService; cleanup: () => Promise<void> }> {
+	async function createTracker(autoSaveEnabled = false): Promise<{
+		accessor: TestServiceAccessor;
+		part: EditorPart;
+		tracker: TestWorkingCopyBackupTracker;
+		instantiationService: IInstantiationService;
+		cleanup: () => Promise<void>;
+	}> {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 
 		const configurationService = new TestConfigurationService();
@@ -153,16 +183,21 @@ suite('WorkingCopyBackupTracker (native)', function () {
 		}
 		instantiationService.stub(IConfigurationService, configurationService);
 
-		instantiationService.stub(IFilesConfigurationService, disposables.add(new TestFilesConfigurationService(
-			<IContextKeyService>instantiationService.createInstance(MockContextKeyService),
-			configurationService,
-			new TestContextService(TestWorkspace),
-			TestEnvironmentService,
-			disposables.add(new UriIdentityService(disposables.add(new TestFileService()))),
-			disposables.add(new TestFileService()),
-			new TestMarkerService(),
-			new TestTextResourceConfigurationService(configurationService)
-		)));
+		instantiationService.stub(
+			IFilesConfigurationService,
+			disposables.add(
+				new TestFilesConfigurationService(
+					<IContextKeyService>instantiationService.createInstance(MockContextKeyService),
+					configurationService,
+					new TestContextService(TestWorkspace),
+					TestEnvironmentService,
+					disposables.add(new UriIdentityService(disposables.add(new TestFileService()))),
+					disposables.add(new TestFileService()),
+					new TestMarkerService(),
+					new TestTextResourceConfigurationService(configurationService)
+				)
+			)
+		);
 
 		const part = await createEditorPart(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, part);
@@ -358,7 +393,6 @@ suite('WorkingCopyBackupTracker (native)', function () {
 		const { accessor, cleanup } = await createTracker();
 
 		class TestBackupWorkingCopy extends TestWorkingCopy {
-
 			constructor(resource: URI) {
 				super(resource);
 
@@ -391,7 +425,6 @@ suite('WorkingCopyBackupTracker (native)', function () {
 		const { accessor, cleanup } = await createTracker();
 
 		class TestBackupWorkingCopy extends TestWorkingCopy {
-
 			constructor(resource: URI) {
 				super(resource);
 
@@ -673,8 +706,14 @@ suite('WorkingCopyBackupTracker (native)', function () {
 			});
 		});
 
-
-		async function hotExitTest(this: any, setting: string, shutdownReason: ShutdownReason, multipleWindows: boolean, workspace: boolean, shouldVeto: boolean): Promise<void> {
+		async function hotExitTest(
+			this: any,
+			setting: string,
+			shutdownReason: ShutdownReason,
+			multipleWindows: boolean,
+			workspace: boolean,
+			shouldVeto: boolean
+		): Promise<void> {
 			const { accessor, cleanup } = await createTracker();
 
 			const resource = toResource.call(this, '/path/index.txt');
@@ -714,11 +753,17 @@ suite('WorkingCopyBackupTracker (native)', function () {
 			await cleanup();
 		}
 
-		async function scratchpadHotExitTest(this: any, setting: string, shutdownReason: ShutdownReason, multipleWindows: boolean, workspace: boolean, shouldVeto: boolean): Promise<void> {
+		async function scratchpadHotExitTest(
+			this: any,
+			setting: string,
+			shutdownReason: ShutdownReason,
+			multipleWindows: boolean,
+			workspace: boolean,
+			shouldVeto: boolean
+		): Promise<void> {
 			const { accessor, cleanup } = await createTracker();
 
 			class TestBackupWorkingCopy extends TestWorkingCopy {
-
 				constructor(resource: URI) {
 					super(resource);
 

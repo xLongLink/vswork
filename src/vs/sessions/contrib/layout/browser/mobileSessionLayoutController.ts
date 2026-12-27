@@ -15,7 +15,6 @@ import { BaseLayoutController } from './baseSessionLayoutController.js';
  * [mobileSessionLayoutController.md](./mobileSessionLayoutController.md).
  */
 export class MobileLayoutController extends BaseLayoutController {
-
 	static readonly ID = 'workbench.contrib.sessionsMobileLayoutController';
 
 	// [M2] Intentionally does not override `_registerViewStateManagement`, so the

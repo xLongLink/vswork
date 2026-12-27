@@ -17,7 +17,14 @@ import { localize } from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { createOnboardingTryoutUri, IOnboardingTryoutService, isOnboardingTryoutId, OnboardingTryoutAvailability, parseOnboardingTryoutUri, RUN_ONBOARDING_TRYOUT_COMMAND_ID } from '../../onboarding/common/onboardingTryout.js';
+import {
+	createOnboardingTryoutUri,
+	IOnboardingTryoutService,
+	isOnboardingTryoutId,
+	OnboardingTryoutAvailability,
+	parseOnboardingTryoutUri,
+	RUN_ONBOARDING_TRYOUT_COMMAND_ID
+} from '../../onboarding/common/onboardingTryout.js';
 import { IWebview } from '../../webview/browser/webview.js';
 
 interface IReleaseNotesTryoutState {
@@ -47,7 +54,7 @@ function parseTryoutLink(uri: URI): string | undefined {
 		return undefined;
 	}
 	if (uri.authority || uri.fragment) {
-		throw new Error(localize('releaseNotes.tryout.invalidLink', "This feature example link is invalid."));
+		throw new Error(localize('releaseNotes.tryout.invalidLink', 'This feature example link is invalid.'));
 	}
 	return parseOnboardingTryoutUri(uri);
 }
@@ -72,7 +79,7 @@ export class ReleaseNotesTryouts extends Disposable {
 		@IOnboardingTryoutService private readonly _tryoutService: IOnboardingTryoutService,
 		@ICommandService private readonly _commandService: ICommandService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -120,14 +127,14 @@ export class ReleaseNotesTryouts extends Disposable {
 			try {
 				id = parseTryoutLink(URI.parse(link.getAttribute('href')!));
 			} catch {
-				this.replaceInvalidLink(link, localize('releaseNotes.tryout.invalidLink', "This feature example link is invalid."));
+				this.replaceInvalidLink(link, localize('releaseNotes.tryout.invalidLink', 'This feature example link is invalid.'));
 				continue;
 			}
 			if (id === undefined) {
 				continue;
 			}
 			if (!this._tryoutService.getTryout(id)) {
-				this.replaceInvalidLink(link, localize('releaseNotes.tryout.unknown', "This example is not available in this version of VS Code."));
+				this.replaceInvalidLink(link, localize('releaseNotes.tryout.unknown', 'This example is not available in this version of VS Code.'));
 				continue;
 			}
 
@@ -137,12 +144,16 @@ export class ReleaseNotesTryouts extends Disposable {
 			const state = this.getState(id, index, label);
 			this._links.set(index, { id, label });
 			this._states.set(index, state);
-			const element = $('span.release-notes-tryout', {
-				'data-release-notes-tryout-id': id,
-				'data-release-notes-tryout-index': index,
-			}, $('a.release-notes-tryout-link', { role: 'link', tabindex: '0' }),
+			const element = $(
+				'span.release-notes-tryout',
+				{
+					'data-release-notes-tryout-id': id,
+					'data-release-notes-tryout-index': index
+				},
+				$('a.release-notes-tryout-link', { role: 'link', tabindex: '0' }),
 				$('span.release-notes-tryout-message'),
-				$('button.release-notes-tryout-setup', { type: 'button' }));
+				$('button.release-notes-tryout-setup', { type: 'button' })
+			);
 			applyReleaseNotesTryoutState(element, state);
 			link.replaceWith(element);
 		}
@@ -150,23 +161,32 @@ export class ReleaseNotesTryouts extends Disposable {
 
 	private replaceInvalidLink(link: HTMLAnchorElement, message: string): void {
 		const fallback = $('span.release-notes-tryout-fallback');
-		fallback.textContent = localize('releaseNotes.tryout.fallback', "{0} ({1})", link.textContent || localize('releaseNotes.tryout.label', "Try This"), message);
+		fallback.textContent = localize(
+			'releaseNotes.tryout.fallback',
+			'{0} ({1})',
+			link.textContent || localize('releaseNotes.tryout.label', 'Try This'),
+			message
+		);
 		link.replaceWith(fallback);
 	}
 
 	private getState(id: string, index: number, customLabel?: string): IReleaseNotesTryoutState {
 		const metadata = this._tryoutService.getTryout(id)?.tryout;
-		const availability = metadata ? this.getAvailability(id) : {
-			kind: 'unavailable' as const,
-			message: localize('releaseNotes.tryout.unknown', "This example is not available in this version of VS Code."),
-		};
+		const availability = metadata
+			? this.getAvailability(id)
+			: {
+					kind: 'unavailable' as const,
+					message: localize('releaseNotes.tryout.unknown', 'This example is not available in this version of VS Code.')
+				};
 		const empty = { id, index, label: '', ariaLabel: '', href: '', message: '', setupLabel: '', setupAriaLabel: '' };
 		if (availability.kind === 'hidden') {
 			return { ...empty, kind: 'hidden' };
 		}
-		const label = customLabel ?? (metadata ? localize('releaseNotes.tryout.contextualLabel', "Try This: {0}", metadata.title) : localize('releaseNotes.tryout.label', "Try This"));
+		const label =
+			customLabel ??
+			(metadata ? localize('releaseNotes.tryout.contextualLabel', 'Try This: {0}', metadata.title) : localize('releaseNotes.tryout.label', 'Try This'));
 		const message = availability.kind === 'unavailable' ? availability.message : '';
-		const setupLabel = availability.kind === 'unavailable' ? availability.action?.label ?? '' : '';
+		const setupLabel = availability.kind === 'unavailable' ? (availability.action?.label ?? '') : '';
 		return {
 			id,
 			index,
@@ -176,14 +196,16 @@ export class ReleaseNotesTryouts extends Disposable {
 				label,
 				customLabel && customLabel !== metadata?.title ? metadata?.title : '',
 				metadata?.description,
-				metadata?.targetWindow === 'agents' ? localize('releaseNotes.tryout.anotherWindow', "Opens in the Agents window.") : '',
-				metadata?.isAI ? localize('releaseNotes.tryout.noAutoSend', "Chat examples are prepared for review and are not sent automatically.") : '',
-				message,
-			].filter(Boolean).join(' '),
+				metadata?.targetWindow === 'agents' ? localize('releaseNotes.tryout.anotherWindow', 'Opens in the Agents window.') : '',
+				metadata?.isAI ? localize('releaseNotes.tryout.noAutoSend', 'Chat examples are prepared for review and are not sent automatically.') : '',
+				message
+			]
+				.filter(Boolean)
+				.join(' '),
 			href: availability.kind === 'ready' ? createOnboardingTryoutUri(id).toString() : '',
 			message,
 			setupLabel,
-			setupAriaLabel: setupLabel ? localize('releaseNotes.tryout.setupLabel', "{0} for {1}", setupLabel, metadata!.title) : '',
+			setupAriaLabel: setupLabel ? localize('releaseNotes.tryout.setupLabel', '{0} for {1}', setupLabel, metadata!.title) : ''
 		};
 	}
 
@@ -201,7 +223,7 @@ export class ReleaseNotesTryouts extends Disposable {
 			this._logService.error(`[ReleaseNotesTryouts] Could not resolve '${id}'`, error);
 			return {
 				kind: 'unavailable',
-				message: localize('releaseNotes.tryout.failed', "This feature example could not be loaded."),
+				message: localize('releaseNotes.tryout.failed', 'This feature example could not be loaded.')
 			};
 		}
 	}
@@ -226,11 +248,14 @@ export class ReleaseNotesTryouts extends Disposable {
 			this._ready = true;
 			this.update(true);
 		} else if (request.type === 'releaseNotesTryout') {
-			if (!isOnboardingTryoutId(request.id)
-				|| typeof request.index !== 'number' || this._links.get(request.index)?.id !== request.id
-				|| (request.action !== 'run' && request.action !== 'setup')
-				|| Object.keys(request).some(key => !['type', 'documentId', 'id', 'index', 'action'].includes(key))) {
-				this._notificationService.error(localize('releaseNotes.tryout.invalidLink', "This feature example link is invalid."));
+			if (
+				!isOnboardingTryoutId(request.id) ||
+				typeof request.index !== 'number' ||
+				this._links.get(request.index)?.id !== request.id ||
+				(request.action !== 'run' && request.action !== 'setup') ||
+				Object.keys(request).some(key => !['type', 'documentId', 'id', 'index', 'action'].includes(key))
+			) {
+				this._notificationService.error(localize('releaseNotes.tryout.invalidLink', 'This feature example link is invalid.'));
 				return;
 			}
 			void this.interact(request.id, request.index, request.action);
@@ -252,7 +277,7 @@ export class ReleaseNotesTryouts extends Disposable {
 	}
 
 	private async interact(id: string, index: number, action: 'run' | 'setup'): Promise<void> {
-		if (this._store.isDisposed || this._interactionTarget?.id === id && this._interactionTarget.action === action) {
+		if (this._store.isDisposed || (this._interactionTarget?.id === id && this._interactionTarget.action === action)) {
 			return;
 		}
 		this._interactionTarget = { id, action };
@@ -261,10 +286,14 @@ export class ReleaseNotesTryouts extends Disposable {
 		this._interaction.value = interaction;
 		try {
 			const availability = this._tryoutService.getTryout(id) ? this.getAvailability(id) : undefined;
-			if (!availability || availability.kind !== 'ready' && (action !== 'setup' || availability.kind !== 'unavailable' || !availability.action)) {
+			if (!availability || (availability.kind !== 'ready' && (action !== 'setup' || availability.kind !== 'unavailable' || !availability.action))) {
 				this.update();
 				if (availability?.kind !== 'hidden') {
-					this._notificationService.warn(availability?.kind === 'unavailable' ? availability.message : localize('releaseNotes.tryout.unknown', "This example is not available in this version of VS Code."));
+					this._notificationService.warn(
+						availability?.kind === 'unavailable'
+							? availability.message
+							: localize('releaseNotes.tryout.unknown', 'This example is not available in this version of VS Code.')
+					);
 				}
 				this.restoreFocus(index, action);
 				return;
@@ -275,7 +304,7 @@ export class ReleaseNotesTryouts extends Disposable {
 					const command = availability.action.command;
 					await this._commandService.executeCommand(command.id, ...(command.arguments ?? []));
 				} else {
-					this._notificationService.info(localize('releaseNotes.tryout.nowReady', "This example is ready. Activate the example link to continue."));
+					this._notificationService.info(localize('releaseNotes.tryout.nowReady', 'This example is ready. Activate the example link to continue.'));
 					this.restoreFocus(index, 'run');
 				}
 			} else {
@@ -391,7 +420,7 @@ export function initializeReleaseNotesTryouts(
 	targetDocument: Document,
 	documentId: string,
 	vscode: { postMessage(message: ReleaseNotesTryoutMessage): void },
-	applyState = applyReleaseNotesTryoutState,
+	applyState = applyReleaseNotesTryoutState
 ): () => void {
 	const controller = new AbortController();
 	const options = { signal: controller.signal };
@@ -399,45 +428,55 @@ export function initializeReleaseNotesTryouts(
 	for (const element of targetDocument.querySelectorAll<HTMLElement>('[data-release-notes-tryout-id]')) {
 		elementsByIndex.set(Number(element.dataset.releaseNotesTryoutIndex), element);
 	}
-	targetDocument.addEventListener('click', event => {
-		const control = event.target instanceof Element ? event.target.closest('a, button') : null;
-		const element = control?.closest<HTMLElement>('[data-release-notes-tryout-id]');
-		if (!element || !control) {
-			return;
-		}
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		if (element.hidden || control.getAttribute('aria-disabled') === 'true') {
-			return;
-		}
-		vscode.postMessage({
-			type: 'releaseNotesTryout',
-			documentId,
-			id: element.dataset.releaseNotesTryoutId!,
-			index: Number(element.dataset.releaseNotesTryoutIndex),
-			action: control.tagName === 'BUTTON' ? 'setup' : 'run',
-		});
-	}, { ...options, capture: true });
-	targetDocument.defaultView?.addEventListener('message', event => {
-		const message = event.data;
-		if (message?.documentId !== documentId) {
-			return;
-		}
-		if (message.type === 'releaseNotesTryouts') {
-			for (const state of message.states as IReleaseNotesTryoutState[]) {
-				const element = elementsByIndex.get(state.index);
-				if (element?.dataset.releaseNotesTryoutId === state.id) {
-					applyState(element, state);
+	targetDocument.addEventListener(
+		'click',
+		event => {
+			const control = event.target instanceof Element ? event.target.closest('a, button') : null;
+			const element = control?.closest<HTMLElement>('[data-release-notes-tryout-id]');
+			if (!element || !control) {
+				return;
+			}
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			if (element.hidden || control.getAttribute('aria-disabled') === 'true') {
+				return;
+			}
+			vscode.postMessage({
+				type: 'releaseNotesTryout',
+				documentId,
+				id: element.dataset.releaseNotesTryoutId!,
+				index: Number(element.dataset.releaseNotesTryoutIndex),
+				action: control.tagName === 'BUTTON' ? 'setup' : 'run'
+			});
+		},
+		{ ...options, capture: true }
+	);
+	targetDocument.defaultView?.addEventListener(
+		'message',
+		event => {
+			const message = event.data;
+			if (message?.documentId !== documentId) {
+				return;
+			}
+			if (message.type === 'releaseNotesTryouts') {
+				for (const state of message.states as IReleaseNotesTryoutState[]) {
+					const element = elementsByIndex.get(state.index);
+					if (element?.dataset.releaseNotesTryoutId === state.id) {
+						applyState(element, state);
+					}
+				}
+			} else if (message.type === 'releaseNotesTryoutFocus') {
+				const element = elementsByIndex.get(message.index);
+				const setup = element?.querySelector<HTMLButtonElement>('.release-notes-tryout-setup');
+				if (element && !element.hidden) {
+					(message.action === 'setup' && setup && !setup.hidden ? setup : element.querySelector<HTMLAnchorElement>('a'))?.focus({
+						preventScroll: true
+					});
 				}
 			}
-		} else if (message.type === 'releaseNotesTryoutFocus') {
-			const element = elementsByIndex.get(message.index);
-			const setup = element?.querySelector<HTMLButtonElement>('.release-notes-tryout-setup');
-			if (element && !element.hidden) {
-				(message.action === 'setup' && setup && !setup.hidden ? setup : element.querySelector<HTMLAnchorElement>('a'))?.focus({ preventScroll: true });
-			}
-		}
-	}, options);
+		},
+		options
+	);
 	targetDocument.defaultView?.addEventListener('pagehide', () => controller.abort(), { ...options, once: true });
 	vscode.postMessage({ type: 'releaseNotesTryoutsReady', documentId });
 	return () => controller.abort();

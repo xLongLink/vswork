@@ -10,7 +10,11 @@ import { ICommandService, CommandsRegistry } from '../../../../platform/commands
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { chatUserInteractionAttributes, IChatUserInteractionTiming, ReportChatUserInteractionCommand } from '../../../../platform/otel/common/chatUserInteraction.js';
+import {
+	chatUserInteractionAttributes,
+	IChatUserInteractionTiming,
+	ReportChatUserInteractionCommand
+} from '../../../../platform/otel/common/chatUserInteraction.js';
 import { isAgentHostSessionResource, isLocalAgentHostTarget, isRemoteAgentHostTarget } from '../common/chatSessionsService.js';
 
 export const IChatUserInteractionOTelService = createDecorator<IChatUserInteractionOTelService>('chatUserInteractionOTelService');
@@ -32,8 +36,8 @@ export class ChatUserInteractionOTelService implements IChatUserInteractionOTelS
 
 	constructor(
 		@ICommandService private readonly _commands: ICommandService,
-		@ILogService private readonly _logService: ILogService,
-	) { }
+		@ILogService private readonly _logService: ILogService
+	) {}
 
 	begin(): Pick<IChatUserInteractionTiming, 'rendererId' | 'interactionOrdinal'> {
 		return { rendererId: this._rendererId, interactionOrdinal: ++this._started };
@@ -41,16 +45,21 @@ export class ChatUserInteractionOTelService implements IChatUserInteractionOTelS
 
 	report(data: IChatUserInteractionTiming, resource: URI | undefined, sessionType: string | undefined): void {
 		this._completed++;
-		const pending = this._send(data, resource, sessionType).catch(error => {
-			this._failed++;
-			this._logService.warn('[ChatTTFP] OTel export failed', error);
-		}).finally(() => this._pending.delete(pending));
+		const pending = this._send(data, resource, sessionType)
+			.catch(error => {
+				this._failed++;
+				this._logService.warn('[ChatTTFP] OTel export failed', error);
+			})
+			.finally(() => this._pending.delete(pending));
 		this._pending.add(pending);
 	}
 
 	private async _send(data: IChatUserInteractionTiming, resource: URI | undefined, sessionType: string | undefined): Promise<void> {
 		chatUserInteractionAttributes(data);
-		if ((resource && isAgentHostSessionResource(resource)) || (sessionType && (isLocalAgentHostTarget(sessionType) || isRemoteAgentHostTarget(sessionType)))) {
+		if (
+			(resource && isAgentHostSessionResource(resource)) ||
+			(sessionType && (isLocalAgentHostTarget(sessionType) || isRemoteAgentHostTarget(sessionType)))
+		) {
 			throw new Error('No Agent Host user interaction telemetry destination');
 		} else if (!sessionType) {
 			throw new Error('No session type for user interaction telemetry');

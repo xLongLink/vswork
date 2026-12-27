@@ -14,7 +14,6 @@ const RIGHT_ARROW = 39;
 const KEY_A = 65;
 
 suite('navigateToggles', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	let container: HTMLElement;
@@ -45,21 +44,41 @@ suite('navigateToggles', () => {
 
 	test('right arrow moves to the next toggle and wraps around', () => {
 		toggles[0].focus();
-		navigateToggles(keydown(RIGHT_ARROW), container, () => toggles, () => { });
+		navigateToggles(
+			keydown(RIGHT_ARROW),
+			container,
+			() => toggles,
+			() => {}
+		);
 		assert.strictEqual(container.ownerDocument.activeElement, toggles[1]);
 
 		toggles[2].focus();
-		navigateToggles(keydown(RIGHT_ARROW), container, () => toggles, () => { });
+		navigateToggles(
+			keydown(RIGHT_ARROW),
+			container,
+			() => toggles,
+			() => {}
+		);
 		assert.strictEqual(container.ownerDocument.activeElement, toggles[0]);
 	});
 
 	test('left arrow moves to the previous toggle and wraps around', () => {
 		toggles[2].focus();
-		navigateToggles(keydown(LEFT_ARROW), container, () => toggles, () => { });
+		navigateToggles(
+			keydown(LEFT_ARROW),
+			container,
+			() => toggles,
+			() => {}
+		);
 		assert.strictEqual(container.ownerDocument.activeElement, toggles[1]);
 
 		toggles[0].focus();
-		navigateToggles(keydown(LEFT_ARROW), container, () => toggles, () => { });
+		navigateToggles(
+			keydown(LEFT_ARROW),
+			container,
+			() => toggles,
+			() => {}
+		);
 		assert.strictEqual(container.ownerDocument.activeElement, toggles[2]);
 	});
 
@@ -67,7 +86,14 @@ suite('navigateToggles', () => {
 		toggles[1].focus();
 
 		let inputFocused = false;
-		navigateToggles(keydown(ESCAPE), container, () => toggles, () => { inputFocused = true; });
+		navigateToggles(
+			keydown(ESCAPE),
+			container,
+			() => toggles,
+			() => {
+				inputFocused = true;
+			}
+		);
 
 		assert.strictEqual(inputFocused, true);
 		assert.notStrictEqual(container.ownerDocument.activeElement, toggles[1]);
@@ -79,7 +105,12 @@ suite('navigateToggles', () => {
 		container.appendChild(outsider);
 		outsider.focus();
 
-		navigateToggles(keydown(RIGHT_ARROW), container, () => toggles, () => { });
+		navigateToggles(
+			keydown(RIGHT_ARROW),
+			container,
+			() => toggles,
+			() => {}
+		);
 
 		assert.strictEqual(container.ownerDocument.activeElement, outsider);
 	});
@@ -94,10 +125,10 @@ suite('navigateToggles', () => {
 			return toggles;
 		}
 
-		navigateToggles(keydown(KEY_A), container, getToggles, () => { });
+		navigateToggles(keydown(KEY_A), container, getToggles, () => {});
 		assert.strictEqual(resolved, 0, 'typing should not resolve the toggles');
 
-		navigateToggles(keydown(RIGHT_ARROW), container, getToggles, () => { });
+		navigateToggles(keydown(RIGHT_ARROW), container, getToggles, () => {});
 		assert.strictEqual(resolved, 1);
 	});
 });

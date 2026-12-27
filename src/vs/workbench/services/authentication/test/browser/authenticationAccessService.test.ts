@@ -77,22 +77,26 @@ suite('AuthenticationAccessService', () => {
 
 		test('returns stored allowed state when extension is in storage', () => {
 			// Add extension to storage
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{
-				id: 'stored-extension',
-				name: 'Stored Extension',
-				allowed: false
-			}]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
+				{
+					id: 'stored-extension',
+					name: 'Stored Extension',
+					allowed: false
+				}
+			]);
 
 			const result = authenticationAccessService.isAccessAllowed('github', 'user@example.com', 'stored-extension');
 			assert.strictEqual(result, false);
 		});
 
 		test('returns true for extension in storage with allowed=true', () => {
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{
-				id: 'allowed-extension',
-				name: 'Allowed Extension',
-				allowed: true
-			}]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
+				{
+					id: 'allowed-extension',
+					name: 'Allowed Extension',
+					allowed: true
+				}
+			]);
 
 			const result = authenticationAccessService.isAccessAllowed('github', 'user@example.com', 'allowed-extension');
 			assert.strictEqual(result, true);
@@ -116,11 +120,13 @@ suite('AuthenticationAccessService', () => {
 			productService.trustedExtensionAuthAccess = ['product-trusted-extension'];
 
 			// Try to store the same extension as not allowed
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{
-				id: 'product-trusted-extension',
-				name: 'Product Trusted Extension',
-				allowed: false
-			}]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
+				{
+					id: 'product-trusted-extension',
+					name: 'Product Trusted Extension',
+					allowed: false
+				}
+			]);
 
 			// Product.json should take precedence
 			const result = authenticationAccessService.isAccessAllowed('github', 'user@example.com', 'product-trusted-extension');
@@ -213,9 +219,7 @@ suite('AuthenticationAccessService', () => {
 
 		test('updates existing stored extension to trusted when found in product.json', () => {
 			// First add an extension to storage
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'Extension 1', allowed: false }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'Extension 1', allowed: false }]);
 
 			// Then add it to trusted list
 			productService.trustedExtensionAuthAccess = ['extension1'];
@@ -253,14 +257,10 @@ suite('AuthenticationAccessService', () => {
 
 		test('updates existing extension allowed status', () => {
 			// First add an extension
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'Extension 1', allowed: true }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'Extension 1', allowed: true }]);
 
 			// Then update its allowed status
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'Extension 1', allowed: false }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'Extension 1', allowed: false }]);
 
 			const result = authenticationAccessService.readAllowedExtensions('github', 'user@example.com');
 			assert.strictEqual(result.length, 1);
@@ -269,14 +269,10 @@ suite('AuthenticationAccessService', () => {
 
 		test('updates existing extension name when new name is provided', () => {
 			// First add an extension with default name
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'extension1', allowed: true }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'extension1', allowed: true }]);
 
 			// Then update with a proper name
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'My Extension', allowed: true }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'My Extension', allowed: true }]);
 
 			const result = authenticationAccessService.readAllowedExtensions('github', 'user@example.com');
 			assert.strictEqual(result.length, 1);
@@ -285,14 +281,10 @@ suite('AuthenticationAccessService', () => {
 
 		test('does not update name when new name is same as ID', () => {
 			// First add an extension with a proper name
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'My Extension', allowed: true }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'My Extension', allowed: true }]);
 
 			// Then try to update with ID as name (should keep existing name)
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'extension1', allowed: false }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'extension1', allowed: false }]);
 
 			const result = authenticationAccessService.readAllowedExtensions('github', 'user@example.com');
 			assert.strictEqual(result.length, 1);
@@ -365,9 +357,7 @@ suite('AuthenticationAccessService', () => {
 			});
 			disposables.add(subscription);
 
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'Extension 1', allowed: true }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'Extension 1', allowed: true }]);
 
 			assert.strictEqual(eventFired, true);
 			assert.ok(eventData);
@@ -401,9 +391,7 @@ suite('AuthenticationAccessService', () => {
 			let eventData: { providerId: string; accountName: string } | undefined;
 
 			// First add an extension
-			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [
-				{ id: 'extension1', name: 'Extension 1', allowed: true }
-			]);
+			authenticationAccessService.updateAllowedExtensions('github', 'user@example.com', [{ id: 'extension1', name: 'Extension 1', allowed: true }]);
 
 			// Then listen for the remove event
 			const subscription = authenticationAccessService.onDidChangeExtensionSessionAccess(e => {

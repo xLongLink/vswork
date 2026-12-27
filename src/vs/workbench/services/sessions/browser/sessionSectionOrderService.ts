@@ -8,7 +8,12 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IMigratedSessionsListState, onDidChangeMachineSessionsListStateExternally, readMachineSessionsListState, storeMachineSessionsListState } from '../common/sessionsListStorage.js';
+import {
+	IMigratedSessionsListState,
+	onDidChangeMachineSessionsListStateExternally,
+	readMachineSessionsListState,
+	storeMachineSessionsListState
+} from '../common/sessionsListStorage.js';
 
 /**
  * Service that owns the manual ordering of the sessions list's top-level
@@ -128,7 +133,7 @@ function parseOrderState(raw: string | undefined): Partial<ISerializedState> | u
 	}
 	try {
 		const state: unknown = JSON.parse(raw);
-		return state && typeof state === 'object' ? state as Partial<ISerializedState> : undefined;
+		return state && typeof state === 'object' ? (state as Partial<ISerializedState>) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -144,14 +149,13 @@ function mergeOrderState(profileRaw: string, raw: string | undefined): IMigrated
 	const device = parseOrderState(raw);
 	const state: ISerializedState = {
 		order: [...new Set([...getStrings(device?.order), ...getStrings(profile?.order)])],
-		promoted: [...new Set([...getStrings(device?.promoted), ...getStrings(profile?.promoted)])],
+		promoted: [...new Set([...getStrings(device?.promoted), ...getStrings(profile?.promoted)])]
 	};
 	const userMade = isUserMadeOrderState(state);
 	return { value: userMade ? JSON.stringify(state) : raw, userMade };
 }
 
 export class SessionSectionOrderService extends Disposable implements ISessionSectionOrderService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly STORAGE_KEY = 'sessionsListControl.localSectionOrder';
@@ -165,11 +169,13 @@ export class SessionSectionOrderService extends Disposable implements ISessionSe
 
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		this.load();
-		this._register(onDidChangeMachineSessionsListStateExternally(this.storageService, SessionSectionOrderService.STORAGE_KEY, this._store)(() => this.reload()));
+		this._register(
+			onDidChangeMachineSessionsListStateExternally(this.storageService, SessionSectionOrderService.STORAGE_KEY, this._store)(() => this.reload())
+		);
 	}
 
 	resolveOrder(defaultOrderedIds: readonly string[]): string[] {
@@ -262,7 +268,14 @@ export class SessionSectionOrderService extends Disposable implements ISessionSe
 	}
 
 	private load(): void {
-		const raw = readMachineSessionsListState(this.storageService, SessionSectionOrderService.STORAGE_KEY, SessionSectionOrderService.LEGACY_SYNCED_STORAGE_KEY, migrateSyncedOrderState, mergeOrderState, this.environmentService.isSessionsWindow);
+		const raw = readMachineSessionsListState(
+			this.storageService,
+			SessionSectionOrderService.STORAGE_KEY,
+			SessionSectionOrderService.LEGACY_SYNCED_STORAGE_KEY,
+			migrateSyncedOrderState,
+			mergeOrderState,
+			this.environmentService.isSessionsWindow
+		);
 		if (!raw) {
 			return;
 		}

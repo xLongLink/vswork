@@ -37,7 +37,7 @@ suite('Debug - Chat Integration', () => {
 			[empty.value, unknownColumn.value],
 			[
 				{ uri: empty.source.uri, range: new Range(5, 3, 6, 1) },
-				{ uri: unknownColumn.source.uri, range: new Range(5, 1, 6, 1) },
+				{ uri: unknownColumn.source.uri, range: new Range(5, 1, 6, 1) }
 			]
 		);
 	});
@@ -50,11 +50,18 @@ suite('Debug - Chat Integration', () => {
 		assert.deepStrictEqual(
 			[
 				{ value: unknownLine.value, modelDescription: unknownLine.modelDescription },
-				{ value: unnamedFrame.value, modelDescription: unnamedFrame.modelDescription },
+				{ value: unnamedFrame.value, modelDescription: unnamedFrame.modelDescription }
 			],
 			[
-				{ value: unknownLine.source.uri, modelDescription: 'The debugger is currently paused somewhere in this file in "main". The debug adapter did not report the line it is paused on.' },
-				{ value: unnamedFrame.source.uri, modelDescription: 'The debugger is currently paused somewhere in this file. The debug adapter did not report the line it is paused on.' },
+				{
+					value: unknownLine.source.uri,
+					modelDescription:
+						'The debugger is currently paused somewhere in this file in "main". The debug adapter did not report the line it is paused on.'
+				},
+				{
+					value: unnamedFrame.source.uri,
+					modelDescription: 'The debugger is currently paused somewhere in this file. The debug adapter did not report the line it is paused on.'
+				}
 			]
 		);
 	});
@@ -63,7 +70,7 @@ suite('Debug - Chat Integration', () => {
 		const model = createMockDebugModel(disposables);
 		const debugService = {
 			getModel: () => model,
-			getViewModel: () => ({ focusedSession: undefined, focusedStackFrame: undefined }),
+			getViewModel: () => ({ focusedSession: undefined, focusedStackFrame: undefined })
 		} as unknown as IDebugService;
 
 		const pick = new DebugSessionContextPick(debugService);
@@ -88,7 +95,16 @@ suite('Debug - Chat Integration', () => {
 		const source = new Source({ name: 'server.ts', path: '/workspace/src/server.ts' }, session.getId(), mockUriIdentityService, new NullLogService());
 		const thread = new Thread(session, 'Main Thread', 1);
 		thread.stopped = true;
-		const frame = new StackFrame(thread, 1, source, 'handleRequest', 'normal', { startLineNumber: 42, startColumn: 5, endLineNumber: 42, endColumn: 20 }, 0, true);
+		const frame = new StackFrame(
+			thread,
+			1,
+			source,
+			'handleRequest',
+			'normal',
+			{ startLineNumber: 42, startColumn: 5, endLineNumber: 42, endColumn: 20 },
+			0,
+			true
+		);
 		const localsScope = new Scope(frame, 1, 'Locals', 1, false, 1, 0);
 		const localVar = new Variable(session, 1, localsScope, 0, 'statusCode', 'statusCode', '500', 0, 0, undefined, {}, 'number');
 		localsScope.getChildren = async () => [localVar];
@@ -108,39 +124,49 @@ suite('Debug - Chat Integration', () => {
 
 		const debugService = {
 			getModel: () => model,
-			getViewModel: () => ({ focusedSession: otherSession, focusedThread: undefined, focusedStackFrame: undefined }),
+			getViewModel: () => ({ focusedSession: otherSession, focusedThread: undefined, focusedStackFrame: undefined })
 		} as unknown as IDebugService;
 
 		const entry = await createDebugSessionEntry(session, debugService);
-		assert.deepStrictEqual({
-			kind: entry.kind,
-			debugSessionId: entry.debugSessionId,
-			sessionName: entry.sessionName,
-			sessionType: entry.sessionType,
-			sessionState: entry.sessionState,
-			requestType: entry.requestType,
-			stoppedDetails: entry.stoppedDetails,
-			callStack: entry.callStack?.map(f => ({ threadName: f.threadName, frameName: f.frameName, uri: f.uri?.toString(), line: f.line, column: f.column })),
-			breakpoints: entry.breakpoints?.map(bp => ({ uri: bp.uri.toString(), line: bp.line, enabled: bp.enabled, condition: bp.condition })),
-			watches: entry.watches,
-			watchValueIncluded: entry.value.includes('req.url:'),
-			scopes: entry.scopes,
-			hasConsoleOutput: !!entry.consoleOutput && entry.consoleOutput.includes('Listening on :3000') && entry.consoleOutput.includes('Unhandled error: boom'),
-		}, {
-			kind: 'debugSession',
-			debugSessionId: session.getId(),
-			sessionName: 'Server',
-			sessionType: 'node',
-			sessionState: 'stopped',
-			requestType: 'launch',
-			stoppedDetails: { reason: 'exception', description: 'Paused on exception', text: 'TypeError: boom' },
-			callStack: [{ threadName: 'Main Thread', frameName: 'handleRequest', uri: source.uri.toString(), line: 42, column: 5 }],
-			breakpoints: [{ uri: bpUri.toString(), line: 42, enabled: true, condition: 'statusCode >= 500' }],
-			watches: [{ name: 'req.url' }],
-			watchValueIncluded: false,
-			scopes: [{ name: 'Locals', variables: [{ name: 'statusCode', value: '500', type: 'number' }] }],
-			hasConsoleOutput: true,
-		});
+		assert.deepStrictEqual(
+			{
+				kind: entry.kind,
+				debugSessionId: entry.debugSessionId,
+				sessionName: entry.sessionName,
+				sessionType: entry.sessionType,
+				sessionState: entry.sessionState,
+				requestType: entry.requestType,
+				stoppedDetails: entry.stoppedDetails,
+				callStack: entry.callStack?.map(f => ({
+					threadName: f.threadName,
+					frameName: f.frameName,
+					uri: f.uri?.toString(),
+					line: f.line,
+					column: f.column
+				})),
+				breakpoints: entry.breakpoints?.map(bp => ({ uri: bp.uri.toString(), line: bp.line, enabled: bp.enabled, condition: bp.condition })),
+				watches: entry.watches,
+				watchValueIncluded: entry.value.includes('req.url:'),
+				scopes: entry.scopes,
+				hasConsoleOutput:
+					!!entry.consoleOutput && entry.consoleOutput.includes('Listening on :3000') && entry.consoleOutput.includes('Unhandled error: boom')
+			},
+			{
+				kind: 'debugSession',
+				debugSessionId: session.getId(),
+				sessionName: 'Server',
+				sessionType: 'node',
+				sessionState: 'stopped',
+				requestType: 'launch',
+				stoppedDetails: { reason: 'exception', description: 'Paused on exception', text: 'TypeError: boom' },
+				callStack: [{ threadName: 'Main Thread', frameName: 'handleRequest', uri: source.uri.toString(), line: 42, column: 5 }],
+				breakpoints: [{ uri: bpUri.toString(), line: 42, enabled: true, condition: 'statusCode >= 500' }],
+				watches: [{ name: 'req.url' }],
+				watchValueIncluded: false,
+				scopes: [{ name: 'Locals', variables: [{ name: 'statusCode', value: '500', type: 'number' }] }],
+				hasConsoleOutput: true
+			}
+		);
 	});
 
 	test('debug console snapshot excludes expressions entered by the user', async () => {
@@ -154,7 +180,7 @@ suite('Debug - Chat Integration', () => {
 
 		const debugService = {
 			getModel: () => model,
-			getViewModel: () => ({ focusedSession: session, focusedThread: undefined, focusedStackFrame: undefined }),
+			getViewModel: () => ({ focusedSession: session, focusedThread: undefined, focusedStackFrame: undefined })
 		} as unknown as IDebugService;
 
 		const entry = await createDebugSessionEntry(session, debugService);
@@ -173,7 +199,7 @@ suite('Debug - Chat Integration', () => {
 
 		const debugService = {
 			getModel: () => model,
-			getViewModel: () => ({ focusedSession: session, focusedThread: undefined, focusedStackFrame: undefined }),
+			getViewModel: () => ({ focusedSession: session, focusedThread: undefined, focusedStackFrame: undefined })
 		} as unknown as IDebugService;
 
 		const entry = await createDebugSessionEntry(session, debugService);
@@ -191,9 +217,9 @@ suite('Debug - Chat Integration', () => {
 				name: `Scope ${scopeIndex}`,
 				variables: Array.from({ length: 50 }, (_, variableIndex) => ({
 					name: `variable${variableIndex}`,
-					value: longValue,
-				})),
-			})),
+					value: longValue
+				}))
+			}))
 		});
 
 		assert.ok(summary.length <= 32_000);

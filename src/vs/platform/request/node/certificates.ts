@@ -44,7 +44,7 @@ export async function writeCertificatesFile(certificates: readonly string[], dir
 	const hash = createHash('sha256').update(content).digest('hex');
 	await mkdir(directory, { recursive: true, mode: 0o700 });
 	const directoryStat = await lstat(directory);
-	if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink() || process.getuid && directoryStat.uid !== process.getuid()) {
+	if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink() || (process.getuid && directoryStat.uid !== process.getuid())) {
 		throw new Error(`Certificate cache is not an owned directory: ${directory}`);
 	}
 	if (process.platform !== 'win32') {
@@ -59,7 +59,7 @@ export async function writeCertificatesFile(certificates: readonly string[], dir
 	try {
 		await rename(temporaryPath, path);
 	} catch (error) {
-		if (!await isCertificateFile(path)) {
+		if (!(await isCertificateFile(path))) {
 			throw error;
 		}
 	} finally {
@@ -71,7 +71,7 @@ export async function writeCertificatesFile(certificates: readonly string[], dir
 async function isCertificateFile(path: string): Promise<boolean> {
 	try {
 		const fileStat = await lstat(path);
-		if (!fileStat.isFile() || fileStat.isSymbolicLink() || process.getuid && fileStat.uid !== process.getuid()) {
+		if (!fileStat.isFile() || fileStat.isSymbolicLink() || (process.getuid && fileStat.uid !== process.getuid())) {
 			throw new Error(`Certificate cache entry is not an owned file: ${path}`);
 		}
 		return true;

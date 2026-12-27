@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/267992
 	// and historically: https://github.com/microsoft/vscode/issues/260156
 
@@ -69,7 +68,10 @@ declare module 'vscode' {
 		 * @param options Options for the session request
 		 * @returns A thenable that resolves to an array of existing authentication sessions
 		 */
-		getSessionsFromChallenges?(constraint: AuthenticationConstraint, options: AuthenticationProviderSessionOptions): Thenable<readonly AuthenticationSession[]>;
+		getSessionsFromChallenges?(
+			constraint: AuthenticationConstraint,
+			options: AuthenticationProviderSessionOptions
+		): Thenable<readonly AuthenticationSession[]>;
 
 		/**
 		 * Create a new session based on authentication constraints.

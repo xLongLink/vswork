@@ -53,7 +53,7 @@ export async function openModelConfigDetails(page: playwright.Page, configButton
 	while (Date.now() < deadline) {
 		try {
 			// The readout toggles the picker, so clicking it while open would close it.
-			if (await radioGroup.isVisible() && await configButton.getAttribute('aria-expanded', { timeout: 5_000 }) === 'true') {
+			if ((await radioGroup.isVisible()) && (await configButton.getAttribute('aria-expanded', { timeout: 5_000 })) === 'true') {
 				return;
 			}
 			await configButton.waitFor({ state: 'visible', timeout: 15_000 });
@@ -64,7 +64,9 @@ export async function openModelConfigDetails(page: playwright.Page, configButton
 			lastError = error;
 			try {
 				await page.keyboard.press('Escape');
-			} catch { /* picker already gone */ }
+			} catch {
+				/* picker already gone */
+			}
 			await new Promise(r => setTimeout(r, 250));
 		}
 	}
@@ -86,9 +88,10 @@ export async function selectModelConfigDetailsOption(
 	configButtonSelector: string,
 	label: string,
 	reopen: (timeoutMs: number) => Promise<void>,
-	timeoutMs: number,
+	timeoutMs: number
 ): Promise<void> {
-	const option = page.locator(`${MODEL_CONFIG_DETAILS} [role="radio"]`)
+	const option = page
+		.locator(`${MODEL_CONFIG_DETAILS} [role="radio"]`)
 		.filter({ hasText: new RegExp(`^\\s*${escapeRegExp(label)}\\s*$`) })
 		.first();
 	const deadline = Date.now() + timeoutMs;
@@ -97,16 +100,27 @@ export async function selectModelConfigDetailsOption(
 		try {
 			await option.waitFor({ state: 'visible', timeout: 5_000 });
 			await option.click({ force: true, timeout: 5_000 });
-			await page.waitForFunction(({ selector, expected }) => Array.from(document.querySelectorAll<HTMLElement>(selector))
-				.some(button => button.checkVisibility() && (button.textContent ?? '').split('\u00b7').map(part => part.trim()).includes(expected)),
+			await page.waitForFunction(
+				({ selector, expected }) =>
+					Array.from(document.querySelectorAll<HTMLElement>(selector)).some(
+						button =>
+							button.checkVisibility() &&
+							(button.textContent ?? '')
+								.split('\u00b7')
+								.map(part => part.trim())
+								.includes(expected)
+					),
 				{ selector: configButtonSelector, expected: label },
-				{ timeout: 15_000 });
+				{ timeout: 15_000 }
+			);
 			return;
 		} catch (error) {
 			lastError = error;
 			try {
 				await reopen(Math.max(5_000, deadline - Date.now()));
-			} catch { /* will retry until the outer deadline */ }
+			} catch {
+				/* will retry until the outer deadline */
+			}
 		}
 	}
 	throw new Error(`Timed out selecting model config option "${label}". Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`);
@@ -120,14 +134,21 @@ export async function selectModelConfigDetailsOption(
 export async function closeModelConfigDetails(page: playwright.Page, configButtonSelector: string): Promise<void> {
 	await page.keyboard.press('Escape');
 	await page.waitForFunction(
-		(sel: string) => { const c = document.querySelector(sel); return !c || c.getAttribute('aria-expanded') !== 'true'; },
+		(sel: string) => {
+			const c = document.querySelector(sel);
+			return !c || c.getAttribute('aria-expanded') !== 'true';
+		},
 		configButtonSelector,
-		{ timeout: 15_000 },
+		{ timeout: 15_000 }
 	);
 	// Best-effort: the page may already be gone (the locator then resolves immediately).
-	await page.locator(`${MODEL_CONFIG_DETAILS}:visible`).first()
+	await page
+		.locator(`${MODEL_CONFIG_DETAILS}:visible`)
+		.first()
 		.waitFor({ state: 'hidden', timeout: 5_000 })
-		.catch(() => { /* already detached */ });
+		.catch(() => {
+			/* already detached */
+		});
 }
 
 /**
@@ -138,14 +159,16 @@ export async function closeModelConfigDetails(page: playwright.Page, configButto
 export async function readModelConfigSections(page: playwright.Page, timeoutMs: number = 15_000): Promise<IModelConfigSection[]> {
 	const details = page.locator(`${MODEL_CONFIG_DETAILS}:visible`).first();
 	await details.locator('[role="radiogroup"]').first().waitFor({ state: 'visible', timeout: timeoutMs });
-	return details.evaluate(element => Array.from(element.querySelectorAll('.chat-model-card-section'))
-		.map(section => ({ section, group: section.querySelector('[role="radiogroup"]') }))
-		.filter(({ group }) => !!group)
-		.map(({ section, group }) => ({
-			header: (section.querySelector('.chat-model-card-section-title')?.textContent ?? group!.getAttribute('aria-label') ?? '').trim(),
-			options: Array.from(group!.querySelectorAll('[role="radio"]')).map(option => ({
-				label: (option.textContent ?? '').trim(),
-				checked: option.getAttribute('aria-checked') === 'true',
-			})),
-		})));
+	return details.evaluate(element =>
+		Array.from(element.querySelectorAll('.chat-model-card-section'))
+			.map(section => ({ section, group: section.querySelector('[role="radiogroup"]') }))
+			.filter(({ group }) => !!group)
+			.map(({ section, group }) => ({
+				header: (section.querySelector('.chat-model-card-section-title')?.textContent ?? group!.getAttribute('aria-label') ?? '').trim(),
+				options: Array.from(group!.querySelectorAll('[role="radio"]')).map(option => ({
+					label: (option.textContent ?? '').trim(),
+					checked: option.getAttribute('aria-checked') === 'true'
+				}))
+			}))
+	);
 }

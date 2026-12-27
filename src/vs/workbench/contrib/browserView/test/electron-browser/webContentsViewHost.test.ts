@@ -20,20 +20,27 @@ import { TestDialogService } from '../../../../../platform/dialogs/test/common/t
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { IBrowserViewCaptureScreenshotOptions, IBrowserViewDialog, IBrowserViewDialogResponse } from '../../../../../platform/browserView/common/browserView.js';
+import {
+	IBrowserViewCaptureScreenshotOptions,
+	IBrowserViewDialog,
+	IBrowserViewDialogResponse
+} from '../../../../../platform/browserView/common/browserView.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
 import { WebContentsViewHost } from '../../electron-browser/webContentsViewHost.js';
 
 suite('WebContentsViewHost', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createHost(configurationService: IConfigurationService = new TestConfigurationService(), dialogService: IDialogService = new TestDialogService()): WebContentsViewHost {
+	function createHost(
+		configurationService: IConfigurationService = new TestConfigurationService(),
+		dialogService: IDialogService = new TestDialogService()
+	): WebContentsViewHost {
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IKeybindingService, new MockKeybindingService());
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IDialogService, dialogService);
-		return store.add(instantiationService.createInstance(WebContentsViewHost, mainWindow, () => { }));
+		return store.add(instantiationService.createInstance(WebContentsViewHost, mainWindow, () => {}));
 	}
 
 	test('shows a canvas dialog only while its host is visible and ignores cancelled UI answers', async () => {
@@ -41,13 +48,13 @@ suite('WebContentsViewHost', () => {
 		const answered = new DeferredPromise<void>();
 		const answers: { requestId: string; response: IBrowserViewDialogResponse }[] = [];
 		const dialogs: { options: IConfirmation; result: DeferredPromise<IConfirmationResult> }[] = [];
-		const service = new class extends TestDialogService {
+		const service = new (class extends TestDialogService {
 			override confirm(options: IConfirmation): Promise<IConfirmationResult> {
 				const result = new DeferredPromise<IConfirmationResult>();
 				dialogs.push({ options, result });
 				return result.p;
 			}
-		}();
+		})();
 		const model = upcastPartial<IBrowserViewModel>({
 			url: 'https://example.test',
 			pendingDialog: { requestId: 'canvas-confirm', type: 'confirm', origin: 'https://example.test', message: 'Continue on the canvas?' },
@@ -57,12 +64,12 @@ suite('WebContentsViewHost', () => {
 			onDidNavigate: Event.None,
 			onDidChangeLoadingState: Event.None,
 			onWillDispose: Event.None,
-			setVisible: async () => { },
-			captureScreenshot: () => new Promise<VSBuffer>(() => { }),
+			setVisible: async () => {},
+			captureScreenshot: () => new Promise<VSBuffer>(() => {}),
 			respondToDialog: async (requestId, response) => {
 				answers.push({ requestId, response });
 				await answered.complete();
-			},
+			}
 		});
 		const host = createHost(undefined, service);
 		host.setModel(model);
@@ -78,10 +85,16 @@ suite('WebContentsViewHost', () => {
 		await answered.p;
 		host.setModel(undefined);
 		changes.fire(model.pendingDialog);
-		assert.deepStrictEqual({ hiddenCount, visibleCount, cancelledOnHide, shown: dialogs.length, answers }, {
-			hiddenCount: 0, visibleCount: 1, cancelledOnHide: true, shown: 2,
-			answers: [{ requestId: 'canvas-confirm', response: { accept: true } }],
-		});
+		assert.deepStrictEqual(
+			{ hiddenCount, visibleCount, cancelledOnHide, shown: dialogs.length, answers },
+			{
+				hiddenCount: 0,
+				visibleCount: 1,
+				cancelledOnHide: true,
+				shown: 2,
+				answers: [{ requestId: 'canvas-confirm', response: { accept: true } }]
+			}
+		);
 	});
 
 	test('hides the page a frame after its container, unless the container itself is hidden', async () => {
@@ -92,7 +105,9 @@ suite('WebContentsViewHost', () => {
 			error: undefined,
 			screenshot: undefined,
 			focused: false,
-			get visible() { return visible; },
+			get visible() {
+				return visible;
+			},
 			onDidChangeVisibility: Event.None,
 			onDidKeyCommand: Event.None,
 			onDidChangeDialog: Event.None,
@@ -104,7 +119,7 @@ suite('WebContentsViewHost', () => {
 				visible = value;
 			},
 			// The host keeps the last screenshot as its placeholder; a pending capture keeps this test free of timers.
-			captureScreenshot: () => new Promise<VSBuffer>(() => { }),
+			captureScreenshot: () => new Promise<VSBuffer>(() => {})
 		});
 		const host = createHost();
 
@@ -117,11 +132,14 @@ suite('WebContentsViewHost', () => {
 		host.setVisible(true);
 		host.setVisible(false, true);
 
-		assert.deepStrictEqual({ beforeFrame, afterFrame, immediate: calls }, {
-			beforeFrame: [true],
-			afterFrame: [true, false],
-			immediate: [true, false, true, false],
-		});
+		assert.deepStrictEqual(
+			{ beforeFrame, afterFrame, immediate: calls },
+			{
+				beforeFrame: [true],
+				afterFrame: [true, false],
+				immediate: [true, false, true, false]
+			}
+		);
 	});
 
 	test('hides the page at once when its container is hidden after a deferred hide in the same frame', async () => {
@@ -132,7 +150,9 @@ suite('WebContentsViewHost', () => {
 			error: undefined,
 			screenshot: undefined,
 			focused: false,
-			get visible() { return visible; },
+			get visible() {
+				return visible;
+			},
 			onDidChangeVisibility: Event.None,
 			onDidKeyCommand: Event.None,
 			onDidChangeDialog: Event.None,
@@ -143,7 +163,7 @@ suite('WebContentsViewHost', () => {
 				calls.push(value);
 				visible = value;
 			},
-			captureScreenshot: () => new Promise<VSBuffer>(() => { }),
+			captureScreenshot: () => new Promise<VSBuffer>(() => {})
 		});
 		const host = createHost();
 
@@ -155,10 +175,13 @@ suite('WebContentsViewHost', () => {
 		const beforeFrame = [...calls];
 		await new Promise(resolve => mainWindow.requestAnimationFrame(resolve));
 
-		assert.deepStrictEqual({ beforeFrame, visibleAfterFrame: visible }, {
-			beforeFrame: [true, false],
-			visibleAfterFrame: false,
-		});
+		assert.deepStrictEqual(
+			{ beforeFrame, visibleAfterFrame: visible },
+			{
+				beforeFrame: [true, false],
+				visibleAfterFrame: false
+			}
+		);
 	});
 
 	test('dims the page for overlays only when the setting is enabled', async () => {
@@ -174,8 +197,8 @@ suite('WebContentsViewHost', () => {
 			onDidNavigate: Event.None,
 			onDidChangeLoadingState: Event.None,
 			onWillDispose: Event.None,
-			setVisible: async () => { },
-			captureScreenshot: () => new Promise<VSBuffer>(() => { }),
+			setVisible: async () => {},
+			captureScreenshot: () => new Promise<VSBuffer>(() => {})
 		});
 		const configurationService = new TestConfigurationService({ workbench: { browser: { dimOnOverlay: false } } });
 		const host = createHost(configurationService);
@@ -198,7 +221,12 @@ suite('WebContentsViewHost', () => {
 		const disabled = host.pauseElement.classList.contains('visible');
 
 		await configurationService.setUserConfiguration('workbench.browser.dimOnOverlay', true);
-		configurationService.onDidChangeConfigurationEmitter.fire({ source: ConfigurationTarget.USER, affectedKeys: new Set(['workbench.browser.dimOnOverlay']), change: { keys: [], overrides: [] }, affectsConfiguration: () => true });
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			affectedKeys: new Set(['workbench.browser.dimOnOverlay']),
+			change: { keys: [], overrides: [] },
+			affectsConfiguration: () => true
+		});
 		const enabled = host.pauseElement.classList.contains('visible');
 
 		menu.remove();
@@ -218,7 +246,7 @@ suite('WebContentsViewHost', () => {
 		[['monaco-dialog-modal-block'], true],
 		[['screenshot-annotation-editor'], true],
 		// Other overlays still pause the page while the screenshot tool's overlay covers it too.
-		[['screenshot-tool-overlay', 'notification-toast-container'], true],
+		[['screenshot-tool-overlay', 'notification-toast-container'], true]
 	] as const) {
 		test(`hides the page under ${overlayClasses.join(' and ')} ${paused ? 'and shows' : 'without showing'} that it is paused`, async () => {
 			const calls: boolean[] = [];
@@ -228,7 +256,9 @@ suite('WebContentsViewHost', () => {
 				error: undefined,
 				screenshot: undefined,
 				focused: false,
-				get visible() { return visible; },
+				get visible() {
+					return visible;
+				},
 				onDidChangeVisibility: Event.None,
 				onDidKeyCommand: Event.None,
 				onDidChangeDialog: Event.None,
@@ -239,7 +269,7 @@ suite('WebContentsViewHost', () => {
 					calls.push(value);
 					visible = value;
 				},
-				captureScreenshot: () => new Promise<VSBuffer>(() => { }),
+				captureScreenshot: () => new Promise<VSBuffer>(() => {})
 			});
 			const host = createHost();
 			const container = $('div');
@@ -247,13 +277,19 @@ suite('WebContentsViewHost', () => {
 			// Each overlay is on top at the center of where it covers the page, which is where overlays are hit-tested.
 			const overlays = overlayClasses.map((overlayClass, index) => {
 				const overlay = $(`div.${overlayClass}`);
-				overlay.style.cssText = index === 0
-					? 'position: fixed; inset: 0; z-index: 10000;'
-					: 'position: fixed; left: 60px; top: 60px; width: 40px; height: 40px; z-index: 10001;';
+				overlay.style.cssText =
+					index === 0
+						? 'position: fixed; inset: 0; z-index: 10000;'
+						: 'position: fixed; left: 60px; top: 60px; width: 40px; height: 40px; z-index: 10001;';
 				return overlay;
 			});
 			mainWindow.document.body.appendChild(container);
-			store.add(toDisposable(() => { container.remove(); overlays.forEach(overlay => overlay.remove()); }));
+			store.add(
+				toDisposable(() => {
+					container.remove();
+					overlays.forEach(overlay => overlay.remove());
+				})
+			);
 			host.onContainerCreated(container);
 			host.setModel(model);
 			host.setVisible(true);
@@ -281,16 +317,19 @@ suite('WebContentsViewHost', () => {
 			onDidNavigate: Event.None,
 			onDidChangeLoadingState: Event.None,
 			onWillDispose: Event.None,
-			setVisible: async () => { },
+			setVisible: async () => {},
 			captureScreenshot: (options?: IBrowserViewCaptureScreenshotOptions) => {
 				requests.push(options);
-				return new Promise<VSBuffer>(() => { });
-			},
+				return new Promise<VSBuffer>(() => {});
+			}
 		});
 		const host = createHost();
 
 		host.setModel(model);
 
-		assert.deepStrictEqual({ captured: requests.length > 0, allIncludeDevTools: requests.every(options => options?.includeDevTools) }, { captured: true, allIncludeDevTools: true });
+		assert.deepStrictEqual(
+			{ captured: requests.length > 0, allIncludeDevTools: requests.every(options => options?.includeDevTools) },
+			{ captured: true, allIncludeDevTools: true }
+		);
 	});
 });

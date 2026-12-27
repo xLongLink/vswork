@@ -33,20 +33,22 @@ export class ChatAccessibilityService extends Disposable implements IChatAccessi
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IChatWidgetService private readonly _widgetService: IChatWidgetService,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
-		this._register(this._widgetService.onDidBackgroundSession(e => {
-			const session = this._chatService.getSession(e);
-			if (!session) {
-				return;
-			}
-			const requestInProgress = session.requestInProgress.get();
-			if (!requestInProgress) {
-				return;
-			}
-			this.disposeRequest(e);
-		}));
+		this._register(
+			this._widgetService.onDidBackgroundSession(e => {
+				const session = this._chatService.getSession(e);
+				if (!session) {
+					return;
+				}
+				const requestInProgress = session.requestInProgress.get();
+				if (!requestInProgress) {
+					return;
+				}
+				this.disposeRequest(e);
+			})
+		);
 	}
 
 	acceptRequest(uri: URI, skipRequestSignal?: boolean, model: IChatModel | undefined = this._chatService.getSession(uri)): void {
@@ -57,19 +59,25 @@ export class ChatAccessibilityService extends Disposable implements IChatAccessi
 		const scheduler = store.add(new MutableDisposable<AccessibilityProgressSignalScheduler>());
 		const startProgress = () => {
 			if (!scheduler.value) {
-				scheduler.value = this._instantiationService.createInstance(AccessibilityProgressSignalScheduler, CHAT_RESPONSE_PENDING_ALLOWANCE_MS, undefined);
+				scheduler.value = this._instantiationService.createInstance(
+					AccessibilityProgressSignalScheduler,
+					CHAT_RESPONSE_PENDING_ALLOWANCE_MS,
+					undefined
+				);
 			}
 		};
 		startProgress();
 		if (model) {
 			// Reruns cancel the active request right before sending its replacement, so only stop once the model settles as idle.
-			const stopIfIdle = store.add(new RunOnceScheduler(() => {
-				if (!model.hasActiveRequest.get()) {
-					this._disposeRequestIfCurrent(uri, store);
-				}
-			}, 0));
-			store.add(runOnChange(model.requestInProgress, inProgress => inProgress ? startProgress() : scheduler.clear()));
-			store.add(runOnChange(model.hasActiveRequest, active => active ? stopIfIdle.cancel() : stopIfIdle.schedule()));
+			const stopIfIdle = store.add(
+				new RunOnceScheduler(() => {
+					if (!model.hasActiveRequest.get()) {
+						this._disposeRequestIfCurrent(uri, store);
+					}
+				}, 0)
+			);
+			store.add(runOnChange(model.requestInProgress, inProgress => (inProgress ? startProgress() : scheduler.clear())));
+			store.add(runOnChange(model.hasActiveRequest, active => (active ? stopIfIdle.cancel() : stopIfIdle.schedule())));
 			store.add(Event.once(model.onDidDispose)(() => this._disposeRequestIfCurrent(uri, store)));
 		}
 		this._pendingSignalMap.set(uri, store);
@@ -108,5 +116,4 @@ export class ChatAccessibilityService extends Disposable implements IChatAccessi
 		alert(title + ' ' + message);
 		this._accessibilitySignalService.playSignal(AccessibilitySignal.chatUserActionRequired, { allowManyInParallel: true });
 	}
-
 }

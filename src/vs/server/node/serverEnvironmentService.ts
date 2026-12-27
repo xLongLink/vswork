@@ -30,22 +30,75 @@ export function getRedactedServerParsedArgs(args: ServerParsedArgs): ServerParse
 }
 
 export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
-
 	/* ----- server setup ----- */
 
-	'host': { type: 'string', cat: 'o', args: 'ip-address', description: nls.localize('host', "The host name or IP address the server should listen to. If not set, defaults to 'localhost'.") },
-	'port': { type: 'string', cat: 'o', args: 'port | port range', description: nls.localize('port', "The port the server should listen to. If 0 is passed a random free port is picked. If a range in the format num-num is passed, a free port from the range (end inclusive) is selected.") },
-	'socket-path': { type: 'string', cat: 'o', args: 'path', description: nls.localize('socket-path', "The path to a socket file for the server to listen to.") },
-	'server-base-path': { type: 'string', cat: 'o', args: 'path', description: nls.localize('server-base-path', "The path under which the web UI and the code server is provided. Defaults to '/'.`") },
-	'connection-token': { type: 'string', cat: 'o', args: 'token', deprecates: ['connectionToken'], description: nls.localize('connection-token', "A secret that must be included with all requests.") },
-	'connection-token-file': { type: 'string', cat: 'o', args: 'path', deprecates: ['connection-secret', 'connectionTokenFile'], description: nls.localize('connection-token-file', "Path to a file that contains the connection token.") },
-	'without-connection-token': { type: 'boolean', cat: 'o', description: nls.localize('without-connection-token', "Run without a connection token. Only use this if the connection is secured by other means.") },
+	'host': {
+		type: 'string',
+		cat: 'o',
+		args: 'ip-address',
+		description: nls.localize('host', "The host name or IP address the server should listen to. If not set, defaults to 'localhost'.")
+	},
+	'port': {
+		type: 'string',
+		cat: 'o',
+		args: 'port | port range',
+		description: nls.localize(
+			'port',
+			'The port the server should listen to. If 0 is passed a random free port is picked. If a range in the format num-num is passed, a free port from the range (end inclusive) is selected.'
+		)
+	},
+	'socket-path': {
+		type: 'string',
+		cat: 'o',
+		args: 'path',
+		description: nls.localize('socket-path', 'The path to a socket file for the server to listen to.')
+	},
+	'server-base-path': {
+		type: 'string',
+		cat: 'o',
+		args: 'path',
+		description: nls.localize('server-base-path', "The path under which the web UI and the code server is provided. Defaults to '/'.`")
+	},
+	'connection-token': {
+		type: 'string',
+		cat: 'o',
+		args: 'token',
+		deprecates: ['connectionToken'],
+		description: nls.localize('connection-token', 'A secret that must be included with all requests.')
+	},
+	'connection-token-file': {
+		type: 'string',
+		cat: 'o',
+		args: 'path',
+		deprecates: ['connection-secret', 'connectionTokenFile'],
+		description: nls.localize('connection-token-file', 'Path to a file that contains the connection token.')
+	},
+	'without-connection-token': {
+		type: 'boolean',
+		cat: 'o',
+		description: nls.localize('without-connection-token', 'Run without a connection token. Only use this if the connection is secured by other means.')
+	},
 	'disable-websocket-compression': { type: 'boolean' },
 	'print-startup-performance': { type: 'boolean' },
 	'print-ip-address': { type: 'boolean' },
-	'accept-server-license-terms': { type: 'boolean', cat: 'o', description: nls.localize('acceptLicenseTerms', "If set, the user accepts the server license terms and the server will be started without a user prompt.") },
-	'server-data-dir': { type: 'string', cat: 'o', description: nls.localize('serverDataDir', "Specifies the directory that server data is kept in.") },
-	'telemetry-level': { type: 'string', cat: 'o', args: 'level', description: nls.localize('telemetry-level', "Sets the initial telemetry level. Valid levels are: 'off', 'crash', 'error' and 'all'. If not specified, the server will send telemetry until a client connects, it will then use the clients telemetry setting. Setting this to 'off' is equivalent to --disable-telemetry") },
+	'accept-server-license-terms': {
+		type: 'boolean',
+		cat: 'o',
+		description: nls.localize(
+			'acceptLicenseTerms',
+			'If set, the user accepts the server license terms and the server will be started without a user prompt.'
+		)
+	},
+	'server-data-dir': { type: 'string', cat: 'o', description: nls.localize('serverDataDir', 'Specifies the directory that server data is kept in.') },
+	'telemetry-level': {
+		type: 'string',
+		cat: 'o',
+		args: 'level',
+		description: nls.localize(
+			'telemetry-level',
+			"Sets the initial telemetry level. Valid levels are: 'off', 'crash', 'error' and 'all'. If not specified, the server will send telemetry until a client connects, it will then use the clients telemetry setting. Setting this to 'off' is equivalent to --disable-telemetry"
+		)
+	},
 
 	/* ----- vs code options ---	-- */
 
@@ -65,8 +118,20 @@ export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
 	'folder': { type: 'string', deprecationMessage: 'No longer supported. Folder needs to be provided in the browser URL or with `default-folder`.' },
 	'workspace': { type: 'string', deprecationMessage: 'No longer supported. Workspace needs to be provided in the browser URL or with `default-workspace`.' },
 
-	'default-folder': { type: 'string', description: nls.localize('default-folder', 'The workspace folder to open when no input is specified in the browser URL. A relative or absolute path resolved against the current working directory.') },
-	'default-workspace': { type: 'string', description: nls.localize('default-workspace', 'The workspace to open when no input is specified in the browser URL. A relative or absolute path resolved against the current working directory.') },
+	'default-folder': {
+		type: 'string',
+		description: nls.localize(
+			'default-folder',
+			'The workspace folder to open when no input is specified in the browser URL. A relative or absolute path resolved against the current working directory.'
+		)
+	},
+	'default-workspace': {
+		type: 'string',
+		description: nls.localize(
+			'default-workspace',
+			'The workspace to open when no input is specified in the browser URL. A relative or absolute path resolved against the current working directory.'
+		)
+	},
 
 	'enable-sync': { type: 'boolean' },
 	'github-auth': { type: 'string' },
@@ -90,8 +155,14 @@ export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
 	'do-not-sync': OPTIONS['do-not-sync'],
 	'do-not-include-pack-dependencies': OPTIONS['do-not-include-pack-dependencies'],
 	'pre-release': OPTIONS['pre-release'],
-	'start-server': { type: 'boolean', cat: 'e', description: nls.localize('start-server', "Start the server when installing or uninstalling extensions. To be used in combination with 'install-extension', 'install-builtin-extension' and 'uninstall-extension'.") },
-
+	'start-server': {
+		type: 'boolean',
+		cat: 'e',
+		description: nls.localize(
+			'start-server',
+			"Start the server when installing or uninstalling extensions. To be used in combination with 'install-extension', 'install-builtin-extension' and 'uninstall-extension'."
+		)
+	},
 
 	/* ----- remote development options ----- */
 
@@ -107,7 +178,12 @@ export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
 
 	'use-host-proxy': { type: 'boolean' },
 	'without-browser-env-var': { type: 'boolean' },
-	'reconnection-grace-time': { type: 'string', cat: 'o', args: 'seconds', description: nls.localize('reconnection-grace-time', "Override the reconnection grace time window in seconds. Defaults to 10800 (3 hours).") },
+	'reconnection-grace-time': {
+		type: 'string',
+		cat: 'o',
+		args: 'seconds',
+		description: nls.localize('reconnection-grace-time', 'Override the reconnection grace time window in seconds. Defaults to 10800 (3 hours).')
+	},
 
 	/* ----- server cli ----- */
 
@@ -121,7 +197,6 @@ export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
 };
 
 export interface ServerParsedArgs {
-
 	/* ----- server setup ----- */
 
 	host?: string;
@@ -203,7 +278,6 @@ export interface ServerParsedArgs {
 	/** @deprecated use default-folder instead */
 	folder: string;
 
-
 	'enable-sync'?: boolean;
 	'github-auth'?: string;
 	'use-test-resolver'?: boolean;
@@ -225,7 +299,6 @@ export interface ServerParsedArgs {
 	'do-not-sync'?: boolean; // used by install-extension
 	'pre-release'?: boolean; // used by install-extension
 	'do-not-include-pack-dependencies'?: boolean; // used by install-extension
-
 
 	'start-server'?: boolean;
 
@@ -265,14 +338,24 @@ export interface IServerEnvironmentService extends INativeEnvironmentService {
 
 export class ServerEnvironmentService extends NativeEnvironmentService implements IServerEnvironmentService {
 	@memoize
-	override get userRoamingDataHome(): URI { return this.appSettingsHome; }
+	override get userRoamingDataHome(): URI {
+		return this.appSettingsHome;
+	}
 	@memoize
-	get machineSettingsResource(): URI { return joinPath(URI.file(join(this.userDataPath, 'Machine')), 'settings.json'); }
+	get machineSettingsResource(): URI {
+		return joinPath(URI.file(join(this.userDataPath, 'Machine')), 'settings.json');
+	}
 	@memoize
-	get mcpResource(): URI { return joinPath(URI.file(join(this.userDataPath, 'User')), 'mcp.json'); }
-	override get args(): ServerParsedArgs { return super.args as ServerParsedArgs; }
+	get mcpResource(): URI {
+		return joinPath(URI.file(join(this.userDataPath, 'User')), 'mcp.json');
+	}
+	override get args(): ServerParsedArgs {
+		return super.args as ServerParsedArgs;
+	}
 	@memoize
-	get reconnectionGraceTime(): number { return parseGraceTime(this.args['reconnection-grace-time'], ProtocolConstants.ReconnectionGraceTime); }
+	get reconnectionGraceTime(): number {
+		return parseGraceTime(this.args['reconnection-grace-time'], ProtocolConstants.ReconnectionGraceTime);
+	}
 }
 
 function parseGraceTime(rawValue: string | undefined, fallback: number): number {

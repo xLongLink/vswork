@@ -58,13 +58,39 @@ export interface IFormattedStyles {
  * CSS properties that are inherited by child elements.
  */
 const inheritableCSSProperties = new Set([
-	'color', 'cursor', 'direction', 'font', 'font-family', 'font-feature-settings',
-	'font-kerning', 'font-size', 'font-size-adjust', 'font-stretch', 'font-style',
-	'font-variant', 'font-weight', 'letter-spacing', 'line-height', 'list-style',
-	'list-style-image', 'list-style-position', 'list-style-type', 'orphans',
-	'overflow-wrap', 'quotes', 'tab-size', 'text-align', 'text-align-last',
-	'text-indent', 'text-transform', 'visibility', 'white-space', 'widows',
-	'word-break', 'word-spacing', 'writing-mode',
+	'color',
+	'cursor',
+	'direction',
+	'font',
+	'font-family',
+	'font-feature-settings',
+	'font-kerning',
+	'font-size',
+	'font-size-adjust',
+	'font-stretch',
+	'font-style',
+	'font-variant',
+	'font-weight',
+	'letter-spacing',
+	'line-height',
+	'list-style',
+	'list-style-image',
+	'list-style-position',
+	'list-style-type',
+	'orphans',
+	'overflow-wrap',
+	'quotes',
+	'tab-size',
+	'text-align',
+	'text-align-last',
+	'text-indent',
+	'text-transform',
+	'visibility',
+	'white-space',
+	'widows',
+	'word-break',
+	'word-spacing',
+	'writing-mode'
 ]);
 
 const varReferenceRegex = /var\(\s*(--[a-zA-Z0-9_-]+)/g;
@@ -73,9 +99,22 @@ const varReferenceRegex = /var\(\s*(--[a-zA-Z0-9_-]+)/g;
  * Key computed properties included for hover display in the UI.
  */
 export const keyComputedProperties = new Set([
-	'display', 'position', 'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
-	'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
-	'font-size', 'font-family', 'color', 'background-color',
+	'display',
+	'position',
+	'margin',
+	'margin-top',
+	'margin-right',
+	'margin-bottom',
+	'margin-left',
+	'padding',
+	'padding-top',
+	'padding-right',
+	'padding-bottom',
+	'padding-left',
+	'font-size',
+	'font-family',
+	'color',
+	'background-color'
 ]);
 
 /**
@@ -115,7 +154,10 @@ function collectPropertyNames(cssProperties: Array<{ name: string; value: string
  * Filters CSS declarations to only inheritable properties (not variable definitions).
  */
 export function filterInheritableDeclarations(cssText: string): string | undefined {
-	const declarations = cssText.split(';').map(d => d.trim()).filter(Boolean);
+	const declarations = cssText
+		.split(';')
+		.map(d => d.trim())
+		.filter(Boolean);
 	const filtered = declarations.filter(decl => {
 		const colonIdx = decl.indexOf(':');
 		if (colonIdx === -1) {
@@ -267,7 +309,7 @@ const boxShorthands: IBoxShorthand[] = [
 	// padding: <padding-top> <padding-right> <padding-bottom> <padding-left>
 	{ shorthand: 'padding', sides: ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'] },
 	// border-radius: <TL> <TR> <BR> <BL>   (clockwise from top-left)
-	{ shorthand: 'border-radius', sides: ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'] },
+	{ shorthand: 'border-radius', sides: ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'] }
 ];
 
 // -- Border per-side groups (collapse to border: W S C when uniform) --
@@ -278,7 +320,7 @@ const borderSideGroups: IBoxShorthand[] = [
 	// border-style: initial none per MDN
 	{ shorthand: 'border-style', sides: ['border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style'] },
 	// border-color: initial currentcolor per MDN
-	{ shorthand: 'border-color', sides: ['border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'] },
+	{ shorthand: 'border-color', sides: ['border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'] }
 ];
 
 // -- Longhands that are dropped entirely when all at their initial values --
@@ -296,16 +338,16 @@ const dropWhenAllDefault: IDefaultsGroup[] = [
 			'border-image-slice': '100%',
 			'border-image-width': '1',
 			'border-image-outset': '0',
-			'border-image-repeat': 'stretch',
-		},
+			'border-image-repeat': 'stretch'
+		}
 	},
 	// animation-range  (CSS Scroll-driven Animations section 5.2)  initial: normal
 	{
 		longhands: {
 			'animation-range-start': 'normal',
-			'animation-range-end': 'normal',
-		},
-	},
+			'animation-range-end': 'normal'
+		}
+	}
 ];
 
 // -- Background collapse (color-only shorthand when images/position/etc. default) --
@@ -321,15 +363,15 @@ const backgroundCollapse: IBackgroundCollapseGroup = {
 	colorLonghand: 'background-color',
 	otherLonghands: {
 		// MDN background formal definition initial values:
-		'background-image': 'none',            // initial: none
-		'background-position-x': '0px',        // initial: 0% (computed as 0px)
-		'background-position-y': '0px',        // initial: 0%
-		'background-size': 'auto',             // initial: auto auto
-		'background-repeat': 'repeat',         // initial: repeat
-		'background-attachment': 'scroll',     // initial: scroll
-		'background-origin': 'padding-box',    // initial: padding-box
-		'background-clip': 'border-box',       // initial: border-box
-	},
+		'background-image': 'none', // initial: none
+		'background-position-x': '0px', // initial: 0% (computed as 0px)
+		'background-position-y': '0px', // initial: 0%
+		'background-size': 'auto', // initial: auto auto
+		'background-repeat': 'repeat', // initial: repeat
+		'background-attachment': 'scroll', // initial: scroll
+		'background-origin': 'padding-box', // initial: padding-box
+		'background-clip': 'border-box' // initial: border-box
+	}
 };
 
 // -- Simple shorthand collapse (longhands → single shorthand, omit defaults) --
@@ -348,9 +390,9 @@ const simpleShorthands: ISimpleShorthand[] = [
 			{ name: 'text-decoration-line', initial: 'none' },
 			{ name: 'text-decoration-style', initial: 'solid' },
 			{ name: 'text-decoration-color', initial: 'currentcolor' },
-			{ name: 'text-decoration-thickness', initial: 'auto' },
-		],
-	},
+			{ name: 'text-decoration-thickness', initial: 'auto' }
+		]
+	}
 ];
 
 // -- white-space (CSS Text 4 section 3) --
@@ -363,7 +405,7 @@ const whiteSpaceKeywords: Array<{ collapse: string; wrap: string; keyword: strin
 	{ collapse: 'preserve', wrap: 'nowrap', keyword: 'pre' },
 	{ collapse: 'preserve', wrap: 'wrap', keyword: 'pre-wrap' },
 	{ collapse: 'preserve-breaks', wrap: 'wrap', keyword: 'pre-line' },
-	{ collapse: 'break-spaces', wrap: 'wrap', keyword: 'break-spaces' },
+	{ collapse: 'break-spaces', wrap: 'wrap', keyword: 'break-spaces' }
 ];
 
 // -- Comma-separated list shorthands (transition, animation) --
@@ -383,8 +425,8 @@ const listShorthands: IListShorthand[] = [
 			{ name: 'transition-duration', initial: '0s' },
 			{ name: 'transition-timing-function', initial: 'ease' },
 			{ name: 'transition-delay', initial: '0s' },
-			{ name: 'transition-behavior', initial: 'normal' },
-		],
+			{ name: 'transition-behavior', initial: 'normal' }
+		]
 	},
 	// animation (CSS Animations 1 section 3 + Scroll-driven Animations section 5)
 	// Constituents: animation-name || animation-duration || animation-timing-function || animation-delay
@@ -401,9 +443,9 @@ const listShorthands: IListShorthand[] = [
 			{ name: 'animation-direction', initial: 'normal' },
 			{ name: 'animation-fill-mode', initial: 'none' },
 			{ name: 'animation-play-state', initial: 'running' },
-			{ name: 'animation-timeline', initial: 'auto' },
-		],
-	},
+			{ name: 'animation-timeline', initial: 'auto' }
+		]
+	}
 ];
 
 // -- Helper functions --
@@ -466,12 +508,7 @@ function splitCSSList(value: string): string[] {
 /**
  * Collapses comma-separated list longhands into a single shorthand declaration.
  */
-function collapseListShorthand(
-	entries: Map<string, string>,
-	output: string[],
-	shorthand: string,
-	longhands: Array<{ name: string; initial: string }>,
-): void {
+function collapseListShorthand(entries: Map<string, string>, output: string[], shorthand: string, longhands: Array<{ name: string; initial: string }>): void {
 	const values = longhands.map(({ name }) => entries.get(name));
 	if (!values.every(v => v !== undefined)) {
 		return;

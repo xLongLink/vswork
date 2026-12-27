@@ -32,7 +32,7 @@ export const getMcpServerMapping = (opts: {
 				startLineNumber: start.lineNumber,
 				startColumn: start.column,
 				endLineNumber: end.lineNumber,
-				endColumn: end.column,
+				endColumn: end.column
 			}
 		});
 	}

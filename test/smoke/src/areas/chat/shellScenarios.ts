@@ -39,12 +39,12 @@ export function shellEchoScenario(reply: string): unknown {
 				toolCalls: [
 					{
 						toolNamePattern: /^(bash|pwsh|powershell)$/i,
-						arguments: { command: `echo ${reply}` },
-					},
-				],
+						arguments: { command: `echo ${reply}` }
+					}
+				]
 			},
-			{ kind: 'echo-last-message' },
-		],
+			{ kind: 'echo-last-message' }
+		]
 	};
 }
 
@@ -54,9 +54,10 @@ export function shellEchoScenario(reply: string): unknown {
  * read when the model asks for the tool call, after the mock server started.
  */
 export function shellNetworkProbeScenario(url: () => string, reply: string, shell: 'bash' | 'powershell'): unknown {
-	const command = () => shell === 'bash'
-		? `curl -fsSk -o /dev/null '${url()}' && echo ${reply}`
-		: `curl.exe -fsSk -o NUL '${url()}'; if ($LASTEXITCODE -eq 0) { echo ${reply} }`;
+	const command = () =>
+		shell === 'bash'
+			? `curl -fsSk -o /dev/null '${url()}' && echo ${reply}`
+			: `curl.exe -fsSk -o NUL '${url()}'; if ($LASTEXITCODE -eq 0) { echo ${reply} }`;
 	return {
 		type: 'multi-turn',
 		turns: [
@@ -65,12 +66,12 @@ export function shellNetworkProbeScenario(url: () => string, reply: string, shel
 				toolCalls: [
 					{
 						toolNamePattern: /^(bash|pwsh|powershell)$/i,
-						arguments: () => ({ command: command() }),
-					},
-				],
+						arguments: () => ({ command: command() })
+					}
+				]
 			},
-			{ kind: 'echo-last-message' },
-		],
+			{ kind: 'echo-last-message' }
+		]
 	};
 }
 
@@ -87,13 +88,13 @@ export function runInTerminalScenario(reply: string): unknown {
 							command: `echo ${reply}`,
 							explanation: 'Smoke test echo to verify run_in_terminal',
 							goal: 'Echo a marker to verify terminal execution',
-							mode: 'sync',
-						},
-					},
-				],
+							mode: 'sync'
+						}
+					}
+				]
 			},
-			{ kind: 'echo-last-message' },
-		],
+			{ kind: 'echo-last-message' }
+		]
 	};
 }
 

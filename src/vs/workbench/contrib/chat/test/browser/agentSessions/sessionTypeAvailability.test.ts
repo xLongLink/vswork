@@ -7,7 +7,11 @@ import assert from 'assert';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../services/chat/common/chatEntitlementService.js';
-import { getSessionTypeAvailability, getSessionTypePickerAvailability, SessionTypeAvailability } from '../../../browser/agentSessions/sessionTypeAvailability.js';
+import {
+	getSessionTypeAvailability,
+	getSessionTypePickerAvailability,
+	SessionTypeAvailability
+} from '../../../browser/agentSessions/sessionTypeAvailability.js';
 import { IChatSessionsService, ResolvedChatSessionsExtensionPoint, SessionType } from '../../../common/chatSessionsService.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../../common/languageModels.js';
 
@@ -25,7 +29,7 @@ interface ITypeConfig {
 const TYPE = 'agent-host-test';
 
 function createChatSessionsService(config: ITypeConfig, sessionType = TYPE): IChatSessionsService {
-	return new class extends mock<IChatSessionsService>() {
+	return new (class extends mock<IChatSessionsService>() {
 		override supportsAutoModelForSessionType(type: string): boolean {
 			return type === sessionType ? config.supportsAutoModel : false;
 		}
@@ -41,11 +45,11 @@ function createChatSessionsService(config: ITypeConfig, sessionType = TYPE): ICh
 			}
 			return undefined;
 		}
-	}();
+	})();
 }
 
 function createEntitlementService(entitlement: ChatEntitlement, anonymous = false, clientByokEnabled = true): IChatEntitlementService {
-	return new class extends mock<IChatEntitlementService>() {
+	return new (class extends mock<IChatEntitlementService>() {
 		override get entitlement(): ChatEntitlement {
 			return entitlement;
 		}
@@ -55,13 +59,13 @@ function createEntitlementService(entitlement: ChatEntitlement, anonymous = fals
 		override get clientByokEnabled(): boolean {
 			return clientByokEnabled;
 		}
-	}();
+	})();
 }
 
 /** A language models service whose models target the given session types. */
 function createLanguageModelsService(targets: readonly (string | undefined)[]): ILanguageModelsService {
 	const ids = targets.map((_, i) => `model-${i}`);
-	return new class extends mock<ILanguageModelsService>() {
+	return new (class extends mock<ILanguageModelsService>() {
 		override getLanguageModelIds(): string[] {
 			return ids;
 		}
@@ -75,12 +79,12 @@ function createLanguageModelsService(targets: readonly (string | undefined)[]): 
 		override isModelHidden(): boolean {
 			return false;
 		}
-	}();
+	})();
 }
 
 function createByokLanguageModelsService(type: string, hidden: readonly string[] = [], sourceRegistered = true): ILanguageModelsService {
 	const sourceIdentifier = 'gemini/gemini-2.5-flash';
-	return new class extends mock<ILanguageModelsService>() {
+	return new (class extends mock<ILanguageModelsService>() {
 		override getLanguageModelIds(): string[] {
 			return sourceRegistered ? ['agent-host-byok', sourceIdentifier] : ['agent-host-byok'];
 		}
@@ -96,44 +100,55 @@ function createByokLanguageModelsService(type: string, hidden: readonly string[]
 		override isModelHidden(identifier: string): boolean {
 			return hidden.includes(identifier);
 		}
-	}();
+	})();
 }
 
 suite('getSessionTypeAvailability', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('setup cannot override enterprise policy', () => {
-		assert.deepStrictEqual([false, true].map(canInitialize =>
-			getSessionTypePickerAvailability(SessionType.AgentHostCopilot, SessionTypeAvailability.DisabledByPolicy, canInitialize)),
-			[SessionTypeAvailability.DisabledByPolicy, SessionTypeAvailability.DisabledByPolicy]);
+		assert.deepStrictEqual(
+			[false, true].map(canInitialize =>
+				getSessionTypePickerAvailability(SessionType.AgentHostCopilot, SessionTypeAvailability.DisabledByPolicy, canInitialize)
+			),
+			[SessionTypeAvailability.DisabledByPolicy, SessionTypeAvailability.DisabledByPolicy]
+		);
 	});
 
 	test('Copilot Agent Host remains setup-selectable while signed out', () => {
 		const availability = (type: string) => getSessionTypePickerAvailability(type, SessionTypeAvailability.SignInRequired, false);
-		assert.deepStrictEqual({
-			copilot: availability(SessionType.AgentHostCopilot),
-			claude: availability(SessionType.AgentHostClaude),
-			legacyCopilot: availability(SessionType.CopilotCLI),
-		}, {
-			copilot: SessionTypeAvailability.Available,
-			claude: SessionTypeAvailability.SignInRequired,
-			legacyCopilot: SessionTypeAvailability.SignInRequired,
-		});
+		assert.deepStrictEqual(
+			{
+				copilot: availability(SessionType.AgentHostCopilot),
+				claude: availability(SessionType.AgentHostClaude),
+				legacyCopilot: availability(SessionType.CopilotCLI)
+			},
+			{
+				copilot: SessionTypeAvailability.Available,
+				claude: SessionTypeAvailability.SignInRequired,
+				legacyCopilot: SessionTypeAvailability.SignInRequired
+			}
+		);
 	});
 
 	test('a harness with an initialization path stays selectable without models', () => {
-		assert.deepStrictEqual([false, true].map(canInitialize =>
-			getSessionTypePickerAvailability(SessionType.AgentHostClaude, SessionTypeAvailability.NoModels, canInitialize)),
-			[SessionTypeAvailability.NoModels, SessionTypeAvailability.Available]);
+		assert.deepStrictEqual(
+			[false, true].map(canInitialize => getSessionTypePickerAvailability(SessionType.AgentHostClaude, SessionTypeAvailability.NoModels, canInitialize)),
+			[SessionTypeAvailability.NoModels, SessionTypeAvailability.Available]
+		);
 	});
 
-	function availability(config: ITypeConfig, entitlement: ChatEntitlement, modelTargets: readonly (string | undefined)[] = [], anonymous = false): SessionTypeAvailability {
+	function availability(
+		config: ITypeConfig,
+		entitlement: ChatEntitlement,
+		modelTargets: readonly (string | undefined)[] = [],
+		anonymous = false
+	): SessionTypeAvailability {
 		return getSessionTypeAvailability(
 			createChatSessionsService(config),
 			createEntitlementService(entitlement, anonymous),
 			createLanguageModelsService(modelTargets),
-			TYPE,
+			TYPE
 		);
 	}
 
@@ -158,24 +173,23 @@ suite('getSessionTypeAvailability', () => {
 
 	test('local Agent Host Copilot and Claude require sign-in without a usable BYOK model', () => {
 		const config: ITypeConfig = { registered: true, supportsAutoModel: false, requiresCustomModels: true, requiresCopilotSignIn: true };
-		const getAvailability = (type: string, entitlement: ChatEntitlement) => getSessionTypeAvailability(
-			createChatSessionsService(config, type),
-			createEntitlementService(entitlement),
-			createLanguageModelsService([]),
-			type,
-		);
+		const getAvailability = (type: string, entitlement: ChatEntitlement) =>
+			getSessionTypeAvailability(createChatSessionsService(config, type), createEntitlementService(entitlement), createLanguageModelsService([]), type);
 
-		assert.deepStrictEqual({
-			signedOutCopilot: getAvailability(SessionType.AgentHostCopilot, ChatEntitlement.Unknown),
-			signedOutClaude: getAvailability(SessionType.AgentHostClaude, ChatEntitlement.Unknown),
-			freeClaude: getAvailability(SessionType.AgentHostClaude, ChatEntitlement.Free),
-			proClaude: getAvailability(SessionType.AgentHostClaude, ChatEntitlement.Pro),
-		}, {
-			signedOutCopilot: SessionTypeAvailability.SignInRequired,
-			signedOutClaude: SessionTypeAvailability.SignInRequired,
-			freeClaude: SessionTypeAvailability.UpgradeRequired,
-			proClaude: SessionTypeAvailability.NoModels,
-		});
+		assert.deepStrictEqual(
+			{
+				signedOutCopilot: getAvailability(SessionType.AgentHostCopilot, ChatEntitlement.Unknown),
+				signedOutClaude: getAvailability(SessionType.AgentHostClaude, ChatEntitlement.Unknown),
+				freeClaude: getAvailability(SessionType.AgentHostClaude, ChatEntitlement.Free),
+				proClaude: getAvailability(SessionType.AgentHostClaude, ChatEntitlement.Pro)
+			},
+			{
+				signedOutCopilot: SessionTypeAvailability.SignInRequired,
+				signedOutClaude: SessionTypeAvailability.SignInRequired,
+				freeClaude: SessionTypeAvailability.UpgradeRequired,
+				proClaude: SessionTypeAvailability.NoModels
+			}
+		);
 	});
 
 	test('signed-out user must sign in for a delegation type (e.g. Cloud)', () => {
@@ -215,49 +229,62 @@ suite('getSessionTypeAvailability', () => {
 
 	test('a visible Agent Host BYOK model overrides sign-in for a Copilot-backed type', () => {
 		const config: ITypeConfig = { registered: true, supportsAutoModel: true, requiresCustomModels: true, requiresCopilotSignIn: true };
-		assert.strictEqual(getSessionTypeAvailability(
-			createChatSessionsService(config),
-			createEntitlementService(ChatEntitlement.Unknown),
-			createByokLanguageModelsService(TYPE),
-			TYPE,
-		), SessionTypeAvailability.Available);
+		assert.strictEqual(
+			getSessionTypeAvailability(
+				createChatSessionsService(config),
+				createEntitlementService(ChatEntitlement.Unknown),
+				createByokLanguageModelsService(TYPE),
+				TYPE
+			),
+			SessionTypeAvailability.Available
+		);
 	});
 
 	test('an Agent Host BYOK model does not override sign-in when client BYOK is disabled', () => {
 		const config: ITypeConfig = { registered: true, supportsAutoModel: true, requiresCustomModels: true, requiresCopilotSignIn: true };
-		assert.strictEqual(getSessionTypeAvailability(
-			createChatSessionsService(config),
-			createEntitlementService(ChatEntitlement.Unknown, false, false),
-			createByokLanguageModelsService(TYPE),
-			TYPE,
-		), SessionTypeAvailability.SignInRequired);
+		assert.strictEqual(
+			getSessionTypeAvailability(
+				createChatSessionsService(config),
+				createEntitlementService(ChatEntitlement.Unknown, false, false),
+				createByokLanguageModelsService(TYPE),
+				TYPE
+			),
+			SessionTypeAvailability.SignInRequired
+		);
 	});
 
 	test('a hidden Agent Host BYOK copy or source model does not override sign-in', () => {
 		const config: ITypeConfig = { registered: true, supportsAutoModel: true, requiresCustomModels: true, requiresCopilotSignIn: true };
-		const availabilityForHidden = (hidden: readonly string[]) => getSessionTypeAvailability(
-			createChatSessionsService(config),
-			createEntitlementService(ChatEntitlement.Unknown),
-			createByokLanguageModelsService(TYPE, hidden),
-			TYPE,
+		const availabilityForHidden = (hidden: readonly string[]) =>
+			getSessionTypeAvailability(
+				createChatSessionsService(config),
+				createEntitlementService(ChatEntitlement.Unknown),
+				createByokLanguageModelsService(TYPE, hidden),
+				TYPE
+			);
+		assert.deepStrictEqual(
+			{
+				copyHidden: availabilityForHidden(['agent-host-byok']),
+				sourceHidden: availabilityForHidden(['gemini/gemini-2.5-flash'])
+			},
+			{
+				copyHidden: SessionTypeAvailability.SignInRequired,
+				sourceHidden: SessionTypeAvailability.SignInRequired
+			}
 		);
-		assert.deepStrictEqual({
-			copyHidden: availabilityForHidden(['agent-host-byok']),
-			sourceHidden: availabilityForHidden(['gemini/gemini-2.5-flash']),
-		}, {
-			copyHidden: SessionTypeAvailability.SignInRequired,
-			sourceHidden: SessionTypeAvailability.SignInRequired,
-		});
 	});
 
 	test('a stale Agent Host BYOK copy does not override sign-in after its source is removed', () => {
 		const config: ITypeConfig = { registered: true, supportsAutoModel: true, requiresCustomModels: true, requiresCopilotSignIn: true };
-		assert.strictEqual(getSessionTypeAvailability(
-			createChatSessionsService(config),
-			createEntitlementService(ChatEntitlement.Unknown),
-			createByokLanguageModelsService(TYPE, [], false),
-			TYPE,
-		), SessionTypeAvailability.SignInRequired);
+		assert.strictEqual(
+			getSessionTypeAvailability(
+				createChatSessionsService(config),
+				createEntitlementService(ChatEntitlement.Unknown),
+				createByokLanguageModelsService(TYPE, [], false),
+				TYPE
+			),
+			SessionTypeAvailability.SignInRequired
+		);
 	});
 
 	test('a targeting model keeps the type available on a paid plan', () => {

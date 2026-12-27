@@ -7,7 +7,12 @@ import { localize } from '../../../../nls.js';
 import { isEqual } from '../../../../base/common/resources.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { getSessionComparisonChat, getSessionComparisonParticipantsInDisplayOrder, ISessionComparisonService, SessionComparisonParticipantRole } from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
+import {
+	getSessionComparisonChat,
+	getSessionComparisonParticipantsInDisplayOrder,
+	ISessionComparisonService,
+	SessionComparisonParticipantRole
+} from '../../../../workbench/contrib/sessions/common/sessionComparison.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 
 export const ISessionComparisonViewService = createDecorator<ISessionComparisonViewService>('sessionComparisonViewService');
@@ -23,13 +28,13 @@ export class SessionComparisonViewService implements ISessionComparisonViewServi
 	constructor(
 		@ISessionComparisonService private readonly comparisonService: ISessionComparisonService,
 		@ISessionsManagementService private readonly managementService: ISessionsManagementService,
-		@ISessionsService private readonly sessionsService: ISessionsService,
-	) { }
+		@ISessionsService private readonly sessionsService: ISessionsService
+	) {}
 
 	async open(comparisonId: string): Promise<void> {
 		const comparison = this.comparisonService.getComparison(comparisonId);
 		if (!comparison) {
-			throw new Error(localize('sessionComparison.missing', "This comparison is no longer available."));
+			throw new Error(localize('sessionComparison.missing', 'This comparison is no longer available.'));
 		}
 		const availableAttempts = getSessionComparisonParticipantsInDisplayOrder(comparison.participants).flatMap(participant => {
 			if (participant.role !== SessionComparisonParticipantRole.Attempt) {
@@ -43,7 +48,7 @@ export class SessionComparisonViewService implements ISessionComparisonViewServi
 			return session && chat ? [{ session, chatResource: chat.resource }] : [];
 		});
 		if (!availableAttempts.length) {
-			throw new Error(localize('sessionComparison.noAttempts', "No comparison attempts are available to open."));
+			throw new Error(localize('sessionComparison.noAttempts', 'No comparison attempts are available to open.'));
 		}
 		// SessionComparisonGridController hides and later restores the side pane once
 		// the grid is actually shown, so a cancelled or single-attempt open leaves it alone.

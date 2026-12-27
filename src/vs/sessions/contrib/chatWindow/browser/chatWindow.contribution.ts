@@ -18,13 +18,9 @@ registerSessionChatViewEditor();
 
 /** Provides the chat windows of the Agents window: what they show of a session, their chrome and their look. */
 export class SessionsChatWindowProviderContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsChatWindowProvider';
 
-	constructor(
-		@IChatWindowService chatWindowService: IChatWindowService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IChatWindowService chatWindowService: IChatWindowService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		const provider = this._register(instantiationService.createInstance(SessionsChatWindowProvider));
 		this._register(chatWindowService.registerProvider(provider));

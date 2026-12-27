@@ -56,12 +56,12 @@ suite('Mobile presentation composition', () => {
 
 	test('chat screenshot attachments retain the existing browser capture path on mobile', async () => {
 		let captures = 0;
-		const host = new class extends mock<IHostService>() {
+		const host = new (class extends mock<IHostService>() {
 			override async getScreenshot() {
 				captures++;
 				return VSBuffer.fromString('screenshot');
 			}
-		}();
+		})();
 		const picker = new ScreenshotContextValuePick(host);
 		const attachment = await picker.asAttachment(upcastPartial<IChatWidget>({}));
 		assert.deepStrictEqual({ captures, kind: attachment?.kind }, { captures: 1, kind: 'image' });
@@ -75,11 +75,13 @@ suite('Mobile presentation composition', () => {
 			const scope = store.add(new TestInstantiationService());
 			const createInstance = sinon.stub(scope, 'createInstance').callThrough();
 			createInstance.onFirstCall().returns(upcastPartial<AbstractChatView>({}));
-			createInstance.onThirdCall().returns(upcastPartial<MenuWorkbenchToolBar>({
-				getItemsLength: () => 1,
-				onDidChangeMenuItems: Event.None,
-				dispose: () => { },
-			}));
+			createInstance.onThirdCall().returns(
+				upcastPartial<MenuWorkbenchToolBar>({
+					getItemsLength: () => 1,
+					onDidChangeMenuItems: Event.None,
+					dispose: () => {}
+				})
+			);
 			factory.createNewChatView(false, {}, scope);
 			const options = createInstance.firstCall.args.at(-1) as IChatViewOptions;
 			const presentation = store.add(options.newSessionPresentation!.create(false, scope));
@@ -87,15 +89,20 @@ suite('Mobile presentation composition', () => {
 		});
 		for (const { presentation } of views) {
 			const before = dom.append(container, dom.$('div'));
-			store.add(presentation.renderWorkspaceOptions(container, before, {
-				hoverDelegate: getDefaultHoverDelegate('element'),
-				getRepositoryControlId: () => undefined,
-			}));
+			store.add(
+				presentation.renderWorkspaceOptions(container, before, {
+					hoverDelegate: getDefaultHoverDelegate('element'),
+					getRepositoryControlId: () => undefined
+				})
+			);
 		}
-		assert.deepStrictEqual(views.map(({ createInstance }) => ({
-			calls: createInstance.callCount,
-			headerConstructor: createInstance.thirdCall.args[0],
-		})), views.map(() => ({ calls: 3, headerConstructor: MenuWorkbenchToolBar })));
+		assert.deepStrictEqual(
+			views.map(({ createInstance }) => ({
+				calls: createInstance.callCount,
+				headerConstructor: createInstance.thirdCall.args[0]
+			})),
+			views.map(() => ({ calls: 3, headerConstructor: MenuWorkbenchToolBar }))
+		);
 	});
 
 	test('a nested mobile welcome keeps its choices without a host selector or desktop tray', () => {
@@ -108,45 +115,60 @@ suite('Mobile presentation composition', () => {
 		const scope = store.add(new TestInstantiationService());
 		const presentation = store.add(factory.newSessionPresentation.create(true, scope));
 		presentation.render(container, content);
-		const workspace = store.add(presentation.renderWorkspaceOptions(options, row, {
-			hoverDelegate: getDefaultHoverDelegate('element'),
-			getRepositoryControlId: () => undefined,
-		}));
-		assert.deepStrictEqual({
-			legacyPresentation: container.querySelectorAll('.experimental-new-session-composer, .new-chat-session-options').length,
-			hostSelectors: container.querySelectorAll('.sessions-new-session-place-row').length,
-			choices: workspace.sessionTypePickerHost === row,
-			repositoryControlsStayWithInput: workspace.repositoryControlsHost === undefined,
-			hidden: row.hidden || row.inert,
-		}, { legacyPresentation: 0, hostSelectors: 0, choices: true, repositoryControlsStayWithInput: true, hidden: false });
+		const workspace = store.add(
+			presentation.renderWorkspaceOptions(options, row, {
+				hoverDelegate: getDefaultHoverDelegate('element'),
+				getRepositoryControlId: () => undefined
+			})
+		);
+		assert.deepStrictEqual(
+			{
+				legacyPresentation: container.querySelectorAll('.experimental-new-session-composer, .new-chat-session-options').length,
+				hostSelectors: container.querySelectorAll('.sessions-new-session-place-row').length,
+				choices: workspace.sessionTypePickerHost === row,
+				repositoryControlsStayWithInput: workspace.repositoryControlsHost === undefined,
+				hidden: row.hidden || row.inert
+			},
+			{ legacyPresentation: 0, hostSelectors: 0, choices: true, repositoryControlsStayWithInput: true, hidden: false }
+		);
 	});
 
 	for (const mobile of [false, true]) {
 		test(`all chat views receive entry-owned input options (${mobile})`, () => {
 			const instantiationService = store.add(new TestInstantiationService());
 			const createInstance = sinon.stub(instantiationService, 'createInstance').returns(upcastPartial<AbstractChatView>({}));
-			const factory: IChatViewFactory = mobile ? new MobileChatViewFactory() : new DefaultChatViewFactory(upcastPartial<ISessionsChatBackgroundService>({
-				onDidChangeBackground: Event.None,
-				getBackground: () => ({ kind: 'codicons' }),
-			}));
+			const factory: IChatViewFactory = mobile
+				? new MobileChatViewFactory()
+				: new DefaultChatViewFactory(
+						upcastPartial<ISessionsChatBackgroundService>({
+							onDidChangeBackground: Event.None,
+							getBackground: () => ({ kind: 'codicons' })
+						})
+					);
 			assert.deepStrictEqual(factory.inputEditorOptions, mobile ? { fontSize: 16, lineHeight: 24 } : undefined);
 			const options: IChatViewOptions = { renderChatPet: false };
 			factory.createNewChatView(false, options, instantiationService);
 			factory.createNewChatView(true, options, instantiationService);
 			factory.createChatView(instantiationService, options);
 			const passedOptions = createInstance.getCalls().map(call => call.args.at(-1) as IChatViewOptions);
-			assert.deepStrictEqual(passedOptions.map(value => ({
-				input: value.inputEditorOptions, welcome: typeof value.newSessionPresentation?.create, pet: value.renderChatPet,
-				background: value.background?.hasBackground() ?? false,
-				composerPresentation: typeof value.newSessionInput?.createComposer,
-				isolationPresentation: typeof factory.newSessionInput?.createIsolationPicker,
-			})), Array.from({ length: 3 }, () => ({
-				input: mobile ? { fontSize: 16, lineHeight: 24 } : undefined,
-				welcome: 'function', pet: false,
-				background: !mobile,
-				composerPresentation: mobile ? 'undefined' : 'function',
-				isolationPresentation: mobile ? 'undefined' : 'function',
-			})));
+			assert.deepStrictEqual(
+				passedOptions.map(value => ({
+					input: value.inputEditorOptions,
+					welcome: typeof value.newSessionPresentation?.create,
+					pet: value.renderChatPet,
+					background: value.background?.hasBackground() ?? false,
+					composerPresentation: typeof value.newSessionInput?.createComposer,
+					isolationPresentation: typeof factory.newSessionInput?.createIsolationPicker
+				})),
+				Array.from({ length: 3 }, () => ({
+					input: mobile ? { fontSize: 16, lineHeight: 24 } : undefined,
+					welcome: 'function',
+					pet: false,
+					background: !mobile,
+					composerPresentation: mobile ? 'undefined' : 'function',
+					isolationPresentation: mobile ? 'undefined' : 'function'
+				}))
+			);
 		});
 	}
 
@@ -159,9 +181,14 @@ suite('Mobile presentation composition', () => {
 		const createInstance = sinon.spy(instantiationService, 'createInstance');
 		const container = dom.$('div');
 		grid.renderBackground(container);
-		assert.deepStrictEqual({ content: container.innerHTML, classes: container.className, created: createInstance.callCount }, {
-			content: '', classes: '', created: 0,
-		});
+		assert.deepStrictEqual(
+			{ content: container.innerHTML, classes: container.className, created: createInstance.callCount },
+			{
+				content: '',
+				classes: '',
+				created: 0
+			}
+		);
 	});
 
 	for (const kind of ['newGroup', 'group', 'session', 'chat'] satisfies SessionNameKind[]) {
@@ -170,16 +197,43 @@ suite('Mobile presentation composition', () => {
 				const result = new DeferredPromise<string | undefined>();
 				const accepted: string[] = [];
 				let inputOptions: IInputOptions | undefined;
-				const quickInput = new class extends mock<IQuickInputService>() {
-					override input(options: IInputOptions) { inputOptions = options; return result.p; }
-				}();
-				const presenter = new MobileSessionsListPresentation(store.add(new TestInstantiationService()), quickInput, new class extends mock<IAgentHostFilterService>() { }());
-				const started = presenter.editName(kind, 'Original', () => assert.fail('Inline editor must not be constructed'), name => { accepted.push(name); });
+				const quickInput = new (class extends mock<IQuickInputService>() {
+					override input(options: IInputOptions) {
+						inputOptions = options;
+						return result.p;
+					}
+				})();
+				const presenter = new MobileSessionsListPresentation(
+					store.add(new TestInstantiationService()),
+					quickInput,
+					new (class extends mock<IAgentHostFilterService>() {})()
+				);
+				const started = presenter.editName(
+					kind,
+					'Original',
+					() => assert.fail('Inline editor must not be constructed'),
+					name => {
+						accepted.push(name);
+					}
+				);
 				await result.complete(value);
 				await timeout(0);
-				assert.deepStrictEqual({ started, selectedValue: inputOptions?.value, selection: inputOptions?.valueSelection, accepted, sectionRowHeight: presenter.sectionRowHeight }, {
-					started: true, selectedValue: 'Original', selection: [0, 8], accepted: value === undefined ? [] : ['New name'], sectionRowHeight: 44,
-				});
+				assert.deepStrictEqual(
+					{
+						started,
+						selectedValue: inputOptions?.value,
+						selection: inputOptions?.valueSelection,
+						accepted,
+						sectionRowHeight: presenter.sectionRowHeight
+					},
+					{
+						started: true,
+						selectedValue: 'Original',
+						selection: [0, 8],
+						accepted: value === undefined ? [] : ['New name'],
+						sectionRowHeight: 44
+					}
+				);
 			});
 		}
 	}
@@ -187,20 +241,22 @@ suite('Mobile presentation composition', () => {
 	for (const deleted of [false, true]) {
 		test(`external edit opens the mobile overlay, including missing diff counts (${deleted})`, async () => {
 			const calls: { id: string; data: IMobileDiffViewData }[] = [];
-			const command = new class extends mock<ICommandService>() {
+			const command = new (class extends mock<ICommandService>() {
 				override async executeCommand<T>(id: string, data: IMobileDiffViewData): Promise<T> {
 					calls.push({ id, data });
 					return undefined as T;
 				}
-			}();
+			})();
 			const presenter = new MobileChatEditPresenter(command, store.add(new TestInstantiationService()));
 			const uri = URI.parse('test:/file.ts');
 			const original = URI.parse('test:/original.ts');
 			await presenter.openExternalEdit(upcastPartial<IChatExternalEdit>({ uri, beforeContentUri: original, editKind: deleted ? 'delete' : 'edit' }));
-			assert.deepStrictEqual(calls, [{
-				id: MOBILE_OPEN_DIFF_VIEW_COMMAND_ID,
-				data: { diff: { originalURI: original, modifiedURI: deleted ? undefined : uri, identical: false, added: 0, removed: 0 } },
-			}]);
+			assert.deepStrictEqual(calls, [
+				{
+					id: MOBILE_OPEN_DIFF_VIEW_COMMAND_ID,
+					data: { diff: { originalURI: original, modifiedURI: deleted ? undefined : uri, identical: false, added: 0, removed: 0 } }
+				}
+			]);
 		});
 	}
 
@@ -209,15 +265,25 @@ suite('Mobile presentation composition', () => {
 			const { session } = createTestSession('Original');
 			const prompt = new DeferredPromise<string | undefined>();
 			const harness = createListHarness(store, [session], instantiationService => {
-				const quickInput = new class extends mock<IQuickInputService>() {
-					override input() { return prompt.p; }
-				}();
-				instantiationService.stub(ISessionsListPresentation, new MobileSessionsListPresentation(instantiationService, quickInput, new class extends mock<IAgentHostFilterService>() { }()));
+				const quickInput = new (class extends mock<IQuickInputService>() {
+					override input() {
+						return prompt.p;
+					}
+				})();
+				instantiationService.stub(
+					ISessionsListPresentation,
+					new MobileSessionsListPresentation(instantiationService, quickInput, new (class extends mock<IAgentHostFilterService>() {})())
+				);
 			});
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Workspace, sorting: () => SessionsSorting.Created, onSessionOpen: () => { }, sectionRowHeight: 44,
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Workspace,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {},
+					sectionRowHeight: 44
+				})
+			);
 			list.layout(390, 600);
 			const started = list.beginRenameSession(session);
 			const inlineInput = container.querySelector('.session-title-input input');
@@ -226,9 +292,14 @@ suite('Mobile presentation composition', () => {
 			}
 			await prompt.complete('Renamed');
 			await timeout(0);
-			assert.deepStrictEqual({ started, inlineInput: !!inlineInput, renamed: harness.managementService.renamed.map(change => change.title) }, {
-				started: true, inlineInput: false, renamed: disposeBeforeAcceptance ? [] : ['Renamed'],
-			});
+			assert.deepStrictEqual(
+				{ started, inlineInput: !!inlineInput, renamed: harness.managementService.renamed.map(change => change.title) },
+				{
+					started: true,
+					inlineInput: false,
+					renamed: disposeBeforeAcceptance ? [] : ['Renamed']
+				}
+			);
 		});
 	}
 });

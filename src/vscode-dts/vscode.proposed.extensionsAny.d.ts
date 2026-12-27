@@ -4,11 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/145307 @alexdima
 
 	export interface Extension<T> {
-
 		/**
 		 * `true` when the extension is associated to another extension host.
 		 *
@@ -19,7 +17,6 @@ declare module 'vscode' {
 	}
 
 	export namespace extensions {
-
 		/**
 		 * Get an extension by its full identifier in the form of: `publisher.name`.
 		 *
@@ -36,6 +33,5 @@ declare module 'vscode' {
 		 * @see {@link Extension.isFromDifferentExtensionHost}
 		 */
 		export const allAcrossExtensionHosts: readonly Extension<void>[];
-
 	}
 }

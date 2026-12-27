@@ -51,11 +51,7 @@ export interface IParseClaudeHooksResult {
  *
  * If the file has `disableAllHooks: true` at the top level, all hooks are filtered out.
  */
-export function parseClaudeHooks(
-	json: unknown,
-	workspaceRootUri: URI | undefined,
-	userHome: string
-): IParseClaudeHooksResult {
+export function parseClaudeHooks(json: unknown, workspaceRootUri: URI | undefined, userHome: string): IParseClaudeHooksResult {
 	const result = new Map<HookType, { hooks: IHookCommand[]; originalId: string }>();
 
 	if (!json || typeof json !== 'object') {
@@ -109,5 +105,3 @@ export function parseClaudeHooks(
 
 	return { hooks: result, disabledAllHooks: false };
 }
-
-

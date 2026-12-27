@@ -162,7 +162,6 @@ export interface IAppWindowCaptureOverlay {
  * even above applications in full screen. The panel ignores the mouse and never takes focus.
  */
 export class AppWindowCaptureFeedback extends Disposable {
-
 	/** The feedback of the capture that is under way, until the capture ends it. */
 	private current: CaptureOverlay | undefined;
 
@@ -170,11 +169,13 @@ export class AppWindowCaptureFeedback extends Disposable {
 
 	constructor(private readonly logService: ILogService) {
 		super();
-		this._register(toDisposable(() => {
-			for (const overlay of this.overlays) {
-				overlay.dispose();
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const overlay of this.overlays) {
+					overlay.dispose();
+				}
+			})
+		);
 	}
 
 	/** Flashes the window at the given bounds, in screen coordinates, and ends the feedback that showed before. */
@@ -202,7 +203,7 @@ export class AppWindowCaptureFeedback extends Disposable {
 		if (!overlay) {
 			return;
 		}
-		if (screenshot && await overlay.fly(screenshot)) {
+		if (screenshot && (await overlay.fly(screenshot))) {
 			void overlay.land().finally(() => overlay.dispose());
 			return;
 		}
@@ -214,7 +215,6 @@ export class AppWindowCaptureFeedback extends Disposable {
 }
 
 class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
-
 	private readonly window: BrowserWindow;
 
 	/** The display that the overlay covers, in screen coordinates. */
@@ -228,7 +228,12 @@ class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
 
 	private readonly timeout: ReturnType<typeof setTimeout>;
 
-	constructor(bounds: IRectangle, options: IAppWindowCaptureFeedbackOptions, private readonly logService: ILogService, private readonly onDidDispose: () => void) {
+	constructor(
+		bounds: IRectangle,
+		options: IAppWindowCaptureFeedbackOptions,
+		private readonly logService: ILogService,
+		private readonly onDidDispose: () => void
+	) {
 		this.display = screen.getDisplayMatching(bounds).bounds;
 		this.window = new BrowserWindow({
 			...this.display,
@@ -254,8 +259,8 @@ class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
 				contextIsolation: true,
 				nodeIntegration: false,
 				spellcheck: false,
-				backgroundThrottling: false,
-			},
+				backgroundThrottling: false
+			}
 		});
 		this.window.setIgnoreMouseEvents(true);
 		this.window.setAlwaysOnTop(true, 'screen-saver');
@@ -281,7 +286,9 @@ class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
 	/** Flies the screenshot into the destination, or shrinks it where the window is. Resolves whether it covers the destination. */
 	async fly(screenshot: IAppWindowCaptureFeedbackEnd): Promise<boolean> {
 		const destination = this.toOverlay(screenshot.destination);
-		const flown = await this.run(`fly(${JSON.stringify(destination ?? null)}, ${JSON.stringify(Number(screenshot.radius) || 0)}, ${JSON.stringify(screenshot.image ?? null)})`);
+		const flown = await this.run(
+			`fly(${JSON.stringify(destination ?? null)}, ${JSON.stringify(Number(screenshot.radius) || 0)}, ${JSON.stringify(screenshot.image ?? null)})`
+		);
 		return flown && !!destination;
 	}
 
@@ -321,7 +328,7 @@ class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
 	/** Runs a function of the page, and resolves whether it ran. */
 	private async run(script: string): Promise<boolean> {
 		try {
-			if (!await this.ready || this.window.isDestroyed()) {
+			if (!(await this.ready) || this.window.isDestroyed()) {
 				return false;
 			}
 			return await this.execute(script);
@@ -347,13 +354,20 @@ class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
 		const y = rect.y - this.display.y;
 		const centerX = x + rect.width / 2;
 		const centerY = y + rect.height / 2;
-		return centerX >= 0 && centerY >= 0 && centerX <= this.display.width && centerY <= this.display.height ? { x, y, width: rect.width, height: rect.height } : undefined;
+		return centerX >= 0 && centerY >= 0 && centerX <= this.display.width && centerY <= this.display.height
+			? { x, y, width: rect.width, height: rect.height }
+			: undefined;
 	}
 }
 
 /** The corner radius of a window of macOS, which macOS 26 (Darwin 25) rounds more. A window in full screen has none. */
 function getWindowRadius(bounds: IRectangle, display: IRectangle): number {
-	if (bounds.x <= display.x && bounds.y <= display.y && bounds.x + bounds.width >= display.x + display.width && bounds.y + bounds.height >= display.y + display.height) {
+	if (
+		bounds.x <= display.x &&
+		bounds.y <= display.y &&
+		bounds.x + bounds.width >= display.x + display.width &&
+		bounds.y + bounds.height >= display.y + display.height
+	) {
 		return 0;
 	}
 	return parseInt(release(), 10) >= 25 ? 16 : 10;

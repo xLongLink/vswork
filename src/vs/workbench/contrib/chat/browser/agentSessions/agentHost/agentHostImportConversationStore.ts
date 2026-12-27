@@ -45,7 +45,6 @@ export interface IAgentHostImportConversationStore {
 }
 
 export class AgentHostImportConversationStore implements IAgentHostImportConversationStore {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _pending = new Map<string, IAgentHostImportConversation>();

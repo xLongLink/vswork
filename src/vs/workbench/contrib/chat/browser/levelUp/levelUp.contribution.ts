@@ -8,7 +8,11 @@ import { localize, localize2 } from '../../../../../nls.js';
 import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType } from '../../../../../platform/accessibility/browser/accessibleView.js';
 import { AccessibleViewRegistry } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { Action2, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
@@ -35,17 +39,20 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: 'boolean',
 			default: product.quality !== 'stable',
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('chat.levelUp.enabled', "Controls whether Level Up with Copilot, a guide to techniques for working with agents, replaces the Copilot walkthrough on the Welcome page and shows in the Copilot status dashboard."),
+			description: localize(
+				'chat.levelUp.enabled',
+				'Controls whether Level Up with Copilot, a guide to techniques for working with agents, replaces the Copilot walkthrough on the Welcome page and shows in the Copilot status dashboard.'
+			),
 			tags: ['experimental', 'advanced'],
-			experiment: { mode: 'auto' },
-		},
-	},
+			experiment: { mode: 'auto' }
+		}
+	}
 });
 
 const levelUpEnabled = ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.has(`config.${LEVEL_UP_ENABLED_SETTING_ID}`));
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(LevelUpEditor, LevelUpEditor.ID, localize('levelUpEditor', "Level Up with Copilot")),
+	EditorPaneDescriptor.create(LevelUpEditor, LevelUpEditor.ID, localize('levelUpEditor', 'Level Up with Copilot')),
 	[new SyncDescriptor(LevelUpEditorInput)]
 );
 
@@ -65,29 +72,31 @@ class LevelUpEditorInputSerializer implements IEditorSerializer {
 
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(LevelUpEditorInput.ID, LevelUpEditorInputSerializer);
 
-registerAction2(class OpenLevelUpAction extends Action2 {
-	constructor() {
-		super({
-			id: OPEN_LEVEL_UP_COMMAND_ID,
-			title: localize2('levelUp.open', "Level Up with Copilot"),
-			category: CHAT_CATEGORY,
-			// While an experiment decides whether Level Up is enabled, the Command Palette and Help menu stay the same in
-			// every arm, since nothing logs the experiment trigger when they show. Chat: Open Walkthrough, which the Copilot
-			// extension contributes in every arm, opens Level Up when it is enabled.
-			f1: false,
-			precondition: levelUpEnabled,
-			metadata: {
-				description: localize2('levelUp.open.description', "Opens a guide to techniques for working with agents, from beginner to advanced."),
-			},
-		});
-	}
+registerAction2(
+	class OpenLevelUpAction extends Action2 {
+		constructor() {
+			super({
+				id: OPEN_LEVEL_UP_COMMAND_ID,
+				title: localize2('levelUp.open', 'Level Up with Copilot'),
+				category: CHAT_CATEGORY,
+				// While an experiment decides whether Level Up is enabled, the Command Palette and Help menu stay the same in
+				// every arm, since nothing logs the experiment trigger when they show. Chat: Open Walkthrough, which the Copilot
+				// extension contributes in every arm, opens Level Up when it is enabled.
+				f1: false,
+				precondition: levelUpEnabled,
+				metadata: {
+					description: localize2('levelUp.open.description', 'Opens a guide to techniques for working with agents, from beginner to advanced.')
+				}
+			});
+		}
 
-	/** @param options The `ILevelUpOpenOptions` of the caller. */
-	async run(accessor: ServicesAccessor, options?: unknown): Promise<void> {
-		logLevelUpOpened(accessor.get(ITelemetryService), getLevelUpOpenSource(options));
-		await accessor.get(IEditorService).openEditor(LevelUpEditorInput.getOrCreate(), { pinned: true });
+		/** @param options The `ILevelUpOpenOptions` of the caller. */
+		async run(accessor: ServicesAccessor, options?: unknown): Promise<void> {
+			logLevelUpOpened(accessor.get(ITelemetryService), getLevelUpOpenSource(options));
+			await accessor.get(IEditorService).openEditor(LevelUpEditorInput.getOrCreate(), { pinned: true });
+		}
 	}
-});
+);
 
 AccessibleViewRegistry.register({
 	name: 'chatLevelUp',
@@ -100,17 +109,27 @@ AccessibleViewRegistry.register({
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.ChatLevelUp,
 			{ type: AccessibleViewType.Help },
-			() => [
-				localize('levelUp.help.overview', "You are in Level Up with Copilot, which teaches techniques for working with agents, from beginner to advanced."),
-				localize('levelUp.help.topics', "The topics are listed by level. Use Tab to reach them, the Arrow keys to move between them, and Enter or Space to open one. When the editor is narrow, only one level shows its topics: select a level to show its topics instead."),
-				localize('levelUp.help.topic', "A topic explains a technique, and some offer buttons to try it. Its animation is described for screen readers. Use the Previous and Next buttons at the end of a topic to go through the topics in order."),
-			].join('\n'),
+			() =>
+				[
+					localize(
+						'levelUp.help.overview',
+						'You are in Level Up with Copilot, which teaches techniques for working with agents, from beginner to advanced.'
+					),
+					localize(
+						'levelUp.help.topics',
+						'The topics are listed by level. Use Tab to reach them, the Arrow keys to move between them, and Enter or Space to open one. When the editor is narrow, only one level shows its topics: select a level to show its topics instead.'
+					),
+					localize(
+						'levelUp.help.topic',
+						'A topic explains a technique, and some offer buttons to try it. Its animation is described for screen readers. Use the Previous and Next buttons at the end of a topic to go through the topics in order.'
+					)
+				].join('\n'),
 			() => {
 				if (isHTMLElement(previouslyFocused)) {
 					previouslyFocused.focus();
 				}
 			},
-			AccessibilityVerbositySettingId.ChatLevelUp,
+			AccessibilityVerbositySettingId.ChatLevelUp
 		);
-	},
+	}
 });

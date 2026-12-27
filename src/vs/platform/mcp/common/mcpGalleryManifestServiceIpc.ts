@@ -10,7 +10,6 @@ import { IChannelServer } from '../../../base/parts/ipc/common/ipc.js';
 import { IMcpGalleryManifest, IMcpGalleryManifestService, McpGalleryManifestStatus } from './mcpGalleryManifest.js';
 
 export class McpGalleryManifestIPCService extends Disposable implements IMcpGalleryManifestService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _onDidChangeMcpGalleryManifest = this._register(new Emitter<IMcpGalleryManifest | null>());
@@ -33,7 +32,7 @@ export class McpGalleryManifestIPCService extends Disposable implements IMcpGall
 			call: async <T>(context: unknown, command: string, args?: unknown): Promise<T> => {
 				switch (command) {
 					case 'setMcpGalleryManifest': {
-						const manifest = Array.isArray(args) ? args[0] as IMcpGalleryManifest | null : null;
+						const manifest = Array.isArray(args) ? (args[0] as IMcpGalleryManifest | null) : null;
 						return Promise.resolve(this.setMcpGalleryManifest(manifest)) as T;
 					}
 				}
@@ -57,5 +56,4 @@ export class McpGalleryManifestIPCService extends Disposable implements IMcpGall
 		this._onDidChangeMcpGalleryManifestStatus.fire(this.mcpGalleryManifestStatus);
 		this.barrier.open();
 	}
-
 }

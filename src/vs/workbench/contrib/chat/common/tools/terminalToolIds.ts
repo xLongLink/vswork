@@ -21,5 +21,5 @@ export const enum TerminalToolId {
 	ConfirmTerminalCommand = 'vscode_get_terminal_confirmation',
 	CreateAndRunTask = 'create_and_run_task',
 	GetTaskOutput = 'get_task_output',
-	RunTask = 'run_task',
+	RunTask = 'run_task'
 }

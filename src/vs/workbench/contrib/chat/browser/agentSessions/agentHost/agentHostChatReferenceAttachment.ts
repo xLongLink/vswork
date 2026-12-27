@@ -25,7 +25,10 @@ import { createChatReferenceVariableEntry, type IChatRequestChatReferenceVariabl
  * so the inline `#chat:` highlight survives a draft round-trip. When omitted (e.g. a
  * completed history request that is only displayed) the entry is restored without a range.
  */
-export function restoreChatReferenceVariableEntryFromAttachment(attachment: MessageChatAttachment, messageText?: string): IChatRequestChatReferenceVariableEntry {
+export function restoreChatReferenceVariableEntryFromAttachment(
+	attachment: MessageChatAttachment,
+	messageText?: string
+): IChatRequestChatReferenceVariableEntry {
 	const range = messageText !== undefined ? textRangeToOffsetRange(messageText, attachment.range) : undefined;
 	return createChatReferenceVariableEntry(URI.parse(attachment.resource), attachment.endTurn, attachment.label, attachment._meta, range);
 }

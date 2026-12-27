@@ -42,22 +42,59 @@ export interface IFixtureEntry {
 	readonly group?: string;
 }
 
-export const fixtureChanges: IFixtureEntry = { id: 'sessions.fixture.addTab.changes', title: 'Changes', icon: Codicon.diffMultiple, keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG };
-export const fixtureFiles: IFixtureEntry = { id: 'sessions.fixture.addTab.files', title: 'Files', icon: Codicon.files, keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE };
-export const fixtureBrowser: IFixtureEntry = { id: 'sessions.fixture.addTab.browser', title: 'Browser', icon: Codicon.globe, keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyB };
+export const fixtureChanges: IFixtureEntry = {
+	id: 'sessions.fixture.addTab.changes',
+	title: 'Changes',
+	icon: Codicon.diffMultiple,
+	keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG
+};
+export const fixtureFiles: IFixtureEntry = {
+	id: 'sessions.fixture.addTab.files',
+	title: 'Files',
+	icon: Codicon.files,
+	keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE
+};
+export const fixtureBrowser: IFixtureEntry = {
+	id: 'sessions.fixture.addTab.browser',
+	title: 'Browser',
+	icon: Codicon.globe,
+	keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyB
+};
 export const fixtureCanvas: IFixtureEntry = { id: 'sessions.fixture.addTab.canvas', title: 'Canvas', icon: Codicon.preview, submenu: ['Kusto'] };
-export const fixtureCanvasWithDiscover: IFixtureEntry = { ...fixtureCanvas, submenu: ['Kusto', new Separator(), discoverEntry('Create a Canvas...'), discoverEntry('Browse Canvases')] };
-export const fixtureCanvasWithTitledGroups: IFixtureEntry = { ...fixtureCanvas, submenu: [{ label: 'Kusto', groupTitle: 'Available' }, new Separator(), discoverEntry('Create a Canvas...'), discoverEntry('Browse Canvases')] };
-export const fixtureTogglePanel: IFixtureEntry = { id: 'sessions.fixture.layout.panel', title: 'Show Panel', icon: Codicon.layoutPanelOff, keybinding: KeyMod.CtrlCmd | KeyCode.KeyJ, group: SessionActivityBarGroup.Panel };
-export const fixtureToggleSidePanel: IFixtureEntry = { id: 'sessions.fixture.layout.sidePanel', title: 'Toggle Side Panel', icon: Codicon.layoutSidebarRightOff, keybinding: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyB, group: SessionActivityBarGroup.SidePanel };
-export const fixtureTerminal: IFixtureEntry = { id: 'sessions.fixture.terminal', title: 'Terminal', icon: Codicon.terminal, group: SessionActivityBarGroup.Panel };
+export const fixtureCanvasWithDiscover: IFixtureEntry = {
+	...fixtureCanvas,
+	submenu: ['Kusto', new Separator(), discoverEntry('Create a Canvas...'), discoverEntry('Browse Canvases')]
+};
+export const fixtureCanvasWithTitledGroups: IFixtureEntry = {
+	...fixtureCanvas,
+	submenu: [{ label: 'Kusto', groupTitle: 'Available' }, new Separator(), discoverEntry('Create a Canvas...'), discoverEntry('Browse Canvases')]
+};
+export const fixtureTogglePanel: IFixtureEntry = {
+	id: 'sessions.fixture.layout.panel',
+	title: 'Show Panel',
+	icon: Codicon.layoutPanelOff,
+	keybinding: KeyMod.CtrlCmd | KeyCode.KeyJ,
+	group: SessionActivityBarGroup.Panel
+};
+export const fixtureToggleSidePanel: IFixtureEntry = {
+	id: 'sessions.fixture.layout.sidePanel',
+	title: 'Toggle Side Panel',
+	icon: Codicon.layoutSidebarRightOff,
+	keybinding: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyB,
+	group: SessionActivityBarGroup.SidePanel
+};
+export const fixtureTerminal: IFixtureEntry = {
+	id: 'sessions.fixture.terminal',
+	title: 'Terminal',
+	icon: Codicon.terminal,
+	group: SessionActivityBarGroup.Panel
+};
 
 function discoverEntry(label: string): IFixtureSubmenuEntry {
 	return { label, groupTitle: 'Discover More' };
 }
 
 export class FixtureMenuService extends mock<IMenuService>() {
-
 	commandService: ICommandService | undefined;
 
 	constructor(private readonly entries: readonly IFixtureEntry[]) {
@@ -67,37 +104,56 @@ export class FixtureMenuService extends mock<IMenuService>() {
 	override createMenu(_id: MenuId, contextKeyService: IContextKeyService): IMenu {
 		return {
 			onDidChange: Event.None,
-			dispose: () => { },
+			dispose: () => {},
 			getActions: options => {
 				const groups = new Map<string, (MenuItemAction | SubmenuItemAction)[]>();
 				for (const entry of this.entries) {
 					const group = entry.group ?? 'navigation';
-					groups.set(group, [...groups.get(group) ?? [], this.toAction(entry, contextKeyService, options)]);
+					groups.set(group, [...(groups.get(group) ?? []), this.toAction(entry, contextKeyService, options)]);
 				}
 				return [...groups];
-			},
+			}
 		};
 	}
 
 	private toAction(entry: IFixtureEntry, contextKeyService: IContextKeyService, options: IMenuActionOptions | undefined): MenuItemAction | SubmenuItemAction {
 		if (entry.submenu) {
-			return new SubmenuItemAction({ submenu: MenuId.for(entry.id), title: entry.title, icon: entry.icon }, undefined, entry.submenu.map((submenuEntry, index): IAction => {
-				const id = `${entry.id}.${index}`;
-				if (typeof submenuEntry === 'string') {
-					return { id, label: submenuEntry, tooltip: '', class: undefined, enabled: true, run: () => { } };
-				}
-				if (submenuEntry instanceof Separator) {
-					return submenuEntry;
-				}
-				return new MenuItemAction({ id, title: submenuEntry.label }, undefined, { ...options, groupTitle: submenuEntry.groupTitle }, undefined, undefined, contextKeyService, this.commandService!);
-			}));
+			return new SubmenuItemAction(
+				{ submenu: MenuId.for(entry.id), title: entry.title, icon: entry.icon },
+				undefined,
+				entry.submenu.map((submenuEntry, index): IAction => {
+					const id = `${entry.id}.${index}`;
+					if (typeof submenuEntry === 'string') {
+						return { id, label: submenuEntry, tooltip: '', class: undefined, enabled: true, run: () => {} };
+					}
+					if (submenuEntry instanceof Separator) {
+						return submenuEntry;
+					}
+					return new MenuItemAction(
+						{ id, title: submenuEntry.label },
+						undefined,
+						{ ...options, groupTitle: submenuEntry.groupTitle },
+						undefined,
+						undefined,
+						contextKeyService,
+						this.commandService!
+					);
+				})
+			);
 		}
-		return new MenuItemAction({ id: entry.id, title: entry.title, icon: entry.icon, precondition: entry.disabled ? ContextKeyExpr.false() : undefined }, undefined, options, undefined, undefined, contextKeyService, this.commandService!);
+		return new MenuItemAction(
+			{ id: entry.id, title: entry.title, icon: entry.icon, precondition: entry.disabled ? ContextKeyExpr.false() : undefined },
+			undefined,
+			options,
+			undefined,
+			undefined,
+			contextKeyService,
+			this.commandService!
+		);
 	}
 }
 
 export class FixtureKeybindingService extends MockKeybindingService {
-
 	constructor(private readonly entries: readonly IFixtureEntry[]) {
 		super();
 	}
@@ -111,7 +167,6 @@ export class FixtureKeybindingService extends MockKeybindingService {
 
 /** Renders context views inside the fixture next to their anchor, instead of in the workbench overlay. */
 export class FixtureContextViewService extends mock<IContextViewService>() {
-
 	private current: { readonly delegate: IContextViewDelegate; readonly element: HTMLElement; readonly rendered: IDisposable } | undefined;
 
 	constructor(private readonly host: HTMLElement) {

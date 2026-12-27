@@ -17,7 +17,14 @@ import { areSameExtensions } from '../../../platform/extensionManagement/common/
 import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { IExtensionLockService } from '../../../platform/extensions/common/extensionLock.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IRemoteConnectionData, ManagedRemoteConnection, RemoteConnection, RemoteConnectionType, ResolvedAuthority, WebSocketRemoteConnection } from '../../../platform/remote/common/remoteAuthorityResolver.js';
+import {
+	IRemoteConnectionData,
+	ManagedRemoteConnection,
+	RemoteConnection,
+	RemoteConnectionType,
+	ResolvedAuthority,
+	WebSocketRemoteConnection
+} from '../../../platform/remote/common/remoteAuthorityResolver.js';
 import { ExtHostContext, ExtHostExtensionServiceShape, MainContext, MainThreadExtensionServiceShape } from '../common/extHost.protocol.js';
 import { IExtension, IExtensionsWorkbenchService } from '../../contrib/extensions/common/extensions.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
@@ -25,7 +32,13 @@ import { EnablementState, IWorkbenchExtensionEnablementService } from '../../ser
 import { ExtensionHostKind } from '../../services/extensions/common/extensionHostKind.js';
 import { IExtensionDescriptionDelta } from '../../services/extensions/common/extensionHostProtocol.js';
 import { IExtensionHostProxy, IResolveAuthorityResult } from '../../services/extensions/common/extensionHostProxy.js';
-import { ActivationKind, ExtensionActivationReason, IExtensionService, IInternalExtensionService, MissingExtensionDependency } from '../../services/extensions/common/extensions.js';
+import {
+	ActivationKind,
+	ExtensionActivationReason,
+	IExtensionService,
+	IInternalExtensionService,
+	MissingExtensionDependency
+} from '../../services/extensions/common/extensions.js';
 import { extHostNamedCustomer, IExtHostContext, IInternalExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { Dto } from '../../services/extensions/common/proxyIdentifier.js';
 import { IHostService } from '../../services/host/browser/host.js';
@@ -34,7 +47,6 @@ import { MainThreadExtensionLocks } from './mainThreadExtensionLocks.js';
 
 @extHostNamedCustomer(MainContext.MainThreadExtensionService)
 export class MainThreadExtensionService implements MainThreadExtensionServiceShape {
-
 	private readonly _extensionHostKind: ExtensionHostKind;
 	private readonly _internalExtensionService: IInternalExtensionService;
 	private readonly _extensionLocks: MainThreadExtensionLocks;
@@ -49,17 +61,17 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 		@ITimerService private readonly _timerService: ITimerService,
 		@ICommandService private readonly _commandService: ICommandService,
 		@IWorkbenchEnvironmentService protected readonly _environmentService: IWorkbenchEnvironmentService,
-		@IExtensionLockService extensionLockService: IExtensionLockService,
+		@IExtensionLockService extensionLockService: IExtensionLockService
 	) {
 		this._extensionHostKind = extHostContext.extensionHostKind;
 
-		const internalExtHostContext = (<IInternalExtHostContext>extHostContext);
+		const internalExtHostContext = <IInternalExtHostContext>extHostContext;
 		this._internalExtensionService = internalExtHostContext.internalExtensionService;
 		const extHostExtensionService = extHostContext.getProxy(ExtHostContext.ExtHostExtensionService);
 		this._extensionLocks = new MainThreadExtensionLocks(internalExtHostContext.isConnected, extHostExtensionService, extensionLockService);
 		internalExtHostContext._setExtensionHostProxy(new ExtensionHostProxy(extHostExtensionService, this._extensionLocks));
 		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-		internalExtHostContext._setAllMainProxyIdentifiers(Object.keys(MainContext).map((key) => (<any>MainContext)[key]));
+		internalExtHostContext._setAllMainProxyIdentifiers(Object.keys(MainContext).map(key => (<any>MainContext)[key]));
 	}
 
 	public dispose(): void {
@@ -75,7 +87,13 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 	async $onWillActivateExtension(extensionId: ExtensionIdentifier): Promise<void> {
 		this._internalExtensionService._onWillActivateExtension(extensionId);
 	}
-	$onDidActivateExtension(extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void {
+	$onDidActivateExtension(
+		extensionId: ExtensionIdentifier,
+		codeLoadingTime: number,
+		activateCallTime: number,
+		activateResolvedTime: number,
+		activationReason: ExtensionActivationReason
+	): void {
 		this._internalExtensionService._onDidActivateExtension(extensionId, codeLoadingTime, activateCallTime, activateResolvedTime, activationReason);
 	}
 	$onExtensionRuntimeError(extensionId: ExtensionIdentifier, data: SerializedError): void {
@@ -84,7 +102,11 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 		console.error(`[${extensionId.value}]${error.message}`);
 		console.error(error.stack);
 	}
-	async $onExtensionActivationError(extensionId: ExtensionIdentifier, data: SerializedError, missingExtensionDependency: MissingExtensionDependency | null): Promise<void> {
+	async $onExtensionActivationError(
+		extensionId: ExtensionIdentifier,
+		data: SerializedError,
+		missingExtensionDependency: MissingExtensionDependency | null
+	): Promise<void> {
 		const error = transformErrorFromSerialization(data);
 
 		this._internalExtensionService._onDidActivateExtensionError(extensionId, error);
@@ -118,9 +140,14 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 		if (this._extensionEnablementService.isEnabled(missingInstalledDependency)) {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('reload window', "Cannot activate the '{0}' extension because it depends on the '{1}' extension, which is not loaded. Would you like to reload the window to load the extension?", extName, missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name),
+				message: localize(
+					'reload window',
+					"Cannot activate the '{0}' extension because it depends on the '{1}' extension, which is not loaded. Would you like to reload the window to load the extension?",
+					extName,
+					missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name
+				),
 				actions: {
-					primary: [toAction({ id: 'reload', label: localize('reload', "Reload Window"), run: () => this._hostService.reload() })]
+					primary: [toAction({ id: 'reload', label: localize('reload', 'Reload Window'), run: () => this._hostService.reload() })]
 				}
 			});
 		} else {
@@ -128,32 +155,72 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 			if (enablementState === EnablementState.DisabledByVirtualWorkspace) {
 				this._notificationService.notify({
 					severity: Severity.Error,
-					message: localize('notSupportedInWorkspace', "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in the current workspace", extName, missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name),
+					message: localize(
+						'notSupportedInWorkspace',
+						"Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in the current workspace",
+						extName,
+						missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name
+					)
 				});
 			} else if (enablementState === EnablementState.DisabledByTrustRequirement) {
 				this._notificationService.notify({
 					severity: Severity.Error,
-					message: localize('restrictedMode', "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in Restricted Mode", extName, missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name),
+					message: localize(
+						'restrictedMode',
+						"Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in Restricted Mode",
+						extName,
+						missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name
+					),
 					actions: {
-						primary: [toAction({ id: 'manageWorkspaceTrust', label: localize('manageWorkspaceTrust', "Manage Workspace Trust"), run: () => this._commandService.executeCommand('workbench.trust.manage') })]
+						primary: [
+							toAction({
+								id: 'manageWorkspaceTrust',
+								label: localize('manageWorkspaceTrust', 'Manage Workspace Trust'),
+								run: () => this._commandService.executeCommand('workbench.trust.manage')
+							})
+						]
 					}
 				});
 			} else if (this._extensionEnablementService.canChangeEnablement(missingInstalledDependency)) {
 				this._notificationService.notify({
 					severity: Severity.Error,
-					message: localize('disabledDep', "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled. Would you like to enable the extension and reload the window?", extName, missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name),
+					message: localize(
+						'disabledDep',
+						"Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled. Would you like to enable the extension and reload the window?",
+						extName,
+						missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name
+					),
 					actions: {
-						primary: [toAction({
-							id: 'enable', label: localize('enable dep', "Enable and Reload"), enabled: true,
-							run: () => this._extensionEnablementService.setEnablement([missingInstalledDependency], enablementState === EnablementState.DisabledGlobally ? EnablementState.EnabledGlobally : EnablementState.EnabledWorkspace)
-								.then(() => this._hostService.reload(), e => this._notificationService.error(e))
-						})]
+						primary: [
+							toAction({
+								id: 'enable',
+								label: localize('enable dep', 'Enable and Reload'),
+								enabled: true,
+								run: () =>
+									this._extensionEnablementService
+										.setEnablement(
+											[missingInstalledDependency],
+											enablementState === EnablementState.DisabledGlobally
+												? EnablementState.EnabledGlobally
+												: EnablementState.EnabledWorkspace
+										)
+										.then(
+											() => this._hostService.reload(),
+											e => this._notificationService.error(e)
+										)
+							})
+						]
 					}
 				});
 			} else {
 				this._notificationService.notify({
 					severity: Severity.Error,
-					message: localize('disabledDepNoAction', "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled.", extName, missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name),
+					message: localize(
+						'disabledDepNoAction',
+						"Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled.",
+						extName,
+						missingInstalledDependency.manifest.displayName || missingInstalledDependency.manifest.name
+					)
 				});
 			}
 		}
@@ -164,23 +231,35 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 		let dependencyExtension: IExtension | null = null;
 		try {
 			dependencyExtension = (await this._extensionsWorkbenchService.getExtensions([{ id: missingDependency }], CancellationToken.None))[0];
-		} catch (err) {
-		}
+		} catch (err) {}
 		if (dependencyExtension) {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('uninstalledDep', "Cannot activate the '{0}' extension because it depends on the '{1}' extension from '{2}', which is not installed. Would you like to install the extension and reload the window?", extName, dependencyExtension.displayName, dependencyExtension.publisherDisplayName),
+				message: localize(
+					'uninstalledDep',
+					"Cannot activate the '{0}' extension because it depends on the '{1}' extension from '{2}', which is not installed. Would you like to install the extension and reload the window?",
+					extName,
+					dependencyExtension.displayName,
+					dependencyExtension.publisherDisplayName
+				),
 				actions: {
-					primary: [toAction({
-						id: 'install',
-						label: localize('install missing dep', "Install and Reload"),
-						run: () => this._extensionsWorkbenchService.install(dependencyExtension)
-							.then(() => this._hostService.reload(), e => this._notificationService.error(e))
-					})]
+					primary: [
+						toAction({
+							id: 'install',
+							label: localize('install missing dep', 'Install and Reload'),
+							run: () =>
+								this._extensionsWorkbenchService.install(dependencyExtension).then(
+									() => this._hostService.reload(),
+									e => this._notificationService.error(e)
+								)
+						})
+					]
 				}
 			});
 		} else {
-			this._notificationService.error(localize('unknownDep', "Cannot activate the '{0}' extension because it depends on an unknown '{1}' extension.", extName, missingDependency));
+			this._notificationService.error(
+				localize('unknownDep', "Cannot activate the '{0}' extension because it depends on an unknown '{1}' extension.", extName, missingDependency)
+			);
 		}
 	}
 
@@ -210,8 +289,8 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
 class ExtensionHostProxy implements IExtensionHostProxy {
 	constructor(
 		private readonly _actual: ExtHostExtensionServiceShape,
-		private readonly _extensionLocks: MainThreadExtensionLocks,
-	) { }
+		private readonly _extensionLocks: MainThreadExtensionLocks
+	) {}
 
 	async resolveAuthority(remoteAuthority: string, resolveAttempt: number): Promise<IResolveAuthorityResult> {
 		const resolved = reviveResolveAuthorityResult(await this._actual.$resolveAuthority(remoteAuthority, resolveAttempt));
@@ -219,7 +298,7 @@ class ExtensionHostProxy implements IExtensionHostProxy {
 	}
 	async getCanonicalURI(remoteAuthority: string, uri: URI): Promise<URI | null> {
 		const uriComponents = await this._actual.$getCanonicalURI(remoteAuthority, uri);
-		return (uriComponents ? URI.revive(uriComponents) : uriComponents);
+		return uriComponents ? URI.revive(uriComponents) : uriComponents;
 	}
 	startExtensionHost(extensionsDelta: IExtensionDescriptionDelta): Promise<void> {
 		return this._actual.$startExtensionHost(extensionsDelta);
@@ -262,7 +341,7 @@ function reviveResolveAuthorityResult(result: Dto<IResolveAuthorityResult>): IRe
 			type: 'ok',
 			value: {
 				...result.value,
-				authority: reviveResolvedAuthority(result.value.authority),
+				authority: reviveResolvedAuthority(result.value.authority)
 			}
 		};
 	} else {
@@ -273,7 +352,7 @@ function reviveResolveAuthorityResult(result: Dto<IResolveAuthorityResult>): IRe
 function reviveResolvedAuthority(resolvedAuthority: Dto<ResolvedAuthority>): ResolvedAuthority {
 	return {
 		...resolvedAuthority,
-		connectTo: reviveConnection(resolvedAuthority.connectTo),
+		connectTo: reviveConnection(resolvedAuthority.connectTo)
 	};
 }
 

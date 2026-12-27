@@ -3,16 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import {
-	languages, ExtensionContext, Position, TextDocument, Range, CompletionItem, CompletionItemKind, SnippetString, workspace, extensions,
-	Disposable, FormattingOptions, CancellationToken, ProviderResult, TextEdit, CompletionContext, CompletionList, SemanticTokensLegend,
-	DocumentSemanticTokensProvider, DocumentRangeSemanticTokensProvider, SemanticTokens, window, commands, l10n,
+	languages,
+	ExtensionContext,
+	Position,
+	TextDocument,
+	Range,
+	CompletionItem,
+	CompletionItemKind,
+	SnippetString,
+	workspace,
+	extensions,
+	Disposable,
+	FormattingOptions,
+	CancellationToken,
+	ProviderResult,
+	TextEdit,
+	CompletionContext,
+	CompletionList,
+	SemanticTokensLegend,
+	DocumentSemanticTokensProvider,
+	DocumentRangeSemanticTokensProvider,
+	SemanticTokens,
+	window,
+	commands,
+	l10n,
 	LogOutputChannel
 } from 'vscode';
 import {
-	LanguageClientOptions, RequestType, DocumentRangeFormattingParams,
-	DocumentRangeFormattingRequest, ProvideCompletionItemsSignature, TextDocumentIdentifier, RequestType0, Range as LspRange, Position as LspPosition, NotificationType, BaseLanguageClient
+	LanguageClientOptions,
+	RequestType,
+	DocumentRangeFormattingParams,
+	DocumentRangeFormattingRequest,
+	ProvideCompletionItemsSignature,
+	TextDocumentIdentifier,
+	RequestType0,
+	Range as LspRange,
+	Position as LspPosition,
+	NotificationType,
+	BaseLanguageClient
 } from 'vscode-languageclient';
 import { FileSystemProvider, serveFileSystemRequests } from './requests';
 import { getCustomDataSource } from './customData';
@@ -61,15 +90,18 @@ namespace SemanticTokenLegendRequest {
 namespace SettingIds {
 	export const linkedEditing = 'editor.linkedEditing';
 	export const formatEnable = 'html.format.enable';
-
 }
 
 export interface TelemetryReporter {
-	sendTelemetryEvent(eventName: string, properties?: {
-		[key: string]: string;
-	}, measurements?: {
-		[key: string]: number;
-	}): void;
+	sendTelemetryEvent(
+		eventName: string,
+		properties?: {
+			[key: string]: string;
+		},
+		measurements?: {
+			[key: string]: number;
+		}
+	): void;
 }
 
 export type LanguageClientConstructor = (name: string, description: string, clientOptions: LanguageClientOptions) => BaseLanguageClient;
@@ -90,7 +122,6 @@ export interface AsyncDisposable {
 }
 
 export async function startClient(context: ExtensionContext, newLanguageClient: LanguageClientConstructor, runtime: Runtime): Promise<AsyncDisposable> {
-
 	const logOutputChannel = window.createOutputChannel(languageServerDescription, { log: true });
 
 	const languageParticipants = getLanguageParticipants();
@@ -99,7 +130,7 @@ export async function startClient(context: ExtensionContext, newLanguageClient: 
 	let client: Disposable | undefined = await startClientWithParticipants(languageParticipants, newLanguageClient, logOutputChannel, runtime);
 
 	const promptForLinkedEditingKey = 'html.promptForLinkedEditing';
-	if (extensions.getExtension('formulahendry.auto-rename-tag') !== undefined && (context.globalState.get(promptForLinkedEditingKey) !== false)) {
+	if (extensions.getExtension('formulahendry.auto-rename-tag') !== undefined && context.globalState.get(promptForLinkedEditingKey) !== false) {
 		const config = workspace.getConfiguration('editor', { languageId: 'html' });
 		if (!config.get('linkedEditing') && !config.get('renameOnType')) {
 			const activeEditorListener = window.onDidChangeActiveTextEditor(async e => {
@@ -107,7 +138,10 @@ export async function startClient(context: ExtensionContext, newLanguageClient: 
 					context.globalState.update(promptForLinkedEditingKey, false);
 					activeEditorListener.dispose();
 					const configure = l10n.t('Configure');
-					const res = await window.showInformationMessage(l10n.t('VS Code now has built-in support for auto-renaming tags. Do you want to enable it?'), configure);
+					const res = await window.showInformationMessage(
+						l10n.t('VS Code now has built-in support for auto-renaming tags. Do you want to enable it?'),
+						configure
+					);
 					if (res === configure) {
 						commands.executeCommand('workbench.action.openSettings', SettingIds.linkedEditing);
 					}
@@ -143,8 +177,12 @@ export async function startClient(context: ExtensionContext, newLanguageClient: 
 	};
 }
 
-async function startClientWithParticipants(languageParticipants: LanguageParticipants, newLanguageClient: LanguageClientConstructor, logOutputChannel: LogOutputChannel, runtime: Runtime): Promise<AsyncDisposable> {
-
+async function startClientWithParticipants(
+	languageParticipants: LanguageParticipants,
+	newLanguageClient: LanguageClientConstructor,
+	logOutputChannel: LogOutputChannel,
+	runtime: Runtime
+): Promise<AsyncDisposable> {
 	const toDispose: Disposable[] = [];
 
 	const documentSelector = languageParticipants.documentSelector;
@@ -156,7 +194,7 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 	const clientOptions: LanguageClientOptions = {
 		documentSelector,
 		synchronize: {
-			configurationSection: ['html', 'css', 'javascript', 'js/ts'], // the settings to synchronize
+			configurationSection: ['html', 'css', 'javascript', 'js/ts'] // the settings to synchronize
 		},
 		initializationOptions: {
 			embeddedLanguages,
@@ -166,7 +204,13 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 		},
 		middleware: {
 			// testing the replace / insert mode
-			provideCompletionItem(document: TextDocument, position: Position, context: CompletionContext, token: CancellationToken, next: ProvideCompletionItemsSignature): ProviderResult<CompletionItem[] | CompletionList> {
+			provideCompletionItem(
+				document: TextDocument,
+				position: Position,
+				context: CompletionContext,
+				token: CancellationToken,
+				next: ProvideCompletionItemsSignature
+			): ProviderResult<CompletionItem[] | CompletionList> {
 				function updateRanges(item: CompletionItem) {
 					const range = item.range;
 					if (range instanceof Range && range.end.isAfter(position) && range.start.isBeforeOrEqual(position)) {
@@ -203,11 +247,14 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 	const customDataSource = getCustomDataSource(runtime, toDispose);
 
 	client.sendNotification(CustomDataChangedNotification.type, customDataSource.uris);
-	customDataSource.onDidChange(() => {
-		client.sendNotification(CustomDataChangedNotification.type, customDataSource.uris);
-	}, undefined, toDispose);
+	customDataSource.onDidChange(
+		() => {
+			client.sendNotification(CustomDataChangedNotification.type, customDataSource.uris);
+		},
+		undefined,
+		toDispose
+	);
 	toDispose.push(client.onRequest(CustomDataContent.type, customDataSource.getContent));
-
 
 	const insertRequestor = (kind: 'autoQuote' | 'autoClose', document: TextDocument, position: Position): Promise<string | null> => {
 		const param: AutoInsertParams = {
@@ -236,7 +283,7 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 			const provider: DocumentSemanticTokensProvider & DocumentRangeSemanticTokensProvider = {
 				provideDocumentSemanticTokens(doc) {
 					const params: SemanticTokenParams = {
-						textDocument: client.code2ProtocolConverter.asTextDocumentIdentifier(doc),
+						textDocument: client.code2ProtocolConverter.asTextDocumentIdentifier(doc)
 					};
 					return client.sendRequest(SemanticTokenRequest.type, params).then(data => {
 						return data && new SemanticTokens(new Uint32Array(data));
@@ -252,7 +299,9 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 					});
 				}
 			};
-			toDispose.push(languages.registerDocumentSemanticTokensProvider(documentSelector, provider, new SemanticTokensLegend(legend.types, legend.modifiers)));
+			toDispose.push(
+				languages.registerDocumentSemanticTokensProvider(documentSelector, provider, new SemanticTokensLegend(legend.types, legend.modifiers))
+			);
 		}
 	});
 
@@ -263,25 +312,27 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 			rangeFormatting = undefined;
 		} else if (formatEnabled && !rangeFormatting) {
 			rangeFormatting = languages.registerDocumentRangeFormattingEditProvider(documentSelector, {
-				provideDocumentRangeFormattingEdits(document: TextDocument, range: Range, options: FormattingOptions, token: CancellationToken): ProviderResult<TextEdit[]> {
+				provideDocumentRangeFormattingEdits(
+					document: TextDocument,
+					range: Range,
+					options: FormattingOptions,
+					token: CancellationToken
+				): ProviderResult<TextEdit[]> {
 					const filesConfig = workspace.getConfiguration('files', document);
 					const fileFormattingOptions = {
 						trimTrailingWhitespace: filesConfig.get<boolean>('trimTrailingWhitespace'),
 						trimFinalNewlines: filesConfig.get<boolean>('trimFinalNewlines'),
-						insertFinalNewline: filesConfig.get<boolean>('insertFinalNewline'),
+						insertFinalNewline: filesConfig.get<boolean>('insertFinalNewline')
 					};
 					const params: DocumentRangeFormattingParams = {
 						textDocument: client.code2ProtocolConverter.asTextDocumentIdentifier(document),
 						range: client.code2ProtocolConverter.asRange(range),
 						options: client.code2ProtocolConverter.asFormattingOptions(options, fileFormattingOptions)
 					};
-					return client.sendRequest(DocumentRangeFormattingRequest.type, params, token).then(
-						client.protocol2CodeConverter.asTextEdits,
-						(error) => {
-							client.handleFailedRequest(DocumentRangeFormattingRequest.type, undefined, error, []);
-							return Promise.resolve([]);
-						}
-					);
+					return client.sendRequest(DocumentRangeFormattingRequest.type, params, token).then(client.protocol2CodeConverter.asTextEdits, error => {
+						client.handleFailedRequest(DocumentRangeFormattingRequest.type, undefined, error, []);
+						return Promise.resolve([]);
+					});
 				}
 			});
 		}
@@ -289,54 +340,58 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 
 	const regionCompletionRegExpr = /^(\s*)(<(!(-(-\s*(#\w*)?)?)?)?)?$/;
 	const htmlSnippetCompletionRegExpr = /^(\s*)(<(h(t(m(l)?)?)?)?)?$/;
-	toDispose.push(languages.registerCompletionItemProvider(documentSelector, {
-		provideCompletionItems(doc, pos) {
-			const results: CompletionItem[] = [];
-			const lineUntilPos = doc.getText(new Range(new Position(pos.line, 0), pos));
-			const match = lineUntilPos.match(regionCompletionRegExpr);
-			if (match) {
-				const range = new Range(new Position(pos.line, match[1].length), pos);
-				const beginProposal = new CompletionItem('#region', CompletionItemKind.Snippet);
-				beginProposal.range = range;
-				beginProposal.insertText = new SnippetString('<!-- #region $1-->');
-				beginProposal.documentation = l10n.t('Folding Region Start');
-				beginProposal.filterText = match[2];
-				beginProposal.sortText = 'za';
-				results.push(beginProposal);
-				const endProposal = new CompletionItem('#endregion', CompletionItemKind.Snippet);
-				endProposal.range = range;
-				endProposal.insertText = new SnippetString('<!-- #endregion -->');
-				endProposal.documentation = l10n.t('Folding Region End');
-				endProposal.filterText = match[2];
-				endProposal.sortText = 'zb';
-				results.push(endProposal);
+	toDispose.push(
+		languages.registerCompletionItemProvider(documentSelector, {
+			provideCompletionItems(doc, pos) {
+				const results: CompletionItem[] = [];
+				const lineUntilPos = doc.getText(new Range(new Position(pos.line, 0), pos));
+				const match = lineUntilPos.match(regionCompletionRegExpr);
+				if (match) {
+					const range = new Range(new Position(pos.line, match[1].length), pos);
+					const beginProposal = new CompletionItem('#region', CompletionItemKind.Snippet);
+					beginProposal.range = range;
+					beginProposal.insertText = new SnippetString('<!-- #region $1-->');
+					beginProposal.documentation = l10n.t('Folding Region Start');
+					beginProposal.filterText = match[2];
+					beginProposal.sortText = 'za';
+					results.push(beginProposal);
+					const endProposal = new CompletionItem('#endregion', CompletionItemKind.Snippet);
+					endProposal.range = range;
+					endProposal.insertText = new SnippetString('<!-- #endregion -->');
+					endProposal.documentation = l10n.t('Folding Region End');
+					endProposal.filterText = match[2];
+					endProposal.sortText = 'zb';
+					results.push(endProposal);
+				}
+				const match2 = lineUntilPos.match(htmlSnippetCompletionRegExpr);
+				if (match2 && doc.getText(new Range(new Position(0, 0), pos)).match(htmlSnippetCompletionRegExpr)) {
+					const range = new Range(new Position(pos.line, match2[1].length), pos);
+					const snippetProposal = new CompletionItem('HTML sample', CompletionItemKind.Snippet);
+					snippetProposal.range = range;
+					const content = [
+						'<!DOCTYPE html>',
+						`<html lang='\${1:en}'>`,
+						'<head>',
+						`\t<meta charset='utf-8'>`,
+						`\t<meta name='viewport' content='width=device-width, initial-scale=1'>`,
+						'\t<title>${2:Page Title}</title>',
+						`\t<link rel='stylesheet' href='\${3:main.css}'>`,
+						'</head>',
+						'<body>',
+						'\t$0',
+						'</body>',
+						'</html>'
+					].join('\n');
+					snippetProposal.insertText = new SnippetString(content);
+					snippetProposal.documentation = l10n.t('Simple HTML5 starting point');
+					snippetProposal.filterText = match2[2];
+					snippetProposal.sortText = 'za';
+					results.push(snippetProposal);
+				}
+				return results;
 			}
-			const match2 = lineUntilPos.match(htmlSnippetCompletionRegExpr);
-			if (match2 && doc.getText(new Range(new Position(0, 0), pos)).match(htmlSnippetCompletionRegExpr)) {
-				const range = new Range(new Position(pos.line, match2[1].length), pos);
-				const snippetProposal = new CompletionItem('HTML sample', CompletionItemKind.Snippet);
-				snippetProposal.range = range;
-				const content = ['<!DOCTYPE html>',
-					'<html lang=\'${1:en}\'>',
-					'<head>',
-					'\t<meta charset=\'utf-8\'>',
-					'\t<meta name=\'viewport\' content=\'width=device-width, initial-scale=1\'>',
-					'\t<title>${2:Page Title}</title>',
-					'\t<link rel=\'stylesheet\' href=\'${3:main.css}\'>',
-					'</head>',
-					'<body>',
-					'\t$0',
-					'</body>',
-					'</html>'].join('\n');
-				snippetProposal.insertText = new SnippetString(content);
-				snippetProposal.documentation = l10n.t('Simple HTML5 starting point');
-				snippetProposal.filterText = match2[2];
-				snippetProposal.sortText = 'za';
-				results.push(snippetProposal);
-			}
-			return results;
-		}
-	}));
+		})
+	);
 
 	return {
 		dispose: async () => {
@@ -345,5 +400,4 @@ async function startClientWithParticipants(languageParticipants: LanguagePartici
 			rangeFormatting?.dispose();
 		}
 	};
-
 }

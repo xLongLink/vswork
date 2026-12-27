@@ -4,8 +4,68 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IPendingSessionItem, isPendingSessionItem } from './pendingSessions.js';
-import { CANVASES_SECTION_ID, ISessionGroupItem, ISessionSection, SessionChatItem, SessionGroupConnectorPosition, SessionListItem, SessionsGrouping, SessionsSorting, isSessionChatItem, isSessionGroupItem, isSessionItem, isSessionPlaceholder, isSessionSection, isSessionShowMore } from './sessionsListCommon.js';
-import { AUTOMATIONS_SECTION_ID, CUSTOMIZATIONS_SECTION_ID, DATE_SECTION_IDS, ENVIRONMENT_SECTION_PREFIX, EXTERNAL_SESSIONS_SECTION_ID, GROUPS_SECTION_ID, NEW_SESSION_SECTION_ID, QUICK_CHATS_SECTION_ID, RECENTLY_UPDATED_SESSION_THRESHOLD_MS, REPOSITORY_SECTION_PREFIX, WORKSPACES_SECTION_ID, IInboxRowOrder, IListedSessionWorkspace, ISessionLabelWorkspaces, ISessionListWorkspaces, compareInboxRows, compareWorkspaceRows, createWorkspaceRow, getComparisonGroupSummary, getLabelSectionWorkspace, getRepositorySectionId, getSessionListChats, getSessionRepository, getSessionSectionType, getSessionWorkspaceUri, getSessionsRootFolder, getSessionsWorkspaceRoot, groupSessionsForList, groupingHasQuickChatsSection, isComparisonLaunchPending, isQuickChatSession, isSessionGroupingSection, isSessionWorkspaceFolder, isShortcutSection, keepDateSectionOrder, labelRepositorySections, limitSessionsForList, partitionByDate, sessionMatchesFolder, sessionWorkspaceLabel, sortComparisonGroupMembers, sortSessionListChats, sortSessions, IInboxPlacement } from './sessionsListHelpers.js';
+import {
+	CANVASES_SECTION_ID,
+	ISessionGroupItem,
+	ISessionSection,
+	SessionChatItem,
+	SessionGroupConnectorPosition,
+	SessionListItem,
+	SessionsGrouping,
+	SessionsSorting,
+	isSessionChatItem,
+	isSessionGroupItem,
+	isSessionItem,
+	isSessionPlaceholder,
+	isSessionSection,
+	isSessionShowMore
+} from './sessionsListCommon.js';
+import {
+	AUTOMATIONS_SECTION_ID,
+	CUSTOMIZATIONS_SECTION_ID,
+	DATE_SECTION_IDS,
+	ENVIRONMENT_SECTION_PREFIX,
+	EXTERNAL_SESSIONS_SECTION_ID,
+	GROUPS_SECTION_ID,
+	NEW_SESSION_SECTION_ID,
+	QUICK_CHATS_SECTION_ID,
+	RECENTLY_UPDATED_SESSION_THRESHOLD_MS,
+	REPOSITORY_SECTION_PREFIX,
+	WORKSPACES_SECTION_ID,
+	IInboxRowOrder,
+	IListedSessionWorkspace,
+	ISessionLabelWorkspaces,
+	ISessionListWorkspaces,
+	compareInboxRows,
+	compareWorkspaceRows,
+	createWorkspaceRow,
+	getComparisonGroupSummary,
+	getLabelSectionWorkspace,
+	getRepositorySectionId,
+	getSessionListChats,
+	getSessionRepository,
+	getSessionSectionType,
+	getSessionWorkspaceUri,
+	getSessionsRootFolder,
+	getSessionsWorkspaceRoot,
+	groupSessionsForList,
+	groupingHasQuickChatsSection,
+	isComparisonLaunchPending,
+	isQuickChatSession,
+	isSessionGroupingSection,
+	isSessionWorkspaceFolder,
+	isShortcutSection,
+	keepDateSectionOrder,
+	labelRepositorySections,
+	limitSessionsForList,
+	partitionByDate,
+	sessionMatchesFolder,
+	sessionWorkspaceLabel,
+	sortComparisonGroupMembers,
+	sortSessionListChats,
+	sortSessions,
+	IInboxPlacement
+} from './sessionsListHelpers.js';
 import { compareSessionEnvironments, getWorktreeFilterKeys } from './sessionsListFilters.js';
 import { IObjectTreeElement, ObjectTreeElementCollapseState } from '../../../../../base/browser/ui/tree/tree.js';
 import { distinct } from '../../../../../base/common/arrays.js';
@@ -77,7 +137,11 @@ export function getComparisonSessions(comparison: ISessionComparison, getSession
 
 export function getComparisonSortEntry(comparison: ISessionComparison, getSession: (resource: URI) => ISession | undefined): SessionSortEntry {
 	const updatedAt = Math.max(comparison.createdAt, ...getComparisonSessions(comparison, getSession).map(session => session.updatedAt.get().getTime()));
-	return { sessionId: getSessionGroupSectionId(comparison.groupId), createdAt: new Date(comparison.createdAt), updatedAt: constObservable(new Date(updatedAt)) };
+	return {
+		sessionId: getSessionGroupSectionId(comparison.groupId),
+		createdAt: new Date(comparison.createdAt),
+		updatedAt: constObservable(new Date(updatedAt))
+	};
 }
 
 /** Computes the Inbox placement and ordering inputs for each filtered session. */
@@ -85,7 +149,7 @@ export function computeInboxPlacements(
 	sessions: readonly ISession[],
 	attention: ReadonlyMap<string, IInboxSessionAttention>,
 	getInboxState: (session: ISession, reader?: IReader) => SessionInboxState | undefined,
-	reader?: IReader,
+	reader?: IReader
 ): ReadonlyMap<string, IInboxPlacement> {
 	const placements = new Map<string, IInboxPlacement>();
 	for (const session of sessions) {
@@ -93,7 +157,7 @@ export function computeInboxPlacements(
 		placements.set(session.sessionId, {
 			section: getSessionInboxSection(session, getInboxState(session, reader), reader, sessionAttention),
 			priority: getSessionInboxPriority(session, sessionAttention, reader),
-			updatedAt: session.updatedAt.read(reader).getTime(),
+			updatedAt: session.updatedAt.read(reader).getTime()
 		});
 	}
 	return placements;
@@ -215,7 +279,7 @@ export const EMPTY_SESSIONS_LIST_RENDER_SNAPSHOT: ISessionsListRenderSnapshot = 
 	nestedSessionResources: new Set(),
 	hadInboxSessions: false,
 	inboxPlacements: undefined,
-	renderValidUntil: Number.POSITIVE_INFINITY,
+	renderValidUntil: Number.POSITIVE_INFINITY
 };
 
 /** Legacy section collapse key migrated to its current key while building the model. */
@@ -294,7 +358,7 @@ export interface ISessionsListModelInput {
 	readonly getProviderEnvironmentId: (providerId: string) => string | undefined;
 	readonly inboxAttention: ReadonlyMap<string, IInboxSessionAttention>;
 	/** When set in Inbox mode, renders only this category's children, without its heading. */
-	readonly inboxSection?: typeof sessionInboxSections[number];
+	readonly inboxSection?: (typeof sessionInboxSections)[number];
 	readonly getInboxState: (session: ISession) => SessionInboxState | undefined;
 	readonly inboxPriorityOrder: InboxPriorityOrder;
 	readonly highPrioritySessionIds?: ReadonlySet<string>;
@@ -325,19 +389,23 @@ export interface ISessionsListModelResult {
 		readonly groupExternalSessions: boolean;
 	};
 	/** Sessions before and after filter matching when any were hidden, for trace logging. */
-	readonly filterTrace: {
-		readonly unfiltered: readonly ISession[];
-		readonly filtered: readonly ISession[];
-	} | undefined;
+	readonly filterTrace:
+		| {
+				readonly unfiltered: readonly ISession[];
+				readonly filtered: readonly ISession[];
+		  }
+		| undefined;
 }
 
 export interface ISessionsListFilterResult {
 	readonly filteredSessions: ISession[];
 	readonly triggerShowArchivedByDefault: boolean;
-	readonly filterTrace: {
-		readonly unfiltered: readonly ISession[];
-		readonly filtered: readonly ISession[];
-	} | undefined;
+	readonly filterTrace:
+		| {
+				readonly unfiltered: readonly ISession[];
+				readonly filtered: readonly ISession[];
+		  }
+		| undefined;
 }
 
 export interface IPrecomputedInboxFilter extends ISessionsListFilterResult {
@@ -371,14 +439,16 @@ export function filterSessionsForList(input: ISessionsListModelInput): ISessions
 		pendingSessionMoves,
 		isSessionInScope,
 		getComparisonForSession,
-		extUri,
+		extUri
 	} = input;
 
 	// The active and onboarding sessions stay visible, also chats of other windows
 	const ownChatsOnly = !!windowChats && grouping !== SessionsGrouping.Inbox;
 	const isRevealed = (session: ISession) => session.sessionId === activeSession?.sessionId || session.sessionId === onboardingSession?.sessionId;
-	const isEligible = (session: ISession) => isSessionInScope(session) && (listsQuickChats || !isQuickChatSession(session))
-		&& !(ownChatsOnly && isQuickChatSession(session) && !windowChats.isOwn(session) && !isRevealed(session));
+	const isEligible = (session: ISession) =>
+		isSessionInScope(session) &&
+		(listsQuickChats || !isQuickChatSession(session)) &&
+		!(ownChatsOnly && isQuickChatSession(session) && !windowChats.isOwn(session) && !isRevealed(session));
 	let filtered = sessions.filter(isEligible);
 	const availableWorktrees = offersWorktreeFilter ? getWorktreeFilterKeys(filtered, () => true, extUri) : new Set<string>();
 	if (scopedProviderIds) {
@@ -488,7 +558,7 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		hasFindPattern,
 		expandForSearch,
 		collapseStateToRestore,
-		matchesSearch,
+		matchesSearch
 	} = input;
 
 	const inbox = grouping === SessionsGrouping.Inbox;
@@ -496,24 +566,19 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	const renderValidUntil = computeRenderValidUntil(sessions, now);
 
 	const nextNestedSessionResources = new Set(
-		sessions
-			.filter(session => getSessionListChats(session, undefined, false, hideSideChats).length > 0)
-			.map(session => session.resource.toString())
+		sessions.filter(session => getSessionListChats(session, undefined, false, hideSideChats).length > 0).map(session => session.resource.toString())
 	);
 
 	// Filter sessions and compute Inbox placements (reusing precomputed results when provided)
 	const { filteredSessions: filtered, triggerShowArchivedByDefault, filterTrace } = precomputedInbox ?? filterSessionsForList(input);
-	const revealedSessionIds = [activeSession, onboardingSession].flatMap(session => session ? [session.sessionId] : []);
-	const scope = (scoped || hasSessionScope || appliesScopeFilters)
-		? new Set(sessions.filter(isSessionInScope).map(session => session.sessionId))
-		: undefined;
+	const revealedSessionIds = [activeSession, onboardingSession].flatMap(session => (session ? [session.sessionId] : []));
+	const scope = scoped || hasSessionScope || appliesScopeFilters ? new Set(sessions.filter(isSessionInScope).map(session => session.sessionId)) : undefined;
 	const isComparisonVisible = (comparison: ISessionComparison, participants = getComparisonSessions(comparison, getSessionByResource)): boolean => {
 		if (!participants.length) {
 			// Active comparisons appear before their participants load in an unscoped list.
 			return !scope && comparison.archivedAt === undefined;
 		}
-		return participants.some(session =>
-			(!scope || scope.has(session.sessionId)) && (comparison.launching || !session.isArchived.get()));
+		return participants.some(session => (!scope || scope.has(session.sessionId)) && (comparison.launching || !session.isArchived.get()));
 	};
 
 	const inboxPlacements = precomputedInbox
@@ -522,11 +587,10 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			? computeInboxPlacements(filtered, inboxAttention, getInboxState)
 			: undefined;
 	const getInboxSection = (session: ISession): SessionInboxSection =>
-		inboxPlacements?.get(session.sessionId)?.section
-		?? getSessionInboxSection(session, getInboxState(session), undefined, inboxAttention.get(session.sessionId));
+		inboxPlacements?.get(session.sessionId)?.section ??
+		getSessionInboxSection(session, getInboxState(session), undefined, inboxAttention.get(session.sessionId));
 	const getInboxPriority = (session: ISession): InboxNotificationPriority =>
-		inboxPlacements?.get(session.sessionId)?.priority
-		?? getSessionInboxPriority(session, inboxAttention.get(session.sessionId));
+		inboxPlacements?.get(session.sessionId)?.priority ?? getSessionInboxPriority(session, inboxAttention.get(session.sessionId));
 
 	const comparisonsByGroupId = new Map(comparisons.map(comparison => [comparison.groupId, comparison]));
 	const getRenderedSessionGroup = (session: ISession): ISessionGroup | undefined => {
@@ -558,17 +622,15 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	const triggerGroupExternalSessions = forSections.some(session => session.isExternal?.get() && !session.isArchived.get() && !isSessionPinned(session));
 
 	const groupTree = groupsModel.getTree();
-	const topLevelGroups = inbox
-		? [...comparisonsByGroupId.keys()].map(id => groupsModel.getGroup(id)).filter(isDefined)
-		: groupTree.getSubgroups(undefined);
+	const topLevelGroups = inbox ? [...comparisonsByGroupId.keys()].map(id => groupsModel.getGroup(id)).filter(isDefined) : groupTree.getSubgroups(undefined);
 	const allGroups = inbox ? topLevelGroups : topLevelGroups.flatMap(group => groupTree.getSubtree(group.id));
-	const sortedMembersByGroupId = new Map<string, ISession[]>(allGroups.map(group => {
-		const members = groupedMembers.get(group.id) ?? [];
-		const comparison = comparisonsByGroupId.get(group.id);
-		return [group.id, comparison
-			? sortComparisonGroupMembers(comparison, members, sorting, getSortKey)
-			: sortSessions(members, sorting, getSortKey)];
-	}));
+	const sortedMembersByGroupId = new Map<string, ISession[]>(
+		allGroups.map(group => {
+			const members = groupedMembers.get(group.id) ?? [];
+			const comparison = comparisonsByGroupId.get(group.id);
+			return [group.id, comparison ? sortComparisonGroupMembers(comparison, members, sorting, getSortKey) : sortSessions(members, sorting, getSortKey)];
+		})
+	);
 
 	const comparisonParticipantConnectorPositions = new Map<string, SessionGroupConnectorPosition>();
 	const comparisonAttemptLabels = new Map<string, string>();
@@ -594,39 +656,59 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		inboxPriorityOrder,
 		listedWorkspaces,
 		now,
-		labelWorkspaces,
+		labelWorkspaces
 	);
 
 	// Standalone done chats of sessions that are not done render in the Done section.
-	const standaloneDoneChats = excludeArchived ? [] : filtered.flatMap(session => getSessionDoneListChats(session, hideSideChats).map(chat => ({ session, chat })));
-	if ((standaloneDoneChats.length > 0 || !excludeArchived && archivedSessionsAvailable) && !sections.some(s => s.id === 'archived')) {
+	const standaloneDoneChats = excludeArchived
+		? []
+		: filtered.flatMap(session => getSessionDoneListChats(session, hideSideChats).map(chat => ({ session, chat })));
+	if ((standaloneDoneChats.length > 0 || (!excludeArchived && archivedSessionsAvailable)) && !sections.some(s => s.id === 'archived')) {
 		sections.push({ id: 'archived', label: archivedSectionLabel, sessions: [] });
 	}
 
 	const getSectionGroupKey = (sectionId: string): string =>
-		grouping === SessionsGrouping.Repository && sectionId.startsWith('workspace:')
-			? `${REPOSITORY_SECTION_PREFIX}${sectionId}`
-			: sectionId;
-	const canHoldSubgroups = (groupId: string): boolean =>
-		groupsModel.getGroup(groupId) !== undefined && !comparisonsByGroupId.has(groupId);
+		grouping === SessionsGrouping.Repository && sectionId.startsWith('workspace:') ? `${REPOSITORY_SECTION_PREFIX}${sectionId}` : sectionId;
+	const canHoldSubgroups = (groupId: string): boolean => groupsModel.getGroup(groupId) !== undefined && !comparisonsByGroupId.has(groupId);
 	const getSectionParentId = (sectionId: string): string | undefined => {
 		const parentId = isSessionGroupingSection(sectionId) ? groupsModel.getGroupOfSection(getSectionGroupKey(sectionId)) : undefined;
 		return parentId !== undefined && canHoldSubgroups(parentId) ? parentId : undefined;
 	};
-	const comparisonSortEntry = (groupId: string): SessionSortEntry =>
-		getComparisonSortEntry(comparisonsByGroupId.get(groupId)!, getSessionByResource);
+	const comparisonSortEntry = (groupId: string): SessionSortEntry => getComparisonSortEntry(comparisonsByGroupId.get(groupId)!, getSessionByResource);
 
 	const comparisonGroupsBySectionId = new Map<string, ISessionGroup[]>();
 	const comparisonWorkspaceUrisBySectionId = new Map<string, URI[]>();
 	const dateSectionByEntryId = new Map<string, string>();
 	if (grouping === SessionsGrouping.Date) {
 		const entries: SessionSortEntry[] = [
-			...forSections.filter(session => !session.isArchived.get() && !isSessionPinned(session) && !(groupExternalSessions && session.isExternal?.get()) && !(quickChatsInTimeGrouping && isQuickChatSession(session))),
-			...topLevelGroups.filter(group => comparisonsByGroupId.has(group.id) && isComparisonVisible(comparisonsByGroupId.get(group.id)!) && !(quickChatsInTimeGrouping && !comparisonsByGroupId.get(group.id)!.workspace)).map(group => comparisonSortEntry(group.id)),
+			...forSections.filter(
+				session =>
+					!session.isArchived.get() &&
+					!isSessionPinned(session) &&
+					!(groupExternalSessions && session.isExternal?.get()) &&
+					!(quickChatsInTimeGrouping && isQuickChatSession(session))
+			),
+			...topLevelGroups
+				.filter(
+					group =>
+						comparisonsByGroupId.has(group.id) &&
+						isComparisonVisible(comparisonsByGroupId.get(group.id)!) &&
+						!(quickChatsInTimeGrouping && !comparisonsByGroupId.get(group.id)!.workspace)
+				)
+				.map(group => comparisonSortEntry(group.id))
 		];
 		const key = (entry: SessionSortEntry) => getSortKey(entry, sorting);
-		const [recent, older] = partitionByDate(entries.sort((a, b) => key(b) - key(a)), sorting, key, entry => entry.updatedAt.get().getTime(), now);
-		for (const [id, partitionEntries] of [['recent', recent], ['older', older]] as const) {
+		const [recent, older] = partitionByDate(
+			entries.sort((a, b) => key(b) - key(a)),
+			sorting,
+			key,
+			entry => entry.updatedAt.get().getTime(),
+			now
+		);
+		for (const [id, partitionEntries] of [
+			['recent', recent],
+			['older', older]
+		] as const) {
 			const memberIds = new Set(partitionEntries.map(entry => entry.sessionId));
 			for (const entry of partitionEntries) {
 				dateSectionByEntryId.set(entry.sessionId, id);
@@ -634,8 +716,12 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			const index = sections.findIndex(section => section.id === id);
 			const section: ISessionSection = {
 				id,
-				label: id === 'recent' ? localize('recent', "Recent") : localize('older', "Older"),
-				sessions: sortSessions(forSections.filter(session => memberIds.has(session.sessionId)), sorting, getSortKey),
+				label: id === 'recent' ? localize('recent', 'Recent') : localize('older', 'Older'),
+				sessions: sortSessions(
+					forSections.filter(session => memberIds.has(session.sessionId)),
+					sorting,
+					getSortKey
+				)
 			};
 			if (index !== -1) {
 				sections.splice(index, 1, ...(partitionEntries.length > 0 ? [section] : []));
@@ -652,40 +738,51 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			if (!comparison) {
 				continue;
 			}
-			const comparisonSessions = appliesScopeBarPick && hasInboxScope
-				? sortedMembersByGroupId.get(group.id)!
-				: getComparisonSessions(comparison, getSessionByResource);
+			const comparisonSessions =
+				appliesScopeBarPick && hasInboxScope ? sortedMembersByGroupId.get(group.id)! : getComparisonSessions(comparison, getSessionByResource);
 			if ((appliesScopeBarPick && hasInboxScope && comparisonSessions.length === 0) || !isComparisonVisible(comparison, comparisonSessions)) {
 				continue;
 			}
-			const environmentId = grouping === SessionsGrouping.Environment
-				? comparisonSessions[0]?.environment
-				?? comparison.participants.map(participant => getProviderEnvironmentId(participant.harness.providerId)).find(isDefined)
-				: undefined;
-			const environment = environmentId ? environments.find(env => env.id === environmentId) ?? { id: environmentId, label: environmentId } : undefined;
+			const environmentId =
+				grouping === SessionsGrouping.Environment
+					? (comparisonSessions[0]?.environment ??
+						comparison.participants.map(participant => getProviderEnvironmentId(participant.harness.providerId)).find(isDefined))
+					: undefined;
+			const environment = environmentId ? (environments.find(env => env.id === environmentId) ?? { id: environmentId, label: environmentId }) : undefined;
 			if (grouping === SessionsGrouping.Environment && !environment) {
 				continue;
 			}
-			const repository = grouping === SessionsGrouping.Repository && comparison.workspace
-				? comparisonSessions.map(getSessionRepository).find(isDefined)
-				: undefined;
+			const repository =
+				grouping === SessionsGrouping.Repository && comparison.workspace ? comparisonSessions.map(getSessionRepository).find(isDefined) : undefined;
 			const workspaceLabel = comparison.workspace
-				? comparisonSessions.map(session => sessionWorkspaceLabel(session, labelWorkspaces)).find(label => label !== localize('unknown', "Unknown"))
-				?? getWorkspaceLabel(comparison.workspace)
-				: localize('chatsSection', "Chats");
+				? (comparisonSessions.map(session => sessionWorkspaceLabel(session, labelWorkspaces)).find(label => label !== localize('unknown', 'Unknown')) ??
+					getWorkspaceLabel(comparison.workspace))
+				: localize('chatsSection', 'Chats');
 			// Under the separate Workspaces header, a comparison lists in the row of its sessions' workspace, as they would;
 			// without them, in the row of its folder
-			const workspaceRowSession = listWorkspaces && comparison.workspace ? comparisonSessions.find(session => getSessionWorkspaceUri(session)) : undefined;
-			const workspaceRowUri = listWorkspaces && comparison.workspace
-				? (workspaceRowSession && getSessionWorkspaceUri(workspaceRowSession)) ?? comparison.workspace
-				: undefined;
-			const workspaceRow = listWorkspaces && workspaceRowUri ? createWorkspaceRow(workspaceRowUri, listWorkspaces, !workspaceRowSession || isSessionWorkspaceFolder(workspaceRowSession)) : undefined;
+			const workspaceRowSession =
+				listWorkspaces && comparison.workspace ? comparisonSessions.find(session => getSessionWorkspaceUri(session)) : undefined;
+			const workspaceRowUri =
+				listWorkspaces && comparison.workspace
+					? ((workspaceRowSession && getSessionWorkspaceUri(workspaceRowSession)) ?? comparison.workspace)
+					: undefined;
+			const workspaceRow =
+				listWorkspaces && workspaceRowUri
+					? createWorkspaceRow(workspaceRowUri, listWorkspaces, !workspaceRowSession || isSessionWorkspaceFolder(workspaceRowSession))
+					: undefined;
 			const workspaceRowId = workspaceRow?.id;
 			const groupingSectionId = inbox
-				? sessionInboxSections.find(id => comparisonSessions.some(session => getInboxSection(session) === id)) ?? (comparisonSessions.length === 0 ? SessionInboxSection.Working : undefined)
+				? (sessionInboxSections.find(id => comparisonSessions.some(session => getInboxSection(session) === id)) ??
+					(comparisonSessions.length === 0 ? SessionInboxSection.Working : undefined))
 				: grouping === SessionsGrouping.Date && !(quickChatsInTimeGrouping && !comparison.workspace)
 					? dateSectionByEntryId.get(getSessionGroupSectionId(group.id))
-					: environment ? `${ENVIRONMENT_SECTION_PREFIX}${environment.id}` : !comparison.workspace ? QUICK_CHATS_SECTION_ID : repository ? getRepositorySectionId(repository) : `workspace:${workspaceLabel}`;
+					: environment
+						? `${ENVIRONMENT_SECTION_PREFIX}${environment.id}`
+						: !comparison.workspace
+							? QUICK_CHATS_SECTION_ID
+							: repository
+								? getRepositorySectionId(repository)
+								: `workspace:${workspaceLabel}`;
 			const sectionId = workspaceRowId ?? groupingSectionId;
 			if (!sectionId) {
 				continue;
@@ -707,19 +804,25 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			workspaceGroups.push(group);
 			let workspaceSection = sections.find(section => section.id === sectionId);
 			if (!workspaceSection) {
-				workspaceSection = workspaceRow ?? (grouping === SessionsGrouping.Date && sectionId !== QUICK_CHATS_SECTION_ID
-					? { id: sectionId, label: sectionId === 'recent' ? localize('recent', "Recent") : localize('older', "Older"), sessions: [] }
-					: environment
-						? { id: sectionId, label: environment.label, environment, sessions: [] }
-						: repository
-							? { id: sectionId, label: repository.name, repository, sessions: [] }
-							: {
-								id: sectionId,
-								// As the section of its sessions would, one of a workspace file keeps its state under its own id
-								collapseStateId: !comparison.workspace ? QUICK_CHATS_SECTION_ID : comparisonSessions.some(session => session.workspace.get()?.workspaceConfig) ? undefined : `workspace:${comparison.workspace.toString()}`,
-								label: workspaceLabel,
-								sessions: [],
-							});
+				workspaceSection =
+					workspaceRow ??
+					(grouping === SessionsGrouping.Date && sectionId !== QUICK_CHATS_SECTION_ID
+						? { id: sectionId, label: sectionId === 'recent' ? localize('recent', 'Recent') : localize('older', 'Older'), sessions: [] }
+						: environment
+							? { id: sectionId, label: environment.label, environment, sessions: [] }
+							: repository
+								? { id: sectionId, label: repository.name, repository, sessions: [] }
+								: {
+										id: sectionId,
+										// As the section of its sessions would, one of a workspace file keeps its state under its own id
+										collapseStateId: !comparison.workspace
+											? QUICK_CHATS_SECTION_ID
+											: comparisonSessions.some(session => session.workspace.get()?.workspaceConfig)
+												? undefined
+												: `workspace:${comparison.workspace.toString()}`,
+										label: workspaceLabel,
+										sessions: []
+									});
 				sections.push(workspaceSection);
 				addedRepositorySection ||= !!repository;
 			}
@@ -731,9 +834,10 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			const section = sections[index];
 			const type = getSessionSectionType(section.id);
 			if (sectionsWithComparisons.has(section.id) && !section.workspace && (type === 'workspace' || type === 'repository')) {
-				sections[index] = type === 'workspace'
-					? { ...section, rootFolder: undefined, workspaceFile: undefined, ...getSessionsWorkspaceRoot(section.sessions) }
-					: { ...section, rootFolder: getSessionsRootFolder(section.sessions) };
+				sections[index] =
+					type === 'workspace'
+						? { ...section, rootFolder: undefined, workspaceFile: undefined, ...getSessionsWorkspaceRoot(section.sessions) }
+						: { ...section, rootFolder: getSessionsRootFolder(section.sessions) };
 			}
 		}
 		if (addedRepositorySection) {
@@ -757,16 +861,22 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 
 	const sectionByGroupKey = new Map(sections.map(section => [getSectionGroupKey(section.id), section]));
 	// A pin under another key of a section, such as one made in the other layout of Group by Workspace, pins the section.
-	const pinnedKeyByAlias = new Map([...headerAliases].filter(([key]) => sectionByGroupKey.has(key)).flatMap(([key, aliases]) => aliases.pin.filter(alias => !sectionByGroupKey.has(alias)).map(alias => [alias, key] as const)));
+	const pinnedKeyByAlias = new Map(
+		[...headerAliases]
+			.filter(([key]) => sectionByGroupKey.has(key))
+			.flatMap(([key, aliases]) => aliases.pin.filter(alias => !sectionByGroupKey.has(alias)).map(alias => [alias, key] as const))
+	);
 	// Pinned groups and grouping sections render at the top of the Pinned section instead of where they would otherwise.
-	const pinnedHeaderIds = inbox ? [] : distinct(pinnedSectionIds.map(id => pinnedKeyByAlias.get(id) ?? id)).filter(id => {
-		const groupId = getSessionGroupIdOfSection(id);
-		if (groupId !== undefined) {
-			return groupTree.getPath(groupId).length > 0 && !comparisonsByGroupId.has(groupId);
-		}
-		const section = sectionByGroupKey.get(id);
-		return !!section && isSessionGroupingSection(section.id);
-	});
+	const pinnedHeaderIds = inbox
+		? []
+		: distinct(pinnedSectionIds.map(id => pinnedKeyByAlias.get(id) ?? id)).filter(id => {
+				const groupId = getSessionGroupIdOfSection(id);
+				if (groupId !== undefined) {
+					return groupTree.getPath(groupId).length > 0 && !comparisonsByGroupId.has(groupId);
+				}
+				const section = sectionByGroupKey.get(id);
+				return !!section && isSessionGroupingSection(section.id);
+			});
 	const pinnedHeaders = new Set(pinnedHeaderIds);
 	const isPinnedHeader = (id: string) => pinnedHeaders.has(getSectionGroupKey(id));
 	const nestedSectionsByGroup = new Map<string, ISessionSection[]>();
@@ -782,7 +892,8 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	const groupItemsById = new Map<string, ISessionGroupItem>();
 	const buildGroupItem = (group: ISessionGroup, depth: number, inPinned = false): ISessionGroupItem => {
 		const comparisonSectionId = comparisonSectionIds.get(group.id);
-		const comparisonParentId = inbox || inPinned ? undefined : group.parentId ?? (comparisonSectionId ? getSectionParentId(comparisonSectionId) : undefined);
+		const comparisonParentId =
+			inbox || inPinned ? undefined : (group.parentId ?? (comparisonSectionId ? getSectionParentId(comparisonSectionId) : undefined));
 		if (comparisonParentId !== undefined) {
 			// Under a pinned ancestor, which steps in under Pinned, the comparison counts its depth from there.
 			const path = groupTree.getPath(comparisonParentId);
@@ -790,23 +901,30 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			depth = pinnedIndex === -1 ? path.length : path.length - pinnedIndex + 1;
 		}
 		// A separately pinned subgroup is a branch of its own under Pinned.
-		const subgroups = inbox ? [] : groupTree.getSubgroups(group.id).filter(subgroup => !pinnedHeaders.has(getSessionGroupSectionId(subgroup.id))).map(subgroup => buildGroupItem(subgroup, depth + 1, inPinned));
+		const subgroups = inbox
+			? []
+			: groupTree
+					.getSubgroups(group.id)
+					.filter(subgroup => !pinnedHeaders.has(getSessionGroupSectionId(subgroup.id)))
+					.map(subgroup => buildGroupItem(subgroup, depth + 1, inPinned));
 		const members = sortedMembersByGroupId.get(group.id)!;
 		const comparison = comparisonsByGroupId.get(group.id);
 		if (comparison) {
 			const attempts = comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt);
-			const sameHarness = attempts.every(participant =>
-				participant.harness.providerId === attempts[0].harness.providerId
-				&& participant.harness.sessionTypeId === attempts[0].harness.sessionTypeId);
+			const sameHarness = attempts.every(
+				participant =>
+					participant.harness.providerId === attempts[0].harness.providerId && participant.harness.sessionTypeId === attempts[0].harness.sessionTypeId
+			);
 			for (const participant of comparison.participants) {
 				if (participant.role !== SessionComparisonParticipantRole.Attempt) {
 					continue;
 				}
-				const session = participant.sessionResource
-					? members.find(member => isEqual(member.resource, participant.sessionResource))
-					: undefined;
+				const session = participant.sessionResource ? members.find(member => isEqual(member.resource, participant.sessionResource)) : undefined;
 				if (session) {
-					comparisonAttemptLabels.set(participant.chatResource?.toString() ?? session.sessionId, getSessionComparisonHarnessLabel(participant, !sameHarness));
+					comparisonAttemptLabels.set(
+						participant.chatResource?.toString() ?? session.sessionId,
+						getSessionComparisonHarnessLabel(participant, !sameHarness)
+					);
 				}
 			}
 		}
@@ -817,19 +935,22 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			subtreeSessions: [
 				...members,
 				...subgroups.flatMap(subgroup => subgroup.subtreeSessions),
-				...(nestedSectionsByGroup.get(group.id) ?? []).flatMap(section => section.sessions),
+				...(nestedSectionsByGroup.get(group.id) ?? []).flatMap(section => section.sessions)
 			],
-			isEmpty: groupTree.getSubgroups(group.id).length === 0
-				&& groupsModel.getSessionIdsInGroup(group.id).length === 0
-				&& groupsModel.getSectionIdsInGroup(group.id).length === 0,
+			isEmpty:
+				groupTree.getSubgroups(group.id).length === 0 &&
+				groupsModel.getSessionIdsInGroup(group.id).length === 0 &&
+				groupsModel.getSectionIdsInGroup(group.id).length === 0,
 			editing: group.id === editingGroupId,
-			comparison: comparison ? {
-				id: comparison.id,
-				title: comparison.title,
-				launching: comparison.launching === true,
-				summary: reader => getComparisonGroupSummary(comparison, sessions, reader),
-				configuration: getComparisonConfiguration(comparison),
-			} : undefined,
+			comparison: comparison
+				? {
+						id: comparison.id,
+						title: comparison.title,
+						launching: comparison.launching === true,
+						summary: reader => getComparisonGroupSummary(comparison, sessions, reader),
+						configuration: getComparisonConfiguration(comparison)
+					}
+				: undefined
 		};
 		groupDepths.set(group.id, depth);
 		groupItemsById.set(group.id, item);
@@ -838,7 +959,7 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	// Each displayed branch is built once: pinned headers and the comparisons of pinned sections step in under the Pinned section.
 	for (const group of topLevelGroups) {
 		const comparisonSectionId = comparisonSectionIds.get(group.id);
-		const inPinned = pinnedHeaders.has(getSessionGroupSectionId(group.id)) || comparisonSectionId !== undefined && isPinnedHeader(comparisonSectionId);
+		const inPinned = pinnedHeaders.has(getSessionGroupSectionId(group.id)) || (comparisonSectionId !== undefined && isPinnedHeader(comparisonSectionId));
 		buildGroupItem(group, inPinned ? 1 : 0, inPinned);
 	}
 	for (const groupId of pinnedHeaderIds.map(getSessionGroupIdOfSection).filter(isDefined)) {
@@ -852,8 +973,13 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	const hasInboxSessions = inbox && sections.some(section => section.id === SessionInboxSection.ReadyForYou && section.sessions.length > 0);
 	const inboxBecamePopulated = hasInboxSessions && !previousSnapshot.hadInboxSessions;
 
-	if (showEmptyDefaultGroups && groupingHasQuickChatsSection(grouping, quickChatsInTimeGrouping, hasQuickChatsSection) && someProviderSupportsQuickChats && !sections.some(s => s.id === QUICK_CHATS_SECTION_ID)) {
-		sections.push({ id: QUICK_CHATS_SECTION_ID, label: localize('chatsSection', "Chats"), sessions: [] });
+	if (
+		showEmptyDefaultGroups &&
+		groupingHasQuickChatsSection(grouping, quickChatsInTimeGrouping, hasQuickChatsSection) &&
+		someProviderSupportsQuickChats &&
+		!sections.some(s => s.id === QUICK_CHATS_SECTION_ID)
+	) {
+		sections.push({ id: QUICK_CHATS_SECTION_ID, label: localize('chatsSection', 'Chats'), sessions: [] });
 	}
 
 	// Partition grouping sections into primary vs "+N more".
@@ -867,7 +993,7 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		openWindowSourceFolder,
 		sectionOrder,
 		revealedSessionIds,
-		now,
+		now
 	);
 
 	// Copy saved collapse state lazily only if a legacy key migration occurs.
@@ -932,31 +1058,43 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			return {
 				element: session as SessionListItem,
 				collapsible: chats.length > 0,
-				collapsed: resolveCollapsed(session, wasNested
-					? persistedCollapsed
-						? ObjectTreeElementCollapseState.PreserveOrCollapsed
-						: ObjectTreeElementCollapseState.PreserveOrExpanded
-					: persistedCollapsed
-						? ObjectTreeElementCollapseState.Collapsed
-						: ObjectTreeElementCollapseState.Expanded),
-				children: chats.length > 0
-					? chats.map((chat, index) => ({ element: new SessionChatItem(session, chat, index === chats.length - 1, undefined, getPendingMoveSource(session, chat)) }))
-					: undefined,
+				collapsed: resolveCollapsed(
+					session,
+					wasNested
+						? persistedCollapsed
+							? ObjectTreeElementCollapseState.PreserveOrCollapsed
+							: ObjectTreeElementCollapseState.PreserveOrExpanded
+						: persistedCollapsed
+							? ObjectTreeElementCollapseState.Collapsed
+							: ObjectTreeElementCollapseState.Expanded
+				),
+				children:
+					chats.length > 0
+						? chats.map((chat, index) => ({
+								element: new SessionChatItem(session, chat, index === chats.length - 1, undefined, getPendingMoveSource(session, chat))
+							}))
+						: undefined
 			};
 		});
 
-	const renderSessionChildren = (list: readonly ISession[], sectionId: string, sectionLabel: string, cap: { readonly stateId: string; readonly expandedByDefault: boolean } | undefined): IObjectTreeElement<SessionListItem>[] => {
+	const renderSessionChildren = (
+		list: readonly ISession[],
+		sectionId: string,
+		sectionLabel: string,
+		cap: { readonly stateId: string; readonly expandedByDefault: boolean } | undefined
+	): IObjectTreeElement<SessionListItem>[] => {
 		const limited = limitSessionsForList(list, sessionGroupLimit, {
 			enabled: cap !== undefined,
 			expanded: cap !== undefined && (sessionGroupExpansion.get(cap.stateId) ?? cap.expandedByDefault),
 			sectionId,
 			stateId: cap?.stateId,
 			sectionLabel,
-			revealSessionIds: revealedSessionIds,
+			revealSessionIds: revealedSessionIds
 		});
-		const sectionRows = sectionId === 'archived' && standaloneDoneChats.length > 0
-			? toDoneSectionChildren(limited.sessions, standaloneDoneChats, toSessionChildren)
-			: toSessionChildren(limited.sessions);
+		const sectionRows =
+			sectionId === 'archived' && standaloneDoneChats.length > 0
+				? toDoneSectionChildren(limited.sessions, standaloneDoneChats, toSessionChildren)
+				: toSessionChildren(limited.sessions);
 		if (limited.showMore) {
 			sectionRows.push({ element: limited.showMore });
 		}
@@ -964,13 +1102,13 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	};
 
 	const sortComparisonChildren = (nodes: IObjectTreeElement<SessionListItem>[]): IObjectTreeElement<SessionListItem>[] => {
-		const sortable = (element: SessionListItem): element is ISession | ISessionGroupItem => isSessionItem(element) || (isSessionGroupItem(element) && !!element.comparison);
+		const sortable = (element: SessionListItem): element is ISession | ISessionGroupItem =>
+			isSessionItem(element) || (isSessionGroupItem(element) && !!element.comparison);
 		const getEntry = (element: ISession | ISessionGroupItem): SessionSortEntry =>
 			isSessionGroupItem(element) ? comparisonSortEntry(element.group.id) : element;
 		if (!inbox) {
-			const key = (child: IObjectTreeElement<SessionListItem>) => sortable(child.element)
-				? getSortKey(getEntry(child.element), sorting)
-				: Number.NEGATIVE_INFINITY;
+			const key = (child: IObjectTreeElement<SessionListItem>) =>
+				sortable(child.element) ? getSortKey(getEntry(child.element), sorting) : Number.NEGATIVE_INFINITY;
 			return nodes.sort((a, b) => key(b) - key(a));
 		}
 		const time = (element: SessionListItem) => {
@@ -982,11 +1120,14 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		};
 		const row = (child: IObjectTreeElement<SessionListItem>): IInboxRowOrder => ({
 			time: time(child.element),
-			needsInput: isSessionItem(child.element) ? child.element.status.get() === SessionStatus.NeedsInput
+			needsInput: isSessionItem(child.element)
+				? child.element.status.get() === SessionStatus.NeedsInput
 				: isSessionGroupItem(child.element) && child.element.sessions.some(session => session.status.get() === SessionStatus.NeedsInput),
-			priority: isSessionItem(child.element) ? getInboxPriority(child.element)
-				: isSessionGroupItem(child.element) ? Math.min(InboxNotificationPriority.Later, ...child.element.sessions.map(session => getInboxPriority(session)))
-					: InboxNotificationPriority.Later,
+			priority: isSessionItem(child.element)
+				? getInboxPriority(child.element)
+				: isSessionGroupItem(child.element)
+					? Math.min(InboxNotificationPriority.Later, ...child.element.sessions.map(session => getInboxPriority(session)))
+					: InboxNotificationPriority.Later
 		});
 		return nodes.sort((a, b) => compareInboxRows(row(a), row(b), sorting, inboxPriorityOrder));
 	};
@@ -996,23 +1137,30 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			return {
 				element: section as SessionListItem,
 				children: [],
-				collapsible: false,
+				collapsible: false
 			};
 		}
 
-		const isWorkspaceGroup = section.id === QUICK_CHATS_SECTION_ID
-			|| (grouping !== SessionsGrouping.Date && isSessionGroupingSection(section.id));
+		const isWorkspaceGroup = section.id === QUICK_CHATS_SECTION_ID || (grouping !== SessionsGrouping.Date && isSessionGroupingSection(section.id));
 		const limitSessions = isWorkspaceGroup && !hasFindPattern && workspaceGroupCapped;
-		let sectionChildren = renderSessionChildren(renderedSessions, section.id, section.label, limitSessions
-			? { stateId: section.collapseStateId ?? section.id, expandedByDefault: false }
-			: undefined);
+		let sectionChildren = renderSessionChildren(
+			renderedSessions,
+			section.id,
+			section.label,
+			limitSessions ? { stateId: section.collapseStateId ?? section.id, expandedByDefault: false } : undefined
+		);
 
 		if (section.id === QUICK_CHATS_SECTION_ID && section.sessions.length === 0) {
-			sectionChildren = [{ element: { placeholder: true as const, sectionId: section.id, label: localize('noChats', "No chats") } }];
+			sectionChildren = [{ element: { placeholder: true as const, sectionId: section.id, label: localize('noChats', 'No chats') } }];
 		}
 		// A workspace without sessions says so, as a custom group does, also one that lists by label
-		if ((section.workspace || grouping === SessionsGrouping.Workspace && getSessionSectionType(section.id) === 'workspace') && section.sessions.length === 0) {
-			sectionChildren = [{ element: { placeholder: true as const, sectionId: section.id, label: localize('noSessionsInWorkspace', "No sessions in this workspace") } }];
+		if (
+			(section.workspace || (grouping === SessionsGrouping.Workspace && getSessionSectionType(section.id) === 'workspace')) &&
+			section.sessions.length === 0
+		) {
+			sectionChildren = [
+				{ element: { placeholder: true as const, sectionId: section.id, label: localize('noSessionsInWorkspace', 'No sessions in this workspace') } }
+			];
 		}
 
 		let defaultCollapsed: boolean | ObjectTreeElementCollapseState = ObjectTreeElementCollapseState.PreserveOrExpanded;
@@ -1021,17 +1169,29 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 				defaultCollapsed = ObjectTreeElementCollapseState.PreserveOrCollapsed;
 			}
 		}
-		if (section.id === 'archived' || inbox && section.id !== SessionInboxSection.ReadyForYou && section.id !== SessionInboxSection.Done && sessionInboxSections.some(id => id === section.id)) {
+		if (
+			section.id === 'archived' ||
+			(inbox &&
+				section.id !== SessionInboxSection.ReadyForYou &&
+				section.id !== SessionInboxSection.Done &&
+				sessionInboxSections.some(id => id === section.id))
+		) {
 			defaultCollapsed = ObjectTreeElementCollapseState.PreserveOrCollapsed;
 		}
-		if (section.id === 'pinned' && !inbox || section.id === QUICK_CHATS_SECTION_ID) {
+		if ((section.id === 'pinned' && !inbox) || section.id === QUICK_CHATS_SECTION_ID) {
 			defaultCollapsed = ObjectTreeElementCollapseState.PreserveOrCollapsed;
 		}
-		const savedCollapsed = getSavedCollapseState(section.collapseStateId ?? section.id, section.collapseStateId ? section.id : undefined)
-			?? headerAliases.get(section.id)?.state.map(alias => getSavedCollapseState(alias)).find(isDefined);
+		const savedCollapsed =
+			getSavedCollapseState(section.collapseStateId ?? section.id, section.collapseStateId ? section.id : undefined) ??
+			headerAliases
+				.get(section.id)
+				?.state.map(alias => getSavedCollapseState(alias))
+				.find(isDefined);
 		if (savedCollapsed !== undefined) {
 			defaultCollapsed = inbox
-				? savedCollapsed ? ObjectTreeElementCollapseState.PreserveOrCollapsed : ObjectTreeElementCollapseState.PreserveOrExpanded
+				? savedCollapsed
+					? ObjectTreeElementCollapseState.PreserveOrCollapsed
+					: ObjectTreeElementCollapseState.PreserveOrExpanded
 				: savedCollapsed;
 		} else if (hasInboxSessions && section.id !== SessionInboxSection.ReadyForYou) {
 			defaultCollapsed = inboxBecamePopulated ? ObjectTreeElementCollapseState.Collapsed : ObjectTreeElementCollapseState.PreserveOrCollapsed;
@@ -1045,7 +1205,7 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			element: section as SessionListItem,
 			collapsible: !sessionInboxSections.some(id => id === section.id) || section.sessions.length > 0,
 			collapsed: resolveCollapsed(section, defaultCollapsed),
-			children: sectionChildren,
+			children: sectionChildren
 		};
 	};
 
@@ -1071,26 +1231,32 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			const section = sectionByGroupKey.get(id);
 			return section && getSectionParentId(section.id) === groupItem.group.id && !isPinnedHeader(section.id) ? [renderWorkspaceSection(section)] : [];
 		});
-		const sessionChildren: IObjectTreeElement<SessionListItem>[] = groupItem.sessions.length === 0
-			? subgroupChildren.length === 0 && comparisonChildren.length === 0
-				? [{
-					element: {
-						placeholder: true as const,
+		const sessionChildren: IObjectTreeElement<SessionListItem>[] =
+			groupItem.sessions.length === 0
+				? subgroupChildren.length === 0 && comparisonChildren.length === 0
+					? [
+							{
+								element: {
+									placeholder: true as const,
+									sectionId,
+									label: localize('noSessionInGroup', 'No sessions'),
+									hover: localize('noSessionInGroupHover', "Use Add to Group from a session's context menu, or drag it into this group.")
+								}
+							}
+						]
+					: []
+				: renderSessionChildren(
+						groupItem.sessions,
 						sectionId,
-						label: localize('noSessionInGroup', "No sessions"),
-						hover: localize('noSessionInGroupHover', "Use Add to Group from a session's context menu, or drag it into this group."),
-					}
-				}]
-				: []
-			: renderSessionChildren(groupItem.sessions, sectionId, groupItem.group.name, !hasFindPattern && workspaceGroupCapped
-				? { stateId: sectionId, expandedByDefault: true }
-				: undefined);
+						groupItem.group.name,
+						!hasFindPattern && workspaceGroupCapped ? { stateId: sectionId, expandedByDefault: true } : undefined
+					);
 		const visibleGroupSessions = sessionChildren.map(child => child.element).filter(isSessionItem);
 		if (groupItem.comparison && visibleGroupSessions.length > 0) {
 			for (let index = 0; index < visibleGroupSessions.length; index++) {
 				comparisonParticipantConnectorPositions.set(
 					visibleGroupSessions[index].sessionId,
-					index === visibleGroupSessions.length - 1 ? 'last' : 'middle',
+					index === visibleGroupSessions.length - 1 ? 'last' : 'middle'
 				);
 			}
 		}
@@ -1098,7 +1264,10 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			element: groupItem,
 			collapsible: true,
 			collapsed: resolveCollapsed(groupItem, getSavedCollapseState(sectionId) ?? ObjectTreeElementCollapseState.PreserveOrExpanded),
-			children: [...subgroupChildren, ...(comparisonChildren.length > 0 ? sortComparisonChildren([...comparisonChildren, ...sessionChildren]) : sessionChildren)],
+			children: [
+				...subgroupChildren,
+				...(comparisonChildren.length > 0 ? sortComparisonChildren([...comparisonChildren, ...sessionChildren]) : sessionChildren)
+			]
 		};
 	};
 
@@ -1108,13 +1277,13 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			return renderSection(section);
 		}
 		const comparisonSessionIds = new Set(comparisonGroups.flatMap(group => group.sessions.map(session => session.sessionId)));
-		const renderedSection = renderSection(section, section.sessions.filter(session => !comparisonSessionIds.has(session.sessionId)));
+		const renderedSection = renderSection(
+			section,
+			section.sessions.filter(session => !comparisonSessionIds.has(session.sessionId))
+		);
 		return {
 			...renderedSection,
-			children: sortComparisonChildren([
-				...comparisonGroups.map(renderGroup),
-				...(renderedSection.children ?? []),
-			]),
+			children: sortComparisonChildren([...comparisonGroups.map(renderGroup), ...(renderedSection.children ?? [])])
 		};
 	};
 
@@ -1122,10 +1291,10 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	const children: IObjectTreeElement<SessionListItem>[] = [];
 	const navigationSections: ISessionSection[] = [];
 	if (showNavigationShortcuts) {
-		navigationSections.push({ id: NEW_SESSION_SECTION_ID, label: localize('newSession', "New Session"), sessions: [] });
+		navigationSections.push({ id: NEW_SESSION_SECTION_ID, label: localize('newSession', 'New Session'), sessions: [] });
 	}
 	if (showAutomations) {
-		const automationsSection: ISessionSection = { id: AUTOMATIONS_SECTION_ID, label: localize('automations', "Automations"), sessions: [] };
+		const automationsSection: ISessionSection = { id: AUTOMATIONS_SECTION_ID, label: localize('automations', 'Automations'), sessions: [] };
 		if (showNavigationShortcuts) {
 			navigationSections.push(automationsSection);
 		} else {
@@ -1144,13 +1313,21 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			children.push({
 				element: canvasesSection,
 				collapsible: true,
-				collapsed: resolveCollapsed(canvasesSection, getSavedCollapseState(canvasesSection.id) ? ObjectTreeElementCollapseState.PreserveOrCollapsed : ObjectTreeElementCollapseState.PreserveOrExpanded),
-				children: pins.length > 0 ? pins : [{ element: { placeholder: true as const, sectionId: CANVASES_SECTION_ID, label: localize('noCanvases', "No canvases") } }],
+				collapsed: resolveCollapsed(
+					canvasesSection,
+					getSavedCollapseState(canvasesSection.id)
+						? ObjectTreeElementCollapseState.PreserveOrCollapsed
+						: ObjectTreeElementCollapseState.PreserveOrExpanded
+				),
+				children:
+					pins.length > 0
+						? pins
+						: [{ element: { placeholder: true as const, sectionId: CANVASES_SECTION_ID, label: localize('noCanvases', 'No canvases') } }]
 			});
 		}
 	}
 	if (showCustomizations) {
-		navigationSections.push({ id: CUSTOMIZATIONS_SECTION_ID, label: localize('customizations', "Customizations"), sessions: [] });
+		navigationSections.push({ id: CUSTOMIZATIONS_SECTION_ID, label: localize('customizations', 'Customizations'), sessions: [] });
 	}
 	if (!showsCanvasesSection) {
 		if (showNavigationShortcuts) {
@@ -1169,17 +1346,19 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	const pinnedSessionsSection = sections.find(s => s.id === 'pinned');
 	if (pinnedSessionsSection || pinnedHeaderChildren.length > 0) {
 		// The header counts and summarizes the sessions of the pinned headers too, as a group's header does its subgroups'.
-		const pinnedHeaderSessions = pinnedHeaderChildren.flatMap(child => isSessionGroupItem(child.element) ? child.element.subtreeSessions : isSessionSection(child.element) ? child.element.sessions : []);
+		const pinnedHeaderSessions = pinnedHeaderChildren.flatMap(child =>
+			isSessionGroupItem(child.element) ? child.element.subtreeSessions : isSessionSection(child.element) ? child.element.sessions : []
+		);
 		const pinnedSessions = pinnedSessionsSection?.sessions ?? [];
 		const pinnedSection: ISessionSection = {
 			...pinnedSessionsSection,
 			id: 'pinned',
-			label: pinnedSessionsSection?.label ?? localize('pinned', "Pinned"),
+			label: pinnedSessionsSection?.label ?? localize('pinned', 'Pinned'),
 			sessions: pinnedSessions,
-			summarySessions: pinnedHeaderSessions.length > 0 ? [...pinnedSessions, ...pinnedHeaderSessions] : undefined,
+			summarySessions: pinnedHeaderSessions.length > 0 ? [...pinnedSessions, ...pinnedHeaderSessions] : undefined
 		};
 		const rendered = renderSection(pinnedSection);
-		children.push({ ...rendered, children: [...pinnedHeaderChildren, ...rendered.children ?? []] });
+		children.push({ ...rendered, children: [...pinnedHeaderChildren, ...(rendered.children ?? [])] });
 	}
 
 	if (pendingDraftItems.length > 0) {
@@ -1187,9 +1366,13 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		children.push({
 			element,
 			collapsible: true,
-			collapsed: resolveCollapsed(element, (getSavedCollapseState(element.id) ?? true)
-				? ObjectTreeElementCollapseState.PreserveOrCollapsed : ObjectTreeElementCollapseState.PreserveOrExpanded),
-			children: pendingDraftItems.map(item => ({ element: item })),
+			collapsed: resolveCollapsed(
+				element,
+				(getSavedCollapseState(element.id) ?? true)
+					? ObjectTreeElementCollapseState.PreserveOrCollapsed
+					: ObjectTreeElementCollapseState.PreserveOrExpanded
+			),
+			children: pendingDraftItems.map(item => ({ element: item }))
 		});
 	}
 
@@ -1217,26 +1400,38 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 				continue;
 			}
 			const sourceSection = sections.find(section => section.id === id);
-			const section = sourceSection && hasFindPattern && matchesSearch
-				? { ...sourceSection, sessions: sourceSection.sessions.filter(session => matchesSearch(session, searchContext)) }
-				: sourceSection;
+			const section =
+				sourceSection && hasFindPattern && matchesSearch
+					? { ...sourceSection, sessions: sourceSection.sessions.filter(session => matchesSearch(session, searchContext)) }
+					: sourceSection;
 			if (section && (section.sessions.length > 0 || id === SessionInboxSection.ReadyForYou || input.inboxSection === id)) {
 				let rendered = renderWorkspaceSection(section);
-				if ((id === SessionInboxSection.ReadyForYou || input.inboxSection === id) && section.sessions.length === 0 && (input.inboxSection === undefined || ![...rendered.children ?? []].length)) {
+				if (
+					(id === SessionInboxSection.ReadyForYou || input.inboxSection === id) &&
+					section.sessions.length === 0 &&
+					(input.inboxSection === undefined || ![...(rendered.children ?? [])].length)
+				) {
 					rendered = {
 						...rendered,
 						collapsed: false,
-						children: [{
-							element: {
-								placeholder: true as const,
-								sectionId: id,
-								label: id !== SessionInboxSection.ReadyForYou ? localize('inboxCategoryEmpty', "No sessions in this category") : appliesScopeBarPick && hasInboxScope ? localize('inboxScopeEmpty', "No Inbox activity matches this scope.") : localize('inboxEmpty', "Your inbox is clear"),
-							},
-						}],
+						children: [
+							{
+								element: {
+									placeholder: true as const,
+									sectionId: id,
+									label:
+										id !== SessionInboxSection.ReadyForYou
+											? localize('inboxCategoryEmpty', 'No sessions in this category')
+											: appliesScopeBarPick && hasInboxScope
+												? localize('inboxScopeEmpty', 'No Inbox activity matches this scope.')
+												: localize('inboxEmpty', 'Your inbox is clear')
+								}
+							}
+						]
 					};
 				}
 				if (input.inboxSection !== undefined) {
-					children.push(...rendered.children ?? []);
+					children.push(...(rendered.children ?? []));
 				} else {
 					children.push(rendered);
 				}
@@ -1263,39 +1458,63 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 	} else if (separateGroupsAndWorkspaces) {
 		// The custom groups are rows of a Groups section, in their user-managed order, and the workspaces rows of a
 		// Workspaces section, by name
-		const renderParentSection = (id: string, label: string, sectionSessions: readonly ISession[], sectionChildren: IObjectTreeElement<SessionListItem>[]): IObjectTreeElement<SessionListItem> => {
+		const renderParentSection = (
+			id: string,
+			label: string,
+			sectionSessions: readonly ISession[],
+			sectionChildren: IObjectTreeElement<SessionListItem>[]
+		): IObjectTreeElement<SessionListItem> => {
 			const section: ISessionSection = { id, label, sessions: [...sectionSessions] };
 			return {
 				element: section,
 				collapsible: true,
 				collapsed: resolveCollapsed(section, getSavedCollapseState(id) ?? ObjectTreeElementCollapseState.PreserveOrExpanded),
-				children: sectionChildren,
+				children: sectionChildren
 			};
 		};
 		const groupIds = sectionOrder.resolveOrder(topLevelGroupIds);
 		topLevelOrder = groupIds;
 		// A pinned row keeps its place in the order, to return to it when unpinned, but renders in Pinned.
-		const groupItems = groupIds.filter(id => !isPinnedHeader(id)).map(id => groupItemsById.get(getSessionGroupIdOfSection(id) ?? '')).filter(isDefined);
+		const groupItems = groupIds
+			.filter(id => !isPinnedHeader(id))
+			.map(id => groupItemsById.get(getSessionGroupIdOfSection(id) ?? ''))
+			.filter(isDefined);
 		if (groupItems.length > 0) {
-			children.push(renderParentSection(GROUPS_SECTION_ID, localize('groupsSection', "Groups"), groupItems.flatMap(item => item.subtreeSessions), groupItems.map(renderGroup)));
+			children.push(
+				renderParentSection(
+					GROUPS_SECTION_ID,
+					localize('groupsSection', 'Groups'),
+					groupItems.flatMap(item => item.subtreeSessions),
+					groupItems.map(renderGroup)
+				)
+			);
 		}
 		// Rows that only a comparison added join the others in their order
-		const workspaceSections = sections.filter(s => isSessionGroupingSection(s.id) && getSectionParentId(s.id) === undefined && !isPinnedHeader(s.id)).sort(compareWorkspaceRows);
-		children.push(renderParentSection(WORKSPACES_SECTION_ID, localize('workspacesSection', "Workspaces"), workspaceSections.flatMap(section => section.sessions), workspaceSections.length > 0
-			? workspaceSections.map(renderWorkspaceSection)
-			: [{ element: { placeholder: true as const, sectionId: WORKSPACES_SECTION_ID, label: localize('noWorkspaces', "No workspaces") } }]));
+		const workspaceSections = sections
+			.filter(s => isSessionGroupingSection(s.id) && getSectionParentId(s.id) === undefined && !isPinnedHeader(s.id))
+			.sort(compareWorkspaceRows);
+		children.push(
+			renderParentSection(
+				WORKSPACES_SECTION_ID,
+				localize('workspacesSection', 'Workspaces'),
+				workspaceSections.flatMap(section => section.sessions),
+				workspaceSections.length > 0
+					? workspaceSections.map(renderWorkspaceSection)
+					: [{ element: { placeholder: true as const, sectionId: WORKSPACES_SECTION_ID, label: localize('noWorkspaces', 'No workspaces') } }]
+			)
+		);
 	} else {
 		const workspaceSections = sections.filter(s => isSessionGroupingSection(s.id) && getSectionParentId(s.id) === undefined);
 		if (comparisonGroupsBySectionId.size > 0) {
-			const unknownWorkspaceId = `workspace:${localize('unknown', "Unknown")}`;
-			workspaceSections.sort((a, b) => a.environment && b.environment
-				? compareSessionEnvironments(a.environment, b.environment)
-				: Number(a.id === unknownWorkspaceId) - Number(b.id === unknownWorkspaceId) || a.label.localeCompare(b.label));
+			const unknownWorkspaceId = `workspace:${localize('unknown', 'Unknown')}`;
+			workspaceSections.sort((a, b) =>
+				a.environment && b.environment
+					? compareSessionEnvironments(a.environment, b.environment)
+					: Number(a.id === unknownWorkspaceId) - Number(b.id === unknownWorkspaceId) || a.label.localeCompare(b.label)
+			);
 		}
 		const sectionById = new Map(workspaceSections.map(s => [s.id, s] as const));
-		const primaryWorkspaceIds = workspaceSections
-			.filter(s => !moreFolderSectionIds.has(s.id))
-			.map(s => s.id);
+		const primaryWorkspaceIds = workspaceSections.filter(s => !moreFolderSectionIds.has(s.id)).map(s => s.id);
 		const defaultOrder = [...topLevelGroupIds, ...primaryWorkspaceIds];
 		const resolvedIds = sectionOrder.resolveOrder(defaultOrder);
 		topLevelOrder = resolvedIds;
@@ -1324,12 +1543,28 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 					children.push(renderWorkspaceSection(section));
 				}
 				children.push({
-					element: { showMore: true as const, kind, mode: 'less' as const, sectionId: SHOW_MORE_FOLDERS_LABEL, stateId: SHOW_MORE_FOLDERS_LABEL, sectionLabel: SHOW_MORE_FOLDERS_LABEL, remainingCount: 0 },
+					element: {
+						showMore: true as const,
+						kind,
+						mode: 'less' as const,
+						sectionId: SHOW_MORE_FOLDERS_LABEL,
+						stateId: SHOW_MORE_FOLDERS_LABEL,
+						sectionLabel: SHOW_MORE_FOLDERS_LABEL,
+						remainingCount: 0
+					}
 				});
 			} else {
 				hiddenGroupingSections = moreFolderSections;
 				children.push({
-					element: { showMore: true as const, kind, mode: 'more' as const, sectionId: SHOW_MORE_FOLDERS_LABEL, stateId: SHOW_MORE_FOLDERS_LABEL, sectionLabel: SHOW_MORE_FOLDERS_LABEL, remainingCount: moreFolderSections.length },
+					element: {
+						showMore: true as const,
+						kind,
+						mode: 'more' as const,
+						sectionId: SHOW_MORE_FOLDERS_LABEL,
+						stateId: SHOW_MORE_FOLDERS_LABEL,
+						sectionLabel: SHOW_MORE_FOLDERS_LABEL,
+						remainingCount: moreFolderSections.length
+					}
 				});
 			}
 		}
@@ -1344,14 +1579,20 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		children.push(renderSection(archivedSection));
 	}
 	if (scope && filtered.length === 0) {
-		children.push({ element: { placeholder: true as const, sectionId: SCOPE_EMPTY_PLACEHOLDER_ID, label: localize('sessionsList.scopeEmpty', "No sessions to show in this folder.") } });
+		children.push({
+			element: {
+				placeholder: true as const,
+				sectionId: SCOPE_EMPTY_PLACEHOLDER_ID,
+				label: localize('sessionsList.scopeEmpty', 'No sessions to show in this folder.')
+			}
+		});
 	}
 
 	// Attach comparisons to their originating sessions when applicable.
 	const {
 		children: attachedChildren,
 		comparisonParentSessionIds,
-		attachedComparisonSessionIds,
+		attachedComparisonSessionIds
 	} = attachComparisonsToOriginatingSessions({
 		children,
 		inbox,
@@ -1364,7 +1605,7 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 		renderSection,
 		showEmptyDefaultGroups,
 		someProviderSupportsQuickChats,
-		groupDepths,
+		groupDepths
 	});
 	for (const session of sessions) {
 		if (comparisonParentSessionIds.has(session.sessionId)) {
@@ -1374,12 +1615,21 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 
 	// With groups and workspaces separate, the top-level headers are muted labels, each but the first with a gap above it.
 	const topLevelHeaderIds = separateGroupsAndWorkspaces
-		? attachedChildren.map(child => child.element).filter((element): element is ISessionSection => isSessionSection(element) && !isShortcutSection(element.id)).map(section => section.id)
+		? attachedChildren
+				.map(child => child.element)
+				.filter((element): element is ISessionSection => isSessionSection(element) && !isShortcutSection(element.id))
+				.map(section => section.id)
 		: [];
 	const mutedHeaderIds = new Set(topLevelHeaderIds);
-	const spacedHeaderIds = new Set(separateGroupsAndWorkspaces
-		? attachedChildren.slice(1).map(child => child.element).filter((element): element is ISessionSection => isSessionSection(element) && !isShortcutSection(element.id)).map(section => section.id)
-		: []);
+	const spacedHeaderIds = new Set(
+		separateGroupsAndWorkspaces
+			? attachedChildren
+					.slice(1)
+					.map(child => child.element)
+					.filter((element): element is ISessionSection => isSessionSection(element) && !isShortcutSection(element.id))
+					.map(section => section.id)
+			: []
+	);
 
 	return {
 		children: inbox && input.highPrioritySessionIds?.size ? prioritizeInboxSessions(attachedChildren, input.highPrioritySessionIds) : attachedChildren,
@@ -1404,14 +1654,14 @@ export function buildSessionsListModel(input: ISessionsListModelInput, precomput
 			nestedSessionResources: nextNestedSessionResources,
 			hadInboxSessions: hasInboxSessions,
 			inboxPlacements,
-			renderValidUntil,
+			renderValidUntil
 		},
 		migratedCollapseStateKeys,
 		triggers: {
 			showArchivedByDefault: triggerShowArchivedByDefault,
-			groupExternalSessions: triggerGroupExternalSessions,
+			groupExternalSessions: triggerGroupExternalSessions
 		},
-		filterTrace,
+		filterTrace
 	};
 }
 
@@ -1424,7 +1674,7 @@ function partitionMoreFolders(
 	openWindowSourceFolder: URI | undefined,
 	sectionOrder: Pick<ISessionSectionOrderService, 'isPromoted'>,
 	revealedSessionIds: readonly string[],
-	now: number,
+	now: number
 ): ReadonlySet<string> {
 	const moreFolderSectionIds = new Set<string>();
 	if (!enabled) {
@@ -1432,15 +1682,15 @@ function partitionMoreFolders(
 	}
 	// A workspace without sessions, as the user's own lists, has nothing to cap: it stays in view, such as one just
 	// created, and doesn't count towards capping the others
-	const workspaceSections = sections.filter(s => isSessionGroupingSection(s.id) && getSectionParentId(s.id) === undefined && !isPinnedHeader(s.id) && s.sessions.length > 0);
+	const workspaceSections = sections.filter(
+		s => isSessionGroupingSection(s.id) && getSectionParentId(s.id) === undefined && !isPinnedHeader(s.id) && s.sessions.length > 0
+	);
 	// With only two workspaces, hiding one behind a "+1 more" row saves no space.
 	if (workspaceSections.length <= 2) {
 		return moreFolderSectionIds;
 	}
-	const isRecent = (section: ISessionSection) =>
-		section.sessions.some(s => s.updatedAt.get().getTime() >= now - FOUR_DAYS_MS);
-	const isOpenWindow = (section: ISessionSection) =>
-		!!openWindowSourceFolder && section.sessions.some(s => sessionMatchesFolder(s, openWindowSourceFolder));
+	const isRecent = (section: ISessionSection) => section.sessions.some(s => s.updatedAt.get().getTime() >= now - FOUR_DAYS_MS);
+	const isOpenWindow = (section: ISessionSection) => !!openWindowSourceFolder && section.sessions.some(s => sessionMatchesFolder(s, openWindowSourceFolder));
 	const meetsCriteria = (section: ISessionSection) => comparisonGroupsBySectionId.has(section.id) || isRecent(section) || isOpenWindow(section);
 
 	const anyMeets = workspaceSections.some(meetsCriteria);
@@ -1459,7 +1709,12 @@ function partitionMoreFolders(
 	}
 
 	for (const section of workspaceSections) {
-		if (!meetsCriteria(section) && section.id !== fallbackId && !sectionOrder.isPromoted(section.id) && !section.sessions.some(session => revealedSessionIds.includes(session.sessionId))) {
+		if (
+			!meetsCriteria(section) &&
+			section.id !== fallbackId &&
+			!sectionOrder.isPromoted(section.id) &&
+			!section.sessions.some(session => revealedSessionIds.includes(session.sessionId))
+		) {
 			moreFolderSectionIds.add(section.id);
 		}
 	}
@@ -1476,7 +1731,8 @@ function prioritizeInboxSessions(sections: IObjectTreeElement<SessionListItem>[]
 		const other: IObjectTreeElement<SessionListItem>[] = [];
 		for (const row of section.children) {
 			const element = row.element;
-			const marked = isSessionItem(element) ? ids.has(element.sessionId)
+			const marked = isSessionItem(element)
+				? ids.has(element.sessionId)
 				: isSessionGroupItem(element) && element.sessions.some(session => ids.has(session.sessionId));
 			(marked ? high : other).push(row);
 		}
@@ -1488,15 +1744,15 @@ function prioritizeInboxSessions(sections: IObjectTreeElement<SessionListItem>[]
 function toDoneSectionChildren(
 	sessions: readonly ISession[],
 	chats: readonly { readonly session: ISession; readonly chat: IChat }[],
-	toSessionChildren: (sessions: readonly ISession[]) => IObjectTreeElement<SessionListItem>[],
+	toSessionChildren: (sessions: readonly ISession[]) => IObjectTreeElement<SessionListItem>[]
 ): IObjectTreeElement<SessionListItem>[] {
 	const sessionChildren = toSessionChildren(sessions);
 	const rows = [
 		...sessions.map((session, index) => ({ time: session.updatedAt.get().getTime(), child: sessionChildren[index] })),
 		...chats.map(({ session, chat }) => ({
 			time: chat.updatedAt.get()?.getTime() ?? chat.createdAt.getTime(),
-			child: { element: new SessionChatItem(session, chat, true, true) } satisfies IObjectTreeElement<SessionListItem>,
-		})),
+			child: { element: new SessionChatItem(session, chat, true, true) } satisfies IObjectTreeElement<SessionListItem>
+		}))
 	];
 	return rows.sort((a, b) => b.time - a.time).map(row => row.child);
 }
@@ -1544,9 +1800,16 @@ function attachComparisonsToOriginatingSessions(options: {
 		const group = comparisonNodes.get(comparison.groupId);
 		const caller = comparison.originatingChatResource && options.getSessionForChatResource(comparison.originatingChatResource);
 		const parent = caller && sessions.get(caller.sessionId);
-		if (!group || !isSessionGroupItem(group.element) || group.element.group.parentId !== undefined
-			|| !caller || parent === undefined || caller.isArchived.get() || options.getComparisonForSession(caller.resource)
-			|| options.hasFindPattern && options.matchesSearch && !options.matchesSearch(caller)) {
+		if (
+			!group ||
+			!isSessionGroupItem(group.element) ||
+			group.element.group.parentId !== undefined ||
+			!caller ||
+			parent === undefined ||
+			caller.isArchived.get() ||
+			options.getComparisonForSession(caller.resource) ||
+			(options.hasFindPattern && options.matchesSearch && !options.matchesSearch(caller))
+		) {
 			continue;
 		}
 		const siblings = attachments.get(caller.sessionId) ?? [];
@@ -1573,11 +1836,12 @@ function attachComparisonsToOriginatingSessions(options: {
 			if (attachedComparisons) {
 				nested.push(...options.sortComparisonChildren(attachedComparisons));
 			}
-			if (isSessionSection(node.element) && nested.length === 0
-				&& [...(node.children ?? [])].some(child => isSessionGroupItem(child.element) && attachedGroupIds.has(child.element.group.id))) {
-				if (node.element.id === QUICK_CHATS_SECTION_ID
-					&& options.showEmptyDefaultGroups
-					&& options.someProviderSupportsQuickChats) {
+			if (
+				isSessionSection(node.element) &&
+				nested.length === 0 &&
+				[...(node.children ?? [])].some(child => isSessionGroupItem(child.element) && attachedGroupIds.has(child.element.group.id))
+			) {
+				if (node.element.id === QUICK_CHATS_SECTION_ID && options.showEmptyDefaultGroups && options.someProviderSupportsQuickChats) {
 					result.push(options.renderSection({ ...node.element, sessions: [] }));
 				}
 				continue;

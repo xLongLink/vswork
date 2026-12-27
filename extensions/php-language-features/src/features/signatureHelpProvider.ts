@@ -17,7 +17,7 @@ const _RCurly = '}'.charCodeAt(0);
 const _LParent = '('.charCodeAt(0);
 const _RParent = ')'.charCodeAt(0);
 const _Comma = ','.charCodeAt(0);
-const _Quote = '\''.charCodeAt(0);
+const _Quote = `'`.charCodeAt(0);
 const _DQuote = '"'.charCodeAt(0);
 const _USC = '_'.charCodeAt(0);
 const _a = 'a'.charCodeAt(0);
@@ -28,7 +28,6 @@ const _0 = '0'.charCodeAt(0);
 const _9 = '9'.charCodeAt(0);
 
 const BOF = 0;
-
 
 class BackwardIterator {
 	private lineNumber: number;
@@ -62,12 +61,9 @@ class BackwardIterator {
 		this.offset--;
 		return ch;
 	}
-
 }
 
-
 export default class PHPSignatureHelpProvider implements SignatureHelpProvider {
-
 	public provideSignatureHelp(document: TextDocument, position: Position, _token: CancellationToken): Promise<SignatureHelp> | null {
 		const enable = workspace.getConfiguration('php').get<boolean>('suggest.basic', true);
 		if (!enable) {
@@ -119,11 +115,21 @@ export default class PHPSignatureHelpProvider implements SignatureHelpProvider {
 						return paramCount;
 					}
 					break;
-				case _RParent: parentNesting++; break;
-				case _LCurly: curlyNesting--; break;
-				case _RCurly: curlyNesting++; break;
-				case _LBracket: bracketNesting--; break;
-				case _RBracket: bracketNesting++; break;
+				case _RParent:
+					parentNesting++;
+					break;
+				case _LCurly:
+					curlyNesting--;
+					break;
+				case _RCurly:
+					curlyNesting++;
+					break;
+				case _LBracket:
+					bracketNesting--;
+					break;
+				case _RBracket:
+					bracketNesting++;
+					break;
 				case _DQuote:
 				case _Quote:
 					while (iterator.hasNext() && ch !== iterator.next()) {
@@ -141,11 +147,14 @@ export default class PHPSignatureHelpProvider implements SignatureHelpProvider {
 	}
 
 	private isIdentPart(ch: number): boolean {
-		if (ch === _USC || // _
-			ch >= _a && ch <= _z || // a-z
-			ch >= _A && ch <= _Z || // A-Z
-			ch >= _0 && ch <= _9 || // 0/9
-			ch >= 0x80 && ch <= 0xFFFF) { // nonascii
+		if (
+			ch === _USC || // _
+			(ch >= _a && ch <= _z) || // a-z
+			(ch >= _A && ch <= _Z) || // A-Z
+			(ch >= _0 && ch <= _9) || // 0/9
+			(ch >= 0x80 && ch <= 0xffff)
+		) {
+			// nonascii
 
 			return true;
 		}
@@ -169,5 +178,4 @@ export default class PHPSignatureHelpProvider implements SignatureHelpProvider {
 		}
 		return ident;
 	}
-
 }

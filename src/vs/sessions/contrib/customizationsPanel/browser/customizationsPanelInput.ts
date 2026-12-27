@@ -17,7 +17,6 @@ import { isMcpServersPanelEnabled } from '../common/customizationsPanelConstants
  * always shows the active session's MCP servers.
  */
 export class CustomizationsPanelInput extends EditorInput {
-
 	static readonly ID = 'workbench.editors.agentSessions.customizationsPanel';
 	static readonly EDITOR_ID = 'workbench.editor.agentSessions.customizationsPanel';
 	static readonly ICON = Codicon.tools;
@@ -39,7 +38,7 @@ export class CustomizationsPanelInput extends EditorInput {
 	}
 
 	override getName(): string {
-		return localize('customizationsPanel.name', "MCP Servers");
+		return localize('customizationsPanel.name', 'MCP Servers');
 	}
 
 	override getIcon(): ThemeIcon {
@@ -56,7 +55,6 @@ export class CustomizationsPanelInput extends EditorInput {
 }
 
 export class CustomizationsPanelInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return editorInput instanceof CustomizationsPanelInput;
 	}

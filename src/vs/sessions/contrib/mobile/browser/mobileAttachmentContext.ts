@@ -11,10 +11,7 @@ import { IChatContextPickService } from '../../../../workbench/contrib/chat/brow
 import { MobileFileContextValuePick } from './mobileFileContext.js';
 
 class MobileAttachmentContextContribution extends Disposable {
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatContextPickService contextPickService: IChatContextPickService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IChatContextPickService contextPickService: IChatContextPickService) {
 		super();
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(ClipboardImageContextValuePick, false)));
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(MobileFileContextValuePick, 'files', undefined)));

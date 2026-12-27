@@ -16,7 +16,6 @@ import { IExtHostRpcService } from './extHostRpcService.js';
  * extension service depends on the interface.
  */
 export class ExtHostExtensionLocks implements IExtHostExtensionLocks {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _proxy: MainThreadExtensionServiceShape;
@@ -24,10 +23,7 @@ export class ExtHostExtensionLocks implements IExtHostExtensionLocks {
 	private readonly _onDidLoseConnection: Event<void>;
 	private _isClosed = false;
 
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		@IHostUtils hostUtils: IHostUtils,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService, @IHostUtils hostUtils: IHostUtils) {
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadExtensionService);
 		this._onDidLoseConnection = hostUtils.onDidLoseConnection ?? Event.None; // only a remote extension host has it
 	}

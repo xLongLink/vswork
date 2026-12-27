@@ -14,13 +14,13 @@ async function runDeferredCancellationTest(): Promise<void> {
 	const unhandledRejections: unknown[] = [];
 	process.on('unhandledRejection', reason => unhandledRejections.push(reason));
 
-	const client = new ChannelClient({ onMessage: Event.None, send: () => { } });
+	const client = new ChannelClient({ onMessage: Event.None, send: () => {} });
 	const cancellationTokenSource = new CancellationTokenSource();
 	const result = client.getChannel('test').call('call', undefined, cancellationTokenSource.token);
 	cancellationTokenSource.cancel();
-	await result.catch(() => { });
+	await result.catch(() => {});
 
-	const listener = client.getChannel('test').listen('event')(() => { });
+	const listener = client.getChannel('test').listen('event')(() => {});
 	listener.dispose();
 	await timeout(0);
 

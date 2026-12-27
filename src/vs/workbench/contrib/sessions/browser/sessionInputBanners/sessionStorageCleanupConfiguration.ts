@@ -15,5 +15,5 @@ export const sessionStorageCleanupSuggestionConfigurationMigration: Configuratio
 			pairs.push([AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING, { value }]);
 		}
 		return pairs;
-	},
+	}
 };

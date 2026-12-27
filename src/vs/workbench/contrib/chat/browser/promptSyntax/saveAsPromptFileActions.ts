@@ -23,7 +23,10 @@ import { askForPromptFileName } from './pickers/askForPromptName.js';
 import { askForPromptSourceFolder } from './pickers/askForPromptSourceFolder.js';
 
 class BaseSaveAsPromptFileAction extends Action2 {
-	constructor(opts: Readonly<IAction2Options>, private readonly promptType: PromptsType) {
+	constructor(
+		opts: Readonly<IAction2Options>,
+		private readonly promptType: PromptsType
+	) {
 		super(opts);
 	}
 
@@ -63,7 +66,7 @@ function createOptions(id: string, title: ICommandActionTitle, description: ILoc
 		id: id,
 		title: title,
 		metadata: {
-			description: description,
+			description: description
 		},
 		category: CHAT_CATEGORY,
 		f1: false,
@@ -72,7 +75,7 @@ function createOptions(id: string, title: ICommandActionTitle, description: ILoc
 			when: ContextKeyExpr.and(
 				ContextKeyExpr.equals(ResourceContextKey.Scheme.key, Schemas.untitled),
 				ContextKeyExpr.equals(ResourceContextKey.LangId.key, languageId),
-				ContextKeyExpr.notEquals(chatEditingWidgetFileStateContextKey.key, ModifiedFileEntryState.Modified),
+				ContextKeyExpr.notEquals(chatEditingWidgetFileStateContextKey.key, ModifiedFileEntryState.Modified)
 			)
 		}
 	};
@@ -82,7 +85,15 @@ export const SAVE_AS_PROMPT_FILE_ACTION_ID = 'workbench.action.chat.save-as-prom
 
 export class SaveAsPromptFileAction extends BaseSaveAsPromptFileAction {
 	constructor() {
-		super(createOptions(SAVE_AS_PROMPT_FILE_ACTION_ID, localize2('promptfile.savePromptFile', "Save As Prompt File"), localize2('promptfile.savePromptFile.description', "Save as prompt file"), PROMPT_LANGUAGE_ID), PromptsType.prompt);
+		super(
+			createOptions(
+				SAVE_AS_PROMPT_FILE_ACTION_ID,
+				localize2('promptfile.savePromptFile', 'Save As Prompt File'),
+				localize2('promptfile.savePromptFile.description', 'Save as prompt file'),
+				PROMPT_LANGUAGE_ID
+			),
+			PromptsType.prompt
+		);
 	}
 }
 
@@ -90,7 +101,15 @@ export const SAVE_AS_AGENT_FILE_ACTION_ID = 'workbench.action.chat.save-as-agent
 
 export class SaveAsAgentFileAction extends BaseSaveAsPromptFileAction {
 	constructor() {
-		super(createOptions(SAVE_AS_AGENT_FILE_ACTION_ID, localize2('promptfile.saveAgentFile', "Save As Agent File"), localize2('promptfile.saveAgentFile.description', "Save as agent file"), AGENT_LANGUAGE_ID), PromptsType.agent);
+		super(
+			createOptions(
+				SAVE_AS_AGENT_FILE_ACTION_ID,
+				localize2('promptfile.saveAgentFile', 'Save As Agent File'),
+				localize2('promptfile.saveAgentFile.description', 'Save as agent file'),
+				AGENT_LANGUAGE_ID
+			),
+			PromptsType.agent
+		);
 	}
 }
 
@@ -98,6 +117,14 @@ export const SAVE_AS_INSTRUCTIONS_FILE_ACTION_ID = 'workbench.action.chat.save-a
 
 export class SaveAsInstructionsFileAction extends BaseSaveAsPromptFileAction {
 	constructor() {
-		super(createOptions(SAVE_AS_INSTRUCTIONS_FILE_ACTION_ID, localize2('promptfile.saveInstructionsFile', "Save As Instructions File"), localize2('promptfile.saveInstructionsFile.description', "Save as instructions file"), INSTRUCTIONS_LANGUAGE_ID), PromptsType.instructions);
+		super(
+			createOptions(
+				SAVE_AS_INSTRUCTIONS_FILE_ACTION_ID,
+				localize2('promptfile.saveInstructionsFile', 'Save As Instructions File'),
+				localize2('promptfile.saveInstructionsFile.description', 'Save as instructions file'),
+				INSTRUCTIONS_LANGUAGE_ID
+			),
+			PromptsType.instructions
+		);
 	}
 }

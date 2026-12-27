@@ -10,7 +10,17 @@ import Severity from '../../../../base/common/severity.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { EditorExtensions, EditorInputCapabilities, IEditorOpenContext, IVisibleEditorPane, isEditorOpenError } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { Dimension, show, hide, IDomNodePagePosition, isAncestor, getActiveElement, getWindowById, isEditableElement, $ } from '../../../../base/browser/dom.js';
+import {
+	Dimension,
+	show,
+	hide,
+	IDomNodePagePosition,
+	isAncestor,
+	getActiveElement,
+	getWindowById,
+	isEditableElement,
+	$
+} from '../../../../base/browser/dom.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IEditorPaneRegistry, IEditorPaneDescriptor } from '../../editor.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';
@@ -30,7 +40,6 @@ import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 
 export interface IOpenEditorResult {
-
 	/**
 	 * The editor pane used for opening. This can be a generic
 	 * placeholder in certain cases, e.g. when workspace trust
@@ -64,7 +73,6 @@ export interface IOpenEditorResult {
 }
 
 export class EditorPanes extends Disposable {
-
 	//#region Events
 
 	private readonly _onDidFocus = this._register(new Emitter<void>());
@@ -75,13 +83,23 @@ export class EditorPanes extends Disposable {
 
 	//#endregion
 
-	get minimumWidth() { return this._activeEditorPane?.minimumWidth ?? DEFAULT_EDITOR_MIN_DIMENSIONS.width; }
-	get minimumHeight() { return this._activeEditorPane?.minimumHeight ?? DEFAULT_EDITOR_MIN_DIMENSIONS.height; }
-	get maximumWidth() { return this._activeEditorPane?.maximumWidth ?? DEFAULT_EDITOR_MAX_DIMENSIONS.width; }
-	get maximumHeight() { return this._activeEditorPane?.maximumHeight ?? DEFAULT_EDITOR_MAX_DIMENSIONS.height; }
+	get minimumWidth() {
+		return this._activeEditorPane?.minimumWidth ?? DEFAULT_EDITOR_MIN_DIMENSIONS.width;
+	}
+	get minimumHeight() {
+		return this._activeEditorPane?.minimumHeight ?? DEFAULT_EDITOR_MIN_DIMENSIONS.height;
+	}
+	get maximumWidth() {
+		return this._activeEditorPane?.maximumWidth ?? DEFAULT_EDITOR_MAX_DIMENSIONS.width;
+	}
+	get maximumHeight() {
+		return this._activeEditorPane?.maximumHeight ?? DEFAULT_EDITOR_MAX_DIMENSIONS.height;
+	}
 
 	private _activeEditorPane: EditorPane | null = null;
-	get activeEditorPane(): IVisibleEditorPane | null { return this._activeEditorPane as IVisibleEditorPane | null; }
+	get activeEditorPane(): IVisibleEditorPane | null {
+		return this._activeEditorPane as IVisibleEditorPane | null;
+	}
 
 	private readonly editorPanes: EditorPane[] = [];
 	private readonly mapEditorPaneToPendingSetInput = new Map<EditorPane, Promise<void>>();
@@ -118,7 +136,6 @@ export class EditorPanes extends Disposable {
 	}
 
 	private onDidChangeWorkspaceTrust() {
-
 		// If the active editor pane requires workspace trust
 		// we need to re-open it anytime trust changes to
 		// account for it.
@@ -131,11 +148,15 @@ export class EditorPanes extends Disposable {
 		}
 	}
 
-	async openEditor(editor: EditorInput, options: IEditorOptions | undefined, internalOptions: IInternalEditorOpenOptions | undefined, context: IEditorOpenContext = Object.create(null)): Promise<IOpenEditorResult> {
+	async openEditor(
+		editor: EditorInput,
+		options: IEditorOptions | undefined,
+		internalOptions: IInternalEditorOpenOptions | undefined,
+		context: IEditorOpenContext = Object.create(null)
+	): Promise<IOpenEditorResult> {
 		try {
 			return await this.doOpenEditor(this.getEditorPaneDescriptor(editor), editor, options, internalOptions, context);
 		} catch (error) {
-
 			// First check if caller instructed us to ignore error handling
 			if (options?.ignoreError) {
 				return { error };
@@ -152,8 +173,13 @@ export class EditorPanes extends Disposable {
 		}
 	}
 
-	private async doShowError(error: Error, editor: EditorInput, options: IEditorOptions | undefined, internalOptions: IInternalEditorOpenOptions | undefined, context?: IEditorOpenContext): Promise<IOpenEditorResult> {
-
+	private async doShowError(
+		error: Error,
+		editor: EditorInput,
+		options: IEditorOptions | undefined,
+		internalOptions: IInternalEditorOpenOptions | undefined,
+		context?: IEditorOpenContext
+	): Promise<IOpenEditorResult> {
 		// Always log the error to figure out what is going on
 		this.logService.error(error);
 
@@ -209,7 +235,7 @@ export class EditorPanes extends Disposable {
 			}
 		} else {
 			buttons.push({
-				label: localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK"),
+				label: localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK'),
 				run: () => undefined
 			});
 		}
@@ -225,7 +251,7 @@ export class EditorPanes extends Disposable {
 			};
 		}
 
-		let errorHandled = false;  // by default, show placeholder
+		let errorHandled = false; // by default, show placeholder
 
 		const { result } = await this.dialogService.prompt({
 			type: severity,
@@ -247,8 +273,13 @@ export class EditorPanes extends Disposable {
 		return errorHandled;
 	}
 
-	private async doOpenEditor(descriptor: IEditorPaneDescriptor, editor: EditorInput, options: IEditorOptions | undefined, internalOptions: IInternalEditorOpenOptions | undefined, context: IEditorOpenContext = Object.create(null)): Promise<IOpenEditorResult> {
-
+	private async doOpenEditor(
+		descriptor: IEditorPaneDescriptor,
+		editor: EditorInput,
+		options: IEditorOptions | undefined,
+		internalOptions: IInternalEditorOpenOptions | undefined,
+		context: IEditorOpenContext = Object.create(null)
+	): Promise<IOpenEditorResult> {
 		// Editor pane
 		const pane = this.doShowEditorPane(descriptor);
 
@@ -293,7 +324,6 @@ export class EditorPanes extends Disposable {
 		}
 
 		if (!isEditableElement(activeElement)) {
-
 			// This is to avoid regressions from not restoring focus as we used to:
 			// Only allow a different input element (or textarea) to remain focused
 			// but not other elements that do not accept text input.
@@ -321,7 +351,6 @@ export class EditorPanes extends Disposable {
 	}
 
 	private doShowEditorPane(descriptor: IEditorPaneDescriptor): EditorPane {
-
 		// Return early if the currently active editor pane can handle the input
 		if (this._activeEditorPane && descriptor.describes(this._activeEditorPane)) {
 			return this._activeEditorPane;
@@ -358,7 +387,6 @@ export class EditorPanes extends Disposable {
 	}
 
 	private doCreateEditorPane(descriptor: IEditorPaneDescriptor): EditorPane {
-
 		// Instantiate editor
 		const editorPane = this.doInstantiateEditorPane(descriptor);
 
@@ -374,7 +402,6 @@ export class EditorPanes extends Disposable {
 			try {
 				editorPane.create(editorPaneContainer);
 			} catch (error) {
-
 				// At this point the editor pane container is not healthy
 				// and as such, we remove it from the pane parent and hide
 				// it so that we have a chance to show an error placeholder.
@@ -392,7 +419,6 @@ export class EditorPanes extends Disposable {
 	}
 
 	private doInstantiateEditorPane(descriptor: IEditorPaneDescriptor): EditorPane {
-
 		// Return early if already instantiated
 		const existingEditorPane = this.editorPanes.find(editorPane => descriptor.describes(editorPane));
 		if (existingEditorPane) {
@@ -422,14 +448,17 @@ export class EditorPanes extends Disposable {
 		this._onDidChangeSizeConstraints.fire(undefined);
 	}
 
-	private async doSetInput(editorPane: EditorPane, editor: EditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext): Promise<{ changed: boolean; cancelled: boolean }> {
-
+	private async doSetInput(
+		editorPane: EditorPane,
+		editor: EditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext
+	): Promise<{ changed: boolean; cancelled: boolean }> {
 		// If the input did not change, return early and only
 		// apply the options unless the options instruct us to
 		// force open it even if it is the same
 		let inputMatches = editorPane.input?.matches(editor);
 		if (inputMatches && !options?.forceReload) {
-
 			// We have to await a pending `setInput()` call for this
 			// pane before we can call into `setOptions()`, otherwise
 			// we risk calling when the input is not yet fully applied.
@@ -453,7 +482,6 @@ export class EditorPanes extends Disposable {
 
 		let cancelled = false;
 		try {
-
 			// Clear the current input before setting new input
 			// This ensures that a slow loading input will not
 			// be visible for the duration of the new input to
@@ -535,7 +563,6 @@ export class EditorPanes extends Disposable {
 	}
 
 	private safeRun(fn: () => void): void {
-
 		// We delegate many calls to the active editor pane which
 		// can be any kind of editor. We must ensure that our calls
 		// do not throw, for example in `layout()` because that can

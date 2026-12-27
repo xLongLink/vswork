@@ -14,11 +14,13 @@ const tokensPerSecondFormatter = safeIntl.NumberFormat(language, { maximumFracti
 const tokenCountFormatter = safeIntl.NumberFormat(language);
 
 /** By number of decimals, which stay fixed so that a count keeps its width as it grows. */
-const abbreviatedTokenCountFormatters = [1, 2, 3].map(decimals => safeIntl.NumberFormat(language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+const abbreviatedTokenCountFormatters = [1, 2, 3].map(decimals =>
+	safeIntl.NumberFormat(language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+);
 
 const chatRequestTimeFormatter = safeIntl.DateTimeFormat(regionalLocale, {
 	hour: 'numeric',
-	minute: '2-digit',
+	minute: '2-digit'
 });
 
 const chatRequestFullDateTimeFormatter = safeIntl.DateTimeFormat(regionalLocale, {
@@ -26,7 +28,7 @@ const chatRequestFullDateTimeFormatter = safeIntl.DateTimeFormat(regionalLocale,
 	month: 'numeric',
 	day: 'numeric',
 	hour: 'numeric',
-	minute: '2-digit',
+	minute: '2-digit'
 });
 
 export interface IFormattedChatRequestTimestamp {
@@ -43,22 +45,20 @@ export interface IFormattedChatRequestTimestamp {
 export function formatElapsedTime(ms: number): string {
 	const totalSeconds = Math.floor(ms / 1000);
 	if (totalSeconds < 60) {
-		return localize('seconds', "{0}s", totalSeconds);
+		return localize('seconds', '{0}s', totalSeconds);
 	}
 	const totalMinutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
 	if (totalMinutes < 60) {
-		return localize('minutesSeconds', "{0}m {1}s", totalMinutes, seconds);
+		return localize('minutesSeconds', '{0}m {1}s', totalMinutes, seconds);
 	}
 	const hours = Math.floor(totalMinutes / 60);
 	const minutes = totalMinutes % 60;
-	return localize('hoursMinutesSeconds', "{0}h {1}m {2}s", hours, minutes, seconds);
+	return localize('hoursMinutesSeconds', '{0}h {1}m {2}s', hours, minutes, seconds);
 }
 
 export function formatChatResponseElapsedTime(elapsedMs: number | undefined): string | undefined {
-	return typeof elapsedMs === 'number' && elapsedMs >= 1000
-		? formatElapsedTime(elapsedMs)
-		: undefined;
+	return typeof elapsedMs === 'number' && elapsedMs >= 1000 ? formatElapsedTime(elapsedMs) : undefined;
 }
 
 export interface IFormattedChatResponseStats {
@@ -83,9 +83,12 @@ function formatOutputTokenCount(tokens: number): string {
 	const scale = 10 ** decimals;
 	const value = abbreviatedTokenCountFormatters[decimals - 1].value.format(Math.floor(tokens / (unit / scale)) / scale);
 	switch (unit) {
-		case 1_000: return localize({ key: 'chatResponseStats.thousands', comment: ['{0} is a number of thousands, such as 1.1'] }, "{0}k", value);
-		case 1_000_000: return localize({ key: 'chatResponseStats.millions', comment: ['{0} is a number of millions, such as 1.234'] }, "{0}m", value);
-		default: return localize({ key: 'chatResponseStats.billions', comment: ['{0} is a number of billions, such as 1.234'] }, "{0}b", value);
+		case 1_000:
+			return localize({ key: 'chatResponseStats.thousands', comment: ['{0} is a number of thousands, such as 1.1'] }, '{0}k', value);
+		case 1_000_000:
+			return localize({ key: 'chatResponseStats.millions', comment: ['{0} is a number of millions, such as 1.234'] }, '{0}m', value);
+		default:
+			return localize({ key: 'chatResponseStats.billions', comment: ['{0} is a number of billions, such as 1.234'] }, '{0}b', value);
 	}
 }
 
@@ -93,28 +96,40 @@ function formatOutputTokenCount(tokens: number): string {
  * Combines a response's formatted working time and its output tokens, omitting whichever is unknown.
  * The tokens are reported as a speed or as a count, so callers pass the one that shows.
  */
-export function formatChatResponseStats(elapsed: string | undefined, tokensPerSecond: number | undefined, outputTokens?: number): IFormattedChatResponseStats | undefined {
+export function formatChatResponseStats(
+	elapsed: string | undefined,
+	tokensPerSecond: number | undefined,
+	outputTokens?: number
+): IFormattedChatResponseStats | undefined {
 	const parts: string[] = [];
 	const ariaParts: string[] = [];
 	if (elapsed) {
 		parts.push(elapsed);
-		ariaParts.push(localize('chatResponseStats.elapsed', "Elapsed time {0}", elapsed));
+		ariaParts.push(localize('chatResponseStats.elapsed', 'Elapsed time {0}', elapsed));
 	}
 	if (tokensPerSecond !== undefined && Number.isFinite(tokensPerSecond) && tokensPerSecond > 0) {
 		// Whole numbers read steadily; a slow model keeps one decimal so it does not round to zero.
 		const speed = tokensPerSecondFormatter.value.format(tokensPerSecond >= 10 ? Math.round(tokensPerSecond) : Math.max(0.1, tokensPerSecond));
-		parts.push(localize('chatResponseStats.tokensPerSecond', "{0} tk/s", speed));
-		ariaParts.push(localize('chatResponseStats.tokensPerSecondAria', "{0} tokens per second", speed));
+		parts.push(localize('chatResponseStats.tokensPerSecond', '{0} tk/s', speed));
+		ariaParts.push(localize('chatResponseStats.tokensPerSecondAria', '{0} tokens per second', speed));
 	}
 	if (outputTokens !== undefined && Number.isFinite(outputTokens) && outputTokens >= 1) {
 		const tokens = Math.floor(outputTokens);
-		parts.push(tokens === 1
-			? localize('chatResponseStats.outputToken', "1 token")
-			: localize({ key: 'chatResponseStats.outputTokens', comment: ['{0} is a count of tokens, which can be abbreviated, such as 1.1k'] }, "{0} tokens", formatOutputTokenCount(tokens)));
+		parts.push(
+			tokens === 1
+				? localize('chatResponseStats.outputToken', '1 token')
+				: localize(
+						{ key: 'chatResponseStats.outputTokens', comment: ['{0} is a count of tokens, which can be abbreviated, such as 1.1k'] },
+						'{0} tokens',
+						formatOutputTokenCount(tokens)
+					)
+		);
 		// The label keeps the exact count.
-		ariaParts.push(tokens === 1
-			? localize('chatResponseStats.outputTokenAria', "1 output token")
-			: localize('chatResponseStats.outputTokensAria', "{0} output tokens", tokenCountFormatter.value.format(tokens)));
+		ariaParts.push(
+			tokens === 1
+				? localize('chatResponseStats.outputTokenAria', '1 output token')
+				: localize('chatResponseStats.outputTokensAria', '{0} output tokens', tokenCountFormatter.value.format(tokens))
+		);
 	}
 	return parts.length ? { parts, ariaLabel: ariaParts.join(', ') } : undefined;
 }
@@ -128,12 +143,10 @@ export function formatChatRequestTimestamp(timestamp: number | undefined): IForm
 	const age = Date.now() - timestamp;
 	const isRelative = age > dayInMilliseconds;
 	return {
-		text: isRelative
-			? fromNow(timestamp, false, true)
-			: chatRequestTimeFormatter.value.format(date),
+		text: isRelative ? fromNow(timestamp, false, true) : chatRequestTimeFormatter.value.format(date),
 		fullText: chatRequestFullDateTimeFormatter.value.format(date),
 		dateTime: date.toISOString(),
-		isRelative,
+		isRelative
 	};
 }
 
@@ -147,10 +160,10 @@ export function formatChatResponseDetails(details: string | undefined, timing: s
 
 export function formatChatToolError(error: string | boolean | undefined, exitCode?: number): string | undefined {
 	if (typeof error === 'string' && error) {
-		return localize('toolExecutionFailedWithMessage', "Tool execution failed: {0}", error);
+		return localize('toolExecutionFailedWithMessage', 'Tool execution failed: {0}', error);
 	}
 	if (exitCode !== undefined && exitCode !== 0) {
-		return localize('toolExecutionFailedWithExitCode', "Tool execution failed with exit code {0}", exitCode);
+		return localize('toolExecutionFailedWithExitCode', 'Tool execution failed with exit code {0}', exitCode);
 	}
-	return error ? localize('toolExecutionFailed', "Tool execution failed") : undefined;
+	return error ? localize('toolExecutionFailed', 'Tool execution failed') : undefined;
 }

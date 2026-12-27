@@ -24,13 +24,30 @@ import { InMemoryFileSystemProvider } from '../../../../../platform/files/common
 import { TextEditorService } from '../../../../services/textfile/common/textEditorService.js';
 
 suite('Files - FileEditorInput', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
 
-	function createFileInput(resource: URI, preferredResource?: URI, preferredLanguageId?: string, preferredName?: string, preferredDescription?: string, preferredContents?: string): FileEditorInput {
-		return disposables.add(instantiationService.createInstance(FileEditorInput, resource, preferredResource, preferredName, preferredDescription, undefined, preferredLanguageId, preferredContents));
+	function createFileInput(
+		resource: URI,
+		preferredResource?: URI,
+		preferredLanguageId?: string,
+		preferredName?: string,
+		preferredDescription?: string,
+		preferredContents?: string
+	): FileEditorInput {
+		return disposables.add(
+			instantiationService.createInstance(
+				FileEditorInput,
+				resource,
+				preferredResource,
+				preferredName,
+				preferredDescription,
+				undefined,
+				preferredLanguageId,
+				preferredContents
+			)
+		);
 	}
 
 	class TestTextEditorService extends TextEditorService {
@@ -44,9 +61,12 @@ suite('Files - FileEditorInput', () => {
 	}
 
 	setup(() => {
-		instantiationService = workbenchInstantiationService({
-			textEditorService: instantiationService => instantiationService.createInstance(TestTextEditorService)
-		}, disposables);
+		instantiationService = workbenchInstantiationService(
+			{
+				textEditorService: instantiationService => instantiationService.createInstance(TestTextEditorService)
+			},
+			disposables
+		);
 
 		accessor = instantiationService.createInstance(TestServiceAccessor);
 	});
@@ -152,9 +172,11 @@ suite('Files - FileEditorInput', () => {
 		assert.strictEqual(inputWithPreferredResource.preferredResource.toString(), preferredResource.toString());
 
 		let didChangeLabel = false;
-		disposables.add(inputWithPreferredResource.onDidChangeLabel(e => {
-			didChangeLabel = true;
-		}));
+		disposables.add(
+			inputWithPreferredResource.onDidChangeLabel(e => {
+				didChangeLabel = true;
+			})
+		);
 
 		assert.strictEqual(inputWithPreferredResource.getName(), 'UPDATEFILE.js');
 
@@ -169,14 +191,16 @@ suite('Files - FileEditorInput', () => {
 
 	test('preferred language', async function () {
 		const languageId = 'file-input-test';
-		disposables.add(accessor.languageService.registerLanguage({
-			id: languageId,
-		}));
+		disposables.add(
+			accessor.languageService.registerLanguage({
+				id: languageId
+			})
+		);
 
 		const input = createFileInput(toResource.call(this, '/foo/bar/file.js'), undefined, languageId);
 		assert.strictEqual(input.getPreferredLanguageId(), languageId);
 
-		const model = disposables.add(await input.resolve() as TextFileEditorModel);
+		const model = disposables.add((await input.resolve()) as TextFileEditorModel);
 		assert.strictEqual(model.textEditorModel!.getLanguageId(), languageId);
 
 		input.setLanguageId('text');
@@ -186,14 +210,14 @@ suite('Files - FileEditorInput', () => {
 		const input2 = createFileInput(toResource.call(this, '/foo/bar/file.js'));
 		input2.setPreferredLanguageId(languageId);
 
-		const model2 = disposables.add(await input2.resolve() as TextFileEditorModel);
+		const model2 = disposables.add((await input2.resolve()) as TextFileEditorModel);
 		assert.strictEqual(model2.textEditorModel!.getLanguageId(), languageId);
 	});
 
 	test('preferred contents', async function () {
 		const input = createFileInput(toResource.call(this, '/foo/bar/file.js'), undefined, undefined, undefined, undefined, 'My contents');
 
-		const model = disposables.add(await input.resolve() as TextFileEditorModel);
+		const model = disposables.add((await input.resolve()) as TextFileEditorModel);
 		assert.strictEqual(model.textEditorModel!.getValue(), 'My contents');
 		assert.strictEqual(input.isDirty(), true);
 
@@ -214,7 +238,7 @@ suite('Files - FileEditorInput', () => {
 		const input2 = createFileInput(toResource.call(this, '/foo/bar/file.js'));
 		input2.setPreferredContents('My contents');
 
-		const model2 = await input2.resolve() as TextFileEditorModel;
+		const model2 = (await input2.resolve()) as TextFileEditorModel;
 		assert.strictEqual(model2.textEditorModel!.getValue(), 'My contents');
 		assert.strictEqual(input2.isDirty(), true);
 	});
@@ -238,14 +262,14 @@ suite('Files - FileEditorInput', () => {
 		await input.setEncoding('utf16', EncodingMode.Encode);
 		assert.strictEqual(input.getEncoding(), 'utf16');
 
-		const resolved = disposables.add(await input.resolve() as TextFileEditorModel);
+		const resolved = disposables.add((await input.resolve()) as TextFileEditorModel);
 		assert.strictEqual(input.getEncoding(), resolved.getEncoding());
 	});
 
 	test('save', async function () {
 		const input = createFileInput(toResource.call(this, '/foo/bar/updatefile.js'));
 
-		const resolved = disposables.add(await input.resolve() as TextFileEditorModel);
+		const resolved = disposables.add((await input.resolve()) as TextFileEditorModel);
 		resolved.textEditorModel!.setValue('changed');
 		assert.ok(input.isDirty());
 		assert.ok(input.isModified());
@@ -258,7 +282,7 @@ suite('Files - FileEditorInput', () => {
 	test('revert', async function () {
 		const input = createFileInput(toResource.call(this, '/foo/bar/updatefile.js'));
 
-		const resolved = disposables.add(await input.resolve() as TextFileEditorModel);
+		const resolved = disposables.add((await input.resolve()) as TextFileEditorModel);
 		resolved.textEditorModel!.setValue('changed');
 		assert.ok(input.isDirty());
 		assert.ok(input.isModified());
@@ -297,9 +321,11 @@ suite('Files - FileEditorInput', () => {
 		const input = createFileInput(toResource.call(this, '/foo/bar/updatefile.js'));
 
 		let listenerCount = 0;
-		disposables.add(input.onDidChangeDirty(() => {
-			listenerCount++;
-		}));
+		disposables.add(
+			input.onDidChangeDirty(() => {
+				listenerCount++;
+			})
+		);
 
 		// instead of going through file input resolve method
 		// we resolve the model directly through the service
@@ -328,7 +354,12 @@ suite('Files - FileEditorInput', () => {
 
 		const input = createFileInput(toResource.call(this, '/foo/bar/updatefile.js'));
 
-		disposables.add(Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer('workbench.editors.files.fileEditorInput', FileEditorInputSerializer));
+		disposables.add(
+			Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
+				'workbench.editors.files.fileEditorInput',
+				FileEditorInputSerializer
+			)
+		);
 
 		const editorSerializer = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).getEditorSerializer(input.typeId);
 		if (!editorSerializer) {
@@ -353,20 +384,30 @@ suite('Files - FileEditorInput', () => {
 			assert.fail('Unexpected serialized file input');
 		}
 
-		const inputWithPreferredResourceDeserialized = editorSerializer.deserialize(instantiationService, inputWithPreferredResourceSerialized) as FileEditorInput;
+		const inputWithPreferredResourceDeserialized = editorSerializer.deserialize(
+			instantiationService,
+			inputWithPreferredResourceSerialized
+		) as FileEditorInput;
 		assert.strictEqual(inputWithPreferredResource.resource.toString(), inputWithPreferredResourceDeserialized.resource.toString());
 		assert.strictEqual(inputWithPreferredResource.preferredResource.toString(), inputWithPreferredResourceDeserialized.preferredResource.toString());
 	});
 
 	test('preferred name/description', async function () {
-
 		// Works with custom file input
-		const customFileInput = createFileInput(toResource.call(this, '/foo/bar/updatefile.js').with({ scheme: 'test-custom' }), undefined, undefined, 'My Name', 'My Description');
+		const customFileInput = createFileInput(
+			toResource.call(this, '/foo/bar/updatefile.js').with({ scheme: 'test-custom' }),
+			undefined,
+			undefined,
+			'My Name',
+			'My Description'
+		);
 
 		let didChangeLabelCounter = 0;
-		disposables.add(customFileInput.onDidChangeLabel(() => {
-			didChangeLabelCounter++;
-		}));
+		disposables.add(
+			customFileInput.onDidChangeLabel(() => {
+				didChangeLabelCounter++;
+			})
+		);
 
 		assert.strictEqual(customFileInput.getName(), 'My Name');
 		assert.strictEqual(customFileInput.getDescription(), 'My Description');
@@ -385,9 +426,11 @@ suite('Files - FileEditorInput', () => {
 		const fileInput = createFileInput(toResource.call(this, '/foo/bar/updatefile.js'), undefined, undefined, 'My Name', 'My Description');
 
 		didChangeLabelCounter = 0;
-		disposables.add(fileInput.onDidChangeLabel(() => {
-			didChangeLabelCounter++;
-		}));
+		disposables.add(
+			fileInput.onDidChangeLabel(() => {
+				didChangeLabelCounter++;
+			})
+		);
 
 		assert.notStrictEqual(fileInput.getName(), 'My Name');
 		assert.notStrictEqual(fileInput.getDescription(), 'My Description');
@@ -405,9 +448,11 @@ suite('Files - FileEditorInput', () => {
 		const input = createFileInput(toResource.call(this, '/foo/bar/updatefile.js'));
 
 		let listenerCount = 0;
-		disposables.add(input.onDidChangeCapabilities(() => {
-			listenerCount++;
-		}));
+		disposables.add(
+			input.onDidChangeCapabilities(() => {
+				listenerCount++;
+			})
+		);
 
 		const model = disposables.add(await accessor.textFileService.files.resolve(input.resource));
 

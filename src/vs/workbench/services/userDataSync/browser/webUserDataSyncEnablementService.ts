@@ -8,7 +8,6 @@ import { IUserDataSyncEnablementService, SyncResource } from '../../../../platfo
 import { UserDataSyncEnablementService } from './userDataSyncEnablementService.js';
 
 export class WebUserDataSyncEnablementService extends UserDataSyncEnablementService implements IUserDataSyncEnablementService {
-
 	private enabled: boolean | undefined = undefined;
 
 	override canToggleEnablement(): boolean {
@@ -45,7 +44,6 @@ export class WebUserDataSyncEnablementService extends UserDataSyncEnablementServ
 	private isTrusted(): boolean {
 		return !!this.workbenchEnvironmentService.options?.workspaceProvider?.trusted;
 	}
-
 }
 
 registerSingleton(IUserDataSyncEnablementService, WebUserDataSyncEnablementService, InstantiationType.Delayed);

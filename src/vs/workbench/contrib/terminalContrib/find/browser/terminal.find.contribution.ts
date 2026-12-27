@@ -13,9 +13,20 @@ import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contex
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { findInFilesCommand } from '../../../search/browser/searchActionsBase.js';
-import { IDetachedTerminalInstance, ITerminalContribution, ITerminalInstance, ITerminalService, IXtermTerminal, isDetachedTerminalInstance } from '../../../terminal/browser/terminal.js';
+import {
+	IDetachedTerminalInstance,
+	ITerminalContribution,
+	ITerminalInstance,
+	ITerminalService,
+	IXtermTerminal,
+	isDetachedTerminalInstance
+} from '../../../terminal/browser/terminal.js';
 import { registerActiveInstanceAction, registerActiveXtermAction } from '../../../terminal/browser/terminalActions.js';
-import { registerTerminalContribution, type IDetachedCompatibleTerminalContributionContext, type ITerminalContributionContext } from '../../../terminal/browser/terminalExtensions.js';
+import {
+	registerTerminalContribution,
+	type IDetachedCompatibleTerminalContributionContext,
+	type ITerminalContributionContext
+} from '../../../terminal/browser/terminalExtensions.js';
 import { TerminalContextKeys } from '../../../terminal/common/terminalContextKey.js';
 import { TerminalFindCommandId } from '../common/terminal.find.js';
 import './media/terminalFind.css';
@@ -39,12 +50,14 @@ class TerminalFindContribution extends Disposable implements ITerminalContributi
 	private _findWidget: Lazy<TerminalFindWidget>;
 	private _lastLayoutDimensions: IDimension | undefined;
 
-	get findWidget(): TerminalFindWidget { return this._findWidget.value; }
+	get findWidget(): TerminalFindWidget {
+		return this._findWidget.value;
+	}
 
 	constructor(
 		ctx: ITerminalContributionContext | IDetachedCompatibleTerminalContributionContext,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ITerminalService terminalService: ITerminalService,
+		@ITerminalService terminalService: ITerminalService
 	) {
 		super();
 
@@ -52,17 +65,21 @@ class TerminalFindContribution extends Disposable implements ITerminalContributi
 			const findWidget = instantiationService.createInstance(TerminalFindWidget, ctx.instance);
 
 			// Track focus and set state so we can force the scroll bar to be visible
-			this._register(findWidget.focusTracker.onDidFocus(() => {
-				TerminalFindContribution.activeFindWidget = this;
-				ctx.instance.forceScrollbarVisibility();
-				if (!isDetachedTerminalInstance(ctx.instance)) {
-					terminalService.setActiveInstance(ctx.instance);
-				}
-			}));
-			this._register(findWidget.focusTracker.onDidBlur(() => {
-				TerminalFindContribution.activeFindWidget = undefined;
-				ctx.instance.resetScrollbarVisibility();
-			}));
+			this._register(
+				findWidget.focusTracker.onDidFocus(() => {
+					TerminalFindContribution.activeFindWidget = this;
+					ctx.instance.forceScrollbarVisibility();
+					if (!isDetachedTerminalInstance(ctx.instance)) {
+						terminalService.setActiveInstance(ctx.instance);
+					}
+				})
+			);
+			this._register(
+				findWidget.focusTracker.onDidBlur(() => {
+					TerminalFindContribution.activeFindWidget = undefined;
+					ctx.instance.resetScrollbarVisibility();
+				})
+			);
 
 			if (!ctx.instance.domElement) {
 				throw new Error('FindWidget expected terminal DOM to be initialized');
@@ -93,7 +110,6 @@ class TerminalFindContribution extends Disposable implements ITerminalContributi
 		super.dispose();
 		this._findWidget.rawValue?.dispose();
 	}
-
 }
 registerTerminalContribution(TerminalFindContribution.ID, TerminalFindContribution, true);
 

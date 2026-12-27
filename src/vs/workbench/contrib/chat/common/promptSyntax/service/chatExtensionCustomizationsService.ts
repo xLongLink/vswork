@@ -43,13 +43,25 @@ export interface IChatExtensionCustomizationsService {
 	/**
 	 * Registers a file contributed through a static contribution point.
 	 */
-	registerContributedFile(type: PromptsType, uri: URI, extension: IExtensionDescription, name: string | undefined, description: string | undefined, when?: string, sessionTypes?: readonly string[]): IDisposable;
+	registerContributedFile(
+		type: PromptsType,
+		uri: URI,
+		extension: IExtensionDescription,
+		name: string | undefined,
+		description: string | undefined,
+		when?: string,
+		sessionTypes?: readonly string[]
+	): IDisposable;
 
 	/**
 	 * Registers a provider (custom agent, instructions, prompt file, skill or hook provider) from the extension API.
 	 */
-	registerPromptFileProvider(extension: IExtensionDescription, type: PromptsType, provider: {
-		onDidChangePromptFiles?: Event<void>;
-		providePromptFiles: (context: IPromptFileContext, token: CancellationToken) => Promise<IPromptFileResource[] | undefined>;
-	}): IDisposable;
+	registerPromptFileProvider(
+		extension: IExtensionDescription,
+		type: PromptsType,
+		provider: {
+			onDidChangePromptFiles?: Event<void>;
+			providePromptFiles: (context: IPromptFileContext, token: CancellationToken) => Promise<IPromptFileResource[] | undefined>;
+		}
+	): IDisposable;
 }

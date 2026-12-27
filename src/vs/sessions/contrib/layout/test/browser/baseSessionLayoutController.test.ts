@@ -19,7 +19,11 @@ import { IEditorGroupsService } from '../../../../../workbench/services/editor/c
 import { BaseLayoutController } from '../../browser/baseSessionLayoutController.js';
 import { IMenuItem, isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
 import { ContextKeyValue, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING, SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING, SESSION_ACTIVITY_BAR_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+import {
+	SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING,
+	SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING,
+	SESSION_ACTIVITY_BAR_SETTING
+} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { SessionEditorWorkingSetService } from '../../common/sessionEditorWorkingSet.js';
@@ -42,27 +46,41 @@ import { ChatWindowLayoutMode } from '../../../../../workbench/contrib/chatWindo
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { CustomViewVisibleContext } from '../../../../common/agentsWindowContextKeys.js';
 import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { addPeerChat, createTestHarness, ICreateOptions, ITestLayoutHarness, makePaneComposite, makeSession, setActiveChat, TestStubEditorInput } from './layoutControllerTestUtils.js';
+import {
+	addPeerChat,
+	createTestHarness,
+	ICreateOptions,
+	ITestLayoutHarness,
+	makePaneComposite,
+	makeSession,
+	setActiveChat,
+	TestStubEditorInput
+} from './layoutControllerTestUtils.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
 import { SessionWorktreeCleanupEditorInput } from '../../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupEditorInput.js';
 
 /** Concrete, behaviourless subclass so the abstract base (its view-state hook is a no-op) can be instantiated. */
-class TestBaseLayoutController extends BaseLayoutController { }
+class TestBaseLayoutController extends BaseLayoutController {}
 
 /** Mirrors the desktop panel model: workbench-level visibility, per-session view. */
 class TestWorkbenchPanelLayoutController extends BaseLayoutController {
-	protected override get _isPanelVisibilityPerSession(): boolean { return false; }
+	protected override get _isPanelVisibilityPerSession(): boolean {
+		return false;
+	}
 }
 
 class TestRevealEmptyWorkingSetLayoutController extends BaseLayoutController {
-	protected override _shouldRevealEditorPartForEmptyWorkingSet(revealEditorPart: boolean): boolean { return revealEditorPart; }
-	protected override _shouldHideEditorPartOnApply(editorPartHidden: boolean): boolean { return editorPartHidden; }
+	protected override _shouldRevealEditorPartForEmptyWorkingSet(revealEditorPart: boolean): boolean {
+		return revealEditorPart;
+	}
+	protected override _shouldHideEditorPartOnApply(editorPartHidden: boolean): boolean {
+		return editorPartHidden;
+	}
 }
 
 const noOtherEditorParts = upcastPartial<IEditorGroupsService>({ parts: [] });
 
 suite('BaseLayoutController', () => {
-
 	const store = new DisposableStore();
 	let harness: ITestLayoutHarness;
 
@@ -103,11 +121,14 @@ suite('BaseLayoutController', () => {
 		harness.activeEditorInput = undefined;
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
-		assert.deepStrictEqual({ deferred, applies: harness.applyWorkingSetCalls, restore: describeWorkingSetRestore() }, {
-			deferred: { applies: [], restore: { owner: undefined, restoring: true, applying: false } },
-			applies: ['empty'],
-			restore: { owner: undefined, restoring: false, applying: false },
-		});
+		assert.deepStrictEqual(
+			{ deferred, applies: harness.applyWorkingSetCalls, restore: describeWorkingSetRestore() },
+			{
+				deferred: { applies: [], restore: { owner: undefined, restoring: true, applying: false } },
+				applies: ['empty'],
+				restore: { owner: undefined, restoring: false, applying: false }
+			}
+		);
 	});
 
 	for (const chatLayoutMode of [undefined, 'chat'] as const) {
@@ -136,13 +157,13 @@ suite('BaseLayoutController', () => {
 			const deferred = {
 				applies: [...harness.applyWorkingSetCalls],
 				restoring: describeWorkingSetRestore().restoring,
-				shutdownSavedIncoming: harness.saveWorkingSetCalls.length !== savesBeforeShutdown,
+				shutdownSavedIncoming: harness.saveWorkingSetCalls.length !== savesBeforeShutdown
 			};
 			harness.activeSessionObs.set(sessionA, undefined);
 			await timeout(0);
 			const returnedToOriginal = {
 				applies: [...harness.applyWorkingSetCalls],
-				restoring: describeWorkingSetRestore().restoring,
+				restoring: describeWorkingSetRestore().restoring
 			};
 			harness.activeSessionObs.set(sessionB, undefined);
 			await timeout(0);
@@ -157,36 +178,57 @@ suite('BaseLayoutController', () => {
 			const restoredB = harness.activeGroupEditors.map(editor => editor.resource?.toString());
 			harness.activeSessionObs.set(sessionA, undefined);
 			await timeout(0);
-			assert.deepStrictEqual({
-				deferred, returnedToOriginal, afterClose, restoredB,
-				restoredA: harness.activeGroupEditors.map(editor => editor.resource?.toString()),
-			}, {
-				deferred: { applies: [], restoring: true, shutdownSavedIncoming: false },
-				returnedToOriginal: { applies: [], restoring: false },
-				afterClose: { applies: ['empty'], restoring: false },
-				restoredB: [fileB.resource.toString()],
-				restoredA: [fileA.resource.toString()],
-			});
+			assert.deepStrictEqual(
+				{
+					deferred,
+					returnedToOriginal,
+					afterClose,
+					restoredB,
+					restoredA: harness.activeGroupEditors.map(editor => editor.resource?.toString())
+				},
+				{
+					deferred: { applies: [], restoring: true, shutdownSavedIncoming: false },
+					returnedToOriginal: { applies: [], restoring: false },
+					afterClose: { applies: ['empty'], restoring: false },
+					restoredB: [fileB.resource.toString()],
+					restoredA: [fileA.resource.toString()]
+				}
+			);
 		});
 	}
 
-	test('the side panel\'s command, run in a chat window, toggles the editor of that window, never the side panel of the main window, whatever key the user binds to it', () => {
+	test(`the side panel's command, run in a chat window, toggles the editor of that window, never the side panel of the main window, whatever key the user binds to it`, () => {
 		disposables.add(BaseLayoutController.registerSidePaneToggleAction());
 		const layoutMode = observableValue('layoutMode', ChatWindowLayoutMode.SideBySide);
-		const chatWindow = new class extends mock<IChatWindow>() {
+		const chatWindow = new (class extends mock<IChatWindow>() {
 			override readonly layoutMode = layoutMode;
-			override setLayoutMode(mode: ChatWindowLayoutMode) { layoutMode.set(mode, undefined); }
-			override showEditor() { layoutMode.set(ChatWindowLayoutMode.SideBySide, undefined); }
-		}();
+			override setLayoutMode(mode: ChatWindowLayoutMode) {
+				layoutMode.set(mode, undefined);
+			}
+			override showEditor() {
+				layoutMode.set(ChatWindowLayoutMode.SideBySide, undefined);
+			}
+		})();
 		const active: { window: IChatWindow | undefined } = { window: chatWindow };
 		const sidePaneToggles: boolean[] = [];
 		const instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(IChatWindowService, new class extends mock<IChatWindowService>() {
-			override get activeWindow() { return active.window; }
-		}());
-		instantiationService.stub(IAgentWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() {
-			override toggleSidePane() { sidePaneToggles.push(true); return true; }
-		}());
+		instantiationService.stub(
+			IChatWindowService,
+			new (class extends mock<IChatWindowService>() {
+				override get activeWindow() {
+					return active.window;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IAgentWorkbenchLayoutService,
+			new (class extends mock<IAgentWorkbenchLayoutService>() {
+				override toggleSidePane() {
+					sidePaneToggles.push(true);
+					return true;
+				}
+			})()
+		);
 		stubSessionsHostLayout(instantiationService);
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		const run = () => instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(TOGGLE_SIDE_PANEL_COMMAND_ID)!.handler(accessor));
@@ -200,65 +242,105 @@ suite('BaseLayoutController', () => {
 
 		// A user's key for the command, such as Cmd+I in the Agents window, runs it in a chat window, where it is enabled even
 		// while the main window shows a custom view.
-		const chatWindowValues: Record<string, ContextKeyValue> = { [IsSessionsWindowContext.key]: true, [ChatContextKeys.enabled.key]: true, [LayoutModeContext.key]: ChatWindowLayoutMode.SideBySide, [CustomViewVisibleContext.key]: true };
+		const chatWindowValues: Record<string, ContextKeyValue> = {
+			[IsSessionsWindowContext.key]: true,
+			[ChatContextKeys.enabled.key]: true,
+			[LayoutModeContext.key]: ChatWindowLayoutMode.SideBySide,
+			[CustomViewVisibleContext.key]: true
+		};
 		const chatWindowContext: IContext = { getValue: <T extends ContextKeyValue>(key: string) => chatWindowValues[key] as T | undefined };
-		const userKeybinding = new ResolvedKeybindingItem(createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyCode.KeyI, OS), TOGGLE_SIDE_PANEL_COMMAND_ID, null, IsSessionsWindowContext, false, null, false);
-		const resolved = new KeybindingResolver([], [userKeybinding], () => { }).resolve(chatWindowContext, [], userKeybinding.chords[0]);
+		const userKeybinding = new ResolvedKeybindingItem(
+			createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyCode.KeyI, OS),
+			TOGGLE_SIDE_PANEL_COMMAND_ID,
+			null,
+			IsSessionsWindowContext,
+			false,
+			null,
+			false
+		);
+		const resolved = new KeybindingResolver([], [userKeybinding], () => {}).resolve(chatWindowContext, [], userKeybinding.chords[0]);
 		const precondition = CommandsRegistry.getCommand(TOGGLE_SIDE_PANEL_COMMAND_ID) && MenuRegistry.getCommand(TOGGLE_SIDE_PANEL_COMMAND_ID)?.precondition;
 
-		assert.deepStrictEqual({
-			hidden, shown, sidePaneToggles,
-			resolved: resolved.kind === ResultKind.KbFound ? resolved.commandId : undefined,
-			enabledInChatWindow: precondition?.evaluate(chatWindowContext),
-		}, {
-			hidden: ChatWindowLayoutMode.ChatOnly,
-			shown: ChatWindowLayoutMode.SideBySide,
-			sidePaneToggles: [true],
-			resolved: TOGGLE_SIDE_PANEL_COMMAND_ID,
-			enabledInChatWindow: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hidden,
+				shown,
+				sidePaneToggles,
+				resolved: resolved.kind === ResultKind.KbFound ? resolved.commandId : undefined,
+				enabledInChatWindow: precondition?.evaluate(chatWindowContext)
+			},
+			{
+				hidden: ChatWindowLayoutMode.ChatOnly,
+				shown: ChatWindowLayoutMode.SideBySide,
+				sidePaneToggles: [true],
+				resolved: TOGGLE_SIDE_PANEL_COMMAND_ID,
+				enabledInChatWindow: true
+			}
+		);
 	});
 
 	test('shows the side panel toggle at the top of the session activity bar only while it can show there', () => {
 		disposables.add(BaseLayoutController.registerSidePaneToggleAction());
-		const find = (menu: MenuId) => MenuRegistry.getMenuItems(menu).filter(isIMenuItem).filter(item => item.command.id === 'workbench.action.agentToggleSidePanel');
+		const find = (menu: MenuId) =>
+			MenuRegistry.getMenuItems(menu)
+				.filter(isIMenuItem)
+				.filter(item => item.command.id === 'workbench.action.agentToggleSidePanel');
 		const titleBar = find(AgentsWindowMenus.TitleBarSessionMenu)[0];
 		const activityBar = find(Menus.SessionActivityBar)[0];
 		const appearance = find(MenuId.MenubarAppearanceMenu)[0];
 		// Where the toggle shows in each layout, for a hidden panel and a closed welcome view in the main window.
-		const base: Record<string, ContextKeyValue> = { agentSessionsDesktopLayout: true, [`config.${SESSION_ACTIVITY_BAR_SETTING}`]: true, [`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: true };
+		const base: Record<string, ContextKeyValue> = {
+			agentSessionsDesktopLayout: true,
+			[`config.${SESSION_ACTIVITY_BAR_SETTING}`]: true,
+			[`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: true
+		};
 		const scenarios: Record<string, Record<string, ContextKeyValue>> = {
 			layoutActions: base,
 			layoutActionsOff: { ...base, [`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: false },
-			docked: { ...base, [`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: false, [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`]: true },
+			docked: {
+				...base,
+				[`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: false,
+				[`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`]: true
+			},
 			dockedActivityBarOff: { ...base, [`config.${SESSION_ACTIVITY_BAR_SETTING}`]: false, [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`]: true },
 			dockedEditorMaximized: { ...base, editorMaximized: true, [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`]: true },
 			activityBarOff: { ...base, [`config.${SESSION_ACTIVITY_BAR_SETTING}`]: false },
 			// The activity bar is hidden with the Sessions part while the editor is maximized, and in the phone layout.
 			editorMaximized: { ...base, editorMaximized: true },
-			phoneLayout: { ...base, sessionsIsPhoneLayout: true },
+			phoneLayout: { ...base, sessionsIsPhoneLayout: true }
 		};
-		const shows = (item: IMenuItem | undefined, values: Record<string, ContextKeyValue>) => !!item && item.when?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext) !== false;
-		const placement = Object.fromEntries(Object.entries(scenarios).map(([name, values]) => [name, [
-			...(shows(titleBar, values) ? ['titleBar'] : []),
-			...(shows(activityBar, values) ? ['activityBar'] : []),
-		]]));
+		const shows = (item: IMenuItem | undefined, values: Record<string, ContextKeyValue>) =>
+			!!item && item.when?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext) !== false;
+		const placement = Object.fromEntries(
+			Object.entries(scenarios).map(([name, values]) => [
+				name,
+				[...(shows(titleBar, values) ? ['titleBar'] : []), ...(shows(activityBar, values) ? ['activityBar'] : [])]
+			])
+		);
 
-		assert.deepStrictEqual({ titleBar: { group: titleBar?.group, order: titleBar?.order }, activityBar: { group: activityBar?.group, order: activityBar?.order }, appearance: { group: appearance?.group, order: appearance?.order }, placement }, {
-			titleBar: { group: 'navigation', order: 11 },
-			activityBar: { group: '1_sidePanel', order: 0 },
-			appearance: { group: '2_workbench_layout', order: 2 },
-			placement: {
-				layoutActions: ['activityBar'],
-				layoutActionsOff: ['titleBar'],
-				docked: ['titleBar'],
-				dockedActivityBarOff: ['titleBar'],
-				dockedEditorMaximized: ['titleBar'],
-				activityBarOff: ['titleBar'],
-				editorMaximized: ['titleBar'],
-				phoneLayout: ['titleBar'],
+		assert.deepStrictEqual(
+			{
+				titleBar: { group: titleBar?.group, order: titleBar?.order },
+				activityBar: { group: activityBar?.group, order: activityBar?.order },
+				appearance: { group: appearance?.group, order: appearance?.order },
+				placement
 			},
-		});
+			{
+				titleBar: { group: 'navigation', order: 11 },
+				activityBar: { group: '1_sidePanel', order: 0 },
+				appearance: { group: '2_workbench_layout', order: 2 },
+				placement: {
+					layoutActions: ['activityBar'],
+					layoutActionsOff: ['titleBar'],
+					docked: ['titleBar'],
+					dockedActivityBarOff: ['titleBar'],
+					dockedEditorMaximized: ['titleBar'],
+					activityBarOff: ['titleBar'],
+					editorMaximized: ['titleBar'],
+					phoneLayout: ['titleBar']
+				}
+			}
+		);
 	});
 
 	// --- [B1] Panel visibility ---
@@ -312,10 +394,7 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(session1, undefined);
 		harness.activeSessionObs.set(session2, undefined);
 
-		assert.ok(
-			!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART),
-			'panel visibility should be left to the workbench, not synced on switch'
-		);
+		assert.ok(!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART), 'panel visibility should be left to the workbench, not synced on switch');
 	});
 
 	test('[B1] does not restore a per-session panel record when panel visibility is not per session', () => {
@@ -331,13 +410,10 @@ suite('BaseLayoutController', () => {
 		harness.setPartHiddenCalls = [];
 		harness.activeSessionObs.set(session1, undefined);
 
-		assert.ok(
-			!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART),
-			'returning to session 1 should not restore a per-session panel state'
-		);
+		assert.ok(!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART), 'returning to session 1 should not restore a per-session panel state');
 	});
 
-	test('[R13] a phone transition leaves per-chat panel visibility untouched, then resumes the focused chat\'s own preference', () => {
+	test(`[R13] a phone transition leaves per-chat panel visibility untouched, then resumes the focused chat's own preference`, () => {
 		createController({ chatLayoutMode: 'chat', desktopLayout: true });
 		const session = makeSession(URI.parse('session:1'));
 		const main = session.mainChat.get();
@@ -351,36 +427,30 @@ suite('BaseLayoutController', () => {
 		harness.setPartHiddenCalls = [];
 
 		harness.chatLayoutIsPhoneObs.set(true, undefined);
-		assert.ok(
-			!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART),
-			'suspending must not sync panel visibility'
-		);
+		assert.ok(!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART), 'suspending must not sync panel visibility');
 
 		harness.onDidChangePartVisibility.fire({ partId: Parts.PANEL_PART, visible: false });
 
 		setActiveChat(session, main);
-		assert.ok(
-			!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART),
-			'a chat switch while suspended must not sync panel visibility'
-		);
+		assert.ok(!harness.setPartHiddenCalls.some(c => c.part === Parts.PANEL_PART), 'a chat switch while suspended must not sync panel visibility');
 
 		harness.setPartHiddenCalls = [];
 
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		const mainPanelCall = harness.setPartHiddenCalls.find(c => c.part === Parts.PANEL_PART);
 		assert.ok(mainPanelCall);
-		assert.strictEqual(mainPanelCall!.hidden, true, 'resuming restores the currently-focused chat\'s own panel visibility');
+		assert.strictEqual(mainPanelCall!.hidden, true, `resuming restores the currently-focused chat's own panel visibility`);
 
 		harness.setPartHiddenCalls = [];
 		setActiveChat(session, peer);
 		const peerPanelCall = harness.setPartHiddenCalls.find(c => c.part === Parts.PANEL_PART);
 		assert.ok(peerPanelCall);
-		assert.strictEqual(peerPanelCall!.hidden, false, 'the peer chat\'s own panel visibility must be unaffected by a toggle made while suspended');
+		assert.strictEqual(peerPanelCall!.hidden, false, `the peer chat's own panel visibility must be unaffected by a toggle made while suspended`);
 	});
 
 	// --- [B6] Panel view (which view the panel shows) ---
 
-	test('[B6] restores the session\'s panel view on switch while the panel is visible', () => {
+	test(`[B6] restores the session's panel view on switch while the panel is visible`, () => {
 		createWorkbenchPanelController();
 		harness.partVisibility.set(Parts.PANEL_PART, true);
 
@@ -420,7 +490,7 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(harness.openPaneCompositeCalls, [], 'the panel must not be forced open to restore a view');
 	});
 
-	test('[B6] restores the session\'s panel view when the panel is shown', () => {
+	test(`[B6] restores the session's panel view when the panel is shown`, () => {
 		createWorkbenchPanelController();
 		harness.partVisibility.set(Parts.PANEL_PART, true);
 
@@ -469,16 +539,19 @@ suite('BaseLayoutController', () => {
 		harness.openPaneCompositeCalls = [];
 		harness.activeSessionObs.set(second, undefined);
 
-		assert.deepStrictEqual({
-			panelVisible: harness.partVisibility.get(Parts.PANEL_PART),
-			opened: harness.openPaneCompositeCalls,
-		}, {
-			panelVisible: true,
-			opened: [],
-		});
+		assert.deepStrictEqual(
+			{
+				panelVisible: harness.partVisibility.get(Parts.PANEL_PART),
+				opened: harness.openPaneCompositeCalls
+			},
+			{
+				panelVisible: true,
+				opened: []
+			}
+		);
 	});
 
-	test('[B6] persists the session\'s panel view', () => {
+	test(`[B6] persists the session's panel view`, () => {
 		createWorkbenchPanelController();
 		harness.partVisibility.set(Parts.PANEL_PART, true);
 
@@ -531,7 +604,7 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(harness.openPaneCompositeCalls, [{ id: 'view.a', location: ViewContainerLocation.Panel }]);
 	});
 
-	test('[B6] carries a draft\'s remembered panel view to its committed session on submit', () => {
+	test(`[B6] carries a draft's remembered panel view to its committed session on submit`, () => {
 		createWorkbenchPanelController();
 		harness.partVisibility.set(Parts.PANEL_PART, true);
 
@@ -552,7 +625,7 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(harness.openPaneCompositeCalls, [{ id: 'view.a', location: ViewContainerLocation.Panel }]);
 	});
 
-	test('[B6] carries a draft\'s remembered panel view when replaced by another draft', () => {
+	test(`[B6] carries a draft's remembered panel view when replaced by another draft`, () => {
 		createWorkbenchPanelController();
 		harness.partVisibility.set(Parts.PANEL_PART, true);
 
@@ -624,13 +697,19 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(sessionB, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.revertedUntitledResources.map(r => r.toString()), [untitled.toString()]);
+		assert.deepStrictEqual(
+			harness.revertedUntitledResources.map(r => r.toString()),
+			[untitled.toString()]
+		);
 		assert.deepStrictEqual(harness.saveWorkingSetCalls, [`session-working-set:${sessionA.resource.toString()}`]);
 
 		harness.activeSessionObs.set(sessionA, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.activeGroupEditors.map(e => e.resource?.toString()), [regular.toString()]);
+		assert.deepStrictEqual(
+			harness.activeGroupEditors.map(e => e.resource?.toString()),
+			[regular.toString()]
+		);
 	});
 
 	test('[B2] switching away from an applied session whose files moved to another window saves the placeholder-only set instead of keeping the stale one', async () => {
@@ -654,7 +733,11 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(sessionB, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.saveWorkingSetCalls, [`session-working-set:${sessionA.resource.toString()}`, `session-working-set:${sessionB.resource.toString()}`, `session-working-set:${sessionA.resource.toString()}`]);
+		assert.deepStrictEqual(harness.saveWorkingSetCalls, [
+			`session-working-set:${sessionA.resource.toString()}`,
+			`session-working-set:${sessionB.resource.toString()}`,
+			`session-working-set:${sessionA.resource.toString()}`
+		]);
 		assert.strictEqual(harness.editorWorkingSetService.takeEditorsFor(sessionA, sessionA.mainChat.get().resource)?.editors.length, 0);
 	});
 
@@ -680,7 +763,10 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(sessionA, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.activeGroupEditors.map(editor => editor.resource?.path), []);
+		assert.deepStrictEqual(
+			harness.activeGroupEditors.map(editor => editor.resource?.path),
+			[]
+		);
 	});
 
 	test('a stash whose handoff fails while its session is focused again is applied to the main part', async () => {
@@ -702,7 +788,10 @@ suite('BaseLayoutController', () => {
 		handle?.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileLeased, afterFailure: harness.activeGroupEditors.map(editor => editor.resource?.path) }, { whileLeased: [], afterFailure: ['/repo/util.ts'] });
+		assert.deepStrictEqual(
+			{ whileLeased, afterFailure: harness.activeGroupEditors.map(editor => editor.resource?.path) },
+			{ whileLeased: [], afterFailure: ['/repo/util.ts'] }
+		);
 	});
 
 	test('takes the editors of a session whose working set is saved, which stay saved until the taker has them', async () => {
@@ -721,22 +810,25 @@ suite('BaseLayoutController', () => {
 		const beforeAccept = harness.deleteWorkingSetCalls.length;
 		taken?.accept();
 
-		assert.deepStrictEqual({
-			editors: taken?.editors.map(editor => editor.resource?.path),
-			deletedBeforeAccept: beforeAccept,
-			deletedAfterAccept: harness.deleteWorkingSetCalls,
-			takenAgain: harness.editorWorkingSetService.takeEditorsFor(sessionA, sessionA.mainChat.get().resource),
-			ofTheActiveSession: harness.editorWorkingSetService.takeEditorsFor(sessionB, sessionB.mainChat.get().resource),
-		}, {
-			editors: ['/repo/util.ts'],
-			deletedBeforeAccept: 0,
-			deletedAfterAccept: [`session-working-set:${sessionA.resource.toString()}`],
-			takenAgain: undefined,
-			ofTheActiveSession: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				editors: taken?.editors.map(editor => editor.resource?.path),
+				deletedBeforeAccept: beforeAccept,
+				deletedAfterAccept: harness.deleteWorkingSetCalls,
+				takenAgain: harness.editorWorkingSetService.takeEditorsFor(sessionA, sessionA.mainChat.get().resource),
+				ofTheActiveSession: harness.editorWorkingSetService.takeEditorsFor(sessionB, sessionB.mainChat.get().resource)
+			},
+			{
+				editors: ['/repo/util.ts'],
+				deletedBeforeAccept: 0,
+				deletedAfterAccept: [`session-working-set:${sessionA.resource.toString()}`],
+				takenAgain: undefined,
+				ofTheActiveSession: undefined
+			}
+		);
 	});
 
-	test('hands a session\'s stashed editors to one taker at a time until it accepts or disposes', async () => {
+	test(`hands a session's stashed editors to one taker at a time until it accepts or disposes`, async () => {
 		createController({ useModal: 'some', workspaceFolders: [{ uri: URI.file('/repo') }] });
 
 		const sessionA = makeSession(URI.parse('session:a'));
@@ -756,12 +848,15 @@ suite('BaseLayoutController', () => {
 		afterDispose?.accept();
 		afterDispose?.dispose();
 
-		assert.deepStrictEqual({
-			first: first?.editors.length,
-			whileTaken,
-			afterDispose: afterDispose?.editors.length,
-			afterAccept: harness.editorWorkingSetService.takeEditorsFor(sessionA, chat),
-		}, { first: 1, whileTaken: undefined, afterDispose: 1, afterAccept: undefined });
+		assert.deepStrictEqual(
+			{
+				first: first?.editors.length,
+				whileTaken,
+				afterDispose: afterDispose?.editors.length,
+				afterAccept: harness.editorWorkingSetService.takeEditorsFor(sessionA, chat)
+			},
+			{ first: 1, whileTaken: undefined, afterDispose: 1, afterAccept: undefined }
+		);
 	});
 
 	test('accepting a stash disposes the resolved editors the window did not adopt', async () => {
@@ -779,7 +874,10 @@ suite('BaseLayoutController', () => {
 		const handle = harness.editorWorkingSetService.takeEditorsFor(sessionA, sessionA.mainChat.get().resource);
 		handle?.accept();
 
-		assert.deepStrictEqual(handle?.editors.map(editor => editor.isDisposed()), [true]);
+		assert.deepStrictEqual(
+			handle?.editors.map(editor => editor.isDisposed()),
+			[true]
+		);
 	});
 
 	test('a stash taken for a window is not applied to the main part meanwhile, and the old handle never removes a newer stash', async () => {
@@ -806,10 +904,13 @@ suite('BaseLayoutController', () => {
 		handle?.dispose();
 		const newer = harness.editorWorkingSetService.takeEditorsFor(sessionA, chat);
 
-		assert.deepStrictEqual({
-			taken: handle?.editors.length,
-			newer: newer?.editors.map(editor => editor.resource?.path),
-		}, { taken: 1, newer: ['/repo/newer.ts'] });
+		assert.deepStrictEqual(
+			{
+				taken: handle?.editors.length,
+				newer: newer?.editors.map(editor => editor.resource?.path)
+			},
+			{ taken: 1, newer: ['/repo/newer.ts'] }
+		);
 		newer?.dispose();
 	});
 
@@ -830,10 +931,13 @@ suite('BaseLayoutController', () => {
 		harness.onDidChangeSessions.fire({ added: [], removed: [sessionA], changed: [] });
 		handle?.dispose();
 
-		assert.deepStrictEqual({
-			taken: handle?.editors.length,
-			afterDispose: harness.editorWorkingSetService.takeEditorsFor(sessionA, chat),
-		}, { taken: 1, afterDispose: undefined });
+		assert.deepStrictEqual(
+			{
+				taken: handle?.editors.length,
+				afterDispose: harness.editorWorkingSetService.takeEditorsFor(sessionA, chat)
+			},
+			{ taken: 1, afterDispose: undefined }
+		);
 	});
 
 	test('a stash whose handoff fails after its session was replaced is restored under the replacement', async () => {
@@ -855,11 +959,14 @@ suite('BaseLayoutController', () => {
 		handle?.dispose();
 		const restored = harness.editorWorkingSetService.takeEditorsFor(replacement, replacement.mainChat.get().resource);
 
-		assert.deepStrictEqual({
-			taken: handle?.editors.length,
-			restored: restored?.editors.map(editor => editor.resource?.path),
-			old: harness.editorWorkingSetService.takeEditorsFor(sessionA, chat),
-		}, { taken: 1, restored: ['/repo/util.ts'], old: undefined });
+		assert.deepStrictEqual(
+			{
+				taken: handle?.editors.length,
+				restored: restored?.editors.map(editor => editor.resource?.path),
+				old: harness.editorWorkingSetService.takeEditorsFor(sessionA, chat)
+			},
+			{ taken: 1, restored: ['/repo/util.ts'], old: undefined }
+		);
 		restored?.dispose();
 	});
 
@@ -887,7 +994,10 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(sessionA, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.activeGroupEditors.map(e => e.resource?.toString()), [untitled.toString(), regular.toString()]);
+		assert.deepStrictEqual(
+			harness.activeGroupEditors.map(e => e.resource?.toString()),
+			[untitled.toString(), regular.toString()]
+		);
 	});
 
 	test('[B2] a state flush keeps an empty untitled editor bound to a file path open in the active session', async () => {
@@ -909,7 +1019,7 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(harness.revertedUntitledResources, []);
 	});
 
-	test('[B6] a same-resource draft promotion does not block the committed session\'s next outgoing working-set save', async () => {
+	test(`[B6] a same-resource draft promotion does not block the committed session's next outgoing working-set save`, async () => {
 		const workspaceFolders = [{ uri: URI.file('/repo') }];
 		createController({ useModal: 'some', workspaceFolders });
 
@@ -935,11 +1045,11 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(
 			harness.saveWorkingSetCalls,
 			[`session-working-set:${resource.toString()}`],
-			'the committed session\'s outgoing working set must still be saved after a same-resource promotion, not suppressed by a stale blacklist entry'
+			`the committed session's outgoing working set must still be saved after a same-resource promotion, not suppressed by a stale blacklist entry`
 		);
 	});
 
-	test('[B6] a cross-resource promotion\'s blacklist marker is consumed on the draft\'s own switch-away even though it is Untitled, so it cannot later block an unrelated session reusing that resource', async () => {
+	test(`[B6] a cross-resource promotion's blacklist marker is consumed on the draft's own switch-away even though it is Untitled, so it cannot later block an unrelated session reusing that resource`, async () => {
 		const workspaceFolders = [{ uri: URI.file('/repo') }];
 		createController({ useModal: 'some', workspaceFolders });
 
@@ -968,11 +1078,11 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(
 			harness.saveWorkingSetCalls,
 			[`session-working-set:${draftResource.toString()}`],
-			'a later, unrelated session reusing the promoted draft\'s resource must still have its own outgoing working set saved, not suppressed by a leftover blacklist marker'
+			`a later, unrelated session reusing the promoted draft's resource must still have its own outgoing working set saved, not suppressed by a leftover blacklist marker`
 		);
 	});
 
-	test('[R5] same-session A/B/A keeps each chat\'s own editor working set and panel view distinct', async () => {
+	test(`[R5] same-session A/B/A keeps each chat's own editor working set and panel view distinct`, async () => {
 		const workspaceFolders = [{ uri: URI.file('/repo') }];
 		createWorkbenchPanelController({ useModal: 'some', chatLayoutMode: 'chat', desktopLayout: true, workspaceFolders });
 		harness.partVisibility.set(Parts.PANEL_PART, true);
@@ -989,7 +1099,11 @@ suite('BaseLayoutController', () => {
 
 		setActiveChat(session, peer);
 		await timeout(0);
-		assert.deepStrictEqual(harness.openPaneCompositeCalls.at(-1), { id: TERMINAL_VIEW_ID, location: ViewContainerLocation.Panel }, 'a peer chat starts with no remembered panel view on first visit');
+		assert.deepStrictEqual(
+			harness.openPaneCompositeCalls.at(-1),
+			{ id: TERMINAL_VIEW_ID, location: ViewContainerLocation.Panel },
+			'a peer chat starts with no remembered panel view on first visit'
+		);
 
 		harness.visibleEditorsList = [{}, {}];
 		harness.activePaneCompositeId = 'view.peer';
@@ -1001,14 +1115,26 @@ suite('BaseLayoutController', () => {
 		harness.applyWorkingSetCalls = [];
 		setActiveChat(session, main);
 		await timeout(0);
-		assert.deepStrictEqual(harness.openPaneCompositeCalls, [{ id: 'view.main', location: ViewContainerLocation.Panel }], 'returning to the main chat restores its own panel view, not the peer\'s');
+		assert.deepStrictEqual(
+			harness.openPaneCompositeCalls,
+			[{ id: 'view.main', location: ViewContainerLocation.Panel }],
+			`returning to the main chat restores its own panel view, not the peer's`
+		);
 
 		harness.openPaneCompositeCalls = [];
 		harness.applyWorkingSetCalls = [];
 		setActiveChat(session, peer);
 		await timeout(0);
-		assert.deepStrictEqual(harness.openPaneCompositeCalls, [{ id: 'view.peer', location: ViewContainerLocation.Panel }], 'returning to the peer chat restores its own panel view, not the main chat\'s');
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [{ id: peerWorkingSetName, name: peerWorkingSetName }], 'returning to the peer chat restores its own distinct editor working set');
+		assert.deepStrictEqual(
+			harness.openPaneCompositeCalls,
+			[{ id: 'view.peer', location: ViewContainerLocation.Panel }],
+			`returning to the peer chat restores its own panel view, not the main chat's`
+		);
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[{ id: peerWorkingSetName, name: peerWorkingSetName }],
+			'returning to the peer chat restores its own distinct editor working set'
+		);
 	});
 
 	// --- [B2] Editor working sets ---
@@ -1022,21 +1148,24 @@ suite('BaseLayoutController', () => {
 		const whilePending = service.restoreState.get();
 		restore.dispose();
 
-		assert.deepStrictEqual({
-			whilePending: {
-				owner: whilePending.owner?.sessionResource.toString(),
-				restoring: whilePending.restoring,
-				applying: whilePending.applying,
+		assert.deepStrictEqual(
+			{
+				whilePending: {
+					owner: whilePending.owner?.sessionResource.toString(),
+					restoring: whilePending.restoring,
+					applying: whilePending.applying
+				},
+				settled: {
+					owner: service.restoreState.get().owner?.sessionResource.toString(),
+					restoring: service.restoreState.get().restoring,
+					applying: service.restoreState.get().applying
+				}
 			},
-			settled: {
-				owner: service.restoreState.get().owner?.sessionResource.toString(),
-				restoring: service.restoreState.get().restoring,
-				applying: service.restoreState.get().applying,
-			},
-		}, {
-			whilePending: { owner: 'session:second', restoring: true, applying: false },
-			settled: { owner: 'session:second', restoring: false, applying: false },
-		});
+			{
+				whilePending: { owner: 'session:second', restoring: true, applying: false },
+				settled: { owner: 'session:second', restoring: false, applying: false }
+			}
+		);
 	});
 
 	test('[B2] does not reveal the editor part on reload when its working set is restored but the part was hidden', async () => {
@@ -1044,11 +1173,13 @@ suite('BaseLayoutController', () => {
 
 		// Reload: a session has a saved working set (editors were kept open) but the
 		// editor part was hidden by the user. The controller must not reveal it.
-		const layoutState = [{
-			sessionResource: 'session:1',
-			editorWorkingSet: { id: 'ws-1', name: 'ws-1' },
-			viewState: { auxiliaryBarVisible: false, auxiliaryBarActiveViewContainerId: undefined },
-		}];
+		const layoutState = [
+			{
+				sessionResource: 'session:1',
+				editorWorkingSet: { id: 'ws-1', name: 'ws-1' },
+				viewState: { auxiliaryBarVisible: false, auxiliaryBarActiveViewContainerId: undefined }
+			}
+		];
 		createController({ useModal: 'some', workspaceFolders, layoutState });
 
 		harness.partVisibility.set(Parts.EDITOR_PART, false);
@@ -1176,8 +1307,8 @@ suite('BaseLayoutController', () => {
 				icon: Codicon.repo,
 				folders: [{ root: URI.file('/other'), workingDirectory: URI.file('/other'), name: 'other', description: undefined, gitRepository: undefined }],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: false,
-			},
+				isVirtualWorkspace: false
+			}
 		});
 
 		harness.visibleEditorsList = [{}];
@@ -1204,13 +1335,16 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(session, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			restore: describeWorkingSetRestore(),
-			applies: harness.applyWorkingSetCalls,
-		}, {
-			restore: { owner: { session: 'session:1', chat: undefined }, restoring: false, applying: false },
-			applies: [],
-		});
+		assert.deepStrictEqual(
+			{
+				restore: describeWorkingSetRestore(),
+				applies: harness.applyWorkingSetCalls
+			},
+			{
+				restore: { owner: { session: 'session:1', chat: undefined }, restoring: false, applying: false },
+				applies: []
+			}
+		);
 	});
 
 	test('[B2] publishes an owner that was already active when the controller starts', () => {
@@ -1222,7 +1356,7 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(describeWorkingSetRestore(), {
 			owner: { session: 'session:1', chat: undefined },
 			restoring: false,
-			applying: false,
+			applying: false
 		});
 	});
 
@@ -1233,7 +1367,7 @@ suite('BaseLayoutController', () => {
 			icon: Codicon.repo,
 			folders: [{ root: URI.file('/other'), workingDirectory: URI.file('/other'), name: 'other', description: undefined, gitRepository: undefined }],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		createController({ useModal: 'some', workspaceFolders: [{ uri: URI.file('/repo') }] });
 		const session1 = makeSession(URI.parse('session:1'));
@@ -1250,15 +1384,18 @@ suite('BaseLayoutController', () => {
 		harness.onDidChangeWorkspaceFolders.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			whileHydrating,
-			settled: describeWorkingSetRestore(),
-			applies: harness.applyWorkingSetCalls,
-		}, {
-			whileHydrating: { owner: { session: 'session:2', chat: undefined }, restoring: true, applying: false },
-			settled: { owner: { session: 'session:2', chat: undefined }, restoring: false, applying: false },
-			applies: ['empty'],
-		});
+		assert.deepStrictEqual(
+			{
+				whileHydrating,
+				settled: describeWorkingSetRestore(),
+				applies: harness.applyWorkingSetCalls
+			},
+			{
+				whileHydrating: { owner: { session: 'session:2', chat: undefined }, restoring: true, applying: false },
+				settled: { owner: { session: 'session:2', chat: undefined }, restoring: false, applying: false },
+				applies: ['empty']
+			}
+		);
 	});
 
 	test('[R16] a held-back restore settles when its session switches to a chat with another workspace, and a later same-session switch does not restore again', async () => {
@@ -1268,7 +1405,7 @@ suite('BaseLayoutController', () => {
 			icon: Codicon.repo,
 			folders: [{ root: URI.file('/other'), workingDirectory: URI.file('/other'), name: 'other', description: undefined, gitRepository: undefined }],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		createController({ useModal: 'some', workspaceFolders: [{ uri: URI.file('/repo') }] });
 		const session1 = makeSession(URI.parse('session:1'));
@@ -1294,21 +1431,24 @@ suite('BaseLayoutController', () => {
 		harness.onDidChangeWorkspaceFolders.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileHydrating, settled, appliesAfterSwitchBack: harness.applyWorkingSetCalls.length }, {
-			whileHydrating: { owner: { session: 'session:2', chat: undefined }, restoring: true, applying: false },
-			settled: { restore: { owner: { session: 'session:2', chat: undefined }, restoring: false, applying: false }, applies: 1 },
-			appliesAfterSwitchBack: 1,
-		});
+		assert.deepStrictEqual(
+			{ whileHydrating, settled, appliesAfterSwitchBack: harness.applyWorkingSetCalls.length },
+			{
+				whileHydrating: { owner: { session: 'session:2', chat: undefined }, restoring: true, applying: false },
+				settled: { restore: { owner: { session: 'session:2', chat: undefined }, restoring: false, applying: false }, applies: 1 },
+				appliesAfterSwitchBack: 1
+			}
+		);
 	});
 
-	test('[B2] once a held-back workspace folder arrives, the gated apply restores the still-current session\'s own saved working set, not a stale or empty one', async () => {
+	test(`[B2] once a held-back workspace folder arrives, the gated apply restores the still-current session's own saved working set, not a stale or empty one`, async () => {
 		const otherWorkspace = {
 			uri: URI.file('/other'),
 			label: 'other',
 			icon: Codicon.repo,
 			folders: [{ root: URI.file('/other'), workingDirectory: URI.file('/other'), name: 'other', description: undefined, gitRepository: undefined }],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		const workspaceFolders = [{ uri: URI.file('/repo') }, { uri: URI.file('/other') }];
 		createController({ useModal: 'some', workspaceFolders });
@@ -1331,7 +1471,11 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(session2, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [], 'the gated apply must hold back while session 2\'s workspace folder is missing from the catalog');
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[],
+			`the gated apply must hold back while session 2's workspace folder is missing from the catalog`
+		);
 
 		harness.workspaceFolders = [...harness.workspaceFolders, { uri: otherWorkspace.uri }];
 		harness.onDidChangeWorkspaceFolders.fire();
@@ -1340,7 +1484,7 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(
 			harness.applyWorkingSetCalls,
 			[{ id: `session-working-set:${session2.resource.toString()}`, name: `session-working-set:${session2.resource.toString()}` }],
-			'once the previously missing workspace folder arrives, the gated apply must fire for the still-current session\'s own real saved working set, not a stale or empty one'
+			`once the previously missing workspace folder arrives, the gated apply must fire for the still-current session's own real saved working set, not a stale or empty one`
 		);
 	});
 
@@ -1351,7 +1495,7 @@ suite('BaseLayoutController', () => {
 			icon: Codicon.repo,
 			folders: [{ root: URI.file('/chat'), workingDirectory: URI.file('/chat'), name: 'chat', description: undefined, gitRepository: undefined }],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		createController({ useModal: 'some', workspaceFolders: [{ uri: URI.file('/chat') }] });
 		const session = makeSession(URI.parse('session:1'), {
@@ -1359,11 +1503,19 @@ suite('BaseLayoutController', () => {
 				uri: URI.file('/aggregate'),
 				label: 'aggregate',
 				icon: Codicon.repo,
-				folders: [{ root: URI.file('/aggregate'), workingDirectory: URI.file('/aggregate'), name: 'aggregate', description: undefined, gitRepository: undefined }],
+				folders: [
+					{
+						root: URI.file('/aggregate'),
+						workingDirectory: URI.file('/aggregate'),
+						name: 'aggregate',
+						description: undefined,
+						gitRepository: undefined
+					}
+				],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: false,
+				isVirtualWorkspace: false
 			},
-			chatWorkspace,
+			chatWorkspace
 		});
 		const otherSession = makeSession(URI.parse('session:2'), { workspace: chatWorkspace });
 
@@ -1376,10 +1528,12 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(session, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [{
-			id: `session-working-set:${session.resource.toString()}`,
-			name: `session-working-set:${session.resource.toString()}`,
-		}]);
+		assert.deepStrictEqual(harness.applyWorkingSetCalls, [
+			{
+				id: `session-working-set:${session.resource.toString()}`,
+				name: `session-working-set:${session.resource.toString()}`
+			}
+		]);
 	});
 
 	test('[B2] publishes the incoming session as the working-set restore owner until its apply settles', async () => {
@@ -1394,10 +1548,13 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(session2, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({ statesDuringApply, settled: describeWorkingSetRestore() }, {
-			statesDuringApply: [{ owner: { session: 'session:2', chat: undefined }, restoring: true, applying: true }],
-			settled: { owner: { session: 'session:2', chat: undefined }, restoring: false, applying: false },
-		});
+		assert.deepStrictEqual(
+			{ statesDuringApply, settled: describeWorkingSetRestore() },
+			{
+				statesDuringApply: [{ owner: { session: 'session:2', chat: undefined }, restoring: true, applying: true }],
+				settled: { owner: { session: 'session:2', chat: undefined }, restoring: false, applying: false }
+			}
+		);
 	});
 
 	test('[B2] publishes the focused chat as the working-set restore owner when layout is scoped to chats', async () => {
@@ -1438,11 +1595,7 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(sessionA, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(
-			harness.applyWorkingSetCalls,
-			['empty', 'empty'],
-			'both the superseded and the superseding apply must still run to completion'
-		);
+		assert.deepStrictEqual(harness.applyWorkingSetCalls, ['empty', 'empty'], 'both the superseded and the superseding apply must still run to completion');
 		assert.deepStrictEqual(
 			harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART),
 			[],
@@ -1474,11 +1627,7 @@ suite('BaseLayoutController', () => {
 		harness.activeSessionObs.set(sessionA, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(
-			harness.applyWorkingSetCalls,
-			['empty'],
-			'the in-flight apply for A must still run to completion despite the phone transition'
-		);
+		assert.deepStrictEqual(harness.applyWorkingSetCalls, ['empty'], 'the in-flight apply for A must still run to completion despite the phone transition');
 		assert.deepStrictEqual(
 			harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART),
 			[],
@@ -1524,18 +1673,20 @@ suite('BaseLayoutController', () => {
 		assert.deepStrictEqual(
 			harness.applyWorkingSetCalls,
 			[{ id: mainWorkingSetName, name: mainWorkingSetName }],
-			'resuming must apply the currently-focused chat\'s own working set, not the one focused when suspension began'
+			`resuming must apply the currently-focused chat's own working set, not the one focused when suspension began`
 		);
 	});
 
 	// --- [B3] Persistence & migration / [B4] Save ---
 
 	test('[B3] migrates legacy sessions.workingSets key and [B4] persists to sessions.layoutState', () => {
-		const legacyData = JSON.stringify([{
-			sessionResource: 'session:legacy',
-			editorWorkingSet: { id: 'ws-1', name: 'ws-1' },
-			auxiliaryBarState: { visible: false, activeViewContainerId: 'legacy.view' },
-		}]);
+		const legacyData = JSON.stringify([
+			{
+				sessionResource: 'session:legacy',
+				editorWorkingSet: { id: 'ws-1', name: 'ws-1' },
+				auxiliaryBarState: { visible: false, activeViewContainerId: 'legacy.view' }
+			}
+		]);
 
 		harness = createTestHarness(store);
 		harness.storageService.store('sessions.workingSets', legacyData, StorageScope.WORKSPACE, 0);
@@ -1558,7 +1709,7 @@ suite('BaseLayoutController', () => {
 		assert.ok(entry);
 		assert.deepStrictEqual(entry.viewState, {
 			auxiliaryBarVisible: false,
-			auxiliaryBarActiveViewContainerId: 'legacy.view',
+			auxiliaryBarActiveViewContainerId: 'legacy.view'
 		});
 
 		controller.dispose();

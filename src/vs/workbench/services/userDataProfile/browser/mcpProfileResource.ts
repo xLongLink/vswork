@@ -12,20 +12,24 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { IUserDataProfile, ProfileResourceType } from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { API_OPEN_EDITOR_COMMAND_ID } from '../../../browser/parts/editor/editorCommands.js';
 import { ITreeItemCheckboxState, TreeItemCollapsibleState } from '../../../common/views.js';
-import { IProfileResource, IProfileResourceChildTreeItem, IProfileResourceInitializer, IProfileResourceTreeItem, IUserDataProfileService } from '../common/userDataProfile.js';
+import {
+	IProfileResource,
+	IProfileResourceChildTreeItem,
+	IProfileResourceInitializer,
+	IProfileResourceTreeItem,
+	IUserDataProfileService
+} from '../common/userDataProfile.js';
 
 interface IMcpResourceContent {
 	readonly mcp: string | null;
 }
 
 export class McpResourceInitializer implements IProfileResourceInitializer {
-
 	constructor(
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
 		@IFileService private readonly fileService: IFileService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async initialize(content: string): Promise<void> {
 		const mcpContent: IMcpResourceContent = JSON.parse(content);
@@ -38,12 +42,10 @@ export class McpResourceInitializer implements IProfileResourceInitializer {
 }
 
 export class McpProfileResource implements IProfileResource {
-
 	constructor(
 		@IFileService private readonly fileService: IFileService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async getContent(profile: IUserDataProfile): Promise<string> {
 		const mcpContent = await this.getMcpResourceContent(profile);
@@ -80,10 +82,9 @@ export class McpProfileResource implements IProfileResource {
 }
 
 export class McpResourceTreeItem implements IProfileResourceTreeItem {
-
 	readonly type = ProfileResourceType.Mcp;
 	readonly handle = ProfileResourceType.Mcp;
-	readonly label = { label: localize('mcp', "MCP Servers") };
+	readonly label = { label: localize('mcp', 'MCP Servers') };
 	readonly collapsibleState = TreeItemCollapsibleState.Expanded;
 	checkbox: ITreeItemCheckboxState | undefined;
 
@@ -91,23 +92,25 @@ export class McpResourceTreeItem implements IProfileResourceTreeItem {
 		private readonly profile: IUserDataProfile,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-		return [{
-			handle: this.profile.mcpResource.toString(),
-			resourceUri: this.profile.mcpResource,
-			collapsibleState: TreeItemCollapsibleState.None,
-			parent: this,
-			accessibilityInformation: {
-				label: this.uriIdentityService.extUri.basename(this.profile.mcpResource)
-			},
-			command: {
-				id: API_OPEN_EDITOR_COMMAND_ID,
-				title: '',
-				arguments: [this.profile.mcpResource, undefined, undefined]
+		return [
+			{
+				handle: this.profile.mcpResource.toString(),
+				resourceUri: this.profile.mcpResource,
+				collapsibleState: TreeItemCollapsibleState.None,
+				parent: this,
+				accessibilityInformation: {
+					label: this.uriIdentityService.extUri.basename(this.profile.mcpResource)
+				},
+				command: {
+					id: API_OPEN_EDITOR_COMMAND_ID,
+					title: '',
+					arguments: [this.profile.mcpResource, undefined, undefined]
+				}
 			}
-		}];
+		];
 	}
 
 	async hasContent(): Promise<boolean> {

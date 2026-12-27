@@ -11,14 +11,16 @@ export class DefaultSessionsListPresentation implements ISessionsListPresentatio
 	declare readonly _serviceBrand: undefined;
 	readonly sectionRowHeight = undefined;
 
-	constructor(
-		@IPinnedCanvasService public readonly pinnedCanvases: IPinnedCanvasService,
-	) { }
+	constructor(@IPinnedCanvasService public readonly pinnedCanvases: IPinnedCanvasService) {}
 
 	editName(_kind: SessionNameKind, _value: string, editInline: () => boolean): boolean {
 		return editInline();
 	}
 
-	renderHeader(): IDisposable { return Disposable.None; }
-	decorateList(): IDisposable { return Disposable.None; }
+	renderHeader(): IDisposable {
+		return Disposable.None;
+	}
+	decorateList(): IDisposable {
+		return Disposable.None;
+	}
 }

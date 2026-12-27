@@ -17,7 +17,10 @@ import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/c
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING, ChatAutomationsEnabledContext } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
+import {
+	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
+	ChatAutomationsEnabledContext
+} from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { AutomationHeaderButtonActionViewItem, AutomationHeaderSplitButtonActionViewItem } from './automationActionViewItems.js';
 import { AutomationCommands, handOffAutomationCatalogueRefresh } from './automationCommands.js';
@@ -28,7 +31,10 @@ import { IAutomationDescriptor } from '../../../../workbench/contrib/chat/common
 import { IAutomationService } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { SessionItemIsAutomationContext, SessionItemIsInSessionsListContext } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { SessionIsArchivedContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID, SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID,
+	SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID
+} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
 
 export const AutomationsModalContext = new RawContextKey<boolean>('automationsModal', false);
 export const AutomationsModalHasOthersContext = new RawContextKey<boolean>('automationsModalHasOthers', false);
@@ -58,42 +64,44 @@ const modalEnabled = ContextKeyExpr.and(AutomationsModalContext, ChatContextKeys
 const cloudEnabled = ContextKeyExpr.and(modalEnabled, ContextKeyExpr.equals(`config.${CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING}`, true));
 
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalHistoryContext, {
-	command: { id: SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID, title: localize2('automations.modal.showSession', "Show in Sessions List") },
-	group: '2_organize', order: 1,
-	when: ContextKeyExpr.and(modalEnabled, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext.negate(), SessionIsArchivedContext.negate()),
+	command: { id: SHOW_AUTOMATION_SESSION_IN_LIST_COMMAND_ID, title: localize2('automations.modal.showSession', 'Show in Sessions List') },
+	group: '2_organize',
+	order: 1,
+	when: ContextKeyExpr.and(modalEnabled, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext.negate(), SessionIsArchivedContext.negate())
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalHistoryContext, {
-	command: { id: HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID, title: localize2('automations.modal.hideSession', "Hide from Sessions List") },
-	group: '2_organize', order: 2,
-	when: ContextKeyExpr.and(modalEnabled, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext),
+	command: { id: HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID, title: localize2('automations.modal.hideSession', 'Hide from Sessions List') },
+	group: '2_organize',
+	order: 2,
+	when: ContextKeyExpr.and(modalEnabled, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext)
 });
 
 export const AutomationsModalCommands = {
 	run: {
 		id: 'sessions.automations.modal.run',
 		title: AutomationCommands.run.title,
-		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanRunContext),
+		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanRunContext)
 	},
 	openLatestSession: {
 		id: 'sessions.automations.modal.openLatestSession',
-		title: localize2('automations.modal.openLatestSession', "Open Latest Session"),
-		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLatestSessionContext),
+		title: localize2('automations.modal.openLatestSession', 'Open Latest Session'),
+		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLatestSessionContext)
 	},
 	createWithAgent: {
 		id: 'sessions.automations.modal.createWithAgent',
 		title: AutomationCommands.createWithAgent.title,
-		precondition: modalEnabled,
+		precondition: modalEnabled
 	},
 	rerun: {
 		id: 'sessions.automations.modal.runAgain',
-		title: localize2('automations.modal.runAgain', "Run Again"),
-		icon: Codicon.refresh,
+		title: localize2('automations.modal.runAgain', 'Run Again'),
+		icon: Codicon.refresh
 	},
 	switchToPreviousView: {
 		id: 'sessions.automations.modal.switchToPreviousView',
-		title: localize2('automations.modal.switchToPreviousView', "Switch to Previous View"),
-		precondition: modalEnabled,
-	},
+		title: localize2('automations.modal.switchToPreviousView', 'Switch to Previous View'),
+		precondition: modalEnabled
+	}
 };
 
 /*
@@ -105,151 +113,220 @@ const rerunBlockedStates: readonly AutomationRerunBlockedState[] = ['oneTime', '
 for (const menu of [AgentsWindowMenus.AutomationsModalHistoryItem, AgentsWindowMenus.AutomationsModalHistoryContext]) {
 	MenuRegistry.appendMenuItem(menu, {
 		command: { ...AutomationsModalCommands.rerun, precondition: AutomationModalRunRerunContext.isEqualTo('available') },
-		group: 'navigation', order: 0.5,
-		when: ContextKeyExpr.and(modalEnabled, ContextKeyExpr.or(AutomationModalRunRerunContext.isEqualTo('available'), AutomationModalRunRerunContext.isEqualTo('starting'))),
+		group: 'navigation',
+		order: 0.5,
+		when: ContextKeyExpr.and(
+			modalEnabled,
+			ContextKeyExpr.or(AutomationModalRunRerunContext.isEqualTo('available'), AutomationModalRunRerunContext.isEqualTo('starting'))
+		)
 	});
 	for (const state of rerunBlockedStates) {
 		MenuRegistry.appendMenuItem(menu, {
 			command: { ...AutomationsModalCommands.rerun, precondition: ContextKeyExpr.false(), tooltip: getAutomationRerunBlockedReason(state) },
-			group: 'navigation', order: 0.5,
-			when: ContextKeyExpr.and(modalEnabled, AutomationModalRunRerunContext.isEqualTo(state)),
+			group: 'navigation',
+			order: 0.5,
+			when: ContextKeyExpr.and(modalEnabled, AutomationModalRunRerunContext.isEqualTo(state))
 		});
 	}
 }
 
-registerAction2(class extends Action2 {
-	constructor() { super({ ...AutomationsModalCommands.rerun, precondition: modalEnabled }); }
-	override run(): void {
-		// The modal history runs this for the row's exact run; without a row there is nothing to run again.
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({ ...AutomationsModalCommands.rerun, precondition: modalEnabled });
+		}
+		override run(): void {
+			// The modal history runs this for the row's exact run; without a row there is nothing to run again.
+		}
 	}
-});
+);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			...AutomationsModalCommands.createWithAgent,
-			menu: { id: AgentsWindowMenus.AutomationsModalToolbar, group: 'navigation', order: 1, when: modalEnabled },
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				...AutomationsModalCommands.createWithAgent,
+				menu: { id: AgentsWindowMenus.AutomationsModalToolbar, group: 'navigation', order: 1, when: modalEnabled }
+			});
+		}
 
-	override async run(_accessor: ServicesAccessor, context: IAutomationsModalActionContext): Promise<void> {
-		await context.openWithAgent();
+		override async run(_accessor: ServicesAccessor, context: IAutomationsModalActionContext): Promise<void> {
+			await context.openWithAgent();
+		}
 	}
-});
+);
 
-registerAction2(class extends Action2 {
-	constructor() { super(AutomationsModalCommands.run); }
-	override async run(_accessor: ServicesAccessor, automation: IAutomationDescriptor, context: IAutomationsModalActionContext): Promise<void> {
-		await context.runAutomation(automation);
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super(AutomationsModalCommands.run);
+		}
+		override async run(_accessor: ServicesAccessor, automation: IAutomationDescriptor, context: IAutomationsModalActionContext): Promise<void> {
+			await context.runAutomation(automation);
+		}
 	}
-});
+);
 
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: { ...AutomationCommands.edit, precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext) },
-	group: '4_manage', order: 0, when: ContextKeyExpr.and(modalEnabled, AutomationModalMenuInPanelContext.negate()),
+	group: '4_manage',
+	order: 0,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalMenuInPanelContext.negate())
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: AutomationsModalCommands.run,
-	group: 'navigation', order: 2, when: ContextKeyExpr.and(modalEnabled, AutomationModalMenuInPanelContext.negate()),
+	group: 'navigation',
+	order: 2,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalMenuInPanelContext.negate())
 });
 // The details panel opens the latest session from its Latest run line, so the menu offers it from the table.
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: AutomationsModalCommands.openLatestSession,
-	group: 'navigation', order: 0, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLatestSessionContext, AutomationModalMenuInPanelContext.negate()),
+	group: 'navigation',
+	order: 0,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLatestSessionContext, AutomationModalMenuInPanelContext.negate())
 });
 
-registerAction2(class extends Action2 {
-	constructor() { super(AutomationsModalCommands.openLatestSession); }
-	override async run(_accessor: ServicesAccessor, automation: IAutomationDescriptor, context: IAutomationsModalActionContext): Promise<void> {
-		await context.openLatestSession(automation);
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super(AutomationsModalCommands.openLatestSession);
+		}
+		override async run(_accessor: ServicesAccessor, automation: IAutomationDescriptor, context: IAutomationsModalActionContext): Promise<void> {
+			await context.openLatestSession(automation);
+		}
 	}
-});
+);
 
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: AutomationCommands.openOnGitHub,
-	group: 'navigation', order: 1, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowExternalContext),
+	group: 'navigation',
+	order: 1,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowExternalContext)
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: AutomationCommands.duplicate,
-	group: '3_copy', order: 1, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowEventContext.negate()),
+	group: '3_copy',
+	order: 1,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowEventContext.negate())
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: AutomationCommands.export,
-	group: '3_copy', order: 2, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowCloudContext.negate()),
+	group: '3_copy',
+	order: 2,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowCloudContext.negate())
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
-	command: { ...AutomationCommands.removeEndDate, precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext, AutomationModalRowHasLimitsContext) },
-	group: '1_state', order: 1.5, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLimitsContext),
+	command: {
+		...AutomationCommands.removeEndDate,
+		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext, AutomationModalRowHasLimitsContext)
+	},
+	group: '1_state',
+	order: 1.5,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowHasLimitsContext)
 });
 
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalToolbar, {
 	submenu: AgentsWindowMenus.AutomationsModalCreate,
 	title: AutomationCommands.createManually.title,
-	group: 'navigation', order: 2, when: modalEnabled,
+	group: 'navigation',
+	order: 2,
+	when: modalEnabled
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalCreate, {
 	command: AutomationCommands.createManually,
-	group: 'navigation', order: 1, when: modalEnabled,
+	group: 'navigation',
+	order: 1,
+	when: modalEnabled
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalCreate, {
-	command: { ...AutomationCommands.import, title: localize2('automations.modal.import', "Import Automation...") },
-	group: 'navigation', order: 2, when: modalEnabled,
+	command: { ...AutomationCommands.import, title: localize2('automations.modal.import', 'Import Automation...') },
+	group: 'navigation',
+	order: 2,
+	when: modalEnabled
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalToolbar, {
 	submenu: AgentsWindowMenus.AutomationsModalViewOptions,
-	title: localize('automations.modal.viewOptions', "View options"),
+	title: localize('automations.modal.viewOptions', 'View options'),
 	icon: Codicon.more,
-	group: 'navigation', order: 3, when: modalEnabled,
+	group: 'navigation',
+	order: 3,
+	when: modalEnabled
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalViewOptions, {
 	command: AutomationCommands.refresh,
-	group: 'navigation', order: 1, when: cloudEnabled,
+	group: 'navigation',
+	order: 1,
+	when: cloudEnabled
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalViewOptions, {
 	command: AutomationCommands.showSharedByOthers,
-	group: '1_state', order: 1, when: ContextKeyExpr.and(cloudEnabled, AutomationsModalHasOthersContext),
+	group: '1_state',
+	order: 1,
+	when: ContextKeyExpr.and(cloudEnabled, AutomationsModalHasOthersContext)
 });
 
 /**
  * Turns the modal off in the user's settings, so the cards and history view takes over in place. That view keeps the
  * catalogue the modal kept current instead of loading it again.
  */
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			...AutomationsModalCommands.switchToPreviousView,
-			menu: { id: AgentsWindowMenus.AutomationsModalViewOptions, group: '4_manage', order: 1, when: modalEnabled },
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				...AutomationsModalCommands.switchToPreviousView,
+				menu: { id: AgentsWindowMenus.AutomationsModalViewOptions, group: '4_manage', order: 1, when: modalEnabled }
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const configurationService = accessor.get(IConfigurationService);
-		const commandService = accessor.get(ICommandService);
-		const telemetryService = accessor.get(ITelemetryService);
-		const automationService = accessor.get(IAutomationService);
-		await handOffAutomationCatalogueRefresh(automationService, 'cards', async () => {
-			await configurationService.updateValue(AUTOMATIONS_MODAL_SETTING, false, ConfigurationTarget.USER);
-			logAutomationSwitchedToPreviousView(telemetryService);
-			await commandService.executeCommand('sessionsView.manageAutomations');
-		});
-		status(localize('automations.modal.switchedToPreviousView', "Switched to the cards and history view."));
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const configurationService = accessor.get(IConfigurationService);
+			const commandService = accessor.get(ICommandService);
+			const telemetryService = accessor.get(ITelemetryService);
+			const automationService = accessor.get(IAutomationService);
+			await handOffAutomationCatalogueRefresh(automationService, 'cards', async () => {
+				await configurationService.updateValue(AUTOMATIONS_MODAL_SETTING, false, ConfigurationTarget.USER);
+				logAutomationSwitchedToPreviousView(telemetryService);
+				await commandService.executeCommand('sessionsView.manageAutomations');
+			});
+			status(localize('automations.modal.switchedToPreviousView', 'Switched to the cards and history view.'));
+		}
 	}
+);
+MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
+	command: {
+		...AutomationCommands.disable,
+		title: localize2('automations.modal.turnOff', 'Turn Off'),
+		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext)
+	},
+	group: '1_state',
+	order: 1,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowEnabledContext)
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
-	command: { ...AutomationCommands.disable, title: localize2('automations.modal.turnOff', "Turn Off"), precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext) },
-	group: '1_state', order: 1, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowEnabledContext),
-});
-MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
-	command: { ...AutomationCommands.enable, title: localize2('automations.modal.turnOn', "Turn On"), precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext) },
-	group: '1_state', order: 1, when: ContextKeyExpr.and(modalEnabled, AutomationModalRowEnabledContext.negate()),
+	command: {
+		...AutomationCommands.enable,
+		title: localize2('automations.modal.turnOn', 'Turn On'),
+		precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanUpdateContext)
+	},
+	group: '1_state',
+	order: 1,
+	when: ContextKeyExpr.and(modalEnabled, AutomationModalRowEnabledContext.negate())
 });
 MenuRegistry.appendMenuItem(AgentsWindowMenus.AutomationsModalRowContext, {
 	command: { ...AutomationCommands.delete, precondition: ContextKeyExpr.and(modalEnabled, AutomationModalRowCanDeleteContext) },
-	group: '4_manage', order: 1, when: modalEnabled,
+	group: '4_manage',
+	order: 1,
+	when: modalEnabled
 });
 
 /** The modal chooses its own renderers; cards retain their separate action-view-item registrations. */
-export function createAutomationsModalActionViewItem(action: IAction, options: IActionViewItemOptions, instantiationService: IInstantiationService, actionRunner: IActionRunner): IActionViewItem | undefined {
+export function createAutomationsModalActionViewItem(
+	action: IAction,
+	options: IActionViewItemOptions,
+	instantiationService: IInstantiationService,
+	actionRunner: IActionRunner
+): IActionViewItem | undefined {
 	if (action instanceof MenuItemAction) {
 		const createWithAgent = action.id === AutomationsModalCommands.createWithAgent.id;
 		return instantiationService.createInstance(AutomationHeaderButtonActionViewItem, undefined, action, options, !createWithAgent);
@@ -258,13 +335,19 @@ export function createAutomationsModalActionViewItem(action: IAction, options: I
 		const primary = action.actions.find(item => item.id === AutomationCommands.createManually.id);
 		if (primary) {
 			// The dropdown's actions run through the modal's runner, like the button beside them.
-			return instantiationService.createInstance(AutomationHeaderSplitButtonActionViewItem, primary, { ...options, dropdownActionRunner: actionRunner }, action.actions.filter(item => item !== primary));
+			return instantiationService.createInstance(
+				AutomationHeaderSplitButtonActionViewItem,
+				primary,
+				{ ...options, dropdownActionRunner: actionRunner },
+				action.actions.filter(item => item !== primary)
+			);
 		}
 	}
 	if (action instanceof SubmenuItemAction) {
 		return instantiationService.createInstance(SubmenuEntryActionViewItem, action, {
-			...options, actionRunner,
-			classNames: ['codicon', 'codicon-more', 'management-modal-more-actions'],
+			...options,
+			actionRunner,
+			classNames: ['codicon', 'codicon-more', 'management-modal-more-actions']
 		});
 	}
 	return undefined;

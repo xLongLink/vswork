@@ -24,7 +24,10 @@ import { IKeybindingEditingService } from '../../../../../services/keybinding/co
 import { IAppWindowScreenshotService } from '../../../../screenshotTool/electron-browser/appWindowScreenshot.js';
 import { IChatTipProvider, IChatTipService } from '../../../browser/chatTipService.js';
 import { ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID } from '../../../common/constants.js';
-import { AppWindowScreenshotKeybindingTip, ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID } from '../../../electron-browser/actions/chatAppWindowScreenshotKeybindingTip.js';
+import {
+	AppWindowScreenshotKeybindingTip,
+	ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID
+} from '../../../electron-browser/actions/chatAppWindowScreenshotKeybindingTip.js';
 
 function resolveKeybinding(): ResolvedKeybinding {
 	const resolved = createUSLayoutResolvedKeybinding(KeyMod.WinCtrl | KeyMod.CtrlCmd | KeyCode.KeyS, OperatingSystem.Macintosh);
@@ -33,7 +36,6 @@ function resolveKeybinding(): ResolvedKeybinding {
 }
 
 class TestKeybindingService extends mock<IKeybindingService>() {
-
 	private readonly _onDidUpdateKeybindings = new Emitter<void>();
 	override readonly onDidUpdateKeybindings = this._onDidUpdateKeybindings.event;
 	private _keybindings: readonly ResolvedKeybindingItem[] = [];
@@ -62,7 +64,6 @@ class TestKeybindingService extends mock<IKeybindingService>() {
 }
 
 class RecordingKeybindingEditingService extends mock<IKeybindingEditingService>() {
-
 	readonly additions: { readonly item: ResolvedKeybindingItem; readonly key: string; readonly when: string | undefined }[] = [];
 
 	override async addKeybinding(item: ResolvedKeybindingItem, key: string, when: string | undefined): Promise<void> {
@@ -71,7 +72,6 @@ class RecordingKeybindingEditingService extends mock<IKeybindingEditingService>(
 }
 
 class TestChatTipService extends mock<IChatTipService>() {
-
 	provider: IChatTipProvider | undefined;
 
 	override registerTipProvider(provider: IChatTipProvider) {
@@ -81,7 +81,6 @@ class TestChatTipService extends mock<IChatTipService>() {
 }
 
 class RecordingNotificationService extends TestNotificationService {
-
 	readonly errors: string[] = [];
 
 	override error(error: NotificationMessage) {
@@ -91,7 +90,6 @@ class RecordingNotificationService extends TestNotificationService {
 }
 
 suite('AppWindowScreenshotKeybindingTip', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createTip(hasCaptured: boolean) {
@@ -99,18 +97,20 @@ suite('AppWindowScreenshotKeybindingTip', () => {
 		const keybindingService = store.add(new TestKeybindingService());
 		const keybindingEditingService = new RecordingKeybindingEditingService();
 		const notificationService = new RecordingNotificationService();
-		const appWindowScreenshotService = new class extends mock<IAppWindowScreenshotService>() {
+		const appWindowScreenshotService = new (class extends mock<IAppWindowScreenshotService>() {
 			override hasCaptured = hasCaptured;
-		};
-		store.add(new AppWindowScreenshotKeybindingTip(
-			chatTipService,
-			keybindingService,
-			keybindingEditingService,
-			store.add(new InMemoryStorageService()),
-			notificationService,
-			new NullLogService(),
-			appWindowScreenshotService,
-		));
+		})();
+		store.add(
+			new AppWindowScreenshotKeybindingTip(
+				chatTipService,
+				keybindingService,
+				keybindingEditingService,
+				store.add(new InMemoryStorageService()),
+				notificationService,
+				new NullLogService(),
+				appWindowScreenshotService
+			)
+		);
 		return { provider: chatTipService.provider!, keybindingService, keybindingEditingService, notificationService, appWindowScreenshotService };
 	}
 
@@ -127,21 +127,25 @@ suite('AppWindowScreenshotKeybindingTip', () => {
 		const offer = fixture.provider.provideTip();
 		fixture.keybindingService.update([userSystemWideKeybinding()]);
 
-		assert.deepStrictEqual({
-			beforeScreenshot,
-			sameChat,
-			offer: { id: offer?.id, content: offer?.content.value, enabledCommands: offer?.enabledCommands },
-			afterEnabled: fixture.provider.provideTip(),
-		}, {
-			beforeScreenshot: undefined,
-			sameChat: undefined,
-			offer: {
-				id: 'chat.appWindowScreenshotSystemWideKeybinding',
-				content: '**Tip:** [Enable ⌃⌘S in all apps](command:workbench.action.chat.enableAppWindowScreenshotSystemWideKeybinding). It then attaches a screenshot of whichever app is focused.',
-				enabledCommands: [ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID],
+		assert.deepStrictEqual(
+			{
+				beforeScreenshot,
+				sameChat,
+				offer: { id: offer?.id, content: offer?.content.value, enabledCommands: offer?.enabledCommands },
+				afterEnabled: fixture.provider.provideTip()
 			},
-			afterEnabled: undefined,
-		});
+			{
+				beforeScreenshot: undefined,
+				sameChat: undefined,
+				offer: {
+					id: 'chat.appWindowScreenshotSystemWideKeybinding',
+					content:
+						'**Tip:** [Enable ⌃⌘S in all apps](command:workbench.action.chat.enableAppWindowScreenshotSystemWideKeybinding). It then attaches a screenshot of whichever app is focused.',
+					enabledCommands: [ENABLE_APP_WINDOW_SCREENSHOT_SYSTEM_WIDE_KEYBINDING_COMMAND_ID]
+				},
+				afterEnabled: undefined
+			}
+		);
 	});
 
 	test('Enable adds the keybinding of the command as a system-wide user keybinding and confirms it', async () => {
@@ -152,20 +156,24 @@ suite('AppWindowScreenshotKeybindingTip', () => {
 
 		await instantiationService.invokeFunction(accessor => command.handler(accessor));
 
-		assert.deepStrictEqual({
-			additions: fixture.keybindingEditingService.additions.map(addition => ({
-				key: addition.key,
-				when: addition.when,
-				command: addition.item.command,
-				args: addition.item.commandArgs,
-				systemWide: addition.item.systemWide,
-			})),
-			errors: fixture.notificationService.errors,
-			confirmation: fixture.provider.provideTip()?.content.value,
-		}, {
-			additions: [{ key: 'ctrl+cmd+s', when: undefined, command: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID, args: undefined, systemWide: true }],
-			errors: [],
-			confirmation: '**Shortcut enabled:** Press ⌃⌘S in any app to attach a screenshot of that app. [Manage Shortcut](command:workbench.action.openGlobalKeybindings?%5B%22%40command%3Aworkbench.action.chat.attachAppWindowScreenshot%22%5D)',
-		});
+		assert.deepStrictEqual(
+			{
+				additions: fixture.keybindingEditingService.additions.map(addition => ({
+					key: addition.key,
+					when: addition.when,
+					command: addition.item.command,
+					args: addition.item.commandArgs,
+					systemWide: addition.item.systemWide
+				})),
+				errors: fixture.notificationService.errors,
+				confirmation: fixture.provider.provideTip()?.content.value
+			},
+			{
+				additions: [{ key: 'ctrl+cmd+s', when: undefined, command: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID, args: undefined, systemWide: true }],
+				errors: [],
+				confirmation:
+					'**Shortcut enabled:** Press ⌃⌘S in any app to attach a screenshot of that app. [Manage Shortcut](command:workbench.action.openGlobalKeybindings?%5B%22%40command%3Aworkbench.action.chat.attachAppWindowScreenshot%22%5D)'
+			}
+		);
 	});
 });

@@ -10,7 +10,11 @@ import { getChatSessionType, getNewChatSessionResource } from '../../common/mode
 import { IChatEditorOptions } from '../widgetHosts/editor/chatEditor.js';
 import { ChatEditorInput } from '../widgetHosts/editor/chatEditorInput.js';
 
-export async function clearChatEditor(accessor: ServicesAccessor, chatEditorInput?: ChatEditorInput, resolvedSessionType?: IResolvedNewChatSessionType): Promise<void> {
+export async function clearChatEditor(
+	accessor: ServicesAccessor,
+	chatEditorInput?: ChatEditorInput,
+	resolvedSessionType?: IResolvedNewChatSessionType
+): Promise<void> {
 	const editorService = accessor.get(IEditorService);
 
 	if (!chatEditorInput) {
@@ -21,17 +25,24 @@ export async function clearChatEditor(accessor: ServicesAccessor, chatEditorInpu
 	if (chatEditorInput instanceof ChatEditorInput) {
 		const currentResource = chatEditorInput.sessionResource;
 		const currentSessionType = currentResource ? getChatSessionType(currentResource) : undefined;
-		const resolved = resolvedSessionType ?? getDefaultNewChatSessionTypeAndReason(accessor, {
-			currentSessionType,
-		});
+		const resolved =
+			resolvedSessionType ??
+			getDefaultNewChatSessionTypeAndReason(accessor, {
+				currentSessionType
+			});
 		const resource = getNewChatSessionResource(resolved.sessionType);
 		const options: IChatEditorOptions = { pinned: true, sessionTypeSelectionReason: resolved.selectionReason };
 
 		// A chat editor can only be open in one group
 		const identifier = editorService.findEditors(chatEditorInput.resource)[0];
-		await editorService.replaceEditors([{
-			editor: chatEditorInput,
-			replacement: { resource, options }
-		}], identifier.groupId);
+		await editorService.replaceEditors(
+			[
+				{
+					editor: chatEditorInput,
+					replacement: { resource, options }
+				}
+			],
+			identifier.groupId
+		);
 	}
 }

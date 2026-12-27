@@ -18,7 +18,7 @@ export class VSCodeTelemetryReporter implements TelemetryReporter {
 	constructor(
 		private readonly reporter: IExperimentationTelemetryReporter | undefined,
 		private readonly clientVersionDelegate: () => string
-	) { }
+	) {}
 
 	public logTelemetry(eventName: string, properties: { [prop: string]: string } = {}) {
 		const reporter = this.reporter;

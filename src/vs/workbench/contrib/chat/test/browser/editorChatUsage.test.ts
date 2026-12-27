@@ -17,7 +17,12 @@ import { IWorkbenchEnvironmentService } from '../../../../services/environment/c
 import { TestLifecycleService } from '../../../../test/common/workbenchTestServices.js';
 import { IAgentSessionsService } from '../../browser/agentSessions/agentSessionsService.js';
 import { IAgentSession } from '../../browser/agentSessions/agentSessionsModel.js';
-import { EditorChatUsageContribution, EditorChatUsageTracker, hasOtherEditorSessionInProgress, IEditorChatUsageChannel } from '../../browser/editorChatUsage.contribution.js';
+import {
+	EditorChatUsageContribution,
+	EditorChatUsageTracker,
+	hasOtherEditorSessionInProgress,
+	IEditorChatUsageChannel
+} from '../../browser/editorChatUsage.contribution.js';
 import { IChatRequestAcceptedEvent, IChatService } from '../../common/chatService/chatService.js';
 import { ChatSessionStatus } from '../../common/chatSessionsService.js';
 import { EditorChatUsage } from '../../common/editorChatUsage.js';
@@ -52,13 +57,13 @@ suite('EditorChatUsageTracker', () => {
 		const other = URI.parse('local:/other');
 		const results = [ChatSessionStatus.InProgress, ChatSessionStatus.NeedsInput, ChatSessionStatus.Completed, ChatSessionStatus.Failed].map(status => ({
 			other: hasOtherEditorSessionInProgress(current, [], [upcastPartial<IAgentSession>({ resource: other, status })]),
-			same: hasOtherEditorSessionInProgress(current, [], [upcastPartial<IAgentSession>({ resource: current, status })]),
+			same: hasOtherEditorSessionInProgress(current, [], [upcastPartial<IAgentSession>({ resource: current, status })])
 		}));
 		assert.deepStrictEqual(results, [
 			{ other: true, same: false },
 			{ other: true, same: false },
 			{ other: false, same: false },
-			{ other: false, same: false },
+			{ other: false, same: false }
 		]);
 	});
 
@@ -72,8 +77,26 @@ suite('EditorChatUsageTracker', () => {
 			const otherResource = URI.parse('local:/other');
 			const otherChannel = channel();
 			const waitingSession = upcastPartial<IAgentSession>({ resource: otherResource, status: ChatSessionStatus.NeedsInput });
-			disposables.add(new EditorChatUsageTracker(otherChannel, resource => hasOtherEditorSessionInProgress(resource, [], [waitingSession]), Event.None, storage, lifecycle, new NullLogService()));
-			disposables.add(new EditorChatUsageTracker(channel(), resource => hasOtherEditorSessionInProgress(resource, [], sameWindowBusy ? [waitingSession] : []), submissions.event, storage, lifecycle, new NullLogService()));
+			disposables.add(
+				new EditorChatUsageTracker(
+					otherChannel,
+					resource => hasOtherEditorSessionInProgress(resource, [], [waitingSession]),
+					Event.None,
+					storage,
+					lifecycle,
+					new NullLogService()
+				)
+			);
+			disposables.add(
+				new EditorChatUsageTracker(
+					channel(),
+					resource => hasOtherEditorSessionInProgress(resource, [], sameWindowBusy ? [waitingSession] : []),
+					submissions.event,
+					storage,
+					lifecycle,
+					new NullLogService()
+				)
+			);
 			const send = async (resource: URI, isNewSession = false) => {
 				submissions.fire({ chatSessionResource: resource, isNewSession });
 				await timeout(250);
@@ -90,19 +113,25 @@ suite('EditorChatUsageTracker', () => {
 				editorMessages: 4,
 				editorMessagesWithOtherSessionInProgress: 1,
 				editorMessagesWithOtherSessionInProgressAcrossWindows: 2,
-				editorLastMessageSecondsAgo: 0,
+				editorLastMessageSecondsAgo: 0
 			});
 		});
 	});
 
 	test('Agents windows do not register a submission listener or contribute running sessions', () => {
 		const storage = disposables.add(new InMemoryStorageService());
-		disposables.add(new EditorChatUsageContribution(
-			new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = true; }(),
-			new class extends mock<IChatService>() { }(),
-			new class extends mock<IAgentSessionsService>() { }(),
-			storage, disposables.add(new TestLifecycleService()), new NullLogService(),
-		));
+		disposables.add(
+			new EditorChatUsageContribution(
+				new (class extends mock<IWorkbenchEnvironmentService>() {
+					override readonly isSessionsWindow = true;
+				})(),
+				new (class extends mock<IChatService>() {})(),
+				new (class extends mock<IAgentSessionsService>() {})(),
+				storage,
+				disposables.add(new TestLifecycleService()),
+				new NullLogService()
+			)
+		);
 		assert.strictEqual(new EditorChatUsage(storage).getTelemetry().editorMessages, 0);
 	});
 });

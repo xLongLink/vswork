@@ -14,14 +14,13 @@ import { IMcpGalleryManifestService } from '../../../../platform/mcp/common/mcpG
 import { WorkbenchMcpGalleryManifestService } from '../browser/mcpGalleryManifestService.js';
 
 export class McpGalleryManifestService extends WorkbenchMcpGalleryManifestService implements IMcpGalleryManifestService {
-
 	constructor(
 		@IProductService productService: IProductService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 		@IRequestService requestService: IRequestService,
 		@ILogService logService: ILogService,
 		@ISharedProcessService sharedProcessService: ISharedProcessService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(productService, remoteAgentService, requestService, logService, configurationService);
 
@@ -31,7 +30,6 @@ export class McpGalleryManifestService extends WorkbenchMcpGalleryManifestServic
 			this._register(this.onDidChangeMcpGalleryManifest(manifest => channel.call('setMcpGalleryManifest', [manifest])));
 		});
 	}
-
 }
 
 registerSingleton(IMcpGalleryManifestService, McpGalleryManifestService, InstantiationType.Eager);

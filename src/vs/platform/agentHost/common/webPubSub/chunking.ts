@@ -24,13 +24,13 @@ import { generateUuid } from '../../../../base/common/uuid.js';
 export type ChunkEnvelope =
 	| { readonly kind: 'message'; readonly data: unknown; readonly generation?: number }
 	| {
-		readonly kind: 'chunk';
-		readonly group_id: string;
-		readonly seq: number;
-		readonly total: number;
-		readonly bytes: string;
-		readonly generation?: number;
-	};
+			readonly kind: 'chunk';
+			readonly group_id: string;
+			readonly seq: number;
+			readonly total: number;
+			readonly bytes: string;
+			readonly generation?: number;
+	  };
 
 /** Default per-segment ceiling (serialised `ChunkEnvelope` bytes). */
 export const DEFAULT_MAX_CHUNK_BYTES = 900 * 1024;
@@ -112,9 +112,7 @@ export function chunk(payload: unknown, options: ChunkOptions = {}): ChunkEnvelo
 	}
 	const rawBytes = textEncoder.encode(payloadSerialised);
 	if (rawBytes.byteLength > DEFAULT_MAX_REASSEMBLY_BYTES) {
-		throw new ChunkingError(
-			`serialized payload is ${rawBytes.byteLength} bytes, exceeds ${DEFAULT_MAX_REASSEMBLY_BYTES}-byte ceiling`,
-		);
+		throw new ChunkingError(`serialized payload is ${rawBytes.byteLength} bytes, exceeds ${DEFAULT_MAX_REASSEMBLY_BYTES}-byte ceiling`);
 	}
 
 	const singleSerialised = JSON.stringify({ kind: 'message', data: payload });
@@ -133,14 +131,12 @@ export function chunk(payload: unknown, options: ChunkOptions = {}): ChunkEnvelo
 		group_id: groupId,
 		seq: DEFAULT_MAX_SEGMENTS_PER_GROUP - 1,
 		total: DEFAULT_MAX_SEGMENTS_PER_GROUP,
-		bytes: '',
+		bytes: ''
 	};
 	const overhead = textEncoder.encode(JSON.stringify(emptyEnvelope)).byteLength;
 	const encodedBudget = Math.floor((maxChunkBytes - overhead) / 4) * 4;
 	if (encodedBudget < 4) {
-		throw new ChunkingError(
-			`maxChunkBytes (${maxChunkBytes}) leaves no complete base64 quantum after ${overhead} bytes of envelope overhead`,
-		);
+		throw new ChunkingError(`maxChunkBytes (${maxChunkBytes}) leaves no complete base64 quantum after ${overhead} bytes of envelope overhead`);
 	}
 	const rawBudget = (encodedBudget / 4) * 3;
 	const total = Math.ceil(rawBytes.byteLength / rawBudget);
@@ -158,7 +154,7 @@ export function chunk(payload: unknown, options: ChunkOptions = {}): ChunkEnvelo
 			group_id: groupId,
 			seq: i,
 			total,
-			bytes: bytesToBase64(slice),
+			bytes: bytesToBase64(slice)
 		};
 	}
 	return out;
@@ -259,9 +255,7 @@ export class Reassembler {
 		let buffer = this.buffers.get(groupId);
 		if (buffer === undefined) {
 			if (this.buffers.size >= this.maxConcurrentGroups) {
-				throw new ChunkingError(
-					`refusing new group_id '${groupId}': ${this.buffers.size} concurrent groups already in flight`,
-				);
+				throw new ChunkingError(`refusing new group_id '${groupId}': ${this.buffers.size} concurrent groups already in flight`);
 			}
 			buffer = {
 				generation: envelope.generation,
@@ -269,7 +263,7 @@ export class Reassembler {
 				received: 0,
 				segments: new Map<number, Uint8Array>(),
 				accumulatedBytes: 0,
-				startedAt: this.now(),
+				startedAt: this.now()
 			};
 			this.buffers.set(groupId, buffer);
 		} else if (buffer.total !== total) {
@@ -339,16 +333,12 @@ export class Reassembler {
 		try {
 			text = textDecoder.decode(merged);
 		} catch (cause) {
-			throw new ChunkingError(
-				`reassembled payload for group_id '${groupId}' is not valid UTF-8: ${(cause as Error).message}`,
-			);
+			throw new ChunkingError(`reassembled payload for group_id '${groupId}' is not valid UTF-8: ${(cause as Error).message}`);
 		}
 		try {
 			return JSON.parse(text) as unknown;
 		} catch (cause) {
-			throw new ChunkingError(
-				`reassembled payload for group_id '${groupId}' is not valid JSON: ${(cause as Error).message}`,
-			);
+			throw new ChunkingError(`reassembled payload for group_id '${groupId}' is not valid JSON: ${(cause as Error).message}`);
 		}
 	}
 

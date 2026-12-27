@@ -30,13 +30,16 @@ suite('Account Title Bar Widget Styles', () => {
 			const wrapperOutline = [style.outlineStyle, style.outlineWidth, style.outlineColor];
 			panel.classList.remove('focus-visible');
 			action.focus();
-			assert.deepStrictEqual({
-				wrapperOutline,
-				nestedFocusOutline: mainWindow.getComputedStyle(panel).outlineStyle,
-			}, {
-				wrapperOutline: ['solid', '1px', 'rgb(119, 136, 153)'],
-				nestedFocusOutline: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					wrapperOutline,
+					nestedFocusOutline: mainWindow.getComputedStyle(panel).outlineStyle
+				},
+				{
+					wrapperOutline: ['solid', '1px', 'rgb(119, 136, 153)'],
+					nestedFocusOutline: 'none'
+				}
+			);
 		});
 	}
 
@@ -48,7 +51,7 @@ suite('Account Title Bar Widget Styles', () => {
 			'--vscode-toolbar-activeBackground: #223344',
 			'--vscode-toolbar-hoverOutline: #445566',
 			'--vscode-contrastActiveBorder: #556677',
-			'--vscode-focusBorder: #778899',
+			'--vscode-focusBorder: #778899'
 		].join(';');
 		store.add(toDisposable(() => root.remove()));
 
@@ -61,28 +64,31 @@ suite('Account Title Bar Widget Styles', () => {
 				outlineColor: style.outlineColor,
 				outlineOffset: style.outlineOffset,
 				outlineStyle: style.outlineStyle,
-				outlineWidth: style.outlineWidth,
+				outlineWidth: style.outlineWidth
 			};
 		};
 
-		assert.deepStrictEqual({
-			open: describe(open),
-			focusedOpen: describe(focusedOpen),
-		}, {
-			open: {
-				background: 'rgb(34, 51, 68)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
+		assert.deepStrictEqual(
+			{
+				open: describe(open),
+				focusedOpen: describe(focusedOpen)
 			},
-			focusedOpen: {
-				background: 'rgb(34, 51, 68)',
-				outlineColor: 'rgb(119, 136, 153)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-		});
+			{
+				open: {
+					background: 'rgb(34, 51, 68)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				focusedOpen: {
+					background: 'rgb(34, 51, 68)',
+					outlineColor: 'rgb(119, 136, 153)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				}
+			}
+		);
 	});
 });

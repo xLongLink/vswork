@@ -26,12 +26,14 @@ export class ChatSessionReviewPreferencesService extends Disposable implements I
 
 	constructor(@IStorageService storageService: IStorageService) {
 		super();
-		this._keepUndoEnabled = this._register(observableMemento({
-			key: 'chat.sessionReview.keepUndoEnabled',
-			defaultValue: true,
-			toStorage: value => String(value),
-			fromStorage: value => value !== 'false',
-		})(StorageScope.PROFILE, StorageTarget.USER, storageService));
+		this._keepUndoEnabled = this._register(
+			observableMemento({
+				key: 'chat.sessionReview.keepUndoEnabled',
+				defaultValue: true,
+				toStorage: value => String(value),
+				fromStorage: value => value !== 'false'
+			})(StorageScope.PROFILE, StorageTarget.USER, storageService)
+		);
 		this.keepUndoEnabled = this._keepUndoEnabled;
 	}
 

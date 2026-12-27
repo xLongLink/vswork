@@ -6,11 +6,46 @@
 import { Language } from '../../../../../base/common/platform.js';
 
 const NEMOTRON_LOCALES = new Set([
-	'ar-AR', 'bg-BG', 'cs-CZ', 'da-DK', 'de-DE', 'en-GB', 'en-US', 'es-ES',
-	'es-US', 'et-EE', 'fi-FI', 'fr-CA', 'fr-FR', 'el-GR', 'he-IL', 'hi-IN',
-	'hr-HR', 'hu-HU', 'it-IT', 'ja-JP', 'ko-KR', 'lt-LT', 'lv-LV', 'mt-MT',
-	'nb-NO', 'nl-NL', 'nn-NO', 'pl-PL', 'pt-BR', 'pt-PT', 'ro-RO', 'ru-RU',
-	'sk-SK', 'sl-SI', 'sv-SE', 'th-TH', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN',
+	'ar-AR',
+	'bg-BG',
+	'cs-CZ',
+	'da-DK',
+	'de-DE',
+	'en-GB',
+	'en-US',
+	'es-ES',
+	'es-US',
+	'et-EE',
+	'fi-FI',
+	'fr-CA',
+	'fr-FR',
+	'el-GR',
+	'he-IL',
+	'hi-IN',
+	'hr-HR',
+	'hu-HU',
+	'it-IT',
+	'ja-JP',
+	'ko-KR',
+	'lt-LT',
+	'lv-LV',
+	'mt-MT',
+	'nb-NO',
+	'nl-NL',
+	'nn-NO',
+	'pl-PL',
+	'pt-BR',
+	'pt-PT',
+	'ro-RO',
+	'ru-RU',
+	'sk-SK',
+	'sl-SI',
+	'sv-SE',
+	'th-TH',
+	'tr-TR',
+	'uk-UA',
+	'vi-VN',
+	'zh-CN'
 ]);
 
 const NEMOTRON_DEFAULT_LOCALE_BY_LANGUAGE: Readonly<Record<string, string>> = {
@@ -49,7 +84,7 @@ const NEMOTRON_DEFAULT_LOCALE_BY_LANGUAGE: Readonly<Record<string, string>> = {
 	tr: 'tr-TR',
 	uk: 'uk-UA',
 	vi: 'vi-VN',
-	zh: 'zh-CN',
+	zh: 'zh-CN'
 };
 
 function getConfiguredDisplayLanguage(): string | undefined {
@@ -61,15 +96,17 @@ function getConfiguredDisplayLanguage(): string | undefined {
  * Voice Mode. Automatic follows the configured display language when supported,
  * then the system or browser locale, then the model's language detection.
  */
-export function resolveDictationLanguage(configuredLanguage: unknown, browserLanguage: string | undefined, displayLanguage = getConfiguredDisplayLanguage()): string {
+export function resolveDictationLanguage(
+	configuredLanguage: unknown,
+	browserLanguage: string | undefined,
+	displayLanguage = getConfiguredDisplayLanguage()
+): string {
 	const configured = typeof configuredLanguage === 'string' ? configuredLanguage.trim() : '';
 	if (configured && configured.toLowerCase() !== 'auto') {
 		return resolveSupportedDictationLanguage(configured) ?? 'auto';
 	}
 
-	return resolveSupportedDictationLanguage(displayLanguage)
-		?? resolveSupportedDictationLanguage(browserLanguage)
-		?? 'auto';
+	return resolveSupportedDictationLanguage(displayLanguage) ?? resolveSupportedDictationLanguage(browserLanguage) ?? 'auto';
 }
 
 function resolveSupportedDictationLanguage(candidate: string | undefined): string | undefined {

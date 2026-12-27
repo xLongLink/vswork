@@ -18,7 +18,10 @@ import { ICommandService } from '../../../../../../platform/commands/common/comm
 import { IFileDialogService } from '../../../../../../platform/dialogs/common/dialogs.js';
 import { IFileContent, IFileService, IFileStatWithMetadata } from '../../../../../../platform/files/common/files.js';
 import { IOpenerService } from '../../../../../../platform/opener/common/opener.js';
-import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '../../../../../../platform/webContentExtractor/common/webContentExtractor.js';
+import {
+	ISharedWebContentExtractorService,
+	NullSharedWebContentExtractorService
+} from '../../../../../../platform/webContentExtractor/common/webContentExtractor.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IChatImageCarouselService } from '../../../browser/chatImageCarouselService.js';
 import { ChatArtifactsWidget } from '../../../browser/widget/chatArtifactsWidget.js';
@@ -31,7 +34,7 @@ suite('ChatArtifactsWidget', () => {
 	for (const { source, fileName, expectedName, image } of [
 		{ source: 'vscode-agent-host://remote/output.jpeg?version=1', fileName: generatedName, expectedName: generatedName, image: true },
 		{ source: 'vscode-agent-host://remote/opaque?version=1', fileName: generatedName, expectedName: generatedName, image: true },
-		{ source: 'file:///reports/plan.md', fileName: undefined, expectedName: 'plan.md', image: false },
+		{ source: 'file:///reports/plan.md', fileName: undefined, expectedName: 'plan.md', image: false }
 	]) {
 		const browserDownload = isWeb && image;
 		for (const cancelled of browserDownload ? [false] : [false, true]) {
@@ -50,45 +53,59 @@ suite('ChatArtifactsWidget', () => {
 				let suggestedName: string | undefined;
 				let downloadName: string | undefined;
 				if (browserDownload) {
-					store.add(addDisposableListener(mainWindow.document, EventType.CLICK, event => {
-						const anchor = event.target;
-						if (anchor instanceof HTMLAnchorElement && anchor.download) {
-							event.preventDefault();
-							downloadName = anchor.download;
-							saved.complete(anchor.href);
-						}
-					}));
+					store.add(
+						addDisposableListener(mainWindow.document, EventType.CLICK, event => {
+							const anchor = event.target;
+							if (anchor instanceof HTMLAnchorElement && anchor.download) {
+								event.preventDefault();
+								downloadName = anchor.download;
+								saved.complete(anchor.href);
+							}
+						})
+					);
 				}
-				instantiationService.stub(IChatArtifactsService, upcastPartial<IChatArtifactsService>({
-					getArtifacts: () => upcastPartial<IChatArtifacts>({
-						artifactGroups: constObservable<readonly IArtifactSourceGroup[]>([{
-							source: { kind: 'rules' },
-							artifacts: [{ label: 'Friendly label', uri: sourceUri.toString(), fileName, type: 'screenshot' }],
-						}]),
-					}),
-				}));
-				instantiationService.stub(IFileDialogService, upcastPartial<IFileDialogService>({
-					defaultFilePath: async () => URI.file('/saved'),
-					showSaveDialog: async options => {
-						suggestedName = options.defaultUri?.path;
-						if (cancelled) {
-							saved.complete(undefined);
+				instantiationService.stub(
+					IChatArtifactsService,
+					upcastPartial<IChatArtifactsService>({
+						getArtifacts: () =>
+							upcastPartial<IChatArtifacts>({
+								artifactGroups: constObservable<readonly IArtifactSourceGroup[]>([
+									{
+										source: { kind: 'rules' },
+										artifacts: [{ label: 'Friendly label', uri: sourceUri.toString(), fileName, type: 'screenshot' }]
+									}
+								])
+							})
+					})
+				);
+				instantiationService.stub(
+					IFileDialogService,
+					upcastPartial<IFileDialogService>({
+						defaultFilePath: async () => URI.file('/saved'),
+						showSaveDialog: async options => {
+							suggestedName = options.defaultUri?.path;
+							if (cancelled) {
+								saved.complete(undefined);
+							}
+							return cancelled ? undefined : targetUri;
 						}
-						return cancelled ? undefined : targetUri;
-					},
-				}));
-				instantiationService.stub(IFileService, upcastPartial<IFileService>({
-					readFile: async resource => {
-						reads.push(resource.toString());
-						return upcastPartial<IFileContent>({ value: VSBuffer.fromString('image bytes') });
-					},
-					writeFile: async (resource, content) => {
-						assert.ok(content instanceof VSBuffer);
-						writes.push({ uri: resource.toString(), content: content.toString() });
-						saved.complete(undefined);
-						return upcastPartial<IFileStatWithMetadata>({});
-					},
-				}));
+					})
+				);
+				instantiationService.stub(
+					IFileService,
+					upcastPartial<IFileService>({
+						readFile: async resource => {
+							reads.push(resource.toString());
+							return upcastPartial<IFileContent>({ value: VSBuffer.fromString('image bytes') });
+						},
+						writeFile: async (resource, content) => {
+							assert.ok(content instanceof VSBuffer);
+							writes.push({ uri: resource.toString(), content: content.toString() });
+							saved.complete(undefined);
+							return upcastPartial<IFileStatWithMetadata>({});
+						}
+					})
+				);
 				const widget = store.add(instantiationService.createInstance(ChatArtifactsWidget));
 				mainWindow.document.body.appendChild(widget.domNode);
 				store.add(toDisposable(() => widget.domNode.remove()));
@@ -99,14 +116,24 @@ suite('ChatArtifactsWidget', () => {
 				const downloadUrl = await saved.p;
 				const downloadedContent = downloadUrl ? await (await fetch(downloadUrl)).text() : undefined;
 
-				assert.deepStrictEqual({ label: widget.domNode.querySelector('.chat-artifacts-list-label')?.textContent, suggestedName, downloadName, downloadedContent, reads, writes }, {
-					label: 'Friendly label',
-					suggestedName: browserDownload ? undefined : `/saved/${expectedName}`,
-					downloadName: browserDownload ? expectedName : undefined,
-					downloadedContent: browserDownload ? 'image bytes' : undefined,
-					reads: cancelled ? [] : [sourceUri.toString()],
-					writes: cancelled || browserDownload ? [] : [{ uri: targetUri.toString(), content: 'image bytes' }],
-				});
+				assert.deepStrictEqual(
+					{
+						label: widget.domNode.querySelector('.chat-artifacts-list-label')?.textContent,
+						suggestedName,
+						downloadName,
+						downloadedContent,
+						reads,
+						writes
+					},
+					{
+						label: 'Friendly label',
+						suggestedName: browserDownload ? undefined : `/saved/${expectedName}`,
+						downloadName: browserDownload ? expectedName : undefined,
+						downloadedContent: browserDownload ? 'image bytes' : undefined,
+						reads: cancelled ? [] : [sourceUri.toString()],
+						writes: cancelled || browserDownload ? [] : [{ uri: targetUri.toString(), content: 'image bytes' }]
+					}
+				);
 			});
 		}
 	}

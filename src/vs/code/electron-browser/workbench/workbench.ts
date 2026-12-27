@@ -8,7 +8,6 @@
 import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRadius } from './partsSplash.js';
 
 (async function () {
-
 	// Add a perf entry right from the top
 	performance.mark('code/didStartRenderer');
 
@@ -119,7 +118,10 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				splash.appendChild(borderElement);
 			}
 
-			const setBounds = (element: HTMLElement, bounds: { top: number; bottom?: number; left?: number; right?: number; width?: number; height?: number }) => {
+			const setBounds = (
+				element: HTMLElement,
+				bounds: { top: number; bottom?: number; left?: number; right?: number; width?: number; height?: number }
+			) => {
 				element.style.position = 'absolute';
 				element.style.top = `${bounds.top}px`;
 				if (typeof bounds.bottom === 'number') {
@@ -147,45 +149,56 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				element.style.height = `${bounds.height}px`;
 			};
 
-			const fallbackActivityBarBounds: IPartsSplashPartBounds | undefined = layoutInfo.modernUICompact === true && layoutInfo.activityBarWidth > 0 ? {
-				top: contentTop + (contentTop === 0 ? floatingOuterMargin : 0),
-				left: layoutInfo.sideBarSide === 'left' ? floatingOuterMargin : window.innerWidth - layoutInfo.activityBarWidth,
-				width: Math.max(0, layoutInfo.activityBarWidth - floatingOuterMargin),
-				height: window.innerHeight - contentTop - contentBottom - floatingOuterMargin - (contentTop === 0 ? floatingOuterMargin : 0),
-			} : undefined;
-			const compactPartBounds = layoutInfo.modernUICompact === true ? [
-				layoutInfo.partBounds?.activityBar,
-				layoutInfo.partBounds?.sideBar,
-				layoutInfo.partBounds?.auxiliaryBar,
-				layoutInfo.partBounds?.editor,
-				layoutInfo.partBounds?.panel,
-			].filter((bounds): bounds is IPartsSplashPartBounds => !!bounds) : [];
-			const compactHorizontalBounds = layoutInfo.modernUICompact === true ? [
-				layoutInfo.partBounds?.activityBar ?? fallbackActivityBarBounds,
-				layoutInfo.partBounds?.sideBar,
-				layoutInfo.partBounds?.auxiliaryBar,
-				layoutInfo.partBounds?.editor,
-				layoutInfo.partBounds?.panel,
-			].filter((bounds): bounds is IPartsSplashPartBounds => !!bounds) : [];
-			const compactClusterEdges = compactPartBounds.length > 0 && compactHorizontalBounds.length > 0 ? {
-				left: Math.min(...compactHorizontalBounds.map(bounds => bounds.left)),
-				right: Math.max(...compactHorizontalBounds.map(bounds => bounds.left + bounds.width)),
-				top: Math.min(...compactPartBounds.map(bounds => bounds.top)),
-				bottom: Math.max(...compactPartBounds.map(bounds => bounds.top + bounds.height)),
-			} : undefined;
+			const fallbackActivityBarBounds: IPartsSplashPartBounds | undefined =
+				layoutInfo.modernUICompact === true && layoutInfo.activityBarWidth > 0
+					? {
+							top: contentTop + (contentTop === 0 ? floatingOuterMargin : 0),
+							left: layoutInfo.sideBarSide === 'left' ? floatingOuterMargin : window.innerWidth - layoutInfo.activityBarWidth,
+							width: Math.max(0, layoutInfo.activityBarWidth - floatingOuterMargin),
+							height: window.innerHeight - contentTop - contentBottom - floatingOuterMargin - (contentTop === 0 ? floatingOuterMargin : 0)
+						}
+					: undefined;
+			const compactPartBounds =
+				layoutInfo.modernUICompact === true
+					? [
+							layoutInfo.partBounds?.activityBar,
+							layoutInfo.partBounds?.sideBar,
+							layoutInfo.partBounds?.auxiliaryBar,
+							layoutInfo.partBounds?.editor,
+							layoutInfo.partBounds?.panel
+						].filter((bounds): bounds is IPartsSplashPartBounds => !!bounds)
+					: [];
+			const compactHorizontalBounds =
+				layoutInfo.modernUICompact === true
+					? [
+							layoutInfo.partBounds?.activityBar ?? fallbackActivityBarBounds,
+							layoutInfo.partBounds?.sideBar,
+							layoutInfo.partBounds?.auxiliaryBar,
+							layoutInfo.partBounds?.editor,
+							layoutInfo.partBounds?.panel
+						].filter((bounds): bounds is IPartsSplashPartBounds => !!bounds)
+					: [];
+			const compactClusterEdges =
+				compactPartBounds.length > 0 && compactHorizontalBounds.length > 0
+					? {
+							left: Math.min(...compactHorizontalBounds.map(bounds => bounds.left)),
+							right: Math.max(...compactHorizontalBounds.map(bounds => bounds.left + bounds.width)),
+							top: Math.min(...compactPartBounds.map(bounds => bounds.top)),
+							bottom: Math.max(...compactPartBounds.map(bounds => bounds.top + bounds.height))
+						}
+					: undefined;
 
 			// Without saved `partBounds` (they are cleared whenever the resolved bar widths differ
 			// from the ones stored for the workspace) the cluster edges cannot be measured, so
 			// derive ownership from the fallback order instead: the outermost visible card on each
 			// side owns that edge, and every card spans the content region vertically.
-			const fallbackClusterOrder: readonly ('activityBar' | 'sideBar' | 'editor' | 'auxiliaryBar')[] = layoutInfo.sideBarSide === 'left'
-				? ['activityBar', 'sideBar', 'editor', 'auxiliaryBar']
-				: ['auxiliaryBar', 'editor', 'sideBar', 'activityBar'];
+			const fallbackClusterOrder: readonly ('activityBar' | 'sideBar' | 'editor' | 'auxiliaryBar')[] =
+				layoutInfo.sideBarSide === 'left' ? ['activityBar', 'sideBar', 'editor', 'auxiliaryBar'] : ['auxiliaryBar', 'editor', 'sideBar', 'activityBar'];
 			const fallbackClusterVisible = {
 				activityBar: layoutInfo.activityBarWidth > 0,
 				sideBar: layoutInfo.sideBarWidth > 0,
 				editor: true,
-				auxiliaryBar: layoutInfo.auxiliaryBarWidth > 0,
+				auxiliaryBar: layoutInfo.auxiliaryBarWidth > 0
 			};
 			const fallbackLeftOwner = fallbackClusterOrder.find(part => fallbackClusterVisible[part]);
 			const fallbackRightOwner = [...fallbackClusterOrder].reverse().find(part => fallbackClusterVisible[part]);
@@ -193,12 +206,13 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				left: fallbackLeftOwner === part,
 				right: fallbackRightOwner === part,
 				top: true,
-				bottom: true,
+				bottom: true
 			});
 			const fallbackInsetFor = (part: 'activityBar' | 'sideBar' | 'editor' | 'auxiliaryBar', edge: 'left' | 'right' | 'top' | 'bottom') =>
-				modernUI ? fallbackOuterEdgesFor(part)[edge] ? floatingOuterMargin : floatingMargin : 0;
+				modernUI ? (fallbackOuterEdgesFor(part)[edge] ? floatingOuterMargin : floatingMargin) : 0;
 
-			const railBorderColor = colorInfo.modernActivityBarBorder ?? colorInfo.surfaceBorder ?? colorInfo.agentsPanelBorder ?? colorInfo.editorGroupBorder ?? 'transparent';
+			const railBorderColor =
+				colorInfo.modernActivityBarBorder ?? colorInfo.surfaceBorder ?? colorInfo.agentsPanelBorder ?? colorInfo.editorGroupBorder ?? 'transparent';
 
 			const applyFloatingCardStyles = (
 				element: HTMLElement,
@@ -210,12 +224,16 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				const floatingBorderRadius = getPartsSplashPartRadius(layoutInfo, partBounds);
 				element.style.boxSizing = 'border-box';
 				if (layoutInfo.modernUICompact === true) {
-					const outerEdges = partBounds?.outerEdges ?? (partBounds && compactClusterEdges ? {
-						left: partBounds.left === compactClusterEdges.left,
-						right: partBounds.left + partBounds.width === compactClusterEdges.right,
-						top: partBounds.top === compactClusterEdges.top,
-						bottom: partBounds.top + partBounds.height === compactClusterEdges.bottom,
-					} : fallbackOuterEdges);
+					const outerEdges =
+						partBounds?.outerEdges ??
+						(partBounds && compactClusterEdges
+							? {
+									left: partBounds.left === compactClusterEdges.left,
+									right: partBounds.left + partBounds.width === compactClusterEdges.right,
+									top: partBounds.top === compactClusterEdges.top,
+									bottom: partBounds.top + partBounds.height === compactClusterEdges.bottom
+								}
+							: fallbackOuterEdges);
 					element.style.borderStyle = 'solid';
 					element.style.borderColor = compactBorderColor;
 					element.style.borderWidth = `${outerEdges.top ? floatingBorderWidth : 0}px ${floatingBorderWidth}px ${floatingBorderWidth}px ${outerEdges.left ? floatingBorderWidth : 0}px`;
@@ -223,8 +241,10 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 						outerEdges.top && outerEdges.left ? floatingBorderRadius : 0,
 						outerEdges.top && outerEdges.right ? floatingBorderRadius : 0,
 						outerEdges.bottom && outerEdges.right ? floatingBorderRadius : 0,
-						outerEdges.bottom && outerEdges.left ? floatingBorderRadius : 0,
-					].map(radius => `${radius}px`).join(' ');
+						outerEdges.bottom && outerEdges.left ? floatingBorderRadius : 0
+					]
+						.map(radius => `${radius}px`)
+						.join(' ');
 				} else {
 					element.style.border = `${floatingBorderWidth}px solid ${colorInfo.agentsPanelBorder ?? colorInfo.editorGroupBorder ?? 'transparent'}`;
 					element.style.borderRadius = `${floatingBorderRadius}px`;
@@ -235,10 +255,10 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 
 			const contentHeight = `calc(100% - ${contentTop + contentBottom}px)`;
 			const activityHeight = modernUI ? `calc(100% - ${contentTop + contentBottom + floatingOuterMargin}px)` : contentHeight;
-			const modernActivityBarBackground = (window.document.hasFocus()
-				? colorInfo.modernActivityBarBackground
-				: colorInfo.modernActivityBarInactiveBackground ?? colorInfo.modernActivityBarBackground)
-				?? colorInfo.activityBarBackground;
+			const modernActivityBarBackground =
+				(window.document.hasFocus()
+					? colorInfo.modernActivityBarBackground
+					: (colorInfo.modernActivityBarInactiveBackground ?? colorInfo.modernActivityBarBackground)) ?? colorInfo.activityBarBackground;
 
 			if (layoutInfo.auxiliaryBarWidth === Number.MAX_SAFE_INTEGER) {
 				// if auxiliary bar is maximized, it goes as wide as the
@@ -246,9 +266,15 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				layoutInfo.auxiliaryBarWidth = window.innerWidth - layoutInfo.activityBarWidth;
 			} else {
 				// otherwise adjust for other parts sizes if not maximized
-				layoutInfo.auxiliaryBarWidth = Math.min(layoutInfo.auxiliaryBarWidth, window.innerWidth - (layoutInfo.activityBarWidth + layoutInfo.editorPartMinWidth + layoutInfo.sideBarWidth));
+				layoutInfo.auxiliaryBarWidth = Math.min(
+					layoutInfo.auxiliaryBarWidth,
+					window.innerWidth - (layoutInfo.activityBarWidth + layoutInfo.editorPartMinWidth + layoutInfo.sideBarWidth)
+				);
 			}
-			layoutInfo.sideBarWidth = Math.min(layoutInfo.sideBarWidth, window.innerWidth - (layoutInfo.activityBarWidth + layoutInfo.editorPartMinWidth + layoutInfo.auxiliaryBarWidth));
+			layoutInfo.sideBarWidth = Math.min(
+				layoutInfo.sideBarWidth,
+				window.innerWidth - (layoutInfo.activityBarWidth + layoutInfo.editorPartMinWidth + layoutInfo.auxiliaryBarWidth)
+			);
 
 			// part: title
 			if (layoutInfo.titleBarHeight > 0) {
@@ -285,7 +311,7 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 						top: contentTop + (contentTop === 0 ? floatingOuterMargin : 0),
 						bottom: contentBottom + floatingOuterMargin,
 						...(layoutInfo.sideBarSide === 'left' ? { left: floatingOuterMargin } : { right: floatingOuterMargin }),
-						width: Math.max(0, layoutInfo.activityBarWidth - floatingOuterMargin),
+						width: Math.max(0, layoutInfo.activityBarWidth - floatingOuterMargin)
 					});
 				} else {
 					activityDiv.style.position = 'absolute';
@@ -307,8 +333,8 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 					activityDiv.style.boxSizing = 'border-box';
 					activityDiv.style.backgroundColor = modernActivityBarBackground ?? 'transparent';
 					activityDiv.style.border = `${floatingBorderWidth}px solid ${railBorderColor}`;
-					activityDiv.style.borderRadius = layoutInfo.sideBarWidth === 0 ? radius
-						: layoutInfo.sideBarSide === 'left' ? `${radius} 0 0 ${radius}` : `0 ${radius} ${radius} 0`;
+					activityDiv.style.borderRadius =
+						layoutInfo.sideBarWidth === 0 ? radius : layoutInfo.sideBarSide === 'left' ? `${radius} 0 0 ${radius}` : `0 ${radius} ${radius} 0`;
 					activityDiv.style.overflow = 'hidden';
 				} else {
 					activityDiv.style.backgroundColor = `${colorInfo.activityBarBackground}`;
@@ -337,7 +363,8 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				// The side bar meets the activity bar rail flush; with no rail it is the outermost
 				// card on that edge and takes the cluster's outer gutter instead.
 				const sideBarFallbackOuterEdges = fallbackOuterEdgesFor('sideBar');
-				const sideBarClusterInset = modernUI && sideBarFallbackOuterEdges[layoutInfo.sideBarSide === 'left' ? 'left' : 'right'] ? floatingOuterMargin : 0;
+				const sideBarClusterInset =
+					modernUI && sideBarFallbackOuterEdges[layoutInfo.sideBarSide === 'left' ? 'left' : 'right'] ? floatingOuterMargin : 0;
 				const sideDiv = document.createElement('div');
 				if (modernUI && layoutInfo.partBounds?.sideBar) {
 					setPartBounds(sideDiv, layoutInfo.partBounds.sideBar);
@@ -357,7 +384,12 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 					});
 				}
 				if (modernUI) {
-					applyFloatingCardStyles(sideDiv, colorInfo.surfaceBackground ?? colorInfo.agentsPanelBackground ?? colorInfo.sideBarBackground, layoutInfo.partBounds?.sideBar, sideBarFallbackOuterEdges);
+					applyFloatingCardStyles(
+						sideDiv,
+						colorInfo.surfaceBackground ?? colorInfo.agentsPanelBackground ?? colorInfo.sideBarBackground,
+						layoutInfo.partBounds?.sideBar,
+						sideBarFallbackOuterEdges
+					);
 				} else {
 					sideDiv.style.backgroundColor = `${colorInfo.sideBarBackground}`;
 				}
@@ -391,14 +423,18 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 						top: contentTop + (contentTop === 0 ? fallbackInsetFor('auxiliaryBar', 'top') : 0),
 						bottom: contentBottom + fallbackInsetFor('auxiliaryBar', 'bottom'),
 						right: fallbackInsetFor('auxiliaryBar', 'right'),
-						width: modernUI ? Math.max(0, layoutInfo.auxiliaryBarWidth - fallbackInsetFor('auxiliaryBar', 'right') - floatingMargin - floatingBorderWidth * 2) : layoutInfo.auxiliaryBarWidth
+						width: modernUI
+							? Math.max(0, layoutInfo.auxiliaryBarWidth - fallbackInsetFor('auxiliaryBar', 'right') - floatingMargin - floatingBorderWidth * 2)
+							: layoutInfo.auxiliaryBarWidth
 					});
 				} else {
 					setBounds(auxSideDiv, {
 						top: contentTop + (contentTop === 0 ? fallbackInsetFor('auxiliaryBar', 'top') : 0),
 						bottom: contentBottom + fallbackInsetFor('auxiliaryBar', 'bottom'),
 						left: fallbackInsetFor('auxiliaryBar', 'left'),
-						width: modernUI ? Math.max(0, layoutInfo.auxiliaryBarWidth - fallbackInsetFor('auxiliaryBar', 'left') - floatingMargin - floatingBorderWidth * 2) : layoutInfo.auxiliaryBarWidth
+						width: modernUI
+							? Math.max(0, layoutInfo.auxiliaryBarWidth - fallbackInsetFor('auxiliaryBar', 'left') - floatingMargin - floatingBorderWidth * 2)
+							: layoutInfo.auxiliaryBarWidth
 					});
 				}
 				if (modernUI) {
@@ -431,8 +467,12 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				if (layoutInfo.partBounds?.editor) {
 					setPartBounds(editorDiv, layoutInfo.partBounds.editor);
 				} else {
-					const editorLeft = (layoutInfo.sideBarSide === 'left' ? layoutInfo.activityBarWidth + layoutInfo.sideBarWidth : layoutInfo.auxiliaryBarWidth) + fallbackInsetFor('editor', 'left');
-					const editorRight = (layoutInfo.sideBarSide === 'left' ? layoutInfo.auxiliaryBarWidth : layoutInfo.activityBarWidth + layoutInfo.sideBarWidth) + fallbackInsetFor('editor', 'right');
+					const editorLeft =
+						(layoutInfo.sideBarSide === 'left' ? layoutInfo.activityBarWidth + layoutInfo.sideBarWidth : layoutInfo.auxiliaryBarWidth) +
+						fallbackInsetFor('editor', 'left');
+					const editorRight =
+						(layoutInfo.sideBarSide === 'left' ? layoutInfo.auxiliaryBarWidth : layoutInfo.activityBarWidth + layoutInfo.sideBarWidth) +
+						fallbackInsetFor('editor', 'right');
 					setBounds(editorDiv, {
 						top: contentTop + (contentTop === 0 ? fallbackInsetFor('editor', 'top') : 0),
 						bottom: contentBottom + fallbackInsetFor('editor', 'bottom'),
@@ -440,7 +480,13 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 						right: editorRight
 					});
 				}
-				applyFloatingCardStyles(editorDiv, colorInfo.editorBackground, layoutInfo.partBounds?.editor, editorFallbackOuterEdges, colorInfo.editorBorder ?? colorInfo.surfaceBorder ?? colorInfo.editorGroupBorder ?? 'transparent');
+				applyFloatingCardStyles(
+					editorDiv,
+					colorInfo.editorBackground,
+					layoutInfo.partBounds?.editor,
+					editorFallbackOuterEdges,
+					colorInfo.editorBorder ?? colorInfo.surfaceBorder ?? colorInfo.editorGroupBorder ?? 'transparent'
+				);
 				splash.appendChild(editorDiv);
 			}
 
@@ -448,7 +494,8 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				const panelDiv = document.createElement('div');
 				setPartBounds(panelDiv, layoutInfo.partBounds.panel);
 				applyFloatingCardStyles(panelDiv, colorInfo.panelBackground ?? colorInfo.editorBackground, layoutInfo.partBounds.panel);
-				panelDiv.style.borderColor = colorInfo.modernPanelBorder ?? colorInfo.surfaceBorder ?? colorInfo.agentsPanelBorder ?? colorInfo.editorGroupBorder ?? 'transparent';
+				panelDiv.style.borderColor =
+					colorInfo.modernPanelBorder ?? colorInfo.surfaceBorder ?? colorInfo.agentsPanelBorder ?? colorInfo.editorGroupBorder ?? 'transparent';
 				splash.appendChild(panelDiv);
 			}
 
@@ -483,7 +530,6 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 	//#region Window Helpers
 
 	async function load<M, T extends ISandboxConfiguration>(options: ILoadOptions<T>): Promise<ILoadResult<M, T>> {
-
 		// Window Configuration from Preload Script
 		const configuration = await resolveWindowConfiguration<T>();
 
@@ -491,13 +537,16 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 		options?.beforeImport?.(configuration);
 
 		// Developer settings
-		const { enableDeveloperKeybindings, removeDeveloperKeybindingsAfterLoad, developerDeveloperKeybindingsDisposable, forceDisableShowDevtoolsOnError } = setupDeveloperKeybindings(configuration, options);
+		const { enableDeveloperKeybindings, removeDeveloperKeybindingsAfterLoad, developerDeveloperKeybindingsDisposable, forceDisableShowDevtoolsOnError } =
+			setupDeveloperKeybindings(configuration, options);
 
 		// NLS
 		setupNLS<T>(configuration);
 
 		// Compute base URL and set as global
-		const baseUrl = new URL(`${fileUriFromPath(configuration.appRoot, { isWindows: safeProcess.platform === 'win32', scheme: 'vscode-file', fallbackAuthority: 'vscode-app' })}/out/`);
+		const baseUrl = new URL(
+			`${fileUriFromPath(configuration.appRoot, { isWindows: safeProcess.platform === 'win32', scheme: 'vscode-file', fallbackAuthority: 'vscode-app' })}/out/`
+		);
 		globalThis._VSCODE_FILE_ROOT = baseUrl.toString();
 
 		// Set product configuration as global (used e.g. to select the ASAR path in `amdX`)
@@ -529,10 +578,12 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 	}
 
 	async function resolveWindowConfiguration<T extends ISandboxConfiguration>() {
-		const timeout = setTimeout(() => { console.error(`[resolve window config] Could not resolve window configuration within 10 seconds, but will continue to wait...`); }, 10000);
+		const timeout = setTimeout(() => {
+			console.error(`[resolve window config] Could not resolve window configuration within 10 seconds, but will continue to wait...`);
+		}, 10000);
 		performance.mark('code/willWaitForWindowConfig');
 
-		const configuration = await preloadGlobals.context.resolveConfiguration() as T;
+		const configuration = (await preloadGlobals.context.resolveConfiguration()) as T;
 		performance.mark('code/didWaitForWindowConfig');
 
 		clearTimeout(timeout);
@@ -541,17 +592,15 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 	}
 
 	function setupDeveloperKeybindings<T extends ISandboxConfiguration>(configuration: T, options: ILoadOptions<T>) {
-		const {
-			forceEnableDeveloperKeybindings,
-			disallowReloadKeybinding,
-			removeDeveloperKeybindingsAfterLoad,
-			forceDisableShowDevtoolsOnError
-		} = typeof options?.configureDeveloperSettings === 'function' ? options.configureDeveloperSettings(configuration) : {
-			forceEnableDeveloperKeybindings: false,
-			disallowReloadKeybinding: false,
-			removeDeveloperKeybindingsAfterLoad: false,
-			forceDisableShowDevtoolsOnError: false
-		};
+		const { forceEnableDeveloperKeybindings, disallowReloadKeybinding, removeDeveloperKeybindingsAfterLoad, forceDisableShowDevtoolsOnError } =
+			typeof options?.configureDeveloperSettings === 'function'
+				? options.configureDeveloperSettings(configuration)
+				: {
+						forceEnableDeveloperKeybindings: false,
+						disallowReloadKeybinding: false,
+						removeDeveloperKeybindingsAfterLoad: false,
+						forceDisableShowDevtoolsOnError: false
+					};
 
 		const isDev = !!safeProcess.env.VSCODE_DEV;
 		const enableDeveloperKeybindings = Boolean(isDev || forceEnableDeveloperKeybindings);
@@ -571,21 +620,14 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 	function registerDeveloperKeybindings(disallowReloadKeybinding: boolean | undefined): Function {
 		const ipcRenderer = preloadGlobals.ipcRenderer;
 
-		const extractKey =
-			function (e: KeyboardEvent) {
-				return [
-					e.ctrlKey ? 'ctrl-' : '',
-					e.metaKey ? 'meta-' : '',
-					e.altKey ? 'alt-' : '',
-					e.shiftKey ? 'shift-' : '',
-					e.keyCode
-				].join('');
-			};
+		const extractKey = function (e: KeyboardEvent) {
+			return [e.ctrlKey ? 'ctrl-' : '', e.metaKey ? 'meta-' : '', e.altKey ? 'alt-' : '', e.shiftKey ? 'shift-' : '', e.keyCode].join('');
+		};
 
 		// Devtools & reload support
-		const TOGGLE_DEV_TOOLS_KB = (safeProcess.platform === 'darwin' ? 'meta-alt-73' : 'ctrl-shift-73'); // mac: Cmd-Alt-I, rest: Ctrl-Shift-I
+		const TOGGLE_DEV_TOOLS_KB = safeProcess.platform === 'darwin' ? 'meta-alt-73' : 'ctrl-shift-73'; // mac: Cmd-Alt-I, rest: Ctrl-Shift-I
 		const TOGGLE_DEV_TOOLS_KB_ALT = '123'; // F12
-		const RELOAD_KB = (safeProcess.platform === 'darwin' ? 'meta-82' : 'ctrl-82'); // mac: Cmd-R, rest: Ctrl-R
+		const RELOAD_KB = safeProcess.platform === 'darwin' ? 'meta-82' : 'ctrl-82'; // mac: Cmd-R, rest: Ctrl-R
 
 		let listener: ((e: KeyboardEvent) => void) | undefined = function (e) {
 			const key = extractKey(e);
@@ -634,7 +676,6 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 	}
 
 	function fileUriFromPath(path: string, config: { isWindows?: boolean; scheme?: string; fallbackAuthority?: string }): string {
-
 		// Since we are building a URI, we normalize any backslash
 		// to slashes and we ensure that the path begins with a '/'.
 		let pathName = path.replace(/\\/g, '/');
@@ -660,7 +701,6 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 	}
 
 	function setupCSSImportMaps<T extends ISandboxConfiguration>(configuration: T, baseUrl: URL) {
-
 		// DEV ---------------------------------------------------------------------------------------
 		// DEV: This is for development and enables loading CSS via import-statements via import-maps.
 		// DEV: For each CSS modules that we have we defined an entry in the import map that maps to
@@ -691,7 +731,11 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 				importMap.imports[cssUrl] = URL.createObjectURL(blob);
 			}
 
-			const ttp = window.trustedTypes?.createPolicy('vscode-bootstrapImportMap', { createScript(value) { return value; }, });
+			const ttp = window.trustedTypes?.createPolicy('vscode-bootstrapImportMap', {
+				createScript(value) {
+					return value;
+				}
+			});
 			const importMapSrc = JSON.stringify(importMap, undefined, 2);
 			const importMapScript = document.createElement('script');
 			importMapScript.type = 'importmap';
@@ -706,50 +750,50 @@ import { getPartsSplashColors, getPartsSplashLayoutMetrics, getPartsSplashPartRa
 
 	//#endregion
 
-	const { result, configuration } = await load<IDesktopMain, INativeWindowConfiguration>(
-		{
-			configureDeveloperSettings: function (windowConfig) {
-				return {
-					// disable automated devtools opening on error when running extension tests
-					// as this can lead to nondeterministic test execution (devtools steals focus)
-					forceDisableShowDevtoolsOnError: typeof windowConfig.extensionTestsPath === 'string' || windowConfig['enable-smoke-test-driver'] === true,
-					// enable devtools keybindings in extension development window
-					forceEnableDeveloperKeybindings: Array.isArray(windowConfig.extensionDevelopmentPath) && windowConfig.extensionDevelopmentPath.length > 0,
-					removeDeveloperKeybindingsAfterLoad: true
-				};
-			},
-			beforeImport: function (windowConfig) {
+	const { result, configuration } = await load<IDesktopMain, INativeWindowConfiguration>({
+		configureDeveloperSettings: function (windowConfig) {
+			return {
+				// disable automated devtools opening on error when running extension tests
+				// as this can lead to nondeterministic test execution (devtools steals focus)
+				forceDisableShowDevtoolsOnError: typeof windowConfig.extensionTestsPath === 'string' || windowConfig['enable-smoke-test-driver'] === true,
+				// enable devtools keybindings in extension development window
+				forceEnableDeveloperKeybindings: Array.isArray(windowConfig.extensionDevelopmentPath) && windowConfig.extensionDevelopmentPath.length > 0,
+				removeDeveloperKeybindingsAfterLoad: true
+			};
+		},
+		beforeImport: function (windowConfig) {
+			// Show our splash as early as possible
+			showSplash(windowConfig);
 
-				// Show our splash as early as possible
-				showSplash(windowConfig);
+			// Code windows have a `vscodeWindowId` property to identify them
+			Object.defineProperty(window, 'vscodeWindowId', {
+				get: () => windowConfig.windowId
+			});
 
-				// Code windows have a `vscodeWindowId` property to identify them
-				Object.defineProperty(window, 'vscodeWindowId', {
-					get: () => windowConfig.windowId
-				});
-
-				// It looks like browsers only lazily enable
-				// the <canvas> element when needed. Since we
-				// leverage canvas elements in our code in many
-				// locations, we try to help the browser to
-				// initialize canvas when it is idle, right
-				// before we wait for the scripts to be loaded.
-				window.requestIdleCallback(() => {
+			// It looks like browsers only lazily enable
+			// the <canvas> element when needed. Since we
+			// leverage canvas elements in our code in many
+			// locations, we try to help the browser to
+			// initialize canvas when it is idle, right
+			// before we wait for the scripts to be loaded.
+			window.requestIdleCallback(
+				() => {
 					const canvas = document.createElement('canvas');
 					const context = canvas.getContext('2d');
 					context?.clearRect(0, 0, canvas.width, canvas.height);
 					canvas.remove();
-				}, { timeout: 50 });
+				},
+				{ timeout: 50 }
+			);
 
-				// Track import() perf
-				performance.mark('code/willLoadWorkbenchMain');
-			}
+			// Track import() perf
+			performance.mark('code/willLoadWorkbenchMain');
 		}
-	);
+	});
 
 	// Mark start of workbench
 	performance.mark('code/didLoadWorkbenchMain');
 
 	// Load workbench
 	result.main(configuration);
-}());
+})();

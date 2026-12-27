@@ -13,7 +13,13 @@ import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../..
 import { AnchorAlignment, AnchorAxisAlignment, AnchorPosition, IRect, layout2d } from '../../../common/layout.js';
 import * as platform from '../../../common/platform.js';
 import { OmitOptional } from '../../../common/types.js';
-import { avoidWindowControlsOverlay, IWindowControlsOverlayPosition, IWindowControlsOverlaySize, IWindowControlsOverlayTitlebarRect, IWindowControlsOverlayViewport } from './windowControlsOverlay.js';
+import {
+	avoidWindowControlsOverlay,
+	IWindowControlsOverlayPosition,
+	IWindowControlsOverlaySize,
+	IWindowControlsOverlayTitlebarRect,
+	IWindowControlsOverlayViewport
+} from './windowControlsOverlay.js';
 import './contextview.css';
 
 export { AnchorAlignment, AnchorAxisAlignment, AnchorPosition } from '../../../common/layout.js';
@@ -105,9 +111,11 @@ export function hasRequiredAncestorClasses(element: HTMLElement, classNames: ICo
 
 	for (let candidate: HTMLElement | null = element; candidate;) {
 		const current: HTMLElement = candidate;
-		if (classNames.every(requirement => typeof requirement === 'string'
-			? current.classList.contains(requirement)
-			: requirement.some(className => current.classList.contains(className)))) {
+		if (
+			classNames.every(requirement =>
+				typeof requirement === 'string' ? current.classList.contains(requirement) : requirement.some(className => current.classList.contains(className))
+			)
+		) {
 			return true;
 		}
 
@@ -139,7 +147,7 @@ export const CONTEXT_VIEW_MENU_MOTION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 export const contextViewMenuCloseAnimation: IContextViewCloseAnimation = {
 	className: CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS,
 	duration: CONTEXT_VIEW_MENU_MOTION_CLOSE_ANIMATION_DURATION,
-	requiredAncestorClasses: CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES,
+	requiredAncestorClasses: CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES
 };
 
 function getContextViewMenuMotionCss(enabledSelectorPrefix: string): string {
@@ -238,7 +246,16 @@ export interface IContextViewProvider {
  * on, so they are in the coordinates and layout size the view was placed with. `renderedStart` and
  * `renderedSize` are where the view is rendered, relative to the viewport, which is `viewportSize`.
  */
-function getViewDevicePixelAlignmentOffset(start: number, size: number, anchorStart: number, anchorSize: number, renderedStart: number, renderedSize: number, viewportSize: number, devicePixelRatio: number): number {
+function getViewDevicePixelAlignmentOffset(
+	start: number,
+	size: number,
+	anchorStart: number,
+	anchorSize: number,
+	renderedStart: number,
+	renderedSize: number,
+	viewportSize: number,
+	devicePixelRatio: number
+): number {
 	const epsilon = 0.01;
 	const before = start + size <= anchorStart + epsilon;
 	const beside = before || start + epsilon >= anchorStart + anchorSize;
@@ -273,14 +290,41 @@ function getViewDevicePixelAlignmentOffset(start: number, size: number, anchorSt
  * @param titlebarAreaRect The visible window controls overlay, which the aligned view must not
  * cover when the view at `position` does not. Each axis keeps its alignment where it can.
  */
-export function alignViewToDevicePixels(position: IWindowControlsOverlayPosition, layoutSize: IWindowControlsOverlaySize, renderedSize: IWindowControlsOverlaySize, anchor: IRect, viewport: IWindowControlsOverlayViewport, devicePixelRatio: number, titlebarAreaRect: IWindowControlsOverlayTitlebarRect | undefined): IWindowControlsOverlayPosition {
-	const align = (start: number, viewLayoutSize: number, viewRenderedSize: number, anchorStart: number, anchorSize: number, viewportStart: number, viewportSize: number) =>
-		start + getViewDevicePixelAlignmentOffset(start, viewLayoutSize, anchorStart, anchorSize, start - viewportStart, viewRenderedSize, viewportSize, devicePixelRatio);
+export function alignViewToDevicePixels(
+	position: IWindowControlsOverlayPosition,
+	layoutSize: IWindowControlsOverlaySize,
+	renderedSize: IWindowControlsOverlaySize,
+	anchor: IRect,
+	viewport: IWindowControlsOverlayViewport,
+	devicePixelRatio: number,
+	titlebarAreaRect: IWindowControlsOverlayTitlebarRect | undefined
+): IWindowControlsOverlayPosition {
+	const align = (
+		start: number,
+		viewLayoutSize: number,
+		viewRenderedSize: number,
+		anchorStart: number,
+		anchorSize: number,
+		viewportStart: number,
+		viewportSize: number
+	) =>
+		start +
+		getViewDevicePixelAlignmentOffset(
+			start,
+			viewLayoutSize,
+			anchorStart,
+			anchorSize,
+			start - viewportStart,
+			viewRenderedSize,
+			viewportSize,
+			devicePixelRatio
+		);
 	const aligned = {
 		top: align(position.top, layoutSize.height, renderedSize.height, anchor.top, anchor.height, viewport.top, viewport.height),
 		left: align(position.left, layoutSize.width, renderedSize.width, anchor.left, anchor.width, viewport.left, viewport.width)
 	};
-	const clearOfWindowControls = (candidate: IWindowControlsOverlayPosition) => avoidWindowControlsOverlay(titlebarAreaRect, viewport, renderedSize, candidate) === candidate;
+	const clearOfWindowControls = (candidate: IWindowControlsOverlayPosition) =>
+		avoidWindowControlsOverlay(titlebarAreaRect, viewport, renderedSize, candidate) === candidate;
 	if (!clearOfWindowControls(position)) {
 		return aligned;
 	}
@@ -334,7 +378,7 @@ function getDeepActiveElement(doc: Document): Element | null {
  */
 export function getFocusedContextView(doc: Document): HTMLElement | undefined {
 	const activeElement = getDeepActiveElement(doc);
-	return DOM.isHTMLElement(activeElement) ? DOM.findParentWithClass(activeElement, 'context-view') ?? undefined : undefined;
+	return DOM.isHTMLElement(activeElement) ? (DOM.findParentWithClass(activeElement, 'context-view') ?? undefined) : undefined;
 }
 
 /**
@@ -346,7 +390,6 @@ export function isContextViewFocused(doc: Document): boolean {
 }
 
 export class ContextView extends Disposable {
-
 	private static readonly BUBBLE_UP_EVENTS = ['click', 'keydown', 'focus', 'blur'];
 	private static readonly BUBBLE_DOWN_EVENTS = ['click'];
 	private static readonly ISOLATED_KEY_EVENTS = ['keydown', 'keyup', 'keypress'];
@@ -366,7 +409,11 @@ export class ContextView extends Disposable {
 	private focusToRestore: HTMLElement | null = null;
 	private showCount = 0;
 
-	constructor(container: HTMLElement, domPosition: ContextViewDOMPosition, private readonly options: IContextViewOptions = {}) {
+	constructor(
+		container: HTMLElement,
+		domPosition: ContextViewDOMPosition,
+		private readonly options: IContextViewOptions = {}
+	) {
 		super();
 
 		ensureContextViewMenuMotionStyleSheet();
@@ -382,7 +429,8 @@ export class ContextView extends Disposable {
 		const previousDOMPosition = this.domPosition;
 		const usedShadowDOM = this.useShadowDOM;
 		const useShadowDOM = domPosition === ContextViewDOMPosition.FIXED_SHADOW || domPosition === ContextViewDOMPosition.POPOVER_SHADOW;
-		const unchanged = container === this.container && usedShadowDOM === useShadowDOM && isPopoverDOMPosition(previousDOMPosition) === isPopoverDOMPosition(domPosition);
+		const unchanged =
+			container === this.container && usedShadowDOM === useShadowDOM && isPopoverDOMPosition(previousDOMPosition) === isPopoverDOMPosition(domPosition);
 
 		// Tear down the previous popover while its position is still current, so
 		// that its owner tracking is disposed and its top layer entry is closed
@@ -461,15 +509,24 @@ export class ContextView extends Disposable {
 			}
 
 			ContextView.BUBBLE_UP_EVENTS.forEach(event => {
-				toDisposeOnSetContainer.add(DOM.addStandardDisposableListener(this.container!, event, e => {
-					this.onDOMEvent(e, false);
-				}));
+				toDisposeOnSetContainer.add(
+					DOM.addStandardDisposableListener(this.container!, event, e => {
+						this.onDOMEvent(e, false);
+					})
+				);
 			});
 
 			ContextView.BUBBLE_DOWN_EVENTS.forEach(event => {
-				toDisposeOnSetContainer.add(DOM.addStandardDisposableListener(this.container!, event, e => {
-					this.onDOMEvent(e, true);
-				}, true));
+				toDisposeOnSetContainer.add(
+					DOM.addStandardDisposableListener(
+						this.container!,
+						event,
+						e => {
+							this.onDOMEvent(e, true);
+						},
+						true
+					)
+				);
 			});
 
 			this.toDisposeOnSetContainer = toDisposeOnSetContainer;
@@ -569,7 +626,10 @@ export class ContextView extends Disposable {
 
 		popoverElement.remove();
 		const fallbackContainer = this.options.getFallbackContainer?.(owner) ?? DOM.getWindow(owner).document.body;
-		this.setContainer(fallbackContainer, this.domPosition === ContextViewDOMPosition.POPOVER_SHADOW ? ContextViewDOMPosition.FIXED_SHADOW : ContextViewDOMPosition.FIXED);
+		this.setContainer(
+			fallbackContainer,
+			this.domPosition === ContextViewDOMPosition.POPOVER_SHADOW ? ContextViewDOMPosition.FIXED_SHADOW : ContextViewDOMPosition.FIXED
+		);
 	}
 
 	private trackPopoverOwner(): void {
@@ -582,12 +642,19 @@ export class ContextView extends Disposable {
 		const targetWindow = DOM.getWindow(owner);
 
 		// Dismiss on pointer presses outside both the view and its owner, without restoring focus
-		this.toDisposeOnPopoverHide.add(DOM.addDisposableListener(targetWindow, DOM.EventType.POINTER_DOWN, e => {
-			const path = e.composedPath();
-			if (!path.includes(popoverElement) && !path.includes(owner)) {
-				this.hideWithoutRestoringFocus();
-			}
-		}, true));
+		this.toDisposeOnPopoverHide.add(
+			DOM.addDisposableListener(
+				targetWindow,
+				DOM.EventType.POINTER_DOWN,
+				e => {
+					const path = e.composedPath();
+					if (!path.includes(popoverElement) && !path.includes(owner)) {
+						this.hideWithoutRestoringFocus();
+					}
+				},
+				true
+			)
+		);
 
 		const ResizeObserverCtor = (targetWindow as Window & typeof globalThis).ResizeObserver;
 		if (typeof ResizeObserverCtor === 'function') {
@@ -668,7 +735,12 @@ export class ContextView extends Disposable {
 		// Get anchor
 		const anchor = getAnchorRect(this.delegate!.getAnchor());
 		const containerWindow = this.container ? DOM.getWindow(this.container) : DOM.getActiveWindow();
-		const viewport = { top: containerWindow.pageYOffset, left: containerWindow.pageXOffset, width: containerWindow.innerWidth, height: containerWindow.innerHeight };
+		const viewport = {
+			top: containerWindow.pageYOffset,
+			left: containerWindow.pageXOffset,
+			width: containerWindow.innerWidth,
+			height: containerWindow.innerHeight
+		};
 		this.view.classList.toggle('fixed', this.useFixedPosition);
 		this.view.style.top = '0px';
 		this.view.style.left = '0px';
@@ -692,7 +764,15 @@ export class ContextView extends Disposable {
 		}
 
 		// Aligned from the geometry read above, so aligning forces no further layout
-		const { top, left } = alignViewToDevicePixels(adjusted, view, { width: positioningOrigin.width, height: positioningOrigin.height }, anchor, viewport, containerWindow.devicePixelRatio, titlebarAreaRect);
+		const { top, left } = alignViewToDevicePixels(
+			adjusted,
+			view,
+			{ width: positioningOrigin.width, height: positioningOrigin.height },
+			anchor,
+			viewport,
+			containerWindow.devicePixelRatio,
+			titlebarAreaRect
+		);
 		this.view.style.top = `${(top - positioningOrigin.top) / viewZoom}px`;
 		this.view.style.left = `${(left - positioningOrigin.left) / viewZoom}px`;
 		this.view.style.width = 'initial';

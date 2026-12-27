@@ -8,7 +8,17 @@ import { Event } from '../../../../../../../base/common/event.js';
 import { ICodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
 import { Range } from '../../../../../../../editor/common/core/range.js';
 import { IModelDecoration } from '../../../../../../../editor/common/model.js';
-import { HoverAnchor, HoverAnchorType, HoverParticipantRegistry, IEditorHoverParticipant, IEditorHoverRenderContext, IHoverPart, IRenderedHoverPart, IRenderedHoverParts, RenderedHoverParts } from '../../../../../../../editor/contrib/hover/browser/hoverTypes.js';
+import {
+	HoverAnchor,
+	HoverAnchorType,
+	HoverParticipantRegistry,
+	IEditorHoverParticipant,
+	IEditorHoverRenderContext,
+	IHoverPart,
+	IRenderedHoverPart,
+	IRenderedHoverParts,
+	RenderedHoverParts
+} from '../../../../../../../editor/contrib/hover/browser/hoverTypes.js';
 import { ICommandService } from '../../../../../../../platform/commands/common/commands.js';
 import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
 import { IChatWidgetService } from '../../../chat.js';
@@ -34,19 +44,18 @@ KeybindingsRegistry.registerKeybindingRule({
 	id: SHOW_OR_FOCUS_HOVER_ACTION_ID,
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: ContextKeyExpr.and(ChatContextKeys.inChatInput, EditorContextKeys.textInputFocus),
-	primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyI),
+	primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyI)
 });
 
 export class ChatAgentHoverParticipant implements IEditorHoverParticipant<ChatAgentHoverPart> {
-
 	public readonly hoverOrdinal: number = 1;
 
 	constructor(
 		private readonly editor: ICodeEditor,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@ICommandService private readonly commandService: ICommandService,
-	) { }
+		@ICommandService private readonly commandService: ICommandService
+	) {}
 
 	public computeSync(anchor: HoverAnchor, _lineDecorations: IModelDecoration[]): ChatAgentHoverPart[] {
 		if (!this.editor.hasModel()) {
@@ -89,44 +98,39 @@ export class ChatAgentHoverParticipant implements IEditorHoverParticipant<ChatAg
 		const renderedHoverPart: IRenderedHoverPart<ChatAgentHoverPart> = {
 			hoverPart,
 			hoverElement: wrapperNode,
-			dispose() { disposables.dispose(); }
+			dispose() {
+				disposables.dispose();
+			}
 		};
 		return new RenderedHoverParts([renderedHoverPart]);
 	}
 
 	public getAccessibleContent(hoverPart: ChatAgentHoverPart): string {
 		return nls.localize('hoverAccessibilityChatAgent', 'There is a chat agent hover part here.');
-
 	}
 }
 
 export class ChatAgentHoverPart implements IHoverPart {
-
 	constructor(
 		public readonly owner: IEditorHoverParticipant<ChatAgentHoverPart>,
 		public readonly range: Range,
 		public readonly agent: IChatAgentData
-	) { }
+	) {}
 
 	public isValidForHoverAnchor(anchor: HoverAnchor): boolean {
-		return (
-			anchor.type === HoverAnchorType.Range
-			&& this.range.startColumn <= anchor.range.startColumn
-			&& this.range.endColumn >= anchor.range.endColumn
-		);
+		return anchor.type === HoverAnchorType.Range && this.range.startColumn <= anchor.range.startColumn && this.range.endColumn >= anchor.range.endColumn;
 	}
 }
 
 HoverParticipantRegistry.register(ChatAgentHoverParticipant);
 
 export class ChatAttachmentReferenceHoverParticipant implements IEditorHoverParticipant<ChatAttachmentReferenceHoverPart> {
-
 	public readonly hoverOrdinal: number = 2;
 
 	constructor(
 		private readonly editor: ICodeEditor,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-	) { }
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
+	) {}
 
 	public computeSync(anchor: HoverAnchor, _lineDecorations: IModelDecoration[]): ChatAttachmentReferenceHoverPart[] {
 		if (!this.editor.hasModel()) {
@@ -138,10 +142,12 @@ export class ChatAttachmentReferenceHoverParticipant implements IEditorHoverPart
 			return [];
 		}
 
-		const part = widget.parsedInput.parts.find((part): part is ChatRequestDynamicVariablePart =>
-			part instanceof ChatRequestDynamicVariablePart
-			&& part.isAttachmentReference === true
-			&& Range.containsPosition(part.editorRange, anchor.range.getStartPosition()));
+		const part = widget.parsedInput.parts.find(
+			(part): part is ChatRequestDynamicVariablePart =>
+				part instanceof ChatRequestDynamicVariablePart &&
+				part.isAttachmentReference === true &&
+				Range.containsPosition(part.editorRange, anchor.range.getStartPosition())
+		);
 		if (!part) {
 			return [];
 		}
@@ -155,36 +161,49 @@ export class ChatAttachmentReferenceHoverParticipant implements IEditorHoverPart
 		return buffer ? [new ChatAttachmentReferenceHoverPart(this, Range.lift(part.editorRange), attachment, buffer)] : [];
 	}
 
-	public renderHoverParts(context: IEditorHoverRenderContext, hoverParts: ChatAttachmentReferenceHoverPart[]): IRenderedHoverParts<ChatAttachmentReferenceHoverPart> {
+	public renderHoverParts(
+		context: IEditorHoverRenderContext,
+		hoverParts: ChatAttachmentReferenceHoverPart[]
+	): IRenderedHoverParts<ChatAttachmentReferenceHoverPart> {
 		if (!hoverParts.length) {
 			return new RenderedHoverParts([]);
 		}
 
 		const hoverPart = hoverParts[0];
 		const resource = hoverPart.attachment.references?.find(reference => URI.isUri(reference.reference))?.reference;
-		const hover = createChatImageHoverContent(URI.isUri(resource) ? resource : undefined, hoverPart.attachment.fullName ?? hoverPart.attachment.name, hoverPart.buffer, hoverPart.attachment.id, () => context.onContentsChanged());
-		hover.element.setAttribute('aria-label', nls.localize('chat.attachmentReference.imageHover', "Image attachment reference, {0}", hoverPart.attachment.name));
+		const hover = createChatImageHoverContent(
+			URI.isUri(resource) ? resource : undefined,
+			hoverPart.attachment.fullName ?? hoverPart.attachment.name,
+			hoverPart.buffer,
+			hoverPart.attachment.id,
+			() => context.onContentsChanged()
+		);
+		hover.element.setAttribute(
+			'aria-label',
+			nls.localize('chat.attachmentReference.imageHover', 'Image attachment reference, {0}', hoverPart.attachment.name)
+		);
 		context.fragment.appendChild(hover.element);
-		return new RenderedHoverParts([{
-			hoverPart,
-			hoverElement: hover.element,
-			dispose: () => hover.disposable.dispose(),
-		}]);
+		return new RenderedHoverParts([
+			{
+				hoverPart,
+				hoverElement: hover.element,
+				dispose: () => hover.disposable.dispose()
+			}
+		]);
 	}
 
 	public getAccessibleContent(hoverPart: ChatAttachmentReferenceHoverPart): string {
-		return nls.localize('chat.attachmentReference.imageHoverAccessible', "Image attachment reference, {0}", hoverPart.attachment.name);
+		return nls.localize('chat.attachmentReference.imageHoverAccessible', 'Image attachment reference, {0}', hoverPart.attachment.name);
 	}
 }
 
 export class ChatAttachmentReferenceHoverPart implements IHoverPart {
-
 	constructor(
 		public readonly owner: IEditorHoverParticipant<ChatAttachmentReferenceHoverPart>,
 		public readonly range: Range,
 		public readonly attachment: IImageVariableEntry,
-		public readonly buffer: Uint8Array,
-	) { }
+		public readonly buffer: Uint8Array
+	) {}
 
 	public isValidForHoverAnchor(anchor: HoverAnchor): boolean {
 		return anchor.type === HoverAnchorType.Range && Range.containsPosition(this.range, anchor.range.getStartPosition());
@@ -194,10 +213,9 @@ export class ChatAttachmentReferenceHoverPart implements IHoverPart {
 HoverParticipantRegistry.register(ChatAttachmentReferenceHoverParticipant);
 
 class ChatInlineReferenceHoverParticipant implements IEditorHoverParticipant<ChatInlineReferenceHoverPart> {
-
 	readonly hoverOrdinal = 3;
 
-	constructor(private readonly editor: ICodeEditor) { }
+	constructor(private readonly editor: ICodeEditor) {}
 
 	computeSync(anchor: HoverAnchor, _lineDecorations: IModelDecoration[], source: HoverStartSource): ChatInlineReferenceHoverPart[] {
 		if (source !== HoverStartSource.Keyboard || anchor.type !== HoverAnchorType.Range) {
@@ -229,15 +247,14 @@ class ChatInlineReferenceHoverParticipant implements IEditorHoverParticipant<Cha
 }
 
 class ChatInlineReferenceHoverPart implements IHoverPart {
-
 	element: HTMLElement | undefined;
 
 	constructor(
 		readonly owner: ChatInlineReferenceHoverParticipant,
 		readonly range: Range,
 		readonly createContent: () => HTMLElement | undefined,
-		readonly onDidChange: Event<void>,
-	) { }
+		readonly onDidChange: Event<void>
+	) {}
 
 	isValidForHoverAnchor(anchor: HoverAnchor): boolean {
 		return anchor.type === HoverAnchorType.Range && Range.containsRange(this.range, anchor.range);

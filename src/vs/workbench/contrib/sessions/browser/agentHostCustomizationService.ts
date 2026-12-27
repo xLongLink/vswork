@@ -10,7 +10,10 @@ import { waitForState } from '../../../../base/common/observable.js';
 import { fromAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
 import { combinedDisposable, DisposableMap } from '../../../../base/common/lifecycle.js';
 import { basename, isEqual } from '../../../../base/common/resources.js';
-import { AbstractAgentHostCustomizationService, type IAgentHostCustomizationTarget } from '../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import {
+	AbstractAgentHostCustomizationService,
+	type IAgentHostCustomizationTarget
+} from '../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { IAgentHostSessionsProvider, isAgentHostProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../common/agentHostSessionsProvider.js';
 import { isLocalCopilotAgentHostSession } from '../../chat/browser/agentSessions/agentHost/agentHostSessionUri.js';
 import { ISessionsProvidersService } from './sessionsProvidersService.js';
@@ -35,7 +38,7 @@ export class AgentHostCustomizationService extends AbstractAgentHostCustomizatio
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ILogService logService: ILogService,
 		@IAgentHostActiveClientService private readonly _activeClientService: IAgentHostActiveClientService,
-		@INotificationService notificationService: INotificationService,
+		@INotificationService notificationService: INotificationService
 	) {
 		super(instantiationService, logService, notificationService);
 		const listen = (provider: ISessionsProvider) => {
@@ -43,20 +46,24 @@ export class AgentHostCustomizationService extends AbstractAgentHostCustomizatio
 				this._ensureProviderListener(provider);
 			}
 		};
-		this._register(this._sessionsProvidersService.onDidChangeProviders(({ added, removed }) => {
-			for (const provider of removed) {
-				this._providerListeners.deleteAndDispose(provider);
-			}
-			added.forEach(listen);
-		}));
+		this._register(
+			this._sessionsProvidersService.onDidChangeProviders(({ added, removed }) => {
+				for (const provider of removed) {
+					this._providerListeners.deleteAndDispose(provider);
+				}
+				added.forEach(listen);
+			})
+		);
 		this._sessionsProvidersService.getProviders({ includeSessionBackends: true }).forEach(listen);
-		this._register(this._sessionsManagementService.onDidChangeSessions(e => {
-			for (const session of e.removed) {
-				this._disposeMcpDiagnostics(session.resource);
-			}
-			this._fireCustomAgentsChanged();
-			this._fireCustomizationsChanged();
-		}));
+		this._register(
+			this._sessionsManagementService.onDidChangeSessions(e => {
+				for (const session of e.removed) {
+					this._disposeMcpDiagnostics(session.resource);
+				}
+				this._fireCustomAgentsChanged();
+				this._fireCustomizationsChanged();
+			})
+		);
 	}
 
 	private _getSession(sessionResource: URI): ISession | undefined {
@@ -127,7 +134,7 @@ export class AgentHostCustomizationService extends AbstractAgentHostCustomizatio
 			customizations: provider.getCustomizations(session.sessionId),
 			resourceUris: {
 				fromAgentHost: resource => provider.mapAgentHostResource(resource),
-				toAgentHost: fromAgentHostUri,
+				toAgentHost: fromAgentHostUri
 			},
 			workingDirectory: provider.getWorkingDirectory(session.sessionId),
 			workingDirectories: provider.getWorkingDirectories(session.sessionId),
@@ -141,17 +148,32 @@ export class AgentHostCustomizationService extends AbstractAgentHostCustomizatio
 			setPluginEnabled: provider.setPluginEnabled,
 			listPluginInstallations: provider.listPluginInstallations,
 			startMcpServer: rawId => {
-				return provider.getMcpServers(session.sessionId).find(server => this._serverIdMatchesRawId(server.id, rawId))?.start() ?? Promise.resolve();
+				return (
+					provider
+						.getMcpServers(session.sessionId)
+						.find(server => this._serverIdMatchesRawId(server.id, rawId))
+						?.start() ?? Promise.resolve()
+				);
 			},
 			stopMcpServer: rawId => {
-				return provider.getMcpServers(session.sessionId).find(server => this._serverIdMatchesRawId(server.id, rawId))?.stop() ?? Promise.resolve();
+				return (
+					provider
+						.getMcpServers(session.sessionId)
+						.find(server => this._serverIdMatchesRawId(server.id, rawId))
+						?.stop() ?? Promise.resolve()
+				);
 			},
 			backgroundMcpServer: rawId => {
-				return provider.getMcpServers(session.sessionId).find(server => this._serverIdMatchesRawId(server.id, rawId))?.background?.() ?? Promise.resolve();
+				return (
+					provider
+						.getMcpServers(session.sessionId)
+						.find(server => this._serverIdMatchesRawId(server.id, rawId))
+						?.background?.() ?? Promise.resolve()
+				);
 			},
 			setRootConfigValue: (property, value) => {
 				void provider.setRootConfigValue(property, value);
-			},
+			}
 		};
 	}
 
@@ -206,20 +228,23 @@ export class AgentHostCustomizationService extends AbstractAgentHostCustomizatio
 		}
 
 		// Keep both subscriptions alive under one map key so replacing the provider entry disposes both together.
-		this._providerListeners.set(provider, combinedDisposable(
-			provider.onDidChangeCustomAgents(() => {
-				this._fireCustomAgentsChanged();
-			}),
-			provider.onDidChangeCustomizations(session => {
-				if (session && isLocalCopilotAgentHostSession(session.resource)) {
-					this._trackMcpDiagnostics(session.resource, {
-						connection: provider.getAgentConnection?.(),
-						customizations: provider.getCustomizations(session.sessionId),
-					});
-				}
-				this._fireCustomizationsChanged();
-			})
-		));
+		this._providerListeners.set(
+			provider,
+			combinedDisposable(
+				provider.onDidChangeCustomAgents(() => {
+					this._fireCustomAgentsChanged();
+				}),
+				provider.onDidChangeCustomizations(session => {
+					if (session && isLocalCopilotAgentHostSession(session.resource)) {
+						this._trackMcpDiagnostics(session.resource, {
+							connection: provider.getAgentConnection?.(),
+							customizations: provider.getCustomizations(session.sessionId)
+						});
+					}
+					this._fireCustomizationsChanged();
+				})
+			)
+		);
 	}
 
 	private _serverIdMatchesRawId(serverId: string, rawId: string): boolean {
@@ -232,7 +257,7 @@ export class AgentHostCustomizationService extends AbstractAgentHostCustomizatio
 			id: uri,
 			uri,
 			name: agentNameFromUri(uri),
-			type: CustomizationType.Agent,
+			type: CustomizationType.Agent
 		};
 	}
 }

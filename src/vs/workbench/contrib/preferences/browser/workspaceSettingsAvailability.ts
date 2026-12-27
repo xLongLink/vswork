@@ -24,7 +24,6 @@ import { preferencesOpenSettingsIcon } from './preferencesIcons.js';
  *   never a folder's settings file, which has its own button.
  */
 export class WorkspaceSettingsAvailabilityContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.workspaceSettingsAvailability';
 	static readonly COMMAND_ID = '_workbench.openWorkspaceSettingsEditor';
 
@@ -35,7 +34,7 @@ export class WorkspaceSettingsAvailabilityContribution extends Disposable implem
 	constructor(
 		@IPreferencesService private readonly preferencesService: IPreferencesService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -56,7 +55,10 @@ export class WorkspaceSettingsAvailabilityContribution extends Disposable implem
 		this.updateHasWorkspaceSettings();
 
 		// The workspace file itself
-		const resource = this.workspaceContextService.getWorkbenchState() === WorkbenchState.WORKSPACE ? this.workspaceContextService.getWorkspace().configuration?.toString() : undefined;
+		const resource =
+			this.workspaceContextService.getWorkbenchState() === WorkbenchState.WORKSPACE
+				? this.workspaceContextService.getWorkspace().configuration?.toString()
+				: undefined;
 		if (resource === this.registration.value?.resource) {
 			return;
 		}
@@ -67,19 +69,29 @@ export class WorkspaceSettingsAvailabilityContribution extends Disposable implem
 		}
 
 		const store = new DisposableStore();
-		store.add(CommandsRegistry.registerCommand(WorkspaceSettingsAvailabilityContribution.COMMAND_ID, () => this.preferencesService.openWorkspaceSettings({ jsonEditor: false })));
-		const when = ContextKeyExpr.and(ResourceContextKey.Resource.isEqualTo(resource), WorkbenchStateContext.isEqualTo('workspace'), ContextKeyExpr.not('isInDiffEditor'));
+		store.add(
+			CommandsRegistry.registerCommand(WorkspaceSettingsAvailabilityContribution.COMMAND_ID, () =>
+				this.preferencesService.openWorkspaceSettings({ jsonEditor: false })
+			)
+		);
+		const when = ContextKeyExpr.and(
+			ResourceContextKey.Resource.isEqualTo(resource),
+			WorkbenchStateContext.isEqualTo('workspace'),
+			ContextKeyExpr.not('isInDiffEditor')
+		);
 		for (const menuId of [MenuId.EditorTitle, MenuId.ModalEditorEditorTitle]) {
-			store.add(MenuRegistry.appendMenuItem(menuId, {
-				command: {
-					id: WorkspaceSettingsAvailabilityContribution.COMMAND_ID,
-					title: OPEN_USER_SETTINGS_UI_TITLE,
-					icon: preferencesOpenSettingsIcon
-				},
-				when,
-				group: 'navigation',
-				order: 1
-			}));
+			store.add(
+				MenuRegistry.appendMenuItem(menuId, {
+					command: {
+						id: WorkspaceSettingsAvailabilityContribution.COMMAND_ID,
+						title: OPEN_USER_SETTINGS_UI_TITLE,
+						icon: preferencesOpenSettingsIcon
+					},
+					when,
+					group: 'navigation',
+					order: 1
+				})
+			);
 		}
 		this.registration.value = { resource, dispose: () => store.dispose() };
 	}

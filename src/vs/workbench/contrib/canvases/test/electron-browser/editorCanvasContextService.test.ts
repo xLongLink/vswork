@@ -29,9 +29,15 @@ import { EditorCanvasContextService } from '../../electron-browser/editorCanvasC
 import { ICanvas, ICanvasOwner } from '../../../../common/canvasReference.js';
 
 class TestChatInput extends EditorInput {
-	constructor(override readonly resource: URI) { super(); }
-	override get typeId(): string { return 'test.chat'; }
-	override getName(): string { return 'Chat'; }
+	constructor(override readonly resource: URI) {
+		super();
+	}
+	override get typeId(): string {
+		return 'test.chat';
+	}
+	override getName(): string {
+		return 'Chat';
+	}
 }
 
 suite('EditorCanvasContextService', () => {
@@ -54,40 +60,55 @@ suite('EditorCanvasContextService', () => {
 			return group;
 		}
 		const mainPart = upcastPartial<IEditorPart>({
-			windowId: mainWindow.vscodeWindowId, groups,
-			get activeGroup() { return activeGroup; },
+			windowId: mainWindow.vscodeWindowId,
+			groups,
+			get activeGroup() {
+				return activeGroup;
+			},
 			getGroup: id => groups.find(group => group.id === id),
 			findGroup: () => undefined,
 			addGroup: source => {
 				additions.push(typeof source === 'number' ? source : source.id);
 				return addGroup(groups.length + 1);
-			},
+			}
 		});
 		activeGroup = addGroup(1);
 		const groupsService = upcastPartial<IEditorGroupsService>({ mainPart });
 		// The chat part beside the editor area, which shows chats in editors of a part of its own
 		const chatPart = mainWindow.document.createElement('div');
-		const service = store.add(new EditorCanvasContextService(
-			upcastPartial<IChatWidgetService>({
-				getAllWidgets: () => widgets,
-				onDidAddWidget: widgetAdded.event,
-				onDidRemoveWidget: widgetRemoved.event,
-				onDidChangeWidgetVisibility: visibilityChanged.event,
-			}),
-			upcastPartial<IChatService>({ chatModels: models, onDidDisposeSession: sessionRemoved.event }),
-			upcastPartial<IEditorService>({
-				onDidVisibleEditorsChange: editorChanged.event,
-			}),
-			groupsService,
-			new TestConfigurationService(),
-			upcastPartial<IWorkbenchLayoutService>({ getContainer: ((_window: Window, part?: Parts) => part === Parts.CHAT_PART ? chatPart : undefined) as IWorkbenchLayoutService['getContainer'] }),
-			new NullLogService(),
-		));
+		const service = store.add(
+			new EditorCanvasContextService(
+				upcastPartial<IChatWidgetService>({
+					getAllWidgets: () => widgets,
+					onDidAddWidget: widgetAdded.event,
+					onDidRemoveWidget: widgetRemoved.event,
+					onDidChangeWidgetVisibility: visibilityChanged.event
+				}),
+				upcastPartial<IChatService>({ chatModels: models, onDidDisposeSession: sessionRemoved.event }),
+				upcastPartial<IEditorService>({
+					onDidVisibleEditorsChange: editorChanged.event
+				}),
+				groupsService,
+				new TestConfigurationService(),
+				upcastPartial<IWorkbenchLayoutService>({
+					getContainer: ((_window: Window, part?: Parts) =>
+						part === Parts.CHAT_PART ? chatPart : undefined) as IWorkbenchLayoutService['getContainer']
+				}),
+				new NullLogService()
+			)
+		);
 		function createOwner(id: string, group?: IEditorGroup, editorResource?: URI, inChatPart = false) {
 			const resource = URI.parse(`agent-host-copilotcli:/${id}`);
-			const owner: ICanvasOwner = { providerId: 'local/copilotcli', session: URI.parse(`ahp-session:/${id}`), chat: URI.parse(`ahp-session:/${id}/chats/peer`) };
+			const owner: ICanvasOwner = {
+				providerId: 'local/copilotcli',
+				session: URI.parse(`ahp-session:/${id}`),
+				chat: URI.parse(`ahp-session:/${id}/chats/peer`)
+			};
 			const canvas: ICanvas = {
-				resource: URI.parse('canvas:/preview'), instanceId: 'preview', title: 'Preview', source: URI.parse('https://example.test'),
+				resource: URI.parse('canvas:/preview'),
+				instanceId: 'preview',
+				title: 'Preview',
+				source: URI.parse('https://example.test')
 			};
 			const canvases = observableValue<readonly ICanvas[] | undefined>('canvases', [canvas]);
 			const context: ICanvasContext = { owner, canvases };
@@ -101,10 +122,14 @@ suite('EditorCanvasContextService', () => {
 				chatPart.appendChild(domNode);
 			}
 			const widget = upcastPartial<IChatWidget>({
-				domNode, location: ChatAgentLocation.Chat,
+				domNode,
+				location: ChatAgentLocation.Chat,
 				viewContext: group || inChatPart ? {} : { viewId: ChatViewId },
-				viewModel, get visible() { return visible; },
-				onDidChangeViewModel: changed.event,
+				viewModel,
+				get visible() {
+					return visible;
+				},
+				onDidChangeViewModel: changed.event
 			});
 			if (group) {
 				const chatInput = store.add(new TestChatInput(editorResource ?? resource));
@@ -114,26 +139,56 @@ suite('EditorCanvasContextService', () => {
 			models.set([...models.get(), model], undefined);
 			widgets.push(widget);
 			widgetAdded.fire(widget);
-			const input = store.add(new CanvasInput({ ...owner, canvas: canvas.resource }, canvas, groupsService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }), upcastPartial<ICanvasContextService>({})));
+			const input = store.add(
+				new CanvasInput(
+					{ ...owner, canvas: canvas.resource },
+					canvas,
+					groupsService,
+					upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }),
+					upcastPartial<ICanvasContextService>({})
+				)
+			);
 			return {
-				owner, input, widget, model, canvases, canvasContext,
-				setVisible: (value: boolean) => { visible = value; visibilityChanged.fire(widget); },
-				removeWidget: () => { widgets.splice(widgets.indexOf(widget), 1); widgetRemoved.fire(widget); },
+				owner,
+				input,
+				widget,
+				model,
+				canvases,
+				canvasContext,
+				setVisible: (value: boolean) => {
+					visible = value;
+					visibilityChanged.fire(widget);
+				},
+				removeWidget: () => {
+					widgets.splice(widgets.indexOf(widget), 1);
+					widgetRemoved.fire(widget);
+				}
 			};
 		}
-		return { service, groups, additions, models, sessionRemoved, createOwner, addGroup, setActiveGroup: (group: IEditorGroup) => activeGroup = group };
+		return { service, groups, additions, models, sessionRemoved, createOwner, addGroup, setActiveGroup: (group: IEditorGroup) => (activeGroup = group) };
 	}
 
-	test('resolves the owner of a session-model pill to the visible chat widget\'s canvas owner', () => {
+	test(`resolves the owner of a session-model pill to the visible chat widget's canvas owner`, () => {
 		const harness = createHarness();
 		const visible = harness.createOwner('pill', harness.groups[0]);
-		const pillOwner: ICanvasOwner = { providerId: 'local-agent-host', session: URI.parse('agent-host-copilotcli:/pill'), chat: URI.parse('agent-host-copilotcli:/pill') };
-		const unknownOwner: ICanvasOwner = { providerId: 'local-agent-host', session: URI.parse('agent-host-copilotcli:/other'), chat: URI.parse('agent-host-copilotcli:/other') };
-		assert.deepStrictEqual({
-			pill: harness.service.resolveOwner(pillOwner)?.chat.toString(),
-			canonical: harness.service.resolveOwner(visible.owner)?.chat.toString(),
-			unknown: harness.service.resolveOwner(unknownOwner),
-		}, { pill: visible.owner.chat.toString(), canonical: visible.owner.chat.toString(), unknown: undefined });
+		const pillOwner: ICanvasOwner = {
+			providerId: 'local-agent-host',
+			session: URI.parse('agent-host-copilotcli:/pill'),
+			chat: URI.parse('agent-host-copilotcli:/pill')
+		};
+		const unknownOwner: ICanvasOwner = {
+			providerId: 'local-agent-host',
+			session: URI.parse('agent-host-copilotcli:/other'),
+			chat: URI.parse('agent-host-copilotcli:/other')
+		};
+		assert.deepStrictEqual(
+			{
+				pill: harness.service.resolveOwner(pillOwner)?.chat.toString(),
+				canonical: harness.service.resolveOwner(visible.owner)?.chat.toString(),
+				unknown: harness.service.resolveOwner(unknownOwner)
+			},
+			{ pill: visible.owner.chat.toString(), canonical: visible.owner.chat.toString(), unknown: undefined }
+		);
 	});
 
 	test('keeps split owners eligible independently of focus and isolates visibility changes', () => {
@@ -143,24 +198,28 @@ suite('EditorCanvasContextService', () => {
 		harness.setActiveGroup(harness.groups[1]);
 		const before = [harness.service.isOwnerVisible(first.owner), harness.service.isOwnerVisible(second.owner)];
 		first.setVisible(false);
-		assert.deepStrictEqual({ before, after: [harness.service.isOwnerVisible(first.owner), harness.service.isOwnerVisible(second.owner)] }, {
-			before: [true, true], after: [false, true],
-		});
+		assert.deepStrictEqual(
+			{ before, after: [harness.service.isOwnerVisible(first.owner), harness.service.isOwnerVisible(second.owner)] },
+			{
+				before: [true, true],
+				after: [false, true]
+			}
+		);
 	});
 
-	for (const editorResource of [
-		URI.from({ scheme: Schemas.vscodeChatEditor, path: '/chat-1' }),
-		URI.parse('agent-host-copilotcli:/untitled-1'),
-	]) {
+	for (const editorResource of [URI.from({ scheme: Schemas.vscodeChatEditor, path: '/chat-1' }), URI.parse('agent-host-copilotcli:/untitled-1')]) {
 		test(`recognizes a materialized owner whose editor still uses ${editorResource}`, () => {
 			const harness = createHarness();
 			const owner = harness.createOwner('materialized', harness.groups[0], editorResource);
-			assert.deepStrictEqual({
-				visible: harness.service.isOwnerVisible(owner.owner),
-				sessionResource: harness.service.getFrontendSessionResource(owner.owner)?.toString(),
-				target: harness.service.getEditorGroup(owner.owner, owner.input)?.id,
-				additions: harness.additions,
-			}, { visible: true, sessionResource: 'agent-host-copilotcli:/materialized', target: 2, additions: [1] });
+			assert.deepStrictEqual(
+				{
+					visible: harness.service.isOwnerVisible(owner.owner),
+					sessionResource: harness.service.getFrontendSessionResource(owner.owner)?.toString(),
+					target: harness.service.getEditorGroup(owner.owner, owner.input)?.id,
+					additions: harness.additions
+				},
+				{ visible: true, sessionResource: 'agent-host-copilotcli:/materialized', target: 2, additions: [1] }
+			);
 		});
 	}
 
@@ -168,21 +227,27 @@ suite('EditorCanvasContextService', () => {
 		const harness = createHarness();
 		harness.createOwner('editor', harness.groups[0], URI.from({ scheme: Schemas.vscodeChatEditor, path: '/chat-1' }));
 		const owner = harness.createOwner('view');
-		assert.deepStrictEqual({
-			target: harness.service.getEditorGroup(owner.owner, owner.input)?.id,
-			additions: harness.additions,
-		}, { target: 2, additions: [1] });
+		assert.deepStrictEqual(
+			{
+				target: harness.service.getEditorGroup(owner.owner, owner.input)?.id,
+				additions: harness.additions
+			},
+			{ target: 2, additions: [1] }
+		);
 	});
 
 	test('protects every visible editor presentation of the same owner', () => {
 		const harness = createHarness();
 		const first = harness.createOwner('same', harness.groups[0], URI.from({ scheme: Schemas.vscodeChatEditor, path: '/chat-1' }));
 		harness.createOwner('same', harness.addGroup(2), URI.from({ scheme: Schemas.vscodeChatEditor, path: '/chat-2' }));
-		assert.deepStrictEqual({
-			visible: harness.service.isOwnerVisible(first.owner),
-			target: harness.service.getEditorGroup(first.owner, first.input)?.id,
-			additions: harness.additions,
-		}, { visible: true, target: 3, additions: [1] });
+		assert.deepStrictEqual(
+			{
+				visible: harness.service.isOwnerVisible(first.owner),
+				target: harness.service.getEditorGroup(first.owner, first.input)?.id,
+				additions: harness.additions
+			},
+			{ visible: true, target: 3, additions: [1] }
+		);
 	});
 
 	test('deduplicates multiple widget presentations of the same owner', () => {
@@ -190,7 +255,10 @@ suite('EditorCanvasContextService', () => {
 		const first = harness.createOwner('same');
 		const second = harness.createOwner('same');
 		first.setVisible(false);
-		assert.deepStrictEqual({ contexts: harness.service.contexts.get().length, visible: harness.service.isOwnerVisible(second.owner) }, { contexts: 1, visible: true });
+		assert.deepStrictEqual(
+			{ contexts: harness.service.contexts.get().length, visible: harness.service.isOwnerVisible(second.owner) },
+			{ contexts: 1, visible: true }
+		);
 	});
 
 	test('opens beside the originating chat, avoiding all visible owning groups and reusing the result', () => {
@@ -203,15 +271,24 @@ suite('EditorCanvasContextService', () => {
 		Object.assign(target, { activeEditor: first.input, editors: [first.input] });
 		const same = harness.service.getEditorGroup(first.owner, first.input);
 		const peer = harness.service.getEditorGroup(second.owner, second.input);
-		assert.deepStrictEqual({ additions: harness.additions, target: target.id, same: same?.id, peer: peer?.id }, {
-			additions: [1], target: 3, same: 3, peer: 3,
-		});
+		assert.deepStrictEqual(
+			{ additions: harness.additions, target: target.id, same: same?.id, peer: peer?.id },
+			{
+				additions: [1],
+				target: 3,
+				same: 3,
+				peer: 3
+			}
+		);
 	});
 
 	test('Chat view canvases use an existing non-chat group without splitting', () => {
 		const harness = createHarness();
 		const owner = harness.createOwner('view');
-		assert.deepStrictEqual({ group: harness.service.getEditorGroup(owner.owner, owner.input)?.id, additions: harness.additions }, { group: 1, additions: [] });
+		assert.deepStrictEqual(
+			{ group: harness.service.getEditorGroup(owner.owner, owner.input)?.id, additions: harness.additions },
+			{ group: 1, additions: [] }
+		);
 	});
 
 	test('a chat of the chat part beside the editor area presents its canvases as the Chat view does, in the editor area; a chat in no editor does not', () => {
@@ -219,12 +296,15 @@ suite('EditorCanvasContextService', () => {
 		const owner = harness.createOwner('chatPart', undefined, undefined, true);
 		const elsewhere = harness.createOwner('elsewhere', undefined, undefined, false);
 		Object.assign(elsewhere.widget, { viewContext: {} });
-		assert.deepStrictEqual({
-			visible: harness.service.isOwnerVisible(owner.owner),
-			group: harness.service.getEditorGroup(owner.owner, owner.input)?.id,
-			additions: harness.additions,
-			elsewhere: harness.service.isOwnerVisible(elsewhere.owner),
-		}, { visible: true, group: 1, additions: [], elsewhere: false });
+		assert.deepStrictEqual(
+			{
+				visible: harness.service.isOwnerVisible(owner.owner),
+				group: harness.service.getEditorGroup(owner.owner, owner.input)?.id,
+				additions: harness.additions,
+				elsewhere: harness.service.isOwnerVisible(elsewhere.owner)
+			},
+			{ visible: true, group: 1, additions: [], elsewhere: false }
+		);
 	});
 
 	test('retains metadata after widget backgrounding but forgets an authoritative deletion', () => {
@@ -239,12 +319,24 @@ suite('EditorCanvasContextService', () => {
 		const resolvableInBackground = harness.service.getContext(owner.owner)?.canvases === owner.canvases;
 		harness.sessionRemoved.fire({ reason: 'cleared', sessionResources: [owner.model.sessionResource] });
 		harness.models.set([...harness.models.get()], undefined);
-		assert.deepStrictEqual({
-			retained, afterBackground, resolvableInBackground, afterDeletion: harness.service.contexts.get().length,
-			resolvableAfterDeletion: harness.service.getContext(owner.owner) !== undefined, removed,
-		}, {
-			retained: 1, afterBackground: 1, resolvableInBackground: true, afterDeletion: 0, resolvableAfterDeletion: false, removed: [owner.owner.chat.toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				retained,
+				afterBackground,
+				resolvableInBackground,
+				afterDeletion: harness.service.contexts.get().length,
+				resolvableAfterDeletion: harness.service.getContext(owner.owner) !== undefined,
+				removed
+			},
+			{
+				retained: 1,
+				afterBackground: 1,
+				resolvableInBackground: true,
+				afterDeletion: 0,
+				resolvableAfterDeletion: false,
+				removed: [owner.owner.chat.toString()]
+			}
+		);
 	});
 
 	test('drops orphan contexts when the provider clears live membership without retaining chat models', () => {

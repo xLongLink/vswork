@@ -55,19 +55,80 @@ type WorkspaceSelectionOutcomeClassification = {
 	owner: 'benibenj';
 	comment: 'Reports workspace-default acceptance and first-request conversion for first-time Agents window openings within three minutes. No request in that interval is not proof of permanent abandonment.';
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Entry point of the initial Agents window opening.' };
-	workspaceArgumentKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Original workspace argument category; never a resource identifier.' };
-	workspaceArgumentRemoteKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Kind of VS Code remote hosting the original workspace argument (none, ssh, wsl, tunnel, codespaces, attachedContainer, or other; for Dev Containers, the host of the source folder); never an authority.' };
-	workspaceArgumentIsDefault: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace argument was inferred from the invoking editor.' };
-	observationReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Observation ended at firstRequest, timer, close, quit, reload, or otherShutdown.' };
-	observationDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Observation duration, capped at three minutes.' };
-	firstRequestSent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether a request was successfully sent in this window within the observation interval.' };
-	defaultAvailable: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an automatic provider-resolved default was observed before the first user workspace choice.' };
-	defaultOrigin: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Origin of the last automatic default before the first user workspace choice or send, using WorkspaceSelectionOrigin categories.' };
-	timeToDefaultMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time until that provider-resolved default was selected. Does not imply a runnable session.' };
-	timeToUsableDefaultMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time until a non-loading draft with the same folder was observed for that default. Undefined if not observed.' };
-	userSelectedWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the user explicitly changed, cleared, or reselected the workspace or harness during observation.' };
-	defaultRetainedAtFirstRequest: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Local URI comparison between the default and the workspace captured before the successfully sent composer request. Undefined without a default or correlated composer request.' };
-	workspaceSelectedAtFirstRequest: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the correlated composer request had a provider-resolved workspace. Undefined for a request not sent from that composer.' };
+	workspaceArgumentKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Original workspace argument category; never a resource identifier.';
+	};
+	workspaceArgumentRemoteKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Kind of VS Code remote hosting the original workspace argument (none, ssh, wsl, tunnel, codespaces, attachedContainer, or other; for Dev Containers, the host of the source folder); never an authority.';
+	};
+	workspaceArgumentIsDefault: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace argument was inferred from the invoking editor.';
+	};
+	observationReason: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Observation ended at firstRequest, timer, close, quit, reload, or otherShutdown.';
+	};
+	observationDurationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Observation duration, capped at three minutes.';
+	};
+	firstRequestSent: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether a request was successfully sent in this window within the observation interval.';
+	};
+	defaultAvailable: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether an automatic provider-resolved default was observed before the first user workspace choice.';
+	};
+	defaultOrigin: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Origin of the last automatic default before the first user workspace choice or send, using WorkspaceSelectionOrigin categories.';
+	};
+	timeToDefaultMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time until that provider-resolved default was selected. Does not imply a runnable session.';
+	};
+	timeToUsableDefaultMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time until a non-loading draft with the same folder was observed for that default. Undefined if not observed.';
+	};
+	userSelectedWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the user explicitly changed, cleared, or reselected the workspace or harness during observation.';
+	};
+	defaultRetainedAtFirstRequest: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Local URI comparison between the default and the workspace captured before the successfully sent composer request. Undefined without a default or correlated composer request.';
+	};
+	workspaceSelectedAtFirstRequest: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the correlated composer request had a provider-resolved workspace. Undefined for a request not sent from that composer.';
+	};
 };
 
 /** Observes a bounded first-use funnel without persisting or emitting workspace identifiers. */
@@ -87,43 +148,64 @@ export class SessionsWorkspaceSelectionTelemetry extends Disposable {
 		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@ILifecycleService lifecycleService: ILifecycleService,
+		@ILifecycleService lifecycleService: ILifecycleService
 	) {
 		super();
 		this._initialSelectionVersion = composerService.userWorkspaceSelectionVersion.get();
-		this._observation.add(autorun(reader => {
-			const version = composerService.userWorkspaceSelectionVersion.read(reader);
-			const selection = composerService.workspaceSelection.read(reader);
-			const session = focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-			const created = isSessionCreated(session, reader);
-			const loading = session?.loading.read(reader);
-			const folderUri = session?.workspace.read(reader)?.folders[0]?.root;
-			if (version !== this._initialSelectionVersion || created || selection?.state !== 'selected'
-				|| !selection.folderUri || selection.origin === WorkspaceSelectionOrigin.User || selection.origin === WorkspaceSelectionOrigin.None) {
-				return;
-			}
-			if (!this._defaultWorkspace || !this.uriIdentityService.extUri.isEqual(this._defaultWorkspace.folderUri, selection.folderUri)
-				|| this._defaultWorkspace.origin !== selection.origin) {
-				this._defaultWorkspace = { folderUri: selection.folderUri, origin: selection.origin, durationMs: this._elapsed() };
-			}
-			if (loading === false && this.uriIdentityService.extUri.isEqual(folderUri, selection.folderUri)) {
-				this._defaultWorkspace.readyDurationMs ??= this._elapsed();
-			}
-		}));
-		this._observation.add(composerService.onWillSendRequest(({ options, selection }) => {
-			this._requests.set(options, {
-				defaultWorkspace: this._defaultWorkspace ? { ...this._defaultWorkspace } : undefined,
-				selection,
-				userSelectedWorkspace: this._userSelectedWorkspace(),
-			});
-		}));
+		this._observation.add(
+			autorun(reader => {
+				const version = composerService.userWorkspaceSelectionVersion.read(reader);
+				const selection = composerService.workspaceSelection.read(reader);
+				const session = focusedSessionHostService.focusedHost.read(reader).session.read(reader);
+				const created = isSessionCreated(session, reader);
+				const loading = session?.loading.read(reader);
+				const folderUri = session?.workspace.read(reader)?.folders[0]?.root;
+				if (
+					version !== this._initialSelectionVersion ||
+					created ||
+					selection?.state !== 'selected' ||
+					!selection.folderUri ||
+					selection.origin === WorkspaceSelectionOrigin.User ||
+					selection.origin === WorkspaceSelectionOrigin.None
+				) {
+					return;
+				}
+				if (
+					!this._defaultWorkspace ||
+					!this.uriIdentityService.extUri.isEqual(this._defaultWorkspace.folderUri, selection.folderUri) ||
+					this._defaultWorkspace.origin !== selection.origin
+				) {
+					this._defaultWorkspace = { folderUri: selection.folderUri, origin: selection.origin, durationMs: this._elapsed() };
+				}
+				if (loading === false && this.uriIdentityService.extUri.isEqual(folderUri, selection.folderUri)) {
+					this._defaultWorkspace.readyDurationMs ??= this._elapsed();
+				}
+			})
+		);
+		this._observation.add(
+			composerService.onWillSendRequest(({ options, selection }) => {
+				this._requests.set(options, {
+					defaultWorkspace: this._defaultWorkspace ? { ...this._defaultWorkspace } : undefined,
+					selection,
+					userSelectedWorkspace: this._userSelectedWorkspace()
+				});
+			})
+		);
 		this._observation.add(sessionsManagementService.onDidSendRequest(event => this._send('firstRequest', this._requests.get(event.options))));
 		this._observation.add(disposableTimeout(() => this._send('timer'), FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS));
-		this._observation.add(lifecycleService.onWillShutdown(event => this._send(
-			event.reason === ShutdownReason.CLOSE ? 'close'
-				: event.reason === ShutdownReason.QUIT ? 'quit'
-					: event.reason === ShutdownReason.RELOAD ? 'reload' : 'otherShutdown',
-		)));
+		this._observation.add(
+			lifecycleService.onWillShutdown(event =>
+				this._send(
+					event.reason === ShutdownReason.CLOSE
+						? 'close'
+						: event.reason === ShutdownReason.QUIT
+							? 'quit'
+							: event.reason === ShutdownReason.RELOAD
+								? 'reload'
+								: 'otherShutdown'
+				)
+			)
+		);
 	}
 
 	private _userSelectedWorkspace(): boolean {
@@ -153,10 +235,11 @@ export class SessionsWorkspaceSelectionTelemetry extends Disposable {
 			timeToDefaultMs: defaultWorkspace?.durationMs,
 			timeToUsableDefaultMs: defaultWorkspace?.readyDurationMs,
 			userSelectedWorkspace: request?.userSelectedWorkspace ?? this._userSelectedWorkspace(),
-			defaultRetainedAtFirstRequest: request && defaultWorkspace
-				? request.selection?.state === 'selected' && this.uriIdentityService.extUri.isEqual(defaultWorkspace.folderUri, request.selection.folderUri)
-				: undefined,
-			workspaceSelectedAtFirstRequest: request ? request.selection?.state === 'selected' : undefined,
+			defaultRetainedAtFirstRequest:
+				request && defaultWorkspace
+					? request.selection?.state === 'selected' && this.uriIdentityService.extUri.isEqual(defaultWorkspace.folderUri, request.selection.folderUri)
+					: undefined,
+			workspaceSelectedAtFirstRequest: request ? request.selection?.state === 'selected' : undefined
 		});
 		this._observation.clear();
 		this._defaultWorkspace = undefined;

@@ -31,38 +31,44 @@ class TestWebviewViewPane extends WebviewViewPane {
 }
 
 suite('WebviewViewPane', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('clears view activity when badge is removed', () => {
 		const activityEvents: string[] = [];
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IViewDescriptorService, new TestViewDescriptorService());
-		instantiationService.stub(IActivityService, new class extends mock<IActivityService>() {
-			override readonly onDidChangeViewTitleBadge = Event.None;
-			override getViewTitleBadge() { return undefined; }
-			override showViewActivity(viewId: string) {
-				activityEvents.push(`show:${viewId}`);
-				return toDisposable(() => activityEvents.push(`dispose:${viewId}`));
-			}
-		});
+		instantiationService.stub(
+			IActivityService,
+			new (class extends mock<IActivityService>() {
+				override readonly onDidChangeViewTitleBadge = Event.None;
+				override getViewTitleBadge() {
+					return undefined;
+				}
+				override showViewActivity(viewId: string) {
+					activityEvents.push(`show:${viewId}`);
+					return toDisposable(() => activityEvents.push(`dispose:${viewId}`));
+				}
+			})()
+		);
 		instantiationService.stub(IViewsService, new TestViewsService());
-		instantiationService.stub(IWebviewService, new class extends mock<IWebviewService>() { });
-		instantiationService.stub(IWebviewViewService, new class extends mock<IWebviewViewService>() {
-			override readonly onNewResolverRegistered = Event.None;
-		});
+		instantiationService.stub(IWebviewService, new (class extends mock<IWebviewService>() {})());
+		instantiationService.stub(
+			IWebviewViewService,
+			new (class extends mock<IWebviewViewService>() {
+				override readonly onNewResolverRegistered = Event.None;
+			})()
+		);
 
-		const pane = store.add(instantiationService.createInstance(TestWebviewViewPane, {
-			id: 'testWebviewView',
-			title: 'Test Webview View',
-		}));
+		const pane = store.add(
+			instantiationService.createInstance(TestWebviewViewPane, {
+				id: 'testWebviewView',
+				title: 'Test Webview View'
+			})
+		);
 
 		pane.setBadge({ value: 1, tooltip: 'Test badge' });
 		pane.setBadge(undefined);
 
-		assert.deepStrictEqual(activityEvents, [
-			'show:testWebviewView',
-			'dispose:testWebviewView',
-		]);
+		assert.deepStrictEqual(activityEvents, ['show:testWebviewView', 'dispose:testWebviewView']);
 	});
 });

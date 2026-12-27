@@ -22,7 +22,22 @@ import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 import { AbstractInitializer, AbstractJsonFileSynchroniser, IAcceptResult, IFileResourcePreview, IMergeResult } from './abstractSynchronizer.js';
 import { merge } from './keybindingsMerge.js';
-import { Change, IRemoteUserData, IUserDataSyncLocalStoreService, IUserDataSyncConfiguration, IUserDataSynchroniser, IUserDataSyncLogService, IUserDataSyncEnablementService, IUserDataSyncStoreService, IUserDataSyncUtilService, SyncResource, UserDataSyncError, UserDataSyncErrorCode, USER_DATA_SYNC_SCHEME, CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM } from './userDataSync.js';
+import {
+	Change,
+	IRemoteUserData,
+	IUserDataSyncLocalStoreService,
+	IUserDataSyncConfiguration,
+	IUserDataSynchroniser,
+	IUserDataSyncLogService,
+	IUserDataSyncEnablementService,
+	IUserDataSyncStoreService,
+	IUserDataSyncUtilService,
+	SyncResource,
+	UserDataSyncError,
+	UserDataSyncErrorCode,
+	USER_DATA_SYNC_SCHEME,
+	CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM
+} from './userDataSync.js';
 
 interface ISyncContent {
 	mac?: string;
@@ -60,7 +75,6 @@ export function getKeybindingsContentFromSyncContent(syncContent: string, platfo
 }
 
 export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implements IUserDataSynchroniser {
-
 	/* Version 2: Change settings from `sync.${setting}` to `settingsSync.{setting}` */
 	protected readonly version: number = 2;
 	private readonly previewResource: URI = this.extUri.joinPath(this.syncPreviewFolder, 'keybindings.json');
@@ -82,14 +96,44 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 		@IStorageService storageService: IStorageService,
 		@IUserDataSyncUtilService userDataSyncUtilService: IUserDataSyncUtilService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
-		super(profile.keybindingsResource, { syncResource: SyncResource.Keybindings, profile }, collection, fileService, environmentService, storageService, userDataSyncStoreService, userDataSyncLocalStoreService, userDataSyncEnablementService, telemetryService, logService, userDataSyncUtilService, configurationService, uriIdentityService);
-		this._register(Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('settingsSync.keybindingsPerPlatform'))(() => this.triggerLocalChange()));
+		super(
+			profile.keybindingsResource,
+			{ syncResource: SyncResource.Keybindings, profile },
+			collection,
+			fileService,
+			environmentService,
+			storageService,
+			userDataSyncStoreService,
+			userDataSyncLocalStoreService,
+			userDataSyncEnablementService,
+			telemetryService,
+			logService,
+			userDataSyncUtilService,
+			configurationService,
+			uriIdentityService
+		);
+		this._register(
+			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('settingsSync.keybindingsPerPlatform'))(() =>
+				this.triggerLocalChange()
+			)
+		);
 	}
 
-	protected async generateSyncPreview(remoteUserData: IRemoteUserData, lastSyncUserData: ILastSyncUserData | null, isRemoteDataFromCurrentMachine: boolean, userDataSyncConfiguration: IUserDataSyncConfiguration): Promise<IKeybindingsResourcePreview[]> {
-		const remoteContent = remoteUserData.syncData ? getKeybindingsContentFromSyncContent(remoteUserData.syncData.content, userDataSyncConfiguration.keybindingsPerPlatform ?? this.syncKeybindingsPerPlatform(), this.logService) : null;
+	protected async generateSyncPreview(
+		remoteUserData: IRemoteUserData,
+		lastSyncUserData: ILastSyncUserData | null,
+		isRemoteDataFromCurrentMachine: boolean,
+		userDataSyncConfiguration: IUserDataSyncConfiguration
+	): Promise<IKeybindingsResourcePreview[]> {
+		const remoteContent = remoteUserData.syncData
+			? getKeybindingsContentFromSyncContent(
+					remoteUserData.syncData.content,
+					userDataSyncConfiguration.keybindingsPerPlatform ?? this.syncKeybindingsPerPlatform(),
+					this.logService
+				)
+			: null;
 
 		// Use remote data as last sync data if last sync data does not exist and remote data is from same machine
 		lastSyncUserData = lastSyncUserData === null && isRemoteDataFromCurrentMachine ? remoteUserData : lastSyncUserData;
@@ -108,12 +152,20 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 			let localContent: string = fileContent ? fileContent.value.toString() : '[]';
 			localContent = localContent || '[]';
 			if (this.hasErrors(localContent, true)) {
-				throw new UserDataSyncError(localize('errorInvalidSettings', "Unable to sync keybindings because the content in the file is not valid. Please open the file and correct it."), UserDataSyncErrorCode.LocalInvalidContent, this.resource);
+				throw new UserDataSyncError(
+					localize(
+						'errorInvalidSettings',
+						'Unable to sync keybindings because the content in the file is not valid. Please open the file and correct it.'
+					),
+					UserDataSyncErrorCode.LocalInvalidContent,
+					this.resource
+				);
 			}
 
-			if (!lastSyncContent // First time sync
-				|| lastSyncContent !== localContent // Local has forwarded
-				|| lastSyncContent !== remoteContent // Remote has forwarded
+			if (
+				!lastSyncContent || // First time sync
+				lastSyncContent !== localContent || // Local has forwarded
+				lastSyncContent !== remoteContent // Remote has forwarded
 			) {
 				this.logService.trace(`${this.syncResourceLogLabel}: Merging remote keybindings with local keybindings...`);
 				const result = await merge(localContent, remoteContent, lastSyncContent, formattingOptions, this.userDataSyncUtilService);
@@ -136,31 +188,32 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 
 		const previewResult: IMergeResult = {
 			content: hasConflicts ? lastSyncContent : mergedContent,
-			localChange: hasLocalChanged ? fileContent ? Change.Modified : Change.Added : Change.None,
+			localChange: hasLocalChanged ? (fileContent ? Change.Modified : Change.Added) : Change.None,
 			remoteChange: hasRemoteChanged ? Change.Modified : Change.None,
 			hasConflicts
 		};
 
 		const localContent = fileContent ? fileContent.value.toString() : null;
-		return [{
-			fileContent,
+		return [
+			{
+				fileContent,
 
-			baseResource: this.baseResource,
-			baseContent: lastSyncContent,
+				baseResource: this.baseResource,
+				baseContent: lastSyncContent,
 
-			localResource: this.localResource,
-			localContent,
-			localChange: previewResult.localChange,
+				localResource: this.localResource,
+				localContent,
+				localChange: previewResult.localChange,
 
-			remoteResource: this.remoteResource,
-			remoteContent,
-			remoteChange: previewResult.remoteChange,
+				remoteResource: this.remoteResource,
+				remoteContent,
+				remoteChange: previewResult.remoteChange,
 
-			previewResource: this.previewResource,
-			previewResult,
-			acceptedResource: this.acceptedResource,
-		}];
-
+				previewResource: this.previewResource,
+				previewResult,
+				acceptedResource: this.acceptedResource
+			}
+		];
 	}
 
 	protected async hasRemoteChanged(lastSyncUserData: IRemoteUserData): Promise<boolean> {
@@ -180,14 +233,18 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 		return resourcePreview.previewResult;
 	}
 
-	protected async getAcceptResult(resourcePreview: IKeybindingsResourcePreview, resource: URI, content: string | null | undefined, token: CancellationToken): Promise<IAcceptResult> {
-
+	protected async getAcceptResult(
+		resourcePreview: IKeybindingsResourcePreview,
+		resource: URI,
+		content: string | null | undefined,
+		token: CancellationToken
+	): Promise<IAcceptResult> {
 		/* Accept local resource */
 		if (this.extUri.isEqual(resource, this.localResource)) {
 			return {
 				content: resourcePreview.fileContent ? resourcePreview.fileContent.value.toString() : null,
 				localChange: Change.None,
-				remoteChange: Change.Modified,
+				remoteChange: Change.Modified
 			};
 		}
 
@@ -196,7 +253,7 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 			return {
 				content: resourcePreview.remoteContent,
 				localChange: Change.Modified,
-				remoteChange: Change.None,
+				remoteChange: Change.None
 			};
 		}
 
@@ -206,13 +263,13 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 				return {
 					content: resourcePreview.previewResult.content,
 					localChange: resourcePreview.previewResult.localChange,
-					remoteChange: resourcePreview.previewResult.remoteChange,
+					remoteChange: resourcePreview.previewResult.remoteChange
 				};
 			} else {
 				return {
 					content,
 					localChange: Change.Modified,
-					remoteChange: Change.Modified,
+					remoteChange: Change.Modified
 				};
 			}
 		}
@@ -220,7 +277,12 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 		throw new Error(`Invalid Resource: ${resource.toString()}`);
 	}
 
-	protected async applyResult(remoteUserData: IRemoteUserData, lastSyncUserData: IRemoteUserData | null, resourcePreviews: [IKeybindingsResourcePreview, IAcceptResult][], force: boolean): Promise<void> {
+	protected async applyResult(
+		remoteUserData: IRemoteUserData,
+		lastSyncUserData: IRemoteUserData | null,
+		resourcePreviews: [IKeybindingsResourcePreview, IAcceptResult][],
+		force: boolean
+	): Promise<void> {
 		const { fileContent } = resourcePreviews[0][0];
 		let { content, localChange, remoteChange } = resourcePreviews[0][1];
 
@@ -232,7 +294,14 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 			content = content.trim();
 			content = content || '[]';
 			if (this.hasErrors(content, true)) {
-				throw new UserDataSyncError(localize('errorInvalidSettings', "Unable to sync keybindings because the content in the file is not valid. Please open the file and correct it."), UserDataSyncErrorCode.LocalInvalidContent, this.resource);
+				throw new UserDataSyncError(
+					localize(
+						'errorInvalidSettings',
+						'Unable to sync keybindings because the content in the file is not valid. Please open the file and correct it.'
+					),
+					UserDataSyncErrorCode.LocalInvalidContent,
+					this.resource
+				);
 			}
 		}
 
@@ -255,14 +324,15 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 		// Delete the preview
 		try {
 			await this.fileService.del(this.previewResource);
-		} catch (e) { /* ignore */ }
+		} catch (e) {
+			/* ignore */
+		}
 
 		if (lastSyncUserData?.ref !== remoteUserData.ref) {
 			this.logService.trace(`${this.syncResourceLogLabel}: Updating last synchronized keybindings...`);
 			await this.updateLastSyncUserData(remoteUserData, { platformSpecific: this.syncKeybindingsPerPlatform() });
 			this.logService.info(`${this.syncResourceLogLabel}: Updated last synchronized keybindings`);
 		}
-
 	}
 
 	async hasLocalData(): Promise<boolean> {
@@ -283,10 +353,11 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 	}
 
 	async resolveContent(uri: URI): Promise<string | null> {
-		if (this.extUri.isEqual(this.remoteResource, uri)
-			|| this.extUri.isEqual(this.baseResource, uri)
-			|| this.extUri.isEqual(this.localResource, uri)
-			|| this.extUri.isEqual(this.acceptedResource, uri)
+		if (
+			this.extUri.isEqual(this.remoteResource, uri) ||
+			this.extUri.isEqual(this.baseResource, uri) ||
+			this.extUri.isEqual(this.localResource, uri) ||
+			this.extUri.isEqual(this.acceptedResource, uri)
 		) {
 			return this.resolvePreviewContent(uri);
 		}
@@ -335,18 +406,16 @@ export class KeybindingsSynchroniser extends AbstractJsonFileSynchroniser implem
 	private syncKeybindingsPerPlatform(): boolean {
 		return !!this.configurationService.getValue(CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM);
 	}
-
 }
 
 export class KeybindingsInitializer extends AbstractInitializer {
-
 	constructor(
 		@IFileService fileService: IFileService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@IUserDataSyncLogService logService: IUserDataSyncLogService,
 		@IStorageService storageService: IStorageService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super(SyncResource.Keybindings, userDataProfilesService, environmentService, logService, fileService, storageService, uriIdentityService);
 	}
@@ -387,5 +456,4 @@ export class KeybindingsInitializer extends AbstractInitializer {
 			return null;
 		}
 	}
-
 }

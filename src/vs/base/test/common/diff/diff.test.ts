@@ -100,45 +100,58 @@ suite('Diff', () => {
 
 	test('stringDiff does not split surrogate pairs', () => {
 		for (const pretty of [false, true]) {
-			assert.deepStrictEqual(stringDiff('𫟹', '𫔍', pretty), [{
-				originalStart: 0,
-				originalLength: 2,
-				modifiedStart: 0,
-				modifiedLength: 2,
-			}]);
-			assert.deepStrictEqual(stringDiff('a😀b', 'a😃b', pretty), [{
-				originalStart: 1,
-				originalLength: 2,
-				modifiedStart: 1,
-				modifiedLength: 2,
-			}]);
-			assert.deepStrictEqual(stringDiff('😀a', '😀b', pretty), [{
-				originalStart: 2,
-				originalLength: 1,
-				modifiedStart: 2,
-				modifiedLength: 1,
-			}]);
+			assert.deepStrictEqual(stringDiff('𫟹', '𫔍', pretty), [
+				{
+					originalStart: 0,
+					originalLength: 2,
+					modifiedStart: 0,
+					modifiedLength: 2
+				}
+			]);
+			assert.deepStrictEqual(stringDiff('a😀b', 'a😃b', pretty), [
+				{
+					originalStart: 1,
+					originalLength: 2,
+					modifiedStart: 1,
+					modifiedLength: 2
+				}
+			]);
+			assert.deepStrictEqual(stringDiff('😀a', '😀b', pretty), [
+				{
+					originalStart: 2,
+					originalLength: 1,
+					modifiedStart: 2,
+					modifiedLength: 1
+				}
+			]);
 		}
 	});
 
 	test('stringDiff maps insertions and deletions at surrogate pair boundaries', () => {
-		assert.deepStrictEqual({
-			insertion: stringDiff('a', 'a😀', false),
-			deletion: stringDiff('😀a', 'a', false),
-		}, {
-			insertion: [{
-				originalStart: 1,
-				originalLength: 0,
-				modifiedStart: 1,
-				modifiedLength: 2,
-			}],
-			deletion: [{
-				originalStart: 0,
-				originalLength: 2,
-				modifiedStart: 0,
-				modifiedLength: 0,
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				insertion: stringDiff('a', 'a😀', false),
+				deletion: stringDiff('😀a', 'a', false)
+			},
+			{
+				insertion: [
+					{
+						originalStart: 1,
+						originalLength: 0,
+						modifiedStart: 1,
+						modifiedLength: 2
+					}
+				],
+				deletion: [
+					{
+						originalStart: 0,
+						originalLength: 2,
+						modifiedStart: 0,
+						modifiedLength: 0
+					}
+				]
+			}
+		);
 	});
 });
 
@@ -170,8 +183,6 @@ suite('Diff - Ported from VS', () => {
 		// Doesn't include 'c', 'd', or 'e', since we quit on the first request
 		assertAnswer(left, right, changes, 'abf');
 
-
-
 		// Cancel after the first match ('c')
 		diff = new LcsDiff(new StringDiffSequence(left), new StringDiffSequence(right), function (leftIndex, longestMatchSoFar) {
 			assert(longestMatchSoFar <= 1); // We never see a match of length > 1
@@ -183,8 +194,6 @@ suite('Diff - Ported from VS', () => {
 
 		assertAnswer(left, right, changes, 'abcf');
 
-
-
 		// Cancel after the second match ('d')
 		diff = new LcsDiff(new StringDiffSequence(left), new StringDiffSequence(right), function (leftIndex, longestMatchSoFar) {
 			assert(longestMatchSoFar <= 2); // We never see a match of length > 2
@@ -195,8 +204,6 @@ suite('Diff - Ported from VS', () => {
 		changes = diff.ComputeDiff(true).changes;
 
 		assertAnswer(left, right, changes, 'abcdf');
-
-
 
 		// Cancel *one iteration* after the second match ('d')
 		let hitSecondMatch = false;
@@ -211,8 +218,6 @@ suite('Diff - Ported from VS', () => {
 		changes = diff.ComputeDiff(true).changes;
 
 		assertAnswer(left, right, changes, 'abcdf');
-
-
 
 		// Cancel after the third and final match ('e')
 		diff = new LcsDiff(new StringDiffSequence(left), new StringDiffSequence(right), function (leftIndex, longestMatchSoFar) {

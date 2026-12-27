@@ -12,11 +12,12 @@ import { ISessionRepositoryPicker } from './sessionRepositoryPicker.js';
 export class DefaultSessionRepositoryPicker implements ISessionRepositoryPicker {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
-	async pickRepository(getRepositories: (query: string, token: CancellationToken) => Promise<readonly string[]>, token: CancellationToken): Promise<string | undefined> {
+	async pickRepository(
+		getRepositories: (query: string, token: CancellationToken) => Promise<readonly string[]>,
+		token: CancellationToken
+	): Promise<string | undefined> {
 		const store = new DisposableStore();
 		try {
 			const picker = store.add(this.instantiationService.createInstance(RepositoryPicker));

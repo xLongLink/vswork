@@ -55,7 +55,11 @@ import { isEqual } from '../../../../base/common/resources.js';
 import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 
-const defaultCommentAvatarIcon = registerIcon('review-comment-avatar', Codicon.account, nls.localize('commentAvatarIcon', "Icon for a comment author without an avatar."));
+const defaultCommentAvatarIcon = registerIcon(
+	'review-comment-avatar',
+	Codicon.account,
+	nls.localize('commentAvatarIcon', 'Icon for a comment author without an avatar.')
+);
 
 class CommentsActionRunner extends ActionRunner {
 	protected override async runAction(action: IAction, context: unknown[]): Promise<void> {
@@ -149,7 +153,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		@IHoverService private hoverService: IHoverService,
 		@IKeybindingService private keybindingService: IKeybindingService,
 		@ITextModelService private readonly textModelService: ITextModelService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
@@ -175,11 +179,13 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 			this._commentDetailsContainer.appendChild(this._body);
 			this._bodyToggle = this.createBodyToggle(this._commentDetailsContainer);
 			// Focus that moves to a link in a collapsed comment, which can be clipped, shows the whole comment.
-			this._register(dom.addDisposableListener(this._body, dom.EventType.FOCUS_IN, () => {
-				if (this._isBodyCollapsed) {
-					this.setBodyCollapsed(false);
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(this._body, dom.EventType.FOCUS_IN, () => {
+					if (this._isBodyCollapsed) {
+						this.setBodyCollapsed(false);
+					}
+				})
+			);
 		} else {
 			if (configurationService.getValue<ICommentsConfiguration | undefined>(COMMENTS_SECTION)?.maxHeight !== false) {
 				this._body.classList.add('comment-body-max-height');
@@ -194,9 +200,11 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		this._domNode.setAttribute('role', 'treeitem');
 
 		this._register(dom.addDisposableListener(this._domNode, dom.EventType.CLICK, () => this.isEditing || this._onDidClick.fire(this)));
-		this._register(dom.addDisposableListener(this._domNode, dom.EventType.CONTEXT_MENU, e => {
-			return this.onContextMenu(e);
-		}));
+		this._register(
+			dom.addDisposableListener(this._domNode, dom.EventType.CONTEXT_MENU, e => {
+				return this.onContextMenu(e);
+			})
+		);
 
 		if (pendingEdit) {
 			this.switchToEditMode();
@@ -206,41 +214,60 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	}
 
 	private activeCommentListeners() {
-		this._register(dom.addDisposableListener(this._domNode, dom.EventType.FOCUS_IN, () => {
-			this.commentService.setActiveCommentAndThread(this.owner, { thread: this.commentThread, comment: this.comment });
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this._domNode,
+				dom.EventType.FOCUS_IN,
+				() => {
+					this.commentService.setActiveCommentAndThread(this.owner, { thread: this.commentThread, comment: this.comment });
+				},
+				true
+			)
+		);
 	}
 
 	private createScroll(container: HTMLElement, body: HTMLElement) {
-		const scrollable = this._register(new Scrollable({
-			forceIntegerValues: true,
-			smoothScrollDuration: 125,
-			scheduleAtNextAnimationFrame: cb => dom.scheduleAtNextAnimationFrame(dom.getWindow(container), cb)
-		}));
-		const scrollableElement = this._scrollableElement = this._register(new SmoothScrollableElement(body, {
-			horizontal: ScrollbarVisibility.Auto,
-			vertical: ScrollbarVisibility.Auto
-		}, scrollable));
+		const scrollable = this._register(
+			new Scrollable({
+				forceIntegerValues: true,
+				smoothScrollDuration: 125,
+				scheduleAtNextAnimationFrame: cb => dom.scheduleAtNextAnimationFrame(dom.getWindow(container), cb)
+			})
+		);
+		const scrollableElement = (this._scrollableElement = this._register(
+			new SmoothScrollableElement(
+				body,
+				{
+					horizontal: ScrollbarVisibility.Auto,
+					vertical: ScrollbarVisibility.Auto
+				},
+				scrollable
+			)
+		));
 
-		this._register(scrollableElement.onScroll(e => {
-			if (e.scrollLeftChanged) {
-				body.scrollLeft = e.scrollLeft;
-			}
-			if (e.scrollTopChanged) {
-				body.scrollTop = e.scrollTop;
-			}
-		}));
+		this._register(
+			scrollableElement.onScroll(e => {
+				if (e.scrollLeftChanged) {
+					body.scrollLeft = e.scrollLeft;
+				}
+				if (e.scrollTopChanged) {
+					body.scrollTop = e.scrollTop;
+				}
+			})
+		);
 
 		const onDidScrollViewContainer = this._register(new DomEmitter(body, 'scroll')).event;
-		this._register(onDidScrollViewContainer(_ => {
-			const position = scrollableElement.getScrollPosition();
-			const scrollLeft = Math.abs(body.scrollLeft - position.scrollLeft) <= 1 ? undefined : body.scrollLeft;
-			const scrollTop = Math.abs(body.scrollTop - position.scrollTop) <= 1 ? undefined : body.scrollTop;
+		this._register(
+			onDidScrollViewContainer(_ => {
+				const position = scrollableElement.getScrollPosition();
+				const scrollLeft = Math.abs(body.scrollLeft - position.scrollLeft) <= 1 ? undefined : body.scrollLeft;
+				const scrollTop = Math.abs(body.scrollTop - position.scrollTop) <= 1 ? undefined : body.scrollTop;
 
-			if (scrollLeft !== undefined || scrollTop !== undefined) {
-				scrollableElement.setScrollPosition({ scrollLeft, scrollTop });
-			}
-		}));
+				if (scrollLeft !== undefined || scrollTop !== undefined) {
+					scrollableElement.setScrollPosition({ scrollLeft, scrollTop });
+				}
+			})
+		);
 
 		container.appendChild(scrollableElement.getDomNode());
 	}
@@ -252,14 +279,16 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	private createBodyToggle(container: HTMLElement): HTMLButtonElement {
 		const toggle = dom.append(container, dom.$<HTMLButtonElement>('button.comment-body-toggle.hidden'));
 		toggle.type = 'button';
-		this._register(dom.addDisposableListener(toggle, dom.EventType.CLICK, e => {
-			// Focus stays on the toggle, rather than moving to the comment as clicking the comment does.
-			e.stopPropagation();
-			this.setBodyCollapsed(!this._isBodyCollapsed);
-			if (this._isBodyCollapsed) {
-				this._onDidCollapseBody.fire(this);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(toggle, dom.EventType.CLICK, e => {
+				// Focus stays on the toggle, rather than moving to the comment as clicking the comment does.
+				e.stopPropagation();
+				this.setBodyCollapsed(!this._isBodyCollapsed);
+				if (this._isBodyCollapsed) {
+					this._onDidCollapseBody.fire(this);
+				}
+			})
+		);
 		this.renderBodyToggle(toggle);
 		return toggle;
 	}
@@ -273,7 +302,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	}
 
 	private renderBodyToggle(toggle: HTMLButtonElement): void {
-		toggle.textContent = this._isBodyCollapsed ? nls.localize('commentBody.showMore', "Show More") : nls.localize('commentBody.showLess', "Show Less");
+		toggle.textContent = this._isBodyCollapsed ? nls.localize('commentBody.showMore', 'Show More') : nls.localize('commentBody.showLess', 'Show Less');
 		toggle.setAttribute('aria-expanded', String(!this._isBodyCollapsed));
 	}
 
@@ -390,35 +419,35 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		return result;
 	}
 
-	private get commentNodeContext(): [{ thread: languages.CommentThread<T>; commentUniqueId: number; $mid: MarshalledId.CommentNode }, MarshalledCommentThread] {
-		return [{
-			thread: this.commentThread,
-			commentUniqueId: this.comment.uniqueIdInThread,
-			$mid: MarshalledId.CommentNode
-		},
-		{
-			commentControlHandle: this.commentThread.controllerHandle,
-			commentThreadHandle: this.commentThread.commentThreadHandle,
-			$mid: MarshalledId.CommentThread
-		}];
+	private get commentNodeContext(): [
+		{ thread: languages.CommentThread<T>; commentUniqueId: number; $mid: MarshalledId.CommentNode },
+		MarshalledCommentThread
+	] {
+		return [
+			{
+				thread: this.commentThread,
+				commentUniqueId: this.comment.uniqueIdInThread,
+				$mid: MarshalledId.CommentNode
+			},
+			{
+				commentControlHandle: this.commentThread.controllerHandle,
+				commentThreadHandle: this.commentThread.commentThreadHandle,
+				$mid: MarshalledId.CommentThread
+			}
+		];
 	}
 
 	private createToolbar() {
 		this.toolbar.value = new ToolBar(this._actionsToolbarContainer, this.contextMenuService, {
 			actionViewItemProvider: (action, options) => {
 				if (action.id === ToggleReactionsAction.ID) {
-					return new DropdownMenuActionViewItem(
-						action,
-						(<ToggleReactionsAction>action).menuActions,
-						this.contextMenuService,
-						{
-							...options,
-							actionViewItemProvider: (action, options) => this.actionViewItemProvider(action as Action, options),
-							classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)],
-							menuClassName: REACTION_PICKER_MENU_CLASS,
-							anchorAlignmentProvider: () => AnchorAlignment.RIGHT
-						}
-					);
+					return new DropdownMenuActionViewItem(action, (<ToggleReactionsAction>action).menuActions, this.contextMenuService, {
+						...options,
+						actionViewItemProvider: (action, options) => this.actionViewItemProvider(action as Action, options),
+						classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)],
+						menuClassName: REACTION_PICKER_MENU_CLASS,
+						anchorAlignmentProvider: () => AnchorAlignment.RIGHT
+					});
 				}
 				return this.actionViewItemProvider(action as Action, options);
 			},
@@ -434,13 +463,15 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 
 		const menu = this._commentMenus.getCommentTitleActions(this.comment, this._contextKeyService);
 		this._register(menu);
-		this._register(menu.onDidChange(e => {
-			const { primary, secondary } = this.getToolbarActions(menu);
-			if (!this.toolbar && (primary.length || secondary.length)) {
-				this.createToolbar();
-			}
-			this.toolbar.value!.setActions(primary, secondary);
-		}));
+		this._register(
+			menu.onDidChange(e => {
+				const { primary, secondary } = this.getToolbarActions(menu);
+				if (!this.toolbar && (primary.length || secondary.length)) {
+					this.createToolbar();
+				}
+				this.toolbar.value!.setActions(primary, secondary);
+			})
+		);
 
 		const { primary, secondary } = this.getToolbarActions(menu);
 		actions.push(...primary);
@@ -479,33 +510,37 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	}
 
 	private createReactionPicker(reactionGroup: languages.CommentReaction[]): ToggleReactionsAction {
-		const toggleReactionAction = this._reactionActions.add(new ToggleReactionsAction(() => {
-			toggleReactionActionViewItem?.show();
-		}, nls.localize('commentToggleReaction', "Toggle Reaction")));
+		const toggleReactionAction = this._reactionActions.add(
+			new ToggleReactionsAction(
+				() => {
+					toggleReactionActionViewItem?.show();
+				},
+				nls.localize('commentToggleReaction', 'Toggle Reaction')
+			)
+		);
 
 		let reactionMenuActions: Action[] = [];
 		if (reactionGroup && reactionGroup.length) {
-			reactionMenuActions = reactionGroup.map((reaction) => {
-				return this._reactionActions.add(new Action(`reaction.command.${reaction.label}`, `${reaction.label}`, '', true, async () => {
-					try {
-						await this.commentService.toggleReaction(this.owner, this.resource, this.commentThread, this.comment, reaction);
-					} catch (e) {
-						const error = e.message
-							? nls.localize('commentToggleReactionError', "Toggling the comment reaction failed: {0}.", e.message)
-							: nls.localize('commentToggleReactionDefaultError', "Toggling the comment reaction failed");
-						this.notificationService.error(error);
-					}
-				}));
+			reactionMenuActions = reactionGroup.map(reaction => {
+				return this._reactionActions.add(
+					new Action(`reaction.command.${reaction.label}`, `${reaction.label}`, '', true, async () => {
+						try {
+							await this.commentService.toggleReaction(this.owner, this.resource, this.commentThread, this.comment, reaction);
+						} catch (e) {
+							const error = e.message
+								? nls.localize('commentToggleReactionError', 'Toggling the comment reaction failed: {0}.', e.message)
+								: nls.localize('commentToggleReactionDefaultError', 'Toggling the comment reaction failed');
+							this.notificationService.error(error);
+						}
+					})
+				);
 			});
 		}
 
 		toggleReactionAction.menuActions = reactionMenuActions;
 
-		const toggleReactionActionViewItem: DropdownMenuActionViewItem = this._reactionActions.add(new DropdownMenuActionViewItem(
-			toggleReactionAction,
-			(<ToggleReactionsAction>toggleReactionAction).menuActions,
-			this.contextMenuService,
-			{
+		const toggleReactionActionViewItem: DropdownMenuActionViewItem = this._reactionActions.add(
+			new DropdownMenuActionViewItem(toggleReactionAction, (<ToggleReactionsAction>toggleReactionAction).menuActions, this.contextMenuService, {
 				actionViewItemProvider: (action, options) => {
 					if (action.id === ToggleReactionsAction.ID) {
 						return toggleReactionActionViewItem;
@@ -515,8 +550,8 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 				classNames: 'toolbar-toggle-pickReactions',
 				menuClassName: REACTION_PICKER_MENU_CLASS,
 				anchorAlignmentProvider: () => AnchorAlignment.RIGHT
-			}
-		));
+			})
+		);
 
 		return toggleReactionAction;
 	}
@@ -546,41 +581,47 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		this._reactionsActionBar.value = new ActionBar(this._reactionActionsContainer, {
 			actionViewItemProvider: (action, options) => {
 				if (action.id === ToggleReactionsAction.ID) {
-					return new DropdownMenuActionViewItem(
-						action,
-						(<ToggleReactionsAction>action).menuActions,
-						this.contextMenuService,
-						{
-							actionViewItemProvider: (action, options) => this.actionViewItemProvider(action as Action, options),
-							classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)],
-							menuClassName: REACTION_PICKER_MENU_CLASS,
-							anchorAlignmentProvider: () => AnchorAlignment.RIGHT
-						}
-					);
+					return new DropdownMenuActionViewItem(action, (<ToggleReactionsAction>action).menuActions, this.contextMenuService, {
+						actionViewItemProvider: (action, options) => this.actionViewItemProvider(action as Action, options),
+						classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)],
+						menuClassName: REACTION_PICKER_MENU_CLASS,
+						anchorAlignmentProvider: () => AnchorAlignment.RIGHT
+					});
 				}
 				return this.actionViewItemProvider(action as Action, options);
 			}
 		});
 
 		reactions.map(reaction => {
-			const action = this._reactionActions.add(new ReactionAction(`reaction.${reaction.label}`, `${reaction.label}`, reaction.hasReacted && (reaction.canEdit || hasReactionHandler) ? 'active' : '', (reaction.canEdit || hasReactionHandler), async () => {
-				try {
-					await this.commentService.toggleReaction(this.owner, this.resource, this.commentThread, this.comment, reaction);
-				} catch (e) {
-					let error: string;
+			const action = this._reactionActions.add(
+				new ReactionAction(
+					`reaction.${reaction.label}`,
+					`${reaction.label}`,
+					reaction.hasReacted && (reaction.canEdit || hasReactionHandler) ? 'active' : '',
+					reaction.canEdit || hasReactionHandler,
+					async () => {
+						try {
+							await this.commentService.toggleReaction(this.owner, this.resource, this.commentThread, this.comment, reaction);
+						} catch (e) {
+							let error: string;
 
-					if (reaction.hasReacted) {
-						error = e.message
-							? nls.localize('commentDeleteReactionError', "Deleting the comment reaction failed: {0}.", e.message)
-							: nls.localize('commentDeleteReactionDefaultError', "Deleting the comment reaction failed");
-					} else {
-						error = e.message
-							? nls.localize('commentAddReactionError', "Deleting the comment reaction failed: {0}.", e.message)
-							: nls.localize('commentAddReactionDefaultError', "Deleting the comment reaction failed");
-					}
-					this.notificationService.error(error);
-				}
-			}, reaction.reactors, reaction.iconPath, reaction.count));
+							if (reaction.hasReacted) {
+								error = e.message
+									? nls.localize('commentDeleteReactionError', 'Deleting the comment reaction failed: {0}.', e.message)
+									: nls.localize('commentDeleteReactionDefaultError', 'Deleting the comment reaction failed');
+							} else {
+								error = e.message
+									? nls.localize('commentAddReactionError', 'Deleting the comment reaction failed: {0}.', e.message)
+									: nls.localize('commentAddReactionDefaultError', 'Deleting the comment reaction failed');
+							}
+							this.notificationService.error(error);
+						}
+					},
+					reaction.reactors,
+					reaction.iconPath,
+					reaction.count
+				)
+			);
 
 			this._reactionsActionBar.value?.push(action, { label: true, icon: true });
 		});
@@ -592,13 +633,19 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	}
 
 	get commentBodyValue(): string {
-		return (typeof this.comment.body === 'string') ? this.comment.body : this.comment.body.value;
+		return typeof this.comment.body === 'string' ? this.comment.body : this.comment.body.value;
 	}
 
 	private async createCommentEditor(editContainer: HTMLElement): Promise<void> {
 		this._editModeDisposables.clear();
 		const container = dom.append(editContainer, dom.$('.edit-textarea'));
-		this._commentEditor = this.instantiationService.createInstance(SimpleCommentEditor, container, SimpleCommentEditor.getEditorOptions(this.configurationService), this._contextKeyService, this.parentThread);
+		this._commentEditor = this.instantiationService.createInstance(
+			SimpleCommentEditor,
+			container,
+			SimpleCommentEditor.getEditorOptions(this.configurationService),
+			this._contextKeyService,
+			this.parentThread
+		);
 		this._editModeDisposables.add(this._commentEditor);
 
 		const resource = URI.from({
@@ -635,37 +682,42 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		this.commentService.setActiveEditingCommentThread(commentThread);
 		this.commentService.setActiveCommentAndThread(this.owner, { thread: commentThread, comment: this.comment });
 
-		this._editModeDisposables.add(this._commentEditor.onDidFocusEditorWidget(() => {
-			commentThread.input = {
-				uri: this._commentEditor!.getModel()!.uri,
-				value: this.commentBodyValue
-			};
-			this.commentService.setActiveEditingCommentThread(commentThread);
-			this.commentService.setActiveCommentAndThread(this.owner, { thread: commentThread, comment: this.comment });
-		}));
+		this._editModeDisposables.add(
+			this._commentEditor.onDidFocusEditorWidget(() => {
+				commentThread.input = {
+					uri: this._commentEditor!.getModel()!.uri,
+					value: this.commentBodyValue
+				};
+				this.commentService.setActiveEditingCommentThread(commentThread);
+				this.commentService.setActiveCommentAndThread(this.owner, { thread: commentThread, comment: this.comment });
+			})
+		);
 
-		this._editModeDisposables.add(this._commentEditor.onDidChangeModelContent(e => {
-			if (commentThread.input && this._commentEditor && this._commentEditor.getModel()!.uri === commentThread.input.uri) {
-				const newVal = this._commentEditor.getValue();
-				if (newVal !== commentThread.input.value) {
-					const input = commentThread.input;
-					input.value = newVal;
-					commentThread.input = input;
-					this.commentService.setActiveEditingCommentThread(commentThread);
-					this.commentService.setActiveCommentAndThread(this.owner, { thread: commentThread, comment: this.comment });
+		this._editModeDisposables.add(
+			this._commentEditor.onDidChangeModelContent(e => {
+				if (commentThread.input && this._commentEditor && this._commentEditor.getModel()!.uri === commentThread.input.uri) {
+					const newVal = this._commentEditor.getValue();
+					if (newVal !== commentThread.input.value) {
+						const input = commentThread.input;
+						input.value = newVal;
+						commentThread.input = input;
+						this.commentService.setActiveEditingCommentThread(commentThread);
+						this.commentService.setActiveCommentAndThread(this.owner, { thread: commentThread, comment: this.comment });
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		this.calculateEditorHeight();
 
-		this._editModeDisposables.add((this._commentEditorModel.object.textEditorModel.onDidChangeContent(() => {
-			if (this._commentEditor && this.calculateEditorHeight()) {
-				this._commentEditor.layout({ height: this._editorHeight, width: this._commentEditor.getLayoutInfo().width });
-				this._commentEditor.render(true);
-			}
-		})));
-
+		this._editModeDisposables.add(
+			this._commentEditorModel.object.textEditorModel.onDidChangeContent(() => {
+				if (this._commentEditor && this.calculateEditorHeight()) {
+					this._commentEditor.layout({ height: this._editorHeight, width: this._commentEditor.getLayoutInfo().width });
+					this._commentEditor.render(true);
+				}
+			})
+		);
 	}
 
 	private calculateEditorHeight(): boolean {
@@ -731,7 +783,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 			return containerWidth - COMMENT_EDITOR_HORIZONTAL_INSET;
 		}
 		// The container isn't rendered, so there is nothing to measure.
-		return widthInPixel - 72 /* - margin and scrollbar*/;
+		return widthInPixel - 72; /* - margin and scrollbar*/
 	}
 
 	public async switchToEditMode() {
@@ -758,22 +810,30 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		const menu = menus.getCommentActions(this.comment, this._contextKeyService);
 
 		this._editModeDisposables.add(menu);
-		this._editModeDisposables.add(menu.onDidChange(() => {
-			this._commentFormActions?.setActions(menu);
-		}));
+		this._editModeDisposables.add(
+			menu.onDidChange(() => {
+				this._commentFormActions?.setActions(menu);
+			})
+		);
 
-		this._commentFormActions = new CommentFormActions(this.keybindingService, this._contextKeyService, this.contextMenuService, container, (action: IAction): void => {
-			const text = this._commentEditor!.getValue();
+		this._commentFormActions = new CommentFormActions(
+			this.keybindingService,
+			this._contextKeyService,
+			this.contextMenuService,
+			container,
+			(action: IAction): void => {
+				const text = this._commentEditor!.getValue();
 
-			action.run({
-				thread: this.commentThread,
-				commentUniqueId: this.comment.uniqueIdInThread,
-				text: text,
-				$mid: MarshalledId.CommentThreadNode
-			});
+				action.run({
+					thread: this.commentThread,
+					commentUniqueId: this.comment.uniqueIdInThread,
+					text: text,
+					$mid: MarshalledId.CommentThreadNode
+				});
 
-			this.removeCommentEditor();
-		});
+				this.removeCommentEditor();
+			}
+		);
 
 		this._editModeDisposables.add(this._commentFormActions);
 		this._commentFormActions.setActions(menu);
@@ -784,22 +844,30 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 		const menu = menus.getCommentEditorActions(this._contextKeyService);
 
 		this._editModeDisposables.add(menu);
-		this._editModeDisposables.add(menu.onDidChange(() => {
-			this._commentEditorActions?.setActions(menu, true);
-		}));
+		this._editModeDisposables.add(
+			menu.onDidChange(() => {
+				this._commentEditorActions?.setActions(menu, true);
+			})
+		);
 
-		this._commentEditorActions = new CommentFormActions(this.keybindingService, this._contextKeyService, this.contextMenuService, container, (action: IAction): void => {
-			const text = this._commentEditor!.getValue();
+		this._commentEditorActions = new CommentFormActions(
+			this.keybindingService,
+			this._contextKeyService,
+			this.contextMenuService,
+			container,
+			(action: IAction): void => {
+				const text = this._commentEditor!.getValue();
 
-			action.run({
-				thread: this.commentThread,
-				commentUniqueId: this.comment.uniqueIdInThread,
-				text: text,
-				$mid: MarshalledId.CommentThreadNode
-			});
+				action.run({
+					thread: this.commentThread,
+					commentUniqueId: this.comment.uniqueIdInThread,
+					text: text,
+					$mid: MarshalledId.CommentThreadNode
+				});
 
-			this._commentEditor?.focus();
-		});
+				this._commentEditor?.focus();
+			}
+		);
 
 		this._editModeDisposables.add(this._commentEditorActions);
 		this._commentEditorActions.setActions(menu, true);
@@ -822,7 +890,6 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	}
 
 	async update(newComment: languages.Comment) {
-
 		if (newComment.body !== this.comment.body) {
 			this.updateCommentBody(newComment.body);
 			this.updateBodyToggle();
@@ -874,7 +941,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 			actionRunner: this._actionRunner,
 			getActionsContext: () => {
 				return this.commentNodeContext;
-			},
+			}
 		});
 	}
 
@@ -885,11 +952,16 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
 	}
 }
 
-function fillInActions(groups: [string, Array<MenuItemAction | SubmenuItemAction>][], target: IAction[] | { primary: IAction[]; secondary: IAction[] }, useAlternativeActions: boolean, isPrimaryGroup: (group: string) => boolean = group => group === 'navigation'): void {
+function fillInActions(
+	groups: [string, Array<MenuItemAction | SubmenuItemAction>][],
+	target: IAction[] | { primary: IAction[]; secondary: IAction[] },
+	useAlternativeActions: boolean,
+	isPrimaryGroup: (group: string) => boolean = group => group === 'navigation'
+): void {
 	for (const tuple of groups) {
 		let [group, actions] = tuple;
 		if (useAlternativeActions) {
-			actions = actions.map(a => (a instanceof MenuItemAction) && !!a.alt ? a.alt : a);
+			actions = actions.map(a => (a instanceof MenuItemAction && !!a.alt ? a.alt : a));
 		}
 
 		if (isPrimaryGroup(group)) {

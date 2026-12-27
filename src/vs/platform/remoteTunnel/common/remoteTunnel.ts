@@ -48,7 +48,6 @@ export interface IRemoteTunnelService {
 	 */
 	stopSecondaryTunnel(options?: { readonly unlessConnected?: boolean; readonly onlyIfDisconnected?: boolean }): Promise<void>;
 	getTunnelName(): Promise<string | undefined>;
-
 }
 
 export interface ActiveTunnelMode {
@@ -94,7 +93,6 @@ export namespace TunnelStates {
 	export const connected = (info: ConnectionInfo, serviceInstallFailed: boolean): Connected => ({ type: 'connected', info, serviceInstallFailed });
 	export const connecting = (progress?: string): Connecting => ({ type: 'connecting', progress });
 	export const uninitialized: Uninitialized = { type: 'uninitialized' };
-
 }
 
 export interface ConnectionInfo {
@@ -146,8 +144,12 @@ export function tunnelNameFromHostname(hostname: string): string {
  * {@link tunnelNameFromHostname} instead.
  */
 export function normalizeTunnelName(name: string): string {
-	return name.replace(/^-+/g, '').replace(/[^\w-]/g, '').substring(0, MAX_TUNNEL_NAME_LENGTH).toLowerCase();
+	return name
+		.replace(/^-+/g, '')
+		.replace(/[^\w-]/g, '')
+		.substring(0, MAX_TUNNEL_NAME_LENGTH)
+		.toLowerCase();
 }
 
 export const LOG_ID = 'remoteTunnelService';
-export const LOGGER_NAME = localize('remoteTunnelLog', "Remote Tunnel Service");
+export const LOGGER_NAME = localize('remoteTunnelLog', 'Remote Tunnel Service');

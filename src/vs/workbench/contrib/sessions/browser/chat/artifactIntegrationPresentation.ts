@@ -17,13 +17,30 @@ import { autorun, constObservable, derived, IObservable, IReader } from '../../.
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
-import { ArtifactActionView, ArtifactContributionSnapshot, ArtifactJsonValue, ArtifactRun, ArtifactSnapshot, getArtifactActionAvailability, getArtifactMainContribution, IArtifactModel, isArtifactOptionEnabled } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
+import {
+	ArtifactActionView,
+	ArtifactContributionSnapshot,
+	ArtifactJsonValue,
+	ArtifactRun,
+	ArtifactSnapshot,
+	getArtifactActionAvailability,
+	getArtifactMainContribution,
+	IArtifactModel,
+	isArtifactOptionEnabled
+} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
 import { getArtifactThemeIcon as icon, renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
-import { ChatPillActionViewItem, getChatPillEntryHoverOptions, IChatInlinePillViewItemOptions, IChatPill, IChatPillAction, IChatPillEntry } from '../../../../browser/chatPills.js';
+import {
+	ChatPillActionViewItem,
+	getChatPillEntryHoverOptions,
+	IChatInlinePillViewItemOptions,
+	IChatPill,
+	IChatPillAction,
+	IChatPillEntry
+} from '../../../../browser/chatPills.js';
 import { ArtifactButtons, IArtifactButton } from './artifactButtons.js';
 import { ArtifactDetailsSelection, ArtifactDetailsViewState, IArtifactActionViewData } from './artifactDetailsView.js';
 
@@ -52,23 +69,26 @@ export interface IArtifactDetailsHost {
 
 /** The number of Autopilot rules enabled across an artifact's integrations. */
 export function countEnabledArtifactAutomations(snapshot: ArtifactSnapshot): number {
-	return snapshot.contributions.reduce((count, contribution) =>
-		count + contribution.options.filter(option => isArtifactOptionEnabled(option, contribution.configuration.values[option.id])).length, 0);
+	return snapshot.contributions.reduce(
+		(count, contribution) =>
+			count + contribution.options.filter(option => isArtifactOptionEnabled(option, contribution.configuration.values[option.id])).length,
+		0
+	);
 }
 
 /** Opens an artifact's resource from a list where activating the artifact opens its details instead. */
 export function createArtifactOpenAction(entry: IChatPillEntry): IChatPillAction {
 	return toAction({
 		id: 'artifactIntegration.open',
-		label: entry.ariaLabel ?? localize('artifactOpen', "Open {0}", entry.label),
+		label: entry.ariaLabel ?? localize('artifactOpen', 'Open {0}', entry.label),
 		class: ThemeIcon.asClassName(Codicon.linkExternal),
-		run: () => entry.open(),
+		run: () => entry.open()
 	});
 }
 
 /** The accessible name of an artifact's main part, which opens its resource. */
 export function getArtifactOpenAriaLabel(label: string): string {
-	return localize('artifactOpenMain', "Open {0}", label);
+	return localize('artifactOpenMain', 'Open {0}', label);
 }
 
 /**
@@ -77,18 +97,28 @@ export function getArtifactOpenAriaLabel(label: string): string {
  * the artifact's details on the matching list, action or Autopilot. Without any, a Details section toggles the
  * artifact's details, so they stay reachable. Only the active section, which shows the details, is expanded.
  */
-export function getArtifactStatusButtons(presentation: ArtifactIntegrationPresentation, snapshot: ArtifactSnapshot, activeSection: string | undefined, open: (target: HTMLElement, selection: ArtifactDetailsSelection | undefined, sectionId: string) => void): IArtifactButton[] {
+export function getArtifactStatusButtons(
+	presentation: ArtifactIntegrationPresentation,
+	snapshot: ArtifactSnapshot,
+	activeSection: string | undefined,
+	open: (target: HTMLElement, selection: ArtifactDetailsSelection | undefined, sectionId: string) => void
+): IArtifactButton[] {
 	const controls = presentation.detailsHost.id;
 	const toggle = (id: string, selection: ArtifactDetailsSelection | undefined) => ({
-		id, expanded: id === activeSection, controls,
-		run: (target: HTMLElement) => open(target, selection, id),
+		id,
+		expanded: id === activeSection,
+		controls,
+		run: (target: HTMLElement) => open(target, selection, id)
 	});
-	const buttons: IArtifactButton[] = snapshot.contributions.flatMap(contribution => contribution.view.sections.map(section => ({
-		label: section.label, icon: icon(section.icon),
-		description: section.description,
-		ariaLabel: localize('artifactSectionDetails', "Show details: {0}", section.description ?? section.label),
-		...toggle(JSON.stringify([contribution.integrationId, section.id]), [contribution.integrationId, section.detailsId]),
-	})));
+	const buttons: IArtifactButton[] = snapshot.contributions.flatMap(contribution =>
+		contribution.view.sections.map(section => ({
+			label: section.label,
+			icon: icon(section.icon),
+			description: section.description,
+			ariaLabel: localize('artifactSectionDetails', 'Show details: {0}', section.description ?? section.label),
+			...toggle(JSON.stringify([contribution.integrationId, section.id]), [contribution.integrationId, section.detailsId])
+		}))
+	);
 	for (const contribution of snapshot.contributions) {
 		const authentication = presentation.authenticationButton(contribution);
 		if (authentication) {
@@ -98,21 +128,25 @@ export function getArtifactStatusButtons(presentation: ArtifactIntegrationPresen
 	const enabledAutomations = countEnabledArtifactAutomations(snapshot);
 	if (enabledAutomations) {
 		buttons.push({
-			label: String(enabledAutomations), icon: Codicon.robot,
-			description: enabledAutomations === 1
-				? localize('artifactAutomationEnabled', "1 Autopilot rule enabled")
-				: localize('artifactAutomationsEnabled', "{0} Autopilot rules enabled", enabledAutomations),
-			ariaLabel: localize('artifactShowAutomations', "Show Autopilot: {0} enabled", enabledAutomations),
-			...toggle('artifact-automations', 'autopilot'),
+			label: String(enabledAutomations),
+			icon: Codicon.robot,
+			description:
+				enabledAutomations === 1
+					? localize('artifactAutomationEnabled', '1 Autopilot rule enabled')
+					: localize('artifactAutomationsEnabled', '{0} Autopilot rules enabled', enabledAutomations),
+			ariaLabel: localize('artifactShowAutomations', 'Show Autopilot: {0} enabled', enabledAutomations),
+			...toggle('artifact-automations', 'autopilot')
 		});
 	}
 	if (buttons.length === 0) {
 		const main = getArtifactMainContribution(snapshot)?.view.main;
 		buttons.push({
-			label: localize('artifactDetails', "Details"), icon: Codicon.info, iconOnly: true,
-			description: localize('artifactDetailsDescription', "Show Details"),
-			ariaLabel: localize('artifactShowDetails', "Show artifact details: {0}", main?.description ?? main?.label ?? snapshot.artifact.label),
-			...toggle('artifact-details', undefined),
+			label: localize('artifactDetails', 'Details'),
+			icon: Codicon.info,
+			iconOnly: true,
+			description: localize('artifactDetailsDescription', 'Show Details'),
+			ariaLabel: localize('artifactShowDetails', 'Show artifact details: {0}', main?.description ?? main?.label ?? snapshot.artifact.label),
+			...toggle('artifact-details', undefined)
 		});
 	}
 	return buttons;
@@ -131,7 +165,7 @@ export class ArtifactIntegrationPresentation extends Disposable {
 		readonly detailsHost: IArtifactDetailsHost,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@INotificationService private readonly notifications: INotificationService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 		this.snapshot = derived(this, reader => {
@@ -142,8 +176,12 @@ export class ArtifactIntegrationPresentation extends Disposable {
 				...snapshot,
 				contributions: snapshot.contributions.map(contribution => ({
 					...contribution,
-					view: { ...contribution.view, stateActions: contribution.view.stateActions.map(contextualize), generalActions: contribution.view.generalActions.map(contextualize) },
-				})),
+					view: {
+						...contribution.view,
+						stateActions: contribution.view.stateActions.map(contextualize),
+						generalActions: contribution.view.generalActions.map(contextualize)
+					}
+				}))
 			};
 		});
 		this.action = this._register(new Action('artifactIntegration', model.snapshot.get().artifact.label, undefined, true, async () => this.open()));
@@ -158,7 +196,7 @@ export class ArtifactIntegrationPresentation extends Disposable {
 	createPill(trailingAction: IObservable<IChatPillAction | undefined>): IChatPill {
 		return {
 			action: this.action,
-			createActionViewItem: options => this.instantiationService.createInstance(ArtifactIntegrationPill, this, this.action, trailingAction, options),
+			createActionViewItem: options => this.instantiationService.createInstance(ArtifactIntegrationPill, this, this.action, trailingAction, options)
 		};
 	}
 
@@ -177,13 +215,16 @@ export class ArtifactIntegrationPresentation extends Disposable {
 		const main = getArtifactMainContribution(snapshot)?.view.main;
 		const label = entry.badge || !main ? entry.label : main.label;
 		return {
-			...entry, label, icon: main ? icon(main.icon) : entry.icon,
+			...entry,
+			label,
+			icon: main ? icon(main.icon) : entry.icon,
 			// A resource renders its file icon in place of the integration's; the base entry keeps it to open the resource.
 			...(main ? { resource: undefined } : {}),
-			dropdownAriaLabel: localize('artifactShowDetails', "Show artifact details: {0}", main?.description ?? label),
-			toolbarActions: [createArtifactOpenAction(entry), ...entry.toolbarActions ?? []],
-			inlinePill: this.inlinePill, hover: undefined,
-			open: () => this.detailsHost.toggle(this),
+			dropdownAriaLabel: localize('artifactShowDetails', 'Show artifact details: {0}', main?.description ?? label),
+			toolbarActions: [createArtifactOpenAction(entry), ...(entry.toolbarActions ?? [])],
+			inlinePill: this.inlinePill,
+			hover: undefined,
+			open: () => this.detailsHost.toggle(this)
 		};
 	}
 
@@ -211,10 +252,10 @@ export class ArtifactIntegrationPresentation extends Disposable {
 	async invoke(integrationId: string, actionId: string, input?: ArtifactJsonValue): Promise<ArtifactRun> {
 		const chat = this.invokingChat();
 		if (!chat) {
-			throw new Error(localize('artifactInvokingChatUnavailable', "The chat that invoked this artifact action is no longer available."));
+			throw new Error(localize('artifactInvokingChatUnavailable', 'The chat that invoked this artifact action is no longer available.'));
 		}
 		const run = await this.model.invoke(integrationId, actionId, chat, generateUuid(), undefined, input);
-		status(localize('artifactActionRequested', "Artifact action requested: {0}", run.reason));
+		status(localize('artifactActionRequested', 'Artifact action requested: {0}', run.reason));
 		return run;
 	}
 
@@ -227,16 +268,18 @@ export class ArtifactIntegrationPresentation extends Disposable {
 		const authorizationUrl = availability.kind === 'authenticationRequired' ? availability.authorizationUrl : undefined;
 		return {
 			id: JSON.stringify([contribution.integrationId, 'authentication', 'request']),
-			label: localize('artifactSignIn', "Sign In"), icon: Codicon.signIn,
+			label: localize('artifactSignIn', 'Sign In'),
+			icon: Codicon.signIn,
 			enabled: contribution.authentication.enabled,
 			description: contribution.authentication.disabledReason ?? (availability.kind === 'authenticationRequired' ? availability.reason : undefined),
-			run: () => this.run(async () => {
-				if (authorizationUrl) {
-					await this.openerService.open(authorizationUrl, { openExternal: true });
-				} else {
-					await this.model.requestAuthentication(contribution.integrationId);
-				}
-			}),
+			run: () =>
+				this.run(async () => {
+					if (authorizationUrl) {
+						await this.openerService.open(authorizationUrl, { openExternal: true });
+					} else {
+						await this.model.requestAuthentication(contribution.integrationId);
+					}
+				})
 		};
 	}
 
@@ -245,7 +288,7 @@ export class ArtifactIntegrationPresentation extends Disposable {
 			await operation();
 		} catch (error) {
 			if (!isCancellationError(error)) {
-				this.notifications.error(localize('artifactOperationFailed', "The artifact operation failed: {0}", toErrorMessage(error)));
+				this.notifications.error(localize('artifactOperationFailed', 'The artifact operation failed: {0}', toErrorMessage(error)));
 			}
 		}
 	}
@@ -262,42 +305,71 @@ class ArtifactIntegrationPill extends ChatPillActionViewItem {
 		action: Action,
 		private readonly trailingAction: IObservable<IChatPillAction | undefined>,
 		private readonly inlineOptions: IChatInlinePillViewItemOptions,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super(undefined, action, inlineOptions);
 	}
 
-	protected override get itemModifierClass(): string { return 'artifact-integration-pill'; }
-	protected override get buttonModifierClass(): string { return 'chat-dropdown-pill-button'; }
+	protected override get itemModifierClass(): string {
+		return 'artifact-integration-pill';
+	}
+	protected override get buttonModifierClass(): string {
+		return 'chat-dropdown-pill-button';
+	}
 
 	protected override renderContent(): void {
-		this.sections = this._register(new ArtifactButtons(append(this.element!, $('.chat-pill-sections.artifact-pill-sections')), this.hoverService, 'pill', this.hoverLifecycleOptions));
-		this._register(this.hoverService.setupDelayedHover(this.button!.element, () => this.richHoverOptions() ?? {
-			content: this.mainDescription(),
-			style: HoverStyle.Pointer,
-		}, this.hoverLifecycleOptions));
-		this._register(autorun(reader => {
-			const snapshot = this.presentation.snapshot.read(reader);
-			const host = this.presentation.detailsHost;
-			const selected = host.selected.read(reader) === this.presentation;
-			this.updateLabel();
-			this.updateAriaLabel();
-			const description = this.mainDescription();
-			if (description !== this.getFullLabel()) {
-				this.button!.element.setAttribute('aria-description', description);
-			} else {
-				this.button!.element.removeAttribute('aria-description');
-			}
-			this.element!.classList.toggle('artifact-pill-selected', selected);
-			// Autopilot and Details can disappear while the details they opened are shown, so those return focus to the main part.
-			const sections = getArtifactStatusButtons(this.presentation, snapshot, selected ? host.activeSection.read(reader) : undefined, (target, selection, sectionId) =>
-				host.toggle(this.presentation, selection === 'autopilot' || selection === undefined ? this.button!.element : target, selection, sectionId));
-			this.sections!.update(sections);
-			this.element!.classList.toggle('chat-pill-segmented', sections.length > 0);
-			// Its own surface's trailing action, else that of the pill showing it as a lone entry, such as a pinned entry's Unpin.
-			const trailing = this.trailingAction.read(reader);
-			this.updatePromotedAction(trailing ?? this.inlineOptions.promotedAction?.read(reader), trailing ? Codicon.unpin : this.inlineOptions.promotedActionIcon, this.hoverService);
-		}));
+		this.sections = this._register(
+			new ArtifactButtons(append(this.element!, $('.chat-pill-sections.artifact-pill-sections')), this.hoverService, 'pill', this.hoverLifecycleOptions)
+		);
+		this._register(
+			this.hoverService.setupDelayedHover(
+				this.button!.element,
+				() =>
+					this.richHoverOptions() ?? {
+						content: this.mainDescription(),
+						style: HoverStyle.Pointer
+					},
+				this.hoverLifecycleOptions
+			)
+		);
+		this._register(
+			autorun(reader => {
+				const snapshot = this.presentation.snapshot.read(reader);
+				const host = this.presentation.detailsHost;
+				const selected = host.selected.read(reader) === this.presentation;
+				this.updateLabel();
+				this.updateAriaLabel();
+				const description = this.mainDescription();
+				if (description !== this.getFullLabel()) {
+					this.button!.element.setAttribute('aria-description', description);
+				} else {
+					this.button!.element.removeAttribute('aria-description');
+				}
+				this.element!.classList.toggle('artifact-pill-selected', selected);
+				// Autopilot and Details can disappear while the details they opened are shown, so those return focus to the main part.
+				const sections = getArtifactStatusButtons(
+					this.presentation,
+					snapshot,
+					selected ? host.activeSection.read(reader) : undefined,
+					(target, selection, sectionId) =>
+						host.toggle(
+							this.presentation,
+							selection === 'autopilot' || selection === undefined ? this.button!.element : target,
+							selection,
+							sectionId
+						)
+				);
+				this.sections!.update(sections);
+				this.element!.classList.toggle('chat-pill-segmented', sections.length > 0);
+				// Its own surface's trailing action, else that of the pill showing it as a lone entry, such as a pinned entry's Unpin.
+				const trailing = this.trailingAction.read(reader);
+				this.updatePromotedAction(
+					trailing ?? this.inlineOptions.promotedAction?.read(reader),
+					trailing ? Codicon.unpin : this.inlineOptions.promotedActionIcon,
+					this.hoverService
+				);
+			})
+		);
 	}
 
 	protected override getLabelText(): string {
@@ -312,7 +384,7 @@ class ArtifactIntegrationPill extends ChatPillActionViewItem {
 
 	protected override getIconElement(): HTMLElement | undefined {
 		const main = getArtifactMainContribution(this.presentation.snapshot.get())?.view.main;
-		return renderArtifactIcon(main ? icon(main.icon) : this.presentation.baseEntry?.icon ?? Codicon.link, 'chat-pill-icon');
+		return renderArtifactIcon(main ? icon(main.icon) : (this.presentation.baseEntry?.icon ?? Codicon.link), 'chat-pill-icon');
 	}
 
 	private mainDescription(): string {
@@ -335,7 +407,7 @@ class ArtifactIntegrationPill extends ChatPillActionViewItem {
 			id: this.richHoverId,
 			content,
 			...(isManagedHoverTooltipHTMLElement(hover) && hover.contentOwnsPadding ? { additionalClasses: ['managed-hover-content-owns-padding'] } : {}),
-			appearance: { showPointer: true },
+			appearance: { showPointer: true }
 		};
 	}
 
@@ -343,7 +415,7 @@ class ArtifactIntegrationPill extends ChatPillActionViewItem {
 		return getArtifactOpenAriaLabel(this.getFullLabel());
 	}
 
-	protected override updateTooltip(): void { }
+	protected override updateTooltip(): void {}
 
 	override isFocused(): boolean {
 		return !!this.element && isAncestorOfActiveElement(this.element);

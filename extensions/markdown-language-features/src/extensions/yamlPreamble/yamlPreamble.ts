@@ -146,9 +146,7 @@ function renderAsTable(meta: IFrontMatterMeta): string {
 	if (!result.entries.length) {
 		return '';
 	}
-	const rows = result.entries.map(([key, value]) =>
-		`<tr><th>${escapeHtml(key)}</th><td>${formatValueHtml(value)}</td></tr>`
-	).join('');
+	const rows = result.entries.map(([key, value]) => `<tr><th>${escapeHtml(key)}</th><td>${formatValueHtml(value)}</td></tr>`).join('');
 	return `<table class="frontmatter" ${frontMatterAttributes()}><tbody>${rows}</tbody></table>\n`;
 }
 

@@ -15,11 +15,12 @@ import { RelativePattern } from '../../common/extHostTypes.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 
 suite('ExtHostFileSystemEventService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const protocol: IMainContext = {
-		getProxy: () => { return undefined!; },
+		getProxy: () => {
+			return undefined!;
+		},
 		set: undefined!,
 		dispose: undefined!,
 		assertRegistered: undefined!,
@@ -27,7 +28,7 @@ suite('ExtHostFileSystemEventService', () => {
 	};
 
 	const protocolWithProxy: IMainContext = {
-		getProxy: () => ({ $watch() { }, $unwatch() { }, dispose() { } }) as never,
+		getProxy: () => ({ $watch() {}, $unwatch() {}, dispose() {} }) as never,
 		set: undefined!,
 		dispose: undefined!,
 		assertRegistered: undefined!,
@@ -35,16 +36,29 @@ suite('ExtHostFileSystemEventService', () => {
 	};
 
 	test('FileSystemWatcher ignore events properties are reversed #26851', function () {
-
 		const fileSystemInfo = new ExtHostFileSystemInfo();
 
-		const watcher1 = new ExtHostFileSystemEventService(protocol, new NullLogService(), undefined!).createFileSystemWatcher(undefined!, undefined!, fileSystemInfo, undefined!, '**/somethingInteresting', {});
+		const watcher1 = new ExtHostFileSystemEventService(protocol, new NullLogService(), undefined!).createFileSystemWatcher(
+			undefined!,
+			undefined!,
+			fileSystemInfo,
+			undefined!,
+			'**/somethingInteresting',
+			{}
+		);
 		assert.strictEqual(watcher1.ignoreChangeEvents, false);
 		assert.strictEqual(watcher1.ignoreCreateEvents, false);
 		assert.strictEqual(watcher1.ignoreDeleteEvents, false);
 		watcher1.dispose();
 
-		const watcher2 = new ExtHostFileSystemEventService(protocol, new NullLogService(), undefined!).createFileSystemWatcher(undefined!, undefined!, fileSystemInfo, undefined!, '**/somethingBoring', { ignoreCreateEvents: true, ignoreChangeEvents: true, ignoreDeleteEvents: true });
+		const watcher2 = new ExtHostFileSystemEventService(protocol, new NullLogService(), undefined!).createFileSystemWatcher(
+			undefined!,
+			undefined!,
+			fileSystemInfo,
+			undefined!,
+			'**/somethingBoring',
+			{ ignoreCreateEvents: true, ignoreChangeEvents: true, ignoreDeleteEvents: true }
+		);
 		assert.strictEqual(watcher2.ignoreChangeEvents, true);
 		assert.strictEqual(watcher2.ignoreCreateEvents, true);
 		assert.strictEqual(watcher2.ignoreDeleteEvents, true);
@@ -120,10 +134,22 @@ suite('ExtHostFileSystemEventService', () => {
 	for (const caseSensitive of [true, false]) {
 		test(`relative watcher preserves event path casing on a case-${caseSensitive ? 'sensitive' : 'insensitive'} filesystem`, () => {
 			const fileSystemInfo = new ExtHostFileSystemInfo();
-			fileSystemInfo.$acceptProviderInfos(URI.file('/'), caseSensitive ? FileSystemProviderCapabilities.PathCaseSensitive : FileSystemProviderCapabilities.FileReadWrite);
+			fileSystemInfo.$acceptProviderInfos(
+				URI.file('/'),
+				caseSensitive ? FileSystemProviderCapabilities.PathCaseSensitive : FileSystemProviderCapabilities.FileReadWrite
+			);
 			const workspace: Pick<IExtHostWorkspace, 'getWorkspaceFolder'> = { getWorkspaceFolder: () => undefined };
 			const service = new ExtHostFileSystemEventService(protocolWithProxy, new NullLogService(), undefined!);
-			const watcher = disposables.add(service.createFileSystemWatcher(workspace as IExtHostWorkspace, undefined!, fileSystemInfo, nullExtensionDescription, new RelativePattern('/Workspace', '*.TXT'), {}));
+			const watcher = disposables.add(
+				service.createFileSystemWatcher(
+					workspace as IExtHostWorkspace,
+					undefined!,
+					fileSystemInfo,
+					nullExtensionDescription,
+					new RelativePattern('/Workspace', '*.TXT'),
+					{}
+				)
+			);
 			const created: string[] = [];
 			disposables.add(watcher.onDidCreate(uri => created.push(uri.path)));
 
@@ -166,8 +192,18 @@ suite('ExtHostFileSystemEventService', () => {
 		const dispatch = () => {
 			let pathRead = false;
 			service.$onFileEvent({
-				session: undefined, created: [], deleted: [],
-				changed: [{ ...URI.file('/note.txt').toJSON(), get path() { pathRead = true; return '/note.txt'; } }]
+				session: undefined,
+				created: [],
+				deleted: [],
+				changed: [
+					{
+						...URI.file('/note.txt').toJSON(),
+						get path() {
+							pathRead = true;
+							return '/note.txt';
+						}
+					}
+				]
 			});
 			return pathRead;
 		};
@@ -179,14 +215,16 @@ suite('ExtHostFileSystemEventService', () => {
 
 	for (const { name, base, path } of [
 		{ name: 'watcher base', base: '/other/../src', path: '/src/nested/file.ts' },
-		{ name: 'event path', base: '/src', path: '/other/../src/nested/file.ts' },
+		{ name: 'event path', base: '/src', path: '/other/../src/nested/file.ts' }
 	]) {
 		test(`dispatch routes changes with '..' in the ${name}`, () => {
 			const dispatcher = new FileSystemEventDispatcher();
 			const changed: string[] = [];
-			disposables.add(dispatcher.subscribe(new RelativePattern(base, '**/*.ts'), ['changed'], (_session, batch) => {
-				changed.push(...batch.changed.map(event => event.uri.path));
-			}));
+			disposables.add(
+				dispatcher.subscribe(new RelativePattern(base, '**/*.ts'), ['changed'], (_session, batch) => {
+					changed.push(...batch.changed.map(event => event.uri.path));
+				})
+			);
 
 			dispatcher.dispatch({ session: undefined, created: [], changed: [URI.file(path)], deleted: [] });
 			assert.deepStrictEqual(changed, [path]);
@@ -199,7 +237,16 @@ suite('ExtHostFileSystemEventService', () => {
 		const fileSystemInfo = new ExtHostFileSystemInfo();
 		const calls: string[] = [];
 		const watch = (base: string, label: string) => {
-			const watcher = disposables.add(service.createFileSystemWatcher(workspace as IExtHostWorkspace, undefined!, fileSystemInfo, nullExtensionDescription, new RelativePattern(base, '*'), {}));
+			const watcher = disposables.add(
+				service.createFileSystemWatcher(
+					workspace as IExtHostWorkspace,
+					undefined!,
+					fileSystemInfo,
+					nullExtensionDescription,
+					new RelativePattern(base, '*'),
+					{}
+				)
+			);
 			disposables.add(watcher.onDidChange(uri => calls.push(`${label}: ${uri.path}`)));
 			return watcher;
 		};
@@ -218,8 +265,7 @@ suite('ExtHostFileSystemEventService', () => {
 			'file: /workspace/src/a.ts',
 			'folder: /workspace/src/b.ts',
 			'folder: /workspace/src/a.ts',
-			'second file watcher: /workspace/src/a.ts',
+			'second file watcher: /workspace/src/a.ts'
 		]);
 	});
-
 });

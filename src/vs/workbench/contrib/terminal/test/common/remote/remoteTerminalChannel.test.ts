@@ -54,7 +54,7 @@ suite('RemoteTerminalChannelClient', () => {
 		instantiationService.stub(IExtensionService, new TestExtensionService());
 		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
 		instantiationService.stub(IWorkbenchConfigurationService, {
-			whenRemoteConfigurationLoaded: async () => { }
+			whenRemoteConfigurationLoaded: async () => {}
 		});
 		instantiationService.stub(IWorkspaceContextService, new TestContextService());
 		instantiationService.stub(IConfigurationResolverService, {
@@ -93,7 +93,7 @@ suite('RemoteTerminalChannelClient', () => {
 			})
 		});
 		instantiationService.stub(ITerminalLogService, {
-			error: () => { }
+			error: () => {}
 		});
 		instantiationService.stub(IEditorService, {
 			activeEditor: undefined
@@ -124,27 +124,43 @@ suite('RemoteTerminalChannelClient', () => {
 
 		await client.createProcess({}, configuration, undefined, options, false, 80, 24, '6', OperatingSystem.Linux);
 
-		deepStrictEqual(channel.createRequest?.envVariableCollections, [[
-			'foreign.extension',
+		deepStrictEqual(channel.createRequest?.envVariableCollections, [
 			[
-				['foreign-mixed', { variable: 'Path', value: 'mixed', type: EnvironmentVariableMutatorType.Replace }],
-				['foreign-lower', { variable: 'path', value: 'lower', type: EnvironmentVariableMutatorType.Replace }],
-				['shared-value', { variable: 'SHARED_VALUE', value: 'available', type: EnvironmentVariableMutatorType.Replace }]
+				'foreign.extension',
+				[
+					['foreign-mixed', { variable: 'Path', value: 'mixed', type: EnvironmentVariableMutatorType.Replace }],
+					['foreign-lower', { variable: 'path', value: 'lower', type: EnvironmentVariableMutatorType.Replace }],
+					['shared-value', { variable: 'SHARED_VALUE', value: 'available', type: EnvironmentVariableMutatorType.Replace }]
+				],
+				[]
 			],
-			[]
-		], [
-			'target.extension',
 			[
-				['target-path', { variable: 'PATH', value: ':/target/bin', type: EnvironmentVariableMutatorType.Append }],
-				['target-value', { variable: 'TARGET_VALUE', value: 'available', type: EnvironmentVariableMutatorType.Replace }]
-			],
-			[]
-		]]);
+				'target.extension',
+				[
+					['target-path', { variable: 'PATH', value: ':/target/bin', type: EnvironmentVariableMutatorType.Append }],
+					['target-value', { variable: 'TARGET_VALUE', value: 'available', type: EnvironmentVariableMutatorType.Replace }]
+				],
+				[]
+			]
+		]);
 
 		await client.createProcess({}, configuration, undefined, options, false, 80, 24, '6', OperatingSystem.Windows);
-		deepStrictEqual(channel.createRequest?.envVariableCollections[0][1].map(([, mutator]) => mutator.variable), ['SHARED_VALUE']);
+		deepStrictEqual(
+			channel.createRequest?.envVariableCollections[0][1].map(([, mutator]) => mutator.variable),
+			['SHARED_VALUE']
+		);
 
-		await client.createProcess({}, configuration, undefined, { ...options, environmentVariableCollections: undefined }, false, 80, 24, '6', OperatingSystem.Linux);
+		await client.createProcess(
+			{},
+			configuration,
+			undefined,
+			{ ...options, environmentVariableCollections: undefined },
+			false,
+			80,
+			24,
+			'6',
+			OperatingSystem.Linux
+		);
 		deepStrictEqual(channel.createRequest?.envVariableCollections, []);
 	});
 });

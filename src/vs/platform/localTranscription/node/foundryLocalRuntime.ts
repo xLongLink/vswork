@@ -48,13 +48,7 @@ import { withFilePublishLock } from '../../../base/node/filePublishLock.js';
  * Platforms (`<process.platform>-<process.arch>`) for which Foundry Local ships
  * native addons and libraries. Mirrors the SDK installer's RID map.
  */
-export const FOUNDRY_LOCAL_SUPPORTED_PLATFORMS: ReadonlySet<string> = new Set([
-	'darwin-arm64',
-	'linux-x64',
-	'linux-arm64',
-	'win32-x64',
-	'win32-arm64',
-]);
+export const FOUNDRY_LOCAL_SUPPORTED_PLATFORMS: ReadonlySet<string> = new Set(['darwin-arm64', 'linux-x64', 'linux-arm64', 'win32-x64', 'win32-arm64']);
 
 /** The current host platform key, or `undefined` if Foundry Local can't run here. */
 export function foundryLocalPlatformKey(): string | undefined {
@@ -95,7 +89,12 @@ const DOWNLOAD_INACTIVITY_TIMEOUT_MS = 60_000;
  * Idempotent: a per-platform `.complete` receipt records the verified archive
  * hash, and subsequent calls with the same pin return without a download.
  */
-export async function ensureFoundryLocalRuntime(cacheRoot: string, download: IFoundryLocalRuntimeDownload, token: CancellationToken, onProgress?: FoundryLocalRuntimeProgress): Promise<string> {
+export async function ensureFoundryLocalRuntime(
+	cacheRoot: string,
+	download: IFoundryLocalRuntimeDownload,
+	token: CancellationToken,
+	onProgress?: FoundryLocalRuntimeProgress
+): Promise<string> {
 	const platformKey = foundryLocalPlatformKey();
 	if (!platformKey) {
 		throw new Error(`Foundry Local native runtime is not available on ${process.platform}-${process.arch}.`);
@@ -112,13 +111,18 @@ export async function ensureFoundryLocalRuntime(cacheRoot: string, download: IFo
 	if (existing) {
 		return existing;
 	}
-	const promise = doEnsure(overrideDir, platformKey, download, token, onProgress)
-		.finally(() => inFlight.delete(libraryPath));
+	const promise = doEnsure(overrideDir, platformKey, download, token, onProgress).finally(() => inFlight.delete(libraryPath));
 	inFlight.set(libraryPath, promise);
 	return promise;
 }
 
-async function doEnsure(overrideDir: string, platformKey: string, download: IFoundryLocalRuntimeDownload, token: CancellationToken, onProgress?: FoundryLocalRuntimeProgress): Promise<string> {
+async function doEnsure(
+	overrideDir: string,
+	platformKey: string,
+	download: IFoundryLocalRuntimeDownload,
+	token: CancellationToken,
+	onProgress?: FoundryLocalRuntimeProgress
+): Promise<string> {
 	// The completion marker is per-platform: the shared version dir can hold
 	// payloads for multiple architectures (e.g. a win32-arm64 machine running
 	// x64 VS Code under emulation, then arm64 VS Code).
@@ -156,7 +160,12 @@ function runtimeCacheReceipt(download: IFoundryLocalRuntimeDownload, platformKey
  * loadability gate); exported for tests. Callers that provision for the running
  * host should use `ensureFoundryLocalRuntime`, which gates and de-dupes.
  */
-export async function provisionRuntime(overrideDir: string, platformKey: string, download: IFoundryLocalRuntimeDownload, token: CancellationToken): Promise<void> {
+export async function provisionRuntime(
+	overrideDir: string,
+	platformKey: string,
+	download: IFoundryLocalRuntimeDownload,
+	token: CancellationToken
+): Promise<void> {
 	const archiveSha256 = archiveSha256ForTarget(download, platformKey);
 
 	// The cache is shared by the utility processes of every open VS Code window,
@@ -171,21 +180,29 @@ export async function provisionRuntime(overrideDir: string, platformKey: string,
 		await downloadAndExtractTarball(url, staging, archiveSha256, token);
 		throwIfCancelled(token);
 
-		if (!await hasAllRuntimeFiles(stagingTarget, platformKey)) {
+		if (!(await hasAllRuntimeFiles(stagingTarget, platformKey))) {
 			throw new Error(`Foundry Local native runtime download from ${url} completed but expected files are missing.`);
 		}
 		await publishRuntime(stagingTarget, overrideDir, platformKey, download, token);
 	} finally {
-		await fs.promises.rm(staging, { recursive: true, force: true }).catch(() => { /* best effort */ });
+		await fs.promises.rm(staging, { recursive: true, force: true }).catch(() => {
+			/* best effort */
+		});
 	}
 
-	if (!await isRuntimeProvisioned(overrideDir, platformKey, download)) {
+	if (!(await isRuntimeProvisioned(overrideDir, platformKey, download))) {
 		throw new Error('Foundry Local native runtime is incomplete after provisioning.');
 	}
 }
 
 /** Publish a staged runtime without replacing a completed concurrent winner. */
-export async function publishRuntime(stagingTarget: string, overrideDir: string, platformKey: string, download: IFoundryLocalRuntimeDownload, token: CancellationToken): Promise<void> {
+export async function publishRuntime(
+	stagingTarget: string,
+	overrideDir: string,
+	platformKey: string,
+	download: IFoundryLocalRuntimeDownload,
+	token: CancellationToken
+): Promise<void> {
 	await withFilePublishLock(join(overrideDir, `.publish-${platformKey}.lock`), token, async () => {
 		throwIfCancelled(token);
 		const targetDir = foundryPrebuildDir(overrideDir, platformKey);
@@ -195,7 +212,7 @@ export async function publishRuntime(stagingTarget: string, overrideDir: string,
 		await fs.promises.rm(foundryMarkerPath(overrideDir, platformKey), { recursive: true, force: true });
 		await fs.promises.rm(targetDir, { recursive: true, force: true });
 		await promoteDir(stagingTarget, targetDir);
-		if (!await hasAllRuntimeFiles(targetDir, platformKey)) {
+		if (!(await hasAllRuntimeFiles(targetDir, platformKey))) {
 			throw new Error('Foundry Local native runtime is incomplete after publication.');
 		}
 		await fs.promises.writeFile(foundryMarkerPath(overrideDir, platformKey), runtimeCacheReceipt(download, platformKey));
@@ -221,7 +238,7 @@ export async function isRuntimeProvisioned(overrideDir: string, platformKey: str
 	const markerPath = foundryMarkerPath(overrideDir, platformKey);
 	try {
 		const marker = await fs.promises.stat(markerPath);
-		if (!marker.isFile() || marker.size !== Buffer.byteLength(receipt) || await fs.promises.readFile(markerPath, 'utf8') !== receipt) {
+		if (!marker.isFile() || marker.size !== Buffer.byteLength(receipt) || (await fs.promises.readFile(markerPath, 'utf8')) !== receipt) {
 			return false;
 		}
 	} catch (err) {
@@ -272,7 +289,9 @@ function assertRuntimeLoadable(platformKey: string): void {
 	}
 	const glibc = detectGlibcVersion();
 	if (glibc && (glibc[0] < MIN_GLIBC[0] || (glibc[0] === MIN_GLIBC[0] && glibc[1] < MIN_GLIBC[1]))) {
-		const err = new Error(`On-device dictation requires glibc ${MIN_GLIBC[0]}.${MIN_GLIBC[1]} or newer, but this system has glibc ${glibc[0]}.${glibc[1]}.`);
+		const err = new Error(
+			`On-device dictation requires glibc ${MIN_GLIBC[0]}.${MIN_GLIBC[1]} or newer, but this system has glibc ${glibc[0]}.${glibc[1]}.`
+		);
 		(err as Error & { code?: string }).code = 'ERR_FOUNDRY_UNSUPPORTED_LIBC';
 		throw err;
 	}
@@ -306,7 +325,7 @@ async function downloadAndExtractTarball(url: string, stagingDir: string, expect
 		const tarballPath = join(tmpDir, 'runtime.tgz');
 		await downloadFile(url, tarballPath, token);
 		throwIfCancelled(token);
-		if (await sha256OfFile(tarballPath) !== expectedSha256) {
+		if ((await sha256OfFile(tarballPath)) !== expectedSha256) {
 			throw new Error(`Foundry Local native runtime download from ${url} failed archive SHA-256 verification.`);
 		}
 
@@ -314,7 +333,9 @@ async function downloadAndExtractTarball(url: string, stagingDir: string, expect
 		const tar = await import('tar');
 		await tar.x({ file: tarballPath, cwd: stagingDir });
 	} finally {
-		await fs.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => { /* best effort */ });
+		await fs.promises.rm(tmpDir, { recursive: true, force: true }).catch(() => {
+			/* best effort */
+		});
 	}
 }
 
@@ -330,7 +351,7 @@ export function requiredRuntimeFileNames(platformKey: string): string[] {
 		`${prefix}foundry_local${ext}`,
 		...(isWin ? ['Microsoft.Windows.AI.MachineLearning.dll'] : []),
 		isWin ? 'onnxruntime.dll' : isDarwin ? 'libonnxruntime.1.dylib' : 'libonnxruntime.so.1',
-		`${prefix}onnxruntime-genai${ext}`,
+		`${prefix}onnxruntime-genai${ext}`
 	];
 }
 
@@ -369,9 +390,7 @@ export function resolveProxyUrl(targetUrl: string, env: NodeJS.ProcessEnv = proc
 	} catch {
 		return undefined;
 	}
-	const scheme = parsed.protocol === 'http:'
-		? (env.HTTP_PROXY ?? env.http_proxy)
-		: (env.HTTPS_PROXY ?? env.https_proxy);
+	const scheme = parsed.protocol === 'http:' ? (env.HTTP_PROXY ?? env.http_proxy) : (env.HTTPS_PROXY ?? env.https_proxy);
 	const proxy = scheme ?? env.ALL_PROXY ?? env.all_proxy;
 	if (!proxy) {
 		return undefined;
@@ -440,7 +459,14 @@ async function downloadFile(url: string, dest: string, token: CancellationToken)
 				return;
 			}
 			// Remove the partial file before surfacing the failure.
-			file.close(() => fs.promises.rm(dest, { force: true }).catch(() => { /* best effort */ }).finally(() => reject(err)));
+			file.close(() =>
+				fs.promises
+					.rm(dest, { force: true })
+					.catch(() => {
+						/* best effort */
+					})
+					.finally(() => reject(err))
+			);
 		};
 		// `https.get` has no default timeout, so a stalled connection/response
 		// would hang forever (and, via `stop()` awaiting the open promise, hang
@@ -479,7 +505,7 @@ async function downloadFile(url: string, dest: string, token: CancellationToken)
 				response.on('data', armTimeout);
 				response.on('error', err => finish(err));
 				response.pipe(file);
-				file.on('finish', () => file.close(err => err ? finish(err) : finish()));
+				file.on('finish', () => file.close(err => (err ? finish(err) : finish())));
 			});
 			activeRequest.on('error', err => finish(err));
 		};

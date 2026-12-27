@@ -4,7 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IProcessEnvironment, isWindows } from '../../../base/common/platform.js';
-import { EnvironmentVariableMutatorType, EnvironmentVariableScope, IEnvironmentVariableCollection, IExtensionOwnedEnvironmentDescriptionMutator, IExtensionOwnedEnvironmentVariableMutator, IMergedEnvironmentVariableCollection, IMergedEnvironmentVariableCollectionDiff } from './environmentVariable.js';
+import {
+	EnvironmentVariableMutatorType,
+	EnvironmentVariableScope,
+	IEnvironmentVariableCollection,
+	IExtensionOwnedEnvironmentDescriptionMutator,
+	IExtensionOwnedEnvironmentVariableMutator,
+	IMergedEnvironmentVariableCollection,
+	IMergedEnvironmentVariableCollectionDiff
+} from './environmentVariable.js';
 
 type VariableResolver = (str: string) => Promise<string>;
 
@@ -20,9 +28,7 @@ export class MergedEnvironmentVariableCollection implements IMergedEnvironmentVa
 	private readonly map: Map<string, IExtensionOwnedEnvironmentVariableMutator[]> = new Map();
 	private readonly descriptionMap: Map<string, IExtensionOwnedEnvironmentDescriptionMutator[]> = new Map();
 
-	constructor(
-		readonly collections: ReadonlyMap<string, IEnvironmentVariableCollection>,
-	) {
+	constructor(readonly collections: ReadonlyMap<string, IEnvironmentVariableCollection>) {
 		collections.forEach((collection, extensionIdentifier) => {
 			this.populateDescriptionMap(collection, extensionIdentifier);
 			const it = collection.map.entries();
@@ -72,7 +78,7 @@ export class MergedEnvironmentVariableCollection implements IMergedEnvironmentVa
 		let lowerToActualVariableNames: { [lowerKey: string]: string | undefined } | undefined;
 		if (isWindows) {
 			lowerToActualVariableNames = {};
-			Object.keys(env).forEach(e => lowerToActualVariableNames![e.toLowerCase()] = e);
+			Object.keys(env).forEach(e => (lowerToActualVariableNames![e.toLowerCase()] = e));
 		}
 		for (const [variable, mutators] of this.getVariableMap(scope)) {
 			const actualVariable = isWindows ? lowerToActualVariableNames![variable.toLowerCase()] || variable : variable;
@@ -206,7 +212,6 @@ export class MergedEnvironmentVariableCollection implements IMergedEnvironmentVa
 
 			next = it.next();
 		}
-
 	}
 }
 
@@ -277,7 +282,12 @@ function getChangedMutatorsFromArray(
 	const result: IExtensionOwnedEnvironmentVariableMutator[] = [];
 	current.forEach(mutator => {
 		const otherMutator = otherMutatorExtensions.get(mutator.extensionIdentifier);
-		if (otherMutator && (mutator.type !== otherMutator.type || mutator.value !== otherMutator.value || mutator.scope?.workspaceFolder?.index !== otherMutator.scope?.workspaceFolder?.index)) {
+		if (
+			otherMutator &&
+			(mutator.type !== otherMutator.type ||
+				mutator.value !== otherMutator.value ||
+				mutator.scope?.workspaceFolder?.index !== otherMutator.scope?.workspaceFolder?.index)
+		) {
 			// Return the new result, not the old one
 			result.push(otherMutator);
 		}

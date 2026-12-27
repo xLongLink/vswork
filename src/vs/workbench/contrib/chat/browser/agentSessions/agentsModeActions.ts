@@ -10,4 +10,7 @@ import { ChatConfiguration } from '../../common/constants.js';
 export const AgentsModeActive = new RawContextKey<boolean>('chatAgentsModeActive', false, true);
 
 /** Matches while worktree support of editor windows is on: by its setting, and always in Agents mode. */
-export const EditorWindowWorktreeSupportEnabled = ContextKeyExpr.or(ContextKeyExpr.equals(`config.${ChatConfiguration.EditorWindowEnableWorktree}`, true), AgentsModeActive)!;
+export const EditorWindowWorktreeSupportEnabled = ContextKeyExpr.or(
+	ContextKeyExpr.equals(`config.${ChatConfiguration.EditorWindowEnableWorktree}`, true),
+	AgentsModeActive
+)!;

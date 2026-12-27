@@ -12,8 +12,39 @@ import { $, append, EventHelper, addDisposableListener, EventType, getWindow, hi
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { localize } from '../../../../../nls.js';
-import { AgentSessionRefreshReason, AgentSessionSection, getAgentSessionPullRequestContextValue, IAgentSession, IAgentSessionSection, IAgentSessionsModel, IMarshalledAgentSessionContext, isAgentSession, isAgentSessionChild, isAgentSessionSection, isAgentSessionShowLess, isAgentSessionShowMore } from './agentSessionsModel.js';
-import { AgentSessionChatRenderer, AgentSessionListItem, AgentSessionRenderer, AgentSessionsAccessibilityProvider, AgentSessionsCompressionDelegate, AgentSessionsDataSource, AgentSessionsDragAndDrop, AgentSessionsIdentityProvider, AgentSessionsKeyboardNavigationLabelProvider, AgentSessionsListDelegate, AgentSessionSectionRenderer, AgentSessionSectionLabels, AgentSessionShowLessRenderer, AgentSessionShowMoreRenderer, AgentSessionsSorter, getRepositoryName, IAgentSessionsFilter } from './agentSessionsViewer.js';
+import {
+	AgentSessionRefreshReason,
+	AgentSessionSection,
+	getAgentSessionPullRequestContextValue,
+	IAgentSession,
+	IAgentSessionSection,
+	IAgentSessionsModel,
+	IMarshalledAgentSessionContext,
+	isAgentSession,
+	isAgentSessionChild,
+	isAgentSessionSection,
+	isAgentSessionShowLess,
+	isAgentSessionShowMore
+} from './agentSessionsModel.js';
+import {
+	AgentSessionChatRenderer,
+	AgentSessionListItem,
+	AgentSessionRenderer,
+	AgentSessionsAccessibilityProvider,
+	AgentSessionsCompressionDelegate,
+	AgentSessionsDataSource,
+	AgentSessionsDragAndDrop,
+	AgentSessionsIdentityProvider,
+	AgentSessionsKeyboardNavigationLabelProvider,
+	AgentSessionsListDelegate,
+	AgentSessionSectionRenderer,
+	AgentSessionSectionLabels,
+	AgentSessionShowLessRenderer,
+	AgentSessionShowMoreRenderer,
+	AgentSessionsSorter,
+	getRepositoryName,
+	IAgentSessionsFilter
+} from './agentSessionsViewer.js';
 import { AgentSessionsGrouping, AgentSessionsSorting } from './agentSessionsFilter.js';
 import { AgentSessionApprovalModel } from './agentSessionApprovalModel.js';
 import { FuzzyScore } from '../../../../../base/common/filters.js';
@@ -69,7 +100,11 @@ export interface IAgentSessionsControlOptions {
 }
 
 type AgentSessionOpenedClassification = {
-	provider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.' };
+	provider: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.';
+	};
 	owner: 'bpasero';
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The provider type of the opened agent session.' };
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The source of the opened agent session.' };
@@ -86,7 +121,9 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 	private readonly archiveDemand = this._register(new MutableDisposable());
 
 	private sessionsContainer: HTMLElement | undefined;
-	get element(): HTMLElement | undefined { return this.sessionsContainer; }
+	get element(): HTMLElement | undefined {
+		return this.sessionsContainer;
+	}
 
 	private emptyFilterMessage: HTMLElement | undefined;
 
@@ -135,7 +172,7 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		@IStorageService private readonly storageService: IStorageService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super();
 		this.visible = options.initiallyVisible ?? true;
@@ -153,10 +190,12 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 
 		this.registerListeners();
 		const archivesAvailable = derived(this, reader => this.chatSessionsService.archivedSessionItems.read(reader).available);
-		this._register(autorun(reader => {
-			archivesAvailable.read(reader);
-			void this.update();
-		}));
+		this._register(
+			autorun(reader => {
+				archivesAvailable.read(reader);
+				void this.update();
+			})
+		);
 	}
 
 	private registerListeners(): void {
@@ -164,15 +203,12 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 	}
 
 	private revealAndFocusActiveEditorSession(): void {
-		if (
-			!this.options.trackActiveEditorSession() ||
-			!this.visible
-		) {
+		if (!this.options.trackActiveEditorSession() || !this.visible) {
 			return;
 		}
 
 		const input = this.editorService.activeEditor;
-		const resource = (input instanceof ChatEditorInput) ? input.sessionResource : input?.resource;
+		const resource = input instanceof ChatEditorInput ? input.sessionResource : input?.resource;
 		if (!resource) {
 			return;
 		}
@@ -200,20 +236,22 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		hide(this.emptyFilterMessage);
 
 		const span = append(this.emptyFilterMessage, $('span'));
-		span.textContent = `${localize('agentSessions.noFilterResults', "No matching sessions")} - `;
+		span.textContent = `${localize('agentSessions.noFilterResults', 'No matching sessions')} - `;
 
 		const link = append(this.emptyFilterMessage, $('span.reset-filter-link'));
-		link.textContent = localize('agentSessions.resetFilter', "Reset Filter");
+		link.textContent = localize('agentSessions.resetFilter', 'Reset Filter');
 		link.tabIndex = 0;
 		link.setAttribute('role', 'button');
 		this._register(addDisposableListener(link, EventType.CLICK, () => this.options.filter.reset()));
-		this._register(addDisposableListener(link, EventType.KEY_DOWN, (e) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
-				EventHelper.stop(e, true);
-				this.options.filter.reset();
-			}
-		}));
+		this._register(
+			addDisposableListener(link, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
+					EventHelper.stop(e, true);
+					this.options.filter.reset();
+				}
+			})
+		);
 	}
 
 	private static readonly SECTION_COLLAPSE_STATE_KEY = 'agentSessions.sectionCollapseState';
@@ -236,9 +274,7 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 
 	private saveSessionCollapseState(session: IAgentSession, collapsed: boolean): void {
 		const resource = session.resource.toString();
-		const changed = collapsed
-			? !this.collapsedSessionResources.has(resource)
-			: this.collapsedSessionResources.delete(resource);
+		const changed = collapsed ? !this.collapsedSessionResources.has(resource) : this.collapsedSessionResources.delete(resource);
 		if (!changed) {
 			return;
 		}
@@ -248,7 +284,12 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		if (this.collapsedSessionResources.size === 0) {
 			this.storageService.remove(AgentSessionsControl.SESSION_COLLAPSE_STATE_KEY, StorageScope.PROFILE);
 		} else {
-			this.storageService.store(AgentSessionsControl.SESSION_COLLAPSE_STATE_KEY, JSON.stringify([...this.collapsedSessionResources]), StorageScope.PROFILE, StorageTarget.USER);
+			this.storageService.store(
+				AgentSessionsControl.SESSION_COLLAPSE_STATE_KEY,
+				JSON.stringify([...this.collapsedSessionResources]),
+				StorageScope.PROFILE,
+				StorageTarget.USER
+			);
 		}
 	}
 
@@ -327,84 +368,118 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		const sorter = new AgentSessionsSorter(() => this.options.filter.sortResults?.() ?? AgentSessionsSorting.Created);
 		const approvalModel = this.options.enableApprovalRow ? this._register(this.instantiationService.createInstance(AgentSessionApprovalModel)) : undefined;
 		const activeSessionResource = observableValue<URI | undefined>(this, undefined);
-		const sessionRenderer = this.sessionRenderer = this._register(this.instantiationService.createInstance(AgentSessionRenderer, {
-			...this.options,
-			isGroupedByRepository: () => this.options.filter.groupResults?.() === AgentSessionsGrouping.Repository,
-			isSortedByUpdated: () => this.options.filter.sortResults?.() === AgentSessionsSorting.Updated,
-			pauseSessionUpdates: () => this.pauseUpdates(),
-		}, approvalModel, activeSessionResource));
-		const chatRenderer = this.instantiationService.createInstance(AgentSessionChatRenderer, sessionRenderer, (session: ITreeNode<IAgentSession, FuzzyScore>) => {
-			const parent = this.agentSessionsService.model.getSession(session.element.parentSession!.resource);
-			if (!parent || !this.sessionsList?.hasNode(parent)) {
-				return false;
+		const sessionRenderer = (this.sessionRenderer = this._register(
+			this.instantiationService.createInstance(
+				AgentSessionRenderer,
+				{
+					...this.options,
+					isGroupedByRepository: () => this.options.filter.groupResults?.() === AgentSessionsGrouping.Repository,
+					isSortedByUpdated: () => this.options.filter.sortResults?.() === AgentSessionsSorting.Updated,
+					pauseSessionUpdates: () => this.pauseUpdates()
+				},
+				approvalModel,
+				activeSessionResource
+			)
+		));
+		const chatRenderer = this.instantiationService.createInstance(
+			AgentSessionChatRenderer,
+			sessionRenderer,
+			(session: ITreeNode<IAgentSession, FuzzyScore>) => {
+				const parent = this.agentSessionsService.model.getSession(session.element.parentSession!.resource);
+				if (!parent || !this.sessionsList?.hasNode(parent)) {
+					return false;
+				}
+				return session.visibleChildIndex === this.sessionsList.getNode(parent).visibleChildrenCount - 1;
 			}
-			return session.visibleChildIndex === this.sessionsList.getNode(parent).visibleChildrenCount - 1;
-		});
+		);
 		const compact = this.options.compactShowMore;
-		const sessionDataSource = this.sessionsDataSource = this._register(new AgentSessionsDataSource(this.options.filter, sorter, this.options.repositoryGroupLimit, () => this.chatSessionsService.archivedSessionItems.get().available));
+		const sessionDataSource = (this.sessionsDataSource = this._register(
+			new AgentSessionsDataSource(
+				this.options.filter,
+				sorter,
+				this.options.repositoryGroupLimit,
+				() => this.chatSessionsService.archivedSessionItems.get().available
+			)
+		));
 		const listDelegate = new AgentSessionsListDelegate(
 			approvalModel,
 			this.options.compactShowMore,
-			() => this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true ? AgentSessionsListDelegate.COMPACT_ITEM_HEIGHT : AgentSessionsListDelegate.ITEM_HEIGHT,
-			() => this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true ? AgentSessionsListDelegate.SPACED_SECTION_HEIGHT : AgentSessionsListDelegate.SECTION_HEIGHT,
+			() =>
+				this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true
+					? AgentSessionsListDelegate.COMPACT_ITEM_HEIGHT
+					: AgentSessionsListDelegate.ITEM_HEIGHT,
+			() =>
+				this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true
+					? AgentSessionsListDelegate.SPACED_SECTION_HEIGHT
+					: AgentSessionsListDelegate.SECTION_HEIGHT
 		);
-		const list = this.sessionsList = this._register(this.instantiationService.createInstance(WorkbenchCompressibleAsyncDataTree,
-			'AgentSessionsView',
-			container,
-			listDelegate,
-			new AgentSessionsCompressionDelegate(),
-			[
-				sessionRenderer,
-				chatRenderer,
-				this.instantiationService.createInstance(AgentSessionSectionRenderer, { hideSectionCount: this.options.hideSectionCount }),
-				new AgentSessionShowMoreRenderer({ compactLabel: this.options.compactShowMore }),
-				new AgentSessionShowLessRenderer(),
-			],
-			sessionDataSource,
-			{
-				accessibilityProvider: this.instantiationService.createInstance(AgentSessionsAccessibilityProvider),
-				dnd: this.instantiationService.createInstance(AgentSessionsDragAndDrop),
-				identityProvider: new AgentSessionsIdentityProvider(),
-				horizontalScrolling: false,
-				multipleSelectionSupport: true,
-				findWidgetEnabled: true,
-				defaultFindMode: TreeFindMode.Filter,
-				keyboardNavigationLabelProvider: new AgentSessionsKeyboardNavigationLabelProvider(),
-				overrideStyles: this.options.overrideStyles,
-				twistieAdditionalCssClass: (element: unknown) => isAgentSession(element) && element.children?.length ? 'agent-session-chat-twistie' : 'force-no-twistie',
-				collapseByDefault: (element: unknown) => collapseByDefault(element),
-				expandOnlyOnTwistieClick: (element: unknown) => isAgentSession(element),
-				renderIndentGuides: RenderIndentGuides.None,
-			}
-		)) as WorkbenchCompressibleAsyncDataTree<IAgentSessionsModel, AgentSessionListItem, FuzzyScore>;
+		const list = (this.sessionsList = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchCompressibleAsyncDataTree,
+				'AgentSessionsView',
+				container,
+				listDelegate,
+				new AgentSessionsCompressionDelegate(),
+				[
+					sessionRenderer,
+					chatRenderer,
+					this.instantiationService.createInstance(AgentSessionSectionRenderer, { hideSectionCount: this.options.hideSectionCount }),
+					new AgentSessionShowMoreRenderer({ compactLabel: this.options.compactShowMore }),
+					new AgentSessionShowLessRenderer()
+				],
+				sessionDataSource,
+				{
+					accessibilityProvider: this.instantiationService.createInstance(AgentSessionsAccessibilityProvider),
+					dnd: this.instantiationService.createInstance(AgentSessionsDragAndDrop),
+					identityProvider: new AgentSessionsIdentityProvider(),
+					horizontalScrolling: false,
+					multipleSelectionSupport: true,
+					findWidgetEnabled: true,
+					defaultFindMode: TreeFindMode.Filter,
+					keyboardNavigationLabelProvider: new AgentSessionsKeyboardNavigationLabelProvider(),
+					overrideStyles: this.options.overrideStyles,
+					twistieAdditionalCssClass: (element: unknown) =>
+						isAgentSession(element) && element.children?.length ? 'agent-session-chat-twistie' : 'force-no-twistie',
+					collapseByDefault: (element: unknown) => collapseByDefault(element),
+					expandOnlyOnTwistieClick: (element: unknown) => isAgentSession(element),
+					renderIndentGuides: RenderIndentGuides.None
+				}
+			)
+		) as WorkbenchCompressibleAsyncDataTree<IAgentSessionsModel, AgentSessionListItem, FuzzyScore>);
 		list.updateOptions({ indent: 0, defaultIndent: 0 });
 		this._register(list.onDidChangeContentHeight(() => this._onDidChangeContentHeight.fire()));
-		this._register(list.onDidScroll(e => {
-			container.classList.toggle('can-scroll-down', e.scrollTop + e.height < e.scrollHeight);
-		}));
+		this._register(
+			list.onDidScroll(e => {
+				container.classList.toggle('can-scroll-down', e.scrollTop + e.height < e.scrollHeight);
+			})
+		);
 
 		ChatContextKeys.agentSessionsViewerFocused.bindTo(list.contextKeyService);
 
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (!event.affectsConfiguration(LayoutSettings.MODERN_UI)) {
-				return;
-			}
-
-			const nodes = [...list.getNode().children];
-			while (nodes.length > 0) {
-				const node = nodes.pop()!;
-				if (isAgentSession(node.element) || isAgentSessionSection(node.element)) {
-					list.updateElementHeight(node.element, listDelegate.getHeight(node.element));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (!event.affectsConfiguration(LayoutSettings.MODERN_UI)) {
+					return;
 				}
-				nodes.push(...node.children);
-			}
-		}));
 
-		this._register(sessionRenderer.onDidChangeItemHeight(session => {
-			if (list.hasNode(session)) {
-				list.updateElementHeight(session, undefined);
-			}
-		}));
+				const nodes = [...list.getNode().children];
+				while (nodes.length > 0) {
+					const node = nodes.pop()!;
+					if (isAgentSession(node.element) || isAgentSessionSection(node.element)) {
+						list.updateElementHeight(node.element, listDelegate.getHeight(node.element));
+					}
+					nodes.push(...node.children);
+				}
+			})
+		);
+
+		this._register(
+			sessionRenderer.onDidChangeItemHeight(session => {
+				if (list.hasNode(session)) {
+					list.updateElementHeight(session, undefined);
+				}
+			})
+		);
 
 		// In compact mode, expand show-more/show-less when hovering any item in the same group
 		if (compact) {
@@ -440,8 +515,12 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 			// Cancel pending animations on dispose to avoid calling into a disposed tree
 			this._register({
 				dispose: () => {
-					if (expandAnimationId) { targetWindow.cancelAnimationFrame(expandAnimationId); }
-					if (collapseAnimationId) { targetWindow.cancelAnimationFrame(collapseAnimationId); }
+					if (expandAnimationId) {
+						targetWindow.cancelAnimationFrame(expandAnimationId);
+					}
+					if (collapseAnimationId) {
+						targetWindow.cancelAnimationFrame(collapseAnimationId);
+					}
 				}
 			});
 
@@ -501,7 +580,9 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 							expandedShowMoreElement,
 							currentAnimatedHeight,
 							AgentSessionShowMoreRenderer.COLLAPSED_HEIGHT,
-							() => { collapseAnimationId = undefined; }
+							() => {
+								collapseAnimationId = undefined;
+							}
 						);
 					}
 				}
@@ -524,112 +605,123 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 				expandedShowMoreElement = showMoreItem;
 				expandedSectionLabel = sectionLabel;
 				currentAnimatedHeight = AgentSessionShowMoreRenderer.COLLAPSED_HEIGHT;
-				expandAnimationId = animateHeight(
-					showMoreItem,
-					AgentSessionShowMoreRenderer.COLLAPSED_HEIGHT,
-					AgentSessionShowMoreRenderer.HEIGHT,
-					() => { expandAnimationId = undefined; }
-				);
+				expandAnimationId = animateHeight(showMoreItem, AgentSessionShowMoreRenderer.COLLAPSED_HEIGHT, AgentSessionShowMoreRenderer.HEIGHT, () => {
+					expandAnimationId = undefined;
+				});
 			};
 
 			// Listen to tree model changes — rebuild the section map.
 			// Use a flag to avoid re-entrancy since updateElementHeight
 			// triggers model changes.
 			let isUpdatingHeight = false;
-			this._register(list.onDidChangeModel(() => {
-				if (isUpdatingHeight) {
-					return;
-				}
-				expandedShowMoreElement = undefined;
-				expandedSectionLabel = undefined;
-				currentAnimatedHeight = AgentSessionShowMoreRenderer.COLLAPSED_HEIGHT;
-				rebuildSectionMap();
-			}));
-
-			// On mouseover, determine section from the hovered element
-			this._register(addDisposableListener(container, 'mouseover', (e: MouseEvent) => {
-				const target = e.target as HTMLElement;
-				const row = target.closest('.monaco-list-row');
-				if (!row) {
-					return;
-				}
-
-				let sectionLabel: string | undefined;
-
-				// Section header — querySelector is needed to identify elements within virtualized list rows
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				const sectionHeaderEl = row.querySelector('.agent-session-section-label');
-				if (sectionHeaderEl) {
-					sectionLabel = sectionHeaderEl.textContent ?? undefined;
-				}
-
-				// Show-more element
-				if (!sectionLabel) {
-					// eslint-disable-next-line eslint-js/no-restricted-syntax
-					const showMoreEl = row.querySelector('.agent-session-show-more');
-					if (showMoreEl) {
-						sectionLabel = showMoreEl.getAttribute('data-section-label') ?? undefined;
-					}
-				}
-
-				// Session item — use data-section-label attribute
-				if (!sectionLabel) {
-					// eslint-disable-next-line eslint-js/no-restricted-syntax
-					const sessionItem = row.querySelector('.agent-session-item[data-section-label]');
-					if (sessionItem) {
-						sectionLabel = sessionItem.getAttribute('data-section-label') ?? undefined;
-					}
-				}
-
-				// If we couldn't determine the section but are still hovering
-				// inside a row with a session item, keep the current state
-				// (prevents collapse when hovering toolbar icons, diff stats, etc.)
-				if (!sectionLabel) {
-					// eslint-disable-next-line eslint-js/no-restricted-syntax
-					if (row.querySelector('.agent-session-item')) {
+			this._register(
+				list.onDidChangeModel(() => {
+					if (isUpdatingHeight) {
 						return;
 					}
+					expandedShowMoreElement = undefined;
+					expandedSectionLabel = undefined;
+					currentAnimatedHeight = AgentSessionShowMoreRenderer.COLLAPSED_HEIGHT;
+					rebuildSectionMap();
+				})
+			);
+
+			// On mouseover, determine section from the hovered element
+			this._register(
+				addDisposableListener(container, 'mouseover', (e: MouseEvent) => {
+					const target = e.target as HTMLElement;
+					const row = target.closest('.monaco-list-row');
+					if (!row) {
+						return;
+					}
+
+					let sectionLabel: string | undefined;
+
+					// Section header — querySelector is needed to identify elements within virtualized list rows
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					const sectionHeaderEl = row.querySelector('.agent-session-section-label');
+					if (sectionHeaderEl) {
+						sectionLabel = sectionHeaderEl.textContent ?? undefined;
+					}
+
+					// Show-more element
+					if (!sectionLabel) {
+						// eslint-disable-next-line eslint-js/no-restricted-syntax
+						const showMoreEl = row.querySelector('.agent-session-show-more');
+						if (showMoreEl) {
+							sectionLabel = showMoreEl.getAttribute('data-section-label') ?? undefined;
+						}
+					}
+
+					// Session item — use data-section-label attribute
+					if (!sectionLabel) {
+						// eslint-disable-next-line eslint-js/no-restricted-syntax
+						const sessionItem = row.querySelector('.agent-session-item[data-section-label]');
+						if (sessionItem) {
+							sectionLabel = sessionItem.getAttribute('data-section-label') ?? undefined;
+						}
+					}
+
+					// If we couldn't determine the section but are still hovering
+					// inside a row with a session item, keep the current state
+					// (prevents collapse when hovering toolbar icons, diff stats, etc.)
+					if (!sectionLabel) {
+						// eslint-disable-next-line eslint-js/no-restricted-syntax
+						if (row.querySelector('.agent-session-item')) {
+							return;
+						}
+						collapseCurrentShowMore();
+						return;
+					}
+
+					if (!sectionToShowMore.has(sectionLabel)) {
+						collapseCurrentShowMore();
+						return;
+					}
+
+					expandShowMore(sectionLabel);
+				})
+			);
+
+			this._register(
+				addDisposableListener(container, 'mouseleave', () => {
 					collapseCurrentShowMore();
-					return;
-				}
-
-				if (!sectionToShowMore.has(sectionLabel)) {
-					collapseCurrentShowMore();
-					return;
-				}
-
-				expandShowMore(sectionLabel);
-			}));
-
-			this._register(addDisposableListener(container, 'mouseleave', () => {
-				collapseCurrentShowMore();
-			}));
+				})
+			);
 
 			rebuildSectionMap();
 		}
 
-		this._register(sessionDataSource.onDidGetChildren(count => {
-			this.updateEmpty(count === 0);
-		}));
+		this._register(
+			sessionDataSource.onDidGetChildren(count => {
+				this.updateEmpty(count === 0);
+			})
+		);
 
-		this._register(sessionDataSource.onDidExpandRepositoryGroup(() => {
-			this.update();
-		}));
+		this._register(
+			sessionDataSource.onDidExpandRepositoryGroup(() => {
+				this.update();
+			})
+		);
 
 		const model = this.agentSessionsService.model;
 
-		this._register(this.options.filter.onDidChange(async () => {
-			if (this.visible) {
-				this.updateSectionCollapseStates();
-				this.update();
-			}
-		}));
+		this._register(
+			this.options.filter.onDidChange(async () => {
+				if (this.visible) {
+					this.updateSectionCollapseStates();
+					this.update();
+				}
+			})
+		);
 
-		this._register(model.onDidChangeSessions(() => {
-			if (this.visible) {
-				this.update();
-			}
-		}));
+		this._register(
+			model.onDidChangeSessions(() => {
+				if (this.visible) {
+					this.update();
+				}
+			})
+		);
 
 		this.computeRecentRepositoryLabels();
 		list.setInput(model);
@@ -637,55 +729,67 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		this._register(list.onDidOpen(e => this.openAgentSession(e)));
 		this._register(list.onContextMenu(e => this.showContextMenu(e)));
 
-		this._register(list.onMouseDblClick(({ element }) => {
-			if (element === null) {
-				this.options.createNewChat();
-			}
-		}));
+		this._register(
+			list.onMouseDblClick(({ element }) => {
+				if (element === null) {
+					this.options.createNewChat();
+				}
+			})
+		);
 
-		this._register(Event.any(list.onDidChangeFocus, list.onDidChangeSelection, model.onDidChangeSessions)(() => {
-			const focused = list.getFocus().at(0);
-			if (focused && isAgentSession(focused)) {
-				this.focusedAgentSessionArchivedContextKey.set(focused.isArchived());
-				this.focusedAgentSessionPinnedContextKey.set(focused.isPinned());
-				this.focusedAgentSessionReadContextKey.set(focused.isRead());
-				this.focusedAgentSessionTypeContextKey.set(focused.providerType);
-				this.focusedAgentSessionChildContextKey.set(isAgentSessionChild(focused));
-				this.focusedAgentSessionChildCanArchiveContextKey.set(focused.canArchive === true);
-				activeSessionResource.set(focused.resource, undefined);
-			} else {
-				this.focusedAgentSessionArchivedContextKey.reset();
-				this.focusedAgentSessionPinnedContextKey.reset();
-				this.focusedAgentSessionReadContextKey.reset();
-				this.focusedAgentSessionTypeContextKey.reset();
-				this.focusedAgentSessionChildContextKey.reset();
-				this.focusedAgentSessionChildCanArchiveContextKey.reset();
-				activeSessionResource.set(undefined, undefined);
-			}
+		this._register(
+			Event.any(
+				list.onDidChangeFocus,
+				list.onDidChangeSelection,
+				model.onDidChangeSessions
+			)(() => {
+				const focused = list.getFocus().at(0);
+				if (focused && isAgentSession(focused)) {
+					this.focusedAgentSessionArchivedContextKey.set(focused.isArchived());
+					this.focusedAgentSessionPinnedContextKey.set(focused.isPinned());
+					this.focusedAgentSessionReadContextKey.set(focused.isRead());
+					this.focusedAgentSessionTypeContextKey.set(focused.providerType);
+					this.focusedAgentSessionChildContextKey.set(isAgentSessionChild(focused));
+					this.focusedAgentSessionChildCanArchiveContextKey.set(focused.canArchive === true);
+					activeSessionResource.set(focused.resource, undefined);
+				} else {
+					this.focusedAgentSessionArchivedContextKey.reset();
+					this.focusedAgentSessionPinnedContextKey.reset();
+					this.focusedAgentSessionReadContextKey.reset();
+					this.focusedAgentSessionTypeContextKey.reset();
+					this.focusedAgentSessionChildContextKey.reset();
+					this.focusedAgentSessionChildCanArchiveContextKey.reset();
+					activeSessionResource.set(undefined, undefined);
+				}
 
-			const selection = list.getSelection().filter(isAgentSession);
-			const selectionKind = selection.at(0) ? isAgentSessionChild(selection[0]) : undefined;
-			this.hasMultipleAgentSessionsSelectedContextKey.set(selection.filter(session => isAgentSessionChild(session) === selectionKind).length > 1);
-		}));
+				const selection = list.getSelection().filter(isAgentSession);
+				const selectionKind = selection.at(0) ? isAgentSessionChild(selection[0]) : undefined;
+				this.hasMultipleAgentSessionsSelectedContextKey.set(selection.filter(session => isAgentSessionChild(session) === selectionKind).length > 1);
+			})
+		);
 
-		this._register(list.onDidChangeFindOpenState(open => {
-			this.sessionsListFindIsOpen = open;
+		this._register(
+			list.onDidChangeFindOpenState(open => {
+				this.sessionsListFindIsOpen = open;
 
-			this.updateSectionCollapseStates();
-		}));
+				this.updateSectionCollapseStates();
+			})
+		);
 
-		this._register(list.onDidChangeCollapseState(e => {
-			this.updateArchiveDemand();
-			if (this._isProgrammaticCollapseChange) {
-				return;
-			}
-			const element = e.node.element?.element;
-			if (element && isAgentSessionSection(element)) {
-				this.saveSectionCollapseState(element.section, e.node.collapsed);
-			} else if (element && isAgentSession(element) && !isAgentSessionChild(element) && element.children?.length) {
-				this.saveSessionCollapseState(element, e.node.collapsed);
-			}
-		}));
+		this._register(
+			list.onDidChangeCollapseState(e => {
+				this.updateArchiveDemand();
+				if (this._isProgrammaticCollapseChange) {
+					return;
+				}
+				const element = e.node.element?.element;
+				if (element && isAgentSessionSection(element)) {
+					this.saveSectionCollapseState(element.section, e.node.collapsed);
+				} else if (element && isAgentSession(element) && !isAgentSessionChild(element) && element.children?.length) {
+					this.saveSessionCollapseState(element, e.node.collapsed);
+				}
+			})
+		);
 	}
 
 	private updateEmpty(isEmpty: boolean): void {
@@ -705,10 +809,7 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 	private hasTodaySessions(): boolean {
 		const startOfToday = new Date().setHours(0, 0, 0, 0);
 
-		return this.agentSessionsService.model.sessions.some(session =>
-			!session.isArchived() &&
-			session.timing.created >= startOfToday
-		);
+		return this.agentSessionsService.model.sessions.some(session => !session.isArchived() && session.timing.created >= startOfToday);
 	}
 
 	private computeRecentRepositoryLabels(): void {
@@ -783,7 +884,7 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		this.contextMenuService.showContextMenu({
 			getActions: () => Separator.join(...menu.getActions({ arg: section, shouldForwardArgs: true }).map(([, actions]) => actions)),
 			getAnchor: () => anchor,
-			getActionsContext: () => this,
+			getActionsContext: () => this
 		});
 
 		menu.dispose();
@@ -801,9 +902,14 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		contextOverlay.push([ChatContextKeys.agentSessionChildCanArchive.key, session.canArchive === true]);
 		contextOverlay.push([ChatContextKeys.agentSessionPullRequest.key, getAgentSessionPullRequestContextValue(session)]);
 
-		const menu = this.menuService.createMenu(isAgentSessionChild(session) ? AgentSessionChatContextMenu : MenuId.AgentSessionsContext, this.contextKeyService.createOverlay(contextOverlay));
+		const menu = this.menuService.createMenu(
+			isAgentSessionChild(session) ? AgentSessionChatContextMenu : MenuId.AgentSessionsContext,
+			this.contextKeyService.createOverlay(contextOverlay)
+		);
 
-		const selection = (this.sessionsList?.getSelection().filter(isAgentSession) ?? []).filter(candidate => isAgentSessionChild(candidate) === isAgentSessionChild(session));
+		const selection = (this.sessionsList?.getSelection().filter(isAgentSession) ?? []).filter(
+			candidate => isAgentSessionChild(candidate) === isAgentSessionChild(session)
+		);
 		const marshalledContext: IMarshalledAgentSessionContext = {
 			session,
 			sessions: selection.length > 1 && selection.includes(session) ? selection : [session],
@@ -814,7 +920,7 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		this.contextMenuService.showContextMenu({
 			getActions: () => Separator.join(...menu.getActions({ arg: marshalledContext, shouldForwardArgs: true }).map(([, actions]) => actions)),
 			getAnchor: () => anchor,
-			getActionsContext: () => marshalledContext,
+			getActionsContext: () => marshalledContext
 		});
 
 		menu.dispose();
@@ -852,8 +958,8 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 			switch (child.element.section) {
 				case AgentSessionSection.Archived: {
 					const shouldCollapseArchived =
-						!this.sessionsListFindIsOpen &&				// always expand when find is open
-						this.options.filter.getExcludes().archived;	// only collapse when archived are excluded from filter
+						!this.sessionsListFindIsOpen && // always expand when find is open
+						this.options.filter.getExcludes().archived; // only collapse when archived are excluded from filter
 
 					if (shouldCollapseArchived && !child.collapsed) {
 						this.sessionsList.collapse(child.element);
@@ -945,10 +1051,15 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 
 	private updateArchiveDemand(): void {
 		const model = this.agentSessionsService.model;
-		const expanded = this.visible && this.chatSessionsService.archivedSessionItems.get().available && (
-			!this.options.filter.getExcludes().archived && this.options.filter.groupResults?.() === AgentSessionsGrouping.Capped
-			|| this.sessionsList?.getNode(model).children.some(child =>
-				isAgentSessionSection(child.element) && child.element.section === AgentSessionSection.Archived && !child.collapsed));
+		const expanded =
+			this.visible &&
+			this.chatSessionsService.archivedSessionItems.get().available &&
+			((!this.options.filter.getExcludes().archived && this.options.filter.groupResults?.() === AgentSessionsGrouping.Capped) ||
+				this.sessionsList
+					?.getNode(model)
+					.children.some(
+						child => isAgentSessionSection(child.element) && child.element.section === AgentSessionSection.Archived && !child.collapsed
+					));
 		if (expanded && !this.archiveDemand.value) {
 			this.archiveDemand.value = this.chatSessionsService.acquireArchivedSessionItems();
 		} else if (!expanded) {
@@ -1011,7 +1122,9 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 		}
 		const release = toDisposable(() => {
 			dataSource.setRevealedSession(undefined);
-			if (!this._store.isDisposed) { void this.update().catch(onUnexpectedError); }
+			if (!this._store.isDisposed) {
+				void this.update().catch(onUnexpectedError);
+			}
 		});
 		this.sessionReveal.value = release;
 		dataSource.setRevealedSession(resource);
@@ -1029,7 +1142,9 @@ export class AgentSessionsControl extends Disposable implements IAgentSessionsCo
 						await list.expand(child.element);
 					}
 				}
-			} finally { this._isProgrammaticCollapseChange = false; }
+			} finally {
+				this._isProgrammaticCollapseChange = false;
+			}
 			if (token.isCancellationRequested || this._store.isDisposed || this.sessionReveal.value !== release || !this.reveal(resource)) {
 				return undefined;
 			}

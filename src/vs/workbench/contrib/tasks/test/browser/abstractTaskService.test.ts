@@ -17,7 +17,6 @@ import { ContributedTask, ITaskSet, JsonSchemaVersion, Task, TaskRunSource, Task
 import { TestWorkspaceTrustManagementService } from '../../../../test/common/workbenchTestServices.js';
 
 suite('AbstractTaskService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	teardown(() => sinon.restore());
 
@@ -31,12 +30,26 @@ suite('AbstractTaskService', () => {
 					await entered.complete();
 					await pending.p;
 				};
-				sinon.stub(ProblemMatcherRegistry, 'onReady').callsFake(preparation === 'matchers' ? pause : async () => { });
+				sinon.stub(ProblemMatcherRegistry, 'onReady').callsFake(preparation === 'matchers' ? pause : async () => {});
 				const launches: string[] = [];
 				const errors: Error[] = [];
-				const task = new ContributedTask('test', {
-					kind: TaskSourceKind.Extension, label: 'test', extension: 'test', scope: TaskScope.Workspace, workspaceFolder: undefined
-				}, 'test', 'test', { type: 'test', _key: 'test' }, {}, false, {}, {});
+				const task = new ContributedTask(
+					'test',
+					{
+						kind: TaskSourceKind.Extension,
+						label: 'test',
+						extension: 'test',
+						scope: TaskScope.Workspace,
+						workspaceFolder: undefined
+					},
+					'test',
+					'test',
+					{ type: 'test', _key: 'test' },
+					{},
+					false,
+					{},
+					{}
+				);
 				const dispatch = (kind: string) => {
 					launches.push(kind);
 					return { kind: TaskExecuteKind.Started, task, promise: Promise.resolve({ exitCode: 0 }) };
@@ -72,9 +85,23 @@ suite('AbstractTaskService', () => {
 	test('dispatches tasks normally while workspace trust is retained', async () => {
 		const trust = store.add(new TestWorkspaceTrustManagementService());
 		sinon.stub(ProblemMatcherRegistry, 'onReady').resolves();
-		const task = new ContributedTask('test', {
-			kind: TaskSourceKind.Extension, label: 'test', extension: 'test', scope: TaskScope.Workspace, workspaceFolder: undefined
-		}, 'test', 'test', { type: 'test', _key: 'test' }, {}, false, {}, {});
+		const task = new ContributedTask(
+			'test',
+			{
+				kind: TaskSourceKind.Extension,
+				label: 'test',
+				extension: 'test',
+				scope: TaskScope.Workspace,
+				workspaceFolder: undefined
+			},
+			'test',
+			'test',
+			{ type: 'test', _key: 'test' },
+			{},
+			false,
+			{},
+			{}
+		);
 		const launches: Task[] = [];
 		const service = Object.assign(Object.create(AbstractTaskService.prototype), {
 			_workspaceTrustManagementService: trust,
@@ -97,39 +124,69 @@ suite('AbstractTaskService', () => {
 			const clock = sinon.useFakeTimers();
 			try {
 				const folder = new WorkspaceFolder({ uri: URI.file('/workspace'), name: 'workspace', index: 0 });
-				const createTask = (id: string) => new ContributedTask(id, {
-					kind: TaskSourceKind.Extension, label: 'test', extension: 'test', scope: TaskScope.Folder, workspaceFolder: folder
-				}, id, 'test', { type: 'test', _key: id }, {}, false, {}, {});
+				const createTask = (id: string) =>
+					new ContributedTask(
+						id,
+						{
+							kind: TaskSourceKind.Extension,
+							label: 'test',
+							extension: 'test',
+							scope: TaskScope.Folder,
+							workspaceFolder: folder
+						},
+						id,
+						'test',
+						{ type: 'test', _key: id },
+						{},
+						false,
+						{},
+						{}
+					);
 				const lateTask = createTask('late');
 				const healthyTask = createTask('healthy');
 				const first = new DeferredPromise<ITaskSet>();
 				const second = new DeferredPromise<ITaskSet>();
 				const providers = new Map<number, ITaskProvider>([
 					[1, { provideTasks: () => first.p, resolveTask: async () => undefined }],
-					[2, {
-						provideTasks: () => {
-							// Install B's timeout one millisecond after A's to expose the ordering.
-							clock.tick(1);
-							return second.p;
-						},
-						resolveTask: async () => undefined
-					}]
+					[
+						2,
+						{
+							provideTasks: () => {
+								// Install B's timeout one millisecond after A's to expose the ordering.
+								clock.tick(1);
+								return second.p;
+							},
+							resolveTask: async () => undefined
+						}
+					]
 				]);
 				// Exercise the real discovery and task-map aggregation without initializing the UI.
 				const service = Object.assign(Object.create(AbstractTaskService.prototype), {
 					_waitForAllSupportedExecutions: Promise.resolve(),
 					_schemaVersion: JsonSchemaVersion.V2_0_0,
 					_providers: providers,
-					_providerTypes: new Map([[1, 'test'], [2, 'test']]),
+					_providerTypes: new Map([
+						[1, 'test'],
+						[2, 'test']
+					]),
 					_contextKeyService: { contextMatchesRules: () => true },
-					_activateTaskProviders: async () => { },
+					_activateTaskProviders: async () => {},
 					_needsRecentTasksMigration: () => false,
 					_isProvideTasksEnabled: () => true,
-					_log: () => { },
-					_showOutput: () => { },
-					getWorkspaceTasks: async () => new Map<string, IWorkspaceFolderTaskResult>([[folder.uri.toString(), {
-						workspaceFolder: folder, set: undefined, configurations: undefined, hasErrors: false
-					}]])
+					_log: () => {},
+					_showOutput: () => {},
+					getWorkspaceTasks: async () =>
+						new Map<string, IWorkspaceFolderTaskResult>([
+							[
+								folder.uri.toString(),
+								{
+									workspaceFolder: folder,
+									set: undefined,
+									configurations: undefined,
+									hasErrors: false
+								}
+							]
+						])
 				}) as { _getGroupedTasks(): Promise<{ all(): Task[] }> };
 				let settled = false;
 				const discovery = service._getGroupedTasks().then(result => {

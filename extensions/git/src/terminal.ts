@@ -13,12 +13,13 @@ export interface ITerminalEnvironmentProvider {
 }
 
 export class TerminalEnvironmentManager {
-
 	private readonly disposable: IDisposable;
 
-	constructor(private readonly context: ExtensionContext, private readonly envProviders: (ITerminalEnvironmentProvider | undefined)[]) {
-		this.disposable = filterEvent(workspace.onDidChangeConfiguration, e => e.affectsConfiguration('git'))
-			(this.refresh, this);
+	constructor(
+		private readonly context: ExtensionContext,
+		private readonly envProviders: (ITerminalEnvironmentProvider | undefined)[]
+	) {
+		this.disposable = filterEvent(workspace.onDidChangeConfiguration, e => e.affectsConfiguration('git'))(this.refresh, this);
 
 		this.refresh();
 	}
@@ -54,8 +55,25 @@ export class TerminalEnvironmentManager {
 
 export class TerminalShellExecutionManager {
 	private readonly subcommands = new Set<string>([
-		'add', 'branch', 'checkout', 'cherry-pick', 'clean', 'commit', 'fetch', 'merge',
-		'mv', 'rebase', 'reset', 'restore', 'revert', 'rm', 'pull', 'push', 'stash', 'switch']);
+		'add',
+		'branch',
+		'checkout',
+		'cherry-pick',
+		'clean',
+		'commit',
+		'fetch',
+		'merge',
+		'mv',
+		'rebase',
+		'reset',
+		'restore',
+		'revert',
+		'rm',
+		'pull',
+		'push',
+		'stash',
+		'switch'
+	]);
 
 	private readonly disposables: IDisposable[] = [];
 
@@ -79,7 +97,9 @@ export class TerminalShellExecutionManager {
 
 		const repository = this.model.getRepository(cwd);
 		if (!repository) {
-			this.logger.trace(`[TerminalShellExecutionManager][onDidEndTerminalShellExecution] Unable to find repository for current working directory: ${cwd.toString()}`);
+			this.logger.trace(
+				`[TerminalShellExecutionManager][onDidEndTerminalShellExecution] Unable to find repository for current working directory: ${cwd.toString()}`
+			);
 			return;
 		}
 

@@ -19,12 +19,16 @@ import { EditorsOrder, IEditorIdentifier, IEditorPane, isDiffEditorInput } from 
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { CustomEditorInput } from '../../../customEditor/browser/customEditorInput.js';
 import { ICustomTextEditorNavigation } from '../../../customEditor/common/customTextEditorNavigation.js';
-import { IModifiedFileEntry, IModifiedFileEntryChangeHunk, IModifiedFileEntryEditorIntegration, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	IModifiedFileEntry,
+	IModifiedFileEntryChangeHunk,
+	IModifiedFileEntryEditorIntegration,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IDocumentDiff2 } from './chatEditingCodeEditorIntegration.js';
 import { ctxCursorInChangeRange } from './chatEditingEditorContextKeys.js';
 
 export class ChatEditingCustomTextEditorIntegration extends Disposable implements IModifiedFileEntryEditorIntegration {
-
 	private static readonly _activeContextKeyOwner = new WeakMap<IContextKeyService, ChatEditingCustomTextEditorIntegration>();
 
 	private readonly _currentIndex = observableValue(this, -1);
@@ -44,14 +48,12 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 		private readonly _editor: IEditorPane,
 		private readonly _documentDiffInfo: IObservable<IDocumentDiff2>,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
-		const activeInputObs = observableFromEvent(
-			this,
-			Event.any(this._editor.group.onDidActiveEditorChange, this._editor.group.onDidModelChange),
-			() => this._getActiveCustomEditorInput(),
+		const activeInputObs = observableFromEvent(this, Event.any(this._editor.group.onDidActiveEditorChange, this._editor.group.onDidModelChange), () =>
+			this._getActiveCustomEditorInput()
 		);
 
 		this._navigation = derived(r => {
@@ -71,61 +73,64 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 			return raw ? Selection.liftSelection(raw) : undefined;
 		});
 
-		this._register(autorun(r => {
-			const navigation = this._navigation.read(r);
-			this._revealCts.clear();
-			this._pendingRevealIndex = undefined;
-			if (!navigation) {
-				return;
-			}
-			r.store.add(navigation.onDidChangeSelection(() => {
+		this._register(
+			autorun(r => {
+				const navigation = this._navigation.read(r);
+				this._revealCts.clear();
 				this._pendingRevealIndex = undefined;
-			}));
-
-			if (this._pendingReveal) {
-				const pending = this._pendingReveal;
-				this._pendingReveal = undefined;
-				const ranges = this._getChangeRanges(this._documentDiffInfo.read(undefined));
-				if (pending.index >= 0 && pending.index < ranges.length) {
-					this._revealRange(navigation, ranges[pending.index], pending.preserveFocus);
+				if (!navigation) {
+					return;
 				}
-			}
-		}));
+				r.store.add(
+					navigation.onDidChangeSelection(() => {
+						this._pendingRevealIndex = undefined;
+					})
+				);
+
+				if (this._pendingReveal) {
+					const pending = this._pendingReveal;
+					this._pendingReveal = undefined;
+					const ranges = this._getChangeRanges(this._documentDiffInfo.read(undefined));
+					if (pending.index >= 0 && pending.index < ranges.length) {
+						this._revealRange(navigation, ranges[pending.index], pending.preserveFocus);
+					}
+				}
+			})
+		);
 
 		// Initialize currentIndex when edits settle and clamp when changes shrink
 		let lastModifyingRequestId: string | undefined;
-		this._register(autorun(r => {
-			const diff = this._documentDiffInfo.read(r);
-			const ranges = this._getChangeRanges(diff);
-			if (ranges.length === 0) {
-				this._currentIndex.set(-1, undefined);
-				return;
-			}
+		this._register(
+			autorun(r => {
+				const diff = this._documentDiffInfo.read(r);
+				const ranges = this._getChangeRanges(diff);
+				if (ranges.length === 0) {
+					this._currentIndex.set(-1, undefined);
+					return;
+				}
 
-			if (!this._entry.isCurrentlyBeingModifiedBy.read(r)
-				&& lastModifyingRequestId !== this._entry.lastModifyingRequestId
-				&& !diff.identical
-			) {
-				lastModifyingRequestId = this._entry.lastModifyingRequestId;
-				const position = this._selection.read(undefined)?.getStartPosition() ?? new Position(1, 1);
-				let initialIndex = ranges.findIndex(range => range.containsPosition(position));
-				if (initialIndex < 0) {
-					initialIndex = 0;
-					for (; initialIndex < ranges.length - 1; initialIndex++) {
-						if (ranges[initialIndex].endLineNumber >= position.lineNumber) {
-							break;
+				if (!this._entry.isCurrentlyBeingModifiedBy.read(r) && lastModifyingRequestId !== this._entry.lastModifyingRequestId && !diff.identical) {
+					lastModifyingRequestId = this._entry.lastModifyingRequestId;
+					const position = this._selection.read(undefined)?.getStartPosition() ?? new Position(1, 1);
+					let initialIndex = ranges.findIndex(range => range.containsPosition(position));
+					if (initialIndex < 0) {
+						initialIndex = 0;
+						for (; initialIndex < ranges.length - 1; initialIndex++) {
+							if (ranges[initialIndex].endLineNumber >= position.lineNumber) {
+								break;
+							}
 						}
 					}
+					this._currentIndex.set(initialIndex, undefined);
+					return;
 				}
-				this._currentIndex.set(initialIndex, undefined);
-				return;
-			}
 
-			const current = this._currentIndex.read(undefined);
-			if (current >= ranges.length) {
-				this._currentIndex.set(ranges.length - 1, undefined);
-			}
-		}));
+				const current = this._currentIndex.read(undefined);
+				if (current >= ranges.length) {
+					this._currentIndex.set(ranges.length - 1, undefined);
+				}
+			})
+		);
 
 		const scopedContextKeyService = this._editor.scopedContextKeyService ?? this._editor.group.scopedContextKeyService ?? contextKeyService;
 		const ctxCursorInRange = ctxCursorInChangeRange.bindTo(scopedContextKeyService);
@@ -138,21 +143,23 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 		this._register(toDisposable(resetContextKeyIfOwned));
 
 		const enabledObs = derived(r => this._navigation.read(r) !== undefined);
-		this._register(autorun(r => {
-			if (!enabledObs.read(r)) {
-				resetContextKeyIfOwned();
-				return;
-			}
-			const position = this._selection.read(r)?.getStartPosition();
-			ChatEditingCustomTextEditorIntegration._activeContextKeyOwner.set(scopedContextKeyService, this);
-			if (!position) {
-				ctxCursorInRange.set(false);
-				return;
-			}
-			const diff = this._documentDiffInfo.read(r);
-			const inRange = this._getChangeRanges(diff).some(range => range.containsPosition(position));
-			ctxCursorInRange.set(inRange);
-		}));
+		this._register(
+			autorun(r => {
+				if (!enabledObs.read(r)) {
+					resetContextKeyIfOwned();
+					return;
+				}
+				const position = this._selection.read(r)?.getStartPosition();
+				ChatEditingCustomTextEditorIntegration._activeContextKeyOwner.set(scopedContextKeyService, this);
+				if (!position) {
+					ctxCursorInRange.set(false);
+					return;
+				}
+				const diff = this._documentDiffInfo.read(r);
+				const inRange = this._getChangeRanges(diff).some(range => range.containsPosition(position));
+				ctxCursorInRange.set(inRange);
+			})
+		);
 	}
 
 	private _getActiveCustomEditorInput(): CustomEditorInput | undefined {
@@ -167,11 +174,12 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 		const model = diff.modifiedModel;
 		return diff.changes
 			.map(mapping => {
-				const rawRange = mapping.modified.toInclusiveRange()
-					?? new Range(mapping.modified.startLineNumber, 1, mapping.modified.startLineNumber, Number.MAX_SAFE_INTEGER);
+				const rawRange =
+					mapping.modified.toInclusiveRange() ??
+					new Range(mapping.modified.startLineNumber, 1, mapping.modified.startLineNumber, Number.MAX_SAFE_INTEGER);
 				return {
 					mapping,
-					range: model.validateRange(rawRange),
+					range: model.validateRange(rawRange)
 				};
 			})
 			.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
@@ -234,9 +242,7 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 		if (this._pendingRevealIndex !== undefined) {
 			newIndex = this._pendingRevealIndex + (next ? 1 : -1);
 		} else {
-			const position = navigation.selection
-				? Selection.liftSelection(navigation.selection).getStartPosition()
-				: undefined;
+			const position = navigation.selection ? Selection.liftSelection(navigation.selection).getStartPosition() : undefined;
 
 			if (position) {
 				for (let i = 0; i < ranges.length; i++) {
@@ -254,9 +260,7 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 				}
 			} else {
 				const current = this._currentIndex.get();
-				newIndex = current < 0
-					? (next ? 0 : ranges.length - 1)
-					: current + (next ? 1 : -1);
+				newIndex = current < 0 ? (next ? 0 : ranges.length - 1) : current + (next ? 1 : -1);
 			}
 		}
 
@@ -303,7 +307,7 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 		}
 		const diff = this._documentDiffInfo.get();
 		const target = this._findTargetChange(diff);
-		if (target && await diff.keep(target)) {
+		if (target && (await diff.keep(target))) {
 			this.next(true);
 		}
 	}
@@ -315,7 +319,7 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 		}
 		const diff = this._documentDiffInfo.get();
 		const target = this._findTargetChange(diff);
-		if (target && await diff.undo(target)) {
+		if (target && (await diff.undo(target))) {
 			this.next(true);
 		}
 	}
@@ -350,9 +354,10 @@ export class ChatEditingCustomTextEditorIntegration extends Disposable implement
 						r.dispose();
 						const editorIdents: IEditorIdentifier[] = [];
 						for (const candidate of this._editorService.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)) {
-							if (isDiffEditorInput(candidate.editor)
-								&& isEqual(candidate.editor.original.resource, this._entry.originalURI)
-								&& isEqual(candidate.editor.modified.resource, this._entry.modifiedURI)
+							if (
+								isDiffEditorInput(candidate.editor) &&
+								isEqual(candidate.editor.original.resource, this._entry.originalURI) &&
+								isEqual(candidate.editor.modified.resource, this._entry.modifiedURI)
 							) {
 								editorIdents.push(candidate);
 							}

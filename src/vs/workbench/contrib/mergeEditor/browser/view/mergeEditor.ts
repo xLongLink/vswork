@@ -43,7 +43,16 @@ import { BaseCodeEditorView } from './editors/baseCodeEditorView.js';
 import { ScrollSynchronizer } from './scrollSynchronizer.js';
 import { MergeEditorViewModel } from './viewModel.js';
 import { ViewZoneComputer } from './viewZones.js';
-import { ctxIsMergeEditor, ctxMergeBaseUri, ctxMergeEditorLayout, ctxMergeEditorShowBase, ctxMergeEditorShowBaseAtTop, ctxMergeEditorShowNonConflictingChanges, ctxMergeResultUri, MergeEditorLayoutKind } from '../../common/mergeEditor.js';
+import {
+	ctxIsMergeEditor,
+	ctxMergeBaseUri,
+	ctxMergeEditorLayout,
+	ctxMergeEditorShowBase,
+	ctxMergeEditorShowBaseAtTop,
+	ctxMergeEditorShowNonConflictingChanges,
+	ctxMergeResultUri,
+	MergeEditorLayoutKind
+} from '../../common/mergeEditor.js';
 import { settingsSashBorder } from '../../../preferences/common/settingsEditorColorRegistry.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorResolverService, MergeEditorInputFactoryFunction, RegisteredEditorPriority } from '../../../../services/editor/common/editorResolverService.js';
@@ -53,7 +62,6 @@ import { InputCodeEditorView } from './editors/inputCodeEditorView.js';
 import { ResultCodeEditorView } from './editors/resultCodeEditorView.js';
 
 export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
-
 	static readonly ID = 'mergeEditor';
 
 	private readonly _sessionDisposables;
@@ -105,7 +113,18 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		@IFileService fileService: IFileService,
 		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService
 	) {
-		super(MergeEditor.ID, group, telemetryService, instantiation, storageService, textResourceConfigurationService, themeService, editorService, editorGroupService, fileService);
+		super(
+			MergeEditor.ID,
+			group,
+			telemetryService,
+			instantiation,
+			storageService,
+			textResourceConfigurationService,
+			themeService,
+			editorService,
+			editorGroupService,
+			fileService
+		);
 		this._sessionDisposables = new DisposableStore();
 		this._viewModel = observableValue<MergeEditorViewModel | undefined>(this, undefined);
 		this._grid = this._register(new MutableDisposable<Grid<IView>>());
@@ -124,12 +143,10 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		this._ctxBaseUri = ctxMergeBaseUri.bindTo(this.contextKeyService);
 		this._ctxShowNonConflictingChanges = ctxMergeEditorShowNonConflictingChanges.bindTo(this.contextKeyService);
 		this._inputModel = observableValue<IMergeEditorInputModel | undefined>(this, undefined);
-		this.viewZoneComputer = new ViewZoneComputer(
-			this.input1View.editor,
-			this.input2View.editor,
-			this.inputResultView.editor,
+		this.viewZoneComputer = new ViewZoneComputer(this.input1View.editor, this.input2View.editor, this.inputResultView.editor);
+		this.scrollSynchronizer = this._register(
+			new ScrollSynchronizer(this._viewModel, this.input1View, this.input2View, this.baseView, this.inputResultView, this._layoutModeObs)
 		);
-		this.scrollSynchronizer = this._register(new ScrollSynchronizer(this._viewModel, this.input1View, this.input2View, this.baseView, this.inputResultView, this._layoutModeObs));
 		this._onDidChangeSizeConstraints = this._register(new Emitter<void>());
 		this.onDidChangeSizeConstraints = this._onDidChangeSizeConstraints.event;
 		this.baseViewDisposables = this._register(new DisposableStore());
@@ -163,7 +180,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 			return this.input.getName();
 		}
 
-		return localize('mergeEditor', "Text Merge Editor");
+		return localize('mergeEditor', 'Text Merge Editor');
 	}
 
 	protected createEditorControl(parent: HTMLElement, initialOptions: ICodeEditorOptions): void {
@@ -225,7 +242,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 			this.input2View,
 			this.inputResultView,
 			this.baseView,
-			this.showNonConflictingChanges,
+			this.showNonConflictingChanges
 		);
 
 		model.telemetry.reportMergeEditorOpened({
@@ -234,7 +251,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 
 			baseTop: this._layoutModeObs.get().showBaseAtTop,
 			baseVisible: this._layoutModeObs.get().showBase,
-			isColumnView: this._layoutModeObs.get().kind === 'columns',
+			isColumnView: this._layoutModeObs.get().kind === 'columns'
 		});
 
 		transaction(tx => {
@@ -244,101 +261,115 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		this._sessionDisposables.add(viewModel);
 
 		// Track focus changes to update the editor name
-		this._sessionDisposables.add(autorun(reader => {
-			/** @description Update focused editor name based on focus */
-			const focusedType = viewModel.focusedEditorType.read(reader);
+		this._sessionDisposables.add(
+			autorun(reader => {
+				/** @description Update focused editor name based on focus */
+				const focusedType = viewModel.focusedEditorType.read(reader);
 
-			if (!(input instanceof MergeEditorInput)) {
-				return;
-			}
+				if (!(input instanceof MergeEditorInput)) {
+					return;
+				}
 
-			input.updateFocusedEditor(focusedType || 'result');
-		}));
+				input.updateFocusedEditor(focusedType || 'result');
+			})
+		);
 
 		// Set/unset context keys based on input
 		this._ctxResultUri.set(inputModel.resultUri.toString());
 		this._ctxBaseUri.set(model.base.uri.toString());
-		this._sessionDisposables.add(toDisposable(() => {
-			this._ctxBaseUri.reset();
-			this._ctxResultUri.reset();
-		}));
+		this._sessionDisposables.add(
+			toDisposable(() => {
+				this._ctxBaseUri.reset();
+				this._ctxResultUri.reset();
+			})
+		);
 
 		const viewZoneRegistrationStore = new DisposableStore();
 		this._sessionDisposables.add(viewZoneRegistrationStore);
 		// Set the view zones before restoring view state!
 		// Otherwise scrolling will be off
-		this._sessionDisposables.add(autorunWithStore((reader) => {
-			/** @description update alignment view zones */
-			const baseView = this.baseView.read(reader);
+		this._sessionDisposables.add(
+			autorunWithStore(reader => {
+				/** @description update alignment view zones */
+				const baseView = this.baseView.read(reader);
 
-			const resultScrollTop = this.inputResultView.editor.getScrollTop();
-			this.scrollSynchronizer.stopSync();
+				const resultScrollTop = this.inputResultView.editor.getScrollTop();
+				this.scrollSynchronizer.stopSync();
 
-			viewZoneRegistrationStore.clear();
+				viewZoneRegistrationStore.clear();
 
-			this.inputResultView.editor.changeViewZones(resultViewZoneAccessor => {
-				const layout = this._layoutModeObs.read(reader);
-				const shouldAlignResult = layout.kind === 'columns';
-				const shouldAlignBase = layout.kind === 'mixed' && !layout.showBaseAtTop;
+				this.inputResultView.editor.changeViewZones(resultViewZoneAccessor => {
+					const layout = this._layoutModeObs.read(reader);
+					const shouldAlignResult = layout.kind === 'columns';
+					const shouldAlignBase = layout.kind === 'mixed' && !layout.showBaseAtTop;
 
-				this.input1View.editor.changeViewZones(input1ViewZoneAccessor => {
-					this.input2View.editor.changeViewZones(input2ViewZoneAccessor => {
-						if (baseView) {
-							baseView.editor.changeViewZones(baseViewZoneAccessor => {
-								viewZoneRegistrationStore.add(this.setViewZones(reader,
-									viewModel,
-									this.input1View.editor,
-									input1ViewZoneAccessor,
-									this.input2View.editor,
-									input2ViewZoneAccessor,
-									baseView.editor,
-									baseViewZoneAccessor,
-									shouldAlignBase,
-									this.inputResultView.editor,
-									resultViewZoneAccessor,
-									shouldAlignResult
-								));
-							});
-						} else {
-							viewZoneRegistrationStore.add(this.setViewZones(reader,
-								viewModel,
-								this.input1View.editor,
-								input1ViewZoneAccessor,
-								this.input2View.editor,
-								input2ViewZoneAccessor,
-								undefined,
-								undefined,
-								false,
-								this.inputResultView.editor,
-								resultViewZoneAccessor,
-								shouldAlignResult
-							));
-						}
+					this.input1View.editor.changeViewZones(input1ViewZoneAccessor => {
+						this.input2View.editor.changeViewZones(input2ViewZoneAccessor => {
+							if (baseView) {
+								baseView.editor.changeViewZones(baseViewZoneAccessor => {
+									viewZoneRegistrationStore.add(
+										this.setViewZones(
+											reader,
+											viewModel,
+											this.input1View.editor,
+											input1ViewZoneAccessor,
+											this.input2View.editor,
+											input2ViewZoneAccessor,
+											baseView.editor,
+											baseViewZoneAccessor,
+											shouldAlignBase,
+											this.inputResultView.editor,
+											resultViewZoneAccessor,
+											shouldAlignResult
+										)
+									);
+								});
+							} else {
+								viewZoneRegistrationStore.add(
+									this.setViewZones(
+										reader,
+										viewModel,
+										this.input1View.editor,
+										input1ViewZoneAccessor,
+										this.input2View.editor,
+										input2ViewZoneAccessor,
+										undefined,
+										undefined,
+										false,
+										this.inputResultView.editor,
+										resultViewZoneAccessor,
+										shouldAlignResult
+									)
+								);
+							}
+						});
 					});
 				});
-			});
 
-			this.inputResultView.editor.setScrollTop(resultScrollTop, ScrollType.Smooth);
+				this.inputResultView.editor.setScrollTop(resultScrollTop, ScrollType.Smooth);
 
-			this.scrollSynchronizer.startSync();
-			this.scrollSynchronizer.updateScrolling();
-		}));
+				this.scrollSynchronizer.startSync();
+				this.scrollSynchronizer.updateScrolling();
+			})
+		);
 
 		const viewState = this.loadEditorViewState(input, context);
 		if (viewState) {
 			this._applyViewState(viewState);
 		} else {
-			this._sessionDisposables.add(thenIfNotDisposed(model.onInitialized, () => {
-				const firstConflict = model.modifiedBaseRanges.get().find(r => r.isConflicting);
-				if (!firstConflict) {
-					return;
-				}
-				this.input1View.editor.revealLineInCenter(firstConflict.input1Range.startLineNumber);
-				transaction(tx => {
-					/** @description setActiveModifiedBaseRange */
-					viewModel.setActiveModifiedBaseRange(firstConflict, tx);
-				});
-			}));
+			this._sessionDisposables.add(
+				thenIfNotDisposed(model.onInitialized, () => {
+					const firstConflict = model.modifiedBaseRanges.get().find(r => r.isConflicting);
+					if (!firstConflict) {
+						return;
+					}
+					this.input1View.editor.revealLineInCenter(firstConflict.input1Range.startLineNumber);
+					transaction(tx => {
+						/** @description setActiveModifiedBaseRange */
+						viewModel.setActiveModifiedBaseRange(firstConflict, tx);
+					});
+				})
+			);
 		}
 
 		// word wrap special case - sync transient state from result model to input[1|2] models
@@ -354,48 +385,51 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 				writeTransientState(baseTextModel, candidateState, this._codeEditorService);
 			}
 		};
-		this._sessionDisposables.add(this._codeEditorService.onDidChangeTransientModelProperty(candidate => {
-			mirrorWordWrapTransientState(candidate);
-		}));
+		this._sessionDisposables.add(
+			this._codeEditorService.onDidChangeTransientModelProperty(candidate => {
+				mirrorWordWrapTransientState(candidate);
+			})
+		);
 		mirrorWordWrapTransientState(this.inputResultView.editor.getModel()!);
 
 		// detect when base, input1, and input2 become empty and replace THIS editor with its result editor
 		// TODO@jrieken@hediet this needs a better/cleaner solution
 		// https://github.com/microsoft/vscode/issues/155940
 		const that = this;
-		this._sessionDisposables.add(new class {
+		this._sessionDisposables.add(
+			new (class {
+				private readonly _disposable = new DisposableStore();
 
-			private readonly _disposable = new DisposableStore();
-
-			constructor() {
-				for (const model of this.baseInput1Input2()) {
-					this._disposable.add(model.onDidChangeContent(() => this._checkBaseInput1Input2AllEmpty()));
-				}
-			}
-
-			dispose() {
-				this._disposable.dispose();
-			}
-
-			private *baseInput1Input2() {
-				yield model.base;
-				yield model.input1.textModel;
-				yield model.input2.textModel;
-			}
-
-			private _checkBaseInput1Input2AllEmpty() {
-				for (const model of this.baseInput1Input2()) {
-					if (model.getValueLength() > 0) {
-						return;
+				constructor() {
+					for (const model of this.baseInput1Input2()) {
+						this._disposable.add(model.onDidChangeContent(() => this._checkBaseInput1Input2AllEmpty()));
 					}
 				}
-				// all empty -> replace this editor with a normal editor for result
-				that.editorService.replaceEditors(
-					[{ editor: input, replacement: { resource: input.result, options: { preserveFocus: true } }, forceReplaceDirty: true }],
-					that.group
-				);
-			}
-		});
+
+				dispose() {
+					this._disposable.dispose();
+				}
+
+				private *baseInput1Input2() {
+					yield model.base;
+					yield model.input1.textModel;
+					yield model.input2.textModel;
+				}
+
+				private _checkBaseInput1Input2AllEmpty() {
+					for (const model of this.baseInput1Input2()) {
+						if (model.getValueLength() > 0) {
+							return;
+						}
+					}
+					// all empty -> replace this editor with a normal editor for result
+					that.editorService.replaceEditors(
+						[{ editor: input, replacement: { resource: input.result, options: { preserveFocus: true } }, forceReplaceDirty: true }],
+						that.group
+					);
+				}
+			})()
+		);
 	}
 
 	private setViewZones(
@@ -410,7 +444,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		shouldAlignBase: boolean,
 		resultEditor: ICodeEditor,
 		resultViewZoneAccessor: IViewZoneChangeAccessor,
-		shouldAlignResult: boolean,
+		shouldAlignResult: boolean
 	): IDisposable {
 		const input1ViewZoneIds: string[] = [];
 		const input2ViewZoneIds: string[] = [];
@@ -421,7 +455,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 			codeLensesVisible: true,
 			showNonConflictingChanges: this.showNonConflictingChanges.read(reader),
 			shouldAlignBase,
-			shouldAlignResult,
+			shouldAlignResult
 		});
 
 		const disposableStore = new DisposableStore();
@@ -544,7 +578,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		this.setLayout({
 			...this._layoutMode.value,
 			showBaseAtTop: true,
-			showBase: !showBaseTop,
+			showBase: !showBaseTop
 		});
 	}
 
@@ -553,7 +587,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		this.setLayout({
 			...this._layoutMode.value,
 			showBaseAtTop: false,
-			showBase: !showBaseCenter,
+			showBase: !showBaseCenter
 		});
 	}
 
@@ -572,7 +606,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		this.model?.telemetry.reportLayoutChange({
 			baseTop: newLayout.showBaseAtTop,
 			baseVisible: newLayout.showBase,
-			isColumnView: newLayout.kind === 'columns',
+			isColumnView: newLayout.kind === 'columns'
 		});
 		this.applyLayout(newLayout);
 	}
@@ -585,19 +619,16 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 
 			if (layout.showBase && !this.baseView.get()) {
 				this.baseViewDisposables.clear();
-				const baseView = this.baseViewDisposables.add(
-					this.instantiationService.createInstance(
-						BaseCodeEditorView,
-						this.viewModel
-					)
+				const baseView = this.baseViewDisposables.add(this.instantiationService.createInstance(BaseCodeEditorView, this.viewModel));
+				this.baseViewDisposables.add(
+					autorun(reader => {
+						/** @description Update base view options */
+						const options = this.baseViewOptions.read(reader);
+						if (options) {
+							baseView.updateOptions(options);
+						}
+					})
 				);
-				this.baseViewDisposables.add(autorun(reader => {
-					/** @description Update base view options */
-					const options = this.baseViewOptions.read(reader);
-					if (options) {
-						baseView.updateOptions(options);
-					}
-				}));
 				this.baseView.set(baseView, tx);
 			} else if (!layout.showBase && this.baseView.get()) {
 				this.baseView.set(undefined, tx);
@@ -605,35 +636,43 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 			}
 
 			if (layout.kind === 'mixed') {
-				this.setGrid([
-					layout.showBaseAtTop && layout.showBase ? {
-						size: 38,
-						data: this.baseView.get()!.view
-					} : undefined,
-					{
-						size: 38,
-						groups: [
-							{ data: this.input1View.view },
-							!layout.showBaseAtTop && layout.showBase ? { data: this.baseView.get()!.view } : undefined,
-							{ data: this.input2View.view }
-						].filter(isDefined)
-					},
-					{
-						size: 62,
-						data: this.inputResultView.view
-					},
-				].filter(isDefined));
+				this.setGrid(
+					[
+						layout.showBaseAtTop && layout.showBase
+							? {
+									size: 38,
+									data: this.baseView.get()!.view
+								}
+							: undefined,
+						{
+							size: 38,
+							groups: [
+								{ data: this.input1View.view },
+								!layout.showBaseAtTop && layout.showBase ? { data: this.baseView.get()!.view } : undefined,
+								{ data: this.input2View.view }
+							].filter(isDefined)
+						},
+						{
+							size: 62,
+							data: this.inputResultView.view
+						}
+					].filter(isDefined)
+				);
 			} else if (layout.kind === 'columns') {
-				this.setGrid([
-					layout.showBase ? {
-						size: 40,
-						data: this.baseView.get()!.view
-					} : undefined,
-					{
-						size: 60,
-						groups: [{ data: this.input1View.view }, { data: this.inputResultView.view }, { data: this.input2View.view }]
-					},
-				].filter(isDefined));
+				this.setGrid(
+					[
+						layout.showBase
+							? {
+									size: 40,
+									data: this.baseView.get()!.view
+								}
+							: undefined,
+						{
+							size: 60,
+							groups: [{ data: this.input1View.view }, { data: this.inputResultView.view }, { data: this.input2View.view }]
+						}
+					].filter(isDefined)
+				);
 			}
 
 			this._layoutMode.value = layout;
@@ -652,14 +691,17 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 			width = this._grid.value.width;
 			height = this._grid.value.height;
 		}
-		this._grid.value = SerializableGrid.from<any>({
-			orientation: Orientation.VERTICAL,
-			size: 100,
-			groups: descriptor,
-		}, {
-			styles: { separatorBorder: this.theme.getColor(settingsSashBorder) ?? Color.transparent },
-			proportionalLayout: true
-		});
+		this._grid.value = SerializableGrid.from<any>(
+			{
+				orientation: Orientation.VERTICAL,
+				size: 100,
+				groups: descriptor
+			},
+			{
+				styles: { separatorBorder: this.theme.getColor(settingsSashBorder) ?? Color.transparent },
+				proportionalLayout: true
+			}
+		);
 
 		reset(this.rootHtmlElement!, this._grid.value.element);
 		// Only call layout after the elements have been added to the DOM,
@@ -698,7 +740,6 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
 		const focusIndex = [this.input1View.editor, this.input2View.editor, this.inputResultView.editor].findIndex(editor => editor.hasWidgetFocus());
 		return { ...result, input1State, input2State, focusIndex };
 	}
-
 
 	protected tracksEditorViewState(input: EditorInput): boolean {
 		return input instanceof MergeEditorInput;
@@ -752,26 +793,31 @@ class MergeEditorLayoutStore {
 }
 
 export class MergeEditorOpenHandlerContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.mergeEditorOpenHandler';
 
 	constructor(
 		@IEditorService private readonly _editorService: IEditorService,
-		@ICodeEditorService codeEditorService: ICodeEditorService,
+		@ICodeEditorService codeEditorService: ICodeEditorService
 	) {
 		super();
 		this._store.add(codeEditorService.registerCodeEditorOpenHandler(this.openCodeEditorFromMergeEditor.bind(this)));
 	}
 
-	private async openCodeEditorFromMergeEditor(input: ITextResourceEditorInput, _source: ICodeEditor | null, sideBySide?: boolean | undefined, modal?: boolean | undefined): Promise<ICodeEditor | null> {
+	private async openCodeEditorFromMergeEditor(
+		input: ITextResourceEditorInput,
+		_source: ICodeEditor | null,
+		sideBySide?: boolean | undefined,
+		modal?: boolean | undefined
+	): Promise<ICodeEditor | null> {
 		const activePane = this._editorService.activeEditorPane;
-		if (!sideBySide
-			&& !modal
-			&& input.options
-			&& activePane instanceof MergeEditor
-			&& activePane.getControl()
-			&& activePane.input instanceof MergeEditorInput
-			&& isEqual(input.resource, activePane.input.result)
+		if (
+			!sideBySide &&
+			!modal &&
+			input.options &&
+			activePane instanceof MergeEditor &&
+			activePane.getControl() &&
+			activePane.input instanceof MergeEditorInput &&
+			isEqual(input.resource, activePane.input.result)
 		) {
 			// Special: stay inside the merge editor when it is active and when the input
 			// targets the result editor of the merge editor.
@@ -786,13 +832,9 @@ export class MergeEditorOpenHandlerContribution extends Disposable {
 }
 
 export class MergeEditorResolverContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.mergeEditorResolver';
 
-	constructor(
-		@IEditorResolverService editorResolverService: IEditorResolverService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IEditorResolverService editorResolverService: IEditorResolverService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const mergeEditorInputFactory: MergeEditorInputFactoryFunction = (mergeEditor: IResourceMergeEditorInput): EditorInputWithOptions => {
@@ -817,19 +859,21 @@ export class MergeEditorResolverContribution extends Disposable {
 			};
 		};
 
-		this._register(editorResolverService.registerEditor(
-			`*`,
-			{
-				id: DEFAULT_EDITOR_ASSOCIATION.id,
-				label: DEFAULT_EDITOR_ASSOCIATION.displayName,
-				detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
-				priority: RegisteredEditorPriority.builtin
-			},
-			{},
-			{
-				createMergeEditorInput: mergeEditorInputFactory
-			}
-		));
+		this._register(
+			editorResolverService.registerEditor(
+				`*`,
+				{
+					id: DEFAULT_EDITOR_ASSOCIATION.id,
+					label: DEFAULT_EDITOR_ASSOCIATION.displayName,
+					detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
+					priority: RegisteredEditorPriority.builtin
+				},
+				{},
+				{
+					createMergeEditorInput: mergeEditorInputFactory
+				}
+			)
+		);
 	}
 }
 

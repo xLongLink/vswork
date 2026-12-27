@@ -33,7 +33,6 @@ function createTestPager(pageSize: number, maxPages: number): IIterativePager<nu
 }
 
 suite('IterativePagedModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('initial state', () => {
@@ -117,8 +116,8 @@ suite('IterativePagedModel', () => {
 		const model = store.add(new IterativePagedModel(pager));
 
 		// Load all pages
-		await model.resolve(10, CancellationToken.None);  // Page 2
-		await model.resolve(20, CancellationToken.None);  // Page 3 (final)
+		await model.resolve(10, CancellationToken.None); // Page 2
+		await model.resolve(20, CancellationToken.None); // Page 3 (final)
 
 		// After loading all data, there should be no more pages
 		assert.strictEqual(model.length, 30); // Exactly 30 items, no sentinel
@@ -189,10 +188,7 @@ suite('IterativePagedModel', () => {
 		await model.resolve(20, CancellationToken.None);
 
 		// Try to resolve beyond the last item
-		await assert.rejects(
-			async () => model.resolve(30, CancellationToken.None),
-			/Index out of bounds/
-		);
+		await assert.rejects(async () => model.resolve(30, CancellationToken.None), /Index out of bounds/);
 	});
 
 	test('cancelled token during initial resolve', async () => {
@@ -202,10 +198,7 @@ suite('IterativePagedModel', () => {
 		const cts = new CancellationTokenSource();
 		cts.cancel();
 
-		await assert.rejects(
-			async () => model.resolve(0, cts.token),
-			/Canceled/
-		);
+		await assert.rejects(async () => model.resolve(0, cts.token), /Canceled/);
 	});
 
 	test('event fires for each page load', async () => {

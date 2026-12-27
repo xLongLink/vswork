@@ -32,7 +32,13 @@ function parseKeybindings(content: string): IUserFriendlyKeybinding[] {
 	return parse(content) || [];
 }
 
-export async function merge(localContent: string, remoteContent: string, baseContent: string | null, formattingOptions: FormattingOptions, userDataSyncUtilService: IUserDataSyncUtilService): Promise<{ mergeContent: string; hasChanges: boolean; hasConflicts: boolean }> {
+export async function merge(
+	localContent: string,
+	remoteContent: string,
+	baseContent: string | null,
+	formattingOptions: FormattingOptions,
+	userDataSyncUtilService: IUserDataSyncUtilService
+): Promise<{ mergeContent: string; hasChanges: boolean; hasConflicts: boolean }> {
 	const local = parseKeybindings(localContent);
 	const remote = parseKeybindings(remoteContent);
 	const base = baseContent ? parseKeybindings(baseContent) : null;
@@ -60,8 +66,26 @@ export async function merge(localContent: string, remoteContent: string, baseCon
 	const remoteByCommand = byCommand(remote);
 	const baseByCommand = base ? byCommand(base) : null;
 	const localToRemoteByCommand = compareByCommand(localByCommand, remoteByCommand, normalizedKeys);
-	const baseToLocalByCommand = baseByCommand ? compareByCommand(baseByCommand, localByCommand, normalizedKeys) : { added: [...localByCommand.keys()].reduce((r, k) => { r.add(k); return r; }, new Set<string>()), removed: new Set<string>(), updated: new Set<string>() };
-	const baseToRemoteByCommand = baseByCommand ? compareByCommand(baseByCommand, remoteByCommand, normalizedKeys) : { added: [...remoteByCommand.keys()].reduce((r, k) => { r.add(k); return r; }, new Set<string>()), removed: new Set<string>(), updated: new Set<string>() };
+	const baseToLocalByCommand = baseByCommand
+		? compareByCommand(baseByCommand, localByCommand, normalizedKeys)
+		: {
+				added: [...localByCommand.keys()].reduce((r, k) => {
+					r.add(k);
+					return r;
+				}, new Set<string>()),
+				removed: new Set<string>(),
+				updated: new Set<string>()
+			};
+	const baseToRemoteByCommand = baseByCommand
+		? compareByCommand(baseByCommand, remoteByCommand, normalizedKeys)
+		: {
+				added: [...remoteByCommand.keys()].reduce((r, k) => {
+					r.add(k);
+					return r;
+				}, new Set<string>()),
+				removed: new Set<string>(),
+				updated: new Set<string>()
+			};
 
 	const commandsMergeResult = computeMergeResult(localToRemoteByCommand, baseToLocalByCommand, baseToRemoteByCommand);
 	let mergeContent = localContent;
@@ -105,7 +129,11 @@ export async function merge(localContent: string, remoteContent: string, baseCon
 	return { mergeContent, hasChanges: true, hasConflicts: commandsMergeResult.conflicts.size > 0 };
 }
 
-function computeMergeResult(localToRemote: ICompareResult, baseToLocal: ICompareResult, baseToRemote: ICompareResult): { added: Set<string>; removed: Set<string>; updated: Set<string>; conflicts: Set<string> } {
+function computeMergeResult(
+	localToRemote: ICompareResult,
+	baseToLocal: ICompareResult,
+	baseToRemote: ICompareResult
+): { added: Set<string>; removed: Set<string>; updated: Set<string>; conflicts: Set<string> } {
 	const added: Set<string> = new Set<string>();
 	const removed: Set<string> = new Set<string>();
 	const updated: Set<string> = new Set<string>();
@@ -196,7 +224,12 @@ function computeMergeResult(localToRemote: ICompareResult, baseToLocal: ICompare
 	return { added, removed, updated, conflicts };
 }
 
-function computeMergeResultByKeybinding(local: IUserFriendlyKeybinding[], remote: IUserFriendlyKeybinding[], base: IUserFriendlyKeybinding[] | null, normalizedKeys: IStringDictionary<string>): IMergeResult {
+function computeMergeResultByKeybinding(
+	local: IUserFriendlyKeybinding[],
+	remote: IUserFriendlyKeybinding[],
+	base: IUserFriendlyKeybinding[] | null,
+	normalizedKeys: IStringDictionary<string>
+): IMergeResult {
 	const empty = new Set<string>();
 	const localByKeybinding = byKeybinding(local, normalizedKeys);
 	const remoteByKeybinding = byKeybinding(remote, normalizedKeys);
@@ -207,13 +240,31 @@ function computeMergeResultByKeybinding(local: IUserFriendlyKeybinding[], remote
 		return { hasLocalForwarded: false, hasRemoteForwarded: false, added: empty, removed: empty, updated: empty, conflicts: empty };
 	}
 
-	const baseToLocalByKeybinding = baseByKeybinding ? compareByKeybinding(baseByKeybinding, localByKeybinding) : { added: [...localByKeybinding.keys()].reduce((r, k) => { r.add(k); return r; }, new Set<string>()), removed: new Set<string>(), updated: new Set<string>() };
+	const baseToLocalByKeybinding = baseByKeybinding
+		? compareByKeybinding(baseByKeybinding, localByKeybinding)
+		: {
+				added: [...localByKeybinding.keys()].reduce((r, k) => {
+					r.add(k);
+					return r;
+				}, new Set<string>()),
+				removed: new Set<string>(),
+				updated: new Set<string>()
+			};
 	if (baseToLocalByKeybinding.added.size === 0 && baseToLocalByKeybinding.removed.size === 0 && baseToLocalByKeybinding.updated.size === 0) {
 		// Remote has moved forward and local has not.
 		return { hasLocalForwarded: false, hasRemoteForwarded: true, added: empty, removed: empty, updated: empty, conflicts: empty };
 	}
 
-	const baseToRemoteByKeybinding = baseByKeybinding ? compareByKeybinding(baseByKeybinding, remoteByKeybinding) : { added: [...remoteByKeybinding.keys()].reduce((r, k) => { r.add(k); return r; }, new Set<string>()), removed: new Set<string>(), updated: new Set<string>() };
+	const baseToRemoteByKeybinding = baseByKeybinding
+		? compareByKeybinding(baseByKeybinding, remoteByKeybinding)
+		: {
+				added: [...remoteByKeybinding.keys()].reduce((r, k) => {
+					r.add(k);
+					return r;
+				}, new Set<string>()),
+				removed: new Set<string>(),
+				updated: new Set<string>()
+			};
 	if (baseToRemoteByKeybinding.added.size === 0 && baseToRemoteByKeybinding.removed.size === 0 && baseToRemoteByKeybinding.updated.size === 0) {
 		return { hasLocalForwarded: true, hasRemoteForwarded: false, added: empty, removed: empty, updated: empty, conflicts: empty };
 	}
@@ -232,7 +283,6 @@ function byKeybinding(keybindings: IUserFriendlyKeybinding[], keys: IStringDicti
 			map.set(key, value);
 		}
 		value.push(keybinding);
-
 	}
 	return map;
 }
@@ -252,12 +302,21 @@ function byCommand(keybindings: IUserFriendlyKeybinding[]): Map<string, IUserFri
 	return map;
 }
 
-
 function compareByKeybinding(from: Map<string, IUserFriendlyKeybinding[]>, to: Map<string, IUserFriendlyKeybinding[]>): ICompareResult {
 	const fromKeys = [...from.keys()];
 	const toKeys = [...to.keys()];
-	const added = toKeys.filter(key => !fromKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
-	const removed = fromKeys.filter(key => !toKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
+	const added = toKeys
+		.filter(key => !fromKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
+	const removed = fromKeys
+		.filter(key => !toKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
 	const updated: Set<string> = new Set<string>();
 
 	for (const key of fromKeys) {
@@ -274,11 +333,25 @@ function compareByKeybinding(from: Map<string, IUserFriendlyKeybinding[]>, to: M
 	return { added, removed, updated };
 }
 
-function compareByCommand(from: Map<string, IUserFriendlyKeybinding[]>, to: Map<string, IUserFriendlyKeybinding[]>, normalizedKeys: IStringDictionary<string>): ICompareResult {
+function compareByCommand(
+	from: Map<string, IUserFriendlyKeybinding[]>,
+	to: Map<string, IUserFriendlyKeybinding[]>,
+	normalizedKeys: IStringDictionary<string>
+): ICompareResult {
 	const fromKeys = [...from.keys()];
 	const toKeys = [...to.keys()];
-	const added = toKeys.filter(key => !fromKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
-	const removed = fromKeys.filter(key => !toKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
+	const added = toKeys
+		.filter(key => !fromKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
+	const removed = fromKeys
+		.filter(key => !toKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
 	const updated: Set<string> = new Set<string>();
 
 	for (const key of fromKeys) {
@@ -297,11 +370,23 @@ function compareByCommand(from: Map<string, IUserFriendlyKeybinding[]>, to: Map<
 
 function areSameKeybindingsWithSameCommand(value1: IUserFriendlyKeybinding[], value2: IUserFriendlyKeybinding[]): boolean {
 	// Compare entries adding keybindings
-	if (!equals(value1.filter(({ command }) => command?.[0] !== '-'), value2.filter(({ command }) => command?.[0] !== '-'), (a, b) => isSameKeybinding(a, b))) {
+	if (
+		!equals(
+			value1.filter(({ command }) => command?.[0] !== '-'),
+			value2.filter(({ command }) => command?.[0] !== '-'),
+			(a, b) => isSameKeybinding(a, b)
+		)
+	) {
 		return false;
 	}
 	// Compare entries removing keybindings
-	if (!equals(value1.filter(({ command }) => command?.[0] === '-'), value2.filter(({ command }) => command?.[0] === '-'), (a, b) => isSameKeybinding(a, b))) {
+	if (
+		!equals(
+			value1.filter(({ command }) => command?.[0] === '-'),
+			value2.filter(({ command }) => command?.[0] === '-'),
+			(a, b) => isSameKeybinding(a, b)
+		)
+	) {
 		return false;
 	}
 	return true;

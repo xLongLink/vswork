@@ -17,7 +17,6 @@ enum NavigationDirection {
 }
 
 export default class CommandHandler implements vscode.Disposable {
-
 	private disposables: vscode.Disposable[] = [];
 	private tracker: interfaces.IDocumentMergeConflictTracker;
 
@@ -40,10 +39,17 @@ export default class CommandHandler implements vscode.Disposable {
 		);
 	}
 
-	private registerTextEditorCommand(command: string, cb: (editor: vscode.TextEditor, ...args: any[]) => Promise<void>, resourceCB?: (uris: vscode.Uri[]) => Promise<void>) {
+	private registerTextEditorCommand(
+		command: string,
+		cb: (editor: vscode.TextEditor, ...args: any[]) => Promise<void>,
+		resourceCB?: (uris: vscode.Uri[]) => Promise<void>
+	) {
 		return vscode.commands.registerCommand(command, (...args) => {
 			if (resourceCB && args.length && args.every(arg => arg && arg.resourceUri)) {
-				return resourceCB.call(this, args.map(arg => arg.resourceUri));
+				return resourceCB.call(
+					this,
+					args.map(arg => arg.resourceUri)
+				);
 			}
 			const editor = vscode.window.activeTextEditor;
 			return editor && cb.call(this, editor, ...args);
@@ -83,14 +89,13 @@ export default class CommandHandler implements vscode.Disposable {
 	}
 
 	async compare(editor: vscode.TextEditor, conflict: interfaces.IDocumentMergeConflict | null) {
-
 		// No conflict, command executed from command palette
 		if (!conflict) {
 			conflict = await this.findConflictContainingSelection(editor);
 
 			// Still failed to find conflict, warn the user and exit
 			if (!conflict) {
-				vscode.window.showWarningMessage(vscode.l10n.t("Editor cursor is not within a merge conflict"));
+				vscode.window.showWarningMessage(vscode.l10n.t('Editor cursor is not within a merge conflict'));
 				return;
 			}
 		}
@@ -99,7 +104,7 @@ export default class CommandHandler implements vscode.Disposable {
 
 		// Still failed to find conflict, warn the user and exit
 		if (!conflicts) {
-			vscode.window.showWarningMessage(vscode.l10n.t("Editor cursor is not within a merge conflict"));
+			vscode.window.showWarningMessage(vscode.l10n.t('Editor cursor is not within a merge conflict'));
 			return;
 		}
 
@@ -113,7 +118,6 @@ export default class CommandHandler implements vscode.Disposable {
 			query: JSON.stringify({ scheme, range: range, ranges: leftRanges })
 		});
 
-
 		range = conflict.incoming.content;
 		const rightUri = leftUri.with({ query: JSON.stringify({ scheme, ranges: rightRanges }) });
 
@@ -122,17 +126,22 @@ export default class CommandHandler implements vscode.Disposable {
 			if (nextconflict.range.isEqual(conflict.range)) {
 				break;
 			} else {
-				mergeConflictLineOffsets += (nextconflict.range.end.line - nextconflict.range.start.line) - (nextconflict.incoming.content.end.line - nextconflict.incoming.content.start.line);
+				mergeConflictLineOffsets +=
+					nextconflict.range.end.line -
+					nextconflict.range.start.line -
+					(nextconflict.incoming.content.end.line - nextconflict.incoming.content.start.line);
 			}
 		}
 		const selection = new vscode.Range(
-			conflict.range.start.line - mergeConflictLineOffsets, conflict.range.start.character,
-			conflict.range.start.line - mergeConflictLineOffsets, conflict.range.start.character
+			conflict.range.start.line - mergeConflictLineOffsets,
+			conflict.range.start.character,
+			conflict.range.start.line - mergeConflictLineOffsets,
+			conflict.range.start.character
 		);
 
 		const docPath = editor.document.uri.path;
 		const fileName = docPath.substring(docPath.lastIndexOf('/') + 1); // avoid NodeJS path to keep browser webpack small
-		const title = vscode.l10n.t("{0}: Current Changes ↔ Incoming Changes", fileName);
+		const title = vscode.l10n.t('{0}: Current Changes ↔ Incoming Changes', fileName);
 		const mergeConflictConfig = vscode.workspace.getConfiguration('merge-conflict');
 		const openToTheSide = mergeConflictConfig.get<string>('diffViewPosition');
 		const opts: vscode.TextDocumentShowOptions = {
@@ -159,7 +168,7 @@ export default class CommandHandler implements vscode.Disposable {
 		const conflict = await this.findConflictContainingSelection(editor);
 
 		if (!conflict) {
-			vscode.window.showWarningMessage(vscode.l10n.t("Editor cursor is not within a merge conflict"));
+			vscode.window.showWarningMessage(vscode.l10n.t('Editor cursor is not within a merge conflict'));
 			return;
 		}
 
@@ -177,16 +186,17 @@ export default class CommandHandler implements vscode.Disposable {
 		// we don't falsely identify "current" or "incoming" if outside of a conflict range.
 		if (editor.selection.active.isBefore(tokenAfterCurrentBlock.start)) {
 			typeToAccept = interfaces.CommitType.Current;
-		}
-		else if (editor.selection.active.isAfter(conflict.splitter.end)) {
+		} else if (editor.selection.active.isAfter(conflict.splitter.end)) {
 			typeToAccept = interfaces.CommitType.Incoming;
-		}
-		else if (editor.selection.active.isBefore(conflict.splitter.start)) {
-			vscode.window.showWarningMessage(vscode.l10n.t('Editor cursor is within the common ancestors block, please move it to either the "current" or "incoming" block'));
+		} else if (editor.selection.active.isBefore(conflict.splitter.start)) {
+			vscode.window.showWarningMessage(
+				vscode.l10n.t('Editor cursor is within the common ancestors block, please move it to either the "current" or "incoming" block')
+			);
 			return;
-		}
-		else {
-			vscode.window.showWarningMessage(vscode.l10n.t('Editor cursor is within the merge conflict splitter, please move it to either the "current" or "incoming" block'));
+		} else {
+			vscode.window.showWarningMessage(
+				vscode.l10n.t('Editor cursor is within the merge conflict splitter, please move it to either the "current" or "incoming" block')
+			);
 			return;
 		}
 
@@ -208,14 +218,12 @@ export default class CommandHandler implements vscode.Disposable {
 			if (mergeConflictConfig.get<boolean>('autoNavigateNextConflict.enabled')) {
 				return;
 			}
-			vscode.window.showWarningMessage(vscode.l10n.t("No merge conflicts found in this file"));
+			vscode.window.showWarningMessage(vscode.l10n.t('No merge conflicts found in this file'));
 			return;
-		}
-		else if (!navigationResult.canNavigate) {
-			vscode.window.showWarningMessage(vscode.l10n.t("No other merge conflicts within this file"));
+		} else if (!navigationResult.canNavigate) {
+			vscode.window.showWarningMessage(vscode.l10n.t('No other merge conflicts within this file'));
 			return;
-		}
-		else if (!navigationResult.conflict) {
+		} else if (!navigationResult.conflict) {
 			// TODO: Show error message?
 			return;
 		}
@@ -226,20 +234,18 @@ export default class CommandHandler implements vscode.Disposable {
 	}
 
 	private async accept(type: interfaces.CommitType, editor: vscode.TextEditor, ...args: any[]): Promise<void> {
-
 		let conflict: interfaces.IDocumentMergeConflict | null;
 
 		// If launched with known context, take the conflict from that
 		if (args[0] === 'known-conflict') {
 			conflict = args[1];
-		}
-		else {
+		} else {
 			// Attempt to find a conflict that matches the current cursor position
 			conflict = await this.findConflictContainingSelection(editor);
 		}
 
 		if (!conflict) {
-			vscode.window.showWarningMessage(vscode.l10n.t("Editor cursor is not within a merge conflict"));
+			vscode.window.showWarningMessage(vscode.l10n.t('Editor cursor is not within a merge conflict'));
 			return;
 		}
 
@@ -252,14 +258,13 @@ export default class CommandHandler implements vscode.Disposable {
 		if (mergeConflictConfig.get<boolean>('autoNavigateNextConflict.enabled')) {
 			this.navigateNext(editor);
 		}
-
 	}
 
 	private async acceptAll(type: interfaces.CommitType, editor: vscode.TextEditor): Promise<void> {
 		const conflicts = await this.tracker.getConflicts(editor.document);
 
 		if (!conflicts || conflicts.length === 0) {
-			vscode.window.showWarningMessage(vscode.l10n.t("No merge conflicts found in this file"));
+			vscode.window.showWarningMessage(vscode.l10n.t('No merge conflicts found in this file'));
 			return;
 		}
 
@@ -267,9 +272,11 @@ export default class CommandHandler implements vscode.Disposable {
 		this.tracker.forget(editor.document);
 
 		// Apply all changes as one edit
-		await editor.edit((edit) => conflicts.forEach(conflict => {
-			conflict.applyEdit(type, editor.document, edit);
-		}));
+		await editor.edit(edit =>
+			conflicts.forEach(conflict => {
+				conflict.applyEdit(type, editor.document, edit);
+			})
+		);
 	}
 
 	private async acceptAllResources(type: interfaces.CommitType, resources: vscode.Uri[]): Promise<void> {
@@ -293,8 +300,10 @@ export default class CommandHandler implements vscode.Disposable {
 		vscode.workspace.applyEdit(edit);
 	}
 
-	private async findConflictContainingSelection(editor: vscode.TextEditor, conflicts?: interfaces.IDocumentMergeConflict[]): Promise<interfaces.IDocumentMergeConflict | null> {
-
+	private async findConflictContainingSelection(
+		editor: vscode.TextEditor,
+		conflicts?: interfaces.IDocumentMergeConflict[]
+	): Promise<interfaces.IDocumentMergeConflict | null> {
 		if (!conflicts) {
 			conflicts = await this.tracker.getConflicts(editor.document);
 		}
@@ -312,7 +321,11 @@ export default class CommandHandler implements vscode.Disposable {
 		return null;
 	}
 
-	private async findConflictForNavigation(editor: vscode.TextEditor, direction: NavigationDirection, conflicts?: interfaces.IDocumentMergeConflict[]): Promise<IDocumentMergeConflictNavigationResults | null> {
+	private async findConflictForNavigation(
+		editor: vscode.TextEditor,
+		direction: NavigationDirection,
+		conflicts?: interfaces.IDocumentMergeConflict[]
+	): Promise<IDocumentMergeConflictNavigationResults | null> {
 		if (!conflicts) {
 			conflicts = await this.tracker.getConflicts(editor.document);
 		}
@@ -340,11 +353,11 @@ export default class CommandHandler implements vscode.Disposable {
 		let scanOrder: interfaces.IDocumentMergeConflict[];
 
 		if (direction === NavigationDirection.Forwards) {
-			predicate = (conflict) => selection.isBefore(conflict.range.start);
+			predicate = conflict => selection.isBefore(conflict.range.start);
 			fallback = () => conflicts![0];
 			scanOrder = conflicts;
 		} else if (direction === NavigationDirection.Backwards) {
-			predicate = (conflict) => selection.isAfter(conflict.range.start);
+			predicate = conflict => selection.isAfter(conflict.range.start);
 			fallback = () => conflicts![conflicts!.length - 1];
 			scanOrder = conflicts.slice().reverse();
 		} else {

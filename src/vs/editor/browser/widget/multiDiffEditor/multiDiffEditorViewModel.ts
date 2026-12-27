@@ -4,7 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, ITransaction, ObservablePromise, ObservableResolvedPromise, constObservable, derived, derivedObservableWithWritableCache, mapObservableArrayCached, observableFromValueWithChangeEvent, observableValue, transaction, waitForState } from '../../../../base/common/observable.js';
+import {
+	IObservable,
+	ITransaction,
+	ObservablePromise,
+	ObservableResolvedPromise,
+	constObservable,
+	derived,
+	derivedObservableWithWritableCache,
+	mapObservableArrayCached,
+	observableFromValueWithChangeEvent,
+	observableValue,
+	transaction,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { rejectIfNotCanceled, timeout } from '../../../../base/common/async.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ContextKeyValue } from '../../../../platform/contextkey/common/contextkey.js';
@@ -25,7 +38,9 @@ export class MultiDiffEditorViewModel extends Disposable {
 
 	private readonly _documentsArr = derived(this, reader => {
 		const result = this._documents.read(reader);
-		if (result === 'loading') { return []; }
+		if (result === 'loading') {
+			return [];
+		}
 		return result;
 	});
 
@@ -35,7 +50,8 @@ export class MultiDiffEditorViewModel extends Disposable {
 	public readonly items: IObservable<readonly DocumentDiffItemViewModel[]>;
 
 	public readonly focusedDiffItem = derived(this, reader => this.items.read(reader).find(i => i.isFocused.read(reader)));
-	public readonly activeDiffItem = derivedObservableWithWritableCache<DocumentDiffItemViewModel | undefined>(this,
+	public readonly activeDiffItem = derivedObservableWithWritableCache<DocumentDiffItemViewModel | undefined>(
+		this,
 		(reader, lastValue) => this.focusedDiffItem.read(reader) ?? (lastValue && this.items.read(reader).indexOf(lastValue) !== -1 ? lastValue : undefined)
 	);
 
@@ -82,16 +98,14 @@ export class MultiDiffEditorViewModel extends Disposable {
 	constructor(
 		public readonly model: IMultiDiffEditorModel,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ITextModelService private readonly _textModelService: ITextModelService,
+		@ITextModelService private readonly _textModelService: ITextModelService
 	) {
 		super();
 		this._documents = observableFromValueWithChangeEvent(this.model, this.model.documents);
 
-		const allItems = mapObservableArrayCached(
-			this,
-			this._documentsArr,
-			(d, store) => this._createItem(d, store)
-		).recomputeInitiallyAndOnChange(this._store);
+		const allItems = mapObservableArrayCached(this, this._documentsArr, (d, store) => this._createItem(d, store)).recomputeInitiallyAndOnChange(
+			this._store
+		);
 
 		this._waitForNewDiffs = derived(this, reader => {
 			const pending = allItems.read(reader);
@@ -112,9 +126,7 @@ export class MultiDiffEditorViewModel extends Disposable {
 			});
 		});
 
-		this.isLoading = derived(this, reader =>
-			this._documents.read(reader) === 'loading' || resolved.isResolving.read(reader)
-		);
+		this.isLoading = derived(this, reader => this._documents.read(reader) === 'loading' || resolved.isResolving.read(reader));
 	}
 
 	private async _createItem(document: RefCounted<IDocumentDiffItem>, store: DisposableStore): Promise<RefCounted<DocumentDiffItemViewModel> | undefined> {
@@ -122,11 +134,13 @@ export class MultiDiffEditorViewModel extends Disposable {
 		let transferred = false;
 		try {
 			const documentReference = resources.add(document.createNewRef(this));
-			const original = document.object.original?.textModel ?? resources.add(await this._textModelService.createSyntheticDocument('', null)).object.textEditorModel;
+			const original =
+				document.object.original?.textModel ?? resources.add(await this._textModelService.createSyntheticDocument('', null)).object.textEditorModel;
 			if (store.isDisposed) {
 				return undefined;
 			}
-			const modified = document.object.modified?.textModel ?? resources.add(await this._textModelService.createSyntheticDocument('', null)).object.textEditorModel;
+			const modified =
+				document.object.modified?.textModel ?? resources.add(await this._textModelService.createSyntheticDocument('', null)).object.textEditorModel;
 			if (store.isDisposed) {
 				return undefined;
 			}
@@ -145,7 +159,7 @@ export class MultiDiffEditorViewModel extends Disposable {
 export class DocumentDiffItemViewModel extends Disposable {
 	/**
 	 * The diff editor view model keeps its inner objects alive.
-	*/
+	 */
 	public readonly diffEditorViewModelRef: RefCounted<DiffEditorViewModel>;
 	public get diffEditorViewModel(): DiffEditorViewModel {
 		return this.diffEditorViewModelRef.object;
@@ -153,17 +167,21 @@ export class DocumentDiffItemViewModel extends Disposable {
 	public readonly waitForInitialDiffOr1s: ObservablePromise<void>;
 	public readonly collapsed = observableValue<boolean>(this, false);
 
-	public readonly lastTemplateData = observableValue<{ expandedContentHeight: number; selections: Selection[] | undefined; splitViewRatio: number | undefined }>(
-		this,
-		{ expandedContentHeight: 500, selections: undefined, splitViewRatio: undefined, }
-	);
+	public readonly lastTemplateData = observableValue<{
+		expandedContentHeight: number;
+		selections: Selection[] | undefined;
+		splitViewRatio: number | undefined;
+	}>(this, { expandedContentHeight: 500, selections: undefined, splitViewRatio: undefined });
 
-	public get originalUri(): URI | undefined { return this.documentDiffItem.original?.uri; }
-	public get modifiedUri(): URI | undefined { return this.documentDiffItem.modified?.uri; }
+	public get originalUri(): URI | undefined {
+		return this.documentDiffItem.original?.uri;
+	}
+	public get modifiedUri(): URI | undefined {
+		return this.documentDiffItem.modified?.uri;
+	}
 	public get isBinary(): boolean {
 		const { original, modified } = this.documentDiffItem;
-		return (original !== undefined && original.textModel === undefined)
-			|| (modified !== undefined && modified.textModel === undefined);
+		return (original !== undefined && original.textModel === undefined) || (modified !== undefined && modified.textModel === undefined);
 	}
 
 	public readonly isActive: IObservable<boolean> = derived(this, reader => this._editorViewModel.activeDiffItem.read(reader) === this);
@@ -192,51 +210,58 @@ export class DocumentDiffItemViewModel extends Disposable {
 		originalTextModel: ITextModel,
 		modifiedTextModel: ITextModel,
 		diffEditorViewModelStore: DisposableStore,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
-		this._register(toDisposable(() => {
-			this.isAlive.set(false, undefined);
-		}));
+		this._register(
+			toDisposable(() => {
+				this.isAlive.set(false, undefined);
+			})
+		);
 
 		function updateOptions(options: IDiffEditorOptions): IDiffEditorOptions {
 			return {
 				...options,
 				hideUnchangedRegions: {
-					enabled: true,
-				},
+					enabled: true
+				}
 			};
 		}
 
 		const options = this._instantiationService.createInstance(DiffEditorOptions, updateOptions(this.documentDiffItem.options || {}));
 		if (this.documentDiffItem.onOptionsDidChange) {
-			this._register(this.documentDiffItem.onOptionsDidChange(() => {
-				options.updateOptions(updateOptions(this.documentDiffItem.options || {}));
-			}));
+			this._register(
+				this.documentDiffItem.onOptionsDidChange(() => {
+					options.updateOptions(updateOptions(this.documentDiffItem.options || {}));
+				})
+			);
 		}
 
-		this.diffEditorViewModelRef = this._register(RefCounted.createWithDisposable(
-			this._instantiationService.createInstance(DiffEditorViewModel, {
-				original: originalTextModel,
-				modified: modifiedTextModel,
-			}, options),
-			diffEditorViewModelStore,
-			this
-		));
+		this.diffEditorViewModelRef = this._register(
+			RefCounted.createWithDisposable(
+				this._instantiationService.createInstance(
+					DiffEditorViewModel,
+					{
+						original: originalTextModel,
+						modified: modifiedTextModel
+					},
+					options
+				),
+				diffEditorViewModelStore,
+				this
+			)
+		);
 
 		this.waitForInitialDiffOr1s = new ObservablePromise(
 			Promise.race([
 				this.diffEditorViewModel.waitForDiff().catch(rejectIfNotCanceled),
-				timeout(1000, cancelOnDispose(this._store)).catch(rejectIfNotCanceled),
+				timeout(1000, cancelOnDispose(this._store)).catch(rejectIfNotCanceled)
 			])
 		);
 	}
 
 	public getKey(): string {
-		return this.documentDiffItem.key ?? JSON.stringify([
-			this.originalUri?.toString(),
-			this.modifiedUri?.toString()
-		]);
+		return this.documentDiffItem.key ?? JSON.stringify([this.originalUri?.toString(), this.modifiedUri?.toString()]);
 	}
 }

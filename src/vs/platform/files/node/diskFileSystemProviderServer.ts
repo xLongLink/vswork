@@ -12,7 +12,19 @@ import { IURITransformer } from '../../../base/common/uriIpc.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
 import { ReadableStreamEventPayload, listenStream } from '../../../base/common/stream.js';
-import { IStat, IFileReadStreamOptions, IFileWriteOptions, IFileOpenOptions, IFileDeleteOptions, IFileOverwriteOptions, IFileChange, IWatchOptions, FileType, IFileAtomicReadOptions, IFileRealpathOptions } from '../common/files.js';
+import {
+	IStat,
+	IFileReadStreamOptions,
+	IFileWriteOptions,
+	IFileOpenOptions,
+	IFileDeleteOptions,
+	IFileOverwriteOptions,
+	IFileChange,
+	IWatchOptions,
+	FileType,
+	IFileAtomicReadOptions,
+	IFileRealpathOptions
+} from '../common/files.js';
 import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { transformErrorForSerialization } from '../../../base/common/errors.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
@@ -26,7 +38,6 @@ export interface ISessionFileWatcher extends IDisposable {
  * A server implementation for a IPC based file system provider client.
  */
 export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposable implements IServerChannel<T> {
-
 	constructor(
 		protected readonly provider: DiskFileSystemProvider,
 		protected readonly logService: ILogService
@@ -38,23 +49,45 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 		const uriTransformer = this.getUriTransformer(ctx);
 
 		switch (command) {
-			case 'stat': return this.stat(uriTransformer, args[0] as UriComponents) as Promise<TResult>;
-			case 'realpath': return this.realpath(uriTransformer, args[0] as UriComponents, args[1] as IFileRealpathOptions | undefined) as Promise<TResult>;
-			case 'readdir': return this.readdir(uriTransformer, args[0] as UriComponents) as Promise<TResult>;
-			case 'open': return this.open(uriTransformer, args[0] as UriComponents, args[1] as IFileOpenOptions) as Promise<TResult>;
-			case 'close': return this.close(args[0] as number) as Promise<TResult>;
-			case 'read': return this.read(args[0] as number, args[1] as number, args[2] as number) as Promise<TResult>;
-			case 'readFile': return this.readFile(uriTransformer, args[0] as UriComponents, args[1] as IFileAtomicReadOptions, cancellationToken) as Promise<TResult>;
-			case 'write': return this.write(args[0] as number, args[1] as number, args[2] as VSBuffer, args[3] as number, args[4] as number) as Promise<TResult>;
-			case 'writeFile': return this.writeFile(uriTransformer, args[0] as UriComponents, args[1] as VSBuffer, args[2] as IFileWriteOptions) as Promise<TResult>;
-			case 'rename': return this.rename(uriTransformer, args[0] as UriComponents, args[1] as UriComponents, args[2] as IFileOverwriteOptions) as Promise<TResult>;
-			case 'renameFileAtomic': return this.renameFileAtomic(uriTransformer, args[0] as UriComponents, args[1] as UriComponents, args[2] as IFileOverwriteOptions) as Promise<TResult>;
-			case 'copy': return this.copy(uriTransformer, args[0] as UriComponents, args[1] as UriComponents, args[2] as IFileOverwriteOptions) as Promise<TResult>;
-			case 'cloneFile': return this.cloneFile(uriTransformer, args[0] as UriComponents, args[1] as UriComponents) as Promise<TResult>;
-			case 'mkdir': return this.mkdir(uriTransformer, args[0] as UriComponents) as Promise<TResult>;
-			case 'delete': return this.delete(uriTransformer, args[0] as UriComponents, args[1] as IFileDeleteOptions) as Promise<TResult>;
-			case 'watch': return this.watch(uriTransformer, args[0] as string, args[1] as number, args[2] as UriComponents, args[3] as IWatchOptions) as Promise<TResult>;
-			case 'unwatch': return this.unwatch(args[0] as string, args[1] as number) as Promise<TResult>;
+			case 'stat':
+				return this.stat(uriTransformer, args[0] as UriComponents) as Promise<TResult>;
+			case 'realpath':
+				return this.realpath(uriTransformer, args[0] as UriComponents, args[1] as IFileRealpathOptions | undefined) as Promise<TResult>;
+			case 'readdir':
+				return this.readdir(uriTransformer, args[0] as UriComponents) as Promise<TResult>;
+			case 'open':
+				return this.open(uriTransformer, args[0] as UriComponents, args[1] as IFileOpenOptions) as Promise<TResult>;
+			case 'close':
+				return this.close(args[0] as number) as Promise<TResult>;
+			case 'read':
+				return this.read(args[0] as number, args[1] as number, args[2] as number) as Promise<TResult>;
+			case 'readFile':
+				return this.readFile(uriTransformer, args[0] as UriComponents, args[1] as IFileAtomicReadOptions, cancellationToken) as Promise<TResult>;
+			case 'write':
+				return this.write(args[0] as number, args[1] as number, args[2] as VSBuffer, args[3] as number, args[4] as number) as Promise<TResult>;
+			case 'writeFile':
+				return this.writeFile(uriTransformer, args[0] as UriComponents, args[1] as VSBuffer, args[2] as IFileWriteOptions) as Promise<TResult>;
+			case 'rename':
+				return this.rename(uriTransformer, args[0] as UriComponents, args[1] as UriComponents, args[2] as IFileOverwriteOptions) as Promise<TResult>;
+			case 'renameFileAtomic':
+				return this.renameFileAtomic(
+					uriTransformer,
+					args[0] as UriComponents,
+					args[1] as UriComponents,
+					args[2] as IFileOverwriteOptions
+				) as Promise<TResult>;
+			case 'copy':
+				return this.copy(uriTransformer, args[0] as UriComponents, args[1] as UriComponents, args[2] as IFileOverwriteOptions) as Promise<TResult>;
+			case 'cloneFile':
+				return this.cloneFile(uriTransformer, args[0] as UriComponents, args[1] as UriComponents) as Promise<TResult>;
+			case 'mkdir':
+				return this.mkdir(uriTransformer, args[0] as UriComponents) as Promise<TResult>;
+			case 'delete':
+				return this.delete(uriTransformer, args[0] as UriComponents, args[1] as IFileDeleteOptions) as Promise<TResult>;
+			case 'watch':
+				return this.watch(uriTransformer, args[0] as string, args[1] as number, args[2] as UriComponents, args[3] as IWatchOptions) as Promise<TResult>;
+			case 'unwatch':
+				return this.unwatch(args[0] as string, args[1] as number) as Promise<TResult>;
 		}
 
 		throw new Error(`IPC Command ${command} not found`);
@@ -64,8 +97,10 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 		const uriTransformer = this.getUriTransformer(ctx);
 
 		switch (event) {
-			case 'fileChange': return this.onFileChange(uriTransformer, args[0] as string) as Event<TResult>;
-			case 'readFileStream': return this.onReadFileStream(uriTransformer, args[0] as URI, args[1] as IFileReadStreamOptions) as Event<TResult>;
+			case 'fileChange':
+				return this.onFileChange(uriTransformer, args[0] as string) as Event<TResult>;
+			case 'readFileStream':
+				return this.onReadFileStream(uriTransformer, args[0] as URI, args[1] as IFileReadStreamOptions) as Event<TResult>;
 		}
 
 		throw new Error(`Unknown event ${event}`);
@@ -99,7 +134,12 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 
 	//#region File Reading/Writing
 
-	private async readFile(uriTransformer: IURITransformer, _resource: UriComponents, opts?: IFileAtomicReadOptions, token?: CancellationToken): Promise<VSBuffer> {
+	private async readFile(
+		uriTransformer: IURITransformer,
+		_resource: UriComponents,
+		opts?: IFileAtomicReadOptions,
+		token?: CancellationToken
+	): Promise<VSBuffer> {
 		const resource = this.transformIncoming(uriTransformer, _resource, true);
 
 		// The token cancels when the client goes away, which stops waiting for a named pipe
@@ -114,7 +154,6 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 
 		const emitter = new Emitter<ReadableStreamEventPayload<VSBuffer>>({
 			onDidRemoveLastListener: () => {
-
 				// Ensure to cancel the read operation when there is no more
 				// listener on the other side to prevent unneeded work.
 				cts.cancel();
@@ -127,7 +166,6 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 			// Events are serialized as JSON, which would drop the message of an `Error`
 			onError: error => emitter.fire(transformErrorForSerialization(error)),
 			onEnd: () => {
-
 				// Forward event
 				emitter.fire('end');
 
@@ -224,7 +262,6 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 	private readonly watchRequests = new Map<string /* session ID + request ID */, IDisposable>();
 
 	private onFileChange(uriTransformer: IURITransformer, sessionId: string): Event<IFileChange[] | string> {
-
 		// We want a specific emitter for the given session so that events
 		// from the one session do not end up on the other session. As such
 		// we create a `SessionFileWatcher` and a `Emitter` for that session.
@@ -280,7 +317,6 @@ export abstract class AbstractDiskFileSystemProviderChannel<T> extends Disposabl
 }
 
 export abstract class AbstractSessionFileWatcher extends Disposable implements ISessionFileWatcher {
-
 	private readonly watcherRequests = new Map<number, IDisposable>();
 
 	// To ensure we use one file watcher per session, we keep a
@@ -309,15 +345,17 @@ export abstract class AbstractSessionFileWatcher extends Disposable implements I
 	private registerListeners(sessionEmitter: Emitter<IFileChange[] | string>): void {
 		const localChangeEmitter = this._register(new Emitter<readonly IFileChange[]>());
 
-		this._register(localChangeEmitter.event((events) => {
-			sessionEmitter.fire(
-				events.map(e => ({
-					resource: this.uriTransformer.transformOutgoingURI(e.resource),
-					type: e.type,
-					cId: e.cId
-				}))
-			);
-		}));
+		this._register(
+			localChangeEmitter.event(events => {
+				sessionEmitter.fire(
+					events.map(e => ({
+						resource: this.uriTransformer.transformOutgoingURI(e.resource),
+						type: e.type,
+						cId: e.cId
+					}))
+				);
+			})
+		);
 
 		this._register(this.fileWatcher.onDidChangeFile(events => localChangeEmitter.fire(events)));
 		this._register(this.fileWatcher.onDidWatchError(error => sessionEmitter.fire(error)));

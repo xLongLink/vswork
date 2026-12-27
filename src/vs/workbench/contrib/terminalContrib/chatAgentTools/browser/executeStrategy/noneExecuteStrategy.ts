@@ -27,20 +27,24 @@ export class NoneExecuteStrategy extends Disposable implements ITerminalExecuteS
 	readonly type = 'none';
 	private readonly _startMarker = this._register(new MutableDisposable<IXtermMarker>());
 
-
-	private readonly _onDidCreateStartMarker = this._register(new Emitter<IXtermMarker | undefined>);
+	private readonly _onDidCreateStartMarker = this._register(new Emitter<IXtermMarker | undefined>());
 	public onDidCreateStartMarker: Event<IXtermMarker | undefined> = this._onDidCreateStartMarker.event;
 
 	constructor(
 		private readonly _instance: ITerminalInstance,
 		private readonly _hasReceivedUserInput: () => boolean,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		super();
 	}
 
-	async execute(commandLine: string, token: CancellationToken, _commandId?: string, _commandLineForMetadata?: string): Promise<ITerminalExecuteStrategyResult> {
+	async execute(
+		commandLine: string,
+		token: CancellationToken,
+		_commandId?: string,
+		_commandLineForMetadata?: string
+	): Promise<ITerminalExecuteStrategyResult> {
 		const store = new DisposableStore();
 		try {
 			if (token.isCancellationRequested) {
@@ -125,7 +129,6 @@ export class NoneExecuteStrategy extends Disposable implements ITerminalExecuteS
 				}
 			}
 
-
 			// Assume the command is done when it's idle
 			this._log('Waiting for idle with prompt heuristics');
 			const promptResultOrAltBuffer = await Promise.race([
@@ -139,7 +142,7 @@ export class NoneExecuteStrategy extends Disposable implements ITerminalExecuteS
 					additionalInformation: undefined,
 					exitCode: undefined,
 					error: 'alternateBuffer',
-					didEnterAltBuffer: true,
+					didEnterAltBuffer: true
 				};
 			}
 			const promptResult = promptResultOrAltBuffer;
@@ -183,7 +186,7 @@ export class NoneExecuteStrategy extends Disposable implements ITerminalExecuteS
 			return {
 				output,
 				additionalInformation: additionalInformationLines.length > 0 ? additionalInformationLines.join('\n') : undefined,
-				exitCode: undefined,
+				exitCode: undefined
 			};
 		} finally {
 			store.dispose();

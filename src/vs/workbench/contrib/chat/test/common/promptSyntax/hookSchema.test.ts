@@ -5,7 +5,16 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { resolveHookCommand, resolveEffectiveCommand, formatHookCommandLabel, IHookCommand, parseSubagentHooksFromYaml, ChatRequestHooks, hookFileSchema, HOOK_COMMAND_FIELD_DESCRIPTIONS } from '../../../common/promptSyntax/hookSchema.js';
+import {
+	resolveHookCommand,
+	resolveEffectiveCommand,
+	formatHookCommandLabel,
+	IHookCommand,
+	parseSubagentHooksFromYaml,
+	ChatRequestHooks,
+	hookFileSchema,
+	HOOK_COMMAND_FIELD_DESCRIPTIONS
+} from '../../../common/promptSyntax/hookSchema.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { OperatingSystem } from '../../../../../../base/common/platform.js';
 import { PluginFormat } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
@@ -18,61 +27,70 @@ suite('HookSchema', () => {
 	test('Copilot CLI schema accepts command alongside bash and powershell', () => {
 		const commandSchema = hookFileSchema.then?.properties?.hooks.properties?.preToolUse.items;
 		assert.ok(commandSchema && !Array.isArray(commandSchema));
-		assert.deepStrictEqual({
-			command: commandSchema.properties?.command,
-			anyOf: commandSchema.anyOf,
-		}, {
-			command: {
-				type: 'string',
-				description: HOOK_COMMAND_FIELD_DESCRIPTIONS.command,
+		assert.deepStrictEqual(
+			{
+				command: commandSchema.properties?.command,
+				anyOf: commandSchema.anyOf
 			},
-			anyOf: [
-				{ required: ['command'] },
-				{ required: ['bash'] },
-				{ required: ['powershell'] },
-			],
-		});
+			{
+				command: {
+					type: 'string',
+					description: HOOK_COMMAND_FIELD_DESCRIPTIONS.command
+				},
+				anyOf: [{ required: ['command'] }, { required: ['bash'] }, { required: ['powershell'] }]
+			}
+		);
 	});
 
 	test('only capitalised event names are deprecated, with or without a version', () => {
 		const deprecated = (properties: Record<string, { deprecationMessage?: string }> | undefined) =>
-			Object.keys(properties ?? {}).filter(key => properties?.[key].deprecationMessage).sort();
-		const message = 'This event name uses the deprecated Local hook format, so this hook may not work in Copilot sessions. Migrate the hook file and its scripts with the agent: open Chat Customizations and select Migrations.';
-		assert.deepStrictEqual({
-			shared: hookFileSchema.properties?.hooks.deprecationMessage,
-			withVersion: deprecated(hookFileSchema.then?.properties?.hooks.properties),
-			withoutVersion: deprecated(hookFileSchema.else?.properties?.hooks.properties),
-			nativeName: hookFileSchema.then?.properties?.hooks.properties?.preToolUse.deprecationMessage,
-			message: hookFileSchema.then?.properties?.hooks.properties?.PreToolUse.deprecationMessage,
-			validatesEntries: {
-				withVersion: !!hookFileSchema.then?.properties?.hooks.properties?.PreToolUse.items,
-				withoutVersionLocalName: !!hookFileSchema.else?.properties?.hooks.properties?.PreToolUse.items,
-				withoutVersionOtherAlias: !!hookFileSchema.else?.properties?.hooks.properties?.SessionEnd.items,
+			Object.keys(properties ?? {})
+				.filter(key => properties?.[key].deprecationMessage)
+				.sort();
+		const message =
+			'This event name uses the deprecated Local hook format, so this hook may not work in Copilot sessions. Migrate the hook file and its scripts with the agent: open Chat Customizations and select Migrations.';
+		assert.deepStrictEqual(
+			{
+				shared: hookFileSchema.properties?.hooks.deprecationMessage,
+				withVersion: deprecated(hookFileSchema.then?.properties?.hooks.properties),
+				withoutVersion: deprecated(hookFileSchema.else?.properties?.hooks.properties),
+				nativeName: hookFileSchema.then?.properties?.hooks.properties?.preToolUse.deprecationMessage,
+				message: hookFileSchema.then?.properties?.hooks.properties?.PreToolUse.deprecationMessage,
+				validatesEntries: {
+					withVersion: !!hookFileSchema.then?.properties?.hooks.properties?.PreToolUse.items,
+					withoutVersionLocalName: !!hookFileSchema.else?.properties?.hooks.properties?.PreToolUse.items,
+					withoutVersionOtherAlias: !!hookFileSchema.else?.properties?.hooks.properties?.SessionEnd.items
+				}
 			},
-		}, {
-			shared: undefined,
-			withVersion: [...getLocalFormatHookEventNames()].sort(),
-			withoutVersion: [...getLocalFormatHookEventNames()].sort(),
-			nativeName: undefined,
-			message,
-			validatesEntries: { withVersion: false, withoutVersionLocalName: true, withoutVersionOtherAlias: false },
-		});
+			{
+				shared: undefined,
+				withVersion: [...getLocalFormatHookEventNames()].sort(),
+				withoutVersion: [...getLocalFormatHookEventNames()].sort(),
+				nativeName: undefined,
+				message,
+				validatesEntries: { withVersion: false, withoutVersionLocalName: true, withoutVersionOtherAlias: false }
+			}
+		);
 	});
 
 	test('default hook snippet uses the Copilot CLI format', () => {
 		assert.deepStrictEqual(hookFileSchema.defaultSnippets?.[0].body, {
 			version: 1,
 			hooks: {
-				sessionStart: [{
-					type: 'command',
-					command: '${1:echo "Session started" >> session.log}',
-				}],
-				preToolUse: [{
-					type: 'command',
-					command: '${2:./scripts/validate.sh}',
-					timeoutSec: 15,
-				}],
-			},
+				sessionStart: [
+					{
+						type: 'command',
+						command: '${1:echo "Session started" >> session.log}'
+					}
+				],
+				preToolUse: [
+					{
+						type: 'command',
+						command: '${2:./scripts/validate.sh}',
+						timeoutSec: 15
+					}
+				]
+			}
 		});
 	});
 
@@ -82,10 +100,14 @@ suite('HookSchema', () => {
 
 		suite('command property', () => {
 			test('resolves basic command', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'echo hello'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'echo hello'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'echo hello',
@@ -94,13 +116,17 @@ suite('HookSchema', () => {
 			});
 
 			test('resolves command with all optional properties', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: './scripts/validate.sh',
-					cwd: 'src',
-					env: { NODE_ENV: 'test' },
-					timeout: 60
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: './scripts/validate.sh',
+						cwd: 'src',
+						env: { NODE_ENV: 'test' },
+						timeout: 60
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: './scripts/validate.sh',
@@ -111,10 +137,14 @@ suite('HookSchema', () => {
 			});
 
 			test('empty command returns object without command', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: ''
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: ''
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					cwd: workspaceRoot
@@ -124,10 +154,14 @@ suite('HookSchema', () => {
 
 		suite('bash legacy mapping', () => {
 			test('bash maps to linux and osx', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					bash: 'echo "hello world"'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						bash: 'echo "hello world"'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					linux: 'echo "hello world"',
@@ -137,12 +171,16 @@ suite('HookSchema', () => {
 			});
 
 			test('bash with cwd and env', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					bash: './test.sh',
-					cwd: 'scripts',
-					env: { DEBUG: '1' }
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						bash: './test.sh',
+						cwd: 'scripts',
+						env: { DEBUG: '1' }
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					linux: './test.sh',
@@ -153,10 +191,14 @@ suite('HookSchema', () => {
 			});
 
 			test('empty bash returns object without platform overrides', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					bash: ''
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						bash: ''
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					cwd: workspaceRoot
@@ -166,10 +208,14 @@ suite('HookSchema', () => {
 
 		suite('powershell legacy mapping', () => {
 			test('powershell maps to windows', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					powershell: 'Write-Host "hello"'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						powershell: 'Write-Host "hello"'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					windows: 'Write-Host "hello"',
@@ -178,11 +224,15 @@ suite('HookSchema', () => {
 			});
 
 			test('powershell with timeout', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					powershell: 'Get-Process',
-					timeout: 30
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						powershell: 'Get-Process',
+						timeout: 30
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					windows: 'Get-Process',
@@ -192,10 +242,14 @@ suite('HookSchema', () => {
 			});
 
 			test('empty powershell returns object without windows', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					powershell: ''
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						powershell: ''
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					cwd: workspaceRoot
@@ -205,11 +259,15 @@ suite('HookSchema', () => {
 
 		suite('multiple properties specified', () => {
 			test('preserves command with bash mapped to linux/osx', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'direct-command',
-					bash: 'bash-script.sh'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'direct-command',
+						bash: 'bash-script.sh'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'direct-command',
@@ -220,11 +278,15 @@ suite('HookSchema', () => {
 			});
 
 			test('preserves command with powershell mapped to windows', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'direct-command',
-					powershell: 'ps-script.ps1'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'direct-command',
+						powershell: 'ps-script.ps1'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'direct-command',
@@ -234,11 +296,15 @@ suite('HookSchema', () => {
 			});
 
 			test('bash and powershell map to all platforms', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					bash: 'bash-script.sh',
-					powershell: 'ps-script.ps1'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						bash: 'bash-script.sh',
+						powershell: 'ps-script.ps1'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					windows: 'ps-script.ps1',
@@ -251,11 +317,15 @@ suite('HookSchema', () => {
 
 		suite('cwd resolution', () => {
 			test('cwd is not resolved when no workspace root', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'echo hello',
-					cwd: 'src'
-				}, undefined, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'echo hello',
+						cwd: 'src'
+					},
+					undefined,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'echo hello'
@@ -263,11 +333,15 @@ suite('HookSchema', () => {
 			});
 
 			test('cwd is resolved relative to workspace root', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'echo hello',
-					cwd: 'nested/path'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'echo hello',
+						cwd: 'nested/path'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'echo hello',
@@ -278,25 +352,37 @@ suite('HookSchema', () => {
 
 		suite('invalid inputs', () => {
 			test('wrong type returns undefined', () => {
-				const result = resolveHookCommand({
-					type: 'script',
-					command: 'echo hello'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'script',
+						command: 'echo hello'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.strictEqual(result, undefined);
 			});
 
 			test('missing type returns undefined', () => {
-				const result = resolveHookCommand({
-					command: 'echo hello'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						command: 'echo hello'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.strictEqual(result, undefined);
 			});
 
 			test('no command returns object with just type and cwd', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					cwd: '/workspace'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						cwd: '/workspace'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					cwd: URI.file('/workspace')
@@ -304,11 +390,15 @@ suite('HookSchema', () => {
 			});
 
 			test('ignores non-string cwd', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'echo hello',
-					cwd: 123
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'echo hello',
+						cwd: 123
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'echo hello',
@@ -317,11 +407,15 @@ suite('HookSchema', () => {
 			});
 
 			test('ignores non-object env', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'echo hello',
-					env: 'invalid'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'echo hello',
+						env: 'invalid'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'echo hello',
@@ -330,11 +424,15 @@ suite('HookSchema', () => {
 			});
 
 			test('ignores non-number timeout', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'echo hello',
-					timeout: '30'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'echo hello',
+						timeout: '30'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'echo hello',
@@ -345,11 +443,15 @@ suite('HookSchema', () => {
 
 		suite('platform-specific overrides', () => {
 			test('preserves windows override as string', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'default-command',
-					windows: 'win-command'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'default-command',
+						windows: 'win-command'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'default-command',
@@ -359,11 +461,15 @@ suite('HookSchema', () => {
 			});
 
 			test('preserves linux override as string', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'default-command',
-					linux: 'linux-command'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'default-command',
+						linux: 'linux-command'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'default-command',
@@ -373,11 +479,15 @@ suite('HookSchema', () => {
 			});
 
 			test('preserves osx override as string', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'default-command',
-					osx: 'osx-command'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'default-command',
+						osx: 'osx-command'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'default-command',
@@ -387,13 +497,17 @@ suite('HookSchema', () => {
 			});
 
 			test('preserves all platform overrides', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'default-command',
-					windows: 'win-command',
-					linux: 'linux-command',
-					osx: 'osx-command'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'default-command',
+						windows: 'win-command',
+						linux: 'linux-command',
+						osx: 'osx-command'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'default-command',
@@ -405,11 +519,15 @@ suite('HookSchema', () => {
 			});
 
 			test('explicit platform override takes precedence over bash/powershell mapping', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					bash: 'default.sh',
-					linux: 'explicit-linux.sh'
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						bash: 'default.sh',
+						linux: 'explicit-linux.sh'
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					linux: 'explicit-linux.sh',
@@ -419,11 +537,15 @@ suite('HookSchema', () => {
 			});
 
 			test('ignores empty platform override', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'default-command',
-					windows: ''
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'default-command',
+						windows: ''
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'default-command',
@@ -432,11 +554,15 @@ suite('HookSchema', () => {
 			});
 
 			test('ignores non-string platform override', () => {
-				const result = resolveHookCommand({
-					type: 'command',
-					command: 'default-command',
-					windows: { command: 'invalid' }
-				}, workspaceRoot, userHome);
+				const result = resolveHookCommand(
+					{
+						type: 'command',
+						command: 'default-command',
+						windows: { command: 'invalid' }
+					},
+					workspaceRoot,
+					userHome
+				);
 				assert.deepStrictEqual(result, {
 					type: 'command',
 					command: 'default-command',
@@ -531,7 +657,6 @@ suite('HookSchema', () => {
 	});
 
 	suite('parseSubagentHooksFromYaml', () => {
-
 		const workspaceRoot = URI.file('/workspace');
 		const userHome = '/home/user';
 
@@ -541,15 +666,19 @@ suite('HookSchema', () => {
 			return { type: 'scalar', value, range: dummyRange, format: 'none' };
 		}
 
-		function makeMap(entries: Record<string, import('../../../common/promptSyntax/promptFileParser.js').IValue>): import('../../../common/promptSyntax/promptFileParser.js').IMapValue {
+		function makeMap(
+			entries: Record<string, import('../../../common/promptSyntax/promptFileParser.js').IValue>
+		): import('../../../common/promptSyntax/promptFileParser.js').IMapValue {
 			const properties = Object.entries(entries).map(([key, value]) => ({
 				key: makeScalar(key),
-				value,
+				value
 			}));
 			return { type: 'map', properties, range: dummyRange };
 		}
 
-		function makeSequence(items: import('../../../common/promptSyntax/promptFileParser.js').IValue[]): import('../../../common/promptSyntax/promptFileParser.js').ISequenceValue {
+		function makeSequence(
+			items: import('../../../common/promptSyntax/promptFileParser.js').IValue[]
+		): import('../../../common/promptSyntax/promptFileParser.js').ISequenceValue {
 			return { type: 'sequence', items, range: dummyRange };
 		}
 
@@ -562,9 +691,9 @@ suite('HookSchema', () => {
 				'PreToolUse': makeSequence([
 					makeMap({
 						'type': makeScalar('command'),
-						'command': makeScalar('./scripts/validate.sh'),
-					}),
-				]),
+						'command': makeScalar('./scripts/validate.sh')
+					})
+				])
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -587,11 +716,11 @@ suite('HookSchema', () => {
 						'hooks': makeSequence([
 							makeMap({
 								'type': makeScalar('command'),
-								'command': makeScalar('./scripts/validate-readonly.sh'),
-							}),
-						]),
-					}),
-				]),
+								'command': makeScalar('./scripts/validate-readonly.sh')
+							})
+						])
+					})
+				])
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -605,8 +734,8 @@ suite('HookSchema', () => {
 				'PreToolUse': makeSequence([
 					makeMap({
 						'type': makeScalar('command'),
-						'command': makeScalar('./scripts/pre.sh'),
-					}),
+						'command': makeScalar('./scripts/pre.sh')
+					})
 				]),
 				'PostToolUse': makeSequence([
 					makeMap({
@@ -614,11 +743,11 @@ suite('HookSchema', () => {
 						'hooks': makeSequence([
 							makeMap({
 								'type': makeScalar('command'),
-								'command': makeScalar('./scripts/lint.sh'),
-							}),
-						]),
-					}),
-				]),
+								'command': makeScalar('./scripts/lint.sh')
+							})
+						])
+					})
+				])
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -634,9 +763,9 @@ suite('HookSchema', () => {
 				'UnknownHook': makeSequence([
 					makeMap({
 						'type': makeScalar('command'),
-						'command': makeScalar('echo "ignored"'),
-					}),
-				]),
+						'command': makeScalar('echo "ignored"')
+					})
+				])
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -649,9 +778,9 @@ suite('HookSchema', () => {
 			const hooksMap = makeMap({
 				'PreToolUse': makeSequence([
 					makeMap({
-						'command': makeScalar('./scripts/validate.sh'),
-					}),
-				]),
+						'command': makeScalar('./scripts/validate.sh')
+					})
+				])
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -666,9 +795,9 @@ suite('HookSchema', () => {
 					makeMap({
 						'type': makeScalar('command'),
 						'command': makeScalar('echo "start"'),
-						'cwd': makeScalar('src'),
-					}),
-				]),
+						'cwd': makeScalar('src')
+					})
+				])
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -679,7 +808,7 @@ suite('HookSchema', () => {
 
 		test('skips non-sequence hook values', () => {
 			const hooksMap = makeMap({
-				'PreToolUse': makeScalar('not-a-sequence'),
+				'PreToolUse': makeScalar('not-a-sequence')
 			});
 
 			const result = parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome);
@@ -692,33 +821,37 @@ suite('HookSchema', () => {
 				'PreToolUse': makeSequence([
 					makeMap({
 						'type': makeScalar('command'),
-						'command': makeScalar('${PLUGIN_ROOT}/run'),
-					}),
-				]),
+						'command': makeScalar('${PLUGIN_ROOT}/run')
+					})
+				])
 			});
-			const expand = (path: string, targetOs: OperatingSystem) => parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome, undefined, {
-				uri: URI.from({ scheme: 'vscode-remote', authority: 'remote', path }),
-				format: PluginFormat.Copilot,
-				targetOs,
-			})[HookType.PreToolUse]?.map(hook => hook.command);
+			const expand = (path: string, targetOs: OperatingSystem) =>
+				parseSubagentHooksFromYaml(hooksMap, workspaceRoot, userHome, undefined, {
+					uri: URI.from({ scheme: 'vscode-remote', authority: 'remote', path }),
+					format: PluginFormat.Copilot,
+					targetOs
+				})[HookType.PreToolUse]?.map(hook => hook.command);
 
-			assert.deepStrictEqual({
-				linux: expand('/home/user/demo', OperatingSystem.Linux),
-				windows: expand('/c:/Users/me/demo', OperatingSystem.Windows),
-			}, {
-				linux: ['/home/user/demo/run'],
-				windows: ['c:\\Users\\me\\demo/run'],
-			});
+			assert.deepStrictEqual(
+				{
+					linux: expand('/home/user/demo', OperatingSystem.Linux),
+					windows: expand('/c:/Users/me/demo', OperatingSystem.Windows)
+				},
+				{
+					linux: ['/home/user/demo/run'],
+					windows: ['c:\\Users\\me\\demo/run']
+				}
+			);
 		});
 	});
 
 	suite('ChatRequestHooks.isEquals', () => {
 		test('returns true for equivalent hook arrays', () => {
 			const left: ChatRequestHooks = {
-				[HookType.PreToolUse]: [{ command: './scripts/pre.sh', cwd: URI.file('/workspace') }],
+				[HookType.PreToolUse]: [{ command: './scripts/pre.sh', cwd: URI.file('/workspace') }]
 			};
 			const right: ChatRequestHooks = {
-				[HookType.PreToolUse]: [{ command: './scripts/pre.sh', cwd: URI.file('/workspace') }],
+				[HookType.PreToolUse]: [{ command: './scripts/pre.sh', cwd: URI.file('/workspace') }]
 			};
 
 			assert.strictEqual(ChatRequestHooks.isEquals(left, right), true);
@@ -726,10 +859,10 @@ suite('HookSchema', () => {
 
 		test('returns false for different hook commands', () => {
 			const left: ChatRequestHooks = {
-				[HookType.PreToolUse]: [{ command: './scripts/pre.sh' }],
+				[HookType.PreToolUse]: [{ command: './scripts/pre.sh' }]
 			};
 			const right: ChatRequestHooks = {
-				[HookType.PreToolUse]: [{ command: './scripts/other.sh' }],
+				[HookType.PreToolUse]: [{ command: './scripts/other.sh' }]
 			};
 
 			assert.strictEqual(ChatRequestHooks.isEquals(left, right), false);

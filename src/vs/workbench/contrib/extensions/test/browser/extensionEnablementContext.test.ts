@@ -57,7 +57,6 @@ class TestExtensionService extends NullExtensionService {
 }
 
 suite('ExtensionEnablementContextKeysContribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function snapshot(contextKeyService: MockContextKeyService, ids: string[]): Record<string, boolean | undefined> {
@@ -82,7 +81,7 @@ suite('ExtensionEnablementContextKeysContribution', () => {
 		assert.deepStrictEqual(snapshot(contextKeyService, ['pub.a', 'pub.b', 'pub.c']), {
 			'pub.a': true, // seeded from already-registered extensions
 			'pub.b': true,
-			'pub.c': undefined, // never present -> key was never set
+			'pub.c': undefined // never present -> key was never set
 		});
 
 		extensionService.fireChange([aExtension('pub.c')], []); // newly enabled
@@ -92,7 +91,7 @@ suite('ExtensionEnablementContextKeysContribution', () => {
 		assert.deepStrictEqual(snapshot(contextKeyService, ['pub.a', 'pub.b', 'pub.c']), {
 			'pub.a': true,
 			'pub.b': false,
-			'pub.c': true,
+			'pub.c': true
 		});
 	});
 

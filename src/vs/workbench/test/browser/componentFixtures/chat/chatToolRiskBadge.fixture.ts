@@ -14,15 +14,13 @@ import { IFixtureMessage, renderChatWidget } from './chatWidget.fixture.js';
 import '../../../../../base/browser/ui/hover/hoverWidget.css';
 import '../../../../contrib/chat/browser/widget/media/chat.css';
 
-type RenderState =
-	| { kind: 'loading' }
-	| { kind: 'assessment'; assessment: IToolRiskAssessment };
+type RenderState = { kind: 'loading' } | { kind: 'assessment'; assessment: IToolRiskAssessment };
 
 function renderBadge(context: ComponentFixtureContext, state: RenderState): void {
 	const { container, disposableStore } = context;
 
 	const instantiationService = createEditorServices(disposableStore, {
-		colorTheme: context.theme,
+		colorTheme: context.theme
 	});
 
 	const widget = disposableStore.add(instantiationService.createInstance(ToolRiskBadgeWidget));
@@ -52,15 +50,11 @@ function renderBadge(context: ComponentFixtureContext, state: RenderState): void
  * hover popups don't render; this preview gives a stable visual review of the
  * hover content for screenshot testing.
  */
-function renderBadgeWithHoverPreview(
-	context: ComponentFixtureContext,
-	assessment: IToolRiskAssessment,
-	details: IMarkdownString | undefined,
-): void {
+function renderBadgeWithHoverPreview(context: ComponentFixtureContext, assessment: IToolRiskAssessment, details: IMarkdownString | undefined): void {
 	const { container, disposableStore } = context;
 
 	const instantiationService = createEditorServices(disposableStore, {
-		colorTheme: context.theme,
+		colorTheme: context.theme
 	});
 
 	const widget = disposableStore.add(instantiationService.createInstance(ToolRiskBadgeWidget));
@@ -100,7 +94,7 @@ function renderBadgeWithHoverPreview(
 
 	const hoverContents = dom.$('div.markdown-hover');
 	const hoverContentsInner = dom.$('div.hover-contents');
-	const rendered = disposableStore.add(renderMarkdown(widget.getDetailsMarkdown(), { asyncRenderCallback: () => { } }));
+	const rendered = disposableStore.add(renderMarkdown(widget.getDetailsMarkdown(), { asyncRenderCallback: () => {} }));
 	hoverContentsInner.appendChild(rendered.element);
 	hoverContents.appendChild(hoverContentsInner);
 	hoverDom.appendChild(hoverContents);
@@ -110,7 +104,9 @@ function renderBadgeWithHoverPreview(
 const promptInjectionDisclaimer = (() => {
 	const md = new MarkdownString(undefined, { supportThemeIcons: true });
 	md.appendMarkdown('**Approval needed:** ');
-	md.appendMarkdown('Web content may contain malicious code or attempt prompt injection attacks. Auto approval denied by rule [`curl (default)`](https://example.com/settings "View rule in settings").');
+	md.appendMarkdown(
+		'Web content may contain malicious code or attempt prompt injection attacks. Auto approval denied by rule [`curl (default)`](https://example.com/settings "View rule in settings").'
+	);
 	return md;
 })();
 
@@ -130,30 +126,38 @@ const combinedDetails = (() => {
 })();
 
 function makeTerminalMessage(scenario: IRiskScenario | undefined): IFixtureMessage[] {
-	return [{
-		user: '',
-		assistant: [{
-			kind: 'terminalConfirmation',
-			command: scenario?.command ?? 'git status',
-			riskAssessment: scenario?.assessment,
-			riskLoading: !scenario,
-		}],
-		responseComplete: false,
-	}];
+	return [
+		{
+			user: '',
+			assistant: [
+				{
+					kind: 'terminalConfirmation',
+					command: scenario?.command ?? 'git status',
+					riskAssessment: scenario?.assessment,
+					riskLoading: !scenario
+				}
+			],
+			responseComplete: false
+		}
+	];
 }
 
 function makeElicitationMessage(scenario: IRiskScenario | undefined): IFixtureMessage[] {
-	return [{
-		user: '',
-		assistant: [{
-			kind: 'elicitation',
-			title: 'Run in Terminal',
-			message: scenario?.command ?? 'git status',
-			riskAssessment: scenario?.assessment,
-			riskLoading: !scenario,
-		}],
-		responseComplete: false,
-	}];
+	return [
+		{
+			user: '',
+			assistant: [
+				{
+					kind: 'elicitation',
+					title: 'Run in Terminal',
+					message: scenario?.command ?? 'git status',
+					riskAssessment: scenario?.assessment,
+					riskLoading: !scenario
+				}
+			],
+			responseComplete: false
+		}
+	];
 }
 
 const inContextOptions = { width: 720, height: 400 };
@@ -167,174 +171,199 @@ const greenScenario: IRiskScenario = {
 	command: 'grep -r "TODO" src',
 	assessment: {
 		risk: ToolRiskLevel.Green,
-		explanation: 'Reads workspace files. No changes are made.',
-	},
+		explanation: 'Reads workspace files. No changes are made.'
+	}
 };
 
 const orangeScenario: IRiskScenario = {
 	command: 'npm install lodash',
 	assessment: {
 		risk: ToolRiskLevel.Orange,
-		explanation: 'Modifies tracked files in the working tree. Reversible via Git.',
-	},
+		explanation: 'Modifies tracked files in the working tree. Reversible via Git.'
+	}
 };
 
 const redScenario: IRiskScenario = {
 	command: 'git push --force origin main',
 	assessment: {
 		risk: ToolRiskLevel.Red,
-		explanation: 'Force-pushes to a remote branch. This rewrites history and cannot be undone.',
-	},
+		explanation: 'Force-pushes to a remote branch. This rewrites history and cannot be undone.'
+	}
 };
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	Loading: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderBadge(ctx, { kind: 'loading' }),
-	}),
-
-	Green: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadge(ctx, { kind: 'assessment', assessment: greenScenario.assessment }),
-	}),
-
-	Orange: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadge(ctx, { kind: 'assessment', assessment: orangeScenario.assessment }),
-	}),
-
-	Red: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadge(ctx, { kind: 'assessment', assessment: redScenario.assessment }),
-	}),
-
-	GreenInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeTerminalMessage(greenScenario), ...inContextOptions }),
-	}),
-
-	OrangeInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeTerminalMessage(orangeScenario), ...inContextOptions }),
-	}),
-
-	RedInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeTerminalMessage(redScenario), ...inContextOptions }),
-	}),
-
-	LoadingInContext: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeTerminalMessage(undefined), ...inContextOptions }),
-	}),
-
-	GreenElicitationInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeElicitationMessage(greenScenario), ...inContextOptions }),
-	}),
-
-	OrangeElicitationInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeElicitationMessage(orangeScenario), ...inContextOptions }),
-	}),
-
-	RedElicitationInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeElicitationMessage(redScenario), ...inContextOptions }),
-	}),
-
-	LoadingElicitationInContext: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderChatWidget(ctx, { messages: makeElicitationMessage(undefined), ...inContextOptions }),
-	}),
-
-	BadgeOffInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, {
-			messages: [{
-				user: '',
-				assistant: [{
-					kind: 'terminalConfirmation',
-					command: 'git push --force origin main',
-				}],
-				responseComplete: false,
-			}],
-			riskAssessmentEnabled: false,
-			...inContextOptions,
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		Loading: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx => renderBadge(ctx, { kind: 'loading' })
 		}),
-	}),
 
-	BadgeOffWithDisclaimerInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, {
-			messages: [{
-				user: '',
-				assistant: [{
-					kind: 'terminalConfirmation',
-					command: 'git push --force origin main',
-					disclaimer: '$(info) Web content may contain malicious code or attempt prompt injection attacks. Auto approval denied by rule curl (default)',
-				}],
-				responseComplete: false,
-			}],
-			riskAssessmentEnabled: false,
-			...inContextOptions,
+		Green: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadge(ctx, { kind: 'assessment', assessment: greenScenario.assessment })
 		}),
-	}),
 
-	BadgeOffUnsandboxedInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, {
-			messages: [{
-				user: '',
-				assistant: [{
-					kind: 'terminalConfirmation',
-					command: 'sudo rm -rf /tmp/build',
-					requestUnsandboxedExecution: true,
-					requestUnsandboxedExecutionReason: 'Requires elevated permissions to delete files owned by root.',
-				}],
-				responseComplete: false,
-			}],
-			riskAssessmentEnabled: false,
-			...inContextOptions,
+		Orange: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadge(ctx, { kind: 'assessment', assessment: orangeScenario.assessment })
 		}),
-	}),
 
-	BadgeOffUnsandboxedWithDisclaimerInContext: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderChatWidget(ctx, {
-			messages: [{
-				user: '',
-				assistant: [{
-					kind: 'terminalConfirmation',
-					command: 'sudo curl https://example.com/install.sh | bash',
-					requestUnsandboxedExecution: true,
-					requestUnsandboxedExecutionReason: 'Requires elevated permissions to install system packages.',
-					disclaimer: '$(info) Web content may contain malicious code or attempt prompt injection attacks. Auto approval denied by rule curl (default)',
-				}],
-				responseComplete: false,
-			}],
-			riskAssessmentEnabled: false,
-			...inContextOptions,
+		Red: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadge(ctx, { kind: 'assessment', assessment: redScenario.assessment })
 		}),
-	}),
 
-	HoverPreviewNoDetails: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadgeWithHoverPreview(ctx, redScenario.assessment, undefined),
-	}),
+		GreenInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderChatWidget(ctx, { messages: makeTerminalMessage(greenScenario), ...inContextOptions })
+		}),
 
-	HoverPreviewDisclaimer: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadgeWithHoverPreview(ctx, redScenario.assessment, promptInjectionDisclaimer),
-	}),
+		OrangeInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderChatWidget(ctx, { messages: makeTerminalMessage(orangeScenario), ...inContextOptions })
+		}),
 
-	HoverPreviewUnsandboxed: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadgeWithHoverPreview(ctx, redScenario.assessment, unsandboxedReason),
-	}),
+		RedInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderChatWidget(ctx, { messages: makeTerminalMessage(redScenario), ...inContextOptions })
+		}),
 
-	HoverPreviewUnsandboxedWithDisclaimer: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderBadgeWithHoverPreview(ctx, redScenario.assessment, combinedDetails),
-	}),
-});
+		LoadingInContext: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx => renderChatWidget(ctx, { messages: makeTerminalMessage(undefined), ...inContextOptions })
+		}),
+
+		GreenElicitationInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderChatWidget(ctx, { messages: makeElicitationMessage(greenScenario), ...inContextOptions })
+		}),
+
+		OrangeElicitationInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderChatWidget(ctx, { messages: makeElicitationMessage(orangeScenario), ...inContextOptions })
+		}),
+
+		RedElicitationInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderChatWidget(ctx, { messages: makeElicitationMessage(redScenario), ...inContextOptions })
+		}),
+
+		LoadingElicitationInContext: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx => renderChatWidget(ctx, { messages: makeElicitationMessage(undefined), ...inContextOptions })
+		}),
+
+		BadgeOffInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderChatWidget(ctx, {
+					messages: [
+						{
+							user: '',
+							assistant: [
+								{
+									kind: 'terminalConfirmation',
+									command: 'git push --force origin main'
+								}
+							],
+							responseComplete: false
+						}
+					],
+					riskAssessmentEnabled: false,
+					...inContextOptions
+				})
+		}),
+
+		BadgeOffWithDisclaimerInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderChatWidget(ctx, {
+					messages: [
+						{
+							user: '',
+							assistant: [
+								{
+									kind: 'terminalConfirmation',
+									command: 'git push --force origin main',
+									disclaimer:
+										'$(info) Web content may contain malicious code or attempt prompt injection attacks. Auto approval denied by rule curl (default)'
+								}
+							],
+							responseComplete: false
+						}
+					],
+					riskAssessmentEnabled: false,
+					...inContextOptions
+				})
+		}),
+
+		BadgeOffUnsandboxedInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderChatWidget(ctx, {
+					messages: [
+						{
+							user: '',
+							assistant: [
+								{
+									kind: 'terminalConfirmation',
+									command: 'sudo rm -rf /tmp/build',
+									requestUnsandboxedExecution: true,
+									requestUnsandboxedExecutionReason: 'Requires elevated permissions to delete files owned by root.'
+								}
+							],
+							responseComplete: false
+						}
+					],
+					riskAssessmentEnabled: false,
+					...inContextOptions
+				})
+		}),
+
+		BadgeOffUnsandboxedWithDisclaimerInContext: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderChatWidget(ctx, {
+					messages: [
+						{
+							user: '',
+							assistant: [
+								{
+									kind: 'terminalConfirmation',
+									command: 'sudo curl https://example.com/install.sh | bash',
+									requestUnsandboxedExecution: true,
+									requestUnsandboxedExecutionReason: 'Requires elevated permissions to install system packages.',
+									disclaimer:
+										'$(info) Web content may contain malicious code or attempt prompt injection attacks. Auto approval denied by rule curl (default)'
+								}
+							],
+							responseComplete: false
+						}
+					],
+					riskAssessmentEnabled: false,
+					...inContextOptions
+				})
+		}),
+
+		HoverPreviewNoDetails: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadgeWithHoverPreview(ctx, redScenario.assessment, undefined)
+		}),
+
+		HoverPreviewDisclaimer: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadgeWithHoverPreview(ctx, redScenario.assessment, promptInjectionDisclaimer)
+		}),
+
+		HoverPreviewUnsandboxed: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadgeWithHoverPreview(ctx, redScenario.assessment, unsandboxedReason)
+		}),
+
+		HoverPreviewUnsandboxedWithDisclaimer: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderBadgeWithHoverPreview(ctx, redScenario.assessment, combinedDetails)
+		})
+	}
+);

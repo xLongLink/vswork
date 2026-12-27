@@ -16,7 +16,12 @@ import { IModelService } from '../../../../editor/common/services/model.js';
 import { ITextModelService } from '../../../../editor/common/services/resolverService.js';
 import * as nls from '../../../../nls.js';
 import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions, getDefaultValue, IConfigurationRegistry, OVERRIDE_PROPERTY_REGEX } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	Extensions,
+	getDefaultValue,
+	IConfigurationRegistry,
+	OVERRIDE_PROPERTY_REGEX
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { FileOperationError, FileOperationResult } from '../../../../platform/files/common/files.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -32,9 +37,33 @@ import { IWorkbenchConfigurationService } from '../../configuration/common/confi
 import { GroupDirection, IEditorGroupsService } from '../../editor/common/editorGroupsService.js';
 import { ACTIVE_GROUP, IEditorService, MODAL_GROUP, PreferredGroup, SIDE_GROUP } from '../../editor/common/editorService.js';
 import { KeybindingsEditorInput } from './keybindingsEditorInput.js';
-import { DEFAULT_SETTINGS_EDITOR_SETTING, FOLDER_SETTINGS_PATH, getDefaultSettingsResource, IKeybindingsEditorPane, IOpenKeybindingsEditorOptions, IOpenSettingsOptions, IPreferencesEditorModel, IPreferencesService, ISetting, ISettingsEditorOptions, ISettingsGroup, SETTINGS_AUTHORITY, USE_SPLIT_JSON_SETTING, validateSettingsEditorOptions } from '../common/preferences.js';
+import {
+	DEFAULT_SETTINGS_EDITOR_SETTING,
+	FOLDER_SETTINGS_PATH,
+	getDefaultSettingsResource,
+	IKeybindingsEditorPane,
+	IOpenKeybindingsEditorOptions,
+	IOpenSettingsOptions,
+	IPreferencesEditorModel,
+	IPreferencesService,
+	ISetting,
+	ISettingsEditorOptions,
+	ISettingsGroup,
+	SETTINGS_AUTHORITY,
+	USE_SPLIT_JSON_SETTING,
+	validateSettingsEditorOptions
+} from '../common/preferences.js';
 import { PreferencesEditorInput, SettingsEditor2Input, SplitSettingsEditorInput } from '../common/preferencesEditorInput.js';
-import { defaultKeybindingsContents, DefaultKeybindingsEditorModel, DefaultRawSettingsEditorModel, DefaultSettings, DefaultSettingsEditorModel, Settings2EditorModel, SettingsEditorModel, WorkspaceConfigurationEditorModel } from '../common/preferencesModels.js';
+import {
+	defaultKeybindingsContents,
+	DefaultKeybindingsEditorModel,
+	DefaultRawSettingsEditorModel,
+	DefaultSettings,
+	DefaultSettingsEditorModel,
+	Settings2EditorModel,
+	SettingsEditorModel,
+	WorkspaceConfigurationEditorModel
+} from '../common/preferencesModels.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 import { ITextEditorService } from '../../textfile/common/textEditorService.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
@@ -53,7 +82,6 @@ import { IWorkbenchEnvironmentService } from '../../environment/common/environme
 const emptyEditableSettingsContent = '{\n}';
 
 export class PreferencesService extends Disposable implements IPreferencesService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDispose = this._register(new Emitter<void>());
@@ -92,19 +120,21 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		@IURLService urlService: IURLService,
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IProgressService private readonly progressService: IProgressService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		// The default keybindings.json updates based on keyboard layouts, so here we make sure
 		// if a model has been given out we update it accordingly.
-		this._register(keybindingService.onDidUpdateKeybindings(() => {
-			const model = modelService.getModel(this.defaultKeybindingsResource);
-			if (!model) {
-				// model has not been given out => nothing to do
-				return;
-			}
-			modelService.updateModel(model, defaultKeybindingsContents(keybindingService));
-		}));
+		this._register(
+			keybindingService.onDidUpdateKeybindings(() => {
+				const model = modelService.getModel(this.defaultKeybindingsResource);
+				if (!model) {
+					// model has not been given out => nothing to do
+					return;
+				}
+				modelService.updateModel(model, defaultKeybindingsContents(keybindingService));
+			})
+		);
 
 		this._register(urlService.registerHandler(this));
 	}
@@ -160,7 +190,9 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 
 		if (isEqual(uri, this.defaultSettingsRawResource)) {
 			if (!this._defaultRawSettingsEditorModel) {
-				this._defaultRawSettingsEditorModel = this._register(this.instantiationService.createInstance(DefaultRawSettingsEditorModel, this.getDefaultSettings(ConfigurationTarget.USER_LOCAL)));
+				this._defaultRawSettingsEditorModel = this._register(
+					this.instantiationService.createInstance(DefaultRawSettingsEditorModel, this.getDefaultSettings(ConfigurationTarget.USER_LOCAL))
+				);
 				this._register(this._defaultRawSettingsEditorModel.onDidContentChanged(() => this._onDidDefaultSettingsContentChanged.fire(uri)));
 			}
 			return this._defaultRawSettingsEditorModel.content;
@@ -179,7 +211,10 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 			return this.createDefaultSettingsEditorModel(uri);
 		}
 
-		if (this.userSettingsResource.toString() === uri.toString() || this.userDataProfilesService.defaultProfile.settingsResource.toString() === uri.toString()) {
+		if (
+			this.userSettingsResource.toString() === uri.toString() ||
+			this.userDataProfilesService.defaultProfile.settingsResource.toString() === uri.toString()
+		) {
 			return this.createEditableSettingsEditorModel(ConfigurationTarget.USER_LOCAL, uri);
 		}
 
@@ -227,7 +262,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	openSettings(options: IOpenSettingsOptions = {}): Promise<IEditorPane | undefined> {
 		options = {
 			...options,
-			target: ConfigurationTarget.USER_LOCAL,
+			target: ConfigurationTarget.USER_LOCAL
 		};
 		if (options.query) {
 			options.jsonEditor = false;
@@ -269,9 +304,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 			}
 		}
 
-		return options.jsonEditor ?
-			this.openSettingsJson(settingsResource, options) :
-			this.openSettings2(options);
+		return options.jsonEditor ? this.openSettingsJson(settingsResource, options) : this.openSettings2(options);
 	}
 
 	private async openSettings2(options: IOpenSettingsOptions): Promise<IEditorPane | undefined> {
@@ -287,7 +320,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	openApplicationSettings(options: IOpenSettingsOptions = {}): Promise<IEditorPane | undefined> {
 		options = {
 			...options,
-			target: ConfigurationTarget.USER_LOCAL,
+			target: ConfigurationTarget.USER_LOCAL
 		};
 		return this.open(this.userDataProfilesService.defaultProfile.settingsResource, options);
 	}
@@ -295,7 +328,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	openUserSettings(options: IOpenSettingsOptions = {}): Promise<IEditorPane | undefined> {
 		options = {
 			...options,
-			target: ConfigurationTarget.USER_LOCAL,
+			target: ConfigurationTarget.USER_LOCAL
 		};
 		return this.open(this.userSettingsResource, options);
 	}
@@ -305,7 +338,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		if (environment) {
 			options = {
 				...options,
-				target: ConfigurationTarget.USER_REMOTE,
+				target: ConfigurationTarget.USER_REMOTE
 			};
 
 			this.open(environment.settingsPath, options);
@@ -315,7 +348,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 
 	openWorkspaceSettings(options: IOpenSettingsOptions = {}): Promise<IEditorPane | undefined> {
 		if (!this.workspaceSettingsResource) {
-			this.notificationService.info(nls.localize('openFolderFirst', "Open a folder or workspace first to create workspace or folder settings."));
+			this.notificationService.info(nls.localize('openFolderFirst', 'Open a folder or workspace first to create workspace or folder settings.'));
 			return Promise.reject(null);
 		}
 
@@ -347,7 +380,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	openLayoutSettings(options: IOpenSettingsOptions = {}): Promise<IEditorPane | undefined> {
 		const layoutSettings = this.configurationService.layoutSettings;
 		if (!layoutSettings) {
-			this.notificationService.info(nls.localize('switchToNamedLayoutFirst', "Switch to a named layout first to change layout settings."));
+			this.notificationService.info(nls.localize('switchToNamedLayoutFirst', 'Switch to a named layout first to change layout settings.'));
 			return Promise.resolve(undefined);
 		}
 
@@ -361,7 +394,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	async openGlobalKeybindingSettings(textual: boolean, options?: IOpenKeybindingsEditorOptions): Promise<void> {
 		options = { pinned: true, revealIfOpened: true, ...options };
 		if (textual) {
-			const emptyContents = '// ' + nls.localize('emptyKeybindingsHeader', "Place your key bindings in this file to override the defaults") + '\n[\n]';
+			const emptyContents = '// ' + nls.localize('emptyKeybindingsHeader', 'Place your key bindings in this file to override the defaults') + '\n[\n]';
 			const editableKeybindings = this.userDataProfileService.currentProfile.keybindingsResource;
 			const openDefaultKeybindings = !!this.configurationService.getValue('workbench.settings.openDefaultKeybindings');
 
@@ -371,28 +404,37 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 				const sourceGroupId = options.groupId ?? this.editorGroupService.activeGroup.id;
 				const sideEditorGroup = this.editorGroupService.addGroup(sourceGroupId, GroupDirection.RIGHT);
 				await Promise.all([
-					this.editorService.openEditor({ resource: this.defaultKeybindingsResource, options: { pinned: true, preserveFocus: true, revealIfOpened: true, override: DEFAULT_EDITOR_ASSOCIATION.id }, label: nls.localize('defaultKeybindings', "Default Keybindings"), description: '' }, sourceGroupId),
+					this.editorService.openEditor(
+						{
+							resource: this.defaultKeybindingsResource,
+							options: { pinned: true, preserveFocus: true, revealIfOpened: true, override: DEFAULT_EDITOR_ASSOCIATION.id },
+							label: nls.localize('defaultKeybindings', 'Default Keybindings'),
+							description: ''
+						},
+						sourceGroupId
+					),
 					this.editorService.openEditor({ resource: editableKeybindings, options }, sideEditorGroup.id)
 				]);
 			} else {
 				await this.editorService.openEditor({ resource: editableKeybindings, options }, this.getEditorGroupFromOptions(options));
 			}
-
 		} else {
-			const editor = (await this.editorService.openEditor(this.instantiationService.createInstance(KeybindingsEditorInput), { ...options }, MODAL_GROUP)) as IKeybindingsEditorPane;
+			const editor = (await this.editorService.openEditor(
+				this.instantiationService.createInstance(KeybindingsEditorInput),
+				{ ...options },
+				MODAL_GROUP
+			)) as IKeybindingsEditorPane;
 			if (options.query) {
 				editor.search(options.query);
 			}
 		}
-
 	}
 
 	openDefaultKeybindingsFile(): Promise<IEditorPane | undefined> {
-		return this.editorService.openEditor({ resource: this.defaultKeybindingsResource, label: nls.localize('defaultKeybindings', "Default Keybindings") });
+		return this.editorService.openEditor({ resource: this.defaultKeybindingsResource, label: nls.localize('defaultKeybindings', 'Default Keybindings') });
 	}
 
 	private getEditorGroupFromOptions(options: { groupId?: number; openToSide?: boolean }): PreferredGroup {
-
 		// When the caller knows the source editor group (e.g. the editor title actions
 		// and their keyboard shortcuts that switch between the settings UI and JSON editor),
 		// open in that same group so the editor stays in the editor part (main, modal or
@@ -411,8 +453,9 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		}
 
 		if (
-			this.configurationService.getValue<string>('workbench.editor.useModal') !== 'off' &&					// modal editors enabled in settings
-			!this.environmentService.enableSmokeTestDriver && !this.environmentService.extensionTestsLocationURI	// but not in smoke test or extension test environments to reduce flakiness
+			this.configurationService.getValue<string>('workbench.editor.useModal') !== 'off' && // modal editors enabled in settings
+			!this.environmentService.enableSmokeTestDriver &&
+			!this.environmentService.extensionTestsLocationURI // but not in smoke test or extension test environments to reduce flakiness
 		) {
 			return MODAL_GROUP;
 		}
@@ -446,7 +489,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		return this.editorService.openEditor({ resource, options: validateSettingsEditorOptions({ ...options, pinned: true }) }, group);
 	}
 
-	private async doOpenSplitJSON(resource: URI, options: ISettingsEditorOptions = {}, group: PreferredGroup,): Promise<IEditorPane | undefined> {
+	private async doOpenSplitJSON(resource: URI, options: ISettingsEditorOptions = {}, group: PreferredGroup): Promise<IEditorPane | undefined> {
 		const configurationTarget = options.target ?? ConfigurationTarget.USER;
 		await this.createSettingsIfNotExists(configurationTarget, resource);
 		const editorOptions: ISettingsEditorOptions = {
@@ -461,7 +504,13 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	public createSplitJsonEditorInput(configurationTarget: ConfigurationTarget, resource: URI): EditorInput {
 		const editableSettingsEditorInput = this.textEditorService.createTextEditor({ resource });
 		const defaultPreferencesEditorInput = this.textEditorService.createTextEditor({ resource: getDefaultSettingsResource(configurationTarget) });
-		return this.instantiationService.createInstance(SplitSettingsEditorInput, editableSettingsEditorInput.getName(), undefined, defaultPreferencesEditorInput, editableSettingsEditorInput);
+		return this.instantiationService.createInstance(
+			SplitSettingsEditorInput,
+			editableSettingsEditorInput.getName(),
+			undefined,
+			defaultPreferencesEditorInput,
+			editableSettingsEditorInput
+		);
 	}
 
 	public createSettings2EditorModel(): Settings2EditorModel {
@@ -469,11 +518,11 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 	}
 
 	private getConfigurationTargetFromDefaultSettingsResource(uri: URI) {
-		return this.isDefaultWorkspaceSettingsResource(uri) ?
-			ConfigurationTarget.WORKSPACE :
-			this.isDefaultFolderSettingsResource(uri) ?
-				ConfigurationTarget.WORKSPACE_FOLDER :
-				ConfigurationTarget.USER_LOCAL;
+		return this.isDefaultWorkspaceSettingsResource(uri)
+			? ConfigurationTarget.WORKSPACE
+			: this.isDefaultFolderSettingsResource(uri)
+				? ConfigurationTarget.WORKSPACE_FOLDER
+				: ConfigurationTarget.USER_LOCAL;
 	}
 
 	private isDefaultSettingsResource(uri: URI): boolean {
@@ -511,11 +560,15 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 
 	private getDefaultSettings(target: ConfigurationTarget): DefaultSettings {
 		if (target === ConfigurationTarget.WORKSPACE) {
-			this._defaultWorkspaceSettingsContentModel ??= this._register(new DefaultSettings(this.getMostCommonlyUsedSettings(), target, this.configurationService));
+			this._defaultWorkspaceSettingsContentModel ??= this._register(
+				new DefaultSettings(this.getMostCommonlyUsedSettings(), target, this.configurationService)
+			);
 			return this._defaultWorkspaceSettingsContentModel;
 		}
 		if (target === ConfigurationTarget.WORKSPACE_FOLDER) {
-			this._defaultFolderSettingsContentModel ??= this._register(new DefaultSettings(this.getMostCommonlyUsedSettings(), target, this.configurationService));
+			this._defaultFolderSettingsContentModel ??= this._register(
+				new DefaultSettings(this.getMostCommonlyUsedSettings(), target, this.configurationService)
+			);
 			return this._defaultFolderSettingsContentModel;
 		}
 		this._defaultUserSettingsContentModel ??= this._register(new DefaultSettings(this.getMostCommonlyUsedSettings(), target, this.configurationService));
@@ -572,12 +625,18 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 					await this.textFileService.write(resource, contents);
 					return;
 				} catch (error2) {
-					throw new Error(nls.localize('fail.createSettings', "Unable to create '{0}' ({1}).", this.labelService.getUriLabel(resource, { relative: true }), getErrorMessage(error2)));
+					throw new Error(
+						nls.localize(
+							'fail.createSettings',
+							"Unable to create '{0}' ({1}).",
+							this.labelService.getUriLabel(resource, { relative: true }),
+							getErrorMessage(error2)
+						)
+					);
 				}
 			} else {
 				throw error;
 			}
-
 		}
 	}
 
@@ -618,7 +677,12 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		}
 	}
 
-	private async getPositionToReveal(settingKey: string, edit: boolean, settingsModel: IPreferencesEditorModel<ISetting>, codeEditor: ICodeEditor): Promise<IPosition | null> {
+	private async getPositionToReveal(
+		settingKey: string,
+		edit: boolean,
+		settingsModel: IPreferencesEditorModel<ISetting>,
+		codeEditor: ICodeEditor
+	): Promise<IPosition | null> {
 		const model = codeEditor.getModel();
 		if (!model) {
 			return null;
@@ -630,10 +694,10 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		}
 
 		let position = null;
-		const type = schema?.type ?? 'object' /* Type not defined or is an Override Identifier */;
+		const type = schema?.type ?? 'object'; /* Type not defined or is an Override Identifier */
 		let setting = settingsModel.getPreference(settingKey);
 		if (!setting && edit) {
-			let defaultValue = (type === 'object' || type === 'array') ? this.configurationService.inspect(settingKey).defaultValue : getDefaultValue(type);
+			let defaultValue = type === 'object' || type === 'array' ? this.configurationService.inspect(settingKey).defaultValue : getDefaultValue(type);
 			defaultValue = defaultValue === undefined && isOverrideProperty ? {} : defaultValue;
 			if (defaultValue !== undefined) {
 				const key = settingsModel instanceof WorkspaceConfigurationEditorModel ? ['settings', settingKey] : [settingKey];
@@ -707,7 +771,7 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 		}
 
 		const settingInfo = uri.path.split('/').filter(part => !!part);
-		const settingId = ((settingInfo.length > 0) ? settingInfo[0] : undefined);
+		const settingId = settingInfo.length > 0 ? settingInfo[0] : undefined;
 		if (!settingId) {
 			this.openSettings();
 			return true;
@@ -717,7 +781,9 @@ export class PreferencesService extends Disposable implements IPreferencesServic
 
 		if (!setting && this.extensionService.extensions.length === 0) {
 			// wait for extension points to be processed
-			await this.progressService.withProgress({ location: ProgressLocation.Window }, () => Event.toPromise(this.extensionService.onDidRegisterExtensions));
+			await this.progressService.withProgress({ location: ProgressLocation.Window }, () =>
+				Event.toPromise(this.extensionService.onDidRegisterExtensions)
+			);
 			setting = this.getSetting(settingId);
 		}
 

@@ -21,13 +21,13 @@ import { ILanguageModelChatMetadataAndIdentifier } from '../../../common/languag
 export const enum ChatInputNotificationSeverity {
 	Info = 0,
 	Warning = 1,
-	Error = 2,
+	Error = 2
 }
 
 export const enum ChatInputNotificationActionKind {
 	Command = 'command',
 	OpenModelPicker = 'openModelPicker',
-	SwitchToModel = 'switchToModel',
+	SwitchToModel = 'switchToModel'
 }
 
 interface IChatInputNotificationActionBase {
@@ -72,9 +72,7 @@ export interface IChatInputNotificationSwitchToModelAction extends IChatInputNot
 }
 
 export type IChatInputNotificationAction =
-	| IChatInputNotificationCommandAction
-	| IChatInputNotificationOpenModelPickerAction
-	| IChatInputNotificationSwitchToModelAction;
+	IChatInputNotificationCommandAction | IChatInputNotificationOpenModelPickerAction | IChatInputNotificationSwitchToModelAction;
 
 export interface IChatInputNotificationMuteAction {
 	/** Command executed when the user clicks the mute (bell-slash) button. */
@@ -193,7 +191,7 @@ function evaluateChatInputNotificationPredicate(predicate: () => boolean, onErro
 export function resolveChatInputNotificationBody(
 	notification: IChatInputNotification,
 	context: IChatInputNotificationContext,
-	onError: (error: unknown) => void,
+	onError: (error: unknown) => void
 ): IChatInputNotificationBody | undefined {
 	if (!isChatInputNotificationApplicableToSession(notification, context.sessionType, context.sessionResource, context.inputUri)) {
 		return undefined;
@@ -220,7 +218,7 @@ export function getChatInputNotificationAnnouncementSignature(notification: ICha
 		return `${notification.id}\u0000\u0000${notification.announcementKey}`;
 	}
 	const message = typeof notification.message === 'string' ? notification.message : notification.message.value;
-	const description = typeof body.description === 'string' ? body.description : body.description?.value ?? '';
+	const description = typeof body.description === 'string' ? body.description : (body.description?.value ?? '');
 	return `${notification.id}\u0000${message}\u0000${description}`;
 }
 
@@ -229,10 +227,17 @@ export function isChatInputNotificationApplicableToSessionType(notification: ICh
 	return !notification.sessionTypes?.length || (!!sessionType && notification.sessionTypes.includes(sessionType));
 }
 
-export function isChatInputNotificationApplicableToSession(notification: IChatInputNotification, sessionType: string | undefined, sessionResource: URI | undefined, inputUri?: URI): boolean {
-	return isChatInputNotificationApplicableToSessionType(notification, sessionType)
-		&& (!notification.inputUri || isEqual(notification.inputUri, inputUri))
-		&& (!notification.sessionResources?.length || (!!sessionResource && notification.sessionResources.some(resource => isEqual(resource, sessionResource))));
+export function isChatInputNotificationApplicableToSession(
+	notification: IChatInputNotification,
+	sessionType: string | undefined,
+	sessionResource: URI | undefined,
+	inputUri?: URI
+): boolean {
+	return (
+		isChatInputNotificationApplicableToSessionType(notification, sessionType) &&
+		(!notification.inputUri || isEqual(notification.inputUri, inputUri)) &&
+		(!notification.sessionResources?.length || (!!sessionResource && notification.sessionResources.some(resource => isEqual(resource, sessionResource))))
+	);
 }
 
 export const IChatInputNotificationService = createDecorator<IChatInputNotificationService>('chatInputNotificationService');
@@ -395,10 +400,7 @@ class ChatInputNotificationService extends Disposable implements IChatInputNotif
 
 			const order = this._insertionOrder.get(notification.id) ?? 0;
 
-			if (!best
-				|| notification.severity > best.severity
-				|| (notification.severity === best.severity && order > bestOrder)
-			) {
+			if (!best || notification.severity > best.severity || (notification.severity === best.severity && order > bestOrder)) {
 				best = notification;
 				bestOrder = order;
 			}
@@ -416,10 +418,13 @@ class ChatInputNotificationService extends Disposable implements IChatInputNotif
 			if (context && !isChatInputNotificationApplicableToSession(notification, context.sessionType, context.sessionResource, context.inputUri)) {
 				continue;
 			}
-			if (context && !evaluateChatInputNotificationPredicate(
-				() => notification.when?.(context) ?? true,
-				error => this._logService.error('[ChatInputNotificationService] Failed to evaluate notification', error),
-			)) {
+			if (
+				context &&
+				!evaluateChatInputNotificationPredicate(
+					() => notification.when?.(context) ?? true,
+					error => this._logService.error('[ChatInputNotificationService] Failed to evaluate notification', error)
+				)
+			) {
 				continue;
 			}
 			this._dismissed.add(notification.id);

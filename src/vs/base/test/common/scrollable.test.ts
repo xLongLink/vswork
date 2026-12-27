@@ -8,7 +8,6 @@ import { SmoothScrollingOperation, SmoothScrollingUpdate } from '../../common/sc
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 class TestSmoothScrollingOperation extends SmoothScrollingOperation {
-
 	constructor(from: number, to: number, viewportSize: number, startTime: number, duration: number) {
 		duration = duration + 10;
 		startTime = startTime - 10;
@@ -24,11 +23,9 @@ class TestSmoothScrollingOperation extends SmoothScrollingOperation {
 	public testTick(now: number): SmoothScrollingUpdate {
 		return this._tick(now);
 	}
-
 }
 
 suite('SmoothScrollingOperation', () => {
-
 	const VIEWPORT_HEIGHT = 800;
 	const ANIMATION_DURATION = 125;
 	const LINE_HEIGHT = 20;
@@ -71,7 +68,7 @@ suite('SmoothScrollingOperation', () => {
 			[20, 61],
 			[23, 64],
 			[24, 65],
-			[25, 65],
+			[25, 65]
 		]);
 	});
 
@@ -82,7 +79,7 @@ suite('SmoothScrollingOperation', () => {
 			[62, 103],
 			[71, 112],
 			[74, 115],
-			[75, 115],
+			[75, 115]
 		]);
 	});
 
@@ -93,7 +90,7 @@ suite('SmoothScrollingOperation', () => {
 			[82, 123],
 			[94, 135],
 			[99, 140],
-			[100, 140],
+			[100, 140]
 		]);
 	});
 
@@ -104,7 +101,7 @@ suite('SmoothScrollingOperation', () => {
 			[107, 148],
 			[119, 160],
 			[124, 165],
-			[125, 165],
+			[125, 165]
 		]);
 	});
 
@@ -115,8 +112,7 @@ suite('SmoothScrollingOperation', () => {
 			[482, 523],
 			[494, 535],
 			[499, 540],
-			[500, 540],
+			[500, 540]
 		]);
 	});
-
 });

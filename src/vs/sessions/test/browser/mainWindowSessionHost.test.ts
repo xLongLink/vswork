@@ -25,7 +25,13 @@ import { EditorParts } from '../../browser/parts/editorParts.js';
 import { IAgentWorkbenchLayoutService } from '../../browser/workbench.js';
 import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { TestStorageService } from '../../../workbench/test/common/workbenchTestServices.js';
-import { createMainWindowInstantiationService, ISessionHost, ISessionHostService, SessionHost, SessionHostKind } from '../../../workbench/services/sessions/browser/sessionHost.js';
+import {
+	createMainWindowInstantiationService,
+	ISessionHost,
+	ISessionHostService,
+	SessionHost,
+	SessionHostKind
+} from '../../../workbench/services/sessions/browser/sessionHost.js';
 import { stubSessionsHostLayout } from './sessionsHostLayoutTestUtils.js';
 
 const EDITOR_ID = 'test.mainWindowSessionHost.editor';
@@ -35,29 +41,46 @@ let paneStorage: TestStorageService;
 
 /** An editor pane that injects the session host of its scope. */
 class HostEditorPane extends EditorPane {
-	constructor(group: IEditorGroup, @ISessionHost readonly host: ISessionHost) {
+	constructor(
+		group: IEditorGroup,
+		@ISessionHost readonly host: ISessionHost
+	) {
 		super(EDITOR_ID, group, NullTelemetryService, new TestThemeService(), paneStorage);
 	}
-	protected createEditor(): void { }
-	layout(): void { }
+	protected createEditor(): void {}
+	layout(): void {}
 }
 
 suite('Main window session host', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let store: DisposableStore;
-	setup(() => store = disposables.add(new DisposableStore()));
+	setup(() => (store = disposables.add(new DisposableStore())));
 
 	function hostOf(kind: SessionHostKind, parent?: ISessionHost): ISessionHost {
-		return new SessionHost({ kind, parent, session: constObservable(undefined), chat: constObservable(undefined), contextKeyService: upcastPartial<IContextKeyService>({}), windowId: kind === SessionHostKind.MainWindow ? constObservable(mainWindow.vscodeWindowId) : undefined });
+		return new SessionHost({
+			kind,
+			parent,
+			session: constObservable(undefined),
+			chat: constObservable(undefined),
+			contextKeyService: upcastPartial<IContextKeyService>({}),
+			windowId: kind === SessionHostKind.MainWindow ? constObservable(mainWindow.vscodeWindowId) : undefined
+		});
 	}
 
-	test('the main window\'s parts give their editors the grid host, and a scope nested in them its own host', async () => {
+	test(`the main window's parts give their editors the grid host, and a scope nested in them its own host`, async () => {
 		paneStorage = disposables.add(new TestStorageService());
 		const gridHost = hostOf(SessionHostKind.MainWindow);
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(ISessionHostService, upcastPartial<ISessionHostService>({ getHostOfWindow: windowId => windowId === mainWindow.vscodeWindowId ? gridHost : undefined }));
-		disposables.add(Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(EditorPaneDescriptor.create(HostEditorPane, EDITOR_ID, 'Host Editor'), [new SyncDescriptor(TestFileEditorInput)]));
+		instantiationService.stub(
+			ISessionHostService,
+			upcastPartial<ISessionHostService>({ getHostOfWindow: windowId => (windowId === mainWindow.vscodeWindowId ? gridHost : undefined) })
+		);
+		disposables.add(
+			Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+				EditorPaneDescriptor.create(HostEditorPane, EDITOR_ID, 'Host Editor'),
+				[new SyncDescriptor(TestFileEditorInput)]
+			)
+		);
 		const mainWindowInstantiationService = disposables.add(createMainWindowInstantiationService(instantiationService));
 
 		// A real editor part, as the main window creates it: its groups and their editor panes inherit its scope.
@@ -67,24 +90,40 @@ suite('Main window session host', () => {
 
 		// A pane's own scope, as a session view provides it, overrides the window's.
 		const paneHost = hostOf(SessionHostKind.Pane, gridHost);
-		const nested = disposables.add(mainWindowInstantiationService.createChild(new ServiceCollection([ISessionHost, paneHost]))).invokeFunction(accessor => accessor.get(ISessionHost));
+		const nested = disposables
+			.add(mainWindowInstantiationService.createChild(new ServiceCollection([ISessionHost, paneHost])))
+			.invokeFunction(accessor => accessor.get(ISessionHost));
 
-		assert.deepStrictEqual({
-			editor: pane instanceof HostEditorPane && pane.host === gridHost,
-			nested: nested === paneHost,
-		}, { editor: true, nested: true });
+		assert.deepStrictEqual(
+			{
+				editor: pane instanceof HostEditorPane && pane.host === gridHost,
+				nested: nested === paneHost
+			},
+			{ editor: true, nested: true }
+		);
 	});
 
-	test('the Sessions editor parts give the editors of modal parts the grid host, and a part created with a host of its own, as a chat window\'s, that host', async () => {
+	test(`the Sessions editor parts give the editors of modal parts the grid host, and a part created with a host of its own, as a chat window's, that host`, async () => {
 		paneStorage = disposables.add(new TestStorageService());
 		const gridHost = hostOf(SessionHostKind.MainWindow);
 		const chatWindowHost = hostOf(SessionHostKind.ChatWindow);
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(ISessionHostService, upcastPartial<ISessionHostService>({ getHostOfWindow: windowId => windowId === mainWindow.vscodeWindowId ? gridHost : undefined }));
-		disposables.add(Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(EditorPaneDescriptor.create(HostEditorPane, EDITOR_ID, 'Host Editor'), [new SyncDescriptor(TestFileEditorInput)]));
+		instantiationService.stub(
+			ISessionHostService,
+			upcastPartial<ISessionHostService>({ getHostOfWindow: windowId => (windowId === mainWindow.vscodeWindowId ? gridHost : undefined) })
+		);
+		disposables.add(
+			Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+				EditorPaneDescriptor.create(HostEditorPane, EDITOR_ID, 'Host Editor'),
+				[new SyncDescriptor(TestFileEditorInput)]
+			)
+		);
 		// The agent layout service refines the workbench layout service: same service, one more property.
 		const layoutService = instantiationService.get(IAgentWorkbenchLayoutService);
-		instantiationService.stub(IAgentWorkbenchLayoutService, Object.assign(Object.create(layoutService), { agentWorkbenchLayout: AgentWorkbenchLayout.Mobile }));
+		instantiationService.stub(
+			IAgentWorkbenchLayoutService,
+			Object.assign(Object.create(layoutService), { agentWorkbenchLayout: AgentWorkbenchLayout.Mobile })
+		);
 		stubSessionsHostLayout(instantiationService);
 		const parts = store.add(instantiationService.createInstance(EditorParts));
 		parts.mainPart.create(document.createElement('div'));

@@ -8,7 +8,12 @@ import { IStringDictionary } from '../../../../base/common/collections.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IConfigurationNode, IConfigurationPropertySchema, IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationNode,
+	IConfigurationPropertySchema,
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import product from '../../../../platform/product/common/product.js';
@@ -19,7 +24,12 @@ import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.
 import { onboardingPresentationRegistry } from '../common/onboardingPresentation.js';
 import { onboardingScenarioRegistry } from '../common/onboardingRegistry.js';
 import { onboardingSequenceStepPresentationRegistry } from '../common/onboardingSequence.js';
-import { IOnboardingScenarioService, ONBOARDING_DEVELOPER_MODE_CONFIG, ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG, ONBOARDING_ENABLED_CONFIG } from '../common/onboardingScenarioService.js';
+import {
+	IOnboardingScenarioService,
+	ONBOARDING_DEVELOPER_MODE_CONFIG,
+	ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG,
+	ONBOARDING_ENABLED_CONFIG
+} from '../common/onboardingScenarioService.js';
 import { OnboardingScenarioService } from './onboardingService.js';
 import { RunOnboardingStepPresentation } from './sequence/runOnboardingStep.js';
 import { OnboardingSequencePresentation } from './sequence/sequencePresentation.js';
@@ -52,7 +62,7 @@ function buildDeveloperModeConfigurationNode(): IConfigurationNode {
 			variationProperties[scenario.id] = {
 				type: 'string',
 				default: '',
-				enum: ['', ...scenario.developerModeVariations],
+				enum: ['', ...scenario.developerModeVariations]
 			};
 			variationDefaultValue[scenario.id] = '';
 		}
@@ -66,7 +76,11 @@ function buildDeveloperModeConfigurationNode(): IConfigurationNode {
 				properties,
 				additionalProperties: { type: 'boolean' },
 				tags: ['experimental'],
-				description: localize('onboarding.developerMode', "Map of onboarding scenario/tour id to whether developer mode is enabled for it. When enabled for a scenario, that onboarding tour ignores usage-based eligibility checks (such as how many sessions you have started), previously persisted shown state, and any linked experiment (so it is shown even if the experiment is not running or you are in the control group). It does not override the {0} setting. The tour is still shown at most once per window session, so reload the window to show it again.", `\`#${ONBOARDING_ENABLED_CONFIG}#\``)
+				description: localize(
+					'onboarding.developerMode',
+					'Map of onboarding scenario/tour id to whether developer mode is enabled for it. When enabled for a scenario, that onboarding tour ignores usage-based eligibility checks (such as how many sessions you have started), previously persisted shown state, and any linked experiment (so it is shown even if the experiment is not running or you are in the control group). It does not override the {0} setting. The tour is still shown at most once per window session, so reload the window to show it again.',
+					`\`#${ONBOARDING_ENABLED_CONFIG}#\``
+				)
 			},
 			[ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG]: {
 				type: 'object',
@@ -74,7 +88,10 @@ function buildDeveloperModeConfigurationNode(): IConfigurationNode {
 				properties: variationProperties,
 				additionalProperties: { type: 'string' },
 				tags: ['experimental'],
-				description: localize('onboarding.developerModeVariations', "Map of onboarding scenario/tour id to the variation used while developer mode is enabled for that scenario. An empty value uses the experiment-selected or default variation.")
+				description: localize(
+					'onboarding.developerModeVariations',
+					'Map of onboarding scenario/tour id to the variation used while developer mode is enabled for that scenario. An empty value uses the experiment-selected or default variation.'
+				)
 			}
 		}
 	};
@@ -88,21 +105,30 @@ configurationRegistry.registerConfiguration({
 		[ONBOARDING_ENABLED_CONFIG]: {
 			type: 'boolean',
 			default: true,
-			description: localize('onboarding.enabled', "When enabled, onboarding tours and hints may appear automatically to highlight features. Disabling this does not affect tours you start manually.")
+			description: localize(
+				'onboarding.enabled',
+				'When enabled, onboarding tours and hints may appear automatically to highlight features. Disabling this does not affect tours you start manually.'
+			)
 		},
 		[SPOTLIGHT_BACKDROP_CONFIG]: {
 			type: 'boolean',
 			default: product.quality !== 'insider',
 			tags: ['experimental', 'advanced'],
 			experiment: { mode: 'auto' },
-			description: localize('onboarding.spotlight.backdrop', "Controls whether onboarding spotlights dim and block the rest of the window behind the highlighted element. When disabled, the rest of the window stays interactive while a spotlight is shown. Takes effect the next time a spotlight is shown.")
+			description: localize(
+				'onboarding.spotlight.backdrop',
+				'Controls whether onboarding spotlights dim and block the rest of the window behind the highlighted element. When disabled, the rest of the window stays interactive while a spotlight is shown. Takes effect the next time a spotlight is shown.'
+			)
 		},
 		[SPOTLIGHT_CLOSE_BUTTON_CONFIG]: {
 			type: 'boolean',
 			default: product.quality === 'insider',
 			tags: ['experimental', 'advanced'],
 			experiment: { mode: 'auto' },
-			description: localize('onboarding.spotlight.closeButton', "Controls whether onboarding spotlights show a close button next to the title instead of an End Tour button. Takes effect the next time a spotlight is shown.")
+			description: localize(
+				'onboarding.spotlight.closeButton',
+				'Controls whether onboarding spotlights show a close button next to the title instead of an End Tour button. Takes effect the next time a spotlight is shown.'
+			)
 		}
 	}
 });
@@ -123,13 +149,12 @@ function refreshDeveloperModeConfiguration(): void {
  * built-in presentations and starts evaluating registered scenarios.
  */
 class OnboardingContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.onboarding';
 
 	constructor(
 		@IOnboardingScenarioService onboardingService: IOnboardingScenarioService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ILifecycleService lifecycleService: ILifecycleService,
+		@ILifecycleService lifecycleService: ILifecycleService
 	) {
 		super();
 		// Keep the developer-mode setting's default ids in sync with the scenarios
@@ -137,11 +162,13 @@ class OnboardingContribution extends Disposable implements IWorkbenchContributio
 		// as their owners unregister them while the window closes: updating the
 		// setting then reconfigures the workbench for nothing.
 		refreshDeveloperModeConfiguration();
-		this._register(onboardingScenarioRegistry.onDidChange(() => {
-			if (!lifecycleService.willShutdown) {
-				refreshDeveloperModeConfiguration();
-			}
-		}));
+		this._register(
+			onboardingScenarioRegistry.onDidChange(() => {
+				if (!lifecycleService.willShutdown) {
+					refreshDeveloperModeConfiguration();
+				}
+			})
+		);
 		const spotlight = this._register(instantiationService.createInstance(SpotlightPresentation));
 		this._register(onboardingPresentationRegistry.register(spotlight));
 		this._register(onboardingSequenceStepPresentationRegistry.register(spotlight));
@@ -154,17 +181,19 @@ class OnboardingContribution extends Disposable implements IWorkbenchContributio
 
 registerWorkbenchContribution2(OnboardingContribution.ID, OnboardingContribution, WorkbenchPhase.AfterRestored);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.onboarding.resetShownState',
-			title: localize2('onboarding.resetShownState', "Reset Onboarding Shown State"),
-			category: Categories.Developer,
-			f1: true,
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.onboarding.resetShownState',
+				title: localize2('onboarding.resetShownState', 'Reset Onboarding Shown State'),
+				category: Categories.Developer,
+				f1: true
+			});
+		}
 
-	run(accessor: ServicesAccessor): void {
-		accessor.get(IOnboardingScenarioService).resetAll();
+		run(accessor: ServicesAccessor): void {
+			accessor.get(IOnboardingScenarioService).resetAll();
+		}
 	}
-});
+);

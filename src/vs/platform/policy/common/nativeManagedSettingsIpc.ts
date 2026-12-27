@@ -14,14 +14,14 @@ import { INativeManagedSettingsService, ManagedSettingsData } from './copilotMan
 import { PolicyDefinition } from './policy.js';
 
 export class NativeManagedSettingsChannel implements IServerChannel {
-
 	private readonly disposables = new DisposableStore();
 
-	constructor(private readonly service: INativeManagedSettingsService) { }
+	constructor(private readonly service: INativeManagedSettingsService) {}
 
 	listen<T>(_: unknown, event: string): Event<T> {
 		switch (event) {
-			case 'onDidChangeManagedSettings': return this.service.onDidChangeManagedSettings as Event<T>;
+			case 'onDidChangeManagedSettings':
+				return this.service.onDidChangeManagedSettings as Event<T>;
 		}
 
 		throw new Error(`Event not found: ${event}`);
@@ -29,8 +29,10 @@ export class NativeManagedSettingsChannel implements IServerChannel {
 
 	call<T>(_: unknown, command: string, arg?: unknown): Promise<T> {
 		switch (command) {
-			case 'getManagedSettings': return this.service.initialize() as Promise<T>;
-			case 'updatePolicyDefinitions': return this.service.updatePolicyDefinitions(arg as IStringDictionary<PolicyDefinition>) as Promise<T>;
+			case 'getManagedSettings':
+				return this.service.initialize() as Promise<T>;
+			case 'updatePolicyDefinitions':
+				return this.service.updatePolicyDefinitions(arg as IStringDictionary<PolicyDefinition>) as Promise<T>;
 		}
 
 		throw new Error(`Call not found: ${command}`);
@@ -42,11 +44,12 @@ export class NativeManagedSettingsChannel implements IServerChannel {
 }
 
 export class NativeManagedSettingsChannelClient extends Disposable implements INativeManagedSettingsService {
-
 	readonly _serviceBrand: undefined;
 
 	private _managedSettings: ManagedSettingsData = {};
-	get managedSettings(): ManagedSettingsData { return this._managedSettings; }
+	get managedSettings(): ManagedSettingsData {
+		return this._managedSettings;
+	}
 	private hasReceivedManagedSettings = false;
 
 	private readonly _onDidChangeManagedSettings = this._register(new Emitter<ManagedSettingsData>());
@@ -55,10 +58,12 @@ export class NativeManagedSettingsChannelClient extends Disposable implements IN
 
 	constructor(
 		private readonly channel: IChannel,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
-		this._register(this.channel.listen<ManagedSettingsData>('onDidChangeManagedSettings')(managedSettings => this.updateManagedSettings(managedSettings, true)));
+		this._register(
+			this.channel.listen<ManagedSettingsData>('onDidChangeManagedSettings')(managedSettings => this.updateManagedSettings(managedSettings, true))
+		);
 		void this.initializeInBackground();
 	}
 

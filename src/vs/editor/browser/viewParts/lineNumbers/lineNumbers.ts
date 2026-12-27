@@ -19,7 +19,6 @@ import { editorDimmedLineNumber, editorLineNumbers } from '../../../common/core/
  * Renders line numbers to the left of the main view lines content.
  */
 export class LineNumbersOverlay extends DynamicViewOverlay {
-
 	public static readonly CLASS_NAME = 'line-numbers';
 
 	private readonly _context: ViewContext;
@@ -40,7 +39,7 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
 		 * Render only lines carrying a `lineNumberClassName` decoration. Another
 		 * renderer (`EditorViewGpu`) draws the undecorated labels beneath.
 		 */
-		private readonly _decoratedLinesOnly = false,
+		private readonly _decoratedLinesOnly = false
 	) {
 		super();
 		this._context = context;
@@ -157,7 +156,7 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
 			return;
 		}
 
-		const lineHeightClassName = (platform.isLinux ? (this._lineHeight % 2 === 0 ? ' lh-even' : ' lh-odd') : '');
+		const lineHeightClassName = platform.isLinux ? (this._lineHeight % 2 === 0 ? ' lh-even' : ' lh-odd') : '';
 		const visibleStartLineNumber = ctx.visibleRange.startLineNumber;
 		const visibleEndLineNumber = ctx.visibleRange.endLineNumber;
 
@@ -169,7 +168,9 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
 		const output: string[] = [];
 		for (let lineNumber = visibleStartLineNumber; lineNumber <= visibleEndLineNumber; lineNumber++) {
 			const lineIndex = lineNumber - visibleStartLineNumber;
-			const modelLineNumber: number = this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(new Position(lineNumber, 1)).lineNumber;
+			const modelLineNumber: number = this._context.viewModel.coordinatesConverter.convertViewPositionToModelPosition(
+				new Position(lineNumber, 1)
+			).lineNumber;
 
 			let renderLineNumber = this._getLineRenderLineNumber(lineNumber);
 			let extraClassNames = '';
@@ -207,10 +208,8 @@ export class LineNumbersOverlay extends DynamicViewOverlay {
 				extraClassNames += ' active-line-number';
 			}
 
-
-			output[lineIndex] = (
-				`<div class="${LineNumbersOverlay.CLASS_NAME}${lineHeightClassName}${extraClassNames}" style="left:${this._lineNumbersLeft}px;width:${this._lineNumbersWidth}px;">${renderLineNumber}</div>`
-			);
+			output[lineIndex] =
+				`<div class="${LineNumbersOverlay.CLASS_NAME}${lineHeightClassName}${extraClassNames}" style="left:${this._lineNumbersLeft}px;width:${this._lineNumbersWidth}px;">${renderLineNumber}</div>`;
 		}
 
 		this._renderResult = output;

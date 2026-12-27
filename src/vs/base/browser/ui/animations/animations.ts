@@ -10,7 +10,7 @@ export const enum ClickAnimation {
 	Confetti = 1,
 	FloatingIcons = 2,
 	PulseWave = 3,
-	RadiantLines = 4,
+	RadiantLines = 4
 }
 
 export interface IAnimationTarget {
@@ -24,7 +24,7 @@ export function captureAnimationTarget(element: HTMLElement): IAnimationTarget {
 	return {
 		element,
 		rect: element.getBoundingClientRect(),
-		container: element.closest<HTMLElement>('.monaco-workbench') ?? dom.getWindow(element).document.body,
+		container: element.closest<HTMLElement>('.monaco-workbench') ?? dom.getWindow(element).document.body
 	};
 }
 
@@ -34,7 +34,7 @@ const confettiColors = [
 	'var(--vscode-confetti-color3)',
 	'var(--vscode-confetti-color4)',
 	'var(--vscode-confetti-color5)',
-	'var(--vscode-confetti-color6)',
+	'var(--vscode-confetti-color6)'
 ];
 
 /**
@@ -133,7 +133,7 @@ export function bounceElement(element: HTMLElement, opts: { scale?: number[]; ro
 	element.animate(frames, {
 		duration: opts.duration ?? 350,
 		easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-		fill: 'forwards',
+		fill: 'forwards'
 	});
 }
 
@@ -151,7 +151,7 @@ export function triggerConfettiAnimation(target: HTMLElement | IAnimationTarget,
 	const particles = Array.from({ length: particleCount }, () => {
 		const launchTime = randomInRange(launchDuration);
 		const fallTime = randomInRange(fallDuration);
-		const angle = (-150 + Math.random() * 120) * Math.PI / 180;
+		const angle = ((-150 + Math.random() * 120) * Math.PI) / 180;
 		const distance = 24 + Math.random() * 20;
 		const keyframes: Keyframe[] = [];
 		return {
@@ -164,7 +164,7 @@ export function triggerConfettiAnimation(target: HTMLElement | IAnimationTarget,
 			driftX: (Math.random() - 0.5) * 16,
 			flutterPhase: Math.random() * Math.PI * 2,
 			revealTime: 20 + Math.random() * 140,
-			keyframes,
+			keyframes
 		};
 	});
 	const duration = Math.max(...particles.map(particle => particle.duration));
@@ -175,7 +175,7 @@ export function triggerConfettiAnimation(target: HTMLElement | IAnimationTarget,
 		for (const particle of particles) {
 			const launchProgress = Math.min(1, time / particle.launchTime);
 			const rise = 1 - (1 - launchProgress) ** 2;
-			const horizontalProgress = (1 - Math.exp(-2 * time / particle.launchTime)) / (1 - Math.exp(-2));
+			const horizontalProgress = (1 - Math.exp((-2 * time) / particle.launchTime)) / (1 - Math.exp(-2));
 			const fallProgress = Math.min(1, Math.max(0, (time - particle.launchTime) / particle.fallTime));
 			const flutter = Math.sin(fallProgress * Math.PI * 4 + particle.flutterPhase) * pixelSize * fallProgress;
 			let x = Math.round((particle.peakX * horizontalProgress + particle.driftX * fallProgress + flutter) / pixelSize) * pixelSize;
@@ -192,7 +192,7 @@ export function triggerConfettiAnimation(target: HTMLElement | IAnimationTarget,
 				opacity,
 				transform: `translate(${x}px, ${y}px)`,
 				offset: time / duration,
-				easing: 'steps(1, end)',
+				easing: 'steps(1, end)'
 			});
 		}
 	}
@@ -201,7 +201,7 @@ export function triggerConfettiAnimation(target: HTMLElement | IAnimationTarget,
 	bounceElement(element, {
 		scale: [1, 1.3, 1],
 		rotate: [0, -10, 10, 0],
-		duration: 350,
+		duration: 350
 	});
 
 	// Confetti particles
@@ -217,7 +217,7 @@ export function triggerConfettiAnimation(target: HTMLElement | IAnimationTarget,
 
 		part.animate(particles[i].keyframes, {
 			duration,
-			fill: 'both',
+			fill: 'both'
 		});
 	}
 
@@ -233,7 +233,7 @@ export function triggerFloatingIconsAnimation(target: HTMLElement | IAnimationTa
 	// Element bounce upward
 	bounceElement(element, {
 		translateY: [0, -6, 0],
-		duration: 350,
+		duration: 350
 	});
 
 	// Floating icons
@@ -255,17 +255,28 @@ export function triggerFloatingIconsAnimation(target: HTMLElement | IAnimationTa
 		const rotate1 = (Math.random() - 0.5) * 20;
 		const rotate2 = (Math.random() - 0.5) * 40;
 
-		iconEl.animate([
-			{ opacity: 0, transform: `translate(-50%, -50%) scale(0) rotate(${rotate1}deg)` },
-			{ opacity: 1, transform: `translate(calc(-50% + ${driftX * 0.3}px), calc(-50% + ${floatY * 0.3}px)) scale(1) rotate(${(rotate1 + rotate2) * 0.3}deg)`, offset: 0.3 },
-			{ opacity: 1, transform: `translate(calc(-50% + ${driftX * 0.7}px), calc(-50% + ${floatY * 0.7}px)) scale(1) rotate(${(rotate1 + rotate2) * 0.7}deg)`, offset: 0.7 },
-			{ opacity: 0, transform: `translate(calc(-50% + ${driftX}px), calc(-50% + ${floatY}px)) scale(0.8) rotate(${rotate2}deg)` },
-		], {
-			duration: 800 + (i % 3) * 200,
-			delay: i * 80,
-			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-			fill: 'forwards',
-		});
+		iconEl.animate(
+			[
+				{ opacity: 0, transform: `translate(-50%, -50%) scale(0) rotate(${rotate1}deg)` },
+				{
+					opacity: 1,
+					transform: `translate(calc(-50% + ${driftX * 0.3}px), calc(-50% + ${floatY * 0.3}px)) scale(1) rotate(${(rotate1 + rotate2) * 0.3}deg)`,
+					offset: 0.3
+				},
+				{
+					opacity: 1,
+					transform: `translate(calc(-50% + ${driftX * 0.7}px), calc(-50% + ${floatY * 0.7}px)) scale(1) rotate(${(rotate1 + rotate2) * 0.7}deg)`,
+					offset: 0.7
+				},
+				{ opacity: 0, transform: `translate(calc(-50% + ${driftX}px), calc(-50% + ${floatY}px)) scale(0.8) rotate(${rotate2}deg)` }
+			],
+			{
+				duration: 800 + (i % 3) * 200,
+				delay: i * 80,
+				easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+				fill: 'forwards'
+			}
+		);
 	}
 
 	// Expanding ring
@@ -280,14 +291,17 @@ export function triggerFloatingIconsAnimation(target: HTMLElement | IAnimationTa
 	ring.style.boxSizing = 'border-box';
 	overlay.appendChild(ring);
 
-	ring.animate([
-		{ transform: 'scale(1)', opacity: 1 },
-		{ transform: 'scale(2)', opacity: 0 },
-	], {
-		duration: 500,
-		easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-		fill: 'forwards',
-	});
+	ring.animate(
+		[
+			{ transform: 'scale(1)', opacity: 1 },
+			{ transform: 'scale(2)', opacity: 0 }
+		],
+		{
+			duration: 500,
+			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+			fill: 'forwards'
+		}
+	);
 
 	cleanupOverlay(overlay, 2000);
 }
@@ -302,7 +316,7 @@ export function triggerPulseWaveAnimation(target: HTMLElement | IAnimationTarget
 	bounceElement(element, {
 		scale: [1, 1.1, 1],
 		rotate: [0, -12, 0],
-		duration: 400,
+		duration: 400
 	});
 
 	// Expanding rings
@@ -318,16 +332,19 @@ export function triggerPulseWaveAnimation(target: HTMLElement | IAnimationTarget
 		ring.style.boxSizing = 'border-box';
 		overlay.appendChild(ring);
 
-		ring.animate([
-			{ transform: 'scale(0.8)', opacity: 0 },
-			{ transform: 'scale(0.8)', opacity: 0.6, offset: 0.01 },
-			{ transform: 'scale(2.5)', opacity: 0 },
-		], {
-			duration: 800,
-			delay: i * 150,
-			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-			fill: 'forwards',
-		});
+		ring.animate(
+			[
+				{ transform: 'scale(0.8)', opacity: 0 },
+				{ transform: 'scale(0.8)', opacity: 0.6, offset: 0.01 },
+				{ transform: 'scale(2.5)', opacity: 0 }
+			],
+			{
+				duration: 800,
+				delay: i * 150,
+				easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+				fill: 'forwards'
+			}
+		);
 	}
 
 	// Sparkle dots
@@ -349,16 +366,19 @@ export function triggerPulseWaveAnimation(target: HTMLElement | IAnimationTarget
 		const tx = Math.cos(angle) * distance;
 		const ty = Math.sin(angle) * distance;
 
-		dot.animate([
-			{ opacity: 0, transform: 'scale(0) translate(0, 0)' },
-			{ opacity: 1, transform: `scale(1) translate(${tx}px, ${ty}px)`, offset: 0.5 },
-			{ opacity: 0, transform: `scale(0) translate(${tx}px, ${ty}px)` },
-		], {
-			duration: 600,
-			delay: 100 + i * 50,
-			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-			fill: 'forwards',
-		});
+		dot.animate(
+			[
+				{ opacity: 0, transform: 'scale(0) translate(0, 0)' },
+				{ opacity: 1, transform: `scale(1) translate(${tx}px, ${ty}px)`, offset: 0.5 },
+				{ opacity: 0, transform: `scale(0) translate(${tx}px, ${ty}px)` }
+			],
+			{
+				duration: 600,
+				delay: 100 + i * 50,
+				easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+				fill: 'forwards'
+			}
+		);
 	}
 
 	// Background glow
@@ -372,15 +392,18 @@ export function triggerPulseWaveAnimation(target: HTMLElement | IAnimationTarget
 	glow.style.backgroundColor = 'var(--vscode-focusBorder, #007acc)';
 	overlay.appendChild(glow);
 
-	glow.animate([
-		{ transform: 'scale(0.9)', opacity: 0 },
-		{ transform: 'scale(0.9)', opacity: 0.5, offset: 0.01 },
-		{ transform: 'scale(1.5)', opacity: 0 },
-	], {
-		duration: 500,
-		easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-		fill: 'forwards',
-	});
+	glow.animate(
+		[
+			{ transform: 'scale(0.9)', opacity: 0 },
+			{ transform: 'scale(0.9)', opacity: 0.5, offset: 0.01 },
+			{ transform: 'scale(1.5)', opacity: 0 }
+		],
+		{
+			duration: 500,
+			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+			fill: 'forwards'
+		}
+	);
 
 	cleanupOverlay(overlay, 2000);
 }
@@ -394,7 +417,7 @@ export function triggerRadiantLinesAnimation(target: HTMLElement | IAnimationTar
 	// Element scale bounce
 	bounceElement(element, {
 		scale: [1, 1.15, 1],
-		duration: 350,
+		duration: 350
 	});
 
 	// Dots at offset angles
@@ -420,17 +443,20 @@ export function triggerRadiantLinesAnimation(target: HTMLElement | IAnimationTar
 		const endX = Math.cos(angle) * endDistance;
 		const endY = Math.sin(angle) * endDistance;
 
-		dot.animate([
-			{ opacity: 0, transform: `scale(0) translate(${startX}px, ${startY}px)` },
-			{ opacity: dotOpacity, transform: `scale(1.2) translate(${(startX + endX) / 2}px, ${(startY + endY) / 2}px)`, offset: 0.25 },
-			{ opacity: dotOpacity, transform: `scale(1) translate(${endX * 0.8}px, ${endY * 0.8}px)`, offset: 0.5 },
-			{ opacity: dotOpacity * 0.5, transform: `scale(1) translate(${endX}px, ${endY}px)`, offset: 0.75 },
-			{ opacity: 0, transform: `scale(0.5) translate(${endX}px, ${endY}px)` },
-		], {
-			duration: 1100,
-			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-			fill: 'forwards',
-		});
+		dot.animate(
+			[
+				{ opacity: 0, transform: `scale(0) translate(${startX}px, ${startY}px)` },
+				{ opacity: dotOpacity, transform: `scale(1.2) translate(${(startX + endX) / 2}px, ${(startY + endY) / 2}px)`, offset: 0.25 },
+				{ opacity: dotOpacity, transform: `scale(1) translate(${endX * 0.8}px, ${endY * 0.8}px)`, offset: 0.5 },
+				{ opacity: dotOpacity * 0.5, transform: `scale(1) translate(${endX}px, ${endY}px)`, offset: 0.75 },
+				{ opacity: 0, transform: `scale(0.5) translate(${endX}px, ${endY}px)` }
+			],
+			{
+				duration: 1100,
+				easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+				fill: 'forwards'
+			}
+		);
 	}
 
 	// Radiant lines
@@ -456,18 +482,21 @@ export function triggerRadiantLinesAnimation(target: HTMLElement | IAnimationTar
 		line.style.transformOrigin = 'bottom center';
 		lineWrapper.appendChild(line);
 
-		line.animate([
-			{ transform: 'scale(1, 0)', opacity: 0.6 },
-			{ transform: 'scale(1, 1)', opacity: 0.6, offset: 0.2 },
-			{ transform: 'scale(1, 1)', opacity: 0.6, offset: 0.6 },
-			{ transform: 'scale(1, 1)', opacity: 0.6, offset: 0.8 },
-			{ transform: 'scale(0, 0.3)', opacity: 0 },
-		], {
-			duration: 1200,
-			delay: 150,
-			easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-			fill: 'forwards',
-		});
+		line.animate(
+			[
+				{ transform: 'scale(1, 0)', opacity: 0.6 },
+				{ transform: 'scale(1, 1)', opacity: 0.6, offset: 0.2 },
+				{ transform: 'scale(1, 1)', opacity: 0.6, offset: 0.6 },
+				{ transform: 'scale(1, 1)', opacity: 0.6, offset: 0.8 },
+				{ transform: 'scale(0, 0.3)', opacity: 0 }
+			],
+			{
+				duration: 1200,
+				delay: 150,
+				easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+				fill: 'forwards'
+			}
+		);
 	}
 
 	cleanupOverlay(overlay, 2000);

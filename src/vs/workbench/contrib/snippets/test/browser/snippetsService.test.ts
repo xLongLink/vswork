@@ -10,7 +10,14 @@ import { IPosition, Position } from '../../../../../editor/common/core/position.
 import { createModelServices, instantiateTextModel } from '../../../../../editor/test/common/testTextModel.js';
 import { ISnippetsService } from '../../browser/snippets.js';
 import { Snippet, SnippetSource } from '../../browser/snippetsFile.js';
-import { CompletionContext, CompletionItemLabel, CompletionItemRanges, CompletionTriggerKind, EncodedTokenizationResult, TokenizationRegistry } from '../../../../../editor/common/languages.js';
+import {
+	CompletionContext,
+	CompletionItemLabel,
+	CompletionItemRanges,
+	CompletionTriggerKind,
+	EncodedTokenizationResult,
+	TokenizationRegistry
+} from '../../../../../editor/common/languages.js';
 import { NullState } from '../../../../../editor/common/languages/nullTokenize.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { TestLanguageConfigurationService } from '../../../../../editor/test/common/modes/testLanguageConfigurationService.js';
@@ -31,7 +38,7 @@ import { CancellationTokenSource } from '../../../../../base/common/cancellation
 
 class SimpleSnippetService implements ISnippetsService {
 	declare readonly _serviceBrand: undefined;
-	constructor(readonly snippets: Snippet[]) { }
+	constructor(readonly snippets: Snippet[]) {}
 	getSnippets(languageId?: string, resourceUri?: URI) {
 		return Promise.resolve(this.getSnippetsSync(languageId!, resourceUri));
 	}
@@ -68,31 +75,16 @@ suite('SnippetsService', function () {
 		disposables = new DisposableStore();
 		instantiationService = createModelServices(disposables);
 		languageService = instantiationService.get(ILanguageService);
-		disposables.add(languageService.registerLanguage({
-			id: 'fooLang',
-			extensions: ['.fooLang',]
-		}));
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'barTest',
-			'bar',
-			'',
-			'barCodeSnippet',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		), new Snippet(
-			false,
-			['fooLang'],
-			'bazzTest',
-			'bazz',
-			'',
-			'bazzCodeSnippet',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		disposables.add(
+			languageService.registerLanguage({
+				id: 'fooLang',
+				extensions: ['.fooLang']
+			})
+		);
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'barTest', 'bar', '', 'barCodeSnippet', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'bazzTest', 'bazz', '', 'bazzCodeSnippet', '', SnippetSource.User, generateUuid())
+		]);
 	});
 
 	teardown(() => {
@@ -101,23 +93,30 @@ suite('SnippetsService', function () {
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	async function asCompletionModel(model: ITextModel, position: IPosition, provider: SnippetCompletionProvider, context: CompletionContext = defaultCompletionContext) {
-
+	async function asCompletionModel(
+		model: ITextModel,
+		position: IPosition,
+		provider: SnippetCompletionProvider,
+		context: CompletionContext = defaultCompletionContext
+	) {
 		const list = await provider.provideCompletionItems(model, Position.lift(position), context);
 
-		const result = new CompletionModel(list.suggestions.map(s => {
-			return new CompletionItem(position, s, list, provider);
-		}),
+		const result = new CompletionModel(
+			list.suggestions.map(s => {
+				return new CompletionItem(position, s, list, provider);
+			}),
 			position.column,
 			{ characterCountDelta: 0, leadingLineContent: model.getLineContent(position.lineNumber).substring(0, position.column - 1) },
-			WordDistance.None, EditorOptions.suggest.defaultValue, EditorOptions.snippetSuggestions.defaultValue, undefined
+			WordDistance.None,
+			EditorOptions.suggest.defaultValue,
+			EditorOptions.snippetSuggestions.defaultValue,
+			undefined
 		);
 
 		return result;
 	}
 
 	test('snippet completions - simple', async function () {
-
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = disposables.add(instantiateTextModel(instantiationService, '', 'fooLang'));
 
@@ -131,7 +130,6 @@ suite('SnippetsService', function () {
 	});
 
 	test('snippet completions - simple 2', async function () {
-
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = disposables.add(instantiateTextModel(instantiationService, 'hello ', 'fooLang'));
 
@@ -145,15 +143,14 @@ suite('SnippetsService', function () {
 			assert.strictEqual(result.suggestions.length, 2);
 		});
 
-		const completions1 = await asCompletionModel(model, new Position(1, 6)/* hello| */, provider);
+		const completions1 = await asCompletionModel(model, new Position(1, 6) /* hello| */, provider);
 		assert.strictEqual(completions1.items.length, 0);
 
-		const completions2 = await asCompletionModel(model, new Position(1, 7)/* hello |*/, provider);
+		const completions2 = await asCompletionModel(model, new Position(1, 7) /* hello |*/, provider);
 		assert.strictEqual(completions2.items.length, 2);
 	});
 
 	test('snippet completions - with prefix', async function () {
-
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = disposables.add(instantiateTextModel(instantiationService, 'bar', 'fooLang'));
 
@@ -179,27 +176,10 @@ suite('SnippetsService', function () {
 	});
 
 	test('snippet completions - with different prefixes', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'barTest',
-			'bar',
-			'',
-			's1',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		), new Snippet(
-			false,
-			['fooLang'],
-			'name',
-			'bar-bar',
-			'',
-			's2',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'barTest', 'bar', '', 's1', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'name', 'bar-bar', '', 's2', '', SnippetSource.User, generateUuid())
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = disposables.add(instantiateTextModel(instantiationService, 'bar-bar', 'fooLang'));
@@ -316,17 +296,7 @@ suite('SnippetsService', function () {
 	});
 
 	test('Cannot use "<?php" as user snippet prefix anymore, #26275', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'',
-			'<?php',
-			'',
-			'insert me',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], '', '<?php', '', 'insert me', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -360,18 +330,7 @@ suite('SnippetsService', function () {
 	});
 
 	test('No user snippets in suggestions, when inside the code, #30508', async function () {
-
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'',
-			'foo',
-			'',
-			'<foo>$0</foo>',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], '', 'foo', '', '<foo>$0</foo>', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -382,37 +341,18 @@ suite('SnippetsService', function () {
 		const completions = await asCompletionModel(model, new Position(1, 1), provider);
 		assert.strictEqual(completions.items.length, 1);
 
-
 		await provider.provideCompletionItems(model, new Position(2, 2), defaultCompletionContext).then(result => {
 			assert.strictEqual(result.suggestions.length, 1);
 		});
 		const completions2 = await asCompletionModel(model, new Position(2, 2), provider);
 		assert.strictEqual(completions2.items.length, 1);
-
 	});
 
 	test('SnippetSuggest - ensure extension snippets come last ', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'second',
-			'second',
-			'',
-			'second',
-			'',
-			SnippetSource.Extension,
-			generateUuid()
-		), new Snippet(
-			false,
-			['fooLang'],
-			'first',
-			'first',
-			'',
-			'first',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'second', 'second', '', 'second', '', SnippetSource.Extension, generateUuid()),
+			new Snippet(false, ['fooLang'], 'first', 'first', '', 'first', '', SnippetSource.User, generateUuid())
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -444,17 +384,7 @@ suite('SnippetsService', function () {
 	});
 
 	test('Dash in snippets prefix broken #53945', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'p-a',
-			'p-a',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'p-a', 'p-a', '', 'second', '', SnippetSource.User, generateUuid())]);
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
 		const model = disposables.add(instantiateTextModel(instantiationService, 'p-', 'fooLang'));
@@ -476,21 +406,17 @@ suite('SnippetsService', function () {
 	});
 
 	test('No snippets suggestion on long lines beyond character 100 #58807', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'bug',
-			'bug',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'bug', 'bug', '', 'second', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
-		const model = disposables.add(instantiateTextModel(instantiationService, 'Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea b', 'fooLang'));
+		const model = disposables.add(
+			instantiateTextModel(
+				instantiationService,
+				'Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea b',
+				'fooLang'
+			)
+		);
 		const result = await provider.provideCompletionItems(model, new Position(1, 158), defaultCompletionContext)!;
 		const completions = await asCompletionModel(model, new Position(1, 158), provider);
 
@@ -499,17 +425,7 @@ suite('SnippetsService', function () {
 	});
 
 	test('Type colon will trigger snippet #60746', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'bug',
-			'bug',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'bug', 'bug', '', 'second', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -521,18 +437,10 @@ suite('SnippetsService', function () {
 		assert.strictEqual(completions.items.length, 0);
 	});
 
-	test('substring of prefix can\'t trigger snippet #60737', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'mytemplate',
-			'mytemplate',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+	test(`substring of prefix can't trigger snippet #60737`, async function () {
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'mytemplate', 'mytemplate', '', 'second', '', SnippetSource.User, generateUuid())
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -550,21 +458,17 @@ suite('SnippetsService', function () {
 	});
 
 	test('No snippets suggestion beyond character 100 if not at end of line #60247', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'bug',
-			'bug',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'bug', 'bug', '', 'second', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
-		const model = disposables.add(instantiateTextModel(instantiationService, 'Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea b text_after_b', 'fooLang'));
+		const model = disposables.add(
+			instantiateTextModel(
+				instantiationService,
+				'Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea Thisisaverylonglinegoingwithmore100bcharactersandthismakesintellisensebecomea b text_after_b',
+				'fooLang'
+			)
+		);
 
 		const result = await provider.provideCompletionItems(model, new Position(1, 158), defaultCompletionContext)!;
 		assert.strictEqual(result.suggestions.length, 1);
@@ -574,7 +478,9 @@ suite('SnippetsService', function () {
 	});
 
 	test('Typing on a very long line does not look up the word at every column #350738', async function () {
-		snippetService = new SimpleSnippetService(['bar', '<<'].map(prefix => new Snippet(false, ['fooLang'], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid())));
+		snippetService = new SimpleSnippetService(
+			['bar', '<<'].map(prefix => new Snippet(false, ['fooLang'], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid()))
+		);
 		const config = instantiationService.get(ILanguageConfigurationService);
 		const wordPattern = /[a-z]+/g;
 		disposables.add(config.register('fooLang', { wordPattern }));
@@ -586,8 +492,11 @@ suite('SnippetsService', function () {
 				const line = '{"a":1},'.repeat(repeats) + 'ba <';
 				model.setValue(line);
 				exec.resetHistory();
-				const startColumns = async (column: number) => (await provider.provideCompletionItems(model, new Position(1, column), defaultCompletionContext))
-					.suggestions.map(s => [(s.label as CompletionItemLabel).label, (s.range as CompletionItemRanges).insert.startColumn - line.length]);
+				const startColumns = async (column: number) =>
+					(await provider.provideCompletionItems(model, new Position(1, column), defaultCompletionContext)).suggestions.map(s => [
+						(s.label as CompletionItemLabel).label,
+						(s.range as CompletionItemRanges).insert.startColumn - line.length
+					]);
 				const ranges = [await startColumns(line.length - 1), await startColumns(line.length + 1)];
 				assert.deepStrictEqual(ranges, [[['bar', -3]], [['<<', 0]]]);
 				return exec.callCount;
@@ -603,9 +512,11 @@ suite('SnippetsService', function () {
 	test('Skipping anchors beyond the longest snippet prefix does not change suggestions #350738', async function () {
 		disposables.add(languageService.registerLanguage({ id: 'cssLikeLang' }));
 		const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
-		disposables.add(languageConfigurationService.register('cssLikeLang', {
-			wordPattern: /(#?-?\d*\.\d\w*%?)|(::?[\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\w\-?]+%?|[@#!.])/g
-		}));
+		disposables.add(
+			languageConfigurationService.register('cssLikeLang', {
+				wordPattern: /(#?-?\d*\.\d\w*%?)|(::?[\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\w\-?]+%?|[@#!.])/g
+			})
+		);
 
 		const prefixes = ['bar', 'oo.b', '<<', 'p-a', '-a-bug', '#region', ' leading', '{}'];
 		const lines = ['xzoo.b yy', 'foo.bar ba', 'x<< a <', 'zp-a p-', 'x-a-b .-a-bu', '##region #reg', 'a  leading lea', 'x{} {'];
@@ -615,11 +526,23 @@ suite('SnippetsService', function () {
 			for (const line of lines) {
 				const model = disposables.add(instantiateTextModel(instantiationService, line, languageId));
 				for (const prefix of prefixes) {
-					const provider = new SnippetCompletionProvider(languageService, new SimpleSnippetService([createSnippet(prefix)]), languageConfigurationService);
-					const fullLineProvider = new SnippetCompletionProvider(languageService, new SimpleSnippetService([createSnippet(prefix), createSnippet(`~${line}~`)]), languageConfigurationService);
+					const provider = new SnippetCompletionProvider(
+						languageService,
+						new SimpleSnippetService([createSnippet(prefix)]),
+						languageConfigurationService
+					);
+					const fullLineProvider = new SnippetCompletionProvider(
+						languageService,
+						new SimpleSnippetService([createSnippet(prefix), createSnippet(`~${line}~`)]),
+						languageConfigurationService
+					);
 					for (let column = 1; column <= line.length + 1; column++) {
-						const ranges = async (provider: SnippetCompletionProvider) => JSON.stringify((await provider.provideCompletionItems(model, new Position(1, column), defaultCompletionContext))
-							.suggestions.filter(s => (s.label as CompletionItemLabel).label === prefix).map(s => s.range));
+						const ranges = async (provider: SnippetCompletionProvider) =>
+							JSON.stringify(
+								(await provider.provideCompletionItems(model, new Position(1, column), defaultCompletionContext)).suggestions
+									.filter(s => (s.label as CompletionItemLabel).label === prefix)
+									.map(s => s.range)
+							);
 						const actual = await ranges(provider);
 						const expected = await ranges(fullLineProvider);
 						if (actual !== expected) {
@@ -639,7 +562,7 @@ suite('SnippetsService', function () {
 			{ text: 'xzoo.b', prefix: 'oo.b', start: 5 },
 			{ text: ':'.repeat(600) + 'a', prefix: ':'.repeat(600) + 'abc', start: 1 },
 			{ text: 'a'.repeat(2000), prefix: 'a'.repeat(800), start: 1506 },
-			{ text: ':'.repeat(2000) + '\'a\'xx$', prefix: 'x$', start: 2005, wordPattern: /'[^']+'(?=x)|\w+/g },
+			{ text: ':'.repeat(2000) + `'a'xx$`, prefix: 'x$', start: 2005, wordPattern: /'[^']+'(?=x)|\w+/g }
 		]) {
 			disposables.add(config.register('fooLang', { wordPattern }));
 			const snippet = new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid());
@@ -659,12 +582,16 @@ suite('SnippetsService', function () {
 		const cases = [
 			{ wordPattern: /[a-z]+/g, prefix: 'bar', text: (length: number) => 'a'.repeat(length) },
 			{ wordPattern: cssLike(), prefix: 'abc', text: (length: number) => ';'.repeat(length) + 'a' },
-			{ wordPattern: cssLike(), prefix: 'abc', text: (length: number) => 'a'.repeat(length) },
+			{ wordPattern: cssLike(), prefix: 'abc', text: (length: number) => 'a'.repeat(length) }
 		];
 		const execCalls: number[][] = [];
 		for (const { wordPattern, prefix, text } of cases) {
 			disposables.add(config.register('fooLang', { wordPattern }));
-			const provider = new SnippetCompletionProvider(languageService, new SimpleSnippetService([new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid())]), config);
+			const provider = new SnippetCompletionProvider(
+				languageService,
+				new SimpleSnippetService([new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid())]),
+				config
+			);
 			const exec = spy(wordPattern, 'exec');
 			try {
 				const counts: number[] = [];
@@ -680,14 +607,20 @@ suite('SnippetsService', function () {
 			}
 		}
 		// each request does the same small amount of word-pattern work, however long the line is
-		assert.deepStrictEqual(execCalls.map(([shorter, longer]) => longer === shorter && longer < 5_000), [true, true, true], JSON.stringify(execCalls));
+		assert.deepStrictEqual(
+			execCalls.map(([shorter, longer]) => longer === shorter && longer < 5_000),
+			[true, true, true],
+			JSON.stringify(execCalls)
+		);
 	});
 
 	test('bounded snippet matching uses the triggering line while snippets load', async function () {
 		const deferred = new DeferredPromise<Snippet[]>();
-		const service = new class extends SimpleSnippetService {
-			override getSnippets(): Promise<Snippet[]> { return deferred.p; }
-		}([]);
+		const service = new (class extends SimpleSnippetService {
+			override getSnippets(): Promise<Snippet[]> {
+				return deferred.p;
+			}
+		})([]);
 		const provider = new SnippetCompletionProvider(languageService, service, instantiationService.get(ILanguageConfigurationService));
 		const number = disposables.add(instantiateTextModel(instantiationService, '1.', 'fooLang'));
 		const name = disposables.add(instantiateTextModel(instantiationService, 'xx:foo.ba', 'fooLang'));
@@ -698,8 +631,12 @@ suite('SnippetsService', function () {
 		cts.cancel();
 		number.applyEdits([EditOperation.insert(new Position(1, 3), '2')]);
 		name.setValue('xxxxxxxxx');
-		await deferred.complete(['region', 'foo.bar'].map(prefix => new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid())));
-		const ranges = (await Promise.all([first, second, canceled])).map(list => list.suggestions.map(item => [item.insertText, (item.range as CompletionItemRanges).insert.startColumn]));
+		await deferred.complete(
+			['region', 'foo.bar'].map(prefix => new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid()))
+		);
+		const ranges = (await Promise.all([first, second, canceled])).map(list =>
+			list.suggestions.map(item => [item.insertText, (item.range as CompletionItemRanges).insert.startColumn])
+		);
 		assert.deepStrictEqual(ranges, [[['foo.bar', 2]], [['foo.bar', 4]], []]);
 	});
 
@@ -710,12 +647,18 @@ suite('SnippetsService', function () {
 		disposables.add(config.register(inner, { wordPattern: /[a-z:]+/g }));
 		const outerId = languageService.languageIdCodec.encodeLanguageId('fooLang');
 		const innerId = languageService.languageIdCodec.encodeLanguageId(inner);
-		disposables.add(TokenizationRegistry.register('fooLang', {
-			getInitialState: () => NullState,
-			tokenize: () => { throw new Error('Unencoded tokenization not supported'); },
-			tokenizeEncoded: (_line, _hasEOL, state) => new EncodedTokenizationResult(new Uint32Array([0, outerId, 4, innerId, 13, outerId]), [], state)
-		}));
-		const snippets = new SimpleSnippetService([':three!z', 'two:three!z'].map(prefix => new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid())));
+		disposables.add(
+			TokenizationRegistry.register('fooLang', {
+				getInitialState: () => NullState,
+				tokenize: () => {
+					throw new Error('Unencoded tokenization not supported');
+				},
+				tokenizeEncoded: (_line, _hasEOL, state) => new EncodedTokenizationResult(new Uint32Array([0, outerId, 4, innerId, 13, outerId]), [], state)
+			})
+		);
+		const snippets = new SimpleSnippetService(
+			[':three!z', 'two:three!z'].map(prefix => new Snippet(false, [], prefix, prefix, '', prefix, '', SnippetSource.User, generateUuid()))
+		);
 		const provider = new SnippetCompletionProvider(languageService, snippets, config);
 		const results: unknown[] = [];
 		// without forced tokenization, the provider must tokenize the line before reading its word scopes
@@ -727,36 +670,35 @@ suite('SnippetsService', function () {
 			}
 			const requests = columns.map((column, i) => provider.provideCompletionItems(models[i], new Position(1, column), defaultCompletionContext));
 			models.forEach(model => model.applyEdits([EditOperation.insert(new Position(1, 1), 'shift')]));
-			results.push((await Promise.all(requests)).map(list => list.suggestions.map(item => {
-				const { insert, replace } = item.range as CompletionItemRanges;
-				return [item.insertText, insert.startColumn, insert.endColumn, replace.endColumn];
-			})));
+			results.push(
+				(await Promise.all(requests)).map(list =>
+					list.suggestions.map(item => {
+						const { insert, replace } = item.range as CompletionItemRanges;
+						return [item.insertText, insert.startColumn, insert.endColumn, replace.endColumn];
+					})
+				)
+			);
 		}
 		const expected = [
 			[['two:three!z', 5, 5, 16]],
 			[['two:three!z', 5, 14, 16]],
-			[[':three!z', 14, 16, 16], ['two:three!z', 5, 16, 16]]
+			[
+				[':three!z', 14, 16, 16],
+				['two:three!z', 5, 16, 16]
+			]
 		];
 		assert.deepStrictEqual(results, [expected, expected]);
 	});
 
 	test('issue #61296: VS code freezes when editing CSS fi`le with emoji', async function () {
 		const languageConfigurationService = disposables.add(new TestLanguageConfigurationService());
-		disposables.add(languageConfigurationService.register('fooLang', {
-			wordPattern: /(#?-?\d*\.\d\w*%?)|(::?[\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\w\-?]+%?|[@#!.])/g
-		}));
+		disposables.add(
+			languageConfigurationService.register('fooLang', {
+				wordPattern: /(#?-?\d*\.\d\w*%?)|(::?[\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\w\-?]+%?|[@#!.])/g
+			})
+		);
 
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'bug',
-			'-a-bug',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'bug', '-a-bug', '', 'second', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, languageConfigurationService);
 
@@ -770,17 +712,7 @@ suite('SnippetsService', function () {
 	});
 
 	test('No snippets shown when triggering completions at whitespace on line that already has text #62335', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'bug',
-			'bug',
-			'',
-			'second',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'bug', 'bug', '', 'second', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -794,27 +726,10 @@ suite('SnippetsService', function () {
 	});
 
 	test('Snippet prefix with special chars and numbers does not work #62906', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'noblockwdelay',
-			'<<',
-			'',
-			'<= #dly"',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		), new Snippet(
-			false,
-			['fooLang'],
-			'noblockwdelay',
-			'11',
-			'',
-			'eleven',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'noblockwdelay', '<<', '', '<= #dly"', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'noblockwdelay', '11', '', 'eleven', '', SnippetSource.User, generateUuid())
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -844,17 +759,9 @@ suite('SnippetsService', function () {
 	});
 
 	test('Snippet replace range', async function () {
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'notWordTest',
-			'not word',
-			'',
-			'not word snippet',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'notWordTest', 'not word', '', 'not word snippet', '', SnippetSource.User, generateUuid())
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -903,18 +810,7 @@ suite('SnippetsService', function () {
 	});
 
 	test('Snippet replace-range incorrect #108894', async function () {
-
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'eng',
-			'eng',
-			'',
-			'<span></span>',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'eng', 'eng', '', '<span></span>', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -936,25 +832,29 @@ suite('SnippetsService', function () {
 
 	test('Snippet will replace auto-closing pair if specified in prefix', async function () {
 		const languageConfigurationService = disposables.add(new TestLanguageConfigurationService());
-		disposables.add(languageConfigurationService.register('fooLang', {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')'],
-			]
-		}));
+		disposables.add(
+			languageConfigurationService.register('fooLang', {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'PSCustomObject',
-			'[PSCustomObject]',
-			'',
-			'[PSCustomObject] @{ Key = Value }',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([
+			new Snippet(
+				false,
+				['fooLang'],
+				'PSCustomObject',
+				'[PSCustomObject]',
+				'',
+				'[PSCustomObject] @{ Key = Value }',
+				'',
+				SnippetSource.User,
+				generateUuid()
+			)
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, languageConfigurationService);
 
@@ -976,18 +876,9 @@ suite('SnippetsService', function () {
 	});
 
 	test('Leading whitespace in snippet prefix #123860', async function () {
-
-		snippetService = new SimpleSnippetService([new Snippet(
-			false,
-			['fooLang'],
-			'cite-name',
-			' cite',
-			'',
-			'~\\cite{$CLIPBOARD}',
-			'',
-			SnippetSource.User,
-			generateUuid()
-		)]);
+		snippetService = new SimpleSnippetService([
+			new Snippet(false, ['fooLang'], 'cite-name', ' cite', '', '~\\cite{$CLIPBOARD}', '', SnippetSource.User, generateUuid())
+		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
@@ -1008,48 +899,46 @@ suite('SnippetsService', function () {
 	});
 
 	test('still show suggestions in string when disable string suggestion #136611', async function () {
-
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'aaa', 'aaa', '', 'value', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], 'bbb', 'bbb', '', 'value', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'bbb', 'bbb', '', 'value', '', SnippetSource.User, generateUuid())
 			// new Snippet(['fooLang'], '\'ccc', '\'ccc', '', 'value', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
-		const model = instantiateTextModel(instantiationService, '\'\'', 'fooLang');
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 2),
-			{ triggerKind: CompletionTriggerKind.TriggerCharacter, triggerCharacter: '\'' }
-		)!;
+		const model = instantiateTextModel(instantiationService, `''`, 'fooLang');
+		const result = await provider.provideCompletionItems(model, new Position(1, 2), {
+			triggerKind: CompletionTriggerKind.TriggerCharacter,
+			triggerCharacter: `'`
+		})!;
 
 		assert.strictEqual(result.suggestions.length, 0);
 		model.dispose();
-
 	});
 
 	test('still show suggestions in string when disable string suggestion #136611 (part 2)', async function () {
-
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'aaa', 'aaa', '', 'value', '', SnippetSource.User, generateUuid()),
 			new Snippet(false, ['fooLang'], 'bbb', 'bbb', '', 'value', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], '\'ccc', '\'ccc', '', 'value', '', SnippetSource.User, generateUuid())
+			new Snippet(false, ['fooLang'], `'ccc`, `'ccc`, '', 'value', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 
-		const model = instantiateTextModel(instantiationService, '\'\'', 'fooLang');
+		const model = instantiateTextModel(instantiationService, `''`, 'fooLang');
 
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 2),
-			{ triggerKind: CompletionTriggerKind.TriggerCharacter, triggerCharacter: '\'' }
-		)!;
+		const result = await provider.provideCompletionItems(model, new Position(1, 2), {
+			triggerKind: CompletionTriggerKind.TriggerCharacter,
+			triggerCharacter: `'`
+		})!;
 
 		assert.strictEqual(result.suggestions.length, 1);
 
-		const completions = await asCompletionModel(model, new Position(1, 2), provider, { triggerKind: CompletionTriggerKind.TriggerCharacter, triggerCharacter: '\'' });
+		const completions = await asCompletionModel(model, new Position(1, 2), provider, {
+			triggerKind: CompletionTriggerKind.TriggerCharacter,
+			triggerCharacter: `'`
+		});
 		assert.strictEqual(completions.items.length, 1);
 
 		model.dispose();
@@ -1059,17 +948,13 @@ suite('SnippetsService', function () {
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'tys', 'tys', '', 'value', '', SnippetSource.User, generateUuid()),
 			new Snippet(false, ['fooLang'], 'hell_or_tell', 'hell_or_tell', '', 'value', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], '^y', '^y', '', 'value', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], '^y', '^y', '', 'value', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
-		const model = instantiateTextModel(instantiationService, '\'hellot\'', 'fooLang');
+		const model = instantiateTextModel(instantiationService, `'hellot'`, 'fooLang');
 
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 8),
-			{ triggerKind: CompletionTriggerKind.Invoke }
-		)!;
+		const result = await provider.provideCompletionItems(model, new Position(1, 8), { triggerKind: CompletionTriggerKind.Invoke })!;
 
 		assert.strictEqual(result.suggestions.length, 1);
 		assert.strictEqual((<SnippetCompletion>result.suggestions[0]).label.label, 'hell_or_tell');
@@ -1085,21 +970,16 @@ suite('SnippetsService', function () {
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'tys', 'tys', '', 'value', '', SnippetSource.User, generateUuid()),
 			new Snippet(false, ['fooLang'], 't', 't', '', 'value', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], '^y', '^y', '', 'value', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], '^y', '^y', '', 'value', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = instantiateTextModel(instantiationService, ')*&^', 'fooLang');
 
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 5),
-			{ triggerKind: CompletionTriggerKind.Invoke }
-		)!;
+		const result = await provider.provideCompletionItems(model, new Position(1, 5), { triggerKind: CompletionTriggerKind.Invoke })!;
 
 		assert.strictEqual(result.suggestions.length, 1);
 		assert.strictEqual((<SnippetCompletion>result.suggestions[0]).label.label, '^y');
-
 
 		const completions = await asCompletionModel(model, new Position(1, 5), provider, { triggerKind: CompletionTriggerKind.Invoke });
 		assert.strictEqual(completions.items.length, 1);
@@ -1111,17 +991,13 @@ suite('SnippetsService', function () {
 	test('Snippet suggestions are too eager #138707 (word/word)', async function () {
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'async arrow function', 'async arrow function', '', 'value', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], 'foobarrrrrr', 'foobarrrrrr', '', 'value', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'foobarrrrrr', 'foobarrrrrr', '', 'value', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = instantiateTextModel(instantiationService, 'foobar', 'fooLang');
 
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 7),
-			{ triggerKind: CompletionTriggerKind.Invoke }
-		)!;
+		const result = await provider.provideCompletionItems(model, new Position(1, 7), { triggerKind: CompletionTriggerKind.Invoke })!;
 
 		assert.strictEqual(result.suggestions.length, 1);
 		assert.strictEqual((<SnippetCompletion>result.suggestions[0]).label.label, 'foobarrrrrr');
@@ -1133,18 +1009,11 @@ suite('SnippetsService', function () {
 	});
 
 	test('Strange and useless autosuggestion #region/#endregion PHP #140039', async function () {
-		snippetService = new SimpleSnippetService([
-			new Snippet(false, ['fooLang'], 'reg', '#region', '', 'value', '', SnippetSource.User, generateUuid()),
-		]);
-
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'reg', '#region', '', 'value', '', SnippetSource.User, generateUuid())]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = instantiateTextModel(instantiationService, 'function abc(w)', 'fooLang');
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 15),
-			{ triggerKind: CompletionTriggerKind.Invoke }
-		)!;
+		const result = await provider.provideCompletionItems(model, new Position(1, 15), { triggerKind: CompletionTriggerKind.Invoke })!;
 
 		assert.strictEqual(result.suggestions.length, 0);
 		model.dispose();
@@ -1154,27 +1023,21 @@ suite('SnippetsService', function () {
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'div', 'div', '', 'div', '', SnippetSource.User, generateUuid()),
 			new Snippet(false, ['fooLang'], 'div.', 'div.', '', 'div.', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], 'div#', 'div#', '', 'div#', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'div#', 'div#', '', 'div#', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = instantiateTextModel(instantiationService, 'di', 'fooLang');
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 3),
-			{ triggerKind: CompletionTriggerKind.Invoke }
-		)!;
+		const result = await provider.provideCompletionItems(model, new Position(1, 3), { triggerKind: CompletionTriggerKind.Invoke })!;
 
 		assert.strictEqual(result.suggestions.length, 3);
 
-
 		model.applyEdits([EditOperation.insert(new Position(1, 3), '.')]);
 		assert.strictEqual(model.getValue(), 'di.');
-		const result2 = await provider.provideCompletionItems(
-			model,
-			new Position(1, 4),
-			{ triggerKind: CompletionTriggerKind.TriggerCharacter, triggerCharacter: '.' }
-		)!;
+		const result2 = await provider.provideCompletionItems(model, new Position(1, 4), {
+			triggerKind: CompletionTriggerKind.TriggerCharacter,
+			triggerCharacter: '.'
+		})!;
 
 		assert.strictEqual(result2.suggestions.length, 1);
 		assert.strictEqual(result2.suggestions[0].insertText, 'div.');
@@ -1183,16 +1046,10 @@ suite('SnippetsService', function () {
 	});
 
 	test('Hyphen in snippet prefix de-indents snippet #139016', async function () {
-		snippetService = new SimpleSnippetService([
-			new Snippet(false, ['fooLang'], 'foo', 'Foo- Bar', '', 'Foo', '', SnippetSource.User, generateUuid()),
-		]);
+		snippetService = new SimpleSnippetService([new Snippet(false, ['fooLang'], 'foo', 'Foo- Bar', '', 'Foo', '', SnippetSource.User, generateUuid())]);
 		const model = disposables.add(instantiateTextModel(instantiationService, '    bar', 'fooLang'));
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
-		const result = await provider.provideCompletionItems(
-			model,
-			new Position(1, 8),
-			{ triggerKind: CompletionTriggerKind.Invoke }
-		);
+		const result = await provider.provideCompletionItems(model, new Position(1, 8), { triggerKind: CompletionTriggerKind.Invoke });
 
 		assert.strictEqual(result.suggestions.length, 1);
 		const first = result.suggestions[0];
@@ -1206,30 +1063,24 @@ suite('SnippetsService', function () {
 	test('Autocomplete suggests based on the last letter of a word and it depends on the typing speed #191070', async function () {
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], '/whiletrue', '/whiletrue', '', 'one', '', SnippetSource.User, generateUuid()),
-			new Snippet(false, ['fooLang'], '/sc not expanding', '/sc not expanding', '', 'two', '', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], '/sc not expanding', '/sc not expanding', '', 'two', '', SnippetSource.User, generateUuid())
 		]);
 
 		const provider = new SnippetCompletionProvider(languageService, snippetService, disposables.add(new TestLanguageConfigurationService()));
 		const model = disposables.add(instantiateTextModel(instantiationService, '', 'fooLang'));
 
-		{ // PREFIX: w
+		{
+			// PREFIX: w
 			model.setValue('w');
-			const result1 = await provider.provideCompletionItems(
-				model,
-				new Position(1, 2),
-				{ triggerKind: CompletionTriggerKind.Invoke }
-			);
+			const result1 = await provider.provideCompletionItems(model, new Position(1, 2), { triggerKind: CompletionTriggerKind.Invoke });
 			assert.strictEqual(result1.suggestions[0].insertText, 'one');
 			assert.strictEqual(result1.suggestions.length, 1);
 		}
 
-		{ // PREFIX: where
+		{
+			// PREFIX: where
 			model.setValue('where');
-			const result2 = await provider.provideCompletionItems(
-				model,
-				new Position(1, 6),
-				{ triggerKind: CompletionTriggerKind.Invoke }
-			);
+			const result2 = await provider.provideCompletionItems(model, new Position(1, 6), { triggerKind: CompletionTriggerKind.Invoke });
 			assert.strictEqual(result2.suggestions[0].insertText, 'one'); // /whiletrue matches where (WHilEtRuE)
 			assert.strictEqual(result2.suggestions.length, 1);
 		}
@@ -1239,7 +1090,7 @@ suite('SnippetsService', function () {
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'TestSnippet', 'test', '', 'snippet', 'test', SnippetSource.User, generateUuid(), ['**/*.test.ts']),
 			new Snippet(false, ['fooLang'], 'SpecSnippet', 'spec', '', 'snippet', 'test', SnippetSource.User, generateUuid(), ['**/*.spec.ts']),
-			new Snippet(false, ['fooLang'], 'AllSnippet', 'all', '', 'snippet', 'test', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'AllSnippet', 'all', '', 'snippet', 'test', SnippetSource.User, generateUuid())
 		]);
 
 		// Test file should only get TestSnippet and AllSnippet
@@ -1266,8 +1117,11 @@ suite('SnippetsService', function () {
 
 	test('getSnippetsSync - exclude pattern', function () {
 		snippetService = new SimpleSnippetService([
-			new Snippet(false, ['fooLang'], 'ProdSnippet', 'prod', '', 'snippet', 'test', SnippetSource.User, generateUuid(), undefined, ['**/*.min.js', '**/dist/**']),
-			new Snippet(false, ['fooLang'], 'AllSnippet', 'all', '', 'snippet', 'test', SnippetSource.User, generateUuid()),
+			new Snippet(false, ['fooLang'], 'ProdSnippet', 'prod', '', 'snippet', 'test', SnippetSource.User, generateUuid(), undefined, [
+				'**/*.min.js',
+				'**/dist/**'
+			]),
+			new Snippet(false, ['fooLang'], 'AllSnippet', 'all', '', 'snippet', 'test', SnippetSource.User, generateUuid())
 		]);
 
 		// Regular .js file should get both snippets
@@ -1287,7 +1141,19 @@ suite('SnippetsService', function () {
 
 	test('getSnippetsSync - include and exclude patterns together', function () {
 		snippetService = new SimpleSnippetService([
-			new Snippet(false, ['fooLang'], 'TestSnippet', 'test', '', 'snippet', 'test', SnippetSource.User, generateUuid(), ['**/*.test.ts', '**/*.spec.ts'], ['**/*.perf.test.ts']),
+			new Snippet(
+				false,
+				['fooLang'],
+				'TestSnippet',
+				'test',
+				'',
+				'snippet',
+				'test',
+				SnippetSource.User,
+				generateUuid(),
+				['**/*.test.ts', '**/*.spec.ts'],
+				['**/*.perf.test.ts']
+			)
 		]);
 
 		// Regular test file should get the snippet
@@ -1311,7 +1177,7 @@ suite('SnippetsService', function () {
 		// Patterns without '/' should match on filename only (like files.associations)
 		snippetService = new SimpleSnippetService([
 			new Snippet(false, ['fooLang'], 'TestSnippet', 'test', '', 'snippet', 'test', SnippetSource.User, generateUuid(), ['*.test.ts']),
-			new Snippet(false, ['fooLang'], 'ConfigSnippet', 'config', '', 'snippet', 'test', SnippetSource.User, generateUuid(), ['config.json']),
+			new Snippet(false, ['fooLang'], 'ConfigSnippet', 'config', '', 'snippet', 'test', SnippetSource.User, generateUuid(), ['config.json'])
 		]);
 
 		// *.test.ts should match any file ending in .test.ts regardless of path

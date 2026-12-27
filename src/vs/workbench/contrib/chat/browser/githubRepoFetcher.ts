@@ -28,7 +28,10 @@ export function parseGitHubCloneUrl(cloneUrl: string): RepositoryRef | undefined
 	if (url.protocol !== 'https:' || !GITHUB_HOSTS.has(url.hostname.toLowerCase())) {
 		return undefined;
 	}
-	const path = url.pathname.replace(/^\/+/, '').replace(/\/+$/, '').replace(/\.git$/i, '');
+	const path = url.pathname
+		.replace(/^\/+/, '')
+		.replace(/\/+$/, '')
+		.replace(/\.git$/i, '');
 	const segments = path.split('/');
 	if (segments.length !== 2 || !segments[0] || !segments[1]) {
 		return undefined;
@@ -44,7 +47,7 @@ export async function fetchAndExtractGitHubRepo(
 	repo: RepositoryRef,
 	sha: string,
 	targetDir: URI,
-	cancellationToken: CancellationToken,
+	cancellationToken: CancellationToken
 ): Promise<void> {
 	const tree = await content.getTree(repo, sha, cancellationToken, { caller: 'pluginGit.tree', noCache: true, query: { recursive: true } });
 	if (tree.truncated) {
@@ -92,12 +95,16 @@ export async function fetchAndExtractGitHubRepo(
 			blobsToFetch.push({ entry, dest });
 		}
 
-		await Promise.all(blobsToFetch.map(({ entry, dest }) => limiter.queue(async () => {
-			CancellationToken.throwIfCanceled(operationToken);
-			const blob = await content.getBlob(repo, entry.sha, operationToken, { caller: 'pluginGit.blob', noCache: true });
-			CancellationToken.throwIfCanceled(operationToken);
-			await fileService.writeFile(dest, decodeBase64(blob.content.replace(/\s+/g, '')));
-		})));
+		await Promise.all(
+			blobsToFetch.map(({ entry, dest }) =>
+				limiter.queue(async () => {
+					CancellationToken.throwIfCanceled(operationToken);
+					const blob = await content.getBlob(repo, entry.sha, operationToken, { caller: 'pluginGit.blob', noCache: true });
+					CancellationToken.throwIfCanceled(operationToken);
+					await fileService.writeFile(dest, decodeBase64(blob.content.replace(/\s+/g, '')));
+				})
+			)
+		);
 
 		CancellationToken.throwIfCanceled(operationToken);
 		await fileService.move(stagingDir, targetDir, true);

@@ -15,7 +15,15 @@ import { createDecorator } from '../../../../platform/instantiation/common/insta
 import { AICustomizationManagementSection, AICustomizationScope, AICustomizationSource, BUILTIN_STORAGE } from './aiCustomizationWorkspaceService.js';
 import { PromptsType, Target } from './promptSyntax/promptTypes.js';
 import { AGENT_MD_FILENAME } from './promptSyntax/config/promptFileLocations.js';
-import { IAgentSource, IChatPromptSlashCommand, ICustomAgent, IPromptsService, IResolvedChatPromptSlashCommand, matchesSessionType, PromptsStorage } from './promptSyntax/service/promptsService.js';
+import {
+	IAgentSource,
+	IChatPromptSlashCommand,
+	ICustomAgent,
+	IPromptsService,
+	IResolvedChatPromptSlashCommand,
+	matchesSessionType,
+	PromptsStorage
+} from './promptSyntax/service/promptsService.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { SessionType } from './chatSessionsService.js';
 import { CustomAgent } from './promptSyntax/service/promptsServiceImpl.js';
@@ -25,13 +33,20 @@ import { getChatSessionType, LocalChatSessionUri } from './model/chatUri.js';
 import { type CustomizationDisabledReason } from '../../../../platform/agentHost/common/customizationEnablement.js';
 import { isAgentBuiltinCustomizationUri } from '../../../../platform/agentHost/common/agentHostCustomizationUri.js';
 import { CustomizationEnablementKind } from '../../../../platform/agentHost/common/state/protocol/state.js';
-import type { IMcpServerCustomizationMigrationCandidate, IMcpServerCustomizationMigrationResult, McpServerCustomizationMigration } from './promptSyntax/service/customizationMigrationService.js';
+import type {
+	IMcpServerCustomizationMigrationCandidate,
+	IMcpServerCustomizationMigrationResult,
+	McpServerCustomizationMigration
+} from './promptSyntax/service/customizationMigrationService.js';
 import type { ICustomizationMarketplaceInstallProvider } from './customizationMarketplaceInstallService.js';
-import type { ICustomizationMarketplaceSourcePage, ICustomizationMarketplaceSourceQuery, ICustomizationMarketplaceSourceRecoveryAction } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import type {
+	ICustomizationMarketplaceSourcePage,
+	ICustomizationMarketplaceSourceQuery,
+	ICustomizationMarketplaceSourceRecoveryAction
+} from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import type { IMcpServerConfiguration } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
 import type { AgentModelCatalogStatus } from '../../../../platform/agentHost/common/agentModelCatalogStatus.js';
 import type { ICustomizationHarness, ICustomizationHarnessOperations } from './customizationHarness/customizationHarness.js';
-
 
 export const ICustomizationHarnessService = createDecorator<ICustomizationHarnessService>('customizationHarnessService');
 
@@ -111,7 +126,11 @@ export interface ICustomizationMarketplaceSearchProvider {
 	 * Returns `undefined` when the provider cannot search in the current session,
 	 * allowing the workbench to use its compatibility catalog transport.
 	 */
-	query(sessionResource: URI, options: ICustomizationMarketplaceSourceQuery, token: CancellationToken): Promise<ICustomizationMarketplaceSourcePage | undefined>;
+	query(
+		sessionResource: URI,
+		options: ICustomizationMarketplaceSourceQuery,
+		token: CancellationToken
+	): Promise<ICustomizationMarketplaceSourcePage | undefined>;
 	/** Retrieves an ordered saved feed using the same authentication and installation authority as search. */
 	getFeed?(sessionResource: URI, feedId: string, token: CancellationToken): Promise<ICustomizationMarketplaceSourcePage>;
 	/** Optional explicit recovery for the provider's current source failure. */
@@ -161,7 +180,12 @@ export interface ICustomizationMarketplaceManagementProvider {
 	list(sessionResource: URI): Promise<readonly ICustomizationMarketplaceInfo[]>;
 	/** Omit the session for a global mutation through the owning provider. */
 	add(sessionResource: URI | undefined, source: string): Promise<ICustomizationMarketplaceInfo>;
-	queryMarketplace(sessionResource: URI, marketplace: ICustomizationMarketplaceInfo, options: ICustomizationMarketplaceSourceQuery, token: CancellationToken): Promise<ICustomizationMarketplaceSourcePage>;
+	queryMarketplace(
+		sessionResource: URI,
+		marketplace: ICustomizationMarketplaceInfo,
+		options: ICustomizationMarketplaceSourceQuery,
+		token: CancellationToken
+	): Promise<ICustomizationMarketplaceSourcePage>;
 	remove(sessionResource: URI, name: string, force?: boolean): Promise<ICustomizationMarketplaceRemoveResult>;
 	refresh(sessionResource: URI, name?: string): Promise<readonly ICustomizationMarketplaceRefreshResult[]>;
 	/** Persists the marketplace's auto-update preference, which the harness runtime applies itself. */
@@ -442,16 +466,16 @@ export function isLegacyDeliveryGroupKey(groupKey: string | undefined): boolean 
 
 export function getCustomizationDisabledLabel(reason: CustomizationDisabledReason | undefined): string {
 	if (reason?.source === 'plugin') {
-		return localize('customizationDisabledPlugin', "Disabled (Plugin)");
+		return localize('customizationDisabledPlugin', 'Disabled (Plugin)');
 	}
 	switch (reason?.scope) {
 		case CustomizationEnablementKind.Workspace:
-			return localize('customizationDisabledWorkspace', "Disabled (Workspace)");
+			return localize('customizationDisabledWorkspace', 'Disabled (Workspace)');
 		case CustomizationEnablementKind.Session:
-			return localize('customizationDisabledSession', "Disabled (Session)");
+			return localize('customizationDisabledSession', 'Disabled (Session)');
 		case CustomizationEnablementKind.Global:
 		case undefined:
-			return localize('customizationDisabled', "Disabled");
+			return localize('customizationDisabled', 'Disabled');
 	}
 }
 
@@ -623,7 +647,6 @@ export interface ICustomizationHarnessService {
 	 */
 	registerExternalHarness(descriptor: IHarnessDescriptor): IDisposable;
 
-
 	/**
 	 * Fires when one of the provided slash commands changes.
 	 */
@@ -681,9 +704,8 @@ export interface ICustomizationHarnessService {
 const EMPTY_DESCRIPTOR: IHarnessDescriptor = {
 	id: '',
 	label: '',
-	icon: Codicon.sparkle,
+	icon: Codicon.sparkle
 };
-
 
 // #endregion
 
@@ -704,15 +726,18 @@ const EMPTY_DESCRIPTOR: IHarnessDescriptor = {
 export function createVSCodeHarnessDescriptor(): IHarnessDescriptor {
 	return {
 		id: SessionType.Local,
-		label: localize('harness.local', "Local"),
+		label: localize('harness.local', 'Local'),
 		icon: ThemeIcon.fromId(Codicon.vm.id),
 		supportsTroubleshoot: true,
 		hiddenSections: [AICustomizationManagementSection.Tools],
 		sectionOverrides: new Map([
-			[AICustomizationManagementSection.Instructions, {
-				rootFileShortcuts: [AGENT_MD_FILENAME],
-			}],
-		]),
+			[
+				AICustomizationManagementSection.Instructions,
+				{
+					rootFileShortcuts: [AGENT_MD_FILENAME]
+				}
+			]
+		])
 	};
 }
 
@@ -751,7 +776,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 		staticHarnesses: readonly IHarnessDescriptor[],
 		defaultHarness: string,
 		private readonly promptsService: IPromptsService,
-		sessionContext: IObservable<IChatSessionContext | undefined> = constObservable(undefined),
+		sessionContext: IObservable<IChatSessionContext | undefined> = constObservable(undefined)
 	) {
 		this._staticHarnesses = staticHarnesses;
 		this.promptsService = promptsService;
@@ -769,7 +794,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 			const context = sessionContext.read(reader);
 			return this._sessionBinding.read(reader) || context?.sessionResource
 				? getChatSessionType(this._activeSessionResource.read(reader))
-				: context?.sessionType ?? defaultHarness;
+				: (context?.sessionType ?? defaultHarness);
 		});
 		this.activeHarness = this._activeHarness;
 		this._availableHarnesses = observableValue<readonly IHarnessDescriptor[]>(this, [...this._staticHarnesses]);
@@ -790,10 +815,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 		// External harnesses shadow static ones with the same id so that
 		// extension-contributed harnesses can upgrade a built-in entry.
 		const externalIds = new Set(this._externalHarnesses.map(h => h.id));
-		return [
-			...this._staticHarnesses.filter(h => !externalIds.has(h.id)),
-			...this._externalHarnesses,
-		];
+		return [...this._staticHarnesses.filter(h => !externalIds.has(h.id)), ...this._externalHarnesses];
 	}
 
 	private _refreshAvailableHarnesses(): void {
@@ -812,8 +834,12 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 		for (const harness of this._getAllHarnesses()) {
 			const provider = harness.itemProvider;
 			if (!provider) {
-				this._providerListeners.push(this.promptsService.onDidChangeSlashCommands(() => this._onDidChangeSlashCommands.fire({ sessionType: harness.id })));
-				this._providerListeners.push(this.promptsService.onDidChangeCustomAgents(() => this._onDidChangeCustomAgents.fire({ sessionType: harness.id })));
+				this._providerListeners.push(
+					this.promptsService.onDidChangeSlashCommands(() => this._onDidChangeSlashCommands.fire({ sessionType: harness.id }))
+				);
+				this._providerListeners.push(
+					this.promptsService.onDidChangeCustomAgents(() => this._onDidChangeCustomAgents.fire({ sessionType: harness.id }))
+				);
 			} else {
 				this._providerListeners.push(provider.onDidChange(() => this._onDidChangeSlashCommands.fire({ sessionType: harness.id })));
 				this._providerListeners.push(provider.onDidChange(() => this._onDidChangeCustomAgents.fire({ sessionType: harness.id })));
@@ -885,14 +911,12 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 		}
 		const result: IChatPromptSlashCommand[] = [];
 		for (const item of items) {
-			if ((item.enabled !== false) && (item.type === PromptsType.prompt || item.type === PromptsType.skill)) {
+			if (item.enabled !== false && (item.type === PromptsType.prompt || item.type === PromptsType.skill)) {
 				// `IChatPromptSlashCommand.storage` is `PromptsStorage`, so coerce
 				// the wider provider-supplied storage (which may be `BUILTIN_STORAGE`)
 				// down to the closest narrow value.
 				const storage = item.source;
-				const narrowStorage: PromptsStorage = storage !== undefined && storage !== BUILTIN_STORAGE
-					? storage as PromptsStorage
-					: PromptsStorage.local;
+				const narrowStorage: PromptsStorage = storage !== undefined && storage !== BUILTIN_STORAGE ? (storage as PromptsStorage) : PromptsStorage.local;
 				result.push({
 					uri: item.uri,
 					type: item.type as PromptsType.prompt | PromptsType.skill,
@@ -901,7 +925,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 					argumentHint: item.argumentHint,
 					userInvocable: item.userInvocable ?? true,
 					storage: narrowStorage,
-					sessionTypes: [sessionType],
+					sessionTypes: [sessionType]
 				});
 			}
 		}
@@ -919,7 +943,6 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 		if (harness.itemProvider.provideCustomAgents) {
 			return harness.itemProvider.provideCustomAgents(sessionResource, token);
 		}
-
 
 		const items = await harness.itemProvider.provideChatSessionCustomizations(sessionResource, token);
 		if (!items || token.isCancellationRequested) {
@@ -948,7 +971,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 					hooks: undefined,
 					source: getSource(item),
 					type: PromptsType.agent,
-					enabled: item.enabled !== false,
+					enabled: item.enabled !== false
 				};
 				result.push(CustomAgent.fromParsedPromptFile(promptFile, extra));
 			}
@@ -968,7 +991,7 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
 				...command,
 				userInvocable: parsedPromptFile.header?.userInvocable ?? command.userInvocable,
 				argumentHint: parsedPromptFile.header?.argumentHint ?? command.argumentHint,
-				parsedPromptFile,
+				parsedPromptFile
 			};
 		}
 		return undefined;

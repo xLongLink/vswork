@@ -19,7 +19,7 @@ class TerminalResizeDimensionsOverlayContribution extends Disposable implements 
 
 	constructor(
 		private readonly _ctx: ITerminalContributionContext,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 	}
@@ -34,11 +34,13 @@ class TerminalResizeDimensionsOverlayContribution extends Disposable implements 
 					return;
 				}
 				this._updateOverlay(xterm);
-				this._register(this._configurationService.onDidChangeConfiguration(e => {
-					if (e.affectsConfiguration(TerminalResizeDimensionsOverlaySettingId.Enabled)) {
-						this._updateOverlay(xterm);
-					}
-				}));
+				this._register(
+					this._configurationService.onDidChangeConfiguration(e => {
+						if (e.affectsConfiguration(TerminalResizeDimensionsOverlaySettingId.Enabled)) {
+							this._updateOverlay(xterm);
+						}
+					})
+				);
 			});
 		});
 	}

@@ -45,7 +45,6 @@ function editorFactoryInstantiationService(): TestInstantiationService {
 }
 
 suite('EditorWindowChatPartService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** The service, as the window starts with the chat part shown or not, recording what it does. */
@@ -61,14 +60,26 @@ suite('EditorWindowChatPartService', () => {
 					state.visible = !hidden;
 					events.push(hidden ? 'hide' : 'show');
 				}
-			},
+			}
 		});
 		const contextKeyService = upcastPartial<IContextKeyService>({
-			createKey: <T extends ContextKeyValue>() => upcastPartial<IContextKey<T>>({ set: () => { }, reset: () => { } }),
-			contextMatchesRules: () => true,
+			createKey: <T extends ContextKeyValue>() => upcastPartial<IContextKey<T>>({ set: () => {}, reset: () => {} }),
+			contextMatchesRules: () => true
 		});
-		const chatPart = upcastPartial<IAgentsChatPartService>({ restore: async () => { events.push('restore'); } });
-		const chatPartFrame = frame ?? upcastPartial<IAgentsChatPartFrame>({ get part() { events.push('create part'); return undefined!; }, contentCreated: constObservable(false) });
+		const chatPart = upcastPartial<IAgentsChatPartService>({
+			restore: async () => {
+				events.push('restore');
+			}
+		});
+		const chatPartFrame =
+			frame ??
+			upcastPartial<IAgentsChatPartFrame>({
+				get part() {
+					events.push('create part');
+					return undefined!;
+				},
+				contentCreated: constObservable(false)
+			});
 		const instantiationService = upcastPartial<IInstantiationService>({
 			createInstance: (ctor: unknown, ...args: unknown[]) => {
 				if (ctor === AgentsChatViewHost) {
@@ -78,39 +89,73 @@ suite('EditorWindowChatPartService', () => {
 				if (ctor === AgentsChatPartPresenter) {
 					return new AgentsChatPartPresenter(chatPartFrame, chatPart, layoutService, contextKeyService);
 				}
-				return toDisposable(() => { });
-			},
+				return toDisposable(() => {});
+			}
 		});
-		const service = disposables.add(new EditorWindowChatPartService(
-			instantiationService,
-			layoutService,
-			contextKeyService,
-			upcastPartial<ILifecycleService>({ when: () => Promise.resolve() }),
-			upcastPartial<IChatViewHostService>({ register: () => { events.push('register host'); return toDisposable(() => events.push('unregister host')); } }),
-			upcastPartial<IEditorWindowSessionsPresenterService>({
-				registerPresenter: () => { events.push('register presenter'); return toDisposable(() => events.push('unregister presenter')); },
-				registerComposerHolder: () => { events.push('register composer holder'); return toDisposable(() => events.push('unregister composer holder')); },
-			}),
-			upcastPartial<IEditorWindowSessionsRuntime>({ enable: () => { events.push('hold providers'); return toDisposable(() => events.push('release providers')); } }),
-			chatPartFrame,
-		));
+		const service = disposables.add(
+			new EditorWindowChatPartService(
+				instantiationService,
+				layoutService,
+				contextKeyService,
+				upcastPartial<ILifecycleService>({ when: () => Promise.resolve() }),
+				upcastPartial<IChatViewHostService>({
+					register: () => {
+						events.push('register host');
+						return toDisposable(() => events.push('unregister host'));
+					}
+				}),
+				upcastPartial<IEditorWindowSessionsPresenterService>({
+					registerPresenter: () => {
+						events.push('register presenter');
+						return toDisposable(() => events.push('unregister presenter'));
+					},
+					registerComposerHolder: () => {
+						events.push('register composer holder');
+						return toDisposable(() => events.push('unregister composer holder'));
+					}
+				}),
+				upcastPartial<IEditorWindowSessionsRuntime>({
+					enable: () => {
+						events.push('hold providers');
+						return toDisposable(() => events.push('release providers'));
+					}
+				}),
+				chatPartFrame
+			)
+		);
 		return { service, events, ownsNewChat };
 	}
 
 	test('creates no chat part content while chats do not open in it, also once the window idles, though its service is delayed', async () => {
 		const created: string[] = [];
 		class ChatPartContent {
-			constructor() { created.push('chat part content'); }
+			constructor() {
+				created.push('chat part content');
+			}
 		}
 		const services = disposables.add(new TestInstantiationService(undefined, true));
-		services.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ setChatPartAnchor: () => { }, onDidChangePartVisibility: Event.None, isVisible: () => false, setPartHidden: () => { } }));
-		services.stub(IContextKeyService, upcastPartial<IContextKeyService>({ createKey: <T extends ContextKeyValue>() => upcastPartial<IContextKey<T>>({ set: () => { }, reset: () => { } }), contextMatchesRules: () => true }));
+		services.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({
+				setChatPartAnchor: () => {},
+				onDidChangePartVisibility: Event.None,
+				isVisible: () => false,
+				setPartHidden: () => {}
+			})
+		);
+		services.stub(
+			IContextKeyService,
+			upcastPartial<IContextKeyService>({
+				createKey: <T extends ContextKeyValue>() => upcastPartial<IContextKey<T>>({ set: () => {}, reset: () => {} }),
+				contextMatchesRules: () => true
+			})
+		);
 		services.stub(ILifecycleService, upcastPartial<ILifecycleService>({ when: () => Promise.resolve() }));
 		services.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({}));
 		services.stub(IEditorWindowSessionsPresenterService, upcastPartial<IEditorWindowSessionsPresenterService>({}));
 		services.stub(IEditorWindowSessionsRuntime, upcastPartial<IEditorWindowSessionsRuntime>({}));
 		services.stub(IAgentsChatPartFrame, upcastPartial<IAgentsChatPartFrame>({ part: undefined!, contentCreated: constObservable(false) }));
-		services.stubInstance(ChangesMultiDiffSourceResolver, { dispose: () => { } });
+		services.stubInstance(ChangesMultiDiffSourceResolver, { dispose: () => {} });
 		// As the window registers it: delayed, so that what takes it creates it as the window idles
 		services.set(IAgentsChatPartService, new SyncDescriptor(ChatPartContent, [], true) as unknown as IAgentsChatPartService);
 		const service = disposables.add(services.createInstance(EditorWindowChatPartService));
@@ -138,13 +183,23 @@ suite('EditorWindowChatPartService', () => {
 
 		assert.deepStrictEqual(events, [
 			'-- nothing enabled',
-			'create part', 'hold providers', 'register composer holder', 'register host', 'register presenter', 'anchor list',
+			'create part',
+			'hold providers',
+			'register composer holder',
+			'register host',
+			'register presenter',
+			'anchor list',
 			'-- the list enables it',
 			'anchor view',
 			'-- the view enables it',
 			'anchor list',
 			'-- the view no longer does',
-			'unregister host', 'deactivate host', 'unregister presenter', 'anchor undefined', 'release providers', 'unregister composer holder',
+			'unregister host',
+			'deactivate host',
+			'unregister presenter',
+			'anchor undefined',
+			'release providers',
+			'unregister composer holder'
 		]);
 	});
 
@@ -163,13 +218,21 @@ suite('EditorWindowChatPartService', () => {
 		registration.dispose();
 
 		assert.deepStrictEqual(events, [
-			'create part', 'anchor chat',
+			'create part',
+			'anchor chat',
 			'hide',
 			'-- chats open in the chat part',
-			'hold providers', 'register composer holder', 'register host', 'register presenter',
+			'hold providers',
+			'register composer holder',
+			'register host',
+			'register presenter',
 			'-- they no longer do',
-			'unregister host', 'deactivate host', 'unregister presenter',
-			'anchor undefined', 'release providers', 'unregister composer holder',
+			'unregister host',
+			'deactivate host',
+			'unregister presenter',
+			'anchor undefined',
+			'release providers',
+			'unregister composer holder'
 		]);
 	});
 
@@ -178,7 +241,15 @@ suite('EditorWindowChatPartService', () => {
 		const frameServices = disposables.add(new TestInstantiationService());
 		frameServices.stub(IThemeService, new TestThemeService());
 		frameServices.stub(IStorageService, disposables.add(new TestStorageService()));
-		frameServices.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ registerPart: part => { registered.push(part.getId()); return toDisposable(() => { }); } }));
+		frameServices.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({
+				registerPart: part => {
+					registered.push(part.getId());
+					return toDisposable(() => {});
+				}
+			})
+		);
 		const frame = disposables.add(frameServices.createInstance(AgentsChatPartFrame));
 		const { service } = createService({ visible: false }, frame);
 		const beforeEnable = registered.splice(0);
@@ -202,10 +273,25 @@ suite('EditorWindowChatPartService', () => {
 		second.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterFirst, afterBoth: service.enabled.get() }, {
-			afterFirst: { enabled: true, events: ['create part', 'hold providers', 'register composer holder', 'register host', 'register presenter', 'anchor list', 'anchor list', 'anchor list'] },
-			afterBoth: false,
-		});
+		assert.deepStrictEqual(
+			{ afterFirst, afterBoth: service.enabled.get() },
+			{
+				afterFirst: {
+					enabled: true,
+					events: [
+						'create part',
+						'hold providers',
+						'register composer holder',
+						'register host',
+						'register presenter',
+						'anchor list',
+						'anchor list',
+						'anchor list'
+					]
+				},
+				afterBoth: false
+			}
+		);
 	});
 
 	test('restores a Changes editor saved as the window closed also while chats do not open in it, and provisions the sessions of its changes as it does', async () => {
@@ -217,13 +303,19 @@ suite('EditorWindowChatPartService', () => {
 		const editorFactory = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
 		editorFactoryInstantiationService().invokeFunction(accessor => editorFactory.start(accessor));
 		const serializer = editorFactory.getEditorSerializer(SessionChangesEditorInput.ID);
-		const restored = serializer?.deserialize(upcastPartial<IInstantiationService>({ createInstance: () => upcastPartial<EditorInput>({}) }), JSON.stringify({ multiDiffSourceUri: 'session-changes:/session' }));
+		const restored = serializer?.deserialize(
+			upcastPartial<IInstantiationService>({ createInstance: () => upcastPartial<EditorInput>({}) }),
+			JSON.stringify({ multiDiffSourceUri: 'session-changes:/session' })
+		);
 
-		assert.deepStrictEqual({ beforeRestore, restored: !!restored, afterRestore: events.slice(beforeRestore.length) }, {
-			beforeRestore: ['create part', 'anchor chat'],
-			restored: true,
-			afterRestore: ['hold providers', 'register composer holder'],
-		});
+		assert.deepStrictEqual(
+			{ beforeRestore, restored: !!restored, afterRestore: events.slice(beforeRestore.length) },
+			{
+				beforeRestore: ['create part', 'anchor chat'],
+				restored: true,
+				afterRestore: ['hold providers', 'register composer holder']
+			}
+		);
 	});
 
 	test('registers its actions only while chats open in it', async () => {
@@ -259,22 +351,32 @@ suite('EditorWindowChatPartService', () => {
 	});
 
 	test('has a chat while its active tab shows one or it has a new-session composer with a draft, but not for an empty composer, as it shows by default, and none before its content exists', () => {
-		const hasChat = (content: { readonly chat?: boolean; readonly composer?: 'empty' | 'draft' } | undefined) => createService({ visible: true }, upcastPartial<IAgentsChatPartFrame>({
-			contentCreated: constObservable(!!content),
-			content: constObservable(content && upcastPartial<IAgentsChatPartService>({
-				activeChat: constObservable(content.chat ? upcastPartial<IAgentsChatPartChat>({}) : undefined),
-				hasComposer: () => !!content.composer,
-				hasDraftComposer: () => content.composer === 'draft',
-			})),
-		})).service.hasChat();
+		const hasChat = (content: { readonly chat?: boolean; readonly composer?: 'empty' | 'draft' } | undefined) =>
+			createService(
+				{ visible: true },
+				upcastPartial<IAgentsChatPartFrame>({
+					contentCreated: constObservable(!!content),
+					content: constObservable(
+						content &&
+							upcastPartial<IAgentsChatPartService>({
+								activeChat: constObservable(content.chat ? upcastPartial<IAgentsChatPartChat>({}) : undefined),
+								hasComposer: () => !!content.composer,
+								hasDraftComposer: () => content.composer === 'draft'
+							})
+					)
+				})
+			).service.hasChat();
 
-		assert.deepStrictEqual({
-			noContent: hasChat(undefined),
-			empty: hasChat({}),
-			chat: hasChat({ chat: true }),
-			emptyComposer: hasChat({ composer: 'empty' }),
-			draftComposer: hasChat({ composer: 'draft' }),
-		}, { noContent: false, empty: false, chat: true, emptyComposer: false, draftComposer: true });
+		assert.deepStrictEqual(
+			{
+				noContent: hasChat(undefined),
+				empty: hasChat({}),
+				chat: hasChat({ chat: true }),
+				emptyComposer: hasChat({ composer: 'empty' }),
+				draftComposer: hasChat({ composer: 'draft' })
+			},
+			{ noContent: false, empty: false, chat: true, emptyComposer: false, draftComposer: true }
+		);
 	});
 
 	test('restores the chats it showed as the window last closed, while chats open in it', async () => {
@@ -283,6 +385,14 @@ suite('EditorWindowChatPartService', () => {
 		disposables.add(service.enable({ anchorViewId: 'list', anchorPriority: 1, enabled: constObservable(true) }));
 		await timeout(0);
 
-		assert.deepStrictEqual(events, ['create part', 'hold providers', 'register composer holder', 'register host', 'register presenter', 'anchor list', 'restore']);
+		assert.deepStrictEqual(events, [
+			'create part',
+			'hold providers',
+			'register composer holder',
+			'register host',
+			'register presenter',
+			'anchor list',
+			'restore'
+		]);
 	});
 });

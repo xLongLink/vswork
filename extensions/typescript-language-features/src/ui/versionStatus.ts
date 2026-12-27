@@ -10,20 +10,16 @@ import { TypeScriptVersion } from '../tsServer/versionProvider';
 import { ITypeScriptServiceClient } from '../typescriptService';
 import { Disposable } from '../utils/dispose';
 
-
 export class VersionStatus extends Disposable {
-
 	private readonly _statusItem: vscode.LanguageStatusItem;
 
-	constructor(
-		private readonly _client: ITypeScriptServiceClient,
-	) {
+	constructor(private readonly _client: ITypeScriptServiceClient) {
 		super();
 
 		this._statusItem = this._register(vscode.languages.createLanguageStatusItem('typescript.version', jsTsLanguageModes));
 
-		this._statusItem.name = vscode.l10n.t("TypeScript Version");
-		this._statusItem.detail = vscode.l10n.t("TypeScript version");
+		this._statusItem.name = vscode.l10n.t('TypeScript Version');
+		this._statusItem.detail = vscode.l10n.t('TypeScript version');
 
 		this._register(this._client.onTsServerStarted(({ version }) => this.onDidChangeTypeScriptVersion(version)));
 	}
@@ -32,7 +28,7 @@ export class VersionStatus extends Disposable {
 		this._statusItem.text = version.displayName;
 		this._statusItem.command = {
 			command: SelectTypeScriptVersionCommand.id,
-			title: vscode.l10n.t("Select Version"),
+			title: vscode.l10n.t('Select Version'),
 			tooltip: version.path
 		};
 	}

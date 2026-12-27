@@ -119,7 +119,6 @@ export interface IAgentsModeService {
  * The Agents mode of a window that can't switch into it, such as a web, remote or Agents window.
  */
 export class NullAgentsModeService implements IAgentsModeService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly isSupported = false;
@@ -128,11 +127,17 @@ export class NullAgentsModeService implements IAgentsModeService {
 	readonly onWillChange: Event<IAgentsModeWillChangeEvent> = Event.None;
 	readonly onDidChange: Event<boolean> = Event.None;
 
-	async setActive(): Promise<void> { }
-	async reenter(): Promise<void> { }
-	async showWorkspace(): Promise<boolean> { return false; }
-	getShownWorkspace(): IAgentsModeWorkspace | undefined { return undefined; }
-	getWindowWorkspace(): IAnyWorkspaceIdentifier | undefined { return undefined; }
+	async setActive(): Promise<void> {}
+	async reenter(): Promise<void> {}
+	async showWorkspace(): Promise<boolean> {
+		return false;
+	}
+	getShownWorkspace(): IAgentsModeWorkspace | undefined {
+		return undefined;
+	}
+	getWindowWorkspace(): IAnyWorkspaceIdentifier | undefined {
+		return undefined;
+	}
 }
 
 /**

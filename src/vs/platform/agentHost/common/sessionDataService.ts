@@ -99,7 +99,8 @@ export interface IReviewedFileRecord {
 // ---- Session database ---------------------------------------------------
 
 /** Ordered response text with stable reasoning-run identities and references to provider-owned tool results. */
-export type StoredAssistantResponsePart = MarkdownResponsePart | ReasoningResponsePart | { readonly kind: ResponsePartKind.ToolCall; readonly toolCallId: string };
+export type StoredAssistantResponsePart =
+	MarkdownResponsePart | ReasoningResponsePart | { readonly kind: ResponsePartKind.ToolCall; readonly toolCallId: string };
 
 /** A host-persisted turn that is absent from the provider transcript. */
 export interface IPersistedTurnRecord {
@@ -415,7 +416,10 @@ export interface ISessionDatabase extends IDisposable {
 	 * Stores a single file's snapshots atomically and in order, rolling back if `beforeCommit` throws.
 	 * The callback runs after insertion; use its supplied content reader because the public reader waits for queued writes.
 	 */
-	storeFileEdits(edits: readonly (IFileEditRecord & IFileEditContent)[], beforeCommit?: (readContent: ISessionDatabase['readFileEditContent']) => Promise<void> | void): Promise<void>;
+	storeFileEdits(
+		edits: readonly (IFileEditRecord & IFileEditContent)[],
+		beforeCommit?: (readContent: ISessionDatabase['readFileEditContent']) => Promise<void> | void
+	): Promise<void>;
 
 	/**
 	 * Retrieve file-edit metadata for the given tool call IDs.
@@ -527,17 +531,31 @@ export interface ISessionDatabase extends IDisposable {
 	 * Atomically stores metadata values only when `key` is absent. Values named
 	 * by `copies` are read from their source keys and copied when present.
 	 */
-	setMetadataValuesIfAbsent(key: string, values: Readonly<Record<string, string>>, copies?: Readonly<Record<string, string>>, turnId?: string): Promise<boolean>;
+	setMetadataValuesIfAbsent(
+		key: string,
+		values: Readonly<Record<string, string>>,
+		copies?: Readonly<Record<string, string>>,
+		turnId?: string
+	): Promise<boolean>;
 
 	/**
 	 * Atomically stores metadata and advances the durable catalog relay snapshot.
 	 */
-	setMetadataValuesAndCatalogSyncSnapshot(values: Readonly<Record<string, string>>, snapshot: ISessionCatalogSyncPendingSnapshot, validate?: SessionCatalogSyncWriteValidator): Promise<SessionCatalogSyncWriteResult>;
+	setMetadataValuesAndCatalogSyncSnapshot(
+		values: Readonly<Record<string, string>>,
+		snapshot: ISessionCatalogSyncPendingSnapshot,
+		validate?: SessionCatalogSyncWriteValidator
+	): Promise<SessionCatalogSyncWriteResult>;
 
 	/**
 	 * Atomically transitions to a new session generation when the stored generation matches.
 	 */
-	transitionMetadataValuesAndCatalogSyncSnapshot(values: Readonly<Record<string, string>>, expectedSessionGeneration: string, snapshot: ISessionCatalogSyncPendingSnapshot, validate?: SessionCatalogSyncWriteValidator): Promise<SessionCatalogSyncTransitionResult>;
+	transitionMetadataValuesAndCatalogSyncSnapshot(
+		values: Readonly<Record<string, string>>,
+		expectedSessionGeneration: string,
+		snapshot: ISessionCatalogSyncPendingSnapshot,
+		validate?: SessionCatalogSyncWriteValidator
+	): Promise<SessionCatalogSyncTransitionResult>;
 
 	/**
 	 * Returns the durable catalog relay snapshot, if one has been stored.

@@ -22,17 +22,24 @@ export interface NativeMpcDiscoveryAdapter {
 	adaptFile(contents: VSBuffer, details: INativeMcpDiscoveryData): Promise<McpServerDefinition[] | undefined>;
 }
 
-export async function claudeConfigToServerDefinition(idPrefix: string, contents: VSBuffer, options?: { cwd?: URI; defaultCwd?: URI; expandEnvironmentVariables?: boolean }) {
+export async function claudeConfigToServerDefinition(
+	idPrefix: string,
+	contents: VSBuffer,
+	options?: { cwd?: URI; defaultCwd?: URI; expandEnvironmentVariables?: boolean }
+) {
 	let parsed: {
-		mcpServers: Record<string, {
-			command: string;
-			args?: string[];
-			env?: Record<string, string>;
-			url?: string;
-			headers?: Record<string, string>;
-			oauthClientId?: unknown;
-			oauth?: { clientId?: unknown } | null;
-		}>;
+		mcpServers: Record<
+			string,
+			{
+				command: string;
+				args?: string[];
+				env?: Record<string, string>;
+				url?: string;
+				headers?: Record<string, string>;
+				oauthClientId?: unknown;
+				oauth?: { clientId?: unknown } | null;
+			}
+		>;
 	};
 
 	try {
@@ -41,36 +48,40 @@ export async function claudeConfigToServerDefinition(idPrefix: string, contents:
 		return;
 	}
 
-	return Promise.all(Object.entries(parsed.mcpServers).map(async ([name, server]): Promise<Mutable<McpServerDefinition>> => {
-		const oauthClientId = server.url ? getOAuthClientId(server) : undefined;
-		const launch: McpServerLaunch = server.url ? {
-			type: McpServerTransportType.HTTP,
-			uri: URI.parse(server.url),
-			headers: Object.entries(server.headers ?? {}),
-			...(oauthClientId ? { oauth: { clientId: oauthClientId } } : {}),
-		} : {
-			type: McpServerTransportType.Stdio,
-			args: server.args || [],
-			command: server.command,
-			env: server.env || {},
-			envFile: undefined,
-			cwd: options?.cwd?.fsPath,
-			sandbox: undefined
-		};
-		const defaultCwd = launch.type === McpServerTransportType.Stdio ? options?.defaultCwd : undefined;
-		// Keep the legacy fsPath-based nonce so existing trust decisions survive this URI-preservation change.
-		const nonceLaunch = defaultCwd && launch.type === McpServerTransportType.Stdio ? { ...launch, cwd: defaultCwd.fsPath } : launch;
+	return Promise.all(
+		Object.entries(parsed.mcpServers).map(async ([name, server]): Promise<Mutable<McpServerDefinition>> => {
+			const oauthClientId = server.url ? getOAuthClientId(server) : undefined;
+			const launch: McpServerLaunch = server.url
+				? {
+						type: McpServerTransportType.HTTP,
+						uri: URI.parse(server.url),
+						headers: Object.entries(server.headers ?? {}),
+						...(oauthClientId ? { oauth: { clientId: oauthClientId } } : {})
+					}
+				: {
+						type: McpServerTransportType.Stdio,
+						args: server.args || [],
+						command: server.command,
+						env: server.env || {},
+						envFile: undefined,
+						cwd: options?.cwd?.fsPath,
+						sandbox: undefined
+					};
+			const defaultCwd = launch.type === McpServerTransportType.Stdio ? options?.defaultCwd : undefined;
+			// Keep the legacy fsPath-based nonce so existing trust decisions survive this URI-preservation change.
+			const nonceLaunch = defaultCwd && launch.type === McpServerTransportType.Stdio ? { ...launch, cwd: defaultCwd.fsPath } : launch;
 
-		return {
-			id: `${idPrefix}.${name}`,
-			label: name,
-			launch,
-			defaultCwd,
-			cacheNonce: await McpServerLaunch.hash(nonceLaunch),
-			// Keep the raw URL, since `URI` normalization would encode the references.
-			...(options?.expandEnvironmentVariables ? { environmentVariableExpansion: server.url ? { url: server.url } : {} } : {}),
-		};
-	}));
+			return {
+				id: `${idPrefix}.${name}`,
+				label: name,
+				launch,
+				defaultCwd,
+				cacheNonce: await McpServerLaunch.hash(nonceLaunch),
+				// Keep the raw URL, since `URI` normalization would encode the references.
+				...(options?.expandEnvironmentVariables ? { environmentVariableExpansion: server.url ? { url: server.url } : {} } : {})
+			};
+		})
+	);
 }
 
 /** Reads the OAuth client ID of a remote server, written as `oauthClientId` by the Copilot CLI, or as VS Code's nested `oauth.clientId`. */

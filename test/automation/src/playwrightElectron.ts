@@ -19,7 +19,6 @@ import { ChildProcess } from 'child_process';
 const LAUNCH_TIMEOUT = 60_000;
 
 export async function launch(options: LaunchOptions): Promise<{ electronProcess: ChildProcess; driver: PlaywrightDriver }> {
-
 	// Resolve electron config and update
 	const { electronPath, args, env } = await resolveElectronConfiguration(options);
 	args.push('--enable-smoke-test-driver');
@@ -30,7 +29,15 @@ export async function launch(options: LaunchOptions): Promise<{ electronProcess:
 
 	return {
 		electronProcess,
-		driver: new PlaywrightDriver(electron, context, page, undefined /* no server process */, Promise.resolve() /* Window is open already */, options, videoStartedAt)
+		driver: new PlaywrightDriver(
+			electron,
+			context,
+			page,
+			undefined /* no server process */,
+			Promise.resolve() /* Window is open already */,
+			options,
+			videoStartedAt
+		)
 	};
 }
 
@@ -46,17 +53,23 @@ async function launchElectron(configuration: IElectronConfiguration, options: La
 	const playwrightImpl = options.playwright ?? playwright;
 	let electron;
 	try {
-		electron = await measureAndLog(() => playwrightImpl._electron.launch({
-			executablePath: configuration.electronPath,
-			args: configuration.args,
-			recordVideo: options.videosPath
-				? {
-					dir: options.videosPath,
-					size: videoSize
-				} : undefined,
-			env: configuration.env as { [key: string]: string },
-			timeout: LAUNCH_TIMEOUT
-		}), 'playwright-electron#launch', logger);
+		electron = await measureAndLog(
+			() =>
+				playwrightImpl._electron.launch({
+					executablePath: configuration.electronPath,
+					args: configuration.args,
+					recordVideo: options.videosPath
+						? {
+								dir: options.videosPath,
+								size: videoSize
+							}
+						: undefined,
+					env: configuration.env as { [key: string]: string },
+					timeout: LAUNCH_TIMEOUT
+				}),
+			'playwright-electron#launch',
+			logger
+		);
 	} catch (error) {
 		throw enrichLaunchError(error, options);
 	}
@@ -111,10 +124,10 @@ async function launchElectron(configuration: IElectronConfiguration, options: La
 	}
 
 	window.on('console', e => logger.log(`Playwright (Electron): window.on('console') [${e.text()}]`));
-	window.on('pageerror', async (error) => logger.log(`Playwright (Electron) ERROR: page error: ${error}`));
+	window.on('pageerror', async error => logger.log(`Playwright (Electron) ERROR: page error: ${error}`));
 	window.on('crash', () => logger.log('Playwright (Electron) ERROR: page crash'));
 	window.on('close', () => logger.log('Playwright (Electron): page close'));
-	window.on('response', async (response) => {
+	window.on('response', async response => {
 		if (response.status() >= 400) {
 			logger.log(`Playwright (Electron) ERROR: HTTP status ${response.status()} for ${response.url()}`);
 		}
@@ -132,8 +145,8 @@ function enrichLaunchError(error: unknown, options: LaunchOptions): Error {
 	const original = error instanceof Error ? error.message : String(error);
 	const enriched = new Error(
 		`Failed to launch Electron within ${LAUNCH_TIMEOUT}ms. The Electron process likely crashed or hung during startup ` +
-		`(a native crash will leave a minidump in the crashes directory: '${options.crashesPath}'). ` +
-		`Inspect the crash dumps and the Playwright trace (https://trace.playwright.dev/) for details. Original error: ${original}`
+			`(a native crash will leave a minidump in the crashes directory: '${options.crashesPath}'). ` +
+			`Inspect the crash dumps and the Playwright trace (https://trace.playwright.dev/) for details. Original error: ${original}`
 	);
 	if (error instanceof Error && error.stack) {
 		enriched.stack = `${enriched.name}: ${enriched.message}\nCaused by: ${error.stack}`;

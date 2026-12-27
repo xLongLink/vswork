@@ -11,11 +11,10 @@ import {
 	PermissionCategory,
 	electronPermissionToCategories,
 	isAlwaysAllowedPermission,
-	toOriginKey,
+	toOriginKey
 } from '../../common/browserPermissions.js';
 
 suite('BrowserPermissionStore', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('get/set/clear and origin normalization', () => {
@@ -63,7 +62,7 @@ suite('BrowserPermissionStore', () => {
 		store.set('https://a.com', PermissionCategory.Camera, 'allow'); // no-op
 		store.setMany('https://a.com', [
 			{ category: PermissionCategory.Microphone, state: 'deny' },
-			{ category: PermissionCategory.Camera, state: 'allow' }, // no-op
+			{ category: PermissionCategory.Camera, state: 'allow' } // no-op
 		]);
 		store.clearOrigin('https://b.com'); // nothing recorded -> no-op
 
@@ -76,7 +75,7 @@ suite('BrowserPermissionStore', () => {
 		const store = new BrowserPermissionStore();
 		store.setMany('https://a.com', [
 			{ category: PermissionCategory.Camera, state: 'allow' },
-			{ category: PermissionCategory.Microphone, state: 'deny' },
+			{ category: PermissionCategory.Microphone, state: 'deny' }
 		]);
 		store.set('https://b.com', PermissionCategory.Location, 'allow');
 
@@ -84,8 +83,8 @@ suite('BrowserPermissionStore', () => {
 		assert.deepStrictEqual(snapshot, {
 			origins: {
 				'https://a.com': { camera: 'allow', microphone: 'deny' },
-				'https://b.com': { location: 'allow' },
-			},
+				'https://b.com': { location: 'allow' }
+			}
 		} satisfies ISerializedBrowserPermissionsSnapshot);
 
 		const mirror = new BrowserPermissionStore();
@@ -114,7 +113,6 @@ suite('BrowserPermissionStore', () => {
 });
 
 suite('electronPermissionToCategories', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('maps known permissions and media disambiguation', () => {
@@ -135,7 +133,6 @@ suite('electronPermissionToCategories', () => {
 });
 
 suite('isAlwaysAllowedPermission', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('allows legacy and split local network permissions', () => {
@@ -150,7 +147,6 @@ suite('isAlwaysAllowedPermission', () => {
 });
 
 suite('toOriginKey', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('normalizes urls and tolerates bad input', () => {
@@ -182,12 +178,15 @@ suite('toOriginKey', () => {
 			['blob:null/id', ''],
 			['custom://host/path', ''],
 			['null', ''],
-			['', ''],
+			['', '']
 		];
 
-		assert.deepStrictEqual(cases.map(([url]) => {
-			const key = toOriginKey(url);
-			return [key, toOriginKey(key)];
-		}), cases.map(([, key]) => [key, key]));
+		assert.deepStrictEqual(
+			cases.map(([url]) => {
+				const key = toOriginKey(url);
+				return [key, toOriginKey(key)];
+			}),
+			cases.map(([, key]) => [key, key])
+		);
 	});
 });

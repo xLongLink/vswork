@@ -14,10 +14,13 @@ suite('RipgrepSymlinkLoopDetector', () => {
 		const detector = new RipgrepSymlinkLoopDetector();
 		const loop = 'rg: File system loop found: a/link points to an ancestor a\n';
 
-		assert.deepStrictEqual([
-			detector.handleStderr(loop.repeat(MAX_RIPGREP_SYMLINK_LOOPS - 1) + 'rg: ./unreadable: Permission denied (os error 13)\n'),
-			detector.handleStderr(loop + loop.slice(0, 20)),
-			detector.handleStderr(loop.slice(20)),
-		], [false, false, true]);
+		assert.deepStrictEqual(
+			[
+				detector.handleStderr(loop.repeat(MAX_RIPGREP_SYMLINK_LOOPS - 1) + 'rg: ./unreadable: Permission denied (os error 13)\n'),
+				detector.handleStderr(loop + loop.slice(0, 20)),
+				detector.handleStderr(loop.slice(20))
+			],
+			[false, false, true]
+		);
 	});
 });

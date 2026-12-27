@@ -30,18 +30,24 @@ suite('Workbench layout sash endpoints', () => {
 	function createLayout() {
 		const parts = new Map<Parts, Part>();
 		const view = (id: Parts) => {
-			const part = new class extends mock<Part>() {
+			const part = new (class extends mock<Part>() {
 				override readonly element = $(`.part.${id.split('.').pop()}`);
 				override readonly minimumWidth = 0;
 				override readonly maximumWidth = Number.POSITIVE_INFINITY;
 				override readonly minimumHeight = 0;
 				override readonly maximumHeight = Number.POSITIVE_INFINITY;
-				override get onDidChange() { return Event.None; }
-				override layout() { }
-				override getContainer() { return this.element; }
-				override updateStyles() { }
-				override toJSON() { return { type: id }; }
-			}();
+				override get onDidChange() {
+					return Event.None;
+				}
+				override layout() {}
+				override getContainer() {
+					return this.element;
+				}
+				override updateStyles() {}
+				override toJSON() {
+					return { type: id };
+				}
+			})();
 			parts.set(id, part);
 			return part;
 		};
@@ -54,20 +60,37 @@ suite('Workbench layout sash endpoints', () => {
 		const auxiliaryBarPartView = view(Parts.AUXILIARYBAR_PART);
 		const statusBarPartView = view(Parts.STATUSBAR_PART);
 		const chatPartView = view(Parts.CHAT_PART);
-		const layout = store.add(new class extends Layout {
-			compact = false;
-			override isFloatingPanelsEnabled() { return true; }
-			override isModernUICompact() { return this.compact; }
-			override isPanelMaximized() { return false; }
-			override setAuxiliaryBarMaximized() { return false; }
-			override isVisible() { return true; }
-			override hasFocus() { return false; }
-			protected override getPart(id: Parts) { return parts.get(id)!; }
-		}(mainWindow.document.body));
+		const layout = store.add(
+			new (class extends Layout {
+				compact = false;
+				override isFloatingPanelsEnabled() {
+					return true;
+				}
+				override isModernUICompact() {
+					return this.compact;
+				}
+				override isPanelMaximized() {
+					return false;
+				}
+				override setAuxiliaryBarMaximized() {
+					return false;
+				}
+				override isVisible() {
+					return true;
+				}
+				override hasFocus() {
+					return false;
+				}
+				protected override getPart(id: Parts) {
+					return parts.get(id)!;
+				}
+			})(mainWindow.document.body)
+		);
 		const root = append(mainWindow.document.body, layout.mainContainer);
 		store.add(toDisposable(() => root.remove()));
 		root.className = 'monaco-workbench floating-panels panel-position-bottom panel-alignment-center';
-		root.style.cssText = 'position: relative; width: 800px; height: 600px; --vscode-panels-spacing: 16px; --vscode-sash-size: 4px; --vscode-sash-hover-size: 4px; --vscode-spacing-size40: 4px; --vscode-spacing-sizeNone: 0px;';
+		root.style.cssText =
+			'position: relative; width: 800px; height: 600px; --vscode-panels-spacing: 16px; --vscode-sash-size: 4px; --vscode-sash-hover-size: 4px; --vscode-spacing-size40: 4px; --vscode-spacing-sizeNone: 0px;';
 		const grid = store.add(new Grid(titleBarPartView));
 		grid.orientation = Orientation.VERTICAL;
 		append(root, grid.element);
@@ -83,23 +106,33 @@ suite('Workbench layout sash endpoints', () => {
 		grid.addView(chatPartView, 120, editorPartView, Direction.Left);
 		const values = new Map<string, number | string>();
 		Object.assign(layout, {
-			workbenchGrid: grid, titleBarPartView, bannerPartView, activityBarPartView, sideBarPartView,
-			editorPartView, panelPartView, auxiliaryBarPartView, statusBarPartView, chatPartView, chatPartHidden: false,
+			workbenchGrid: grid,
+			titleBarPartView,
+			bannerPartView,
+			activityBarPartView,
+			sideBarPartView,
+			editorPartView,
+			panelPartView,
+			auxiliaryBarPartView,
+			statusBarPartView,
+			chatPartView,
+			chatPartHidden: false,
 			stateModel: {
 				getRuntimeValue: (key: { name: string; defaultValue: number | string }) => values.get(key.name) ?? key.defaultValue,
-				setRuntimeValue: (key: { name: string }, value: number | string) => values.set(key.name, value),
-			},
+				setRuntimeValue: (key: { name: string }, value: number | string) => values.set(key.name, value)
+			}
 		});
-		const endpoints = () => Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash')).map(sash => {
-			const bounds = sash.getBoundingClientRect();
-			return {
-				start: sash.classList.contains('workbench-sash-start-at-gap'),
-				end: sash.classList.contains('workbench-sash-end-at-gap'),
-				startOffset: sash.style.getPropertyValue('--workbench-sash-start'),
-				endOffset: sash.style.getPropertyValue('--workbench-sash-end'),
-				bounds: [bounds.left, bounds.top, bounds.right, bounds.bottom],
-			};
-		});
+		const endpoints = () =>
+			Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash')).map(sash => {
+				const bounds = sash.getBoundingClientRect();
+				return {
+					start: sash.classList.contains('workbench-sash-start-at-gap'),
+					end: sash.classList.contains('workbench-sash-end-at-gap'),
+					startOffset: sash.style.getPropertyValue('--workbench-sash-start'),
+					endOffset: sash.style.getPropertyValue('--workbench-sash-end'),
+					bounds: [bounds.left, bounds.top, bounds.right, bounds.bottom]
+				};
+			});
 		updateSashEndpoints(grid.element, true);
 		assert.ok(endpoints().some(sash => sash.start || sash.end));
 		return { layout, root, grid, endpoints };
@@ -141,10 +174,17 @@ suite('Workbench layout sash endpoints', () => {
 				updateSashEndpoints(grid.element, !compact);
 				steps.push({ hidden, meetAtGap: immediate.some(sash => sash.start || sash.end), immediate, refreshed: endpoints() });
 			}
-			assert.deepStrictEqual(steps.map(({ hidden, meetAtGap, immediate, refreshed }) => ({ hidden, meetAtGap, upToDate: JSON.stringify(immediate) === JSON.stringify(refreshed) })), [
-				{ hidden: true, meetAtGap: !compact, upToDate: true },
-				{ hidden: false, meetAtGap: !compact, upToDate: true },
-			]);
+			assert.deepStrictEqual(
+				steps.map(({ hidden, meetAtGap, immediate, refreshed }) => ({
+					hidden,
+					meetAtGap,
+					upToDate: JSON.stringify(immediate) === JSON.stringify(refreshed)
+				})),
+				[
+					{ hidden: true, meetAtGap: !compact, upToDate: true },
+					{ hidden: false, meetAtGap: !compact, upToDate: true }
+				]
+			);
 		});
 
 		test(`sashes meet at the panel gap below the chat part filling the editor area, not beside a maximized panel, compact=${compact}`, () => {
@@ -156,13 +196,16 @@ suite('Workbench layout sash endpoints', () => {
 				updateSashEndpoints(grid.element, !compact);
 				return endpoints().some(sash => sash.start || sash.end);
 			};
-			assert.deepStrictEqual({
-				maximizedPanel: meetAtGap(['nomaineditorarea']),
-				chatFillsEditorArea: meetAtGap(['nomaineditorarea', 'editor-hidden-by-chat']),
-			}, {
-				maximizedPanel: false,
-				chatFillsEditorArea: !compact,
-			});
+			assert.deepStrictEqual(
+				{
+					maximizedPanel: meetAtGap(['nomaineditorarea']),
+					chatFillsEditorArea: meetAtGap(['nomaineditorarea', 'editor-hidden-by-chat'])
+				},
+				{
+					maximizedPanel: false,
+					chatFillsEditorArea: !compact
+				}
+			);
 		});
 
 		test(`refreshes sash endpoints immediately after panel position changes, compact=${compact}`, () => {
@@ -209,27 +252,42 @@ suite('Workbench layout chat part', () => {
 		const view = (id: Parts, minimumWidth = 0, minimumHeight = 0, maximumWidth = Number.POSITIVE_INFINITY) => {
 			const element = $(`.part.${id.split('.').pop()}`);
 			const onDidVisibilityChange = store.add(new Emitter<boolean>());
-			const part = new class extends mock<Part>() {
+			const part = new (class extends mock<Part>() {
 				override readonly element = element;
 				override readonly minimumWidth = minimumWidth;
 				override readonly maximumWidth = maximumWidth;
 				override readonly minimumHeight = minimumHeight;
 				override readonly maximumHeight = Number.POSITIVE_INFINITY;
-				override get onDidChange() { return Event.None; }
+				override get onDidChange() {
+					return Event.None;
+				}
 				override readonly onDidVisibilityChange = onDidVisibilityChange.event;
-				override getId() { return id; }
-				override layout() { }
+				override getId() {
+					return id;
+				}
+				override layout() {}
 				override setVisible(visible: boolean) {
 					visibility.push(`${id.split('.').pop()} ${visible ? 'shows' : 'hides'}`);
 					onDidVisibilityChange.fire(visible);
 				}
-				override getContainer() { return element; }
-				override updateStyles() { }
-				override toJSON() { return { type: id }; }
-			}();
+				override getContainer() {
+					return element;
+				}
+				override updateStyles() {}
+				override toJSON() {
+					return { type: id };
+				}
+			})();
 			// The priorities of the real parts: the editor area takes what a window gains or loses first, unless hidden for the chat part
-			const priorities = new Map<Parts, LayoutPriority>([[Parts.EDITOR_PART, LayoutPriority.High], [Parts.SIDEBAR_PART, LayoutPriority.Low], [Parts.AUXILIARYBAR_PART, LayoutPriority.Low], [Parts.CHAT_PART, LayoutPriority.Low]]);
-			Object.defineProperty(part, 'priority', { get: () => id === Parts.CHAT_PART && Reflect.get(part, 'fillsEditorArea') ? LayoutPriority.High : priorities.get(id) });
+			const priorities = new Map<Parts, LayoutPriority>([
+				[Parts.EDITOR_PART, LayoutPriority.High],
+				[Parts.SIDEBAR_PART, LayoutPriority.Low],
+				[Parts.AUXILIARYBAR_PART, LayoutPriority.Low],
+				[Parts.CHAT_PART, LayoutPriority.Low]
+			]);
+			Object.defineProperty(part, 'priority', {
+				get: () => (id === Parts.CHAT_PART && Reflect.get(part, 'fillsEditorArea') ? LayoutPriority.High : priorities.get(id))
+			});
 			views.set(id, part);
 			return part;
 		};
@@ -242,31 +300,62 @@ suite('Workbench layout chat part', () => {
 			panelPartView: view(Parts.PANEL_PART, 300, 77),
 			auxiliaryBarPartView: view(Parts.AUXILIARYBAR_PART, 170),
 			statusBarPartView: view(Parts.STATUSBAR_PART, 0, 22),
-			chatPartView: configuration.chat ? view(Parts.CHAT_PART, 280) : undefined,
+			chatPartView: configuration.chat ? view(Parts.CHAT_PART, 280) : undefined
 		};
-		const runtime = saved ? new Map(saved.runtime) : new Map<string, unknown>([
-			['sideBar.position', configuration.sideBar],
-			['panel.position', configuration.panel],
-			['panel.alignment', configuration.alignment],
-			['panel.hidden', false],
-			['auxiliaryBar.hidden', false],
-		]);
-		const initialization = saved?.initialization ? new Map(saved.initialization) : new Map<string, unknown>([['sideBar.size', configuration.widths?.sideBar ?? 250], ['auxiliaryBar.size', configuration.widths?.auxiliaryBar ?? 260], ['panel.size', 200]]);
+		const runtime = saved
+			? new Map(saved.runtime)
+			: new Map<string, unknown>([
+					['sideBar.position', configuration.sideBar],
+					['panel.position', configuration.panel],
+					['panel.alignment', configuration.alignment],
+					['panel.hidden', false],
+					['auxiliaryBar.hidden', false]
+				]);
+		const initialization = saved?.initialization
+			? new Map(saved.initialization)
+			: new Map<string, unknown>([
+					['sideBar.size', configuration.widths?.sideBar ?? 250],
+					['auxiliaryBar.size', configuration.widths?.auxiliaryBar ?? 260],
+					['panel.size', 200]
+				]);
 		const anchor = { location: configuration.anchor ?? null, registered: configuration.anchorRegistered ?? true };
-		const viewEvents = { location: store.add(new Emitter<void>()), container: store.add(new Emitter<void>()), containerLocation: store.add(new Emitter<void>()), containers: store.add(new Emitter<void>()) };
-		let stored = saved ? saved.stored : configuration.chat && configuration.chat !== 'noLayout' ? JSON.stringify({ version: 1, ...configuration.chat }) : undefined;
+		const viewEvents = {
+			location: store.add(new Emitter<void>()),
+			container: store.add(new Emitter<void>()),
+			containerLocation: store.add(new Emitter<void>()),
+			containers: store.add(new Emitter<void>())
+		};
+		let stored = saved
+			? saved.stored
+			: configuration.chat && configuration.chat !== 'noLayout'
+				? JSON.stringify({ version: 1, ...configuration.chat })
+				: undefined;
 		const focus = { chat: false, focused: [] as string[] };
-		const layout = store.add(new class extends Layout {
-			override isVisible(part: Parts, targetWindow?: Window): boolean {
-				return part === Parts.TITLEBAR_PART || super.isVisible(part, targetWindow);
-			}
-			override hasFocus(part: Parts) { return part === Parts.CHAT_PART && focus.chat; }
-			override focusPart(part: Parts) { focus.focused.push(part.split('.').pop()!); }
-			override isFloatingPanelsEnabled() { return false; }
-			override layout() { (Reflect.get(this, 'workbenchGrid') as SerializableGrid<ISerializableView>).layout(configuration.widths?.window ?? 1600, 900); }
-			protected override getPart(id: Parts) { return views.get(id)!; }
-			listenToParts() { this.listenToGridPartVisibility(); }
-		}(mainWindow.document.body));
+		const layout = store.add(
+			new (class extends Layout {
+				override isVisible(part: Parts, targetWindow?: Window): boolean {
+					return part === Parts.TITLEBAR_PART || super.isVisible(part, targetWindow);
+				}
+				override hasFocus(part: Parts) {
+					return part === Parts.CHAT_PART && focus.chat;
+				}
+				override focusPart(part: Parts) {
+					focus.focused.push(part.split('.').pop()!);
+				}
+				override isFloatingPanelsEnabled() {
+					return false;
+				}
+				override layout() {
+					(Reflect.get(this, 'workbenchGrid') as SerializableGrid<ISerializableView>).layout(configuration.widths?.window ?? 1600, 900);
+				}
+				protected override getPart(id: Parts) {
+					return views.get(id)!;
+				}
+				listenToParts() {
+					this.listenToGridPartVisibility();
+				}
+			})(mainWindow.document.body)
+		);
 		Object.assign(layout, {
 			...parts,
 			_mainContainerDimension: { width: configuration.widths?.window ?? 1600, height: 900 },
@@ -274,24 +363,29 @@ suite('Workbench layout chat part', () => {
 			telemetryService: NullTelemetryService,
 			extensionService: new NullExtensionService(),
 			// No view containers: the side bar and the panel show and hide empty
-			paneCompositeService: { onDidPaneCompositeOpen: Event.None, onDidPaneCompositeClose: Event.None, getActivePaneComposite: () => undefined, getLastActivePaneCompositeId: () => undefined },
+			paneCompositeService: {
+				onDidPaneCompositeOpen: Event.None,
+				onDidPaneCompositeClose: Event.None,
+				getActivePaneComposite: () => undefined,
+				getLastActivePaneCompositeId: () => undefined
+			},
 			viewDescriptorService: {
 				getViewContainersByLocation: () => [],
-				getViewDescriptorById: () => anchor.registered ? {} : null,
+				getViewDescriptorById: () => (anchor.registered ? {} : null),
 				getViewLocationById: () => anchor.location,
 				onDidChangeLocation: viewEvents.location.event,
 				onDidChangeContainer: viewEvents.container.event,
 				onDidChangeContainerLocation: viewEvents.containerLocation.event,
-				onDidChangeViewContainers: viewEvents.containers.event,
+				onDidChangeViewContainers: viewEvents.containers.event
 			},
 			configurationService: { getValue: () => undefined },
-			storageService: { get: () => stored, store: (_key: string, value: string) => stored = value },
+			storageService: { get: () => stored, store: (_key: string, value: string) => (stored = value) },
 			stateModel: {
-				getRuntimeValue: (key: { name: string; defaultValue: unknown }) => runtime.has(key.name) ? runtime.get(key.name) : key.defaultValue,
+				getRuntimeValue: (key: { name: string; defaultValue: unknown }) => (runtime.has(key.name) ? runtime.get(key.name) : key.defaultValue),
 				setRuntimeValue: (key: { name: string }, value: unknown) => runtime.set(key.name, value),
 				getInitializationValue: (key: { name: string; defaultValue: unknown }) => initialization.get(key.name) ?? key.defaultValue,
-				setInitializationValue: (key: { name: string }, value: unknown) => initialization.set(key.name, value),
-			},
+				setInitializationValue: (key: { name: string }, value: unknown) => initialization.set(key.name, value)
+			}
 		});
 		layout.listenToParts();
 		if (configuration.anchor !== undefined) {
@@ -340,11 +434,14 @@ suite('Workbench layout chat part', () => {
 		}
 	}
 
-	test('the chat part sits immediately beside the editor on the primary side bar\'s side, and changes nothing else of the grid', () => {
+	test(`the chat part sits immediately beside the editor on the primary side bar's side, and changes nothing else of the grid`, () => {
 		const changed: string[] = [];
 		for (const configuration of configurations) {
 			const { descriptor: withoutChatPart } = createLayout(configuration);
-			for (const chat of [{ visible: true, size: 400 }, { visible: false, size: 400 }]) {
+			for (const chat of [
+				{ visible: true, size: 400 },
+				{ visible: false, size: 400 }
+			]) {
 				const { descriptor } = createLayout({ ...configuration, chat });
 				const label = `${configuration.sideBar}/${configuration.panel}/${configuration.alignment}/${chat.visible}`;
 				if (JSON.stringify({ ...descriptor, root: withoutChat(descriptor.root) }) !== JSON.stringify(withoutChatPart)) {
@@ -355,32 +452,40 @@ suite('Workbench layout chat part', () => {
 		assert.deepStrictEqual(changed, []);
 	});
 
-	test('places the chat part between the editor and the parts on the side bar\'s side', () => {
+	test(`places the chat part between the editor and the parts on the side bar's side`, () => {
 		const middle = (configuration: ILayoutConfiguration) => shape((createLayout(configuration).descriptor.root.data as ISerializedNode[])[2]);
-		assert.deepStrictEqual({
-			bottomPanel: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } }),
-			bottomPanelJustified: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'justify', chat: { visible: true, size: 400 } }),
-			bottomPanelSideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } }),
-			leftPanel: middle({ sideBar: Position.LEFT, panel: Position.LEFT, alignment: 'center', chat: { visible: true, size: 400 } }),
-			rightPanelSideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.RIGHT, alignment: 'center', chat: { visible: false, size: 400 } }),
-		}, {
-			bottomPanel: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
-			bottomPanelJustified: ['activitybar', [['sidebar', 'chat', 'editor', 'auxiliarybar'], 'panel']],
-			bottomPanelSideBarRight: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'],
-			leftPanel: ['activitybar', 'sidebar', 'panel', 'chat', 'editor', 'auxiliarybar'],
-			rightPanelSideBarRight: ['auxiliarybar', 'editor', '(chat)', 'panel', 'sidebar', 'activitybar'],
-		});
+		assert.deepStrictEqual(
+			{
+				bottomPanel: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } }),
+				bottomPanelJustified: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'justify', chat: { visible: true, size: 400 } }),
+				bottomPanelSideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } }),
+				leftPanel: middle({ sideBar: Position.LEFT, panel: Position.LEFT, alignment: 'center', chat: { visible: true, size: 400 } }),
+				rightPanelSideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.RIGHT, alignment: 'center', chat: { visible: false, size: 400 } })
+			},
+			{
+				bottomPanel: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
+				bottomPanelJustified: ['activitybar', [['sidebar', 'chat', 'editor', 'auxiliarybar'], 'panel']],
+				bottomPanelSideBarRight: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'],
+				leftPanel: ['activitybar', 'sidebar', 'panel', 'chat', 'editor', 'auxiliarybar'],
+				rightPanelSideBarRight: ['auxiliarybar', 'editor', '(chat)', 'panel', 'sidebar', 'activitybar']
+			}
+		);
 	});
 
 	test('a chat part without a layout of its own, or with one of another version, starts hidden at a default width', () => {
 		const { descriptor } = createLayout({ sideBar: Position.LEFT, panel: Position.LEFT, alignment: 'center', chat: 'noLayout' });
 		const chat = (descriptor.root.data as ISerializedNode[])[2].data as ISerializedNode[];
-		assert.deepStrictEqual(chat.map(node => ({ part: shape(node), size: node.size })).filter(node => node.part === '(chat)'), [{ part: '(chat)', size: 480 }]);
+		assert.deepStrictEqual(
+			chat.map(node => ({ part: shape(node), size: node.size })).filter(node => node.part === '(chat)'),
+			[{ part: '(chat)', size: 480 }]
+		);
 	});
 
 	function createGridLayout(configuration: ILayoutConfiguration, saved?: ISavedLayout, laidOut = true) {
 		const { layout, views, descriptor, save, anchor, focus, viewEvents, visibility } = createLayout(configuration, saved);
-		const grid = store.add(SerializableGrid.deserialize(descriptor, { fromJSON: ({ type }: { type: Parts }) => views.get(type)! }, { proportionalLayout: false }));
+		const grid = store.add(
+			SerializableGrid.deserialize(descriptor, { fromJSON: ({ type }: { type: Parts }) => views.get(type)! }, { proportionalLayout: false })
+		);
 		append(layout.mainContainer, grid.element);
 		if (laidOut) {
 			grid.layout(configuration.widths?.window ?? 1600, 900);
@@ -398,40 +503,56 @@ suite('Workbench layout chat part', () => {
 				sideBarRight: neighbor(Parts.SIDEBAR_PART, Direction.Right),
 				editorLeft: neighbor(Parts.EDITOR_PART, Direction.Left),
 				chatLeft: chat ? neighbor(Parts.CHAT_PART, Direction.Left) : undefined,
-				chatRight: chat ? neighbor(Parts.CHAT_PART, Direction.Right) : undefined,
+				chatRight: chat ? neighbor(Parts.CHAT_PART, Direction.Right) : undefined
 			};
 		};
-		assert.deepStrictEqual({ shown: neighbors({ visible: true, size: 400 }), hidden: neighbors({ visible: false, size: 400 }), absent: neighbors(undefined) }, {
-			shown: { sideBarRight: 'chat', editorLeft: 'chat', chatLeft: 'sidebar', chatRight: 'editor' },
-			hidden: { sideBarRight: 'editor', editorLeft: 'sidebar', chatLeft: undefined, chatRight: undefined },
-			absent: { sideBarRight: 'editor', editorLeft: 'sidebar', chatLeft: undefined, chatRight: undefined },
-		});
+		assert.deepStrictEqual(
+			{ shown: neighbors({ visible: true, size: 400 }), hidden: neighbors({ visible: false, size: 400 }), absent: neighbors(undefined) },
+			{
+				shown: { sideBarRight: 'chat', editorLeft: 'chat', chatLeft: 'sidebar', chatRight: 'editor' },
+				hidden: { sideBarRight: 'editor', editorLeft: 'sidebar', chatLeft: undefined, chatRight: undefined },
+				absent: { sideBarRight: 'editor', editorLeft: 'sidebar', chatLeft: undefined, chatRight: undefined }
+			}
+		);
 	});
 
 	for (const sideBar of [Position.LEFT, Position.RIGHT]) {
 		test(`hiding the primary side bar beside the chat part gives its room to the chat part, not the editor, and showing it takes the room from the chat part, side bar ${sideBar === Position.LEFT ? 'left' : 'right'}`, () => {
 			const { layout, grid, views } = createGridLayout({ sideBar, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } });
 			const width = (id: Parts) => grid.getViewSize(views.get(id)!).width;
-			const widths = () => ({ bar: layout.isVisible(Parts.SIDEBAR_PART) ? width(Parts.SIDEBAR_PART) : 0, chat: width(Parts.CHAT_PART), editor: width(Parts.EDITOR_PART) });
+			const widths = () => ({
+				bar: layout.isVisible(Parts.SIDEBAR_PART) ? width(Parts.SIDEBAR_PART) : 0,
+				chat: width(Parts.CHAT_PART),
+				editor: width(Parts.EDITOR_PART)
+			});
 			const before = widths();
 			layout.setPartHidden(true, Parts.SIDEBAR_PART);
 			const hidden = widths();
 			layout.setPartHidden(false, Parts.SIDEBAR_PART);
 			const shown = widths();
 
-			assert.deepStrictEqual({ hidden, shown }, {
-				hidden: { bar: 0, chat: before.chat + before.bar, editor: before.editor },
-				shown: before,
-			});
+			assert.deepStrictEqual(
+				{ hidden, shown },
+				{
+					hidden: { bar: 0, chat: before.chat + before.bar, editor: before.editor },
+					shown: before
+				}
+			);
 		});
 	}
 
 	for (const { bar, anchor, beside } of [
 		{ bar: Parts.AUXILIARYBAR_PART, anchor: ViewContainerLocation.AuxiliaryBar, beside: true },
-		{ bar: Parts.AUXILIARYBAR_PART, anchor: ViewContainerLocation.Sidebar, beside: false },
+		{ bar: Parts.AUXILIARYBAR_PART, anchor: ViewContainerLocation.Sidebar, beside: false }
 	]) {
 		test(`hiding the secondary side bar ${beside ? 'beside' : 'away from'} the chat part ${beside ? 'gives its room to the chat part, not the editor' : 'gives its room to the editor'}, and showing it takes the room back from there`, () => {
-			const { layout, grid, views } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor });
+			const { layout, grid, views } = createGridLayout({
+				sideBar: Position.LEFT,
+				panel: Position.BOTTOM,
+				alignment: 'center',
+				chat: { visible: true, size: 400 },
+				anchor
+			});
 			const width = (id: Parts) => grid.getViewSize(views.get(id)!).width;
 			const widths = () => ({ bar: layout.isVisible(bar) ? width(bar) : 0, chat: width(Parts.CHAT_PART), editor: width(Parts.EDITOR_PART) });
 			const before = widths();
@@ -440,15 +561,24 @@ suite('Workbench layout chat part', () => {
 			layout.setPartHidden(false, bar);
 			const shown = widths();
 
-			assert.deepStrictEqual({ hidden, shown }, {
-				hidden: beside ? { bar: 0, chat: before.chat + before.bar, editor: before.editor } : { bar: 0, chat: before.chat, editor: before.editor + before.bar },
-				shown: before,
-			});
+			assert.deepStrictEqual(
+				{ hidden, shown },
+				{
+					hidden: beside
+						? { bar: 0, chat: before.chat + before.bar, editor: before.editor }
+						: { bar: 0, chat: before.chat, editor: before.editor + before.bar },
+					shown: before
+				}
+			);
 		});
 	}
 
 	test('hiding the side bar before the first layout does not throw', () => {
-		const { layout } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } }, undefined, false);
+		const { layout } = createGridLayout(
+			{ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } },
+			undefined,
+			false
+		);
 
 		assert.doesNotThrow(() => layout.setPartHidden(true, Parts.SIDEBAR_PART));
 	});
@@ -482,12 +612,17 @@ suite('Workbench layout chat part', () => {
 		assert.deepStrictEqual(shape(descriptor.root), [
 			...(bannerFirst ? ['(banner)', 'titlebar'] : ['titlebar', '(banner)']),
 			['activitybar', 'sidebar', ['editor', 'panel'], 'auxiliarybar'],
-			'statusbar',
+			'statusbar'
 		]);
 	});
 
 	test('keeps the chat part beside the editor as the side bar and the panel move', () => {
-		const { layout, middle } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } });
+		const { layout, middle } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 }
+		});
 		const setSideBarPosition = (position: Position) => (Reflect.get(layout, 'setSideBarPosition') as (position: Position) => void).call(layout, position);
 		const steps: Record<string, unknown> = {};
 		setSideBarPosition(Position.RIGHT);
@@ -508,7 +643,7 @@ suite('Workbench layout chat part', () => {
 			sideBarLeft: ['activitybar', 'sidebar', 'chat', 'editor', 'panel', 'auxiliarybar'],
 			panelLeft: ['activitybar', 'sidebar', 'panel', 'chat', 'editor', 'auxiliarybar'],
 			panelTop: ['activitybar', 'sidebar', ['panel', ['chat', 'editor']], 'auxiliarybar'],
-			justified: ['activitybar', ['panel', ['sidebar', 'chat', 'editor', 'auxiliarybar']]],
+			justified: ['activitybar', ['panel', ['sidebar', 'chat', 'editor', 'auxiliarybar']]]
 		});
 	});
 
@@ -531,7 +666,11 @@ suite('Workbench layout chat part', () => {
 
 	test('hides the chat part with the editor for a maximized panel and shows it again with the editor, as showing the chat part does', () => {
 		const { layout } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } });
-		const visible = () => ({ chat: layout.isVisible(Parts.CHAT_PART), editor: layout.isVisible(Parts.EDITOR_PART, mainWindow), panel: layout.isVisible(Parts.PANEL_PART) });
+		const visible = () => ({
+			chat: layout.isVisible(Parts.CHAT_PART),
+			editor: layout.isVisible(Parts.EDITOR_PART, mainWindow),
+			panel: layout.isVisible(Parts.PANEL_PART)
+		});
 		const steps: Record<string, unknown> = {};
 		layout.toggleMaximizedPanel();
 		steps.maximized = visible();
@@ -550,7 +689,7 @@ suite('Workbench layout chat part', () => {
 			restored: { chat: true, editor: true, panel: true },
 			closed: { chat: false, editor: true, panel: true },
 			closedAfterMaximize: { chat: false, editor: true, panel: true },
-			shownWhileMaximized: { chat: true, editor: true, panel: true },
+			shownWhileMaximized: { chat: true, editor: true, panel: true }
 		});
 	});
 
@@ -577,29 +716,44 @@ suite('Workbench layout chat part', () => {
 			toggleMaximized(layout);
 			return { reloaded, restored: layout.isVisible(Parts.CHAT_PART) };
 		};
-		assert.deepStrictEqual({
-			panel: reload(layout => layout.toggleMaximizedPanel()),
-			auxiliaryBar: reload(layout => layout.toggleMaximizedAuxiliaryBar()),
-		}, {
-			panel: { reloaded: false, restored: true },
-			auxiliaryBar: { reloaded: false, restored: true },
-		});
+		assert.deepStrictEqual(
+			{
+				panel: reload(layout => layout.toggleMaximizedPanel()),
+				auxiliaryBar: reload(layout => layout.toggleMaximizedAuxiliaryBar())
+			},
+			{
+				panel: { reloaded: false, restored: true },
+				auxiliaryBar: { reloaded: false, restored: true }
+			}
+		);
 	});
 
 	suite('editor area hidden for the chat part', () => {
-
 		const configuration: ILayoutConfiguration = { sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } };
 
 		function state(layout: Layout) {
-			return { hiddenByChat: layout.isEditorHiddenByChat(), editor: layout.isVisible(Parts.EDITOR_PART, mainWindow), chat: layout.isVisible(Parts.CHAT_PART), panel: layout.isVisible(Parts.PANEL_PART) };
+			return {
+				hiddenByChat: layout.isEditorHiddenByChat(),
+				editor: layout.isVisible(Parts.EDITOR_PART, mainWindow),
+				chat: layout.isVisible(Parts.CHAT_PART),
+				panel: layout.isVisible(Parts.PANEL_PART)
+			};
 		}
 
 		function classes(layout: Layout) {
-			return { editorAreaHidden: layout.mainContainer.classList.contains('nomaineditorarea'), hiddenByChat: layout.mainContainer.classList.contains('editor-hidden-by-chat') };
+			return {
+				editorAreaHidden: layout.mainContainer.classList.contains('nomaineditorarea'),
+				hiddenByChat: layout.mainContainer.classList.contains('editor-hidden-by-chat')
+			};
 		}
 
 		function widths({ layout, grid, views }: ReturnType<typeof createGridLayout>) {
-			return Object.fromEntries([Parts.CHAT_PART, Parts.AUXILIARYBAR_PART, Parts.SIDEBAR_PART, Parts.PANEL_PART].map(part => [part, layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0]));
+			return Object.fromEntries(
+				[Parts.CHAT_PART, Parts.AUXILIARYBAR_PART, Parts.SIDEBAR_PART, Parts.PANEL_PART].map(part => [
+					part,
+					layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0
+				])
+			);
 		}
 
 		test('hides and shows the editor area, and the chat part takes its width', () => {
@@ -613,11 +767,14 @@ suite('Workbench layout chat part', () => {
 			const grown = grid.getViewSize(chat).width > chatWidth + editorWidth / 2;
 			layout.setEditorHiddenByChat(false);
 			steps.shown = state(layout);
-			assert.deepStrictEqual({ ...steps, chatTookTheWidth: grown }, {
-				hidden: { hiddenByChat: true, editor: false, chat: true, panel: true },
-				shown: { hiddenByChat: false, editor: true, chat: true, panel: true },
-				chatTookTheWidth: true,
-			});
+			assert.deepStrictEqual(
+				{ ...steps, chatTookTheWidth: grown },
+				{
+					hidden: { hiddenByChat: true, editor: false, chat: true, panel: true },
+					shown: { hiddenByChat: false, editor: true, chat: true, panel: true },
+					chatTookTheWidth: true
+				}
+			);
 		});
 
 		for (const position of [Position.BOTTOM, Position.TOP]) {
@@ -633,7 +790,8 @@ suite('Workbench layout chat part', () => {
 					root.classList.add('floating-panels');
 					const gap = position === Position.BOTTOM ? mainWindow.getComputedStyle(panel).marginTop : undefined;
 					root.classList.remove('floating-panels');
-					const separator = position === Position.BOTTOM ? mainWindow.getComputedStyle(title).borderTopWidth : mainWindow.getComputedStyle(panel).borderBottomWidth;
+					const separator =
+						position === Position.BOTTOM ? mainWindow.getComputedStyle(title).borderTopWidth : mainWindow.getComputedStyle(panel).borderBottomWidth;
 					return { gap, separator };
 				};
 				const editorVisible = look();
@@ -642,11 +800,14 @@ suite('Workbench layout chat part', () => {
 				layout.toggleMaximizedPanel();
 				const maximized = look();
 				const gap = position === Position.BOTTOM ? '16px' : undefined;
-				assert.deepStrictEqual({ editorVisible, chatFillsEditorArea, maximized }, {
-					editorVisible: { gap, separator: '1px' },
-					chatFillsEditorArea: { gap, separator: '1px' },
-					maximized: { gap: position === Position.BOTTOM ? '0px' : undefined, separator: '0px' },
-				});
+				assert.deepStrictEqual(
+					{ editorVisible, chatFillsEditorArea, maximized },
+					{
+						editorVisible: { gap, separator: '1px' },
+						chatFillsEditorArea: { gap, separator: '1px' },
+						maximized: { gap: position === Position.BOTTOM ? '0px' : undefined, separator: '0px' }
+					}
+				);
 			});
 		}
 
@@ -655,10 +816,13 @@ suite('Workbench layout chat part', () => {
 			hidden.layout.setEditorHiddenByChat(true);
 			const absent = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center' });
 			absent.layout.setEditorHiddenByChat(true);
-			assert.deepStrictEqual({ hidden: state(hidden.layout), absent: absent.layout.isEditorHiddenByChat() }, {
-				hidden: { hiddenByChat: false, editor: true, chat: false, panel: true },
-				absent: false,
-			});
+			assert.deepStrictEqual(
+				{ hidden: state(hidden.layout), absent: absent.layout.isEditorHiddenByChat() },
+				{
+					hidden: { hiddenByChat: false, editor: true, chat: false, panel: true },
+					absent: false
+				}
+			);
 		});
 
 		test('an editor opening shows the editor area again, as a maximized panel does not take its place', () => {
@@ -666,11 +830,14 @@ suite('Workbench layout chat part', () => {
 			layout.setEditorHiddenByChat(true);
 			const panelMaximized = layout.isPanelMaximized();
 			layout.toggleMaximizedPanel();
-			assert.deepStrictEqual({ panelMaximized, afterToggle: state(layout), panelMaximizedAfter: layout.isPanelMaximized() }, {
-				panelMaximized: false,
-				afterToggle: { hiddenByChat: false, editor: false, chat: false, panel: true },
-				panelMaximizedAfter: true,
-			});
+			assert.deepStrictEqual(
+				{ panelMaximized, afterToggle: state(layout), panelMaximizedAfter: layout.isPanelMaximized() },
+				{
+					panelMaximized: false,
+					afterToggle: { hiddenByChat: false, editor: false, chat: false, panel: true },
+					panelMaximizedAfter: true
+				}
+			);
 		});
 
 		test('hiding the chat part, also with the panel hidden, shows the editor area again', () => {
@@ -682,10 +849,13 @@ suite('Workbench layout chat part', () => {
 			layout.setEditorHiddenByChat(true);
 			layout.setPartHidden(true, Parts.PANEL_PART);
 			layout.setPartHidden(true, Parts.CHAT_PART);
-			assert.deepStrictEqual({ withPanel, withoutPanel: state(layout) }, {
-				withPanel: { hiddenByChat: false, editor: true, chat: false, panel: true },
-				withoutPanel: { hiddenByChat: false, editor: true, chat: false, panel: false },
-			});
+			assert.deepStrictEqual(
+				{ withPanel, withoutPanel: state(layout) },
+				{
+					withPanel: { hiddenByChat: false, editor: true, chat: false, panel: true },
+					withoutPanel: { hiddenByChat: false, editor: true, chat: false, panel: false }
+				}
+			);
 		});
 
 		test('stays hidden after a reload, with the panel hidden too, and shows again when the chat part no longer does', () => {
@@ -695,12 +865,20 @@ suite('Workbench layout chat part', () => {
 			const saved = before.save();
 			const reloaded = createGridLayout(configuration, saved);
 			const withoutChat = createGridLayout(configuration, { ...saved, stored: JSON.stringify({ version: 1, visible: false, size: 400 }) });
-			assert.deepStrictEqual({ reloaded: state(reloaded.layout), withoutChat: state(withoutChat.layout), reloadedClasses: classes(reloaded.layout), withoutChatClasses: classes(withoutChat.layout) }, {
-				reloaded: { hiddenByChat: true, editor: false, chat: true, panel: false },
-				withoutChat: { hiddenByChat: false, editor: true, chat: false, panel: false },
-				reloadedClasses: { editorAreaHidden: true, hiddenByChat: true },
-				withoutChatClasses: { editorAreaHidden: false, hiddenByChat: false },
-			});
+			assert.deepStrictEqual(
+				{
+					reloaded: state(reloaded.layout),
+					withoutChat: state(withoutChat.layout),
+					reloadedClasses: classes(reloaded.layout),
+					withoutChatClasses: classes(withoutChat.layout)
+				},
+				{
+					reloaded: { hiddenByChat: true, editor: false, chat: true, panel: false },
+					withoutChat: { hiddenByChat: false, editor: true, chat: false, panel: false },
+					reloadedClasses: { editorAreaHidden: true, hiddenByChat: true },
+					withoutChatClasses: { editorAreaHidden: false, hiddenByChat: false }
+				}
+			);
 		});
 
 		test('hiding the chat part while a maximized secondary side bar had hidden it shows the editor area again', () => {
@@ -708,10 +886,13 @@ suite('Workbench layout chat part', () => {
 			layout.setEditorHiddenByChat(true);
 			layout.toggleMaximizedAuxiliaryBar();
 			layout.setPartHidden(true, Parts.CHAT_PART);
-			assert.deepStrictEqual({ afterHide: state(layout), maximized: layout.isAuxiliaryBarMaximized() }, {
-				afterHide: { hiddenByChat: false, editor: true, chat: false, panel: true },
-				maximized: false,
-			});
+			assert.deepStrictEqual(
+				{ afterHide: state(layout), maximized: layout.isAuxiliaryBarMaximized() },
+				{
+					afterHide: { hiddenByChat: false, editor: true, chat: false, panel: true },
+					maximized: false
+				}
+			);
 		});
 
 		test('maximizing the secondary side bar and restoring it keeps the editor area hidden', () => {
@@ -720,10 +901,13 @@ suite('Workbench layout chat part', () => {
 			layout.toggleMaximizedAuxiliaryBar();
 			const maximized = state(layout);
 			layout.toggleMaximizedAuxiliaryBar();
-			assert.deepStrictEqual({ maximized, restored: state(layout) }, {
-				maximized: { hiddenByChat: true, editor: false, chat: false, panel: false },
-				restored: { hiddenByChat: true, editor: false, chat: true, panel: true },
-			});
+			assert.deepStrictEqual(
+				{ maximized, restored: state(layout) },
+				{
+					maximized: { hiddenByChat: true, editor: false, chat: false, panel: false },
+					restored: { hiddenByChat: true, editor: false, chat: true, panel: true }
+				}
+			);
 		});
 
 		test('a reload without a chat part, with the secondary side bar maximized, keeps the editor area hidden until it is restored', () => {
@@ -734,16 +918,23 @@ suite('Workbench layout chat part', () => {
 			const reloaded = state(layout);
 			const reloadedClasses = classes(layout);
 			layout.toggleMaximizedAuxiliaryBar();
-			assert.deepStrictEqual({ reloaded, restored: state(layout), reloadedClasses, restoredClasses: classes(layout) }, {
-				reloaded: { hiddenByChat: false, editor: false, chat: false, panel: false },
-				restored: { hiddenByChat: false, editor: true, chat: false, panel: true },
-				reloadedClasses: { editorAreaHidden: true, hiddenByChat: false },
-				restoredClasses: { editorAreaHidden: false, hiddenByChat: false },
-			});
+			assert.deepStrictEqual(
+				{ reloaded, restored: state(layout), reloadedClasses, restoredClasses: classes(layout) },
+				{
+					reloaded: { hiddenByChat: false, editor: false, chat: false, panel: false },
+					restored: { hiddenByChat: false, editor: true, chat: false, panel: true },
+					reloadedClasses: { editorAreaHidden: true, hiddenByChat: false },
+					restoredClasses: { editorAreaHidden: false, hiddenByChat: false }
+				}
+			);
 		});
 
-		test('a chat part shown again that hides the editor area as it shows takes the editor\'s room, not the secondary side bar\'s', () => {
-			const { layout, grid, views } = createGridLayout({ ...configuration, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, auxiliaryBar: 296 } });
+		test(`a chat part shown again that hides the editor area as it shows takes the editor's room, not the secondary side bar's`, () => {
+			const { layout, grid, views } = createGridLayout({
+				...configuration,
+				anchor: ViewContainerLocation.AuxiliaryBar,
+				widths: { window: 1200, auxiliaryBar: 296 }
+			});
 			const auxiliaryBar = views.get(Parts.AUXILIARYBAR_PART)!;
 			layout.setEditorHiddenByChat(true);
 			const before = grid.getViewSize(auxiliaryBar).width;
@@ -760,10 +951,13 @@ suite('Workbench layout chat part', () => {
 				}
 			});
 			layout.setPartHidden(false, Parts.CHAT_PART);
-			assert.deepStrictEqual({ state: state(layout), auxiliaryBarWidth: grid.getViewSize(auxiliaryBar).width }, {
-				state: { hiddenByChat: true, editor: false, chat: true, panel: true },
-				auxiliaryBarWidth: before,
-			});
+			assert.deepStrictEqual(
+				{ state: state(layout), auxiliaryBarWidth: grid.getViewSize(auxiliaryBar).width },
+				{
+					state: { hiddenByChat: true, editor: false, chat: true, panel: true },
+					auxiliaryBarWidth: before
+				}
+			);
 		});
 
 		test('focus in the chat part that hides goes to the panel or editor once the editor area shows, as before when it already showed, and nowhere without focus', () => {
@@ -773,24 +967,31 @@ suite('Workbench layout chat part', () => {
 				const editorVisibleOnFocus: boolean[] = [];
 				Object.assign(layout, {
 					hasFocus: (part: Parts) => chatHasFocus && part === Parts.CHAT_PART,
-					focusPanelOrEditor: () => editorVisibleOnFocus.push(layout.isVisible(Parts.EDITOR_PART, mainWindow)),
+					focusPanelOrEditor: () => editorVisibleOnFocus.push(layout.isVisible(Parts.EDITOR_PART, mainWindow))
 				});
 				layout.setPartHidden(true, Parts.CHAT_PART);
 				return editorVisibleOnFocus;
 			};
-			assert.deepStrictEqual({
-				editorHidden: focusOnHide(true, true),
-				editorVisible: focusOnHide(false, true),
-				noFocus: focusOnHide(false, false),
-			}, {
-				editorHidden: [true],
-				editorVisible: [true],
-				noFocus: [],
-			});
+			assert.deepStrictEqual(
+				{
+					editorHidden: focusOnHide(true, true),
+					editorVisible: focusOnHide(false, true),
+					noFocus: focusOnHide(false, false)
+				},
+				{
+					editorHidden: [true],
+					editorVisible: [true],
+					noFocus: []
+				}
+			);
 		});
 
-		test('closing the focused chat part and opening a new chat, as in Agents mode, moves no focus to the panel and keeps the secondary side bar\'s width', () => {
-			const { layout, grid, views } = createGridLayout({ ...configuration, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, auxiliaryBar: 296 } });
+		test(`closing the focused chat part and opening a new chat, as in Agents mode, moves no focus to the panel and keeps the secondary side bar's width`, () => {
+			const { layout, grid, views } = createGridLayout({
+				...configuration,
+				anchor: ViewContainerLocation.AuxiliaryBar,
+				widths: { window: 1200, auxiliaryBar: 296 }
+			});
 			const auxiliaryBar = views.get(Parts.AUXILIARYBAR_PART)!;
 			const chatPart = views.get(Parts.CHAT_PART)!;
 			const setVisible = chatPart.setVisible;
@@ -806,7 +1007,7 @@ suite('Workbench layout chat part', () => {
 			const editorVisibleOnFocus: boolean[] = [];
 			Object.assign(layout, {
 				hasFocus: (part: Parts) => part === Parts.CHAT_PART,
-				focusPanelOrEditor: () => editorVisibleOnFocus.push(layout.isVisible(Parts.EDITOR_PART, mainWindow)),
+				focusPanelOrEditor: () => editorVisibleOnFocus.push(layout.isVisible(Parts.EDITOR_PART, mainWindow))
 			});
 			layout.setEditorHiddenByChat(true);
 			const width = grid.getViewSize(auxiliaryBar).width;
@@ -814,16 +1015,24 @@ suite('Workbench layout chat part', () => {
 			const closed = { state: state(layout), auxiliaryBarWidth: grid.getViewSize(auxiliaryBar).width };
 			layout.setPartHidden(false, Parts.CHAT_PART);
 			const reopened = { state: state(layout), auxiliaryBarWidth: grid.getViewSize(auxiliaryBar).width };
-			assert.deepStrictEqual({ closed, reopened, editorVisibleOnFocus }, {
-				closed: { state: { hiddenByChat: false, editor: true, chat: false, panel: true }, auxiliaryBarWidth: width },
-				reopened: { state: { hiddenByChat: true, editor: false, chat: true, panel: true }, auxiliaryBarWidth: width },
-				editorVisibleOnFocus: [true],
-			});
+			assert.deepStrictEqual(
+				{ closed, reopened, editorVisibleOnFocus },
+				{
+					closed: { state: { hiddenByChat: false, editor: true, chat: false, panel: true }, auxiliaryBarWidth: width },
+					reopened: { state: { hiddenByChat: true, editor: false, chat: true, panel: true }, auxiliaryBarWidth: width },
+					editorVisibleOnFocus: [true]
+				}
+			);
 		});
 
 		test('a side bar that shows beside the chat part at its minimum squeezes the secondary side bar, which gets its width back as the side bar hides, as in Agents mode', () => {
-			const { layout, grid, views } = createGridLayout({ ...configuration, sideBar: Position.RIGHT, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 } });
-			const width = (part: Parts) => layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0;
+			const { layout, grid, views } = createGridLayout({
+				...configuration,
+				sideBar: Position.RIGHT,
+				anchor: ViewContainerLocation.AuxiliaryBar,
+				widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 }
+			});
+			const width = (part: Parts) => (layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0);
 			const widths = () => ({ auxiliaryBar: width(Parts.AUXILIARYBAR_PART), sideBar: width(Parts.SIDEBAR_PART), chat: width(Parts.CHAT_PART) });
 			layout.setPartHidden(true, Parts.SIDEBAR_PART);
 			layout.setEditorHiddenByChat(true);
@@ -833,16 +1042,24 @@ suite('Workbench layout chat part', () => {
 			layout.setPartHidden(false, Parts.SIDEBAR_PART);
 			const shown = widths();
 			layout.setPartHidden(true, Parts.SIDEBAR_PART);
-			assert.deepStrictEqual({ before, squeezed: shown.auxiliaryBar < before.auxiliaryBar, hidden: widths() }, {
-				before: { auxiliaryBar: 296, sideBar: 0, chat: before.chat },
-				squeezed: true,
-				hidden: before,
-			});
+			assert.deepStrictEqual(
+				{ before, squeezed: shown.auxiliaryBar < before.auxiliaryBar, hidden: widths() },
+				{
+					before: { auxiliaryBar: 296, sideBar: 0, chat: before.chat },
+					squeezed: true,
+					hidden: before
+				}
+			);
 		});
 
 		test('a side bar that squeezed the secondary side bar beside the chat part gives the width back as it hides, also after showing it again squeezed nothing and after a smaller window squeezed it more, but not once the user widened it', () => {
 			const create = () => {
-				const { layout, grid, views } = createGridLayout({ ...configuration, sideBar: Position.RIGHT, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 } });
+				const { layout, grid, views } = createGridLayout({
+					...configuration,
+					sideBar: Position.RIGHT,
+					anchor: ViewContainerLocation.AuxiliaryBar,
+					widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 }
+				});
 				const auxiliaryBar = views.get(Parts.AUXILIARYBAR_PART)!;
 				const width = () => grid.getViewSize(auxiliaryBar).width;
 				layout.setPartHidden(true, Parts.SIDEBAR_PART);
@@ -858,7 +1075,10 @@ suite('Workbench layout chat part', () => {
 			shownAgain.layout.setPartHidden(true, Parts.SIDEBAR_PART);
 
 			const smallerWindow = create();
-			smallerWindow.grid.resizeView(smallerWindow.auxiliaryBar, { width: smallerWindow.width() - 10, height: smallerWindow.grid.getViewSize(smallerWindow.auxiliaryBar).height });
+			smallerWindow.grid.resizeView(smallerWindow.auxiliaryBar, {
+				width: smallerWindow.width() - 10,
+				height: smallerWindow.grid.getViewSize(smallerWindow.auxiliaryBar).height
+			});
 			const squeezedMore = smallerWindow.width();
 			smallerWindow.layout.setPartHidden(true, Parts.SIDEBAR_PART);
 
@@ -867,21 +1087,29 @@ suite('Workbench layout chat part', () => {
 			const widenedWidth = widened.width();
 			widened.layout.setPartHidden(true, Parts.SIDEBAR_PART);
 
-			assert.deepStrictEqual({
-				squeezed: [shownAgain.taken > 0, smallerWindow.taken > 0, widened.taken > 0],
-				shownAgain: shownAgain.width(),
-				smallerWindow: smallerWindow.width(),
-				widened: widened.width(),
-			}, {
-				squeezed: [true, true, true],
-				shownAgain: shownAgain.before,
-				smallerWindow: squeezedMore + smallerWindow.taken,
-				widened: widenedWidth,
-			});
+			assert.deepStrictEqual(
+				{
+					squeezed: [shownAgain.taken > 0, smallerWindow.taken > 0, widened.taken > 0],
+					shownAgain: shownAgain.width(),
+					smallerWindow: smallerWindow.width(),
+					widened: widened.width()
+				},
+				{
+					squeezed: [true, true, true],
+					shownAgain: shownAgain.before,
+					smallerWindow: squeezedMore + smallerWindow.taken,
+					widened: widenedWidth
+				}
+			);
 		});
 
 		test('a side bar that squeezed the secondary side bar beside the chat part, hidden and shown again beside the editor, restores no stale width as it hides beside the chat part', () => {
-			const { layout, grid, views } = createGridLayout({ ...configuration, sideBar: Position.RIGHT, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 } });
+			const { layout, grid, views } = createGridLayout({
+				...configuration,
+				sideBar: Position.RIGHT,
+				anchor: ViewContainerLocation.AuxiliaryBar,
+				widths: { window: 1400, sideBar: 296, auxiliaryBar: 296 }
+			});
 			const auxiliaryBar = views.get(Parts.AUXILIARYBAR_PART)!;
 			layout.setPartHidden(true, Parts.SIDEBAR_PART);
 			layout.setEditorHiddenByChat(true);
@@ -895,11 +1123,18 @@ suite('Workbench layout chat part', () => {
 			layout.setEditorHiddenByChat(true);
 			grid.resizeView(auxiliaryBar, { width: squeezed, height: grid.getViewSize(auxiliaryBar).height });
 			layout.setPartHidden(true, Parts.SIDEBAR_PART);
-			assert.deepStrictEqual({ hiddenByChat: layout.isEditorHiddenByChat(), auxiliaryBar: grid.getViewSize(auxiliaryBar).width }, { hiddenByChat: true, auxiliaryBar: squeezed });
+			assert.deepStrictEqual(
+				{ hiddenByChat: layout.isEditorHiddenByChat(), auxiliaryBar: grid.getViewSize(auxiliaryBar).width },
+				{ hiddenByChat: true, auxiliaryBar: squeezed }
+			);
 		});
 
-		test('the chat part that took the editor\'s place, closed and shown again beside an open editor, comes back at its own width and keeps the secondary side bar\'s, also once the editor area hides for it again, and is saved at its own width while closed', () => {
-			const { layout, grid, views, save } = createGridLayout({ ...configuration, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, auxiliaryBar: 296 } });
+		test(`the chat part that took the editor's place, closed and shown again beside an open editor, comes back at its own width and keeps the secondary side bar's, also once the editor area hides for it again, and is saved at its own width while closed`, () => {
+			const { layout, grid, views, save } = createGridLayout({
+				...configuration,
+				anchor: ViewContainerLocation.AuxiliaryBar,
+				widths: { window: 1200, auxiliaryBar: 296 }
+			});
 			const width = (part: Parts) => grid.getViewSize(views.get(part)!).width;
 			const auxiliaryBar = width(Parts.AUXILIARYBAR_PART);
 			const chat = width(Parts.CHAT_PART);
@@ -907,16 +1142,27 @@ suite('Workbench layout chat part', () => {
 			layout.setPartHidden(true, Parts.CHAT_PART);
 			const savedWhileClosed = (JSON.parse(save().stored!) as { size: number }).size;
 			layout.setPartHidden(false, Parts.CHAT_PART);
-			const reopened = { auxiliaryBar: width(Parts.AUXILIARYBAR_PART), chat: width(Parts.CHAT_PART), editor: layout.isVisible(Parts.EDITOR_PART, mainWindow) };
+			const reopened = {
+				auxiliaryBar: width(Parts.AUXILIARYBAR_PART),
+				chat: width(Parts.CHAT_PART),
+				editor: layout.isVisible(Parts.EDITOR_PART, mainWindow)
+			};
 			layout.setEditorHiddenByChat(true);
-			assert.deepStrictEqual({ savedWhileClosed, reopened, editorHiddenAgain: { hiddenByChat: layout.isEditorHiddenByChat(), auxiliaryBar: width(Parts.AUXILIARYBAR_PART) } }, {
-				savedWhileClosed: chat,
-				reopened: { auxiliaryBar, chat, editor: true },
-				editorHiddenAgain: { hiddenByChat: true, auxiliaryBar },
-			});
+			assert.deepStrictEqual(
+				{
+					savedWhileClosed,
+					reopened,
+					editorHiddenAgain: { hiddenByChat: layout.isEditorHiddenByChat(), auxiliaryBar: width(Parts.AUXILIARYBAR_PART) }
+				},
+				{
+					savedWhileClosed: chat,
+					reopened: { auxiliaryBar, chat, editor: true },
+					editorHiddenAgain: { hiddenByChat: true, auxiliaryBar }
+				}
+			);
 		});
 
-		test('closing the chat part that took the editor\'s place with the panel hidden shows the editor area, not the panel, and the grid hiding a visible editor area still opens the panel', () => {
+		test(`closing the chat part that took the editor's place with the panel hidden shows the editor area, not the panel, and the grid hiding a visible editor area still opens the panel`, () => {
 			const create = () => {
 				const { layout, views } = createGridLayout(configuration);
 				layout.setPartHidden(true, Parts.PANEL_PART);
@@ -931,10 +1177,13 @@ suite('Workbench layout chat part', () => {
 			hiddenByGrid.setPartHidden(true, Parts.CHAT_PART);
 			editorPart.setVisible(false);
 
-			assert.deepStrictEqual({ closed: state(closed), hiddenByGrid: state(hiddenByGrid) }, {
-				closed: { hiddenByChat: false, editor: true, chat: false, panel: false },
-				hiddenByGrid: { hiddenByChat: false, editor: false, chat: false, panel: true },
-			});
+			assert.deepStrictEqual(
+				{ closed: state(closed), hiddenByGrid: state(hiddenByGrid) },
+				{
+					closed: { hiddenByChat: false, editor: true, chat: false, panel: false },
+					hiddenByGrid: { hiddenByChat: false, editor: false, chat: false, panel: true }
+				}
+			);
 		});
 
 		for (const auxiliaryBarHidden of [false, true]) {
@@ -945,10 +1194,13 @@ suite('Workbench layout chat part', () => {
 				layout.setEditorHiddenByChat(true);
 				layout.toggleMaximizedAuxiliaryBar();
 				const saved = JSON.parse(save().stored!) as { visible: boolean; size: number; hiddenByLayout: boolean };
-				assert.deepStrictEqual({ chatHidden: !layout.isVisible(Parts.CHAT_PART), saved }, {
-					chatHidden: true,
-					saved: { version: 1, visible: true, size: chat, hiddenByLayout: true },
-				});
+				assert.deepStrictEqual(
+					{ chatHidden: !layout.isVisible(Parts.CHAT_PART), saved },
+					{
+						chatHidden: true,
+						saved: { version: 1, visible: true, size: chat, hiddenByLayout: true }
+					}
+				);
 			});
 		}
 
@@ -990,13 +1242,21 @@ suite('Workbench layout chat part', () => {
 			});
 
 			test(`the chat part filling the editor area keeps its width, and the parts beside it theirs, when it follows its anchor view to the other side, panel=${positionToString(panel)}`, () => {
-				const created = createGridLayout({ ...configuration, panel, anchor: ViewContainerLocation.Sidebar, widths: { window: 1200, auxiliaryBar: 296 } });
+				const created = createGridLayout({
+					...configuration,
+					panel,
+					anchor: ViewContainerLocation.Sidebar,
+					widths: { window: 1200, auxiliaryBar: 296 }
+				});
 				const { layout, anchor } = created;
 				layout.setEditorHiddenByChat(true);
 				const before = { ...state(layout), ...widths(created) };
 				anchor.location = ViewContainerLocation.AuxiliaryBar;
 				(layout as unknown as { updateChatPartPosition(): void }).updateChatPartPosition();
-				assert.deepStrictEqual({ position: layout.getChatPartPosition(), ...state(layout), ...widths(created) }, { position: Position.RIGHT, ...before });
+				assert.deepStrictEqual(
+					{ position: layout.getChatPartPosition(), ...state(layout), ...widths(created) },
+					{ position: Position.RIGHT, ...before }
+				);
 			});
 		}
 
@@ -1025,36 +1285,54 @@ suite('Workbench layout chat part', () => {
 		assert.deepStrictEqual({ panelMaximized: layout.isPanelMaximized(), chat: layout.isVisible(Parts.CHAT_PART) }, { panelMaximized: false, chat: true });
 	});
 
-	test('docks the chat part beside the editor on the side of its anchor view\'s container', () => {
-		const middle = (configuration: Omit<ILayoutConfiguration, 'chat' | 'alignment'>) => shape((createLayout({ alignment: 'center', chat: { visible: true, size: 400 }, ...configuration }).descriptor.root.data as ISerializedNode[])[2]);
-		assert.deepStrictEqual({
-			sideBar: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: ViewContainerLocation.Sidebar }),
-			sideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, anchor: ViewContainerLocation.Sidebar }),
-			auxiliaryBar: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: ViewContainerLocation.AuxiliaryBar }),
-			auxiliaryBarSideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, anchor: ViewContainerLocation.AuxiliaryBar }),
-			auxiliaryBarWithPanelOnItsSide: middle({ sideBar: Position.LEFT, panel: Position.RIGHT, anchor: ViewContainerLocation.AuxiliaryBar }),
-			rightPanel: middle({ sideBar: Position.LEFT, panel: Position.RIGHT, anchor: ViewContainerLocation.Panel }),
-			bottomPanel: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, anchor: ViewContainerLocation.Panel }),
-			unknownView: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: null }),
-			unregisteredViewWithSavedMove: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: ViewContainerLocation.AuxiliaryBar, anchorRegistered: false }),
-		}, {
-			sideBar: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
-			sideBarRight: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'],
-			auxiliaryBar: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
-			auxiliaryBarSideBarRight: ['auxiliarybar', [['chat', 'editor'], 'panel'], 'sidebar', 'activitybar'],
-			auxiliaryBarWithPanelOnItsSide: ['activitybar', 'sidebar', 'editor', 'chat', 'panel', 'auxiliarybar'],
-			rightPanel: ['activitybar', 'sidebar', 'editor', 'chat', 'panel', 'auxiliarybar'],
-			bottomPanel: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'],
-			unknownView: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
-			unregisteredViewWithSavedMove: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
-		});
+	test(`docks the chat part beside the editor on the side of its anchor view's container`, () => {
+		const middle = (configuration: Omit<ILayoutConfiguration, 'chat' | 'alignment'>) =>
+			shape((createLayout({ alignment: 'center', chat: { visible: true, size: 400 }, ...configuration }).descriptor.root.data as ISerializedNode[])[2]);
+		assert.deepStrictEqual(
+			{
+				sideBar: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: ViewContainerLocation.Sidebar }),
+				sideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, anchor: ViewContainerLocation.Sidebar }),
+				auxiliaryBar: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: ViewContainerLocation.AuxiliaryBar }),
+				auxiliaryBarSideBarRight: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, anchor: ViewContainerLocation.AuxiliaryBar }),
+				auxiliaryBarWithPanelOnItsSide: middle({ sideBar: Position.LEFT, panel: Position.RIGHT, anchor: ViewContainerLocation.AuxiliaryBar }),
+				rightPanel: middle({ sideBar: Position.LEFT, panel: Position.RIGHT, anchor: ViewContainerLocation.Panel }),
+				bottomPanel: middle({ sideBar: Position.RIGHT, panel: Position.BOTTOM, anchor: ViewContainerLocation.Panel }),
+				unknownView: middle({ sideBar: Position.LEFT, panel: Position.BOTTOM, anchor: null }),
+				unregisteredViewWithSavedMove: middle({
+					sideBar: Position.LEFT,
+					panel: Position.BOTTOM,
+					anchor: ViewContainerLocation.AuxiliaryBar,
+					anchorRegistered: false
+				})
+			},
+			{
+				sideBar: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
+				sideBarRight: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'],
+				auxiliaryBar: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
+				auxiliaryBarSideBarRight: ['auxiliarybar', [['chat', 'editor'], 'panel'], 'sidebar', 'activitybar'],
+				auxiliaryBarWithPanelOnItsSide: ['activitybar', 'sidebar', 'editor', 'chat', 'panel', 'auxiliarybar'],
+				rightPanel: ['activitybar', 'sidebar', 'editor', 'chat', 'panel', 'auxiliarybar'],
+				bottomPanel: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'],
+				unknownView: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
+				unregisteredViewWithSavedMove: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar']
+			}
+		);
 	});
 
 	test('the chat part follows its anchor view as the view moves, the side bar flips and the panel moves', () => {
-		const { layout, middle, anchor } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.AuxiliaryBar });
+		const { layout, middle, anchor } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.AuxiliaryBar
+		});
 		const setSideBarPosition = (position: Position) => (Reflect.get(layout, 'setSideBarPosition') as (position: Position) => void).call(layout, position);
 		// As the view descriptor service tells the layout that a view or a view container moved
-		const moveAnchor = (location: ViewContainerLocation) => { anchor.location = location; (Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout); };
+		const moveAnchor = (location: ViewContainerLocation) => {
+			anchor.location = location;
+			(Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout);
+		};
 		const step = () => ({ grid: middle(), position: layout.getChatPartPosition() });
 		const steps: Record<string, unknown> = {};
 		steps.auxiliaryBar = step();
@@ -1082,17 +1360,29 @@ suite('Workbench layout chat part', () => {
 			panelRight: { grid: ['auxiliarybar', 'editor', 'chat', 'panel', 'sidebar', 'activitybar'], position: Position.RIGHT },
 			panelBottom: { grid: ['auxiliarybar', [['editor', 'chat'], 'panel'], 'sidebar', 'activitybar'], position: Position.RIGHT },
 			movedWhileHidden: { grid: ['auxiliarybar', [['(chat)', 'editor'], 'panel'], 'sidebar', 'activitybar'], position: Position.LEFT },
-			shownAgain: { grid: ['auxiliarybar', [['chat', 'editor'], 'panel'], 'sidebar', 'activitybar'], position: Position.LEFT },
+			shownAgain: { grid: ['auxiliarybar', [['chat', 'editor'], 'panel'], 'sidebar', 'activitybar'], position: Position.LEFT }
 		});
 	});
 
 	test('the chat part keeps its width as it follows its anchor view, shown or hidden', () => {
-		const { layout, grid, anchor } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.AuxiliaryBar });
-		const moveAnchor = (location: ViewContainerLocation) => { anchor.location = location; (Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout); };
+		const { layout, grid, anchor } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.AuxiliaryBar
+		});
+		const moveAnchor = (location: ViewContainerLocation) => {
+			anchor.location = location;
+			(Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout);
+		};
 		// The width the grid gives the chat part, or would give it once shown
-		const chatWidth = (node: ISerializedNode): number | undefined => node.type === 'leaf'
-			? (node.data as { type: string }).type === Parts.CHAT_PART ? node.size : undefined
-			: (node.data as ISerializedNode[]).reduce<number | undefined>((width, child) => width ?? chatWidth(child), undefined);
+		const chatWidth = (node: ISerializedNode): number | undefined =>
+			node.type === 'leaf'
+				? (node.data as { type: string }).type === Parts.CHAT_PART
+					? node.size
+					: undefined
+				: (node.data as ISerializedNode[]).reduce<number | undefined>((width, child) => width ?? chatWidth(child), undefined);
 		const widths: (number | undefined)[] = [];
 		moveAnchor(ViewContainerLocation.Sidebar);
 		widths.push(chatWidth(grid.serialize().root));
@@ -1106,7 +1396,13 @@ suite('Workbench layout chat part', () => {
 	});
 
 	test('a chat part docked beside the secondary side bar hides while that is maximized and shows again on its side', () => {
-		const { layout, middle } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.AuxiliaryBar });
+		const { layout, middle } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.AuxiliaryBar
+		});
 		const steps: Record<string, unknown> = {};
 		layout.toggleMaximizedAuxiliaryBar();
 		steps.maximized = layout.isVisible(Parts.CHAT_PART);
@@ -1114,13 +1410,22 @@ suite('Workbench layout chat part', () => {
 		steps.restored = middle();
 		assert.deepStrictEqual(steps, {
 			maximized: false,
-			restored: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
+			restored: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar']
 		});
 	});
 
-	test('the chat part keeps the focus as it moves to its anchor view\'s side, and follows the view as it is deregistered', () => {
-		const { layout, middle, anchor, focus } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.AuxiliaryBar });
-		const moveAnchor = (location: ViewContainerLocation | null) => { anchor.location = location; (Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout); };
+	test(`the chat part keeps the focus as it moves to its anchor view's side, and follows the view as it is deregistered`, () => {
+		const { layout, middle, anchor, focus } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.AuxiliaryBar
+		});
+		const moveAnchor = (location: ViewContainerLocation | null) => {
+			anchor.location = location;
+			(Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout);
+		};
 		focus.chat = true;
 		moveAnchor(ViewContainerLocation.Sidebar);
 		const focused = [...focus.focused];
@@ -1129,15 +1434,23 @@ suite('Workbench layout chat part', () => {
 		// As the view deregisters, it is no view the layout knows
 		moveAnchor(null);
 
-		assert.deepStrictEqual({ focused, focusedAfter: focus.focused, deregistered: middle() }, {
-			focused: ['chat'],
-			focusedAfter: ['chat'],
-			deregistered: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
-		});
+		assert.deepStrictEqual(
+			{ focused, focusedAfter: focus.focused, deregistered: middle() },
+			{
+				focused: ['chat'],
+				focusedAfter: ['chat'],
+				deregistered: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar']
+			}
+		);
 	});
 
 	test('listens to the views only while it has an anchor view to follow', () => {
-		const { layout, viewEvents } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 } });
+		const { layout, viewEvents } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 }
+		});
 		const listening = () => viewEvents.location.hasListeners();
 
 		const withoutAnchor = listening();
@@ -1147,11 +1460,20 @@ suite('Workbench layout chat part', () => {
 		const anchoredAgain = listening();
 		layout.setChatPartAnchor(undefined);
 
-		assert.deepStrictEqual({ withoutAnchor, anchored, anchoredAgain, cleared: listening() }, { withoutAnchor: false, anchored: true, anchoredAgain: true, cleared: false });
+		assert.deepStrictEqual(
+			{ withoutAnchor, anchored, anchoredAgain, cleared: listening() },
+			{ withoutAnchor: false, anchored: true, anchoredAgain: true, cleared: false }
+		);
 	});
 
 	test('follows its anchor view through the events of the views as they move, deregister and register again', () => {
-		const { middle, anchor, viewEvents } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.Sidebar });
+		const { middle, anchor, viewEvents } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.Sidebar
+		});
 		const viewsRegistry = Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry);
 		const container = upcastPartial<ViewContainer>({ id: 'test.chatPartAnchor' });
 		const view = upcastPartial<IViewDescriptor>({ id: 'sessions', name: { value: 'Sessions', original: 'Sessions' } });
@@ -1180,12 +1502,18 @@ suite('Workbench layout chat part', () => {
 			containerMoved: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
 			viewContainerChanged: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
 			deregistered: ['activitybar', 'sidebar', [['chat', 'editor'], 'panel'], 'auxiliarybar'],
-			registeredAgain: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
+			registeredAgain: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar']
 		});
 	});
 
-	test('the chat part gives the focus back to what had it inside, such as a button of its toolbar, as it moves to its anchor view\'s side', () => {
-		const { layout, middle, anchor, focus, views } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.Sidebar });
+	test(`the chat part gives the focus back to what had it inside, such as a button of its toolbar, as it moves to its anchor view's side`, () => {
+		const { layout, middle, anchor, focus, views } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.Sidebar
+		});
 		mainWindow.document.body.appendChild(layout.mainContainer);
 		store.add(toDisposable(() => layout.mainContainer.remove()));
 		const button = append(views.get(Parts.CHAT_PART)!.element, $('button'));
@@ -1195,102 +1523,205 @@ suite('Workbench layout chat part', () => {
 		anchor.location = ViewContainerLocation.AuxiliaryBar;
 		(Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout);
 
-		assert.deepStrictEqual({ focusedBefore, moved: middle(), focusedAfter: mainWindow.document.activeElement === button, defaultFocus: focus.focused }, {
-			focusedBefore: true,
-			moved: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
-			focusedAfter: true,
-			defaultFocus: [],
-		});
+		assert.deepStrictEqual(
+			{ focusedBefore, moved: middle(), focusedAfter: mainWindow.document.activeElement === button, defaultFocus: focus.focused },
+			{
+				focusedBefore: true,
+				moved: ['activitybar', 'sidebar', [['editor', 'chat'], 'panel'], 'auxiliarybar'],
+				focusedAfter: true,
+				defaultFocus: []
+			}
+		);
 	});
 
 	/** The widths across the window, of the parts the editor's row has, and whether those fit the window without overflowing. */
 	function widthsAcross(layout: Layout, grid: SerializableGrid<ISerializableView>, views: Map<Parts, Part>, window: number) {
-		const width = (part: Parts) => layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0;
+		const width = (part: Parts) => (layout.isVisible(part) ? grid.getViewSize(views.get(part)!).width : 0);
 		const chat = width(Parts.CHAT_PART);
 		const editor = width(Parts.EDITOR_PART);
 		const total = width(Parts.ACTIVITYBAR_PART) + width(Parts.SIDEBAR_PART) + editor + chat + width(Parts.AUXILIARYBAR_PART);
 		return { fits: total === window, chatAtLeastItsMinimum: chat >= 280, editorAtLeastItsMinimum: editor >= 220 };
 	}
 
-	test('the chat part shown beside a wide secondary side bar takes room from it, rather than overflow the editor\'s column', () => {
-		const { layout, grid, views } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: false, size: 400 }, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, auxiliaryBar: 590 } });
+	test(`the chat part shown beside a wide secondary side bar takes room from it, rather than overflow the editor's column`, () => {
+		const { layout, grid, views } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: false, size: 400 },
+			anchor: ViewContainerLocation.AuxiliaryBar,
+			widths: { window: 1200, auxiliaryBar: 590 }
+		});
 		const auxiliaryBarBefore = grid.getViewSize(views.get(Parts.AUXILIARYBAR_PART)!).width;
 		layout.setPartHidden(false, Parts.CHAT_PART);
 
-		assert.deepStrictEqual({ ...widthsAcross(layout, grid, views, 1200), auxiliaryBarShrank: grid.getViewSize(views.get(Parts.AUXILIARYBAR_PART)!).width < auxiliaryBarBefore, chatAtItsSavedWidth: grid.getViewSize(views.get(Parts.CHAT_PART)!).width === 400 }, {
-			fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true, auxiliaryBarShrank: true, chatAtItsSavedWidth: true,
-		});
+		assert.deepStrictEqual(
+			{
+				...widthsAcross(layout, grid, views, 1200),
+				auxiliaryBarShrank: grid.getViewSize(views.get(Parts.AUXILIARYBAR_PART)!).width < auxiliaryBarBefore,
+				chatAtItsSavedWidth: grid.getViewSize(views.get(Parts.CHAT_PART)!).width === 400
+			},
+			{
+				fits: true,
+				chatAtLeastItsMinimum: true,
+				editorAtLeastItsMinimum: true,
+				auxiliaryBarShrank: true,
+				chatAtItsSavedWidth: true
+			}
+		);
 	});
 
 	test('the chat part shown beside a wide secondary side bar while the editor area is hidden, not for the chat part, takes no room for the hidden editor area', () => {
 		// A justified panel does not maximize over the hidden editor area, so showing the chat part leaves the editor area hidden
-		const { layout, grid, views } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'justify', chat: { visible: false, size: 400 }, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, auxiliaryBar: 590 } });
+		const { layout, grid, views } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'justify',
+			chat: { visible: false, size: 400 },
+			anchor: ViewContainerLocation.AuxiliaryBar,
+			widths: { window: 1200, auxiliaryBar: 590 }
+		});
 		layout.setPartHidden(true, Parts.EDITOR_PART);
 		const width = (part: Parts) => grid.getViewSize(views.get(part)!).width;
 		const auxiliaryBarBefore = width(Parts.AUXILIARYBAR_PART);
 		layout.setPartHidden(false, Parts.CHAT_PART);
 
-		assert.deepStrictEqual({ hiddenByChat: layout.isEditorHiddenByChat(), editor: layout.isVisible(Parts.EDITOR_PART, mainWindow), auxiliaryBarBefore, auxiliaryBar: width(Parts.AUXILIARYBAR_PART), chat: width(Parts.CHAT_PART), editorMinimum: views.get(Parts.EDITOR_PART)!.minimumWidth }, {
-			hiddenByChat: false, editor: false, auxiliaryBarBefore: 902, auxiliaryBar: 902 - 400, chat: 400, editorMinimum: 220,
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenByChat: layout.isEditorHiddenByChat(),
+				editor: layout.isVisible(Parts.EDITOR_PART, mainWindow),
+				auxiliaryBarBefore,
+				auxiliaryBar: width(Parts.AUXILIARYBAR_PART),
+				chat: width(Parts.CHAT_PART),
+				editorMinimum: views.get(Parts.EDITOR_PART)!.minimumWidth
+			},
+			{
+				hiddenByChat: false,
+				editor: false,
+				auxiliaryBarBefore: 902,
+				auxiliaryBar: 902 - 400,
+				chat: 400,
+				editorMinimum: 220
+			}
+		);
 	});
 
 	test('the chat part shown beside a wide primary side bar takes room from it', () => {
-		const { layout, grid, views } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: false, size: 400 }, anchor: ViewContainerLocation.Sidebar, widths: { window: 1200, sideBar: 600 } });
+		const { layout, grid, views } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: false, size: 400 },
+			anchor: ViewContainerLocation.Sidebar,
+			widths: { window: 1200, sideBar: 600 }
+		});
 		layout.setPartHidden(false, Parts.CHAT_PART);
 
 		assert.deepStrictEqual(widthsAcross(layout, grid, views, 1200), { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true });
 	});
 
 	test('the chat part that follows its anchor view to a wide secondary side bar takes room from it', () => {
-		const { layout, grid, views, anchor } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 400 }, anchor: ViewContainerLocation.Sidebar, widths: { window: 1200, auxiliaryBar: 590 } });
+		const { layout, grid, views, anchor } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 400 },
+			anchor: ViewContainerLocation.Sidebar,
+			widths: { window: 1200, auxiliaryBar: 590 }
+		});
 		anchor.location = ViewContainerLocation.AuxiliaryBar;
 		(Reflect.get(layout, 'updateChatPartPosition') as () => void).call(layout);
 
 		assert.deepStrictEqual(widthsAcross(layout, grid, views, 1200), { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true });
 	});
 
-	test('the chat part shown at its minimum width beside a wide secondary side bar, whose column is narrower than the editor\'s and its minimum together, takes room from the bar', () => {
-		const shown = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: false, size: 280 }, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, auxiliaryBar: 590 } });
+	test(`the chat part shown at its minimum width beside a wide secondary side bar, whose column is narrower than the editor's and its minimum together, takes room from the bar`, () => {
+		const shown = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: false, size: 280 },
+			anchor: ViewContainerLocation.AuxiliaryBar,
+			widths: { window: 1200, auxiliaryBar: 590 }
+		});
 		shown.layout.setPartHidden(false, Parts.CHAT_PART);
-		const moved = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: true, size: 280 }, anchor: ViewContainerLocation.Sidebar, widths: { window: 1200, auxiliaryBar: 590 } });
+		const moved = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: true, size: 280 },
+			anchor: ViewContainerLocation.Sidebar,
+			widths: { window: 1200, auxiliaryBar: 590 }
+		});
 		moved.anchor.location = ViewContainerLocation.AuxiliaryBar;
 		(Reflect.get(moved.layout, 'updateChatPartPosition') as () => void).call(moved.layout);
 
-		assert.deepStrictEqual({ shown: widthsAcross(shown.layout, shown.grid, shown.views, 1200), moved: widthsAcross(moved.layout, moved.grid, moved.views, 1200) }, {
-			shown: { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true },
-			moved: { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true },
-		});
+		assert.deepStrictEqual(
+			{ shown: widthsAcross(shown.layout, shown.grid, shown.views, 1200), moved: widthsAcross(moved.layout, moved.grid, moved.views, 1200) },
+			{
+				shown: { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true },
+				moved: { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true }
+			}
+		);
 	});
 
 	test('the chat part shown beside a secondary side bar at its minimum takes the room it still needs from the wide side bar on the other side', () => {
-		const { layout, grid, views } = createGridLayout({ sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center', chat: { visible: false, size: 162 }, anchor: ViewContainerLocation.AuxiliaryBar, widths: { window: 1200, sideBar: 600, auxiliaryBar: 170 } });
+		const { layout, grid, views } = createGridLayout({
+			sideBar: Position.LEFT,
+			panel: Position.BOTTOM,
+			alignment: 'center',
+			chat: { visible: false, size: 162 },
+			anchor: ViewContainerLocation.AuxiliaryBar,
+			widths: { window: 1200, sideBar: 600, auxiliaryBar: 170 }
+		});
 		const sideBarBefore = grid.getViewSize(views.get(Parts.SIDEBAR_PART)!).width;
 		layout.setPartHidden(false, Parts.CHAT_PART);
 
-		assert.deepStrictEqual({ ...widthsAcross(layout, grid, views, 1200), sideBarShrank: grid.getViewSize(views.get(Parts.SIDEBAR_PART)!).width < sideBarBefore }, {
-			fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true, sideBarShrank: true,
-		});
+		assert.deepStrictEqual(
+			{ ...widthsAcross(layout, grid, views, 1200), sideBarShrank: grid.getViewSize(views.get(Parts.SIDEBAR_PART)!).width < sideBarBefore },
+			{
+				fits: true,
+				chatAtLeastItsMinimum: true,
+				editorAtLeastItsMinimum: true,
+				sideBarShrank: true
+			}
+		);
 	});
 
 	for (const alignment of ['center', 'left', 'right'] satisfies PanelAlignment[]) {
 		for (const sideBar of [Position.LEFT, Position.RIGHT]) {
 			test(`the chat part at its minimum width fits beside a wide secondary side bar as it shows or follows its anchor there, panel aligned ${alignment}, side bar ${sideBar === Position.LEFT ? 'left' : 'right'}`, () => {
 				const widths = { window: 1200, auxiliaryBar: 590 };
-				const shown = createGridLayout({ sideBar, panel: Position.BOTTOM, alignment, chat: { visible: false, size: 280 }, anchor: ViewContainerLocation.AuxiliaryBar, widths });
+				const shown = createGridLayout({
+					sideBar,
+					panel: Position.BOTTOM,
+					alignment,
+					chat: { visible: false, size: 280 },
+					anchor: ViewContainerLocation.AuxiliaryBar,
+					widths
+				});
 				shown.layout.setPartHidden(false, Parts.CHAT_PART);
-				const moved = createGridLayout({ sideBar, panel: Position.BOTTOM, alignment, chat: { visible: true, size: 280 }, anchor: ViewContainerLocation.Sidebar, widths });
+				const moved = createGridLayout({
+					sideBar,
+					panel: Position.BOTTOM,
+					alignment,
+					chat: { visible: true, size: 280 },
+					anchor: ViewContainerLocation.Sidebar,
+					widths
+				});
 				moved.anchor.location = ViewContainerLocation.AuxiliaryBar;
 				(Reflect.get(moved.layout, 'updateChatPartPosition') as () => void).call(moved.layout);
 
 				const fit = { fits: true, chatAtLeastItsMinimum: true, editorAtLeastItsMinimum: true };
-				assert.deepStrictEqual({ shown: widthsAcross(shown.layout, shown.grid, shown.views, 1200), moved: widthsAcross(moved.layout, moved.grid, moved.views, 1200) }, { shown: fit, moved: fit });
+				assert.deepStrictEqual(
+					{ shown: widthsAcross(shown.layout, shown.grid, shown.views, 1200), moved: widthsAcross(moved.layout, moved.grid, moved.views, 1200) },
+					{ shown: fit, moved: fit }
+				);
 			});
 		}
 	}
 
 	suite('parts layout state', () => {
-
 		const configuration: ILayoutConfiguration = { sideBar: Position.LEFT, panel: Position.BOTTOM, alignment: 'center' };
 		const chatConfiguration: ILayoutConfiguration = { ...configuration, chat: { visible: true, size: 400 } };
 
@@ -1341,10 +1772,16 @@ suite('Workbench layout chat part', () => {
 			layout.toggleMaximizedAuxiliaryBar();
 			const restored = { middle: currentMiddle(layout), state: layout.getPartsLayoutState() };
 
-			assert.deepStrictEqual({ maximized, restored }, {
-				maximized: { middle: ['activitybar', '(sidebar)', ['(editor)', '(panel)'], 'auxiliarybar'], state },
-				restored: { middle: ['activitybar', 'sidebar', ['editor', 'panel'], 'auxiliarybar'], state: { ...state, auxiliaryBar: { ...state.auxiliaryBar, maximized: false } } },
-			});
+			assert.deepStrictEqual(
+				{ maximized, restored },
+				{
+					maximized: { middle: ['activitybar', '(sidebar)', ['(editor)', '(panel)'], 'auxiliarybar'], state },
+					restored: {
+						middle: ['activitybar', 'sidebar', ['editor', 'panel'], 'auxiliarybar'],
+						state: { ...state, auxiliaryBar: { ...state.auxiliaryBar, maximized: false } }
+					}
+				}
+			);
 		});
 
 		test('a maximized panel hides the editor area, and restoring it gives the panel its size', () => {
@@ -1360,10 +1797,17 @@ suite('Workbench layout chat part', () => {
 			layout.toggleMaximizedPanel();
 			const restored = { panelMaximized: layout.isPanelMaximized(), middle: currentMiddle(layout), state: layout.getPartsLayoutState() };
 
-			assert.deepStrictEqual({ maximized, restored }, {
-				maximized: { panelMaximized: true, middle: ['activitybar', 'sidebar', ['(editor)', 'panel'], '(auxiliarybar)'], state },
-				restored: { panelMaximized: false, middle: ['activitybar', 'sidebar', ['editor', 'panel'], '(auxiliarybar)'], state: { ...state, panel: { ...state.panel, maximized: false } } },
-			});
+			assert.deepStrictEqual(
+				{ maximized, restored },
+				{
+					maximized: { panelMaximized: true, middle: ['activitybar', 'sidebar', ['(editor)', 'panel'], '(auxiliarybar)'], state },
+					restored: {
+						panelMaximized: false,
+						middle: ['activitybar', 'sidebar', ['editor', 'panel'], '(auxiliarybar)'],
+						state: { ...state, panel: { ...state.panel, maximized: false } }
+					}
+				}
+			);
 		});
 
 		test('restoring a maximized panel on the right takes its room back from the panel, not from the side bars', () => {
@@ -1390,13 +1834,20 @@ suite('Workbench layout chat part', () => {
 			layout.applyPartsLayoutState(described.getPartsLayoutState());
 			layout.toggleMaximizedAuxiliaryBar();
 
-			assert.deepStrictEqual({
-				describedPanelMaximized: described.getPartsLayoutState().panel.maximized,
-				restored: { hiddenByChat: layout.isEditorHiddenByChat(), editor: layout.isVisible(Parts.EDITOR_PART, mainWindow), chat: layout.isVisible(Parts.CHAT_PART) },
-			}, {
-				describedPanelMaximized: false,
-				restored: { hiddenByChat: true, editor: false, chat: true },
-			});
+			assert.deepStrictEqual(
+				{
+					describedPanelMaximized: described.getPartsLayoutState().panel.maximized,
+					restored: {
+						hiddenByChat: layout.isEditorHiddenByChat(),
+						editor: layout.isVisible(Parts.EDITOR_PART, mainWindow),
+						chat: layout.isVisible(Parts.CHAT_PART)
+					}
+				},
+				{
+					describedPanelMaximized: false,
+					restored: { hiddenByChat: true, editor: false, chat: true }
+				}
+			);
 		});
 
 		test('a maximized panel or secondary side bar that is applied hides the chat part, which keeps its width as states apply and shows again at it when it is restored', () => {
@@ -1404,9 +1855,10 @@ suite('Workbench layout chat part', () => {
 				const { layout, views, visibility } = createStateLayout(undefined, chatConfiguration);
 				const chat = () => ({ visible: layout.isVisible(Parts.CHAT_PART), width: currentGrid(layout).getViewSize(views.get(Parts.CHAT_PART)!).width });
 				const state = layout.getPartsLayoutState();
-				const maximizedState: IPartsLayoutState = maximize === 'panel'
-					? { ...state, panel: { ...state.panel, maximized: true } }
-					: { ...state, auxiliaryBar: { ...state.auxiliaryBar, maximized: true } };
+				const maximizedState: IPartsLayoutState =
+					maximize === 'panel'
+						? { ...state, panel: { ...state.panel, maximized: true } }
+						: { ...state, auxiliaryBar: { ...state.auxiliaryBar, maximized: true } };
 				layout.applyPartsLayoutState(maximizedState);
 				const maximized = { chatVisible: layout.isVisible(Parts.CHAT_PART), visibility: [...visibility].sort() };
 				layout.applyPartsLayoutState(maximizedState);
@@ -1420,15 +1872,31 @@ suite('Workbench layout chat part', () => {
 				}
 				return { maximized, appliedBack, restored: chat() };
 			};
-			assert.deepStrictEqual({ panel: apply('panel'), auxiliaryBar: apply('auxiliaryBar') }, {
-				panel: { maximized: { chatVisible: false, visibility: ['chat hides', 'editor hides'] }, appliedBack: { visible: true, width: 400 }, restored: { visible: true, width: 400 } },
-				auxiliaryBar: { maximized: { chatVisible: false, visibility: ['chat hides', 'editor hides', 'panel hides', 'sidebar hides'] }, appliedBack: { visible: true, width: 400 }, restored: { visible: true, width: 400 } },
-			});
+			assert.deepStrictEqual(
+				{ panel: apply('panel'), auxiliaryBar: apply('auxiliaryBar') },
+				{
+					panel: {
+						maximized: { chatVisible: false, visibility: ['chat hides', 'editor hides'] },
+						appliedBack: { visible: true, width: 400 },
+						restored: { visible: true, width: 400 }
+					},
+					auxiliaryBar: {
+						maximized: { chatVisible: false, visibility: ['chat hides', 'editor hides', 'panel hides', 'sidebar hides'] },
+						appliedBack: { visible: true, width: 400 },
+						restored: { visible: true, width: 400 }
+					}
+				}
+			);
 		});
 
 		test('a state applies as from a window without a maximized part, also while the secondary side bar is maximized beside the chat part', () => {
-			const widths = (layout: Layout, views: Map<Parts, Part>) => Object.fromEntries([Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART]
-				.map(part => [part.split('.').pop(), currentGrid(layout).isViewVisible(views.get(part)!) ? currentGrid(layout).getViewSize(views.get(part)!).width : 'hidden']));
+			const widths = (layout: Layout, views: Map<Parts, Part>) =>
+				Object.fromEntries(
+					[Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART].map(part => [
+						part.split('.').pop(),
+						currentGrid(layout).isViewVisible(views.get(part)!) ? currentGrid(layout).getViewSize(views.get(part)!).width : 'hidden'
+					])
+				);
 			const apply = (target: (state: IPartsLayoutState) => IPartsLayoutState, maximizedBefore: boolean) => {
 				const { layout, views } = createStateLayout(undefined, chatConfiguration);
 				const state = layout.getPartsLayoutState();
@@ -1441,7 +1909,7 @@ suite('Workbench layout chat part', () => {
 			const targets: Record<string, (state: IPartsLayoutState) => IPartsLayoutState> = {
 				widerSideBar: state => ({ ...state, sideBar: { ...state.sideBar, size: 280 } }),
 				hiddenSideBar: state => ({ ...state, sideBar: { ...state.sideBar, visible: false } }),
-				maximizedPanelOnTheRight: state => ({ ...state, panel: { ...state.panel, position: Position.RIGHT, size: 320, maximized: true } }),
+				maximizedPanelOnTheRight: state => ({ ...state, panel: { ...state.panel, position: Position.RIGHT, size: 320, maximized: true } })
 			};
 
 			const fromMaximized = Object.fromEntries(Object.entries(targets).map(([name, target]) => [name, apply(target, true)]));
@@ -1498,8 +1966,11 @@ suite('Workbench layout chat part', () => {
 		});
 
 		test('a secondary side bar maximized over a maximized panel, restored and then the panel, gives the parts their widths from before', () => {
-			const widths = (layout: Layout, views: Map<Parts, Part>) => [Parts.SIDEBAR_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART]
-				.map(part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}x${currentGrid(layout).getViewSize(views.get(part)!).height}`);
+			const widths = (layout: Layout, views: Map<Parts, Part>) =>
+				[Parts.SIDEBAR_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART].map(
+					part =>
+						`${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}x${currentGrid(layout).getViewSize(views.get(part)!).height}`
+				);
 			const before: Record<string, string[]> = {};
 			const restored: Record<string, string[]> = {};
 			for (const panel of [Position.BOTTOM, Position.LEFT, Position.RIGHT]) {
@@ -1519,13 +1990,17 @@ suite('Workbench layout chat part', () => {
 		});
 
 		test('a window that starts with the secondary side bar maximized over a maximized panel on the left or right gives the parts their widths from before, also beside the chat part', () => {
-			const widths = (layout: Layout, views: Map<Parts, Part>) => [Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART]
-				.filter(part => views.has(part))
-				.map(part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`);
+			const widths = (layout: Layout, views: Map<Parts, Part>) =>
+				[Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART]
+					.filter(part => views.has(part))
+					.map(part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`);
 			const before: Record<string, string[]> = {};
 			const restored: Record<string, string[]> = {};
 			for (const panel of [Position.LEFT, Position.RIGHT]) {
-				for (const layoutConfiguration of [{ ...configuration, panel }, { ...chatConfiguration, panel }]) {
+				for (const layoutConfiguration of [
+					{ ...configuration, panel },
+					{ ...chatConfiguration, panel }
+				]) {
 					const key = `${panel}${layoutConfiguration.chat ? ' with the chat part' : ''}`;
 					const maximized = createStateLayout(undefined, layoutConfiguration);
 					before[key] = widths(maximized.layout, maximized.views);
@@ -1536,7 +2011,7 @@ suite('Workbench layout chat part', () => {
 					const initialization = new Map<string, unknown>([
 						['sideBar.size', grid.getViewCachedVisibleSize(maximized.views.get(Parts.SIDEBAR_PART)!)],
 						['panel.size', grid.getViewCachedVisibleSize(maximized.views.get(Parts.PANEL_PART)!)],
-						['auxiliaryBar.size', grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)!).width],
+						['auxiliaryBar.size', grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)!).width]
 					]);
 
 					const { layout, views } = createStateLayout({ ...maximized.save(), initialization }, layoutConfiguration);
@@ -1550,8 +2025,10 @@ suite('Workbench layout chat part', () => {
 		});
 
 		test('a chat part that has the editor area keeps its own width, so that the editor area shows again at its width after a state applies or the window reloads', () => {
-			const widths = (layout: Layout, views: Map<Parts, Part>) => [Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART]
-				.map(part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`);
+			const widths = (layout: Layout, views: Map<Parts, Part>) =>
+				[Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART].map(
+					part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`
+				);
 			const before: Record<string, string[]> = {};
 			const shownAgain: Record<string, string[]> = {};
 			for (const path of ['applied', 'reloaded']) {
@@ -1571,8 +2048,11 @@ suite('Workbench layout chat part', () => {
 		});
 
 		test('a maximized panel that applies while the chat part has the editor area restores the widths, as maximizing it does', () => {
-			const widths = (layout: Layout, views: Map<Parts, Part>) => [Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART]
-				.map(part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}x${currentGrid(layout).getViewSize(views.get(part)!).height}`);
+			const widths = (layout: Layout, views: Map<Parts, Part>) =>
+				[Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART].map(
+					part =>
+						`${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}x${currentGrid(layout).getViewSize(views.get(part)!).height}`
+				);
 			const restore = (maximize: (layout: Layout) => void) => {
 				const { layout, views } = createStateLayout(undefined, chatConfiguration);
 				layout.setEditorHiddenByChat(true);
@@ -1591,10 +2071,16 @@ suite('Workbench layout chat part', () => {
 		});
 
 		test('restoring the secondary side bar, maximized beside the chat part as the window reloaded, gives the parts their widths from before', () => {
-			const widths = (layout: Layout, views: Map<Parts, Part>) => [Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART]
-				.map(part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`);
+			const widths = (layout: Layout, views: Map<Parts, Part>) =>
+				[Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART].map(
+					part => `${part.split('.').pop()} ${currentGrid(layout).getViewSize(views.get(part)!).width}`
+				);
 			// A window where the parts beside the chat part leave the editor area little more than its minimum width
-			const layoutConfiguration: ILayoutConfiguration = { ...chatConfiguration, chat: { visible: true, size: 398 }, widths: { window: 1340, sideBar: 300, auxiliaryBar: 292 } };
+			const layoutConfiguration: ILayoutConfiguration = {
+				...chatConfiguration,
+				chat: { visible: true, size: 398 },
+				widths: { window: 1340, sideBar: 300, auxiliaryBar: 292 }
+			};
 			const maximized = createStateLayout(undefined, layoutConfiguration);
 			const before = widths(maximized.layout, maximized.views);
 			maximized.layout.toggleMaximizedAuxiliaryBar();
@@ -1603,7 +2089,7 @@ suite('Workbench layout chat part', () => {
 			const initialization = new Map<string, unknown>([
 				['sideBar.size', grid.getViewCachedVisibleSize(maximized.views.get(Parts.SIDEBAR_PART)!)],
 				['panel.size', grid.getViewCachedVisibleSize(maximized.views.get(Parts.PANEL_PART)!)],
-				['auxiliaryBar.size', grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)!).width],
+				['auxiliaryBar.size', grid.getViewSize(maximized.views.get(Parts.AUXILIARYBAR_PART)!).width]
 			]);
 
 			const { layout, views } = createStateLayout({ ...maximized.save(), initialization }, layoutConfiguration);
@@ -1647,10 +2133,11 @@ suite('Workbench layout chat part', () => {
 					paneCompositeService: {
 						onDidPaneCompositeOpen: Event.None,
 						onDidPaneCompositeClose: Event.None,
-						getActivePaneComposite: () => active ? { getId: () => active } : undefined,
-						getLastActivePaneCompositeId: (location: ViewContainerLocation) => location === ViewContainerLocation.Sidebar ? 'extensionViewContainer' : undefined,
-						getPaneComposite: () => isRegistered ? {} : undefined,
-						hideActivePaneComposite: () => active = undefined,
+						getActivePaneComposite: () => (active ? { getId: () => active } : undefined),
+						getLastActivePaneCompositeId: (location: ViewContainerLocation) =>
+							location === ViewContainerLocation.Sidebar ? 'extensionViewContainer' : undefined,
+						getPaneComposite: () => (isRegistered ? {} : undefined),
+						hideActivePaneComposite: () => (active = undefined),
 						// As a part opens a view container: once it is registered, showing the part when it is hidden
 						openPaneComposite: async (id: string | undefined) => {
 							if (!isRegistered) {
@@ -1665,8 +2152,8 @@ suite('Workbench layout chat part', () => {
 								layout.setPartHidden(false, Parts.SIDEBAR_PART);
 							}
 							return {};
-						},
-					},
+						}
+					}
 				});
 				const state = layout.getPartsLayoutState();
 
@@ -1681,13 +2168,16 @@ suite('Workbench layout chat part', () => {
 				return { sideBarVisible: layout.isVisible(Parts.SIDEBAR_PART), opened };
 			};
 
-			assert.deepStrictEqual({ hiddenMeanwhile: await open(true), shownMeanwhile: await open(false) }, {
-				hiddenMeanwhile: { sideBarVisible: false, opened: [] },
-				shownMeanwhile: { sideBarVisible: true, opened: ['extensionViewContainer'] },
-			});
+			assert.deepStrictEqual(
+				{ hiddenMeanwhile: await open(true), shownMeanwhile: await open(false) },
+				{
+					hiddenMeanwhile: { sideBarVisible: false, opened: [] },
+					shownMeanwhile: { sideBarVisible: true, opened: ['extensionViewContainer'] }
+				}
+			);
 		});
 
-		test('a panel whose view container that was active last is an extension\'s shows it once the extensions register, rather than another or none', async () => {
+		test(`a panel whose view container that was active last is an extension's shows it once the extensions register, rather than another or none`, async () => {
 			const open = async (builtInViewContainers: string[]) => {
 				const { layout } = createStateLayout();
 				const registered = new DeferredPromise<boolean>();
@@ -1699,23 +2189,25 @@ suite('Workbench layout chat part', () => {
 						onDidPaneCompositeOpen: Event.None,
 						onDidPaneCompositeClose: Event.None,
 						getActivePaneComposite: () => undefined,
-						getLastActivePaneCompositeId: (location: ViewContainerLocation) => location === ViewContainerLocation.Panel ? 'extensionViewContainer' : undefined,
-						getPaneComposite: (id: string) => viewContainers.has(id) ? {} : undefined,
+						getLastActivePaneCompositeId: (location: ViewContainerLocation) =>
+							location === ViewContainerLocation.Panel ? 'extensionViewContainer' : undefined,
+						getPaneComposite: (id: string) => (viewContainers.has(id) ? {} : undefined),
 						getVisiblePaneCompositeIds: () => [],
 						openPaneComposite: async (id: string | undefined) => {
 							if (id) {
 								opened.push(id);
 							}
 							return id ? {} : undefined;
-						},
-					},
+						}
+					}
 				});
 				// Until the extensions register, the view container of an extension is not there, and so has no views
 				Object.assign(Reflect.get(layout, 'viewDescriptorService'), {
-					getViewContainersByLocation: (location: ViewContainerLocation) => location === ViewContainerLocation.Panel ? [...viewContainers].map(id => ({ id })) : [],
-					getViewContainerById: (id: string) => viewContainers.has(id) ? { id } : null,
+					getViewContainersByLocation: (location: ViewContainerLocation) =>
+						location === ViewContainerLocation.Panel ? [...viewContainers].map(id => ({ id })) : [],
+					getViewContainerById: (id: string) => (viewContainers.has(id) ? { id } : null),
 					getViewContainerModel: () => ({ activeViewDescriptors: [{}] }),
-					getDefaultViewContainer: () => undefined,
+					getDefaultViewContainer: () => undefined
 				});
 
 				layout.applyPartsLayoutState(layout.getPartsLayoutState());
@@ -1727,10 +2219,13 @@ suite('Workbench layout chat part', () => {
 				return { beforeRegistration, opened };
 			};
 
-			assert.deepStrictEqual({ besideBuiltIn: await open(['workbench.panel.markers']), alone: await open([]) }, {
-				besideBuiltIn: { beforeRegistration: [], opened: ['extensionViewContainer'] },
-				alone: { beforeRegistration: [], opened: ['extensionViewContainer'] },
-			});
+			assert.deepStrictEqual(
+				{ besideBuiltIn: await open(['workbench.panel.markers']), alone: await open([]) },
+				{
+					besideBuiltIn: { beforeRegistration: [], opened: ['extensionViewContainer'] },
+					alone: { beforeRegistration: [], opened: ['extensionViewContainer'] }
+				}
+			);
 		});
 
 		test('the focus that goes to a maximized secondary side bar, as the editor area that had it hides, goes to the view container that opens there once the extensions register, unless something has the focus by then', async () => {
@@ -1749,28 +2244,31 @@ suite('Workbench layout chat part', () => {
 					paneCompositeService: {
 						onDidPaneCompositeOpen: Event.None,
 						onDidPaneCompositeClose: Event.None,
-						getActivePaneComposite: (location: ViewContainerLocation) => location === ViewContainerLocation.AuxiliaryBar && active ? { getId: () => active } : undefined,
-						getLastActivePaneCompositeId: (location: ViewContainerLocation) => location === ViewContainerLocation.AuxiliaryBar ? 'extensionViewContainer' : undefined,
-						getPaneComposite: (id: string) => viewContainers.has(id) ? {} : undefined,
+						getActivePaneComposite: (location: ViewContainerLocation) =>
+							location === ViewContainerLocation.AuxiliaryBar && active ? { getId: () => active } : undefined,
+						getLastActivePaneCompositeId: (location: ViewContainerLocation) =>
+							location === ViewContainerLocation.AuxiliaryBar ? 'extensionViewContainer' : undefined,
+						getPaneComposite: (id: string) => (viewContainers.has(id) ? {} : undefined),
 						getVisiblePaneCompositeIds: () => [],
 						openPaneComposite: async (id: string | undefined) => {
 							active = id;
 							return id ? {} : undefined;
-						},
+						}
 					},
 					// As focusing the secondary side bar focuses its active view container, if it has one
 					focusPart: (part: Parts) => {
 						if (part === Parts.AUXILIARYBAR_PART && active) {
 							viewContainerButton.focus();
 						}
-					},
+					}
 				});
 				// Until the extensions register, the view container of an extension is not there, and so has no views
 				Object.assign(Reflect.get(layout, 'viewDescriptorService'), {
-					getViewContainersByLocation: (location: ViewContainerLocation) => location === ViewContainerLocation.AuxiliaryBar ? [...viewContainers].map(id => ({ id })) : [],
-					getViewContainerById: (id: string) => viewContainers.has(id) ? { id } : null,
+					getViewContainersByLocation: (location: ViewContainerLocation) =>
+						location === ViewContainerLocation.AuxiliaryBar ? [...viewContainers].map(id => ({ id })) : [],
+					getViewContainerById: (id: string) => (viewContainers.has(id) ? { id } : null),
 					getViewContainerModel: () => ({ activeViewDescriptors: [{}] }),
-					getDefaultViewContainer: () => undefined,
+					getDefaultViewContainer: () => undefined
 				});
 				const state = layout.getPartsLayoutState();
 
@@ -1784,26 +2282,42 @@ suite('Workbench layout chat part', () => {
 				await timeout(0);
 
 				const activeElement = mainWindow.document.activeElement;
-				return { opened: active, focused: activeElement === viewContainerButton ? 'view container' : activeElement === statusBarButton ? 'status bar' : activeElement?.tagName.toLowerCase() };
+				return {
+					opened: active,
+					focused:
+						activeElement === viewContainerButton
+							? 'view container'
+							: activeElement === statusBarButton
+								? 'status bar'
+								: activeElement?.tagName.toLowerCase()
+				};
 			};
 
-			assert.deepStrictEqual({ focusLost: await apply(false), focusedMeanwhile: await apply(true) }, {
-				focusLost: { opened: 'extensionViewContainer', focused: 'view container' },
-				focusedMeanwhile: { opened: 'extensionViewContainer', focused: 'status bar' },
-			});
+			assert.deepStrictEqual(
+				{ focusLost: await apply(false), focusedMeanwhile: await apply(true) },
+				{
+					focusLost: { opened: 'extensionViewContainer', focused: 'view container' },
+					focusedMeanwhile: { opened: 'extensionViewContainer', focused: 'status bar' }
+				}
+			);
 		});
 
 		test('describes the view container that each part shows, or that it showed last while it shows none', () => {
 			const { layout } = createStateLayout();
 			Object.assign(layout, {
 				paneCompositeService: {
-					getActivePaneComposite: (location: ViewContainerLocation) => location === ViewContainerLocation.Sidebar ? { getId: () => 'workbench.view.explorer' } : undefined,
-					getLastActivePaneCompositeId: (location: ViewContainerLocation) => location === ViewContainerLocation.Sidebar ? 'workbench.view.search' : location === ViewContainerLocation.Panel ? 'terminal' : '',
-				},
+					getActivePaneComposite: (location: ViewContainerLocation) =>
+						location === ViewContainerLocation.Sidebar ? { getId: () => 'workbench.view.explorer' } : undefined,
+					getLastActivePaneCompositeId: (location: ViewContainerLocation) =>
+						location === ViewContainerLocation.Sidebar ? 'workbench.view.search' : location === ViewContainerLocation.Panel ? 'terminal' : ''
+				}
 			});
 			const state = layout.getPartsLayoutState();
 
-			assert.deepStrictEqual([state.sideBar.viewContainerId, state.panel.viewContainerId, state.auxiliaryBar.viewContainerId], ['workbench.view.explorer', 'terminal', undefined]);
+			assert.deepStrictEqual(
+				[state.sideBar.viewContainerId, state.panel.viewContainerId, state.auxiliaryBar.viewContainerId],
+				['workbench.view.explorer', 'terminal', undefined]
+			);
 		});
 
 		/**
@@ -1838,9 +2352,12 @@ suite('Workbench layout chat part', () => {
 				paneCompositeService: {
 					onDidPaneCompositeOpen: onDidOpen.event,
 					onDidPaneCompositeClose: onDidClose.event,
-					getActivePaneComposite: (location: ViewContainerLocation) => location === ViewContainerLocation.Sidebar && sideBar.active ? { getId: () => sideBar.active } : undefined,
-					getLastActivePaneCompositeId: (location: ViewContainerLocation) => location === ViewContainerLocation.Sidebar ? 'workbench.view.explorer' : undefined,
-					getPaneComposite: (id: string, location: ViewContainerLocation) => location === ViewContainerLocation.Sidebar && viewContainers.has(id) ? {} : undefined,
+					getActivePaneComposite: (location: ViewContainerLocation) =>
+						location === ViewContainerLocation.Sidebar && sideBar.active ? { getId: () => sideBar.active } : undefined,
+					getLastActivePaneCompositeId: (location: ViewContainerLocation) =>
+						location === ViewContainerLocation.Sidebar ? 'workbench.view.explorer' : undefined,
+					getPaneComposite: (id: string, location: ViewContainerLocation) =>
+						location === ViewContainerLocation.Sidebar && viewContainers.has(id) ? {} : undefined,
 					hideActivePaneComposite: () => show(undefined),
 					// As a part opens a view container: one that is not there yet waits for the extensions to register
 					openPaneComposite: async (id: string | undefined, _location: ViewContainerLocation, focus?: boolean) => {
@@ -1853,8 +2370,8 @@ suite('Workbench layout chat part', () => {
 						sideBar.opened.push(focus ? `${id} with focus` : id);
 						show(id);
 						return {};
-					},
-				},
+					}
+				}
 			});
 			const register = async () => {
 				viewContainers.add('extensionViewContainer');
@@ -1884,18 +2401,21 @@ suite('Workbench layout chat part', () => {
 				return { opened: sideBar.opened, focused: focus.focused, statusBarFocused: mainWindow.document.activeElement === statusBarButton };
 			};
 
-			assert.deepStrictEqual({
-				registered: await apply('workbench.view.search', false),
-				onceRegistered: await apply('extensionViewContainer', false),
-				focusMovedMeanwhile: await apply('extensionViewContainer', true),
-			}, {
-				registered: { opened: ['workbench.view.search'], focused: ['sidebar'], statusBarFocused: false },
-				onceRegistered: { opened: ['extensionViewContainer'], focused: ['sidebar'], statusBarFocused: false },
-				focusMovedMeanwhile: { opened: ['extensionViewContainer'], focused: [], statusBarFocused: true },
-			});
+			assert.deepStrictEqual(
+				{
+					registered: await apply('workbench.view.search', false),
+					onceRegistered: await apply('extensionViewContainer', false),
+					focusMovedMeanwhile: await apply('extensionViewContainer', true)
+				},
+				{
+					registered: { opened: ['workbench.view.search'], focused: ['sidebar'], statusBarFocused: false },
+					onceRegistered: { opened: ['extensionViewContainer'], focused: ['sidebar'], statusBarFocused: false },
+					focusMovedMeanwhile: { opened: ['extensionViewContainer'], focused: [], statusBarFocused: true }
+				}
+			);
 		});
 
-		test('a part opens the view container of the state that an extension contributes once the extensions register, unless what the part shows changed meanwhile, also back to what it showed, and keeps the one it shows when the state\'s is not there', async () => {
+		test(`a part opens the view container of the state that an extension contributes once the extensions register, unless what the part shows changed meanwhile, also back to what it showed, and keeps the one it shows when the state's is not there`, async () => {
 			const apply = async (viewContainerId: string, meanwhile?: 'switchBack' | 'hideAndShow') => {
 				const { layout, sideBar, show, register, sideBarState } = createViewContainersLayout();
 
@@ -1912,24 +2432,31 @@ suite('Workbench layout chat part', () => {
 				return { active: sideBar.active, sideBarVisible: layout.isVisible(Parts.SIDEBAR_PART) };
 			};
 
-			assert.deepStrictEqual({
-				registers: await apply('extensionViewContainer'),
-				switchedBackMeanwhile: await apply('extensionViewContainer', 'switchBack'),
-				hiddenAndShownMeanwhile: await apply('extensionViewContainer', 'hideAndShow'),
-				notThere: await apply('uninstalledViewContainer'),
-			}, {
-				registers: { active: 'extensionViewContainer', sideBarVisible: true },
-				switchedBackMeanwhile: { active: 'workbench.view.explorer', sideBarVisible: true },
-				hiddenAndShownMeanwhile: { active: 'workbench.view.explorer', sideBarVisible: true },
-				notThere: { active: 'workbench.view.explorer', sideBarVisible: true },
-			});
+			assert.deepStrictEqual(
+				{
+					registers: await apply('extensionViewContainer'),
+					switchedBackMeanwhile: await apply('extensionViewContainer', 'switchBack'),
+					hiddenAndShownMeanwhile: await apply('extensionViewContainer', 'hideAndShow'),
+					notThere: await apply('uninstalledViewContainer')
+				},
+				{
+					registers: { active: 'extensionViewContainer', sideBarVisible: true },
+					switchedBackMeanwhile: { active: 'workbench.view.explorer', sideBarVisible: true },
+					hiddenAndShownMeanwhile: { active: 'workbench.view.explorer', sideBarVisible: true },
+					notThere: { active: 'workbench.view.explorer', sideBarVisible: true }
+				}
+			);
 		});
 
 		test('a part does not restore its view container of an extension, which opens once the extensions register as the window starts, when a state applied meanwhile', async () => {
 			const restore = async (applyMeanwhile: boolean) => {
 				const { layout, sideBar, register, sideBarState } = createViewContainersLayout();
 
-				const restored = (Reflect.get(layout, 'restoreViewContainer') as (location: ViewContainerLocation, id: string) => Promise<void>).call(layout, ViewContainerLocation.Sidebar, 'extensionViewContainer');
+				const restored = (Reflect.get(layout, 'restoreViewContainer') as (location: ViewContainerLocation, id: string) => Promise<void>).call(
+					layout,
+					ViewContainerLocation.Sidebar,
+					'extensionViewContainer'
+				);
 				if (applyMeanwhile) {
 					layout.applyPartsLayoutState(sideBarState('workbench.view.search'));
 				}
@@ -1939,7 +2466,10 @@ suite('Workbench layout chat part', () => {
 				return sideBar.active;
 			};
 
-			assert.deepStrictEqual({ stateApplied: await restore(true), noState: await restore(false) }, { stateApplied: 'workbench.view.search', noState: 'extensionViewContainer' });
+			assert.deepStrictEqual(
+				{ stateApplied: await restore(true), noState: await restore(false) },
+				{ stateApplied: 'workbench.view.search', noState: 'extensionViewContainer' }
+			);
 		});
 	});
 });

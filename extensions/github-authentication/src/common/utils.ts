@@ -6,13 +6,7 @@
 import { EventEmitter, Event, Disposable } from 'vscode';
 
 export interface PromiseAdapter<T, U> {
-	(
-		value: T,
-		resolve:
-			(value: U | PromiseLike<U>) => void,
-		reject:
-			(reason: any) => void
-	): any;
+	(value: T, resolve: (value: U | PromiseLike<U>) => void, reject: (reason: any) => void): any;
 }
 
 const passthrough = (value: any, resolve: (value?: any) => void) => resolve(value);
@@ -31,9 +25,7 @@ const passthrough = (value: any, resolve: (value?: any) => void) => resolve(valu
  * @param adapter controls resolution of the returned promise
  * @returns a promise that resolves or rejects as specified by the adapter
  */
-export function promiseFromEvent<T, U>(
-	event: Event<T>,
-	adapter: PromiseAdapter<T, U> = passthrough): { promise: Promise<U>; cancel: EventEmitter<void> } {
+export function promiseFromEvent<T, U>(event: Event<T>, adapter: PromiseAdapter<T, U> = passthrough): { promise: Promise<U>; cancel: EventEmitter<void> } {
 	let subscription: Disposable;
 	const cancel = new EventEmitter<void>();
 	return {
@@ -41,8 +33,7 @@ export function promiseFromEvent<T, U>(
 			cancel.event(_ => reject('Cancelled'));
 			subscription = event((value: T) => {
 				try {
-					Promise.resolve(adapter(value, resolve, reject))
-						.catch(reject);
+					Promise.resolve(adapter(value, resolve, reject)).catch(reject);
 				} catch (error) {
 					reject(error);
 				}
@@ -61,7 +52,11 @@ export function promiseFromEvent<T, U>(
 	};
 }
 
-export function arrayEquals<T>(one: ReadonlyArray<T> | undefined, other: ReadonlyArray<T> | undefined, itemEquals: (a: T, b: T) => boolean = (a, b) => a === b): boolean {
+export function arrayEquals<T>(
+	one: ReadonlyArray<T> | undefined,
+	other: ReadonlyArray<T> | undefined,
+	itemEquals: (a: T, b: T) => boolean = (a, b) => a === b
+): boolean {
 	if (one === other) {
 		return true;
 	}
@@ -83,9 +78,7 @@ export function arrayEquals<T>(one: ReadonlyArray<T> | undefined, other: Readonl
 	return true;
 }
 
-
 export class StopWatch {
-
 	private _startTime: number = Date.now();
 	private _stopTime: number = -1;
 
@@ -106,10 +99,12 @@ export class StopWatch {
  * next. The same as `Sequencer` in `src/vs/base/common/async.ts`.
  */
 export class Sequencer {
-
 	private current: Promise<unknown> = Promise.resolve(null);
 
 	queue<T>(promiseTask: () => Promise<T>): Promise<T> {
-		return this.current = this.current.then(() => promiseTask(), () => promiseTask());
+		return (this.current = this.current.then(
+			() => promiseTask(),
+			() => promiseTask()
+		));
 	}
 }

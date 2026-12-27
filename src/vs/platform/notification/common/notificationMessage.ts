@@ -7,7 +7,6 @@ import { LinkedTextNode } from '../../../base/common/linkedText.js';
 
 /** Notification content constructed from literal text and explicitly authored links, never parsed markup. */
 export class NotificationText {
-
 	private constructor(private readonly _nodes: readonly LinkedTextNode[]) {
 		Object.freeze(this._nodes);
 	}
@@ -21,7 +20,7 @@ export class NotificationText {
 	}
 
 	static concat(...parts: (string | NotificationText)[]): NotificationText {
-		return new NotificationText(parts.flatMap(part => typeof part === 'string' ? [part] : part._nodes));
+		return new NotificationText(parts.flatMap(part => (typeof part === 'string' ? [part] : part._nodes)));
 	}
 
 	/** Substitutes literal strings and explicit links into a localized template without parsing markup. */
@@ -43,10 +42,10 @@ export class NotificationText {
 
 	/** Transforms displayed text without changing link targets or interpreting the result as markup. */
 	mapText(map: (text: string) => string): NotificationText {
-		return new NotificationText(this._nodes.map(node => typeof node === 'string' ? map(node) : Object.freeze({ ...node, label: map(node.label) })));
+		return new NotificationText(this._nodes.map(node => (typeof node === 'string' ? map(node) : Object.freeze({ ...node, label: map(node.label) }))));
 	}
 
 	toString(): string {
-		return this._nodes.map(node => typeof node === 'string' ? node : node.label).join('');
+		return this._nodes.map(node => (typeof node === 'string' ? node : node.label)).join('');
 	}
 }

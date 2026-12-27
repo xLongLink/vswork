@@ -28,12 +28,12 @@ export const enum ViewState {
 	Overview = 'overview',
 	Logs = 'logs',
 	FlowChart = 'flowchart',
-	CacheExplorer = 'cache',
+	CacheExplorer = 'cache'
 }
 
 export const enum LogsViewMode {
 	List = 'list',
-	Tree = 'tree',
+	Tree = 'tree'
 }
 
 export const CHAT_DEBUG_FILTER_ACTIVE = new RawContextKey<boolean>('chatDebugFilterActive', false);
@@ -51,7 +51,7 @@ export const CHAT_DEBUG_CMD_TOGGLE_SUBAGENT = 'chatDebug.filter.toggleSubagent';
 export class TextBreadcrumbItem extends BreadcrumbsItem {
 	constructor(
 		private readonly _text: string,
-		private readonly _isLink: boolean = false,
+		private readonly _isLink: boolean = false
 	) {
 		super();
 	}

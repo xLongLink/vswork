@@ -16,11 +16,9 @@ import { Disposable } from '../utils/dispose';
 import FileConfigurationManager, { InlayHintSettingNames, getInlayHintsPreferences } from './fileConfigurationManager';
 import { conditionalRegistration, requireMinVersion, requireSomeCapability } from './util/dependentRegistration';
 
-
 const inlayHintSettingNames = Object.values(InlayHintSettingNames);
 
 class TypeScriptInlayHintsProvider extends Disposable implements vscode.InlayHintsProvider {
-
 	public static readonly minVersion = API.v440;
 
 	private readonly _onDidChangeInlayHints = this._register(new vscode.EventEmitter<void>());
@@ -32,26 +30,32 @@ class TypeScriptInlayHintsProvider extends Disposable implements vscode.InlayHin
 		private readonly language: LanguageDescription,
 		private readonly client: ITypeScriptServiceClient,
 		private readonly fileConfigurationManager: FileConfigurationManager,
-		private readonly telemetryReporter: TelemetryReporter,
+		private readonly telemetryReporter: TelemetryReporter
 	) {
 		super();
 
-		this._register(vscode.workspace.onDidChangeConfiguration(e => {
-			if (inlayHintSettingNames.some(settingName =>
-				e.affectsConfiguration(unifiedConfigSection + '.' + settingName) ||
-				e.affectsConfiguration(language.id + '.' + settingName)
-			)) {
-				this._onDidChangeInlayHints.fire();
-			}
-		}));
+		this._register(
+			vscode.workspace.onDidChangeConfiguration(e => {
+				if (
+					inlayHintSettingNames.some(
+						settingName =>
+							e.affectsConfiguration(unifiedConfigSection + '.' + settingName) || e.affectsConfiguration(language.id + '.' + settingName)
+					)
+				) {
+					this._onDidChangeInlayHints.fire();
+				}
+			})
+		);
 
 		// When a JS/TS file changes, change inlay hints for all visible editors
 		// since changes in one file can effect the hints the others.
-		this._register(vscode.workspace.onDidChangeTextDocument(e => {
-			if (language.languageIds.includes(e.document.languageId)) {
-				this._onDidChangeInlayHints.fire();
-			}
-		}));
+		this._register(
+			vscode.workspace.onDidChangeTextDocument(e => {
+				if (language.languageIds.includes(e.document.languageId)) {
+					this._onDidChangeInlayHints.fire();
+				}
+			})
+		);
 	}
 
 	async provideInlayHints(model: vscode.TextDocument, range: vscode.Range, token: vscode.CancellationToken): Promise<vscode.InlayHint[] | undefined> {
@@ -91,11 +95,7 @@ class TypeScriptInlayHintsProvider extends Disposable implements vscode.InlayHin
 		}
 
 		return response.body.map(hint => {
-			const result = new vscode.InlayHint(
-				Position.fromLocation(hint.position),
-				this.convertInlayHintText(hint),
-				fromProtocolInlayHintKind(hint.kind)
-			);
+			const result = new vscode.InlayHint(Position.fromLocation(hint.position), this.convertInlayHintText(hint), fromProtocolInlayHintKind(hint.kind));
 			result.paddingLeft = hint.whitespaceBefore;
 			result.paddingRight = hint.whitespaceAfter;
 			return result;
@@ -119,23 +119,29 @@ class TypeScriptInlayHintsProvider extends Disposable implements vscode.InlayHin
 
 function fromProtocolInlayHintKind(kind: Proto.InlayHintKind): vscode.InlayHintKind | undefined {
 	switch (kind) {
-		case 'Parameter': return vscode.InlayHintKind.Parameter;
-		case 'Type': return vscode.InlayHintKind.Type;
-		case 'Enum': return undefined;
-		default: return undefined;
+		case 'Parameter':
+			return vscode.InlayHintKind.Parameter;
+		case 'Type':
+			return vscode.InlayHintKind.Type;
+		case 'Enum':
+			return undefined;
+		default:
+			return undefined;
 	}
 }
 
 function areInlayHintsEnabledForFile(language: LanguageDescription, document: vscode.TextDocument) {
 	const preferences = getInlayHintsPreferences(document, language.id);
 
-	return preferences.includeInlayParameterNameHints === 'literals' ||
+	return (
+		preferences.includeInlayParameterNameHints === 'literals' ||
 		preferences.includeInlayParameterNameHints === 'all' ||
 		preferences.includeInlayEnumMemberValueHints ||
 		preferences.includeInlayFunctionLikeReturnTypeHints ||
 		preferences.includeInlayFunctionParameterTypeHints ||
 		preferences.includeInlayPropertyDeclarationTypeHints ||
-		preferences.includeInlayVariableTypeHints;
+		preferences.includeInlayVariableTypeHints
+	);
 }
 
 export function register(
@@ -143,13 +149,13 @@ export function register(
 	language: LanguageDescription,
 	client: ITypeScriptServiceClient,
 	fileConfigurationManager: FileConfigurationManager,
-	telemetryReporter: TelemetryReporter,
+	telemetryReporter: TelemetryReporter
 ) {
-	return conditionalRegistration([
-		requireMinVersion(client, TypeScriptInlayHintsProvider.minVersion),
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
-		const provider = new TypeScriptInlayHintsProvider(language, client, fileConfigurationManager, telemetryReporter);
-		return vscode.languages.registerInlayHintsProvider(selector.semantic, provider);
-	});
+	return conditionalRegistration(
+		[requireMinVersion(client, TypeScriptInlayHintsProvider.minVersion), requireSomeCapability(client, ClientCapability.Semantic)],
+		() => {
+			const provider = new TypeScriptInlayHintsProvider(language, client, fileConfigurationManager, telemetryReporter);
+			return vscode.languages.registerInlayHintsProvider(selector.semantic, provider);
+		}
+	);
 }

@@ -44,7 +44,11 @@ import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/b
 import { ISessionsService } from '../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { ISessionsProvider } from '../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { IChat, ISessionWorkspace } from '../../../workbench/services/sessions/common/session.js';
-import { ITestSessionsService, ITestSessionWithChat, stubSessionHostsFromSessionsService } from '../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionsService,
+	ITestSessionWithChat,
+	stubSessionHostsFromSessionsService
+} from '../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('Web Open in Editor', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -52,35 +56,43 @@ suite('Web Open in Editor', () => {
 	for (const [connection, expected] of [
 		[
 			{ type: RemoteAgentHostEntryType.CloudSandbox, address: 'cloudsandbox:environment', environmentId: 'environment' },
-			{ authority: '', path: '', query: 'windowId=_blank' },
-		],
+			{ authority: '', path: '', query: 'windowId=_blank' }
+		]
 	] satisfies [IRemoteAgentHostEntry['connection'], { authority: string; path: string; query: string }][]) {
 		test(`routes ${connection.type} without opening remote paths locally`, async () => {
 			const instantiationService = store.add(new TestInstantiationService());
 			const calls: { authority: string; path: string; query: string; openExternal: boolean | undefined }[] = [];
 			const folder = toAgentHostUri(URI.from({ scheme: 'file', path: '/c:/Users/test/project' }), agentHostAuthority(connection.address));
-			const workspace = upcastPartial<ISessionWorkspace>({ folders: [{ workingDirectory: folder, root: folder, name: 'project', description: undefined }] });
+			const workspace = upcastPartial<ISessionWorkspace>({
+				folders: [{ workingDirectory: folder, root: folder, name: 'project', description: undefined }]
+			});
 			const session = upcastPartial<ITestSessionWithChat>({
 				resource: URI.from({ scheme: 'test', path: '/session' }),
 				providerId: 'test',
-				activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace) })),
+				activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace) }))
 			});
 			const provider: ISessionsProvider = upcastPartial<IAgentHostSessionsProvider>({ id: 'agenthost-test', remoteAddress: connection.address });
 			instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({ activeSession: constObservable(session) }));
 			stubSessionHostsFromSessionsService(instantiationService);
-			instantiationService.stub(ISessionsProvidersService, upcastPartial<ISessionsProvidersService>({
-				getProvider: <T extends ISessionsProvider>() => provider as T,
-			}));
+			instantiationService.stub(
+				ISessionsProvidersService,
+				upcastPartial<ISessionsProvidersService>({
+					getProvider: <T extends ISessionsProvider>() => provider as T
+				})
+			);
 			instantiationService.stub(IGitHubEnvironmentDevTunnelService, new NullGitHubEnvironmentDevTunnelService());
 			instantiationService.stub(ITelemetryService, NullTelemetryService);
 			instantiationService.stub(IProductService, upcastPartial<IProductService>({ urlProtocol: 'vscode-test' }));
-			instantiationService.stub(IOpenerService, new class extends mock<IOpenerService>() {
-				override async open(resource: URI | string, options?: { openExternal?: boolean }): Promise<boolean> {
-					const uri = typeof resource === 'string' ? URI.parse(resource) : resource;
-					calls.push({ authority: uri.authority, path: uri.path, query: uri.query, openExternal: options?.openExternal });
-					return true;
-				}
-			}());
+			instantiationService.stub(
+				IOpenerService,
+				new (class extends mock<IOpenerService>() {
+					override async open(resource: URI | string, options?: { openExternal?: boolean }): Promise<boolean> {
+						const uri = typeof resource === 'string' ? URI.parse(resource) : resource;
+						calls.push({ authority: uri.authority, path: uri.path, query: uri.query, openExternal: options?.openExternal });
+						return true;
+					}
+				})()
+			);
 
 			await instantiationService.invokeFunction(accessor => new OpenInVSCodeAction().run(accessor));
 
@@ -89,17 +101,18 @@ suite('Web Open in Editor', () => {
 			calls.length = 0;
 			const clickedChat = upcastPartial<IChat>({
 				resource: URI.parse('test:/nested-chat'),
-				workspace: constObservable(workspace),
+				workspace: constObservable(workspace)
 			});
 			await instantiationService.invokeFunction(accessor => new OpenInVSCodeAction().run(accessor, { session, chat: clickedChat }));
 
-			assert.deepStrictEqual(calls, [{
-				...expected,
-				openExternal: true,
-			}]);
+			assert.deepStrictEqual(calls, [
+				{
+					...expected,
+					openExternal: true
+				}
+			]);
 		});
 	}
-
 });
 
 suite('Open in Editor in Agents windows', () => {
@@ -130,46 +143,91 @@ suite('Open in Editor in Agents windows', () => {
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const results = ['stable', 'insider', 'exploration', undefined].map(quality => {
 			const action = store.add(new Action('test', 'Open in Editor'));
-			const widget = store.add(new OpenInVSCodeTitleBarWidget(action, undefined, 'test', upcastPartial<IProductService>({ quality }), NullHoverService, keybindings, configuration, NullTelemetryService, new NullWorkbenchAssignmentService(), new NullLogService()));
+			const widget = store.add(
+				new OpenInVSCodeTitleBarWidget(
+					action,
+					undefined,
+					'test',
+					upcastPartial<IProductService>({ quality }),
+					NullHoverService,
+					keybindings,
+					configuration,
+					NullTelemetryService,
+					new NullWorkbenchAssignmentService(),
+					new NullLogService()
+				)
+			);
 			const container = document.createElement('div');
 			widget.render(container);
 			const icon = container.querySelector('.open-in-vscode-titlebar-widget-icon');
 			return {
 				icon: icon?.className,
 				hidden: icon?.getAttribute('aria-hidden'),
-				label: container.getAttribute('aria-label'),
+				label: container.getAttribute('aria-label')
 			};
 		});
-		assert.deepStrictEqual({
-			results,
-			stableDefault: getIconRegistry().getIcon('open-in-vscode')?.defaults,
-			insidersDefault: getIconRegistry().getIcon('open-in-vscode-insiders')?.defaults,
-		}, {
-			results: [
-				{ icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode', hidden: 'true', label: 'Open in VS Code Editor Window (shortcut)' },
-				{ icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode-insiders', hidden: 'true', label: 'Open in VS Code Editor Window (shortcut)' },
-				{ icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode', hidden: 'true', label: 'Open in VS Code Editor Window (shortcut)' },
-				{ icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode', hidden: 'true', label: 'Open in VS Code Editor Window (shortcut)' },
-			],
-			stableDefault: Codicon.vscode,
-			insidersDefault: Codicon.vscodeInsiders,
-		});
+		assert.deepStrictEqual(
+			{
+				results,
+				stableDefault: getIconRegistry().getIcon('open-in-vscode')?.defaults,
+				insidersDefault: getIconRegistry().getIcon('open-in-vscode-insiders')?.defaults
+			},
+			{
+				results: [
+					{
+						icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode',
+						hidden: 'true',
+						label: 'Open in VS Code Editor Window (shortcut)'
+					},
+					{
+						icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode-insiders',
+						hidden: 'true',
+						label: 'Open in VS Code Editor Window (shortcut)'
+					},
+					{
+						icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode',
+						hidden: 'true',
+						label: 'Open in VS Code Editor Window (shortcut)'
+					},
+					{
+						icon: 'open-in-vscode-titlebar-widget-icon codicon codicon-open-in-vscode',
+						hidden: 'true',
+						label: 'Open in VS Code Editor Window (shortcut)'
+					}
+				],
+				stableDefault: Codicon.vscode,
+				insidersDefault: Codicon.vscodeInsiders
+			}
+		);
 	});
 
 	for (const useCodicons of [false, true]) {
 		test(`uses the ${useCodicons ? 'codicon' : 'branded'} editor icon in the ${useCodicons ? 'treatment' : 'control'} arm and logs its trigger`, async () => {
 			const setting = AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING;
-			const configuration = new class extends TestConfigurationService {
+			const configuration = new (class extends TestConfigurationService {
 				override inspect<T>(key: string) {
 					const inspected = super.inspect<T>(key);
 					return key === setting ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 				}
-			}({ [setting]: useCodicons });
+			})({ [setting]: useCodicons });
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const telemetry = new TestExperimentTriggerTelemetryService();
 			const keybindings = upcastPartial<IKeybindingService>({ appendKeybinding: label => `${label} (shortcut)` });
 			const action = store.add(new Action('test', 'Open in Editor'));
-			const widget = store.add(new OpenInVSCodeTitleBarWidget(action, undefined, 'test', upcastPartial<IProductService>({ quality: 'stable' }), NullHoverService, keybindings, configuration, telemetry, new NullWorkbenchAssignmentService(), new NullLogService()));
+			const widget = store.add(
+				new OpenInVSCodeTitleBarWidget(
+					action,
+					undefined,
+					'test',
+					upcastPartial<IProductService>({ quality: 'stable' }),
+					NullHoverService,
+					keybindings,
+					configuration,
+					telemetry,
+					new NullWorkbenchAssignmentService(),
+					new NullLogService()
+				)
+			);
 			const container = document.createElement('div');
 			widget.render(container);
 			const icon = container.querySelector<HTMLElement>('.open-in-vscode-titlebar-widget-icon')!;
@@ -182,39 +240,57 @@ suite('Open in Editor in Agents windows', () => {
 			root.style.display = '';
 			// Revealing an unpainted element does not schedule an intersection update in headless WebKit.
 			await Promise.all([triggered, waitForObservation(container)]);
-			assert.deepStrictEqual({
-				hasCodicon: icon?.classList.contains('codicon'),
-				triggerLogged: telemetry.triggers.includes(`config.${setting}`),
-			}, { hasCodicon: useCodicons, triggerLogged: true });
+			assert.deepStrictEqual(
+				{
+					hasCodicon: icon?.classList.contains('codicon'),
+					triggerLogged: telemetry.triggers.includes(`config.${setting}`)
+				},
+				{ hasCodicon: useCodicons, triggerLogged: true }
+			);
 
 			await configuration.setUserConfiguration(setting, !useCodicons);
-			configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string): boolean {
-					return section === setting;
-				}
-			}());
+			configuration.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string): boolean {
+						return section === setting;
+					}
+				})()
+			);
 			assert.strictEqual(icon?.classList.contains('codicon'), !useCodicons);
 		});
 
 		test(`logs the editor icon trigger when a user resets to the ${useCodicons ? 'codicon' : 'branded'} default`, async () => {
 			const setting = AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING;
-			const configuration = new class extends TestConfigurationService {
+			const configuration = new (class extends TestConfigurationService {
 				usingDefault = false;
 				override inspect<T>(key: string) {
 					const inspected = super.inspect<T>(key);
 					return key === setting && this.usingDefault ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 				}
-			}({ [setting]: !useCodicons });
+			})({ [setting]: !useCodicons });
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const telemetry = new TestExperimentTriggerTelemetryService();
 			const keybindings = upcastPartial<IKeybindingService>({ appendKeybinding: label => label });
 			const action = store.add(new Action('test', 'Open in Editor'));
-			const widget = store.add(new OpenInVSCodeTitleBarWidget(action, undefined, 'test', upcastPartial<IProductService>({ quality: 'stable' }), NullHoverService, keybindings, configuration, telemetry, new NullWorkbenchAssignmentService(), new NullLogService()));
-			const change = new class extends mock<IConfigurationChangeEvent>() {
+			const widget = store.add(
+				new OpenInVSCodeTitleBarWidget(
+					action,
+					undefined,
+					'test',
+					upcastPartial<IProductService>({ quality: 'stable' }),
+					NullHoverService,
+					keybindings,
+					configuration,
+					telemetry,
+					new NullWorkbenchAssignmentService(),
+					new NullLogService()
+				)
+			);
+			const change = new (class extends mock<IConfigurationChangeEvent>() {
 				override affectsConfiguration(section: string): boolean {
 					return section === setting;
 				}
-			}();
+			})();
 			configuration.usingDefault = true;
 			configuration.onDidChangeConfigurationEmitter.fire(change);
 			configuration.usingDefault = false;
@@ -231,11 +307,14 @@ suite('Open in Editor in Agents windows', () => {
 			configuration.onDidChangeConfigurationEmitter.fire(change);
 			configuration.onDidChangeConfigurationEmitter.fire(change);
 			await triggered;
-			assert.deepStrictEqual({
-				beforeReset,
-				hasCodicon: container.querySelector('.open-in-vscode-titlebar-widget-icon')?.classList.contains('codicon'),
-				triggers: telemetry.triggers,
-			}, { beforeReset: [], hasCodicon: useCodicons, triggers: [`config.${setting}`] });
+			assert.deepStrictEqual(
+				{
+					beforeReset,
+					hasCodicon: container.querySelector('.open-in-vscode-titlebar-widget-icon')?.classList.contains('codicon'),
+					triggers: telemetry.triggers
+				},
+				{ beforeReset: [], hasCodicon: useCodicons, triggers: [`config.${setting}`] }
+			);
 		});
 	}
 
@@ -253,7 +332,20 @@ suite('Open in Editor in Agents windows', () => {
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const action = store.add(new Action('test', 'Open in Editor'));
 		const keybindings = upcastPartial<IKeybindingService>({ appendKeybinding: label => label });
-		const widget = store.add(new OpenInVSCodeTitleBarWidget(action, undefined, 'test', upcastPartial<IProductService>({ quality: 'stable' }), NullHoverService, keybindings, configuration, NullTelemetryService, new NullWorkbenchAssignmentService(), new NullLogService()));
+		const widget = store.add(
+			new OpenInVSCodeTitleBarWidget(
+				action,
+				undefined,
+				'test',
+				upcastPartial<IProductService>({ quality: 'stable' }),
+				NullHoverService,
+				keybindings,
+				configuration,
+				NullTelemetryService,
+				new NullWorkbenchAssignmentService(),
+				new NullLogService()
+			)
+		);
 		widget.render(container);
 		const icon = container.querySelector<HTMLElement>('.open-in-vscode-titlebar-widget-icon')!;
 		const colors = ['vs', 'vs-dark', 'hc-black', 'hc-light'].map(theme => {
@@ -275,17 +367,30 @@ suite('Open in Editor in Agents windows', () => {
 	for (const expandOnHover of [true, false]) {
 		test(`uses the ${expandOnHover ? 'control' : 'treatment'} behavior for hover expansion and logs the experiment trigger`, async () => {
 			const treatmentName = 'sessionsOpenInEditorTitleBarExpandOnHover';
-			const assignment = new class extends NullWorkbenchAssignmentService {
+			const assignment = new (class extends NullWorkbenchAssignmentService {
 				override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
-					return name === treatmentName ? expandOnHover as T : undefined;
+					return name === treatmentName ? (expandOnHover as T) : undefined;
 				}
-			}();
+			})();
 			const telemetry = new TestExperimentTriggerTelemetryService();
 			const configuration = new TestConfigurationService({ [AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING]: true });
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const keybindings = upcastPartial<IKeybindingService>({ appendKeybinding: label => `${label} (shortcut)` });
 			const action = store.add(new Action('test', 'Open in Editor'));
-			const widget = store.add(new OpenInVSCodeTitleBarWidget(action, undefined, 'test', upcastPartial<IProductService>({ quality: 'stable' }), NullHoverService, keybindings, configuration, telemetry, assignment, new NullLogService()));
+			const widget = store.add(
+				new OpenInVSCodeTitleBarWidget(
+					action,
+					undefined,
+					'test',
+					upcastPartial<IProductService>({ quality: 'stable' }),
+					NullHoverService,
+					keybindings,
+					configuration,
+					telemetry,
+					assignment,
+					new NullLogService()
+				)
+			);
 			const container = $('div');
 			widget.render(container);
 			attach(container);
@@ -297,17 +402,20 @@ suite('Open in Editor in Agents windows', () => {
 			const hoverLabelMaxWidth = mainWindow.getComputedStyle(label).maxWidth;
 			container.classList.remove('hovered');
 
-			assert.deepStrictEqual({
-				expandOnHover: container.classList.contains('expand-on-hover'),
-				hoverLabelMaxWidth,
-				ariaLabel: container.getAttribute('aria-label'),
-				triggers: telemetry.triggers,
-			}, {
-				expandOnHover,
-				hoverLabelMaxWidth: expandOnHover ? '200px' : '0px',
-				ariaLabel: 'Open in VS Code Editor Window (shortcut)',
-				triggers: [treatmentName],
-			});
+			assert.deepStrictEqual(
+				{
+					expandOnHover: container.classList.contains('expand-on-hover'),
+					hoverLabelMaxWidth,
+					ariaLabel: container.getAttribute('aria-label'),
+					triggers: telemetry.triggers
+				},
+				{
+					expandOnHover,
+					hoverLabelMaxWidth: expandOnHover ? '200px' : '0px',
+					ariaLabel: 'Open in VS Code Editor Window (shortcut)',
+					triggers: [treatmentName]
+				}
+			);
 		});
 	}
 
@@ -322,6 +430,9 @@ suite('Open in Editor in Agents windows', () => {
 			return scoped.contextMatchesRules(when);
 		};
 
-		assert.deepStrictEqual({ main: shows(false, undefined), chatWindow: shows(true, 'sideBySide'), editorWindow: shows(true, undefined) }, { main: true, chatWindow: true, editorWindow: false });
+		assert.deepStrictEqual(
+			{ main: shows(false, undefined), chatWindow: shows(true, 'sideBySide'), editorWindow: shows(true, undefined) },
+			{ main: true, chatWindow: true, editorWindow: false }
+		);
 	});
 });

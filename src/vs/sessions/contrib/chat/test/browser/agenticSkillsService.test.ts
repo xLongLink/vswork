@@ -14,7 +14,10 @@ import { FileService } from '../../../../../platform/files/common/fileService.js
 import { InMemoryFileSystemProvider } from '../../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { readDisabledPromptFiles, storeDisabledPromptFiles } from '../../../../../workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
+import {
+	readDisabledPromptFiles,
+	storeDisabledPromptFiles
+} from '../../../../../workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
 import { AgenticSkillsService, BUILTIN_SKILLS_URI } from '../../browser/agenticSkillsService.js';
 
 suite('AgenticSkillsService', () => {
@@ -26,15 +29,20 @@ suite('AgenticSkillsService', () => {
 		const localSkill = URI.file('/workspace/.github/skills/local/SKILL.md');
 		storeDisabledPromptFiles(storage, 'chat.disabledPromptFiles.skill', [builtinSkill, localSkill]);
 
-		const service = disposables.add(new AgenticSkillsService(disposables.add(new FileService(new NullLogService())), new TestConfigurationService(), storage, new NullLogService()));
+		const service = disposables.add(
+			new AgenticSkillsService(disposables.add(new FileService(new NullLogService())), new TestConfigurationService(), storage, new NullLogService())
+		);
 
-		assert.deepStrictEqual({
-			builtin: [...service.getDisabledSkills()].map(uri => uri.toString()),
-			legacy: [...readDisabledPromptFiles(storage, 'chat.disabledPromptFiles.skill')].map(uri => uri.toString()),
-		}, {
-			builtin: [builtinSkill.toString()],
-			legacy: [localSkill.toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				builtin: [...service.getDisabledSkills()].map(uri => uri.toString()),
+				legacy: [...readDisabledPromptFiles(storage, 'chat.disabledPromptFiles.skill')].map(uri => uri.toString())
+			},
+			{
+				builtin: [builtinSkill.toString()],
+				legacy: [localSkill.toString()]
+			}
+		);
 	});
 
 	test('strips tags from a built-in skill description until none remain', async () => {
@@ -44,11 +52,17 @@ suite('AgenticSkillsService', () => {
 		if (/^\/[a-z]:\//i.test(BUILTIN_SKILLS_URI.path)) {
 			await provider.mkdir(BUILTIN_SKILLS_URI.with({ scheme: Schemas.inMemory, path: BUILTIN_SKILLS_URI.path.slice(0, 3) }));
 		}
-		await files.writeFile(joinPath(BUILTIN_SKILLS_URI, 'commit', 'SKILL.md'), VSBuffer.fromString('---\nname: commit\ndescription: Commits <<b>script>alert(1)<</b>/script> changes.\n---\nCommit.'));
+		await files.writeFile(
+			joinPath(BUILTIN_SKILLS_URI, 'commit', 'SKILL.md'),
+			VSBuffer.fromString('---\nname: commit\ndescription: Commits <<b>script>alert(1)<</b>/script> changes.\n---\nCommit.')
+		);
 		const storage = disposables.add(new InMemoryStorageService());
 
 		const service = disposables.add(new AgenticSkillsService(files, new TestConfigurationService(), storage, new NullLogService()));
 
-		assert.deepStrictEqual((await service.getSkills()).map(skill => skill.description), ['Commits script>alert(1)/script> changes.']);
+		assert.deepStrictEqual(
+			(await service.getSkills()).map(skill => skill.description),
+			['Commits script>alert(1)/script> changes.']
+		);
 	});
 });

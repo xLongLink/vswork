@@ -32,10 +32,7 @@ suite('TextEdit', () => {
 
 		test('multiple replacements containing surrogate pairs on the same line', () => {
 			const source = new StringText('abcd');
-			const edit = new TextEdit([
-				new TextReplacement(new Range(1, 2, 1, 2), '😀'),
-				new TextReplacement(new Range(1, 3, 1, 4), '𝄞'),
-			]);
+			const edit = new TextEdit([new TextReplacement(new Range(1, 2, 1, 2), '😀'), new TextReplacement(new Range(1, 3, 1, 4), '𝄞')]);
 
 			assert.strictEqual(edit.inverse(source).applyToString(edit.apply(source)), source.value);
 		});
@@ -70,11 +67,14 @@ suite('TextEdit', () => {
 			const replacement = new TextReplacement(new Range(1, 1, 1, 8), '😀axc𝄞');
 			const reduced = replacement.removeCommonPrefixAndSuffix(source);
 
-			assert.deepStrictEqual({ range: reduced.range, text: reduced.text, result: reduced.toEdit().apply(source) }, {
-				range: new Range(1, 4, 1, 5),
-				text: 'x',
-				result: '😀axc𝄞',
-			});
+			assert.deepStrictEqual(
+				{ range: reduced.range, text: reduced.text, result: reduced.toEdit().apply(source) },
+				{
+					range: new Range(1, 4, 1, 5),
+					text: 'x',
+					result: '😀axc𝄞'
+				}
+			);
 		});
 	});
 

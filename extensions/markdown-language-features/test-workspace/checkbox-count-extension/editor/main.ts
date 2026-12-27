@@ -28,7 +28,7 @@ const reportSize = () => {
 		height: mainHeight,
 		documentScrollHeight: document.documentElement.scrollHeight,
 		bodyScrollHeight: document.body.scrollHeight,
-		mainHeight: mainElement.getBoundingClientRect().height,
+		mainHeight: mainElement.getBoundingClientRect().height
 	});
 	client.reportSize(mainHeight);
 };
@@ -58,10 +58,14 @@ if (!client.hostTransport) {
 	client.hostTransport.sendMessage({ type: 'ready' });
 }
 
-window.addEventListener('beforeunload', () => {
-	resizeObserver.disconnect();
-	client.dispose();
-}, { once: true });
+window.addEventListener(
+	'beforeunload',
+	() => {
+		resizeObserver.disconnect();
+		client.dispose();
+	},
+	{ once: true }
+);
 
 function getElement<T extends Element>(selector: string): T {
 	const element = document.querySelector<T>(selector);
@@ -72,17 +76,19 @@ function getElement<T extends Element>(selector: string): T {
 }
 
 function isTaskProgressMessage(message: unknown): message is TaskProgressMessage {
-	return typeof message === 'object'
-		&& message !== null
-		&& 'type' in message
-		&& message.type === 'taskProgress'
-		&& 'checked' in message
-		&& typeof message.checked === 'number'
-		&& Number.isInteger(message.checked)
-		&& 'total' in message
-		&& typeof message.total === 'number'
-		&& Number.isInteger(message.total)
-		&& message.checked >= 0
-		&& message.total >= 0
-		&& message.checked <= message.total;
+	return (
+		typeof message === 'object' &&
+		message !== null &&
+		'type' in message &&
+		message.type === 'taskProgress' &&
+		'checked' in message &&
+		typeof message.checked === 'number' &&
+		Number.isInteger(message.checked) &&
+		'total' in message &&
+		typeof message.total === 'number' &&
+		Number.isInteger(message.total) &&
+		message.checked >= 0 &&
+		message.total >= 0 &&
+		message.checked <= message.total
+	);
 }

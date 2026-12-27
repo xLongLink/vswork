@@ -36,7 +36,7 @@ export class ChatImageReveal extends Disposable {
 		private readonly origin: IChatImageRevealOrigin | undefined,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IThemeService private readonly themeService: IThemeService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		container.classList.add('chat-image-reveal', 'pending', 'chat-image-generation-line');
@@ -44,13 +44,15 @@ export class ChatImageReveal extends Disposable {
 			container.style.setProperty('--chat-image-reveal-pending-size', `${origin.size}px`);
 		}
 		origin?.container.classList.add('chat-image-reveal-pending');
-		this.effects.add(toDisposable(() => {
-			container.classList.remove('pending', 'revealing', 'chat-image-generation-line');
-			for (const property of revealProperties) {
-				container.style.removeProperty(`--chat-image-reveal-${property}`);
-			}
-			origin?.container.classList.remove('chat-image-reveal-pending', 'chat-image-reveal-running');
-		}));
+		this.effects.add(
+			toDisposable(() => {
+				container.classList.remove('pending', 'revealing', 'chat-image-generation-line');
+				for (const property of revealProperties) {
+					container.style.removeProperty(`--chat-image-reveal-${property}`);
+				}
+				origin?.container.classList.remove('chat-image-reveal-pending', 'chat-image-reveal-running');
+			})
+		);
 		this.surface = this.effects.add(origin?.takeSurface?.() ?? instantiationService.createInstance(GlyphSurface, container));
 		container.appendChild(this.surface.canvas);
 		this.effects.add(accessibilityService.onDidChangeReducedMotion(() => this.finishIfMotionDisabled()));
@@ -101,7 +103,7 @@ export class ChatImageReveal extends Disposable {
 				this.container.style.setProperty('--chat-image-reveal-frame-width', `${frame.width === samples.width ? frameWidth : frame.width}px`);
 				this.container.style.setProperty('--chat-image-reveal-frame', `${frame.height === samples.height ? height : frame.height}px`);
 				this.container.style.setProperty('--chat-image-reveal-image', `${frame.imageOpacity}`);
-			},
+			}
 		});
 		return true;
 	}

@@ -48,7 +48,12 @@ export function isChatWindowComposerResource(resource: URI): boolean {
  * it, and the chat's model and mode. Nothing without a session, or for a session without a workspace that is not a
  * quick chat: the composer then starts as the main window's composer does.
  */
-export function getChatWindowComposerTarget(sessionsManagementService: ISessionsManagementService, sessionsProvidersService: ISessionsProvidersService, session: ISession | undefined, chat: IChat | undefined): INewSessionTarget | undefined {
+export function getChatWindowComposerTarget(
+	sessionsManagementService: ISessionsManagementService,
+	sessionsProvidersService: ISessionsProvidersService,
+	session: ISession | undefined,
+	chat: IChat | undefined
+): INewSessionTarget | undefined {
 	if (!session) {
 		return undefined;
 	}
@@ -69,7 +74,7 @@ export function getChatWindowComposerTarget(sessionsManagementService: ISessions
 		...(inherited.providerId ? { providerId: inherited.providerId } : {}),
 		...(inherited.sessionTypeId ? { sessionTypeId: inherited.sessionTypeId } : {}),
 		...(inherited.requireDevContainer ? { requireDevContainer: true } : {}),
-		...ofChat(),
+		...ofChat()
 	};
 }
 
@@ -90,7 +95,6 @@ export interface IBackgroundSendRecovery extends IUnstartedSessionPromptRecovery
  * the prompt of an ordinary send that the composer sent in the background and the user cancelled, without an error.
  */
 export class ChatWindowComposerBackgroundSends extends Disposable {
-
 	private readonly _sends = this._register(new DisposableStore());
 	/** The sessions of the sends it follows, as they were sent. */
 	private readonly _sentSessions = new Set<string>();
@@ -100,7 +104,7 @@ export class ChatWindowComposerBackgroundSends extends Disposable {
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
 		@IClipboardService private readonly _clipboardService: IClipboardService,
-		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
+		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService
 	) {
 		super();
 	}
@@ -114,24 +118,28 @@ export class ChatWindowComposerBackgroundSends extends Disposable {
 		entry.add(toDisposable(() => this._sentSessions.delete(sentSessionId)));
 		// Where it was sent, as it is when it ends, for its notification
 		let session = send.session;
-		entry.add(this._sessionsManagementService.onDidReplaceNewDraftSession(({ from, to }) => {
-			if (from.sessionId === session.sessionId) {
-				session = to;
-			}
-		}));
-		entry.add(trackNewSessionRequestEnd(this._sessionsManagementService, owner, send.session, ({ started, error }) => {
-			entry.dispose();
-			if (started) {
-				return;
-			}
-			if (error !== undefined && !isCancellationError(error) && !(error instanceof WorkspaceNotTrustedError)) {
-				this._giveBack(session, recovery, error);
-			} else if (!send.requestedInBackground) {
-				// An ordinary send that the composer sent in the background, which the user did not start, such as by declining
-				// to trust its workspace: as that of a foreground send, its prompt goes back to the composer, without an error.
-				this._giveBack(session, recovery, undefined);
-			}
-		}));
+		entry.add(
+			this._sessionsManagementService.onDidReplaceNewDraftSession(({ from, to }) => {
+				if (from.sessionId === session.sessionId) {
+					session = to;
+				}
+			})
+		);
+		entry.add(
+			trackNewSessionRequestEnd(this._sessionsManagementService, owner, send.session, ({ started, error }) => {
+				entry.dispose();
+				if (started) {
+					return;
+				}
+				if (error !== undefined && !isCancellationError(error) && !(error instanceof WorkspaceNotTrustedError)) {
+					this._giveBack(session, recovery, error);
+				} else if (!send.requestedInBackground) {
+					// An ordinary send that the composer sent in the background, which the user did not start, such as by declining
+					// to trust its workspace: as that of a foreground send, its prompt goes back to the composer, without an error.
+					this._giveBack(session, recovery, undefined);
+				}
+			})
+		);
 		return entry;
 	}
 
@@ -145,23 +153,43 @@ export class ChatWindowComposerBackgroundSends extends Disposable {
 		if (recovery.canRestoreSilently() && recovery.restore() === 'restored') {
 			if (error !== undefined) {
 				this._notificationService.error(getUnstartedSessionError(error));
-				this._accessibilityService.status(localize('chatWindowComposer.promptRestored', "The prompt of the session that couldn't start is back in the composer."));
+				this._accessibilityService.status(
+					localize('chatWindowComposer.promptRestored', "The prompt of the session that couldn't start is back in the composer.")
+				);
 			} else {
-				this._accessibilityService.status(localize('chatWindowComposer.unstartedPromptRestored', "The prompt of the session that wasn't started is back in the composer."));
+				this._accessibilityService.status(
+					localize('chatWindowComposer.unstartedPromptRestored', "The prompt of the session that wasn't started is back in the composer.")
+				);
 			}
 			return;
 		}
-		offerUnstartedSessionPrompt({ notificationService: this._notificationService, clipboardService: this._clipboardService, sessionsProvidersService: this._sessionsProvidersService }, session, recovery, error);
+		offerUnstartedSessionPrompt(
+			{
+				notificationService: this._notificationService,
+				clipboardService: this._clipboardService,
+				sessionsProvidersService: this._sessionsProvidersService
+			},
+			session,
+			recovery,
+			error
+		);
 	}
 }
 
 /** Whether `a` and `b` aim a new session at the same folder, workspace file, provider, session type, model, mode, placement and whether it is a preference. */
 function isSameNewSessionTarget(a: INewSessionTarget, b: INewSessionTarget, extUri: IExtUri): boolean {
-	return (a.folderUri && b.folderUri ? extUri.isEqual(a.folderUri, b.folderUri) : a.folderUri === b.folderUri)
-		&& extUri.isEqual(a.workspaceConfig?.uri, b.workspaceConfig?.uri)
-		&& a.providerId === b.providerId && a.sessionTypeId === b.sessionTypeId && a.modelId === b.modelId && a.modeId === b.modeId
-		&& a.requireDevContainer === b.requireDevContainer && a.placement === b.placement && !!a.placementIsPreference === !!b.placementIsPreference
-		&& !!a.noWorkspace === !!b.noWorkspace;
+	return (
+		(a.folderUri && b.folderUri ? extUri.isEqual(a.folderUri, b.folderUri) : a.folderUri === b.folderUri) &&
+		extUri.isEqual(a.workspaceConfig?.uri, b.workspaceConfig?.uri) &&
+		a.providerId === b.providerId &&
+		a.sessionTypeId === b.sessionTypeId &&
+		a.modelId === b.modelId &&
+		a.modeId === b.modeId &&
+		a.requireDevContainer === b.requireDevContainer &&
+		a.placement === b.placement &&
+		!!a.placementIsPreference === !!b.placementIsPreference &&
+		!!a.noWorkspace === !!b.noWorkspace
+	);
 }
 
 /** What a composer of a chat window starts with. */
@@ -201,7 +229,6 @@ export interface IChatWindowComposerInit {
  * draft again. A background send leaves the composer with a new draft.
  */
 export class ChatWindowComposerModel extends Disposable implements INewSessionDraftHost {
-
 	readonly slot: INewSessionDraftSlot & IDisposable;
 	readonly input: ComposerInputSnapshot;
 
@@ -256,7 +283,7 @@ export class ChatWindowComposerModel extends Disposable implements INewSessionDr
 		private readonly _openStartedSession: (session: ISession) => Promise<void>,
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionGroupsService sessionGroupsService: ISessionGroupsService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this.groupId = init.groupId;
@@ -266,38 +293,50 @@ export class ChatWindowComposerModel extends Disposable implements INewSessionDr
 		this.offersQuickChat = init.offersQuickChat;
 		const windowFolders = init.allowedFolders;
 		// Also the folder it aims at, such as one its host retargets it to outside the window's folders
-		this.allowedFolders = windowFolders && derived(this, reader => {
-			const folders = windowFolders.read(reader);
-			const targetFolder = this._requestedTarget.read(reader)?.folderUri;
-			return folders.length && targetFolder && !folders.some(folder => extUriBiasedIgnorePathCase.isEqual(folder, targetFolder)) ? [...folders, targetFolder] : folders;
-		});
+		this.allowedFolders =
+			windowFolders &&
+			derived(this, reader => {
+				const folders = windowFolders.read(reader);
+				const targetFolder = this._requestedTarget.read(reader)?.folderUri;
+				return folders.length && targetFolder && !folders.some(folder => extUriBiasedIgnorePathCase.isEqual(folder, targetFolder))
+					? [...folders, targetFolder]
+					: folders;
+			});
 		this._requestedTarget.set(init.target, undefined);
-		this._hostFolder = init.hostFolder === undefined ? init.target?.folderUri : init.hostFolder ?? undefined;
+		this._hostFolder = init.hostFolder === undefined ? init.target?.folderUri : (init.hostFolder ?? undefined);
 		this.input = new ComposerInputSnapshot(init.input);
 		this.slot = this._register(_sessionsManagementService.createNewSessionSlot({ readoptOnFailure: session => this._isRequested(session) }));
 		this._register(sessionGroupsService.setDraftSlotGroup(this.slot.id, init.groupId));
 		this.session = derived(this, reader => this._sending.read(reader) ?? this.slot.newSession.read(reader));
-		this._register(_sessionsManagementService.onDidAcceptNewSessionRequest(({ session, owner, background }) => {
-			if (owner === this.slot && background) {
-				// Its send went out, so a reload restores neither it nor what was sent, also while its next draft is created.
-				const attempt = this.input.get().attempt;
-				if (attempt) {
-					if (!this._backgroundSends.isTracking(session)) {
-						// A foreground send that the slot let go of while it was prepared, such as as the composer closes, goes on in
-						// the background: as an ordinary background send, it gives its prompt back when it does not start.
-						this.trackBackgroundSend({ session, query: attempt.input.inputText, attachedContext: attempt.input.attachments, requestedInBackground: false, isLatest: () => true });
+		this._register(
+			_sessionsManagementService.onDidAcceptNewSessionRequest(({ session, owner, background }) => {
+				if (owner === this.slot && background) {
+					// Its send went out, so a reload restores neither it nor what was sent, also while its next draft is created.
+					const attempt = this.input.get().attempt;
+					if (attempt) {
+						if (!this._backgroundSends.isTracking(session)) {
+							// A foreground send that the slot let go of while it was prepared, such as as the composer closes, goes on in
+							// the background: as an ordinary background send, it gives its prompt back when it does not start.
+							this.trackBackgroundSend({
+								session,
+								query: attempt.input.inputText,
+								attachedContext: attempt.input.attachments,
+								requestedInBackground: false,
+								isLatest: () => true
+							});
+						}
+						this.input.endSendAttempt(attempt.id);
 					}
-					this.input.endSendAttempt(attempt.id);
+					return;
 				}
-				return;
-			}
-			if (owner === this.slot && !background) {
-				this._targetOfSend = { target: this._requestedTarget.get() };
-				// A reload before the request ends restores the session it started, or else what was sent.
-				this.input.setSendAttemptSession(session.resource);
-				this._followSend(session);
-			}
-		}));
+				if (owner === this.slot && !background) {
+					this._targetOfSend = { target: this._requestedTarget.get() };
+					// A reload before the request ends restores the session it started, or else what was sent.
+					this.input.setSendAttemptSession(session.resource);
+					this._followSend(session);
+				}
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -333,8 +372,17 @@ export class ChatWindowComposerModel extends Disposable implements INewSessionDr
 	retargetFolder(folderUri: URI, from?: URI): boolean {
 		const target = this._requestedTarget.get();
 		const current = target?.folderUri;
-		if (this.input.isSubmitting || this.input.get().attempt || this._sending.get() || !target || !current || !this._hostFolder || !extUriBiasedIgnorePathCase.isEqual(current, this._hostFolder)
-			|| (from && !extUriBiasedIgnorePathCase.isEqual(current, from)) || extUriBiasedIgnorePathCase.isEqual(current, folderUri)) {
+		if (
+			this.input.isSubmitting ||
+			this.input.get().attempt ||
+			this._sending.get() ||
+			!target ||
+			!current ||
+			!this._hostFolder ||
+			!extUriBiasedIgnorePathCase.isEqual(current, this._hostFolder) ||
+			(from && !extUriBiasedIgnorePathCase.isEqual(current, from)) ||
+			extUriBiasedIgnorePathCase.isEqual(current, folderUri)
+		) {
 			return false;
 		}
 		const retargeted = { ...target, folderUri };
@@ -406,7 +454,7 @@ export class ChatWindowComposerModel extends Disposable implements INewSessionDr
 				}
 				// Only once its input shows it: not while it sends, such as while it reseeds after another background send.
 				return target.isIdle() && target.input.restore(input) ? 'restored' : 'busy';
-			},
+			}
 		});
 	}
 
@@ -445,17 +493,19 @@ export class ChatWindowComposerModel extends Disposable implements INewSessionDr
 		};
 		store.add(this._sessionsManagementService.onDidReplaceNewDraftSession(follow));
 		store.add(this._sessionsManagementService.onDidReplaceSession(follow));
-		store.add(trackNewSessionRequestEnd(this._sessionsManagementService, this.slot, session, ({ session: ended, started }) => {
-			if (started) {
-				this._sending.set(ended, undefined);
-				this._onDidStart.fire(ended);
-				return;
-			}
-			if (this._sendingTracking.value === store) {
-				this._sendingTracking.clear();
-				this._sending.set(undefined, undefined);
-			}
-		}));
+		store.add(
+			trackNewSessionRequestEnd(this._sessionsManagementService, this.slot, session, ({ session: ended, started }) => {
+				if (started) {
+					this._sending.set(ended, undefined);
+					this._onDidStart.fire(ended);
+					return;
+				}
+				if (this._sendingTracking.value === store) {
+					this._sendingTracking.clear();
+					this._sending.set(undefined, undefined);
+				}
+			})
+		);
 	}
 }
 
@@ -469,7 +519,8 @@ export interface IStoredChatWindowComposer extends IComposerInputState {
 }
 
 /** What a stored composer restores as: the session that a send it had not seen end started, or a composer. */
-export type RestoredChatWindowComposer = { readonly kind: 'session'; readonly session: ISession } | { readonly kind: 'composer'; readonly composer: ChatWindowComposerModel };
+export type RestoredChatWindowComposer =
+	{ readonly kind: 'session'; readonly session: ISession } | { readonly kind: 'composer'; readonly composer: ChatWindowComposerModel };
 
 /** The key of the composers of chat windows that were open when the window last closed. */
 export const CHAT_WINDOW_COMPOSERS_STORAGE_KEY = 'sessions.chatWindow.composers';
@@ -480,15 +531,39 @@ function isOptionalString(value: unknown): value is string | undefined {
 
 /** The stored composer that `value` is, unmarshalled; throws when it is none. */
 function fromStoredComposer(value: unknown): IStoredChatWindowComposer {
-	const entry = value as { resource?: unknown; target?: Partial<Record<keyof INewSessionTarget, unknown>>; hostFolder?: unknown; groupId?: unknown; input?: unknown; attempt?: { id?: unknown; input?: unknown; session?: unknown } } | undefined;
+	const entry = value as
+		| {
+				resource?: unknown;
+				target?: Partial<Record<keyof INewSessionTarget, unknown>>;
+				hostFolder?: unknown;
+				groupId?: unknown;
+				input?: unknown;
+				attempt?: { id?: unknown; input?: unknown; session?: unknown };
+		  }
+		| undefined;
 	const target = entry?.target;
 	const attempt = entry?.attempt;
-	if (!entry || !URI.isUri(entry.resource) || !isChatWindowComposerResource(entry.resource) || !isOptionalString(entry.groupId)
-		|| (entry.hostFolder !== undefined && entry.hostFolder !== null && !URI.isUri(entry.hostFolder))
-		|| (target !== undefined && (typeof target !== 'object' || target === null || (target.folderUri !== undefined && !URI.isUri(target.folderUri))
-			|| !isOptionalString(target.providerId) || !isOptionalString(target.sessionTypeId) || !isOptionalString(target.modelId) || !isOptionalString(target.modeId)
-			|| (target.requireDevContainer !== undefined && typeof target.requireDevContainer !== 'boolean')))
-		|| (attempt !== undefined && (typeof attempt !== 'object' || attempt === null || typeof attempt.id !== 'string' || (attempt.session !== undefined && !URI.isUri(attempt.session))))) {
+	if (
+		!entry ||
+		!URI.isUri(entry.resource) ||
+		!isChatWindowComposerResource(entry.resource) ||
+		!isOptionalString(entry.groupId) ||
+		(entry.hostFolder !== undefined && entry.hostFolder !== null && !URI.isUri(entry.hostFolder)) ||
+		(target !== undefined &&
+			(typeof target !== 'object' ||
+				target === null ||
+				(target.folderUri !== undefined && !URI.isUri(target.folderUri)) ||
+				!isOptionalString(target.providerId) ||
+				!isOptionalString(target.sessionTypeId) ||
+				!isOptionalString(target.modelId) ||
+				!isOptionalString(target.modeId) ||
+				(target.requireDevContainer !== undefined && typeof target.requireDevContainer !== 'boolean'))) ||
+		(attempt !== undefined &&
+			(typeof attempt !== 'object' ||
+				attempt === null ||
+				typeof attempt.id !== 'string' ||
+				(attempt.session !== undefined && !URI.isUri(attempt.session))))
+	) {
 		throw new Error('Invalid chat window composer.');
 	}
 	return {
@@ -497,7 +572,15 @@ function fromStoredComposer(value: unknown): IStoredChatWindowComposer {
 		...(entry.hostFolder !== undefined ? { hostFolder: entry.hostFolder as URI | null } : {}),
 		...(entry.groupId ? { groupId: entry.groupId } : {}),
 		input: fromStoredChatDraft(entry.input),
-		...(attempt ? { attempt: { id: attempt.id as string, input: fromStoredChatDraft(attempt.input), ...(attempt.session ? { session: attempt.session as URI } : {}) } } : {}),
+		...(attempt
+			? {
+					attempt: {
+						id: attempt.id as string,
+						input: fromStoredChatDraft(attempt.input),
+						...(attempt.session ? { session: attempt.session as URI } : {})
+					}
+				}
+			: {})
 	};
 }
 
@@ -508,7 +591,7 @@ function toStoredComposer(composer: IStoredChatWindowComposer): unknown {
 		hostFolder: composer.hostFolder,
 		groupId: composer.groupId,
 		input: toStoredChatDraft(composer.input),
-		attempt: composer.attempt && { id: composer.attempt.id, session: composer.attempt.session, input: toStoredChatDraft(composer.attempt.input) },
+		attempt: composer.attempt && { id: composer.attempt.id, session: composer.attempt.session, input: toStoredChatDraft(composer.attempt.input) }
 	};
 }
 
@@ -518,7 +601,6 @@ function toStoredComposer(composer: IStoredChatWindowComposer): unknown {
  * the restoration of the chat windows did not restore ({@link didFinishRestore}).
  */
 export class ChatWindowComposers extends Disposable {
-
 	/** The background sends of the composers, followed also after their composer and window are gone. */
 	readonly backgroundSends: ChatWindowComposerBackgroundSends;
 
@@ -537,7 +619,7 @@ export class ChatWindowComposers extends Disposable {
 		private readonly _waitForSession: (resource: URI) => Promise<ISession | undefined>,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		this.backgroundSends = this._register(_instantiationService.createInstance(ChatWindowComposerBackgroundSends));
@@ -573,7 +655,11 @@ export class ChatWindowComposers extends Disposable {
 	 * longer follows. It stays stored until the chat it restores as opens in a window ({@link didOpen}), so that a window
 	 * that fails to open loses nothing.
 	 */
-	async restore(resource: URI, openStartedSession: (session: ISession) => Promise<void>, folders?: Pick<IChatWindowComposerInit, 'allowedFolders' | 'getFolderPresentation' | 'allowedWorkspace' | 'offersNewWorktree' | 'offersQuickChat'>): Promise<RestoredChatWindowComposer | undefined> {
+	async restore(
+		resource: URI,
+		openStartedSession: (session: ISession) => Promise<void>,
+		folders?: Pick<IChatWindowComposerInit, 'allowedFolders' | 'getFolderPresentation' | 'allowedWorkspace' | 'offersNewWorktree' | 'offersQuickChat'>
+	): Promise<RestoredChatWindowComposer | undefined> {
 		const key = resource.toString();
 		const stored = this._stored.get(key);
 		if (!stored || this._live.has(key) || this._restoring.has(key)) {
@@ -582,7 +668,7 @@ export class ChatWindowComposers extends Disposable {
 		this._restoring.add(key);
 		let sent: ISession | undefined;
 		try {
-			sent = stored.attempt?.session && await this._waitForSession(stored.attempt.session);
+			sent = stored.attempt?.session && (await this._waitForSession(stored.attempt.session));
 		} finally {
 			this._restoring.delete(key);
 		}
@@ -597,7 +683,10 @@ export class ChatWindowComposers extends Disposable {
 		this._restoredAs.set(key, key);
 		// A composer stored before its host's folder was does not tell whether the user picked its folder: it keeps it, as one the user picked
 		const hostFolder = stored.hostFolder === undefined ? null : stored.hostFolder;
-		return { kind: 'composer', composer: this.create(resource, { target: stored.target, hostFolder, groupId: stored.groupId, input: { input }, ...folders }, openStartedSession) };
+		return {
+			kind: 'composer',
+			composer: this.create(resource, { target: stored.target, hostFolder, groupId: stored.groupId, input: { input }, ...folders }, openStartedSession)
+		};
 	}
 
 	/** The session that a foreground send of the stored composer of `resource` went out with, if any. */
@@ -653,9 +742,17 @@ export class ChatWindowComposers extends Disposable {
 
 	private _save(): void {
 		// A composer that restored and is open stores what it has now rather than what it restored from.
-		const composers = [...[...this._live.values()].map(composer => composer.toStored()), ...[...this._stored.entries()].filter(([key]) => !this._live.has(key)).map(([, stored]) => stored)];
+		const composers = [
+			...[...this._live.values()].map(composer => composer.toStored()),
+			...[...this._stored.entries()].filter(([key]) => !this._live.has(key)).map(([, stored]) => stored)
+		];
 		if (composers.length) {
-			this._storageService.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stringify(composers.map(toStoredComposer)), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			this._storageService.store(
+				CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
+				stringify(composers.map(toStoredComposer)),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		} else {
 			this._storageService.remove(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, StorageScope.WORKSPACE);
 		}

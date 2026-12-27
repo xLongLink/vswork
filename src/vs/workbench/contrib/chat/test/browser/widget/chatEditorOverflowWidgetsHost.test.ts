@@ -13,7 +13,6 @@ import { ChatEditorOverflowWidgetsHost } from '../../../browser/widget/chatEdito
 import { registerTestIframe } from '../../../../../../base/test/browser/testWindow.js';
 
 suite('ChatEditorOverflowWidgetsHost', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('follows a chat that renders detached into the window that it shows in', () => {
@@ -26,7 +25,10 @@ suite('ChatEditorOverflowWidgetsHost', () => {
 		store.add(registerTestIframe(frame));
 		const otherWindow = frame.contentWindow!;
 		const otherContainer = otherWindow.document.body.appendChild(otherWindow.document.createElement('div'));
-		const layoutService = { getContainer: (window: Window) => window === otherWindow ? otherContainer : mainContainer } as Pick<ILayoutService, 'getContainer'> as ILayoutService;
+		const layoutService = { getContainer: (window: Window) => (window === otherWindow ? otherContainer : mainContainer) } as Pick<
+			ILayoutService,
+			'getContainer'
+		> as ILayoutService;
 
 		// The chat renders before its view attaches, as the view of an editor does.
 		const chat = $('.interactive-session');
@@ -38,17 +40,20 @@ suite('ChatEditorOverflowWidgetsHost', () => {
 		otherContainer.appendChild(chat);
 		host.update();
 
-		assert.deepStrictEqual({
-			beforeAttached,
-			whileDetached,
-			inOtherWindow: host.element.parentElement === otherContainer,
-			window: getWindow(host.element) === otherWindow,
-		}, {
-			beforeAttached: true,
-			whileDetached: true,
-			inOtherWindow: true,
-			window: true,
-		});
+		assert.deepStrictEqual(
+			{
+				beforeAttached,
+				whileDetached,
+				inOtherWindow: host.element.parentElement === otherContainer,
+				window: getWindow(host.element) === otherWindow
+			},
+			{
+				beforeAttached: true,
+				whileDetached: true,
+				inOtherWindow: true,
+				window: true
+			}
+		);
 
 		host.dispose();
 		assert.strictEqual(host.element.isConnected, false);

@@ -9,7 +9,11 @@ import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle
 import { localize } from '../../../../nls.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { IFolderLocation } from '../../../../platform/workspace/common/folderLocations.js';
-import { getSessionWorkspaceTitleAriaLabel, ISessionWorkspaceTitle, renderSessionWorkspaceTitle } from '../../../services/sessions/browser/sessionWorkspaceTitle.js';
+import {
+	getSessionWorkspaceTitleAriaLabel,
+	ISessionWorkspaceTitle,
+	renderSessionWorkspaceTitle
+} from '../../../services/sessions/browser/sessionWorkspaceTitle.js';
 
 /**
  * Renders the label of the command center into an element. While the folder is at an alternate location this is
@@ -17,7 +21,6 @@ import { getSessionWorkspaceTitleAriaLabel, ISessionWorkspaceTitle, renderSessio
  * workspace title, as an empty window in Agents mode has, it is that title, as the Agents window shows it.
  */
 export class CommandCenterLabel extends Disposable {
-
 	private readonly hovers = this._register(new MutableDisposable());
 
 	/**
@@ -70,7 +73,7 @@ export class CommandCenterLabel extends Disposable {
 		locationLabel.classList.add('folder-location-label');
 		locationLabel.textContent = location.label;
 		locationGroup.append(icon, locationLabel);
-		labelElement.setAttribute('aria-label', localize('label.withFolderLocation', "{0}, Folder Location, {1}", text, location.label));
+		labelElement.setAttribute('aria-label', localize('label.withFolderLocation', '{0}, Folder Location, {1}', text, location.label));
 		labelElement.replaceChildren(name, separator, locationGroup);
 	}
 }

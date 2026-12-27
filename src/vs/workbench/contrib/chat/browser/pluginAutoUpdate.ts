@@ -37,23 +37,27 @@ export class PluginAutoUpdate extends Disposable implements IWorkbenchContributi
 		@IPluginMarketplaceService private readonly _pluginMarketplaceService: IPluginMarketplaceService,
 		@IPluginInstallService private readonly _pluginInstallService: IPluginInstallService,
 		@ILogService private readonly _logService: ILogService,
-		@IMeteredConnectionService private readonly _meteredConnectionService: IMeteredConnectionService,
+		@IMeteredConnectionService private readonly _meteredConnectionService: IMeteredConnectionService
 	) {
 		super();
 
-		this._register(autorun(reader => {
-			const marketplaceIds = this._pluginMarketplaceService.marketplacesWithUpdates.read(reader);
-			if (marketplaceIds.size === 0) {
-				return;
-			}
-			void this._triggerAutoUpdate(marketplaceIds);
-		}));
+		this._register(
+			autorun(reader => {
+				const marketplaceIds = this._pluginMarketplaceService.marketplacesWithUpdates.read(reader);
+				if (marketplaceIds.size === 0) {
+					return;
+				}
+				void this._triggerAutoUpdate(marketplaceIds);
+			})
+		);
 
-		this._register(this._meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
-			if (!isMetered) {
-				this._triggerQueuedAutoUpdate();
-			}
-		}));
+		this._register(
+			this._meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
+				if (!isMetered) {
+					this._triggerQueuedAutoUpdate();
+				}
+			})
+		);
 	}
 
 	private _triggerQueuedAutoUpdate(): void {

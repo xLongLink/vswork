@@ -28,5 +28,5 @@ export const CustomizationsPanelAvailableContext: ContextKeyExpression = Context
 	IsSessionsWindowContext,
 	IsAuxiliaryWindowContext.toNegated(),
 	DesktopLayoutContext,
-	IsPhoneLayoutContext.negate(),
+	IsPhoneLayoutContext.negate()
 )!;

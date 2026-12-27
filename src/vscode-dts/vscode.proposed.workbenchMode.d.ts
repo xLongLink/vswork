@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * The mode of the workbench: the experience the window presents.
 	 */
@@ -20,7 +19,6 @@ declare module 'vscode' {
 	}
 
 	export namespace workspace {
-
 		/**
 		 * The current mode of the workbench.
 		 */

@@ -15,7 +15,15 @@ import { isObject, isString } from '../../../base/common/types.js';
 import { URI } from '../../../base/common/uri.js';
 import { IHeaders } from '../../../base/parts/request/common/request.js';
 import { localize } from '../../../nls.js';
-import { allSettings, ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry, IRegisteredConfigurationPropertySchema, getAllConfigurationProperties, parseScope } from '../../configuration/common/configurationRegistry.js';
+import {
+	allSettings,
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry,
+	IRegisteredConfigurationPropertySchema,
+	getAllConfigurationProperties,
+	parseScope
+} from '../../configuration/common/configurationRegistry.js';
 import { IEnvironmentService } from '../../environment/common/environment.js';
 import { EXTENSION_IDENTIFIER_PATTERN, IExtensionIdentifier } from '../../extensionManagement/common/extensionManagement.js';
 import { IExtensionManifest } from '../../extensions/common/extensions.js';
@@ -58,10 +66,7 @@ function getIgnoredSettings(properties: IStringDictionary<IRegisteredConfigurati
 			continue;
 		}
 		const scope = isString(properties[key].scope) ? parseScope(properties[key].scope) : properties[key].scope;
-		if (properties[key].ignoreSync
-			|| scope === ConfigurationScope.MACHINE
-			|| scope === ConfigurationScope.MACHINE_OVERRIDABLE
-		) {
+		if (properties[key].ignoreSync || scope === ConfigurationScope.MACHINE || scope === ConfigurationScope.MACHINE_OVERRIDABLE) {
 			ignoredSettings.add(key);
 		}
 	}
@@ -84,24 +89,29 @@ export function registerConfiguration(): IDisposable {
 	configurationRegistry.registerConfiguration({
 		id: 'settingsSync',
 		order: 30,
-		title: localize('settings sync', "Settings Sync"),
+		title: localize('settings sync', 'Settings Sync'),
 		type: 'object',
 		properties: {
 			[CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM]: {
 				type: 'boolean',
-				description: localize('settingsSync.keybindingsPerPlatform', "Synchronize keybindings for each platform."),
+				description: localize('settingsSync.keybindingsPerPlatform', 'Synchronize keybindings for each platform.'),
 				default: true,
 				scope: ConfigurationScope.APPLICATION,
 				tags: ['sync', 'usesOnlineServices']
 			},
 			'settingsSync.ignoredExtensions': {
 				'type': 'array',
-				markdownDescription: localize('settingsSync.ignoredExtensions', "List of extensions to be ignored while synchronizing. The identifier of an extension is always `${publisher}.${name}`. For example: `vscode.csharp`."),
-				items: [{
-					type: 'string',
-					pattern: EXTENSION_IDENTIFIER_PATTERN,
-					errorMessage: localize('app.extension.identifier.errorMessage', "Expected format '${publisher}.${name}'. Example: 'vscode.csharp'.")
-				}],
+				markdownDescription: localize(
+					'settingsSync.ignoredExtensions',
+					'List of extensions to be ignored while synchronizing. The identifier of an extension is always `${publisher}.${name}`. For example: `vscode.csharp`.'
+				),
+				items: [
+					{
+						type: 'string',
+						pattern: EXTENSION_IDENTIFIER_PATTERN,
+						errorMessage: localize('app.extension.identifier.errorMessage', "Expected format '${publisher}.${name}'. Example: 'vscode.csharp'.")
+					}
+				],
 				'default': [],
 				'scope': ConfigurationScope.APPLICATION,
 				uniqueItems: true,
@@ -110,7 +120,7 @@ export function registerConfiguration(): IDisposable {
 			},
 			'settingsSync.ignoredSettings': {
 				'type': 'array',
-				description: localize('settingsSync.ignoredSettings', "Configure settings to be ignored while synchronizing."),
+				description: localize('settingsSync.ignoredSettings', 'Configure settings to be ignored while synchronizing.'),
 				'default': [],
 				'scope': ConfigurationScope.APPLICATION,
 				$ref: ignoredSettingsSchemaId,
@@ -131,7 +141,7 @@ export function registerConfiguration(): IDisposable {
 			items: {
 				type: 'string',
 				enum: [...settings, ...ignoredSettings.map(setting => `-${setting}`)]
-			},
+			}
 		};
 		jsonRegistry.registerSchema(ignoredSettingsSchemaId, ignoredSettingsSchema);
 	};
@@ -160,10 +170,7 @@ export interface IUserDataSyncStore {
 }
 
 export function isAuthenticationProvider(thing: any): thing is IAuthenticationProvider {
-	return thing
-		&& isObject(thing)
-		&& isString(thing.id)
-		&& Array.isArray(thing.scopes);
+	return thing && isObject(thing) && isString(thing.id) && Array.isArray(thing.scopes);
 }
 
 export const enum SyncResource {
@@ -176,15 +183,30 @@ export const enum SyncResource {
 	Extensions = 'extensions',
 	GlobalState = 'globalState',
 	Profiles = 'profiles',
-	WorkspaceState = 'workspaceState',
+	WorkspaceState = 'workspaceState'
 }
-export const ALL_SYNC_RESOURCES: SyncResource[] = [SyncResource.Settings, SyncResource.Keybindings, SyncResource.Snippets, SyncResource.Prompts, SyncResource.Tasks, SyncResource.Extensions, SyncResource.GlobalState, SyncResource.Profiles, SyncResource.Mcp];
+export const ALL_SYNC_RESOURCES: SyncResource[] = [
+	SyncResource.Settings,
+	SyncResource.Keybindings,
+	SyncResource.Snippets,
+	SyncResource.Prompts,
+	SyncResource.Tasks,
+	SyncResource.Extensions,
+	SyncResource.GlobalState,
+	SyncResource.Profiles,
+	SyncResource.Mcp
+];
 
 export function getPathSegments(collection: string | undefined, ...paths: string[]): string[] {
 	return collection ? [collection, ...paths] : paths;
 }
 
-export function getLastSyncResourceUri(collection: string | undefined, syncResource: SyncResource, environmentService: IEnvironmentService, extUri: IExtUri): URI {
+export function getLastSyncResourceUri(
+	collection: string | undefined,
+	syncResource: SyncResource,
+	environmentService: IEnvironmentService,
+	extUri: IExtUri
+): URI {
 	return extUri.joinPath(environmentService.userDataSyncHome, ...getPathSegments(collection, syncResource, `lastSync${syncResource}.json`));
 }
 
@@ -204,11 +226,13 @@ export interface IUserDataManifest {
 }
 
 export function isUserDataManifest(thing: any): thing is IUserDataManifest {
-	return thing
-		&& isString(thing.session)
-		&& isString(thing.ref)
-		&& (isObject(thing.latest) || thing.latest === undefined)
-		&& (isObject(thing.collections) || thing.collections === undefined);
+	return (
+		thing &&
+		isString(thing.session) &&
+		isString(thing.ref) &&
+		(isObject(thing.latest) || thing.latest === undefined) &&
+		(isObject(thing.collections) || thing.collections === undefined)
+	);
 }
 
 export interface IUserDataSyncActivityData {
@@ -217,9 +241,11 @@ export interface IUserDataSyncActivityData {
 	};
 	collections?: {
 		[collectionId: string]: {
-			resources?: {
-				[resourceId: string]: { created: number; content: string }[];
-			} | undefined;
+			resources?:
+				| {
+						[resourceId: string]: { created: number; content: string }[];
+				  }
+				| undefined;
 		};
 	};
 }
@@ -304,18 +330,18 @@ export function createSyncHeaders(executionId: string): IHeaders {
 
 export const enum UserDataSyncErrorCode {
 	// Client Errors (>= 400 )
-	Unauthorized = 'Unauthorized', /* 401 */
-	Forbidden = 'Forbidden', /* 403 */
-	NotFound = 'NotFound', /* 404 */
-	MethodNotFound = 'MethodNotFound', /* 405 */
-	Conflict = 'Conflict', /* 409 */
-	Gone = 'Gone', /* 410 */
-	PreconditionFailed = 'PreconditionFailed', /* 412 */
-	TooLarge = 'TooLarge', /* 413 */
-	UpgradeRequired = 'UpgradeRequired', /* 426 */
-	PreconditionRequired = 'PreconditionRequired', /* 428 */
-	TooManyRequests = 'RemoteTooManyRequests', /* 429 */
-	TooManyRequestsAndRetryAfter = 'TooManyRequestsAndRetryAfter', /* 429 + Retry-After */
+	Unauthorized = 'Unauthorized' /* 401 */,
+	Forbidden = 'Forbidden' /* 403 */,
+	NotFound = 'NotFound' /* 404 */,
+	MethodNotFound = 'MethodNotFound' /* 405 */,
+	Conflict = 'Conflict' /* 409 */,
+	Gone = 'Gone' /* 410 */,
+	PreconditionFailed = 'PreconditionFailed' /* 412 */,
+	TooLarge = 'TooLarge' /* 413 */,
+	UpgradeRequired = 'UpgradeRequired' /* 426 */,
+	PreconditionRequired = 'PreconditionRequired' /* 428 */,
+	TooManyRequests = 'RemoteTooManyRequests' /* 429 */,
+	TooManyRequestsAndRetryAfter = 'TooManyRequestsAndRetryAfter' /* 429 + Retry-After */,
 
 	// Local Errors
 	RequestFailed = 'RequestFailed',
@@ -339,11 +365,10 @@ export const enum UserDataSyncErrorCode {
 	IncompatibleLocalContent = 'IncompatibleLocalContent',
 	IncompatibleRemoteContent = 'IncompatibleRemoteContent',
 
-	Unknown = 'Unknown',
+	Unknown = 'Unknown'
 }
 
 export class UserDataSyncError extends Error {
-
 	constructor(
 		message: string,
 		readonly code: UserDataSyncErrorCode,
@@ -353,11 +378,16 @@ export class UserDataSyncError extends Error {
 		super(message);
 		this.name = `${this.code} (UserDataSyncError) syncResource:${this.resource || 'unknown'} operationId:${this.operationId || 'unknown'}`;
 	}
-
 }
 
 export class UserDataSyncStoreError extends UserDataSyncError {
-	constructor(message: string, readonly url: string, code: UserDataSyncErrorCode, readonly serverCode: number | undefined, operationId: string | undefined) {
+	constructor(
+		message: string,
+		readonly url: string,
+		code: UserDataSyncErrorCode,
+		readonly serverCode: number | undefined,
+		operationId: string | undefined
+	) {
 		super(message, code, undefined, operationId);
 	}
 }
@@ -369,20 +399,18 @@ export class UserDataAutoSyncError extends UserDataSyncError {
 }
 
 export namespace UserDataSyncError {
-
 	export function toUserDataSyncError(error: Error): UserDataSyncError {
 		if (error instanceof UserDataSyncError) {
 			return error;
 		}
 		const match = /^(.+) \(UserDataSyncError\) syncResource:(.+) operationId:(.+)$/.exec(error.name);
 		if (match && match[1]) {
-			const syncResource = match[2] === 'unknown' ? undefined : match[2] as SyncResource;
+			const syncResource = match[2] === 'unknown' ? undefined : (match[2] as SyncResource);
 			const operationId = match[3] === 'unknown' ? undefined : match[3];
 			return new UserDataSyncError(error.message, <UserDataSyncErrorCode>match[1], syncResource, operationId);
 		}
 		return new UserDataSyncError(error.message, UserDataSyncErrorCode.Unknown);
 	}
-
 }
 
 //#endregion
@@ -446,7 +474,7 @@ export const enum SyncStatus {
 	Uninitialized = 'uninitialized',
 	Idle = 'idle',
 	Syncing = 'syncing',
-	HasConflicts = 'hasConflicts',
+	HasConflicts = 'hasConflicts'
 }
 
 export interface ISyncResourceHandle {
@@ -469,13 +497,13 @@ export const enum Change {
 	None,
 	Added,
 	Modified,
-	Deleted,
+	Deleted
 }
 
 export const enum MergeState {
 	Preview = 'preview',
 	Conflict = 'conflict',
-	Accepted = 'accepted',
+	Accepted = 'accepted'
 }
 
 export interface IResourcePreview {
@@ -512,7 +540,6 @@ export interface IUserDataSyncResourceInitializer {
 }
 
 export interface IUserDataSynchroniser {
-
 	readonly resource: SyncResource;
 	readonly status: SyncStatus;
 	readonly onDidChangeStatus: Event<SyncStatus>;
@@ -522,7 +549,12 @@ export interface IUserDataSynchroniser {
 
 	readonly onDidChangeLocal: Event<void>;
 
-	sync(refOrUserData: string | IUserData | null, preview: boolean, userDataSyncConfiguration: IUserDataSyncConfiguration, headers: IHeaders): Promise<IUserDataSyncResourcePreview | null>;
+	sync(
+		refOrUserData: string | IUserData | null,
+		preview: boolean,
+		userDataSyncConfiguration: IUserDataSyncConfiguration,
+		headers: IHeaders
+	): Promise<IUserDataSyncResourcePreview | null>;
 	accept(resource: URI, content?: string | null): Promise<IUserDataSyncResourcePreview | null>;
 	apply(force: boolean, headers: IHeaders): Promise<IUserDataSyncResourcePreview | null>;
 	stop(): Promise<void>;
@@ -540,7 +572,9 @@ export interface IUserDataSynchroniser {
 // #region keys synced only in web
 
 export const SYNC_SERVICE_URL_TYPE = 'sync.store.url.type';
-export function getEnablementKey(resource: SyncResource) { return `sync.enable.${resource}`; }
+export function getEnablementKey(resource: SyncResource) {
+	return `sync.enable.${resource}`;
+}
 
 // #endregion
 
@@ -651,7 +685,7 @@ export interface IUserDataSyncUtilService {
 }
 
 export const IUserDataSyncLogService = createDecorator<IUserDataSyncLogService>('IUserDataSyncLogService');
-export interface IUserDataSyncLogService extends ILogService { }
+export interface IUserDataSyncLogService extends ILogService {}
 
 export interface IConflictSetting {
 	key: string;

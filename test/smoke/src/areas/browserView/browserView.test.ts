@@ -10,32 +10,48 @@ import * as path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import type { Page } from '@playwright/test';
 import { Application, ApplicationOptions, Logger } from '../../../../automation';
-import { getCopilotSmokeTestEnv, getMockLlmServerPath, getMockLlmServerUrl, installAllHandlers, MockLlmServer, openLocalChatInChatView, preseedChatExtensionEnablement } from '../../utils';
+import {
+	getCopilotSmokeTestEnv,
+	getMockLlmServerPath,
+	getMockLlmServerUrl,
+	installAllHandlers,
+	MockLlmServer,
+	openLocalChatInChatView,
+	preseedChatExtensionEnablement
+} from '../../utils';
 
 const browserCommandPrefix = 'workbench.action.browser';
 
 export function setup(logger: Logger): void {
 	describe('Integrated Browser', () => {
-
 		let sharedBrowserPageId: string | undefined;
 		let mockServer: MockLlmServer;
 		before(async function () {
 			const { ScenarioBuilder, registerScenario, startServer } = require(getMockLlmServerPath());
 			registerScenario('text-only', new ScenarioBuilder().emit('OK').build());
-			registerScenario('browser-sharing-click-success', browserClickScenario('SUCCESS', request => {
-				sharedBrowserPageId = findBrowserPageId(request, 'Browser Smoke Sharing');
-				return sharedBrowserPageId;
-			}));
-			registerScenario('browser-sharing-click-error', browserClickScenario('ERROR', () => {
-				if (!sharedBrowserPageId) {
-					throw new Error('Shared browser page ID was not captured');
-				}
-				return sharedBrowserPageId;
-			}));
-			registerScenario('browser-sharing-click-reshared', browserClickScenario('RESHARED', request => {
-				sharedBrowserPageId = findBrowserPageId(request, 'Browser Smoke Sharing');
-				return sharedBrowserPageId;
-			}));
+			registerScenario(
+				'browser-sharing-click-success',
+				browserClickScenario('SUCCESS', request => {
+					sharedBrowserPageId = findBrowserPageId(request, 'Browser Smoke Sharing');
+					return sharedBrowserPageId;
+				})
+			);
+			registerScenario(
+				'browser-sharing-click-error',
+				browserClickScenario('ERROR', () => {
+					if (!sharedBrowserPageId) {
+						throw new Error('Shared browser page ID was not captured');
+					}
+					return sharedBrowserPageId;
+				})
+			);
+			registerScenario(
+				'browser-sharing-click-reshared',
+				browserClickScenario('RESHARED', request => {
+					sharedBrowserPageId = findBrowserPageId(request, 'Browser Smoke Sharing');
+					return sharedBrowserPageId;
+				})
+			);
 			mockServer = await startServer(0, {
 				captureRequests: true,
 				logger: (message: string) => logger.log(`[mock-llm] ${message}`)
@@ -108,16 +124,14 @@ export function setup(logger: Logger): void {
 
 		afterEach(async function () {
 			const app = this.app as Application;
-			const pageClosePromises = [...openPages]
-				.filter(page => !page.isClosed())
-				.map(page => page.waitForEvent('close'));
+			const pageClosePromises = [...openPages].filter(page => !page.isClosed()).map(page => page.waitForEvent('close'));
 			await app.workbench.quickaccess.runCommand('workbench.action.closeAllEditors');
 			await Promise.all(pageClosePromises);
 			openPages.clear();
 		});
 
 		after(async () => {
-			await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+			await new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
 			await mockServer.close();
 		});
 
@@ -125,7 +139,10 @@ export function setup(logger: Logger): void {
 			const app = this.app as Application;
 			const htmlPath = path.join(app.workspacePathOrFolder, 'browser-editor-smoke.html');
 			const htmlUrl = pathToFileURL(htmlPath).toString();
-			fs.writeFileSync(htmlPath, '<!DOCTYPE html><html><head><title>HTML Browser Editor Smoke</title></head><body><main id="browser-editor-smoke">Loaded in the browser editor</main></body></html>');
+			fs.writeFileSync(
+				htmlPath,
+				'<!DOCTYPE html><html><head><title>HTML Browser Editor Smoke</title></head><body><main id="browser-editor-smoke">Loaded in the browser editor</main></body></html>'
+			);
 
 			try {
 				const browserPage = await app.code.driver.waitForNewPage(path.basename(htmlPath), async () => {
@@ -137,15 +154,18 @@ export function setup(logger: Logger): void {
 
 				const urlDisplay = app.code.driver.currentPage.locator('.browser-root .browser-url-display');
 				await urlDisplay.waitFor();
-				assert.deepStrictEqual({
-					path: normalizeFileUrl(await urlDisplay.textContent()),
-					contentEditable: await urlDisplay.getAttribute('contenteditable'),
-					ariaReadonly: await urlDisplay.getAttribute('aria-readonly')
-				}, {
-					path: normalizeFileUrl(htmlUrl),
-					contentEditable: 'false',
-					ariaReadonly: 'true'
-				});
+				assert.deepStrictEqual(
+					{
+						path: normalizeFileUrl(await urlDisplay.textContent()),
+						contentEditable: await urlDisplay.getAttribute('contenteditable'),
+						ariaReadonly: await urlDisplay.getAttribute('aria-readonly')
+					},
+					{
+						path: normalizeFileUrl(htmlUrl),
+						contentEditable: 'false',
+						ariaReadonly: 'true'
+					}
+				);
 			} finally {
 				fs.rmSync(htmlPath, { force: true });
 			}
@@ -227,7 +247,7 @@ export function setup(logger: Logger): void {
 			const previousPermissionResult = await browserPage.locator('#permission-result').textContent();
 			await browserPage.locator('#request-camera').click();
 			await browserPage.waitForFunction(previous => document.querySelector('#permission-result')?.textContent !== previous, previousPermissionResult);
-			assert.match(await browserPage.locator('#permission-result').textContent() ?? '', /^NotAllowedError:\d+$/);
+			assert.match((await browserPage.locator('#permission-result').textContent()) ?? '', /^NotAllowedError:\d+$/);
 			assert.strictEqual(await workbenchPage.locator('.monaco-dialog-box:visible').count(), 0);
 
 			await runBrowserOverflowAction(browserPage, workbenchPage, 'Site Permissions');
@@ -241,14 +261,16 @@ export function setup(logger: Logger): void {
 			const inheritedPermission = await browserPage.evaluate(async () => {
 				const frame = document.createElement('iframe');
 				frame.src = 'about:blank';
-				const loaded = new Promise<void>(resolve => { frame.onload = () => resolve(); });
+				const loaded = new Promise<void>(resolve => {
+					frame.onload = () => resolve();
+				});
 				document.body.appendChild(frame);
 				try {
 					await loaded;
 					const child = frame.contentWindow!;
 					return {
 						url: child.location.href,
-						camera: (await child.navigator.permissions.query({ name: 'camera' as PermissionName })).state,
+						camera: (await child.navigator.permissions.query({ name: 'camera' as PermissionName })).state
 					};
 				} finally {
 					frame.remove();
@@ -261,12 +283,13 @@ export function setup(logger: Logger): void {
 			const app = this.app as Application;
 			const browserPage = await openBrowserPage(app, `${baseUrl}/overflow`, openPages);
 			const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
-			const pageSize = () => browserPage.evaluate(() => ({
-				width: document.documentElement.scrollWidth,
-				height: document.documentElement.scrollHeight,
-				viewportWidth: document.documentElement.clientWidth,
-				viewportHeight: document.documentElement.clientHeight
-			}));
+			const pageSize = () =>
+				browserPage.evaluate(() => ({
+					width: document.documentElement.scrollWidth,
+					height: document.documentElement.scrollHeight,
+					viewportWidth: document.documentElement.clientWidth,
+					viewportHeight: document.documentElement.clientHeight
+				}));
 			const initialSize = await pageSize();
 			assert.deepStrictEqual(initialSize, {
 				width: initialSize.viewportWidth,
@@ -311,7 +334,7 @@ export function setup(logger: Logger): void {
 			assert.strictEqual(await cspViolationCount.textContent(), '0');
 			await target.click();
 			await browserPage.waitForFunction(() => document.activeElement?.hasAttribute('data-vscode-pick-host'));
-			await browserPage.evaluate(() => document.querySelector('#comment-keydown-count')!.textContent = '0');
+			await browserPage.evaluate(() => (document.querySelector('#comment-keydown-count')!.textContent = '0'));
 			await browserPage.keyboard.type(comment);
 			await browserPage.keyboard.press('Enter');
 			assert.strictEqual(await browserPage.locator('#comment-keydown-count').textContent(), '0');
@@ -339,17 +362,24 @@ export function setup(logger: Logger): void {
 			await browserPage.mouse.move(targetBounds.x + targetBounds.width, targetBounds.y + targetBounds.height);
 			await browserPage.mouse.up();
 			await browserPage.locator('[data-vscode-area-pick-host]').waitFor({ state: 'detached' });
-			await workbenchPage.locator('div[id="workbench.panel.chat"] .chat-attached-context-attachment.image-attachment', { hasText: 'Browser Area Screenshot' }).waitFor();
+			await workbenchPage
+				.locator('div[id="workbench.panel.chat"] .chat-attached-context-attachment.image-attachment', { hasText: 'Browser Area Screenshot' })
+				.waitFor();
 
 			await browserPage.goto(`${baseUrl}/screenshot`);
 			await runAddToChatMenuAction(browserPage, workbenchPage, 'Add Full Page Screenshot to Chat (Experimental)');
-			const attachment = workbenchPage.locator('div[id="workbench.panel.chat"] .chat-attached-context-attachment.image-attachment', { hasText: 'Browser Full Page Screenshot' });
+			const attachment = workbenchPage.locator('div[id="workbench.panel.chat"] .chat-attached-context-attachment.image-attachment', {
+				hasText: 'Browser Full Page Screenshot'
+			});
 			const image = attachment.locator('img.chat-attached-context-pill-image');
 			await image.waitFor();
-			assert.strictEqual(await image.evaluate(element => {
-				const image = element as HTMLImageElement;
-				return image.naturalHeight > image.naturalWidth * 2;
-			}), true);
+			assert.strictEqual(
+				await image.evaluate(element => {
+					const image = element as HTMLImageElement;
+					return image.naturalHeight > image.naturalWidth * 2;
+				}),
+				true
+			);
 		});
 
 		it('allows agents to use shared pages and blocks unshared pages', async function () {
@@ -394,13 +424,17 @@ export function setup(logger: Logger): void {
 
 			await app.workbench.chat.sendMessage('[scenario:browser-sharing-click-error]');
 			const errorToolResult = await waitForScenarioToolResult(mockServer, 'browser-sharing-click-error');
-			assert.deepStrictEqual({
-				pageMissing: /Page "[0-9a-f-]+" not found/i.test(errorToolResult),
-				clicks: await clickCount.textContent()
-			}, {
-				pageMissing: true,
-				clicks: '1'
-			}, `Unshared page should not be reachable, but the tool returned: ${errorToolResult}`);
+			assert.deepStrictEqual(
+				{
+					pageMissing: /Page "[0-9a-f-]+" not found/i.test(errorToolResult),
+					clicks: await clickCount.textContent()
+				},
+				{
+					pageMissing: true,
+					clicks: '1'
+				},
+				`Unshared page should not be reachable, but the tool returned: ${errorToolResult}`
+			);
 
 			// Re-sharing has to restore agent access: the view rejoins the group and
 			// must be announced to the connection the agent is already using.
@@ -426,13 +460,16 @@ export function setup(logger: Logger): void {
 
 			await app.workbench.quickaccess.openFile(path.join(app.workspacePathOrFolder, 'app.js'));
 			await workbenchPage.locator('.tab', { hasText: 'Browser Smoke Lifecycle' }).click();
-			assert.deepStrictEqual({
-				value: await browserPage.locator('#state-input').inputValue(),
-				scrollY: await browserPage.evaluate(() => scrollY)
-			}, {
-				value: 'Preserved state',
-				scrollY: scrollPosition
-			});
+			assert.deepStrictEqual(
+				{
+					value: await browserPage.locator('#state-input').inputValue(),
+					scrollY: await browserPage.evaluate(() => scrollY)
+				},
+				{
+					value: 'Preserved state',
+					scrollY: scrollPosition
+				}
+			);
 
 			const childPage = await app.code.driver.waitForNewPage('/popup-child', () => browserPage.locator('#open-popup').click());
 			openPages.add(childPage);
@@ -449,20 +486,27 @@ export function setup(logger: Logger): void {
 			await writtenPage.waitForLoadState('load');
 			await writtenPage.locator('#written-content').waitFor();
 			await workbenchPage.locator('.tab', { hasText: 'Browser Smoke Written Popup' }).waitFor();
-			assert.deepStrictEqual(await writtenPage.evaluate(() => ({
-				content: document.querySelector('#written-content')?.textContent,
-				openerTitle: window.opener.document.title
-			})), {
-				content: 'Written by opener',
-				openerTitle: 'Browser Smoke Lifecycle'
-			});
+			assert.deepStrictEqual(
+				await writtenPage.evaluate(() => ({
+					content: document.querySelector('#written-content')?.textContent,
+					openerTitle: window.opener.document.title
+				})),
+				{
+					content: 'Written by opener',
+					openerTitle: 'Browser Smoke Lifecycle'
+				}
+			);
 			await writtenPage.close();
 			openPages.delete(writtenPage);
 			await workbenchPage.locator('.tab', { hasText: 'Browser Smoke Written Popup' }).waitFor({ state: 'detached' });
 
 			await app.restart();
 			const mainLog = fs.readFileSync(path.join(app.logsPath, 'main.log'), 'utf8');
-			assert.doesNotMatch(mainLog, /Cannot read properties of undefined \(reading 'isDestroyed'\)/, 'Closing the native popup must not fail during disposal');
+			assert.doesNotMatch(
+				mainLog,
+				/Cannot read properties of undefined \(reading 'isDestroyed'\)/,
+				'Closing the native popup must not fail during disposal'
+			);
 			openPages.clear();
 			const restoredPage = await app.code.driver.waitForPage('/lifecycle', 30_000);
 			openPages.add(restoredPage);
@@ -503,23 +547,30 @@ function preseedSettings(userDataDir: string | undefined, mockServerUrl: string)
 
 	const settingsPath = path.join(userDataDir, 'User', 'settings.json');
 	fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
-	fs.writeFileSync(settingsPath, JSON.stringify({
-		'github.copilot.advanced.debug.overrideProxyUrl': mockServerUrl,
-		'github.copilot.advanced.debug.overrideCapiUrl': mockServerUrl,
-		'github.copilot.advanced.debug.overrideAuthType': 'token',
-		'chat.allowAnonymousAccess': true,
-		'github.copilot.chat.githubMcpServer.enabled': false,
-		'chat.mcp.discovery.enabled': false,
-		'chat.mcp.enabled': false,
-		'chat.disableAIFeatures': false,
-		'chat.tools.riskAssessment.enabled': false,
-		'github.copilot.chat.backgroundAgent.enabled': true,
-		'window.menuStyle': 'custom',
-		'workbench.browser.experimentalUserTools.enabled': true,
-		'workbench.editorAssociations': {
-			'*.html': 'workbench.editor.browser'
-		},
-	}, null, 2));
+	fs.writeFileSync(
+		settingsPath,
+		JSON.stringify(
+			{
+				'github.copilot.advanced.debug.overrideProxyUrl': mockServerUrl,
+				'github.copilot.advanced.debug.overrideCapiUrl': mockServerUrl,
+				'github.copilot.advanced.debug.overrideAuthType': 'token',
+				'chat.allowAnonymousAccess': true,
+				'github.copilot.chat.githubMcpServer.enabled': false,
+				'chat.mcp.discovery.enabled': false,
+				'chat.mcp.enabled': false,
+				'chat.disableAIFeatures': false,
+				'chat.tools.riskAssessment.enabled': false,
+				'github.copilot.chat.backgroundAgent.enabled': true,
+				'window.menuStyle': 'custom',
+				'workbench.browser.experimentalUserTools.enabled': true,
+				'workbench.editorAssociations': {
+					'*.html': 'workbench.editor.browser'
+				}
+			},
+			null,
+			2
+		)
+	);
 }
 
 function withFakeMediaDevice(options: ApplicationOptions): ApplicationOptions {
@@ -589,14 +640,16 @@ function browserClickScenario(result: 'SUCCESS' | 'ERROR' | 'RESHARED', getPageI
 		turns: [
 			{
 				kind: 'tool-calls',
-				toolCalls: [{
-					toolNamePattern: /click.?element/i,
-					arguments: (request: readonly unknown[]) => ({
-						pageId: getPageId(request),
-						selector: '#share-target',
-						element: 'sharing smoke button'
-					})
-				}]
+				toolCalls: [
+					{
+						toolNamePattern: /click.?element/i,
+						arguments: (request: readonly unknown[]) => ({
+							pageId: getPageId(request),
+							selector: '#share-target',
+							element: 'sharing smoke button'
+						})
+					}
+				]
 			},
 			{
 				kind: 'content',
@@ -657,7 +710,9 @@ function pageForRoute(route: string, requestCount: number): string {
 		case '/keyboard':
 			return html('Browser Smoke Keyboard', '<p>FindSmokeToken one</p><p>FindSmokeToken two</p><p>FindSmokeToken three</p><input id="key-input">');
 		case '/permission':
-			return html('Browser Smoke Permission', `<button id="request-camera">Request camera</button><div id="permission-result"></div><script>
+			return html(
+				'Browser Smoke Permission',
+				`<button id="request-camera">Request camera</button><div id="permission-result"></div><script>
 				let attempts = 0;
 				document.querySelector('#request-camera').addEventListener('click', async () => {
 					attempts++;
@@ -669,32 +724,47 @@ function pageForRoute(route: string, requestCount: number): string {
 						document.querySelector('#permission-result').textContent = error.name + ':' + attempts;
 					}
 				});
-			</script>`);
+			</script>`
+			);
 		case '/overflow':
-			return html('Browser Smoke Overflow', `<style>
+			return html(
+				'Browser Smoke Overflow',
+				`<style>
 				.scroll-area { width: 240px; height: 180px; overflow: auto; margin: 16px; }
 				.scroll-content { width: 900px; height: 900px; background: lightblue; }
 			</style>
 				<div id="first" class="scroll-area"><div class="scroll-content">First scroll area</div></div>
-				<div id="second" class="scroll-area"><div class="scroll-content">Second scroll area</div></div>`);
+				<div id="second" class="scroll-area"><div class="scroll-content">Second scroll area</div></div>`
+			);
 		case '/comment':
-			return html('Browser Smoke Comment', `<example-app></example-app>
+			return html(
+				'Browser Smoke Comment',
+				`<example-app></example-app>
 				<output id="comment-keydown-count">0</output>
 				<output id="csp-violation-count">0</output>
-				<script src="/comment.js"></script>`);
+				<script src="/comment.js"></script>`
+			);
 		case '/screenshot':
-			return html('Browser Smoke Screenshot', '<div id="screenshot-top">Top</div><div style="height: 2400px"></div><div id="screenshot-bottom">Bottom</div>');
+			return html(
+				'Browser Smoke Screenshot',
+				'<div id="screenshot-top">Top</div><div style="height: 2400px"></div><div id="screenshot-bottom">Bottom</div>'
+			);
 		case '/sharing':
-			return html('Browser Smoke Sharing', `<button id="share-target">Click target</button>
+			return html(
+				'Browser Smoke Sharing',
+				`<button id="share-target">Click target</button>
 				<output id="share-click-count">0</output>
 				<script>
 					document.querySelector('#share-target').addEventListener('click', () => {
 						const output = document.querySelector('#share-click-count');
 						output.textContent = String(Number(output.textContent) + 1);
 					});
-				</script>`);
+				</script>`
+			);
 		case '/lifecycle':
-			return html('Browser Smoke Lifecycle', `<div id="lifecycle-content">Lifecycle content</div><input id="state-input">
+			return html(
+				'Browser Smoke Lifecycle',
+				`<div id="lifecycle-content">Lifecycle content</div><input id="state-input">
 				<a id="open-popup" target="_blank" href="/popup-child">Open child</a><button id="write-popup">Write child</button>
 				<div style="height: 1800px"></div><div id="scroll-marker">Scroll marker</div>
 				<script>
@@ -703,7 +773,8 @@ function pageForRoute(route: string, requestCount: number): string {
 						child.document.write('<!DOCTYPE html><title>Browser Smoke Written Popup</title><div id="written-content">Written by opener</div>');
 						child.document.close();
 					});
-				</script>`);
+				</script>`
+			);
 		case '/popup-child':
 			return html('Browser Smoke Popup Child', '<div id="popup-child-content">Popup child</div>');
 		default:

@@ -16,9 +16,7 @@ import type { ICommandLineRewriter, ICommandLineRewriterOptions, ICommandLineRew
  * prepended space is harmless so we don't try to remove it if shell integration isn't functional.
  */
 export class CommandLinePreventHistoryRewriter extends Disposable implements ICommandLineRewriter {
-	constructor(
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService private readonly _configurationService: IConfigurationService) {
 		super();
 	}
 

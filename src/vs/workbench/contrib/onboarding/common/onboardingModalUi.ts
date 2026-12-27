@@ -15,7 +15,6 @@ import { IQuickInputService } from '../../../../platform/quickinput/common/quick
  * The observables listen to the dialog and Quick Input services only while they are observed.
  */
 export class OnboardingModalUi {
-
 	/** Whether a dialog is showing or queued. */
 	readonly dialogVisible: IObservable<boolean>;
 
@@ -27,7 +26,11 @@ export class OnboardingModalUi {
 
 	constructor(dialogService: IDialogService, quickInputService: IQuickInputService) {
 		this.dialogVisible = observableFromEvent(this, Event.any(dialogService.onWillShowDialog, dialogService.onDidShowDialog), () => dialogService.hasDialog);
-		this.quickInputVisible = observableFromEvent(this, Event.any(quickInputService.onShow, quickInputService.onHide), () => !!quickInputService.currentQuickInput);
+		this.quickInputVisible = observableFromEvent(
+			this,
+			Event.any(quickInputService.onShow, quickInputService.onHide),
+			() => !!quickInputService.currentQuickInput
+		);
 		this.visible = derived(this, reader => this.dialogVisible.read(reader) || this.quickInputVisible.read(reader));
 	}
 }

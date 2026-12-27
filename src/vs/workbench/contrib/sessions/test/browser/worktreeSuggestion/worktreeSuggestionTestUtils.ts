@@ -10,7 +10,12 @@ import { ActionListItemKind, IActionListItem } from '../../../../../../platform/
 import { ISessionFileChange } from '../../../../../services/sessions/common/session.js';
 import { WorktreeSuggestionVariant } from '../../../common/worktreeSuggestion.js';
 import { getChangedFileUri } from '../../../browser/worktreeSuggestion/worktreeSuggestionPresentation.js';
-import { IUncommittedChangesListItem, IWorktreeSuggestion, IWorktreeSuggestionService, WorktreeSpotlightChoice } from '../../../browser/worktreeSuggestion/worktreeSuggestionService.js';
+import {
+	IUncommittedChangesListItem,
+	IWorktreeSuggestion,
+	IWorktreeSuggestionService,
+	WorktreeSpotlightChoice
+} from '../../../browser/worktreeSuggestion/worktreeSuggestionService.js';
 import { ITestSessionWithChat } from '../sessionHostTestUtils.js';
 
 /** A worktree suggestion service that never suggests, for tests of the surfaces that host suggestions. */
@@ -20,7 +25,7 @@ export class NullWorktreeSuggestionService extends mock<IWorktreeSuggestionServi
 	override getSuggestion(): undefined {
 		return undefined;
 	}
-	override reportWouldShow(): void { }
+	override reportWouldShow(): void {}
 }
 
 /**
@@ -43,7 +48,11 @@ export class TestWorktreeSuggestionService extends mock<IWorktreeSuggestionServi
 	private readonly _declined = observableValue<ReadonlySet<string>>('declined', new Set());
 	private readonly _changes: ISettableObservable<readonly ISessionFileChange[] | undefined>;
 
-	constructor(variant: WorktreeSuggestionVariant, changes?: readonly ISessionFileChange[], private readonly _uncommittedChanges = 3) {
+	constructor(
+		variant: WorktreeSuggestionVariant,
+		changes?: readonly ISessionFileChange[],
+		private readonly _uncommittedChanges = 3
+	) {
 		super();
 		this.variant = observableValue('variant', variant);
 		this._changes = observableValue('changes', changes);
@@ -90,8 +99,16 @@ export class TestWorktreeSuggestionService extends mock<IWorktreeSuggestionServi
 		this.calls.push(`reviewChanges:${variant}${change ? ':file' : ''}`);
 	}
 	/** Lists up to `maxFiles` changes by their file names, then a row that counts the rest, like the service. */
-	override getUncommittedChangesListItems(variant: WorktreeSuggestionVariant, suggestion: IWorktreeSuggestion, maxFiles: number): IActionListItem<IUncommittedChangesListItem>[] {
-		const row = (label: string, run: () => unknown): IActionListItem<IUncommittedChangesListItem> => ({ kind: ActionListItemKind.Action, label, item: { run: () => void run() } });
+	override getUncommittedChangesListItems(
+		variant: WorktreeSuggestionVariant,
+		suggestion: IWorktreeSuggestion,
+		maxFiles: number
+	): IActionListItem<IUncommittedChangesListItem>[] {
+		const row = (label: string, run: () => unknown): IActionListItem<IUncommittedChangesListItem> => ({
+			kind: ActionListItemKind.Action,
+			label,
+			item: { run: () => void run() }
+		});
 		const changes = this._changes.get() ?? [];
 		const listed = changes.length <= maxFiles + 1 ? changes : changes.slice(0, maxFiles);
 		const rows = listed.map(change => row(basename(getChangedFileUri(change)), () => this.reviewChanges(variant, suggestion, change)));

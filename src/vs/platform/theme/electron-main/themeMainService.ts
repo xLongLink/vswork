@@ -12,7 +12,6 @@ import { ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier } from '../../wo
 export const IThemeMainService = createDecorator<IThemeMainService>('themeMainService');
 
 export interface IThemeMainService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidChangeColorScheme: Event<IColorScheme>;

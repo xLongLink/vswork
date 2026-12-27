@@ -35,7 +35,6 @@ const POLLING_INTERVAL = 60 * 60 * 1000; // 1 hour
 const BANNER_ID = 'emergencyAlert.banner';
 
 export class EmergencyAlert extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.emergencyAlert';
 
 	private currentAlertMessage: string | undefined;
@@ -69,7 +68,10 @@ export class EmergencyAlert extends Disposable implements IWorkbenchContribution
 	}
 
 	private async doFetchAlerts(url: string): Promise<void> {
-		const requestResult = await this.requestService.request({ type: 'GET', url, disableCache: true, timeout: 20000, callSite: 'emergencyAlert.doFetchAlerts' }, CancellationToken.None);
+		const requestResult = await this.requestService.request(
+			{ type: 'GET', url, disableCache: true, timeout: 20000, callSite: 'emergencyAlert.doFetchAlerts' },
+			CancellationToken.None
+		);
 
 		if (requestResult.res.statusCode !== 200) {
 			throw new Error(`Failed to fetch emergency alerts: HTTP ${requestResult.res.statusCode}`);
@@ -82,10 +84,8 @@ export class EmergencyAlert extends Disposable implements IWorkbenchContribution
 		}
 
 		// Find the first matching alert
-		const matchingAlert = emergencyAlerts.alerts.find(alert =>
-			alert.commit === this.productService.commit &&
-			(!alert.platform || alert.platform === platform) &&
-			(!alert.arch || alert.arch === arch)
+		const matchingAlert = emergencyAlerts.alerts.find(
+			alert => alert.commit === this.productService.commit && (!alert.platform || alert.platform === platform) && (!alert.arch || alert.arch === arch)
 		);
 
 		if (!matchingAlert) {

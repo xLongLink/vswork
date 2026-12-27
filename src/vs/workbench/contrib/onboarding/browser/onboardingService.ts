@@ -23,8 +23,19 @@ import { IOnboardingPresentation, onboardingPresentationRegistry } from '../comm
 import { OnboardingModalUi } from '../common/onboardingModalUi.js';
 import { runWithOnboardingPresentation } from './onboardingPresentationQueue.js';
 import { onboardingScenarioRegistry } from '../common/onboardingRegistry.js';
-import { IOnboardingExperiment, IOnboardingRunResult, IOnboardingScenario, ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX, OnboardingOutcome } from '../common/onboardingScenario.js';
-import { isOnboardingDeveloperModeEnabled, IOnboardingScenarioService, ONBOARDING_DEVELOPER_MODE_CONFIG, ONBOARDING_ENABLED_CONFIG } from '../common/onboardingScenarioService.js';
+import {
+	IOnboardingExperiment,
+	IOnboardingRunResult,
+	IOnboardingScenario,
+	ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX,
+	OnboardingOutcome
+} from '../common/onboardingScenario.js';
+import {
+	isOnboardingDeveloperModeEnabled,
+	IOnboardingScenarioService,
+	ONBOARDING_DEVELOPER_MODE_CONFIG,
+	ONBOARDING_ENABLED_CONFIG
+} from '../common/onboardingScenarioService.js';
 
 /** Persisted "shown" state for a single scenario. */
 interface IScenarioState {
@@ -54,7 +65,6 @@ interface IScenarioRun {
 }
 
 export class OnboardingScenarioService extends Disposable implements IOnboardingScenarioService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly MEMENTO_ID = 'onboarding';
@@ -113,7 +123,7 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		@IWorkbenchAssignmentService private readonly assignmentService: IWorkbenchAssignmentService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IDialogService private readonly dialogService: IDialogService,
-		@IQuickInputService quickInputService: IQuickInputService,
+		@IQuickInputService quickInputService: IQuickInputService
 	) {
 		super();
 
@@ -163,22 +173,26 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		}
 		this._started = true;
 
-		this._register(onboardingScenarioRegistry.onDidChange(() => {
-			this._registerTriggerListeners();
-			this._resolveExperiments();
-			this._evaluate();
-		}));
+		this._register(
+			onboardingScenarioRegistry.onDidChange(() => {
+				this._registerTriggerListeners();
+				this._resolveExperiments();
+				this._evaluate();
+			})
+		);
 
 		this._register(this.contextKeyService.onDidChangeContext(() => this._evaluate()));
 		this._register(this.dialogService.onDidShowDialog(() => this._evaluate()));
 
 		this._register(this.assignmentService.onDidRefetchAssignments(() => this._resolveExperiments()));
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ONBOARDING_ENABLED_CONFIG) || e.affectsConfiguration(ONBOARDING_DEVELOPER_MODE_CONFIG)) {
-				this._evaluate();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ONBOARDING_ENABLED_CONFIG) || e.affectsConfiguration(ONBOARDING_DEVELOPER_MODE_CONFIG)) {
+					this._evaluate();
+				}
+			})
+		);
 
 		this._registerTriggerListeners();
 		this._resolveExperiments();
@@ -199,17 +213,19 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		}
 		const store = new DisposableStore();
 		try {
-			store.add(token.onCancellationRequested(() => {
-				const index = this._queue.findIndex(entry => entry.scenario.id === id);
-				if (index >= 0) {
-					const [entry] = this._queue.splice(index, 1);
-					this._pending.delete(id);
-					this._updatePresenting();
-					entry.deferred.complete(OnboardingOutcome.Aborted);
-				} else if (this._inflight.has(id)) {
-					this._activeAbort?.fire();
-				}
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					const index = this._queue.findIndex(entry => entry.scenario.id === id);
+					if (index >= 0) {
+						const [entry] = this._queue.splice(index, 1);
+						this._pending.delete(id);
+						this._updatePresenting();
+						entry.deferred.complete(OnboardingOutcome.Aborted);
+					} else if (this._inflight.has(id)) {
+						this._activeAbort?.fire();
+					}
+				})
+			);
 			return await this._enqueue(scenario);
 		} finally {
 			store.dispose();
@@ -305,7 +321,8 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 			}
 		}
 
-		const eligibleScenarios = onboardingScenarioRegistry.getScenarios()
+		const eligibleScenarios = onboardingScenarioRegistry
+			.getScenarios()
 			.map((scenario, registrationIndex) => ({ scenario, registrationIndex }))
 			.filter(({ scenario }) => this._isAutoEligible(scenario))
 			.sort((a, b) => (b.scenario.priority ?? 0) - (a.scenario.priority ?? 0) || a.registrationIndex - b.registrationIndex);
@@ -378,10 +395,12 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 	}
 
 	private _isStillEligible(scenario: IOnboardingScenario): boolean {
-		return this._enabled
-			&& !this._modalUi.visible.get()
-			&& (!scenario.when || this.contextKeyService.contextMatchesRules(scenario.when))
-			&& (scenario.trigger.kind !== 'observable' || scenario.trigger.signal.get() === true);
+		return (
+			this._enabled &&
+			!this._modalUi.visible.get() &&
+			(!scenario.when || this.contextKeyService.contextMatchesRules(scenario.when)) &&
+			(scenario.trigger.kind !== 'observable' || scenario.trigger.signal.get() === true)
+		);
 	}
 
 	private _enqueue(scenario: IOnboardingScenario, automatic = false): Promise<OnboardingOutcome> {
@@ -457,12 +476,14 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		const cancellation = store.add(new CancellationTokenSource());
 		const abort = store.add(new Emitter<void>());
 		let running = false;
-		store.add(abort.event(() => {
-			// Only cancel the queue wait; active presentations must finish their abort cleanup.
-			if (!running) {
-				cancellation.cancel();
-			}
-		}));
+		store.add(
+			abort.event(() => {
+				// Only cancel the queue wait; active presentations must finish their abort cleanup.
+				if (!running) {
+					cancellation.cancel();
+				}
+			})
+		);
 		this._activeAbort = abort;
 		try {
 			return await runWithOnboardingPresentation(mainWindow, cancellation.token, async () => {
@@ -472,7 +493,7 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 					await waitForState(this._modalUi.visible, visible => !visible, undefined, cancellation.token);
 				}
 				// An automatic run can wait behind other presentations, so it only starts if it is still eligible.
-				if (this._stopped || run.automatic && !this._isStillEligible(scenario)) {
+				if (this._stopped || (run.automatic && !this._isStillEligible(scenario))) {
 					throw new CancellationError();
 				}
 				running = true;
@@ -526,14 +547,26 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		type OnboardingScenarioShownClassification = {
 			owner: 'benibenj';
 			comment: 'Reports a rendered onboarding tour impression. The scenario and experiment assignment identifiers are bounded product categories, not user content.';
-			scenarioId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The stable identifier of the onboarding scenario that rendered.' };
-			experimentActive: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether a valid experiment treatment selected the rendered scenario.' };
-			experimentAssignmentContextId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded experiment assignment-context identifier for the rendered scenario, when active.' };
+			scenarioId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The stable identifier of the onboarding scenario that rendered.';
+			};
+			experimentActive: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether a valid experiment treatment selected the rendered scenario.';
+			};
+			experimentAssignmentContextId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The bounded experiment assignment-context identifier for the rendered scenario, when active.';
+			};
 		};
 		this.telemetryService.publicLog2<OnboardingScenarioShownEvent, OnboardingScenarioShownClassification>('onboarding.scenarioShown', {
 			scenarioId: scenario.id,
 			experimentActive: experimentState?.active === true,
-			experimentAssignmentContextId: experimentState?.active ? experimentState.assignmentContextId : undefined,
+			experimentAssignmentContextId: experimentState?.active ? experimentState.assignmentContextId : undefined
 		});
 	}
 
@@ -555,10 +588,24 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 			comment: 'Reports how a user progressed through an onboarding tour to evaluate onboarding effectiveness.';
 			scenarioId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The id of the onboarding scenario that ran.' };
 			outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the tour ended: completed, skipped, dismissed or aborted.' };
-			dismissReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The concrete action that ended the tour, e.g. skipButton, escapeKey, targetClick, completed or aborted.' };
-			lastStepIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The furthest 0-based step index the user reached.' };
+			dismissReason: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The concrete action that ended the tour, e.g. skipButton, escapeKey, targetClick, completed or aborted.';
+			};
+			lastStepIndex: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'The furthest 0-based step index the user reached.';
+			};
 			stepCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The total number of steps in the tour.' };
-			durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'How long the tour was on screen, in milliseconds.' };
+			durationMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'How long the tour was on screen, in milliseconds.';
+			};
 			experimentActive: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether an active experiment drove this run.' };
 		};
 		this.telemetryService.publicLog2<OnboardingScenarioOutcomeEvent, OnboardingScenarioOutcomeClassification>('onboarding.scenarioOutcome', {
@@ -581,10 +628,12 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		for (const scenario of onboardingScenarioRegistry.getScenarios()) {
 			if (scenario.trigger.kind === 'observable') {
 				const signal = scenario.trigger.signal;
-				this._triggerListeners.add(autorun(reader => {
-					signal.read(reader);
-					this._evaluate();
-				}));
+				this._triggerListeners.add(
+					autorun(reader => {
+						signal.read(reader);
+						this._evaluate();
+					})
+				);
 			}
 		}
 	}
@@ -622,36 +671,45 @@ export class OnboardingScenarioService extends Disposable implements IOnboarding
 		Promise.all([
 			this.assignmentService.getTreatment<boolean>(experiment.behaviorFlag),
 			this.assignmentService.getTreatment<string>(experiment.assignmentContextIdFlag)
-		]).then(([behavior, assignmentContextId]) => {
-			const hasBehavior = typeof behavior === 'boolean';
-			const hasId = typeof assignmentContextId === 'string' && assignmentContextId.length > 0;
+		])
+			.then(
+				([behavior, assignmentContextId]) => {
+					const hasBehavior = typeof behavior === 'boolean';
+					const hasId = typeof assignmentContextId === 'string' && assignmentContextId.length > 0;
 
-			// Defensively require the reserved prefix. The eager telemetry gate only blocks
-			// ids that start with it, so an id missing the prefix would never be gated and
-			// would leak into telemetry from the very first event — silently corrupting the
-			// scorecard baseline. Catch the misconfiguration loudly and treat the experiment
-			// as inactive rather than running it with an ungated id.
-			const hasValidId = hasId && assignmentContextId!.startsWith(ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX);
-			if (hasId && !hasValidId) {
-				onUnexpectedError(new Error(`Onboarding experiment for scenario '${scenario.id}' resolved an assignment-context id '${assignmentContextId}' that does not start with the required '${ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX}' prefix; treating the experiment as inactive.`));
-			}
+					// Defensively require the reserved prefix. The eager telemetry gate only blocks
+					// ids that start with it, so an id missing the prefix would never be gated and
+					// would leak into telemetry from the very first event — silently corrupting the
+					// scorecard baseline. Catch the misconfiguration loudly and treat the experiment
+					// as inactive rather than running it with an ungated id.
+					const hasValidId = hasId && assignmentContextId!.startsWith(ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX);
+					if (hasId && !hasValidId) {
+						onUnexpectedError(
+							new Error(
+								`Onboarding experiment for scenario '${scenario.id}' resolved an assignment-context id '${assignmentContextId}' that does not start with the required '${ONBOARDING_ASSIGNMENT_CONTEXT_PREFIX}' prefix; treating the experiment as inactive.`
+							)
+						);
+					}
 
-			if (hasBehavior && hasValidId) {
-				this._experimentStates.set(scenario.id, {
-					active: true,
-					behavior: behavior === true,
-					assignmentContextId: assignmentContextId!
-				});
-				this._experimentStatesChanged.trigger(undefined);
-				this._evaluate();
-			}
-		}, error => onUnexpectedError(error)).finally(() => {
-			const readAgain = this._experimentReads.get(scenario.id);
-			this._experimentReads.delete(scenario.id);
-			if (readAgain) {
-				this._resolveExperiment(scenario, experiment);
-			}
-		});
+					if (hasBehavior && hasValidId) {
+						this._experimentStates.set(scenario.id, {
+							active: true,
+							behavior: behavior === true,
+							assignmentContextId: assignmentContextId!
+						});
+						this._experimentStatesChanged.trigger(undefined);
+						this._evaluate();
+					}
+				},
+				error => onUnexpectedError(error)
+			)
+			.finally(() => {
+				const readAgain = this._experimentReads.get(scenario.id);
+				this._experimentReads.delete(scenario.id);
+				if (readAgain) {
+					this._resolveExperiment(scenario, experiment);
+				}
+			});
 	}
 
 	//#endregion

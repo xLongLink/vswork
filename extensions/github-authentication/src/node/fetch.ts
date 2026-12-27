@@ -51,7 +51,7 @@ try {
 
 const nodeFetch = {
 	name: 'Node fetch',
-	fetch,
+	fetch
 };
 const useElectronFetch = workspace.getConfiguration('github-authentication').get<boolean>('useElectronFetch', true);
 if (useElectronFetch) {
@@ -62,7 +62,7 @@ if (useElectronFetch) {
 
 _fetchers.push({
 	name: 'Node http/s',
-	fetch: nodeHTTP,
+	fetch: nodeHTTP
 });
 
 export function createFetch(): Fetch {
@@ -86,7 +86,12 @@ function shouldNotRetry(status: number): boolean {
 	return status === 429 || status === 401 || status === 403 || status === 404;
 }
 
-async function fetchWithFallbacks(availableFetchers: readonly Fetcher[], url: string, options: FetchOptions, logService: Log): Promise<{ response: FetchResponse; updatedFetchers?: Fetcher[] }> {
+async function fetchWithFallbacks(
+	availableFetchers: readonly Fetcher[],
+	url: string,
+	options: FetchOptions,
+	logService: Log
+): Promise<{ response: FetchResponse; updatedFetchers?: Fetcher[] }> {
 	if (options.retryFallbacks && availableFetchers.length > 1) {
 		let firstResult: { ok: boolean; response: FetchResponse } | { ok: false; err: any } | undefined;
 		for (const fetcher of availableFetchers) {
@@ -123,7 +128,12 @@ async function fetchWithFallbacks(availableFetchers: readonly Fetcher[], url: st
 	return { response: await availableFetchers[0].fetch(url, options) };
 }
 
-async function tryFetch(fetcher: Fetcher, url: string, options: FetchOptions, logService: Log): Promise<{ ok: boolean; response: FetchResponse } | { ok: false; err: any }> {
+async function tryFetch(
+	fetcher: Fetcher,
+	url: string,
+	options: FetchOptions,
+	logService: Log
+): Promise<{ ok: boolean; response: FetchResponse } | { ok: false; err: any }> {
 	try {
 		logService.debug(`FetcherService: trying fetcher ${fetcher.name} for ${url}`);
 		const response = await fetcher.fetch(url, options);
@@ -139,10 +149,33 @@ async function tryFetch(fetcher: Fetcher, url: string, options: FetchOptions, lo
 		try {
 			const json = JSON.parse(text); // Verify JSON
 			logService.debug(`FetcherService: ${fetcher.name} succeeded (JSON)`);
-			return { ok: true, response: new FetchResponseImpl(response.status, response.statusText, response.headers, async () => text, async () => json, async () => Readable.from([text])) };
+			return {
+				ok: true,
+				response: new FetchResponseImpl(
+					response.status,
+					response.statusText,
+					response.headers,
+					async () => text,
+					async () => json,
+					async () => Readable.from([text])
+				)
+			};
 		} catch (err) {
 			logService.info(`FetcherService: ${fetcher.name} failed to parse JSON: ${err.message}`);
-			return { ok: false, err, response: new FetchResponseImpl(response.status, response.statusText, response.headers, async () => text, async () => { throw err; }, async () => Readable.from([text])) };
+			return {
+				ok: false,
+				err,
+				response: new FetchResponseImpl(
+					response.status,
+					response.statusText,
+					response.headers,
+					async () => text,
+					async () => {
+						throw err;
+					},
+					async () => Readable.from([text])
+				)
+			};
 		}
 	} catch (err) {
 		logService.info(`FetcherService: ${fetcher.name} failed with error: ${err.message}`);
@@ -160,7 +193,7 @@ class FetchResponseImpl implements FetchResponse {
 		public readonly headers: FetchHeaders,
 		public readonly text: () => Promise<string>,
 		public readonly json: () => Promise<any>,
-		public readonly body: () => Promise<NodeJS.ReadableStream | null>,
+		public readonly body: () => Promise<NodeJS.ReadableStream | null>
 	) {
 		this.ok = this.status >= 200 && this.status < 300;
 	}
@@ -179,14 +212,16 @@ async function nodeHTTP(url: string, options: FetchOptions): Promise<FetchRespon
 			}
 
 			const nodeFetcherResponse = new NodeFetcherResponse(req, res, signal);
-			resolve(new FetchResponseImpl(
-				res.statusCode || 0,
-				res.statusMessage || '',
-				nodeFetcherResponse.headers,
-				async () => nodeFetcherResponse.text(),
-				async () => nodeFetcherResponse.json(),
-				async () => nodeFetcherResponse.body(),
-			));
+			resolve(
+				new FetchResponseImpl(
+					res.statusCode || 0,
+					res.statusMessage || '',
+					nodeFetcherResponse.headers,
+					async () => nodeFetcherResponse.text(),
+					async () => nodeFetcherResponse.json(),
+					async () => nodeFetcherResponse.body()
+				)
+			);
 		});
 		req.setTimeout(60 * 1000); // time out after 60s of receiving no data
 		req.on('error', reject);
@@ -199,18 +234,17 @@ async function nodeHTTP(url: string, options: FetchOptions): Promise<FetchRespon
 }
 
 class NodeFetcherResponse {
-
 	readonly headers: FetchHeaders;
 
 	constructor(
 		readonly req: http.ClientRequest,
 		readonly res: http.IncomingMessage,
-		readonly signal: AbortSignal | undefined,
+		readonly signal: AbortSignal | undefined
 	) {
-		this.headers = new class implements FetchHeaders {
+		this.headers = new (class implements FetchHeaders {
 			get(name: string): string | null {
 				const result = res.headers[name];
-				return Array.isArray(result) ? result[0] : result ?? null;
+				return Array.isArray(result) ? result[0] : (result ?? null);
 			}
 			[Symbol.iterator](): Iterator<[string, string], any, undefined> {
 				const keys = Object.keys(res.headers);
@@ -225,7 +259,7 @@ class NodeFetcherResponse {
 					}
 				};
 			}
-		};
+		})();
 	}
 
 	public text(): Promise<string> {

@@ -33,9 +33,12 @@ suite('MarkersView', () => {
 	}
 
 	function createView(viewMode: MarkersViewMode) {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({ problems: { defaultViewMode: viewMode, autoReveal: false } })
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => new TestConfigurationService({ problems: { defaultViewMode: viewMode, autoReveal: false } })
+			},
+			disposables
+		);
 		const container = upcastPartial<ViewContainer>({ id: Markers.MARKERS_VIEW_ID });
 		const containerModel = upcastPartial<IViewContainerModel>({ onDidChangeContainerInfo: Event.None });
 		instantiationService.stub(IViewDescriptorService, {
@@ -84,18 +87,31 @@ suite('MarkersView', () => {
 			view.setViewMode(MarkersViewMode.Tree);
 			const treeLabels = createInstance.returnValues.findLast((instance): instance is ResourceLabels => instance instanceof ResourceLabels)!;
 			labels.push(treeLabels);
-			const renderer = createInstance.returnValues.findLast((instance): instance is ResourceMarkersRenderer => instance instanceof ResourceMarkersRenderer)!;
+			const renderer = createInstance.returnValues.findLast(
+				(instance): instance is ResourceMarkersRenderer => instance instanceof ResourceMarkersRenderer
+			)!;
 			renderers.push(renderer);
 			const relay: Relay<never> = relayInput.set.lastCall.thisValue;
-			assert.deepStrictEqual({
-				freshLabels: new Set(labels).size,
-				freshRenderers: new Set(renderers).size,
-				disposed: treeLabels['_store'].isDisposed,
-				rendererDisposed: renderer['disposables'].isDisposed,
-				relayListening: relay['listening'],
-				relayListeners: relay['emitter'].hasListeners(),
-				listeners: listeners()
-			}, { freshLabels: iteration + 1, freshRenderers: iteration + 1, disposed: false, rendererDisposed: false, relayListening: true, relayListeners: true, listeners: initialListeners + 1 });
+			assert.deepStrictEqual(
+				{
+					freshLabels: new Set(labels).size,
+					freshRenderers: new Set(renderers).size,
+					disposed: treeLabels['_store'].isDisposed,
+					rendererDisposed: renderer['disposables'].isDisposed,
+					relayListening: relay['listening'],
+					relayListeners: relay['emitter'].hasListeners(),
+					listeners: listeners()
+				},
+				{
+					freshLabels: iteration + 1,
+					freshRenderers: iteration + 1,
+					disposed: false,
+					rendererDisposed: false,
+					relayListening: true,
+					relayListeners: true,
+					listeners: initialListeners + 1
+				}
+			);
 
 			if (iteration < 2) {
 				view.setViewMode(MarkersViewMode.Table);
@@ -103,13 +119,22 @@ suite('MarkersView', () => {
 				view.dispose();
 			}
 
-			assert.deepStrictEqual({
-				disposed: labels.map(labels => labels['_store'].isDisposed),
-				renderersDisposed: renderers.map(renderer => renderer['disposables'].isDisposed),
-				relayListening: relay['listening'],
-				relayListeners: relay['emitter'].hasListeners(),
-				listeners: listeners()
-			}, { disposed: labels.map(() => true), renderersDisposed: renderers.map(() => true), relayListening: false, relayListeners: false, listeners: initialListeners });
+			assert.deepStrictEqual(
+				{
+					disposed: labels.map(labels => labels['_store'].isDisposed),
+					renderersDisposed: renderers.map(renderer => renderer['disposables'].isDisposed),
+					relayListening: relay['listening'],
+					relayListeners: relay['emitter'].hasListeners(),
+					listeners: listeners()
+				},
+				{
+					disposed: labels.map(() => true),
+					renderersDisposed: renderers.map(() => true),
+					relayListening: false,
+					relayListeners: false,
+					listeners: initialListeners
+				}
+			);
 		}
 	});
 
@@ -129,12 +154,15 @@ suite('MarkersView', () => {
 
 					view.setVisible(false);
 
-					assert.deepStrictEqual({
-						markers: view['markersModel'].total,
-						resources: view.getAllResourceMarkers(),
-						retained: markers.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
-						disposed: viewModels.map(viewModel => viewModel?.['_store'].isDisposed)
-					}, { markers: 0, resources: [], retained: [false, false], disposed: [true, true] });
+					assert.deepStrictEqual(
+						{
+							markers: view['markersModel'].total,
+							resources: view.getAllResourceMarkers(),
+							retained: markers.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
+							disposed: viewModels.map(viewModel => viewModel?.['_store'].isDisposed)
+						},
+						{ markers: 0, resources: [], retained: [false, false], disposed: [true, true] }
+					);
 				});
 			}
 
@@ -152,37 +180,46 @@ suite('MarkersView', () => {
 					const obsolete = currentMarkers(view);
 					view.setVisible(false);
 					const changed = Event.toPromise(markerService.onMarkerChanged);
-					markerService.changeAll('test', resources.map((resource, index) => ({ resource, marker: marker(`${index ? 'second' : 'first'} hidden ${revision}`) })));
+					markerService.changeAll(
+						'test',
+						resources.map((resource, index) => ({ resource, marker: marker(`${index ? 'second' : 'first'} hidden ${revision}`) }))
+					);
 					await changed;
 					view.setVisible(true);
 					const current = currentMarkers(view);
 
-					assert.deepStrictEqual({
-						obsolete: obsolete.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
-						messages: current.map(marker => marker.marker.message),
-						rendered: current.map(marker => view.element.textContent?.includes(marker.marker.message)),
-						multiline: current.map(marker => view['markersViewModel'].getViewModel(marker)?.multiline),
-						viewMode: view['markersViewModel'].viewMode,
-						filter: view.filterWidget.getFilterText(),
-						stats: view.getFilterStats()
-					}, {
-						obsolete: [false, false],
-						messages: [`first hidden ${revision}`, `second hidden ${revision}`],
-						rendered: [false, true],
-						multiline: [false, false],
-						viewMode,
-						filter: 'second',
-						stats: { total: 2, filtered: 1 }
-					});
+					assert.deepStrictEqual(
+						{
+							obsolete: obsolete.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
+							messages: current.map(marker => marker.marker.message),
+							rendered: current.map(marker => view.element.textContent?.includes(marker.marker.message)),
+							multiline: current.map(marker => view['markersViewModel'].getViewModel(marker)?.multiline),
+							viewMode: view['markersViewModel'].viewMode,
+							filter: view.filterWidget.getFilterText(),
+							stats: view.getFilterStats()
+						},
+						{
+							obsolete: [false, false],
+							messages: [`first hidden ${revision}`, `second hidden ${revision}`],
+							rendered: [false, true],
+							multiline: [false, false],
+							viewMode,
+							filter: 'second',
+							stats: { total: 2, filtered: 1 }
+						}
+					);
 				}
 
 				const current = currentMarkers(view);
 				const viewModels = current.map(marker => view['markersViewModel'].getViewModel(marker));
 				view.dispose();
-				assert.deepStrictEqual({
-					retained: current.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
-					disposed: viewModels.map(viewModel => viewModel?.['_store'].isDisposed)
-				}, { retained: [false, false], disposed: [true, true] });
+				assert.deepStrictEqual(
+					{
+						retained: current.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
+						disposed: viewModels.map(viewModel => viewModel?.['_store'].isDisposed)
+					},
+					{ retained: [false, false], disposed: [true, true] }
+				);
 			});
 
 			test('releases replaced and removed resource state while visible', async () => {
@@ -195,11 +232,14 @@ suite('MarkersView', () => {
 				markerService.changeOne('test', resources[1], []);
 				await changed;
 
-				assert.deepStrictEqual({
-					previous: previous.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
-					messages: currentMarkers(view).map(marker => marker.marker.message),
-					stats: view.getFilterStats()
-				}, { previous: [false, false], messages: ['replacement'], stats: { total: 1, filtered: 1 } });
+				assert.deepStrictEqual(
+					{
+						previous: previous.map(marker => view['markersViewModel'].getViewModel(marker) !== null),
+						messages: currentMarkers(view).map(marker => marker.marker.message),
+						stats: view.getFilterStats()
+					},
+					{ previous: [false, false], messages: ['replacement'], stats: { total: 1, filtered: 1 } }
+				);
 			});
 
 			test('keeps the selected diagnostic when switching view mode', async () => {
@@ -212,12 +252,15 @@ suite('MarkersView', () => {
 				view.setViewMode(otherMode);
 				view.setViewMode(viewMode);
 
-				assert.deepStrictEqual({
-					viewMode: view['markersViewModel'].viewMode,
-					selection: view['widget'].getSelection().map(element => element instanceof Marker ? element.marker.message : undefined),
-					focus: view['widget'].getFocus().map(element => element instanceof Marker ? element.marker.message : undefined),
-					rendered: view.element.textContent?.includes('first')
-				}, { viewMode, selection: ['first'], focus: ['first'], rendered: true });
+				assert.deepStrictEqual(
+					{
+						viewMode: view['markersViewModel'].viewMode,
+						selection: view['widget'].getSelection().map(element => (element instanceof Marker ? element.marker.message : undefined)),
+						focus: view['widget'].getFocus().map(element => (element instanceof Marker ? element.marker.message : undefined)),
+						rendered: view.element.textContent?.includes('first')
+					},
+					{ viewMode, selection: ['first'], focus: ['first'], rendered: true }
+				);
 			});
 
 			test('keeps several selected diagnostics when switching view mode', async () => {
@@ -231,7 +274,13 @@ suite('MarkersView', () => {
 				view.setViewMode(otherMode);
 				view.setViewMode(viewMode);
 
-				assert.deepStrictEqual(view['widget'].getSelection().map(element => element instanceof Marker ? element.marker.message : undefined).sort(), ['first', 'second']);
+				assert.deepStrictEqual(
+					view['widget']
+						.getSelection()
+						.map(element => (element instanceof Marker ? element.marker.message : undefined))
+						.sort(),
+					['first', 'second']
+				);
 			});
 
 			test('switches view mode without a selection', async () => {
@@ -242,11 +291,14 @@ suite('MarkersView', () => {
 				view.setViewMode(otherMode);
 				view.setViewMode(viewMode);
 
-				assert.deepStrictEqual({
-					viewMode: view['markersViewModel'].viewMode,
-					selection: view['widget'].getSelection().length,
-					rendered: view.element.textContent?.includes('first')
-				}, { viewMode, selection: 0, rendered: true });
+				assert.deepStrictEqual(
+					{
+						viewMode: view['markersViewModel'].viewMode,
+						selection: view['widget'].getSelection().length,
+						rendered: view.element.textContent?.includes('first')
+					},
+					{ viewMode, selection: 0, rendered: true }
+				);
 			});
 		});
 	}

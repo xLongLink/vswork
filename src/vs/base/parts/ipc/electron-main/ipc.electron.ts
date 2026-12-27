@@ -20,14 +20,13 @@ function createScopedOnMessageEvent(senderId: number, eventName: string): Event<
 	const onMessage = Event.fromNodeEventEmitter<IIPCEvent>(validatedIpcMain, eventName, (event, message) => ({ event, message }));
 	const onMessageFromSender = Event.filter(onMessage, ({ event }) => event.sender.id === senderId);
 
-	return Event.map(onMessageFromSender, ({ message }) => message ? VSBuffer.wrap(message) : message);
+	return Event.map(onMessageFromSender, ({ message }) => (message ? VSBuffer.wrap(message) : message));
 }
 
 /**
  * An implementation of `IPCServer` on top of Electron `ipcMain` API.
  */
 export class Server extends IPCServer {
-
 	private static readonly Clients = new Map<number, IDisposable>();
 
 	private static getOnDidClientConnect(): Event<ClientConnectionEvent> {

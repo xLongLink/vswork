@@ -23,7 +23,11 @@ suite('Workbench - Terminal Link Helpers', () => {
 		const terminal = await createTerminal(cols);
 		await new Promise<void>(resolve => terminal.write(text, resolve));
 		const buffer = terminal.buffer.active;
-		return new TerminalLinkLine(Array.from({ length: buffer.cursorY + 1 }, (_, i) => buffer.getLine(i)!), cols, 0);
+		return new TerminalLinkLine(
+			Array.from({ length: buffer.cursorY + 1 }, (_, i) => buffer.getLine(i)!),
+			cols,
+			0
+		);
 	}
 
 	suite('TerminalLinkLine', () => {
@@ -38,7 +42,8 @@ suite('Workbench - Terminal Link Helpers', () => {
 			const buffer = terminal.buffer.active;
 			const line = new TerminalLinkLine([buffer.getLine(0)!, buffer.getLine(1)!], terminal.cols, 0);
 			assert.deepStrictEqual(line.getBufferRange({ startColumn: 5, startLineNumber: 1, endColumn: 7, endLineNumber: 1 }), {
-				start: { x: 1, y: 2 }, end: { x: 2, y: 2 }
+				start: { x: 1, y: 2 },
+				end: { x: 2, y: 2 }
 			});
 		});
 		test('should stop at the visible edge of a wide character clipped in the alternate buffer', async () => {
@@ -46,9 +51,13 @@ suite('Workbench - Terminal Link Helpers', () => {
 			await new Promise<void>(resolve => terminal.write('\x1b[?1049habcd文Z', resolve));
 			terminal.resize(5, terminal.rows);
 			const line = new TerminalLinkLine([terminal.buffer.active.getLine(0)!], terminal.cols, 0);
-			assert.deepStrictEqual({ text: line.text, range: line.getBufferRange({ startColumn: 5, startLineNumber: 1, endColumn: 6, endLineNumber: 1 }) }, {
-				text: 'abcd文', range: { start: { x: 5, y: 1 }, end: { x: 5, y: 1 } }
-			});
+			assert.deepStrictEqual(
+				{ text: line.text, range: line.getBufferRange({ startColumn: 5, startLineNumber: 1, endColumn: 6, endLineNumber: 1 }) },
+				{
+					text: 'abcd文',
+					range: { start: { x: 5, y: 1 }, end: { x: 5, y: 1 } }
+				}
+			);
 		});
 		test('should measure wrapped rows once for multiple overlapping and out-of-order links', async () => {
 			const terminal = await createTerminal(5);
@@ -56,15 +65,22 @@ suite('Workbench - Terminal Link Helpers', () => {
 			const rows = [terminal.buffer.active.getLine(0)!, terminal.buffer.active.getLine(1)!];
 			const translations = rows.map(row => sinon.spy(row, 'translateToString'));
 			const line = new TerminalLinkLine(rows, terminal.cols, 0);
-			const ranges = [[7, 9], [6, 8], [4, 6]].map(([startColumn, endColumn]) => line.getBufferRange({ startColumn, endColumn, startLineNumber: 1, endLineNumber: 1 }));
-			assert.deepStrictEqual({ ranges, translations: translations.map(s => s.callCount) }, {
-				ranges: [
-					{ start: { x: 4, y: 2 }, end: { x: 5, y: 2 } },
-					{ start: { x: 3, y: 2 }, end: { x: 4, y: 2 } },
-					{ start: { x: 4, y: 1 }, end: { x: 2, y: 2 } }
-				],
-				translations: [1, 1]
-			});
+			const ranges = [
+				[7, 9],
+				[6, 8],
+				[4, 6]
+			].map(([startColumn, endColumn]) => line.getBufferRange({ startColumn, endColumn, startLineNumber: 1, endLineNumber: 1 }));
+			assert.deepStrictEqual(
+				{ ranges, translations: translations.map(s => s.callCount) },
+				{
+					ranges: [
+						{ start: { x: 4, y: 2 }, end: { x: 5, y: 2 } },
+						{ start: { x: 3, y: 2 }, end: { x: 4, y: 2 } },
+						{ start: { x: 4, y: 1 }, end: { x: 2, y: 2 } }
+					],
+					translations: [1, 1]
+				}
+			);
 		});
 		test('should convert ranges for ascii characters', async () => {
 			const line = await getLinkLine('AA http://t.com/f/');
@@ -140,33 +156,42 @@ suite('Workbench - Terminal Link Helpers', () => {
 		});
 		test('regression test #147619: 获取模板 25235168 的预览图失败', async () => {
 			const line = await getLinkLine('获取模板 25235168 的预览图失败', 30);
-			assert.deepStrictEqual(line.getBufferRange({
-				startColumn: 1,
-				startLineNumber: 1,
-				endColumn: 5,
-				endLineNumber: 1
-			}), {
-				start: { x: 1, y: 1 },
-				end: { x: 8, y: 1 }
-			});
-			assert.deepStrictEqual(line.getBufferRange({
-				startColumn: 6,
-				startLineNumber: 1,
-				endColumn: 14,
-				endLineNumber: 1
-			}), {
-				start: { x: 10, y: 1 },
-				end: { x: 17, y: 1 }
-			});
-			assert.deepStrictEqual(line.getBufferRange({
-				startColumn: 15,
-				startLineNumber: 1,
-				endColumn: 21,
-				endLineNumber: 1
-			}), {
-				start: { x: 19, y: 1 },
-				end: { x: 30, y: 1 }
-			});
+			assert.deepStrictEqual(
+				line.getBufferRange({
+					startColumn: 1,
+					startLineNumber: 1,
+					endColumn: 5,
+					endLineNumber: 1
+				}),
+				{
+					start: { x: 1, y: 1 },
+					end: { x: 8, y: 1 }
+				}
+			);
+			assert.deepStrictEqual(
+				line.getBufferRange({
+					startColumn: 6,
+					startLineNumber: 1,
+					endColumn: 14,
+					endLineNumber: 1
+				}),
+				{
+					start: { x: 10, y: 1 },
+					end: { x: 17, y: 1 }
+				}
+			);
+			assert.deepStrictEqual(
+				line.getBufferRange({
+					startColumn: 15,
+					startLineNumber: 1,
+					endColumn: 21,
+					endLineNumber: 1
+				}),
+				{
+					start: { x: 19, y: 1 },
+					end: { x: 30, y: 1 }
+				}
+			);
 		});
 		test('should convert ranges for wide characters inside the link (link starts on wrapped)', async () => {
 			const line = await getLinkLine('AAAAAAAAAAAAA http://t.com/文/');

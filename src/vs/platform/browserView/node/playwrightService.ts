@@ -43,12 +43,12 @@ const OPEN_PAGE_NAVIGATION_TIMEOUT_MS = 30_000;
  */
 function isCDPRequest(message: object): message is CDPRequest {
 	const candidate = message as Partial<CDPRequest>;
-	return typeof candidate.id === 'number'
-		&& typeof candidate.method === 'string'
-		&& (candidate.sessionId === undefined || typeof candidate.sessionId === 'string');
+	return (
+		typeof candidate.id === 'number' &&
+		typeof candidate.method === 'string' &&
+		(candidate.sessionId === undefined || typeof candidate.sessionId === 'string')
+	);
 }
-
-
 
 /**
  * Shared-process implementation of {@link IPlaywrightService}.
@@ -121,7 +121,7 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
 		private readonly browserViewGroupRemoteService: IBrowserViewGroupRemoteService,
 		private readonly logService: ILogService,
 		private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-		private readonly telemetryService: ITelemetryService,
+		private readonly telemetryService: ITelemetryService
 	) {
 		super();
 	}
@@ -171,7 +171,7 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
 				},
 				...getAgentBrowserViewCreationDefaults(sessionId, restrictions || this.useSessionStorageAffinity ? sessionId : undefined, network),
 				...(restrictions?.sandboxEnabled ? { initialAudiences: [{ type: 'agent' as const, sessionId }] } : {}),
-				...(restrictions ? { sandboxNetworkRestrictions: restrictions } : {}),
+				...(restrictions ? { sandboxNetworkRestrictions: restrictions } : {})
 			}
 		);
 
@@ -186,7 +186,7 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
 					sub.dispose();
 					this.onclose?.();
 				},
-				send: (rawMessage) => {
+				send: rawMessage => {
 					if (!isCDPRequest(rawMessage)) {
 						// Fail loudly: returning silently would leave Playwright
 						// waiting for a response and surface later as an opaque hang.
@@ -219,7 +219,9 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
 
 		// If the service was disposed while we were connecting, clean up.
 		if (this._store.isDisposed) {
-			browser.close().catch(() => { /* ignore */ });
+			browser.close().catch(() => {
+				/* ignore */
+			});
 			group.dispose();
 			throw new Error('PlaywrightService was disposed during initialization');
 		}
@@ -231,7 +233,7 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
 			actionScope,
 			this.logService,
 			restrictions ? createSandboxNetworkFilter(this.agentNetworkFilterService, restrictions) : this.agentNetworkFilterService,
-			this.telemetryService,
+			this.telemetryService
 		);
 
 		// On browser disconnect, dispose the session so it will be
@@ -313,14 +315,11 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
 	 */
 	private _touchSession(sessionId: string): void {
 		this._inactivityTimers.deleteAndDispose(sessionId);
-		const timer = disposableTimeout(
-			() => {
-				this.logService.debug(`[PlaywrightService] Session ${sessionId} inactive for ${SESSION_INACTIVITY_MS / 60_000}m, disposing`);
-				this._sessions.deleteAndDispose(sessionId);
-				this._inactivityTimers.deleteAndDispose(sessionId);
-			},
-			SESSION_INACTIVITY_MS,
-		);
+		const timer = disposableTimeout(() => {
+			this.logService.debug(`[PlaywrightService] Session ${sessionId} inactive for ${SESSION_INACTIVITY_MS / 60_000}m, disposing`);
+			this._sessions.deleteAndDispose(sessionId);
+			this._inactivityTimers.deleteAndDispose(sessionId);
+		}, SESSION_INACTIVITY_MS);
 		this._inactivityTimers.set(sessionId, timer);
 	}
 }
@@ -334,7 +333,6 @@ export class PlaywrightService extends Disposable implements IPlaywrightService 
  * Playwright {@link Page} instances by their Chromium target IDs.
  */
 class PlaywrightSession extends Disposable {
-
 	// --- Page matching ---
 
 	private readonly _viewIdToPage = new Map<string, Page>();
@@ -345,11 +343,16 @@ class PlaywrightSession extends Disposable {
 	private readonly _watchedContexts = new WeakSet<BrowserContext>();
 
 	/** In-flight deferred results keyed by their generated ID. */
-	private readonly _deferredResults = this._register(new DisposableMap<string, {
-		pageId: string;
-		promise: Promise<unknown>;
-		logCtx?: IExecutionLogContext;
-	} & IDisposable>());
+	private readonly _deferredResults = this._register(
+		new DisposableMap<
+			string,
+			{
+				pageId: string;
+				promise: Promise<unknown>;
+				logCtx?: IExecutionLogContext;
+			} & IDisposable
+		>()
+	);
 
 	constructor(
 		readonly sessionId: string,
@@ -358,7 +361,7 @@ class PlaywrightSession extends Disposable {
 		private readonly actionScope: IPlaywrightActionScope,
 		private readonly logService: ILogService,
 		private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-		private readonly telemetryService: ITelemetryService,
+		private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -387,7 +390,9 @@ class PlaywrightSession extends Disposable {
 			if (!isNavigationTimeoutError(error)) {
 				throw error;
 			}
-			throw new Error(`Timed out waiting for browser page "${pageId}" to navigate to "${expectedUrl}". The page is open and can be reused.`, { cause: error });
+			throw new Error(`Timed out waiting for browser page "${pageId}" to navigate to "${expectedUrl}". The page is open and can be reused.`, {
+				cause: error
+			});
 		}
 
 		return this._getSummary(pageId);
@@ -399,7 +404,7 @@ class PlaywrightSession extends Disposable {
 
 	async invokeFunctionRaw<T>(pageId: string, fnDef: string, ...args: unknown[]): Promise<T> {
 		const fn = await this._compileFunction(fnDef);
-		return this._runAgainstPage(pageId, (page) => fn(page, args) as T);
+		return this._runAgainstPage(pageId, page => fn(page, args) as T);
 	}
 
 	async invokeFunction(pageId: string, fnDef: string, args: unknown[] = [], timeoutMs?: number): Promise<IInvokeFunctionResult> {
@@ -412,7 +417,7 @@ class PlaywrightSession extends Disposable {
 			pageMethodsCalled: new Map<string, number>(),
 			wasDeferred: false,
 			resumeCount: 0,
-			logged: false,
+			logged: false
 		};
 
 		let fn;
@@ -498,9 +503,17 @@ class PlaywrightSession extends Disposable {
 		return tab.safeRunAgainstPage(async () => callback(page));
 	}
 
-	private async _runWithDeferral(pageId: string, callback: (page: Page) => Promise<unknown>, timeoutMs: number, existingDeferredId?: string, logCtx?: IExecutionLogContext): Promise<IInvokeFunctionResult> {
+	private async _runWithDeferral(
+		pageId: string,
+		callback: (page: Page) => Promise<unknown>,
+		timeoutMs: number,
+		existingDeferredId?: string,
+		logCtx?: IExecutionLogContext
+	): Promise<IInvokeFunctionResult> {
 		const deferred = new DeferredPromise();
-		deferred.p.catch(() => { /* waitForDeferredResult observes the rejection when resumed */ });
+		deferred.p.catch(() => {
+			/* waitForDeferredResult observes the rejection when resumed */
+		});
 
 		// Attach settlement logging once, on the initiating call: `deferred.p` settles
 		// when the page work finishes no matter how many times the result is deferred,
@@ -508,12 +521,17 @@ class PlaywrightSession extends Disposable {
 		// `_logExecution` is idempotent, so this is a no-op if the synchronous path
 		// below already logged a non-deferred completion.
 		if (existingDeferredId === undefined && logCtx) {
-			deferred.p.then(() => this._logExecution(logCtx, true), () => this._logExecution(logCtx, false));
+			deferred.p.then(
+				() => this._logExecution(logCtx, true),
+				() => this._logExecution(logCtx, false)
+			);
 		}
 
-		const wrappedPromise = this._runAgainstPage(pageId, async (page) => {
+		const wrappedPromise = this._runAgainstPage(pageId, async page => {
 			const promise = callback(page);
-			promise.catch(() => { /* prevent unhandled rejection if deferred */ });
+			promise.catch(() => {
+				/* prevent unhandled rejection if deferred */
+			});
 			deferred.settleWith(promise);
 			return promise;
 		});
@@ -522,7 +540,9 @@ class PlaywrightSession extends Disposable {
 		let interrupted = false;
 
 		try {
-			result = await raceTimeout(wrappedPromise, timeoutMs, () => { interrupted = true; });
+			result = await raceTimeout(wrappedPromise, timeoutMs, () => {
+				interrupted = true;
+			});
 		} catch (err: unknown) {
 			if (err instanceof DialogInterruptedError) {
 				interrupted = true;
@@ -562,25 +582,25 @@ class PlaywrightSession extends Disposable {
 		ctx.logged = true;
 		const entries = [...ctx.pageMethodsCalled.entries()];
 		const total = entries.reduce((sum, [, count]) => sum + count, 0);
-		this.telemetryService.publicLog2<RunPlaywrightCodeEvent, RunPlaywrightCodeClassification>(
-			'integratedBrowser.tools.runPlaywrightCode.completed',
-			{
-				pageMethodsCalled: JSON.stringify(Object.fromEntries(entries)),
-				pageMethodsCalledDcount: entries.length,
-				pageMethodsCalledCount: total,
-				success: success ? 1 : 0,
-				wasDeferred: ctx.wasDeferred ? 1 : 0,
-				resumeCount: ctx.resumeCount,
-				durationMs: Math.round(Date.now() - ctx.startedAt),
-				codeLength: ctx.codeLength,
-				codeLineCount: ctx.codeLineCount,
-			}
-		);
+		this.telemetryService.publicLog2<RunPlaywrightCodeEvent, RunPlaywrightCodeClassification>('integratedBrowser.tools.runPlaywrightCode.completed', {
+			pageMethodsCalled: JSON.stringify(Object.fromEntries(entries)),
+			pageMethodsCalledDcount: entries.length,
+			pageMethodsCalledCount: total,
+			success: success ? 1 : 0,
+			wasDeferred: ctx.wasDeferred ? 1 : 0,
+			resumeCount: ctx.resumeCount,
+			durationMs: Math.round(Date.now() - ctx.startedAt),
+			codeLength: ctx.codeLength,
+			codeLineCount: ctx.codeLineCount
+		});
 	}
 
 	private async _compileFunction(fnDef: string): Promise<(page: Page, args: unknown[]) => unknown> {
 		const vm = await import('vm');
-		return vm.compileFunction(`return (${fnDef})(page, ...args)`, ['page', 'args'], { parsingContext: vm.createContext() }) as (page: Page, args: unknown[]) => unknown;
+		return vm.compileFunction(`return (${fnDef})(page, ...args)`, ['page', 'args'], { parsingContext: vm.createContext() }) as (
+			page: Page,
+			args: unknown[]
+		) => unknown;
 	}
 
 	// --- Private: page matching (view ↔ page pairing) ---
@@ -721,7 +741,9 @@ class PlaywrightSession extends Disposable {
 	}
 
 	override dispose(): void {
-		this._browser?.close().catch(() => { /* ignore */ });
+		this._browser?.close().catch(() => {
+			/* ignore */
+		});
 		super.dispose();
 	}
 }
@@ -731,9 +753,7 @@ function isNavigationTimeoutError(error: unknown): boolean {
 		return false;
 	}
 
-	return error.name === 'TimeoutError'
-		|| /Timeout \d+ms exceeded/.test(error.message)
-		|| /navigation timeout/i.test(error.message);
+	return error.name === 'TimeoutError' || /Timeout \d+ms exceeded/.test(error.message) || /navigation timeout/i.test(error.message);
 }
 
 /**
@@ -772,14 +792,53 @@ type RunPlaywrightCodeEvent = {
 };
 
 type RunPlaywrightCodeClassification = {
-	pageMethodsCalled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'JSON object mapping dotted `page.*` method names to their call counts (e.g. `{"click":2,"keyboard.press":5}`), in first-observed order.' };
-	pageMethodsCalledDcount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of distinct `page.*` methods invoked.' };
-	pageMethodsCalledCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total `page.*` method calls including duplicates (sum of all per-method counts).' };
-	success: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: '1 if the code completed without error, 0 otherwise.' };
-	wasDeferred: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: '1 if the execution was interrupted and deferred at least once, 0 otherwise.' };
-	resumeCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Number of times the caller resumed this execution by polling for its deferred result. 0 means the run either completed within the first timeout or was deferred and never resumed (settled in the background).' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Wall-clock time in milliseconds from invocation start until the page work settled.' };
-	codeLength: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Character length of the executed function source.' };
+	pageMethodsCalled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'JSON object mapping dotted `page.*` method names to their call counts (e.g. `{"click":2,"keyboard.press":5}`), in first-observed order.';
+	};
+	pageMethodsCalledDcount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of distinct `page.*` methods invoked.';
+	};
+	pageMethodsCalledCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total `page.*` method calls including duplicates (sum of all per-method counts).';
+	};
+	success: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: '1 if the code completed without error, 0 otherwise.';
+	};
+	wasDeferred: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: '1 if the execution was interrupted and deferred at least once, 0 otherwise.';
+	};
+	resumeCount: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Number of times the caller resumed this execution by polling for its deferred result. 0 means the run either completed within the first timeout or was deferred and never resumed (settled in the background).';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Wall-clock time in milliseconds from invocation start until the page work settled.';
+	};
+	codeLength: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Character length of the executed function source.';
+	};
 	codeLineCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Line count of the executed function source.' };
 	owner: 'jruales';
 	comment: 'Tracks how the run_playwright_code chat tool is exercised.';
@@ -791,15 +850,7 @@ type RunPlaywrightCodeClassification = {
  * `then`/`catch`/`finally` (so awaiting the proxy never records noise),
  * conversion hooks, and `constructor`.
  */
-const PAGE_PROXY_IGNORED_PROPS = new Set<string>([
-	'then',
-	'catch',
-	'finally',
-	'toJSON',
-	'toString',
-	'valueOf',
-	'constructor',
-]);
+const PAGE_PROXY_IGNORED_PROPS = new Set<string>(['then', 'catch', 'finally', 'toJSON', 'toString', 'valueOf', 'constructor']);
 
 /**
  * Maximum nesting depth for the recursive page proxy. The Playwright `page`
@@ -851,6 +902,6 @@ function createPageApiProxy<T extends object>(target: T, methodCalls: Map<string
 				return nested;
 			}
 			return value;
-		},
+		}
 	});
 }

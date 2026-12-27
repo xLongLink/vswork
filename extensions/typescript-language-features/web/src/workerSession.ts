@@ -35,28 +35,32 @@ export function startWorkerSession(
 	options: StartSessionOptions,
 	port: MessagePort,
 	pathMapper: PathMapper,
-	logger: Logger,
+	logger: Logger
 ): void {
 	const indent = (ts.server as TsServerInternals).indent;
 
-	const worker = new class WorkerSession extends ts.server.Session<{}> {
-
+	const worker = new (class WorkerSession extends ts.server.Session<{}> {
 		private readonly wasmCancellationToken: WasmCancellationToken;
 		private readonly listener: (message: any) => void;
 
 		constructor() {
 			const cancellationToken = new WasmCancellationToken();
-			const typingsInstaller = options.disableAutomaticTypingAcquisition || !fs ? ts.server.nullTypingsInstaller : new WebTypingsInstallerClient(host, '/vscode-global-typings/ts-nul-authority/projects');
+			const typingsInstaller =
+				options.disableAutomaticTypingAcquisition || !fs
+					? ts.server.nullTypingsInstaller
+					: new WebTypingsInstallerClient(host, '/vscode-global-typings/ts-nul-authority/projects');
 
 			super({
 				host,
 				cancellationToken,
 				...options,
 				typingsInstaller,
-				byteLength: () => { throw new Error('Not implemented'); }, // Formats the message text in send of Session which is overridden in this class so not needed
+				byteLength: () => {
+					throw new Error('Not implemented');
+				}, // Formats the message text in send of Session which is overridden in this class so not needed
 				hrtime,
 				logger: logger.tsLogger,
-				canUseEvents: true,
+				canUseEvents: true
 			});
 			this.wasmCancellationToken = cancellationToken;
 
@@ -126,7 +130,7 @@ export function startWorkerSession(
 			this.logger.info(`webServer.ts: tsserver starting to listen for messages on 'message'...`);
 			port.onmessage = this.listener;
 		}
-	}();
+	})();
 
 	worker.listen();
 }

@@ -21,8 +21,13 @@ export interface HTMLDocumentRegions {
 
 export const CSS_STYLE_RULE = '__';
 
-interface EmbeddedRegion { languageId: string | undefined; start: number; end: number; attributeValue?: boolean; isModule?: boolean }
-
+interface EmbeddedRegion {
+	languageId: string | undefined;
+	start: number;
+	end: number;
+	attributeValue?: boolean;
+	isModule?: boolean;
+}
 
 export function getDocumentRegions(languageService: LanguageService, document: TextDocument): HTMLDocumentRegions {
 	const regions: EmbeddedRegion[] = [];
@@ -54,7 +59,7 @@ export function getDocumentRegions(languageService: LanguageService, document: T
 			case TokenType.AttributeValue:
 				if (lastAttributeName === 'src' && lastTagName.toLowerCase() === 'script') {
 					let value = scanner.getTokenText();
-					if (value[0] === '\'' || value[0] === '"') {
+					if (value[0] === `'` || value[0] === '"') {
 						value = value.substr(1, value.length - 1);
 					}
 					importedScripts.push(value);
@@ -77,7 +82,7 @@ export function getDocumentRegions(languageService: LanguageService, document: T
 						let start = scanner.getTokenOffset();
 						let end = scanner.getTokenEnd();
 						const firstChar = document.getText()[start];
-						if (firstChar === '\'' || firstChar === '"') {
+						if (firstChar === `'` || firstChar === '"') {
 							start++;
 							end--;
 						}
@@ -92,13 +97,13 @@ export function getDocumentRegions(languageService: LanguageService, document: T
 	return {
 		getLanguageRanges: (range: Range) => getLanguageRanges(document, regions, range),
 		getEmbeddedDocument: (languageId: string, ignoreAttributeValues: boolean) => getEmbeddedDocument(document, regions, languageId, ignoreAttributeValues),
-		getEmbeddedDocuments: (languageId: string, ignoreAttributeValues: boolean) => getEmbeddedDocuments(document, regions, languageId, ignoreAttributeValues),
+		getEmbeddedDocuments: (languageId: string, ignoreAttributeValues: boolean) =>
+			getEmbeddedDocuments(document, regions, languageId, ignoreAttributeValues),
 		getLanguageAtPosition: (position: Position) => getLanguageAtPosition(document, regions, position),
 		getLanguagesInDocument: () => getLanguagesInDocument(document, regions),
 		getImportedScripts: () => importedScripts
 	};
 }
-
 
 function getEmbeddedDocuments(document: TextDocument, contents: EmbeddedRegion[], languageId: string, ignoreAttributeValues: boolean): TextDocument[] {
 	const moduleRegions = contents.filter(region => region.languageId === languageId && region.isModule);
@@ -106,7 +111,14 @@ function getEmbeddedDocuments(document: TextDocument, contents: EmbeddedRegion[]
 		return [getEmbeddedDocument(document, contents, languageId, ignoreAttributeValues)];
 	}
 
-	const result = [getEmbeddedDocument(document, contents.filter(region => !region.isModule), languageId, ignoreAttributeValues)];
+	const result = [
+		getEmbeddedDocument(
+			document,
+			contents.filter(region => !region.isModule),
+			languageId,
+			ignoreAttributeValues
+		)
+	];
 	moduleRegions.forEach((region, index) => {
 		result.push(getEmbeddedDocument(document, [region], languageId, ignoreAttributeValues, `${document.uri}.module-${index}`, true));
 	});
@@ -182,7 +194,14 @@ function getLanguageAtPosition(document: TextDocument, regions: EmbeddedRegion[]
 	return 'html';
 }
 
-function getEmbeddedDocument(document: TextDocument, contents: EmbeddedRegion[], languageId: string, ignoreAttributeValues: boolean, uri = document.uri, isModule = false): TextDocument {
+function getEmbeddedDocument(
+	document: TextDocument,
+	contents: EmbeddedRegion[],
+	languageId: string,
+	ignoreAttributeValues: boolean,
+	uri = document.uri,
+	isModule = false
+): TextDocument {
 	let currentPos = 0;
 	const oldContent = document.getText();
 	let result = '';
@@ -205,7 +224,8 @@ function getEmbeddedDocument(document: TextDocument, contents: EmbeddedRegion[],
 function getPrefix(c: EmbeddedRegion) {
 	if (c.attributeValue) {
 		switch (c.languageId) {
-			case 'css': return CSS_STYLE_RULE + '{';
+			case 'css':
+				return CSS_STYLE_RULE + '{';
 		}
 	}
 	return '';
@@ -213,8 +233,10 @@ function getPrefix(c: EmbeddedRegion) {
 function getSuffix(c: EmbeddedRegion) {
 	if (c.attributeValue) {
 		switch (c.languageId) {
-			case 'css': return '}';
-			case 'javascript': return ';';
+			case 'css':
+				return '}';
+			case 'javascript':
+				return ';';
 		}
 	}
 	return '';

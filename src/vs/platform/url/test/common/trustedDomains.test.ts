@@ -9,11 +9,9 @@ import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('trustedDomains', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('isURLDomainTrusted', () => {
-
 		test('localhost is always trusted', () => {
 			assert.strictEqual(isURLDomainTrusted(URI.parse('http://localhost:3000'), []), true);
 			assert.strictEqual(isURLDomainTrusted(URI.parse('http://127.0.0.1:3000'), []), true);
@@ -32,13 +30,13 @@ suite('trustedDomains', () => {
 		});
 
 		test('percent-encoded backslash user information does not match configured trusted domains', () => {
-			assert.deepStrictEqual([
-				isURLDomainTrusted(URI.parse('https://example.com%5C@evil.example/'), ['https://example.com']),
-				isURLDomainTrusted(URI.parse('https://api.github.com%5C@evil.example/'), ['https://*.github.com']),
-			], [
-				false,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					isURLDomainTrusted(URI.parse('https://example.com%5C@evil.example/'), ['https://example.com']),
+					isURLDomainTrusted(URI.parse('https://api.github.com%5C@evil.example/'), ['https://*.github.com'])
+				],
+				[false, false]
+			);
 		});
 
 		test('encoded user information does not match implicit or configured trusted domains', () => {
@@ -49,13 +47,13 @@ suite('trustedDomains', () => {
 					encodedSeparator,
 					localhost: isURLDomainTrusted(URI.parse(`https://localhost${encodedSeparator}@evil.example/`), []),
 					exact: isURLDomainTrusted(URI.parse(`https://example.com${encodedSeparator}@evil.example/`), ['https://example.com']),
-					wildcard: isURLDomainTrusted(URI.parse(`https://api.example.com${encodedSeparator}@evil.example/`), ['https://*.example.com']),
+					wildcard: isURLDomainTrusted(URI.parse(`https://api.example.com${encodedSeparator}@evil.example/`), ['https://*.example.com'])
 				})),
 				encodedSeparators.map(encodedSeparator => ({
 					encodedSeparator,
 					localhost: false,
 					exact: false,
-					wildcard: false,
+					wildcard: false
 				}))
 			);
 		});
@@ -65,7 +63,7 @@ suite('trustedDomains', () => {
 				String.raw`https:\localhost%2F@evil.example/resource`,
 				String.raw`https:/\localhost%25%32%66@evil.example/resource`,
 				String.raw`https:\example.com%5C@evil.example/resource`,
-				String.raw`https:/\api.example.com%25%35%43@evil.example/resource`,
+				String.raw`https:/\api.example.com%25%35%43@evil.example/resource`
 			];
 
 			assert.deepStrictEqual(
@@ -73,13 +71,13 @@ suite('trustedDomains', () => {
 					localhost: isURLDomainTrusted(URI.parse(url), []),
 					exact: isURLDomainTrusted(URI.parse(url), ['https://example.com']),
 					wildcard: isURLDomainTrusted(URI.parse(url), ['https://*.example.com']),
-					explicitTrustAll: isURLDomainTrusted(URI.parse(url), ['*']),
+					explicitTrustAll: isURLDomainTrusted(URI.parse(url), ['*'])
 				})),
 				urls.map(() => ({
 					localhost: false,
 					exact: false,
 					wildcard: false,
-					explicitTrustAll: true,
+					explicitTrustAll: true
 				}))
 			);
 		});
@@ -111,22 +109,26 @@ suite('trustedDomains', () => {
 			const patterns = ['bücher.example.test', 'xn--bcher-kva.example.test'];
 
 			assert.deepStrictEqual(
-				hosts.map(host => patterns.map(pattern => ({
-					exact: isURLDomainTrusted(URI.parse(`https://${host}/page`), [`https://${pattern}`]),
-					wildcard: isURLDomainTrusted(URI.parse(`https://x.${host}/page`), [`https://*.${pattern}`]),
-					unrelated: isURLDomainTrusted(URI.parse('https://other.example.test'), [`https://*.${pattern}`]),
-					suffix: isURLDomainTrusted(URI.parse(`https://${host}.evil.test`), [`https://*.${pattern}`]),
-					userInfo: isURLDomainTrusted(URI.parse(`https://${host}%2F@evil.test`), [`https://*.${pattern}`]),
-					outsidePath: isURLDomainTrusted(URI.parse(`https://${host}/allowed/../outside`), [`https://${pattern}/allowed`]),
-				}))),
-				hosts.map(() => patterns.map(() => ({
-					exact: true,
-					wildcard: true,
-					unrelated: false,
-					suffix: false,
-					userInfo: false,
-					outsidePath: false,
-				})))
+				hosts.map(host =>
+					patterns.map(pattern => ({
+						exact: isURLDomainTrusted(URI.parse(`https://${host}/page`), [`https://${pattern}`]),
+						wildcard: isURLDomainTrusted(URI.parse(`https://x.${host}/page`), [`https://*.${pattern}`]),
+						unrelated: isURLDomainTrusted(URI.parse('https://other.example.test'), [`https://*.${pattern}`]),
+						suffix: isURLDomainTrusted(URI.parse(`https://${host}.evil.test`), [`https://*.${pattern}`]),
+						userInfo: isURLDomainTrusted(URI.parse(`https://${host}%2F@evil.test`), [`https://*.${pattern}`]),
+						outsidePath: isURLDomainTrusted(URI.parse(`https://${host}/allowed/../outside`), [`https://${pattern}/allowed`])
+					}))
+				),
+				hosts.map(() =>
+					patterns.map(() => ({
+						exact: true,
+						wildcard: true,
+						unrelated: false,
+						suffix: false,
+						userInfo: false,
+						outsidePath: false
+					}))
+				)
 			);
 		});
 
@@ -144,7 +146,7 @@ suite('trustedDomains', () => {
 				'/allowed/.\n./outside',
 				'/allowed/.\r./outside',
 				'/outside',
-				'/allowed/child/../page',
+				'/allowed/child/../page'
 			];
 			const rules = ['https://example.com/allowed', 'https://example.com/allowed/*'];
 
@@ -157,7 +159,7 @@ suite('trustedDomains', () => {
 					[false, false],
 					[false, false],
 					[false, false],
-					[true, true],
+					[true, true]
 				]
 			);
 		});
@@ -169,7 +171,7 @@ suite('trustedDomains', () => {
 			assert.deepStrictEqual(
 				surrogates.map(surrogate => ({
 					allowed: isURLDomainTrusted(URI.parse(`https://example.com/allowed/${surrogate}/page`), trustedDomains),
-					outside: isURLDomainTrusted(URI.parse(`https://example.com/allowed/${surrogate}/../../outside`), trustedDomains),
+					outside: isURLDomainTrusted(URI.parse(`https://example.com/allowed/${surrogate}/../../outside`), trustedDomains)
 				})),
 				surrogates.map(() => ({ allowed: true, outside: false }))
 			);
@@ -178,15 +180,14 @@ suite('trustedDomains', () => {
 		test('resolving paths preserves user information guards and explicit trust all', () => {
 			const url = URI.parse('https://example.com:user@other.example/allowed/../outside');
 
-			assert.deepStrictEqual([
-				isURLDomainTrusted(url, ['https://example.com:*']),
-				isURLDomainTrusted(url, ['*']),
-				isURLDomainTrusted(URI.parse('https://example.com/allowed/../outside'), []),
-			], [
-				false,
-				true,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					isURLDomainTrusted(url, ['https://example.com:*']),
+					isURLDomainTrusted(url, ['*']),
+					isURLDomainTrusted(URI.parse('https://example.com/allowed/../outside'), [])
+				],
+				[false, true, false]
+			);
 		});
 
 		test('scheme must match', () => {
@@ -213,7 +214,6 @@ suite('trustedDomains', () => {
 	});
 
 	suite('normalizeURL', () => {
-
 		test('normalizes github.com URLs to lowercase path', () => {
 			assert.strictEqual(normalizeURL('https://github.com/Microsoft/VSCode'), 'https://github.com/microsoft/vscode');
 			assert.strictEqual(normalizeURL('https://github.com/OWNER/REPO'), 'https://github.com/owner/repo');
@@ -236,7 +236,6 @@ suite('trustedDomains', () => {
 	});
 
 	suite('isLocalhostAuthority', () => {
-
 		test('recognizes localhost', () => {
 			assert.strictEqual(isLocalhostAuthority('localhost'), true);
 			assert.strictEqual(isLocalhostAuthority('localhost:3000'), true);
@@ -282,7 +281,6 @@ suite('trustedDomains', () => {
 	});
 
 	suite('isAllInterfacesAuthority', () => {
-
 		test('recognizes 0.0.0.0', () => {
 			assert.strictEqual(isAllInterfacesAuthority('0.0.0.0'), true);
 			assert.strictEqual(isAllInterfacesAuthority('0.0.0.0:3000'), true);

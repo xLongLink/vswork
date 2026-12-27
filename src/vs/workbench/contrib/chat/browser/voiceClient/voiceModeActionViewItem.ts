@@ -35,7 +35,6 @@ const VOICE_START_COMMAND = 'agentsVoice.startVoiceInChat';
  * from dictation. Mirrors {@link DictationActionViewItem}.
  */
 export class VoiceModeActionViewItem extends MenuEntryActionViewItem {
-
 	constructor(
 		action: MenuItemAction,
 		options: IMenuEntryActionViewItemOptions | undefined,
@@ -47,7 +46,7 @@ export class VoiceModeActionViewItem extends MenuEntryActionViewItem {
 		@IThemeService themeService: IThemeService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IAccessibilityService accessibilityService: IAccessibilityService,
-		@IVoiceSessionController private readonly _voiceSessionController: IVoiceSessionController,
+		@IVoiceSessionController private readonly _voiceSessionController: IVoiceSessionController
 	) {
 		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService);
 	}
@@ -55,11 +54,13 @@ export class VoiceModeActionViewItem extends MenuEntryActionViewItem {
 	override render(container: HTMLElement): void {
 		super.render(container);
 
-		this._register(addMicButtonContextMenuListener(
-			container,
-			() => getVoiceModeContextMenuActions(this._commandService, this._configurationService, this._keybindingService, VOICE_START_COMMAND),
-			this._contextMenuService,
-		));
+		this._register(
+			addMicButtonContextMenuListener(
+				container,
+				() => getVoiceModeContextMenuActions(this._commandService, this._configurationService, this._keybindingService, VOICE_START_COMMAND),
+				this._contextMenuService
+			)
+		);
 	}
 
 	protected override getHoverContents(): IManagedHoverContent {

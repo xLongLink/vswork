@@ -14,10 +14,7 @@ import { AgentsModeActive } from '../../browser/agentSessions/agentsModeActions.
 export class AgentsModeContribution extends Disposable {
 	static readonly ID = 'workbench.contrib.agentsMode';
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IAgentsModeService agentsModeService: IAgentsModeService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IAgentsModeService agentsModeService: IAgentsModeService) {
 		super();
 		if (!agentsModeService.isSupported) {
 			return;

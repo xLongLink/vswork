@@ -6,7 +6,14 @@
 import { localize } from '../../../../nls.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IWorkbenchLayoutService } from '../../layout/browser/layoutService.js';
-import { AuxiliaryWindow, AuxiliaryWindowMode, BrowserAuxiliaryWindowService, IAuxiliaryWindow, IAuxiliaryWindowOpenOptions, IAuxiliaryWindowService } from '../browser/auxiliaryWindowService.js';
+import {
+	AuxiliaryWindow,
+	AuxiliaryWindowMode,
+	BrowserAuxiliaryWindowService,
+	IAuxiliaryWindow,
+	IAuxiliaryWindowOpenOptions,
+	IAuxiliaryWindowService
+} from '../browser/auxiliaryWindowService.js';
 import { ISandboxGlobals } from '../../../../base/parts/sandbox/electron-browser/globals.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
@@ -33,7 +40,6 @@ type NativeCodeWindow = CodeWindow & {
 };
 
 export class NativeAuxiliaryWindow extends AuxiliaryWindow {
-
 	private skipUnloadConfirmation = false;
 
 	private maximized = false;
@@ -69,17 +75,21 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
 			this.maximized = await this.nativeHostService.isMaximized({ targetWindowId: this.window.vscodeWindowId });
 		})();
 
-		this._register(this.nativeHostService.onDidMaximizeWindow(windowId => {
-			if (windowId === this.window.vscodeWindowId) {
-				this.maximized = true;
-			}
-		}));
+		this._register(
+			this.nativeHostService.onDidMaximizeWindow(windowId => {
+				if (windowId === this.window.vscodeWindowId) {
+					this.maximized = true;
+				}
+			})
+		);
 
-		this._register(this.nativeHostService.onDidUnmaximizeWindow(windowId => {
-			if (windowId === this.window.vscodeWindowId) {
-				this.maximized = false;
-			}
-		}));
+		this._register(
+			this.nativeHostService.onDidUnmaximizeWindow(windowId => {
+				if (windowId === this.window.vscodeWindowId) {
+					this.maximized = false;
+				}
+			})
+		);
 	}
 
 	private handleAlwaysOnTopState(): void {
@@ -87,11 +97,13 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
 			this.alwaysOnTop = await this.nativeHostService.isWindowAlwaysOnTop({ targetWindowId: this.window.vscodeWindowId });
 		})();
 
-		this._register(this.nativeHostService.onDidChangeWindowAlwaysOnTop(({ windowId, alwaysOnTop }) => {
-			if (windowId === this.window.vscodeWindowId) {
-				this.alwaysOnTop = alwaysOnTop;
-			}
-		}));
+		this._register(
+			this.nativeHostService.onDidChangeWindowAlwaysOnTop(({ windowId, alwaysOnTop }) => {
+				if (windowId === this.window.vscodeWindowId) {
+					this.alwaysOnTop = alwaysOnTop;
+				}
+			})
+		);
 	}
 
 	private async handleFullScreenState(): Promise<void> {
@@ -108,7 +120,10 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
 	protected override async handleVetoBeforeClose(e: BeforeUnloadEvent, veto: string): Promise<void> {
 		this.preventUnload(e);
 
-		await this.dialogService.error(veto, localize('backupErrorDetails', "Try saving or reverting the editors with unsaved changes first and then try again."));
+		await this.dialogService.error(
+			veto,
+			localize('backupErrorDetails', 'Try saving or reverting the editors with unsaved changes first and then try again.')
+		);
 	}
 
 	protected override async confirmBeforeClose(e: BeforeUnloadEvent): Promise<void> {
@@ -143,7 +158,6 @@ export class NativeAuxiliaryWindow extends AuxiliaryWindow {
 }
 
 export class NativeAuxiliaryWindowService extends BrowserAuxiliaryWindowService {
-
 	constructor(
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@IConfigurationService configurationService: IConfigurationService,
@@ -153,7 +167,7 @@ export class NativeAuxiliaryWindowService extends BrowserAuxiliaryWindowService 
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IHostService hostService: IHostService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
-		@IContextMenuService contextMenuService: IContextMenuService,
+		@IContextMenuService contextMenuService: IContextMenuService
 	) {
 		super(layoutService, dialogService, configurationService, telemetryService, hostService, environmentService, contextMenuService);
 	}
@@ -161,7 +175,7 @@ export class NativeAuxiliaryWindowService extends BrowserAuxiliaryWindowService 
 	override async open(options?: IAuxiliaryWindowOpenOptions): Promise<IAuxiliaryWindow> {
 		return super.open({
 			...options,
-			alwaysOnTop: options?.alwaysOnTop ?? await this.nativeHostService.isWindowAlwaysOnTop()
+			alwaysOnTop: options?.alwaysOnTop ?? (await this.nativeHostService.isWindowAlwaysOnTop())
 		});
 	}
 
@@ -175,7 +189,6 @@ export class NativeAuxiliaryWindowService extends BrowserAuxiliaryWindowService 
 	}
 
 	protected override createContainer(auxiliaryWindow: NativeCodeWindow, disposables: DisposableStore, options?: IAuxiliaryWindowOpenOptions) {
-
 		// Zoom level (either explicitly provided or inherited from main window)
 		let windowZoomLevel: number;
 		if (typeof options?.zoomLevel === 'number') {
@@ -190,7 +203,19 @@ export class NativeAuxiliaryWindowService extends BrowserAuxiliaryWindowService 
 	}
 
 	protected override createAuxiliaryWindow(targetWindow: CodeWindow, container: HTMLElement, stylesHaveLoaded: Barrier): AuxiliaryWindow {
-		return new NativeAuxiliaryWindow(targetWindow, container, stylesHaveLoaded, this.configurationService, this.nativeHostService, this.instantiationService, this.hostService, this.environmentService, this.dialogService, this.contextMenuService, this.layoutService);
+		return new NativeAuxiliaryWindow(
+			targetWindow,
+			container,
+			stylesHaveLoaded,
+			this.configurationService,
+			this.nativeHostService,
+			this.instantiationService,
+			this.hostService,
+			this.environmentService,
+			this.dialogService,
+			this.contextMenuService,
+			this.layoutService
+		);
 	}
 }
 

@@ -9,7 +9,14 @@ import { Event } from '../../../../../base/common/event.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { FileChangeType, FileSystemProviderErrorCode, FileType, IFileChange, IFileService, toFileSystemProviderErrorCode } from '../../../../../platform/files/common/files.js';
+import {
+	FileChangeType,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileChange,
+	IFileService,
+	toFileSystemProviderErrorCode
+} from '../../../../../platform/files/common/files.js';
 import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILoggerService, NullLogService } from '../../../../../platform/log/common/log.js';
@@ -20,7 +27,13 @@ import { ITelemetryService } from '../../../../../platform/telemetry/common/tele
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { TestContextService, TestLoggerService, TestProductService, TestStorageService, TestUserDataProfileService } from '../../../../test/common/workbenchTestServices.js';
+import {
+	TestContextService,
+	TestLoggerService,
+	TestProductService,
+	TestStorageService,
+	TestUserDataProfileService
+} from '../../../../test/common/workbenchTestServices.js';
 import { IMcpRegistry } from '../../common/mcpRegistryTypes.js';
 import { McpResourceFilesystem } from '../../common/mcpResourceFilesystem.js';
 import { McpService } from '../../common/mcpService.js';
@@ -28,9 +41,7 @@ import { IMcpService } from '../../common/mcpTypes.js';
 import { MCP } from '../../common/modelContextProtocol.js';
 import { TestMcpMessageTransport, TestMcpRegistry } from './mcpRegistryTypes.js';
 
-
 suite('Workbench - MCP - ResourceFilesystem', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let transport: TestMcpMessageTransport;
@@ -39,27 +50,36 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 	setup(() => {
 		const storageService = ds.add(new TestStorageService());
 		const services = new ServiceCollection(
-			[IFileService, { registerProvider: () => { } }],
+			[IFileService, { registerProvider: () => {} }],
 			[IStorageService, storageService],
 			[ILoggerService, ds.add(new TestLoggerService())],
 			[IWorkspaceContextService, new TestContextService()],
 			[IWorkbenchEnvironmentService, {}],
 			[ITelemetryService, NullTelemetryService],
 			[IProductService, TestProductService],
-			[IAllowedMcpServersService, { _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] }],
+			[
+				IAllowedMcpServersService,
+				{
+					_serviceBrand: undefined,
+					onDidChangeAllowedMcpServers: Event.None,
+					isAllowed: () => true,
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true,
+					getServerPolicyVariableValues: () => []
+				}
+			]
 		);
 
 		const parentInsta1 = ds.add(new TestInstantiationService(services));
 		const registry = new TestMcpRegistry(parentInsta1);
 
 		const parentInsta2 = ds.add(parentInsta1.createChild(new ServiceCollection([IMcpRegistry, registry])));
-		const mcpService = ds.add(new McpService(parentInsta2, registry, new NullLogService(), new TestConfigurationService(), storageService, new TestUserDataProfileService()));
+		const mcpService = ds.add(
+			new McpService(parentInsta2, registry, new NullLogService(), new TestConfigurationService(), storageService, new TestUserDataProfileService())
+		);
 		mcpService.updateCollectedServers();
 
-		const instaService = ds.add(parentInsta2.createChild(new ServiceCollection(
-			[IMcpRegistry, registry],
-			[IMcpService, mcpService],
-		)));
+		const instaService = ds.add(parentInsta2.createChild(new ServiceCollection([IMcpRegistry, registry], [IMcpService, mcpService])));
 
 		fs = ds.add(instaService.createInstance(McpResourceFilesystem));
 
@@ -75,7 +95,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 				id: request.id,
 				jsonrpc: '2.0',
 				result: {
-					contents: [{ uri: request.params.uri, text: 'Hello World' }],
+					contents: [{ uri: request.params.uri, text: 'Hello World' }]
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -92,7 +112,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 				id: request.id,
 				jsonrpc: '2.0',
 				result: {
-					contents: [{ uri: request.params.uri, text: 'Hello World' }],
+					contents: [{ uri: request.params.uri, text: 'Hello World' }]
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -112,8 +132,8 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 				result: {
 					contents: [
 						{ uri: 'custom://hello/file1.txt', text: 'File 1' },
-						{ uri: 'custom://hello/file2.txt', text: 'File 2' },
-					],
+						{ uri: 'custom://hello/file2.txt', text: 'File 2' }
+					]
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -131,7 +151,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 				id: request.id,
 				jsonrpc: '2.0',
 				result: {
-					contents: [],
+					contents: []
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -153,8 +173,8 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 					contents: [
 						{ uri: 'custom://hello/dir/file1.txt', text: 'File 1' },
 						{ uri: 'custom://hello/dir/file2.txt', text: 'File 2' },
-						{ uri: 'custom://hello/dir/subdir/file3.txt', text: 'File 3' },
-					],
+						{ uri: 'custom://hello/dir/subdir/file3.txt', text: 'File 3' }
+					]
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -163,7 +183,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 		assert.deepStrictEqual(dirEntries, [
 			['file1.txt', FileType.File],
 			['file2.txt', FileType.File],
-			['subdir', FileType.Directory],
+			['subdir', FileType.Directory]
 		]);
 	});
 
@@ -174,7 +194,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 				id: request.id,
 				jsonrpc: '2.0',
 				result: {
-					contents: [{ uri: request.params.uri, text: 'This is a file' }],
+					contents: [{ uri: request.params.uri, text: 'This is a file' }]
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -193,7 +213,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 				id: request.id,
 				jsonrpc: '2.0',
 				result: {
-					contents: [{ uri: request.params.uri, text: 'File content' }],
+					contents: [{ uri: request.params.uri, text: 'File content' }]
 				} satisfies MCP.ReadResourceResult
 			};
 		});
@@ -207,7 +227,7 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 			return {
 				id: request.id,
 				jsonrpc: '2.0',
-				result: {},
+				result: {}
 			};
 		});
 
@@ -230,15 +250,15 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 			jsonrpc: '2.0',
 			method: 'notifications/resources/updated',
 			params: {
-				uri: 'custom://hello/file.txt',
-			},
+				uri: 'custom://hello/file.txt'
+			}
 		});
 		transport.simulateReceiveMessage({
 			jsonrpc: '2.0',
 			method: 'notifications/resources/updated',
 			params: {
-				uri: 'custom://hello/unrelated.txt',
-			},
+				uri: 'custom://hello/unrelated.txt'
+			}
 		});
 
 		// Check that we received a file change event
@@ -255,13 +275,13 @@ suite('Workbench - MCP - ResourceFilesystem', () => {
 		const blobBase64 = 'SGVsbG8gV29ybGQgYXMgQmxvYg=='; // "Hello World as Blob" in base64
 
 		transport.setResponder('resources/read', msg => {
-			const params = (msg as { id: string | number; params: { uri: string } });
+			const params = msg as { id: string | number; params: { uri: string } };
 			assert.strictEqual(params.params.uri, 'custom://hello/blob.bin');
 			return {
 				id: params.id,
 				jsonrpc: '2.0',
 				result: {
-					contents: [{ uri: params.params.uri, blob: blobBase64 }],
+					contents: [{ uri: params.params.uri, blob: blobBase64 }]
 				} satisfies MCP.ReadResourceResult
 			};
 		});

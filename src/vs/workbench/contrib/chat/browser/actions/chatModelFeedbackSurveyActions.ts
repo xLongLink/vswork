@@ -32,7 +32,6 @@ const thumbsDownIconClasses = ThemeIcon.asClassNameArray(Codicon.thumbsdown);
  * while a survey applies. It is neutral and opens the survey rather than recording a vote.
  */
 class ChatModelFeedbackSurveyActionViewItem extends MenuEntryActionViewItem {
-
 	override render(container: HTMLElement): void {
 		super.render(container);
 
@@ -83,21 +82,19 @@ class ChatModelFeedbackSurveyActionViewItem extends MenuEntryActionViewItem {
 }
 
 export class ChatModelFeedbackSurveyActionRendering extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.modelFeedbackSurveyActionRendering';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
-		const disposable = this._register(actionViewItemService.register(MenuId.ChatMessageFooter, ChatModelFeedbackSurveyActionId, (action, options) => {
-			if (!(action instanceof MenuItemAction)) {
-				return undefined;
-			}
-			return instantiationService.createInstance(ChatModelFeedbackSurveyActionViewItem, action, options);
-		}));
+		const disposable = this._register(
+			actionViewItemService.register(MenuId.ChatMessageFooter, ChatModelFeedbackSurveyActionId, (action, options) => {
+				if (!(action instanceof MenuItemAction)) {
+					return undefined;
+				}
+				return instantiationService.createInstance(ChatModelFeedbackSurveyActionViewItem, action, options);
+			})
+		);
 
 		markAsSingleton(disposable);
 	}
@@ -125,39 +122,43 @@ export function focusChatModelFeedbackSurveyAction(toolbar: IFeedbackSurveyToolB
 }
 
 export function registerChatModelFeedbackSurveyActions(): void {
-	registerAction2(class OpenModelFeedbackSurveyAction extends Action2 {
-		constructor() {
-			super({
-				id: ChatModelFeedbackSurveyActionId,
-				title: localize2('chat.feedbackSurvey.open.label', "Give Feedback"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				icon: Codicon.thumbsup,
-				toggled: ChatContextKeys.responseFeedbackSurveyOpen,
-				menu: [{
-					id: MenuId.ChatMessageFooter,
-					group: 'navigation',
-					order: 2,
-					// The survey service checks these too, so a shown report is never sent for a
-					// control that cannot render. This drops the vote actions'
-					// `lockedToCodingAgent.negate()` because every agent host session is locked to
-					// its agent, which would make the `harnesses` selector unreachable.
-					when: ContextKeyExpr.and(
-						ChatContextKeys.responseHasFeedbackSurvey,
-						ChatContextKeys.isResponse,
-						ChatContextKeys.responseHasError.negate(),
-						ContextKeyExpr.has('config.telemetry.feedback.enabled'),
-					),
-				}],
-			});
-		}
-
-		run(accessor: ServicesAccessor, ...args: unknown[]): void {
-			const item = args[0];
-			if (!isResponseVM(item)) {
-				return;
+	registerAction2(
+		class OpenModelFeedbackSurveyAction extends Action2 {
+			constructor() {
+				super({
+					id: ChatModelFeedbackSurveyActionId,
+					title: localize2('chat.feedbackSurvey.open.label', 'Give Feedback'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					icon: Codicon.thumbsup,
+					toggled: ChatContextKeys.responseFeedbackSurveyOpen,
+					menu: [
+						{
+							id: MenuId.ChatMessageFooter,
+							group: 'navigation',
+							order: 2,
+							// The survey service checks these too, so a shown report is never sent for a
+							// control that cannot render. This drops the vote actions'
+							// `lockedToCodingAgent.negate()` because every agent host session is locked to
+							// its agent, which would make the `harnesses` selector unreachable.
+							when: ContextKeyExpr.and(
+								ChatContextKeys.responseHasFeedbackSurvey,
+								ChatContextKeys.isResponse,
+								ChatContextKeys.responseHasError.negate(),
+								ContextKeyExpr.has('config.telemetry.feedback.enabled')
+							)
+						}
+					]
+				});
 			}
-			accessor.get(IChatModelFeedbackSurveyService).toggle(item);
+
+			run(accessor: ServicesAccessor, ...args: unknown[]): void {
+				const item = args[0];
+				if (!isResponseVM(item)) {
+					return;
+				}
+				accessor.get(IChatModelFeedbackSurveyService).toggle(item);
+			}
 		}
-	});
+	);
 }

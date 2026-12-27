@@ -18,7 +18,21 @@ import { NotebookEditorWidget } from '../../../notebook/browser/notebookEditorWi
 import { IReplaceService } from '../replace.js';
 
 import { FileMatchImpl } from '../searchTreeModel/fileMatch.js';
-import { ISearchResult, TEXT_SEARCH_HEADING_PREFIX, AI_TEXT_SEARCH_RESULT_ID, ISearchTreeFolderMatchWorkspaceRoot, ISearchTreeFolderMatch, ISearchTreeFolderMatchWithResource, ITextSearchHeading, IChangeEvent, ISearchModel, ISearchTreeFileMatch, FOLDER_MATCH_PREFIX, getFileMatches, FILE_MATCH_PREFIX } from '../searchTreeModel/searchTreeCommon.js';
+import {
+	ISearchResult,
+	TEXT_SEARCH_HEADING_PREFIX,
+	AI_TEXT_SEARCH_RESULT_ID,
+	ISearchTreeFolderMatchWorkspaceRoot,
+	ISearchTreeFolderMatch,
+	ISearchTreeFolderMatchWithResource,
+	ITextSearchHeading,
+	IChangeEvent,
+	ISearchModel,
+	ISearchTreeFileMatch,
+	FOLDER_MATCH_PREFIX,
+	getFileMatches,
+	FILE_MATCH_PREFIX
+} from '../searchTreeModel/searchTreeCommon.js';
 import { TextSearchHeadingImpl } from '../searchTreeModel/textSearchHeading.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { textSearchResultToMatches } from '../searchTreeModel/match.js';
@@ -59,7 +73,7 @@ export class AITextSearchHeadingImpl extends TextSearchHeadingImpl<IAITextQuery>
 			return;
 		}
 
-		this._folderMatches = (query && query.folderQueries || [])
+		this._folderMatches = ((query && query.folderQueries) || [])
 			.map(fq => fq.folder)
 			.map((resource, index) => <ISearchTreeFolderMatchWorkspaceRoot>this._createBaseFolderMatch(resource, resource.toString(), index, query));
 
@@ -84,7 +98,7 @@ export class AITextSearchHeadingImpl extends TextSearchHeadingImpl<IAITextQuery>
 
 	private _createBaseFolderMatch(resource: URI, id: string, index: number, query: IAITextQuery): ISearchTreeFolderMatch {
 		const folderMatch: ISearchTreeFolderMatch = this.createWorkspaceRootWithResourceImpl(resource, id, index, query);
-		const disposable = folderMatch.onChange((event) => this._onChange.fire(event));
+		const disposable = folderMatch.onChange(event => this._onChange.fire(event));
 		Event.once(folderMatch.onDispose)(() => disposable.dispose());
 		return folderMatch;
 	}
@@ -106,19 +120,20 @@ export class AIFolderMatchWorkspaceRootImpl extends Disposable implements ISearc
 
 	protected _fileMatches: Map<string, ISearchTreeFileMatch>; // id to fileMatch
 
-	constructor(private _resource: URI,
+	constructor(
+		private _resource: URI,
 		_id: string,
 		private _index: number,
 		private _query: IAITextQuery,
 		private _parent: ITextSearchHeading,
 		@IInstantiationService private instantiationService: IInstantiationService,
-		@ILabelService labelService: ILabelService,
+		@ILabelService labelService: ILabelService
 	) {
 		super();
 		this._fileMatches = new Map<string, ISearchTreeFileMatch>();
 
 		this._id = FOLDER_MATCH_PREFIX + _id;
-		this._name = new Lazy(() => this.resource ? labelService.getUriBasenameLabel(this.resource) : '');
+		this._name = new Lazy(() => (this.resource ? labelService.getUriBasenameLabel(this.resource) : ''));
 		this._unDisposedFileMatches = new Map<string, ISearchTreeFileMatch>();
 	}
 	get resource(): URI {
@@ -144,19 +159,17 @@ export class AIFolderMatchWorkspaceRootImpl extends Disposable implements ISearc
 
 	private latestRank = 0;
 	createAndConfigureFileMatch(rawFileMatch: IFileMatch<URI>, searchInstanceID: string): FileMatchImpl {
-
-		const fileMatch =
-			this.instantiationService.createInstance(
-				AIFileMatch,
-				this._query.contentPattern,
-				this._query.previewOptions,
-				this._query.maxResults,
-				this,
-				rawFileMatch,
-				this,
-				rawFileMatch.resource.toString() + '_' + Date.now().toString(),
-				this.latestRank++,
-			);
+		const fileMatch = this.instantiationService.createInstance(
+			AIFileMatch,
+			this._query.contentPattern,
+			this._query.previewOptions,
+			this._query.maxResults,
+			this,
+			rawFileMatch,
+			this,
+			rawFileMatch.resource.toString() + '_' + Date.now().toString(),
+			this.latestRank++
+		);
 		fileMatch.createMatches();
 		this.doAddFile(fileMatch);
 		const disposable = fileMatch.onChange(({ didRemove }) => this.onFileChange(fileMatch, didRemove));
@@ -180,7 +193,6 @@ export class AIFolderMatchWorkspaceRootImpl extends Disposable implements ISearc
 			removed = true;
 		}
 		this._onChange.fire({ elements: [fileMatch], added: added, removed: removed });
-
 	}
 
 	get hasChildren(): boolean {
@@ -261,7 +273,6 @@ export class AIFolderMatchWorkspaceRootImpl extends Disposable implements ISearc
 	}
 
 	doRemoveFile(fileMatches: ISearchTreeFileMatch[], dispose: boolean = true, trigger: boolean = true, keepReadonly = false): void {
-
 		const removed = [];
 		for (const match of fileMatches as ISearchTreeFileMatch[]) {
 			if (this._fileMatches.get(match.id())) {
@@ -337,7 +348,7 @@ class AIFileMatch extends FileMatchImpl implements ISearchTreeAIFileMatch {
 		public readonly rank: number,
 		@IModelService modelService: IModelService,
 		@IReplaceService replaceService: IReplaceService,
-		@ILabelService labelService: ILabelService,
+		@ILabelService labelService: ILabelService
 	) {
 		super({ pattern: _query }, _previewOptions, _maxResults, _parent, rawMatch, _closestRoot, modelService, replaceService, labelService);
 	}
@@ -346,7 +357,6 @@ class AIFileMatch extends FileMatchImpl implements ISearchTreeAIFileMatch {
 		return FILE_MATCH_PREFIX + this._id;
 	}
 	getFullRange(): Range | undefined {
-
 		let earliestStart: IPosition | undefined = undefined;
 		let latestEnd: IPosition | undefined = undefined;
 
@@ -370,7 +380,6 @@ class AIFileMatch extends FileMatchImpl implements ISearchTreeAIFileMatch {
 			return undefined;
 		}
 		return new Range(earliestStart.lineNumber, earliestStart.column, latestEnd.lineNumber, latestEnd.column);
-
 	}
 
 	private rangeAsString(): undefined | string {
@@ -388,12 +397,9 @@ class AIFileMatch extends FileMatchImpl implements ISearchTreeAIFileMatch {
 
 	override createMatches(): void {
 		if (this.rawMatch.results) {
-			this.rawMatch.results
-				.filter(resultIsMatch)
-				.forEach(rawMatch => {
-					textSearchResultToMatches(rawMatch, this, true)
-						.forEach(m => this.add(m));
-				});
+			this.rawMatch.results.filter(resultIsMatch).forEach(rawMatch => {
+				textSearchResultToMatches(rawMatch, this, true).forEach(m => this.add(m));
+			});
 		}
 	}
 }

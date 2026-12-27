@@ -50,9 +50,7 @@ export class ChatStreamStatsTracker {
 	private _data: IChatStreamStatsInternal;
 	private _publicData: IChatStreamStats;
 
-	constructor(
-		@ILogService private readonly logService: ILogService
-	) {
+	constructor(@ILogService private readonly logService: ILogService) {
 		const start = Date.now();
 		this._data = {
 			totalTime: 0,
@@ -104,9 +102,8 @@ export class ChatStreamStatsTracker {
 		let bootstrapActive = this._data.bootstrapActive;
 		if (bootstrapActive) {
 			const stableStartTime = firstMarkdownTime;
-			const hasStableData = typeof stableStartTime === 'number'
-				&& updatesWithNewWords >= MIN_UPDATES_FOR_STABLE_RATE
-				&& wordCount >= WORDS_FOR_LARGE_CHUNK;
+			const hasStableData =
+				typeof stableStartTime === 'number' && updatesWithNewWords >= MIN_UPDATES_FOR_STABLE_RATE && wordCount >= WORDS_FOR_LARGE_CHUNK;
 			if (hasStableData) {
 				bootstrapActive = false;
 				totalTime = Math.max(now - stableStartTime, timeDiff);

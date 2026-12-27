@@ -52,37 +52,40 @@ suite('Sessions Disclosure Styles', () => {
 				color: hasOutline ? style.outlineColor : 'none',
 				offset: hasOutline ? style.outlineOffset : '0px',
 				style: style.outlineStyle,
-				width: hasOutline ? style.outlineWidth : '0px',
+				width: hasOutline ? style.outlineWidth : '0px'
 			};
 		};
 		const customizationFill = mainWindow.getComputedStyle(customizationHeader, '::before');
 
-		assert.deepStrictEqual({
-			direct: readOutline(direct),
-			expandedDirect: readOutline(expandedDirect),
-			closedSummary: readOutline(closedSummary),
-			openSummary: readOutline(openSummary),
-			tree: readOutline(tree),
-			focusedDirect: readOutline(focusedDirect),
-			focusedTree: readOutline(focusedTree),
-			pointerFocusedTree: readOutline(pointerFocusedTree),
-			customization: {
-				header: readOutline(customizationHeader),
-				fillOutline: customizationFill.outlineStyle,
+		assert.deepStrictEqual(
+			{
+				direct: readOutline(direct),
+				expandedDirect: readOutline(expandedDirect),
+				closedSummary: readOutline(closedSummary),
+				openSummary: readOutline(openSummary),
+				tree: readOutline(tree),
+				focusedDirect: readOutline(focusedDirect),
+				focusedTree: readOutline(focusedTree),
+				pointerFocusedTree: readOutline(pointerFocusedTree),
+				customization: {
+					header: readOutline(customizationHeader),
+					fillOutline: customizationFill.outlineStyle
+				}
 			},
-		}, {
-			direct: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
-			expandedDirect: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
-			closedSummary: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
-			openSummary: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
-			tree: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
-			focusedDirect: { color: 'none', offset: '0px', style: 'none', width: '0px' },
-			focusedTree: { color: 'rgb(0, 122, 204)', offset: '-1px', style: 'solid', width: '1px' },
-			pointerFocusedTree: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
-			customization: {
-				header: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
-				fillOutline: 'none',
-			},
-		});
+			{
+				direct: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
+				expandedDirect: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
+				closedSummary: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
+				openSummary: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
+				tree: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
+				focusedDirect: { color: 'none', offset: '0px', style: 'none', width: '0px' },
+				focusedTree: { color: 'rgb(0, 122, 204)', offset: '-1px', style: 'solid', width: '1px' },
+				pointerFocusedTree: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
+				customization: {
+					header: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
+					fillOutline: 'none'
+				}
+			}
+		);
 	});
 });

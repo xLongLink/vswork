@@ -93,7 +93,7 @@ suite('ChatAttachmentResolveService', () => {
 					id: resource.toString(),
 					name: resource.path.split('/').pop()!,
 					value: new Uint8Array([1, 2, 3]),
-					kind: 'image',
+					kind: 'image'
 				};
 			}
 			return undefined;
@@ -103,12 +103,18 @@ suite('ChatAttachmentResolveService', () => {
 	test('resolves associated browser editor inputs through the live browser', async () => {
 		const browserId = 'browser-id';
 		const associatedResource = URI.file('/workspace/index.html');
-		const browserEditor = testDisposables.add(instantiationService.createInstance(BrowserEditorInput, {
-			id: browserId,
-			associatedResource
-		}, async () => {
-			throw new Error('Unexpected browser editor resolution.');
-		}));
+		const browserEditor = testDisposables.add(
+			instantiationService.createInstance(
+				BrowserEditorInput,
+				{
+					id: browserId,
+					associatedResource
+				},
+				async () => {
+					throw new Error('Unexpected browser editor resolution.');
+				}
+			)
+		);
 		knownBrowserViews.set(browserId, browserEditor);
 		let resolvedBrowserId: string | undefined;
 		service.resolveBrowserViewAttachContext = async id => {
@@ -121,13 +127,16 @@ suite('ChatAttachmentResolveService', () => {
 			options: { override: BrowserEditorInput.EDITOR_ID }
 		});
 
-		assert.deepStrictEqual({
-			resolvedBrowserId,
-			fileStatCalls
-		}, {
-			resolvedBrowserId: browserId,
-			fileStatCalls: 0
-		});
+		assert.deepStrictEqual(
+			{
+				resolvedBrowserId,
+				fileStatCalls
+			},
+			{
+				resolvedBrowserId: browserId,
+				fileStatCalls: 0
+			}
+		);
 	});
 
 	test('does not treat an unknown transferred browser editor as a file', async () => {
@@ -136,13 +145,16 @@ suite('ChatAttachmentResolveService', () => {
 			options: { override: BrowserEditorInput.EDITOR_ID }
 		});
 
-		assert.deepStrictEqual({
-			result,
-			fileStatCalls
-		}, {
-			result: undefined,
-			fileStatCalls: 0
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				fileStatCalls
+			},
+			{
+				result: undefined,
+				fileStatCalls: 0
+			}
+		);
 	});
 
 	test('counts image filenames recursively without reading images or following symbolic links', async () => {
@@ -153,12 +165,12 @@ suite('ChatAttachmentResolveService', () => {
 			{ resource: URI.file('/test/count/readme.txt'), isFile: true, isDirectory: false },
 			{ resource: URI.file('/test/count/link.jpg'), isFile: true, isDirectory: false, isSymbolicLink: true },
 			{ resource: URI.file('/test/count/link'), isFile: false, isDirectory: true, isSymbolicLink: true },
-			{ resource: sub, isFile: false, isDirectory: true },
+			{ resource: sub, isFile: false, isDirectory: true }
 		]);
-		directoryTree.set(sub.toString(), [
-			{ resource: URI.file('/test/count/sub/b.webp'), isFile: true, isDirectory: false },
-		]);
-		service.resolveImageEditorAttachContext = () => { throw new Error('Image should not be loaded'); };
+		directoryTree.set(sub.toString(), [{ resource: URI.file('/test/count/sub/b.webp'), isFile: true, isDirectory: false }]);
+		service.resolveImageEditorAttachContext = () => {
+			throw new Error('Image should not be loaded');
+		};
 
 		assert.deepStrictEqual({ count: await service.countDirectoryImages(root), fileStatCalls }, { count: 2, fileStatCalls: 0 });
 	});
@@ -168,7 +180,7 @@ suite('ChatAttachmentResolveService', () => {
 		const unvisited = URI.file('/test/many/unvisited');
 		directoryTree.set(root.toString(), [
 			{ resource: unvisited, isFile: false, isDirectory: true },
-			...Array.from({ length: 4641 }, (_, index) => ({ resource: URI.file(`/test/many/${index}.png`), isFile: true, isDirectory: false })),
+			...Array.from({ length: 4641 }, (_, index) => ({ resource: URI.file(`/test/many/${index}.png`), isFile: true, isDirectory: false }))
 		]);
 		let resolveCalls = 0;
 		instantiationService.stub(IFileService, {
@@ -181,7 +193,9 @@ suite('ChatAttachmentResolveService', () => {
 			}
 		});
 		service = instantiationService.createInstance(ChatAttachmentResolveService);
-		service.resolveImageEditorAttachContext = () => { throw new Error('Image should not be loaded'); };
+		service.resolveImageEditorAttachContext = () => {
+			throw new Error('Image should not be loaded');
+		};
 
 		assert.deepStrictEqual({ count: await service.countDirectoryImages(root), resolveCalls }, { count: 21, resolveCalls: 1 });
 	});
@@ -190,14 +204,19 @@ suite('ChatAttachmentResolveService', () => {
 		const results = [];
 		for (const imageCount of [10, 11, 20, 21, 100]) {
 			const root = URI.file(`/test/threshold-${imageCount}`);
-			directoryTree.set(root.toString(), Array.from({ length: imageCount }, (_, index) => ({
-				resource: URI.file(`${root.path}/${index}.png`), isFile: true, isDirectory: false,
-			})));
+			directoryTree.set(
+				root.toString(),
+				Array.from({ length: imageCount }, (_, index) => ({
+					resource: URI.file(`${root.path}/${index}.png`),
+					isFile: true,
+					isDirectory: false
+				}))
+			);
 			const count = await service.countDirectoryImages(root);
 			results.push({
 				count,
 				geminiWarning: count > getImageAttachmentLimit({ family: 'gemini' })!,
-				claudeWarning: count > getImageAttachmentLimit({ family: 'claude' })!,
+				claudeWarning: count > getImageAttachmentLimit({ family: 'claude' })!
 			});
 		}
 		assert.deepStrictEqual(results, [
@@ -205,7 +224,7 @@ suite('ChatAttachmentResolveService', () => {
 			{ count: 11, geminiWarning: true, claudeWarning: false },
 			{ count: 20, geminiWarning: true, claudeWarning: false },
 			{ count: 21, geminiWarning: true, claudeWarning: true },
-			{ count: 21, geminiWarning: true, claudeWarning: true },
+			{ count: 21, geminiWarning: true, claudeWarning: true }
 		]);
 	});
 
@@ -217,9 +236,7 @@ suite('ChatAttachmentResolveService', () => {
 			resolve: async (resource: URI) => {
 				resolveCalls++;
 				await barrier.wait();
-				return createFileStat(resource, false, false, true, false, [
-					{ resource: URI.parse('test:/draft/a.png'), isFile: true },
-				]);
+				return createFileStat(resource, false, false, true, false, [{ resource: URI.parse('test:/draft/a.png'), isFile: true }]);
 			}
 		});
 		service = instantiationService.createInstance(ChatAttachmentResolveService);
@@ -234,10 +251,13 @@ suite('ChatAttachmentResolveService', () => {
 
 		barrier.open();
 		await changed;
-		assert.deepStrictEqual({ resolveCalls, attachments: model.attachments }, {
-			resolveCalls: 1,
-			attachments: [{ ...attachment, imageCount: 1 }],
-		});
+		assert.deepStrictEqual(
+			{ resolveCalls, attachments: model.attachments },
+			{
+				resolveCalls: 1,
+				attachments: [{ ...attachment, imageCount: 1 }]
+			}
+		);
 	});
 
 	test('does not overwrite a newer count when a scan completes', async () => {
@@ -285,30 +305,39 @@ suite('ChatAttachmentResolveService', () => {
 		const missing = URI.file('/test/root/missing');
 		const sibling = URI.file('/test/root/sibling');
 		const warnings: string[] = [];
-		instantiationService.stub(ILogService, new class extends NullLogService {
-			override warn(message: string): void { warnings.push(message); }
-		}());
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override warn(message: string): void {
+					warnings.push(message);
+				}
+			})()
+		);
 		instantiationService.stub(IFileService, {
 			resolve: async (resource: URI) => {
 				if (resource.path === missing.path) {
 					throw new Error('Directory not found');
 				}
-				const children = resource.path === root.path
-					? [
-						{ resource: sibling, isDirectory: true },
-						{ resource: missing, isDirectory: true },
-						...Array.from({ length: 11 }, (_, index) => ({ resource: URI.file(`/test/root/${index}.png`), isFile: true })),
-					]
-					: [{ resource: URI.file('/test/root/sibling/other.jpg'), isFile: true }];
+				const children =
+					resource.path === root.path
+						? [
+								{ resource: sibling, isDirectory: true },
+								{ resource: missing, isDirectory: true },
+								...Array.from({ length: 11 }, (_, index) => ({ resource: URI.file(`/test/root/${index}.png`), isFile: true }))
+							]
+						: [{ resource: URI.file('/test/root/sibling/other.jpg'), isFile: true }];
 				return createFileStat(resource, false, false, true, false, children);
 			}
 		});
 		service = instantiationService.createInstance(ChatAttachmentResolveService);
 
-		assert.deepStrictEqual({ count: await service.countDirectoryImages(root), warnings }, {
-			count: 12,
-			warnings: ['[ChatAttachmentResolveService] Failed to count images in directory'],
-		});
+		assert.deepStrictEqual(
+			{ count: await service.countDirectoryImages(root), warnings },
+			{
+				count: 12,
+				warnings: ['[ChatAttachmentResolveService] Failed to count images in directory']
+			}
+		);
 	});
 
 	test('returns empty array for empty directory', async () => {
@@ -328,7 +357,7 @@ suite('ChatAttachmentResolveService', () => {
 		directoryTree.set(dirUri.toString(), [
 			{ resource: pngUri, isFile: true, isDirectory: false },
 			{ resource: jpgUri, isFile: true, isDirectory: false },
-			{ resource: txtUri, isFile: true, isDirectory: false },
+			{ resource: txtUri, isFile: true, isDirectory: false }
 		]);
 		imageFileUris.add(pngUri.toString());
 		imageFileUris.add(jpgUri.toString());
@@ -347,7 +376,7 @@ suite('ChatAttachmentResolveService', () => {
 
 		directoryTree.set(dirUri.toString(), [
 			{ resource: txtUri, isFile: true, isDirectory: false },
-			{ resource: tsUri, isFile: true, isDirectory: false },
+			{ resource: tsUri, isFile: true, isDirectory: false }
 		]);
 
 		const result = await service.resolveDirectoryImages(dirUri);
@@ -366,15 +395,15 @@ suite('ChatAttachmentResolveService', () => {
 
 		directoryTree.set(rootUri.toString(), [
 			{ resource: rootPng, isFile: true, isDirectory: false },
-			{ resource: subDirUri, isFile: false, isDirectory: true },
+			{ resource: subDirUri, isFile: false, isDirectory: true }
 		]);
 		directoryTree.set(subDirUri.toString(), [
 			{ resource: subPng, isFile: true, isDirectory: false },
-			{ resource: deepDirUri, isFile: false, isDirectory: true },
+			{ resource: deepDirUri, isFile: false, isDirectory: true }
 		]);
 		directoryTree.set(deepDirUri.toString(), [
 			{ resource: deepJpg, isFile: true, isDirectory: false },
-			{ resource: deepTxt, isFile: true, isDirectory: false },
+			{ resource: deepTxt, isFile: true, isDirectory: false }
 		]);
 
 		imageFileUris.add(rootPng.toString());
@@ -407,7 +436,7 @@ suite('ChatAttachmentResolveService', () => {
 					id: resource.toString(),
 					name: resource.path.split('/').pop()!,
 					value: new Uint8Array([1, 2, 3]),
-					kind: 'image',
+					kind: 'image'
 				};
 			}
 			return undefined;
@@ -426,7 +455,7 @@ suite('ChatAttachmentResolveService', () => {
 		directoryTree.set(dirUri.toString(), [
 			{ resource: gifUri, isFile: true, isDirectory: false },
 			{ resource: jsUri, isFile: true, isDirectory: false },
-			{ resource: bmpUri, isFile: true, isDirectory: false },
+			{ resource: bmpUri, isFile: true, isDirectory: false }
 		]);
 		imageFileUris.add(gifUri.toString());
 		imageFileUris.add(bmpUri.toString());
@@ -451,14 +480,14 @@ suite('ChatAttachmentResolveService - resolveBrowserViewAttachContext', () => {
 		browserViews = new Map();
 
 		instantiationService.stub(IFileService, {
-			resolve: async (resource: URI) => createFileStat(resource, false, true, false),
+			resolve: async (resource: URI) => createFileStat(resource, false, true, false)
 		});
 		instantiationService.stub(IEditorService, {});
 		instantiationService.stub(ITextModelService, {});
 		instantiationService.stub(IExtensionService, {});
 		instantiationService.stub(IDialogService, {});
 		instantiationService.stub(IBrowserViewWorkbenchService, {
-			getKnownBrowserViews: () => browserViews as Map<string, BrowserEditorInput>,
+			getKnownBrowserViews: () => browserViews as Map<string, BrowserEditorInput>
 		});
 		instantiationService.stub(IAgentNetworkFilterService, { isEnabled: () => true });
 		instantiationService.stub(ILogService, new NullLogService());
@@ -466,21 +495,24 @@ suite('ChatAttachmentResolveService - resolveBrowserViewAttachContext', () => {
 		service = instantiationService.createInstance(ChatAttachmentResolveService);
 	});
 
-	function makeMockEditor(id: string, opts: { sharingState: BrowserViewSharingState; storageScope?: BrowserViewStorageScope; shareResult?: IBrowserViewModel | false }): Partial<BrowserEditorInput> {
+	function makeMockEditor(
+		id: string,
+		opts: { sharingState: BrowserViewSharingState; storageScope?: BrowserViewStorageScope; shareResult?: IBrowserViewModel | false }
+	): Partial<BrowserEditorInput> {
 		const resource = BrowserViewUri.forId(id);
 		const model: Partial<IBrowserViewModel> = {
 			id,
 			sharingState: opts.sharingState,
-			storageScope: opts.storageScope ?? BrowserViewStorageScope.Agent,
+			storageScope: opts.storageScope ?? BrowserViewStorageScope.Agent
 		};
-		model.setSharedWithAgent = async () => opts.shareResult === false ? undefined : opts.shareResult ?? model as IBrowserViewModel;
+		model.setSharedWithAgent = async () => (opts.shareResult === false ? undefined : (opts.shareResult ?? (model as IBrowserViewModel)));
 		return {
 			id,
 			resource,
 			model: model as IBrowserViewModel,
 			getName: () => `Page ${id}`,
 			getTitle: () => `Title ${id}`,
-			resolve: async () => model as IBrowserViewModel,
+			resolve: async () => model as IBrowserViewModel
 		};
 	}
 
@@ -526,15 +558,18 @@ suite('ChatAttachmentResolveService - resolveBrowserViewAttachContext', () => {
 
 		const result = await service.resolveBrowserViewAttachContext('original');
 
-		assert.deepStrictEqual({
-			id: result?.id,
-			browserId: result?.browserId,
-			name: result?.name,
-		}, {
-			id: BrowserViewUri.forId('shared-copy').toString(),
-			browserId: 'shared-copy',
-			name: 'Page shared-copy',
-		});
+		assert.deepStrictEqual(
+			{
+				id: result?.id,
+				browserId: result?.browserId,
+				name: result?.name
+			},
+			{
+				id: BrowserViewUri.forId('shared-copy').toString(),
+				browserId: 'shared-copy',
+				name: 'Page shared-copy'
+			}
+		);
 	});
 
 	test('returns undefined when restricted by network policy', async () => {
@@ -550,7 +585,7 @@ suite('ChatAttachmentResolveService - resolveBrowserViewAttachContext', () => {
 		const model: Partial<IBrowserViewModel> = {
 			id: 'b4',
 			sharingState: BrowserViewSharingState.Shared,
-			storageScope: BrowserViewStorageScope.Agent,
+			storageScope: BrowserViewStorageScope.Agent
 		};
 		let resolved = false;
 		const editor: Partial<BrowserEditorInput> = {
@@ -563,7 +598,7 @@ suite('ChatAttachmentResolveService - resolveBrowserViewAttachContext', () => {
 				resolved = true;
 				(editor as Partial<BrowserEditorInput>).model = model as IBrowserViewModel;
 				return model as IBrowserViewModel;
-			},
+			}
 		};
 		browserViews.set('b4', editor);
 

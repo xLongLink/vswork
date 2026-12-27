@@ -22,7 +22,6 @@ function getHookTypeLabel(hookType: HookTypeValue): string {
 }
 
 export class ChatHookContentPart extends ChatCollapsibleContentPart implements IChatContentPart {
-
 	protected override get collapsibleKind(): string {
 		return 'hook';
 	}
@@ -32,19 +31,19 @@ export class ChatHookContentPart extends ChatCollapsibleContentPart implements I
 		context: IChatContentPartRenderContext,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		const hookTypeLabel = getHookTypeLabel(hookPart.hookType);
 		const isStopped = !!hookPart.stopReason;
 		const isWarning = !!hookPart.systemMessage;
 		const toolName = hookPart.toolDisplayName;
 		const title = isStopped
-			? (toolName
-				? localize('hook.title.stoppedWithTool', "Blocked {0} - {1} hook", toolName, hookTypeLabel)
-				: localize('hook.title.stopped', "Blocked by {0} hook", hookTypeLabel))
-			: (toolName
-				? localize('hook.title.warningWithTool', "Warning for {0} - {1} hook", toolName, hookTypeLabel)
-				: localize('hook.title.warning', "Warning from {0} hook", hookTypeLabel));
+			? toolName
+				? localize('hook.title.stoppedWithTool', 'Blocked {0} - {1} hook', toolName, hookTypeLabel)
+				: localize('hook.title.stopped', 'Blocked by {0} hook', hookTypeLabel)
+			: toolName
+				? localize('hook.title.warningWithTool', 'Warning for {0} - {1} hook', toolName, hookTypeLabel)
+				: localize('hook.title.warning', 'Warning from {0} hook', hookTypeLabel);
 
 		super(title, context, undefined, hoverService, configurationService, telemetryService);
 
@@ -80,9 +79,11 @@ export class ChatHookContentPart extends ChatCollapsibleContentPart implements I
 		if (other.kind !== 'hook') {
 			return false;
 		}
-		return other.hookType === this.hookPart.hookType &&
+		return (
+			other.hookType === this.hookPart.hookType &&
 			other.stopReason === this.hookPart.stopReason &&
 			other.systemMessage === this.hookPart.systemMessage &&
-			other.toolDisplayName === this.hookPart.toolDisplayName;
+			other.toolDisplayName === this.hookPart.toolDisplayName
+		);
 	}
 }

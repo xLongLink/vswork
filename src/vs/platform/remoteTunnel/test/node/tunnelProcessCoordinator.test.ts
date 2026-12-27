@@ -30,7 +30,14 @@ interface TestChildProcess {
 	emitExit(): void;
 }
 
-function createProcess(args: readonly string[], complete: boolean, statusOutput?: string, exitOnKill = true, env?: NodeJS.ProcessEnv, exitCode = 0): TestChildProcess {
+function createProcess(
+	args: readonly string[],
+	complete: boolean,
+	statusOutput?: string,
+	exitOnKill = true,
+	env?: NodeJS.ProcessEnv,
+	exitCode = 0
+): TestChildProcess {
 	const stdout = new PassThrough();
 	const stderr = new PassThrough();
 	let killed = false;
@@ -44,7 +51,7 @@ function createProcess(args: readonly string[], complete: boolean, statusOutput?
 				queueMicrotask(() => child.emit('exit', null));
 			}
 			return true;
-		},
+		}
 	}) as unknown as ChildProcess;
 	if (complete) {
 		queueMicrotask(() => {
@@ -65,11 +72,24 @@ function createCoordinator(exitOnKill = true, ordering?: string[], installExitCo
 	const processes: TestChildProcess[] = [];
 	const spawn: CodeTunnelSpawn = (_command: string, args: readonly string[], options: SpawnOptions) => {
 		const complete = args.includes('login') || args.includes('status') || args.includes('install') || args.includes('kill') || args.includes('uninstall');
-		const isTunnelProcess = args[0] === 'tunnel' && !args.includes('status') && !args.includes('login') && !args.includes('install') && !args.includes('kill') && !args.includes('uninstall');
+		const isTunnelProcess =
+			args[0] === 'tunnel' &&
+			!args.includes('status') &&
+			!args.includes('login') &&
+			!args.includes('install') &&
+			!args.includes('kill') &&
+			!args.includes('uninstall');
 		if (isTunnelProcess) {
 			ordering?.push('spawn-remote-access');
 		}
-		const process = createProcess(args, complete, args.includes('status') ? '{"service_installed":false,"tunnel":null}\n' : undefined, exitOnKill || complete, options.env, args.includes('install') ? installExitCode : 0);
+		const process = createProcess(
+			args,
+			complete,
+			args.includes('status') ? '{"service_installed":false,"tunnel":null}\n' : undefined,
+			exitOnKill || complete,
+			options.env,
+			args.includes('install') ? installExitCode : 0
+		);
 		if (isTunnelProcess && ordering) {
 			process.child.on('exit', () => ordering.push('exit-remote-access'));
 			const kill = process.child.kill;
@@ -84,14 +104,22 @@ function createCoordinator(exitOnKill = true, ordering?: string[], installExitCo
 	const environmentService = {
 		appRoot: 'installation',
 		isBuilt: true,
-		userDataPath: 'custom-user-data',
+		userDataPath: 'custom-user-data'
 	} as INativeEnvironmentService;
 	const coordinator = new TunnelProcessCoordinator(
-		onLog => new CodeTunnelCli({ appRoot: environmentService.appRoot, isBuilt: true, tunnelApplicationName: 'code-tunnel', win32VersionedUpdate: false, spawn, onLog }),
+		onLog =>
+			new CodeTunnelCli({
+				appRoot: environmentService.appRoot,
+				isBuilt: true,
+				tunnelApplicationName: 'code-tunnel',
+				win32VersionedUpdate: false,
+				spawn,
+				onLog
+			}),
 		new TestConfigurationService({ 'remote.tunnels.access.hostNameOverride': 'Test_Host' }),
 		environmentService,
 		{ tunnelApplicationName: 'code-tunnel' } as IProductService,
-		NullTelemetryService,
+		NullTelemetryService
 	);
 	return { coordinator, processes };
 }
@@ -100,11 +128,10 @@ suite('TunnelProcessCoordinator', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('resolves Remote Tunnel Access modes', () => {
-		assert.deepStrictEqual([
-			resolveTunnelProcessMode(INACTIVE_TUNNEL_MODE),
-			resolveTunnelProcessMode(activeMode()),
-			resolveTunnelProcessMode(activeMode(true)),
-		], ['none', 'remoteAccess', 'service']);
+		assert.deepStrictEqual(
+			[resolveTunnelProcessMode(INACTIVE_TUNNEL_MODE), resolveTunnelProcessMode(activeMode()), resolveTunnelProcessMode(activeMode(true))],
+			['none', 'remoteAccess', 'service']
+		);
 	});
 
 	test('passes correlation to every CLI invocation but only logs operations for host launches', async () => {
@@ -119,28 +146,33 @@ suite('TunnelProcessCoordinator', () => {
 			tunnel.stdout.write('__VSCODE_CLI_STATUS__{"type":"connected","tunnelName":"test_host","isAttached":false}\n');
 			tunnel.stdout.write('__VSCODE_CLI_STATUS__{"type":"connected","tunnelName":"test_host","isAttached":true}\n');
 			await coordinator.setRemoteAccess(INACTIVE_TUNNEL_MODE, LogLevel.Info);
-			assert.deepStrictEqual({
-				sessionIds: [...new Set(processes.map(process => process.env?.VSCODE_TUNNEL_SESSION_ID))],
-				uniqueOperations: new Set(processes.map(process => process.env?.VSCODE_TUNNEL_OPERATION_ID)).size,
-				processCount: processes.length,
-				hasOperations: processes.every(process => !!process.env?.VSCODE_TUNNEL_OPERATION_ID),
-				correlation: statuses.map(status => status.correlation),
-				telemetry: telemetry.getCalls().map(call => call.args),
-			}, {
-				sessionIds: [NullTelemetryService.sessionId],
-				uniqueOperations: processes.length,
-				processCount: processes.length,
-				hasOperations: true,
-				correlation: [
-					{ sessionId: tunnel.env?.VSCODE_TUNNEL_SESSION_ID, operationId: tunnel.env?.VSCODE_TUNNEL_OPERATION_ID },
-					undefined,
-				],
-				telemetry: [['tunnelServiceOperation', {
-					tunnelSessionId: NullTelemetryService.sessionId,
-					operationId: tunnel.env?.VSCODE_TUNNEL_OPERATION_ID,
-					operation: 'host',
-				}]],
-			});
+			assert.deepStrictEqual(
+				{
+					sessionIds: [...new Set(processes.map(process => process.env?.VSCODE_TUNNEL_SESSION_ID))],
+					uniqueOperations: new Set(processes.map(process => process.env?.VSCODE_TUNNEL_OPERATION_ID)).size,
+					processCount: processes.length,
+					hasOperations: processes.every(process => !!process.env?.VSCODE_TUNNEL_OPERATION_ID),
+					correlation: statuses.map(status => status.correlation),
+					telemetry: telemetry.getCalls().map(call => call.args)
+				},
+				{
+					sessionIds: [NullTelemetryService.sessionId],
+					uniqueOperations: processes.length,
+					processCount: processes.length,
+					hasOperations: true,
+					correlation: [{ sessionId: tunnel.env?.VSCODE_TUNNEL_SESSION_ID, operationId: tunnel.env?.VSCODE_TUNNEL_OPERATION_ID }, undefined],
+					telemetry: [
+						[
+							'tunnelServiceOperation',
+							{
+								tunnelSessionId: NullTelemetryService.sessionId,
+								operationId: tunnel.env?.VSCODE_TUNNEL_OPERATION_ID,
+								operation: 'host'
+							}
+						]
+					]
+				}
+			);
 		} finally {
 			telemetry.restore();
 			listener.dispose();
@@ -159,16 +191,18 @@ suite('TunnelProcessCoordinator', () => {
 			const tunnel = processes.find(process => process.args.includes('--accept-server-license-terms'))!;
 			await coordinator.setRemoteAccess(INACTIVE_TUNNEL_MODE, LogLevel.Info);
 
-			assert.deepStrictEqual({
-				tunnelWasStopped: tunnel.wasKilled(),
-				status: coordinator.getStatus(),
-				agentHostProcessStarted: processes.some(process => process.args.includes('--agent-host-only')),
-			}, {
-				tunnelWasStopped: true,
-				status: { mode: 'none', tunnelName: undefined, tunnelId: undefined, connectionState: 'disconnected', serviceInstallFailed: false },
-				agentHostProcessStarted: false,
-			});
-
+			assert.deepStrictEqual(
+				{
+					tunnelWasStopped: tunnel.wasKilled(),
+					status: coordinator.getStatus(),
+					agentHostProcessStarted: processes.some(process => process.args.includes('--agent-host-only'))
+				},
+				{
+					tunnelWasStopped: true,
+					status: { mode: 'none', tunnelName: undefined, tunnelId: undefined, connectionState: 'disconnected', serviceInstallFailed: false },
+					agentHostProcessStarted: false
+				}
+			);
 		} finally {
 			for (const process of processes) {
 				process.emitExit();
@@ -180,9 +214,16 @@ suite('TunnelProcessCoordinator', () => {
 
 	test('restarts when the session token changes even though mode and name do not', async () => {
 		const { coordinator, processes } = createCoordinator();
-		const countTunnels = () => processes.filter(p => p.args[0] === 'tunnel'
-			&& !p.args.includes('status') && !p.args.includes('login')
-			&& !p.args.includes('install') && !p.args.includes('kill') && !p.args.includes('uninstall')).length;
+		const countTunnels = () =>
+			processes.filter(
+				p =>
+					p.args[0] === 'tunnel' &&
+					!p.args.includes('status') &&
+					!p.args.includes('login') &&
+					!p.args.includes('install') &&
+					!p.args.includes('kill') &&
+					!p.args.includes('uninstall')
+			).length;
 		try {
 			await coordinator.setRemoteAccess(activeMode(), LogLevel.Info);
 			const before = countTunnels();
@@ -192,7 +233,7 @@ suite('TunnelProcessCoordinator', () => {
 			const refreshed: ActiveTunnelMode = {
 				active: true,
 				asService: false,
-				session: { providerId: 'github', sessionId: 'session', accountLabel: 'account', token: 'refreshed-token' },
+				session: { providerId: 'github', sessionId: 'session', accountLabel: 'account', token: 'refreshed-token' }
 			};
 			await coordinator.setRemoteAccess(refreshed, LogLevel.Info);
 
@@ -208,9 +249,16 @@ suite('TunnelProcessCoordinator', () => {
 
 	test('restarts a run that already reported disconnected', async () => {
 		const { coordinator, processes } = createCoordinator();
-		const countTunnels = () => processes.filter(p => p.args[0] === 'tunnel'
-			&& !p.args.includes('status') && !p.args.includes('login')
-			&& !p.args.includes('install') && !p.args.includes('kill') && !p.args.includes('uninstall')).length;
+		const countTunnels = () =>
+			processes.filter(
+				p =>
+					p.args[0] === 'tunnel' &&
+					!p.args.includes('status') &&
+					!p.args.includes('login') &&
+					!p.args.includes('install') &&
+					!p.args.includes('kill') &&
+					!p.args.includes('uninstall')
+			).length;
 		try {
 			await coordinator.setRemoteAccess(activeMode(), LogLevel.Info);
 			const before = countTunnels();
@@ -252,20 +300,22 @@ suite('TunnelProcessCoordinator', () => {
 		const { coordinator, processes } = createCoordinator();
 		try {
 			await coordinator.setRemoteAccess(activeMode(true), LogLevel.Info);
-			const sessionTunnel = processes.find(process => process.args.includes('--accept-server-license-terms')
-				&& !process.args.includes('install'));
+			const sessionTunnel = processes.find(process => process.args.includes('--accept-server-license-terms') && !process.args.includes('install'));
 
 			// Without a session process nothing ever reports connected, so the
 			// UI stays stuck on "connecting" after the service is installed.
-			assert.deepStrictEqual({
-				installed: processes.some(process => process.args.includes('install')),
-				startedSessionTunnel: !!sessionTunnel,
-				mode: coordinator.getStatus().mode,
-			}, {
-				installed: true,
-				startedSessionTunnel: true,
-				mode: 'service',
-			});
+			assert.deepStrictEqual(
+				{
+					installed: processes.some(process => process.args.includes('install')),
+					startedSessionTunnel: !!sessionTunnel,
+					mode: coordinator.getStatus().mode
+				},
+				{
+					installed: true,
+					startedSessionTunnel: true,
+					mode: 'service'
+				}
+			);
 		} finally {
 			for (const process of processes) {
 				process.emitExit();
@@ -280,14 +330,16 @@ suite('TunnelProcessCoordinator', () => {
 		try {
 			await coordinator.setRemoteAccess(activeMode(true), LogLevel.Info);
 
-			assert.deepStrictEqual({
-				serviceInstallFailed: coordinator.getStatus().serviceInstallFailed,
-				startedSessionTunnel: processes.some(process => process.args.includes('--accept-server-license-terms')
-					&& !process.args.includes('install')),
-			}, {
-				serviceInstallFailed: true,
-				startedSessionTunnel: true,
-			});
+			assert.deepStrictEqual(
+				{
+					serviceInstallFailed: coordinator.getStatus().serviceInstallFailed,
+					startedSessionTunnel: processes.some(process => process.args.includes('--accept-server-license-terms') && !process.args.includes('install'))
+				},
+				{
+					serviceInstallFailed: true,
+					startedSessionTunnel: true
+				}
+			);
 		} finally {
 			for (const process of processes) {
 				process.emitExit();
@@ -303,11 +355,14 @@ suite('TunnelProcessCoordinator', () => {
 		try {
 			await coordinator.setRemoteAccess(activeMode(), LogLevel.Info);
 			const tunnel = processes.find(process => process.args.includes('--accept-server-license-terms'))!;
-			const transition = coordinator.setRemoteAccess({
-				active: true,
-				asService: false,
-				session: { providerId: 'github', sessionId: 'session', accountLabel: 'account', token: 'refreshed-token' },
-			}, LogLevel.Info);
+			const transition = coordinator.setRemoteAccess(
+				{
+					active: true,
+					asService: false,
+					session: { providerId: 'github', sessionId: 'session', accountLabel: 'account', token: 'refreshed-token' }
+				},
+				LogLevel.Info
+			);
 			await new Promise<void>(resolve => setImmediate(resolve));
 			assert.deepStrictEqual(ordering, ['spawn-remote-access', 'kill-remote-access']);
 
@@ -329,13 +384,16 @@ suite('TunnelProcessCoordinator', () => {
 		try {
 			await session.coordinator.setRemoteAccess(activeMode(), LogLevel.Info);
 			await service.coordinator.setRemoteAccess(activeMode(true), LogLevel.Info);
-			assert.deepStrictEqual({
-				session: session.processes.find(process => process.args.includes('--accept-server-license-terms'))!.args,
-				service: service.processes.find(process => process.args.includes('install'))!.args,
-			}, {
-				session: ['tunnel', '--accept-server-license-terms', '--log', 'info', '--name', 'test_host', '--parent-process-id', String(process.pid)],
-				service: ['tunnel', 'service', 'install', '--accept-server-license-terms', '--log', 'info', '--name', 'test_host'],
-			});
+			assert.deepStrictEqual(
+				{
+					session: session.processes.find(process => process.args.includes('--accept-server-license-terms'))!.args,
+					service: service.processes.find(process => process.args.includes('install'))!.args
+				},
+				{
+					session: ['tunnel', '--accept-server-license-terms', '--log', 'info', '--name', 'test_host', '--parent-process-id', String(process.pid)],
+					service: ['tunnel', 'service', 'install', '--accept-server-license-terms', '--log', 'info', '--name', 'test_host']
+				}
+			);
 		} finally {
 			for (const process of [...session.processes, ...service.processes]) {
 				process.emitExit();
@@ -356,13 +414,16 @@ suite('TunnelProcessCoordinator', () => {
 		const restart = coordinator.restart();
 		await Promise.all([stopService, restart]);
 
-		assert.deepStrictEqual({
-			uninstalled: processes.some(process => process.args.includes('uninstall')),
-			status: coordinator.getStatus().mode,
-		}, {
-			uninstalled: true,
-			status: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				uninstalled: processes.some(process => process.args.includes('uninstall')),
+				status: coordinator.getStatus().mode
+			},
+			{
+				uninstalled: true,
+				status: 'none'
+			}
+		);
 	});
 
 	test('parses and fans machine-status events to every registered consumer', async () => {
@@ -376,19 +437,22 @@ suite('TunnelProcessCoordinator', () => {
 			const tunnel = processes.find(process => process.args.includes('--accept-server-license-terms'))!;
 			tunnel.stdout.write('__VSCODE_CLI_STATUS__{"type":"connected","tunnelName":"test_host","tunnelId":"tunnel-id","isAttached":false}\n');
 			await new Promise<void>(resolve => setImmediate(resolve));
-			assert.deepStrictEqual({
-				first,
-				second,
-				status: coordinator.getStatus().connectionState,
-				tunnelId: coordinator.getStatus().tunnelId,
-				machineStatusEnvironment: tunnel.env?.VSCODE_CLI_MACHINE_STATUS,
-			}, {
-				first: ['connected'],
-				second: ['connected'],
-				status: 'connected',
-				tunnelId: 'tunnel-id',
-				machineStatusEnvironment: '1',
-			});
+			assert.deepStrictEqual(
+				{
+					first,
+					second,
+					status: coordinator.getStatus().connectionState,
+					tunnelId: coordinator.getStatus().tunnelId,
+					machineStatusEnvironment: tunnel.env?.VSCODE_CLI_MACHINE_STATUS
+				},
+				{
+					first: ['connected'],
+					second: ['connected'],
+					status: 'connected',
+					tunnelId: 'tunnel-id',
+					machineStatusEnvironment: '1'
+				}
+			);
 		} finally {
 			firstListener.dispose();
 			secondListener.dispose();

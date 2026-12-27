@@ -38,7 +38,6 @@ export class InlineChatError extends Error {
 }
 
 export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
-
 	declare _serviceBrand: undefined;
 
 	readonly #store = new DisposableStore();
@@ -60,7 +59,7 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 		@IChatAgentService chatAgentService: IChatAgentService,
 		@IInlineChatSessionResolver inlineChatSessionResolver: IInlineChatSessionResolver,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatEditingService chatEditingService: IChatEditingService,
+		@IChatEditingService chatEditingService: IChatEditingService
 	) {
 		this.#chatService = chatService;
 		this.#inlineChatSessionResolver = inlineChatSessionResolver;
@@ -68,20 +67,21 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 		this.#chatEditingService = chatEditingService;
 		// Listen for agent changes and dispose all sessions when there is no agent
 		const agentObs = observableFromEvent(this, chatAgentService.onDidChangeAgents, () => chatAgentService.getDefaultAgent(ChatAgentLocation.EditorInline));
-		this.#store.add(autorun(r => {
-			const agent = agentObs.read(r);
-			if (!agent) {
-				// No agent available, dispose all sessions
-				dispose(this.#sessions.values());
-				this.#sessions.clear();
-			}
-		}));
+		this.#store.add(
+			autorun(r => {
+				const agent = agentObs.read(r);
+				if (!agent) {
+					// No agent available, dispose all sessions
+					dispose(this.#sessions.values());
+					this.#sessions.clear();
+				}
+			})
+		);
 	}
 
 	dispose() {
 		this.#store.dispose();
 	}
-
 
 	async createSession(editor: IActiveCodeEditor, isNotebook: boolean, token: CancellationToken): Promise<IInlineChatSession> {
 		const model = editor.getModel();
@@ -94,9 +94,7 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 		this.#onWillStartSession.fire(editor);
 
 		const isAgentHostEligible = uri.scheme === Schemas.file && !isNotebook;
-		const resolution = isAgentHostEligible
-			? await this.#inlineChatSessionResolver.resolve(token, model.getLanguageId(), uri)
-			: undefined;
+		const resolution = isAgentHostEligible ? await this.#inlineChatSessionResolver.resolve(token, model.getLanguageId(), uri) : undefined;
 		if (token.isCancellationRequested || (isAgentHostEligible && !resolution)) {
 			resolution?.modelRef.dispose();
 			throw new CancellationError();
@@ -108,7 +106,11 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 			resolution?.modelRef.dispose();
 			throw new Error('Session already exists');
 		}
-		const chatModelRef = resolution?.modelRef ?? this.#chatService.startNewLocalSession(ChatAgentLocation.EditorInline, { canUseTools: false /* SEE https://github.com/microsoft/vscode/issues/279946 */ });
+		const chatModelRef =
+			resolution?.modelRef ??
+			this.#chatService.startNewLocalSession(ChatAgentLocation.EditorInline, {
+				canUseTools: false /* SEE https://github.com/microsoft/vscode/issues/279946 */
+			});
 		const chatModel = chatModelRef.object;
 		const lockToAgent = resolution?.lockToAgent;
 		let reviewSession: InlineChatEditReviewSession | undefined;
@@ -123,12 +125,14 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 		const terminationState = observableValue<InlineChatSessionTerminationState | undefined>(this, undefined);
 
 		const store = new DisposableStore();
-		store.add(toDisposable(() => {
-			void this.#chatService.cancelCurrentRequestForSession(chatModel.sessionResource, 'inlineChatSession');
-			void editingSession.reject();
-			this.#sessions.delete(uri);
-			this.#onDidChangeSessions.fire(this);
-		}));
+		store.add(
+			toDisposable(() => {
+				void this.#chatService.cancelCurrentRequestForSession(chatModel.sessionResource, 'inlineChatSession');
+				void editingSession.reject();
+				this.#sessions.delete(uri);
+				this.#onDidChangeSessions.fire(this);
+			})
+		);
 		store.add(chatModelRef);
 		if (reviewSession) {
 			store.add(this.#chatEditingService.registerEditReviewSession(reviewSession));
@@ -136,46 +140,48 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 			this.#installEditReviewObserver(chatModel, reviewSession, store);
 		}
 
-		store.add(autorun(r => {
-
-			const entries = editingSession.entries.read(r);
-			if (!entries?.length) {
-				return;
-			}
-
-			const state = entries.find(entry => isEqual(entry.modifiedURI, uri))?.state.read(r);
-			if (state === ModifiedFileEntryState.Accepted || state === ModifiedFileEntryState.Rejected) {
-				const response = chatModel.getRequests().at(-1)?.response;
-				if (response) {
-					this.#chatService.notifyUserAction({
-						sessionResource: response.session.sessionResource,
-						requestId: response.requestId,
-						agentId: response.agent?.id,
-						command: response.slashCommand?.name,
-						result: response.result,
-						action: {
-							kind: 'inlineChat',
-							action: state === ModifiedFileEntryState.Accepted ? 'accepted' : 'discarded'
-						}
-					});
+		store.add(
+			autorun(r => {
+				const entries = editingSession.entries.read(r);
+				if (!entries?.length) {
+					return;
 				}
-			}
 
-			const allSettled = entries.every(entry => {
-				const state = entry.state.read(r);
-				return (state === ModifiedFileEntryState.Accepted || state === ModifiedFileEntryState.Rejected)
-					&& !entry.isCurrentlyBeingModifiedBy.read(r);
-			});
+				const state = entries.find(entry => isEqual(entry.modifiedURI, uri))?.state.read(r);
+				if (state === ModifiedFileEntryState.Accepted || state === ModifiedFileEntryState.Rejected) {
+					const response = chatModel.getRequests().at(-1)?.response;
+					if (response) {
+						this.#chatService.notifyUserAction({
+							sessionResource: response.session.sessionResource,
+							requestId: response.requestId,
+							agentId: response.agent?.id,
+							command: response.slashCommand?.name,
+							result: response.result,
+							action: {
+								kind: 'inlineChat',
+								action: state === ModifiedFileEntryState.Accepted ? 'accepted' : 'discarded'
+							}
+						});
+					}
+				}
 
-			if (allSettled && !chatModel.requestInProgress.read(undefined)) {
-				// self terminate
-				store.dispose();
-			}
-		}));
+				const allSettled = entries.every(entry => {
+					const state = entry.state.read(r);
+					return (
+						(state === ModifiedFileEntryState.Accepted || state === ModifiedFileEntryState.Rejected) && !entry.isCurrentlyBeingModifiedBy.read(r)
+					);
+				});
+
+				if (allSettled && !chatModel.requestInProgress.read(undefined)) {
+					// self terminate
+					store.dispose();
+				}
+			})
+		);
 
 		const result: IInlineChatSession = {
 			uri,
-			initialPosition: editor.getSelection().getStartPosition().delta(-1), /* one line above selection start */
+			initialPosition: editor.getSelection().getStartPosition().delta(-1) /* one line above selection start */,
 			initialSelection: editor.getSelection(),
 			chatModel,
 			editingSession,
@@ -195,70 +201,74 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 	#installEditReviewObserver(chatModel: IInlineChatSession['chatModel'], reviewSession: InlineChatEditReviewSession, store: DisposableStore): void {
 		let turnQueue = Promise.resolve();
 		let isDisposed = false;
-		store.add(toDisposable(() => isDisposed = true));
+		store.add(toDisposable(() => (isDisposed = true)));
 
-		store.add(chatModel.onDidChange(async e => {
-			if (e.kind !== 'addRequest' || !e.request.response) {
-				return;
-			}
-
-			const response = e.request.response;
-			const previousTurn = turnQueue;
-			let completeTurn: (() => void) | undefined;
-			turnQueue = new Promise<void>(resolve => completeTurn = resolve);
-
-			await previousTurn;
-			if (isDisposed) {
-				completeTurn?.();
-				return;
-			}
-
-			let beganTurn = false;
-			try {
-				await reviewSession.beginTurn(response);
-				beganTurn = true;
-				if (isDisposed) {
+		store.add(
+			chatModel.onDidChange(async e => {
+				if (e.kind !== 'addRequest' || !e.request.response) {
 					return;
 				}
 
-				if (!response.isComplete) {
-					const responseStore = new DisposableStore();
-					try {
-						await new Promise<void>(resolve => {
-							responseStore.add(response.onDidChange(() => {
+				const response = e.request.response;
+				const previousTurn = turnQueue;
+				let completeTurn: (() => void) | undefined;
+				turnQueue = new Promise<void>(resolve => (completeTurn = resolve));
+
+				await previousTurn;
+				if (isDisposed) {
+					completeTurn?.();
+					return;
+				}
+
+				let beganTurn = false;
+				try {
+					await reviewSession.beginTurn(response);
+					beganTurn = true;
+					if (isDisposed) {
+						return;
+					}
+
+					if (!response.isComplete) {
+						const responseStore = new DisposableStore();
+						try {
+							await new Promise<void>(resolve => {
+								responseStore.add(
+									response.onDidChange(() => {
+										if (response.isComplete) {
+											resolve();
+										}
+									})
+								);
+								responseStore.add(reviewSession.onDidDispose(resolve));
 								if (response.isComplete) {
 									resolve();
 								}
-							}));
-							responseStore.add(reviewSession.onDidDispose(resolve));
-							if (response.isComplete) {
-								resolve();
-							}
-						});
-					} finally {
-						responseStore.dispose();
+							});
+						} finally {
+							responseStore.dispose();
+						}
 					}
-				}
-			} catch (error) {
-				// Preparation failed, so the file is not locked and there is no review
-				// baseline. Cancel the request rather than letting the agent write unguarded.
-				if (!isDisposed) {
-					void this.#chatService.cancelCurrentRequestForSession(chatModel.sessionResource, 'inlineChatBeginTurnFailed');
-				}
-				if (!isCancellationError(error)) {
-					onUnexpectedError(error);
-				}
-			} finally {
-				if (beganTurn && !isDisposed) {
-					try {
-						await reviewSession.endTurn(response);
-					} catch (error) {
+				} catch (error) {
+					// Preparation failed, so the file is not locked and there is no review
+					// baseline. Cancel the request rather than letting the agent write unguarded.
+					if (!isDisposed) {
+						void this.#chatService.cancelCurrentRequestForSession(chatModel.sessionResource, 'inlineChatBeginTurnFailed');
+					}
+					if (!isCancellationError(error)) {
 						onUnexpectedError(error);
 					}
+				} finally {
+					if (beganTurn && !isDisposed) {
+						try {
+							await reviewSession.endTurn(response);
+						} catch (error) {
+							onUnexpectedError(error);
+						}
+					}
+					completeTurn?.();
 				}
-				completeTurn?.();
-			}
-		}));
+			})
+		);
 	}
 
 	getSessionByTextModel(uri: URI): IInlineChatSession | undefined {
@@ -287,7 +297,6 @@ export class InlineChatSessionServiceImpl implements IInlineChatSessionService {
 }
 
 export class InlineChatEnabler {
-
 	static Id = 'inlineChat.enabler';
 
 	readonly #ctxHasProvider: IContextKey<boolean>;
@@ -300,28 +309,34 @@ export class InlineChatEnabler {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IChatAgentService chatAgentService: IChatAgentService,
 		@IEditorService editorService: IEditorService,
-		@IConfigurationService configService: IConfigurationService,
+		@IConfigurationService configService: IConfigurationService
 	) {
 		this.#ctxHasProvider = CTX_INLINE_CHAT_HAS_AGENT.bindTo(contextKeyService);
 		this.#ctxHasNotebookProvider = CTX_INLINE_CHAT_HAS_NOTEBOOK_AGENT.bindTo(contextKeyService);
 		this.#ctxPossible = CTX_INLINE_CHAT_POSSIBLE.bindTo(contextKeyService);
 
 		const agentObs = observableFromEvent(this, chatAgentService.onDidChangeAgents, () => chatAgentService.getDefaultAgent(ChatAgentLocation.EditorInline));
-		const notebookAgentObs = observableFromEvent(this, chatAgentService.onDidChangeAgents, () => chatAgentService.getDefaultAgent(ChatAgentLocation.Notebook));
+		const notebookAgentObs = observableFromEvent(this, chatAgentService.onDidChangeAgents, () =>
+			chatAgentService.getDefaultAgent(ChatAgentLocation.Notebook)
+		);
 		const notebookAgentConfigObs = observableConfigValue(InlineChatConfigKeys.NotebookAgent, false, configService);
 
-		this.#store.add(autorun(r => {
-			const agent = agentObs.read(r);
-			if (!agent) {
-				this.#ctxHasProvider.reset();
-			} else {
-				this.#ctxHasProvider.set(true);
-			}
-		}));
+		this.#store.add(
+			autorun(r => {
+				const agent = agentObs.read(r);
+				if (!agent) {
+					this.#ctxHasProvider.reset();
+				} else {
+					this.#ctxHasProvider.set(true);
+				}
+			})
+		);
 
-		this.#store.add(autorun(r => {
-			this.#ctxHasNotebookProvider.set(notebookAgentConfigObs.read(r) && !!notebookAgentObs.read(r));
-		}));
+		this.#store.add(
+			autorun(r => {
+				this.#ctxHasNotebookProvider.set(notebookAgentConfigObs.read(r) && !!notebookAgentObs.read(r));
+			})
+		);
 
 		const updateEditor = () => {
 			const ctrl = editorService.activeEditorPane?.getControl();
@@ -340,25 +355,24 @@ export class InlineChatEnabler {
 	}
 }
 
-
 export class InlineChatEscapeToolContribution extends Disposable {
-
 	static readonly Id = 'inlineChat.escapeTool';
 	static readonly #data: IToolData = {
 		id: 'inline_chat_exit',
 		source: ToolDataSource.Internal,
 		canBeReferencedInPrompt: false,
 		alwaysDisplayInputOutput: false,
-		displayName: localize('name', "Inline Chat to Panel Chat"),
-		modelDescription: 'Show a short textual response when not being able to make code changes and when not having been asked for code changes. Can also be used to move the request to the richer panel chat which supports edits across files, creating and deleting files, multi-turn conversations between the user and the assistant, and access to more IDE tools, like retrieve problems, interact with source control, run terminal commands etc.',
+		displayName: localize('name', 'Inline Chat to Panel Chat'),
+		modelDescription:
+			'Show a short textual response when not being able to make code changes and when not having been asked for code changes. Can also be used to move the request to the richer panel chat which supports edits across files, creating and deleting files, multi-turn conversations between the user and the assistant, and access to more IDE tools, like retrieve problems, interact with source control, run terminal commands etc.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
 			properties: {
 				response: {
 					type: 'string',
-					description: localize('response.description', "Optional brief response for inline chat. Keep it at 10 words or fewer."),
-					maxLength: 200,
+					description: localize('response.description', 'Optional brief response for inline chat. Keep it at 10 words or fewer.'),
+					maxLength: 200
 				}
 			}
 		}
@@ -367,41 +381,45 @@ export class InlineChatEscapeToolContribution extends Disposable {
 	constructor(
 		@ILanguageModelToolsService lmTools: ILanguageModelToolsService,
 		@IInlineChatSessionService inlineChatSessionService: IInlineChatSessionService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
-
 		super();
 
-		this._store.add(lmTools.registerTool(InlineChatEscapeToolContribution.#data, {
-			invoke: async (invocation, _tokenCountFn, _progress, _token) => {
+		this._store.add(
+			lmTools.registerTool(InlineChatEscapeToolContribution.#data, {
+				invoke: async (invocation, _tokenCountFn, _progress, _token) => {
+					const sessionResource = invocation.context?.sessionResource;
 
-				const sessionResource = invocation.context?.sessionResource;
+					if (!sessionResource) {
+						logService.warn('InlineChatEscapeToolContribution: no sessionId in tool invocation context');
+						return { content: [{ kind: 'text', value: 'Cancel' }] };
+					}
 
-				if (!sessionResource) {
-					logService.warn('InlineChatEscapeToolContribution: no sessionId in tool invocation context');
-					return { content: [{ kind: 'text', value: 'Cancel' }] };
+					const session = inlineChatSessionService.getSessionBySessionUri(sessionResource);
+
+					if (!session) {
+						logService.warn(`InlineChatEscapeToolContribution: no session found for id ${sessionResource}`);
+						return { content: [{ kind: 'text', value: 'Cancel' }] };
+					}
+
+					const lastRequest = session.chatModel.getRequests().at(-1);
+					if (!lastRequest) {
+						logService.warn(`InlineChatEscapeToolContribution: no request found for id ${sessionResource}`);
+						return { content: [{ kind: 'text', value: 'Cancel' }], toolResultMessage: localize('tool.cancel', 'Cancel') };
+					}
+
+					const response =
+						typeof invocation.parameters?.response === 'string' && invocation.parameters.response.trim().length > 0
+							? invocation.parameters.response.trim()
+							: localize(
+									'terminated.message',
+									'Inline chat is designed for making single-file code changes. Continue your request in the Chat view or rephrase it for inline chat.'
+								);
+
+					session.setTerminationState(response);
+					return { content: [{ kind: 'text', value: 'Success' }] };
 				}
-
-				const session = inlineChatSessionService.getSessionBySessionUri(sessionResource);
-
-				if (!session) {
-					logService.warn(`InlineChatEscapeToolContribution: no session found for id ${sessionResource}`);
-					return { content: [{ kind: 'text', value: 'Cancel' }] };
-				}
-
-				const lastRequest = session.chatModel.getRequests().at(-1);
-				if (!lastRequest) {
-					logService.warn(`InlineChatEscapeToolContribution: no request found for id ${sessionResource}`);
-					return { content: [{ kind: 'text', value: 'Cancel' }], toolResultMessage: localize('tool.cancel', "Cancel") };
-				}
-
-				const response = typeof invocation.parameters?.response === 'string' && invocation.parameters.response.trim().length > 0
-					? invocation.parameters.response.trim()
-					: localize('terminated.message', "Inline chat is designed for making single-file code changes. Continue your request in the Chat view or rephrase it for inline chat.");
-
-				session.setTerminationState(response);
-				return { content: [{ kind: 'text', value: 'Success' }] };
-			}
-		}));
+			})
+		);
 	}
 }

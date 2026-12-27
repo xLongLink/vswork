@@ -48,18 +48,20 @@ export function computeChatEditorTopologySnapshot(groups: readonly IChatEditorTo
 		visibleChatEditorCount,
 		chatEditorGroupCount,
 		visibleEditorCount,
-		editorGroupCount: groups.length,
+		editorGroupCount: groups.length
 	};
 }
 
 /** Returns whether a distinct topology involving Chat Editors should be logged. */
 export function shouldLogChatEditorTopologySnapshot(previous: IChatEditorTopologySnapshot | undefined, current: IChatEditorTopologySnapshot): boolean {
-	if (previous
-		&& previous.openChatEditorCount === current.openChatEditorCount
-		&& previous.visibleChatEditorCount === current.visibleChatEditorCount
-		&& previous.chatEditorGroupCount === current.chatEditorGroupCount
-		&& previous.visibleEditorCount === current.visibleEditorCount
-		&& previous.editorGroupCount === current.editorGroupCount) {
+	if (
+		previous &&
+		previous.openChatEditorCount === current.openChatEditorCount &&
+		previous.visibleChatEditorCount === current.visibleChatEditorCount &&
+		previous.chatEditorGroupCount === current.chatEditorGroupCount &&
+		previous.visibleEditorCount === current.visibleEditorCount &&
+		previous.editorGroupCount === current.editorGroupCount
+	) {
 		return false;
 	}
 
@@ -67,17 +69,36 @@ export function shouldLogChatEditorTopologySnapshot(previous: IChatEditorTopolog
 }
 
 type ChatEditorTopologyClassification = {
-	openChatEditorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Chat Editors open in the main editor part, including inactive tabs.' };
-	visibleChatEditorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Chat Editors simultaneously visible as the active editor in a main editor group.' };
-	chatEditorGroupCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of main editor groups containing at least one Chat Editor.' };
-	visibleEditorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of main editor groups with a visible active editor.' };
+	openChatEditorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of Chat Editors open in the main editor part, including inactive tabs.';
+	};
+	visibleChatEditorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of Chat Editors simultaneously visible as the active editor in a main editor group.';
+	};
+	chatEditorGroupCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of main editor groups containing at least one Chat Editor.';
+	};
+	visibleEditorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of main editor groups with a visible active editor.';
+	};
 	editorGroupCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of main editor groups.' };
 	owner: 'bryanchen-d';
 	comment: 'Tracks count-only main editor topology snapshots while Chat Editors are open to measure simultaneous multi-Chat layouts.';
 };
 
 export class ChatEditorTopologyTelemetry extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatEditorTopologyTelemetry';
 
 	private readonly logScheduler = this._register(new RunOnceScheduler(() => this.logCurrentSnapshot(), 100));
@@ -87,7 +108,7 @@ export class ChatEditorTopologyTelemetry extends Disposable implements IWorkbenc
 		@IEditorService private readonly editorService: IEditorService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -118,11 +139,13 @@ export class ChatEditorTopologyTelemetry extends Disposable implements IWorkbenc
 	private logCurrentSnapshot(): void {
 		const mainPart = this.editorGroupsService.mainPart;
 		const maximizedGroup = mainPart.hasMaximizedGroup() ? mainPart.activeGroup : undefined;
-		const snapshot = computeChatEditorTopologySnapshot(mainPart.groups.map(group => ({
-			editorTypeIds: group.editors.map(editor => editor.typeId),
-			activeEditorTypeId: group.activeEditor?.typeId,
-			visible: maximizedGroup === undefined || group === maximizedGroup,
-		})));
+		const snapshot = computeChatEditorTopologySnapshot(
+			mainPart.groups.map(group => ({
+				editorTypeIds: group.editors.map(editor => editor.typeId),
+				activeEditorTypeId: group.activeEditor?.typeId,
+				visible: maximizedGroup === undefined || group === maximizedGroup
+			}))
+		);
 		const previousSnapshot = this.previousSnapshot;
 		this.previousSnapshot = snapshot;
 

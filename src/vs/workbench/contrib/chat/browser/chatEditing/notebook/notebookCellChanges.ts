@@ -8,7 +8,6 @@ import { IDocumentDiff } from '../../../../../../editor/common/diff/documentDiff
 import { DetailedLineRangeMapping } from '../../../../../../editor/common/diff/rangeMapping.js';
 import { ITextModel } from '../../../../../../editor/common/model.js';
 
-
 /**
  * This structure is used to represent the state of a Notebook document compared to the original.
  * Its similar to the IDocumentDiff object, that tells us what cells are unmodified, modified, inserted or deleted.
@@ -17,29 +16,27 @@ import { ITextModel } from '../../../../../../editor/common/model.js';
  * Even when there are no changes, diff will contain the number of lines in the document.
  * This way we can always calculate the total number of lines in the document.
  */
-export type ICellDiffInfo = |
-	{
-		originalCellIndex: number;
-		modifiedCellIndex: number;
-		type: 'unchanged';
-	} & IDocumentDiffWithModelsAndActions |
-	{
-		originalCellIndex: number;
-		modifiedCellIndex: number;
-		type: 'modified';
-	} & IDocumentDiffWithModelsAndActions |
-	{
-		modifiedCellIndex: undefined;
-		originalCellIndex: number;
-		type: 'delete';
-	} & IDocumentDiffWithModelsAndActions |
-	{
-		modifiedCellIndex: number;
-		originalCellIndex: undefined;
-		type: 'insert';
-	} & IDocumentDiffWithModelsAndActions;
-
-
+export type ICellDiffInfo =
+	| ({
+			originalCellIndex: number;
+			modifiedCellIndex: number;
+			type: 'unchanged';
+	  } & IDocumentDiffWithModelsAndActions)
+	| ({
+			originalCellIndex: number;
+			modifiedCellIndex: number;
+			type: 'modified';
+	  } & IDocumentDiffWithModelsAndActions)
+	| ({
+			modifiedCellIndex: undefined;
+			originalCellIndex: number;
+			type: 'delete';
+	  } & IDocumentDiffWithModelsAndActions)
+	| ({
+			modifiedCellIndex: number;
+			originalCellIndex: undefined;
+			type: 'insert';
+	  } & IDocumentDiffWithModelsAndActions);
 
 interface IDocumentDiffWithModelsAndActions {
 	/**
@@ -60,7 +57,6 @@ interface IDocumentDiffWithModelsAndActions {
 	undo(changes: DetailedLineRangeMapping): Promise<boolean>;
 }
 
-
 export function countChanges(changes: ICellDiffInfo[]): number {
 	return changes.reduce((count, change) => {
 		const diff = change.diff.get();
@@ -79,7 +75,6 @@ export function countChanges(changes: ICellDiffInfo[]): number {
 				return count;
 		}
 	}, 0);
-
 }
 
 export function sortCellChanges(changes: ICellDiffInfo[]): ICellDiffInfo[] {
@@ -87,8 +82,7 @@ export function sortCellChanges(changes: ICellDiffInfo[]): ICellDiffInfo[] {
 	changes.forEach((c, i) => indexes.set(c, i));
 	return [...changes].sort((a, b) => {
 		// For unchanged and modified, use modifiedCellIndex
-		if ((a.type === 'unchanged' || a.type === 'modified') &&
-			(b.type === 'unchanged' || b.type === 'modified')) {
+		if ((a.type === 'unchanged' || a.type === 'modified') && (b.type === 'unchanged' || b.type === 'modified')) {
 			return a.modifiedCellIndex - b.modifiedCellIndex;
 		}
 
@@ -126,10 +120,8 @@ export function sortCellChanges(changes: ICellDiffInfo[]): ICellDiffInfo[] {
 		}
 
 		// Mixed types: compare based on available indices
-		const aIndex = a.type === 'delete' ? a.originalCellIndex :
-			(a.type === 'insert' ? a.modifiedCellIndex : a.modifiedCellIndex);
-		const bIndex = b.type === 'delete' ? b.originalCellIndex :
-			(b.type === 'insert' ? b.modifiedCellIndex : b.modifiedCellIndex);
+		const aIndex = a.type === 'delete' ? a.originalCellIndex : a.type === 'insert' ? a.modifiedCellIndex : a.modifiedCellIndex;
+		const bIndex = b.type === 'delete' ? b.originalCellIndex : b.type === 'insert' ? b.modifiedCellIndex : b.modifiedCellIndex;
 
 		return aIndex - bIndex;
 	});

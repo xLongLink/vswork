@@ -23,7 +23,7 @@ export class TerminalWslRecommendationContribution extends Disposable implements
 		@IInstantiationService instantiationService: IInstantiationService,
 		@INotificationService notificationService: INotificationService,
 		@IProductService productService: IProductService,
-		@ITerminalService terminalService: ITerminalService,
+		@ITerminalService terminalService: ITerminalService
 	) {
 		super();
 
@@ -50,7 +50,7 @@ export class TerminalWslRecommendationContribution extends Disposable implements
 			listener = undefined;
 
 			const extId = Object.keys(exeBasedExtensionTips.wsl.recommendations).find(extId => exeBasedExtensionTips.wsl.recommendations[extId].important);
-			if (!extId || await isExtensionInstalled(extId)) {
+			if (!extId || (await isExtensionInstalled(extId))) {
 				return;
 			}
 
@@ -68,7 +68,7 @@ export class TerminalWslRecommendationContribution extends Disposable implements
 				{
 					priority: NotificationPriority.OPTIONAL,
 					neverShowAgain: { id: 'terminalConfigHelper/launchRecommendationsIgnore', scope: NeverShowAgainScope.APPLICATION },
-					onCancel: () => { }
+					onCancel: () => {}
 				}
 			);
 		});

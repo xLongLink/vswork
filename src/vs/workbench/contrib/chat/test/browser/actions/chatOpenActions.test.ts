@@ -33,7 +33,17 @@ import { ILanguageModelToolsService } from '../../../common/tools/languageModelT
 import { ChatMode, IChatMode } from '../../../common/chatModes.js';
 import { ChatConfiguration, ChatModeKind } from '../../../common/constants.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
-import { FindAgentSessionInViewerAction, FocusAgentSessionsAction, HideAgentSessionsSidebar, RefreshAgentSessionsViewerAction, SetAgentSessionsOrientationSideBySideAction, SetAgentSessionsOrientationStackedAction, ShowAgentSessionsSidebar, ToggleAgentSessionsSidebar, ToggleShowAgentSessionsAction } from '../../../browser/agentSessions/agentSessionsActions.js';
+import {
+	FindAgentSessionInViewerAction,
+	FocusAgentSessionsAction,
+	HideAgentSessionsSidebar,
+	RefreshAgentSessionsViewerAction,
+	SetAgentSessionsOrientationSideBySideAction,
+	SetAgentSessionsOrientationStackedAction,
+	ShowAgentSessionsSidebar,
+	ToggleAgentSessionsSidebar,
+	ToggleShowAgentSessionsAction
+} from '../../../browser/agentSessions/agentSessionsActions.js';
 import { ContinueInlineChatInChatViewAction } from '../../../../inlineChat/browser/inlineChatActions.js';
 import { CTX_INLINE_CHAT_HAS_AGENT, CTX_INLINE_CHAT_TERMINATED, CTX_INLINE_CHAT_VISIBLE } from '../../../../inlineChat/common/inlineChat.js';
 
@@ -49,7 +59,6 @@ import { IContextKeyService } from '../../../../../../platform/contextkey/common
 import { MockContextKeyService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 
 suite('Open Chat', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('while the Agents view replaces the Chat view, Open Chat asked for what only local chat serves shows that it is not available, and opens nothing', async () => {
@@ -58,21 +67,52 @@ suite('Open Chat', () => {
 		const contextKeyService = new MockContextKeyService();
 		contextKeyService.createKey(ChatContextKeys.agentsViewActive.key, true);
 		instantiationService.stub(IContextKeyService, contextKeyService);
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			revealWidget: async () => { calls.push('revealWidget'); return undefined; },
-		}));
-		instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ info: () => { calls.push('notification'); return upcastPartial<INotificationHandle>({}); } }));
-		instantiationService.stub(IChatAgentService, upcastPartial<IChatAgentService>({
-			getAgentsByName: name => name === 'workspace' ? [upcastPartial<IChatAgentData>({ name })] : [],
-			getAgentByFullyQualifiedId: () => undefined,
-		}));
-		const unrelatedServices: ServiceIdentifier<unknown>[] = [IChatService, ILanguageModelToolsService, IHostService, ICommandService, IFileService, ILanguageModelsService, ISCMService, IConfigurationService];
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				revealWidget: async () => {
+					calls.push('revealWidget');
+					return undefined;
+				}
+			})
+		);
+		instantiationService.stub(
+			INotificationService,
+			upcastPartial<INotificationService>({
+				info: () => {
+					calls.push('notification');
+					return upcastPartial<INotificationHandle>({});
+				}
+			})
+		);
+		instantiationService.stub(
+			IChatAgentService,
+			upcastPartial<IChatAgentService>({
+				getAgentsByName: name => (name === 'workspace' ? [upcastPartial<IChatAgentData>({ name })] : []),
+				getAgentByFullyQualifiedId: () => undefined
+			})
+		);
+		const unrelatedServices: ServiceIdentifier<unknown>[] = [
+			IChatService,
+			ILanguageModelToolsService,
+			IHostService,
+			ICommandService,
+			IFileService,
+			ILanguageModelsService,
+			ISCMService,
+			IConfigurationService
+		];
 		for (const service of unrelatedServices) {
 			instantiationService.stub(service, {});
 		}
-		const openChat = (mode: IChatMode, opts?: IChatViewOpenOptions) => instantiationService.invokeFunction(accessor => new class extends ModeOpenChatGlobalAction {
-			constructor() { super(mode); }
-		}().run(accessor, opts));
+		const openChat = (mode: IChatMode, opts?: IChatViewOpenOptions) =>
+			instantiationService.invokeFunction(accessor =>
+				new (class extends ModeOpenChatGlobalAction {
+					constructor() {
+						super(mode);
+					}
+				})().run(accessor, opts)
+			);
 
 		// A precondition cannot see the arguments, such as the mode or the chat participant a caller asks for
 		await openChat(ChatMode.Agent, { query: 'refactor this', mode: ChatModeKind.Edit });
@@ -84,59 +124,91 @@ suite('Open Chat', () => {
 		assert.deepStrictEqual(calls, ['notification', 'notification', 'revealWidget']);
 	});
 
-	test('a partial query waits until the chat it opens is shown, or that chat\'s input would replace it, but sets it after 5 seconds if the chat is never shown', () => runWithFakedTimers({}, async () => {
-		const calls: string[] = [];
-		let viewModel: IChatViewModel | undefined;
-		let waiting = new DeferredPromise<void>();
-		const onDidChangeViewModel = disposables.add(new Emitter<IChatWidgetViewModelChangeEvent>({ onDidAddFirstListener: () => waiting.complete() }));
-		const widget = upcastPartial<IChatWidget>({
-			get viewModel() { return viewModel; },
-			onDidChangeViewModel: onDidChangeViewModel.event,
-			input: upcastPartial<IChatWidget['input']>({ currentModeKind: ChatModeKind.Agent, setChatMode: () => { }, showScrollbarUntilAccept: () => { } }),
-			setInput: (query?: string) => { calls.push(`input: ${query}`); },
-			focusInput: () => { calls.push('focus'); },
-		});
-		const instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ lastFocusedWidget: undefined, revealWidget: async () => widget }));
-		const unrelatedServices: ServiceIdentifier<unknown>[] = [IChatService, ILanguageModelToolsService, IHostService, IChatAgentService, ICommandService, IFileService, ILanguageModelsService, ISCMService, ILogService, IConfigurationService];
-		for (const service of unrelatedServices) {
-			instantiationService.stub(service, {});
-		}
-		const openChat = async (query: string) => {
-			const start = Date.now();
-			await instantiationService.invokeFunction(accessor => new class extends ModeOpenChatGlobalAction {
-				constructor() { super(ChatMode.Agent); }
-			}().run(accessor, { query, isPartialQuery: true }));
-			calls.push(`done after ${Date.now() - start}ms`);
-		};
+	test(`a partial query waits until the chat it opens is shown, or that chat's input would replace it, but sets it after 5 seconds if the chat is never shown`, () =>
+		runWithFakedTimers({}, async () => {
+			const calls: string[] = [];
+			let viewModel: IChatViewModel | undefined;
+			let waiting = new DeferredPromise<void>();
+			const onDidChangeViewModel = disposables.add(new Emitter<IChatWidgetViewModelChangeEvent>({ onDidAddFirstListener: () => waiting.complete() }));
+			const widget = upcastPartial<IChatWidget>({
+				get viewModel() {
+					return viewModel;
+				},
+				onDidChangeViewModel: onDidChangeViewModel.event,
+				input: upcastPartial<IChatWidget['input']>({ currentModeKind: ChatModeKind.Agent, setChatMode: () => {}, showScrollbarUntilAccept: () => {} }),
+				setInput: (query?: string) => {
+					calls.push(`input: ${query}`);
+				},
+				focusInput: () => {
+					calls.push('focus');
+				}
+			});
+			const instantiationService = disposables.add(new TestInstantiationService());
+			instantiationService.stub(IContextKeyService, new MockContextKeyService());
+			instantiationService.stub(
+				IChatWidgetService,
+				upcastPartial<IChatWidgetService>({ lastFocusedWidget: undefined, revealWidget: async () => widget })
+			);
+			const unrelatedServices: ServiceIdentifier<unknown>[] = [
+				IChatService,
+				ILanguageModelToolsService,
+				IHostService,
+				IChatAgentService,
+				ICommandService,
+				IFileService,
+				ILanguageModelsService,
+				ISCMService,
+				ILogService,
+				IConfigurationService
+			];
+			for (const service of unrelatedServices) {
+				instantiationService.stub(service, {});
+			}
+			const openChat = async (query: string) => {
+				const start = Date.now();
+				await instantiationService.invokeFunction(accessor =>
+					new (class extends ModeOpenChatGlobalAction {
+						constructor() {
+							super(ChatMode.Agent);
+						}
+					})().run(accessor, { query, isPartialQuery: true })
+				);
+				calls.push(`done after ${Date.now() - start}ms`);
+			};
 
-		// The chat is shown, as when the Chat view is open
-		viewModel = upcastPartial<IChatViewModel>({});
-		await openChat('shown');
+			// The chat is shown, as when the Chat view is open
+			viewModel = upcastPartial<IChatViewModel>({});
+			await openChat('shown');
 
-		// The chat is still being shown, as when the Chat view opens for the first time
-		viewModel = undefined;
-		const opening = openChat('opening');
-		await Promise.race([waiting.p, opening]);
-		calls.push('chat shown');
-		viewModel = upcastPartial<IChatViewModel>({});
-		onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: URI.parse('chat:shown') });
-		await opening;
+			// The chat is still being shown, as when the Chat view opens for the first time
+			viewModel = undefined;
+			const opening = openChat('opening');
+			await Promise.race([waiting.p, opening]);
+			calls.push('chat shown');
+			viewModel = upcastPartial<IChatViewModel>({});
+			onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: URI.parse('chat:shown') });
+			await opening;
 
-		// The chat is never shown, as when it cannot load
-		viewModel = undefined;
-		waiting = new DeferredPromise<void>();
-		await openChat('never shown');
+			// The chat is never shown, as when it cannot load
+			viewModel = undefined;
+			waiting = new DeferredPromise<void>();
+			await openChat('never shown');
 
-		assert.deepStrictEqual(calls, [
-			'input: shown', 'focus', 'done after 0ms',
-			'chat shown', 'input: opening', 'focus', 'done after 0ms',
-			'input: never shown', 'focus', 'done after 5000ms',
-		]);
-	}));
+			assert.deepStrictEqual(calls, [
+				'input: shown',
+				'focus',
+				'done after 0ms',
+				'chat shown',
+				'input: opening',
+				'focus',
+				'done after 0ms',
+				'input: never shown',
+				'focus',
+				'done after 5000ms'
+			]);
+		}));
 
-	test('a session opened in the Chat view starts, moves and completes in the host of the Chat view\'s chats, which holds what it needs until the start ends, and gets back a request it does not show', async () => {
+	test(`a session opened in the Chat view starts, moves and completes in the host of the Chat view's chats, which holds what it needs until the start ends, and gets back a request it does not show`, async () => {
 		const calls: unknown[] = [];
 		const instantiationService = disposables.add(new TestInstantiationService());
 		let sendKind: 'sent' | 'failed' = 'sent';
@@ -146,45 +218,95 @@ suite('Open Chat', () => {
 		const prepared = URI.from({ scheme: AgentSessionProviders.AgentHostCopilot, path: '/untitled-prepared' });
 		const materialized = URI.from({ scheme: AgentSessionProviders.AgentHostCopilot, path: '/session-1' });
 		const composer = upcastPartial<IChatWidget>({
-			setInput: (query?: string) => { calls.push({ composerInput: query }); },
-			attachmentModel: upcastPartial<IChatWidget['attachmentModel']>({ addContext: (...entries: IChatRequestVariableEntry[]) => { calls.push({ composerContext: entries.map(entry => entry.id) }); } }),
+			setInput: (query?: string) => {
+				calls.push({ composerInput: query });
+			},
+			attachmentModel: upcastPartial<IChatWidget['attachmentModel']>({
+				addContext: (...entries: IChatRequestVariableEntry[]) => {
+					calls.push({ composerContext: entries.map(entry => entry.id) });
+				}
+			})
 		});
 		// A host that shows only sessions whose request ran, such as the Agents view, and holds the session's model meanwhile
-		instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({
-			newChatsOpenInEditor,
-			startSession: async (resource, options) => {
-				calls.push({ start: resource.toString(), local: options.local });
-				if (startFails) {
-					throw new Error('cannot show');
+		instantiationService.stub(
+			IChatViewHostService,
+			upcastPartial<IChatViewHostService>({
+				newChatsOpenInEditor,
+				startSession: async (resource, options) => {
+					calls.push({ start: resource.toString(), local: options.local });
+					if (startFails) {
+						throw new Error('cannot show');
+					}
+					calls.push('hold');
+					return upcastPartial<IChatViewHostSessionStart>({
+						moved: async moved => {
+							calls.push({ moved: moved.toString() });
+						},
+						complete: async (completed, sent) => {
+							calls.push({ complete: completed.toString(), sent });
+							return sent;
+						},
+						createComposer: async () => {
+							calls.push('composer');
+							return composerAvailable ? composer : undefined;
+						},
+						dispose: () => {
+							calls.push('release');
+						}
+					});
 				}
-				calls.push('hold');
-				return upcastPartial<IChatViewHostSessionStart>({
-					moved: async moved => { calls.push({ moved: moved.toString() }); },
-					complete: async (completed, sent) => { calls.push({ complete: completed.toString(), sent }); return sent; },
-					createComposer: async () => { calls.push('composer'); return composerAvailable ? composer : undefined; },
-					dispose: () => { calls.push('release'); },
-				});
-			},
-		}));
-		instantiationService.stub(IChatService, upcastPartial<IChatService>({
-			sendRequest: async (resource, prompt) => {
-				calls.push({ send: prompt, to: resource.toString() });
-				if (sendKind === 'failed') {
-					throw new Error('send failed');
+			})
+		);
+		instantiationService.stub(
+			IChatService,
+			upcastPartial<IChatService>({
+				sendRequest: async (resource, prompt) => {
+					calls.push({ send: prompt, to: resource.toString() });
+					if (sendKind === 'failed') {
+						throw new Error('send failed');
+					}
+					return upcastPartial<ChatSendResult>({ kind: 'sent', newSessionResource: materialized });
 				}
-				return upcastPartial<ChatSendResult>({ kind: 'sent', newSessionResource: materialized });
-			},
-		}));
-		instantiationService.stub(INotificationService, upcastPartial<INotificationService>({
-			warn: () => { calls.push('requestRestoredNotice'); return upcastPartial<INotificationHandle>({}); },
-			error: () => { calls.push('requestNotSentError'); return upcastPartial<INotificationHandle>({}); },
-		}));
-		instantiationService.stub(IAgentHostImportConversationStore, upcastPartial<IAgentHostImportConversationStore>({ take: () => { calls.push('importDropped'); return undefined; } }));
-		instantiationService.stub(IAgentHostActiveClientService, upcastPartial<IAgentHostActiveClientService>({
-			setSessionTools: () => { }, moveSessionTools: () => { }, clearSessionTools: () => { },
-		}));
-		instantiationService.stub(ILogService, upcastPartial<ILogService>({ error: () => { } }));
-		const services: ServiceIdentifier<unknown>[] = [IChatSessionsService, IEditorGroupsService, IEditorService, ICustomizationHarnessService, ILanguageModelToolsService];
+			})
+		);
+		instantiationService.stub(
+			INotificationService,
+			upcastPartial<INotificationService>({
+				warn: () => {
+					calls.push('requestRestoredNotice');
+					return upcastPartial<INotificationHandle>({});
+				},
+				error: () => {
+					calls.push('requestNotSentError');
+					return upcastPartial<INotificationHandle>({});
+				}
+			})
+		);
+		instantiationService.stub(
+			IAgentHostImportConversationStore,
+			upcastPartial<IAgentHostImportConversationStore>({
+				take: () => {
+					calls.push('importDropped');
+					return undefined;
+				}
+			})
+		);
+		instantiationService.stub(
+			IAgentHostActiveClientService,
+			upcastPartial<IAgentHostActiveClientService>({
+				setSessionTools: () => {},
+				moveSessionTools: () => {},
+				clearSessionTools: () => {}
+			})
+		);
+		instantiationService.stub(ILogService, upcastPartial<ILogService>({ error: () => {} }));
+		const services: ServiceIdentifier<unknown>[] = [
+			IChatSessionsService,
+			IEditorGroupsService,
+			IEditorService,
+			ICustomizationHarnessService,
+			ILanguageModelToolsService
+		];
 		for (const service of services) {
 			instantiationService.stub(service, {});
 		}
@@ -192,12 +314,18 @@ suite('Open Chat', () => {
 			calls.push({ editor: input.resource?.toString(), pinned: input.options?.pinned });
 			return undefined;
 		});
-		const open = (type: string, sessionResource?: URI, chatSendOptions?: Parameters<typeof openChatSessionAndSend>[2]) => instantiationService.invokeFunction(accessor => openChatSessionAndSend(accessor, { type, displayName: type, position: ChatSessionPosition.Sidebar, sessionResource }, chatSendOptions));
+		const open = (type: string, sessionResource?: URI, chatSendOptions?: Parameters<typeof openChatSessionAndSend>[2]) =>
+			instantiationService.invokeFunction(accessor =>
+				openChatSessionAndSend(accessor, { type, displayName: type, position: ChatSessionPosition.Sidebar, sessionResource }, chatSendOptions)
+			);
 		const plain = { prompt: 'review this', attachedContext: [upcastPartial<IChatRequestVariableEntry>({ id: 'file' })] };
 		const start = { start: prepared.toString(), local: false };
 		const send = { send: 'review this', to: prepared.toString() };
 		const steps: Record<string, unknown> = {};
-		const run = async (name: string, ...args: Parameters<typeof open>) => { const result = await open(...args); steps[name] = { result, calls: calls.splice(0) }; };
+		const run = async (name: string, ...args: Parameters<typeof open>) => {
+			const result = await open(...args);
+			steps[name] = { result, calls: calls.splice(0) };
+		};
 
 		await run('sent', AgentSessionProviders.AgentHostCopilot, prepared, plain);
 		sendKind = 'failed';
@@ -212,26 +340,53 @@ suite('Open Chat', () => {
 		await run('editorArea', AgentSessionProviders.AgentHostCopilot, prepared);
 
 		assert.deepStrictEqual(steps, {
-			sent: { result: { resource: materialized, sendOutcome: 'sent' }, calls: [start, 'hold', send, { moved: materialized.toString() }, { complete: materialized.toString(), sent: true }, 'release'] },
+			sent: {
+				result: { resource: materialized, sendOutcome: 'sent' },
+				calls: [start, 'hold', send, { moved: materialized.toString() }, { complete: materialized.toString(), sent: true }, 'release']
+			},
 			// A request of only a prompt and attachments that did not run stays in the input of a new session, to send again
 			restored: {
 				result: { resource: prepared, sendOutcome: 'failed' },
-				calls: [start, 'hold', send, { complete: prepared.toString(), sent: false }, 'importDropped', 'composer', { composerInput: 'review this' }, { composerContext: ['file'] }, 'requestRestoredNotice', 'release'],
+				calls: [
+					start,
+					'hold',
+					send,
+					{ complete: prepared.toString(), sent: false },
+					'importDropped',
+					'composer',
+					{ composerInput: 'review this' },
+					{ composerContext: ['file'] },
+					'requestRestoredNotice',
+					'release'
+				]
 			},
 			// One with tools would start a different session from a composer: it only says it was not sent
-			withTools: { result: { resource: prepared, sendOutcome: 'failed' }, calls: [start, 'hold', send, { complete: prepared.toString(), sent: false }, 'importDropped', 'requestNotSentError', 'release'] },
-			noComposer: { result: { resource: prepared, sendOutcome: 'failed' }, calls: [start, 'hold', send, { complete: prepared.toString(), sent: false }, 'importDropped', 'composer', 'requestNotSentError', 'release'] },
+			withTools: {
+				result: { resource: prepared, sendOutcome: 'failed' },
+				calls: [start, 'hold', send, { complete: prepared.toString(), sent: false }, 'importDropped', 'requestNotSentError', 'release']
+			},
+			noComposer: {
+				result: { resource: prepared, sendOutcome: 'failed' },
+				calls: [start, 'hold', send, { complete: prepared.toString(), sent: false }, 'importDropped', 'composer', 'requestNotSentError', 'release']
+			},
 			opened: { result: { resource: prepared, sendOutcome: 'none' }, calls: [start, 'hold', { complete: prepared.toString(), sent: false }, 'release'] },
 			// A host that cannot show it opens nothing and sends nothing
 			notShown: { result: undefined, calls: [start] },
-			editorArea: { result: { resource: prepared, sendOutcome: 'none' }, calls: [{ editor: prepared.toString(), pinned: true }] },
+			editorArea: { result: { resource: prepared, sendOutcome: 'none' }, calls: [{ editor: prepared.toString(), pinned: true }] }
 		});
 	});
 
 	test('Refresh and Find act on the sessions control they are given, also while the Agents view replaces the Chat view', async () => {
 		const calls: string[] = [];
 		const instantiationService = disposables.add(new TestInstantiationService());
-		const control = upcastPartial<IAgentSessionsControl>({ refresh: () => { calls.push('refresh'); }, openFind: () => { calls.push('find'); } });
+		const control = upcastPartial<IAgentSessionsControl>({
+			refresh: () => {
+				calls.push('refresh');
+			},
+			openFind: () => {
+				calls.push('find');
+			}
+		});
 		const actions = [new RefreshAgentSessionsViewerAction(), new FindAgentSessionInViewerAction()];
 
 		for (const action of actions) {
@@ -239,13 +394,19 @@ suite('Open Chat', () => {
 		}
 
 		// Only the Chat view's sessions toolbar offers them, with its control: they are not gated on the Chat view showing
-		assert.deepStrictEqual({ calls, preconditions: actions.map(action => action.desc.precondition) }, { calls: ['refresh', 'find'], preconditions: [undefined, undefined] });
+		assert.deepStrictEqual(
+			{ calls, preconditions: actions.map(action => action.desc.precondition) },
+			{ calls: ['refresh', 'find'], preconditions: [undefined, undefined] }
+		);
 	});
 
-	test('while the Agents view replaces the Chat view, what needs local chat or the Chat view\'s sessions is not enabled', () => {
-		const modeAction = (mode: IChatMode) => new class extends ModeOpenChatGlobalAction {
-			constructor() { super(mode); }
-		}();
+	test(`while the Agents view replaces the Chat view, what needs local chat or the Chat view's sessions is not enabled`, () => {
+		const modeAction = (mode: IChatMode) =>
+			new (class extends ModeOpenChatGlobalAction {
+				constructor() {
+					super(mode);
+				}
+			})();
 		const preconditions = {
 			openAsk: modeAction(ChatMode.Ask).desc.precondition,
 			openEdit: modeAction(ChatMode.Edit).desc.precondition,
@@ -257,7 +418,7 @@ suite('Open Chat', () => {
 			showSidebar: new ShowAgentSessionsSidebar().desc.precondition,
 			hideSidebar: new HideAgentSessionsSidebar().desc.precondition,
 			toggleSidebar: new ToggleAgentSessionsSidebar().desc.precondition,
-			focusSessions: new FocusAgentSessionsAction().desc.precondition,
+			focusSessions: new FocusAgentSessionsAction().desc.precondition
 		};
 		const enabled = (agentsViewActive: boolean, orientation: number) => {
 			const values: Record<string, unknown> = {
@@ -267,7 +428,7 @@ suite('Open Chat', () => {
 				[CTX_INLINE_CHAT_TERMINATED.key]: true,
 				[`config.${ChatConfiguration.ChatViewSessionsEnabled}`]: true,
 				[ChatContextKeys.agentSessionsViewerOrientation.key]: orientation,
-				[ChatContextKeys.agentsViewActive.key]: agentsViewActive,
+				[ChatContextKeys.agentsViewActive.key]: agentsViewActive
 			};
 			const context = { getValue: <T>(key: string) => values[key] as T };
 			return Object.fromEntries(Object.entries(preconditions).map(([name, precondition]) => [name, precondition?.evaluate(context) ?? true]));
@@ -275,8 +436,14 @@ suite('Open Chat', () => {
 		const all = (value: boolean) => Object.fromEntries(Object.keys(preconditions).map(name => [name, value]));
 
 		// Show and Hide Agent Sessions Sidebar are each enabled in one orientation: both are checked in the one they need
-		const chatView = { ...enabled(false, AgentSessionsViewerOrientation.Stacked), hideSidebar: enabled(false, AgentSessionsViewerOrientation.SideBySide).hideSidebar };
-		const agentsView = { ...enabled(true, AgentSessionsViewerOrientation.Stacked), hideSidebar: enabled(true, AgentSessionsViewerOrientation.SideBySide).hideSidebar };
+		const chatView = {
+			...enabled(false, AgentSessionsViewerOrientation.Stacked),
+			hideSidebar: enabled(false, AgentSessionsViewerOrientation.SideBySide).hideSidebar
+		};
+		const agentsView = {
+			...enabled(true, AgentSessionsViewerOrientation.Stacked),
+			hideSidebar: enabled(true, AgentSessionsViewerOrientation.SideBySide).hideSidebar
+		};
 		assert.deepStrictEqual({ chatView, agentsView }, { chatView: all(true), agentsView: { ...all(false), openAgent: true } });
 	});
 });

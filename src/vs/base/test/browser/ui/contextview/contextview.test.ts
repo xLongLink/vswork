@@ -6,14 +6,25 @@
 import assert from 'assert';
 import sinon from 'sinon';
 import { $, getDomNodePagePosition, getWindow, isHTMLElement } from '../../../../browser/dom.js';
-import { alignViewToDevicePixels, CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE, CONTEXT_VIEW_MENU_MOTION_CLASS, CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS, ContextView, ContextViewDOMPosition, contextViewMenuCloseAnimation, getFocusedContextView, IContextViewRenderContext, IDelegate, isContextViewFocused } from '../../../../browser/ui/contextview/contextview.js';
+import {
+	alignViewToDevicePixels,
+	CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE,
+	CONTEXT_VIEW_MENU_MOTION_CLASS,
+	CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS,
+	ContextView,
+	ContextViewDOMPosition,
+	contextViewMenuCloseAnimation,
+	getFocusedContextView,
+	IContextViewRenderContext,
+	IDelegate,
+	isContextViewFocused
+} from '../../../../browser/ui/contextview/contextview.js';
 import { mainWindow } from '../../../../browser/window.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../../../common/errors.js';
 import { DeferredPromise, timeout } from '../../../../common/async.js';
 import { DisposableStore, IDisposable, toDisposable } from '../../../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 import { registerTestIframe, whenTestIframeLaidOut } from '../../testWindow.js';
-
 
 /**
  * Replaces `navigator.windowControlsOverlay` on the given window so the real
@@ -90,23 +101,26 @@ suite('ContextView', () => {
 		contextView.show(delegate);
 
 		const shadowRootHost = container.getElementsByClassName('shadow-root-host')[0] as HTMLElement;
-		assert.deepStrictEqual({
-			position: shadowRootHost.style.position,
-			top: shadowRootHost.style.top,
-			left: shadowRootHost.style.left,
-			width: shadowRootHost.style.width,
-			height: shadowRootHost.style.height,
-			zIndex: shadowRootHost.style.zIndex,
-			contextViewZIndex: contextView.getViewElement().style.zIndex
-		}, {
-			position: 'fixed',
-			top: '0px',
-			left: '0px',
-			width: '0px',
-			height: '0px',
-			zIndex: '2576',
-			contextViewZIndex: '2576'
-		});
+		assert.deepStrictEqual(
+			{
+				position: shadowRootHost.style.position,
+				top: shadowRootHost.style.top,
+				left: shadowRootHost.style.left,
+				width: shadowRootHost.style.width,
+				height: shadowRootHost.style.height,
+				zIndex: shadowRootHost.style.zIndex,
+				contextViewZIndex: contextView.getViewElement().style.zIndex
+			},
+			{
+				position: 'fixed',
+				top: '0px',
+				left: '0px',
+				width: '0px',
+				height: '0px',
+				zIndex: '2576',
+				contextViewZIndex: '2576'
+			}
+		);
 
 		contextView.dispose();
 		container.remove();
@@ -137,31 +151,37 @@ suite('ContextView', () => {
 		contextView.hide();
 		contextView.hide();
 
-		assert.deepStrictEqual({
-			disposeCount,
-			hasClosingClass: contextView.getViewElement().classList.contains('closing'),
-			animationDuration: contextView.getViewElement().style.getPropertyValue(CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE),
-			inert: contextView.getViewElement().inert
-		}, {
-			disposeCount: 0,
-			hasClosingClass: true,
-			animationDuration: '100ms',
-			inert: true
-		});
+		assert.deepStrictEqual(
+			{
+				disposeCount,
+				hasClosingClass: contextView.getViewElement().classList.contains('closing'),
+				animationDuration: contextView.getViewElement().style.getPropertyValue(CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE),
+				inert: contextView.getViewElement().inert
+			},
+			{
+				disposeCount: 0,
+				hasClosingClass: true,
+				animationDuration: '100ms',
+				inert: true
+			}
+		);
 
 		clock.tick(100);
 
-		assert.deepStrictEqual({
-			disposeCount,
-			hasClosingClass: contextView.getViewElement().classList.contains('closing'),
-			animationDuration: contextView.getViewElement().style.getPropertyValue(CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE),
-			inert: contextView.getViewElement().inert
-		}, {
-			disposeCount: 1,
-			hasClosingClass: false,
-			animationDuration: '',
-			inert: false
-		});
+		assert.deepStrictEqual(
+			{
+				disposeCount,
+				hasClosingClass: contextView.getViewElement().classList.contains('closing'),
+				animationDuration: contextView.getViewElement().style.getPropertyValue(CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE),
+				inert: contextView.getViewElement().inert
+			},
+			{
+				disposeCount: 1,
+				hasClosingClass: false,
+				animationDuration: '',
+				inert: false
+			}
+		);
 
 		contextView.dispose();
 		assert.strictEqual(disposeCount, 1);
@@ -175,7 +195,7 @@ suite('ContextView', () => {
 			{ name: 'Agents without glass', classes: 'agent-sessions-workbench monaco-enable-motion', animate: false },
 			{ name: 'Agents reduced motion', classes: 'agent-sessions-workbench modern-ui-frosted-glass monaco-reduce-motion', animate: false },
 			{ name: 'Editor reduced motion', classes: 'modern-ui monaco-reduce-motion', animate: false },
-			{ name: 'legacy motion', classes: 'monaco-enable-motion', animate: false },
+			{ name: 'legacy motion', classes: 'monaco-enable-motion', animate: false }
 		]) {
 			test(`menu closing motion with ${name} in DOM position ${domPosition}`, () => {
 				const clock = sinon.useFakeTimers();
@@ -188,7 +208,7 @@ suite('ContextView', () => {
 					getAnchor: () => ({ x: 0, y: 0 }),
 					render: () => ({ dispose: () => disposals++ }),
 					onHide: () => hides++,
-					closeAnimation: contextViewMenuCloseAnimation,
+					closeAnimation: contextViewMenuCloseAnimation
 				});
 
 				const view = contextView.getViewElement();
@@ -197,7 +217,7 @@ suite('ContextView', () => {
 					disposals,
 					closing: view.classList.contains(CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS),
 					hidden: view.style.display === 'none',
-					inert: view.inert,
+					inert: view.inert
 				});
 				contextView.hide();
 				contextView.hide();
@@ -207,11 +227,14 @@ suite('ContextView', () => {
 				clock.tick(1);
 
 				const duringClose = { hides: 1, disposals: animate ? 0 : 1, closing: animate, hidden: !animate, inert: animate };
-				assert.deepStrictEqual({ initial, beforeEnd, finished: read() }, {
-					initial: duringClose,
-					beforeEnd: duringClose,
-					finished: { hides: 1, disposals: 1, closing: false, hidden: true, inert: false },
-				});
+				assert.deepStrictEqual(
+					{ initial, beforeEnd, finished: read() },
+					{
+						initial: duringClose,
+						beforeEnd: duringClose,
+						finished: { hides: 1, disposals: 1, closing: false, hidden: true, inert: false }
+					}
+				);
 			});
 		}
 	}
@@ -235,13 +258,16 @@ suite('ContextView', () => {
 		});
 
 		const position = getDomNodePagePosition(contextView.getViewElement());
-		assert.deepStrictEqual({
-			left: Math.round(position.left),
-			top: Math.round(position.top)
-		}, {
-			left: alignedPosition(100),
-			top: alignedPosition(101)
-		});
+		assert.deepStrictEqual(
+			{
+				left: Math.round(position.left),
+				top: Math.round(position.top)
+			},
+			{
+				left: alignedPosition(100),
+				top: alignedPosition(101)
+			}
+		);
 
 		contextView.dispose();
 		host.remove();
@@ -281,17 +307,20 @@ suite('ContextView', () => {
 		});
 
 		const position = getDomNodePagePosition(contextView.getViewElement());
-		assert.deepStrictEqual({
-			scrollLeft: ancestor.scrollLeft,
-			scrollTop: ancestor.scrollTop,
-			left: Math.round(position.left),
-			top: Math.round(position.top)
-		}, {
-			scrollLeft: 30,
-			scrollTop: 40,
-			left: alignedPosition(anchor.x),
-			top: alignedPosition(anchor.y + anchor.height)
-		});
+		assert.deepStrictEqual(
+			{
+				scrollLeft: ancestor.scrollLeft,
+				scrollTop: ancestor.scrollTop,
+				left: Math.round(position.left),
+				top: Math.round(position.top)
+			},
+			{
+				scrollLeft: 30,
+				scrollTop: 40,
+				left: alignedPosition(anchor.x),
+				top: alignedPosition(anchor.y + anchor.height)
+			}
+		);
 
 		contextView.dispose();
 		ancestor.remove();
@@ -317,22 +346,25 @@ suite('ContextView', () => {
 		contextView.layout();
 
 		const position = getDomNodePagePosition(contextView.getViewElement());
-		assert.deepStrictEqual({
-			left: Math.round(position.left),
-			top: Math.round(position.top)
-		}, {
-			left: alignedPosition(100),
-			top: alignedPosition(201)
-		});
+		assert.deepStrictEqual(
+			{
+				left: Math.round(position.left),
+				top: Math.round(position.top)
+			},
+			{
+				left: alignedPosition(100),
+				top: alignedPosition(201)
+			}
+		);
 
 		contextView.dispose();
 		container.remove();
 	});
 
-	test('places views at fractional anchors on whole device pixels, meeting the anchor\'s painted edge (#347796)', () => {
+	test(`places views at fractional anchors on whole device pixels, meeting the anchor's painted edge (#347796)`, () => {
 		const dpr = getWindow(document.body).devicePixelRatio;
 		// Chromium floors positions to 1/64 device px, and client rects are float32
-		const precision = Math.max(dpr, 1) / 64 * 1.05;
+		const precision = (Math.max(dpr, 1) / 64) * 1.05;
 		const misalignment = (value: number) => Math.abs(value * dpr - Math.round(value * dpr));
 		// Chromium paints an edge at the device pixel nearest to it, and the far edge of a device-aligned view its rounded size further on
 		const painted = (value: number) => Math.round(value * dpr);
@@ -343,7 +375,7 @@ suite('ContextView', () => {
 		let pinnedAnchorBottom: number | undefined;
 		for (const phase of [0.75, 0.65, 0.8, 0.7, 0.85, 0.6, 0.9]) {
 			for (let devicePixel = Math.floor(20 * dpr); pinnedAnchorBottom === undefined && devicePixel < Math.floor(20 * dpr) + 64; devicePixel++) {
-				if ((devicePixel + phase) / dpr % 1 > 0.55) {
+				if (((devicePixel + phase) / dpr) % 1 > 0.55) {
 					pinnedAnchorBottom = (devicePixel + phase) / dpr;
 				}
 			}
@@ -354,10 +386,13 @@ suite('ContextView', () => {
 			// Layout places views by their integer height, so this is whole to meet the anchor
 			above: { anchor: { x: 100.3, y: innerHeight - 5.2, width: 1, height: 0.7 }, height: 10 },
 			// Fills the space below the anchor exactly
-			pinned: { anchor: { x: 100.3, y: pinnedAnchorBottom - 0.4, width: 1, height: 0.4 }, height: innerHeight - pinnedAnchorBottom },
+			pinned: { anchor: { x: 100.3, y: pinnedAnchorBottom - 0.4, width: 1, height: 0.4 }, height: innerHeight - pinnedAnchorBottom }
 		};
 		const result: Record<string, unknown> = {};
-		for (const [name, domPosition] of [['absolute', ContextViewDOMPosition.ABSOLUTE], ['fixed', ContextViewDOMPosition.FIXED]] as const) {
+		for (const [name, domPosition] of [
+			['absolute', ContextViewDOMPosition.ABSOLUTE],
+			['fixed', ContextViewDOMPosition.FIXED]
+		] as const) {
 			for (const [placement, { anchor, height }] of Object.entries(cases)) {
 				const container = document.body.appendChild($('.container'));
 				const contextView = new ContextView(container, domPosition);
@@ -379,9 +414,11 @@ suite('ContextView', () => {
 				result[`${name} ${placement}`] = {
 					alignedHorizontally: misalignment(rect.left) <= precision,
 					alignedVertically: misalignment(rect.top) <= precision,
-					meetsAnchor: painted(rect.left) === painted(anchor.x) && (placement === 'above'
-						? painted(rect.top) + painted(rect.height) === painted(anchor.y)
-						: painted(rect.top) === painted(anchor.y + anchor.height)),
+					meetsAnchor:
+						painted(rect.left) === painted(anchor.x) &&
+						(placement === 'above'
+							? painted(rect.top) + painted(rect.height) === painted(anchor.y)
+							: painted(rect.top) === painted(anchor.y + anchor.height)),
 					insideViewport: rect.top >= -0.01 && rect.bottom <= innerHeight + 0.01,
 					stableAcrossLayouts: read() === first
 				};
@@ -393,19 +430,27 @@ suite('ContextView', () => {
 		const aligned = () => ({ alignedHorizontally: true, alignedVertically: true, meetsAnchor: true, insideViewport: true, stableAcrossLayouts: true });
 		const pinned = () => ({ ...aligned(), alignedVertically: false });
 		assert.deepStrictEqual(result, {
-			'absolute below': aligned(), 'absolute above': aligned(), 'absolute pinned': pinned(),
-			'fixed below': aligned(), 'fixed above': aligned(), 'fixed pinned': pinned()
+			'absolute below': aligned(),
+			'absolute above': aligned(),
+			'absolute pinned': pinned(),
+			'fixed below': aligned(),
+			'fixed above': aligned(),
+			'fixed pinned': pinned()
 		});
 	});
 
 	test('aligns zoomed views in rendered space, including across a shadow root (#347796)', () => {
 		const dpr = getWindow(document.body).devicePixelRatio;
-		const precision = Math.max(dpr, 1) / 64 * 1.05;
+		const precision = (Math.max(dpr, 1) / 64) * 1.05;
 		const misalignment = (value: number) => Math.abs(value * dpr - Math.round(value * dpr));
 		const innerHeight = mainWindow.innerHeight;
 		const zoom = 1.25;
 		const result: Record<string, unknown> = {};
-		for (const [name, domPosition] of [['absolute', ContextViewDOMPosition.ABSOLUTE], ['fixed', ContextViewDOMPosition.FIXED], ['shadow', ContextViewDOMPosition.FIXED_SHADOW]] as const) {
+		for (const [name, domPosition] of [
+			['absolute', ContextViewDOMPosition.ABSOLUTE],
+			['fixed', ContextViewDOMPosition.FIXED],
+			['shadow', ContextViewDOMPosition.FIXED_SHADOW]
+		] as const) {
 			for (const placement of ['below', 'viewportEnd'] as const) {
 				const host = document.body.appendChild($('.host'));
 				// Pin the fixture to the page origin, so content left in the body cannot move it
@@ -476,44 +521,58 @@ suite('ContextView', () => {
 		const aligned = () => ({ zoomed: true, alignedHorizontally: true, alignedVertically: true, insideViewport: true, stableAcrossLayouts: true });
 		const atViewportEnd = () => ({ ...aligned(), alignedVertically: false });
 		assert.deepStrictEqual(result, {
-			'absolute below': aligned(), 'absolute viewportEnd': atViewportEnd(),
-			'fixed below': aligned(), 'fixed viewportEnd': atViewportEnd(),
-			'shadow below': aligned(), 'shadow viewportEnd': atViewportEnd()
+			'absolute below': aligned(),
+			'absolute viewportEnd': atViewportEnd(),
+			'fixed below': aligned(),
+			'fixed viewportEnd': atViewportEnd(),
+			'shadow below': aligned(),
+			'shadow viewportEnd': atViewportEnd()
 		});
 	});
 
 	test('device-pixel alignment meets the anchor with the facing edge and never moves a view past the viewport (#347796)', () => {
 		// In a 1002px viewport at DPR 1.32, returns the device pixels the aligned view's edges are painted at
 		const paint = (start: number, size: number, anchorStart: number, anchorSize: number) => {
-			const { left } = alignViewToDevicePixels({ top: 0, left: start }, { width: size, height: 10 }, { width: size, height: 10 }, { top: 0, left: anchorStart, width: anchorSize, height: 10 }, { top: 0, left: 0, width: 1002, height: 600 }, 1.32, undefined);
+			const { left } = alignViewToDevicePixels(
+				{ top: 0, left: start },
+				{ width: size, height: 10 },
+				{ width: size, height: 10 },
+				{ top: 0, left: anchorStart, width: anchorSize, height: 10 },
+				{ top: 0, left: 0, width: 1002, height: 600 },
+				1.32,
+				undefined
+			);
 			const paintedStart = Math.round(left * 1.32);
 			return { aligned: Math.abs(left * 1.32 - paintedStart) < 0.001, start: paintedStart, end: paintedStart + Math.round(size * 1.32) };
 		};
 		const near = (value: number) => Math.round(value * 1.32);
-		assert.deepStrictEqual({
-			// Ends at the anchor's start, which is painted at device pixel 212
-			besideBefore: paint(110.1, 50.2, 160.3, 20),
-			// Starts at the anchor's end, painted at 239
-			besideAfter: paint(181.3, 50, 160, 21.3),
-			// Ends at the viewport's end, so rounding to the nearest device pixel would push it past the viewport
-			besideAfterPinned: paint(951.3, 50.7, 900, 51.3),
-			// Starts with the anchor, at 528
-			alignedStart: paint(400.3, 216, 400.3, 260),
-			// Ends with the anchor, at 872
-			alignedEnd: paint(444.3, 216, 400, 260.3),
-			// Ends with the anchor at the viewport's end, so it rounds its start away from the end instead
-			alignedEndAtViewportEnd: paint(786.3, 215.7, 786, 216),
-			// Starts before the viewport, so it rounds its start toward the viewport instead
-			alignedPastViewportStart: paint(-0.5, 500, 0, 1002),
-		}, {
-			besideBefore: { aligned: true, start: near(160.3) - near(50.2), end: near(160.3) },
-			besideAfter: { aligned: true, start: near(181.3), end: near(181.3) + near(50) },
-			besideAfterPinned: { aligned: false, start: near(951.3), end: near(951.3) + near(50.7) },
-			alignedStart: { aligned: true, start: near(400.3), end: near(400.3) + near(216) },
-			alignedEnd: { aligned: true, start: near(660.3) - near(216), end: near(660.3) },
-			alignedEndAtViewportEnd: { aligned: true, start: Math.floor(786.3 * 1.32), end: Math.floor(786.3 * 1.32) + near(215.7) },
-			alignedPastViewportStart: { aligned: true, start: 0, end: near(500) },
-		});
+		assert.deepStrictEqual(
+			{
+				// Ends at the anchor's start, which is painted at device pixel 212
+				besideBefore: paint(110.1, 50.2, 160.3, 20),
+				// Starts at the anchor's end, painted at 239
+				besideAfter: paint(181.3, 50, 160, 21.3),
+				// Ends at the viewport's end, so rounding to the nearest device pixel would push it past the viewport
+				besideAfterPinned: paint(951.3, 50.7, 900, 51.3),
+				// Starts with the anchor, at 528
+				alignedStart: paint(400.3, 216, 400.3, 260),
+				// Ends with the anchor, at 872
+				alignedEnd: paint(444.3, 216, 400, 260.3),
+				// Ends with the anchor at the viewport's end, so it rounds its start away from the end instead
+				alignedEndAtViewportEnd: paint(786.3, 215.7, 786, 216),
+				// Starts before the viewport, so it rounds its start toward the viewport instead
+				alignedPastViewportStart: paint(-0.5, 500, 0, 1002)
+			},
+			{
+				besideBefore: { aligned: true, start: near(160.3) - near(50.2), end: near(160.3) },
+				besideAfter: { aligned: true, start: near(181.3), end: near(181.3) + near(50) },
+				besideAfterPinned: { aligned: false, start: near(951.3), end: near(951.3) + near(50.7) },
+				alignedStart: { aligned: true, start: near(400.3), end: near(400.3) + near(216) },
+				alignedEnd: { aligned: true, start: near(660.3) - near(216), end: near(660.3) },
+				alignedEndAtViewportEnd: { aligned: true, start: Math.floor(786.3 * 1.32), end: Math.floor(786.3 * 1.32) + near(215.7) },
+				alignedPastViewportStart: { aligned: true, start: 0, end: near(500) }
+			}
+		);
 	});
 
 	test('aligning to device pixels keeps a fractionally sized view inside the viewport and clear of the window controls (#347796)', () => {
@@ -522,55 +581,117 @@ suite('ContextView', () => {
 		const round = (value: number) => Math.round(value * 1000) / 1000;
 		type Size = { width: number; height: number };
 		type Rect = { top: number; left: number; width: number; height: number };
-		const align = (position: { top: number; left: number }, layoutSize: Size, anchor: Rect, options?: { renderedSize?: Size; titlebarAreaRect?: typeof band; devicePixelRatio?: number }) => {
-			const aligned = alignViewToDevicePixels(position, layoutSize, options?.renderedSize ?? layoutSize, anchor, viewport, options?.devicePixelRatio ?? 1.32, options?.titlebarAreaRect);
+		const align = (
+			position: { top: number; left: number },
+			layoutSize: Size,
+			anchor: Rect,
+			options?: { renderedSize?: Size; titlebarAreaRect?: typeof band; devicePixelRatio?: number }
+		) => {
+			const aligned = alignViewToDevicePixels(
+				position,
+				layoutSize,
+				options?.renderedSize ?? layoutSize,
+				anchor,
+				viewport,
+				options?.devicePixelRatio ?? 1.32,
+				options?.titlebarAreaRect
+			);
 			return { top: round(aligned.top), left: round(aligned.left) };
 		};
 		// The view fits below the anchor only by its fractional height, so moving it down to the nearest device pixel would overflow
-		const belowAnchor = align({ top: 200.5, left: 10 }, { width: 100, height: 399 }, { top: 190, left: 10, width: 1, height: 10.5 }, { renderedSize: { width: 100, height: 399.4 } });
+		const belowAnchor = align(
+			{ top: 200.5, left: 10 },
+			{ width: 100, height: 399 },
+			{ top: 190, left: 10, width: 1, height: 10.5 },
+			{ renderedSize: { width: 100, height: 399.4 } }
+		);
 		// Placed above the anchor by its layout height, so it rounds the end of its rendered height to the nearest device pixel
-		const aboveAnchor = align({ top: 300.5, left: 10 }, { width: 100, height: 200 }, { top: 500.5, left: 10, width: 1, height: 10 }, { renderedSize: { width: 100, height: 200.33 }, devicePixelRatio: 1.5 });
+		const aboveAnchor = align(
+			{ top: 300.5, left: 10 },
+			{ width: 100, height: 200 },
+			{ top: 500.5, left: 10, width: 1, height: 10 },
+			{ renderedSize: { width: 100, height: 200.33 }, devicePixelRatio: 1.5 }
+		);
 		// Rendered taller than laid out above the anchor, so its rendered end is past the anchor: it ends at the anchor's painted top instead
-		const tallerAboveAnchor = align({ top: 100.25, left: 10 }, { width: 100, height: 50 }, { top: 150.25, left: 10, width: 1, height: 10 }, { renderedSize: { width: 100, height: 50.375 }, devicePixelRatio: 1 });
+		const tallerAboveAnchor = align(
+			{ top: 100.25, left: 10 },
+			{ width: 100, height: 50 },
+			{ top: 150.25, left: 10, width: 1, height: 10 },
+			{ renderedSize: { width: 100, height: 50.375 }, devicePixelRatio: 1 }
+		);
 		// The same above an anchor on a whole device pixel, where the view also starts on one
-		const tallerAboveAlignedAnchor = align({ top: 100, left: 10 }, { width: 100, height: 50 }, { top: 150, left: 10, width: 1, height: 10 }, { renderedSize: { width: 100, height: 50.375 }, devicePixelRatio: 2 });
+		const tallerAboveAlignedAnchor = align(
+			{ top: 100, left: 10 },
+			{ width: 100, height: 50 },
+			{ top: 150, left: 10, width: 1, height: 10 },
+			{ renderedSize: { width: 100, height: 50.375 }, devicePixelRatio: 2 }
+		);
 		// Above an anchor at the viewport's top, where ending at the anchor's painted top would move the view past the viewport, so it stays
-		const tallerAboveAnchorAtViewportStart = align({ top: 0.4, left: 10 }, { width: 100, height: 50 }, { top: 50.4, left: 10, width: 1, height: 10 }, { renderedSize: { width: 100, height: 50.6 }, devicePixelRatio: 1 });
+		const tallerAboveAnchorAtViewportStart = align(
+			{ top: 0.4, left: 10 },
+			{ width: 100, height: 50 },
+			{ top: 50.4, left: 10, width: 1, height: 10 },
+			{ renderedSize: { width: 100, height: 50.6 }, devicePixelRatio: 1 }
+		);
 		// Rendered wider than laid out in line with the anchor's end, so it ends at the anchor's painted end
-		const widerAtAnchorEnd = align({ top: 200, left: 100.25 }, { width: 50, height: 100 }, { top: 190, left: 0, width: 150.25, height: 10 }, { renderedSize: { width: 50.375, height: 100 }, devicePixelRatio: 1 });
+		const widerAtAnchorEnd = align(
+			{ top: 200, left: 100.25 },
+			{ width: 50, height: 100 },
+			{ top: 190, left: 0, width: 150.25, height: 10 },
+			{ renderedSize: { width: 50.375, height: 100 }, devicePixelRatio: 1 }
+		);
 		// A view over its anchor whose rendered bottom is 0.15px from the viewport's, where the nearest device pixel would overflow it
-		const atViewportEnd = align({ top: 474.8, left: 10 }, { width: 125, height: 125 }, { top: 400, left: 0, width: 1002, height: 200 }, { renderedSize: { width: 125, height: 125.05 } });
+		const atViewportEnd = align(
+			{ top: 474.8, left: 10 },
+			{ width: 125, height: 125 },
+			{ top: 400, left: 0, width: 1002, height: 200 },
+			{ renderedSize: { width: 125, height: 125.05 } }
+		);
 		// Pushed below the titlebar band beside an anchor that spans it, where the nearest device pixel is inside the band
 		const pushed = { top: 32, left: 10 };
 		const tallAnchor = { top: 0, left: 10, width: 1, height: 40 };
 		const square = { width: 100, height: 100 };
 		// In a scrolled page, the view lands on whole device pixels on screen rather than in page coordinates
 		const scrolledViewport = { top: 100.3, left: 30.1, width: 1002, height: 600 };
-		const scrolled = alignViewToDevicePixels({ top: 300.4, left: 140.9 }, square, square, { top: 290.2, left: 140.9, width: 1, height: 10.2 }, scrolledViewport, 1.32, undefined);
+		const scrolled = alignViewToDevicePixels(
+			{ top: 300.4, left: 140.9 },
+			square,
+			square,
+			{ top: 290.2, left: 140.9, width: 1, height: 10.2 },
+			scrolledViewport,
+			1.32,
+			undefined
+		);
 		const toScreenDevicePixels = (start: number, viewportStart: number) => round((start - viewportStart) * 1.32);
-		assert.deepStrictEqual({
-			belowAnchor,
-			aboveAnchor,
-			tallerAboveAnchor: { ...tallerAboveAnchor, paintedBottom: Math.round(tallerAboveAnchor.top + 50.375) },
-			tallerAboveAlignedAnchor: { ...tallerAboveAlignedAnchor, paintedBottomDevicePixel: Math.round((tallerAboveAlignedAnchor.top + 50.375) * 2) },
-			tallerAboveAnchorAtViewportStart,
-			widerAtAnchorEnd: { ...widerAtAnchorEnd, paintedRight: Math.round(widerAtAnchorEnd.left + 50.375) },
-			atViewportEnd: { ...atViewportEnd, renderedBottom: round(atViewportEnd.top + 125.05) },
-			belowBand: align(pushed, square, tallAnchor, { titlebarAreaRect: band }),
-			withoutBand: align(pushed, square, tallAnchor),
-			scrolledOnScreen: { top: toScreenDevicePixels(scrolled.top, scrolledViewport.top), left: toScreenDevicePixels(scrolled.left, scrolledViewport.left) },
-		}, {
-			belowAnchor: { top: 200.5, left: 9.848 },
-			aboveAnchor: { top: 300.667, left: 10 },
-			tallerAboveAnchor: { top: 100, left: 10, paintedBottom: 150 },
-			tallerAboveAlignedAnchor: { top: 99.5, left: 10, paintedBottomDevicePixel: 300 },
-			tallerAboveAnchorAtViewportStart: { top: 0.4, left: 10 },
-			widerAtAnchorEnd: { top: 200, left: 100, paintedRight: 150 },
-			atViewportEnd: { top: 474.242, left: 9.848, renderedBottom: 599.292 },
-			belowBand: { top: 32, left: 9.848 },
-			withoutBand: { top: 31.818, left: 9.848 },
-			scrolledOnScreen: { top: 264, left: 146 },
-		});
+		assert.deepStrictEqual(
+			{
+				belowAnchor,
+				aboveAnchor,
+				tallerAboveAnchor: { ...tallerAboveAnchor, paintedBottom: Math.round(tallerAboveAnchor.top + 50.375) },
+				tallerAboveAlignedAnchor: { ...tallerAboveAlignedAnchor, paintedBottomDevicePixel: Math.round((tallerAboveAlignedAnchor.top + 50.375) * 2) },
+				tallerAboveAnchorAtViewportStart,
+				widerAtAnchorEnd: { ...widerAtAnchorEnd, paintedRight: Math.round(widerAtAnchorEnd.left + 50.375) },
+				atViewportEnd: { ...atViewportEnd, renderedBottom: round(atViewportEnd.top + 125.05) },
+				belowBand: align(pushed, square, tallAnchor, { titlebarAreaRect: band }),
+				withoutBand: align(pushed, square, tallAnchor),
+				scrolledOnScreen: {
+					top: toScreenDevicePixels(scrolled.top, scrolledViewport.top),
+					left: toScreenDevicePixels(scrolled.left, scrolledViewport.left)
+				}
+			},
+			{
+				belowAnchor: { top: 200.5, left: 9.848 },
+				aboveAnchor: { top: 300.667, left: 10 },
+				tallerAboveAnchor: { top: 100, left: 10, paintedBottom: 150 },
+				tallerAboveAlignedAnchor: { top: 99.5, left: 10, paintedBottomDevicePixel: 300 },
+				tallerAboveAnchorAtViewportStart: { top: 0.4, left: 10 },
+				widerAtAnchorEnd: { top: 200, left: 100, paintedRight: 150 },
+				atViewportEnd: { top: 474.242, left: 9.848, renderedBottom: 599.292 },
+				belowBand: { top: 32, left: 9.848 },
+				withoutBand: { top: 31.818, left: 9.848 },
+				scrolledOnScreen: { top: 264, left: 146 }
+			}
+		);
 	});
 
 	test('menu motion does not retain a containing block for submenus (#326248)', () => {
@@ -590,20 +711,22 @@ suite('ContextView', () => {
 		contextView.getViewElement().classList.add(CONTEXT_VIEW_MENU_MOTION_CLASS);
 
 		const style = getWindow(surface).getComputedStyle(surface);
-		assert.deepStrictEqual({
-			animationFillMode: style.animationFillMode,
-			willChange: style.willChange
-		}, {
-			animationFillMode: 'backwards',
-			willChange: 'opacity'
-		});
+		assert.deepStrictEqual(
+			{
+				animationFillMode: style.animationFillMode,
+				willChange: style.willChange
+			},
+			{
+				animationFillMode: 'backwards',
+				willChange: 'opacity'
+			}
+		);
 
 		contextView.dispose();
 		container.remove();
 	});
 
 	suite('popover hosting', () => {
-
 		let disposables: (() => void)[] = [];
 		let unexpectedErrors: unknown[] = [];
 
@@ -630,7 +753,10 @@ suite('ContextView', () => {
 			const outside = $('button.outside') as HTMLButtonElement;
 			outside.textContent = 'outside';
 			mainWindow.document.body.append(owner, outside);
-			disposables.push(() => { owner.remove(); outside.remove(); });
+			disposables.push(() => {
+				owner.remove();
+				outside.remove();
+			});
 			return { owner, input, outside };
 		}
 
@@ -673,25 +799,28 @@ suite('ContextView', () => {
 			const view = contextView.getViewElement();
 			const itemRect = item().getBoundingClientRect();
 			const ownerRect = owner.getBoundingClientRect();
-			assert.deepStrictEqual({
-				insideOwner: owner.contains(view),
-				popover: view.getAttribute('popover'),
-				open: isOpen(view),
-				context: contexts,
-				effectivePosition: contextView.getEffectiveDOMPosition(),
-				itemBelowOwner: itemRect.top >= ownerRect.bottom,
-				itemHittable: mainWindow.document.elementFromPoint(itemRect.left + 2, itemRect.top + 2) === item(),
-				errors: unexpectedErrors.length
-			}, {
-				insideOwner: true,
-				popover: 'manual',
-				open: true,
-				context: [{ domPosition: ContextViewDOMPosition.POPOVER }],
-				effectivePosition: ContextViewDOMPosition.POPOVER,
-				itemBelowOwner: true,
-				itemHittable: true,
-				errors: 0
-			});
+			assert.deepStrictEqual(
+				{
+					insideOwner: owner.contains(view),
+					popover: view.getAttribute('popover'),
+					open: isOpen(view),
+					context: contexts,
+					effectivePosition: contextView.getEffectiveDOMPosition(),
+					itemBelowOwner: itemRect.top >= ownerRect.bottom,
+					itemHittable: mainWindow.document.elementFromPoint(itemRect.left + 2, itemRect.top + 2) === item(),
+					errors: unexpectedErrors.length
+				},
+				{
+					insideOwner: true,
+					popover: 'manual',
+					open: true,
+					context: [{ domPosition: ContextViewDOMPosition.POPOVER }],
+					effectivePosition: ContextViewDOMPosition.POPOVER,
+					itemBelowOwner: true,
+					itemHittable: true,
+					errors: 0
+				}
+			);
 
 			contextView.hide();
 			assert.strictEqual(isOpen(view), false);
@@ -706,25 +835,34 @@ suite('ContextView', () => {
 
 			const host = owner.querySelector('.shadow-root-host') as HTMLElement;
 			const view = contextView.getViewElement();
-			assert.deepStrictEqual({
-				hostPopover: host.getAttribute('popover'),
-				hostOpen: isOpen(host),
-				viewPopover: view.hasAttribute('popover'),
-				viewInShadow: view.getRootNode() === host.shadowRoot,
-				context: contexts
-			}, {
-				hostPopover: 'manual',
-				hostOpen: true,
-				viewPopover: false,
-				viewInShadow: true,
-				context: [{ domPosition: ContextViewDOMPosition.POPOVER_SHADOW }]
-			});
+			assert.deepStrictEqual(
+				{
+					hostPopover: host.getAttribute('popover'),
+					hostOpen: isOpen(host),
+					viewPopover: view.hasAttribute('popover'),
+					viewInShadow: view.getRootNode() === host.shadowRoot,
+					context: contexts
+				},
+				{
+					hostPopover: 'manual',
+					hostOpen: true,
+					viewPopover: false,
+					viewInShadow: true,
+					context: [{ domPosition: ContextViewDOMPosition.POPOVER_SHADOW }]
+				}
+			);
 
 			contextView.hide();
 			assert.strictEqual(isOpen(host), false);
 		});
 
-		for (const [domPosition, inShadowRoot] of [ContextViewDOMPosition.POPOVER, ContextViewDOMPosition.POPOVER_SHADOW].flatMap(p => [[p, false], [p, true]] as const)) {
+		for (const [domPosition, inShadowRoot] of [ContextViewDOMPosition.POPOVER, ContextViewDOMPosition.POPOVER_SHADOW].flatMap(
+			p =>
+				[
+					[p, false],
+					[p, true]
+				] as const
+		)) {
 			test(`resets the user agent popover styles with CSS while rendering and once shown, in DOM position ${domPosition}${inShadowRoot ? ' with the owner in a shadow root' : ''}`, () => {
 				const { owner } = createOwner();
 				if (inShadowRoot) {
@@ -749,9 +887,25 @@ suite('ContextView', () => {
 					};
 				};
 				let whileRendering: ReturnType<typeof readStyle> | undefined;
-				contextView.show(createDelegate({ render: () => { whileRendering = readStyle(); return null; } }).delegate);
+				contextView.show(
+					createDelegate({
+						render: () => {
+							whileRendering = readStyle();
+							return null;
+						}
+					}).delegate
+				);
 
-				const reset = { open: true, position: 'fixed', margin: '0px', padding: '0px', borderWidth: '0px', overflow: 'visible', background: 'rgba(0, 0, 0, 0)', inlineReset: ['', '', '', '', ''] };
+				const reset = {
+					open: true,
+					position: 'fixed',
+					margin: '0px',
+					padding: '0px',
+					borderWidth: '0px',
+					overflow: 'visible',
+					background: 'rgba(0, 0, 0, 0)',
+					inlineReset: ['', '', '', '', '']
+				};
 				assert.deepStrictEqual({ whileRendering, shown: readStyle() }, { whileRendering: reset, shown: reset });
 			});
 		}
@@ -775,29 +929,32 @@ suite('ContextView', () => {
 			contextView.show(delegate);
 
 			const view = contextView.getViewElement();
-			assert.deepStrictEqual({
-				showPopoverCalls: showPopover.callCount,
-				errors: unexpectedErrors.length,
-				errorsAtRender,
-				context: contexts,
-				effectivePosition: contextView.getEffectiveDOMPosition(),
-				inFallback: fallback.contains(view),
-				inOwner: owner.contains(view),
-				popover: view.hasAttribute('popover'),
-				position: view.style.position,
-				focus: mainWindow.document.activeElement === input
-			}, {
-				showPopoverCalls: 1,
-				errors: 1,
-				errorsAtRender: [1],
-				context: [{ domPosition: ContextViewDOMPosition.FIXED }],
-				effectivePosition: ContextViewDOMPosition.FIXED,
-				inFallback: true,
-				inOwner: false,
-				popover: false,
-				position: 'fixed',
-				focus: true
-			});
+			assert.deepStrictEqual(
+				{
+					showPopoverCalls: showPopover.callCount,
+					errors: unexpectedErrors.length,
+					errorsAtRender,
+					context: contexts,
+					effectivePosition: contextView.getEffectiveDOMPosition(),
+					inFallback: fallback.contains(view),
+					inOwner: owner.contains(view),
+					popover: view.hasAttribute('popover'),
+					position: view.style.position,
+					focus: mainWindow.document.activeElement === input
+				},
+				{
+					showPopoverCalls: 1,
+					errors: 1,
+					errorsAtRender: [1],
+					context: [{ domPosition: ContextViewDOMPosition.FIXED }],
+					effectivePosition: ContextViewDOMPosition.FIXED,
+					inFallback: true,
+					inOwner: false,
+					popover: false,
+					position: 'fixed',
+					focus: true
+				}
+			);
 		});
 
 		test('falls back to a fixed shadow position in the owner document body when the owner is disconnected', () => {
@@ -808,17 +965,20 @@ suite('ContextView', () => {
 			contextView.show(delegate);
 
 			const host = mainWindow.document.body.querySelector(':scope > .shadow-root-host') as HTMLElement | null;
-			assert.deepStrictEqual({
-				errors: unexpectedErrors.length,
-				context: contexts,
-				hostInBody: !!host && host.shadowRoot === contextView.getViewElement().getRootNode(),
-				hostPopover: host?.hasAttribute('popover')
-			}, {
-				errors: 0,
-				context: [{ domPosition: ContextViewDOMPosition.FIXED_SHADOW }],
-				hostInBody: true,
-				hostPopover: false
-			});
+			assert.deepStrictEqual(
+				{
+					errors: unexpectedErrors.length,
+					context: contexts,
+					hostInBody: !!host && host.shadowRoot === contextView.getViewElement().getRootNode(),
+					hostPopover: host?.hasAttribute('popover')
+				},
+				{
+					errors: 0,
+					context: [{ domPosition: ContextViewDOMPosition.FIXED_SHADOW }],
+					hostInBody: true,
+					hostPopover: false
+				}
+			);
 		});
 
 		test('restores focus to the element focused before show when hiding', () => {
@@ -831,7 +991,10 @@ suite('ContextView', () => {
 			const focusWhileShown = mainWindow.document.activeElement === item();
 			contextView.hide();
 
-			assert.deepStrictEqual({ focusWhileShown, focusAfterHide: mainWindow.document.activeElement === input }, { focusWhileShown: true, focusAfterHide: true });
+			assert.deepStrictEqual(
+				{ focusWhileShown, focusAfterHide: mainWindow.document.activeElement === input },
+				{ focusWhileShown: true, focusAfterHide: true }
+			);
 		});
 
 		test('does not steal focus back when it already moved elsewhere', () => {
@@ -857,7 +1020,10 @@ suite('ContextView', () => {
 			const popover = contextView.getViewElement().hasAttribute('popover');
 			contextView.hide();
 
-			assert.deepStrictEqual({ popover, context: contexts, focusRestored: mainWindow.document.activeElement === input }, { popover: false, context: [{ domPosition: ContextViewDOMPosition.FIXED }], focusRestored: false });
+			assert.deepStrictEqual(
+				{ popover, context: contexts, focusRestored: mainWindow.document.activeElement === input },
+				{ popover: false, context: [{ domPosition: ContextViewDOMPosition.FIXED }], focusRestored: false }
+			);
 		});
 
 		test('hides without restoring focus on a pointer press outside the view and its owner', () => {
@@ -872,12 +1038,15 @@ suite('ContextView', () => {
 			const hidesInside = hides.length;
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 
-			assert.deepStrictEqual({
-				hidesInside,
-				hidesOutside: hides.length,
-				open: isOpen(contextView.getViewElement()),
-				focusRestored: mainWindow.document.activeElement === input
-			}, { hidesInside: 0, hidesOutside: 1, open: false, focusRestored: false });
+			assert.deepStrictEqual(
+				{
+					hidesInside,
+					hidesOutside: hides.length,
+					open: isOpen(contextView.getViewElement()),
+					focusRestored: mainWindow.document.activeElement === input
+				},
+				{ hidesInside: 0, hidesOutside: 1, open: false, focusRestored: false }
+			);
 		});
 
 		test('keeps keys pressed in the view from reaching the owner and the window', () => {
@@ -891,7 +1060,10 @@ suite('ContextView', () => {
 			for (const type of ['keydown', 'keyup', 'keypress'] as const) {
 				owner.addEventListener(type, onOwner);
 				mainWindow.addEventListener(type, onWindow);
-				disposables.push(() => { owner.removeEventListener(type, onOwner); mainWindow.removeEventListener(type, onWindow); });
+				disposables.push(() => {
+					owner.removeEventListener(type, onOwner);
+					mainWindow.removeEventListener(type, onWindow);
+				});
 			}
 
 			for (const type of ['keydown', 'keyup', 'keypress']) {
@@ -904,7 +1076,7 @@ suite('ContextView', () => {
 		});
 
 		test('hides without restoring focus on layout when the owner is removed or hidden', () => {
-			for (const lose of [(owner: HTMLElement) => owner.remove(), (owner: HTMLElement) => owner.style.display = 'none']) {
+			for (const lose of [(owner: HTMLElement) => owner.remove(), (owner: HTMLElement) => (owner.style.display = 'none')]) {
 				const { owner, input } = createOwner();
 				const contextView = createContextView(owner, ContextViewDOMPosition.POPOVER);
 				const { delegate, hides } = createDelegate();
@@ -919,12 +1091,17 @@ suite('ContextView', () => {
 		});
 
 		test('hides when the owner is removed or hidden without a layout', async () => {
-			for (const lose of [(owner: HTMLElement) => owner.remove(), (owner: HTMLElement) => owner.style.display = 'none']) {
+			for (const lose of [(owner: HTMLElement) => owner.remove(), (owner: HTMLElement) => (owner.style.display = 'none')]) {
 				const { owner } = createOwner();
 				const contextView = createContextView(owner, ContextViewDOMPosition.POPOVER);
 				const hidden = new DeferredPromise<void>();
 				let hideCount = 0;
-				const { delegate } = createDelegate({ onHide: () => { hideCount++; hidden.complete(); } });
+				const { delegate } = createDelegate({
+					onHide: () => {
+						hideCount++;
+						hidden.complete();
+					}
+				});
 				contextView.show(delegate);
 				await timeout(50);
 
@@ -962,15 +1139,18 @@ suite('ContextView', () => {
 				activeIsHost: mainWindow.document.activeElement?.classList.contains('shadow-root-host'),
 				focusedViewContainsItem: !!focusedView?.contains(item()),
 				focusedViewInShadowRoot: !!focusedView && focusedView.getRootNode() !== mainWindow.document,
-				foundByDocumentQuery: !!mainWindow.document.querySelector('.context-view'),
+				foundByDocumentQuery: !!mainWindow.document.querySelector('.context-view')
 			};
 
 			contextView.hide();
 
-			assert.deepStrictEqual({ shown, hidden: { focused: isContextViewFocused(mainWindow.document), focusedView: getFocusedContextView(mainWindow.document) } }, {
-				shown: { focused: true, activeIsHost: true, focusedViewContainsItem: true, focusedViewInShadowRoot: true, foundByDocumentQuery: false },
-				hidden: { focused: false, focusedView: undefined }
-			});
+			assert.deepStrictEqual(
+				{ shown, hidden: { focused: isContextViewFocused(mainWindow.document), focusedView: getFocusedContextView(mainWindow.document) } },
+				{
+					shown: { focused: true, activeIsHost: true, focusedViewContainsItem: true, focusedViewInShadowRoot: true, foundByDocumentQuery: false },
+					hidden: { focused: false, focusedView: undefined }
+				}
+			);
 		});
 
 		for (const animated of [false, true]) {
@@ -987,7 +1167,7 @@ suite('ContextView', () => {
 						return toDisposable(() => disposed.push('popover'));
 					},
 					focus: () => item!.focus(),
-					closeAnimation: animated ? { className: 'closing', duration: 50 } : undefined,
+					closeAnimation: animated ? { className: 'closing', duration: 50 } : undefined
 				});
 
 				// Like an input box showing its message in the shared context view when focused
@@ -1001,7 +1181,13 @@ suite('ContextView', () => {
 				};
 				contextView.hide();
 				const view = contextView.getViewElement();
-				const state = () => ({ display: view.style.display, parent: view.parentElement === mainWindow.document.body, popover: view.hasAttribute('popover'), closing: view.classList.contains('closing'), messageHides: message.hides.length });
+				const state = () => ({
+					display: view.style.display,
+					parent: view.parentElement === mainWindow.document.body,
+					popover: view.hasAttribute('popover'),
+					closing: view.classList.contains('closing'),
+					messageHides: message.hides.length
+				});
 				const afterHide = { ...state(), focusRestored: mainWindow.document.activeElement === input, disposed: [...disposed] };
 
 				await timeout(100);
@@ -1010,10 +1196,13 @@ suite('ContextView', () => {
 				contextView.hide();
 
 				const expected = { display: '', parent: true, popover: false, closing: false, messageHides: 0 };
-				assert.deepStrictEqual({ afterHide, later }, {
-					afterHide: { ...expected, focusRestored: true, disposed: ['popover'] },
-					later: expected
-				});
+				assert.deepStrictEqual(
+					{ afterHide, later },
+					{
+						afterHide: { ...expected, focusRestored: true, disposed: ['popover'] },
+						later: expected
+					}
+				);
 			});
 		}
 
@@ -1025,17 +1214,26 @@ suite('ContextView', () => {
 			const view = contextView.getViewElement();
 
 			contextView.setContainer(owner, ContextViewDOMPosition.FIXED);
-			const afterSwitch = { hides: hides.length, open: isOpen(view), popover: view.hasAttribute('popover'), inset: view.style.inset, inOwner: owner.contains(view) };
+			const afterSwitch = {
+				hides: hides.length,
+				open: isOpen(view),
+				popover: view.hasAttribute('popover'),
+				inset: view.style.inset,
+				inOwner: owner.contains(view)
+			};
 
 			contextView.setContainer(owner, ContextViewDOMPosition.POPOVER);
 			contextView.show(delegate);
 			const afterSwitchBack = { popover: view.getAttribute('popover'), open: isOpen(view) };
 			contextView.hide();
 
-			assert.deepStrictEqual({ afterSwitch, afterSwitchBack }, {
-				afterSwitch: { hides: 1, open: false, popover: false, inset: '', inOwner: true },
-				afterSwitchBack: { popover: 'manual', open: true }
-			});
+			assert.deepStrictEqual(
+				{ afterSwitch, afterSwitchBack },
+				{
+					afterSwitch: { hides: 1, open: false, popover: false, inset: '', inOwner: true },
+					afterSwitchBack: { popover: 'manual', open: true }
+				}
+			);
 		});
 
 		for (const animated of [false, true]) {
@@ -1053,13 +1251,20 @@ suite('ContextView', () => {
 				const legacy = createDelegate();
 				contextView.show(legacy.delegate);
 				legacy.item().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
-				const afterItemPress = { legacyHides: legacy.hides.length, popoverHostOpen: isOpen(popoverHost), popoverHostConnected: popoverHost.isConnected };
+				const afterItemPress = {
+					legacyHides: legacy.hides.length,
+					popoverHostOpen: isOpen(popoverHost),
+					popoverHostConnected: popoverHost.isConnected
+				};
 
 				contextView.hide();
-				assert.deepStrictEqual({ afterItemPress, popoverHides: popover.hides.length }, {
-					afterItemPress: { legacyHides: 0, popoverHostOpen: false, popoverHostConnected: false },
-					popoverHides: 1
-				});
+				assert.deepStrictEqual(
+					{ afterItemPress, popoverHides: popover.hides.length },
+					{
+						afterItemPress: { legacyHides: 0, popoverHostOpen: false, popoverHostConnected: false },
+						popoverHides: 1
+					}
+				);
 			});
 		}
 
@@ -1076,10 +1281,13 @@ suite('ContextView', () => {
 			await timeout(100);
 			const after = { open: isOpen(view), inert: view.inert };
 
-			assert.deepStrictEqual({ during, after }, {
-				during: { focusRestored: true, open: true, inert: true },
-				after: { open: false, inert: false }
-			});
+			assert.deepStrictEqual(
+				{ during, after },
+				{
+					during: { focusRestored: true, open: true, inert: true },
+					after: { open: false, inert: false }
+				}
+			);
 		});
 
 		test('falls back to a fixed position in the fallback container without the Popover API, without reporting an error', () => {
@@ -1109,20 +1317,23 @@ suite('ContextView', () => {
 			};
 			contextView.hide();
 
-			assert.deepStrictEqual({ shown, ownerChildren: Array.from(owner.children).map(c => c.tagName) }, {
-				shown: {
-					errors: 0,
-					context: [{ domPosition: ContextViewDOMPosition.FIXED }],
-					effectivePosition: ContextViewDOMPosition.FIXED,
-					inFallback: true,
-					inOwner: false,
-					popover: false,
-					position: 'fixed',
-					itemHittable: true,
-					focus: true
-				},
-				ownerChildren: ['INPUT']
-			});
+			assert.deepStrictEqual(
+				{ shown, ownerChildren: Array.from(owner.children).map(c => c.tagName) },
+				{
+					shown: {
+						errors: 0,
+						context: [{ domPosition: ContextViewDOMPosition.FIXED }],
+						effectivePosition: ContextViewDOMPosition.FIXED,
+						inFallback: true,
+						inOwner: false,
+						popover: false,
+						position: 'fixed',
+						itemHittable: true,
+						focus: true
+					},
+					ownerChildren: ['INPUT']
+				}
+			);
 		});
 
 		test('attaches the view to its owner only while shown, for an immediate hide, a completed close animation and a reopen', async () => {
@@ -1130,7 +1341,7 @@ suite('ContextView', () => {
 				const { owner } = createOwner();
 				const contextView = createContextView(owner, position);
 				const view = contextView.getViewElement();
-				const root = () => position === ContextViewDOMPosition.POPOVER ? view : (view.getRootNode() as ShadowRoot).host as HTMLElement;
+				const root = () => (position === ContextViewDOMPosition.POPOVER ? view : ((view.getRootNode() as ShadowRoot).host as HTMLElement));
 				const ownerChildren = () => Array.from(owner.children).map(c => c.tagName);
 				const beforeShow = ownerChildren();
 
@@ -1149,15 +1360,19 @@ suite('ContextView', () => {
 				const reopened = { inOwner: root().parentElement === owner, open: isOpen(root()) };
 				contextView.hide();
 
-				assert.deepStrictEqual({ beforeShow, shown, afterImmediateHide, duringAnimation, afterAnimation, reopened, ownerChildren: ownerChildren() }, {
-					beforeShow: ['INPUT'],
-					shown: { inOwner: true, last: true, open: true },
-					afterImmediateHide: { connected: false, open: false, ownerChildren: ['INPUT'] },
-					duringAnimation: { inOwner: true, open: true },
-					afterAnimation: { connected: false, open: false, ownerChildren: ['INPUT'] },
-					reopened: { inOwner: true, open: true },
-					ownerChildren: ['INPUT']
-				}, `position ${position}`);
+				assert.deepStrictEqual(
+					{ beforeShow, shown, afterImmediateHide, duringAnimation, afterAnimation, reopened, ownerChildren: ownerChildren() },
+					{
+						beforeShow: ['INPUT'],
+						shown: { inOwner: true, last: true, open: true },
+						afterImmediateHide: { connected: false, open: false, ownerChildren: ['INPUT'] },
+						duringAnimation: { inOwner: true, open: true },
+						afterAnimation: { connected: false, open: false, ownerChildren: ['INPUT'] },
+						reopened: { inOwner: true, open: true },
+						ownerChildren: ['INPUT']
+					},
+					`position ${position}`
+				);
 			}
 		});
 
@@ -1181,23 +1396,31 @@ suite('ContextView', () => {
 				input.focus();
 				contextView.show(delegate);
 				const focus = input.focus.bind(input);
-				input.focus = () => { events.push(`focus:${state()}`); focus(); };
+				input.focus = () => {
+					events.push(`focus:${state()}`);
+					focus();
+				};
 
 				contextView.hide();
 				events.push(`hidden:${state()}`);
 				await timeout(100);
 
-				assert.deepStrictEqual(events, animated ? [
-					'onHide:open=true,connected=true,inert=false',
-					'focus:open=true,connected=true,inert=false',
-					'hidden:open=true,connected=true,inert=true',
-					'dispose:open=false,connected=false,inert=false',
-				] : [
-					'onHide:open=true,connected=true,inert=false',
-					'focus:open=true,connected=true,inert=false',
-					'dispose:open=false,connected=false,inert=false',
-					'hidden:open=false,connected=false,inert=false',
-				]);
+				assert.deepStrictEqual(
+					events,
+					animated
+						? [
+								'onHide:open=true,connected=true,inert=false',
+								'focus:open=true,connected=true,inert=false',
+								'hidden:open=true,connected=true,inert=true',
+								'dispose:open=false,connected=false,inert=false'
+							]
+						: [
+								'onHide:open=true,connected=true,inert=false',
+								'focus:open=true,connected=true,inert=false',
+								'dispose:open=false,connected=false,inert=false',
+								'hidden:open=false,connected=false,inert=false'
+							]
+				);
 			});
 		}
 
@@ -1230,10 +1453,13 @@ suite('ContextView', () => {
 			const afterFirstAnimationWouldEnd = { open: isOpen(view), secondHides: second.hides.length };
 			contextView.hide();
 
-			assert.deepStrictEqual({ reopened, afterFirstAnimationWouldEnd }, {
-				reopened: { disposed: ['first'], firstHides: 1, open: true, inert: false, closing: false, items: 1, current: true },
-				afterFirstAnimationWouldEnd: { open: true, secondHides: 0 }
-			});
+			assert.deepStrictEqual(
+				{ reopened, afterFirstAnimationWouldEnd },
+				{
+					reopened: { disposed: ['first'], firstHides: 1, open: true, inert: false, closing: false, items: 1, current: true },
+					afterFirstAnimationWouldEnd: { open: true, secondHides: 0 }
+				}
+			);
 		});
 
 		test('an owner hidden before show closes the popover without moving focus or throwing, and leaves no tracking behind', () => {
@@ -1245,17 +1471,26 @@ suite('ContextView', () => {
 
 			contextView.show(delegate);
 			const view = contextView.getViewElement();
-			const afterShow = { focusCalls, hides: hides.length, open: isOpen(view), connected: view.isConnected, focus: mainWindow.document.activeElement === outside };
+			const afterShow = {
+				focusCalls,
+				hides: hides.length,
+				open: isOpen(view),
+				connected: view.isConnected,
+				focus: mainWindow.document.activeElement === outside
+			};
 
 			outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 			contextView.layout();
 			contextView.hide();
 
-			assert.deepStrictEqual({ afterShow, hides: hides.length, input: mainWindow.document.activeElement === input }, {
-				afterShow: { focusCalls: 0, hides: 1, open: false, connected: false, focus: true },
-				hides: 1,
-				input: false
-			});
+			assert.deepStrictEqual(
+				{ afterShow, hides: hides.length, input: mainWindow.document.activeElement === input },
+				{
+					afterShow: { focusCalls: 0, hides: 1, open: false, connected: false, focus: true },
+					hides: 1,
+					input: false
+				}
+			);
 		});
 
 		for (const lose of ['removed', 'hidden'] as const) {
@@ -1278,7 +1513,13 @@ suite('ContextView', () => {
 
 				contextView.show(delegate);
 				const view = contextView.getViewElement();
-				const afterShow = { focusCalls, hides: hides.length, open: isOpen(view), attached: !!view.parentElement, focus: mainWindow.document.activeElement === outside };
+				const afterShow = {
+					focusCalls,
+					hides: hides.length,
+					open: isOpen(view),
+					attached: !!view.parentElement,
+					focus: mainWindow.document.activeElement === outside
+				};
 
 				outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
 				owner.style.display = '';
@@ -1286,10 +1527,13 @@ suite('ContextView', () => {
 				await timeout(50);
 				contextView.layout();
 
-				assert.deepStrictEqual({ afterShow, hides: hides.length }, {
-					afterShow: { focusCalls: 0, hides: 1, open: false, attached: false, focus: true },
-					hides: 1
-				});
+				assert.deepStrictEqual(
+					{ afterShow, hides: hides.length },
+					{
+						afterShow: { focusCalls: 0, hides: 1, open: false, attached: false, focus: true },
+						hides: 1
+					}
+				);
 			});
 		}
 
@@ -1297,7 +1541,10 @@ suite('ContextView', () => {
 			const { owner } = createOwner();
 			const contextView = createContextView(owner, ContextViewDOMPosition.POPOVER);
 			const result: Record<string, { anchorPosition: string; side: string; inViewport: boolean }> = {};
-			for (const [name, y] of [['top', 100], ['bottom', mainWindow.innerHeight - 10]] as const) {
+			for (const [name, y] of [
+				['top', 100],
+				['bottom', mainWindow.innerHeight - 10]
+			] as const) {
 				const { delegate } = createDelegate({
 					getAnchor: () => ({ x: 30, y }),
 					render: container => {
@@ -1334,7 +1581,10 @@ suite('ContextView', () => {
 			const { delegate, hides } = createDelegate({ getAnchor: () => anchor, layout: () => delegateLayouts++ });
 			contextView.show(delegate);
 			const view = contextView.getViewElement();
-			const position = () => { const rect = view.getBoundingClientRect(); return { left: Math.round(rect.left), top: Math.round(rect.top) }; };
+			const position = () => {
+				const rect = view.getBoundingClientRect();
+				return { left: Math.round(rect.left), top: Math.round(rect.top) };
+			};
 			const before = position();
 
 			anchor = { x: 60, y: 150 };
@@ -1342,16 +1592,19 @@ suite('ContextView', () => {
 			const after = position();
 
 			// The view is laid out below the anchor point, which is 2px tall
-			assert.deepStrictEqual({ moved: { left: after.left - before.left, top: after.top - before.top }, delegateLayouts, hides: hides.length, open: isOpen(view) }, {
-				moved: { left: alignedPosition(60) - alignedPosition(30), top: alignedPosition(152) - alignedPosition(102) },
-				delegateLayouts: 1,
-				hides: 0,
-				open: true
-			});
+			assert.deepStrictEqual(
+				{ moved: { left: after.left - before.left, top: after.top - before.top }, delegateLayouts, hides: hides.length, open: isOpen(view) },
+				{
+					moved: { left: alignedPosition(60) - alignedPosition(30), top: alignedPosition(152) - alignedPosition(102) },
+					delegateLayouts: 1,
+					hides: 0,
+					open: true
+				}
+			);
 			contextView.hide();
 		});
 
-		test('hosts the popover in the owner\'s document when the owner lives in another window', async () => {
+		test(`hosts the popover in the owner's document when the owner lives in another window`, async () => {
 			const iframe = mainWindow.document.createElement('iframe');
 			iframe.style.cssText = 'position: absolute; top: 0; left: 0; width: 400px; height: 400px; border: 0;';
 			mainWindow.document.body.appendChild(iframe);
@@ -1361,8 +1614,13 @@ suite('ContextView', () => {
 			const otherDocument = iframe.contentDocument!;
 			otherDocument.body.style.margin = '0';
 			// Auxiliary windows clone the main window's stylesheets, see `AuxiliaryWindowService`
-			const collectRules = (sheet: CSSStyleSheet): string[] => Array.from(sheet.cssRules).flatMap(rule => rule instanceof CSSImportRule ? (rule.styleSheet ? collectRules(rule.styleSheet) : []) : [rule.cssText]);
-			otherDocument.head.appendChild(otherDocument.createElement('style')).textContent = Array.from(mainWindow.document.styleSheets).flatMap(collectRules).join('\n');
+			const collectRules = (sheet: CSSStyleSheet): string[] =>
+				Array.from(sheet.cssRules).flatMap(rule =>
+					rule instanceof CSSImportRule ? (rule.styleSheet ? collectRules(rule.styleSheet) : []) : [rule.cssText]
+				);
+			otherDocument.head.appendChild(otherDocument.createElement('style')).textContent = Array.from(mainWindow.document.styleSheets)
+				.flatMap(collectRules)
+				.join('\n');
 			await whenTestIframeLaidOut(iframe);
 			const owner = otherDocument.createElement('div');
 			owner.style.cssText = 'position: absolute; top: 20px; left: 20px; width: 200px; height: 40px; overflow: hidden; transform: scale(0.97);';
@@ -1387,12 +1645,15 @@ suite('ContextView', () => {
 			};
 			outside.dispatchEvent(new (getWindow(outside) as Window & typeof globalThis).PointerEvent('pointerdown', { bubbles: true, composed: true }));
 
-			assert.deepStrictEqual({ shown, hides: hides.length, open: isOpen(view), connected: view.isConnected }, {
-				shown: { ownerDocument: true, inOwner: true, open: true, itemBelowOwner: true, itemHittable: true, focusInOwner: true, errors: 0 },
-				hides: 1,
-				open: false,
-				connected: false
-			});
+			assert.deepStrictEqual(
+				{ shown, hides: hides.length, open: isOpen(view), connected: view.isConnected },
+				{
+					shown: { ownerDocument: true, inOwner: true, open: true, itemBelowOwner: true, itemHittable: true, focusInOwner: true, errors: 0 },
+					hides: 1,
+					open: false,
+					connected: false
+				}
+			);
 		});
 
 		test('a popover opened from inside another popover is stacked above it and closes without closing it', () => {
@@ -1409,15 +1670,29 @@ suite('ContextView', () => {
 			const rect = outerDelegate.item().getBoundingClientRect();
 			const hit = () => mainWindow.document.elementFromPoint(rect.left + 2, rect.top + 2);
 			innerDelegate.item().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
-			const bothOpen = { outerOpen: isOpen(outerView), innerOpen: isOpen(innerView), innerInOuter: innerView.parentElement === outerView, top: hit() === innerDelegate.item(), outerHides: outerDelegate.hides.length };
+			const bothOpen = {
+				outerOpen: isOpen(outerView),
+				innerOpen: isOpen(innerView),
+				innerInOuter: innerView.parentElement === outerView,
+				top: hit() === innerDelegate.item(),
+				outerHides: outerDelegate.hides.length
+			};
 			inner.hide();
-			const innerClosed = { outerOpen: isOpen(outerView), innerOpen: isOpen(innerView), top: hit() === outerDelegate.item(), outerHides: outerDelegate.hides.length };
+			const innerClosed = {
+				outerOpen: isOpen(outerView),
+				innerOpen: isOpen(innerView),
+				top: hit() === outerDelegate.item(),
+				outerHides: outerDelegate.hides.length
+			};
 			outer.hide();
 
-			assert.deepStrictEqual({ bothOpen, innerClosed }, {
-				bothOpen: { outerOpen: true, innerOpen: true, innerInOuter: true, top: true, outerHides: 0 },
-				innerClosed: { outerOpen: true, innerOpen: false, top: true, outerHides: 0 }
-			});
+			assert.deepStrictEqual(
+				{ bothOpen, innerClosed },
+				{
+					bothOpen: { outerOpen: true, innerOpen: true, innerInOuter: true, top: true, outerHides: 0 },
+					innerClosed: { outerOpen: true, innerOpen: false, top: true, outerHides: 0 }
+				}
+			);
 		});
 
 		test('closes the popover when disposed', () => {
@@ -1457,12 +1732,17 @@ suite('ContextView', () => {
 			['FIXED', ContextViewDOMPosition.FIXED],
 			['FIXED_SHADOW', ContextViewDOMPosition.FIXED_SHADOW],
 			['POPOVER', ContextViewDOMPosition.POPOVER],
-			['POPOVER_SHADOW', ContextViewDOMPosition.POPOVER_SHADOW],
+			['POPOVER_SHADOW', ContextViewDOMPosition.POPOVER_SHADOW]
 		] as const;
 
 		const viewSize = { width: 40, height: 20 };
 
-		function layout(domPosition: ContextViewDOMPosition, anchor: HTMLElement | { x: number; y: number }, getRect: (targetWindow: Window) => DOMRect | undefined, targetDocument: Document = mainWindow.document) {
+		function layout(
+			domPosition: ContextViewDOMPosition,
+			anchor: HTMLElement | { x: number; y: number },
+			getRect: (targetWindow: Window) => DOMRect | undefined,
+			targetDocument: Document = mainWindow.document
+		) {
 			const container = targetDocument.createElement('div');
 			if (domPosition === ContextViewDOMPosition.POPOVER || domPosition === ContextViewDOMPosition.POPOVER_SHADOW) {
 				container.style.cssText = 'position: absolute; top: 0; left: 0; width: 1px; height: 1px;';
@@ -1476,14 +1756,18 @@ suite('ContextView', () => {
 			} else {
 				const newSource = { getRect };
 				overlaySources.set(containerWindow, newSource);
-				disposables.add(stubWindowControlsOverlay(containerWindow, {
-					get visible() { return newSource.getRect(containerWindow) !== undefined; },
-					getTitlebarAreaRect: () => newSource.getRect(containerWindow)!,
-				}));
+				disposables.add(
+					stubWindowControlsOverlay(containerWindow, {
+						get visible() {
+							return newSource.getRect(containerWindow) !== undefined;
+						},
+						getTitlebarAreaRect: () => newSource.getRect(containerWindow)!
+					})
+				);
 			}
 			const contextView = disposables.add(new ContextView(container, domPosition));
 			contextView.show({
-				getAnchor: () => isHTMLElement(anchor) ? anchor : { ...anchor, width: 1, height: 1 },
+				getAnchor: () => (isHTMLElement(anchor) ? anchor : { ...anchor, width: 1, height: 1 }),
 				render: view => {
 					const content = view.appendChild(targetDocument.createElement('div'));
 					content.style.cssText = `display: block; width: ${viewSize.width}px; height: ${viewSize.height}px;`;
@@ -1493,7 +1777,11 @@ suite('ContextView', () => {
 			const view = contextView.getViewElement();
 			const read = () => {
 				const rect = view.getBoundingClientRect();
-				return { top: Math.round(rect.top), left: Math.round(rect.left), classes: ['top', 'bottom', 'left', 'right'].filter(c => view.classList.contains(c)) };
+				return {
+					top: Math.round(rect.top),
+					left: Math.round(rect.left),
+					classes: ['top', 'bottom', 'left', 'right'].filter(c => view.classList.contains(c))
+				};
 			};
 			return { contextView, view, read };
 		}
@@ -1507,11 +1795,15 @@ suite('ContextView', () => {
 			const epsilon = 0.5;
 			const strips = [
 				{ left: 0, right: overlay.x },
-				{ left: overlay.x + overlay.width, right: targetWindow.innerWidth },
+				{ left: overlay.x + overlay.width, right: targetWindow.innerWidth }
 			].filter(strip => strip.right > strip.left);
 			const verticalOverlap = rect.top < overlay.y + overlay.height - epsilon && rect.bottom > overlay.y + epsilon;
 			const coversButtons = verticalOverlap && strips.some(strip => rect.left < strip.right - epsilon && rect.right > strip.left + epsilon);
-			const inViewport = rect.left >= -epsilon && rect.top >= -epsilon && rect.right <= targetWindow.innerWidth + epsilon && rect.bottom <= targetWindow.innerHeight + epsilon;
+			const inViewport =
+				rect.left >= -epsilon &&
+				rect.top >= -epsilon &&
+				rect.right <= targetWindow.innerWidth + epsilon &&
+				rect.bottom <= targetWindow.innerHeight + epsilon;
 			return { coversButtons, inViewport, size: [Math.round(rect.width), Math.round(rect.height)] };
 		}
 
@@ -1526,41 +1818,103 @@ suite('ContextView', () => {
 					return { ...read(), ...clearance(view, overlay, mainWindow) };
 				};
 
-				assert.deepStrictEqual({
-					leftCorner: [measure({ x: 10, y: 0 }, withOverlay), measure({ x: 10, y: 0 }, none).coversButtons],
-					rightCorner: [measure({ x: width - 60, y: 0 }, withOverlay), measure({ x: width - 60, y: 0 }, none).coversButtons],
-					titlebarArea: [measure({ x: 200, y: 0 }, withOverlay), measure({ x: 200, y: 0 }, none)],
-					belowBand: [measure({ x: 10, y: 100 }, withOverlay), measure({ x: 10, y: 100 }, none)],
-				}, {
-					leftCorner: [{ top: belowControlsTop(), left: alignedPosition(10), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20] }, true],
-					rightCorner: [{ top: belowControlsTop(), left: alignedPosition(width - 60), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20] }, true],
-					titlebarArea: [
-						{ top: alignedPosition(1), left: alignedPosition(200), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20] },
-						{ top: alignedPosition(1), left: alignedPosition(200), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20] },
-					],
-					belowBand: [
-						{ top: alignedPosition(101), left: alignedPosition(10), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20] },
-						{ top: alignedPosition(101), left: alignedPosition(10), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20] },
-					],
-				});
+				assert.deepStrictEqual(
+					{
+						leftCorner: [measure({ x: 10, y: 0 }, withOverlay), measure({ x: 10, y: 0 }, none).coversButtons],
+						rightCorner: [measure({ x: width - 60, y: 0 }, withOverlay), measure({ x: width - 60, y: 0 }, none).coversButtons],
+						titlebarArea: [measure({ x: 200, y: 0 }, withOverlay), measure({ x: 200, y: 0 }, none)],
+						belowBand: [measure({ x: 10, y: 100 }, withOverlay), measure({ x: 10, y: 100 }, none)]
+					},
+					{
+						leftCorner: [
+							{
+								top: belowControlsTop(),
+								left: alignedPosition(10),
+								classes: ['bottom', 'left'],
+								coversButtons: false,
+								inViewport: true,
+								size: [40, 20]
+							},
+							true
+						],
+						rightCorner: [
+							{
+								top: belowControlsTop(),
+								left: alignedPosition(width - 60),
+								classes: ['bottom', 'left'],
+								coversButtons: false,
+								inViewport: true,
+								size: [40, 20]
+							},
+							true
+						],
+						titlebarArea: [
+							{
+								top: alignedPosition(1),
+								left: alignedPosition(200),
+								classes: ['bottom', 'left'],
+								coversButtons: false,
+								inViewport: true,
+								size: [40, 20]
+							},
+							{
+								top: alignedPosition(1),
+								left: alignedPosition(200),
+								classes: ['bottom', 'left'],
+								coversButtons: false,
+								inViewport: true,
+								size: [40, 20]
+							}
+						],
+						belowBand: [
+							{
+								top: alignedPosition(101),
+								left: alignedPosition(10),
+								classes: ['bottom', 'left'],
+								coversButtons: false,
+								inViewport: true,
+								size: [40, 20]
+							},
+							{
+								top: alignedPosition(101),
+								left: alignedPosition(10),
+								classes: ['bottom', 'left'],
+								coversButtons: false,
+								inViewport: true,
+								size: [40, 20]
+							}
+						]
+					}
+				);
 			});
 
 			test(`keeps the view clear of the window controls when the page is scrolled (${name})`, () => {
 				const spacer = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 				spacer.style.cssText = `position: absolute; top: 0; left: 0; width: ${mainWindow.innerWidth * 3}px; height: ${mainWindow.innerHeight * 3}px;`;
-				disposables.add(toDisposable(() => {
-					spacer.remove();
-					mainWindow.scrollTo(0, 0);
-				}));
+				disposables.add(
+					toDisposable(() => {
+						spacer.remove();
+						mainWindow.scrollTo(0, 0);
+					})
+				);
 				mainWindow.scrollTo(100, 200);
 				const overlay = new DOMRect(80, 0, mainWindow.innerWidth - 200, 30);
 
 				// Anchors are in page coordinates, the overlay in viewport coordinates
 				const { view, read } = layout(domPosition, { x: mainWindow.scrollX + 10, y: mainWindow.scrollY }, () => overlay);
 
-				assert.deepStrictEqual({ scrolled: mainWindow.scrollX > 0 && mainWindow.scrollY > 0, ...read(), ...clearance(view, overlay, mainWindow) }, {
-					scrolled: true, top: belowControlsTop(), left: alignedPosition(10), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20]
-				});
+				assert.deepStrictEqual(
+					{ scrolled: mainWindow.scrollX > 0 && mainWindow.scrollY > 0, ...read(), ...clearance(view, overlay, mainWindow) },
+					{
+						scrolled: true,
+						top: belowControlsTop(),
+						left: alignedPosition(10),
+						classes: ['bottom', 'left'],
+						coversButtons: false,
+						inViewport: true,
+						size: [40, 20]
+					}
+				);
 			});
 		}
 
@@ -1579,25 +1933,28 @@ suite('ContextView', () => {
 				// Aligning the view to device pixels can move it by up to half a device pixel
 				const tolerance = Math.max(0.5, 0.5 / mainWindow.devicePixelRatio) + 0.01;
 
-				assert.deepStrictEqual({
-					withOverlay: clearance(layout(ContextViewDOMPosition.FIXED, anchor, () => overlay).view, overlay, mainWindow),
-					withoutOverlay: {
-						alignedTop: Math.abs(withoutOverlayRect.top - anchorRect.bottom) < tolerance,
-						alignedLeft: Math.abs(withoutOverlayRect.left - anchorRect.left) < tolerance,
-						classes: withoutOverlayView.read().classes,
-						...clearance(withoutOverlayView.view, overlay, mainWindow),
+				assert.deepStrictEqual(
+					{
+						withOverlay: clearance(layout(ContextViewDOMPosition.FIXED, anchor, () => overlay).view, overlay, mainWindow),
+						withoutOverlay: {
+							alignedTop: Math.abs(withoutOverlayRect.top - anchorRect.bottom) < tolerance,
+							alignedLeft: Math.abs(withoutOverlayRect.left - anchorRect.left) < tolerance,
+							classes: withoutOverlayView.read().classes,
+							...clearance(withoutOverlayView.view, overlay, mainWindow)
+						}
 					},
-				}, {
-					withOverlay: { coversButtons: false, inViewport: true, size: [40, 20] },
-					withoutOverlay: {
-						alignedTop: true,
-						alignedLeft: true,
-						classes: ['bottom', 'left'],
-						coversButtons: true,
-						inViewport: true,
-						size: [40, 20],
-					},
-				});
+					{
+						withOverlay: { coversButtons: false, inViewport: true, size: [40, 20] },
+						withoutOverlay: {
+							alignedTop: true,
+							alignedLeft: true,
+							classes: ['bottom', 'left'],
+							coversButtons: true,
+							inViewport: true,
+							size: [40, 20]
+						}
+					}
+				);
 			});
 		}
 
@@ -1605,7 +1962,7 @@ suite('ContextView', () => {
 			['FIXED', ContextViewDOMPosition.FIXED],
 			['FIXED_SHADOW', ContextViewDOMPosition.FIXED_SHADOW],
 			['POPOVER', ContextViewDOMPosition.POPOVER],
-			['POPOVER_SHADOW', ContextViewDOMPosition.POPOVER_SHADOW],
+			['POPOVER_SHADOW', ContextViewDOMPosition.POPOVER_SHADOW]
 		] as const) {
 			test(`positions a ${name} context view hosted inside a CSS-zoomed container`, () => {
 				const host = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
@@ -1626,21 +1983,24 @@ suite('ContextView', () => {
 
 				const anchorRect = anchor.getBoundingClientRect();
 				const viewRect = contextView.getViewElement().getBoundingClientRect();
-				assert.deepStrictEqual({
-					alignedLeft: Math.abs(viewRect.left - anchorRect.left) < 0.5,
-					alignedTop: Math.abs(viewRect.top - anchorRect.bottom) < 0.5,
-					width: Math.round(viewRect.width),
-					height: Math.round(viewRect.height),
-				}, {
-					alignedLeft: true,
-					alignedTop: true,
-					width: 50,
-					height: 25,
-				});
+				assert.deepStrictEqual(
+					{
+						alignedLeft: Math.abs(viewRect.left - anchorRect.left) < 0.5,
+						alignedTop: Math.abs(viewRect.top - anchorRect.bottom) < 0.5,
+						width: Math.round(viewRect.width),
+						height: Math.round(viewRect.height)
+					},
+					{
+						alignedLeft: true,
+						alignedTop: true,
+						width: 50,
+						height: 25
+					}
+				);
 			});
 		}
 
-		test('reads the overlay and viewport of the container\'s window', async () => {
+		test(`reads the overlay and viewport of the container's window`, async () => {
 			const iframe = mainWindow.document.createElement('iframe');
 			iframe.style.cssText = 'position: absolute; top: 0; left: 0; width: 400px; height: 300px; border: 0;';
 			mainWindow.document.body.appendChild(iframe);
@@ -1649,27 +2009,45 @@ suite('ContextView', () => {
 			const otherDocument = iframe.contentDocument!;
 			const otherWindow = iframe.contentWindow!;
 			otherDocument.body.style.margin = '0';
-			const collectRules = (sheet: CSSStyleSheet): string[] => Array.from(sheet.cssRules).flatMap(rule => rule instanceof CSSImportRule ? (rule.styleSheet ? collectRules(rule.styleSheet) : []) : [rule.cssText]);
-			otherDocument.head.appendChild(otherDocument.createElement('style')).textContent = Array.from(mainWindow.document.styleSheets).flatMap(collectRules).join('\n');
+			const collectRules = (sheet: CSSStyleSheet): string[] =>
+				Array.from(sheet.cssRules).flatMap(rule =>
+					rule instanceof CSSImportRule ? (rule.styleSheet ? collectRules(rule.styleSheet) : []) : [rule.cssText]
+				);
+			otherDocument.head.appendChild(otherDocument.createElement('style')).textContent = Array.from(mainWindow.document.styleSheets)
+				.flatMap(collectRules)
+				.join('\n');
 			await whenTestIframeLaidOut(iframe);
 			const overlay = new DOMRect(80, 0, 200, 30);
 			const windows: Window[] = [];
 
-			const { view, read } = layout(ContextViewDOMPosition.ABSOLUTE, { x: 340, y: 0 }, targetWindow => {
-				windows.push(targetWindow);
-				return overlay;
-			}, otherDocument);
+			const { view, read } = layout(
+				ContextViewDOMPosition.ABSOLUTE,
+				{ x: 340, y: 0 },
+				targetWindow => {
+					windows.push(targetWindow);
+					return overlay;
+				},
+				otherDocument
+			);
 
-			assert.deepStrictEqual({
-				otherWindow: windows.length > 0 && windows.every(w => w === otherWindow),
-				viewport: [otherWindow.innerWidth, otherWindow.innerHeight],
-				...read(),
-				...clearance(view, overlay, otherWindow),
-			}, {
-				otherWindow: true,
-				viewport: [400, 300],
-				top: belowControlsTop(), left: alignedPosition(340), classes: ['bottom', 'left'], coversButtons: false, inViewport: true, size: [40, 20]
-			});
+			assert.deepStrictEqual(
+				{
+					otherWindow: windows.length > 0 && windows.every(w => w === otherWindow),
+					viewport: [otherWindow.innerWidth, otherWindow.innerHeight],
+					...read(),
+					...clearance(view, overlay, otherWindow)
+				},
+				{
+					otherWindow: true,
+					viewport: [400, 300],
+					top: belowControlsTop(),
+					left: alignedPosition(340),
+					classes: ['bottom', 'left'],
+					coversButtons: false,
+					inViewport: true,
+					size: [40, 20]
+				}
+			);
 		});
 
 		test('re-reads the overlay on layout', () => {
@@ -1682,11 +2060,14 @@ suite('ContextView', () => {
 			rect = undefined;
 			contextView.layout();
 
-			assert.deepStrictEqual({ before, shown, after: read() }, {
-				before: { top: alignedPosition(1), left: alignedPosition(10), classes: ['bottom', 'left'] },
-				shown: { top: belowControlsTop(), left: alignedPosition(10), classes: ['bottom', 'left'] },
-				after: { top: alignedPosition(1), left: alignedPosition(10), classes: ['bottom', 'left'] },
-			});
+			assert.deepStrictEqual(
+				{ before, shown, after: read() },
+				{
+					before: { top: alignedPosition(1), left: alignedPosition(10), classes: ['bottom', 'left'] },
+					shown: { top: belowControlsTop(), left: alignedPosition(10), classes: ['bottom', 'left'] },
+					after: { top: alignedPosition(1), left: alignedPosition(10), classes: ['bottom', 'left'] }
+				}
+			);
 		});
 
 		test('restores the original overlay after multiple layouts', () => {
@@ -1699,7 +2080,10 @@ suite('ContextView', () => {
 
 			disposables.dispose();
 
-			assert.deepStrictEqual({ stubbed, restored: Object.getOwnPropertyDescriptor(mainWindow.navigator, 'windowControlsOverlay') }, { stubbed: true, restored: original });
+			assert.deepStrictEqual(
+				{ stubbed, restored: Object.getOwnPropertyDescriptor(mainWindow.navigator, 'windowControlsOverlay') },
+				{ stubbed: true, restored: original }
+			);
 		});
 	});
 });

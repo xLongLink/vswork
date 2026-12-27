@@ -44,5 +44,4 @@ declare module 'vscode' {
 		 */
 		export function registerTunnelProvider(provider: TunnelProvider, information: TunnelInformation): Thenable<Disposable>;
 	}
-
 }

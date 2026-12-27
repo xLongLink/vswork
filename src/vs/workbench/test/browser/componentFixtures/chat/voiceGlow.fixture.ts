@@ -23,18 +23,21 @@ function renderVoiceGlow(level: number) {
 
 		const inputBox = document.createElement('div');
 		inputBox.className = 'chat-input-container';
-		inputBox.style.cssText = 'box-sizing:border-box;background-color:var(--vscode-input-background);border:1px solid var(--vscode-input-border, transparent);border-radius:var(--vscode-cornerRadius-large);padding:10px 12px;min-height:64px;position:relative;';
+		inputBox.style.cssText =
+			'box-sizing:border-box;background-color:var(--vscode-input-background);border:1px solid var(--vscode-input-border, transparent);border-radius:var(--vscode-cornerRadius-large);padding:10px 12px;min-height:64px;position:relative;';
 		const placeholder = document.createElement('span');
 		placeholder.style.cssText = 'color:var(--vscode-input-placeholderForeground, var(--vscode-descriptionForeground));';
 		placeholder.textContent = 'Ask Copilot';
 		inputBox.append(placeholder);
 		container.append(inputBox);
 
-		const controller = disposableStore.add(createVoiceGlowController(
-			inputBox,
-			() => isDark(theme.type) ? 'dark' : 'light',
-			() => resolveVoiceGlowColors(theme),
-		));
+		const controller = disposableStore.add(
+			createVoiceGlowController(
+				inputBox,
+				() => (isDark(theme.type) ? 'dark' : 'light'),
+				() => resolveVoiceGlowColors(theme)
+			)
+		);
 		controller.render(level, true);
 	};
 }
@@ -46,9 +49,12 @@ function renderVoiceGlow(level: number) {
  * solid line, so it needs covering rather than being assumed to follow from the
  * dark theme.
  */
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	'Voice glow (connected)': defineComponentFixture({
-		render: renderVoiceGlow(0.7),
-		additionalThemes: ['darkHighContrast'],
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		'Voice glow (connected)': defineComponentFixture({
+			render: renderVoiceGlow(0.7),
+			additionalThemes: ['darkHighContrast']
+		})
+	}
+);

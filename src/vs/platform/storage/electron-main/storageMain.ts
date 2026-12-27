@@ -24,7 +24,6 @@ import { isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, IAnyWorkspace
 import { Schemas } from '../../../base/common/network.js';
 
 export interface IStorageMainOptions {
-
 	/**
 	 * If enabled, storage will not persist to disk
 	 * but into memory.
@@ -37,7 +36,6 @@ export interface IStorageMainOptions {
  * the electron-main side that is the owner of all storage connections.
  */
 export interface IStorageMain extends IDisposable {
-
 	/**
 	 * Emitted whenever data is updated or deleted.
 	 */
@@ -114,7 +112,6 @@ export interface IStorageChangeEvent {
 }
 
 abstract class BaseStorageMain extends Disposable implements IStorageMain {
-
 	private static readonly LOG_SLOW_CLOSE_THRESHOLD = 2000;
 
 	protected readonly _onDidChangeStorage = this._register(new Emitter<IStorageChangeEvent>());
@@ -124,7 +121,9 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 	readonly onDidCloseStorage = this._onDidCloseStorage.event;
 
 	private _storage = this._register(new Storage(new InMemoryStorageDatabase(), { hint: StorageHint.STORAGE_IN_MEMORY })); // storage is in-memory until initialized
-	get storage(): IStorage { return this._storage; }
+	get storage(): IStorage {
+		return this._storage;
+	}
 
 	abstract get path(): string | undefined;
 
@@ -154,7 +153,6 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 				}
 
 				try {
-
 					// Create storage via subclasses
 					const storage = await this.doCreate();
 					if (this._store.isDisposed) {
@@ -189,7 +187,6 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 				} catch (error) {
 					this.logService.error(`[storage main] initialize(): Unable to init storage due to ${error}`);
 				} finally {
-
 					// Update state
 					this.state = StorageState.Initialized;
 
@@ -204,7 +201,7 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 
 	protected createLoggingOptions(): ISQLiteStorageDatabaseLoggingOptions {
 		return {
-			logTrace: (this.logService.getLevel() === LogLevel.Trace) ? msg => this.logService.trace(msg) : undefined,
+			logTrace: this.logService.getLevel() === LogLevel.Trace ? msg => this.logService.trace(msg) : undefined,
 			logError: error => this.logService.error(error)
 		};
 	}
@@ -215,7 +212,9 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 
 	protected abstract doCreate(): Promise<Storage>;
 
-	get items(): Map<string, string> { return this._storage.items; }
+	get items(): Map<string, string> {
+		return this._storage.items;
+	}
 
 	get(key: string, fallbackValue: string): string;
 	get(key: string, fallbackValue?: string): string | undefined;
@@ -236,7 +235,6 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 	}
 
 	async close(): Promise<void> {
-
 		// Measure how long it takes to close storage
 		const watch = new StopWatch(false);
 		await this.doClose();
@@ -260,19 +258,24 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 		}
 
 		try {
-			const largestEntries = top(Array.from(this._storage.items.entries())
-				.map(([key, value]) => ({ key, length: value.length })), (entryA, entryB) => entryB.length - entryA.length, 5)
-				.map(entry => `${entry.key}:${entry.length}`).join(', ');
+			const largestEntries = top(
+				Array.from(this._storage.items.entries()).map(([key, value]) => ({ key, length: value.length })),
+				(entryA, entryB) => entryB.length - entryA.length,
+				5
+			)
+				.map(entry => `${entry.key}:${entry.length}`)
+				.join(', ');
 			const dbSize = (await this.fileService.stat(URI.file(this.path))).size;
 
-			this.logService.warn(`[storage main] detected slow close() operation: Time: ${watch.elapsed()}ms, DB size: ${dbSize}b, Large Keys: ${largestEntries}`);
+			this.logService.warn(
+				`[storage main] detected slow close() operation: Time: ${watch.elapsed()}ms, DB size: ${dbSize}b, Large Keys: ${largestEntries}`
+			);
 		} catch (error) {
 			this.logService.error('[storage main] figuring out stats for slow DB on close() resulted in an error', error);
 		}
 	}
 
 	private async doClose(): Promise<void> {
-
 		// Ensure we are not accidentally leaving
 		// a pending initialized storage behind in
 		// case `close()` was called before `init()`
@@ -290,7 +293,6 @@ abstract class BaseStorageMain extends Disposable implements IStorageMain {
 }
 
 class BaseProfileAwareStorageMain extends BaseStorageMain {
-
 	private static readonly STORAGE_NAME = 'state.vscdb';
 
 	get path(): string | undefined {
@@ -311,24 +313,19 @@ class BaseProfileAwareStorageMain extends BaseStorageMain {
 	}
 
 	protected async doCreate(): Promise<Storage> {
-		return new Storage(new SQLiteStorageDatabase(this.path ?? SQLiteStorageDatabase.IN_MEMORY_PATH, {
-			logging: this.createLoggingOptions()
-		}), !this.path ? { hint: StorageHint.STORAGE_IN_MEMORY } : undefined);
+		return new Storage(
+			new SQLiteStorageDatabase(this.path ?? SQLiteStorageDatabase.IN_MEMORY_PATH, {
+				logging: this.createLoggingOptions()
+			}),
+			!this.path ? { hint: StorageHint.STORAGE_IN_MEMORY } : undefined
+		);
 	}
 }
 
-export class ProfileStorageMain extends BaseProfileAwareStorageMain {
-
-}
+export class ProfileStorageMain extends BaseProfileAwareStorageMain {}
 
 export class ApplicationStorageMain extends BaseProfileAwareStorageMain {
-
-	constructor(
-		options: IStorageMainOptions,
-		userDataProfileService: IUserDataProfilesService,
-		logService: ILogService,
-		fileService: IFileService
-	) {
+	constructor(options: IStorageMainOptions, userDataProfileService: IUserDataProfilesService, logService: ILogService, fileService: IFileService) {
 		super(userDataProfileService.defaultProfile, options, logService, fileService);
 	}
 
@@ -340,7 +337,6 @@ export class ApplicationStorageMain extends BaseProfileAwareStorageMain {
 	}
 
 	private updateTelemetryState(storage: IStorage): void {
-
 		// First session date (once)
 		const firstSessionDate = storage.get(firstSessionDateStorageKey, undefined);
 		if (firstSessionDate === undefined) {
@@ -358,7 +354,6 @@ export class ApplicationStorageMain extends BaseProfileAwareStorageMain {
 }
 
 export class ApplicationSharedStorageMain extends BaseStorageMain {
-
 	private static readonly STORAGE_NAME = 'state.vscdb';
 
 	get path(): string | undefined {
@@ -374,7 +369,7 @@ export class ApplicationSharedStorageMain extends BaseStorageMain {
 		private readonly storageFolderPath: string,
 		private readonly applicationStorage: IStorageMain,
 		logService: ILogService,
-		fileService: IFileService,
+		fileService: IFileService
 	) {
 		super(logService, fileService);
 	}
@@ -420,13 +415,16 @@ export class ApplicationSharedStorageMain extends BaseStorageMain {
 }
 
 export class WorkspaceStorageMain extends BaseStorageMain {
-
 	private static readonly WORKSPACE_STORAGE_NAME = 'state.vscdb';
 	private static readonly WORKSPACE_META_NAME = 'workspace.json';
 
 	get path(): string | undefined {
 		if (!this.options.useInMemoryStorage) {
-			return join(this.environmentService.workspaceStorageHome.with({ scheme: Schemas.file }).fsPath, this.workspace.id, WorkspaceStorageMain.WORKSPACE_STORAGE_NAME);
+			return join(
+				this.environmentService.workspaceStorageHome.with({ scheme: Schemas.file }).fsPath,
+				this.workspace.id,
+				WorkspaceStorageMain.WORKSPACE_STORAGE_NAME
+			);
 		}
 
 		return undefined;
@@ -445,13 +443,15 @@ export class WorkspaceStorageMain extends BaseStorageMain {
 	protected async doCreate(): Promise<Storage> {
 		const { storageFilePath, wasCreated } = await this.prepareWorkspaceStorageFolder();
 
-		return new Storage(new SQLiteStorageDatabase(storageFilePath, {
-			logging: this.createLoggingOptions()
-		}), { hint: this.options.useInMemoryStorage ? StorageHint.STORAGE_IN_MEMORY : wasCreated ? StorageHint.STORAGE_DOES_NOT_EXIST : undefined });
+		return new Storage(
+			new SQLiteStorageDatabase(storageFilePath, {
+				logging: this.createLoggingOptions()
+			}),
+			{ hint: this.options.useInMemoryStorage ? StorageHint.STORAGE_IN_MEMORY : wasCreated ? StorageHint.STORAGE_DOES_NOT_EXIST : undefined }
+		);
 	}
 
 	private async prepareWorkspaceStorageFolder(): Promise<{ storageFilePath: string; wasCreated: boolean }> {
-
 		// Return early if using inMemory storage
 		if (this.options.useInMemoryStorage) {
 			return { storageFilePath: SQLiteStorageDatabase.IN_MEMORY_PATH, wasCreated: true };
@@ -498,7 +498,6 @@ export class WorkspaceStorageMain extends BaseStorageMain {
 }
 
 export class InMemoryStorageMain extends BaseStorageMain {
-
 	get path(): string | undefined {
 		return undefined; // in-memory has no path
 	}

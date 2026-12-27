@@ -11,20 +11,30 @@ import { ConfigurationTarget, IConfigurationService, isConfigured } from '../../
 export const gitHubEnterpriseUrisSetting = 'github-enterprise.uris';
 
 /** Reads enrollment configuration, never the destination for an authenticated request. */
-export function getConfiguredGitHubEnterpriseUris(configurationService: IConfigurationService, isWorkspaceTrusted: boolean, legacySetting = 'github-enterprise.uri'): readonly string[] {
+export function getConfiguredGitHubEnterpriseUris(
+	configurationService: IConfigurationService,
+	isWorkspaceTrusted: boolean,
+	legacySetting = 'github-enterprise.uri'
+): readonly string[] {
 	const inspected = configurationService.inspect<readonly string[]>(gitHubEnterpriseUrisSetting);
 	const configured = isConfigured(isWorkspaceTrusted ? inspected : { ...inspected, workspaceValue: undefined, workspaceFolderValue: undefined });
 	const legacy = configurationService.getValue<string>(legacySetting);
 	const uris = configured ? configurationService.getValue<readonly string[]>(gitHubEnterpriseUrisSetting) : legacy ? [legacy] : [];
 	if (!Array.isArray(uris) || uris.some(uri => typeof uri !== 'string')) {
-		throw new Error(localize('invalidGitHubEnterpriseUris', "GitHub Enterprise URIs must be an array of instance URLs."));
+		throw new Error(localize('invalidGitHubEnterpriseUris', 'GitHub Enterprise URIs must be an array of instance URLs.'));
 	}
 	return uris;
 }
 
-export async function addGitHubEnterpriseUri(configurationService: IConfigurationService, uri: string, isWorkspaceTrusted: boolean, legacySetting = 'github-enterprise.uri', replacedUri?: string): Promise<void> {
+export async function addGitHubEnterpriseUri(
+	configurationService: IConfigurationService,
+	uri: string,
+	isWorkspaceTrusted: boolean,
+	legacySetting = 'github-enterprise.uri',
+	replacedUri?: string
+): Promise<void> {
 	if (!isValidGitHubEnterpriseUri(uri)) {
-		throw new Error(localize('invalidGitHubEnterpriseUri', "Invalid GitHub Enterprise instance URI: {0}", uri));
+		throw new Error(localize('invalidGitHubEnterpriseUri', 'Invalid GitHub Enterprise instance URI: {0}', uri));
 	}
 	const uris = getConfiguredGitHubEnterpriseUris(configurationService, isWorkspaceTrusted, legacySetting);
 	const updated = uris.filter(value => value !== replacedUri);
@@ -32,7 +42,10 @@ export async function addGitHubEnterpriseUri(configurationService: IConfiguratio
 		updated.push(uri);
 	}
 	if (!equals(uris, updated)) {
-		const target = isWorkspaceTrusted && configurationService.inspect(gitHubEnterpriseUrisSetting).workspaceValue !== undefined ? ConfigurationTarget.WORKSPACE : ConfigurationTarget.USER;
+		const target =
+			isWorkspaceTrusted && configurationService.inspect(gitHubEnterpriseUrisSetting).workspaceValue !== undefined
+				? ConfigurationTarget.WORKSPACE
+				: ConfigurationTarget.USER;
 		await configurationService.updateValue(gitHubEnterpriseUrisSetting, updated, target);
 	}
 }
@@ -40,10 +53,16 @@ export async function addGitHubEnterpriseUri(configurationService: IConfiguratio
 function isGitHubEnterpriseEndpoint(uri: URI): boolean {
 	const url = new URL(uri.toString());
 	const hostname = url.hostname.endsWith('.') ? url.hostname.slice(0, -1) : url.hostname;
-	return ['http:', 'https:'].includes(url.protocol)
-		&& !['github.com', 'www.github.com', 'api.github.com'].includes(hostname)
-		&& !url.username && !url.password && !url.search && !url.hash
-		&& !uri.path.includes('//') && !uri.path.split('/').some(part => part === '.' || part === '..');
+	return (
+		['http:', 'https:'].includes(url.protocol) &&
+		!['github.com', 'www.github.com', 'api.github.com'].includes(hostname) &&
+		!url.username &&
+		!url.password &&
+		!url.search &&
+		!url.hash &&
+		!uri.path.includes('//') &&
+		!uri.path.split('/').some(part => part === '.' || part === '..')
+	);
 }
 
 export function isValidGitHubEnterpriseUri(value: string): boolean {
@@ -59,7 +78,7 @@ export const enum GheParseResultKind {
 	Empty = 'empty',
 	SingleWord = 'singleWord',
 	FullUri = 'fullUri',
-	Invalid = 'invalid',
+	Invalid = 'invalid'
 }
 
 type GheParseResult =
@@ -78,7 +97,9 @@ export function parseGheInstanceInput(value: string): GheParseResult {
 		return { kind: GheParseResultKind.SingleWord, resolvedUri: `https://${trimmed}.ghe.com` };
 	}
 	const resolvedUri = /^(?:[a-zA-Z0-9-]+\.)+ghe\.com\/?$/i.test(trimmed) ? `https://${trimmed}` : trimmed;
-	return /^https:\/\/(?:[a-zA-Z0-9-]+\.)+ghe\.com\/?$/i.test(resolvedUri) ? { kind: GheParseResultKind.FullUri, resolvedUri } : { kind: GheParseResultKind.Invalid };
+	return /^https:\/\/(?:[a-zA-Z0-9-]+\.)+ghe\.com\/?$/i.test(resolvedUri)
+		? { kind: GheParseResultKind.FullUri, resolvedUri }
+		: { kind: GheParseResultKind.Invalid };
 }
 
 /** Returns the enterprise base identified by a session's OAuth issuer, never by configuration. */
@@ -95,7 +116,7 @@ export function getGitHubEnterpriseUri(authorizationServer: URI | undefined): UR
 		return authorizationServer.with({
 			scheme: authorizationServer.scheme.toLowerCase(),
 			authority: authorizationServer.authority.toLowerCase(),
-			path: path.slice(0, -suffix.length),
+			path: path.slice(0, -suffix.length)
 		});
 	} catch {
 		return undefined;

@@ -21,7 +21,10 @@ import { DownloadServiceChannelClient } from '../../platform/download/common/dow
 import { IEnvironmentService, INativeEnvironmentService } from '../../platform/environment/common/environment.js';
 import { ExtensionGalleryServiceWithNoStorageService } from '../../platform/extensionManagement/common/extensionGalleryService.js';
 import { IAllowedExtensionsService, IExtensionGalleryService } from '../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionSignatureVerificationService, IExtensionSignatureVerificationService } from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
+import {
+	ExtensionSignatureVerificationService,
+	IExtensionSignatureVerificationService
+} from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
 import { ExtensionManagementCLI } from '../../platform/extensionManagement/common/extensionManagementCLI.js';
 import { ExtensionManagementChannel } from '../../platform/extensionManagement/common/extensionManagementIpc.js';
 import { ExtensionManagementService, INativeServerExtensionManagementService } from '../../platform/extensionManagement/node/extensionManagementService.js';
@@ -44,7 +47,15 @@ import { RequestService } from '../../platform/request/node/requestService.js';
 import { resolveCommonProperties } from '../../platform/telemetry/common/commonProperties.js';
 import { ITelemetryService, TelemetryLevel } from '../../platform/telemetry/common/telemetry.js';
 import { ITelemetryServiceConfig } from '../../platform/telemetry/common/telemetryService.js';
-import { getPiiPathsFromEnvironment, getUserContentPathsFromEnvironment, isInternalTelemetry, isLoggingOnly, ITelemetryAppender, NullAppender, supportsTelemetry } from '../../platform/telemetry/common/telemetryUtils.js';
+import {
+	getPiiPathsFromEnvironment,
+	getUserContentPathsFromEnvironment,
+	isInternalTelemetry,
+	isLoggingOnly,
+	ITelemetryAppender,
+	NullAppender,
+	supportsTelemetry
+} from '../../platform/telemetry/common/telemetryUtils.js';
 import ErrorTelemetry from '../../platform/telemetry/node/errorTelemetry.js';
 import { IPtyService, TerminalSettingId } from '../../platform/terminal/common/terminal.js';
 import { PtyHostService } from '../../platform/terminal/node/ptyHostService.js';
@@ -99,7 +110,12 @@ import { SandboxHelperService } from '../../platform/sandbox/node/sandboxHelper.
 
 const eventPrefix = 'monacoworkbench';
 
-export async function setupServerServices(connectionToken: ServerConnectionToken, args: ServerParsedArgs, REMOTE_DATA_FOLDER: string, disposables: DisposableStore) {
+export async function setupServerServices(
+	connectionToken: ServerConnectionToken,
+	args: ServerParsedArgs,
+	REMOTE_DATA_FOLDER: string,
+	disposables: DisposableStore
+) {
 	const services = new ServiceCollection();
 	const socketServer = new SocketServer<RemoteAgentConnectionContext>();
 
@@ -114,7 +130,7 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 	services.set(ILoggerService, loggerService);
 	socketServer.registerChannel('logger', new LoggerChannel(loggerService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
 
-	const logger = loggerService.createLogger('remoteagent', { name: localize('remoteExtensionLog', "Server") });
+	const logger = loggerService.createLogger('remoteagent', { name: localize('remoteExtensionLog', 'Server') });
 	const logService = disposables.add(new LogService(logger, [new ServerLogger(getLogLevel(environmentService))]));
 	services.set(ILogService, logService);
 	setTimeout(() => cleanupOlderLogs(environmentService.logsHome.with({ scheme: Schemas.file }).fsPath).then(null, err => logService.error(err)), 10000);
@@ -148,7 +164,10 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 	// User Data Profiles
 	const userDataProfilesService = new ServerUserDataProfilesService(uriIdentityService, environmentService, fileService, logService);
 	services.set(IUserDataProfilesService, userDataProfilesService);
-	socketServer.registerChannel('userDataProfiles', new RemoteUserDataProfilesServiceChannel(userDataProfilesService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
+	socketServer.registerChannel(
+		'userDataProfiles',
+		new RemoteUserDataProfilesServiceChannel(userDataProfilesService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority))
+	);
 
 	// Dev Only: CSS service (for ESM)
 	services.set(ICSSDevelopmentService, new SyncDescriptor(CSSDevelopmentService, undefined, true));
@@ -179,7 +198,19 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 
 		const config: ITelemetryServiceConfig = {
 			appenders: [oneDsAppender, new TelemetryLogAppender('', true, loggerService, environmentService, productService)],
-			commonProperties: resolveCommonProperties(release(), hostname(), process.arch, productService.commit, productService.version + '-remote', machineId, sqmId, devDeviceId, isInternal, productService.date, 'remoteAgent'),
+			commonProperties: resolveCommonProperties(
+				release(),
+				hostname(),
+				process.arch,
+				productService.commit,
+				productService.version + '-remote',
+				machineId,
+				sqmId,
+				devDeviceId,
+				isInternal,
+				productService.date,
+				'remoteAgent'
+			),
 			piiPaths: getPiiPathsFromEnvironment(environmentService),
 			userContentPaths: getUserContentPathsFromEnvironment(environmentService)
 		};
@@ -205,7 +236,10 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 	services.set(IExtensionGalleryService, new SyncDescriptor(ExtensionGalleryServiceWithNoStorageService));
 
 	const downloadChannel = socketServer.getChannel('download', router);
-	services.set(IDownloadService, new DownloadServiceChannelClient(downloadChannel, () => getUriTransformer('renderer') /* TODO: @Sandy @Joao need dynamic context based router */));
+	services.set(
+		IDownloadService,
+		new DownloadServiceChannelClient(downloadChannel, () => getUriTransformer('renderer') /* TODO: @Sandy @Joao need dynamic context based router */)
+	);
 
 	services.set(IExtensionsProfileScannerService, new SyncDescriptor(ExtensionsProfileScannerService));
 	services.set(IExtensionsScannerService, new SyncDescriptor(ExtensionsScannerService));
@@ -217,21 +251,23 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 	const instantiationService: IInstantiationService = new InstantiationService(services);
 	services.set(ILanguagePackService, instantiationService.createInstance(NativeLanguagePackService));
 
-	const ptyHostStarter = instantiationService.createInstance(
-		NodePtyHostStarter,
-		{
-			graceTime: environmentService.reconnectionGraceTime,
-			shortGraceTime: environmentService.reconnectionGraceTime > 0 ? Math.min(ProtocolConstants.ReconnectionShortGraceTime, environmentService.reconnectionGraceTime) : 0,
-			scrollback: configurationService.getValue<number>(TerminalSettingId.PersistentSessionScrollback) ?? 100
-		}
-	);
+	const ptyHostStarter = instantiationService.createInstance(NodePtyHostStarter, {
+		graceTime: environmentService.reconnectionGraceTime,
+		shortGraceTime:
+			environmentService.reconnectionGraceTime > 0 ? Math.min(ProtocolConstants.ReconnectionShortGraceTime, environmentService.reconnectionGraceTime) : 0,
+		scrollback: configurationService.getValue<number>(TerminalSettingId.PersistentSessionScrollback) ?? 100
+	});
 	const ptyHostService = instantiationService.createInstance(PtyHostService, ptyHostStarter);
 	services.set(IPtyService, ptyHostService);
 
-	const serverLifetimeService = instantiationService.createInstance(ServerLifetimeService, {
-		enableAutoShutdown: !!args['enable-remote-auto-shutdown'],
-		shutdownWithoutDelay: !!args['remote-auto-shutdown-without-delay'],
-	}, process.exit);
+	const serverLifetimeService = instantiationService.createInstance(
+		ServerLifetimeService,
+		{
+			enableAutoShutdown: !!args['enable-remote-auto-shutdown'],
+			shutdownWithoutDelay: !!args['remote-auto-shutdown-without-delay']
+		},
+		process.exit
+	);
 	services.set(IServerLifetimeService, serverLifetimeService);
 
 	services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService));
@@ -245,7 +281,13 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 		const extensionsScannerService = accessor.get(IExtensionsScannerService);
 		const extensionGalleryService = accessor.get(IExtensionGalleryService);
 		const languagePackService = accessor.get(ILanguagePackService);
-		const remoteExtensionEnvironmentChannel = new RemoteAgentEnvironmentChannel(connectionToken, environmentService, userDataProfilesService, extensionHostStatusService, logService);
+		const remoteExtensionEnvironmentChannel = new RemoteAgentEnvironmentChannel(
+			connectionToken,
+			environmentService,
+			userDataProfilesService,
+			extensionHostStatusService,
+			logService
+		);
 		socketServer.registerChannel('remoteextensionsenvironment', remoteExtensionEnvironmentChannel);
 
 		const telemetryChannel = new ServerTelemetryChannel(accessor.get(IServerTelemetryService), oneDsAppender);
@@ -253,22 +295,45 @@ export async function setupServerServices(connectionToken: ServerConnectionToken
 
 		socketServer.registerChannel(SANDBOX_HELPER_CHANNEL_NAME, new SandboxHelperChannel(new SandboxHelperService()));
 
-		socketServer.registerChannel(REMOTE_TERMINAL_CHANNEL_NAME, new RemoteTerminalChannel(environmentService, logService, ptyHostService, productService, extensionManagementService, configurationService));
+		socketServer.registerChannel(
+			REMOTE_TERMINAL_CHANNEL_NAME,
+			new RemoteTerminalChannel(environmentService, logService, ptyHostService, productService, extensionManagementService, configurationService)
+		);
 
-		const remoteExtensionsScanner = new RemoteExtensionsScannerService(instantiationService.createInstance(ExtensionManagementCLI, productService.extensionsForceVersionByQuality ?? [], logService), environmentService, userDataProfilesService, extensionsScannerService, logService, extensionGalleryService, languagePackService, extensionManagementService);
-		socketServer.registerChannel(RemoteExtensionsScannerChannelName, new RemoteExtensionsScannerChannel(remoteExtensionsScanner, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
+		const remoteExtensionsScanner = new RemoteExtensionsScannerService(
+			instantiationService.createInstance(ExtensionManagementCLI, productService.extensionsForceVersionByQuality ?? [], logService),
+			environmentService,
+			userDataProfilesService,
+			extensionsScannerService,
+			logService,
+			extensionGalleryService,
+			languagePackService,
+			extensionManagementService
+		);
+		socketServer.registerChannel(
+			RemoteExtensionsScannerChannelName,
+			new RemoteExtensionsScannerChannel(remoteExtensionsScanner, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority))
+		);
 
-		socketServer.registerChannel(NativeMcpDiscoveryHelperChannelName, instantiationService.createInstance(NativeMcpDiscoveryHelperChannel, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
+		socketServer.registerChannel(
+			NativeMcpDiscoveryHelperChannelName,
+			instantiationService.createInstance(NativeMcpDiscoveryHelperChannel, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority))
+		);
 
 		const remoteFileSystemChannel = disposables.add(new RemoteAgentFileSystemProviderChannel(logService, environmentService, configurationService));
 		socketServer.registerChannel(REMOTE_FILE_SYSTEM_CHANNEL_NAME, remoteFileSystemChannel);
 
 		socketServer.registerChannel('request', new RequestChannel(accessor.get(IRequestService)));
 
-		const channel = new ExtensionManagementChannel(extensionManagementService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority));
+		const channel = new ExtensionManagementChannel(extensionManagementService, (ctx: RemoteAgentConnectionContext) =>
+			getUriTransformer(ctx.remoteAuthority)
+		);
 		socketServer.registerChannel('extensions', channel);
 
-		socketServer.registerChannel('mcpManagement', new McpManagementChannel(mcpManagementService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)));
+		socketServer.registerChannel(
+			'mcpManagement',
+			new McpManagementChannel(mcpManagementService, (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority))
+		);
 
 		// clean up extensions folder
 		remoteExtensionsScanner.whenExtensionsReady().then(() => extensionManagementService.cleanUp());
@@ -293,7 +358,6 @@ function getUriTransformer(remoteAuthority: string): IURITransformer {
 }
 
 export class SocketServer<TContext = string> extends IPCServer<TContext> {
-
 	private _onDidConnectEmitter: Emitter<ClientConnectionEvent>;
 
 	constructor() {
@@ -390,13 +454,13 @@ async function cleanupOlderLogs(logsPath: string): Promise<void> {
 	const currentLog = path.basename(logsPath);
 	const logsRoot = path.dirname(logsPath);
 
-	if (!await Promises.exists(logsRoot)) {
+	if (!(await Promises.exists(logsRoot))) {
 		return; // Logs root doesn't exist yet, nothing to clean up
 	}
 
 	const children = await Promises.readdir(logsRoot);
 	const allSessions = children.filter(name => /^\d{8}T\d{6}$/.test(name));
-	const oldSessions = allSessions.sort().filter((d) => d !== currentLog);
+	const oldSessions = allSessions.sort().filter(d => d !== currentLog);
 	const toDelete = oldSessions.slice(0, Math.max(0, oldSessions.length - 9));
 
 	await Promise.all(toDelete.map(name => Promises.rm(path.join(logsRoot, name))));

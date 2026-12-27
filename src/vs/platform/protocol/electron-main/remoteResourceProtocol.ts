@@ -12,15 +12,12 @@ type RemoteResourceRequestHandler = (request: GlobalRequest) => Promise<GlobalRe
 export function createRemoteResourceRequestHandler(logService: ILogService): RemoteResourceRequestHandler {
 	return async request => {
 		try {
-			return await net.fetch(
-				request.url.replace(`${Schemas.vscodeRemoteResource}:`, `${Schemas.http}:`),
-				{
-					method: request.method,
-					headers: request.headers,
-					body: request.body,
-					bypassCustomProtocolHandlers: true
-				}
-			);
+			return await net.fetch(request.url.replace(`${Schemas.vscodeRemoteResource}:`, `${Schemas.http}:`), {
+				method: request.method,
+				headers: request.headers,
+				body: request.body,
+				bypassCustomProtocolHandlers: true
+			});
 		} catch (error) {
 			logService.warn('error loading remote resource', error);
 			return Response.error();

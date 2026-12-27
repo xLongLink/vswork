@@ -22,11 +22,4 @@ function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions)
 	return createTestSessionsWorkbench(domElement, options, createMobileSessionsWorkbench);
 }
 
-export {
-	create,
-	URI,
-	Event,
-	Emitter,
-	Disposable,
-	LogLevel,
-};
+export { create, URI, Event, Emitter, Disposable, LogLevel };

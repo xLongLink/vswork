@@ -13,7 +13,18 @@ import { Schemas } from '../../../../../base/common/network.js';
 import { ProxyChannel } from '../../../../../base/parts/ipc/common/ipc.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { BrowserViewCommandId, BrowserViewEvent, BrowserViewPresentation, BrowserViewStorageScope, browserZoomDefaultIndex, IBrowserViewCreateOptions, IBrowserViewInfo, IBrowserViewNetwork, IBrowserViewWindowConfiguration, serializeBrowserViewInfo } from '../../../../../platform/browserView/common/browserView.js';
+import {
+	BrowserViewCommandId,
+	BrowserViewEvent,
+	BrowserViewPresentation,
+	BrowserViewStorageScope,
+	browserZoomDefaultIndex,
+	IBrowserViewCreateOptions,
+	IBrowserViewInfo,
+	IBrowserViewNetwork,
+	IBrowserViewWindowConfiguration,
+	serializeBrowserViewInfo
+} from '../../../../../platform/browserView/common/browserView.js';
 import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -45,8 +56,12 @@ suite('BrowserViewWorkbenchService', () => {
 	/** Statuses of connected hosts that can, or cannot, proxy browsers. */
 	function hostStatuses(proxySupported: Record<string, boolean>): Pick<IBrowserViewNetworkResolver, 'getNetworkStatus' | 'onDidChangeNetworkStatus'> {
 		return {
-			getNetworkStatus: ({ authority }) => ({ label: authority, connected: proxySupported[authority] !== undefined, proxySupported: proxySupported[authority] }),
-			onDidChangeNetworkStatus: Event.None,
+			getNetworkStatus: ({ authority }) => ({
+				label: authority,
+				connected: proxySupported[authority] !== undefined,
+				proxySupported: proxySupported[authority]
+			}),
+			onDidChangeNetworkStatus: Event.None
 		};
 	}
 
@@ -63,13 +78,15 @@ suite('BrowserViewWorkbenchService', () => {
 		// When set, window configuration updates wait for it, like a slow main process.
 		const publishing: { value: Promise<void> | undefined } = { value: undefined };
 		class Source {
-			onDynamicBrowserViewEvent(): Event<BrowserViewEvent> { return events.event; }
+			onDynamicBrowserViewEvent(): Event<BrowserViewEvent> {
+				return events.event;
+			}
 			async updateWindowConfiguration(_windowId: number, config: IBrowserViewWindowConfiguration): Promise<void> {
 				windowConfigurations.push(config);
 				await publishing.value;
 			}
-			async destroyBrowserView(): Promise<void> { }
-			async setBrowserZoomIndex(): Promise<void> { }
+			async destroyBrowserView(): Promise<void> {}
+			async setBrowserZoomIndex(): Promise<void> {}
 			async getOrCreateBrowserView(id: string, options: IBrowserViewCreateOptions): Promise<IBrowserViewInfo> {
 				creationOptions.push(options);
 				const view = info(id, options.presentation ?? BrowserViewPresentation.Listed);
@@ -87,28 +104,43 @@ suite('BrowserViewWorkbenchService', () => {
 		const channel = ProxyChannel.fromService(new Source(), disposables);
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IWorkspaceTrustManagementService, 'getTrustedUris', () => []);
-		instantiationService.stub(IMainProcessService, upcastPartial<IMainProcessService>({
-			getChannel: () => ({
-				call: (command, args) => channel.call(undefined, command, args),
-				listen: (event, args) => channel.listen(undefined, event, args),
-			}),
-		}));
-		instantiationService.stub(INativeWorkbenchEnvironmentService, upcastPartial<INativeWorkbenchEnvironmentService>({
-			userHome: URI.file('/home/test'),
-			remoteAuthority,
-		}));
+		instantiationService.stub(
+			IMainProcessService,
+			upcastPartial<IMainProcessService>({
+				getChannel: () => ({
+					call: (command, args) => channel.call(undefined, command, args),
+					listen: (event, args) => channel.listen(undefined, event, args)
+				})
+			})
+		);
+		instantiationService.stub(
+			INativeWorkbenchEnvironmentService,
+			upcastPartial<INativeWorkbenchEnvironmentService>({
+				userHome: URI.file('/home/test'),
+				remoteAuthority
+			})
+		);
 		instantiationService.stub(ICopilotHomeService, new TestCopilotHomeService(URI.file('/home/test')));
-		instantiationService.stub(IWorkspaceTrustEnablementService, upcastPartial<IWorkspaceTrustEnablementService>({
-			isWorkspaceTrustEnabled: () => false,
-		}));
-		instantiationService.stub(IBrowserZoomService, upcastPartial<IBrowserZoomService>({
-			getEffectiveZoomIndex: () => browserZoomDefaultIndex,
-			onDidChangeZoom: Event.None,
-		}));
-		instantiationService.stub(IAgentNetworkFilterService, upcastPartial<IAgentNetworkFilterService>({
-			isEnabled: () => false,
-			onDidChange: Event.None,
-		}));
+		instantiationService.stub(
+			IWorkspaceTrustEnablementService,
+			upcastPartial<IWorkspaceTrustEnablementService>({
+				isWorkspaceTrustEnabled: () => false
+			})
+		);
+		instantiationService.stub(
+			IBrowserZoomService,
+			upcastPartial<IBrowserZoomService>({
+				getEffectiveZoomIndex: () => browserZoomDefaultIndex,
+				onDidChangeZoom: Event.None
+			})
+		);
+		instantiationService.stub(
+			IAgentNetworkFilterService,
+			upcastPartial<IAgentNetworkFilterService>({
+				isEnabled: () => false,
+				onDidChange: Event.None
+			})
+		);
 		const configurationService = new TestConfigurationService({ workbench: { browser: { enableRemoteProxy: true } } });
 		instantiationService.stub(IConfigurationService, configurationService);
 		if (editorGroupsService) {
@@ -118,20 +150,47 @@ suite('BrowserViewWorkbenchService', () => {
 		instantiationService.stub(IBrowserViewWorkbenchService, service);
 		const workspaceTrustService = instantiationService.get(IWorkspaceTrustManagementService);
 		const unattendedRestartService = instantiationService.get(IUnattendedRestartService);
-		return { service, events, creationOptions, loadedUrls, windowConfigurations, configurationService, workspaceTrustService, publishing, unattendedRestartService, instantiationService };
+		return {
+			service,
+			events,
+			creationOptions,
+			loadedUrls,
+			windowConfigurations,
+			configurationService,
+			workspaceTrustService,
+			publishing,
+			unattendedRestartService,
+			instantiationService
+		};
 	}
 
 	function info(id: string, presentation = BrowserViewPresentation.Listed): IBrowserViewInfo {
 		return {
-			id, host: { windowId: 1 }, owner: { type: 'user' }, presentation,
+			id,
+			host: { windowId: 1 },
+			owner: { type: 'user' },
+			presentation,
 			state: {
-				url: '', title: '', canGoBack: false, canGoForward: false,
-				loading: false, focused: false, visible: false, isDevToolsOpen: false,
-				lastScreenshot: undefined, lastFavicon: undefined, lastError: undefined, certificateError: undefined,
-				session: { scope: BrowserViewStorageScope.Global }, storageKeys: {},
-				permissions: { origins: {} }, browserZoomIndex: browserZoomDefaultIndex,
+				url: '',
+				title: '',
+				canGoBack: false,
+				canGoForward: false,
+				loading: false,
+				focused: false,
+				visible: false,
+				isDevToolsOpen: false,
+				lastScreenshot: undefined,
+				lastFavicon: undefined,
+				lastError: undefined,
+				certificateError: undefined,
+				session: { scope: BrowserViewStorageScope.Global },
+				storageKeys: {},
+				permissions: { origins: {} },
+				browserZoomIndex: browserZoomDefaultIndex,
 				elementSelectionState: { active: false, options: {} },
-				isAreaSelectionActive: false, device: undefined, audiences: [],
+				isAreaSelectionActive: false,
+				device: undefined,
+				audiences: []
 			}
 		};
 	}
@@ -141,26 +200,33 @@ suite('BrowserViewWorkbenchService', () => {
 		const focusedWindowGroup = group(1);
 		const sourceWindowGroup = group(2);
 		const explicitGroup = group(3);
-		const { service } = createService(undefined, upcastPartial<IEditorGroupsService>({
-			activeGroup: focusedWindowGroup,
-			// The editor parts of a window, by an element of it.
-			getPart: (container: unknown) => upcastPartial<IEditorPart>({ activeGroup: container === mainWindow.document.body ? sourceWindowGroup : focusedWindowGroup }),
-		}));
-		const id = (preferred: PreferredGroup | undefined) => typeof preferred === 'object' ? (preferred as IEditorGroup).id : preferred;
+		const { service } = createService(
+			undefined,
+			upcastPartial<IEditorGroupsService>({
+				activeGroup: focusedWindowGroup,
+				// The editor parts of a window, by an element of it.
+				getPart: (container: unknown) =>
+					upcastPartial<IEditorPart>({ activeGroup: container === mainWindow.document.body ? sourceWindowGroup : focusedWindowGroup })
+			})
+		);
+		const id = (preferred: PreferredGroup | undefined) => (typeof preferred === 'object' ? (preferred as IEditorGroup).id : preferred);
 
-		assert.deepStrictEqual({
-			fromSourceWindow: id(await service.getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
-			activeFromSourceWindow: id(await service.getPreferredGroup(ACTIVE_GROUP, mainWindow.vscodeWindowId)),
-			unknownWindow: id(await service.getPreferredGroup(undefined, -1)),
-			withoutSource: id(await service.getPreferredGroup(undefined)),
-			explicit: id(await service.getPreferredGroup(explicitGroup, mainWindow.vscodeWindowId)),
-		}, {
-			fromSourceWindow: 2,
-			activeFromSourceWindow: 2,
-			unknownWindow: undefined,
-			withoutSource: undefined,
-			explicit: 3,
-		});
+		assert.deepStrictEqual(
+			{
+				fromSourceWindow: id(await service.getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
+				activeFromSourceWindow: id(await service.getPreferredGroup(ACTIVE_GROUP, mainWindow.vscodeWindowId)),
+				unknownWindow: id(await service.getPreferredGroup(undefined, -1)),
+				withoutSource: id(await service.getPreferredGroup(undefined)),
+				explicit: id(await service.getPreferredGroup(explicitGroup, mainWindow.vscodeWindowId))
+			},
+			{
+				fromSourceWindow: 2,
+				activeFromSourceWindow: 2,
+				unknownWindow: undefined,
+				withoutSource: undefined,
+				explicit: 3
+			}
+		);
 	});
 
 	test('does not open in a locked active group of the window the open was requested from, but in an unlocked group of its part, or a new one, or, for a part other than the main part of its window, in that main part', async () => {
@@ -174,49 +240,77 @@ suite('BrowserViewWorkbenchService', () => {
 			const windowMainPart: IEditorPart = upcastPartial<IEditorPart>({
 				activeGroup: windowMainPartGroups[0],
 				getGroups: () => windowMainPartGroups,
-				addGroup: (location: IEditorGroup | number) => { addedBeside.push((location as IEditorGroup).id); return created; },
+				addGroup: (location: IEditorGroup | number) => {
+					addedBeside.push((location as IEditorGroup).id);
+					return created;
+				}
 			});
 			const part = upcastPartial<IEditorPart>({
 				activeGroup: locked,
 				getGroups: () => groups,
-				addGroup: (location: IEditorGroup | number) => { addedBeside.push((location as IEditorGroup).id); return created; },
+				addGroup: (location: IEditorGroup | number) => {
+					addedBeside.push((location as IEditorGroup).id);
+					return created;
+				}
 			});
-			return createService(undefined, upcastPartial<IEditorGroupsService>({
-				activeGroup: group(9, false),
-				parts: isWindowMainPart ? [part] : [windowMainPart, part],
-				mainPart: isWindowMainPart ? part : windowMainPart,
-				getPart: (candidate: IEditorGroup) => windowMainPartGroups.includes(candidate) ? windowMainPart : part,
-			})).service;
+			return createService(
+				undefined,
+				upcastPartial<IEditorGroupsService>({
+					activeGroup: group(9, false),
+					parts: isWindowMainPart ? [part] : [windowMainPart, part],
+					mainPart: isWindowMainPart ? part : windowMainPart,
+					getPart: (candidate: IEditorGroup) => (windowMainPartGroups.includes(candidate) ? windowMainPart : part)
+				})
+			).service;
 		};
-		const id = (preferred: PreferredGroup | undefined) => typeof preferred === 'object' ? (preferred as IEditorGroup).id : preferred;
+		const id = (preferred: PreferredGroup | undefined) => (typeof preferred === 'object' ? (preferred as IEditorGroup).id : preferred);
 
-		assert.deepStrictEqual({
-			withUnlockedGroup: id(await makeService([locked, unlocked]).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
-			onlyLockedGroups: id(await makeService([locked]).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
-			onlyLockedGroupsOfAnotherPart: id(await makeService([locked], false).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
-			onlyLockedGroupsOfAnotherPartAndInTheMainPart: id(await makeService([locked], false, [group(5, true)]).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
-			addedBeside,
-		}, {
-			withUnlockedGroup: 2,
-			onlyLockedGroups: 3,
-			// Not split, such as a part that holds terminals: the main part of the window takes it
-			onlyLockedGroupsOfAnotherPart: 4,
-			// Nor in a locked group of that main part: a new group beside it
-			onlyLockedGroupsOfAnotherPartAndInTheMainPart: 3,
-			addedBeside: [1, 5],
-		});
+		assert.deepStrictEqual(
+			{
+				withUnlockedGroup: id(await makeService([locked, unlocked]).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
+				onlyLockedGroups: id(await makeService([locked]).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
+				onlyLockedGroupsOfAnotherPart: id(await makeService([locked], false).getPreferredGroup(undefined, mainWindow.vscodeWindowId)),
+				onlyLockedGroupsOfAnotherPartAndInTheMainPart: id(
+					await makeService([locked], false, [group(5, true)]).getPreferredGroup(undefined, mainWindow.vscodeWindowId)
+				),
+				addedBeside
+			},
+			{
+				withUnlockedGroup: 2,
+				onlyLockedGroups: 3,
+				// Not split, such as a part that holds terminals: the main part of the window takes it
+				onlyLockedGroupsOfAnotherPart: 4,
+				// Nor in a locked group of that main part: a new group beside it
+				onlyLockedGroupsOfAnotherPartAndInTheMainPart: 3,
+				addedBeside: [1, 5]
+			}
+		);
 	});
 
 	test('does not open in a group of the window the open was requested from that shows only a view with its own title, such as a chat, but in the main part of that window', async () => {
 		const windowMainPartGroup = upcastPartial<IEditorGroup>({ id: 2, isLocked: false, editors: [] });
-		const chatGroup = upcastPartial<IEditorGroup>({ id: 1, isLocked: false, count: 1, editors: [], windowId: mainWindow.vscodeWindowId, activeEditorPane: upcastPartial<IEditorGroup['activeEditorPane'] & object>({ providesTitle: true }) });
-		const windowMainPart = upcastPartial<IEditorPart>({ windowId: mainWindow.vscodeWindowId, groups: [windowMainPartGroup], activeGroup: windowMainPartGroup });
-		const { service } = createService(undefined, upcastPartial<IEditorGroupsService>({
-			activeGroup: chatGroup,
-			parts: [windowMainPart],
-			mainPart: windowMainPart,
-			getPart: () => upcastPartial<IEditorPart>({ activeGroup: chatGroup }),
-		}));
+		const chatGroup = upcastPartial<IEditorGroup>({
+			id: 1,
+			isLocked: false,
+			count: 1,
+			editors: [],
+			windowId: mainWindow.vscodeWindowId,
+			activeEditorPane: upcastPartial<IEditorGroup['activeEditorPane'] & object>({ providesTitle: true })
+		});
+		const windowMainPart = upcastPartial<IEditorPart>({
+			windowId: mainWindow.vscodeWindowId,
+			groups: [windowMainPartGroup],
+			activeGroup: windowMainPartGroup
+		});
+		const { service } = createService(
+			undefined,
+			upcastPartial<IEditorGroupsService>({
+				activeGroup: chatGroup,
+				parts: [windowMainPart],
+				mainPart: windowMainPart,
+				getPart: () => upcastPartial<IEditorPart>({ activeGroup: chatGroup })
+			})
+		);
 
 		const preferred = await service.getPreferredGroup(undefined, mainWindow.vscodeWindowId);
 
@@ -225,23 +319,40 @@ suite('BrowserViewWorkbenchService', () => {
 
 	test('opening to the side while a group that shows only a view with its own title, such as a chat, is active adds the side group beside the main part of its window, not beside the chat', async () => {
 		const windowMainPartGroup = upcastPartial<IEditorGroup>({ id: 2, isLocked: false, editors: [] });
-		const chatGroup = upcastPartial<IEditorGroup>({ id: 1, isLocked: false, count: 1, editors: [], windowId: mainWindow.vscodeWindowId, activeEditorPane: upcastPartial<IEditorGroup['activeEditorPane'] & object>({ providesTitle: true }) });
-		const windowMainPart = upcastPartial<IEditorPart>({ windowId: mainWindow.vscodeWindowId, groups: [windowMainPartGroup], activeGroup: windowMainPartGroup });
+		const chatGroup = upcastPartial<IEditorGroup>({
+			id: 1,
+			isLocked: false,
+			count: 1,
+			editors: [],
+			windowId: mainWindow.vscodeWindowId,
+			activeEditorPane: upcastPartial<IEditorGroup['activeEditorPane'] & object>({ providesTitle: true })
+		});
+		const windowMainPart = upcastPartial<IEditorPart>({
+			windowId: mainWindow.vscodeWindowId,
+			groups: [windowMainPartGroup],
+			activeGroup: windowMainPartGroup
+		});
 		const addedBeside: number[] = [];
-		const { service } = createService(undefined, upcastPartial<IEditorGroupsService>({
-			activeGroup: chatGroup,
-			groups: [windowMainPartGroup, chatGroup],
-			parts: [windowMainPart],
-			mainPart: windowMainPart,
-			addGroup: (location: IEditorGroup | number) => {
-				addedBeside.push(typeof location === 'number' ? location : location.id);
-				return upcastPartial<IEditorGroup>({ id: 3, lock: () => { } });
-			},
-		}));
+		const { service } = createService(
+			undefined,
+			upcastPartial<IEditorGroupsService>({
+				activeGroup: chatGroup,
+				groups: [windowMainPartGroup, chatGroup],
+				parts: [windowMainPart],
+				mainPart: windowMainPart,
+				addGroup: (location: IEditorGroup | number) => {
+					addedBeside.push(typeof location === 'number' ? location : location.id);
+					return upcastPartial<IEditorGroup>({ id: 3, lock: () => {} });
+				}
+			})
+		);
 
 		const preferred = await service.getPreferredGroup(SIDE_GROUP);
 
-		assert.deepStrictEqual({ preferred: typeof preferred === 'object' ? (preferred as IEditorGroup).id : preferred, addedBeside }, { preferred: 3, addedBeside: [2] });
+		assert.deepStrictEqual(
+			{ preferred: typeof preferred === 'object' ? (preferred as IEditorGroup).id : preferred, addedBeside },
+			{ preferred: 3, addedBeside: [2] }
+		);
 	});
 
 	for (const stage of ['preferred group', 'group finder']) {
@@ -249,16 +360,22 @@ suite('BrowserViewWorkbenchService', () => {
 			const resolving = new DeferredPromise<void>();
 			const resume = new DeferredPromise<boolean>();
 			const group = upcastPartial<IEditorGroup>({ id: 1 });
-			const { service, events, instantiationService } = createService(undefined, upcastPartial<IEditorGroupsService>({
-				activeGroup: group,
-				activeModalEditorPart: stage === 'group finder' ? upcastPartial<IModalEditorPart>({
-					groups: [],
-					close: () => {
-						void resolving.complete();
-						return resume.p;
-					},
-				}) : undefined,
-			}));
+			const { service, events, instantiationService } = createService(
+				undefined,
+				upcastPartial<IEditorGroupsService>({
+					activeGroup: group,
+					activeModalEditorPart:
+						stage === 'group finder'
+							? upcastPartial<IModalEditorPart>({
+									groups: [],
+									close: () => {
+										void resolving.complete();
+										return resume.p;
+									}
+								})
+							: undefined
+				})
+			);
 			events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
 			service.getPreferredGroup = async () => {
 				if (stage === 'preferred group') {
@@ -269,23 +386,33 @@ suite('BrowserViewWorkbenchService', () => {
 			};
 			let active = true;
 			const decisions: boolean[] = [];
-			store.add(service.registerOpenHandler({
-				shouldOpenEditor: () => {
-					decisions.push(active);
-					return active;
-				},
-			}));
+			store.add(
+				service.registerOpenHandler({
+					shouldOpenEditor: () => {
+						decisions.push(active);
+						return active;
+					}
+				})
+			);
 			let opened = false;
-			instantiationService.stub(IEditorService, 'openEditor', async () => { opened = true; return undefined; });
+			instantiationService.stub(IEditorService, 'openEditor', async () => {
+				opened = true;
+				return undefined;
+			});
 			const input = store.add(await service.createBrowserView({ owner: { type: 'user' }, session: { scope: BrowserViewStorageScope.Global } }, {}));
 			await resolving.p;
 			active = false;
 			await resume.complete(true);
 			await timeout(0);
 
-			assert.deepStrictEqual({ decisions, opened, disposed: input.isDisposed() }, {
-				decisions: [true, false], opened: false, disposed: false,
-			});
+			assert.deepStrictEqual(
+				{ decisions, opened, disposed: input.isDisposed() },
+				{
+					decisions: [true, false],
+					opened: false,
+					disposed: false
+				}
+			);
 		});
 	}
 
@@ -294,38 +421,51 @@ suite('BrowserViewWorkbenchService', () => {
 			const focusedGroup = upcastPartial<IEditorGroup>({ id: 1, editors: [] });
 			const owningGroup = upcastPartial<IEditorGroup>({ id: 2, editors: [] });
 			const mainGroup = upcastPartial<IEditorGroup>({ id: 3, editors: [] });
-			const { service, events, configurationService, instantiationService } = createService(undefined, upcastPartial<IEditorGroupsService>({
-				activeGroup: focusedGroup,
-				mainPart: upcastPartial<IEditorPart>({ activeGroup: mainGroup }),
-				getPart: () => upcastPartial<IEditorPart>({ activeGroup: owningGroup }),
-			}));
+			const { service, events, configurationService, instantiationService } = createService(
+				undefined,
+				upcastPartial<IEditorGroupsService>({
+					activeGroup: focusedGroup,
+					mainPart: upcastPartial<IEditorPart>({ activeGroup: mainGroup }),
+					getPart: () => upcastPartial<IEditorPart>({ activeGroup: owningGroup })
+				})
+			);
 			await configurationService.setUserConfiguration(USE_MODAL_EDITOR_SETTING, modalMode);
 			events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
-			instantiationService.stub(IChatWidgetService, 'getWidgetBySessionResource', () => upcastPartial<IChatWidget>({ domNode: mainWindow.document.body }));
+			instantiationService.stub(IChatWidgetService, 'getWidgetBySessionResource', () =>
+				upcastPartial<IChatWidget>({ domNode: mainWindow.document.body })
+			);
 			const opened = new DeferredPromise<PreferredGroup | undefined>();
 			instantiationService.stub(IEditorService, 'openEditor', async (_editor: EditorInput, _options?: IEditorOptions, group?: PreferredGroup) => {
 				await opened.complete(group);
 				return undefined;
 			});
 
-			store.add(await service.createBrowserView({
-				owner: { type: 'agent', sessionId: 'chat:/owner' },
-				session: { scope: BrowserViewStorageScope.Global },
-			}, {}));
+			store.add(
+				await service.createBrowserView(
+					{
+						owner: { type: 'agent', sessionId: 'chat:/owner' },
+						session: { scope: BrowserViewStorageScope.Global }
+					},
+					{}
+				)
+			);
 			assert.strictEqual(await opened.p, modalMode === 'all' ? mainGroup : owningGroup);
 		});
 	}
 
 	for (const { name, savedUrl, requestedUrl } of [
 		{ name: 'uses the requested URL', savedUrl: 'http://localhost:3000/previous', requestedUrl: 'http://localhost:3000/requested' },
-		{ name: 'normalizes the requested URL', savedUrl: 'http://localhost:3000/requested', requestedUrl: 'localhost:3000/requested' },
+		{ name: 'normalizes the requested URL', savedUrl: 'http://localhost:3000/requested', requestedUrl: 'localhost:3000/requested' }
 	]) {
 		test(`${name} when the open command reuses an unresolved restored tab`, async () => {
 			const { service, events, creationOptions, instantiationService } = createService();
 			events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
-			const input = store.add(service.getOrCreateLazy({
-				id: 'restored', url: savedUrl,
-			}));
+			const input = store.add(
+				service.getOrCreateLazy({
+					id: 'restored',
+					url: savedUrl
+				})
+			);
 			let openedExisting = false;
 			instantiationService.stub(IEditorService, 'openEditor', async (editor: EditorInput) => {
 				openedExisting = editor === input;
@@ -335,18 +475,21 @@ suite('BrowserViewWorkbenchService', () => {
 
 			await instantiationService.invokeFunction(CommandsRegistry.getCommand(BrowserViewCommandId.Open)!.handler, {
 				url: requestedUrl,
-				reuseUrlFilter: 'http://localhost:3000/**',
+				reuseUrlFilter: 'http://localhost:3000/**'
 			});
 
-			assert.deepStrictEqual({
-				openedExisting,
-				createdUrls: creationOptions.map(options => options.initialUrl),
-				url: input.model?.url,
-			}, {
-				openedExisting: true,
-				createdUrls: ['http://localhost:3000/requested'],
-				url: 'http://localhost:3000/requested',
-			});
+			assert.deepStrictEqual(
+				{
+					openedExisting,
+					createdUrls: creationOptions.map(options => options.initialUrl),
+					url: input.model?.url
+				},
+				{
+					openedExisting: true,
+					createdUrls: ['http://localhost:3000/requested'],
+					url: 'http://localhost:3000/requested'
+				}
+			);
 		});
 	}
 
@@ -355,9 +498,14 @@ suite('BrowserViewWorkbenchService', () => {
 		const results = [];
 		for (const fresh of [false, true]) {
 			const id = `restored-${fresh}`;
-			const input = store.add(service.getOrCreateLazy({
-				id, url: 'https://saved.example/', title: 'Saved title', favicon: 'saved-icon',
-			}));
+			const input = store.add(
+				service.getOrCreateLazy({
+					id,
+					url: 'https://saved.example/',
+					title: 'Saved title',
+					favicon: 'saved-icon'
+				})
+			);
 			const view = info(id);
 			if (fresh) {
 				view.state.title = 'Fresh title';
@@ -372,7 +520,7 @@ suite('BrowserViewWorkbenchService', () => {
 		await Promise.resolve();
 		assert.deepStrictEqual(results, [
 			{ url: 'https://new.example/', title: 'Saved title', favicon: 'saved-icon' },
-			{ url: 'https://new.example/', title: 'Fresh title', favicon: 'fresh-icon' },
+			{ url: 'https://new.example/', title: 'Fresh title', favicon: 'fresh-icon' }
 		]);
 	});
 
@@ -383,10 +531,12 @@ suite('BrowserViewWorkbenchService', () => {
 		create();
 		const input = store.add(service.getKnownBrowserViews().get('page')!);
 		const received: string[] = [];
-		store.add(input.model!.onDidClose(() => {
-			received.push('closed');
-			create();
-		}));
+		store.add(
+			input.model!.onDidClose(() => {
+				received.push('closed');
+				create();
+			})
+		);
 		events.fire([{ type: 'changed', windowId: 1, id: 'page', event: 'onDidClose', data: undefined }, []]);
 		const replacement = service.getKnownBrowserViews().get('page');
 		if (replacement) {
@@ -394,11 +544,18 @@ suite('BrowserViewWorkbenchService', () => {
 		}
 		await Promise.resolve();
 		events.fire([{ type: 'changed', windowId: 1, id: 'page', event: 'onDidChangeTitle', data: { title: 'Replacement' } }, []]);
-		assert.deepStrictEqual({
-			received, oldDisposed: input.isDisposed(), replacementTitle: replacement?.model?.title,
-		}, {
-			received: ['closed'], oldDisposed: true, replacementTitle: 'Replacement',
-		});
+		assert.deepStrictEqual(
+			{
+				received,
+				oldDisposed: input.isDisposed(),
+				replacementTitle: replacement?.model?.title
+			},
+			{
+				received: ['closed'],
+				oldDisposed: true,
+				replacementTitle: 'Replacement'
+			}
+		);
 		replacement?.dispose();
 		await Promise.resolve();
 	});
@@ -406,12 +563,18 @@ suite('BrowserViewWorkbenchService', () => {
 	test('attaches an unlisted view before starting its initial navigation', async () => {
 		const { service, loadedUrls } = createService();
 		let beforeAttachment: typeof loadedUrls | undefined;
-		const model = store.add(await service.createExternalBrowserView('https://example.test/preview', 'canvas', undefined, () => {
-			beforeAttachment = [...loadedUrls];
-		}));
-		assert.deepStrictEqual({ beforeAttachment, afterAttachment: loadedUrls }, {
-			beforeAttachment: [], afterAttachment: [{ id: model.id, url: 'https://example.test/preview' }],
-		});
+		const model = store.add(
+			await service.createExternalBrowserView('https://example.test/preview', 'canvas', undefined, () => {
+				beforeAttachment = [...loadedUrls];
+			})
+		);
+		assert.deepStrictEqual(
+			{ beforeAttachment, afterAttachment: loadedUrls },
+			{
+				beforeAttachment: [],
+				afterAttachment: [{ id: model.id, url: 'https://example.test/preview' }]
+			}
+		);
 	});
 
 	test('keeps unlisted views out of workbench discovery across hydration and creation events', async () => {
@@ -432,21 +595,24 @@ suite('BrowserViewWorkbenchService', () => {
 		assert.ok(listedInput);
 
 		store.add(toDisposable(() => listedInput.dispose()));
-		assert.deepStrictEqual({
-			creationPresentations: creationOptions.map(options => options.presentation),
-			creationUrls: creationOptions.map(options => options.initialUrl),
-			openSources: creationOptions.map(options => options.openSource),
-			loadedUrls,
-			externalRequests,
-			knownIds: [...service.getKnownBrowserViews().keys()],
-		}, {
-			creationPresentations: [BrowserViewPresentation.Unlisted],
-			creationUrls: [undefined],
-			openSources: ['canvas'],
-			loadedUrls: [{ id: externalModel.id, url: 'https://example.test/preview' }],
-			externalRequests: ['http://localhost:3000/details'],
-			knownIds: ['listed-page'],
-		});
+		assert.deepStrictEqual(
+			{
+				creationPresentations: creationOptions.map(options => options.presentation),
+				creationUrls: creationOptions.map(options => options.initialUrl),
+				openSources: creationOptions.map(options => options.openSource),
+				loadedUrls,
+				externalRequests,
+				knownIds: [...service.getKnownBrowserViews().keys()]
+			},
+			{
+				creationPresentations: [BrowserViewPresentation.Unlisted],
+				creationUrls: [undefined],
+				openSources: ['canvas'],
+				loadedUrls: [{ id: externalModel.id, url: 'https://example.test/preview' }],
+				externalRequests: ['http://localhost:3000/details'],
+				knownIds: ['listed-page']
+			}
+		);
 	});
 
 	test('blocks unattended restarts while a page is live', async () => {
@@ -487,11 +653,24 @@ suite('BrowserViewWorkbenchService', () => {
 	});
 
 	function registerProxyProvider(service: BrowserViewWorkbenchService, calls: string[]): ITunnelProxyInfo {
-		const proxyInfo: ITunnelProxyInfo = { url: 'https://127.0.0.1:1', host: '127.0.0.1', port: 1, credentials: { username: 'u', password: 'p' }, certFingerprint: 'f' };
-		store.add(service.registerNetworkProxyProvider({
-			acquire: async authority => { calls.push(`acquire ${authority}`); return proxyInfo; },
-			release: authority => { calls.push(`release ${authority}`); },
-		}));
+		const proxyInfo: ITunnelProxyInfo = {
+			url: 'https://127.0.0.1:1',
+			host: '127.0.0.1',
+			port: 1,
+			credentials: { username: 'u', password: 'p' },
+			certFingerprint: 'f'
+		};
+		store.add(
+			service.registerNetworkProxyProvider({
+				acquire: async authority => {
+					calls.push(`acquire ${authority}`);
+					return proxyInfo;
+				},
+				release: authority => {
+					calls.push(`release ${authority}`);
+				}
+			})
+		);
 		return proxyInfo;
 	}
 
@@ -501,7 +680,13 @@ suite('BrowserViewWorkbenchService', () => {
 		const proxyCalls: string[] = [];
 		const proxyInfo = registerProxyProvider(service, proxyCalls);
 		let next: { readonly network: IBrowserViewNetwork; readonly storageAffinity?: string } = { network: { authority: 'capable' }, storageAffinity: 'repo' };
-		store.add(service.registerNetworkResolver({ resolveNetwork: () => next.network, resolveStorageAffinity: () => next.storageAffinity, ...hostStatuses({ capable: true, legacy: false }) }));
+		store.add(
+			service.registerNetworkResolver({
+				resolveNetwork: () => next.network,
+				resolveStorageAffinity: () => next.storageAffinity,
+				...hostStatuses({ capable: true, legacy: false })
+			})
+		);
 
 		const remote = store.add(service.getOrCreateLazy({ id: 'remote', url: 'http://remote/' }));
 		next = { network: { authority: 'capable' } };
@@ -517,32 +702,35 @@ suite('BrowserViewWorkbenchService', () => {
 		automationHold.dispose();
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			sessions: Object.fromEntries(creationOptions.map(options => [options.initialUrl ?? 'none', options.session])),
-			savedSessions: [remote, fallback, local].map(input => input.serialize().session),
-			modelNetworks: [remoteModel.network, fallbackModel.network],
-			automationNetwork: automationHold.object,
-			networkProxies,
-			proxyCalls,
-		}, {
-			sessions: {
-				// The window's own workspace storage belongs to its own network; others use a partition of it, or in-memory storage.
-				'http://remote/': { scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'capable' } },
-				'http://workspaceless/': { scope: BrowserViewStorageScope.Ephemeral, network: { authority: 'capable' } },
-				'http://fallback/': { scope: BrowserViewStorageScope.Workspace },
-				'none': { scope: BrowserViewStorageScope.Workspace },
+		assert.deepStrictEqual(
+			{
+				sessions: Object.fromEntries(creationOptions.map(options => [options.initialUrl ?? 'none', options.session])),
+				savedSessions: [remote, fallback, local].map(input => input.serialize().session),
+				modelNetworks: [remoteModel.network, fallbackModel.network],
+				automationNetwork: automationHold.object,
+				networkProxies,
+				proxyCalls
 			},
-			// Views save the complete session they were opened for, even when they cannot use it.
-			savedSessions: [
-				{ scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'capable' } },
-				{ scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'legacy' } },
-				{ scope: BrowserViewStorageScope.Workspace },
-			],
-			modelNetworks: [{ authority: 'capable' }, undefined],
-			automationNetwork: undefined,
-			networkProxies: { capable: proxyInfo },
-			proxyCalls: ['acquire capable', 'release capable'],
-		});
+			{
+				sessions: {
+					// The window's own workspace storage belongs to its own network; others use a partition of it, or in-memory storage.
+					'http://remote/': { scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'capable' } },
+					'http://workspaceless/': { scope: BrowserViewStorageScope.Ephemeral, network: { authority: 'capable' } },
+					'http://fallback/': { scope: BrowserViewStorageScope.Workspace },
+					'none': { scope: BrowserViewStorageScope.Workspace }
+				},
+				// Views save the complete session they were opened for, even when they cannot use it.
+				savedSessions: [
+					{ scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'capable' } },
+					{ scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'legacy' } },
+					{ scope: BrowserViewStorageScope.Workspace }
+				],
+				modelNetworks: [{ authority: 'capable' }, undefined],
+				automationNetwork: undefined,
+				networkProxies: { capable: proxyInfo },
+				proxyCalls: ['acquire capable', 'release capable']
+			}
+		);
 	});
 
 	test('uses configured storage only when the saved session has no scope', async () => {
@@ -554,36 +742,46 @@ suite('BrowserViewWorkbenchService', () => {
 
 		const savedSession = { scope: BrowserViewStorageScope.Workspace, affinity: 'repo', network: { authority: 'capable' } } as const;
 		const restored = store.add(service.getOrCreateLazy({ id: 'restored', url: 'http://restored/', session: savedSession }));
-		const requested = store.add(service.getOrCreateLazy({ id: 'requested', url: 'http://requested/', session: { affinity: 'repo', network: { authority: 'capable' } } }));
+		const requested = store.add(
+			service.getOrCreateLazy({ id: 'requested', url: 'http://requested/', session: { affinity: 'repo', network: { authority: 'capable' } } })
+		);
 		await Promise.all([restored.resolve(), requested.resolve()]);
 		restored.dispose();
 
-		assert.deepStrictEqual({
-			sessions: Object.fromEntries(creationOptions.map(options => [options.initialUrl ?? 'none', options.session])),
-			savedSessions: [restored, requested].map(input => input.serialize().session),
-		}, {
-			sessions: {
-				'http://restored/': savedSession,
-				'http://requested/': { scope: BrowserViewStorageScope.Global },
+		assert.deepStrictEqual(
+			{
+				sessions: Object.fromEntries(creationOptions.map(options => [options.initialUrl ?? 'none', options.session])),
+				savedSessions: [restored, requested].map(input => input.serialize().session)
 			},
-			savedSessions: [
-				savedSession,
-				{ scope: BrowserViewStorageScope.Global },
-			],
-		});
+			{
+				sessions: {
+					'http://restored/': savedSession,
+					'http://requested/': { scope: BrowserViewStorageScope.Global }
+				},
+				savedSessions: [savedSession, { scope: BrowserViewStorageScope.Global }]
+			}
+		);
 	});
 
 	test('fails tabs saved on another remote in windows without a network resolver', async () => {
 		const { service, events, creationOptions } = createService('ssh-remote+here');
 		events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
 		registerProxyProvider(service, []);
-		const input = store.add(service.getOrCreateLazy({ id: 'saved', session: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+elsewhere' } } }));
-		const outcome = await input.resolve().then(() => 'created', (error: Error) => error.message);
+		const input = store.add(
+			service.getOrCreateLazy({ id: 'saved', session: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+elsewhere' } } })
+		);
+		const outcome = await input.resolve().then(
+			() => 'created',
+			(error: Error) => error.message
+		);
 
-		assert.deepStrictEqual({ outcome, created: creationOptions.length }, {
-			outcome: 'This page was opened for another remote (ssh-remote+elsewhere). Open it again from a window connected to that remote.',
-			created: 0,
-		});
+		assert.deepStrictEqual(
+			{ outcome, created: creationOptions.length },
+			{
+				outcome: 'This page was opened for another remote (ssh-remote+elsewhere). Open it again from a window connected to that remote.',
+				created: 0
+			}
+		);
 	});
 
 	test('waits for a host to report whether it can proxy browsers', async () => {
@@ -592,11 +790,13 @@ suite('BrowserViewWorkbenchService', () => {
 		registerProxyProvider(service, []);
 		const onDidChangeNetworkStatus = store.add(new Emitter<void>());
 		let proxySupported: boolean | undefined = undefined;
-		store.add(service.registerNetworkResolver({
-			resolveNetwork: () => ({ authority: 'host' }),
-			getNetworkStatus: ({ authority }) => ({ label: authority, connected: true, proxySupported }),
-			onDidChangeNetworkStatus: onDidChangeNetworkStatus.event,
-		}));
+		store.add(
+			service.registerNetworkResolver({
+				resolveNetwork: () => ({ authority: 'host' }),
+				getNetworkStatus: ({ authority }) => ({ label: authority, connected: true, proxySupported }),
+				onDidChangeNetworkStatus: onDidChangeNetworkStatus.event
+			})
+		);
 
 		const input = store.add(service.getOrCreateLazy({ id: 'page', url: 'http://page/' }));
 		const model = input.resolve();
@@ -606,15 +806,18 @@ suite('BrowserViewWorkbenchService', () => {
 		onDidChangeNetworkStatus.fire();
 		await model;
 
-		assert.deepStrictEqual({ createdBeforeReport, session: creationOptions[0].session, saved: input.serialize().session }, {
-			createdBeforeReport: 0,
-			// A host that cannot proxy browsers leaves the view on the local network, without changing the saved request.
-			session: { scope: BrowserViewStorageScope.Workspace },
-			saved: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'host' } },
-		});
+		assert.deepStrictEqual(
+			{ createdBeforeReport, session: creationOptions[0].session, saved: input.serialize().session },
+			{
+				createdBeforeReport: 0,
+				// A host that cannot proxy browsers leaves the view on the local network, without changing the saved request.
+				session: { scope: BrowserViewStorageScope.Workspace },
+				saved: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'host' } }
+			}
+		);
 	});
 
-	test('embedded views require their owner\'s network instead of falling back to the local network', async () => {
+	test(`embedded views require their owner's network instead of falling back to the local network`, async () => {
 		const embed = async (proxySupported: boolean, enableRemoteProxy: boolean) => {
 			const { service, events, creationOptions, configurationService } = createService();
 			events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
@@ -622,22 +825,32 @@ suite('BrowserViewWorkbenchService', () => {
 			registerProxyProvider(service, proxyCalls);
 			store.add(service.registerNetworkResolver({ resolveNetwork: () => ({ authority: 'host' }), ...hostStatuses({ host: proxySupported }) }));
 			await configurationService.setUserConfiguration('workbench.browser.enableRemoteProxy', enableRemoteProxy);
-			const outcome = await service.createExternalBrowserView('http://127.0.0.1:3000/', 'canvas', { type: 'agent', sessionId: 'chat' }).then(model => {
-				model.dispose();
-				return 'created';
-			}, (error: Error) => error.message);
+			const outcome = await service.createExternalBrowserView('http://127.0.0.1:3000/', 'canvas', { type: 'agent', sessionId: 'chat' }).then(
+				model => {
+					model.dispose();
+					return 'created';
+				},
+				(error: Error) => error.message
+			);
 			return { outcome, sessions: creationOptions.map(options => options.session), proxyCalls };
 		};
 
-		assert.deepStrictEqual({
-			supported: await embed(true, true),
-			proxyDisabled: await embed(true, false),
-			hostUnsupported: await embed(false, true),
-		}, {
-			supported: { outcome: 'created', sessions: [{ scope: BrowserViewStorageScope.Ephemeral, network: { authority: 'host' } }], proxyCalls: ['acquire host', 'release host'] },
-			proxyDisabled: { outcome: 'The required remote network is unavailable.', sessions: [], proxyCalls: [] },
-			hostUnsupported: { outcome: 'The required remote network is unavailable.', sessions: [], proxyCalls: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				supported: await embed(true, true),
+				proxyDisabled: await embed(true, false),
+				hostUnsupported: await embed(false, true)
+			},
+			{
+				supported: {
+					outcome: 'created',
+					sessions: [{ scope: BrowserViewStorageScope.Ephemeral, network: { authority: 'host' } }],
+					proxyCalls: ['acquire host', 'release host']
+				},
+				proxyDisabled: { outcome: 'The required remote network is unavailable.', sessions: [], proxyCalls: [] },
+				hostUnsupported: { outcome: 'The required remote network is unavailable.', sessions: [], proxyCalls: [] }
+			}
+		);
 	});
 
 	test('embedded views use the network their owner had when requested, and fail for unknown owners', async () => {
@@ -655,13 +868,18 @@ suite('BrowserViewWorkbenchService', () => {
 		published.complete();
 		(await created).dispose();
 		publishing.value = undefined;
-		const unknownOwner = await service.createExternalBrowserView('http://127.0.0.1:3000/', 'canvas', { type: 'agent', sessionId: 'gone' })
-			.then(() => 'created', (error: Error) => error.message);
+		const unknownOwner = await service.createExternalBrowserView('http://127.0.0.1:3000/', 'canvas', { type: 'agent', sessionId: 'gone' }).then(
+			() => 'created',
+			(error: Error) => error.message
+		);
 
-		assert.deepStrictEqual({ sessions: creationOptions.map(options => options.session), unknownOwner }, {
-			sessions: [{ scope: BrowserViewStorageScope.Ephemeral, network: { authority: 'host' } }],
-			unknownOwner: 'The required remote network is unavailable.',
-		});
+		assert.deepStrictEqual(
+			{ sessions: creationOptions.map(options => options.session), unknownOwner },
+			{
+				sessions: [{ scope: BrowserViewStorageScope.Ephemeral, network: { authority: 'host' } }],
+				unknownOwner: 'The required remote network is unavailable.'
+			}
+		);
 	});
 
 	test('applies current restrictions without changing the saved session request', async () => {
@@ -669,7 +887,7 @@ suite('BrowserViewWorkbenchService', () => {
 		for (const scenario of [
 			{ remote: 'host', trusted: true, proxy: true, expected: { scope: BrowserViewStorageScope.Workspace, network: requested.network } },
 			{ remote: 'other', trusted: true, proxy: false, expected: { scope: BrowserViewStorageScope.Workspace } },
-			{ remote: 'other', trusted: false, proxy: true, expected: { scope: BrowserViewStorageScope.Ephemeral, network: requested.network } },
+			{ remote: 'other', trusted: false, proxy: true, expected: { scope: BrowserViewStorageScope.Ephemeral, network: requested.network } }
 		]) {
 			const { service, events, creationOptions, configurationService, workspaceTrustService } = createService(scenario.remote);
 			events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
@@ -681,13 +899,16 @@ suite('BrowserViewWorkbenchService', () => {
 			const input = store.add(service.getOrCreateLazy({ id: 'restored', session: requested }));
 			await input.resolve();
 
-			assert.deepStrictEqual({
-				actual: creationOptions[0].session,
-				saved: input.serialize().session,
-			}, {
-				actual: scenario.expected,
-				saved: requested,
-			});
+			assert.deepStrictEqual(
+				{
+					actual: creationOptions[0].session,
+					saved: input.serialize().session
+				},
+				{
+					actual: scenario.expected,
+					saved: requested
+				}
+			);
 		}
 	});
 
@@ -707,17 +928,20 @@ suite('BrowserViewWorkbenchService', () => {
 		const callsWhileHeld = [...proxyCalls];
 		hold.dispose();
 
-		assert.deepStrictEqual({
-			session: creationOptions[0].session,
-			agentNetwork,
-			callsWhileHeld,
-			proxyCalls,
-		}, {
-			session: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } },
-			agentNetwork: { authority: 'ssh-remote+host' },
-			callsWhileHeld: ['acquire ssh-remote+host'],
-			proxyCalls: ['acquire ssh-remote+host', 'release ssh-remote+host'],
-		});
+		assert.deepStrictEqual(
+			{
+				session: creationOptions[0].session,
+				agentNetwork,
+				callsWhileHeld,
+				proxyCalls
+			},
+			{
+				session: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } },
+				agentNetwork: { authority: 'ssh-remote+host' },
+				callsWhileHeld: ['acquire ssh-remote+host'],
+				proxyCalls: ['acquire ssh-remote+host', 'release ssh-remote+host']
+			}
+		);
 	});
 
 	test('opens local files of a remote workspace in an isolated session on the local network', async () => {
@@ -726,14 +950,19 @@ suite('BrowserViewWorkbenchService', () => {
 		registerProxyProvider(service, []);
 
 		const local = store.add(service.getOrCreateLazy({ id: 'local', associatedResource: URI.file('/Users/me/index.html') }));
-		const remote = store.add(service.getOrCreateLazy({ id: 'remote', associatedResource: URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/home/index.html' }) }));
+		const remote = store.add(
+			service.getOrCreateLazy({
+				id: 'remote',
+				associatedResource: URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/home/index.html' })
+			})
+		);
 		await local.resolve();
 		await remote.resolve();
 
-		assert.deepStrictEqual(creationOptions.map(options => options.session), [
-			{ scope: BrowserViewStorageScope.Ephemeral },
-			{ scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } },
-		]);
+		assert.deepStrictEqual(
+			creationOptions.map(options => options.session),
+			[{ scope: BrowserViewStorageScope.Ephemeral }, { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } }]
+		);
 	});
 
 	test('opens local files through the open file action on the local network without an associated resource and restores their session', async () => {
@@ -752,15 +981,18 @@ suite('BrowserViewWorkbenchService', () => {
 
 		await instantiationService.invokeFunction(CommandsRegistry.getCommand(BrowserViewCommandId.OpenFile)!.handler, URI.file('/Users/me/index.html'));
 
-		assert.deepStrictEqual(creationOptions.map(options => ({
-			session: options.session,
-			associatedResource: options.associatedResource,
-			initialUrl: options.initialUrl,
-		})), Array(2).fill({
-			session: { scope: BrowserViewStorageScope.Ephemeral },
-			associatedResource: undefined,
-			initialUrl: 'file:///Users/me/index.html',
-		}));
+		assert.deepStrictEqual(
+			creationOptions.map(options => ({
+				session: options.session,
+				associatedResource: options.associatedResource,
+				initialUrl: options.initialUrl
+			})),
+			Array(2).fill({
+				session: { scope: BrowserViewStorageScope.Ephemeral },
+				associatedResource: undefined,
+				initialUrl: 'file:///Users/me/index.html'
+			})
+		);
 	});
 
 	function proxy(port: number): ITunnelProxyInfo {
@@ -771,7 +1003,7 @@ suite('BrowserViewWorkbenchService', () => {
 		const { service, events, creationOptions } = createService('ssh-remote+host');
 		events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
 		const started = new DeferredPromise<ITunnelProxyInfo>();
-		store.add(service.registerNetworkProxyProvider({ acquire: () => started.p, release: () => { } }));
+		store.add(service.registerNetworkProxyProvider({ acquire: () => started.p, release: () => {} }));
 
 		const kept = store.add(service.getOrCreateLazy({ id: 'kept', url: 'http://kept/' }));
 		const closed = store.add(service.getOrCreateLazy({ id: 'closed', url: 'http://closed/' }));
@@ -783,13 +1015,16 @@ suite('BrowserViewWorkbenchService', () => {
 		await keptModel;
 		await assert.rejects(closedModel);
 
-		assert.deepStrictEqual({
-			created: creationOptions.map(options => options.initialUrl),
-			known: [...service.getKnownBrowserViews().keys()],
-		}, {
-			created: ['http://kept/'],
-			known: ['kept'],
-		});
+		assert.deepStrictEqual(
+			{
+				created: creationOptions.map(options => options.initialUrl),
+				known: [...service.getKnownBrowserViews().keys()]
+			},
+			{
+				created: ['http://kept/'],
+				known: ['kept']
+			}
+		);
 	});
 
 	test('uses the proxy of a provider that replaced the one starting it', async () => {
@@ -804,14 +1039,14 @@ suite('BrowserViewWorkbenchService', () => {
 				void acquired.complete(proxy(1));
 				publishing.value = published.p;
 			}
-			store.add(service.registerNetworkProxyProvider({ acquire: () => acquired.p, release: () => { } }));
+			store.add(service.registerNetworkProxyProvider({ acquire: () => acquired.p, release: () => {} }));
 
 			const input = store.add(service.getOrCreateLazy({ id: 'page', url: 'http://page/' }));
 			const model = input.resolve();
 			await timeout(0);
 			publishing.value = undefined;
 			const replacement = new DeferredPromise<ITunnelProxyInfo>();
-			store.add(service.registerNetworkProxyProvider({ acquire: () => replacement.p, release: () => { } }));
+			store.add(service.registerNetworkProxyProvider({ acquire: () => replacement.p, release: () => {} }));
 			if (phase === 'failed') {
 				void acquired.error(new Error('extension host exited'));
 			} else if (phase === 'published') {
@@ -835,16 +1070,36 @@ suite('BrowserViewWorkbenchService', () => {
 	test('does not keep a view whose creation failed to start its proxy', async () => {
 		const { service, events } = createService('ssh-remote+host');
 		events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
-		store.add(service.registerNetworkProxyProvider({ acquire: async () => { throw new Error('extension host exited'); }, release: () => { } }));
+		store.add(
+			service.registerNetworkProxyProvider({
+				acquire: async () => {
+					throw new Error('extension host exited');
+				},
+				release: () => {}
+			})
+		);
 
-		await assert.rejects(service.createBrowserView({ owner: { type: 'user' }, session: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } }, initialUrl: 'http://page/' }));
+		await assert.rejects(
+			service.createBrowserView({
+				owner: { type: 'user' },
+				session: { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } },
+				initialUrl: 'http://page/'
+			})
+		);
 
 		assert.deepStrictEqual([...service.getKnownBrowserViews().keys()], []);
 	});
 
 	test('restarts the proxy of restored views after it failed to start', async () => {
 		const { service, events, windowConfigurations } = createService('ssh-remote+host');
-		store.add(service.registerNetworkProxyProvider({ acquire: async () => { throw new Error('extension host exited'); }, release: () => { } }));
+		store.add(
+			service.registerNetworkProxyProvider({
+				acquire: async () => {
+					throw new Error('extension host exited');
+				},
+				release: () => {}
+			})
+		);
 		// A view that survived a window reload keeps needing its network.
 		const restored = info('restored');
 		restored.state.session = { scope: BrowserViewStorageScope.Workspace, network: { authority: 'ssh-remote+host' } };
@@ -852,7 +1107,7 @@ suite('BrowserViewWorkbenchService', () => {
 		events.fire([{ type: 'snapshot', windowId: 1, views: [serialized] }, [screenshot]]);
 		store.add(service.getKnownBrowserViews().get('restored')!);
 		await timeout(0);
-		store.add(service.registerNetworkProxyProvider({ acquire: async () => proxy(2), release: () => { } }));
+		store.add(service.registerNetworkProxyProvider({ acquire: async () => proxy(2), release: () => {} }));
 		await timeout(0);
 
 		assert.deepStrictEqual(proxiesOf(windowConfigurations.at(-1)), { 'ssh-remote+host': proxy(2) });
@@ -874,28 +1129,40 @@ suite('BrowserViewWorkbenchService', () => {
 		published.complete();
 		await assert.rejects(model);
 
-		assert.deepStrictEqual({ calls, networkProxies: proxiesOf(windowConfigurations.at(-1)) }, {
-			calls: ['acquire ssh-remote+host', 'release ssh-remote+host'],
-			networkProxies: {},
-		});
+		assert.deepStrictEqual(
+			{ calls, networkProxies: proxiesOf(windowConfigurations.at(-1)) },
+			{
+				calls: ['acquire ssh-remote+host', 'release ssh-remote+host'],
+				networkProxies: {}
+			}
+		);
 	});
 
 	test('publishes the trusted roots of each remote with its network', async () => {
 		const { service, events, windowConfigurations, instantiationService } = createService('ssh-remote+host');
 		instantiationService.stub(IWorkspaceTrustManagementService, 'getTrustedUris', () => [
 			URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+host', path: '/repo' }),
-			URI.file('/local'),
+			URI.file('/local')
 		]);
 		events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
-		store.add(service.registerNetworkProxyProvider({ acquire: async () => proxy(1), release: () => { } }));
+		store.add(service.registerNetworkProxyProvider({ acquire: async () => proxy(1), release: () => {} }));
 		const input = store.add(service.getOrCreateLazy({ id: 'page', url: 'http://page/' }));
 		await input.resolve();
 
 		const { remoteNetworks, trustedLocalFileRoots, trustAllLocalFiles } = windowConfigurations.at(-1)!;
-		assert.deepStrictEqual({ remoteNetworks, trustedLocalFileRoots, trustAllLocalFiles }, {
-			remoteNetworks: { 'ssh-remote+host': { proxy: proxy(1), scheme: 'vscode-remote', trustedRoots: ['/repo'], trustAllFiles: true, caseSensitive: true } },
-			trustedLocalFileRoots: [URI.file('/home/test/.copilot').fsPath, instantiationService.get(IWorkspaceContextService).getWorkspace().folders[0].uri.fsPath, URI.file('/local').fsPath],
-			trustAllLocalFiles: true,
-		});
+		assert.deepStrictEqual(
+			{ remoteNetworks, trustedLocalFileRoots, trustAllLocalFiles },
+			{
+				remoteNetworks: {
+					'ssh-remote+host': { proxy: proxy(1), scheme: 'vscode-remote', trustedRoots: ['/repo'], trustAllFiles: true, caseSensitive: true }
+				},
+				trustedLocalFileRoots: [
+					URI.file('/home/test/.copilot').fsPath,
+					instantiationService.get(IWorkspaceContextService).getWorkspace().folders[0].uri.fsPath,
+					URI.file('/local').fsPath
+				],
+				trustAllLocalFiles: true
+			}
+		);
 	});
 });

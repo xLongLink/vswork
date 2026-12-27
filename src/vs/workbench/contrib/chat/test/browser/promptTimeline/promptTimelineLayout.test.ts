@@ -60,7 +60,10 @@ suite('spaceMarkCenters', () => {
 
 	test('distributes evenly when too many marks to fit at full spacing', () => {
 		const height = 200; // fits only ~8 marks at 24px
-		const result = space(Array.from({ length: 20 }, (_, i) => i * 5), height);
+		const result = space(
+			Array.from({ length: 20 }, (_, i) => i * 5),
+			height
+		);
 		assertValid(result, height, GAP, /*fullSpacing*/ false);
 		assert.strictEqual(result[0], 12);
 		assert.strictEqual(result[result.length - 1], height - 12);

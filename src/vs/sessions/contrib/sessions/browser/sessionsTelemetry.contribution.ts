@@ -10,7 +10,13 @@ import { Disposable, DisposableMap, MutableDisposable } from '../../../../base/c
 import { Schemas } from '../../../../base/common/network.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IModelService } from '../../../../editor/common/services/model.js';
-import { AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID, AGENT_HOST_MERGE_CHANGESET_OPERATION_ID, AGENT_HOST_SYNC_CHANGESET_OPERATION_ID, AgentHostCreatePullRequestOperationId, AgentHostPullRequestOperationId } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
+import {
+	AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID,
+	AGENT_HOST_MERGE_CHANGESET_OPERATION_ID,
+	AGENT_HOST_SYNC_CHANGESET_OPERATION_ID,
+	AgentHostCreatePullRequestOperationId,
+	AgentHostPullRequestOperationId
+} from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
 import { readPullRequestChatMeta, readPullRequestOperationMeta } from '../../../../platform/agentHost/common/meta/agentPullRequestOperationMeta.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -23,16 +29,33 @@ import { isChatRequestFileEntry, isImageVariableEntry } from '../../../../workbe
 import { EditorChatUsage } from '../../../../workbench/contrib/chat/common/editorChatUsage.js';
 import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { getExcludes, ISearchConfiguration, ISearchService, QueryType } from '../../../../workbench/services/search/common/search.js';
-import { IAgentFeedbackAddedEvent, IAgentFeedbackConvertedEvent, IAgentFeedbackReplyAddedEvent, IAgentFeedbackService, IAgentFeedbackSubmittedEvent } from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
+import {
+	IAgentFeedbackAddedEvent,
+	IAgentFeedbackConvertedEvent,
+	IAgentFeedbackReplyAddedEvent,
+	IAgentFeedbackService,
+	IAgentFeedbackSubmittedEvent
+} from '../../../../workbench/contrib/sessions/browser/agentFeedback.js';
 import { AgentFeedbackKind } from '../../../../workbench/contrib/sessions/browser/agentFeedbackModel.js';
 import { ISessionsTasksService } from '../../chat/browser/sessionsTasksService.js';
 import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
 import { ISendRequestSentEvent, ISessionsChangeEvent, ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { ISendRequestOptions, ISessionChangesetOperationInvokedEvent, ISessionsProvider } from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
+import {
+	ISendRequestOptions,
+	ISessionChangesetOperationInvokedEvent,
+	ISessionsProvider
+} from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { classifySessionWorkspaceTopology, getNonArchivedSessionListCount, getSessionsTelemetryProviderId, getSessionWorkspaceKind, hashSessionIdForTelemetry, SessionWorkspaceKind } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
+import {
+	classifySessionWorkspaceTopology,
+	getNonArchivedSessionListCount,
+	getSessionsTelemetryProviderId,
+	getSessionWorkspaceKind,
+	hashSessionIdForTelemetry,
+	SessionWorkspaceKind
+} from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
 import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
@@ -79,7 +102,6 @@ function readPullRequestChatDraft(metadata: Record<string, unknown> | undefined)
  * affected by the experiment, so it logs nothing for them.
  */
 export class SessionWorkspacesExperimentTriggerContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionWorkspacesExperimentTrigger';
 
 	private readonly _refetchListener = this._register(new MutableDisposable());
@@ -87,7 +109,7 @@ export class SessionWorkspacesExperimentTriggerContribution extends Disposable i
 	constructor(
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IWorkbenchAssignmentService private readonly _assignmentService: IWorkbenchAssignmentService,
+		@IWorkbenchAssignmentService private readonly _assignmentService: IWorkbenchAssignmentService
 	) {
 		super();
 		this._logTriggerOnceAssigned();
@@ -124,7 +146,6 @@ export class SessionWorkspacesExperimentTriggerContribution extends Disposable i
  * handed to the appropriate `publicLog2<...>` call site.
  */
 export class SessionsTelemetryContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsTelemetry';
 
 	/** Pending and completed workspace file counts, keyed by the scanned workspace folders so each is scanned at most once per window. */
@@ -152,7 +173,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		@ISessionsTasksService private readonly _sessionsTasksService: ISessionsTasksService,
 		@IModelService modelService: IModelService,
 		@ISessionsWindowUsageService sessionsWindowUsageService: ISessionsWindowUsageService,
-		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 
@@ -160,25 +181,31 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		// Registered after the lifecycle tracker is created but before it is
 		// registered: disposing flushes buffered typing, which needs a live
 		// lifecycle tracker to attribute it to.
-		this._typedCharactersTracker = this._register(new SessionsTypedCharactersTracker(
-			() => this._focusedSessionHostService.focusedHost.get().session.get(),
-			entries => this._recordTypedCharacters(entries),
-			modelService,
-		));
+		this._typedCharactersTracker = this._register(
+			new SessionsTypedCharactersTracker(
+				() => this._focusedSessionHostService.focusedHost.get().session.get(),
+				entries => this._recordTypedCharacters(entries),
+				modelService
+			)
+		);
 		this._register(this._lifecycleTracker);
 		// Buffered typing would otherwise be lost when the window goes away.
 		this._register(this._storageService.onWillSaveState(() => this._typedCharactersTracker.flush()));
 
-		this._register(this._sessionsManagementService.onWillSendRequest(session => {
-			// Kick off the workspace file-count fetch now so it has time to
-			// resolve while the provider sends the request. The result is
-			// picked up by workspace when `onDidSendRequest` fires.
-			void this._getWorkspaceFileCount(session.workspace.get());
-		}));
-		this._register(this._sessionsManagementService.onDidSendRequest(e => {
-			this._logRequestSent(e);
-			this._logPullRequestChatRequest(e);
-		}));
+		this._register(
+			this._sessionsManagementService.onWillSendRequest(session => {
+				// Kick off the workspace file-count fetch now so it has time to
+				// resolve while the provider sends the request. The result is
+				// picked up by workspace when `onDidSendRequest` fires.
+				void this._getWorkspaceFileCount(session.workspace.get());
+			})
+		);
+		this._register(
+			this._sessionsManagementService.onDidSendRequest(e => {
+				this._logRequestSent(e);
+				this._logPullRequestChatRequest(e);
+			})
+		);
 		this._register(this._sessionsManagementService.onDidArchiveSession(session => this._logSessionArchived(session)));
 		this._register(this._sessionsManagementService.onDidUnarchiveSession(session => this._logSessionUnarchived(session)));
 		this._register(this._sessionsManagementService.onDidDeleteSession(session => this._logSessionDeleted(session)));
@@ -195,68 +222,72 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		for (const provider of sessionsProvidersService.getProviders({ includeSessionBackends: true })) {
 			this._trackProviderForReconciliation(provider);
 		}
-		this._register(sessionsProvidersService.onDidChangeProviders(e => {
-			for (const provider of e.removed) {
-				this._providerReconcileListeners.deleteAndDispose(provider.id);
-			}
-			for (const provider of e.added) {
-				this._trackProviderForReconciliation(provider);
-			}
-		}));
+		this._register(
+			sessionsProvidersService.onDidChangeProviders(e => {
+				for (const provider of e.removed) {
+					this._providerReconcileListeners.deleteAndDispose(provider.id);
+				}
+				for (const provider of e.added) {
+					this._trackProviderForReconciliation(provider);
+				}
+			})
+		);
 
-		this._register(commandService.onDidExecuteCommand(e => {
-			// Commands fire very frequently. Match on the command id first
-			// (cheap) and only resolve the session for matched ids.
-			//
-			// The git and pull request commands below are contributed by the
-			// Copilot CLI extension for its own (`default-copilot`) sessions,
-			// which have one repository, so they run on all of its changes.
-			// Agent host sessions invoke changeset operations instead, which
-			// are mapped in `_logChangesetOperationInvoked`.
-			let log: ((session: ISession) => void) | undefined;
-			switch (e.commandId) {
-				case 'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR':
-					log = session => this._logCreatePullRequest(session, 'allRepositories');
-					break;
-				case 'github.copilot.chat.createDraftPullRequestCopilotCLIAgentSession.createDraftPR':
-					log = session => this._logCreateDraftPullRequest(session, 'allRepositories');
-					break;
-				// Both merge the session's worktree branch into its base branch
-				// locally; neither merges a pull request.
-				case 'github.copilot.chat.mergeCopilotCLIAgentSessionChanges.merge':
-				case 'github.copilot.chat.mergeCopilotCLIAgentSessionChanges.mergeAndSync':
-					log = session => this._logMergeChanges(session, 'allRepositories');
-					break;
-				case 'github.copilot.chat.checkoutPullRequestReroute':
-				case 'pr.checkoutFromChat':
-					log = session => this._logCheckoutPullRequest(session);
-					break;
-				case 'github.copilot.sessions.initializeRepository':
-					log = session => this._logInitializeRepository(session);
-					break;
-				case 'github.copilot.sessions.commit':
-					log = session => this._logCommit(session, 'allRepositories');
-					break;
-				case 'github.copilot.sessions.commitAndSync':
-					log = session => this._logCommitAndSync(session, 'allRepositories');
-					break;
-				case 'github.copilot.sessions.sync':
-					log = session => this._logSyncChanges(session, 'allRepositories');
-					break;
-				case 'agentSession.restore':
-					log = session => this._logSessionRestored(session);
-					break;
-				case 'sessions.action.fixCIChecks':
-					log = session => this._logFixCIChecks(session);
-					break;
-				default:
-					return;
-			}
-			const session = this._getSessionFromCommandArgs(e.args);
-			if (session) {
-				log(session);
-			}
-		}));
+		this._register(
+			commandService.onDidExecuteCommand(e => {
+				// Commands fire very frequently. Match on the command id first
+				// (cheap) and only resolve the session for matched ids.
+				//
+				// The git and pull request commands below are contributed by the
+				// Copilot CLI extension for its own (`default-copilot`) sessions,
+				// which have one repository, so they run on all of its changes.
+				// Agent host sessions invoke changeset operations instead, which
+				// are mapped in `_logChangesetOperationInvoked`.
+				let log: ((session: ISession) => void) | undefined;
+				switch (e.commandId) {
+					case 'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR':
+						log = session => this._logCreatePullRequest(session, 'allRepositories');
+						break;
+					case 'github.copilot.chat.createDraftPullRequestCopilotCLIAgentSession.createDraftPR':
+						log = session => this._logCreateDraftPullRequest(session, 'allRepositories');
+						break;
+					// Both merge the session's worktree branch into its base branch
+					// locally; neither merges a pull request.
+					case 'github.copilot.chat.mergeCopilotCLIAgentSessionChanges.merge':
+					case 'github.copilot.chat.mergeCopilotCLIAgentSessionChanges.mergeAndSync':
+						log = session => this._logMergeChanges(session, 'allRepositories');
+						break;
+					case 'github.copilot.chat.checkoutPullRequestReroute':
+					case 'pr.checkoutFromChat':
+						log = session => this._logCheckoutPullRequest(session);
+						break;
+					case 'github.copilot.sessions.initializeRepository':
+						log = session => this._logInitializeRepository(session);
+						break;
+					case 'github.copilot.sessions.commit':
+						log = session => this._logCommit(session, 'allRepositories');
+						break;
+					case 'github.copilot.sessions.commitAndSync':
+						log = session => this._logCommitAndSync(session, 'allRepositories');
+						break;
+					case 'github.copilot.sessions.sync':
+						log = session => this._logSyncChanges(session, 'allRepositories');
+						break;
+					case 'agentSession.restore':
+						log = session => this._logSessionRestored(session);
+						break;
+					case 'sessions.action.fixCIChecks':
+						log = session => this._logFixCIChecks(session);
+						break;
+					default:
+						return;
+				}
+				const session = this._getSessionFromCommandArgs(e.args);
+				if (session) {
+					log(session);
+				}
+			})
+		);
 		this._register(this._sessionsManagementService.onDidInvokeChangesetOperation(e => this._logChangesetOperationInvoked(e)));
 
 		this._register(agentFeedbackService.onDidAddFeedback(e => this._logFeedbackAdded(e)));
@@ -390,13 +421,13 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			...this._getSessionFields(session),
 			...this._getChatFields(chat),
 			...this._getAllSessionsFields(session, allSessions),
-			...requestCounters,
+			...requestCounters
 		};
 		void this._getWorkspaceFileCount(workspace).then(workspaceFileCount => {
 			this._telemetryService.publicLog2<SessionRequestSentEvent, SessionRequestSentClassification>('agents/requestSent', {
 				...sync,
 				...this._getWorkspaceFields(workspace, workspaceFileCount, isolationKind),
-				...this._getWorkspaceTopologyFields(workspace),
+				...this._getWorkspaceTopologyFields(workspace)
 			});
 		});
 	}
@@ -447,7 +478,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		void this._getSessionActionPayload(session).then(payload => {
 			this._telemetryService.publicLog2<SessionStickinessToggledEvent, SessionStickinessToggledClassification>('agents/sessionStickinessToggled', {
 				...payload,
-				sticky,
+				sticky
 			});
 		});
 	}
@@ -457,7 +488,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		void this._getSessionActionPayload(session).then(payload => {
 			this._telemetryService.publicLog2<SessionMaximizeToggledEvent, SessionMaximizeToggledClassification>('agents/sessionMaximizeToggled', {
 				...payload,
-				maximized,
+				maximized
 			});
 		});
 	}
@@ -551,7 +582,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			this._telemetryService.publicLog2<FeedbackAddedEvent, FeedbackAddedClassification>('agents/feedbackAdded', {
 				...payload,
 				hasSuggestion,
-				hasExistingFeedbackForFile,
+				hasExistingFeedbackForFile
 			});
 		});
 	}
@@ -570,7 +601,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 				...payload,
 				feedbackKind,
 				hasSuggestion,
-				hasExistingFeedbackForFile,
+				hasExistingFeedbackForFile
 			});
 		});
 	}
@@ -587,7 +618,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			this._telemetryService.publicLog2<FeedbackReplyAddedEvent, FeedbackReplyAddedClassification>('agents/feedbackReplyAdded', {
 				...payload,
 				feedbackKind,
-				replyCount,
+				replyCount
 			});
 		});
 	}
@@ -606,7 +637,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 				userCount,
 				codeReviewCount,
 				prReviewCount,
-				replyCount,
+				replyCount
 			});
 		});
 	}
@@ -628,18 +659,26 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			if (!this._lifecycleTracker.isTracked(session.sessionId)) {
 				continue;
 			}
-			disposableTimeout(() => {
-				this._fireSessionSummary(session, 'deletedRemotely');
-			}, 100, this._store);
+			disposableTimeout(
+				() => {
+					this._fireSessionSummary(session, 'deletedRemotely');
+				},
+				100,
+				this._store
+			);
 		}
 		for (const session of e.changed) {
 			if (!this._lifecycleTracker.isTracked(session.sessionId)) {
 				continue;
 			}
 			if (session.isArchived.get()) {
-				disposableTimeout(() => {
-					this._fireSessionSummary(session, 'archivedRemotely');
-				}, 100, this._store);
+				disposableTimeout(
+					() => {
+						this._fireSessionSummary(session, 'archivedRemotely');
+					},
+					100,
+					this._store
+				);
 			} else {
 				this._lifecycleTracker.updateSessionState(session);
 			}
@@ -657,11 +696,14 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		if (this._tryReconcileProvider(provider)) {
 			return;
 		}
-		this._providerReconcileListeners.set(provider.id, provider.onDidChangeSessions(() => {
-			if (this._tryReconcileProvider(provider)) {
-				this._providerReconcileListeners.deleteAndDispose(provider.id);
-			}
-		}));
+		this._providerReconcileListeners.set(
+			provider.id,
+			provider.onDidChangeSessions(() => {
+				if (this._tryReconcileProvider(provider)) {
+					this._providerReconcileListeners.deleteAndDispose(provider.id);
+				}
+			})
+		);
 	}
 
 	/**
@@ -713,7 +755,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		this._telemetryService.publicLog2<SessionSummaryEvent, SessionSummaryClassification>('agents/sessionSummary', {
 			...summary,
 			// eslint-disable-next-line local/code-no-telemetry-common-property -- Copilot SKU is not a renderer common property.
-			copilotSku: getSessionsTelemetryCopilotSku(this._chatEntitlementService),
+			copilotSku: getSessionsTelemetryCopilotSku(this._chatEntitlementService)
 		});
 	}
 
@@ -756,14 +798,17 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 		return this._getWorkspaceFileCount(workspace).then(workspaceFileCount => ({
 			...sessionFields,
 			...this._getWorkspaceFields(workspace, workspaceFileCount),
-			...changesFields,
+			...changesFields
 		}));
 	}
 
 	private _getChangesActionPayload(session: ISession, scope: ChangesScope): Promise<ChangesActionEvent> {
 		const workspace = session.workspace.get();
 		// The repositories the provider reports (each folder's own and those in its subfolders), else the folders that are one
-		const repositoryCount = workspace?.repositories?.length ?? workspace?.folders.filter(folder => folder.gitRepository && folder.gitRepository.isRepository?.get() !== false).length ?? 0;
+		const repositoryCount =
+			workspace?.repositories?.length ??
+			workspace?.folders.filter(folder => folder.gitRepository && folder.gitRepository.isRepository?.get() !== false).length ??
+			0;
 		return this._getSessionActionPayload(session).then(payload => ({ ...payload, repositoryCount, scope }));
 	}
 
@@ -776,7 +821,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			providerId: getSessionsTelemetryProviderId(session.providerId),
 			providerType: session.sessionType,
 			chatCount: session.chats.get().length,
-			isExternal: session.isExternal?.get() ?? false,
+			isExternal: session.isExternal?.get() ?? false
 		};
 	}
 
@@ -786,7 +831,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			return {
 				sessionFilesChanged: summary.files,
 				sessionLinesAdded: summary.additions,
-				sessionLinesDeleted: summary.deletions,
+				sessionLinesDeleted: summary.deletions
 			};
 		}
 		// Fall back to computing from the per-change list when the provider
@@ -804,7 +849,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 
 	private _getChatFields(chat: IChat): ChatFields {
 		return {
-			chatModeKind: chat.mode.get()?.kind ?? '',
+			chatModeKind: chat.mode.get()?.kind ?? ''
 		};
 	}
 
@@ -816,7 +861,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 				workspaceHash: '',
 				hasGitRepository: false,
 				isVirtualWorkspace: false,
-				workspaceFileCount,
+				workspaceFileCount
 			};
 		}
 		return {
@@ -824,7 +869,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			workspaceHash: hash(workspace.uri.toString()).toString(16),
 			hasGitRepository: workspace.folders.some(folder => folder.gitRepository !== undefined),
 			isVirtualWorkspace: workspace.uri.scheme !== Schemas.file,
-			workspaceFileCount,
+			workspaceFileCount
 		};
 	}
 
@@ -864,7 +909,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 				type: QueryType.File,
 				filePattern: '',
 				excludePattern,
-				maxResults,
+				maxResults
 			});
 			count += Math.min(result.results.length, maxResults);
 			if (count >= MAX_WORKSPACE_FILE_COUNT) {
@@ -881,7 +926,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			totalAttachementCount: attachments.length,
 			fileAttachmentCount: attachments.filter(isChatRequestFileEntry).length,
 			imageAttachmentCount: attachments.filter(isImageVariableEntry).length,
-			attachmentKinds: JSON.stringify(countAttachmentsByKind(attachments)),
+			attachmentKinds: JSON.stringify(countAttachmentsByKind(attachments))
 		};
 	}
 
@@ -937,7 +982,7 @@ export class SessionsTelemetryContribution extends Disposable implements IWorkbe
 			allWorkspacesInProgress: all.inProgress,
 			allWorkspacesUnread: all.unread,
 			allWorkspacesWaitingForInput: all.waitingForInput,
-			allWorkspacesNotDone: all.notDone,
+			allWorkspacesNotDone: all.notDone
 		};
 	}
 }
@@ -1135,391 +1180,1453 @@ type ChangesActionEvent = SessionActionEvent & {
 // Classifications
 
 type SessionRequestSentClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
-	editorSessionsByProvider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'JSON map of cumulative editor chat starts by bounded provider category. No remote addresses or extension identifiers.' };
-	editorMessages: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative user messages accepted in editor windows, including queued and steering submissions, excluding retries and Agents window messages.' };
-	editorMessagesWithOtherSessionInProgress: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Editor submissions with a different session known to the submitting window in progress, counted once per message.' };
-	editorMessagesWithOtherSessionInProgressAcrossWindows: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Editor submissions with a different session in progress in the submitting window or reported by another live editor window within a 200ms probe, counted once per message.' };
-	editorLastMessageSecondsAgo: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Seconds since the last editor message at request submission; absent if no editor message has been recorded. Never an absolute timestamp.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
+	editorSessionsByProvider: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'JSON map of cumulative editor chat starts by bounded provider category. No remote addresses or extension identifiers.';
+	};
+	editorMessages: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative user messages accepted in editor windows, including queued and steering submissions, excluding retries and Agents window messages.';
+	};
+	editorMessagesWithOtherSessionInProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Editor submissions with a different session known to the submitting window in progress, counted once per message.';
+	};
+	editorMessagesWithOtherSessionInProgressAcrossWindows: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Editor submissions with a different session in progress in the submitting window or reported by another live editor window within a 200ms probe, counted once per message.';
+	};
+	editorLastMessageSecondsAgo: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Seconds since the last editor message at request submission; absent if no editor message has been recorded. Never an absolute timestamp.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user sends a request from a session in the Agents window, including the user state at the time of send.';
-	isNewSession: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'True when the request starts a brand-new session, false when it is a new or continued chat in an existing session.' };
-	isNewChat: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'True when the request is the first message in a newly created chat, including the first chat in a new session; false for a follow-up message in an existing chat.' };
-	visibleSessionsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many sessions are currently visible in the sessions grid.' };
-	nonArchivedSessionListCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of non-archived, non-automation sessions currently in the Sessions list.' };
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	isNewSession: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'True when the request starts a brand-new session, false when it is a new or continued chat in an existing session.';
+	};
+	isNewChat: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'True when the request is the first message in a newly created chat, including the first chat in a new session; false for a follow-up message in an existing chat.';
+	};
+	visibleSessionsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'How many sessions are currently visible in the sessions grid.';
+	};
+	nonArchivedSessionListCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of non-archived, non-automation sessions currently in the Sessions list.';
+	};
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
-	chatModeKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Built-in chat mode kind (e.g., ask, agent, edit); empty when no mode is selected.' };
-	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode (worktree or folder), using the selected mode for new sessions when available and workspace state otherwise.' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
+	chatModeKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Built-in chat mode kind (e.g., ask, agent, edit); empty when no mode is selected.';
+	};
+	isolationKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Isolation mode (worktree or folder), using the selected mode for new sessions when available and workspace state otherwise.';
+	};
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	isMultiRoot: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session spans more than one workspace folder.' };
-	folderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of workspace folders in the session (browser-projected metadata).' };
-	gitFolderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of workspace folders backed by a git repository (browser-projected metadata).' };
-	nonGitFolderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of workspace folders not backed by a git repository (browser-projected metadata).' };
-	workspaceKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What the session works in: none (no folder, a quick chat), folder (one folder), folders (several folders without a workspace file), or workspaceFile (a .code-workspace file).' };
-	queryLength: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of characters in the user query. Length only, no content.' };
-	totalAttachementCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of attached context entries included with the request.' };
-	fileAttachmentCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of file attachments included with the request.' };
-	imageAttachmentCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of image attachments included with the request.' };
-	attachmentKinds: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Stringified JSON object mapping each attachment kind (e.g. file, image, symbol) to its count for this request.' };
-	currentWorkspaceFolderInProgress: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'In-progress sessions in the current workspace using folder isolation, excluding the session this request was sent to.' };
-	currentWorkspaceFolderUnread: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Unread sessions in the current workspace using folder isolation, excluding the session this request was sent to.' };
-	currentWorkspaceFolderWaitingForInput: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Sessions waiting for user input in the current workspace using folder isolation, excluding the session this request was sent to.' };
-	currentWorkspaceFolderNotDone: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Sessions not marked as done in the current workspace using folder isolation, excluding the session this request was sent to.' };
-	currentWorkspaceInProgress: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'In-progress sessions in the current workspace across all isolation modes, excluding the session this request was sent to.' };
-	currentWorkspaceUnread: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Unread sessions in the current workspace across all isolation modes, excluding the session this request was sent to.' };
-	currentWorkspaceWaitingForInput: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Sessions waiting for user input in the current workspace across all isolation modes, excluding the session this request was sent to.' };
-	currentWorkspaceNotDone: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Sessions not marked as done in the current workspace across all isolation modes, excluding the session this request was sent to.' };
-	allWorkspacesInProgress: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'In-progress sessions across all workspaces, excluding the session this request was sent to.' };
-	allWorkspacesUnread: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Unread sessions across all workspaces, excluding the session this request was sent to.' };
-	allWorkspacesWaitingForInput: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Sessions waiting for user input across all workspaces, excluding the session this request was sent to.' };
-	allWorkspacesNotDone: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Sessions not marked as done across all workspaces, excluding the session this request was sent to.' };
-	userSessionsTotal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative number of new sessions the user has started from the Agents window across all workspaces and providers. Incremented only when `isNewSession` is true.' };
-	userSessionsInWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative number of new sessions the user has started in the current workspace. Incremented only when `isNewSession` is true.' };
-	userSessionsForProvider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative number of new sessions the user has started for this sessions provider across all workspaces. Incremented only when `isNewSession` is true.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	isMultiRoot: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session spans more than one workspace folder.';
+	};
+	folderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of workspace folders in the session (browser-projected metadata).';
+	};
+	gitFolderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of workspace folders backed by a git repository (browser-projected metadata).';
+	};
+	nonGitFolderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of workspace folders not backed by a git repository (browser-projected metadata).';
+	};
+	workspaceKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What the session works in: none (no folder, a quick chat), folder (one folder), folders (several folders without a workspace file), or workspaceFile (a .code-workspace file).';
+	};
+	queryLength: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of characters in the user query. Length only, no content.';
+	};
+	totalAttachementCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of attached context entries included with the request.';
+	};
+	fileAttachmentCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of file attachments included with the request.';
+	};
+	imageAttachmentCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of image attachments included with the request.';
+	};
+	attachmentKinds: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Stringified JSON object mapping each attachment kind (e.g. file, image, symbol) to its count for this request.';
+	};
+	currentWorkspaceFolderInProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'In-progress sessions in the current workspace using folder isolation, excluding the session this request was sent to.';
+	};
+	currentWorkspaceFolderUnread: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Unread sessions in the current workspace using folder isolation, excluding the session this request was sent to.';
+	};
+	currentWorkspaceFolderWaitingForInput: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Sessions waiting for user input in the current workspace using folder isolation, excluding the session this request was sent to.';
+	};
+	currentWorkspaceFolderNotDone: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Sessions not marked as done in the current workspace using folder isolation, excluding the session this request was sent to.';
+	};
+	currentWorkspaceInProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'In-progress sessions in the current workspace across all isolation modes, excluding the session this request was sent to.';
+	};
+	currentWorkspaceUnread: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Unread sessions in the current workspace across all isolation modes, excluding the session this request was sent to.';
+	};
+	currentWorkspaceWaitingForInput: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Sessions waiting for user input in the current workspace across all isolation modes, excluding the session this request was sent to.';
+	};
+	currentWorkspaceNotDone: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Sessions not marked as done in the current workspace across all isolation modes, excluding the session this request was sent to.';
+	};
+	allWorkspacesInProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'In-progress sessions across all workspaces, excluding the session this request was sent to.';
+	};
+	allWorkspacesUnread: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Unread sessions across all workspaces, excluding the session this request was sent to.';
+	};
+	allWorkspacesWaitingForInput: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Sessions waiting for user input across all workspaces, excluding the session this request was sent to.';
+	};
+	allWorkspacesNotDone: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Sessions not marked as done across all workspaces, excluding the session this request was sent to.';
+	};
+	userSessionsTotal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative number of new sessions the user has started from the Agents window across all workspaces and providers. Incremented only when `isNewSession` is true.';
+	};
+	userSessionsInWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative number of new sessions the user has started in the current workspace. Incremented only when `isNewSession` is true.';
+	};
+	userSessionsForProvider: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative number of new sessions the user has started for this sessions provider across all workspaces. Incremented only when `isNewSession` is true.';
+	};
 };
 
 type SessionArchivedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user archives a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type SessionUnarchivedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user unarchives a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type SessionDeletedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user deletes a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type ChatDeletedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user deletes a chat from a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type ChatRenamedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user renames a chat in a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type SessionRenamedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user renames a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type CreatePullRequestClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user starts creating a ready-for-review pull request for a session in the Agents window: submitting the Create PR form without Create as Draft (or sending it to chat as a Create PR message), the Create PR operation of hosts without the form, the auto-merge and Agent Merge Create PR variants of older hosts, or the Copilot CLI Create PR command. Counts the invocation, not whether a pull request was created.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type CreateDraftPullRequestClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user starts creating a draft pull request for a session in the Agents window: submitting the Create PR form with Create as Draft (or sending it to chat as a Create PR message), the Create Draft PR operations of older hosts, or the Copilot CLI Create Draft PR command. Counts the invocation, not whether a pull request was created.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type MergePullRequestClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user invokes Merge on the GitHub pull request of a session in the Agents window. Counts the invocation, not whether the pull request merged. Merging the session branch locally is reported as agents/mergeChanges.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type MergeChangesClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user invokes Merge Changes for a session in the Agents window, merging its worktree branch into the base branch locally: the agent host Merge Changes operation or the Copilot CLI Merge Changes and Merge Changes & Sync commands. Counts the invocation, not whether the merge succeeded.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type CheckoutPullRequestClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user runs the Checkout Pull Request command for a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type InitializeRepositoryClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user runs the Initialize Repository command for a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type CommitClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user invokes Commit for a session in the Agents window: the agent host Commit operation or the Copilot CLI Commit Changes command. Counts the invocation, not whether a commit was created.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type CommitAndSyncClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user runs the Copilot CLI Commit and Sync Changes command for a session in the Agents window. Agent host sessions commit and sync separately, which is reported as agents/commit and agents/syncChanges.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type SyncChangesClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user invokes Sync Changes for a session in the Agents window, pulling and pushing the session branch: the agent host Sync Changes operation or the Copilot CLI Sync Changes command. Counts the invocation, not whether the sync succeeded.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	repositoryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Git repositories in the session\'s folders at the time of the action.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which changes the action ran on: allRepositories (the session\'s or chat\'s own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder\'s), oneRepository (one repository\'s own, picked in the Changes view), or unknown (the Create PR form sent to chat).' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	repositoryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of Git repositories in the session's folders at the time of the action.`;
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `Which changes the action ran on: allRepositories (the session's or chat's own changeset, which spans every repository that session or chat works in; a chat scoped to one folder then has just that folder's), oneRepository (one repository's own, picked in the Changes view), or unknown (the Create PR form sent to chat).`;
+	};
 };
 
 type SessionRestoredClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user restores a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 type FixCIChecksClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user runs the Fix CI Checks command for a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 };
 
 // --- Events: agent feedback ---
@@ -1544,24 +2651,72 @@ type FeedbackAddedEvent = {
 };
 
 type FeedbackAddedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user adds a new agent feedback comment to a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
 	hasSuggestion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the feedback comment includes a suggested code edit.' };
-	hasExistingFeedbackForFile: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session already had at least one feedback comment for the same file before this one was added.' };
+	hasExistingFeedbackForFile: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session already had at least one feedback comment for the same file before this one was added.';
+	};
 };
 
 type FeedbackConvertedEvent = {
@@ -1585,25 +2740,77 @@ type FeedbackConvertedEvent = {
 };
 
 type FeedbackConvertedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when an external review comment (code review or PR review) is converted into agent feedback for a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	feedbackKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Origin of the converted comment: codeReview (in-product code review) or prReview (pull request review).' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	feedbackKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Origin of the converted comment: codeReview (in-product code review) or prReview (pull request review).';
+	};
 	hasSuggestion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the converted comment includes a suggested code edit.' };
-	hasExistingFeedbackForFile: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session already had at least one feedback comment for the same file before the conversion.' };
+	hasExistingFeedbackForFile: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session already had at least one feedback comment for the same file before the conversion.';
+	};
 };
 
 type FeedbackReplyAddedEvent = {
@@ -1626,24 +2833,77 @@ type FeedbackReplyAddedEvent = {
 };
 
 type FeedbackReplyAddedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user adds a reply to an existing agent feedback thread in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	feedbackKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Origin of the feedback thread that received the reply (user, codeReview, prReview).' };
-	replyCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of replies on the feedback thread after the new reply was appended.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	feedbackKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Origin of the feedback thread that received the reply (user, codeReview, prReview).';
+	};
+	replyCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of replies on the feedback thread after the new reply was appended.';
+	};
 };
 
 type FeedbackSubmittedEvent = {
@@ -1669,27 +2929,96 @@ type FeedbackSubmittedEvent = {
 };
 
 type FeedbackSubmittedClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user submits the accumulated agent feedback for a session in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	totalCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of feedback items being submitted.' };
-	userCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of user-authored feedback items being submitted.' };
-	codeReviewCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of feedback items being submitted that originated as code review comments.' };
-	prReviewCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of feedback items being submitted that originated as PR review comments.' };
-	replyCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of replies across all feedback items being submitted.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	totalCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of feedback items being submitted.';
+	};
+	userCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of user-authored feedback items being submitted.';
+	};
+	codeReviewCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of feedback items being submitted that originated as code review comments.';
+	};
+	prReviewCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of feedback items being submitted that originated as PR review comments.';
+	};
+	replyCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of replies across all feedback items being submitted.';
+	};
 };
 
 // --- Events: sticky toggle / maximize toggle ---
@@ -1713,23 +3042,71 @@ type SessionStickinessToggledEvent = {
 };
 
 type SessionStickinessToggledClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
-	comment: 'Reports when the user toggles a session\'s stickiness in the sessions grid in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	comment: `Reports when the user toggles a session's stickiness in the sessions grid in the Agents window.`;
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	sticky: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session\'s stickiness state after the toggle: true when the session is now sticky, false when it was unstuck.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	sticky: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `The session's stickiness state after the toggle: true when the session is now sticky, false when it was unstuck.`;
+	};
 };
 
 type SessionMaximizeToggledEvent = {
@@ -1751,23 +3128,71 @@ type SessionMaximizeToggledEvent = {
 };
 
 type SessionMaximizeToggledClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the action occurred, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
 	comment: 'Reports when the user toggles the maximized state of a session view in the sessions grid in the Agents window.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
 	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chats currently in the session.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
 	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder).' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.' };
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI, used to correlate events across the same workspace without disclosing the path.';
+	};
 	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether any of the workspace folders has a git repository.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).' };
-	workspaceFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.' };
-	sessionFilesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of files changed in the session at the time of the action.' };
-	sessionLinesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines added across all changed files in the session at the time of the action.' };
-	sessionLinesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of lines deleted across all changed files in the session at the time of the action.' };
-	maximized: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session view\'s maximized state after the toggle: true when the view is now maximized, false when it was restored.' };
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote).';
+	};
+	workspaceFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files in the workspace (honoring user excludes), capped at 20000; -1 if the workspace could not be scanned.';
+	};
+	sessionFilesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of files changed in the session at the time of the action.';
+	};
+	sessionLinesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines added across all changed files in the session at the time of the action.';
+	};
+	sessionLinesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of lines deleted across all changed files in the session at the time of the action.';
+	};
+	maximized: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `The session view's maximized state after the toggle: true when the view is now maximized, false when it was restored.`;
+	};
 };
 
 // --- Event: session summary (emitted once when a session reaches a terminal state) ---
@@ -1777,68 +3202,365 @@ type SessionSummaryEvent = ISessionLifecycleSummary & {
 };
 
 type SessionSummaryClassification = {
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU when the summary was emitted, or signedOut or unknown when no SKU is available.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU when the summary was emitted, or signedOut or unknown when no SKU is available.';
+	};
 	owner: 'benibenj';
-	comment: 'Single per-session summary emitted when a tracked session is finished (archived, deleted, or observed as archived/deleted in another client). Aggregates everything that happened during the session\'s lifetime.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.' };
-	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.' };
+	comment: `Single per-session summary emitted when a tracked session is finished (archived, deleted, or observed as archived/deleted in another client). Aggregates everything that happened during the session's lifetime.`;
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, used to correlate events for the same session without exposing provider or resource details.';
+	};
+	providerId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded sessions provider category: default-copilot, local-agent-host, remote-agent-host, or other.';
+	};
 	providerType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type identifier provided by the sessions provider.' };
-	isolationKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Isolation mode used by the session (worktree or folder), captured the first time the session was observed in this client.' };
-	workspaceHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Non-reversible hash of the workspace URI the session is tied to, used to correlate events across the same workspace without disclosing the path.' };
-	hasGitRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether any of the workspace folders has a git repository, captured the first time the session was observed in this client.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote), captured the first time the session was observed in this client.' };
-	isExternal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session was discovered in an application other than the current host (an external session).' };
-	isMultiRoot: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the session spans more than one workspace folder, as last observed in this client.' };
-	folderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of workspace folders the session had, as last observed in this client (browser-projected metadata).' };
-	gitFolderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of workspace folders backed by a git repository, as last observed in this client.' };
-	nonGitFolderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of workspace folders not backed by a git repository, as last observed in this client.' };
-	workspaceKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What the session worked in, as last observed in this client: none (no folder, a quick chat), folder (one folder), folders (several folders without a workspace file), workspaceFile (a .code-workspace file), or unknown for a session tracked before this field existed.' };
-	doneReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Why the session is considered done: archived/deleted locally in this client, or archivedRemotely/deletedRemotely meaning the user finished the session in another client.' };
-	firstRequestSentInThisClient: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the very first user request the tracker observed for this session was sent from this client.' };
-	hasWorktreeCreatedTask: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether at least one task with runOptions.runOn = "worktreeCreated" was declared for the session at the time the first user request was sent from this client.' };
-	configuredTasksCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of tasks declared for the session at the time the first user request was sent from this client.' };
-	timeSinceFirstObservedMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Wall-clock milliseconds between the first time this client observed the session and the moment the summary was emitted.' };
-	timeSinceFirstRequestMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Wall-clock milliseconds between the first user request this client sent for the session and the moment the summary was emitted; -1 if no request was ever sent from this client.' };
-	appLaunchesSinceFirstObserved: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many additional times this client was launched between the first time the session was observed here and the moment the summary was emitted.' };
-	requestsSent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of user requests sent for this session from this client during its lifetime.' };
-	chatCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of new chats started within the session from this client during its lifetime.' };
-	feedbackAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user added a new feedback item to the session in this client.' };
-	feedbackConverted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user converted feedback (e.g., from code review/PR review into a tracked item) in this client.' };
-	feedbackReplyAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user added a reply to an existing feedback thread in this client.' };
-	feedbackSubmitted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user submitted feedback for this session in this client.' };
-	createPullRequest: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user started creating a ready-for-review pull request for this session in this client (see agents/createPullRequest); counts invocations, not created pull requests.' };
-	createDraftPullRequest: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user started creating a draft pull request for this session in this client (see agents/createDraftPullRequest); counts invocations, not created pull requests.' };
-	mergePullRequest: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user invoked Merge on the session\'s GitHub pull request in this client; local Merge Changes is counted in mergeChanges.' };
-	checkoutPullRequest: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user ran the Checkout Pull Request action for this session in this client.' };
-	initializeRepository: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user ran the Initialize Repository action for this session in this client.' };
-	commit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user invoked Commit for this session in this client (agent host Commit operation or Copilot CLI Commit Changes command).' };
-	commitAndSync: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user ran the Copilot CLI Commit and Sync Changes command for this session in this client; agent host sessions count commit and syncChanges separately.' };
-	syncChanges: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user invoked Sync Changes (pull and push the session branch) for this session in this client.' };
-	mergeChanges: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user invoked Merge Changes for this session in this client, merging its worktree branch into the base branch locally.' };
-	sessionRestored: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user ran the Restore Session action for this session in this client.' };
-	stickinessToggled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user toggled the session\'s stickiness in this client.' };
-	maximizeToggled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user toggled the session view\'s maximized state in this client.' };
-	chatDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user deleted a chat from the session in this client.' };
-	chatRenamed: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user renamed a chat in the session in this client.' };
-	sessionRenamed: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user renamed the session in this client.' };
-	fixCIChecks: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user ran the Fix CI Checks action for this session in this client.' };
-	taskRun: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the user ran a task from the session toolbar for this session in this client.' };
-	typedCharacters: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of characters the user manually typed into files inside the session\'s workspace folders from the Agents window during the session\'s lifetime. Excludes agent edits, accepted suggestions, pasted text, and typing done for the same folder in a regular window.' };
-	typedFileCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of distinct files inside the session\'s workspace folders that the user manually typed into from the Agents window during the session\'s lifetime. Saturates at 250.' };
-	filesChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of changed files in the session at the moment the summary was emitted.' };
-	linesAdded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total lines added across all changed files in the session at the moment the summary was emitted.' };
-	linesDeleted: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total lines deleted across all changed files in the session at the moment the summary was emitted.' };
-	pullRequestCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of pull requests associated with the session as last observed in this client; 0 when the session never had one.' };
-	pullRequestStatus: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'State of the session\'s most recent pull request as last observed in this client (open, closed, merged or draft); undefined when the session has no pull request or its state was never resolved.' };
-	pullRequestArtifactMergedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of recorded pull request artifacts whose latest known state was merged when the summary was emitted; excludes references and artifacts with unresolved state.' };
-	pullRequestArtifactOpenCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of recorded pull request artifacts whose latest known state was open when the summary was emitted; excludes references and artifacts with unresolved state.' };
-	pullRequestArtifactDraftCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of recorded pull request artifacts whose latest known state was draft when the summary was emitted; excludes references and artifacts with unresolved state.' };
-	pullRequestArtifactClosedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of recorded pull request artifacts whose latest known state was closed when the summary was emitted; excludes references and artifacts with unresolved state.' };
-	issueArtifactCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of recorded issue artifacts when the summary was emitted; excludes issue references.' };
-	otherArtifactCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of recorded artifacts other than pull requests and issues when the summary was emitted.' };
-	artifactCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of recorded artifacts of all kinds, including pull requests and issues, when the summary was emitted.' };
-	referenceCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of recorded references of all kinds when the summary was emitted.' };
-	userSessionsTotal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative number of new sessions the user has started from the Agents window across all workspaces and providers at the moment the summary was emitted.' };
-	userSessionsInWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative number of new sessions the user has started in the current workspace at the moment the summary was emitted.' };
-	userSessionsForProvider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative number of new sessions the user has started for this sessions provider across all workspaces at the moment the summary was emitted.' };
+	isolationKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Isolation mode used by the session (worktree or folder), captured the first time the session was observed in this client.';
+	};
+	workspaceHash: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Non-reversible hash of the workspace URI the session is tied to, used to correlate events across the same workspace without disclosing the path.';
+	};
+	hasGitRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether any of the workspace folders has a git repository, captured the first time the session was observed in this client.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the workspace URI uses a non-file scheme (virtual/remote), captured the first time the session was observed in this client.';
+	};
+	isExternal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session was discovered in an application other than the current host (an external session).';
+	};
+	isMultiRoot: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the session spans more than one workspace folder, as last observed in this client.';
+	};
+	folderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of workspace folders the session had, as last observed in this client (browser-projected metadata).';
+	};
+	gitFolderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of workspace folders backed by a git repository, as last observed in this client.';
+	};
+	nonGitFolderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of workspace folders not backed by a git repository, as last observed in this client.';
+	};
+	workspaceKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What the session worked in, as last observed in this client: none (no folder, a quick chat), folder (one folder), folders (several folders without a workspace file), workspaceFile (a .code-workspace file), or unknown for a session tracked before this field existed.';
+	};
+	doneReason: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Why the session is considered done: archived/deleted locally in this client, or archivedRemotely/deletedRemotely meaning the user finished the session in another client.';
+	};
+	firstRequestSentInThisClient: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the very first user request the tracker observed for this session was sent from this client.';
+	};
+	hasWorktreeCreatedTask: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether at least one task with runOptions.runOn = "worktreeCreated" was declared for the session at the time the first user request was sent from this client.';
+	};
+	configuredTasksCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of tasks declared for the session at the time the first user request was sent from this client.';
+	};
+	timeSinceFirstObservedMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Wall-clock milliseconds between the first time this client observed the session and the moment the summary was emitted.';
+	};
+	timeSinceFirstRequestMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Wall-clock milliseconds between the first user request this client sent for the session and the moment the summary was emitted; -1 if no request was ever sent from this client.';
+	};
+	appLaunchesSinceFirstObserved: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'How many additional times this client was launched between the first time the session was observed here and the moment the summary was emitted.';
+	};
+	requestsSent: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of user requests sent for this session from this client during its lifetime.';
+	};
+	chatCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of new chats started within the session from this client during its lifetime.';
+	};
+	feedbackAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user added a new feedback item to the session in this client.';
+	};
+	feedbackConverted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user converted feedback (e.g., from code review/PR review into a tracked item) in this client.';
+	};
+	feedbackReplyAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user added a reply to an existing feedback thread in this client.';
+	};
+	feedbackSubmitted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user submitted feedback for this session in this client.';
+	};
+	createPullRequest: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user started creating a ready-for-review pull request for this session in this client (see agents/createPullRequest); counts invocations, not created pull requests.';
+	};
+	createDraftPullRequest: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user started creating a draft pull request for this session in this client (see agents/createDraftPullRequest); counts invocations, not created pull requests.';
+	};
+	mergePullRequest: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of times the user invoked Merge on the session's GitHub pull request in this client; local Merge Changes is counted in mergeChanges.`;
+	};
+	checkoutPullRequest: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user ran the Checkout Pull Request action for this session in this client.';
+	};
+	initializeRepository: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user ran the Initialize Repository action for this session in this client.';
+	};
+	commit: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user invoked Commit for this session in this client (agent host Commit operation or Copilot CLI Commit Changes command).';
+	};
+	commitAndSync: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user ran the Copilot CLI Commit and Sync Changes command for this session in this client; agent host sessions count commit and syncChanges separately.';
+	};
+	syncChanges: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user invoked Sync Changes (pull and push the session branch) for this session in this client.';
+	};
+	mergeChanges: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user invoked Merge Changes for this session in this client, merging its worktree branch into the base branch locally.';
+	};
+	sessionRestored: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user ran the Restore Session action for this session in this client.';
+	};
+	stickinessToggled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of times the user toggled the session's stickiness in this client.`;
+	};
+	maximizeToggled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of times the user toggled the session view's maximized state in this client.`;
+	};
+	chatDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user deleted a chat from the session in this client.';
+	};
+	chatRenamed: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user renamed a chat in the session in this client.';
+	};
+	sessionRenamed: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user renamed the session in this client.';
+	};
+	fixCIChecks: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user ran the Fix CI Checks action for this session in this client.';
+	};
+	taskRun: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the user ran a task from the session toolbar for this session in this client.';
+	};
+	typedCharacters: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of characters the user manually typed into files inside the session's workspace folders from the Agents window during the session's lifetime. Excludes agent edits, accepted suggestions, pasted text, and typing done for the same folder in a regular window.`;
+	};
+	typedFileCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: `Number of distinct files inside the session's workspace folders that the user manually typed into from the Agents window during the session's lifetime. Saturates at 250.`;
+	};
+	filesChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of changed files in the session at the moment the summary was emitted.';
+	};
+	linesAdded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total lines added across all changed files in the session at the moment the summary was emitted.';
+	};
+	linesDeleted: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total lines deleted across all changed files in the session at the moment the summary was emitted.';
+	};
+	pullRequestCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of pull requests associated with the session as last observed in this client; 0 when the session never had one.';
+	};
+	pullRequestStatus: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `State of the session's most recent pull request as last observed in this client (open, closed, merged or draft); undefined when the session has no pull request or its state was never resolved.`;
+	};
+	pullRequestArtifactMergedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of recorded pull request artifacts whose latest known state was merged when the summary was emitted; excludes references and artifacts with unresolved state.';
+	};
+	pullRequestArtifactOpenCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of recorded pull request artifacts whose latest known state was open when the summary was emitted; excludes references and artifacts with unresolved state.';
+	};
+	pullRequestArtifactDraftCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of recorded pull request artifacts whose latest known state was draft when the summary was emitted; excludes references and artifacts with unresolved state.';
+	};
+	pullRequestArtifactClosedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of recorded pull request artifacts whose latest known state was closed when the summary was emitted; excludes references and artifacts with unresolved state.';
+	};
+	issueArtifactCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of recorded issue artifacts when the summary was emitted; excludes issue references.';
+	};
+	otherArtifactCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of recorded artifacts other than pull requests and issues when the summary was emitted.';
+	};
+	artifactCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of recorded artifacts of all kinds, including pull requests and issues, when the summary was emitted.';
+	};
+	referenceCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of recorded references of all kinds when the summary was emitted.';
+	};
+	userSessionsTotal: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative number of new sessions the user has started from the Agents window across all workspaces and providers at the moment the summary was emitted.';
+	};
+	userSessionsInWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative number of new sessions the user has started in the current workspace at the moment the summary was emitted.';
+	};
+	userSessionsForProvider: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative number of new sessions the user has started for this sessions provider across all workspaces at the moment the summary was emitted.';
+	};
 };

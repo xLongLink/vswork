@@ -41,11 +41,10 @@ export interface ICheckable {
 }
 
 export class CategoryElement implements ICheckable {
-
 	constructor(
 		readonly parent: BulkFileOperations,
 		readonly category: BulkCategory
-	) { }
+	) {}
 
 	isChecked(): boolean {
 		const model = this.parent;
@@ -69,11 +68,10 @@ export class CategoryElement implements ICheckable {
 }
 
 export class FileElement implements ICheckable {
-
 	constructor(
 		readonly parent: CategoryElement | BulkFileOperations,
 		readonly edit: BulkFileOperation
-	) { }
+	) {}
 
 	isChecked(): boolean {
 		const model = this.parent instanceof CategoryElement ? this.parent.parent : this.parent;
@@ -152,13 +150,15 @@ export class FileElement implements ICheckable {
 }
 
 export class TextEditElement implements ICheckable {
-
 	constructor(
 		readonly parent: FileElement,
 		readonly idx: number,
 		readonly edit: BulkTextEdit,
-		readonly prefix: string, readonly selecting: string, readonly inserting: string, readonly suffix: string
-	) { }
+		readonly prefix: string,
+		readonly selecting: string,
+		readonly inserting: string,
+		readonly suffix: string
+	) {}
 
 	isChecked(): boolean {
 		let model = this.parent.parent;
@@ -197,13 +197,12 @@ export type BulkEditElement = CategoryElement | FileElement | TextEditElement;
 // --- DATA SOURCE
 
 export class BulkEditDataSource implements IAsyncDataSource<BulkFileOperations, BulkEditElement> {
-
 	public groupByFile: boolean = true;
 
 	constructor(
 		@ITextModelService private readonly _textModelService: ITextModelService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
+	) {}
 
 	hasChildren(element: BulkFileOperations | BulkEditElement): boolean {
 		if (element instanceof FileElement) {
@@ -216,7 +215,6 @@ export class BulkEditDataSource implements IAsyncDataSource<BulkFileOperations, 
 	}
 
 	async getChildren(element: BulkFileOperations | BulkEditElement): Promise<BulkEditElement[]> {
-
 		// root -> file/text edits
 		if (element instanceof BulkFileOperations) {
 			return this.groupByFile
@@ -279,9 +277,7 @@ export class BulkEditDataSource implements IAsyncDataSource<BulkFileOperations, 
 	}
 }
 
-
 export class BulkEditSorter implements ITreeSorter<BulkEditElement> {
-
 	compare(a: BulkEditElement, b: BulkEditElement): number {
 		if (a instanceof FileElement && b instanceof FileElement) {
 			return compareBulkFileOperations(a.edit, b.edit);
@@ -302,11 +298,10 @@ export function compareBulkFileOperations(a: BulkFileOperation, b: BulkFileOpera
 // --- ACCESSI
 
 export class BulkEditAccessibilityProvider implements IListAccessibilityProvider<BulkEditElement> {
-
-	constructor(@ILabelService private readonly _labelService: ILabelService) { }
+	constructor(@ILabelService private readonly _labelService: ILabelService) {}
 
 	getWidgetAriaLabel(): string {
-		return localize('bulkEdit', "Bulk Edit");
+		return localize('bulkEdit', 'Bulk Edit');
 	}
 
 	getRole(_element: BulkEditElement): AriaRole {
@@ -318,46 +313,38 @@ export class BulkEditAccessibilityProvider implements IListAccessibilityProvider
 			if (element.edit.textEdits.length > 0) {
 				if (element.edit.type & BulkFileOperationType.Rename && element.edit.newUri) {
 					return localize(
-						'aria.renameAndEdit', "Renaming {0} to {1}, also making text edits",
-						this._labelService.getUriLabel(element.edit.uri, { relative: true }), this._labelService.getUriLabel(element.edit.newUri, { relative: true })
+						'aria.renameAndEdit',
+						'Renaming {0} to {1}, also making text edits',
+						this._labelService.getUriLabel(element.edit.uri, { relative: true }),
+						this._labelService.getUriLabel(element.edit.newUri, { relative: true })
 					);
-
 				} else if (element.edit.type & BulkFileOperationType.Create) {
 					return localize(
-						'aria.createAndEdit', "Creating {0}, also making text edits",
+						'aria.createAndEdit',
+						'Creating {0}, also making text edits',
 						this._labelService.getUriLabel(element.edit.uri, { relative: true })
 					);
-
 				} else if (element.edit.type & BulkFileOperationType.Delete) {
 					return localize(
-						'aria.deleteAndEdit', "Deleting {0}, also making text edits",
-						this._labelService.getUriLabel(element.edit.uri, { relative: true }),
+						'aria.deleteAndEdit',
+						'Deleting {0}, also making text edits',
+						this._labelService.getUriLabel(element.edit.uri, { relative: true })
 					);
 				} else {
-					return localize(
-						'aria.editOnly', "{0}, making text edits",
-						this._labelService.getUriLabel(element.edit.uri, { relative: true }),
-					);
+					return localize('aria.editOnly', '{0}, making text edits', this._labelService.getUriLabel(element.edit.uri, { relative: true }));
 				}
-
 			} else {
 				if (element.edit.type & BulkFileOperationType.Rename && element.edit.newUri) {
 					return localize(
-						'aria.rename', "Renaming {0} to {1}",
-						this._labelService.getUriLabel(element.edit.uri, { relative: true }), this._labelService.getUriLabel(element.edit.newUri, { relative: true })
-					);
-
-				} else if (element.edit.type & BulkFileOperationType.Create) {
-					return localize(
-						'aria.create', "Creating {0}",
-						this._labelService.getUriLabel(element.edit.uri, { relative: true })
-					);
-
-				} else if (element.edit.type & BulkFileOperationType.Delete) {
-					return localize(
-						'aria.delete', "Deleting {0}",
+						'aria.rename',
+						'Renaming {0} to {1}',
 						this._labelService.getUriLabel(element.edit.uri, { relative: true }),
+						this._labelService.getUriLabel(element.edit.newUri, { relative: true })
 					);
+				} else if (element.edit.type & BulkFileOperationType.Create) {
+					return localize('aria.create', 'Creating {0}', this._labelService.getUriLabel(element.edit.uri, { relative: true }));
+				} else if (element.edit.type & BulkFileOperationType.Delete) {
+					return localize('aria.delete', 'Deleting {0}', this._labelService.getUriLabel(element.edit.uri, { relative: true }));
 				}
 			}
 		}
@@ -365,13 +352,19 @@ export class BulkEditAccessibilityProvider implements IListAccessibilityProvider
 		if (element instanceof TextEditElement) {
 			if (element.selecting.length > 0 && element.inserting.length > 0) {
 				// edit: replace
-				return localize('aria.replace', "line {0}, replacing {1} with {2}", element.edit.textEdit.textEdit.range.startLineNumber, element.selecting, element.inserting);
+				return localize(
+					'aria.replace',
+					'line {0}, replacing {1} with {2}',
+					element.edit.textEdit.textEdit.range.startLineNumber,
+					element.selecting,
+					element.inserting
+				);
 			} else if (element.selecting.length > 0 && element.inserting.length === 0) {
 				// edit: delete
-				return localize('aria.del', "line {0}, removing {1}", element.edit.textEdit.textEdit.range.startLineNumber, element.selecting);
+				return localize('aria.del', 'line {0}, removing {1}', element.edit.textEdit.textEdit.range.startLineNumber, element.selecting);
 			} else if (element.selecting.length === 0 && element.inserting.length > 0) {
 				// edit: insert
-				return localize('aria.insert', "line {0}, inserting {1}", element.edit.textEdit.textEdit.range.startLineNumber, element.selecting);
+				return localize('aria.insert', 'line {0}, inserting {1}', element.edit.textEdit.textEdit.range.startLineNumber, element.selecting);
 			}
 		}
 
@@ -382,7 +375,6 @@ export class BulkEditAccessibilityProvider implements IListAccessibilityProvider
 // --- IDENT
 
 export class BulkEditIdentityProvider implements IIdentityProvider<BulkEditElement> {
-
 	getId(element: BulkEditElement): { toString(): string } {
 		if (element instanceof FileElement) {
 			return element.edit.uri + (element.parent instanceof CategoryElement ? JSON.stringify(element.parent.category.metadata) : '');
@@ -397,7 +389,6 @@ export class BulkEditIdentityProvider implements IIdentityProvider<BulkEditEleme
 // --- RENDERER
 
 class CategoryElementTemplate {
-
 	readonly icon: HTMLDivElement;
 	readonly label: IconLabel;
 
@@ -410,19 +401,17 @@ class CategoryElementTemplate {
 }
 
 export class CategoryElementRenderer implements ITreeRenderer<CategoryElement, FuzzyScore, CategoryElementTemplate> {
-
 	static readonly id: string = 'CategoryElementRenderer';
 
 	readonly templateId: string = CategoryElementRenderer.id;
 
-	constructor(@IThemeService private readonly _themeService: IThemeService) { }
+	constructor(@IThemeService private readonly _themeService: IThemeService) {}
 
 	renderTemplate(container: HTMLElement): CategoryElementTemplate {
 		return new CategoryElementTemplate(container);
 	}
 
 	renderElement(node: ITreeNode<CategoryElement, FuzzyScore>, _index: number, template: CategoryElementTemplate): void {
-
 		template.icon.style.setProperty('--background-dark', null);
 		template.icon.style.setProperty('--background-light', null);
 		template.icon.style.color = '';
@@ -432,15 +421,14 @@ export class CategoryElementRenderer implements ITreeRenderer<CategoryElement, F
 			// css
 			const className = ThemeIcon.asClassName(metadata.iconPath);
 			template.icon.className = className ? `theme-icon ${className}` : '';
-			template.icon.style.color = metadata.iconPath.color ? this._themeService.getColorTheme().getColor(metadata.iconPath.color.id)?.toString() ?? '' : '';
-
-
+			template.icon.style.color = metadata.iconPath.color
+				? (this._themeService.getColorTheme().getColor(metadata.iconPath.color.id)?.toString() ?? '')
+				: '';
 		} else if (URI.isUri(metadata.iconPath)) {
 			// background-image
 			template.icon.className = 'uri-icon';
 			template.icon.style.setProperty('--background-dark', css.asCSSUrl(metadata.iconPath));
 			template.icon.style.setProperty('--background-light', css.asCSSUrl(metadata.iconPath));
-
 		} else if (metadata.iconPath) {
 			// background-image
 			template.icon.className = 'uri-icon';
@@ -449,7 +437,7 @@ export class CategoryElementRenderer implements ITreeRenderer<CategoryElement, F
 		}
 
 		template.label.setLabel(metadata.label, metadata.description, {
-			descriptionMatches: createMatches(node.filterData),
+			descriptionMatches: createMatches(node.filterData)
 		});
 	}
 
@@ -459,7 +447,6 @@ export class CategoryElementRenderer implements ITreeRenderer<CategoryElement, F
 }
 
 class FileElementTemplate {
-
 	private readonly _disposables = new DisposableStore();
 	private readonly _localDisposables = new DisposableStore();
 
@@ -470,9 +457,8 @@ class FileElementTemplate {
 	constructor(
 		container: HTMLElement,
 		resourceLabels: ResourceLabels,
-		@ILabelService private readonly _labelService: ILabelService,
+		@ILabelService private readonly _labelService: ILabelService
 	) {
-
 		this._checkbox = this._disposables.add(new Checkbox('', false, defaultCheckboxStyles));
 		this._checkbox.domNode.classList.add('edit-checkbox');
 		this._checkbox.domNode.tabIndex = -1;
@@ -502,21 +488,30 @@ class FileElementTemplate {
 		}
 		// enable()/disable() reset the tabIndex; keep the checkbox out of the tree's tab order
 		this._checkbox.domNode.tabIndex = -1;
-		this._localDisposables.add(this._checkbox.onChange(() => {
-			element.setChecked(this._checkbox.checked);
-		}));
+		this._localDisposables.add(
+			this._checkbox.onChange(() => {
+				element.setChecked(this._checkbox.checked);
+			})
+		);
 
 		if (element.edit.type & BulkFileOperationType.Rename && element.edit.newUri) {
 			// rename: oldName → newName
-			this._label.setResource({
-				resource: element.edit.uri,
-				name: localize('rename.label', "{0} → {1}", this._labelService.getUriLabel(element.edit.uri, { relative: true }), this._labelService.getUriLabel(element.edit.newUri, { relative: true })),
-			}, {
-				fileDecorations: { colors: true, badges: false }
-			});
+			this._label.setResource(
+				{
+					resource: element.edit.uri,
+					name: localize(
+						'rename.label',
+						'{0} → {1}',
+						this._labelService.getUriLabel(element.edit.uri, { relative: true }),
+						this._labelService.getUriLabel(element.edit.newUri, { relative: true })
+					)
+				},
+				{
+					fileDecorations: { colors: true, badges: false }
+				}
+			);
 
-			this._details.innerText = localize('detail.rename', "(renaming)");
-
+			this._details.innerText = localize('detail.rename', '(renaming)');
 		} else {
 			// create, delete, edit: NAME
 			const options = {
@@ -526,9 +521,9 @@ class FileElementTemplate {
 				extraClasses: <string[]>[]
 			};
 			if (element.edit.type & BulkFileOperationType.Create) {
-				this._details.innerText = localize('detail.create', "(creating)");
+				this._details.innerText = localize('detail.create', '(creating)');
 			} else if (element.edit.type & BulkFileOperationType.Delete) {
-				this._details.innerText = localize('detail.del', "(deleting)");
+				this._details.innerText = localize('detail.del', '(deleting)');
 				options.extraClasses.push('delete');
 			} else {
 				this._details.innerText = '';
@@ -539,15 +534,14 @@ class FileElementTemplate {
 }
 
 export class FileElementRenderer implements ITreeRenderer<FileElement, FuzzyScore, FileElementTemplate> {
-
 	static readonly id: string = 'FileElementRenderer';
 
 	readonly templateId: string = FileElementRenderer.id;
 
 	constructor(
 		private readonly _resourceLabels: ResourceLabels,
-		@ILabelService private readonly _labelService: ILabelService,
-	) { }
+		@ILabelService private readonly _labelService: ILabelService
+	) {}
 
 	renderTemplate(container: HTMLElement): FileElementTemplate {
 		return new FileElementTemplate(container, this._resourceLabels, this._labelService);
@@ -563,7 +557,6 @@ export class FileElementRenderer implements ITreeRenderer<FileElement, FuzzyScor
 }
 
 class TextEditElementTemplate {
-
 	private readonly _disposables = new DisposableStore();
 	private readonly _localDisposables = new DisposableStore();
 
@@ -571,7 +564,10 @@ class TextEditElementTemplate {
 	private readonly _icon: HTMLDivElement;
 	private readonly _label: HighlightedLabel;
 
-	constructor(container: HTMLElement, @IThemeService private readonly _themeService: IThemeService) {
+	constructor(
+		container: HTMLElement,
+		@IThemeService private readonly _themeService: IThemeService
+	) {
 		container.classList.add('textedit');
 
 		this._checkbox = this._disposables.add(new Checkbox('', false, defaultCheckboxStyles));
@@ -593,9 +589,11 @@ class TextEditElementTemplate {
 	set(element: TextEditElement) {
 		this._localDisposables.clear();
 
-		this._localDisposables.add(this._checkbox.onChange(() => {
-			element.setChecked(this._checkbox.checked);
-		}));
+		this._localDisposables.add(
+			this._checkbox.onChange(() => {
+				element.setChecked(this._checkbox.checked);
+			})
+		);
 		this._checkbox.checked = element.isChecked();
 		if (element.isDisabled()) {
 			this._checkbox.disable();
@@ -617,7 +615,7 @@ class TextEditElementTemplate {
 		let title: string | undefined;
 		const { metadata } = element.edit.textEdit;
 		if (metadata && metadata.description) {
-			title = localize('title', "{0} - {1}", metadata.label, metadata.description);
+			title = localize('title', '{0} - {1}', metadata.label, metadata.description);
 		} else if (metadata) {
 			title = metadata.label;
 		}
@@ -635,15 +633,12 @@ class TextEditElementTemplate {
 				// css
 				const className = ThemeIcon.asClassName(iconPath);
 				this._icon.className = className ? `theme-icon ${className}` : '';
-				this._icon.style.color = iconPath.color ? this._themeService.getColorTheme().getColor(iconPath.color.id)?.toString() ?? '' : '';
-
-
+				this._icon.style.color = iconPath.color ? (this._themeService.getColorTheme().getColor(iconPath.color.id)?.toString() ?? '') : '';
 			} else if (URI.isUri(iconPath)) {
 				// background-image
 				this._icon.className = 'uri-icon';
 				this._icon.style.setProperty('--background-dark', css.asCSSUrl(iconPath));
 				this._icon.style.setProperty('--background-light', css.asCSSUrl(iconPath));
-
 			} else {
 				// background-image
 				this._icon.className = 'uri-icon';
@@ -658,12 +653,11 @@ class TextEditElementTemplate {
 }
 
 export class TextEditElementRenderer implements ITreeRenderer<TextEditElement, FuzzyScore, TextEditElementTemplate> {
-
 	static readonly id = 'TextEditElementRenderer';
 
 	readonly templateId: string = TextEditElementRenderer.id;
 
-	constructor(@IThemeService private readonly _themeService: IThemeService) { }
+	constructor(@IThemeService private readonly _themeService: IThemeService) {}
 
 	renderTemplate(container: HTMLElement): TextEditElementTemplate {
 		return new TextEditElementTemplate(container, this._themeService);
@@ -679,13 +673,11 @@ export class TextEditElementRenderer implements ITreeRenderer<TextEditElement, F
 }
 
 export class BulkEditDelegate implements IListVirtualDelegate<BulkEditElement> {
-
 	getHeight(): number {
 		return 23;
 	}
 
 	getTemplateId(element: BulkEditElement): string {
-
 		if (element instanceof FileElement) {
 			return FileElementRenderer.id;
 		} else if (element instanceof TextEditElement) {
@@ -696,9 +688,7 @@ export class BulkEditDelegate implements IListVirtualDelegate<BulkEditElement> {
 	}
 }
 
-
 export class BulkEditNaviLabelProvider implements IKeyboardNavigationLabelProvider<BulkEditElement> {
-
 	getKeyboardNavigationLabel(element: BulkEditElement) {
 		if (element instanceof FileElement) {
 			return basename(element.edit.uri);

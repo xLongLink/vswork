@@ -49,13 +49,15 @@ export class ChatSystemNotificationContentPart extends Disposable implements ICh
 		private readonly context: IChatSystemNotificationRenderContext | undefined = undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
 		let notificationNode: HTMLElement;
 		if (notification.presentation === 'modelRouterDecision' && notification.modelRouterDecision) {
-			notificationNode = this._register(instantiationService.createInstance(ChatModelRouterDecisionCard, notification.modelRouterDecision, renderer, !!context?.commandsEnabled)).domNode;
+			notificationNode = this._register(
+				instantiationService.createInstance(ChatModelRouterDecisionCard, notification.modelRouterDecision, renderer, !!context?.commandsEnabled)
+			).domNode;
 		} else if (notification.presentation === 'workspaceTransition') {
 			notificationNode = this._renderWorkspaceTransition(notification);
 		} else if (notification.presentation === 'workflow') {
@@ -117,7 +119,11 @@ export class ChatSystemNotificationContentPart extends Disposable implements ICh
 		return owner;
 	}
 
-	private _renderNotification(notification: IChatSystemNotificationPart, renderer: IMarkdownRenderer, instantiationService: IInstantiationService): HTMLElement {
+	private _renderNotification(
+		notification: IChatSystemNotificationPart,
+		renderer: IMarkdownRenderer,
+		instantiationService: IInstantiationService
+	): HTMLElement {
 		const rendered = this._register(renderer.render(notification.content));
 		if (this.context?.parentSessionResource) {
 			this._register(renderSubagentChatLinks(rendered.element, this.context.parentSessionResource, instantiationService));
@@ -125,7 +131,8 @@ export class ChatSystemNotificationContentPart extends Disposable implements ICh
 		if (notification.model) {
 			this._renderModelLogo(notification.model, rendered.element);
 		}
-		return this._register(instantiationService.createInstance(ChatProgressSubPart, rendered.element, notification.icon ?? Codicon.check, undefined)).domNode;
+		return this._register(instantiationService.createInstance(ChatProgressSubPart, rendered.element, notification.icon ?? Codicon.check, undefined))
+			.domNode;
 	}
 
 	/** Leads the name of the model the notification names with the logo of the model's provider. */
@@ -135,37 +142,54 @@ export class ChatSystemNotificationContentPart extends Disposable implements ICh
 			return;
 		}
 		const logosEnabled = observeModelLogosEnabled(this.configurationService);
-		this._register(autorun(reader => {
-			if (logosEnabled.read(reader)) {
-				reader.store.add(insertModelProviderLogoBeforeName(rendered, model.name, logo));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (logosEnabled.read(reader)) {
+					reader.store.add(insertModelProviderLogoBeforeName(rendered, model.name, logo));
+				}
+			})
+		);
 	}
 
-	private _renderCollapsibleNotification(notification: IChatSystemNotificationPart, renderer: IMarkdownRenderer, firstLineBreak: number, detailsValue: string): HTMLElement {
+	private _renderCollapsibleNotification(
+		notification: IChatSystemNotificationPart,
+		renderer: IMarkdownRenderer,
+		firstLineBreak: number,
+		detailsValue: string
+	): HTMLElement {
 		const summary: IMarkdownString = {
 			...notification.content,
-			value: notification.content.value.slice(0, firstLineBreak),
+			value: notification.content.value.slice(0, firstLineBreak)
 		};
 		const details: IMarkdownString = {
 			...notification.content,
-			value: detailsValue,
+			value: detailsValue
 		};
 		const renderedSummary = this._register(renderer.render(summary));
 		const renderedDetails = this._register(renderer.render(details));
-		return renderChatSystemNotificationDisclosure({ icon: notification.icon ?? Codicon.check, summary: renderedSummary.element, summaryText: renderAsPlaintext(summary), body: renderedDetails.element }, this._store).element;
+		return renderChatSystemNotificationDisclosure(
+			{
+				icon: notification.icon ?? Codicon.check,
+				summary: renderedSummary.element,
+				summaryText: renderAsPlaintext(summary),
+				body: renderedDetails.element
+			},
+			this._store
+		).element;
 	}
 
 	hasSameContent(other: IChatRendererContent): boolean {
-		return other.kind === 'systemNotification'
-			&& other.content.value === this.notification.content.value
-			&& ThemeIcon.isEqual(other.icon ?? Codicon.check, this.notification.icon ?? Codicon.check)
-			&& !!other.collapsible === !!this.notification.collapsible
-			&& !!other.renderInlineTiming === !!this.notification.renderInlineTiming
-			&& other.presentation === this.notification.presentation
-			&& other.workspaceName === this.notification.workspaceName
-			&& other.accessibilityLabel === this.notification.accessibilityLabel
-			&& equals(other.model, this.notification.model)
-			&& equals(other.modelRouterDecision, this.notification.modelRouterDecision);
+		return (
+			other.kind === 'systemNotification' &&
+			other.content.value === this.notification.content.value &&
+			ThemeIcon.isEqual(other.icon ?? Codicon.check, this.notification.icon ?? Codicon.check) &&
+			!!other.collapsible === !!this.notification.collapsible &&
+			!!other.renderInlineTiming === !!this.notification.renderInlineTiming &&
+			other.presentation === this.notification.presentation &&
+			other.workspaceName === this.notification.workspaceName &&
+			other.accessibilityLabel === this.notification.accessibilityLabel &&
+			equals(other.model, this.notification.model) &&
+			equals(other.modelRouterDecision, this.notification.modelRouterDecision)
+		);
 	}
 }

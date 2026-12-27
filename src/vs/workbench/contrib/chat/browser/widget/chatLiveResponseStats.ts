@@ -26,7 +26,6 @@ import { IChatResponseModel } from '../../common/model/chatModel.js';
  * Its hover tells what the stats mean, and leads with them in full while a host truncates them.
  */
 export class ChatLiveResponseStats extends Disposable {
-
 	readonly element = $('span.chat-live-response-stats', { role: 'timer' });
 
 	/** Whether the stats show: a response is running while this instance is at the configured location. */
@@ -36,25 +35,30 @@ export class ChatLiveResponseStats extends Disposable {
 		location: Exclude<ChatResponseStats, ChatResponseStats.Off>,
 		response: IObservable<IChatResponseModel | undefined>,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 		this.element.hidden = true;
 		const configuredLocation = observableConfigValue<ChatResponseStats>(ChatConfiguration.ResponseStats, ChatResponseStats.Off, configurationService);
 		// Unknown values show the speed.
-		const countsTokens = observableConfigValue<ChatResponseStatsTokens>(ChatConfiguration.ResponseStatsTokens, ChatResponseStatsTokens.Speed, configurationService)
-			.map(tokens => tokens === ChatResponseStatsTokens.Count);
-		this._register(hoverService.setupDelayedHover(this.element, () => {
-			const meaning = countsTokens.get()
-				? localize('chat.liveResponseStats.countHover', "Time spent working and the output tokens of the response so far")
-				: localize('chat.liveResponseStats.hover', "Time spent working and the output speed of the latest model call");
-			// Stats that do not fit their host can still be read in full.
-			const truncated = this.element.scrollWidth > this.element.clientWidth;
-			return {
-				content: truncated ? `${this.element.textContent}\n${meaning}` : meaning,
-				style: HoverStyle.Pointer,
-			};
-		}));
+		const countsTokens = observableConfigValue<ChatResponseStatsTokens>(
+			ChatConfiguration.ResponseStatsTokens,
+			ChatResponseStatsTokens.Speed,
+			configurationService
+		).map(tokens => tokens === ChatResponseStatsTokens.Count);
+		this._register(
+			hoverService.setupDelayedHover(this.element, () => {
+				const meaning = countsTokens.get()
+					? localize('chat.liveResponseStats.countHover', 'Time spent working and the output tokens of the response so far')
+					: localize('chat.liveResponseStats.hover', 'Time spent working and the output speed of the latest model call');
+				// Stats that do not fit their host can still be read in full.
+				const truncated = this.element.scrollWidth > this.element.clientWidth;
+				return {
+					content: truncated ? `${this.element.textContent}\n${meaning}` : meaning,
+					style: HoverStyle.Pointer
+				};
+			})
+		);
 
 		const runningResponse = derived(this, reader => {
 			// The response is only looked up while its stats show here. Unknown values show them nowhere.
@@ -62,30 +66,37 @@ export class ChatLiveResponseStats extends Disposable {
 			return shown?.isIncomplete.read(reader) ? shown : undefined;
 		});
 		this.isShown = runningResponse.map(running => !!running);
-		this._register(autorun(reader => {
-			const running = runningResponse.read(reader);
-			this.element.hidden = !running;
-			if (!running) {
-				return;
-			}
-			const startedAt = running.confirmationAdjustedTimestamp.read(reader);
-			const waitingSince = running.isPendingConfirmation.read(reader)?.startedWaitingAt;
-			// Only what shows is looked up.
-			const outputTokens = countsTokens.read(reader) ? running.completionTokenCountObs.read(reader) : undefined;
-			const tokensPerSecond = countsTokens.read(reader) ? undefined : getLatestModelCallTokensPerSecond(running.usageObs.read(reader));
-			const nextSecond = reader.store.add(new RunOnceScheduler(() => update(), 1000));
-			const update = () => {
-				const elapsedMs = Math.max(0, (waitingSince ?? Date.now()) - startedAt);
-				const stats = formatChatResponseStats(formatElapsedTime(elapsedMs), tokensPerSecond, outputTokens);
-				// Each separator is an element, so a host can size it.
-				reset(this.element, ...(stats?.parts ?? []).flatMap((part, index) => index === 0 ? [part] : [$('span.chat-live-response-stats-separator', undefined, ' \u00b7 '), part]));
-				this.element.ariaLabel = stats?.ariaLabel ?? null;
-				// The time stands still while the response waits for a confirmation.
-				if (waitingSince === undefined) {
-					nextSecond.schedule(1000 - elapsedMs % 1000);
+		this._register(
+			autorun(reader => {
+				const running = runningResponse.read(reader);
+				this.element.hidden = !running;
+				if (!running) {
+					return;
 				}
-			};
-			update();
-		}));
+				const startedAt = running.confirmationAdjustedTimestamp.read(reader);
+				const waitingSince = running.isPendingConfirmation.read(reader)?.startedWaitingAt;
+				// Only what shows is looked up.
+				const outputTokens = countsTokens.read(reader) ? running.completionTokenCountObs.read(reader) : undefined;
+				const tokensPerSecond = countsTokens.read(reader) ? undefined : getLatestModelCallTokensPerSecond(running.usageObs.read(reader));
+				const nextSecond = reader.store.add(new RunOnceScheduler(() => update(), 1000));
+				const update = () => {
+					const elapsedMs = Math.max(0, (waitingSince ?? Date.now()) - startedAt);
+					const stats = formatChatResponseStats(formatElapsedTime(elapsedMs), tokensPerSecond, outputTokens);
+					// Each separator is an element, so a host can size it.
+					reset(
+						this.element,
+						...(stats?.parts ?? []).flatMap((part, index) =>
+							index === 0 ? [part] : [$('span.chat-live-response-stats-separator', undefined, ' \u00b7 '), part]
+						)
+					);
+					this.element.ariaLabel = stats?.ariaLabel ?? null;
+					// The time stands still while the response waits for a confirmation.
+					if (waitingSince === undefined) {
+						nextSecond.schedule(1000 - (elapsedMs % 1000));
+					}
+				};
+				update();
+			})
+		);
 	}
 }

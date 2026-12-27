@@ -15,22 +15,28 @@ import { TerminalContextKeys } from '../../../terminal/common/terminalContextKey
 import { TerminalQuickAccessProvider } from '../../../terminalContrib/quickAccess/browser/terminalQuickAccess.js';
 
 const enum TerminalQuickAccessCommandId {
-	QuickOpenTerm = 'workbench.action.quickOpenTerm',
+	QuickOpenTerm = 'workbench.action.quickOpenTerm'
 }
 
-const quickAccessRegistry = (Registry.as<IQuickAccessRegistry>(QuickAccessExtensions.Quickaccess));
+const quickAccessRegistry = Registry.as<IQuickAccessRegistry>(QuickAccessExtensions.Quickaccess);
 const inTerminalsPicker = 'inTerminalPicker';
 quickAccessRegistry.registerQuickAccessProvider({
 	ctor: TerminalQuickAccessProvider,
 	prefix: TerminalQuickAccessProvider.PREFIX,
 	contextKey: inTerminalsPicker,
-	placeholder: nls.localize('tasksQuickAccessPlaceholder', "Type the name of a terminal to open."),
-	helpEntries: [{ description: nls.localize('tasksQuickAccessHelp', "Show All Opened Terminals"), commandId: TerminalQuickAccessCommandId.QuickOpenTerm }]
+	placeholder: nls.localize('tasksQuickAccessPlaceholder', 'Type the name of a terminal to open.'),
+	helpEntries: [{ description: nls.localize('tasksQuickAccessHelp', 'Show All Opened Terminals'), commandId: TerminalQuickAccessCommandId.QuickOpenTerm }]
 });
 const quickAccessNavigateNextInTerminalPickerId = 'workbench.action.quickOpenNavigateNextInTerminalPicker';
-CommandsRegistry.registerCommand({ id: quickAccessNavigateNextInTerminalPickerId, handler: getQuickNavigateHandler(quickAccessNavigateNextInTerminalPickerId, true) });
+CommandsRegistry.registerCommand({
+	id: quickAccessNavigateNextInTerminalPickerId,
+	handler: getQuickNavigateHandler(quickAccessNavigateNextInTerminalPickerId, true)
+});
 const quickAccessNavigatePreviousInTerminalPickerId = 'workbench.action.quickOpenNavigatePreviousInTerminalPicker';
-CommandsRegistry.registerCommand({ id: quickAccessNavigatePreviousInTerminalPickerId, handler: getQuickNavigateHandler(quickAccessNavigatePreviousInTerminalPickerId, false) });
+CommandsRegistry.registerCommand({
+	id: quickAccessNavigatePreviousInTerminalPickerId,
+	handler: getQuickNavigateHandler(quickAccessNavigatePreviousInTerminalPickerId, false)
+});
 
 registerTerminalAction({
 	id: TerminalQuickAccessCommandId.QuickOpenTerm,

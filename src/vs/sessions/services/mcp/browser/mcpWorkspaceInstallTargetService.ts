@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IMcpWorkspaceInstallTargetService, McpWorkspaceInstallTargetService, McpWorkspaceInstallTarget } from '../../../../workbench/services/mcp/common/mcpWorkspaceInstallTargetService.js';
+import {
+	IMcpWorkspaceInstallTargetService,
+	McpWorkspaceInstallTargetService,
+	McpWorkspaceInstallTarget
+} from '../../../../workbench/services/mcp/common/mcpWorkspaceInstallTargetService.js';
 
 export class SessionsMcpWorkspaceInstallTargetService extends McpWorkspaceInstallTargetService {
 	override getTargets(): readonly McpWorkspaceInstallTarget[] {

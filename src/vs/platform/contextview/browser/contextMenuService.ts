@@ -18,7 +18,6 @@ import { ContextMenuHandler, IContextMenuHandlerOptions } from './contextMenuHan
 import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from './contextView.js';
 
 export class ContextMenuService extends Disposable implements IContextMenuService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _contextMenuHandler: ContextMenuHandler | undefined = undefined;
@@ -42,7 +41,7 @@ export class ContextMenuService extends Disposable implements IContextMenuServic
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IMenuService private readonly menuService: IMenuService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 	}
@@ -54,12 +53,11 @@ export class ContextMenuService extends Disposable implements IContextMenuServic
 	// ContextMenu
 
 	showContextMenu(delegate: IContextMenuDelegate | IContextMenuMenuDelegate): void {
-
 		delegate = ContextMenuMenuDelegate.transform(delegate, this.menuService, this.contextKeyService);
 
 		const didShow = this.contextMenuHandler.showContextMenu({
 			...delegate,
-			onHide: (didCancel) => {
+			onHide: didCancel => {
 				delegate.onHide?.(didCancel);
 
 				ModifierKeyEmitter.getInstance().resetKeyStatus();
@@ -73,12 +71,15 @@ export class ContextMenuService extends Disposable implements IContextMenuServic
 }
 
 export namespace ContextMenuMenuDelegate {
-
 	function is(thing: IContextMenuDelegate | IContextMenuMenuDelegate): thing is IContextMenuMenuDelegate {
 		return thing && (<IContextMenuMenuDelegate>thing).menuId instanceof MenuId;
 	}
 
-	export function transform(delegate: IContextMenuDelegate | IContextMenuMenuDelegate, menuService: IMenuService, globalContextKeyService: IContextKeyService): IContextMenuDelegate {
+	export function transform(
+		delegate: IContextMenuDelegate | IContextMenuMenuDelegate,
+		menuService: IMenuService,
+		globalContextKeyService: IContextKeyService
+	): IContextMenuDelegate {
 		if (!is(delegate)) {
 			return delegate;
 		}

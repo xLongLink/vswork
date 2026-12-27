@@ -13,7 +13,6 @@ import { LoggerService } from '../node/loggerService.js';
 export const ILoggerMainService = refineServiceDecorator<ILoggerService, ILoggerMainService>(ILoggerService);
 
 export interface ILoggerMainService extends ILoggerService {
-
 	getOnDidChangeLogLevelEvent(windowId: number): Event<LogLevel | [URI, LogLevel]>;
 
 	getOnDidChangeVisibilityEvent(windowId: number): Event<[URI, boolean]>;
@@ -29,11 +28,9 @@ export interface ILoggerMainService extends ILoggerService {
 	getGlobalLoggers(): ILoggerResource[];
 
 	deregisterLoggers(windowId: number): void;
-
 }
 
 export class LoggerMainService extends LoggerService implements ILoggerMainService {
-
 	private readonly loggerResourcesByWindow = new ResourceMap<number>();
 
 	override createLogger(idOrResource: URI | string, options?: ILoggerOptions, windowId?: number): ILogger {
@@ -83,10 +80,12 @@ export class LoggerMainService extends LoggerService implements ILoggerMainServi
 			Event.map(this.onDidChangeLoggers, e => {
 				const r = {
 					added: [...e.added].filter(loggerResource => this.isInterestedLoggerResource(loggerResource.resource, windowId)),
-					removed: [...e.removed].filter(loggerResource => this.isInterestedLoggerResource(loggerResource.resource, windowId)),
+					removed: [...e.removed].filter(loggerResource => this.isInterestedLoggerResource(loggerResource.resource, windowId))
 				};
 				return r;
-			}), e => e.added.length > 0 || e.removed.length > 0);
+			}),
+			e => e.added.length > 0 || e.removed.length > 0
+		);
 	}
 
 	deregisterLoggers(windowId: number): void {
@@ -107,4 +106,3 @@ export class LoggerMainService extends LoggerService implements ILoggerMainServi
 		this.loggerResourcesByWindow.clear();
 	}
 }
-

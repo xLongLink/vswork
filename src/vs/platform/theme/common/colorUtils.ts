@@ -54,7 +54,7 @@ export const enum ColorTransformType {
 	IfDefinedThenElse,
 	Mix,
 	Opacity,
-	ThemeColor,
+	ThemeColor
 }
 
 export type ColorTransform =
@@ -93,7 +93,6 @@ export const Extensions = {
 export const DEFAULT_COLOR_CONFIG_VALUE = 'default';
 
 export interface IColorRegistry {
-
 	readonly onDidChangeSchema: Event<void>;
 
 	/**
@@ -139,14 +138,12 @@ export interface IColorRegistry {
 	 * Notify when the color theme or settings change.
 	 */
 	notifyThemeUpdate(theme: IColorTheme): void;
-
 }
 
 type IJSONSchemaForColors = IJSONSchema & { properties: { [name: string]: { oneOf: [IJSONSchemaWithSnippets, IJSONSchema] } } };
 type IJSONSchemaWithSnippets = IJSONSchema & { defaultSnippets: IJSONSchemaSnippet[] };
 
 class ColorRegistry extends Disposable implements IColorRegistry {
-
 	private readonly _onDidChangeSchema = this._register(new Emitter<void>());
 	readonly onDidChangeSchema: Event<void> = this._onDidChangeSchema.event;
 
@@ -171,7 +168,13 @@ class ColorRegistry extends Disposable implements IColorRegistry {
 		this._onDidChangeSchema.fire();
 	}
 
-	public registerColor(id: string, defaults: ColorDefaults | ColorValue | null, description: string, needsTransparency = false, deprecationMessage?: string): ColorIdentifier {
+	public registerColor(
+		id: string,
+		defaults: ColorDefaults | ColorValue | null,
+		description: string,
+		needsTransparency = false,
+		deprecationMessage?: string
+	): ColorIdentifier {
 		const colorContribution: ColorContribution = { id, description, defaults, needsTransparency, deprecationMessage };
 		this.colorsById[id] = colorContribution;
 		const propertySchema: IJSONSchemaWithSnippets = { type: 'string', format: 'color-hex', defaultSnippets: [{ body: '${1:#ff0000}' }] };
@@ -184,10 +187,7 @@ class ColorRegistry extends Disposable implements IColorRegistry {
 		}
 		this.colorSchema.properties[id] = {
 			description,
-			oneOf: [
-				propertySchema,
-				this.defaultColorSchema
-			]
+			oneOf: [propertySchema, this.defaultColorSchema]
 		};
 		this.colorReferenceSchema.enum.push(id);
 		this.colorReferenceSchema.enumDescriptions.push(description);
@@ -195,7 +195,6 @@ class ColorRegistry extends Disposable implements IColorRegistry {
 		this._onDidChangeSchema.fire();
 		return id;
 	}
-
 
 	public updateDefaultColor(id: string, defaults: ColorDefaults | ColorValue | null): void {
 		const existing = this.colorsById[id];
@@ -246,16 +245,23 @@ class ColorRegistry extends Disposable implements IColorRegistry {
 			return a.localeCompare(b);
 		};
 
-		return Object.keys(this.colorsById).sort(sorter).map(k => `- \`${k}\`: ${this.colorsById[k].description}`).join('\n');
+		return Object.keys(this.colorsById)
+			.sort(sorter)
+			.map(k => `- \`${k}\`: ${this.colorsById[k].description}`)
+			.join('\n');
 	}
-
 }
 
 const colorRegistry = new ColorRegistry();
 platform.Registry.add(Extensions.ColorContribution, colorRegistry);
 
-
-export function registerColor(id: string, defaults: ColorDefaults | ColorValue | null, description: string, needsTransparency?: boolean, deprecationMessage?: string): ColorIdentifier {
+export function registerColor(
+	id: string,
+	defaults: ColorDefaults | ColorValue | null,
+	description: string,
+	needsTransparency?: boolean,
+	deprecationMessage?: string
+): ColorIdentifier {
 	return colorRegistry.registerColor(id, defaults, description, needsTransparency, deprecationMessage);
 }
 

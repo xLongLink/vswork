@@ -17,8 +17,9 @@ import { GitHubResultDto, IGitHubCreateGistDto, IGitHubGistDto, MainThreadGitHub
 import { createInternalGitHubModule, ExtHostGitHub, GitHubError, InternalGitHubModuleFactory } from '../../common/extHostGitHub.js';
 
 const gistDto: IGitHubGistDto = {
-	id: 'gist-id', htmlUrl: 'https://gist.github.com/gist-id',
-	files: [{ content: '{}', isBinary: false, truncated: false }],
+	id: 'gist-id',
+	htmlUrl: 'https://gist.github.com/gist-id',
+	files: [{ content: '{}', isBinary: false, truncated: false }]
 };
 
 type Call = readonly [string, ...unknown[]];
@@ -54,7 +55,7 @@ class TestMainThreadGitHub extends mock<MainThreadGitHubShape>() {
 		return this.operation(token);
 	}
 
-	override dispose(): void { }
+	override dispose(): void {}
 
 	private async _acquire(): Promise<GitHubResultDto<void>> {
 		if (this.acquireThrows !== undefined) {
@@ -72,7 +73,8 @@ async function rejection(promise: Thenable<unknown>): Promise<{ type: string; co
 	try {
 		await promise;
 	} catch (error) {
-		return error instanceof GitHubError ? { type: 'GitHubError', code: error.code, status: error.status, message: error.message }
+		return error instanceof GitHubError
+			? { type: 'GitHubError', code: error.code, status: error.status, message: error.message }
 			: { type: error instanceof CancellationError ? 'CancellationError' : error.constructor.name, message: error.message };
 	}
 	throw new Error('Expected a rejection');
@@ -92,7 +94,12 @@ suite('ExtHostGitHub', () => {
 		const eligible = extension();
 		const github = extension('vscode.github');
 		const others = [extension('vscode.git'), extension('vscode.configuration-editing', false)];
-		const byPath = new Map([['/eligible/a.js', eligible], ['/github/a.js', github], ['/other/a.js', others[0]], ['/thirdparty/a.js', others[1]]]);
+		const byPath = new Map([
+			['/eligible/a.js', eligible],
+			['/github/a.js', github],
+			['/other/a.js', others[0]],
+			['/thirdparty/a.js', others[1]]
+		]);
 		const factory = new InternalGitHubModuleFactory({ findSubstr: uri => byPath.get(uri.path) }, new ExtHostGitHub(mainThread));
 
 		const module = factory.load('@vscode/internal-github', URI.file('/eligible/a.js'));
@@ -108,13 +115,29 @@ suite('ExtHostGitHub', () => {
 		(await module.getAnonymousClient()).dispose();
 		(await factory.load('@vscode/internal-github', URI.file('/github/a.js')).getClient('github-session')).dispose();
 
-		assert.deepStrictEqual({
-			name: factory.nodeModuleName, same, frozen: Object.isFrozen(module), error: module.GitHubError === GitHubError, rejected, calls: mainThread.calls,
-		}, {
-			name: '@vscode/internal-github', same: true, frozen: true, error: true,
-			rejected: Array(3).fill(`Cannot find module '@vscode/internal-github'`),
-			calls: [['getAnonymousClient', 0, 'vscode.configuration-editing'], ['releaseClient', 0], ['getClient', 1, 'vscode.github', 'github-session'], ['releaseClient', 1]],
-		});
+		assert.deepStrictEqual(
+			{
+				name: factory.nodeModuleName,
+				same,
+				frozen: Object.isFrozen(module),
+				error: module.GitHubError === GitHubError,
+				rejected,
+				calls: mainThread.calls
+			},
+			{
+				name: '@vscode/internal-github',
+				same: true,
+				frozen: true,
+				error: true,
+				rejected: Array(3).fill(`Cannot find module '@vscode/internal-github'`),
+				calls: [
+					['getAnonymousClient', 0, 'vscode.configuration-editing'],
+					['releaseClient', 0],
+					['getClient', 1, 'vscode.github', 'github-session'],
+					['releaseClient', 1]
+				]
+			}
+		);
 	});
 	test('binds the requested session, maps gists and releases once on dispose', async () => {
 		const { api, mainThread } = setup();
@@ -125,29 +148,35 @@ suite('ExtHostGitHub', () => {
 		client.dispose();
 		const afterDispose = await rejection(client.gists.get('gist-id'));
 
-		assert.deepStrictEqual({
-			created: { ...created, htmlUrl: created.htmlUrl.toString() },
-			isUri: URI.isUri(read.htmlUrl),
-			frozen: Object.isFrozen(client) && Object.isFrozen(client.gists) && Object.isFrozen(read.files),
-			afterDispose,
-			calls: mainThread.calls,
-		}, {
-			created: { ...gistDto, htmlUrl: 'https://gist.github.com/gist-id' },
-			isUri: true,
-			frozen: true,
-			afterDispose: { type: 'GitHubError', code: 'disposed', status: undefined, message: 'The GitHub client has been disposed.' },
-			calls: [
-				['getClient', 0, 'vscode.configuration-editing', 'selected-session'],
-				['createGist', 0, { public: false, files: { profile: { content: '{}' } } }],
-				['getGist', 0, 'gist-id'],
-				['releaseClient', 0],
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				created: { ...created, htmlUrl: created.htmlUrl.toString() },
+				isUri: URI.isUri(read.htmlUrl),
+				frozen: Object.isFrozen(client) && Object.isFrozen(client.gists) && Object.isFrozen(read.files),
+				afterDispose,
+				calls: mainThread.calls
+			},
+			{
+				created: { ...gistDto, htmlUrl: 'https://gist.github.com/gist-id' },
+				isUri: true,
+				frozen: true,
+				afterDispose: { type: 'GitHubError', code: 'disposed', status: undefined, message: 'The GitHub client has been disposed.' },
+				calls: [
+					['getClient', 0, 'vscode.configuration-editing', 'selected-session'],
+					['createGist', 0, { public: false, files: { profile: { content: '{}' } } }],
+					['getGist', 0, 'gist-id'],
+					['releaseClient', 0]
+				]
+			}
+		);
 	});
 
 	test('reports acquisition failures as typed errors and releases the handle', async () => {
 		const { api, mainThread } = setup();
-		mainThread.acquireResult = { kind: 'error', error: { code: 'authentication', message: 'The selected GitHub session is not available to this extension.' } };
+		mainThread.acquireResult = {
+			kind: 'error',
+			error: { code: 'authentication', message: 'The selected GitHub session is not available to this extension.' }
+		};
 		const unavailable = await rejection(api.getClient('stale-session'));
 		mainThread.acquireResult = { kind: 'canceled' };
 		const canceled = await rejection(api.getAnonymousClient());
@@ -160,22 +189,30 @@ suite('ExtHostGitHub', () => {
 		const preCancelledSession = await rejection(api.getClient('session', cancelled.token));
 		const invalidSessionId = await rejection(Promise.resolve().then(() => api.getClient('')));
 
-		assert.deepStrictEqual({ unavailable, canceled, connectionLost, preCancelled, preCancelledSession, invalidSessionId: invalidSessionId.message, calls: mainThread.calls }, {
-			unavailable: { type: 'GitHubError', code: 'authentication', status: undefined, message: 'The selected GitHub session is not available to this extension.' },
-			canceled: { type: 'CancellationError', message: 'Canceled' },
-			connectionLost: { type: 'CancellationError', message: 'Canceled' },
-			preCancelled: { type: 'CancellationError', message: 'Canceled' },
-			preCancelledSession: { type: 'CancellationError', message: 'Canceled' },
-			invalidSessionId: 'Illegal argument: sessionId',
-			calls: [
-				['getClient', 0, 'vscode.configuration-editing', 'stale-session'],
-				['releaseClient', 0],
-				['getAnonymousClient', 1, 'vscode.configuration-editing'],
-				['releaseClient', 1],
-				['getAnonymousClient', 2, 'vscode.configuration-editing'],
-				['releaseClient', 2],
-			],
-		});
+		assert.deepStrictEqual(
+			{ unavailable, canceled, connectionLost, preCancelled, preCancelledSession, invalidSessionId: invalidSessionId.message, calls: mainThread.calls },
+			{
+				unavailable: {
+					type: 'GitHubError',
+					code: 'authentication',
+					status: undefined,
+					message: 'The selected GitHub session is not available to this extension.'
+				},
+				canceled: { type: 'CancellationError', message: 'Canceled' },
+				connectionLost: { type: 'CancellationError', message: 'Canceled' },
+				preCancelled: { type: 'CancellationError', message: 'Canceled' },
+				preCancelledSession: { type: 'CancellationError', message: 'Canceled' },
+				invalidSessionId: 'Illegal argument: sessionId',
+				calls: [
+					['getClient', 0, 'vscode.configuration-editing', 'stale-session'],
+					['releaseClient', 0],
+					['getAnonymousClient', 1, 'vscode.configuration-editing'],
+					['releaseClient', 1],
+					['getAnonymousClient', 2, 'vscode.configuration-editing'],
+					['releaseClient', 2]
+				]
+			}
+		);
 	});
 
 	test('propagates request errors and cancellation, and cancels in-flight requests on dispose', async () => {
@@ -188,10 +225,12 @@ suite('ExtHostGitHub', () => {
 		const observed: boolean[] = [];
 		mainThread.operation = token => {
 			const result = new DeferredPromise<GitHubResultDto<IGitHubGistDto>>();
-			store.add(token.onCancellationRequested(() => {
-				observed.push(true);
-				result.complete({ kind: 'canceled' });
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					observed.push(true);
+					result.complete({ kind: 'canceled' });
+				})
+			);
 			return result.p;
 		};
 		const source = store.add(new CancellationTokenSource());
@@ -200,11 +239,14 @@ suite('ExtHostGitHub', () => {
 		const disposedRequest = rejection(client.gists.get('slow'));
 		client.dispose();
 
-		assert.deepStrictEqual({ notFound, cancelled: await cancelledRequest, disposed: await disposedRequest, observed }, {
-			notFound: { type: 'GitHubError', code: 'notFound', status: 404, message: 'Not Found' },
-			cancelled: { type: 'CancellationError', message: 'Canceled' },
-			disposed: { type: 'CancellationError', message: 'Canceled' },
-			observed: [true, true],
-		});
+		assert.deepStrictEqual(
+			{ notFound, cancelled: await cancelledRequest, disposed: await disposedRequest, observed },
+			{
+				notFound: { type: 'GitHubError', code: 'notFound', status: 404, message: 'Not Found' },
+				cancelled: { type: 'CancellationError', message: 'Canceled' },
+				disposed: { type: 'CancellationError', message: 'Canceled' },
+				observed: [true, true]
+			}
+		);
 	});
 });

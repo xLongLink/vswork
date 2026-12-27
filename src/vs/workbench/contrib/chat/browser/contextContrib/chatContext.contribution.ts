@@ -28,7 +28,7 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatContextExt
 			properties: {
 				id: {
 					description: localize('chatContextExtPoint.id', 'A unique identifier for this item.'),
-					type: 'string',
+					type: 'string'
 				},
 				icon: {
 					description: localize('chatContextExtPoint.icon', 'The icon associated with this chat context item.'),
@@ -39,22 +39,20 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatContextExt
 					type: 'string'
 				}
 			},
-			required: ['id', 'icon', 'displayName'],
+			required: ['id', 'icon', 'displayName']
 		}
 	},
 	activationEventsGenerator: function* (contributions: readonly IChatContextExtensionPoint[]) {
 		for (const contrib of contributions) {
 			yield `onChatContextProvider:${contrib.id}`;
 		}
-	},
+	}
 });
 
 export class ChatContextContribution extends Disposable implements IWorkbenchContribution {
 	public static readonly ID = 'workbench.contrib.chatContextContribution';
 
-	constructor(
-		@IChatContextService private readonly _chatContextService: IChatContextService
-	) {
+	constructor(@IChatContextService private readonly _chatContextService: IChatContextService) {
 		super();
 		extensionPoint.setHandler(extensions => {
 			for (const ext of extensions) {
@@ -67,7 +65,16 @@ export class ChatContextContribution extends Disposable implements IWorkbenchCon
 				for (const contribution of ext.value) {
 					const icon = contribution.icon ? ThemeIcon.fromString(contribution.icon) : undefined;
 					if (!icon && contribution.icon) {
-						ext.collector.error(localize('chatContextExtPoint.invalidIcon', "Invalid icon format for chat context contribution '{0}'. Icon must be in the format '{1}' or '{2}', e.g. '{3}'.", contribution.id, '$(iconId)', '$(iconId~spin)', '$(copilot)'));
+						ext.collector.error(
+							localize(
+								'chatContextExtPoint.invalidIcon',
+								"Invalid icon format for chat context contribution '{0}'. Icon must be in the format '{1}' or '{2}', e.g. '{3}'.",
+								contribution.id,
+								'$(iconId)',
+								'$(iconId~spin)',
+								'$(copilot)'
+							)
+						);
 						continue;
 					}
 					if (!icon) {

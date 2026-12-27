@@ -16,7 +16,14 @@ import { IModelService } from '../../../../../../editor/common/services/model.js
 import { AccessibleContentProvider, AccessibleViewType } from '../../../../../../platform/accessibility/browser/accessibleView.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { IContextViewDelegate, IContextViewService, IOpenContextView } from '../../../../../../platform/contextview/browser/contextView.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason
+} from '../../../../../../platform/quickinput/common/quickInput.js';
 import { IUserInteractionService, MockUserInteractionService } from '../../../../../../platform/userInteraction/browser/userInteractionService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { AccessibleView } from '../../../../accessibility/browser/accessibleView.js';
@@ -29,7 +36,7 @@ suite('ChatPetJumpGameAccessibleView', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createTestQuickPick<T extends IQuickPickItem>(onShow: () => void, onHide: () => void) {
-		return new class extends mock<IQuickPick<T>>() {
+		return new (class extends mock<IQuickPick<T>>() {
 			private readonly resources = new DisposableStore();
 			private readonly didAcceptEmitter = this.resources.add(new Emitter<IQuickPickDidAcceptEvent>());
 			private readonly didHideEmitter = this.resources.add(new Emitter<IQuickInputHideEvent>());
@@ -62,7 +69,7 @@ suite('ChatPetJumpGameAccessibleView', () => {
 				this.hide(QuickInputHideReason.Other);
 				this.resources.dispose();
 			}
-		}();
+		})();
 	}
 
 	async function createHarness(type = AccessibleViewType.View) {
@@ -75,7 +82,7 @@ suite('ChatPetJumpGameAccessibleView', () => {
 		const pet = dom.append(overlay, dom.$('button.chat-pet-button'));
 		pet.style.cssText = 'left:376px;top:152px';
 		const contextContainer = dom.append(root, dom.$('div'));
-		const contextViewService = new class extends mock<IContextViewService>() {
+		const contextViewService = new (class extends mock<IContextViewService>() {
 			private delegate: IContextViewDelegate | undefined;
 			private rendered: IDisposable | undefined;
 
@@ -95,7 +102,7 @@ suite('ChatPetJumpGameAccessibleView', () => {
 				rendered?.dispose();
 				dom.clearNode(contextContainer);
 			}
-		}();
+		})();
 		store.add(toDisposable(() => contextViewService.hideContextView()));
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IContextViewService, contextViewService);
@@ -107,42 +114,51 @@ suite('ChatPetJumpGameAccessibleView', () => {
 			executeCommand: async (id: string, ...args: readonly unknown[]) => {
 				commands.push({ id, args });
 				commandTarget.focus();
-			},
+			}
 		});
 		let currentPicker: ReturnType<typeof createTestQuickPick> | undefined;
 		let latestPicker: ReturnType<typeof createTestQuickPick> | undefined;
-		const quickInputService = new class extends mock<IQuickInputService>() {
-			override get currentQuickInput() { return currentPicker; }
+		const quickInputService = new (class extends mock<IQuickInputService>() {
+			override get currentQuickInput() {
+				return currentPicker;
+			}
 
 			override createQuickPick<T extends IQuickPickItem>() {
-				const picker = store.add(createTestQuickPick<T>(() => {
-					const previous = currentPicker;
-					currentPicker = latestPicker = picker;
-					previous?.hide(QuickInputHideReason.Other);
-					contextViewService.hideContextView();
-					pickerInput.focus();
-				}, () => {
-					if (currentPicker === picker) {
-						currentPicker = undefined;
-					}
-				}));
+				const picker = store.add(
+					createTestQuickPick<T>(
+						() => {
+							const previous = currentPicker;
+							currentPicker = latestPicker = picker;
+							previous?.hide(QuickInputHideReason.Other);
+							contextViewService.hideContextView();
+							pickerInput.focus();
+						},
+						() => {
+							if (currentPicker === picker) {
+								currentPicker = undefined;
+							}
+						}
+					)
+				);
 				return picker;
 			}
-		}();
+		})();
 		instantiationService.stub(IQuickInputService, quickInputService);
 		const exits: string[] = [];
-		const game = store.add(instantiationService.createInstance(ChatPetJumpGame, overlay, pet, {
-			bounds: root,
-			platform,
-			motionReduced: true,
-			onRender: () => { },
-			onExit: reason => {
-				exits.push(reason);
-				game.dispose();
-			},
-		}));
+		const game = store.add(
+			instantiationService.createInstance(ChatPetJumpGame, overlay, pet, {
+				bounds: root,
+				platform,
+				motionReduced: true,
+				onRender: () => {},
+				onExit: reason => {
+					exits.push(reason);
+					game.dispose();
+				}
+			})
+		);
 		instantiationService.stub(IChatPetWidgetService, {
-			getFocusedJumpGame: () => game.isFocused() ? game : undefined,
+			getFocusedJumpGame: () => (game.isFocused() ? game : undefined)
 		});
 		const view = store.add(instantiationService.createInstance(AccessibleView));
 		const show = spy(view, 'show');
@@ -173,7 +189,7 @@ suite('ChatPetJumpGameAccessibleView', () => {
 					container.appendChild(replacement);
 					replacement.focus();
 					return toDisposable(() => replacement.remove());
-				},
+				}
 			});
 			return replacement;
 		};
@@ -181,7 +197,24 @@ suite('ChatPetJumpGameAccessibleView', () => {
 			assert.ok(latestPicker);
 			return latestPicker;
 		};
-		return { root, pet, game, exits, provider, view, show, showHelp, replace, contextViewService, focusPet, getPicker, pickerInput, commands, commandTarget, quickInputService };
+		return {
+			root,
+			pet,
+			game,
+			exits,
+			provider,
+			view,
+			show,
+			showHelp,
+			replace,
+			contextViewService,
+			focusPet,
+			getPicker,
+			pickerInput,
+			commands,
+			commandTarget,
+			quickInputService
+		};
 	}
 
 	async function nextFrames(): Promise<void> {
@@ -198,26 +231,35 @@ suite('ChatPetJumpGameAccessibleView', () => {
 			Object.defineProperty(chargeEvent, 'keyCode', { value: 32 });
 			pet.dispatchEvent(chargeEvent);
 			await retry(async () => assert.ok(root.querySelector('.chat-pet-jump-charge-cell.filled')), 10, 100);
-			assert.deepStrictEqual({
-				focused: game.isFocused(),
-				activeElement: mainWindow.document.activeElement === pet,
-				exits,
-				charging: root.querySelectorAll('.chat-pet-jump-charge-cell.filled').length > 0,
-			}, {
-				focused: true, activeElement: true, exits: [], charging: true,
-			});
+			assert.deepStrictEqual(
+				{
+					focused: game.isFocused(),
+					activeElement: mainWindow.document.activeElement === pet,
+					exits,
+					charging: root.querySelectorAll('.chat-pet-jump-charge-cell.filled').length > 0
+				},
+				{
+					focused: true,
+					activeElement: true,
+					exits: [],
+					charging: true
+				}
+			);
 		});
 
 		test(`replacing ${type} releases the pause without taking replacement focus`, async () => {
 			const { root, exits, replace, focusPet } = await createHarness(type);
 			const replacement = replace();
 			await nextFrames();
-			assert.deepStrictEqual({
-				exits,
-				focused: mainWindow.document.activeElement === replacement,
-				petFocusCalls: focusPet.callCount,
-				gameLayers: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-game').length,
-			}, { exits: ['blur'], focused: true, petFocusCalls: 0, gameLayers: 0 });
+			assert.deepStrictEqual(
+				{
+					exits,
+					focused: mainWindow.document.activeElement === replacement,
+					petFocusCalls: focusPet.callCount,
+					gameLayers: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-game').length
+				},
+				{ exits: ['blur'], focused: true, petFocusCalls: 0, gameLayers: 0 }
+			);
 		});
 	}
 
@@ -238,11 +280,14 @@ suite('ChatPetJumpGameAccessibleView', () => {
 		restoredProvider.onClose();
 		contextViewService.hideContextView();
 		await nextFrames();
-		assert.deepStrictEqual({ duringHelp, afterHelp, final: { exits, focused: game.isFocused() } }, {
-			duringHelp: { exits: [], focused: false, content },
-			afterHelp: { exits: [], focused: false, content },
-			final: { exits: [], focused: true },
-		});
+		assert.deepStrictEqual(
+			{ duringHelp, afterHelp, final: { exits, focused: game.isFocused() } },
+			{
+				duringHelp: { exits: [], focused: false, content },
+				afterHelp: { exits: [], focused: false, content },
+				final: { exits: [], focused: true }
+			}
+		);
 	});
 
 	test('replacing nested help releases the pause without restoring the game view or focus', async () => {
@@ -250,12 +295,15 @@ suite('ChatPetJumpGameAccessibleView', () => {
 		await showHelp();
 		const replacement = replace();
 		await nextFrames();
-		assert.deepStrictEqual({
-			exits,
-			focused: mainWindow.document.activeElement === replacement,
-			petFocusCalls: focusPet.callCount,
-			gameLayers: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-game').length,
-		}, { exits: ['blur'], focused: true, petFocusCalls: 0, gameLayers: 0 });
+		assert.deepStrictEqual(
+			{
+				exits,
+				focused: mainWindow.document.activeElement === replacement,
+				petFocusCalls: focusPet.callCount,
+				gameLayers: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-game').length
+			},
+			{ exits: ['blur'], focused: true, petFocusCalls: 0, gameLayers: 0 }
+		);
 	});
 
 	test('replacing the view restored from nested help still releases its pause', async () => {
@@ -265,12 +313,15 @@ suite('ChatPetJumpGameAccessibleView', () => {
 		await timeout(0);
 		const replacement = replace();
 		await nextFrames();
-		assert.deepStrictEqual({
-			exits,
-			focused: mainWindow.document.activeElement === replacement,
-			petFocusCalls: focusPet.callCount,
-			gameLayers: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-game').length,
-		}, { exits: ['blur'], focused: true, petFocusCalls: 0, gameLayers: 0 });
+		assert.deepStrictEqual(
+			{
+				exits,
+				focused: mainWindow.document.activeElement === replacement,
+				petFocusCalls: focusPet.callCount,
+				gameLayers: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-game').length
+			},
+			{ exits: ['blur'], focused: true, petFocusCalls: 0, gameLayers: 0 }
+		);
 	});
 
 	test('refreshing the same provider preserves its pause and final replacement cleanup', async () => {
@@ -281,9 +332,14 @@ suite('ChatPetJumpGameAccessibleView', () => {
 		const refreshed = { exits: [...exits], focused: game.isFocused() };
 		const replacement = replace();
 		await nextFrames();
-		assert.deepStrictEqual({ refreshed, exits, focused: mainWindow.document.activeElement === replacement }, {
-			refreshed: { exits: [], focused: false }, exits: ['blur'], focused: true,
-		});
+		assert.deepStrictEqual(
+			{ refreshed, exits, focused: mainWindow.document.activeElement === replacement },
+			{
+				refreshed: { exits: [], focused: false },
+				exits: ['blur'],
+				focused: true
+			}
+		);
 	});
 
 	for (const accept of [false, true]) {
@@ -317,14 +373,22 @@ suite('ChatPetJumpGameAccessibleView', () => {
 			} else {
 				const replacement = replace();
 				await nextFrames();
-				assert.deepStrictEqual({ exits, focused: mainWindow.document.activeElement === replacement, petFocusCalls: focusPet.callCount }, {
-					exits: ['blur'], focused: true, petFocusCalls: 0,
-				});
+				assert.deepStrictEqual(
+					{ exits, focused: mainWindow.document.activeElement === replacement, petFocusCalls: focusPet.callCount },
+					{
+						exits: ['blur'],
+						focused: true,
+						petFocusCalls: 0
+					}
+				);
 			}
-			assert.deepStrictEqual({ whilePicking, afterPicking }, {
-				whilePicking: { exits: [], focused: true, content },
-				afterPicking: { exits: [], focusedPet: false, content, petFocusCalls: 0 },
-			});
+			assert.deepStrictEqual(
+				{ whilePicking, afterPicking },
+				{
+					whilePicking: { exits: [], focused: true, content },
+					afterPicking: { exits: [], focusedPet: false, content, petFocusCalls: 0 }
+				}
+			);
 		});
 	}
 
@@ -340,14 +404,24 @@ suite('ChatPetJumpGameAccessibleView', () => {
 				picker.accept();
 				await timeout(0);
 				await nextFrames();
-				assert.deepStrictEqual({
-					whilePicking, exits, commands, focused: mainWindow.document.activeElement === commandTarget,
-					petFocusCalls: focusPet.callCount, effects: root.querySelectorAll('.chat-pet-jump-effects').length,
-				}, {
-					whilePicking: { exits: [], focused: true }, exits: ['blur'],
-					commands: [{ id: 'workbench.action.openGlobalKeybindings', args: ['editor.action.accessibleView'] }],
-					focused: true, petFocusCalls: 0, effects: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						whilePicking,
+						exits,
+						commands,
+						focused: mainWindow.document.activeElement === commandTarget,
+						petFocusCalls: focusPet.callCount,
+						effects: root.querySelectorAll('.chat-pet-jump-effects').length
+					},
+					{
+						whilePicking: { exits: [], focused: true },
+						exits: ['blur'],
+						commands: [{ id: 'workbench.action.openGlobalKeybindings', args: ['editor.action.accessibleView'] }],
+						focused: true,
+						petFocusCalls: 0,
+						effects: 0
+					}
+				);
 			} else {
 				picker.hide();
 				await timeout(0);
@@ -355,10 +429,16 @@ suite('ChatPetJumpGameAccessibleView', () => {
 				const afterPicking = { exits: [...exits], focusedPet: game.isFocused() };
 				const replacement = replace();
 				await nextFrames();
-				assert.deepStrictEqual({ whilePicking, afterPicking, exits, focused: mainWindow.document.activeElement === replacement, petFocusCalls: focusPet.callCount }, {
-					whilePicking: { exits: [], focused: true }, afterPicking: { exits: [], focusedPet: false },
-					exits: ['blur'], focused: true, petFocusCalls: 0,
-				});
+				assert.deepStrictEqual(
+					{ whilePicking, afterPicking, exits, focused: mainWindow.document.activeElement === replacement, petFocusCalls: focusPet.callCount },
+					{
+						whilePicking: { exits: [], focused: true },
+						afterPicking: { exits: [], focusedPet: false },
+						exits: ['blur'],
+						focused: true,
+						petFocusCalls: 0
+					}
+				);
 			}
 		});
 	}
@@ -389,12 +469,22 @@ suite('ChatPetJumpGameAccessibleView', () => {
 			const afterHelp = { exits: [...exits], focusedPet: game.isFocused() };
 			const replacement = replace();
 			await nextFrames();
-			assert.deepStrictEqual({
-				afterPicker, afterHelp, exits, replacementFocused: mainWindow.document.activeElement === replacement, petFocusCalls: focusPet.callCount,
-			}, {
-				afterPicker: { exits: [], focusedPet: false, type: AccessibleViewType.Help },
-				afterHelp: { exits: [], focusedPet: false }, exits: ['blur'], replacementFocused: true, petFocusCalls: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					afterPicker,
+					afterHelp,
+					exits,
+					replacementFocused: mainWindow.document.activeElement === replacement,
+					petFocusCalls: focusPet.callCount
+				},
+				{
+					afterPicker: { exits: [], focusedPet: false, type: AccessibleViewType.Help },
+					afterHelp: { exits: [], focusedPet: false },
+					exits: ['blur'],
+					replacementFocused: true,
+					petFocusCalls: 0
+				}
+			);
 		});
 
 		for (const abandon of ['blur', 'replace', 'dispose']) {
@@ -420,11 +510,16 @@ suite('ChatPetJumpGameAccessibleView', () => {
 					}
 				}
 				await nextFrames();
-				assert.deepStrictEqual({
-					exits, shows: show.callCount, effects: root.querySelectorAll('.chat-pet-jump-effects').length,
-					focusKept: mainWindow.document.activeElement === (abandon === 'replace' ? pickerInput : commandTarget),
-					petFocusCalls: focusPet.callCount,
-				}, { exits: ['blur'], shows, effects: 0, focusKept: true, petFocusCalls: 0 });
+				assert.deepStrictEqual(
+					{
+						exits,
+						shows: show.callCount,
+						effects: root.querySelectorAll('.chat-pet-jump-effects').length,
+						focusKept: mainWindow.document.activeElement === (abandon === 'replace' ? pickerInput : commandTarget),
+						petFocusCalls: focusPet.callCount
+					},
+					{ exits: ['blur'], shows, effects: 0, focusKept: true, petFocusCalls: 0 }
+				);
 			});
 		}
 	}

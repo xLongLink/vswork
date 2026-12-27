@@ -15,7 +15,6 @@ import { ChatInputNoticeHost, ChatInputNoticeLane } from '../../browser/widget/i
 import { isChatInputStackSlotShowing } from '../../browser/widget/input/chatInputStack.js';
 
 suite('Chat input onboarding', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createHost(store: Pick<DisposableStore, 'add'>): { root: HTMLElement; container: HTMLElement; addContainer(): HTMLElement } {
@@ -41,19 +40,27 @@ suite('Chat input onboarding', () => {
 	 */
 	function laneClaimed(noticeHost: ChatInputNoticeHost): boolean {
 		let led = false;
-		noticeHost.occupy(ChatInputNoticeLane.Tip, { onDidChangeLeading: leading => { led ||= leading; } }).dispose();
+		noticeHost
+			.occupy(ChatInputNoticeLane.Tip, {
+				onDidChangeLeading: leading => {
+					led ||= leading;
+				}
+			})
+			.dispose();
 		return !led;
 	}
 
-	function createNoticeHost(store: Pick<DisposableStore, 'add'>, focusInput: () => void = () => { }): ChatInputNoticeHost {
+	function createNoticeHost(store: Pick<DisposableStore, 'add'>, focusInput: () => void = () => {}): ChatInputNoticeHost {
 		return store.add(new ChatInputNoticeHost(focusInput));
 	}
 
 	function createOnboarding(store: Pick<DisposableStore, 'add'>, storageKey: string): ChatInputOnboarding {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		return store.add(instantiationService.createInstance(ChatInputOnboarding, {
-			storageKey,
-		}));
+		return store.add(
+			instantiationService.createInstance(ChatInputOnboarding, {
+				storageKey
+			})
+		);
 	}
 
 	function createCard(context: IChatInputOnboardingContext) {
@@ -63,10 +70,12 @@ suite('Chat input onboarding', () => {
 		card.tabIndex = 0;
 		const disposable = toDisposable(() => card.remove());
 		return {
-			announce: () => { announceCalls++; },
+			announce: () => {
+				announceCalls++;
+			},
 			hasFocus: () => dom.isAncestorOfActiveElement(card),
 			focus: () => card.focus(),
-			dispose: () => disposable.dispose(),
+			dispose: () => disposable.dispose()
 		};
 	}
 
@@ -85,12 +94,14 @@ suite('Chat input onboarding', () => {
 		const host = createHost(disposables);
 		const noticeHost = createNoticeHost(disposables);
 		let focusCalls = 0;
-		disposables.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			focus: () => focusCalls++,
-			claimNotice: createClaim(noticeHost),
-		}));
+		disposables.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				focus: () => focusCalls++,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		let context: IChatInputOnboardingContext | undefined;
 		let cardsCreated = 0;
@@ -112,9 +123,10 @@ suite('Chat input onboarding', () => {
 				visible: isChatInputStackSlotShowing(host.container),
 				isVisible: onboarding.isVisible,
 				laneClaimed: laneClaimed(noticeHost),
-				cards: visibleCards(host.container),
+				cards: visibleCards(host.container)
 			},
-			{ shown: true, stillTakenOver: true, cardsCreated: 1, visible: true, isVisible: true, laneClaimed: true, cards: 1 });
+			{ shown: true, stillTakenOver: true, cardsCreated: 1, visible: true, isVisible: true, laneClaimed: true, cards: 1 }
+		);
 
 		context!.dismiss();
 
@@ -126,9 +138,10 @@ suite('Chat input onboarding', () => {
 				// Dismissal releases the space, so a tip may take it.
 				laneClaimed: laneClaimed(noticeHost),
 				cards: visibleCards(host.container),
-				shownAgain: onboarding.showIfNeeded(createCard),
+				shownAgain: onboarding.showIfNeeded(createCard)
 			},
-			{ focusCalls: 1, visible: false, isVisible: false, laneClaimed: false, cards: 0, shownAgain: false });
+			{ focusCalls: 1, visible: false, isVisible: false, laneClaimed: false, cards: 0, shownAgain: false }
+		);
 	});
 
 	test('does not consume first-run state until a card can be shown', () => {
@@ -146,16 +159,20 @@ suite('Chat input onboarding', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const storageService = instantiationService.get(IStorageService);
-		const onboarding = store.add(instantiationService.createInstance(ChatInputOnboarding, {
-			storageKey: 'test.chatInputOnboarding.deferWhenTaken',
-		}));
+		const onboarding = store.add(
+			instantiationService.createInstance(ChatInputOnboarding, {
+				storageKey: 'test.chatInputOnboarding.deferWhenTaken'
+			})
+		);
 		const host = createHost(store);
 		const noticeHost = createNoticeHost(store);
-		store.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			claimNotice: createClaim(noticeHost),
-		}));
+		store.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		const notification = noticeHost.occupy(ChatInputNoticeLane.Notification);
 		let cardsCreated = 0;
@@ -170,7 +187,7 @@ suite('Chat input onboarding', () => {
 			cardsCreated,
 			announceCalls,
 			seen: storageService.getBoolean('test.chatInputOnboarding.deferWhenTaken', StorageScope.APPLICATION, false),
-			isVisible: onboarding.isVisible,
+			isVisible: onboarding.isVisible
 		};
 		notification.dispose();
 
@@ -181,24 +198,27 @@ suite('Chat input onboarding', () => {
 					cardsCreated,
 					announceCalls,
 					seen: storageService.getBoolean('test.chatInputOnboarding.deferWhenTaken', StorageScope.APPLICATION, false),
-					isVisible: onboarding.isVisible,
-				},
+					isVisible: onboarding.isVisible
+				}
 			},
 			{
 				whileTaken: { cardsCreated: 0, announceCalls: 0, seen: false, isVisible: false },
-				afterFreed: { cardsCreated: 1, announceCalls: 1, seen: true, isVisible: true },
-			});
+				afterFreed: { cardsCreated: 1, announceCalls: 1, seen: true, isVisible: true }
+			}
+		);
 	});
 
 	test('stands down while the space is taken and comes back without rebuilding', () => {
 		const onboarding = createOnboarding(disposables, 'test.chatInputOnboarding.standsDown');
 		const host = createHost(disposables);
 		const noticeHost = createNoticeHost(disposables);
-		disposables.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			claimNotice: createClaim(noticeHost),
-		}));
+		disposables.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		let cardsCreated = 0;
 		onboarding.showIfNeeded(context => {
@@ -223,19 +243,22 @@ suite('Chat input onboarding', () => {
 				tipWhileTaken: true,
 				afterFreed: true,
 				cardsCreated: 1,
-				announceCalls: 1,
-			});
+				announceCalls: 1
+			}
+		);
 	});
 
-	test('stands the card\'s live parts down while it is put away', () => {
+	test(`stands the card's live parts down while it is put away`, () => {
 		const onboarding = createOnboarding(disposables, 'test.chatInputOnboarding.suspends');
 		const host = createHost(disposables);
 		const noticeHost = createNoticeHost(disposables);
-		disposables.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			claimNotice: createClaim(noticeHost),
-		}));
+		disposables.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		// The card is kept alive while displaced, so anything it runs while on
 		// screen - microphone capture, audio, animation - has to be told to stop.
@@ -243,7 +266,7 @@ suite('Chat input onboarding', () => {
 		const visibility: boolean[] = [];
 		onboarding.showIfNeeded(context => ({
 			...createCard(context),
-			setVisible: (visible: boolean) => visibility.push(visible),
+			setVisible: (visible: boolean) => visibility.push(visible)
 		}));
 		const notification = noticeHost.occupy(ChatInputNoticeLane.Notification);
 		notification.dispose();
@@ -266,20 +289,20 @@ suite('Chat input onboarding', () => {
 		second.root.focus();
 		onboarding.show(createCard);
 
-		assert.deepStrictEqual(
-			{ first: visibleCards(first.container), second: visibleCards(second.container) },
-			{ first: 0, second: 1 });
+		assert.deepStrictEqual({ first: visibleCards(first.container), second: visibleCards(second.container) }, { first: 0, second: 1 });
 	});
 
 	test('a dismissed card does not come back when the space frees', () => {
 		const onboarding = createOnboarding(disposables, 'test.chatInputOnboarding.dismissedStaysGone');
 		const host = createHost(disposables);
 		const noticeHost = createNoticeHost(disposables);
-		disposables.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			claimNotice: createClaim(noticeHost),
-		}));
+		disposables.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		let dismiss: (() => void) | undefined;
 		onboarding.showIfNeeded(context => {
@@ -290,17 +313,18 @@ suite('Chat input onboarding', () => {
 		const notification = noticeHost.occupy(ChatInputNoticeLane.Notification);
 		notification.dispose();
 
-		assert.deepStrictEqual(
-			{ isVisible: onboarding.isVisible, laneClaimed: laneClaimed(noticeHost) },
-			{ isVisible: false, laneClaimed: false });
+		assert.deepStrictEqual({ isVisible: onboarding.isVisible, laneClaimed: laneClaimed(noticeHost) }, { isVisible: false, laneClaimed: false });
 	});
 
 	test('only the newest introduction is on screen, and the other returns after it', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const make = (storageKey: string) => store.add(instantiationService.createInstance(ChatInputOnboarding, {
-			storageKey,
-		}));
+		const make = (storageKey: string) =>
+			store.add(
+				instantiationService.createInstance(ChatInputOnboarding, {
+					storageKey
+				})
+			);
 		const first = make('test.chatInputOnboarding.introA');
 		const second = make('test.chatInputOnboarding.introB');
 		const host = createHost(store);
@@ -325,7 +349,8 @@ suite('Chat input onboarding', () => {
 
 		assert.deepStrictEqual(
 			{ whileBothWant, afterSecondDismissed: { first: first.isVisible, second: second.isVisible } },
-			{ whileBothWant: { first: false, second: true }, afterSecondDismissed: { first: true, second: false } });
+			{ whileBothWant: { first: false, second: true }, afterSecondDismissed: { first: true, second: false } }
+		);
 	});
 
 	test('moving an introduction to another input does not put the new card away', () => {
@@ -354,17 +379,21 @@ suite('Chat input onboarding', () => {
 			{
 				isVisible: onboarding.isVisible,
 				movedOff: visibleCards(first.container),
-				movedTo: visibleCards(second.container),
+				movedTo: visibleCards(second.container)
 			},
-			{ isVisible: true, movedOff: 0, movedTo: 1 });
+			{ isVisible: true, movedOff: 0, movedTo: 1 }
+		);
 	});
 
 	test('alternating introductions settle instead of reopening forever', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const make = (storageKey: string) => store.add(instantiationService.createInstance(ChatInputOnboarding, {
-			storageKey,
-		}));
+		const make = (storageKey: string) =>
+			store.add(
+				instantiationService.createInstance(ChatInputOnboarding, {
+					storageKey
+				})
+			);
 		const first = make('test.chatInputOnboarding.pingA');
 		const second = make('test.chatInputOnboarding.pingB');
 		const host = createHost(store);
@@ -395,17 +424,21 @@ suite('Chat input onboarding', () => {
 		const onboarding = createOnboarding(disposables, 'test.chatInputOnboarding.buildThrows');
 		const host = createHost(disposables);
 		const noticeHost = createNoticeHost(disposables);
-		disposables.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			claimNotice: createClaim(noticeHost),
-		}));
+		disposables.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		const originalHandler = errorHandler.getUnexpectedErrorHandler();
 		const reported: string[] = [];
 		setUnexpectedErrorHandler(error => reported.push((error as Error).message));
 		try {
-			onboarding.showIfNeeded(() => { throw new Error('card exploded'); });
+			onboarding.showIfNeeded(() => {
+				throw new Error('card exploded');
+			});
 		} finally {
 			setUnexpectedErrorHandler(originalHandler);
 		}
@@ -415,9 +448,10 @@ suite('Chat input onboarding', () => {
 				reported,
 				isVisible: onboarding.isVisible,
 				laneClaimed: laneClaimed(noticeHost),
-				showing: isChatInputStackSlotShowing(host.container),
+				showing: isChatInputStackSlotShowing(host.container)
 			},
-			{ reported: ['card exploded'], isVisible: false, laneClaimed: false, showing: false });
+			{ reported: ['card exploded'], isVisible: false, laneClaimed: false, showing: false }
+		);
 	});
 
 	test('a card that is taken down while building is not installed anyway', () => {
@@ -428,16 +462,20 @@ suite('Chat input onboarding', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const storageService = instantiationService.get(IStorageService);
-		const onboarding = store.add(instantiationService.createInstance(ChatInputOnboarding, {
-			storageKey: 'test.chatInputOnboarding.cancelledWhileBuilding',
-		}));
+		const onboarding = store.add(
+			instantiationService.createInstance(ChatInputOnboarding, {
+				storageKey: 'test.chatInputOnboarding.cancelledWhileBuilding'
+			})
+		);
 		const host = createHost(store);
 		const noticeHost = createNoticeHost(store);
-		const registration = store.add(onboarding.registerHost({
-			container: host.container,
-			focusRoot: host.root,
-			claimNotice: createClaim(noticeHost),
-		}));
+		const registration = store.add(
+			onboarding.registerHost({
+				container: host.container,
+				focusRoot: host.root,
+				claimNotice: createClaim(noticeHost)
+			})
+		);
 
 		onboarding.showIfNeeded(context => {
 			const card = createCard(context);
@@ -452,9 +490,10 @@ suite('Chat input onboarding', () => {
 				showing: isChatInputStackSlotShowing(host.container),
 				laneClaimed: laneClaimed(noticeHost),
 				announceCalls,
-				seen: storageService.getBoolean('test.chatInputOnboarding.cancelledWhileBuilding', StorageScope.APPLICATION, false),
+				seen: storageService.getBoolean('test.chatInputOnboarding.cancelledWhileBuilding', StorageScope.APPLICATION, false)
 			},
-			{ isVisible: false, cards: 0, showing: false, laneClaimed: false, announceCalls: 0, seen: false });
+			{ isVisible: false, cards: 0, showing: false, laneClaimed: false, announceCalls: 0, seen: false }
+		);
 	});
 
 	test('announces once on show', () => {
@@ -465,9 +504,6 @@ suite('Chat input onboarding', () => {
 		const shown = onboarding.show(createCard);
 		onboarding.showIfNeeded(createCard); // no-op while already visible, must not re-announce
 
-		assert.deepStrictEqual(
-			{ shown, announceCalls },
-			{ shown: true, announceCalls: 1 });
+		assert.deepStrictEqual({ shown, announceCalls }, { shown: true, announceCalls: 1 });
 	});
-
 });

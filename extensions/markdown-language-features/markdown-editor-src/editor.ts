@@ -3,7 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CommentModeController, CommentsModel, CommentsView, EditorController, EditorModel, EditorView, GutterMarker, OffsetRange, Selection, StringEdit, StringReplacement, StringValue, commands, findNodeOffsetById, vscodeHostKeyboardProfile, vscodeLocalKeyboardProfile, type CodeBlockAstNode, type InsertAction, type LinkPresentationKind } from '@vscode/markdown-editor';
+import {
+	CommentModeController,
+	CommentsModel,
+	CommentsView,
+	EditorController,
+	EditorModel,
+	EditorView,
+	GutterMarker,
+	OffsetRange,
+	Selection,
+	StringEdit,
+	StringReplacement,
+	StringValue,
+	commands,
+	findNodeOffsetById,
+	vscodeHostKeyboardProfile,
+	vscodeLocalKeyboardProfile,
+	type CodeBlockAstNode,
+	type InsertAction,
+	type LinkPresentationKind
+} from '@vscode/markdown-editor';
 import type { IframeEmbeddedEditorHostTransport, IframeEmbeddedEditorProvider, ResolvedIframeEmbeddedEditor } from '@vscode/markdown-editor/web-editors';
 import { Disposable, autorun, observableValue, transaction } from '@vscode/observables';
 import { HubRpcConnection } from '@vscode/hubrpc';
@@ -15,7 +35,14 @@ import '@vscode/markdown-editor/commentWidget.css';
 import './markdownEditor.css';
 import { WebviewSyntaxHighlighter } from './syntaxHighlighter';
 import { WebviewLinkPresentationProvider } from './linkPresentationProvider';
-import { markdownEditorHost, markdownEditorRenderer, type CodeBlockEditorProviderDefinition, type MarkdownEditorConfiguration, type MarkdownEditorHost, type MarkdownEditorVersion } from '../src/preview/markdownEditorProtocol';
+import {
+	markdownEditorHost,
+	markdownEditorRenderer,
+	type CodeBlockEditorProviderDefinition,
+	type MarkdownEditorConfiguration,
+	type MarkdownEditorHost,
+	type MarkdownEditorVersion
+} from '../src/preview/markdownEditorProtocol';
 import { createMarkdownEditorRpcConnection, MarkdownEditorRpcTransport } from '../src/preview/markdownEditorRpc';
 import { LazyCodeBlockEditorFactory } from '../src/preview/lazyCodeBlockEditorFactory';
 import { TextOperation, WebEditorClient, diffText, type ContentEdit } from '@vscode/web-editors';
@@ -75,7 +102,7 @@ class CodeBlockEditorHostTransport implements IframeEmbeddedEditorHostTransport 
 	constructor(
 		readonly runtimeId: string,
 		postMessage: (message: unknown) => void,
-		onDispose: () => void,
+		onDispose: () => void
 	) {
 		this.#postMessage = postMessage;
 		this.#onDispose = onDispose;
@@ -179,7 +206,7 @@ class Editor extends Disposable {
 				const onMessage = (event: MessageEvent): void => listener(event.data);
 				window.addEventListener('message', onMessage);
 				return { dispose: () => window.removeEventListener('message', onMessage) };
-			},
+			}
 		);
 		this.#connection = createMarkdownEditorRpcConnection(this.#transport, (operation, error) => {
 			if (!this.#disposed) {
@@ -188,21 +215,20 @@ class Editor extends Disposable {
 		});
 		this.#host = this.#connection.get(markdownEditorHost);
 		this.#syntaxHighlighter = new WebviewSyntaxHighlighter(this.#host);
-		const content = this.#content = new WebEditorClient({
+		const content = (this.#content = new WebEditorClient({
 			connection: this.#connection,
-			onError: (message, detail) => console.error(`Markdown editor content sync: ${message}`, detail),
-		});
+			onError: (message, detail) => console.error(`Markdown editor content sync: ${message}`, detail)
+		}));
 		this.#versions = {
-			get current() { return content.version; },
+			get current() {
+				return content.version;
+			},
 			isCurrent: version => version?.serverRevision === content.version.serverRevision && version.clientRevision === content.version.clientRevision,
-			fromHost: (version, offset) => version && content.mapOffset(version, [], offset),
+			fromHost: (version, offset) => version && content.mapOffset(version, [], offset)
 		};
 		this.#initialText = initialState.content;
 		this.#linkPresentationProvider = initialState.richLinksEnabled
-			? this._register(new WebviewLinkPresentationProvider(
-				initialState.linkPresentationRules,
-				this.#host,
-			))
+			? this._register(new WebviewLinkPresentationProvider(initialState.linkPresentationRules, this.#host))
 			: undefined;
 
 		this.model.sourceText.set(new StringValue(initialState.content), undefined);
@@ -210,137 +236,153 @@ class Editor extends Disposable {
 		this.model.lineBreak.set(initialState.lineBreak, undefined);
 		this.model.renderWhitespace.set(initialState.renderWhitespace, undefined);
 
-		this._register(this.#connection.register(markdownEditorRenderer, {
-			readClipboardMedia: (request, _context, { signal }) => {
-				if (!this.#imagePaste) { throw new Error('The Markdown editor is not ready to paste media.'); }
-				return this.#imagePaste.readClipboardMedia(request, signal);
-			},
-			diagnosticsChanged: () => this.#diagnostics?.refresh(),
-			codeBlockEditorProviders: ({ codeBlockEditorProviders }) => {
-				this.#codeBlockEditorProviders = codeBlockEditorProviders;
-				this.#embeddedCodeEditorFactory?.updateProviders(this.#createIframeProviders(codeBlockEditorProviders));
-				this.#syncExtraBlockActions();
-			},
-			codeBlockEditorHostTransportMessage: ({ runtimeId, message }) => {
-				this.#codeBlockEditorHostTransports.get(runtimeId)?.acceptMessage(message);
-			},
-			gutterMarkers: ({ version, markers }) => {
-				const converted: GutterMarker[] = markers.map(marker => ({
-					range: this.#rangeFromHost(version, marker.start, marker.endExclusive),
-					type: marker.type,
-				}));
-				this.model.gutterMarkers.set(converted, undefined);
-			},
-			comments: ({ version, comments, acceptsComments }) => {
-				this.#isUpdatingComments = true;
-				try {
-					this.#comments.set(comments.map(comment => ({
-						id: comment.id,
-						range: this.#rangeFromHost(version, comment.start, comment.endExclusive),
-						body: comment.body,
-						author: comment.author,
-					})));
-				} finally {
-					this.#isUpdatingComments = false;
-				}
-				this.#acceptsComments.set(acceptsComments, undefined);
-			},
-			revealComment: ({ id }) => {
-				this.#commentsView?.revealComment(id);
-			},
-			revealLinkTarget: ({ version, start, endExclusive, selectionStart }) => {
-				const range = this.#rangeFromHost(version, start, endExclusive, true);
-				const caret = this.#versions.fromHost(version, selectionStart);
-				if (caret === undefined) {
-					throw new Error('The Markdown document changed during navigation. Try again.');
-				}
-				this.#revealRange(range.start, range.endExclusive, { anchor: caret, active: caret }, false);
-			},
-			captureNavigationState: async (_message, _context, { signal }) => {
-				signal.throwIfAborted();
-				const selection = this.model.selection.get();
-				return {
-					version: this.#versions.current, revision: this.#navigationRevision,
-					selection: selection ? { anchor: selection.anchor, active: selection.active } : undefined,
-					scrollTop: this.#scrollHost.scrollTop,
-				};
-			},
-			revealRange: (message, _context, { signal }) => {
-				signal.throwIfAborted();
-				this.#checkNavigationState(message);
-				this.#revealRange(message.start, message.endExclusive, message.selection, message.preserveFocus);
-			},
-			restoreNavigationState: (state, _context, { signal }) => {
-				signal.throwIfAborted();
-				this.#checkNavigationState(state);
-				if (state.selection) {
-					this.#revealRange(state.selection.active, state.selection.active, state.selection, true);
-				} else {
-					this.model.selection.set(undefined, undefined);
-				}
-				this.#scrollHost.scrollTop = state.scrollTop;
-			},
-			command: async ({ command: commandId }) => {
-				if (commandId === 'markdown.editor.triggerSuggest') {
-					if (this.#documentReadonly) {
-						this.#showReadonlyFeedback();
+		this._register(
+			this.#connection.register(markdownEditorRenderer, {
+				readClipboardMedia: (request, _context, { signal }) => {
+					if (!this.#imagePaste) {
+						throw new Error('The Markdown editor is not ready to paste media.');
+					}
+					return this.#imagePaste.readClipboardMedia(request, signal);
+				},
+				diagnosticsChanged: () => this.#diagnostics?.refresh(),
+				codeBlockEditorProviders: ({ codeBlockEditorProviders }) => {
+					this.#codeBlockEditorProviders = codeBlockEditorProviders;
+					this.#embeddedCodeEditorFactory?.updateProviders(this.#createIframeProviders(codeBlockEditorProviders));
+					this.#syncExtraBlockActions();
+				},
+				codeBlockEditorHostTransportMessage: ({ runtimeId, message }) => {
+					this.#codeBlockEditorHostTransports.get(runtimeId)?.acceptMessage(message);
+				},
+				gutterMarkers: ({ version, markers }) => {
+					const converted: GutterMarker[] = markers.map(marker => ({
+						range: this.#rangeFromHost(version, marker.start, marker.endExclusive),
+						type: marker.type
+					}));
+					this.model.gutterMarkers.set(converted, undefined);
+				},
+				comments: ({ version, comments, acceptsComments }) => {
+					this.#isUpdatingComments = true;
+					try {
+						this.#comments.set(
+							comments.map(comment => ({
+								id: comment.id,
+								range: this.#rangeFromHost(version, comment.start, comment.endExclusive),
+								body: comment.body,
+								author: comment.author
+							}))
+						);
+					} finally {
+						this.#isUpdatingComments = false;
+					}
+					this.#acceptsComments.set(acceptsComments, undefined);
+				},
+				revealComment: ({ id }) => {
+					this.#commentsView?.revealComment(id);
+				},
+				revealLinkTarget: ({ version, start, endExclusive, selectionStart }) => {
+					const range = this.#rangeFromHost(version, start, endExclusive, true);
+					const caret = this.#versions.fromHost(version, selectionStart);
+					if (caret === undefined) {
+						throw new Error('The Markdown document changed during navigation. Try again.');
+					}
+					this.#revealRange(range.start, range.endExclusive, { anchor: caret, active: caret }, false);
+				},
+				captureNavigationState: async (_message, _context, { signal }) => {
+					signal.throwIfAborted();
+					const selection = this.model.selection.get();
+					return {
+						version: this.#versions.current,
+						revision: this.#navigationRevision,
+						selection: selection ? { anchor: selection.anchor, active: selection.active } : undefined,
+						scrollTop: this.#scrollHost.scrollTop
+					};
+				},
+				revealRange: (message, _context, { signal }) => {
+					signal.throwIfAborted();
+					this.#checkNavigationState(message);
+					this.#revealRange(message.start, message.endExclusive, message.selection, message.preserveFocus);
+				},
+				restoreNavigationState: (state, _context, { signal }) => {
+					signal.throwIfAborted();
+					this.#checkNavigationState(state);
+					if (state.selection) {
+						this.#revealRange(state.selection.active, state.selection.active, state.selection, true);
+					} else {
+						this.model.selection.set(undefined, undefined);
+					}
+					this.#scrollHost.scrollTop = state.scrollTop;
+				},
+				command: async ({ command: commandId }) => {
+					if (commandId === 'markdown.editor.triggerSuggest') {
+						if (this.#documentReadonly) {
+							this.#showReadonlyFeedback();
+							return;
+						}
+						await this.#completion?.start();
 						return;
 					}
-					await this.#completion?.start();
-					return;
-				}
-				if (commandId === 'markdown.editor.rename') {
-					if (this.#documentReadonly) {
-						this.#showReadonlyFeedback();
+					if (commandId === 'markdown.editor.rename') {
+						if (this.#documentReadonly) {
+							this.#showReadonlyFeedback();
+							return;
+						}
+						await this.#rename?.start();
 						return;
 					}
-					await this.#rename?.start();
-					return;
+					const command = commands.find(command => command.id === commandId);
+					if (command) {
+						this.#controller?.executeCommand(command);
+					}
+				},
+				highlightThemeChanged: () => {
+					this.#syntaxHighlighter.themeChanged();
+				},
+				configurationChanged: configuration => {
+					applyTypography(configuration);
+					this.#view?.highlightActiveBlock.set(configuration.highlightActiveBlock, undefined);
+					this.#controller?.insertActions.enabled.set(configuration.insertActionsEnabled, undefined);
+					this.#view?.zoomPercent.set(configuration.zoomPercent, undefined);
+					this.model.renderWhitespace.set(configuration.renderWhitespace, undefined);
+					this.model.lineBreak.set(configuration.lineBreak, undefined);
+					this.#setDocumentReadonly(configuration.documentReadonly);
+				},
+				richLinkPresentations: ({ presentations }) => {
+					this.#linkPresentationProvider?.updatePresentations(presentations);
 				}
-				const command = commands.find(command => command.id === commandId);
-				if (command) {
-					this.#controller?.executeCommand(command);
-				}
-			},
-			highlightThemeChanged: () => {
-				this.#syntaxHighlighter.themeChanged();
-			},
-			configurationChanged: configuration => {
-				applyTypography(configuration);
-				this.#view?.highlightActiveBlock.set(configuration.highlightActiveBlock, undefined);
-				this.#controller?.insertActions.enabled.set(configuration.insertActionsEnabled, undefined);
-				this.#view?.zoomPercent.set(configuration.zoomPercent, undefined);
-				this.model.renderWhitespace.set(configuration.renderWhitespace, undefined);
-				this.model.lineBreak.set(configuration.lineBreak, undefined);
-				this.#setDocumentReadonly(configuration.documentReadonly);
-			},
-			richLinkPresentations: ({ presentations }) => {
-				this.#linkPresentationProvider?.updatePresentations(presentations);
-			},
-		}));
+			})
+		);
 		applyTypography(initialState);
 		this.#createView(host, initialState.content, initialState.highlightActiveBlock, initialState.insertActionsEnabled, initialState.zoomPercent);
 		// The host's edits map the selection precisely; comparing texts would move it past all text between separate changes.
-		this._register(content.onDidApplyHostEdits(({ edits, content: text }) => {
-			if (typeof text === 'string' && this.#initialText === undefined && text !== this.model.sourceText.get().value) {
-				this.#setTextFromHost(text, toStringEdit(edits));
-			}
-		}));
-		this._register(content.onDidChangeContent(({ content: text }) => {
-			if (typeof text !== 'string') {
-				return;
-			}
-			if (this.#initialText !== undefined) {
-				this.#acceptInitialContent(this.#initialText, text);
-			} else if (text !== this.model.sourceText.get().value) {
-				this.#setTextFromHost(text);
-			}
-		}));
+		this._register(
+			content.onDidApplyHostEdits(({ edits, content: text }) => {
+				if (typeof text === 'string' && this.#initialText === undefined && text !== this.model.sourceText.get().value) {
+					this.#setTextFromHost(text, toStringEdit(edits));
+				}
+			})
+		);
+		this._register(
+			content.onDidChangeContent(({ content: text }) => {
+				if (typeof text !== 'string') {
+					return;
+				}
+				if (this.#initialText !== undefined) {
+					this.#acceptInitialContent(this.#initialText, text);
+				} else if (text !== this.model.sourceText.get().value) {
+					this.#setTextFromHost(text);
+				}
+			})
+		);
 		// The client applies the host's content only once connected; until then, the version it reports for navigation is stale.
-		this.#send('ready', content.onDidConnect.then(() => this.#host.ready({})).then(() => {
-			this.#navigationReady = true;
-			this.#scheduleSelectionReport();
-		}));
+		this.#send(
+			'ready',
+			content.onDidConnect
+				.then(() => this.#host.ready({}))
+				.then(() => {
+					this.#navigationReady = true;
+					this.#scheduleSelectionReport();
+				})
+		);
 		window.addEventListener('pagehide', this.#onPageHide);
 	}
 
@@ -393,7 +435,7 @@ class Editor extends Disposable {
 
 	#revealRange(start: number, endExclusive: number, selection: { anchor: number; active: number } | undefined, preserveFocus: boolean): void {
 		const length = this.model.sourceText.get().value.length;
-		if (start > endExclusive || endExclusive > length || selection && Math.max(selection.anchor, selection.active) > length) {
+		if (start > endExclusive || endExclusive > length || (selection && Math.max(selection.anchor, selection.active) > length)) {
 			throw new Error('Invalid Markdown editor navigation range');
 		}
 		if (selection) {
@@ -403,22 +445,31 @@ class Editor extends Disposable {
 				this.model.selection.set(new Selection(selection.anchor, selection.active), tx);
 			});
 		}
-		if (!preserveFocus) { this.#view?.focus(); }
+		if (!preserveFocus) {
+			this.#view?.focus();
+		}
 		this.#view?.revealRangeAtTop(OffsetRange.fromTo(start, endExclusive));
 	}
 
 	#scheduleSelectionReport(): void {
-		if (!this.#navigationReady || this.#navigationReportScheduled || this.#disposed) { return; }
+		if (!this.#navigationReady || this.#navigationReportScheduled || this.#disposed) {
+			return;
+		}
 		this.#navigationReportScheduled = true;
 		queueMicrotask(() => {
 			this.#navigationReportScheduled = false;
-			if (this.#disposed) { return; }
+			if (this.#disposed) {
+				return;
+			}
 			const selection = this.model.selection.get();
 			// Sent after the edits it depends on; the host maps it into its text.
-			this.#send('selectionChanged', this.#host.selectionChanged({
-				version: this.#versions.current,
-				selection: selection ? { anchor: selection.anchor, active: selection.active } : undefined,
-			}));
+			this.#send(
+				'selectionChanged',
+				this.#host.selectionChanged({
+					version: this.#versions.current,
+					selection: selection ? { anchor: selection.anchor, active: selection.active } : undefined
+				})
+			);
 		});
 	}
 
@@ -498,9 +549,7 @@ class Editor extends Disposable {
 			this.#readonlyFeedbackElement = banner;
 		}
 		if (this.#readonlyAriaRegions) {
-			const [active, inactive] = this.#readonlyAriaIndex === 0
-				? this.#readonlyAriaRegions
-				: [this.#readonlyAriaRegions[1], this.#readonlyAriaRegions[0]];
+			const [active, inactive] = this.#readonlyAriaIndex === 0 ? this.#readonlyAriaRegions : [this.#readonlyAriaRegions[1], this.#readonlyAriaRegions[0]];
 			this.#readonlyAriaIndex = 1 - this.#readonlyAriaIndex;
 			inactive.textContent = '';
 			active.textContent = this.#readonlyMessage;
@@ -529,70 +578,91 @@ class Editor extends Disposable {
 		const iframeBootstrapUrl = new URL(location.href);
 		// Nested frames must use the empty webview bootstrap, not the restricted index.html entrypoint.
 		iframeBootstrapUrl.pathname = '/fake.html';
-		const embeddedCodeEditorFactory = this._register(new LazyCodeBlockEditorFactory({
-			providers: this.#createIframeProviders(this.#codeBlockEditorProviders),
-			scriptNonce,
-			...codeBlockEditorTheme(document),
-			iframeBootstrapUrl: iframeBootstrapUrl.href,
-			onAmbiguous: (language, providers) => this.#send('codeBlockEditorDiagnostic', this.#host.codeBlockEditorDiagnostic({
-				message: `Ambiguous providers for ${language}: ${providers.map(provider => provider.id).join(', ')}`,
-			})),
-			onDidChange: () => this.#view?.refreshEmbeddedCodeEditors(),
-		}, async () => {
-			const { VirtualizedIframeEmbeddedEditorFactory } = await import('@vscode/markdown-editor/web-editors');
-			return options => new VirtualizedIframeEmbeddedEditorFactory(options);
-		}, error => {
-			console.error('Markdown editor loading embedded editors failed', error);
-			this.#send('codeBlockEditorDiagnostic', this.#host.codeBlockEditorDiagnostic({
-				message: `Failed to load embedded editors: ${error instanceof Error ? error.message : String(error)}. Reopen the editor to retry.`,
-			}));
-		}));
+		const embeddedCodeEditorFactory = this._register(
+			new LazyCodeBlockEditorFactory(
+				{
+					providers: this.#createIframeProviders(this.#codeBlockEditorProviders),
+					scriptNonce,
+					...codeBlockEditorTheme(document),
+					iframeBootstrapUrl: iframeBootstrapUrl.href,
+					onAmbiguous: (language, providers) =>
+						this.#send(
+							'codeBlockEditorDiagnostic',
+							this.#host.codeBlockEditorDiagnostic({
+								message: `Ambiguous providers for ${language}: ${providers.map(provider => provider.id).join(', ')}`
+							})
+						),
+					onDidChange: () => this.#view?.refreshEmbeddedCodeEditors()
+				},
+				async () => {
+					const { VirtualizedIframeEmbeddedEditorFactory } = await import('@vscode/markdown-editor/web-editors');
+					return options => new VirtualizedIframeEmbeddedEditorFactory(options);
+				},
+				error => {
+					console.error('Markdown editor loading embedded editors failed', error);
+					this.#send(
+						'codeBlockEditorDiagnostic',
+						this.#host.codeBlockEditorDiagnostic({
+							message: `Failed to load embedded editors: ${error instanceof Error ? error.message : String(error)}. Reopen the editor to retry.`
+						})
+					);
+				}
+			)
+		);
 		this.#embeddedCodeEditorFactory = embeddedCodeEditorFactory;
 		// The scroll + cursor position last persisted for this document, captured
 		// before any listener below can overwrite it, so it survives the editor being
 		// re-created (e.g. after a session switch).
 		const savedViewState = this.#getViewState();
 
-		const view = this._register(new EditorView(model, {
-			classNames: ['md-theme-vscode-default'],
-			highlightActiveBlock,
-			zoomPercent,
-			showReadonlyToggle: !this.#documentReadonly,
-			presentation: model.readonlyMode.get() ? 'reading' : 'editing',
-			syntaxHighlighter: this.#syntaxHighlighter,
-			linkPresentationProvider: this.#linkPresentationProvider,
-			embeddedCodeEditorFactory,
-			onEmbeddedCodeEditorEdit: (block: CodeBlockAstNode, contentEdit: StringEdit) => {
-				if (this.#documentReadonly) {
-					this.#showReadonlyFeedback();
-					return;
+		const view = this._register(
+			new EditorView(model, {
+				classNames: ['md-theme-vscode-default'],
+				highlightActiveBlock,
+				zoomPercent,
+				showReadonlyToggle: !this.#documentReadonly,
+				presentation: model.readonlyMode.get() ? 'reading' : 'editing',
+				syntaxHighlighter: this.#syntaxHighlighter,
+				linkPresentationProvider: this.#linkPresentationProvider,
+				embeddedCodeEditorFactory,
+				onEmbeddedCodeEditorEdit: (block: CodeBlockAstNode, contentEdit: StringEdit) => {
+					if (this.#documentReadonly) {
+						this.#showReadonlyFeedback();
+						return;
+					}
+					const doc = model.document.get();
+					const blockOffset = findNodeOffsetById(doc, block);
+					if (blockOffset === undefined) {
+						return;
+					}
+					const contentStart = blockOffset + block.codeOffset;
+					model.applyEdit(
+						new StringEdit(
+							contentEdit.replacements.map(replacement =>
+								StringReplacement.replace(replacement.replaceRange.delta(contentStart), replacement.newText)
+							)
+						)
+					);
+				},
+				onOpenLink: (url, event) => {
+					this.#send(
+						'openLink',
+						this.#host.openLink({
+							href: url,
+							openToSide: event.altKey,
+							middleClick: event.button === 1
+						})
+					);
+				},
+				onToggleCheckbox: (item, newChecked) => {
+					if (this.#documentReadonly) {
+						this.#showReadonlyFeedback();
+						return;
+					}
+					model.setTaskCheckboxChecked(item, newChecked);
 				}
-				const doc = model.document.get();
-				const blockOffset = findNodeOffsetById(doc, block);
-				if (blockOffset === undefined) { return; }
-				const contentStart = blockOffset + block.codeOffset;
-				model.applyEdit(new StringEdit(
-					contentEdit.replacements.map(replacement => StringReplacement.replace(
-						replacement.replaceRange.delta(contentStart),
-						replacement.newText,
-					)),
-				));
-			},
-			onOpenLink: (url, event) => {
-				this.#send('openLink', this.#host.openLink({
-					href: url,
-					openToSide: event.altKey,
-					middleClick: event.button === 1,
-				}));
-			},
-			onToggleCheckbox: (item, newChecked) => {
-				if (this.#documentReadonly) {
-					this.#showReadonlyFeedback();
-					return;
-				}
-				model.setTaskCheckboxChecked(item, newChecked);
-			},
-		}));
+			})
+		);
 		this.#view = view;
 		const onReadonlyKeyDown = (event: KeyboardEvent): void => {
 			if (this.#documentReadonly && !isNestedEditableTarget(event.target, view.element) && isEditingKeyEvent(event)) {
@@ -613,7 +683,7 @@ class Editor extends Disposable {
 				view.element.removeEventListener('keydown', onReadonlyKeyDown, true);
 				view.element.removeEventListener('paste', onReadonlyClipboardEdit, true);
 				view.element.removeEventListener('cut', onReadonlyClipboardEdit, true);
-			},
+			}
 		});
 		this.#rename = this._register(new RenameController(model, view, this.#host, this.#versions));
 		this.#completion = this._register(new CompletionController(model, view, this.#host, this.#versions));
@@ -623,32 +693,39 @@ class Editor extends Disposable {
 		// backing TextDocument's own undo stack. `record` is deliberately omitted:
 		// the TextDocument owns the history, and a second local stack would drift
 		// from the Edit menu, dirty state and hot exit.
-		this.#controller = this._register(new EditorController(model, view, {
-			clipboardStrategy: this.#imagePaste = this._register(new ImagePasteController(model, view, this.#host, this.#versions, navigator.clipboard, insert => {
-				this.#pendingPaste = true;
-				try {
-					insert();
-				} finally {
-					this.#pendingPaste = false;
+		this.#controller = this._register(
+			new EditorController(model, view, {
+				clipboardStrategy: (this.#imagePaste = this._register(
+					new ImagePasteController(model, view, this.#host, this.#versions, navigator.clipboard, insert => {
+						this.#pendingPaste = true;
+						try {
+							insert();
+						} finally {
+							this.#pendingPaste = false;
+						}
+					})
+				)),
+				keyboardProfile: vscodeLocalKeyboardProfile,
+				forwardedKeyboardProfile: vscodeHostKeyboardProfile,
+				onInsertActionsTelemetry: event => {
+					this.#host.insertActionTelemetry(event);
+				},
+				historyStrategy: {
+					undo: () => this.#send('history undo', this.#host.history({ command: 'undo' })),
+					redo: () => this.#send('history redo', this.#host.history({ command: 'redo' }))
 				}
-			})),
-			keyboardProfile: vscodeLocalKeyboardProfile,
-			forwardedKeyboardProfile: vscodeHostKeyboardProfile,
-			onInsertActionsTelemetry: event => {
-				this.#host.insertActionTelemetry(event);
-			},
-			historyStrategy: {
-				undo: () => this.#send('history undo', this.#host.history({ command: 'undo' })),
-				redo: () => this.#send('history redo', this.#host.history({ command: 'redo' })),
-			},
-		}));
+			})
+		);
 		const onPointerDown = (): void => {
 			const sel = this.model.selection.read(undefined);
-			this.#send('undoEditHint', this.#host.undoEditHint({
-				kind: 'break',
-				version: this.#versions.current,
-				offset: sel?.active,
-			}));
+			this.#send(
+				'undoEditHint',
+				this.#host.undoEditHint({
+					kind: 'break',
+					version: this.#versions.current,
+					offset: sel?.active
+				})
+			);
 		};
 		view.element.addEventListener('pointerdown', onPointerDown);
 		this._register({ dispose: () => view.element.removeEventListener('pointerdown', onPointerDown) });
@@ -674,7 +751,7 @@ class Editor extends Disposable {
 				document.removeEventListener('focusout', onFocusOut);
 				window.removeEventListener('focus', postEditorFocus);
 				window.removeEventListener('blur', postEditorFocus);
-			},
+			}
 		});
 		// When the webview gets focus, for example right after the editor opens, and nothing in it
 		// has focus yet, put the caret into the document so typing works right away.
@@ -699,19 +776,24 @@ class Editor extends Disposable {
 		// otherwise submitting is a no-op. Mount the controller only while the
 		// resource is in scope for a session, and tear it down when it leaves scope.
 		let commentController: CommentModeController | undefined;
-		this._register(autorun((reader) => {
-			const accepts = reader.readObservable(this.#acceptsComments);
-			if (accepts && !commentController) {
-				commentController = new CommentModeController(model, view, {
-					onSubmit: ({ text, range }) => {
-						this.#send('addComment', this.#host.addComment({ start: range.start, endExclusive: range.endExclusive, text, version: this.#versions.current }));
-					},
-				});
-			} else if (!accepts && commentController) {
-				commentController.dispose();
-				commentController = undefined;
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const accepts = reader.readObservable(this.#acceptsComments);
+				if (accepts && !commentController) {
+					commentController = new CommentModeController(model, view, {
+						onSubmit: ({ text, range }) => {
+							this.#send(
+								'addComment',
+								this.#host.addComment({ start: range.start, endExclusive: range.endExclusive, text, version: this.#versions.current })
+							);
+						}
+					});
+				} else if (!accepts && commentController) {
+					commentController.dispose();
+					commentController = undefined;
+				}
+			})
+		);
 		this._register({ dispose: () => commentController?.dispose() });
 
 		// The comment card's delete button mutates the local CommentsModel
@@ -720,17 +802,19 @@ class Editor extends Disposable {
 		// extension-driven update set `#isUpdatingComments`, so they are not
 		// echoed back.
 		let knownCommentIds = new Set(this.#comments.comments.get().map(comment => comment.id));
-		this._register(autorun((reader) => {
-			const currentIds = new Set(reader.readObservable(this.#comments.comments).map(comment => comment.id));
-			if (!this.#isUpdatingComments) {
-				for (const id of knownCommentIds) {
-					if (!currentIds.has(id)) {
-						this.#send('deleteComment', this.#host.deleteComment({ id }));
+		this._register(
+			autorun(reader => {
+				const currentIds = new Set(reader.readObservable(this.#comments.comments).map(comment => comment.id));
+				if (!this.#isUpdatingComments) {
+					for (const id of knownCommentIds) {
+						if (!currentIds.has(id)) {
+							this.#send('deleteComment', this.#host.deleteComment({ id }));
+						}
 					}
 				}
-			}
-			knownCommentIds = currentIds;
-		}));
+				knownCommentIds = currentIds;
+			})
+		);
 
 		if (savedViewState.selection) {
 			const max = content.length;
@@ -747,7 +831,9 @@ class Editor extends Disposable {
 			this.#patchViewState({ scrollTop: host.scrollTop });
 		};
 		const onScroll = (): void => {
-			if (scrollSaveScheduled) { return; }
+			if (scrollSaveScheduled) {
+				return;
+			}
 			scrollSaveScheduled = true;
 			requestAnimationFrame(saveScroll);
 		};
@@ -763,7 +849,12 @@ class Editor extends Disposable {
 		};
 		document.addEventListener('visibilitychange', onHide);
 		window.addEventListener('pagehide', saveScroll);
-		this._register({ dispose: () => { document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', saveScroll); } });
+		this._register({
+			dispose: () => {
+				document.removeEventListener('visibilitychange', onHide);
+				window.removeEventListener('pagehide', saveScroll);
+			}
+		});
 
 		// Track the last seen text and selection so we can distinguish pure
 		// caret navigation from typing-induced caret movement and report
@@ -772,83 +863,101 @@ class Editor extends Disposable {
 		let previousSelection = this.model.selection.get();
 
 		// Persist the cursor whenever it moves.
-		this._register(autorun((reader) => {
-			const sel = reader.readObservable(this.model.selection);
-			this.#patchViewState({ selection: sel ? { anchor: sel.anchor, active: sel.active } : undefined });
-			const currentText = this.model.sourceText.read(undefined).value;
-			if (currentText === previousText) {
-				if (!this.isUpdatingFromExtension && sel && previousSelection
-					&& (sel.anchor !== previousSelection.anchor || sel.active !== previousSelection.active)) {
-					this.#send('undoEditHint', this.#host.undoEditHint({
-						kind: 'break',
-						version: this.#versions.current,
-						offset: sel.active,
-					}));
+		this._register(
+			autorun(reader => {
+				const sel = reader.readObservable(this.model.selection);
+				this.#patchViewState({ selection: sel ? { anchor: sel.anchor, active: sel.active } : undefined });
+				const currentText = this.model.sourceText.read(undefined).value;
+				if (currentText === previousText) {
+					if (
+						!this.isUpdatingFromExtension &&
+						sel &&
+						previousSelection &&
+						(sel.anchor !== previousSelection.anchor || sel.active !== previousSelection.active)
+					) {
+						this.#send(
+							'undoEditHint',
+							this.#host.undoEditHint({
+								kind: 'break',
+								version: this.#versions.current,
+								offset: sel.active
+							})
+						);
+					}
+					previousSelection = sel;
 				}
-				previousSelection = sel;
-			}
-			this.#scheduleSelectionReport();
-		}));
+				this.#scheduleSelectionReport();
+			})
+		);
 
 		// Persist the edit/read-only mode as the global default whenever the lock
 		// toggle flips it, so the next Markdown editor opens in the same mode. The
 		// initial (restored) value is skipped so opening an editor doesn't re-write it.
 		let firstReadonly = true;
-		this._register(autorun((reader) => {
-			const isReadonly = reader.readObservable(this.model.readonlyMode);
-			this.model.presentation.set(isReadonly ? 'reading' : 'editing', undefined);
-			if (this.#documentReadonly) {
-				if (!isReadonly) {
-					this.model.readonlyMode.set(true, undefined);
+		this._register(
+			autorun(reader => {
+				const isReadonly = reader.readObservable(this.model.readonlyMode);
+				this.model.presentation.set(isReadonly ? 'reading' : 'editing', undefined);
+				if (this.#documentReadonly) {
+					if (!isReadonly) {
+						this.model.readonlyMode.set(true, undefined);
+					}
+				} else if (!firstReadonly && !this.#syncingReadonly) {
+					this.#userReadonly = isReadonly;
+					this.#send('setReadonly', this.#host.setReadonly({ readonly: isReadonly }));
 				}
-			} else if (!firstReadonly && !this.#syncingReadonly) {
-				this.#userReadonly = isReadonly;
-				this.#send('setReadonly', this.#host.setReadonly({ readonly: isReadonly }));
-			}
-			firstReadonly = false;
-		}));
+				firstReadonly = false;
+			})
+		);
 
 		// Forward user edits to the extension. Edits are ignored by the model while
 		// read-only, so this is a no-op in that mode; keeping it always registered
 		// means unlocking a read-only editor immediately resumes edit forwarding.
 		// Until the host's content arrives, edits are kept and merged with it then.
-		this._register(autorun((reader) => {
-			const text = reader.readObservable(this.model.sourceText).value;
-			if (text !== previousText) {
-				this.#navigationRevision++;
-				this.#scheduleSelectionReport();
-			}
-			if (!this.isUpdatingFromExtension && text !== previousText && this.#initialText === undefined) {
-				const edit = computeTextEdit(previousText, text);
-				const version = this.#versions.current;
-				if (this.#pendingPaste) {
-					this.#send('undoEditHint', this.#host.undoEditHint({
-						kind: 'isolated',
-						version,
-						offset: edit.start,
-						length: edit.text.length,
-					}));
-				} else if (edit.text.length === 0 && edit.endExclusive > edit.start && previousSelection) {
-					const deletedLength = edit.endExclusive - edit.start;
-					if (previousSelection.anchor !== previousSelection.active) {
-						this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'isolated' }));
-					} else if (edit.endExclusive === previousSelection.active) {
-						this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'deleteBackward', version, offset: edit.start, length: deletedLength }));
-					} else if (edit.start === previousSelection.active) {
-						this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'deleteForward', version, offset: edit.start, length: deletedLength }));
-					} else {
-						this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'isolated' }));
-					}
+		this._register(
+			autorun(reader => {
+				const text = reader.readObservable(this.model.sourceText).value;
+				if (text !== previousText) {
+					this.#navigationRevision++;
+					this.#scheduleSelectionReport();
 				}
-				this.#content.applyEdits([{
-					kind: 'stringEdits',
-					path: [],
-					stringEdits: [{ offset: edit.start, length: edit.endExclusive - edit.start, newText: edit.text }],
-				}]);
-			}
-			previousText = text;
-			previousSelection = this.model.selection.read(undefined);
-		}));
+				if (!this.isUpdatingFromExtension && text !== previousText && this.#initialText === undefined) {
+					const edit = computeTextEdit(previousText, text);
+					const version = this.#versions.current;
+					if (this.#pendingPaste) {
+						this.#send(
+							'undoEditHint',
+							this.#host.undoEditHint({
+								kind: 'isolated',
+								version,
+								offset: edit.start,
+								length: edit.text.length
+							})
+						);
+					} else if (edit.text.length === 0 && edit.endExclusive > edit.start && previousSelection) {
+						const deletedLength = edit.endExclusive - edit.start;
+						if (previousSelection.anchor !== previousSelection.active) {
+							this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'isolated' }));
+						} else if (edit.endExclusive === previousSelection.active) {
+							this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'deleteBackward', version, offset: edit.start, length: deletedLength }));
+						} else if (edit.start === previousSelection.active) {
+							this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'deleteForward', version, offset: edit.start, length: deletedLength }));
+						} else {
+							this.#send('undoEditHint', this.#host.undoEditHint({ kind: 'isolated' }));
+						}
+					}
+					this.#content.applyEdits([
+						{
+							kind: 'stringEdits',
+							path: [],
+							stringEdits: [{ offset: edit.start, length: edit.endExclusive - edit.start, newText: edit.text }]
+						}
+					]);
+				}
+				previousText = text;
+				previousSelection = this.model.selection.read(undefined);
+			})
+		);
 
 		// Restore scroll last: content height settles over a few frames (async parse,
 		// syntax highlighting, mermaid), so re-apply until it sticks.
@@ -872,14 +981,12 @@ class Editor extends Disposable {
 			for (const entry of entries) {
 				const label = entry.label ?? formatCodeBlockEditorLabel(language);
 				// Place the caret on a new line after the closing fence so the embedded editor renders immediately.
-				const text = entry.content !== undefined
-					? `\`\`\`${language}\n${entry.content}\n\`\`\`\n`
-					: `\`\`\`${language}\n\n\`\`\`\n`;
+				const text = entry.content !== undefined ? `\`\`\`${language}\n${entry.content}\n\`\`\`\n` : `\`\`\`${language}\n\n\`\`\`\n`;
 				actions.push({
 					id: language === 'drawio' ? 'drawio' : 'contributed',
 					label,
 					text,
-					cursorOffset: text.length,
+					cursorOffset: text.length
 				});
 			}
 		}
@@ -887,37 +994,51 @@ class Editor extends Disposable {
 	}
 
 	#createIframeProviders(definitions: readonly CodeBlockEditorProviderDefinition[]): readonly IframeEmbeddedEditorProvider[] {
-		return [...definitions.map<IframeEmbeddedEditorProvider>(definition => ({
-			id: definition.id,
-			selector: definition.selector,
-			createHostTransport: runtimeKey => this.#createCodeBlockEditorHostTransport(definition.id, runtimeKey),
-			resolve: definition.source.kind === 'static'
-				? async () => definition.source.kind === 'static' ? definition.source.descriptor : undefined
-				: language => this.#resolveCodeBlockEditor(definition.id, language),
-		})), this.#taskProgressProvider];
+		return [
+			...definitions.map<IframeEmbeddedEditorProvider>(definition => ({
+				id: definition.id,
+				selector: definition.selector,
+				createHostTransport: runtimeKey => this.#createCodeBlockEditorHostTransport(definition.id, runtimeKey),
+				resolve:
+					definition.source.kind === 'static'
+						? async () => (definition.source.kind === 'static' ? definition.source.descriptor : undefined)
+						: language => this.#resolveCodeBlockEditor(definition.id, language)
+			})),
+			this.#taskProgressProvider
+		];
 	}
 
 	#createCodeBlockEditorHostTransport(providerId: string, runtimeKey: string): CodeBlockEditorHostTransport {
 		const runtimeId = `${providerId}:${this.#nextCodeBlockEditorRuntimeId++}`;
 		const transport = new CodeBlockEditorHostTransport(
 			runtimeId,
-			message => this.#send('codeBlockEditorHostTransportMessage', this.#host.codeBlockEditorHostTransportMessage({
-				runtimeId,
-				message,
-			})),
+			message =>
+				this.#send(
+					'codeBlockEditorHostTransportMessage',
+					this.#host.codeBlockEditorHostTransportMessage({
+						runtimeId,
+						message
+					})
+				),
 			() => {
 				this.#codeBlockEditorHostTransports.delete(runtimeId);
-				this.#send('disposeCodeBlockEditorHostTransport', this.#host.disposeCodeBlockEditorHostTransport({
-					runtimeId,
-				}));
-			},
+				this.#send(
+					'disposeCodeBlockEditorHostTransport',
+					this.#host.disposeCodeBlockEditorHostTransport({
+						runtimeId
+					})
+				);
+			}
 		);
 		this.#codeBlockEditorHostTransports.set(runtimeId, transport);
-		this.#send('createCodeBlockEditorHostTransport', this.#host.createCodeBlockEditorHostTransport({
-			runtimeId,
-			providerId,
-			runtimeKey,
-		}));
+		this.#send(
+			'createCodeBlockEditorHostTransport',
+			this.#host.createCodeBlockEditorHostTransport({
+				runtimeId,
+				providerId,
+				runtimeKey
+			})
+		);
 		return transport;
 	}
 
@@ -974,20 +1095,22 @@ function isInitialState(value: unknown): value is InitialState {
 		return false;
 	}
 	const candidate = value as Record<string, unknown>;
-	return typeof candidate.content === 'string'
-		&& isTaskProgressLabels(candidate.taskProgressLabels)
-		&& typeof candidate.readonly === 'boolean'
-		&& typeof candidate.readonlyMessage === 'string'
-		&& typeof candidate.documentReadonly === 'boolean'
-		&& typeof candidate.highlightActiveBlock === 'boolean'
-		&& typeof candidate.insertActionsEnabled === 'boolean'
-		&& typeof candidate.renderWhitespace === 'boolean'
-		&& (candidate.lineBreak === '\n' || candidate.lineBreak === '\r\n')
-		&& (candidate.fontFamily === undefined || typeof candidate.fontFamily === 'string')
-		&& (candidate.fontSize === undefined || (typeof candidate.fontSize === 'number' && Number.isFinite(candidate.fontSize)))
-		&& (candidate.lineHeight === undefined || (typeof candidate.lineHeight === 'number' && Number.isFinite(candidate.lineHeight)))
-		&& typeof candidate.richLinksEnabled === 'boolean'
-		&& Array.isArray(candidate.linkPresentationRules);
+	return (
+		typeof candidate.content === 'string' &&
+		isTaskProgressLabels(candidate.taskProgressLabels) &&
+		typeof candidate.readonly === 'boolean' &&
+		typeof candidate.readonlyMessage === 'string' &&
+		typeof candidate.documentReadonly === 'boolean' &&
+		typeof candidate.highlightActiveBlock === 'boolean' &&
+		typeof candidate.insertActionsEnabled === 'boolean' &&
+		typeof candidate.renderWhitespace === 'boolean' &&
+		(candidate.lineBreak === '\n' || candidate.lineBreak === '\r\n') &&
+		(candidate.fontFamily === undefined || typeof candidate.fontFamily === 'string') &&
+		(candidate.fontSize === undefined || (typeof candidate.fontSize === 'number' && Number.isFinite(candidate.fontSize))) &&
+		(candidate.lineHeight === undefined || (typeof candidate.lineHeight === 'number' && Number.isFinite(candidate.lineHeight))) &&
+		typeof candidate.richLinksEnabled === 'boolean' &&
+		Array.isArray(candidate.linkPresentationRules)
+	);
 }
 
 function applyTypography({ fontFamily, fontSize, lineHeight }: Pick<MarkdownEditorConfiguration, 'fontFamily' | 'fontSize' | 'lineHeight'>): void {
@@ -1006,11 +1129,7 @@ function setOptionalStyleProperty(style: CSSStyleDeclaration, property: string, 
 }
 
 function isNestedEditableTarget(target: EventTarget | null, editorRoot: HTMLElement): boolean {
-	const element = target instanceof HTMLElement
-		? target
-		: target instanceof Node
-			? target.parentElement
-			: null;
+	const element = target instanceof HTMLElement ? target : target instanceof Node ? target.parentElement : null;
 	if (!element || element === editorRoot) {
 		return false;
 	}
@@ -1045,7 +1164,7 @@ function computeTextEdit(previousText: string, text: string): { start: number; e
 	return {
 		start,
 		endExclusive: previousEnd,
-		text: text.slice(start, end),
+		text: text.slice(start, end)
 	};
 }
 
@@ -1056,11 +1175,15 @@ function toStringEdit(edits: readonly ContentEdit[]): StringEdit | undefined {
 	}
 	// The protocol's edits apply one after another; shift each back by what the previous ones inserted.
 	let delta = 0;
-	return new StringEdit(TextOperation.fromTextEdits(edits[0].stringEdits).toTextEdits().map(edit => {
-		const start = edit.offset - delta;
-		delta += edit.newText.length - edit.length;
-		return StringReplacement.replace(new OffsetRange(start, start + edit.length), edit.newText);
-	}));
+	return new StringEdit(
+		TextOperation.fromTextEdits(edits[0].stringEdits)
+			.toTextEdits()
+			.map(edit => {
+				const start = edit.offset - delta;
+				delta += edit.newText.length - edit.length;
+				return StringReplacement.replace(new OffsetRange(start, start + edit.length), edit.newText);
+			})
+	);
 }
 
 function formatCodeBlockEditorLabel(language: string): string {

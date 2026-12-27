@@ -21,7 +21,10 @@ suite('TaskProblemMonitor', () => {
 		const invalidated = store.add(new Emitter<void>());
 		const disposed = store.add(new Emitter<ITerminalInstance>());
 		const monitor = store.add(new TaskProblemMonitor());
-		monitor.addTerminal(upcastPartial<ITerminalInstance>({ instanceId: 1, onDisposed: disposed.event }), upcastPartial<AbstractProblemCollector>({ onDidFindErrors: errors.event, onDidRequestInvalidateLastMarker: invalidated.event }));
+		monitor.addTerminal(
+			upcastPartial<ITerminalInstance>({ instanceId: 1, onDisposed: disposed.event }),
+			upcastPartial<AbstractProblemCollector>({ onDidFindErrors: errors.event, onDidRequestInvalidateLastMarker: invalidated.event })
+		);
 		return { errors, invalidated, disposed, monitor };
 	}
 
@@ -40,7 +43,14 @@ suite('TaskProblemMonitor', () => {
 		try {
 			errors.fire([marker('first', 1), marker('second', 2), marker('other file', 1, URI.file('/b.ts'))]);
 			const result = monitor.getTaskProblems(1)!.get('compiler')!;
-			assert.deepStrictEqual(result.markers.map((m, i) => [m.message, result.resources[i].path]), [['first', '/a.ts'], ['second', '/a.ts'], ['other file', '/b.ts']]);
+			assert.deepStrictEqual(
+				result.markers.map((m, i) => [m.message, result.resources[i].path]),
+				[
+					['first', '/a.ts'],
+					['second', '/a.ts'],
+					['other file', '/b.ts']
+				]
+			);
 		} finally {
 			disposed.fire(undefined!);
 		}
@@ -50,7 +60,13 @@ suite('TaskProblemMonitor', () => {
 		const { errors, disposed, monitor } = createMonitor();
 		try {
 			errors.fire([marker('first', 1), marker('first', 1), marker('different message', 1), marker('first', 1, URI.file('/a.ts'), 'other')]);
-			assert.deepStrictEqual([...monitor.getTaskProblems(1)!].map(([owner, data]) => [owner, data.markers.map(m => m.message)]), [['compiler', ['first', 'different message']], ['other', ['first']]]);
+			assert.deepStrictEqual(
+				[...monitor.getTaskProblems(1)!].map(([owner, data]) => [owner, data.markers.map(m => m.message)]),
+				[
+					['compiler', ['first', 'different message']],
+					['other', ['first']]
+				]
+			);
 		} finally {
 			disposed.fire(undefined!);
 		}
@@ -61,7 +77,13 @@ suite('TaskProblemMonitor', () => {
 		try {
 			errors.fire([marker('old', 1)]);
 			errors.fire([marker('new', 2), { ...marker('warning', 3), severity: MarkerSeverity.Warning }]);
-			assert.deepStrictEqual(monitor.getTaskProblems(1)!.get('compiler')!.markers.map(m => m.message), ['new']);
+			assert.deepStrictEqual(
+				monitor
+					.getTaskProblems(1)!
+					.get('compiler')!
+					.markers.map(m => m.message),
+				['new']
+			);
 			invalidated.fire();
 			assert.strictEqual(monitor.getTaskProblems(1)!.size, 0);
 		} finally {

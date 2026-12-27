@@ -155,18 +155,19 @@ export interface CombinedStatus {
 }
 
 /** Check-run listing filters. */
-export type ListCheckRunsOptions = ApiPaginationOptions<PageOptions & {
-	/** Exact check name. */
-	readonly check_name?: string;
-	/** Lifecycle phase filter. */
-	readonly status?: CheckStatus;
-	/** Latest run per check or all runs. */
-	readonly filter?: 'latest' | 'all';
-}>;
+export type ListCheckRunsOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Exact check name. */
+		readonly check_name?: string;
+		/** Lifecycle phase filter. */
+		readonly status?: CheckStatus;
+		/** Latest run per check or all runs. */
+		readonly filter?: 'latest' | 'all';
+	}
+>;
 
 /** Operations for check runs, check suites, annotations, and commit statuses. */
 export interface IChecksClient {
-
 	/** GET /repos/{owner}/{repo}/commits/{ref}/check-runs: list one page of check runs for a commit or ref. */
 	listRuns(repository: RepositoryRef, commitRef: string, cancellationToken: CancellationToken, options?: ListCheckRunsOptions): Promise<CheckRunsPage>;
 
@@ -177,17 +178,37 @@ export interface IChecksClient {
 	listRunsForSuite(repository: RepositoryRef, suiteId: number, cancellationToken: CancellationToken, options?: ListCheckRunsOptions): Promise<CheckRunsPage>;
 
 	/** GET /repos/{owner}/{repo}/commits/{ref}/check-suites: list one page of check suites. */
-	listSuites(repository: RepositoryRef, commitRef: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<CheckSuitesPage>;
+	listSuites(
+		repository: RepositoryRef,
+		commitRef: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<CheckSuitesPage>;
 
 	/** GET /repos/{owner}/{repo}/check-suites/{id}: read a single check suite. */
 	getSuite(repository: RepositoryRef, suiteId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<CheckSuite>;
 
 	/** GET /repos/{owner}/{repo}/check-runs/{id}/annotations: list one page of check annotations. */
-	listAnnotations(repository: RepositoryRef, checkRunId: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly CheckAnnotation[]>;
+	listAnnotations(
+		repository: RepositoryRef,
+		checkRunId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly CheckAnnotation[]>;
 
 	/** GET /repos/{owner}/{repo}/commits/{ref}/status: read combined legacy status and one page of its contexts. */
-	getCombinedStatus(repository: RepositoryRef, commitRef: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<CombinedStatus>;
+	getCombinedStatus(
+		repository: RepositoryRef,
+		commitRef: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<CombinedStatus>;
 
 	/** GET /repos/{owner}/{repo}/commits/{ref}/statuses: read one page of legacy status history. */
-	listStatuses(repository: RepositoryRef, commitRef: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly CommitStatus[]>;
+	listStatuses(
+		repository: RepositoryRef,
+		commitRef: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly CommitStatus[]>;
 }

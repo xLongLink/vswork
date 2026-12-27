@@ -4,4 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 export type { IBrowserViewAttachmentMetadata } from './vscode/browserViewAttachments.js';
-export { BrowserViewAttachmentDisplayKind, BrowserViewAttachmentMetadataKey, isBrowserViewAttachment, getBrowserViewAttachmentMetadata } from './vscode/browserViewAttachments.js';
+export {
+	BrowserViewAttachmentDisplayKind,
+	BrowserViewAttachmentMetadataKey,
+	isBrowserViewAttachment,
+	getBrowserViewAttachmentMetadata
+} from './vscode/browserViewAttachments.js';

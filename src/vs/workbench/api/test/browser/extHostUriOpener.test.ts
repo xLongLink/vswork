@@ -39,36 +39,53 @@ suite('ExtHostUriOpeners', () => {
 	setup(async () => {
 		opened = [];
 		const rpc = store.add(new TestRPCProtocol());
-		openerService = store.add(new OpenerService(
-			store.add(new TestCodeEditorService(new TestThemeService())),
-			NullCommandService
-		));
-		const externalUriOpenerService = store.add(new ExternalUriOpenerService(
-			openerService,
-			new TestConfigurationService(),
-			new NullLogService(),
-			new class extends mock<IPreferencesService>() { },
-			new class extends mock<IQuickInputService>() { }
-		));
+		openerService = store.add(new OpenerService(store.add(new TestCodeEditorService(new TestThemeService())), NullCommandService));
+		const externalUriOpenerService = store.add(
+			new ExternalUriOpenerService(
+				openerService,
+				new TestConfigurationService(),
+				new NullLogService(),
+				new (class extends mock<IPreferencesService>() {})(),
+				new (class extends mock<IQuickInputService>() {})()
+			)
+		);
 		const extHostUriOpeners = rpc.set(ExtHostContext.ExtHostUriOpeners, new ExtHostUriOpeners(rpc));
-		rpc.set(MainContext.MainThreadUriOpeners, store.add(new MainThreadUriOpeners(
-			rpc,
-			store.add(new TestStorageService()),
-			externalUriOpenerService,
-			new TestExtensionService(),
-			openerService,
-			new TestNotificationService(),
-			new class extends mock<IHostService>() { override async focus() { } },
-		)));
-		store.add(openerService.registerExternalUriResolver({
-			async resolveExternalUri() {
-				return { resolved: resolvedUri, dispose() { } };
-			}
-		}));
-		store.add(extHostUriOpeners.registerExternalUriOpener(new ExtensionIdentifier('test.opener'), 'test-opener', {
-			canOpenExternalUri: () => ExternalUriOpenerPriority.Preferred,
-			openExternalUri: (uri, context) => { opened.push({ uri, context }); }
-		}, { schemes: ['https'], label: 'Test Opener' }));
+		rpc.set(
+			MainContext.MainThreadUriOpeners,
+			store.add(
+				new MainThreadUriOpeners(
+					rpc,
+					store.add(new TestStorageService()),
+					externalUriOpenerService,
+					new TestExtensionService(),
+					openerService,
+					new TestNotificationService(),
+					new (class extends mock<IHostService>() {
+						override async focus() {}
+					})()
+				)
+			)
+		);
+		store.add(
+			openerService.registerExternalUriResolver({
+				async resolveExternalUri() {
+					return { resolved: resolvedUri, dispose() {} };
+				}
+			})
+		);
+		store.add(
+			extHostUriOpeners.registerExternalUriOpener(
+				new ExtensionIdentifier('test.opener'),
+				'test-opener',
+				{
+					canOpenExternalUri: () => ExternalUriOpenerPriority.Preferred,
+					openExternalUri: (uri, context) => {
+						opened.push({ uri, context });
+					}
+				},
+				{ schemes: ['https'], label: 'Test Opener' }
+			)
+		);
 		await rpc.sync();
 	});
 
@@ -76,61 +93,80 @@ suite('ExtHostUriOpeners', () => {
 		test(`maps internal openToSide=${openToSide} to viewColumn`, async () => {
 			await openerService.open(sourceUri, { allowContributedOpeners: true, openToSide });
 
-			assert.deepStrictEqual(opened, [{
-				uri: resolvedUri,
-				context: { sourceUri, viewColumn: openToSide ? ViewColumn.Beside : undefined }
-			}]);
+			assert.deepStrictEqual(opened, [
+				{
+					uri: resolvedUri,
+					context: { sourceUri, viewColumn: openToSide ? ViewColumn.Beside : undefined }
+				}
+			]);
 		});
 	}
 
 	test('opens targetUri returned by canOpenExternalUri without calling openExternalUri', async () => {
 		const rpc = store.add(new TestRPCProtocol());
-		const targetUriOpenerService = store.add(new OpenerService(
-			store.add(new TestCodeEditorService(new TestThemeService())),
-			NullCommandService
-		));
-		const externalUriOpenerService = store.add(new ExternalUriOpenerService(
-			targetUriOpenerService,
-			new TestConfigurationService(),
-			new NullLogService(),
-			new class extends mock<IPreferencesService>() { },
-			new class extends mock<IQuickInputService>() { }
-		));
+		const targetUriOpenerService = store.add(new OpenerService(store.add(new TestCodeEditorService(new TestThemeService())), NullCommandService));
+		const externalUriOpenerService = store.add(
+			new ExternalUriOpenerService(
+				targetUriOpenerService,
+				new TestConfigurationService(),
+				new NullLogService(),
+				new (class extends mock<IPreferencesService>() {})(),
+				new (class extends mock<IQuickInputService>() {})()
+			)
+		);
 		const extHostUriOpeners = rpc.set(ExtHostContext.ExtHostUriOpeners, new ExtHostUriOpeners(rpc));
-		rpc.set(MainContext.MainThreadUriOpeners, store.add(new MainThreadUriOpeners(
-			rpc,
-			store.add(new TestStorageService()),
-			externalUriOpenerService,
-			new TestExtensionService(),
-			targetUriOpenerService,
-			new TestNotificationService(),
-			new class extends mock<IHostService>() { override async focus() { } },
-		)));
+		rpc.set(
+			MainContext.MainThreadUriOpeners,
+			store.add(
+				new MainThreadUriOpeners(
+					rpc,
+					store.add(new TestStorageService()),
+					externalUriOpenerService,
+					new TestExtensionService(),
+					targetUriOpenerService,
+					new TestNotificationService(),
+					new (class extends mock<IHostService>() {
+						override async focus() {}
+					})()
+				)
+			)
+		);
 		const handledTargets: { resource: string; openToSide: boolean | undefined }[] = [];
-		store.add(targetUriOpenerService.registerOpener({
-			open: async (resource, options) => {
-				const uri = typeof resource === 'string' ? URI.parse(resource) : resource;
-				if (uri.scheme === 'demo-pr') {
-					handledTargets.push({ resource: uri.toString(), openToSide: (options as OpenOptions | undefined)?.openToSide });
-					return true;
+		store.add(
+			targetUriOpenerService.registerOpener({
+				open: async (resource, options) => {
+					const uri = typeof resource === 'string' ? URI.parse(resource) : resource;
+					if (uri.scheme === 'demo-pr') {
+						handledTargets.push({ resource: uri.toString(), openToSide: (options as OpenOptions | undefined)?.openToSide });
+						return true;
+					}
+					return false;
 				}
-				return false;
-			}
-		}));
-		store.add(extHostUriOpeners.registerExternalUriOpener(new ExtensionIdentifier('test.targetUri'), 'test-target-uri', {
-			canOpenExternalUri: uri => ({
-				priority: ExternalUriOpenerPriority.Preferred,
-				targetUri: URI.parse(`demo-pr://microsoft/vscode${uri.path}`),
-			}),
-		}, { schemes: ['https'], label: 'Target URI Opener' }));
+			})
+		);
+		store.add(
+			extHostUriOpeners.registerExternalUriOpener(
+				new ExtensionIdentifier('test.targetUri'),
+				'test-target-uri',
+				{
+					canOpenExternalUri: uri => ({
+						priority: ExternalUriOpenerPriority.Preferred,
+						targetUri: URI.parse(`demo-pr://microsoft/vscode${uri.path}`)
+					})
+				},
+				{ schemes: ['https'], label: 'Target URI Opener' }
+			)
+		);
 		await rpc.sync();
 
 		const prUri = URI.parse('https://github.com/microsoft/vscode/pull/123');
 		await targetUriOpenerService.open(prUri, { allowContributedOpeners: true, openToSide: true });
 
-		assert.deepStrictEqual(handledTargets, [{
-			resource: 'demo-pr://microsoft/vscode/microsoft/vscode/pull/123',
-			openToSide: true,
-		}]);
+		assert.deepStrictEqual(handledTargets, [
+			{
+				resource: 'demo-pr://microsoft/vscode/microsoft/vscode/pull/123',
+				openToSide: true
+			}
+		]);
 	});
 });

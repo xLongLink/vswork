@@ -12,7 +12,6 @@ import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/brows
 import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
 
 suite('Sessions - Editor Title Menu Bridge', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	// Dynamic import to avoid a static import from `contrib/*` in a test (see layoutActions.test.ts).
@@ -40,21 +39,25 @@ suite('Sessions - Editor Title Menu Bridge', () => {
 	test('mirrors only extension-contributed editor/title items into the Sessions editor title menu', () => {
 		const local = store.add(new DisposableStore());
 
-		local.add(MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-			command: { id: 'test.core.editorTitleAction', title: 'Core Action' },
-			group: 'navigation'
-		}));
-		local.add(MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-			command: { id: 'test.ext.editorTitleAction', title: 'Extension Action', source: { id: 'pub.ext', title: 'My Extension' } },
-			group: 'navigation'
-		}));
+		local.add(
+			MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
+				command: { id: 'test.core.editorTitleAction', title: 'Core Action' },
+				group: 'navigation'
+			})
+		);
+		local.add(
+			MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
+				command: { id: 'test.ext.editorTitleAction', title: 'Extension Action', source: { id: 'pub.ext', title: 'My Extension' } },
+				group: 'navigation'
+			})
+		);
 
 		store.add(new EditorTitleMenuBridgeContribution(createLayoutService(true)));
 
 		const mirrored = sessionsEditorTitleCommands();
 		assert.deepStrictEqual(
 			mirrored.find(item => item.id === 'test.ext.editorTitleAction'),
-			{ id: 'test.ext.editorTitleAction', group: 'navigation' },
+			{ id: 'test.ext.editorTitleAction', group: 'navigation' }
 		);
 		assert.ok(!mirrored.some(item => item.id === 'test.core.editorTitleAction'), 'core action should not be bridged');
 
@@ -71,7 +74,10 @@ suite('Sessions - Editor Title Menu Bridge', () => {
 			group: 'navigation'
 		});
 		await Promise.resolve();
-		assert.ok(sessionsEditorTitleCommands().some(item => item.id === 'test.ext.dynamic'), 'present after registration');
+		assert.ok(
+			sessionsEditorTitleCommands().some(item => item.id === 'test.ext.dynamic'),
+			'present after registration'
+		);
 
 		registration.dispose();
 		await Promise.resolve();
@@ -82,19 +88,27 @@ suite('Sessions - Editor Title Menu Bridge', () => {
 		const local = store.add(new DisposableStore());
 
 		// Extension submenus are registered with an `api:` menu id; core submenus are not.
-		local.add(MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-			submenu: MenuId.for('api:test.ext.submenu'), title: 'Extension Submenu', group: '1_extension'
-		}));
-		local.add(MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-			submenu: MenuId.for('test.core.submenu'), title: 'Core Submenu', group: 'navigation'
-		}));
+		local.add(
+			MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
+				submenu: MenuId.for('api:test.ext.submenu'),
+				title: 'Extension Submenu',
+				group: '1_extension'
+			})
+		);
+		local.add(
+			MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
+				submenu: MenuId.for('test.core.submenu'),
+				title: 'Core Submenu',
+				group: 'navigation'
+			})
+		);
 
 		store.add(new EditorTitleMenuBridgeContribution(createLayoutService(true)));
 
 		const mirrored = sessionsEditorTitleSubmenus();
 		assert.deepStrictEqual(
 			mirrored.find(item => item.id === 'api:test.ext.submenu'),
-			{ id: 'api:test.ext.submenu', group: '1_extension' },
+			{ id: 'api:test.ext.submenu', group: '1_extension' }
 		);
 		assert.ok(!mirrored.some(item => item.id === 'test.core.submenu'), 'core submenu should not be bridged');
 
@@ -103,10 +117,12 @@ suite('Sessions - Editor Title Menu Bridge', () => {
 
 	test('does nothing when the desktop layout is disabled', () => {
 		const local = store.add(new DisposableStore());
-		local.add(MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
-			command: { id: 'test.ext.disabledLayout', title: 'Extension Action', source: { id: 'pub.ext', title: 'My Extension' } },
-			group: 'navigation'
-		}));
+		local.add(
+			MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
+				command: { id: 'test.ext.disabledLayout', title: 'Extension Action', source: { id: 'pub.ext', title: 'My Extension' } },
+				group: 'navigation'
+			})
+		);
 
 		store.add(new EditorTitleMenuBridgeContribution(createLayoutService(false)));
 

@@ -30,8 +30,12 @@ let unixShellEnvPromise: Promise<typeof process.env> | undefined = undefined;
  * - we hit a timeout of `MAX_SHELL_RESOLVE_TIME`
  * - any other error from spawning a shell to figure out the environment
  */
-export async function getResolvedShellEnv(configurationService: IConfigurationService, logService: ILogService, args: NativeParsedArgs, env: IProcessEnvironment): Promise<typeof process.env> {
-
+export async function getResolvedShellEnv(
+	configurationService: IConfigurationService,
+	logService: ILogService,
+	args: NativeParsedArgs,
+	env: IProcessEnvironment
+): Promise<typeof process.env> {
 	// Skip if --force-disable-user-env
 	if (args['force-disable-user-env']) {
 		logService.trace('resolveShellEnv(): skipped (--force-disable-user-env)');
@@ -73,13 +77,20 @@ export async function getResolvedShellEnv(configurationService: IConfigurationSe
 				let timeoutValue = 10000; // default to 10 seconds
 				const configuredTimeoutValue = configurationService.getValue<unknown>('application.shellEnvironmentResolutionTimeout');
 				if (typeof configuredTimeoutValue === 'number') {
-					timeoutValue = clamp(configuredTimeoutValue, 1, 120) * 1000 /* convert from seconds */;
+					timeoutValue = clamp(configuredTimeoutValue, 1, 120) * 1000; /* convert from seconds */
 				}
 
 				// Give up resolving shell env after some time
 				const timeout = setTimeout(() => {
 					cts.dispose(true);
-					reject(new Error(localize('resolveShellEnvTimeout', "Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.")));
+					reject(
+						new Error(
+							localize(
+								'resolveShellEnvTimeout',
+								'Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.'
+							)
+						)
+					);
 				}, timeoutValue);
 
 				// Resolve shell env and handle errors
@@ -87,7 +98,7 @@ export async function getResolvedShellEnv(configurationService: IConfigurationSe
 					resolve(await doResolveUnixShellEnv(logService, cts.token, resolvedEnv));
 				} catch (error) {
 					if (!isCancellationError(error) && !cts.token.isCancellationRequested) {
-						reject(new Error(localize('resolveShellEnvError', "Unable to resolve your shell environment: {0}", toErrorMessage(error))));
+						reject(new Error(localize('resolveShellEnvError', 'Unable to resolve your shell environment: {0}', toErrorMessage(error))));
 					} else {
 						resolve({});
 					}
@@ -137,10 +148,12 @@ async function doResolveUnixShellEnv(logService: ILogService, token: Cancellatio
 			// you escape single quotes inside of a single quoted string.
 			command = `& '${process.execPath}' ${extraArgs} -p '''${mark}'' + JSON.stringify(process.env) + ''${mark}'''`;
 			shellArgs = ['-Login', '-Command'];
-		} else if (name === 'nu') { // nushell requires ^ before quoted path to treat it as a command
+		} else if (name === 'nu') {
+			// nushell requires ^ before quoted path to treat it as a command
 			command = `^'${process.execPath}' ${extraArgs} -p '"${mark}" + JSON.stringify(process.env) + "${mark}"'`;
 			shellArgs = ['-i', '-l', '-c'];
-		} else if (name === 'xonsh') { // #200374: native implementation is shorter
+		} else if (name === 'xonsh') {
+			// #200374: native implementation is shorter
 			command = `import os, json; print("${mark}", json.dumps(dict(os.environ)), "${mark}")`;
 			shellArgs = ['-i', '-l', '-c'];
 		} else {
@@ -188,7 +201,7 @@ async function doResolveUnixShellEnv(logService: ILogService, token: Cancellatio
 			}
 
 			if (code || signal) {
-				return reject(new Error(localize('resolveShellEnvExitError', "Unexpected exit code from spawned shell (code {0}, signal {1})", code, signal)));
+				return reject(new Error(localize('resolveShellEnvExitError', 'Unexpected exit code from spawned shell (code {0}, signal {1})', code, signal)));
 			}
 
 			const match = regex.exec(raw);

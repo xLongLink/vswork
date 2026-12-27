@@ -15,7 +15,6 @@ import { encodeBase64 } from '../../../base/common/buffer.js';
 
 @extHostNamedCustomer(MainContext.MainThreadWindow)
 export class MainThreadWindow implements MainThreadWindowShape {
-
 	private readonly proxy: ExtHostWindowShape;
 	private readonly disposables = new DisposableStore();
 
@@ -23,12 +22,11 @@ export class MainThreadWindow implements MainThreadWindowShape {
 		extHostContext: IExtHostContext,
 		@IHostService private readonly hostService: IHostService,
 		@IOpenerService private readonly openerService: IOpenerService,
-		@IUserActivityService private readonly userActivityService: IUserActivityService,
+		@IUserActivityService private readonly userActivityService: IUserActivityService
 	) {
 		this.proxy = extHostContext.getProxy(ExtHostContext.ExtHostWindow);
 
-		Event.latch(hostService.onDidChangeFocus)
-			(this.proxy.$onDidChangeWindowFocus, this.proxy, this.disposables);
+		Event.latch(hostService.onDidChangeFocus)(this.proxy.$onDidChangeWindowFocus, this.proxy, this.disposables);
 		userActivityService.onDidChangeIsActive(this.proxy.$onDidChangeWindowActive, this.proxy, this.disposables);
 		this.registerNativeHandle();
 	}
@@ -51,7 +49,7 @@ export class MainThreadWindow implements MainThreadWindowShape {
 	$getInitialState() {
 		return Promise.resolve({
 			isFocused: this.hostService.hasFocus,
-			isActive: this.userActivityService.isActive,
+			isActive: this.userActivityService.isActive
 		});
 	}
 
@@ -70,7 +68,7 @@ export class MainThreadWindow implements MainThreadWindowShape {
 			allowTunneling: options.allowTunneling,
 			allowContributedOpeners: options.allowContributedOpeners,
 			openToSide: options.openToSide,
-			openInModal: options.openInModal,
+			openInModal: options.openInModal
 		});
 	}
 

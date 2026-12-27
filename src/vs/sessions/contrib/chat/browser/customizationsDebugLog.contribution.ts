@@ -19,11 +19,10 @@ const PROMPT_SECTIONS: { section: AICustomizationManagementSection; type: Prompt
 	{ section: AICustomizationManagementSection.Agents, type: PromptsType.agent },
 	{ section: AICustomizationManagementSection.Skills, type: PromptsType.skill },
 	{ section: AICustomizationManagementSection.Instructions, type: PromptsType.instructions },
-	{ section: AICustomizationManagementSection.Hooks, type: PromptsType.hook },
+	{ section: AICustomizationManagementSection.Hooks, type: PromptsType.hook }
 ];
 
 class CustomizationsDebugLogContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.customizationsDebugLog';
 
 	private readonly _logger: ILogger;
@@ -41,14 +40,18 @@ class CustomizationsDebugLogContribution extends Disposable implements IWorkbenc
 		this._register(this._promptsService.onDidChangeCustomAgents(() => this._logSnapshot()));
 		this._register(this._promptsService.onDidChangeSlashCommands(() => this._logSnapshot()));
 		this._register(this._workspaceContextService.onDidChangeWorkspaceFolders(() => this._logSnapshot()));
-		this._register(autorun(reader => {
-			this._workspaceService.activeProjectRoot.read(reader);
-			this._logSnapshot();
-		}));
-		this._register(autorun(reader => {
-			this._mcpService.servers.read(reader);
-			this._logSnapshot();
-		}));
+		this._register(
+			autorun(reader => {
+				this._workspaceService.activeProjectRoot.read(reader);
+				this._logSnapshot();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this._mcpService.servers.read(reader);
+				this._logSnapshot();
+			})
+		);
 	}
 
 	private _pendingSnapshot: Promise<void> | undefined;
@@ -115,14 +118,16 @@ class CustomizationsDebugLogContribution extends Disposable implements IWorkbenc
 			const [localFiles, userFiles, extensionFiles] = await Promise.all([
 				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.local, CancellationToken.None),
 				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.user, CancellationToken.None),
-				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None),
+				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None)
 			]);
 			const all: IPromptPath[] = [...localFiles, ...userFiles, ...extensionFiles];
 			const local = all.filter(f => f.storage === PromptsStorage.local).length;
 			const user = all.filter(f => f.storage === PromptsStorage.user).length;
 			const ext = all.filter(f => f.storage === PromptsStorage.extension).length;
 
-			this._logger.info(`  ${section.padEnd(16)} ${String(local).padStart(6)} ${String(user).padStart(6)} ${String(ext).padStart(6)} ${String(all.length).padStart(7)}`);
+			this._logger.info(
+				`  ${section.padEnd(16)} ${String(local).padStart(6)} ${String(user).padStart(6)} ${String(ext).padStart(6)} ${String(all.length).padStart(7)}`
+			);
 		} catch {
 			this._logger.info(`  ${section.padEnd(16)}  (error)`);
 		}
@@ -143,7 +148,7 @@ class CustomizationsDebugLogContribution extends Disposable implements IWorkbenc
 			const [localFiles, userFiles, extensionFiles] = await Promise.all([
 				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.local, CancellationToken.None),
 				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.user, CancellationToken.None),
-				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None),
+				this._promptsService.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None)
 			]);
 			const all: IPromptPath[] = [...localFiles, ...userFiles, ...extensionFiles];
 
@@ -166,8 +171,4 @@ class CustomizationsDebugLogContribution extends Disposable implements IWorkbenc
 	}
 }
 
-registerWorkbenchContribution2(
-	CustomizationsDebugLogContribution.ID,
-	CustomizationsDebugLogContribution,
-	WorkbenchPhase.AfterRestored,
-);
+registerWorkbenchContribution2(CustomizationsDebugLogContribution.ID, CustomizationsDebugLogContribution, WorkbenchPhase.AfterRestored);

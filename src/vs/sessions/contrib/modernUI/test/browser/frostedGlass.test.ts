@@ -40,7 +40,7 @@ suite('Agents frosted glass styles', () => {
 		const treeRows = append(append(append(overlays.quickInput, 'quick-input-tree'), 'monaco-scrollable-element'), 'monaco-list-rows');
 		return {
 			...overlays,
-			backgrounds: [...overlays.backgrounds, overlays.pickerFilter, overlays.pickerFooter, titlebar, header, html, listRows, treeRows],
+			backgrounds: [...overlays.backgrounds, overlays.pickerFilter, overlays.pickerFooter, titlebar, header, html, listRows, treeRows]
 		};
 	}
 
@@ -67,14 +67,16 @@ suite('Agents frosted glass styles', () => {
 		services.stub(IAccessibilityService, new TestAccessibilityService());
 		services.stub(IKeybindingService, { lookupKeybinding: () => undefined });
 		services.stub(IMarkdownRendererService, {});
-		const hover = store.add(services.createInstance(HoverWidget, {
-			target,
-			content,
-			additionalClasses: ['sessions-list-hover'],
-			appearance: { showPointer: true },
-			position: { hoverPosition: HoverPosition.RIGHT, forcePosition: true },
-			persistence: { hideOnHover: false }
-		}));
+		const hover = store.add(
+			services.createInstance(HoverWidget, {
+				target,
+				content,
+				additionalClasses: ['sessions-list-hover'],
+				appearance: { showPointer: true },
+				position: { hoverPosition: HoverPosition.RIGHT, forcePosition: true },
+				persistence: { hideOnHover: false }
+			})
+		);
 		hover.render(root);
 		const container = hover.domNode.parentElement!;
 		container.style.cssText += `position: fixed; left: ${hover.x}px; top: ${hover.y}px;`;
@@ -106,40 +108,45 @@ suite('Agents frosted glass styles', () => {
 				glassClip: glass.clipPath,
 				glassBackgroundClip: glass.backgroundClip,
 				glassFilter: glass.backdropFilter,
-				sharesBorderBox: Math.abs(glassWidth - bounds.width) < 0.01 && Math.abs(glassHeight - bounds.height) < 0.01,
+				sharesBorderBox: Math.abs(glassWidth - bounds.width) < 0.01 && Math.abs(glassHeight - bounds.height) < 0.01
 			};
 		};
 		const original = {
 			outerBorder: getWindow(hover.domNode).getComputedStyle(hover.domNode).borderTopColor,
 			outerOverflow: getWindow(hover.domNode).getComputedStyle(hover.domNode).overflow,
-			innerRadius: getWindow(scrollable).getComputedStyle(scrollable).borderTopLeftRadius,
+			innerRadius: getWindow(scrollable).getComputedStyle(scrollable).borderTopLeftRadius
 		};
 		root.classList.add('modern-ui-frosted-glass');
 
 		if (supportsGlass(root)) {
 			const radii = [0, 8, 12];
 			const modes = [false, true];
-			assert.deepStrictEqual(modes.flatMap(modernUI => {
-				root.classList.toggle('modern-ui', modernUI);
-				return radii.map(radius => {
-					root.style.setProperty('--vscode-cornerRadius-large', `${radius}px`);
-					return state();
-				});
-			}), modes.flatMap(() => radii.map(radius => ({
-				outerRadius: `${radius}px`,
-				outerBorder: 'rgb(90, 123, 157)',
-				outerBorderStyle: 'solid',
-				outerBorderWidth: '1px',
-				outerOverflow: 'hidden',
-				glassRadius: `${radius}px`,
-				glassBorder: 'rgba(0, 0, 0, 0)',
-				glassBorderStyle: 'solid',
-				glassBorderWidth: '1px',
-				glassClip: 'padding-box',
-				glassBackgroundClip: 'padding-box',
-				glassFilter: 'blur(12px)',
-				sharesBorderBox: true,
-			}))));
+			assert.deepStrictEqual(
+				modes.flatMap(modernUI => {
+					root.classList.toggle('modern-ui', modernUI);
+					return radii.map(radius => {
+						root.style.setProperty('--vscode-cornerRadius-large', `${radius}px`);
+						return state();
+					});
+				}),
+				modes.flatMap(() =>
+					radii.map(radius => ({
+						outerRadius: `${radius}px`,
+						outerBorder: 'rgb(90, 123, 157)',
+						outerBorderStyle: 'solid',
+						outerBorderWidth: '1px',
+						outerOverflow: 'hidden',
+						glassRadius: `${radius}px`,
+						glassBorder: 'rgba(0, 0, 0, 0)',
+						glassBorderStyle: 'solid',
+						glassBorderWidth: '1px',
+						glassClip: 'padding-box',
+						glassBackgroundClip: 'padding-box',
+						glassFilter: 'blur(12px)',
+						sharesBorderBox: true
+					}))
+				)
+			);
 			root.style.setProperty('--vscode-editorHoverWidget-border', 'initial');
 			assert.deepStrictEqual(state(), {
 				outerRadius: '12px',
@@ -154,18 +161,21 @@ suite('Agents frosted glass styles', () => {
 				glassClip: 'padding-box',
 				glassBackgroundClip: 'padding-box',
 				glassFilter: 'blur(12px)',
-				sharesBorderBox: true,
+				sharesBorderBox: true
 			});
 		}
 
 		root.style.setProperty('--vscode-cornerRadius-large', '8px');
 		root.style.setProperty('--vscode-editorHoverWidget-border', '#5a7b9d');
 		root.classList.remove('modern-ui-frosted-glass', 'modern-ui');
-		assert.deepStrictEqual({
-			outerBorder: getWindow(hover.domNode).getComputedStyle(hover.domNode).borderTopColor,
-			outerOverflow: getWindow(hover.domNode).getComputedStyle(hover.domNode).overflow,
-			innerRadius: getWindow(scrollable).getComputedStyle(scrollable).borderTopLeftRadius,
-		}, original);
+		assert.deepStrictEqual(
+			{
+				outerBorder: getWindow(hover.domNode).getComputedStyle(hover.domNode).borderTopColor,
+				outerOverflow: getWindow(hover.domNode).getComputedStyle(hover.domNode).overflow,
+				innerRadius: getWindow(scrollable).getComputedStyle(scrollable).borderTopLeftRadius
+			},
+			original
+		);
 	});
 
 	for (const themeClass of ['hc-black', 'hc-light']) {
@@ -176,7 +186,7 @@ suite('Agents frosted glass styles', () => {
 				overflow: getWindow(hover.domNode).getComputedStyle(hover.domNode).overflow,
 				border: getWindow(hover.domNode).getComputedStyle(hover.domNode).borderTopColor,
 				innerRadius: getWindow(scrollable).getComputedStyle(scrollable).borderTopLeftRadius,
-				glassFilter: getWindow(hover.domNode).getComputedStyle(hover.domNode, '::before').backdropFilter,
+				glassFilter: getWindow(hover.domNode).getComputedStyle(hover.domNode, '::before').backdropFilter
 			});
 			const original = state();
 			root.classList.add('modern-ui-frosted-glass');
@@ -202,7 +212,7 @@ suite('Agents frosted glass styles', () => {
 				color: style.outlineColor,
 				style: style.outlineStyle,
 				width: style.outlineWidth,
-				offset: style.outlineOffset,
+				offset: style.outlineOffset
 			};
 		};
 		link.focus();
@@ -211,7 +221,14 @@ suite('Agents frosted glass styles', () => {
 		const rect = link.getBoundingClientRect();
 		const linkHit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) === link;
 		let clicked = false;
-		link.addEventListener('click', event => { event.preventDefault(); clicked = true; }, { once: true });
+		link.addEventListener(
+			'click',
+			event => {
+				event.preventDefault();
+				clicked = true;
+			},
+			{ once: true }
+		);
 		link.focus();
 		link.click();
 		const contents = hover.domNode.querySelector<HTMLElement>('.monaco-hover-content')!;
@@ -232,27 +249,30 @@ suite('Agents frosted glass styles', () => {
 		slider.dispatchEvent(new PointerEvent('pointermove', { ...pointerEvent, clientY: sliderY + 20 }));
 		slider.dispatchEvent(new PointerEvent('pointerup', { ...pointerEvent, clientY: sliderY + 20, buttons: 0 }));
 
-		assert.deepStrictEqual({
-			linkHit,
-			linkFocused: document.activeElement === link,
-			focusOutline: focusOutline(),
-			clicked,
-			scrolled: scrollAfterWheel > 0,
-			scrollbarHit,
-			dragged: contents.scrollTop > scrollAfterWheel,
-			pointerPosition: { className: pointer.className, top: pointer.style.top, left: pointer.style.left },
-			fixedPosition: { left: fixed.getBoundingClientRect().left, top: fixed.getBoundingClientRect().top },
-		}, {
-			linkHit: true,
-			linkFocused: true,
-			focusOutline: originalFocusOutline,
-			clicked: true,
-			scrolled: true,
-			scrollbarHit: true,
-			dragged: true,
-			pointerPosition,
-			fixedPosition: { left: 15, top: 20 },
-		});
+		assert.deepStrictEqual(
+			{
+				linkHit,
+				linkFocused: document.activeElement === link,
+				focusOutline: focusOutline(),
+				clicked,
+				scrolled: scrollAfterWheel > 0,
+				scrollbarHit,
+				dragged: contents.scrollTop > scrollAfterWheel,
+				pointerPosition: { className: pointer.className, top: pointer.style.top, left: pointer.style.left },
+				fixedPosition: { left: fixed.getBoundingClientRect().left, top: fixed.getBoundingClientRect().top }
+			},
+			{
+				linkHit: true,
+				linkFocused: true,
+				focusOutline: originalFocusOutline,
+				clicked: true,
+				scrolled: true,
+				scrollbarHit: true,
+				dragged: true,
+				pointerPosition,
+				fixedPosition: { left: 15, top: 20 }
+			}
+		);
 	});
 
 	(supportsGlass(document.body) ? test : test.skip)('aligns feedback card glass with its default, focused, and borderless curves', () => {
@@ -279,7 +299,7 @@ suite('Agents frosted glass styles', () => {
 				paintBorderColor: paint.borderTopColor,
 				paintClip: paint.clipPath,
 				paintBackgroundClip: paint.backgroundClip,
-				sharesBorderBox: Math.abs(paintWidth - bounds.width) < 0.01 && Math.abs(paintHeight - bounds.height) < 0.01,
+				sharesBorderBox: Math.abs(paintWidth - bounds.width) < 0.01 && Math.abs(paintHeight - bounds.height) < 0.01
 			};
 		};
 		const regular = state();
@@ -288,41 +308,44 @@ suite('Agents frosted glass styles', () => {
 		card.classList.remove('focused');
 		root.style.setProperty('--vscode-editorWidget-border', 'initial');
 
-		assert.deepStrictEqual({ regular, focused, borderless: state() }, {
-			regular: {
-				hostRadius: '8px',
-				hostBorder: 'solid 1px',
-				hostBorderColor: 'rgb(90, 123, 157)',
-				paintRadius: '8px',
-				paintBorder: 'solid 1px',
-				paintBorderColor: 'rgba(0, 0, 0, 0)',
-				paintClip: 'padding-box',
-				paintBackgroundClip: 'padding-box',
-				sharesBorderBox: true,
-			},
-			focused: {
-				hostRadius: '8px',
-				hostBorder: 'solid 1px',
-				hostBorderColor: 'rgb(255, 221, 17)',
-				paintRadius: '8px',
-				paintBorder: 'solid 1px',
-				paintBorderColor: 'rgba(0, 0, 0, 0)',
-				paintClip: 'padding-box',
-				paintBackgroundClip: 'padding-box',
-				sharesBorderBox: true,
-			},
-			borderless: {
-				hostRadius: '8px',
-				hostBorder: 'none 0px',
-				hostBorderColor: undefined,
-				paintRadius: '8px',
-				paintBorder: 'none 0px',
-				paintBorderColor: 'rgba(0, 0, 0, 0)',
-				paintClip: 'padding-box',
-				paintBackgroundClip: 'padding-box',
-				sharesBorderBox: true,
-			},
-		});
+		assert.deepStrictEqual(
+			{ regular, focused, borderless: state() },
+			{
+				regular: {
+					hostRadius: '8px',
+					hostBorder: 'solid 1px',
+					hostBorderColor: 'rgb(90, 123, 157)',
+					paintRadius: '8px',
+					paintBorder: 'solid 1px',
+					paintBorderColor: 'rgba(0, 0, 0, 0)',
+					paintClip: 'padding-box',
+					paintBackgroundClip: 'padding-box',
+					sharesBorderBox: true
+				},
+				focused: {
+					hostRadius: '8px',
+					hostBorder: 'solid 1px',
+					hostBorderColor: 'rgb(255, 221, 17)',
+					paintRadius: '8px',
+					paintBorder: 'solid 1px',
+					paintBorderColor: 'rgba(0, 0, 0, 0)',
+					paintClip: 'padding-box',
+					paintBackgroundClip: 'padding-box',
+					sharesBorderBox: true
+				},
+				borderless: {
+					hostRadius: '8px',
+					hostBorder: 'none 0px',
+					hostBorderColor: undefined,
+					paintRadius: '8px',
+					paintBorder: 'none 0px',
+					paintBorderColor: 'rgba(0, 0, 0, 0)',
+					paintClip: 'padding-box',
+					paintBackgroundClip: 'padding-box',
+					sharesBorderBox: true
+				}
+			}
+		);
 	});
 
 	for (const customBackground of [undefined, '#304050']) {
@@ -337,27 +360,30 @@ suite('Agents frosted glass styles', () => {
 			root.classList.add('modern-ui-frosted-glass');
 			const percentages = [50, 75, 100];
 
-			assert.deepStrictEqual(percentages.map(percentage => {
-				root.style.setProperty('--modern-ui-glass-opacity', `${percentage}%`);
-				const paint = readColor(card, '::before').rgba;
-				return {
-					background: readColor(card).rgba,
-					tint: Math.round(paint.a * 100),
-					matchesTheme: !supported || Math.abs(paint.r - solid.r) <= 1 && Math.abs(paint.g - solid.g) <= 1 && Math.abs(paint.b - solid.b) <= 1,
-					filter: getWindow(card).getComputedStyle(card).backdropFilter,
-					paintFilter: getWindow(card).getComputedStyle(card, '::before').backdropFilter,
-					cardOpacity: getWindow(card).getComputedStyle(card).opacity,
-					contentOpacity: getWindow(content).getComputedStyle(content).opacity,
-				};
-			}), percentages.map(percentage => ({
-				background: supported ? new RGBA(0, 0, 0, 0) : solid,
-				tint: supported ? percentage : 0,
-				matchesTheme: true,
-				filter: 'none',
-				paintFilter: supported ? 'blur(12px)' : 'none',
-				cardOpacity: '1',
-				contentOpacity: '1',
-			})));
+			assert.deepStrictEqual(
+				percentages.map(percentage => {
+					root.style.setProperty('--modern-ui-glass-opacity', `${percentage}%`);
+					const paint = readColor(card, '::before').rgba;
+					return {
+						background: readColor(card).rgba,
+						tint: Math.round(paint.a * 100),
+						matchesTheme: !supported || (Math.abs(paint.r - solid.r) <= 1 && Math.abs(paint.g - solid.g) <= 1 && Math.abs(paint.b - solid.b) <= 1),
+						filter: getWindow(card).getComputedStyle(card).backdropFilter,
+						paintFilter: getWindow(card).getComputedStyle(card, '::before').backdropFilter,
+						cardOpacity: getWindow(card).getComputedStyle(card).opacity,
+						contentOpacity: getWindow(content).getComputedStyle(content).opacity
+					};
+				}),
+				percentages.map(percentage => ({
+					background: supported ? new RGBA(0, 0, 0, 0) : solid,
+					tint: supported ? percentage : 0,
+					matchesTheme: true,
+					filter: 'none',
+					paintFilter: supported ? 'blur(12px)' : 'none',
+					cardOpacity: '1',
+					contentOpacity: '1'
+				}))
+			);
 		});
 	}
 
@@ -366,7 +392,7 @@ suite('Agents frosted glass styles', () => {
 		const { card } = createCommentCard(root);
 		const state = () => ({
 			background: readColor(card).rgba,
-			paintFilter: getWindow(card).getComputedStyle(card, '::before').backdropFilter,
+			paintFilter: getWindow(card).getComputedStyle(card, '::before').backdropFilter
 		});
 		const before = state();
 		root.classList.add('modern-ui-frosted-glass');
@@ -383,10 +409,13 @@ suite('Agents frosted glass styles', () => {
 			const before = readColor(card).rgba;
 			root.classList.add('modern-ui-frosted-glass');
 
-			assert.deepStrictEqual({
-				background: readColor(card).rgba,
-				paintFilter: getWindow(card).getComputedStyle(card, '::before').backdropFilter,
-			}, { background: before, paintFilter: 'none' });
+			assert.deepStrictEqual(
+				{
+					background: readColor(card).rgba,
+					paintFilter: getWindow(card).getComputedStyle(card, '::before').backdropFilter
+				},
+				{ background: before, paintFilter: 'none' }
+			);
 		});
 	}
 
@@ -416,19 +445,22 @@ suite('Agents frosted glass styles', () => {
 				backgrounds: backgrounds.map(element => readColor(element).rgba),
 				tint: Math.round(readColor(surface, '::before').rgba.a * 100),
 				filter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter,
-				opacity: getWindow(surface).getComputedStyle(surface).opacity,
+				opacity: getWindow(surface).getComputedStyle(surface).opacity
 			};
 		});
 		root.classList.remove('modern-ui-frosted-glass');
-		assert.deepStrictEqual({ glass, restored: backgrounds.map(element => readColor(element).rgba) }, {
-			glass: [50, 75, 100].map(percentage => ({
-				backgrounds: supported ? backgrounds.map(() => new RGBA(0, 0, 0, 0)) : solid,
-				tint: supported ? percentage : 0,
-				filter: supported ? 'blur(12px)' : 'none',
-				opacity: '1',
-			})),
-			restored: solid,
-		});
+		assert.deepStrictEqual(
+			{ glass, restored: backgrounds.map(element => readColor(element).rgba) },
+			{
+				glass: [50, 75, 100].map(percentage => ({
+					backgrounds: supported ? backgrounds.map(() => new RGBA(0, 0, 0, 0)) : solid,
+					tint: supported ? percentage : 0,
+					filter: supported ? 'blur(12px)' : 'none',
+					opacity: '1'
+				})),
+				restored: solid
+			}
+		);
 	});
 
 	(supportsGlass(document.body) ? test : test.skip)('keeps the floating Changes panel opaque and restores glass for other views', () => {
@@ -439,7 +471,7 @@ suite('Agents frosted glass styles', () => {
 		const state = () => ({
 			background: readColor(surface).rgba,
 			paintDisplay: getWindow(surface).getComputedStyle(surface, '::before').display,
-			tint: Math.round(readColor(surface, '::before').rgba.a * 100),
+			tint: Math.round(readColor(surface, '::before').rgba.a * 100)
 		});
 		const frosted = state();
 		widget.classList.add('changes-view-active');
@@ -448,11 +480,14 @@ suite('Agents frosted glass styles', () => {
 		const restored = state();
 		const opaqueBackground = getWindow(root).CSS.supports('color', 'rgb(from red r g b / 1)') ? new RGBA(32, 48, 64, 1) : new RGBA(16, 16, 16, 1);
 
-		assert.deepStrictEqual({ frosted, changes, restored }, {
-			frosted: { background: new RGBA(0, 0, 0, 0), paintDisplay: 'block', tint: 50 },
-			changes: { background: opaqueBackground, paintDisplay: 'none', tint: 50 },
-			restored: { background: new RGBA(0, 0, 0, 0), paintDisplay: 'block', tint: 50 },
-		});
+		assert.deepStrictEqual(
+			{ frosted, changes, restored },
+			{
+				frosted: { background: new RGBA(0, 0, 0, 0), paintDisplay: 'block', tint: 50 },
+				changes: { background: opaqueBackground, paintDisplay: 'none', tint: 50 },
+				restored: { background: new RGBA(0, 0, 0, 0), paintDisplay: 'block', tint: 50 }
+			}
+		);
 	});
 
 	for (const themeClass of ['hc-black', 'hc-light']) {
@@ -460,11 +495,14 @@ suite('Agents frosted glass styles', () => {
 			const { root, surface, backgrounds } = createFloatingPanel();
 			const solid = backgrounds.map(element => readColor(element).rgba);
 			root.classList.add('modern-ui-frosted-glass', themeClass);
-			assert.deepStrictEqual({
-				backgrounds: backgrounds.map(element => readColor(element).rgba),
-				filter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter,
-				shadow: getWindow(surface).getComputedStyle(surface).boxShadow,
-			}, { backgrounds: solid, filter: 'none', shadow: 'none' });
+			assert.deepStrictEqual(
+				{
+					backgrounds: backgrounds.map(element => readColor(element).rgba),
+					filter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter,
+					shadow: getWindow(surface).getComputedStyle(surface).boxShadow
+				},
+				{ backgrounds: solid, filter: 'none', shadow: 'none' }
+			);
 		});
 	}
 
@@ -477,22 +515,29 @@ suite('Agents frosted glass styles', () => {
 			const expected = Color.fromHex(background).rgba;
 			const supported = supportsGlass(overlays.root);
 			const percentages = [50, 75, 100];
-			assert.deepStrictEqual(percentages.map(percentage => {
-				overlays.root.style.setProperty('--modern-ui-glass-opacity', `${percentage}%`);
-				return surfaces.map(surface => {
-					const color = readColor(surface, '::before').rgba;
-					return {
-						tint: Math.round(color.a * 100),
-						// Canvas premultiplication can round a color channel by one.
-						matchesPanelColor: !supported || Math.abs(color.r - expected.r) <= 1 && Math.abs(color.g - expected.g) <= 1 && Math.abs(color.b - expected.b) <= 1,
-						contentOpacity: getWindow(surface).getComputedStyle(surface).opacity,
-					};
-				});
-			}), percentages.map(percentage => surfaces.map(() => ({
-				tint: supported ? percentage : 0,
-				matchesPanelColor: true,
-				contentOpacity: '1',
-			}))));
+			assert.deepStrictEqual(
+				percentages.map(percentage => {
+					overlays.root.style.setProperty('--modern-ui-glass-opacity', `${percentage}%`);
+					return surfaces.map(surface => {
+						const color = readColor(surface, '::before').rgba;
+						return {
+							tint: Math.round(color.a * 100),
+							// Canvas premultiplication can round a color channel by one.
+							matchesPanelColor:
+								!supported ||
+								(Math.abs(color.r - expected.r) <= 1 && Math.abs(color.g - expected.g) <= 1 && Math.abs(color.b - expected.b) <= 1),
+							contentOpacity: getWindow(surface).getComputedStyle(surface).opacity
+						};
+					});
+				}),
+				percentages.map(percentage =>
+					surfaces.map(() => ({
+						tint: supported ? percentage : 0,
+						matchesPanelColor: true,
+						contentOpacity: '1'
+					}))
+				)
+			);
 		});
 	}
 
@@ -503,10 +548,13 @@ suite('Agents frosted glass styles', () => {
 		overlays.root.classList.add('modern-ui-frosted-glass');
 		const glass = backgrounds();
 		overlays.root.classList.remove('modern-ui-frosted-glass');
-		assert.deepStrictEqual({ glass, restored: backgrounds() }, {
-			glass: supportsGlass(overlays.root) ? overlays.backgrounds.map(() => new RGBA(0, 0, 0, 0)) : before,
-			restored: before,
-		});
+		assert.deepStrictEqual(
+			{ glass, restored: backgrounds() },
+			{
+				glass: supportsGlass(overlays.root) ? overlays.backgrounds.map(() => new RGBA(0, 0, 0, 0)) : before,
+				restored: before
+			}
+		);
 	});
 
 	test('does not frost panels, session cards, chat inputs, or editor backgrounds', () => {
@@ -516,11 +564,12 @@ suite('Agents frosted glass styles', () => {
 			surface.style.backgroundColor = 'var(--vscode-agentsPanel-background)';
 			return surface;
 		});
-		const state = () => surfaces.map(surface => ({
-			background: readColor(surface).rgba,
-			filter: getWindow(surface).getComputedStyle(surface).backdropFilter,
-			paintFilter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter,
-		}));
+		const state = () =>
+			surfaces.map(surface => ({
+				background: readColor(surface).rgba,
+				filter: getWindow(surface).getComputedStyle(surface).backdropFilter,
+				paintFilter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter
+			}));
 		const before = state();
 		root.classList.add('modern-ui-frosted-glass');
 		root.style.setProperty('--modern-ui-glass-opacity', '50%');
@@ -540,19 +589,22 @@ suite('Agents frosted glass styles', () => {
 		root.classList.add('modern-ui-frosted-glass');
 		root.style.setProperty('--modern-ui-glass-opacity', '50%');
 		const supported = supportsGlass(root);
-		assert.deepStrictEqual({
-			solidDialog,
-			titlebar: readColor(titlebar).rgba,
-			sticky: readColor(sticky).rgba,
-			dialog: readColor(dialog).rgba,
-			dialogTint: readColor(dialogShadow, '::before').rgba,
-		}, {
-			solidDialog: panel,
-			titlebar: new RGBA(0, 0, 0, 0),
-			sticky: originalSticky,
-			dialog: supported ? new RGBA(0, 0, 0, 0) : panel,
-			dialogTint: supported ? panel : new RGBA(0, 0, 0, 0),
-		});
+		assert.deepStrictEqual(
+			{
+				solidDialog,
+				titlebar: readColor(titlebar).rgba,
+				sticky: readColor(sticky).rgba,
+				dialog: readColor(dialog).rgba,
+				dialogTint: readColor(dialogShadow, '::before').rgba
+			},
+			{
+				solidDialog: panel,
+				titlebar: new RGBA(0, 0, 0, 0),
+				sticky: originalSticky,
+				dialog: supported ? new RGBA(0, 0, 0, 0) : panel,
+				dialogTint: supported ? panel : new RGBA(0, 0, 0, 0)
+			}
+		);
 	});
 
 	for (const themeClass of ['hc-black', 'hc-light']) {
@@ -560,13 +612,16 @@ suite('Agents frosted glass styles', () => {
 			const overlays = createOverlays();
 			const before = overlays.backgrounds.map(element => readColor(element).rgba);
 			overlays.root.classList.add('modern-ui-frosted-glass', themeClass);
-			assert.deepStrictEqual({
-				backgrounds: overlays.backgrounds.map(element => readColor(element).rgba),
-				filters: overlays.surfaces.map(surface => getWindow(surface).getComputedStyle(surface, '::before').backdropFilter),
-			}, {
-				backgrounds: before,
-				filters: overlays.surfaces.map(() => 'none'),
-			});
+			assert.deepStrictEqual(
+				{
+					backgrounds: overlays.backgrounds.map(element => readColor(element).rgba),
+					filters: overlays.surfaces.map(surface => getWindow(surface).getComputedStyle(surface, '::before').backdropFilter)
+				},
+				{
+					backgrounds: before,
+					filters: overlays.surfaces.map(() => 'none')
+				}
+			);
 		});
 	}
 });

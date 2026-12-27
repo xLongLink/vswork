@@ -235,7 +235,11 @@ export default function createSuite(params: Params) {
 		const filePath = join(testDir, 'some_cp1252.txt');
 		const contents = await readFile(filePath, 'utf8');
 		const eol = /\r\n/.test(contents) ? '\r\n' : '\n';
-		await testEncodingKeepsData(URI.file(filePath), 'cp1252', ['ObjectCount = LoadObjects("Öffentlicher Ordner");', '', 'Private = "Persönliche Information"', ''].join(eol));
+		await testEncodingKeepsData(
+			URI.file(filePath),
+			'cp1252',
+			['ObjectCount = LoadObjects("Öffentlicher Ordner");', '', 'Private = "Persönliche Information"', ''].join(eol)
+		);
 	});
 
 	test('write - use encoding (shiftjis)', async () => {
@@ -418,9 +422,7 @@ export default function createSuite(params: Params) {
 
 		const content = (await readFile(resource.fsPath)).toString();
 		const textBuffer = disposables.add(result.value.create(DefaultEndOfLine.LF).textBuffer);
-		assert.strictEqual(
-			snapshotToString(textBuffer.createSnapshot(false)),
-			snapshotToString(createTextModelSnapshot(content, false)));
+		assert.strictEqual(snapshotToString(textBuffer.createSnapshot(false)), snapshotToString(createTextModelSnapshot(content, false)));
 	}
 
 	test('read - small text', async () => {

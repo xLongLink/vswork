@@ -118,7 +118,7 @@ const MAX_DESCRIPTION_CHARS = 1024;
 const MAX_DISPLAY_NAME_CHARS = 64;
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export type ModelRouterEffortLevel = typeof reasoningEffortLevels[number];
+export type ModelRouterEffortLevel = (typeof reasoningEffortLevels)[number];
 /** `auto` lets the router pick reasoning effort, `off` leaves it alone, and a level always uses that level. */
 export type ModelRouterEffort = 'auto' | 'off' | ModelRouterEffortLevel;
 /**
@@ -162,7 +162,7 @@ export const enum ModelRouterDiagnosticSeverity {
 	/** The router can't be used. */
 	Error = 'error',
 	/** The router works, but not entirely as written. */
-	Warning = 'warning',
+	Warning = 'warning'
 }
 
 export interface IModelRouterDiagnostic {
@@ -218,7 +218,7 @@ export const modelRouterKeys: readonly IModelRouterKey[] = [
 	{ name: 'context-size', values: contextSizes },
 	{ name: 'switching', values: switchingValues },
 	{ name: 'guidance' },
-	{ name: 'routes', isList: true },
+	{ name: 'routes', isList: true }
 ];
 /** The keys of a route. */
 export const modelRouterRouteKeys: readonly IModelRouterKey[] = [
@@ -227,7 +227,7 @@ export const modelRouterRouteKeys: readonly IModelRouterKey[] = [
 	{ name: 'when' },
 	{ name: 'effort', values: reasoningEffortLevels },
 	{ name: 'context-size', values: contextSizes },
-	{ name: 'guidance' },
+	{ name: 'guidance' }
 ];
 
 const topLevelKeys = new Set(modelRouterKeys.map(key => key.name));
@@ -239,7 +239,7 @@ const earlierExamplesKey = 'examples';
 /** Keys of the preview format, which wrote named routes as `playbooks` with `roles`. */
 const removedTopLevelKeys = new Map([
 	['playbooks', 'Write `playbooks` as `routes`: a list where each route has `model` and `when`, and can have a `name` and `guidance`.'],
-	['roles', '`roles` are no longer read. To have a custom agent used, name it in a route\'s `guidance`.'],
+	['roles', `\`roles\` are no longer read. To have a custom agent used, name it in a route's \`guidance\`.`]
 ]);
 /** The most guidance a route gives its main agent: it is part of every request of the chat. */
 const MAX_ROUTE_GUIDANCE_CHARS = 4000;
@@ -253,7 +253,10 @@ export function modelRouterNameFromFileName(fileName: string): string | undefine
 
 /** The router name a display name implies: `Daily Driver` → `daily-driver`. Empty when it has no letters or digits. */
 export function modelRouterNameFromDisplayName(displayName: string): string {
-	return displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+	return displayName
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
 }
 
 /** The file of a new router named `name` in `folder`. */
@@ -265,7 +268,8 @@ export function modelRouterFile(folder: URI, name: string): URI {
  * What a router file is written from: a router as {@link parseModelRouter} reads one, where what has a default can be
  * left out. The `name` is for a router whose name is not its file's.
  */
-type IModelRouterDraft = Pick<IModelRouter, 'description' | 'routes'> & Partial<Pick<IModelRouter, 'name' | 'displayName' | 'effort' | 'contextSize' | 'switching' | 'guidance'>>;
+type IModelRouterDraft = Pick<IModelRouter, 'description' | 'routes'> &
+	Partial<Pick<IModelRouter, 'name' | 'displayName' | 'effort' | 'contextSize' | 'switching' | 'guidance'>>;
 
 /**
  * The text of a router file for `draft`. {@link parseModelRouter} reads the same router back from it, so a router
@@ -276,7 +280,7 @@ export function writeModelRouter(draft: IModelRouterDraft): string {
 		`version: ${MODEL_ROUTER_VERSION}`,
 		...routerProperties(draft, '').map(yamlProperty),
 		'routes:',
-		...draft.routes.map(route => routeText(route, '  - ', '    ')),
+		...draft.routes.map(route => routeText(route, '  - ', '    '))
 	];
 	return `${lines.join('\n')}\n`;
 }
@@ -322,7 +326,12 @@ function routeProperties(route: IModelRouterRoute, indent: string): YamlProperty
 		properties.push(['name', route.name]);
 	}
 	// Several models are a list in preference order, on one line.
-	properties.push(['model', route.models.length === 1 ? yamlText(route.models[0]) : `[${route.models.map(model => /^[\w.:/@-]+$/.test(model) ? model : JSON.stringify(model)).join(', ')}]`]);
+	properties.push([
+		'model',
+		route.models.length === 1
+			? yamlText(route.models[0])
+			: `[${route.models.map(model => (/^[\w.:/@-]+$/.test(model) ? model : JSON.stringify(model))).join(', ')}]`
+	]);
 	if (route.effort) {
 		properties.push(['effort', route.effort]);
 	}
@@ -341,7 +350,9 @@ function routeProperties(route: IModelRouterRoute, indent: string): YamlProperty
 
 /** The lines of a route in a list of routes: its first key after `dash`, such as `  - `, and the others `indent` into their lines. */
 function routeText(route: IModelRouterRoute, dash: string, indent: string): string {
-	return routeProperties(route, indent).map((property, index) => `${index === 0 ? dash : indent}${yamlProperty(property)}`).join('\n');
+	return routeProperties(route, indent)
+		.map((property, index) => `${index === 0 ? dash : indent}${yamlProperty(property)}`)
+		.join('\n');
 }
 
 /** What the form compares, by key, to tell which values of a router or a route have changed. */
@@ -352,7 +363,7 @@ const routerValues: readonly (readonly [string, (router: IModelRouter) => unknow
 	['effort', router => router.effort],
 	['context-size', router => router.contextSize],
 	['switching', router => router.switching],
-	['guidance', router => router.guidance],
+	['guidance', router => router.guidance]
 ];
 const routeValues: readonly (readonly [string, (route: IModelRouterRoute) => unknown])[] = [
 	['name', route => route.name],
@@ -360,7 +371,7 @@ const routeValues: readonly (readonly [string, (route: IModelRouterRoute) => unk
 	['effort', route => route.effort],
 	['context-size', route => route.contextSize],
 	['when', route => route.when],
-	['guidance', route => route.mainAgentGuidance],
+	['guidance', route => route.mainAgentGuidance]
 ];
 
 /** A route of a router written over its file, with the index of the file's route it was read from. A route without one is new. */
@@ -372,7 +383,11 @@ export type IModelRouterEditRoute = IModelRouterRoute & { readonly from?: number
  * `draft` is `from` are removed, and new routes are added after the others. A file that can't be changed that way,
  * such as one whose routes `draft` reorders, is written anew by {@link writeModelRouter}.
  */
-export function editModelRouter(content: string, fileName: string, draft: Omit<IModelRouterDraft, 'routes'> & { readonly routes: readonly IModelRouterEditRoute[] }): string {
+export function editModelRouter(
+	content: string,
+	fileName: string,
+	draft: Omit<IModelRouterDraft, 'routes'> & { readonly routes: readonly IModelRouterEditRoute[] }
+): string {
 	const written = writeModelRouter(draft);
 	// The file written anew only says what `draft` reads as, so it can be longer than a file may be: text the file has in a list or a block takes more room on one line.
 	const target = parseModelRouterText(written, fileName, Number.POSITIVE_INFINITY).router;
@@ -381,8 +396,13 @@ export function editModelRouter(content: string, fileName: string, draft: Omit<I
 		return written;
 	}
 	// Offsets are into the text the parser reads, which is without a byte order mark.
-	const start = content.charCodeAt(0) === 0xFEFF ? 1 : 0;
-	const edited = editModelRouterText(content.slice(start), current, target, draft.routes.map(route => route.from));
+	const start = content.charCodeAt(0) === 0xfeff ? 1 : 0;
+	const edited = editModelRouterText(
+		content.slice(start),
+		current,
+		target,
+		draft.routes.map(route => route.from)
+	);
 	// Only text that reads back as the router `draft` is is kept: anything else is written anew.
 	return edited !== undefined && equals(parseModelRouter(edited, fileName).router, target) ? `${content.slice(0, start)}${edited}` : written;
 }
@@ -400,13 +420,22 @@ function editModelRouterText(text: string, current: IModelRouter, target: IModel
 	const root = parse(text, []);
 	const routes = root?.type === 'map' ? root.properties.find(property => property.key.value === 'routes') : undefined;
 	const items = routes?.value.type === 'sequence' && routes.value.style === 'block' ? routes.value.items : undefined;
-	if (root?.type !== 'map' || !routes || !items?.length || items.length !== current.routes.length || !items.every(item => item.type === 'map' && item.style === 'block' && item.properties.length)) {
+	if (
+		root?.type !== 'map' ||
+		!routes ||
+		!items?.length ||
+		items.length !== current.routes.length ||
+		!items.every(item => item.type === 'map' && item.style === 'block' && item.properties.length)
+	) {
 		return undefined;
 	}
 	// The routes keep their order, and new ones come after them.
 	const kept = from.filter(isDefined);
 	const firstNew = from.indexOf(undefined);
-	if (kept.some((index, i) => index < 0 || index >= items.length || (i > 0 && index <= kept[i - 1])) || (firstNew !== -1 && from.slice(firstNew).some(isDefined))) {
+	if (
+		kept.some((index, i) => index < 0 || index >= items.length || (i > 0 && index <= kept[i - 1])) ||
+		(firstNew !== -1 && from.slice(firstNew).some(isDefined))
+	) {
 		return undefined;
 	}
 	const eol = text.includes('\r\n') ? '\r\n' : '\n';
@@ -450,7 +479,11 @@ function editModelRouterText(text: string, current: IModelRouter, target: IModel
 			}
 			const written = yamlProperty(['', value]);
 			const firstLineEnd = written.indexOf('\n');
-			edits.push({ start: property.key.endOffset, end, text: firstLineEnd === -1 ? `${written}${comment}` : `${written.slice(0, firstLineEnd)}${comment}${written.slice(firstLineEnd)}` });
+			edits.push({
+				start: property.key.endOffset,
+				end,
+				text: firstLineEnd === -1 ? `${written}${comment}` : `${written.slice(0, firstLineEnd)}${comment}${written.slice(firstLineEnd)}`
+			});
 		} else if (property) {
 			if (isIndent(indentOf(property.key.startOffset))) {
 				edits.push({ start: lineStart(property.key.startOffset), end: nextLine(valueEnd(property.value)), text: '' });
@@ -552,17 +585,21 @@ function editModelRouterText(text: string, current: IModelRouter, target: IModel
 /** The text of a router file with `switching` set to `true` or `false`, added before its routes when the file has none. The rest of the file, comments included, is kept. */
 export function withModelRouterSwitching(content: string, switching: ModelRouterSwitching): string {
 	// Offsets are into the text the parser reads, which is without a byte order mark.
-	const start = content.charCodeAt(0) === 0xFEFF ? 1 : 0;
+	const start = content.charCodeAt(0) === 0xfeff ? 1 : 0;
 	const root = parse(content.slice(start), []);
 	const properties = root?.type === 'map' ? root.properties : [];
 	const replace = (from: number, to: number, text: string) => `${content.slice(0, start + from)}${text}${content.slice(start + to)}`;
 	const existing = properties.find(property => property.key.value === 'switching');
 	if (existing) {
 		// A value that already says so is kept as it is written, earlier wording included.
-		return readSwitching(scalar(existing.value)) === switching ? content : replace(existing.value.startOffset, existing.value.endOffset, switchingText(switching));
+		return readSwitching(scalar(existing.value)) === switching
+			? content
+			: replace(existing.value.startOffset, existing.value.endOffset, switchingText(switching));
 	}
 	const routes = properties.find(property => property.key.value === 'routes');
-	return routes ? replace(routes.key.startOffset, routes.key.startOffset, `switching: ${switchingText(switching)}${content.includes('\r\n') ? '\r\n' : '\n'}`) : content;
+	return routes
+		? replace(routes.key.startOffset, routes.key.startOffset, `switching: ${switchingText(switching)}${content.includes('\r\n') ? '\r\n' : '\n'}`)
+		: content;
 }
 
 /**
@@ -572,13 +609,13 @@ export function withModelRouterSwitching(content: string, switching: ModelRouter
 function yamlText(text: string, blockIndent?: string): string {
 	const lines = text.split('\n');
 	if (blockIndent !== undefined && lines.length > 1 && !/^\s/.test(lines[0]) && !lines.some(line => /\s$/.test(line))) {
-		return ['|', ...lines.map(line => line ? `${blockIndent}${line}` : '')].join('\n');
+		return ['|', ...lines.map(line => (line ? `${blockIndent}${line}` : ''))].join('\n');
 	}
 	if (/^[A-Za-z][\w ,.()/'-]*$/.test(text) && !text.endsWith(' ') && !/^(true|false|null|yes|no|on|off)$/i.test(text)) {
 		return text;
 	}
 	// Single quotes keep `"` and `\` as they are, which is easier to read where text quotes a request.
-	return text.includes('"') && !/[\x00-\x1f\x7f]/.test(text) ? `'${text.replace(/'/g, '\'\'')}'` : JSON.stringify(text);
+	return text.includes('"') && !/[\x00-\x1f\x7f]/.test(text) ? `'${text.replace(/'/g, `''`)}'` : JSON.stringify(text);
 }
 
 export function modelRouterModelId(name: string): string {
@@ -604,7 +641,7 @@ export function withRoutedModel(chat: Pick<ChatState, 'turns' | 'activeTurn'>, m
 		if (routed) {
 			const config = {
 				...(routed.effort ? { [ReasoningEffortConfigKey]: routed.effort } : {}),
-				...(routed.contextTokens !== undefined ? { [ContextSizeConfigKey]: routed.contextTokens } : {}),
+				...(routed.contextTokens !== undefined ? { [ContextSizeConfigKey]: routed.contextTokens } : {})
 			};
 			return { id: routed.chosenModel, ...(Object.keys(config).length ? { config } : {}) };
 		}
@@ -676,11 +713,14 @@ export function parseModelRouter(content: string, fileName: string): IModelRoute
 /** {@link parseModelRouter}, for text of at most `maxBytes`. */
 function parseModelRouterText(content: string, fileName: string, maxBytes: number): IModelRouterParseResult {
 	const diagnostics: IModelRouterDiagnostic[] = [];
-	const report = { error: diagnosticReporter(diagnostics, ModelRouterDiagnosticSeverity.Error), warning: diagnosticReporter(diagnostics, ModelRouterDiagnosticSeverity.Warning) };
+	const report = {
+		error: diagnosticReporter(diagnostics, ModelRouterDiagnosticSeverity.Error),
+		warning: diagnosticReporter(diagnostics, ModelRouterDiagnosticSeverity.Warning)
+	};
 	let validName: string | undefined;
 	const fail = (): IModelRouterParseResult => ({ router: undefined, diagnostics, ...(validName ? { name: validName } : {}) });
 	// Editors can save UTF-8 with a byte order mark, which YAML would read as part of the first key.
-	if (content.charCodeAt(0) === 0xFEFF) {
+	if (content.charCodeAt(0) === 0xfeff) {
 		content = content.slice(1);
 	}
 
@@ -813,7 +853,10 @@ function parseModelRouterText(content: string, fileName: string, maxBytes: numbe
 					const key = normalizeModelReference(model);
 					const previous = seenModels.get(key);
 					if (previous !== undefined) {
-						report.error(`\`${model}\` is already in route ${previous + 1}; each model belongs to one route, unless the routes have a \`name\`.`, item);
+						report.error(
+							`\`${model}\` is already in route ${previous + 1}; each model belongs to one route, unless the routes have a \`name\`.`,
+							item
+						);
 					}
 					seenModels.set(key, index);
 				}
@@ -826,7 +869,9 @@ function parseModelRouterText(content: string, fileName: string, maxBytes: numbe
 	}
 
 	if (modelRouterDecisionTextBytes(guidance ?? '', routes) > MODEL_ROUTER_MAX_DECISION_TEXT_BYTES) {
-		report.error(`The guidance and every \`when\` together are too long: at most ${MODEL_ROUTER_MAX_DECISION_TEXT_BYTES / 1024} KiB is sent with each decision.`);
+		report.error(
+			`The guidance and every \`when\` together are too long: at most ${MODEL_ROUTER_MAX_DECISION_TEXT_BYTES / 1024} KiB is sent with each decision.`
+		);
 	}
 
 	if (hasError(diagnostics) || !name || !description || guidance === undefined) {
@@ -834,12 +879,17 @@ function parseModelRouterText(content: string, fileName: string, maxBytes: numbe
 	}
 	return {
 		router: {
-			name, description, effort, switching, guidance, routes,
+			name,
+			description,
+			effort,
+			switching,
+			guidance,
+			routes,
 			...(displayName ? { displayName } : {}),
-			...(contextSize ? { contextSize } : {}),
+			...(contextSize ? { contextSize } : {})
 		},
 		diagnostics,
-		name,
+		name
 	};
 }
 
@@ -854,7 +904,8 @@ interface IReporter {
 }
 
 function diagnosticReporter(diagnostics: IModelRouterDiagnostic[], severity: ModelRouterDiagnosticSeverity) {
-	return (message: string, range?: IRange) => diagnostics.push({ severity, message, ...(range ? { startOffset: range.startOffset, endOffset: range.endOffset } : {}) });
+	return (message: string, range?: IRange) =>
+		diagnostics.push({ severity, message, ...(range ? { startOffset: range.startOffset, endOffset: range.endOffset } : {}) });
 }
 
 function hasError(diagnostics: readonly IModelRouterDiagnostic[]): boolean {
@@ -890,12 +941,15 @@ function parseRoute(item: YamlNode, index: number, isOnlyRoute: boolean, report:
 	const modelProperty = values.get('model');
 	const models = modelProperty ? scalarList(modelProperty.value) : undefined;
 	if (!models?.length || models.some(model => !isModelReference(model))) {
-		report.error(`${label} needs \`model\`: a model id like \`claude-haiku-5.5\` or \`anthropic/claude-haiku-4-5\`, or a list of them in preference order.`, modelProperty?.value ?? item);
+		report.error(
+			`${label} needs \`model\`: a model id like \`claude-haiku-5.5\` or \`anthropic/claude-haiku-4-5\`, or a list of them in preference order.`,
+			modelProperty?.value ?? item
+		);
 		return undefined;
 	}
 
 	const whenProperty = values.get('when');
-	const ownWhen = whenProperty ? scalar(whenProperty.value)?.trim() ?? '' : '';
+	const ownWhen = whenProperty ? (scalar(whenProperty.value)?.trim() ?? '') : '';
 	// Nothing is decided for a router's only route, so it can leave `when` out.
 	if (!ownWhen && (whenProperty || !isOnlyRoute)) {
 		report.error(`${label} needs \`when\`: when to use this model.`, whenProperty?.value ?? item);
@@ -910,7 +964,8 @@ function parseRoute(item: YamlNode, index: number, isOnlyRoute: boolean, report:
 	}
 	const when = [ownWhen, ...(examples?.length ? [`Examples: ${examples.map(example => JSON.stringify(example)).join('; ')}`] : [])].filter(Boolean).join(' ');
 
-	const effort = parseEffort(values.get('effort')?.value, reasoningEffortLevels, undefined, `${label}'s \`effort\``, report) as ModelRouterEffortLevel | undefined;
+	const effort = parseEffort(values.get('effort')?.value, reasoningEffortLevels, undefined, `${label}'s \`effort\``, report) as
+		ModelRouterEffortLevel | undefined;
 	const contextSize = parseContextSize(values.get('context-size')?.value, `${label}'s \`context-size\``, report);
 
 	const guidanceProperty = values.get('guidance');
@@ -922,10 +977,23 @@ function parseRoute(item: YamlNode, index: number, isOnlyRoute: boolean, report:
 	if (mainAgentGuidance.length > MAX_ROUTE_GUIDANCE_CHARS) {
 		report.error(`${label}'s \`guidance\` is too long: at most ${MAX_ROUTE_GUIDANCE_CHARS} characters.`, guidanceProperty?.value);
 	}
-	return { models, when, ...(effort ? { effort } : {}), ...(contextSize ? { contextSize } : {}), ...(name ? { name } : {}), ...(mainAgentGuidance ? { mainAgentGuidance } : {}) };
+	return {
+		models,
+		when,
+		...(effort ? { effort } : {}),
+		...(contextSize ? { contextSize } : {}),
+		...(name ? { name } : {}),
+		...(mainAgentGuidance ? { mainAgentGuidance } : {})
+	};
 }
 
-function parseEffort(node: YamlNode | undefined, allowed: readonly string[], fallback: string | undefined, label: string, report: IReporter): string | undefined {
+function parseEffort(
+	node: YamlNode | undefined,
+	allowed: readonly string[],
+	fallback: string | undefined,
+	label: string,
+	report: IReporter
+): string | undefined {
 	if (!node) {
 		return fallback;
 	}
@@ -1019,13 +1087,13 @@ function checkQuotedScalar(content: string, node: YamlScalarNode, report: IRepor
 	if (node.format !== 'single' && node.format !== 'double') {
 		return;
 	}
-	const quote = node.format === 'single' ? '\'' : '"';
+	const quote = node.format === 'single' ? `'` : '"';
 	const end = node.endOffset;
 	let index = node.startOffset + 1;
 	while (index < end) {
 		const ch = content[index];
-		if (quote === '\'' && ch === '\'') {
-			if (content[index + 1] === '\'' && index + 1 < end) {
+		if (quote === `'` && ch === `'`) {
+			if (content[index + 1] === `'` && index + 1 < end) {
 				index += 2;
 				continue;
 			}
@@ -1044,15 +1112,21 @@ function checkQuotedScalar(content: string, node: YamlScalarNode, report: IRepor
 			if (hexLength !== undefined) {
 				const hex = content.slice(index + 2, index + 2 + hexLength);
 				const codePoint = /^[0-9a-fA-F]+$/.test(hex) && hex.length === hexLength ? parseInt(hex, 16) : undefined;
-				if (codePoint === undefined || codePoint > 0x10FFFF || (codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
-					report.error(`\`\\${next}\` needs ${hexLength} hex digits naming a valid character.`, { startOffset: index, endOffset: Math.min(index + 2 + hexLength, end) });
+				if (codePoint === undefined || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) {
+					report.error(`\`\\${next}\` needs ${hexLength} hex digits naming a valid character.`, {
+						startOffset: index,
+						endOffset: Math.min(index + 2 + hexLength, end)
+					});
 					return;
 				}
 				index += 2 + hexLength;
 				continue;
 			}
 			if (next === undefined || !simpleEscapes.has(next)) {
-				report.error(`\`\\${next ?? ''}\` is not a YAML escape; write \`\\\\\` for a backslash.`, { startOffset: index, endOffset: Math.min(index + 2, end) });
+				report.error(`\`\\${next ?? ''}\` is not a YAML escape; write \`\\\\\` for a backslash.`, {
+					startOffset: index,
+					endOffset: Math.min(index + 2, end)
+				});
 				return;
 			}
 			index += 2;
@@ -1213,9 +1287,7 @@ function compareNumbers(a: readonly number[], b: readonly number[]): number {
 
 /** Which of two models of a family is newer: by version, then an id without a date, which is the provider's alias for its newest snapshot, then by date. */
 function compareNewness(a: IModelIdParts, b: IModelIdParts): number {
-	return compareNumbers(a.version, b.version)
-		|| Number(a.date.length === 0) - Number(b.date.length === 0)
-		|| compareNumbers(a.date, b.date);
+	return compareNumbers(a.version, b.version) || Number(a.date.length === 0) - Number(b.date.length === 0) || compareNumbers(a.date, b.date);
 }
 
 /**
@@ -1272,7 +1344,7 @@ function matchModelFamily(models: readonly IAgentModelInfo[], reference: string)
 		return undefined;
 	}
 	const newestOf = (family: typeof candidates) => {
-		const newest = family.reduce((best, candidate) => compareNewness(candidate, best) > 0 ? candidate : best);
+		const newest = family.reduce((best, candidate) => (compareNewness(candidate, best) > 0 ? candidate : best));
 		return family.filter(candidate => compareNewness(candidate, newest) === 0).map(candidate => candidate.model);
 	};
 	const fewestWords = Math.min(...candidates.map(candidate => candidate.words.length));
@@ -1280,7 +1352,7 @@ function matchModelFamily(models: readonly IAgentModelInfo[], reference: string)
 	const families = new Map<string, typeof closest>();
 	for (const candidate of closest) {
 		const name = `${vendor === COPILOT_VENDOR ? '' : `${vendor}/`}${candidate.path ? `${candidate.path}/` : ''}${candidate.words.join('-')}`;
-		families.set(name, [...families.get(name) ?? [], candidate]);
+		families.set(name, [...(families.get(name) ?? []), candidate]);
 	}
 	if (families.size > 1) {
 		return { kind: 'ambiguous', models: [...families.values()].flatMap(newestOf), families: [...families.keys()] };
@@ -1298,7 +1370,7 @@ function matchModelFamily(models: readonly IAgentModelInfo[], reference: string)
 /** Whether `reference` is one of the entries of the `model` of a route, or of one merged into it, however its version is written. */
 export function routeListsModel(route: IResolvedModelRoute, reference: string): boolean {
 	const wanted = normalizeModelReference(reference);
-	return [route.route, ...route.merged ?? []].some(({ models }) => models.some(model => normalizeModelReference(model) === wanted));
+	return [route.route, ...(route.merged ?? [])].some(({ models }) => models.some(model => normalizeModelReference(model) === wanted));
 }
 
 /** Efforts a model accepts, from its config schema, in the canonical low-to-high order. */
@@ -1357,12 +1429,13 @@ export type ModelRouterUnusableModel =
 	| { readonly kind: 'disabledByPolicy'; readonly model: string };
 
 /** A route that is left out of a router, and why. `index` is its place in the router's list, from 0. */
-export type ModelRouterSkippedRoute = { readonly route: Pick<IModelRouterRoute, 'name' | 'models'>; readonly index: number } & (
+export type ModelRouterSkippedRoute = { readonly route: Pick<IModelRouterRoute, 'name' | 'models'>; readonly index: number } &
 	/** None of its models can be used: they are not on the account, or they are `unusable`. */
-	| { readonly reason: 'unavailable'; readonly unusable: readonly ModelRouterUnusableModel[] }
-	/** `key` is its name and another route's model, or its model and another route's name, so a pick could mean either. */
-	| { readonly reason: 'sharedKey'; readonly key: string }
-);
+	(
+		| { readonly reason: 'unavailable'; readonly unusable: readonly ModelRouterUnusableModel[] }
+		/** `key` is its name and another route's model, or its model and another route's name, so a pick could mean either. */
+		| { readonly reason: 'sharedKey'; readonly key: string }
+	);
 
 export interface IModelRouterResolution {
 	/** Usable routes, in the router's order. The first is the fallback. */
@@ -1404,7 +1477,9 @@ export function resolveModelRouter(router: IModelRouter, models: readonly IAgent
 			if (result.kind === 'experimental') {
 				const candidates = result.models.map(idOf);
 				unusable.push({ kind: 'experimental', reference, candidates });
-				warning(`${label}: \`${reference}\` matches only experimental models, which a family never picks; use the id of one, such as ${code(candidates)}.`);
+				warning(
+					`${label}: \`${reference}\` matches only experimental models, which a family never picks; use the id of one, such as ${code(candidates)}.`
+				);
 				continue;
 			}
 			if (result.kind === 'ambiguous') {
@@ -1439,7 +1514,7 @@ export function resolveModelRouter(router: IModelRouter, models: readonly IAgent
 				skipped.push({ route, index, reason: 'sharedKey', key });
 				warning(`${label} is skipped: \`${key}\` is the name of one route and the model of another.`);
 			} else {
-				merged.set(key, [...merged.get(key) ?? [], route]);
+				merged.set(key, [...(merged.get(key) ?? []), route]);
 			}
 			return;
 		}
@@ -1448,7 +1523,7 @@ export function resolveModelRouter(router: IModelRouter, models: readonly IAgent
 			warning(`${label} uses \`${match.reference}\` because \`${route.models[0]}\` is not available.`);
 		}
 		const supportedEfforts = supportedModelEfforts(match.model);
-		const fixedEffort = router.effort === 'off' ? undefined : route.effort ?? (router.effort !== 'auto' ? router.effort : undefined);
+		const fixedEffort = router.effort === 'off' ? undefined : (route.effort ?? (router.effort !== 'auto' ? router.effort : undefined));
 		let effort: ModelRouterEffortLevel | undefined;
 		if (fixedEffort) {
 			if (supportedEfforts.includes(fixedEffort)) {
@@ -1456,11 +1531,13 @@ export function resolveModelRouter(router: IModelRouter, models: readonly IAgent
 			} else if (supportedEfforts.length === 0) {
 				warning(`${label}: ${match.model.name} has no reasoning effort setting, so effort \`${fixedEffort}\` is ignored.`);
 			} else {
-				warning(`${label}: ${match.model.name} doesn't support effort \`${fixedEffort}\`; it supports ${supportedEfforts.map(level => `\`${level}\``).join(', ')}.`);
+				warning(
+					`${label}: ${match.model.name} doesn't support effort \`${fixedEffort}\`; it supports ${supportedEfforts.map(level => `\`${level}\``).join(', ')}.`
+				);
 			}
 		}
 		const hasContextChoice = modelContextSizes(match.model).length > 1;
-		const contextSize = hasContextChoice ? route.contextSize ?? router.contextSize : undefined;
+		const contextSize = hasContextChoice ? (route.contextSize ?? router.contextSize) : undefined;
 		// Only a route that asks for it itself is told; a router-wide setting applies where it can.
 		if (route.contextSize === 'long' && !hasContextChoice) {
 			warning(`${label}: ${match.model.name} has one context size, so \`context-size: long\` is ignored.`);
@@ -1469,16 +1546,31 @@ export function resolveModelRouter(router: IModelRouter, models: readonly IAgent
 		if (retiring) {
 			warning(`${label}: ${match.model.name} is being retired. ${retiring} Add a newer model to its \`model\` list.`);
 		}
-		routes.push({ route, model: match.model, reference: match.reference, supportedEfforts, ...(effort ? { effort } : {}), ...(contextSize ? { contextSize } : {}), ...(retiring ? { retiring } : {}) });
+		routes.push({
+			route,
+			model: match.model,
+			reference: match.reference,
+			supportedEfforts,
+			...(effort ? { effort } : {}),
+			...(contextSize ? { contextSize } : {}),
+			...(retiring ? { retiring } : {})
+		});
 	});
 	if (router.contextSize === 'long' && routes.length > 0 && !routes.some(route => route.contextSize)) {
-		warning('None of this router\'s models has a larger context size, so `context-size: long` is ignored.');
+		warning(`None of this router's models has a larger context size, so \`context-size: long\` is ignored.`);
 	}
 	// A router written with one route never had anything to route between.
 	if (routes.length <= 1 && router.routes.length > 1) {
 		warning(`Only ${routes.length} of this router's models ${routes.length === 1 ? 'is' : 'are'} available, so there is nothing to route between.`);
 	}
-	return { routes: merged.size === 0 ? routes : routes.map(route => route.route.name || !merged.has(route.model.id) ? route : { ...route, merged: merged.get(route.model.id) }), diagnostics, skipped };
+	return {
+		routes:
+			merged.size === 0
+				? routes
+				: routes.map(route => (route.route.name || !merged.has(route.model.id) ? route : { ...route, merged: merged.get(route.model.id) })),
+		diagnostics,
+		skipped
+	};
 }
 
 /**
@@ -1496,7 +1588,7 @@ export function summarizeModelRouterRoutes(router: IModelRouter, routes: readonl
 			modelId: model.id,
 			...(route.when ? { when: route.when } : {}),
 			...(effort ? { effort } : choosesEffort && supportedEfforts.length ? { effort: 'auto' } : {}),
-			...(contextTokens ? { contextTokens } : {}),
+			...(contextTokens ? { contextTokens } : {})
 		};
 	});
 }

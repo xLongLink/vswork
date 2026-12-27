@@ -32,7 +32,7 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
 		'src/vs/editor/contrib/parameterHints/browser/parameterHints.css',
 		'src/vs/editor/contrib/message/browser/messageController.css',
 		'src/vs/platform/hover/browser/hover.css',
-		'src/vs/workbench/contrib/chat/browser/aiCustomization/media/chatCustomizations.css',
+		'src/vs/workbench/contrib/chat/browser/aiCustomization/media/chatCustomizations.css'
 	]) {
 		await page.addStyleTag({ path: fileURLToPath(new URL(`../../../../${css}`, import.meta.url)) });
 	}
@@ -55,7 +55,10 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
 			await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
 			if (name === 'workbench' || name === 'customizations') {
 				await page.mouse.move(0, 0);
-				expect(await link.evaluate(element => ({ active: element.matches(':active'), hover: element.matches(':hover') }))).toEqual({ active: true, hover: false });
+				expect(await link.evaluate(element => ({ active: element.matches(':active'), hover: element.matches(':hover') }))).toEqual({
+					active: true,
+					hover: false
+				});
 				await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
 			}
 			await page.mouse.move(0, 0);

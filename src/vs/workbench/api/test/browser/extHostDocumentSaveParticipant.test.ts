@@ -23,24 +23,25 @@ function timeout(n: number) {
 }
 
 suite('ExtHostDocumentSaveParticipant', () => {
-
 	const resource = URI.parse('foo:bar');
-	const mainThreadBulkEdits = new class extends mock<MainThreadBulkEditsShape>() { };
+	const mainThreadBulkEdits = new (class extends mock<MainThreadBulkEditsShape>() {})();
 	let documents: ExtHostDocuments;
 	const nullLogService = new NullLogService();
 
 	setup(() => {
 		const documentsAndEditors = new ExtHostDocumentsAndEditors(SingleProxyRPCProtocol(null), new NullLogService());
 		documentsAndEditors.$acceptDocumentsAndEditorsDelta({
-			addedDocuments: [{
-				isDirty: false,
-				languageId: 'foo',
-				uri: resource,
-				versionId: 1,
-				lines: ['foo'],
-				EOL: '\n',
-				encoding: 'utf8'
-			}]
+			addedDocuments: [
+				{
+					isDirty: false,
+					languageId: 'foo',
+					uri: resource,
+					versionId: 1,
+					lines: ['foo'],
+					EOL: '\n',
+					encoding: 'utf8'
+				}
+			]
 		});
 		documents = new ExtHostDocuments(SingleProxyRPCProtocol(null), documentsAndEditors);
 	});
@@ -81,8 +82,10 @@ suite('ExtHostDocumentSaveParticipant', () => {
 			sub.dispose();
 
 			assert.ok(event);
-			// eslint-disable-next-line local/code-no-any-casts
-			assert.throws(() => { (event.document as any) = null!; });
+			assert.throws(() => {
+				// eslint-disable-next-line local/code-no-any-casts
+				(event.document as any) = null!;
+			});
 		});
 	});
 
@@ -101,7 +104,7 @@ suite('ExtHostDocumentSaveParticipant', () => {
 		});
 	});
 
-	test('event delivery, bad listener doesn\'t prevent more events', () => {
+	test(`event delivery, bad listener doesn't prevent more events`, () => {
 		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, mainThreadBulkEdits);
 
 		const sub1 = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (e) {
@@ -186,7 +189,6 @@ suite('ExtHostDocumentSaveParticipant', () => {
 		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, mainThreadBulkEdits);
 
 		const sub = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (event) {
-
 			event.waitUntil(timeout(10));
 			event.waitUntil(timeout(10));
 			event.waitUntil(timeout(10));
@@ -195,25 +197,24 @@ suite('ExtHostDocumentSaveParticipant', () => {
 		return participant.$participateInSave(resource, SaveReason.EXPLICIT).then(() => {
 			sub.dispose();
 		});
-
 	});
 
 	test('event delivery, waitUntil must be called sync', () => {
 		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, mainThreadBulkEdits);
 
 		const sub = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (event) {
-
-			event.waitUntil(new Promise<undefined>((resolve, reject) => {
-				setTimeout(() => {
-					try {
-						assert.throws(() => event.waitUntil(timeout(10)));
-						resolve(undefined);
-					} catch (e) {
-						reject(e);
-					}
-
-				}, 10);
-			}));
+			event.waitUntil(
+				new Promise<undefined>((resolve, reject) => {
+					setTimeout(() => {
+						try {
+							assert.throws(() => event.waitUntil(timeout(10)));
+							resolve(undefined);
+						} catch (e) {
+							reject(e);
+						}
+					}, 10);
+				})
+			);
 		});
 
 		return participant.$participateInSave(resource, SaveReason.EXPLICIT).then(() => {
@@ -222,7 +223,6 @@ suite('ExtHostDocumentSaveParticipant', () => {
 	});
 
 	test('event delivery, waitUntil will timeout', function () {
-
 		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, mainThreadBulkEdits, { timeout: 5, errors: 3 });
 
 		const sub = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (event) {
@@ -257,14 +257,17 @@ suite('ExtHostDocumentSaveParticipant', () => {
 	});
 
 	test('event delivery, pushEdits sync', () => {
-
 		let dto: IWorkspaceEditDto;
-		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, new class extends mock<MainThreadBulkEditsShape>() {
-			override $tryApplyWorkspaceEdit(_edits: SerializableObjectWithBuffers<IWorkspaceEditDto>) {
-				dto = _edits.value;
-				return Promise.resolve(true);
-			}
-		});
+		const participant = new ExtHostDocumentSaveParticipant(
+			nullLogService,
+			documents,
+			new (class extends mock<MainThreadBulkEditsShape>() {
+				override $tryApplyWorkspaceEdit(_edits: SerializableObjectWithBuffers<IWorkspaceEditDto>) {
+					dto = _edits.value;
+					return Promise.resolve(true);
+				}
+			})()
+		);
 
 		const sub = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (e) {
 			e.waitUntil(Promise.resolve([TextEdit.insert(new Position(0, 0), 'bar')]));
@@ -281,33 +284,41 @@ suite('ExtHostDocumentSaveParticipant', () => {
 	});
 
 	test('event delivery, concurrent change', () => {
-
 		let edits: IWorkspaceEditDto;
-		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, new class extends mock<MainThreadBulkEditsShape>() {
-			override $tryApplyWorkspaceEdit(_edits: SerializableObjectWithBuffers<IWorkspaceEditDto>) {
-				edits = _edits.value;
-				return Promise.resolve(true);
-			}
-		});
+		const participant = new ExtHostDocumentSaveParticipant(
+			nullLogService,
+			documents,
+			new (class extends mock<MainThreadBulkEditsShape>() {
+				override $tryApplyWorkspaceEdit(_edits: SerializableObjectWithBuffers<IWorkspaceEditDto>) {
+					edits = _edits.value;
+					return Promise.resolve(true);
+				}
+			})()
+		);
 
 		const sub = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (e) {
-
 			// concurrent change from somewhere
-			documents.$acceptModelChanged(resource, {
-				changes: [{
-					range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
-					rangeOffset: undefined!,
-					rangeLength: undefined!,
-					text: 'bar'
-				}],
-				eol: undefined!,
-				versionId: 2,
-				isRedoing: false,
-				isUndoing: false,
-				detailedReason: undefined,
-				isFlush: false,
-				isEolChange: false,
-			}, true);
+			documents.$acceptModelChanged(
+				resource,
+				{
+					changes: [
+						{
+							range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
+							rangeOffset: undefined!,
+							rangeLength: undefined!,
+							text: 'bar'
+						}
+					],
+					eol: undefined!,
+					versionId: 2,
+					isRedoing: false,
+					isUndoing: false,
+					detailedReason: undefined,
+					isFlush: false,
+					isEolChange: false
+				},
+				true
+			);
 
 			e.waitUntil(Promise.resolve([TextEdit.insert(new Position(0, 0), 'bar')]));
 		});
@@ -318,39 +329,45 @@ suite('ExtHostDocumentSaveParticipant', () => {
 			assert.strictEqual(edits, undefined);
 			assert.strictEqual(values[0], false);
 		});
-
 	});
 
 	test('event delivery, two listeners -> two document states', () => {
+		const participant = new ExtHostDocumentSaveParticipant(
+			nullLogService,
+			documents,
+			new (class extends mock<MainThreadBulkEditsShape>() {
+				override $tryApplyWorkspaceEdit(dto: SerializableObjectWithBuffers<IWorkspaceEditDto>) {
+					for (const edit of dto.value.edits) {
+						const uri = URI.revive((<IWorkspaceTextEditDto>edit).resource);
+						const { text, range } = (<IWorkspaceTextEditDto>edit).textEdit;
+						documents.$acceptModelChanged(
+							uri,
+							{
+								changes: [
+									{
+										range,
+										text,
+										rangeOffset: undefined!,
+										rangeLength: undefined!
+									}
+								],
+								eol: undefined!,
+								versionId: documents.getDocumentData(uri)!.version + 1,
+								isRedoing: false,
+								isUndoing: false,
+								detailedReason: undefined,
+								isFlush: false,
+								isEolChange: false
+							},
+							true
+						);
+						// }
+					}
 
-		const participant = new ExtHostDocumentSaveParticipant(nullLogService, documents, new class extends mock<MainThreadBulkEditsShape>() {
-			override $tryApplyWorkspaceEdit(dto: SerializableObjectWithBuffers<IWorkspaceEditDto>) {
-
-				for (const edit of dto.value.edits) {
-
-					const uri = URI.revive((<IWorkspaceTextEditDto>edit).resource);
-					const { text, range } = (<IWorkspaceTextEditDto>edit).textEdit;
-					documents.$acceptModelChanged(uri, {
-						changes: [{
-							range,
-							text,
-							rangeOffset: undefined!,
-							rangeLength: undefined!,
-						}],
-						eol: undefined!,
-						versionId: documents.getDocumentData(uri)!.version + 1,
-						isRedoing: false,
-						isUndoing: false,
-						detailedReason: undefined,
-						isFlush: false,
-						isEolChange: false,
-					}, true);
-					// }
+					return Promise.resolve(true);
 				}
-
-				return Promise.resolve(true);
-			}
-		});
+			})()
+		);
 
 		const document = documents.getDocument(resource);
 
@@ -378,17 +395,19 @@ suite('ExtHostDocumentSaveParticipant', () => {
 			assert.strictEqual(document.version, 3);
 			assert.strictEqual(document.getText(), 'barbarfoo');
 		});
-
 	});
 
 	test('Log failing listener', function () {
 		let didLogSomething = false;
-		const participant = new ExtHostDocumentSaveParticipant(new class extends NullLogService {
-			override error(message: string | Error, ...args: unknown[]): void {
-				didLogSomething = true;
-			}
-		}, documents, mainThreadBulkEdits);
-
+		const participant = new ExtHostDocumentSaveParticipant(
+			new (class extends NullLogService {
+				override error(message: string | Error, ...args: unknown[]): void {
+					didLogSomething = true;
+				}
+			})(),
+			documents,
+			mainThreadBulkEdits
+		);
 
 		const sub = participant.getOnWillSaveTextDocumentEvent(nullExtensionDescription)(function (e) {
 			throw new Error('boom');

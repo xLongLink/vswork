@@ -18,7 +18,6 @@ import { ViewModel } from '../../../common/viewModel/viewModelImpl.js';
 import { testViewModel } from '../viewModel/testViewModel.js';
 
 suite('ViewLines', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** Paints the text instead of `ViewLines`, and measures column `c` at `10 × c`. */
@@ -66,21 +65,23 @@ suite('ViewLines', () => {
 
 	/** Renders both lines, and returns how many line DOM nodes there are. */
 	function renderLines(viewLines: ViewLines, viewModel: ViewModel): number {
-		viewLines.renderText(new ViewportData(
-			[new Selection(1, 1, 1, 1)],
-			{
-				bigNumbersDelta: 0,
-				startLineNumber: 1,
-				endLineNumber: 2,
-				relativeVerticalOffset: [0, 19],
-				centeredLineNumber: 1,
-				completelyVisibleStartLineNumber: 1,
-				completelyVisibleEndLineNumber: 2,
-				lineHeight: 19
-			},
-			[],
-			viewModel
-		));
+		viewLines.renderText(
+			new ViewportData(
+				[new Selection(1, 1, 1, 1)],
+				{
+					bigNumbersDelta: 0,
+					startLineNumber: 1,
+					endLineNumber: 2,
+					relativeVerticalOffset: [0, 19],
+					centeredLineNumber: 1,
+					completelyVisibleStartLineNumber: 1,
+					completelyVisibleEndLineNumber: 2,
+					lineHeight: 19
+				},
+				[],
+				viewModel
+			)
+		);
 		return viewLines.getDomNode().domNode.childElementCount;
 	}
 
@@ -104,7 +105,7 @@ suite('ViewLines', () => {
 					ranges: [20, 40],
 					lineWidth: 42,
 					lineWidthBeforeItCanMeasure: -1,
-					calls: ['visibleRangeForPosition', 'linesVisibleRangesForRange', 'linesVisibleRangesForRanges', 'getLineWidth', 'getLineWidth'],
+					calls: ['visibleRangeForPosition', 'linesVisibleRangesForRange', 'linesVisibleRangesForRanges', 'getLineWidth', 'getLineWidth']
 				}
 			);
 		});

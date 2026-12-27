@@ -32,7 +32,12 @@ import { ChatContextKeyExprs, ChatContextKeys } from '../../common/actions/chatC
 import { buildCustomAgentHandoffsInfo, getHandoffId, IChatMode, IChatModeService, IChatModes } from '../../common/chatModes.js';
 import { reportChatModeChange } from '../../common/chatModeTelemetry.js';
 import { chatVariableLeader } from '../../common/requestParser/chatParserTypes.js';
-import { ChatStopCancellationNoopClassification, ChatStopCancellationNoopEvent, ChatStopCancellationNoopEventName, IChatService } from '../../common/chatService/chatService.js';
+import {
+	ChatStopCancellationNoopClassification,
+	ChatStopCancellationNoopEvent,
+	ChatStopCancellationNoopEventName,
+	IChatService
+} from '../../common/chatService/chatService.js';
 import { ChatAgentLocation, ChatConfiguration, ChatModeKind } from '../../common/constants.js';
 import { ILanguageModelChatMetadata } from '../../common/languageModels.js';
 import { ILanguageModelToolsService } from '../../common/tools/languageModelToolsService.js';
@@ -66,7 +71,7 @@ export function createChatInputToolbarContext(widget: IChatWidget): IChatExecute
 		toJSON: () => {
 			const sessionResource = widget.viewModel?.sessionResource;
 			return sessionResource ? { $mid: MarshalledId.ChatViewContext, sessionResource, inputUri: widget.input?.inputUri } : null;
-		},
+		}
 	};
 	return context;
 }
@@ -111,34 +116,52 @@ abstract class SubmitAction extends Action2 {
 
 				const requestsToRemove = chatRequests.slice(itemIndex);
 				const requestIdsToRemove = new Set(requestsToRemove.map(request => request.id));
-				const entriesModifiedInRequestsToRemove = session.entries.get().filter((entry) => requestIdsToRemove.has(entry.lastModifyingRequestId)) ?? [];
-				const shouldPrompt = entriesModifiedInRequestsToRemove.length > 0 && configurationService.getValue('chat.editing.confirmEditRequestRemoval') === true;
+				const entriesModifiedInRequestsToRemove = session.entries.get().filter(entry => requestIdsToRemove.has(entry.lastModifyingRequestId)) ?? [];
+				const shouldPrompt =
+					entriesModifiedInRequestsToRemove.length > 0 && configurationService.getValue('chat.editing.confirmEditRequestRemoval') === true;
 
 				let message: string;
 				if (editsToUndo === 1) {
 					if (entriesModifiedInRequestsToRemove.length === 1) {
-						message = localize('chat.removeLast.confirmation.message2', "This will remove your last request and undo the edits made to {0}. Do you want to proceed?", basename(entriesModifiedInRequestsToRemove[0].modifiedURI));
+						message = localize(
+							'chat.removeLast.confirmation.message2',
+							'This will remove your last request and undo the edits made to {0}. Do you want to proceed?',
+							basename(entriesModifiedInRequestsToRemove[0].modifiedURI)
+						);
 					} else {
-						message = localize('chat.removeLast.confirmation.multipleEdits.message', "This will remove your last request and undo edits made to {0} files in your working set. Do you want to proceed?", entriesModifiedInRequestsToRemove.length);
+						message = localize(
+							'chat.removeLast.confirmation.multipleEdits.message',
+							'This will remove your last request and undo edits made to {0} files in your working set. Do you want to proceed?',
+							entriesModifiedInRequestsToRemove.length
+						);
 					}
 				} else {
 					if (entriesModifiedInRequestsToRemove.length === 1) {
-						message = localize('chat.remove.confirmation.message2', "This will remove all subsequent requests and undo edits made to {0}. Do you want to proceed?", basename(entriesModifiedInRequestsToRemove[0].modifiedURI));
+						message = localize(
+							'chat.remove.confirmation.message2',
+							'This will remove all subsequent requests and undo edits made to {0}. Do you want to proceed?',
+							basename(entriesModifiedInRequestsToRemove[0].modifiedURI)
+						);
 					} else {
-						message = localize('chat.remove.confirmation.multipleEdits.message', "This will remove all subsequent requests and undo edits made to {0} files in your working set. Do you want to proceed?", entriesModifiedInRequestsToRemove.length);
+						message = localize(
+							'chat.remove.confirmation.multipleEdits.message',
+							'This will remove all subsequent requests and undo edits made to {0} files in your working set. Do you want to proceed?',
+							entriesModifiedInRequestsToRemove.length
+						);
 					}
 				}
 
 				const confirmation = shouldPrompt
 					? await dialogService.confirm({
-						title: editsToUndo === 1
-							? localize('chat.removeLast.confirmation.title', "Do you want to undo your last edit?")
-							: localize('chat.remove.confirmation.title', "Do you want to undo {0} edits?", editsToUndo),
-						message: message,
-						primaryButton: localize('chat.remove.confirmation.primaryButton', "Yes"),
-						checkbox: { label: localize('chat.remove.confirmation.checkbox', "Don't ask again"), checked: false },
-						type: 'info'
-					})
+							title:
+								editsToUndo === 1
+									? localize('chat.removeLast.confirmation.title', 'Do you want to undo your last edit?')
+									: localize('chat.remove.confirmation.title', 'Do you want to undo {0} edits?', editsToUndo),
+							message: message,
+							primaryButton: localize('chat.remove.confirmation.primaryButton', 'Yes'),
+							checkbox: { label: localize('chat.remove.confirmation.checkbox', "Don't ask again"), checked: false },
+							type: 'info'
+						})
 					: { confirmed: true };
 
 				type EditUndoEvent = {
@@ -152,7 +175,12 @@ abstract class SubmitAction extends Action2 {
 					comment: 'Event used to gain insights into when there are pending changes to undo, and whether edited requests are applied or cancelled.';
 					editRequestType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Current entry point for editing a request.' };
 					outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the edit was cancelled or applied.' };
-					editsUndoCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of edits that would be undone.'; 'isMeasurement': true };
+					editsUndoCount: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'Number of edits that would be undone.';
+						'isMeasurement': true;
+					};
 				};
 
 				if (!confirmation.confirmed) {
@@ -184,7 +212,11 @@ abstract class SubmitAction extends Action2 {
 		widget?.acceptInput(context?.inputValue, context?.acceptInputOptions);
 	}
 
-	private async handleDelegation(accessor: ServicesAccessor, widget: IChatWidget, delegationTarget: Exclude<AgentSessionTarget, AgentSessionProviders.Local>): Promise<void> {
+	private async handleDelegation(
+		accessor: ServicesAccessor,
+		widget: IChatWidget,
+		delegationTarget: Exclude<AgentSessionTarget, AgentSessionProviders.Local>
+	): Promise<void> {
 		const chatSessionsService = accessor.get(IChatSessionsService);
 
 		// Find the contribution for the delegation target
@@ -219,12 +251,12 @@ export class ChatSubmitAction extends SubmitAction {
 			ChatContextKeys.inputBlocked.negate(),
 			ChatContextKeys.transcriptProgressActive.negate(),
 			ContextKeyExpr.or(whenNotInProgress, ChatContextKeys.editingRequestType.isEqualTo(ChatContextKeys.EditingRequestType.Sent)),
-			ChatContextKeys.chatSessionOptionsValid,
+			ChatContextKeys.chatSessionOptionsValid
 		);
 
 		super({
 			id: ChatSubmitAction.ID,
-			title: localize2('interactive.submit.label', "Send"),
+			title: localize2('interactive.submit.label', 'Send'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			icon: Codicon.arrowUpCompact,
@@ -232,14 +264,10 @@ export class ChatSubmitAction extends SubmitAction {
 			toggled: {
 				condition: ChatContextKeys.lockedToCodingAgent,
 				icon: Codicon.arrowUpCompact,
-				tooltip: localize('sendToAgent', "Send to Agent"),
+				tooltip: localize('sendToAgent', 'Send to Agent')
 			},
 			keybinding: {
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inChatInput,
-					EditorContextKeys.hoverFocused.negate(),
-					ChatContextKeys.withinEditSessionDiff.negate(),
-				),
+				when: ContextKeyExpr.and(ChatContextKeys.inChatInput, EditorContextKeys.hoverFocused.negate(), ChatContextKeys.withinEditSessionDiff.negate()),
 				primary: KeyCode.Enter,
 				weight: KeybindingWeight.EditorContrib
 			},
@@ -247,18 +275,15 @@ export class ChatSubmitAction extends SubmitAction {
 				{
 					id: MenuId.ChatExecute,
 					order: 4,
-					when: ContextKeyExpr.and(
-						whenNoActiveRequest,
-						menuCondition,
-						ChatContextKeys.withinEditSessionDiff.negate(),
-					),
+					when: ContextKeyExpr.and(whenNoActiveRequest, menuCondition, ChatContextKeys.withinEditSessionDiff.negate()),
 					group: 'navigation',
 					alt: {
 						id: 'workbench.action.chat.sendToNewChat',
-						title: localize2('chat.newChat.label', "Send to New Chat"),
+						title: localize2('chat.newChat.label', 'Send to New Chat'),
 						icon: Codicon.plus
 					}
-				}, {
+				},
+				{
 					id: MenuId.ChatEditorInlineExecute,
 					group: 'navigation',
 					order: 4,
@@ -266,12 +291,12 @@ export class ChatSubmitAction extends SubmitAction {
 						ContextKeyExpr.or(ctxHasEditorModification.negate(), ChatContextKeys.inputHasText),
 						whenNoActiveRequest,
 						menuCondition
-					),
-				}]
+					)
+				}
+			]
 		});
 	}
 }
-
 
 export const ToggleAgentModeActionId = 'workbench.action.chat.toggleAgentMode';
 
@@ -281,18 +306,15 @@ export interface IToggleChatModeArgs {
 }
 
 class ToggleChatModeAction extends Action2 {
-
 	static readonly ID = ToggleAgentModeActionId;
 
 	constructor() {
 		super({
 			id: ToggleChatModeAction.ID,
-			title: localize2('interactive.toggleAgent.label', "Switch to Next Agent"),
+			title: localize2('interactive.toggleAgent.label', 'Switch to Next Agent'),
 			f1: true,
 			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ChatContextKeys.requestInProgress.negate())
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.requestInProgress.negate())
 		});
 	}
 
@@ -325,12 +347,24 @@ class ToggleChatModeAction extends Action2 {
 			return;
 		}
 
-		const chatModeCheck = await instaService.invokeFunction(handleModeSwitch, widget.input.currentModeKind, switchToMode.kind, requestCount, widget.viewModel?.model);
+		const chatModeCheck = await instaService.invokeFunction(
+			handleModeSwitch,
+			widget.input.currentModeKind,
+			switchToMode.kind,
+			requestCount,
+			widget.viewModel?.model
+		);
 		if (!chatModeCheck) {
 			return;
 		}
 
-		reportChatModeChange(telemetryService, currentMode, switchToMode, requestCount, getAgentHostProviderForTelemetry(chatSession ? getChatSessionType(chatSession.sessionResource) : undefined, chatSessionsService));
+		reportChatModeChange(
+			telemetryService,
+			currentMode,
+			switchToMode,
+			requestCount,
+			getAgentHostProviderForTelemetry(chatSession ? getChatSessionType(chatSession.sessionResource) : undefined, chatSessionsService)
+		);
 
 		widget.input.setChatMode(switchToMode.id, true, true);
 
@@ -344,7 +378,7 @@ class ToggleChatModeAction extends Action2 {
 			...modes.builtin.filter(mode => {
 				return mode.kind !== ChatModeKind.Edit || requestCount === 0;
 			}),
-			...(modes.custom ?? []),
+			...(modes.custom ?? [])
 		];
 
 		const curModeIndex = flat.findIndex(mode => mode.id === chatWidget.input.currentModeObs.get().id);
@@ -359,10 +393,10 @@ class SwitchToNextModelAction extends Action2 {
 	constructor() {
 		super({
 			id: SwitchToNextModelAction.ID,
-			title: localize2('interactive.switchToNextModel.label', "Switch to Next Model"),
+			title: localize2('interactive.switchToNextModel.label', 'Switch to Next Model'),
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: ChatContextKeys.enabled,
+			precondition: ChatContextKeys.enabled
 		});
 	}
 
@@ -379,10 +413,10 @@ class SwitchToNextPinnedModelAction extends Action2 {
 	constructor() {
 		super({
 			id: SwitchToNextPinnedModelAction.ID,
-			title: localize2('interactive.switchToNextPinnedModel.label', "Switch to Next Pinned Model"),
+			title: localize2('interactive.switchToNextPinnedModel.label', 'Switch to Next Pinned Model'),
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: ChatContextKeys.enabled,
+			precondition: ChatContextKeys.enabled
 		});
 	}
 
@@ -399,7 +433,7 @@ export class OpenModelPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenModelPickerAction.ID,
-			title: localize2('interactive.openModelPicker.label', "Open Model Picker"),
+			title: localize2('interactive.openModelPicker.label', 'Open Model Picker'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			keybinding: {
@@ -412,19 +446,17 @@ export class OpenModelPickerAction extends Action2 {
 				id: MenuId.ChatInput,
 				order: 3,
 				group: 'navigation',
-				when:
-					ContextKeyExpr.and(
-						// Hide the model picker while a delegation (continue in) target is pending
-						ChatContextKeys.hasPendingDelegationTarget.negate(),
-						ContextKeyExpr.or(
-							ChatContextKeys.lockedToCodingAgent.negate(),
-							ChatContextKeys.chatSessionHasTargetedModels),
-						ContextKeyExpr.or(
-							ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.Chat),
-							ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.EditorInline),
-							ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.Notebook),
-							ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.Terminal))
+				when: ContextKeyExpr.and(
+					// Hide the model picker while a delegation (continue in) target is pending
+					ChatContextKeys.hasPendingDelegationTarget.negate(),
+					ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeys.chatSessionHasTargetedModels),
+					ContextKeyExpr.or(
+						ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.Chat),
+						ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.EditorInline),
+						ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.Notebook),
+						ContextKeyExpr.equals(ChatContextKeys.location.key, ChatAgentLocation.Terminal)
 					)
+				)
 			}
 		});
 	}
@@ -445,8 +477,8 @@ export class OpenPermissionPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenPermissionPickerAction.ID,
-			title: localize2('interactive.openPermissionPicker.label', "Open Permission Picker"),
-			tooltip: localize('setPermissionLevel', "Set Permissions"),
+			title: localize2('interactive.openPermissionPicker.label', 'Open Permission Picker'),
+			tooltip: localize('setPermissionLevel', 'Set Permissions'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			precondition: ChatContextKeys.enabled,
@@ -454,18 +486,17 @@ export class OpenPermissionPickerAction extends Action2 {
 				id: MenuId.ChatInputSecondary,
 				order: 1,
 				group: 'navigation',
-				when:
-					ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
-						ChatContextKeys.chatModeKind.notEqualsTo(ChatModeKind.Ask),
-						ChatContextKeys.inQuickChat.negate(),
-						ChatContextKeys.inAutomationsDialog.negate(),
-						ContextKeyExpr.or(
-							ChatContextKeys.lockedToCodingAgent.negate(),
-							ChatContextKeys.lockedCodingAgentId.isEqualTo(AgentSessionProviders.Background),
-						),
+				when: ContextKeyExpr.and(
+					ChatContextKeys.enabled,
+					ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
+					ChatContextKeys.chatModeKind.notEqualsTo(ChatModeKind.Ask),
+					ChatContextKeys.inQuickChat.negate(),
+					ChatContextKeys.inAutomationsDialog.negate(),
+					ContextKeyExpr.or(
+						ChatContextKeys.lockedToCodingAgent.negate(),
+						ChatContextKeys.lockedCodingAgentId.isEqualTo(AgentSessionProviders.Background)
 					)
+				)
 			}
 		});
 	}
@@ -485,8 +516,8 @@ export class OpenModePickerAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenModePickerAction.ID,
-			title: localize2('interactive.openModePicker.label', "Open Agent Picker"),
-			tooltip: localize('setChatMode', "Set Agent"),
+			title: localize2('interactive.openModePicker.label', 'Open Agent Picker'),
+			tooltip: localize('setChatMode', 'Set Agent'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			precondition: ChatContextKeys.enabled,
@@ -495,7 +526,8 @@ export class OpenModePickerAction extends Action2 {
 					ChatContextKeys.inChatInput,
 					pasteWidgetVisibleCtx.negate(),
 					dropWidgetVisibleCtx.negate(),
-					ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat)),
+					ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat)
+				),
 				primary: KeyMod.CtrlCmd | KeyCode.Period,
 				weight: KeybindingWeight.EditorContrib
 			},
@@ -510,11 +542,10 @@ export class OpenModePickerAction extends Action2 {
 						ChatContextKeys.inQuickChat.negate(),
 						// Hide the agent picker while a delegation (continue in) target is pending
 						ChatContextKeys.hasPendingDelegationTarget.negate(),
-						ContextKeyExpr.or(
-							ChatContextKeys.lockedToCodingAgent.negate(),
-							ChatContextKeys.chatSessionHasCustomAgentTarget)),
-					group: 'navigation',
-				},
+						ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeys.chatSessionHasCustomAgentTarget)
+					),
+					group: 'navigation'
+				}
 			]
 		});
 	}
@@ -534,11 +565,16 @@ export class OpenSessionTargetPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenSessionTargetPickerAction.ID,
-			title: localize2('interactive.openSessionTargetPicker.label', "Open Session Target Picker"),
-			tooltip: localize('setSessionTarget', "Set Session Target"),
+			title: localize2('interactive.openSessionTargetPicker.label', 'Open Session Target Picker'),
+			tooltip: localize('setSessionTarget', 'Set Session Target'),
 			category: CHAT_CATEGORY,
 			f1: false,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.chatSessionIsEmpty, ChatContextKeys.currentlyEditingInput.negate(), ChatContextKeys.currentlyEditing.negate()),
+			precondition: ContextKeyExpr.and(
+				ChatContextKeys.enabled,
+				ChatContextKeys.chatSessionIsEmpty,
+				ChatContextKeys.currentlyEditingInput.negate(),
+				ChatContextKeys.currentlyEditing.negate()
+			),
 			menu: [
 				{
 					id: MenuId.ChatInput,
@@ -548,8 +584,9 @@ export class OpenSessionTargetPickerAction extends Action2 {
 						ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
 						ChatContextKeys.inQuickChat.negate(),
 						ChatContextKeys.chatSessionIsEmpty,
-						IsSessionsWindowContext),
-					group: 'navigation',
+						IsSessionsWindowContext
+					),
+					group: 'navigation'
 				},
 				{
 					id: MenuId.ChatInputSecondary,
@@ -559,9 +596,10 @@ export class OpenSessionTargetPickerAction extends Action2 {
 						ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
 						ChatContextKeys.inQuickChat.negate(),
 						IsSessionsWindowContext.negate(),
-						ChatContextKeys.chatSessionIsEmpty),
-					group: 'navigation',
-				},
+						ChatContextKeys.chatSessionIsEmpty
+					),
+					group: 'navigation'
+				}
 			]
 		});
 	}
@@ -581,8 +619,8 @@ export class OpenDelegationPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenDelegationPickerAction.ID,
-			title: localize2('interactive.openDelegationPicker.label', "Open Delegation Picker"),
-			tooltip: localize('delegateSession', "Delegate Session"),
+			title: localize2('interactive.openDelegationPicker.label', 'Open Delegation Picker'),
+			tooltip: localize('delegateSession', 'Delegate Session'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			precondition: ContextKeyExpr.and(
@@ -591,7 +629,7 @@ export class OpenDelegationPickerAction extends Action2 {
 				ChatContextKeys.currentlyEditingInput.negate(),
 				ChatContextKeys.currentlyEditing.negate(),
 				ChatContextKeys.chatSessionSupportsDelegation,
-				ChatContextKeyExprs.isAgentHostSessionItem?.negate(),
+				ChatContextKeyExprs.isAgentHostSessionItem?.negate()
 			),
 			menu: [
 				{
@@ -604,18 +642,12 @@ export class OpenDelegationPickerAction extends Action2 {
 						ChatContextKeys.chatSessionIsEmpty.negate(),
 						IsSessionsWindowContext.negate(),
 						ContextKeyExpr.or(
-							ContextKeyExpr.and(
-								ChatContextKeyExprs.isAgentHostSessionItem,
-								AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY,
-							),
-							ContextKeyExpr.and(
-								ChatContextKeys.chatSessionSupportsDelegation,
-								ChatContextKeyExprs.isAgentHostSessionItem?.negate(),
-							),
-						),
+							ContextKeyExpr.and(ChatContextKeyExprs.isAgentHostSessionItem, AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY),
+							ContextKeyExpr.and(ChatContextKeys.chatSessionSupportsDelegation, ChatContextKeyExprs.isAgentHostSessionItem?.negate())
+						)
 					),
-					group: 'navigation',
-				},
+					group: 'navigation'
+				}
 			]
 		});
 	}
@@ -634,7 +666,7 @@ export class ChatSessionPrimaryPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatSessionPrimaryPickerAction.ID,
-			title: localize2('interactive.openChatSessionPrimaryPicker.label', "Open Primary Session Picker"),
+			title: localize2('interactive.openChatSessionPrimaryPicker.label', 'Open Primary Session Picker'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			precondition: ChatContextKeys.enabled,
@@ -644,12 +676,11 @@ export class ChatSessionPrimaryPickerAction extends Action2 {
 					id: MenuId.ChatInput,
 					order: 4,
 					group: 'navigation',
-					when:
-						ContextKeyExpr.and(
-							ChatContextKeys.chatSessionHasModels,
-							ChatContextKeys.chatSessionType.isEqualTo(AgentSessionProviders.Cloud),
-							ChatContextKeys.lockedToCodingAgent
-						)
+					when: ContextKeyExpr.and(
+						ChatContextKeys.chatSessionHasModels,
+						ChatContextKeys.chatSessionType.isEqualTo(AgentSessionProviders.Cloud),
+						ChatContextKeys.lockedToCodingAgent
+					)
 				},
 				{
 					// All other coding agents (Claude, etc.): show in the secondary toolbar.
@@ -659,17 +690,13 @@ export class ChatSessionPrimaryPickerAction extends Action2 {
 					id: MenuId.ChatInputSecondary,
 					order: 4,
 					group: 'navigation',
-					when:
-						ContextKeyExpr.and(
-							ChatContextKeys.chatSessionHasModels,
-							ChatContextKeys.chatSessionType.notEqualsTo(AgentSessionProviders.Cloud),
-							ContextKeyExpr.or(
-								IsSessionsWindowContext.negate(),
-								ChatContextKeys.chatSessionType.notEqualsTo(AgentSessionProviders.Background)
-							),
-							ChatContextKeys.lockedToCodingAgent
-						)
-				},
+					when: ContextKeyExpr.and(
+						ChatContextKeys.chatSessionHasModels,
+						ChatContextKeys.chatSessionType.notEqualsTo(AgentSessionProviders.Cloud),
+						ContextKeyExpr.or(IsSessionsWindowContext.negate(), ChatContextKeys.chatSessionType.notEqualsTo(AgentSessionProviders.Background)),
+						ChatContextKeys.lockedToCodingAgent
+					)
+				}
 			]
 		});
 	}
@@ -690,10 +717,10 @@ class ChangeChatModelAction extends Action2 {
 	constructor() {
 		super({
 			id: ChangeChatModelAction.ID,
-			title: localize2('interactive.changeModel.label', "Change Model"),
+			title: localize2('interactive.changeModel.label', 'Change Model'),
 			category: CHAT_CATEGORY,
 			f1: false,
-			precondition: ChatContextKeys.enabled,
+			precondition: ChatContextKeys.enabled
 		});
 	}
 
@@ -730,7 +757,7 @@ export class ChatEditingSessionSubmitAction extends SubmitAction {
 
 		super({
 			id: ChatEditingSessionSubmitAction.ID,
-			title: localize2('edits.submit.label', "Send"),
+			title: localize2('edits.submit.label', 'Send'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			icon: Codicon.arrowUpCompact,
@@ -739,16 +766,15 @@ export class ChatEditingSessionSubmitAction extends SubmitAction {
 				{
 					id: MenuId.ChatExecute,
 					order: 4,
-					when: ContextKeyExpr.and(
-						notInProgressOrEditing,
-						menuCondition),
+					when: ContextKeyExpr.and(notInProgressOrEditing, menuCondition),
 					group: 'navigation',
 					alt: {
 						id: 'workbench.action.chat.sendToNewChat',
-						title: localize2('chat.newChat.label', "Send to New Chat"),
+						title: localize2('chat.newChat.label', 'Send to New Chat'),
 						icon: Codicon.plus
 					}
-				}]
+				}
+			]
 		});
 	}
 }
@@ -757,15 +783,11 @@ class SubmitWithoutDispatchingAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.submitWithoutDispatching';
 
 	constructor() {
-		const precondition = ContextKeyExpr.and(
-			ChatContextKeys.inputHasText,
-			whenNotInProgress,
-			ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Ask),
-		);
+		const precondition = ContextKeyExpr.and(ChatContextKeys.inputHasText, whenNotInProgress, ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Ask));
 
 		super({
 			id: SubmitWithoutDispatchingAction.ID,
-			title: localize2('interactive.submitWithoutDispatch.label', "Send"),
+			title: localize2('interactive.submitWithoutDispatch.label', 'Send'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			precondition,
@@ -790,20 +812,17 @@ export class ChatSubmitWithCodebaseAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.submitWithCodebase';
 
 	constructor() {
-		const precondition = ContextKeyExpr.and(
-			ChatContextKeys.inputHasText,
-			whenNotInProgress,
-		);
+		const precondition = ContextKeyExpr.and(ChatContextKeys.inputHasText, whenNotInProgress);
 
 		super({
 			id: ChatSubmitWithCodebaseAction.ID,
-			title: localize2('actions.chat.submitWithCodebase', "Send with {0}", `${chatVariableLeader}codebase`),
+			title: localize2('actions.chat.submitWithCodebase', 'Send with {0}', `${chatVariableLeader}codebase`),
 			precondition,
 			keybinding: {
 				when: ChatContextKeys.inChatInput,
 				primary: KeyMod.CtrlCmd | KeyCode.Enter,
 				weight: KeybindingWeight.EditorContrib
-			},
+			}
 		});
 	}
 
@@ -840,14 +859,14 @@ class SendToNewChatAction extends Action2 {
 
 		super({
 			id: 'workbench.action.chat.sendToNewChat',
-			title: localize2('chat.newChat.label', "Send to New Chat"),
+			title: localize2('chat.newChat.label', 'Send to New Chat'),
 			precondition,
 			category: CHAT_CATEGORY,
 			f1: false,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter,
-				when: ChatContextKeys.inChatInput,
+				when: ChatContextKeys.inChatInput
 			}
 		});
 	}
@@ -892,28 +911,30 @@ export class CancelAction extends Action2 {
 	constructor() {
 		super({
 			id: CancelAction.ID,
-			title: localize2('interactive.cancel.label', "Cancel"),
+			title: localize2('interactive.cancel.label', 'Cancel'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			icon: Codicon.stopCircle,
-			menu: [{
-				id: MenuId.ChatExecute,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.or(ChatContextKeys.hasActiveRequest, ChatContextKeys.transcriptProgressActive),
-					ChatContextKeys.remoteJobCreating.negate(),
-					ChatContextKeys.currentlyEditing.negate(),
-				),
-				order: 4,
-				group: 'navigation',
-			}, {
-				id: MenuId.ChatEditorInlineExecute,
-				when: ContextKeyExpr.and(
-					ctxIsGlobalEditingSession.negate(),
-					ContextKeyExpr.or(ctxHasRequestInProgress, ChatContextKeys.transcriptProgressActive),
-				),
-				order: 4,
-				group: 'navigation',
-			}
+			menu: [
+				{
+					id: MenuId.ChatExecute,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.or(ChatContextKeys.hasActiveRequest, ChatContextKeys.transcriptProgressActive),
+						ChatContextKeys.remoteJobCreating.negate(),
+						ChatContextKeys.currentlyEditing.negate()
+					),
+					order: 4,
+					group: 'navigation'
+				},
+				{
+					id: MenuId.ChatEditorInlineExecute,
+					when: ContextKeyExpr.and(
+						ctxIsGlobalEditingSession.negate(),
+						ContextKeyExpr.or(ctxHasRequestInProgress, ChatContextKeys.transcriptProgressActive)
+					),
+					order: 4,
+					group: 'navigation'
+				}
 			],
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
@@ -923,7 +944,7 @@ export class CancelAction extends Action2 {
 					ChatContextKeys.remoteJobCreating.negate()
 				),
 				mac: { primary: KeyMod.WinCtrl | KeyCode.Escape },
-				win: { primary: KeyMod.Alt | KeyCode.Backspace },
+				win: { primary: KeyMod.Alt | KeyCode.Backspace }
 			}
 		});
 	}
@@ -939,7 +960,7 @@ export class CancelAction extends Action2 {
 				source: 'cancelAction',
 				reason: 'noWidget',
 				requestInProgress: 'unknown',
-				pendingRequests: 0,
+				pendingRequests: 0
 			});
 			logService.info('ChatCancelAction#run: No focused chat widget was found');
 			return;
@@ -957,7 +978,7 @@ export class CancelAction extends Action2 {
 				source: 'cancelAction',
 				reason: 'noViewModel',
 				requestInProgress: 'unknown',
-				pendingRequests: 0,
+				pendingRequests: 0
 			});
 			logService.info('ChatCancelAction#run: Canceled chat widget has no view model');
 		}
@@ -970,7 +991,7 @@ export class CancelEdit extends Action2 {
 	constructor() {
 		super({
 			id: CancelEdit.ID,
-			title: localize2('interactive.cancelEdit.label', "Cancel Edit"),
+			title: localize2('interactive.cancelEdit.label', 'Cancel Edit'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			icon: Codicon.x,
@@ -979,16 +1000,22 @@ export class CancelEdit extends Action2 {
 					id: MenuId.ChatMessageTitle,
 					group: 'navigation',
 					order: 1,
-					when: ContextKeyExpr.and(ChatContextKeys.isRequest, ChatContextKeys.currentlyEditing, ContextKeyExpr.equals(`config.${ChatConfiguration.EditRequests}`, 'input'))
+					when: ContextKeyExpr.and(
+						ChatContextKeys.isRequest,
+						ChatContextKeys.currentlyEditing,
+						ContextKeyExpr.equals(`config.${ChatConfiguration.EditRequests}`, 'input')
+					)
 				}
 			],
 			keybinding: {
 				primary: KeyCode.Escape,
-				when: ContextKeyExpr.and(ChatContextKeys.inChatInput,
+				when: ContextKeyExpr.and(
+					ChatContextKeys.inChatInput,
 					EditorContextKeys.hoverVisible.toNegated(),
 					EditorContextKeys.hasNonEmptySelection.toNegated(),
 					EditorContextKeys.hasMultipleSelections.toNegated(),
-					ContextKeyExpr.or(ChatContextKeys.currentlyEditing, ChatContextKeys.currentlyEditingInput)),
+					ContextKeyExpr.or(ChatContextKeys.currentlyEditing, ChatContextKeys.currentlyEditingInput)
+				),
 				weight: KeybindingWeight.EditorContrib - 5
 			}
 		});
@@ -1017,7 +1044,6 @@ interface IGetHandoffsArgs {
 	 * handoffs from all agents and built-in modes are returned.
 	 */
 	sourceCustomAgent?: string;
-
 }
 
 /**
@@ -1031,15 +1057,14 @@ interface IGetHandoffsArgs {
  * @see IHandoffInfo
  */
 class GetHandoffsAction extends Action2 {
-
 	static readonly ID = GetHandoffsActionId;
 
 	constructor() {
 		super({
 			id: GetHandoffsAction.ID,
-			title: localize2('chat.getHandoffs.label', "Get Handoffs"),
+			title: localize2('chat.getHandoffs.label', 'Get Handoffs'),
 			f1: false,
-			category: CHAT_CATEGORY,
+			category: CHAT_CATEGORY
 		});
 	}
 
@@ -1090,15 +1115,14 @@ interface IExecuteHandoffResult {
 }
 
 class ExecuteHandoffAction extends Action2 {
-
 	static readonly ID = ExecuteHandoffActionId;
 
 	constructor() {
 		super({
 			id: ExecuteHandoffAction.ID,
-			title: localize2('chat.executeHandoff.label', "Execute Handoff"),
+			title: localize2('chat.executeHandoff.label', 'Execute Handoff'),
 			f1: false,
-			category: CHAT_CATEGORY,
+			category: CHAT_CATEGORY
 		});
 	}
 
@@ -1144,9 +1168,7 @@ class ExecuteHandoffAction extends Action2 {
 		}
 
 		// Match by id first, then by label
-		let matchedHandoff = arg.id
-			? handoffs.find(h => getHandoffId(h) === arg.id)
-			: undefined;
+		let matchedHandoff = arg.id ? handoffs.find(h => getHandoffId(h) === arg.id) : undefined;
 
 		if (!matchedHandoff && arg.label) {
 			const labelLower = arg.label.trim().toLowerCase();
@@ -1162,7 +1184,6 @@ class ExecuteHandoffAction extends Action2 {
 		return { success: true, targetMode: matchedHandoff.agent };
 	}
 }
-
 
 export function registerChatExecuteActions(): DisposableStore {
 	const store = new DisposableStore();

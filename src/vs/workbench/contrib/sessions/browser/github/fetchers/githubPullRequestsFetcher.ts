@@ -10,18 +10,21 @@ import { IGitHubPullRequestSummary, IGitHubPullRequestsPage } from '../../../com
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 
 export class GitHubPullRequestsFetcher {
-	constructor(private readonly _client: GitHubApiClient) { }
+	constructor(private readonly _client: GitHubApiClient) {}
 
 	getPullRequests(owner: string, repo: string, cursor?: string): Promise<IGitHubPullRequestsPage> {
 		return this._client.withClient(async (client, cancellationToken) => {
-			const connection = await client.pullRequests.listConnection({ owner, repo }, cancellationToken, { caller: 'githubPullRequestsFetcher', query: { first: 100, after: cursor } });
+			const connection = await client.pullRequests.listConnection({ owner, repo }, cancellationToken, {
+				caller: 'githubPullRequestsFetcher',
+				query: { first: 100, after: cursor }
+			});
 			if (!connection) {
 				throw new GitHubRequestError(`GitHub repository not found: ${owner}/${repo}`, 'notFound');
 			}
 			return {
 				pullRequests: (connection.nodes ?? []).filter(isDefined).map(pullRequest => mapPullRequest(pullRequest, false, false)),
 				cursor: connection.pageInfo.endCursor ?? undefined,
-				hasNextPage: connection.pageInfo.hasNextPage,
+				hasNextPage: connection.pageInfo.hasNextPage
 			};
 		});
 	}
@@ -34,7 +37,11 @@ export class GitHubPullRequestsFetcher {
 		return this._getPullRequestsByQuery(`repo:${owner}/${repo} is:open assignee:@me sort:updated-desc`, false, true);
 	}
 
-	private _getPullRequestsByQuery(query: string, reviewRequestedFromViewer: boolean, assignedToViewer: boolean): Promise<readonly IGitHubPullRequestSummary[]> {
+	private _getPullRequestsByQuery(
+		query: string,
+		reviewRequestedFromViewer: boolean,
+		assignedToViewer: boolean
+	): Promise<readonly IGitHubPullRequestSummary[]> {
 		return this._client.withClient(async (client, cancellationToken) => {
 			const connection = await client.search.pullRequests(query, cancellationToken, { caller: 'githubPullRequestsFetcher', query: { first: 100 } });
 			return (connection.nodes ?? []).filter(isDefined).map(pullRequest => mapPullRequest(pullRequest, reviewRequestedFromViewer, assignedToViewer));
@@ -46,13 +53,15 @@ function mapPullRequest(pullRequest: PullRequestListItem, reviewRequestedFromVie
 	return {
 		number: pullRequest.number,
 		title: pullRequest.title,
-		author: pullRequest.author ? {
-			login: pullRequest.author.login,
-			avatarUrl: pullRequest.author.avatarUrl
-		} : {
-			login: 'ghost',
-			avatarUrl: ''
-		},
+		author: pullRequest.author
+			? {
+					login: pullRequest.author.login,
+					avatarUrl: pullRequest.author.avatarUrl
+				}
+			: {
+					login: 'ghost',
+					avatarUrl: ''
+				},
 		headRef: pullRequest.headRefName,
 		checkoutRef: `refs/pull/${pullRequest.number}/head`,
 		isCrossRepository: pullRequest.isCrossRepository,
@@ -61,6 +70,6 @@ function mapPullRequest(pullRequest: PullRequestListItem, reviewRequestedFromVie
 		additions: pullRequest.additions,
 		deletions: pullRequest.deletions,
 		reviewRequestedFromViewer,
-		assignedToViewer,
+		assignedToViewer
 	};
 }

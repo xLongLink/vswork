@@ -22,9 +22,7 @@ export interface IModelSpeedVariants {
  * model ids rather than display names, since only the id is the provider's own
  * identifier. A stopgap until models describe the relationship themselves.
  */
-export function buildSpeedVariants(
-	models: readonly ILanguageModelChatMetadataAndIdentifier[],
-): ReadonlyMap<string, IModelSpeedVariants> {
+export function buildSpeedVariants(models: readonly ILanguageModelChatMetadataAndIdentifier[]): ReadonlyMap<string, IModelSpeedVariants> {
 	// Keyed by vendor as well, so two providers offering the same model id are not paired.
 	const key = (model: ILanguageModelChatMetadataAndIdentifier, id: string) => `${model.metadata.vendor}/${id}`;
 	const byModelId = new Map<string, ILanguageModelChatMetadataAndIdentifier>();
@@ -53,11 +51,9 @@ export function buildSpeedVariants(
 export function getPreferredSpeedVariant(
 	pair: IModelSpeedVariants,
 	selectedModelId: string | undefined,
-	preferredModelId: string | undefined,
+	preferredModelId: string | undefined
 ): ILanguageModelChatMetadataAndIdentifier {
-	const preferred = selectedModelId === pair.standard.identifier || selectedModelId === pair.fast.identifier
-		? selectedModelId
-		: preferredModelId;
+	const preferred = selectedModelId === pair.standard.identifier || selectedModelId === pair.fast.identifier ? selectedModelId : preferredModelId;
 	return preferred === pair.fast.identifier ? pair.fast : pair.standard;
 }
 
@@ -66,7 +62,7 @@ export function collapseSpeedVariants(
 	models: readonly ILanguageModelChatMetadataAndIdentifier[],
 	variants: ReadonlyMap<string, IModelSpeedVariants>,
 	selectedModelId: string | undefined,
-	preferredVariants?: ReadonlyMap<string, string>,
+	preferredVariants?: ReadonlyMap<string, string>
 ): ILanguageModelChatMetadataAndIdentifier[] {
 	if (!variants.size) {
 		return [...models];

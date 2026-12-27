@@ -29,18 +29,40 @@ import { IExtensionsWorkbenchService } from '../../../extensions/common/extensio
 import { ChatEntitlement, ChatEntitlementContext, ChatEntitlementRequests, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
 import { CHAT_OPEN_ACTION_ID } from '../actions/chatActions.js';
 import { ChatViewContainerId, ChatViewId } from '../chat.js';
-import { ChatSetupAnonymous, ChatSetupError, ChatSetupStep, ChatSetupResultValue, InstallChatEvent, InstallChatClassification, refreshTokens, maybeEnableAuthExtension } from './chatSetup.js';
+import {
+	ChatSetupAnonymous,
+	ChatSetupError,
+	ChatSetupStep,
+	ChatSetupResultValue,
+	InstallChatEvent,
+	InstallChatClassification,
+	refreshTokens,
+	maybeEnableAuthExtension
+} from './chatSetup.js';
 import { asGitHubAccount, IDefaultAccount, MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID } from '../../../../../base/common/defaultAccount.js';
 import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { addGitHubEnterpriseUri, getConfiguredGitHubEnterpriseUris, GheParseResultKind, gitHubEnterpriseUrisSetting, isValidGitHubEnterpriseUri, parseGheInstanceInput } from '../../../../services/accounts/common/githubEnterprise.js';
+import {
+	addGitHubEnterpriseUri,
+	getConfiguredGitHubEnterpriseUris,
+	GheParseResultKind,
+	gitHubEnterpriseUrisSetting,
+	isValidGitHubEnterpriseUri,
+	parseGheInstanceInput
+} from '../../../../services/accounts/common/githubEnterprise.js';
 import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 
 const defaultChat = {
 	chatExtensionId: product.defaultChatAgent?.chatExtensionId ?? '',
-	provider: product.defaultChatAgent?.provider ?? { default: { id: '', name: '' }, enterprise: { id: '', name: '' }, apple: { id: '', name: '' }, google: { id: '', name: '' }, microsoft: { id: '', name: '' } },
+	provider: product.defaultChatAgent?.provider ?? {
+		default: { id: '', name: '' },
+		enterprise: { id: '', name: '' },
+		apple: { id: '', name: '' },
+		google: { id: '', name: '' },
+		microsoft: { id: '', name: '' }
+	},
 	providerUriSetting: product.defaultChatAgent?.providerUriSetting ?? 'github-enterprise.uri',
-	completionsAdvancedSetting: product.defaultChatAgent?.completionsAdvancedSetting ?? '',
+	completionsAdvancedSetting: product.defaultChatAgent?.completionsAdvancedSetting ?? ''
 };
 
 export interface IChatSetupControllerOptions {
@@ -58,12 +80,13 @@ function microsoftAccountOfWindow(options: IChatSetupControllerOptions, account:
 }
 
 export class ChatSetupController extends Disposable {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
 
 	private _step = ChatSetupStep.Initial;
-	get step(): ChatSetupStep { return this._step; }
+	get step(): ChatSetupStep {
+		return this._step;
+	}
 
 	constructor(
 		private readonly context: ChatEntitlementContext,
@@ -80,7 +103,7 @@ export class ChatSetupController extends Disposable {
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
 		@IProductService private readonly productService: IProductService,
-		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
+		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService
 	) {
 		super();
 
@@ -102,19 +125,25 @@ export class ChatSetupController extends Disposable {
 
 	async setup(options: IChatSetupControllerOptions = {}): Promise<ChatSetupResultValue> {
 		const watch = new StopWatch(false);
-		const title = localize('setupChatProgress', "Getting chat ready...");
+		const title = localize('setupChatProgress', 'Getting chat ready...');
 		const store = new DisposableStore();
 		const cancellation = store.add(new CancellationTokenSource(options.cancellationToken));
-		store.add(this.activityService.showViewContainerActivity(ChatViewContainerId, {
-			badge: new ProgressBadge(() => title),
-		}));
+		store.add(
+			this.activityService.showViewContainerActivity(ChatViewContainerId, {
+				badge: new ProgressBadge(() => title)
+			})
+		);
 
 		try {
-			return await this.progressService.withProgress({
-				location: ProgressLocation.Window,
-				command: CHAT_OPEN_ACTION_ID,
-				title,
-			}, () => this.doSetup({ ...options, cancellationToken: cancellation.token }, watch), () => cancellation.cancel());
+			return await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Window,
+					command: CHAT_OPEN_ACTION_ID,
+					title
+				},
+				() => this.doSetup({ ...options, cancellationToken: cancellation.token }, watch),
+				() => cancellation.cancel()
+			);
 		} finally {
 			store.dispose();
 		}
@@ -125,7 +154,7 @@ export class ChatSetupController extends Disposable {
 			return undefined;
 		}
 
-		this.context.suspend();  // reduces flicker
+		this.context.suspend(); // reduces flicker
 
 		let success: ChatSetupResultValue = false;
 		try {
@@ -151,8 +180,14 @@ export class ChatSetupController extends Disposable {
 					return undefined;
 				}
 				if (!result.defaultAccount) {
-					const provider = options.useSocialProvider ?? (options.useEnterpriseProvider ? defaultChat.provider.enterprise.id : defaultChat.provider.default.id);
-					this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedNotSignedIn', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+					const provider =
+						options.useSocialProvider ?? (options.useEnterpriseProvider ? defaultChat.provider.enterprise.id : defaultChat.provider.default.id);
+					this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+						installResult: 'failedNotSignedIn',
+						installDuration: watch.elapsed(),
+						signUpErrorCode: undefined,
+						provider
+					});
 					return undefined; // treat as cancelled because signing in already triggers an error dialog
 				}
 
@@ -174,7 +209,9 @@ export class ChatSetupController extends Disposable {
 		return success;
 	}
 
-	private async signIn(options: IChatSetupControllerOptions): Promise<{ defaultAccount: IDefaultAccount | undefined; entitlement: ChatEntitlement | undefined } | undefined> {
+	private async signIn(
+		options: IChatSetupControllerOptions
+	): Promise<{ defaultAccount: IDefaultAccount | undefined; entitlement: ChatEntitlement | undefined } | undefined> {
 		const authExtensionReEnabled = await maybeEnableAuthExtension(this.extensionsWorkbenchService, this.logService);
 		if (authExtensionReEnabled) {
 			refreshTokens(this.commandService);
@@ -204,9 +241,13 @@ export class ChatSetupController extends Disposable {
 		if (!defaultAccount && !this.lifecycleService.willShutdown) {
 			const { confirmed } = await this.dialogService.confirm({
 				type: Severity.Error,
-				message: localize('unknownSignInError', "Failed to sign in to {0}. Would you like to try again?", this.defaultAccountService.getDefaultAccountAuthenticationProvider().name),
-				detail: localize('unknownSignInErrorDetail', "You must be signed in to use AI features."),
-				primaryButton: localize('retry', "Retry")
+				message: localize(
+					'unknownSignInError',
+					'Failed to sign in to {0}. Would you like to try again?',
+					this.defaultAccountService.getDefaultAccountAuthenticationProvider().name
+				),
+				detail: localize('unknownSignInErrorDetail', 'You must be signed in to use AI features.'),
+				primaryButton: localize('retry', 'Retry')
 			});
 
 			if (confirmed) {
@@ -236,10 +277,10 @@ export class ChatSetupController extends Disposable {
 
 		try {
 			if (
-				!options.forceAnonymous &&						// User is not asking for anonymous access
-				entitlement !== ChatEntitlement.Free &&			// User is not signed up to Copilot Free
-				!isProUser(entitlement) &&						// User is not signed up for a Copilot subscription
-				entitlement !== ChatEntitlement.Unavailable &&	// User is eligible for Copilot Free
+				!options.forceAnonymous && // User is not asking for anonymous access
+				entitlement !== ChatEntitlement.Free && // User is not signed up to Copilot Free
+				!isProUser(entitlement) && // User is not signed up for a Copilot subscription
+				entitlement !== ChatEntitlement.Unavailable && // User is eligible for Copilot Free
 				// A Microsoft account without a GitHub account has no GitHub session to sign up with. The GitHub account linked to it later is
 				// an enterprise-managed one, and Copilot Free is assumed not to be offered to those, so no sign-up is missed when it arrives.
 				!(microsoftAccount && !asGitHubAccount(microsoftAccount))
@@ -247,24 +288,44 @@ export class ChatSetupController extends Disposable {
 				signUpResult = await this.requests.signUpFree();
 
 				if (isUndefined(signUpResult)) {
-					this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedNoSession', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+					this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+						installResult: 'failedNoSession',
+						installDuration: watch.elapsed(),
+						signUpErrorCode: undefined,
+						provider
+					});
 					return false; // unexpected
 				}
 
 				if (typeof signUpResult !== 'boolean' /* error */) {
-					this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedSignUp', installDuration: watch.elapsed(), signUpErrorCode: signUpResult.errorCode, provider });
+					this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+						installResult: 'failedSignUp',
+						installDuration: watch.elapsed(),
+						signUpErrorCode: signUpResult.errorCode,
+						provider
+					});
 				}
 			}
 
 			await this.doInstallWithRetry();
 		} catch (error) {
 			this.logService.error(`[chat setup] install: error ${error}`);
-			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: isCancellationError(error) ? 'cancelled' : 'failedInstall', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+				installResult: isCancellationError(error) ? 'cancelled' : 'failedInstall',
+				installDuration: watch.elapsed(),
+				signUpErrorCode: undefined,
+				provider
+			});
 			return false;
 		}
 
 		if (typeof signUpResult === 'boolean' /* not an error case */ || typeof signUpResult === 'undefined' /* already signed up */) {
-			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: wasRunning && !signUpResult ? 'alreadyInstalled' : 'installed', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+				installResult: wasRunning && !signUpResult ? 'alreadyInstalled' : 'installed',
+				installDuration: watch.elapsed(),
+				signUpErrorCode: undefined,
+				provider
+			});
 		}
 
 		if (wasRunning) {
@@ -291,9 +352,9 @@ export class ChatSetupController extends Disposable {
 			if (!this.lifecycleService.willShutdown) {
 				const { confirmed } = await this.dialogService.confirm({
 					type: Severity.Error,
-					message: localize('unknownSetupError', "An error occurred while setting up chat. Would you like to try again?"),
+					message: localize('unknownSetupError', 'An error occurred while setting up chat. Would you like to try again?'),
 					detail: error && !isCancellationError(error) ? toErrorMessage(error) : undefined,
-					primaryButton: localize('retry', "Retry")
+					primaryButton: localize('retry', 'Retry')
 				});
 
 				if (confirmed) {
@@ -306,13 +367,17 @@ export class ChatSetupController extends Disposable {
 	}
 
 	private async doInstall(): Promise<void> {
-		await this.extensionsWorkbenchService.install(defaultChat.chatExtensionId, {
-			enable: true,
-			isApplicationScoped: true, 	// install into all profiles
-			isMachineScoped: false,		// do not ask to sync
-			installEverywhere: true,	// install in local and remote
-			installPreReleaseVersion: this.productService.quality !== 'stable'
-		}, ChatViewId);
+		await this.extensionsWorkbenchService.install(
+			defaultChat.chatExtensionId,
+			{
+				enable: true,
+				isApplicationScoped: true, // install into all profiles
+				isMachineScoped: false, // do not ask to sync
+				installEverywhere: true, // install in local and remote
+				installPreReleaseVersion: this.productService.quality !== 'stable'
+			},
+			ChatViewId
+		);
 	}
 
 	async setupWithProvider(options: IChatSetupControllerOptions): Promise<ChatSetupResultValue> {
@@ -347,7 +412,12 @@ export class ChatSetupController extends Disposable {
 		if (options.useEnterpriseProvider) {
 			const success = await this.handleEnterpriseInstance(options.cancellationToken);
 			if (!success) {
-				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedEnterpriseSetup', installDuration: 0, signUpErrorCode: undefined, provider: undefined });
+				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+					installResult: 'failedEnterpriseSetup',
+					installDuration: 0,
+					signUpErrorCode: undefined,
+					provider: undefined
+				});
 				return success; // not properly configured, abort
 			}
 		}
@@ -361,15 +431,25 @@ export class ChatSetupController extends Disposable {
 		}
 
 		if (options.useEnterpriseProvider) {
-			await this.configurationService.updateValue(`${defaultChat.completionsAdvancedSetting}`, {
-				...existingAdvancedSetting,
-				'authProvider': defaultChat.provider.enterprise.id
-			}, ConfigurationTarget.USER);
+			await this.configurationService.updateValue(
+				`${defaultChat.completionsAdvancedSetting}`,
+				{
+					...existingAdvancedSetting,
+					'authProvider': defaultChat.provider.enterprise.id
+				},
+				ConfigurationTarget.USER
+			);
 		} else {
-			await this.configurationService.updateValue(`${defaultChat.completionsAdvancedSetting}`, Object.keys(existingAdvancedSetting).length > 0 ? {
-				...existingAdvancedSetting,
-				'authProvider': undefined
-			} : undefined, ConfigurationTarget.USER);
+			await this.configurationService.updateValue(
+				`${defaultChat.completionsAdvancedSetting}`,
+				Object.keys(existingAdvancedSetting).length > 0
+					? {
+							...existingAdvancedSetting,
+							'authProvider': undefined
+						}
+					: undefined,
+				ConfigurationTarget.USER
+			);
 		}
 
 		return this.setup({ ...options, forceSignIn: true });
@@ -377,44 +457,57 @@ export class ChatSetupController extends Disposable {
 
 	private async handleEnterpriseInstance(cancellationToken?: CancellationToken): Promise<ChatSetupResultValue> {
 		while (!cancellationToken?.isCancellationRequested) {
-			const uris = getConfiguredGitHubEnterpriseUris(this.configurationService, this.workspaceTrustManagementService.isWorkspaceTrusted(), defaultChat.providerUriSetting);
+			const uris = getConfiguredGitHubEnterpriseUris(
+				this.configurationService,
+				this.workspaceTrustManagementService.isWorkspaceTrusted(),
+				defaultChat.providerUriSetting
+			);
 			const invalidUri = uris.find(uri => !isValidGitHubEnterpriseUri(uri));
 			const hasCloudInstance = uris.some(uri => parseGheInstanceInput(uri).kind === GheParseResultKind.FullUri);
 			if (hasCloudInstance && invalidUri === undefined) {
 				return true;
 			}
 
-			const result = await this.quickInputService.input({
-				prompt: localize('enterpriseInstance', "What is your {0} instance?", defaultChat.provider.enterprise.name),
-				placeHolder: localize('enterpriseInstancePlaceholder', 'i.e. "octocat" or "https://octocat.ghe.com"...'),
-				ignoreFocusLost: true,
-				value: invalidUri,
-				validateInput: async value => {
-					const parsed = parseGheInstanceInput(value);
-					if (parsed.kind === GheParseResultKind.SingleWord) {
-						return {
-							content: localize('willResolveTo', "Will resolve to {0}", parsed.resolvedUri),
-							severity: Severity.Info
-						};
+			const result = await this.quickInputService.input(
+				{
+					prompt: localize('enterpriseInstance', 'What is your {0} instance?', defaultChat.provider.enterprise.name),
+					placeHolder: localize('enterpriseInstancePlaceholder', 'i.e. "octocat" or "https://octocat.ghe.com"...'),
+					ignoreFocusLost: true,
+					value: invalidUri,
+					validateInput: async value => {
+						const parsed = parseGheInstanceInput(value);
+						if (parsed.kind === GheParseResultKind.SingleWord) {
+							return {
+								content: localize('willResolveTo', 'Will resolve to {0}', parsed.resolvedUri),
+								severity: Severity.Info
+							};
+						}
+						if (parsed.kind === GheParseResultKind.Invalid) {
+							return {
+								content: localize('invalidEnterpriseInstance2', 'Enter a GHE.com instance name or HTTPS URL.'),
+								severity: Severity.Error
+							};
+						}
+						return undefined;
 					}
-					if (parsed.kind === GheParseResultKind.Invalid) {
-						return {
-							content: localize('invalidEnterpriseInstance2', "Enter a GHE.com instance name or HTTPS URL."),
-							severity: Severity.Error
-						};
-					}
-					return undefined;
-				}
-			}, cancellationToken);
+				},
+				cancellationToken
+			);
 
 			if (!result || cancellationToken?.isCancellationRequested) {
 				return undefined;
 			}
 			const parsed = parseGheInstanceInput(result);
 			if (parsed.kind === GheParseResultKind.Empty || parsed.kind === GheParseResultKind.Invalid) {
-				throw new Error(localize('invalidEnterpriseInstance2', "Enter a GHE.com instance name or HTTPS URL."));
+				throw new Error(localize('invalidEnterpriseInstance2', 'Enter a GHE.com instance name or HTTPS URL.'));
 			}
-			await addGitHubEnterpriseUri(this.configurationService, parsed.resolvedUri, this.workspaceTrustManagementService.isWorkspaceTrusted(), defaultChat.providerUriSetting, invalidUri);
+			await addGitHubEnterpriseUri(
+				this.configurationService,
+				parsed.resolvedUri,
+				this.workspaceTrustManagementService.isWorkspaceTrusted(),
+				defaultChat.providerUriSetting,
+				invalidUri
+			);
 		}
 		return undefined;
 	}

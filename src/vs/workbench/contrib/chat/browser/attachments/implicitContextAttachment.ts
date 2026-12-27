@@ -31,7 +31,14 @@ import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { IResourceLabel, ResourceLabels } from '../../../../browser/labels.js';
 import { ResourceContextKey } from '../../../../common/contextkeys.js';
-import { ChatContextIconPath, IChatRequestStringVariableEntry, IChatRequestVariableEntry, isStringImplicitContextValue, isStringVariableEntry, resolveChatContextIcon } from '../../common/attachments/chatVariableEntries.js';
+import {
+	ChatContextIconPath,
+	IChatRequestStringVariableEntry,
+	IChatRequestVariableEntry,
+	isStringImplicitContextValue,
+	isStringVariableEntry,
+	resolveChatContextIcon
+} from '../../common/attachments/chatVariableEntries.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { isDark } from '../../../../../platform/theme/common/theme.js';
 import { IChatWidget } from '../chat.js';
@@ -41,38 +48,39 @@ import { ChatImplicitContext, ChatImplicitContexts } from './chatImplicitContext
 import { IBrowserViewWorkbenchService } from '../../../browserView/common/browserView.js';
 import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
 
-export function isImplicitContextAlreadyAttached(attachments: readonly IChatRequestVariableEntry[], targetUri: URI | undefined, targetRange: IRange | undefined, targetHandle: number | undefined): boolean {
+export function isImplicitContextAlreadyAttached(
+	attachments: readonly IChatRequestVariableEntry[],
+	targetUri: URI | undefined,
+	targetRange: IRange | undefined,
+	targetHandle: number | undefined
+): boolean {
 	return attachments.some(attachment => {
 		if (targetHandle !== undefined) {
-			return isStringVariableEntry(attachment)
-				&& (attachment.handle === targetHandle || (targetUri !== undefined && isEqual(targetUri, attachment.uri)));
+			return isStringVariableEntry(attachment) && (attachment.handle === targetHandle || (targetUri !== undefined && isEqual(targetUri, attachment.uri)));
 		}
 		if (isStringVariableEntry(attachment)) {
 			return false;
 		}
-		const attachmentUri = URI.isUri(attachment.value)
-			? attachment.value
-			: isLocation(attachment.value)
-				? attachment.value.uri
-				: undefined;
+		const attachmentUri = URI.isUri(attachment.value) ? attachment.value : isLocation(attachment.value) ? attachment.value.uri : undefined;
 		const attachmentRange = isLocation(attachment.value) ? attachment.value.range : undefined;
 		if (targetUri && attachmentUri && isEqual(targetUri, attachmentUri)) {
-			return targetRange && attachmentRange
-				? Range.equalsRange(targetRange, attachmentRange)
-				: !targetRange && !attachmentRange;
+			return targetRange && attachmentRange ? Range.equalsRange(targetRange, attachmentRange) : !targetRange && !attachmentRange;
 		}
 		return false;
 	});
 }
 
 export class ImplicitContextAttachmentWidget extends Disposable {
-
 	private readonly renderDisposables = this._register(new DisposableStore());
 	private renderedCount = 0;
 
 	constructor(
 		private readonly widgetRef: () => IChatWidget | undefined,
-		private readonly isAttachmentAlreadyAttached: (targetUri: URI | undefined, targetRange: IRange | undefined, targetHandle: number | undefined) => boolean,
+		private readonly isAttachmentAlreadyAttached: (
+			targetUri: URI | undefined,
+			targetRange: IRange | undefined,
+			targetHandle: number | undefined
+		) => boolean,
 		private readonly attachment: ChatImplicitContexts,
 		private readonly resourceLabels: ResourceLabels,
 		private readonly attachmentModel: ChatAttachmentModel,
@@ -88,18 +96,20 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 		@IConfigurationService private readonly configService: IConfigurationService,
 		@IChatContextService private readonly chatContextService: IChatContextService,
 		@IBrowserViewWorkbenchService private readonly browserViewService: IBrowserViewWorkbenchService,
-		@IThemeService private readonly themeService: IThemeService,
+		@IThemeService private readonly themeService: IThemeService
 	) {
 		super();
 
 		this.render();
 
 		// A light/dark icon must be reapplied when the color theme changes so the correct uri is used
-		this._register(this.themeService.onDidColorThemeChange(() => {
-			if (this._hasDualPathIcon()) {
-				this.render();
-			}
-		}));
+		this._register(
+			this.themeService.onDidColorThemeChange(() => {
+				if (this._hasDualPathIcon()) {
+					this.render();
+				}
+			})
+		);
 	}
 
 	private _hasDualPathIcon(): boolean {
@@ -136,8 +146,8 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 
 		contextNode.classList.toggle('disabled', !context.enabled);
 		const file: URI | undefined = context.uri;
-		const attachmentTypeName = file?.scheme === Schemas.vscodeNotebookCell ? localize('cell.lowercase', "cell") : localize('file.lowercase', "file");
-		const contextLabel = context.name ?? (file ? basename(file) : localize('implicitContextFallback', "context"));
+		const attachmentTypeName = file?.scheme === Schemas.vscodeNotebookCell ? localize('cell.lowercase', 'cell') : localize('file.lowercase', 'file');
+		const contextLabel = context.name ?? (file ? basename(file) : localize('implicitContextFallback', 'context'));
 
 		const isSuggestedEnabled = this.configService.getValue('chat.implicitContext.suggestedContext');
 
@@ -145,57 +155,69 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 		if (isSuggestedEnabled) {
 			if (!isSelection) {
 				const buttonMsg = context.enabled
-					? localize('disableImplicitContext', "Disable {0} context {1}", attachmentTypeName, contextLabel)
-					: localize('addToContext', "Add {0} to context", contextLabel);
+					? localize('disableImplicitContext', 'Disable {0} context {1}', attachmentTypeName, contextLabel)
+					: localize('addToContext', 'Add {0} to context', contextLabel);
 				const toggleButton = this.renderDisposables.add(new Button(contextNode, { supportIcons: true, title: buttonMsg }));
 				toggleButton.icon = context.enabled ? Codicon.closeCompact : Codicon.addCompact;
-				this.renderDisposables.add(toggleButton.onDidClick(async (e) => {
-					e.stopPropagation();
-					e.preventDefault();
-					if (!context.enabled) {
-						await this.convertToRegularAttachment(context);
-					}
-					context.enabled = false;
-				}));
+				this.renderDisposables.add(
+					toggleButton.onDidClick(async e => {
+						e.stopPropagation();
+						e.preventDefault();
+						if (!context.enabled) {
+							await this.convertToRegularAttachment(context);
+						}
+						context.enabled = false;
+					})
+				);
 			} else {
-				const pinButtonMsg = localize('pinSelection', "Pin selection");
+				const pinButtonMsg = localize('pinSelection', 'Pin selection');
 				const pinButton = this.renderDisposables.add(new Button(contextNode, { supportIcons: true, title: pinButtonMsg }));
 				pinButton.icon = Codicon.pinned;
-				this.renderDisposables.add(pinButton.onDidClick(async (e) => {
-					e.stopPropagation();
-					e.preventDefault();
-					await this.pinSelection();
-				}));
+				this.renderDisposables.add(
+					pinButton.onDidClick(async e => {
+						e.stopPropagation();
+						e.preventDefault();
+						await this.pinSelection();
+					})
+				);
 			}
 
 			if (!context.enabled && isSelection) {
 				contextNode.classList.remove('disabled');
 			}
 
-			this.renderDisposables.add(dom.addDisposableListener(contextNode, dom.EventType.CLICK, async (e) => {
-				if (!context.enabled && !isSelection) {
-					await this.convertToRegularAttachment(context);
-				}
-			}));
-
-			this.renderDisposables.add(dom.addDisposableListener(contextNode, dom.EventType.KEY_DOWN, async (e) => {
-				const event = new StandardKeyboardEvent(e);
-				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+			this.renderDisposables.add(
+				dom.addDisposableListener(contextNode, dom.EventType.CLICK, async e => {
 					if (!context.enabled && !isSelection) {
-						e.preventDefault();
-						e.stopPropagation();
 						await this.convertToRegularAttachment(context);
 					}
-				}
-			}));
+				})
+			);
+
+			this.renderDisposables.add(
+				dom.addDisposableListener(contextNode, dom.EventType.KEY_DOWN, async e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+						if (!context.enabled && !isSelection) {
+							e.preventDefault();
+							e.stopPropagation();
+							await this.convertToRegularAttachment(context);
+						}
+					}
+				})
+			);
 		} else {
-			const buttonMsg = context.enabled ? localize('disable', "Disable current {0} context", attachmentTypeName) : localize('enable', "Enable current {0} context", attachmentTypeName);
+			const buttonMsg = context.enabled
+				? localize('disable', 'Disable current {0} context', attachmentTypeName)
+				: localize('enable', 'Enable current {0} context', attachmentTypeName);
 			const toggleButton = this.renderDisposables.add(new Button(contextNode, { supportIcons: true, title: buttonMsg }));
 			toggleButton.icon = context.enabled ? Codicon.eye : Codicon.eyeClosed;
-			this.renderDisposables.add(toggleButton.onDidClick((e) => {
-				e.stopPropagation(); // prevent it from triggering the click handler on the parent immediately after rerendering
-				context.enabled = !context.enabled;
-			}));
+			this.renderDisposables.add(
+				toggleButton.onDidClick(e => {
+					e.stopPropagation(); // prevent it from triggering the click handler on the parent immediately after rerendering
+					context.enabled = !context.enabled;
+				})
+			);
 		}
 
 		const label = this.renderDisposables.add(this.resourceLabels.create(contextNode, { supportIcons: true }));
@@ -204,41 +226,61 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 		let markdownTooltip: IMarkdownString | undefined;
 		if (isStringImplicitContextValue(context.value)) {
 			markdownTooltip = context.value.tooltip;
-			title = this.renderString(label, context.name, context.iconPath, context.value.resourceUri, markdownTooltip, localize('openFile', "Current file context"));
-			contextNode.ariaLabel = localize('chat.implicitStringContext', "Suggested context, {0}", context.name);
+			title = this.renderString(
+				label,
+				context.name,
+				context.iconPath,
+				context.value.resourceUri,
+				markdownTooltip,
+				localize('openFile', 'Current file context')
+			);
+			contextNode.ariaLabel = localize('chat.implicitStringContext', 'Suggested context, {0}', context.name);
 		} else {
 			title = this.renderResource(context.value, context.isSelection, context.enabled, label, contextNode);
 		}
 
 		if (markdownTooltip || title) {
-			this.renderDisposables.add(this.hoverService.setupDelayedHover(contextNode, {
-				content: markdownTooltip! ?? title!,
-				appearance: { showPointer: true },
-			}));
+			this.renderDisposables.add(
+				this.hoverService.setupDelayedHover(contextNode, {
+					content: markdownTooltip! ?? title!,
+					appearance: { showPointer: true }
+				})
+			);
 		}
 
 		// Context menu
 		const scopedContextKeyService = this.renderDisposables.add(this.contextKeyService.createScoped(contextNode));
 
-		const resourceContextKey = this.renderDisposables.add(new ResourceContextKey(scopedContextKeyService, this.fileService, this.languageService, this.modelService));
+		const resourceContextKey = this.renderDisposables.add(
+			new ResourceContextKey(scopedContextKeyService, this.fileService, this.languageService, this.modelService)
+		);
 		resourceContextKey.set(file);
 
-		this.renderDisposables.add(dom.addDisposableListener(contextNode, dom.EventType.CONTEXT_MENU, async domEvent => {
-			const event = new StandardMouseEvent(dom.getWindow(domEvent), domEvent);
-			dom.EventHelper.stop(domEvent, true);
+		this.renderDisposables.add(
+			dom.addDisposableListener(contextNode, dom.EventType.CONTEXT_MENU, async domEvent => {
+				const event = new StandardMouseEvent(dom.getWindow(domEvent), domEvent);
+				dom.EventHelper.stop(domEvent, true);
 
-			this.contextMenuService.showContextMenu({
-				contextKeyService: scopedContextKeyService,
-				getAnchor: () => event,
-				getActions: () => {
-					const menu = this.menuService.getMenuActions(MenuId.ChatInputResourceAttachmentContext, scopedContextKeyService, { arg: file });
-					return getFlatContextMenuActions(menu);
-				},
-			});
-		}));
+				this.contextMenuService.showContextMenu({
+					contextKeyService: scopedContextKeyService,
+					getAnchor: () => event,
+					getActions: () => {
+						const menu = this.menuService.getMenuActions(MenuId.ChatInputResourceAttachmentContext, scopedContextKeyService, { arg: file });
+						return getFlatContextMenuActions(menu);
+					}
+				});
+			})
+		);
 	}
 
-	private renderString(resourceLabel: IResourceLabel, name: string, iconPath: ChatContextIconPath | undefined, resourceUri: URI | undefined, markdownTooltip: IMarkdownString | undefined, defaultTitle: string): string | undefined {
+	private renderString(
+		resourceLabel: IResourceLabel,
+		name: string,
+		iconPath: ChatContextIconPath | undefined,
+		resourceUri: URI | undefined,
+		markdownTooltip: IMarkdownString | undefined,
+		defaultTitle: string
+	): string | undefined {
 		// Don't set title if we have a markdown tooltip - the hover service will handle it
 		const title = markdownTooltip ? undefined : defaultTitle;
 
@@ -254,7 +296,13 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 		return title;
 	}
 
-	private renderResource(attachmentValue: Location | URI | undefined, isSelection: boolean, enabled: boolean, label: IResourceLabel, contextNode: HTMLElement): string | undefined {
+	private renderResource(
+		attachmentValue: Location | URI | undefined,
+		isSelection: boolean,
+		enabled: boolean,
+		label: IResourceLabel,
+		contextNode: HTMLElement
+	): string | undefined {
 		const file = URI.isUri(attachmentValue) ? attachmentValue : attachmentValue!.uri;
 		const range = URI.isUri(attachmentValue) || !isSelection ? undefined : attachmentValue!.range;
 
@@ -262,18 +310,25 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 			return this.renderBrowserResource(file, label, contextNode);
 		}
 
-		const attachmentTypeName = file.scheme === Schemas.vscodeNotebookCell ? localize('cell.lowercase', "cell") : localize('file.lowercase', "file");
+		const attachmentTypeName = file.scheme === Schemas.vscodeNotebookCell ? localize('cell.lowercase', 'cell') : localize('file.lowercase', 'file');
 
 		const fileBasename = basename(file);
 		const fileDirname = dirname(file);
 		const friendlyName = `${fileBasename} ${fileDirname}`;
 		const ariaLabel = range
-			? localize('chat.implicitFileContextWithRange', "Suggested context, {0}, {1}, line {2} to line {3}", attachmentTypeName, friendlyName, range.startLineNumber, range.endLineNumber)
-			: localize('chat.implicitFileContext', "Suggested context, {0}, {1}", attachmentTypeName, friendlyName);
+			? localize(
+					'chat.implicitFileContextWithRange',
+					'Suggested context, {0}, {1}, line {2} to line {3}',
+					attachmentTypeName,
+					friendlyName,
+					range.startLineNumber,
+					range.endLineNumber
+				)
+			: localize('chat.implicitFileContext', 'Suggested context, {0}, {1}', attachmentTypeName, friendlyName);
 
 		const uriLabel = this.labelService.getUriLabel(file, { relative: true });
-		const currentFile = localize('openEditor', "Current {0} context", attachmentTypeName);
-		const inactive = localize('enableHint', "Enable current {0} context", attachmentTypeName);
+		const currentFile = localize('openEditor', 'Current {0} context', attachmentTypeName);
+		const inactive = localize('enableHint', 'Enable current {0} context', attachmentTypeName);
 		const currentFileHint = enabled || isSelection ? currentFile : inactive;
 		const title = `${currentFileHint}\n${uriLabel}`;
 
@@ -297,7 +352,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 
 		const update = () => {
 			label.setLabel(input.getName(), undefined, { iconPath: Codicon.globe });
-			contextNode.ariaLabel = localize('chat.implicitBrowserContext', "Suggested browser context, {0}", input.getName());
+			contextNode.ariaLabel = localize('chat.implicitBrowserContext', 'Suggested browser context, {0}', input.getName());
 		};
 		update();
 

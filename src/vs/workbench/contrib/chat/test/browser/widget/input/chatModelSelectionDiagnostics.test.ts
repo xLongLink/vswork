@@ -24,7 +24,6 @@ class TestLogService extends NullLogService {
 }
 
 suite('ChatModelSelectionDiagnostics', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('logs structured coordinator events and external storage conflicts', () => {
@@ -37,24 +36,29 @@ suite('ChatModelSelectionDiagnostics', () => {
 			location: ChatAgentLocation.Chat,
 			modelTarget,
 			sessionKey: 'session',
-			conversationKey: 'chat:one',
+			conversationKey: 'chat:one'
 		}));
 		diagnostics.report('initialize', { configuredModel: 'auto', resultModel: 'test/current' }, 'info');
 		storage.storeAll([{ key, value: 'test/external', scope: StorageScope.PROFILE, target: StorageTarget.USER }], true);
 		diagnostics.logStorageChange({ key, scope: StorageScope.PROFILE, target: StorageTarget.USER, external: true }, 'test/current');
 		const messages = logService.messages.join('\n');
 
-		assert.deepStrictEqual({
-			structured: messages.includes('[ChatModelSelection] event=initialize')
-				&& messages.includes('surface="workbench"')
-				&& messages.includes(`storageKey=${JSON.stringify(key)}`),
-			externalConflict: messages.includes('event=storage-change')
-				&& messages.includes('external=true')
-				&& messages.includes('conflictsWithCurrentModel=true')
-				&& messages.includes('storedModel="test/external"'),
-		}, {
-			structured: true,
-			externalConflict: true,
-		});
+		assert.deepStrictEqual(
+			{
+				structured:
+					messages.includes('[ChatModelSelection] event=initialize') &&
+					messages.includes('surface="workbench"') &&
+					messages.includes(`storageKey=${JSON.stringify(key)}`),
+				externalConflict:
+					messages.includes('event=storage-change') &&
+					messages.includes('external=true') &&
+					messages.includes('conflictsWithCurrentModel=true') &&
+					messages.includes('storedModel="test/external"')
+			},
+			{
+				structured: true,
+				externalConflict: true
+			}
+		);
 	});
 });

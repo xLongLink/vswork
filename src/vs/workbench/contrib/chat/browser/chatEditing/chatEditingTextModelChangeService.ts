@@ -21,7 +21,11 @@ import { DetailedLineRangeMapping } from '../../../../../editor/common/diff/rang
 import { TextEdit, VersionedExtensionId } from '../../../../../editor/common/languages.js';
 import { IModelDeltaDecoration, ITextModel, ITextSnapshot, MinimapPosition, OverviewRulerLane } from '../../../../../editor/common/model.js';
 import { ModelDecorationOptions } from '../../../../../editor/common/model/textModel.js';
-import { offsetEditFromContentChanges, offsetEditFromLineRangeMapping, offsetEditToEditOperations } from '../../../../../editor/common/model/textModelStringEdit.js';
+import {
+	offsetEditFromContentChanges,
+	offsetEditFromLineRangeMapping,
+	offsetEditToEditOperations
+} from '../../../../../editor/common/model/textModelStringEdit.js';
 import { IEditorWorkerService } from '../../../../../editor/common/services/editorWorker.js';
 import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
 import { IModelContentChangedEvent } from '../../../../../editor/common/textModelEvents.js';
@@ -40,7 +44,6 @@ type affectedLines = { linesAdded: number; linesRemoved: number; lineCount: numb
 type acceptedOrRejectedLines = affectedLines & { state: 'accepted' | 'rejected' };
 
 export class ChatEditingTextModelChangeService extends Disposable {
-
 	private static readonly _lastEditDecorationOptions = ModelDecorationOptions.register({
 		isWholeLine: true,
 		description: 'chat-last-edit',
@@ -49,7 +52,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		overviewRuler: {
 			position: OverviewRulerLane.Full,
 			color: themeColorFromId(editorSelectionBackground)
-		},
+		}
 	});
 
 	private static readonly _pendingEditDecorationOptions = ModelDecorationOptions.register({
@@ -102,7 +105,11 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		});
 	}
 
-	private readonly _editDecorationClear = this._register(new RunOnceScheduler(() => { this._editDecorations = this.modifiedModel.deltaDecorations(this._editDecorations, []); }, 500));
+	private readonly _editDecorationClear = this._register(
+		new RunOnceScheduler(() => {
+			this._editDecorations = this.modifiedModel.deltaDecorations(this._editDecorations, []);
+		}, 500)
+	);
 	private _editDecorations: string[] = [];
 
 	private readonly _didAcceptOrRejectAllHunks = this._register(new Emitter<ModifiedFileEntryState.Accepted | ModifiedFileEntryState.Rejected>());
@@ -133,17 +140,21 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		private readonly state: IObservable<ModifiedFileEntryState>,
 		isExternalEditInProgress: (() => boolean) | undefined,
 		@IEditorWorkerService private readonly _editorWorkerService: IEditorWorkerService,
-		@IAccessibilitySignalService private readonly _accessibilitySignalService: IAccessibilitySignalService,
+		@IAccessibilitySignalService private readonly _accessibilitySignalService: IAccessibilitySignalService
 	) {
 		super();
 		this._isExternalEditInProgress = isExternalEditInProgress;
-		this._register(this.modifiedModel.onDidChangeContent(e => {
-			this._mirrorEdits(e);
-		}));
+		this._register(
+			this.modifiedModel.onDidChangeContent(e => {
+				this._mirrorEdits(e);
+			})
+		);
 
-		this._register(toDisposable(() => {
-			this.clearCurrentEditLineDecoration();
-		}));
+		this._register(
+			toDisposable(() => {
+				this.clearCurrentEditLineDecoration();
+			})
+		);
 
 		this._register(autorun(r => this.updateLineChangeCount(this._diffInfo.read(r))));
 
@@ -187,8 +198,13 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		return diff ? diff.identical : false;
 	}
 
-	async acceptAgentEdits(resource: URI, textEdits: (TextEdit | ICellEditOperation)[], isLastEdits: boolean, responseModel: IChatResponseModel | undefined, metadata: IChatEditMetadata): Promise<{ rewriteRatio: number; maxLineNumber: number }> {
-
+	async acceptAgentEdits(
+		resource: URI,
+		textEdits: (TextEdit | ICellEditOperation)[],
+		isLastEdits: boolean,
+		responseModel: IChatResponseModel | undefined,
+		metadata: IChatEditMetadata
+	): Promise<{ rewriteRatio: number; maxLineNumber: number }> {
 		assertType(textEdits.every(TextEdit.isTextEdit), 'INVALID args, can only handle text edits');
 		assert(isEqual(resource, this.modifiedModel.uri), ' INVALID args, can only edit THIS document');
 
@@ -200,7 +216,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
 
 		if (isAtomicEdits) {
 			// EDIT and DONE
-			const minimalEdits = await this._editorWorkerService.computeMoreMinimalEdits(this.modifiedModel.uri, textEdits) ?? textEdits;
+			const minimalEdits = (await this._editorWorkerService.computeMoreMinimalEdits(this.modifiedModel.uri, textEdits)) ?? textEdits;
 			const ops = minimalEdits.map(TextEdit.asEditOperation);
 			const undoEdits = this._applyEdits(ops, source);
 
@@ -215,26 +231,26 @@ export class ChatEditingTextModelChangeService extends Disposable {
 					}
 				}
 				if (range) {
-
 					const defer = new DeferredPromise<void>();
 					const listener = addDisposableListener(getWindow(undefined), 'animationend', e => {
-						if (e.animationName === 'kf-chat-editing-atomic-edit') { // CHECK with chat.css
+						if (e.animationName === 'kf-chat-editing-atomic-edit') {
+							// CHECK with chat.css
 							defer.complete();
 							listener.dispose();
 						}
 					});
 
-					this._editDecorations = this.modifiedModel.deltaDecorations(this._editDecorations, [{
-						options: ChatEditingTextModelChangeService._atomicEditDecorationOptions,
-						range
-					}]);
+					this._editDecorations = this.modifiedModel.deltaDecorations(this._editDecorations, [
+						{
+							options: ChatEditingTextModelChangeService._atomicEditDecorationOptions,
+							range
+						}
+					]);
 
 					await Promise.any([defer.p, timeout(500)]); // wait for animation to finish but also time-cap it
 					listener.dispose();
 				}
 			}
-
-
 		} else {
 			// EDIT a bit, then DONE
 			const ops = textEdits.map(TextEdit.asEditOperation);
@@ -258,7 +274,6 @@ export class ChatEditingTextModelChangeService extends Disposable {
 				});
 			}
 			this._editDecorations = this.modifiedModel.deltaDecorations(this._editDecorations, newDecorations);
-
 		}
 
 		if (isLastEdits) {
@@ -270,7 +285,6 @@ export class ChatEditingTextModelChangeService extends Disposable {
 	}
 
 	private _createEditSource(responseModel: IChatResponseModel | undefined, metadata: IChatEditMetadata) {
-
 		if (!responseModel) {
 			return EditSources.unknown({ name: 'editSessionUndoRedo' });
 		}
@@ -283,7 +297,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
 			requestId: responseModel.requestId,
 			sessionId: chatSessionResourceToId(responseModel.session.sessionResource),
 			languageId: this.modifiedModel.getLanguageId(),
-			extensionId: VersionedExtensionId.tryCreate(agent?.extensionId.value, agent?.extensionVersion),
+			extensionId: VersionedExtensionId.tryCreate(agent?.extensionId.value, agent?.extensionVersion)
 		};
 
 		if (request?.locationData?.type === ChatAgentLocation.EditorInline) {
@@ -293,12 +307,11 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		return EditSources.chatApplyEdits({
 			...data,
 			mode: request?.modeInfo?.telemetryModeId,
-			codeBlockSuggestionId: request?.modeInfo?.applyCodeBlockSuggestionId,
+			codeBlockSuggestionId: request?.modeInfo?.applyCodeBlockSuggestionId
 		});
 	}
 
 	private _applyEdits(edits: ISingleEditOperation[], source: TextModelEditSource) {
-
 		if (edits.length === 0) {
 			return [];
 		}
@@ -308,10 +321,16 @@ export class ChatEditingTextModelChangeService extends Disposable {
 			// make the actual edit
 			let result: ISingleEditOperation[] = [];
 
-			this.modifiedModel.pushEditOperations(null, edits, (undoEdits) => {
-				result = undoEdits;
-				return null;
-			}, undefined, source);
+			this.modifiedModel.pushEditOperations(
+				null,
+				edits,
+				undoEdits => {
+					result = undoEdits;
+					return null;
+				},
+				undefined,
+				source
+			);
 
 			return result;
 		} finally {
@@ -323,7 +342,12 @@ export class ChatEditingTextModelChangeService extends Disposable {
 	 * Keeps the current modified document as the final contents.
 	 */
 	public keep() {
-		this.notifyHunkAction('accepted', { linesAdded: this.linesAdded, linesRemoved: this.linesRemoved, lineCount: this.lineChangeCount, hasRemainingEdits: false });
+		this.notifyHunkAction('accepted', {
+			linesAdded: this.linesAdded,
+			linesRemoved: this.linesRemoved,
+			lineCount: this.lineChangeCount,
+			hasRemainingEdits: false
+		});
 		this.originalModel.setValue(this.modifiedModel.createSnapshot());
 		this._reset();
 	}
@@ -332,9 +356,14 @@ export class ChatEditingTextModelChangeService extends Disposable {
 	 * Undoes the current modified document as the final contents.
 	 */
 	public undo() {
-		this.notifyHunkAction('rejected', { linesAdded: this.linesAdded, linesRemoved: this.linesRemoved, lineCount: this.lineChangeCount, hasRemainingEdits: false });
+		this.notifyHunkAction('rejected', {
+			linesAdded: this.linesAdded,
+			linesRemoved: this.linesRemoved,
+			lineCount: this.lineChangeCount,
+			hasRemainingEdits: false
+		});
 		this.modifiedModel.pushStackElement();
-		this._applyEdits([(EditOperation.replace(this.modifiedModel.getFullModelRange(), this.originalModel.getValue()))], EditSources.chatUndoEdits());
+		this._applyEdits([EditOperation.replace(this.modifiedModel.getFullModelRange(), this.originalModel.getValue())], EditSources.chatUndoEdits());
 		this.modifiedModel.pushStackElement();
 		this._reset();
 	}
@@ -358,7 +387,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		if (newModified !== undefined && this.modifiedModel.getValue() !== newModified) {
 			// NOTE that this isn't done via `setValue` so that the undo stack is preserved
 			this.modifiedModel.pushStackElement();
-			this._applyEdits([(EditOperation.replace(this.modifiedModel.getFullModelRange(), newModified))], EditSources.chatReset());
+			this._applyEdits([EditOperation.replace(this.modifiedModel.getFullModelRange(), newModified)], EditSources.chatReset());
 			this.modifiedModel.pushStackElement();
 			didChange = true;
 		}
@@ -379,7 +408,6 @@ export class ChatEditingTextModelChangeService extends Disposable {
 				this._updateDiffInfoSeq();
 			}
 		} else {
-
 			//           e_ai
 			//   d0 ---------------> s0
 			//   |                   |
@@ -419,9 +447,11 @@ export class ChatEditingTextModelChangeService extends Disposable {
 	}
 
 	private _isDiffCurrent(change: DetailedLineRangeMapping): boolean {
-		return this._diffInfo.get().changes.includes(change)
-			&& this._diffOriginalVersionId.get() === this.originalModel.getVersionId()
-			&& this._diffModifiedVersionId.get() === this.modifiedModel.getVersionId();
+		return (
+			this._diffInfo.get().changes.includes(change) &&
+			this._diffOriginalVersionId.get() === this.originalModel.getVersionId() &&
+			this._diffModifiedVersionId.get() === this.modifiedModel.getVersionId()
+		);
 	}
 
 	private async _keepHunk(change: DetailedLineRangeMapping): Promise<boolean> {
@@ -469,7 +499,6 @@ export class ChatEditingTextModelChangeService extends Disposable {
 		return this._diffInfo.get();
 	}
 
-
 	private async _updateDiffInfoSeq(notifyAction: 'accepted' | 'rejected' | undefined = undefined) {
 		const myDiffOperationId = ++this._diffOperationIds;
 		await Promise.resolve(this._diffOperation);
@@ -493,7 +522,6 @@ export class ChatEditingTextModelChangeService extends Disposable {
 	}
 
 	private async _updateDiffInfo(): Promise<IDocumentDiff | undefined> {
-
 		if (this.originalModel.isDisposed() || this.modifiedModel.isDisposed() || this._store.isDisposed) {
 			return undefined;
 		}

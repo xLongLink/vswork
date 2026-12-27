@@ -49,18 +49,12 @@ export interface ICommandDelegate {
 }
 
 export class ViewController {
-
 	private readonly configuration: IEditorConfiguration;
 	private readonly viewModel: IViewModel;
 	private readonly userInputEvents: ViewUserInputEvents;
 	private readonly commandDelegate: ICommandDelegate;
 
-	constructor(
-		configuration: IEditorConfiguration,
-		viewModel: IViewModel,
-		userInputEvents: ViewUserInputEvents,
-		commandDelegate: ICommandDelegate
-	) {
+	constructor(configuration: IEditorConfiguration, viewModel: IViewModel, userInputEvents: ViewUserInputEvents, commandDelegate: ICommandDelegate) {
 		this.configuration = configuration;
 		this.viewModel = viewModel;
 		this.userInputEvents = userInputEvents;
@@ -179,12 +173,10 @@ export class ViewController {
 		const lineTokens = tokens.getLineTokens(lineNumber);
 		let startIndex = lineTokens.findTokenIndexAtOffset(column - 1);
 		let endIndex = startIndex;
-		while (startIndex > 0 &&
-			lineTokens.getStandardTokenType(startIndex - 1) === StandardTokenType.String) {
+		while (startIndex > 0 && lineTokens.getStandardTokenType(startIndex - 1) === StandardTokenType.String) {
 			startIndex--;
 		}
-		while (endIndex + 1 < lineTokens.getCount() &&
-			lineTokens.getStandardTokenType(endIndex + 1) === StandardTokenType.String) {
+		while (endIndex + 1 < lineTokens.getCount() && lineTokens.getStandardTokenType(endIndex + 1) === StandardTokenType.String) {
 			endIndex++;
 		}
 
@@ -198,7 +190,7 @@ export class ViewController {
 		// Verify the token looks like a complete quoted string (quote ... quote).
 		const lineContent = model.getLineContent(lineNumber);
 		const firstChar = lineContent.charAt(tokenStart);
-		if (firstChar !== '"' && firstChar !== '\'' && firstChar !== '`') {
+		if (firstChar !== '"' && firstChar !== `'` && firstChar !== '`') {
 			return undefined;
 		}
 		if (lineContent.charAt(tokenEnd - 1) !== firstChar) {
@@ -216,7 +208,7 @@ export class ViewController {
 
 	public dispatchMouse(data: IMouseDispatchData): void {
 		const options = this.configuration.options;
-		const selectionClipboardIsOn = (platform.isLinux && options.get(EditorOption.selectionClipboard));
+		const selectionClipboardIsOn = platform.isLinux && options.get(EditorOption.selectionClipboard);
 		const columnSelection = options.get(EditorOption.columnSelection);
 		const scrollOnMiddleClick = options.get(EditorOption.scrollOnMiddleClick);
 		if (data.middleButton && !selectionClipboardIsOn) {

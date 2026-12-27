@@ -16,8 +16,22 @@ import { upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { agentSessionApprovalId, AgentSessionApprovalModel, IAgentSessionApprovalInfo } from '../../../browser/agentSessions/agentSessionApprovalModel.js';
 import { MockChatModel } from '../../common/model/mockChatModel.js';
 import { MockChatService } from '../../common/chatService/mockChatService.js';
-import { IChatService, IChatToolInvocation, IChatTerminalToolInvocationData, ToolConfirmKind, ConfirmedReason } from '../../../common/chatService/chatService.js';
-import { ChatModel, IChatChangeEvent, IChatModel, IChatRequestModel, IChatResponseModel, IResponse, IChatProgressResponseContent } from '../../../common/model/chatModel.js';
+import {
+	IChatService,
+	IChatToolInvocation,
+	IChatTerminalToolInvocationData,
+	ToolConfirmKind,
+	ConfirmedReason
+} from '../../../common/chatService/chatService.js';
+import {
+	ChatModel,
+	IChatChangeEvent,
+	IChatModel,
+	IChatRequestModel,
+	IChatResponseModel,
+	IResponse,
+	IChatProgressResponseContent
+} from '../../../common/model/chatModel.js';
 import { ILanguageService } from '../../../../../../editor/common/languages/language.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
@@ -45,7 +59,7 @@ function makeToolInvocationPart(options: {
 		toolSpecificData: options.toolSpecificData,
 		toolSpecificDataKind: observableValue('test', options.toolSpecificData?.kind),
 		isAttachedToThinking: false,
-		toJSON: () => undefined!,
+		toJSON: () => undefined!
 	};
 }
 
@@ -54,7 +68,7 @@ function makeTerminalToolData(overrides?: Partial<IChatTerminalToolInvocationDat
 		kind: 'terminal',
 		commandLine: { original: 'echo hello' },
 		language: 'sh',
-		...overrides,
+		...overrides
 	};
 }
 
@@ -62,7 +76,7 @@ function makeWaitingState(confirm?: (reason: ConfirmedReason) => void): IChatToo
 	return {
 		type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 		parameters: {},
-		confirm: confirm ?? (() => { }),
+		confirm: confirm ?? (() => {})
 	} as IChatToolInvocation.State;
 }
 
@@ -72,8 +86,8 @@ function makePostApprovalState(confirm?: (reason: ConfirmedReason) => void): ICh
 		parameters: {},
 		confirmed: { type: ToolConfirmKind.UserAction },
 		resultDetails: undefined,
-		confirm: confirm ?? (() => { }),
-		contentForModel: [],
+		confirm: confirm ?? (() => {}),
+		contentForModel: []
 	} as IChatToolInvocation.State;
 }
 
@@ -82,7 +96,7 @@ function makeExecutingState(): IChatToolInvocation.State {
 		type: IChatToolInvocation.StateKind.Executing,
 		parameters: {},
 		confirmed: { type: ToolConfirmKind.UserAction },
-		progress: observableValue('progress', { message: undefined, progress: undefined }),
+		progress: observableValue('progress', { message: undefined, progress: undefined })
 	} as IChatToolInvocation.State;
 }
 
@@ -90,7 +104,9 @@ class TestChatModel extends MockChatModel {
 	private readonly _onRequestsChanged = this._register(new Emitter<IChatChangeEvent>());
 	override readonly onDidChange = this._onRequestsChanged.event;
 
-	override getRequests(): IChatRequestModel[] { return this.requests; }
+	override getRequests(): IChatRequestModel[] {
+		return this.requests;
+	}
 
 	setRequest(request: IChatRequestModel): void {
 		this.requests = [request];
@@ -102,16 +118,20 @@ function mockModelWithResponse(model: TestChatModel, parts: IChatProgressRespons
 	const response = upcastPartial<IChatResponseModel>({
 		response: { value: parts, getMarkdown: () => '', getFinalResponse: () => '', toString: () => '' } satisfies IResponse,
 		onDidChange: Event.None,
-		isPendingConfirmation: model.requestNeedsInput.map(info => info ? { startedWaitingAt: 0, detail: info.detail } : undefined),
-		pendingToolInvocations: derived(reader => parts.filter((part): part is IChatToolInvocation => {
-			if (part.kind !== 'toolInvocation') {
-				return false;
-			}
-			const state = part.state.read(reader);
-			return state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-				|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-				|| state.type === IChatToolInvocation.StateKind.WaitingForAuthentication;
-		})),
+		isPendingConfirmation: model.requestNeedsInput.map(info => (info ? { startedWaitingAt: 0, detail: info.detail } : undefined)),
+		pendingToolInvocations: derived(reader =>
+			parts.filter((part): part is IChatToolInvocation => {
+				if (part.kind !== 'toolInvocation') {
+					return false;
+				}
+				const state = part.state.read(reader);
+				return (
+					state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+					state.type === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+					state.type === IChatToolInvocation.StateKind.WaitingForAuthentication
+				);
+			})
+		)
 	});
 	model.setRequest(upcastPartial<IChatRequestModel>({ id: 'request', response }));
 }
@@ -119,16 +139,19 @@ function mockModelWithResponse(model: TestChatModel, parts: IChatProgressRespons
 class MockLanguageService {
 	getLanguageIdByLanguageName(name: string): string | undefined {
 		switch (name) {
-			case 'bash': return 'sh';
-			case 'python': return 'python';
-			case 'powershell': return 'pwsh';
-			default: return name;
+			case 'bash':
+				return 'sh';
+			case 'python':
+				return 'python';
+			case 'powershell':
+				return 'pwsh';
+			default:
+				return name;
 		}
 	}
 }
 
 suite('AgentSessionApprovalModel', () => {
-
 	const disposables = new DisposableStore();
 	let chatService: MockChatService;
 	let chatModelsObs: ISettableObservable<Iterable<IChatModel>>;
@@ -163,18 +186,25 @@ suite('AgentSessionApprovalModel', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IChatService, chatService);
 		instantiationService.stub(IChatAgentService, disposables.add(instantiationService.createInstance(ChatAgentService)));
-		const model = disposables.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
+		const model = disposables.add(
+			instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true })
+		);
 		chatModelsObs.set([...chatModelsObs.get(), model], undefined);
 		return model;
 	}
 
 	function pendingSubagentTool(toolCallId: string): ChatToolInvocation {
-		return new ChatToolInvocation({
-			invocationMessage: `Run ${toolCallId}`,
-			confirmationMessages: { title: 'Run in terminal?', message: new MarkdownString(toolCallId) },
-			toolSpecificData: { kind: 'terminal', commandLine: { original: toolCallId }, language: 'sh' },
-		}, { id: 'bash', displayName: 'Run Shell Command', modelDescription: 'Test command', source: ToolDataSource.Internal },
-			toolCallId, 'retained-agent', {});
+		return new ChatToolInvocation(
+			{
+				invocationMessage: `Run ${toolCallId}`,
+				confirmationMessages: { title: 'Run in terminal?', message: new MarkdownString(toolCallId) },
+				toolSpecificData: { kind: 'terminal', commandLine: { original: toolCallId }, language: 'sh' }
+			},
+			{ id: 'bash', displayName: 'Run Shell Command', modelDescription: 'Test command', source: ToolDataSource.Internal },
+			toolCallId,
+			'retained-agent',
+			{}
+		);
 	}
 
 	function getApproval(approvalModel: AgentSessionApprovalModel, chatModel: IChatModel): IAgentSessionApprovalInfo | undefined {
@@ -225,19 +255,22 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData(),
+			toolSpecificData: makeTerminalToolData()
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
 
 		const result = getApproval(approvalModel, chatModel);
-		assert.deepStrictEqual({
-			label: result?.label,
-			language: result?.languageId,
-		}, {
-			label: 'echo hello',
-			language: 'sh',
-		});
+		assert.deepStrictEqual(
+			{
+				label: result?.label,
+				language: result?.languageId
+			},
+			{
+				label: 'echo hello',
+				language: 'sh'
+			}
+		);
 	});
 
 	test('returns approval info for WaitingForPostApproval state', () => {
@@ -246,19 +279,22 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part = makeToolInvocationPart({
 			state: makePostApprovalState(),
-			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'npm install' } }),
+			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'npm install' } })
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
 
 		const result = getApproval(approvalModel, chatModel);
-		assert.deepStrictEqual({
-			label: result?.label,
-			language: result?.languageId,
-		}, {
-			label: 'npm install',
-			language: 'sh',
-		});
+		assert.deepStrictEqual(
+			{
+				label: result?.label,
+				language: result?.languageId
+			},
+			{
+				label: 'npm install',
+				language: 'sh'
+			}
+		);
 	});
 
 	test('prefers presentationOverrides.commandLine and language', () => {
@@ -270,20 +306,23 @@ suite('AgentSessionApprovalModel', () => {
 			toolSpecificData: makeTerminalToolData({
 				commandLine: { original: 'python -c "print(1)"' },
 				language: 'sh',
-				presentationOverrides: { commandLine: 'print(1)', language: 'python' },
-			}),
+				presentationOverrides: { commandLine: 'print(1)', language: 'python' }
+			})
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
 
 		const result = getApproval(approvalModel, chatModel);
-		assert.deepStrictEqual({
-			label: result?.label,
-			language: result?.languageId,
-		}, {
-			label: 'print(1)',
-			language: 'python',
-		});
+		assert.deepStrictEqual(
+			{
+				label: result?.label,
+				language: result?.languageId
+			},
+			{
+				label: 'print(1)',
+				language: 'python'
+			}
+		);
 	});
 
 	test('uses forDisplay from commandLine when available', () => {
@@ -293,8 +332,8 @@ suite('AgentSessionApprovalModel', () => {
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
 			toolSpecificData: makeTerminalToolData({
-				commandLine: { original: 'echo raw', forDisplay: 'echo display' },
-			}),
+				commandLine: { original: 'echo raw', forDisplay: 'echo display' }
+			})
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -309,8 +348,8 @@ suite('AgentSessionApprovalModel', () => {
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
 			toolSpecificData: makeTerminalToolData({
-				commandLine: { original: 'orig', userEdited: 'user-edited' },
-			}),
+				commandLine: { original: 'orig', userEdited: 'user-edited' }
+			})
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -325,8 +364,8 @@ suite('AgentSessionApprovalModel', () => {
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
 			toolSpecificData: makeTerminalToolData({
-				commandLine: { original: 'orig', toolEdited: 'tool-edited' },
-			}),
+				commandLine: { original: 'orig', toolEdited: 'tool-edited' }
+			})
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -343,13 +382,16 @@ suite('AgentSessionApprovalModel', () => {
 		chatModel.requestNeedsInput.set({ title: 'Test', detail: 'Custom detail message' }, undefined);
 
 		const result = getApproval(approvalModel, chatModel);
-		assert.deepStrictEqual({
-			label: result?.label,
-			language: result?.languageId,
-		}, {
-			label: 'Custom detail message',
-			language: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				label: result?.label,
+				language: result?.languageId
+			},
+			{
+				label: 'Custom detail message',
+				language: undefined
+			}
+		);
 	});
 
 	test('uses invocationMessage string when no terminal data and no detail', () => {
@@ -358,19 +400,22 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			invocationMessage: 'Searching files...',
+			invocationMessage: 'Searching files...'
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
 
 		const result = getApproval(approvalModel, chatModel);
-		assert.deepStrictEqual({
-			label: result?.label,
-			language: result?.languageId,
-		}, {
-			label: 'Searching files...',
-			language: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				label: result?.label,
+				language: result?.languageId
+			},
+			{
+				label: 'Searching files...',
+				language: undefined
+			}
+		);
 	});
 
 	test('uses invocationMessage MarkdownString when no terminal data and no detail', () => {
@@ -379,7 +424,7 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			invocationMessage: new MarkdownString('**Running** tool'),
+			invocationMessage: new MarkdownString('**Running** tool')
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -393,8 +438,10 @@ suite('AgentSessionApprovalModel', () => {
 
 		let confirmedWith: ConfirmedReason | undefined;
 		const part = makeToolInvocationPart({
-			state: makeWaitingState(reason => { confirmedWith = reason; }),
-			toolSpecificData: makeTerminalToolData(),
+			state: makeWaitingState(reason => {
+				confirmedWith = reason;
+			}),
+			toolSpecificData: makeTerminalToolData()
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -409,7 +456,7 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData(),
+			toolSpecificData: makeTerminalToolData()
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -426,7 +473,7 @@ suite('AgentSessionApprovalModel', () => {
 		const stateObs = observableValue<IChatToolInvocation.State>('toolState', makeWaitingState());
 		const part: IChatToolInvocation = {
 			...makeToolInvocationPart({ state: makeWaitingState(), toolSpecificData: makeTerminalToolData() }),
-			state: stateObs,
+			state: stateObs
 		};
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -445,7 +492,9 @@ suite('AgentSessionApprovalModel', () => {
 		const part: IChatToolInvocation = {
 			...makeToolInvocationPart({ state: makeWaitingState(), toolSpecificData }),
 			state: stateObs,
-			get toolSpecificData() { return toolSpecificData; },
+			get toolSpecificData() {
+				return toolSpecificData;
+			}
 		};
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -454,10 +503,13 @@ suite('AgentSessionApprovalModel', () => {
 		toolSpecificData = makeTerminalToolData({ executionTarget: { workingDirectory: '/work/api' } });
 		stateObs.set(makeWaitingState(), undefined);
 
-		assert.deepStrictEqual({ first, second: getApproval(approvalModel, chatModel)?.executionTarget }, {
-			first: { workingDirectory: '/work/web' },
-			second: { workingDirectory: '/work/api' },
-		});
+		assert.deepStrictEqual(
+			{ first, second: getApproval(approvalModel, chatModel)?.executionTarget },
+			{
+				first: { workingDirectory: '/work/web' },
+				second: { workingDirectory: '/work/api' }
+			}
+		);
 	});
 
 	test('tracks multiple models independently', () => {
@@ -467,7 +519,7 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part1 = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'cmd1' } }),
+			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'cmd1' } })
 		});
 		mockModelWithResponse(chatModel1, [part1]);
 		chatModel1.requestNeedsInput.set({ title: 'Session 1' }, undefined);
@@ -482,7 +534,7 @@ suite('AgentSessionApprovalModel', () => {
 
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData(),
+			toolSpecificData: makeTerminalToolData()
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -516,7 +568,7 @@ suite('AgentSessionApprovalModel', () => {
 		const executingPart = makeToolInvocationPart({ state: makeExecutingState() });
 		const waitingPart = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'second-cmd' } }),
+			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'second-cmd' } })
 		});
 		mockModelWithResponse(chatModel, [executingPart, waitingPart]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -542,23 +594,26 @@ suite('AgentSessionApprovalModel', () => {
 		const afterFirst = { first: first.state.get().type, second: second.state.get().type };
 		nextApproval?.confirm();
 
-		assert.deepStrictEqual({
-			latestNeedsInput: chatModel.requestNeedsInput.get(),
-			firstApproval: firstApproval?.label,
-			stableApproval,
-			nextApproval: nextApproval?.label,
-			afterFirst,
-			afterBoth: getApproval(approvalModel, chatModel)?.label,
-			secondState: second.state.get().type,
-		}, {
-			latestNeedsInput: undefined,
-			firstApproval: 'compiler-check',
-			stableApproval: true,
-			nextApproval: 'helper-tests',
-			afterFirst: { first: IChatToolInvocation.StateKind.Executing, second: IChatToolInvocation.StateKind.WaitingForConfirmation },
-			afterBoth: undefined,
-			secondState: IChatToolInvocation.StateKind.Executing,
-		});
+		assert.deepStrictEqual(
+			{
+				latestNeedsInput: chatModel.requestNeedsInput.get(),
+				firstApproval: firstApproval?.label,
+				stableApproval,
+				nextApproval: nextApproval?.label,
+				afterFirst,
+				afterBoth: getApproval(approvalModel, chatModel)?.label,
+				secondState: second.state.get().type
+			},
+			{
+				latestNeedsInput: undefined,
+				firstApproval: 'compiler-check',
+				stableApproval: true,
+				nextApproval: 'helper-tests',
+				afterFirst: { first: IChatToolInvocation.StateKind.Executing, second: IChatToolInvocation.StateKind.WaitingForConfirmation },
+				afterBoth: undefined,
+				secondState: IChatToolInvocation.StateKind.Executing
+			}
+		);
 	});
 
 	test('retains current-request approval precedence and drops removed historical approvals', () => {
@@ -574,11 +629,14 @@ suite('AgentSessionApprovalModel', () => {
 		const historicalApproval = getApproval(approvalModel, chatModel)?.label;
 		chatModel.removeRequest(original.id);
 
-		assert.deepStrictEqual({
-			currentApproval: currentApproval?.label,
-			historicalApproval,
-			afterRemoval: getApproval(approvalModel, chatModel)?.label,
-		}, { currentApproval: 'new-check', historicalApproval: 'old-check', afterRemoval: undefined });
+		assert.deepStrictEqual(
+			{
+				currentApproval: currentApproval?.label,
+				historicalApproval,
+				afterRemoval: getApproval(approvalModel, chatModel)?.label
+			},
+			{ currentApproval: 'new-check', historicalApproval: 'old-check', afterRemoval: undefined }
+		);
 	});
 
 	test('surfaces a single-choice file approval but leaves multi-choice file operations in chat', () => {
@@ -587,61 +645,93 @@ suite('AgentSessionApprovalModel', () => {
 		const original = chatModel.addRequest({ text: 'Start work', parts: [] }, { variables: [] }, 0);
 		original.response!.complete();
 		chatModel.addRequest({ text: 'Continue', parts: [] }, { variables: [] }, 0).response!.complete();
-		const choice = new ChatToolInvocation({
-			confirmationMessages: { title: 'Move or copy files?', message: new MarkdownString('Choose a destination.') },
-			toolSpecificData: { kind: 'modifiedFilesConfirmation', options: ['Move', 'Copy'], modifiedFiles: [] },
-		}, { id: 'confirm', displayName: 'Confirm', modelDescription: 'File choice', source: ToolDataSource.Internal }, 'choice', 'retained-agent', {});
+		const choice = new ChatToolInvocation(
+			{
+				confirmationMessages: { title: 'Move or copy files?', message: new MarkdownString('Choose a destination.') },
+				toolSpecificData: { kind: 'modifiedFilesConfirmation', options: ['Move', 'Copy'], modifiedFiles: [] }
+			},
+			{ id: 'confirm', displayName: 'Confirm', modelDescription: 'File choice', source: ToolDataSource.Internal },
+			'choice',
+			'retained-agent',
+			{}
+		);
 		original.response!.updateContent(choice);
 		const unsupported = getApproval(approvalModel, chatModel)?.label;
-		const edit = new ChatToolInvocation({
-			confirmationMessages: { title: 'Create file?', message: new MarkdownString('Create the requested file.') },
-			toolSpecificData: { kind: 'modifiedFilesConfirmation', options: ['Allow'], modifiedFiles: [] },
-		}, { id: 'apply_patch', displayName: 'Apply Patch', modelDescription: 'File edit', source: ToolDataSource.Internal }, 'edit', 'retained-agent', {});
+		const edit = new ChatToolInvocation(
+			{
+				confirmationMessages: { title: 'Create file?', message: new MarkdownString('Create the requested file.') },
+				toolSpecificData: { kind: 'modifiedFilesConfirmation', options: ['Allow'], modifiedFiles: [] }
+			},
+			{ id: 'apply_patch', displayName: 'Apply Patch', modelDescription: 'File edit', source: ToolDataSource.Internal },
+			'edit',
+			'retained-agent',
+			{}
+		);
 		original.response!.updateContent(edit);
 		const approval = getApproval(approvalModel, chatModel);
 		approval?.confirm();
 		const state = edit.state.get();
 
-		assert.deepStrictEqual({
-			unsupported, label: approval?.label,
-			confirmed: state.type === IChatToolInvocation.StateKind.Executing ? state.confirmed : undefined,
-			choiceState: choice.state.get().type,
-			remainingApproval: getApproval(approvalModel, chatModel)?.label,
-		}, {
-			unsupported: undefined, label: 'Create file?',
-			confirmed: { type: ToolConfirmKind.UserAction, selectedButton: 'Allow' },
-			choiceState: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			remainingApproval: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				unsupported,
+				label: approval?.label,
+				confirmed: state.type === IChatToolInvocation.StateKind.Executing ? state.confirmed : undefined,
+				choiceState: choice.state.get().type,
+				remainingApproval: getApproval(approvalModel, chatModel)?.label
+			},
+			{
+				unsupported: undefined,
+				label: 'Create file?',
+				confirmed: { type: ToolConfirmKind.UserAction, selectedButton: 'Allow' },
+				choiceState: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				remainingApproval: undefined
+			}
+		);
 	});
 
 	test('approving a connector suggestion from the sessions list chooses its Connect option', () => {
 		const approvalModel = createModel();
 		const chatModel = addLiveChatModel();
 		const request = chatModel.addRequest({ text: 'File this bug in Linear', parts: [] }, { variables: [] }, 0);
-		const suggestion = new ChatToolInvocation({
-			confirmationMessages: {
-				title: 'Connect Linear?',
-				message: new MarkdownString('I can file this bug in Linear.'),
-				customOptions: [
-					{ id: 'connect', label: 'Connect', kind: ConfirmationOptionKind.Approve },
-					{ id: 'notNow', label: 'Not Now', kind: ConfirmationOptionKind.Deny },
-				],
+		const suggestion = new ChatToolInvocation(
+			{
+				confirmationMessages: {
+					title: 'Connect Linear?',
+					message: new MarkdownString('I can file this bug in Linear.'),
+					customOptions: [
+						{ id: 'connect', label: 'Connect', kind: ConfirmationOptionKind.Approve },
+						{ id: 'notNow', label: 'Not Now', kind: ConfirmationOptionKind.Deny }
+					]
+				},
+				toolSpecificData: {
+					kind: 'connectorSuggestion',
+					name: 'githubcopilotlinearmcp',
+					displayName: 'Linear',
+					description: 'Linear issues',
+					reason: 'I can file this bug in Linear.'
+				}
 			},
-			toolSpecificData: { kind: 'connectorSuggestion', name: 'githubcopilotlinearmcp', displayName: 'Linear', description: 'Linear issues', reason: 'I can file this bug in Linear.' },
-		}, { id: 'vscode_suggestConnector', displayName: 'Suggest Connector', modelDescription: 'Suggest a connector', source: ToolDataSource.Internal }, 'suggest', undefined, {});
+			{ id: 'vscode_suggestConnector', displayName: 'Suggest Connector', modelDescription: 'Suggest a connector', source: ToolDataSource.Internal },
+			'suggest',
+			undefined,
+			{}
+		);
 		request.response!.updateContent(suggestion);
 		const approval = getApproval(approvalModel, chatModel);
 		approval?.confirm();
 		const state = suggestion.state.get();
 
-		assert.deepStrictEqual({
-			label: approval?.label,
-			confirmed: state.type === IChatToolInvocation.StateKind.Executing ? state.confirmed : undefined,
-		}, {
-			label: 'Connect Linear?',
-			confirmed: { type: ToolConfirmKind.UserAction, selectedButton: 'connect', selectedButtonKind: ConfirmationOptionKind.Approve },
-		});
+		assert.deepStrictEqual(
+			{
+				label: approval?.label,
+				confirmed: state.type === IChatToolInvocation.StateKind.Executing ? state.confirmed : undefined
+			},
+			{
+				label: 'Connect Linear?',
+				confirmed: { type: ToolConfirmKind.UserAction, selectedButton: 'connect', selectedButtonKind: ConfirmationOptionKind.Approve }
+			}
+		);
 	});
 
 	test('skips hidden tools while a non-tool confirmation is the first pending part', () => {
@@ -656,17 +746,20 @@ suite('AgentSessionApprovalModel', () => {
 		const approval = getApproval(approvalModel, chatModel);
 		approval?.confirm();
 
-		assert.deepStrictEqual({
-			detail: response.isPendingConfirmation.get()?.detail,
-			approval: approval?.label,
-			remainingApproval: getApproval(approvalModel, chatModel)?.label,
-			hiddenState: hidden.state.get().type,
-		}, {
-			detail: 'First question',
-			approval: 'visible',
-			remainingApproval: undefined,
-			hiddenState: IChatToolInvocation.StateKind.WaitingForConfirmation,
-		});
+		assert.deepStrictEqual(
+			{
+				detail: response.isPendingConfirmation.get()?.detail,
+				approval: approval?.label,
+				remainingApproval: getApproval(approvalModel, chatModel)?.label,
+				hiddenState: hidden.state.get().type
+			},
+			{
+				detail: 'First question',
+				approval: 'visible',
+				remainingApproval: undefined,
+				hiddenState: IChatToolInvocation.StateKind.WaitingForConfirmation
+			}
+		);
 	});
 
 	test('does not approve tools hidden by an undo stop or a finalized response view', () => {
@@ -684,11 +777,14 @@ suite('AgentSessionApprovalModel', () => {
 		response.finalizeUndoState();
 		response.setResult({});
 
-		assert.deepStrictEqual({
-			before: before?.label,
-			afterUndo,
-			afterFinalizing: getApproval(approvalModel, chatModel)?.label,
-		}, { before: 'before-undo', afterUndo: undefined, afterFinalizing: undefined });
+		assert.deepStrictEqual(
+			{
+				before: before?.label,
+				afterUndo,
+				afterFinalizing: getApproval(approvalModel, chatModel)?.label
+			},
+			{ before: 'before-undo', afterUndo: undefined, afterFinalizing: undefined }
+		);
 	});
 
 	test('reuses pending tool references without reading the response history while streaming', () => {
@@ -710,12 +806,15 @@ suite('AgentSessionApprovalModel', () => {
 		tool.toolSpecificData = makeTerminalToolData({ commandLine: { original: 'updated command' } });
 		tool.notifyToolSpecificDataChanged();
 
-		assert.deepStrictEqual({
-			historyReads: historyReads.callCount,
-			first: firstApproval?.label,
-			stableApproval,
-			updated: getApproval(approvalModel, chatModel)?.label,
-		}, { historyReads: 0, first: 'approval', stableApproval: true, updated: 'updated command' });
+		assert.deepStrictEqual(
+			{
+				historyReads: historyReads.callCount,
+				first: firstApproval?.label,
+				stableApproval,
+				updated: getApproval(approvalModel, chatModel)?.label
+			},
+			{ historyReads: 0, first: 'approval', stableApproval: true, updated: 'updated command' }
+		);
 	});
 
 	test('handles model added after approval model is created', () => {
@@ -729,7 +828,7 @@ suite('AgentSessionApprovalModel', () => {
 		const chatModel = addChatModel(uri);
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'late-cmd' } }),
+			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'late-cmd' } })
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -745,19 +844,22 @@ suite('AgentSessionApprovalModel', () => {
 		const legacyData = { kind: 'terminal' as const, command: 'legacy-cmd', language: 'bash' };
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: legacyData,
+			toolSpecificData: legacyData
 		});
 		mockModelWithResponse(chatModel, [part]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
 
 		const result = getApproval(approvalModel, chatModel);
-		assert.deepStrictEqual({
-			label: result?.label,
-			language: result?.languageId,
-		}, {
-			label: 'legacy-cmd',
-			language: 'sh',
-		});
+		assert.deepStrictEqual(
+			{
+				label: result?.label,
+				language: result?.languageId
+			},
+			{
+				label: 'legacy-cmd',
+				language: 'sh'
+			}
+		);
 	});
 
 	test('observable is reused for the same session resource', () => {
@@ -777,17 +879,22 @@ suite('AgentSessionApprovalModel', () => {
 		disposables.add(autorun(reader => labels.push(approval.read(reader)?.label)));
 		for (const command of ['first', 'second']) {
 			const chatModel = addChatModel(URI.parse(uri.toString()));
-			mockModelWithResponse(chatModel, [makeToolInvocationPart({
-				state: makeWaitingState(),
-				toolSpecificData: makeTerminalToolData({ commandLine: { original: command } }),
-			})]);
+			mockModelWithResponse(chatModel, [
+				makeToolInvocationPart({
+					state: makeWaitingState(),
+					toolSpecificData: makeTerminalToolData({ commandLine: { original: command } })
+				})
+			]);
 			chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
 			chatModelsObs.set([], undefined);
 		}
-		assert.deepStrictEqual({
-			sameObservable: approvalModel.getApproval(URI.parse(uri.toString())) === approval,
-			labels,
-		}, { sameObservable: true, labels: [undefined, 'first', undefined, 'second', undefined] });
+		assert.deepStrictEqual(
+			{
+				sameObservable: approvalModel.getApproval(URI.parse(uri.toString())) === approval,
+				labels
+			},
+			{ sameObservable: true, labels: [undefined, 'first', undefined, 'second', undefined] }
+		);
 	});
 
 	test('unused and removed draft approval observables become collectible', async function () {
@@ -796,10 +903,12 @@ suite('AgentSessionApprovalModel', () => {
 		}
 		const approvalModel = createModel();
 		const accepted = addChatModel(URI.parse('test://session/accepted'));
-		mockModelWithResponse(accepted, [makeToolInvocationPart({
-			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'accepted' } }),
-		})]);
+		mockModelWithResponse(accepted, [
+			makeToolInvocationPart({
+				state: makeWaitingState(),
+				toolSpecificData: makeTerminalToolData({ commandLine: { original: 'accepted' } })
+			})
+		]);
 		accepted.requestNeedsInput.set({ title: 'Test' }, undefined);
 		const acceptedApproval = approvalModel.getApproval(accepted.sessionResource);
 		const refs = [];
@@ -811,11 +920,14 @@ suite('AgentSessionApprovalModel', () => {
 		}
 		await timeout(0);
 		await globalThis.gc!({ type: 'major', execution: 'async' });
-		assert.deepStrictEqual({
-			retainedDrafts: refs.filter(ref => ref.deref() !== undefined).length,
-			acceptedIdentity: approvalModel.getApproval(accepted.sessionResource) === acceptedApproval,
-			acceptedLabel: acceptedApproval.get()?.label,
-		}, { retainedDrafts: 0, acceptedIdentity: true, acceptedLabel: 'accepted' });
+		assert.deepStrictEqual(
+			{
+				retainedDrafts: refs.filter(ref => ref.deref() !== undefined).length,
+				acceptedIdentity: approvalModel.getApproval(accepted.sessionResource) === acceptedApproval,
+				acceptedLabel: acceptedApproval.get()?.label
+			},
+			{ retainedDrafts: 0, acceptedIdentity: true, acceptedLabel: 'accepted' }
+		);
 	});
 
 	test('skips non-toolInvocation parts', () => {
@@ -825,7 +937,7 @@ suite('AgentSessionApprovalModel', () => {
 		const markdownPart = { kind: 'markdownContent' as const, content: new MarkdownString('hello') };
 		const waitingPart = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'the-cmd' } }),
+			toolSpecificData: makeTerminalToolData({ commandLine: { original: 'the-cmd' } })
 		});
 		mockModelWithResponse(chatModel, [markdownPart as unknown as IChatProgressResponseContent, waitingPart]);
 		chatModel.requestNeedsInput.set({ title: 'Test' }, undefined);
@@ -840,7 +952,7 @@ suite('AgentSessionApprovalModel', () => {
 		// Initially no requestNeedsInput
 		const part = makeToolInvocationPart({
 			state: makeWaitingState(),
-			toolSpecificData: makeTerminalToolData(),
+			toolSpecificData: makeTerminalToolData()
 		});
 		mockModelWithResponse(chatModel, [part]);
 		assert.strictEqual(getApproval(approvalModel, chatModel), undefined);

@@ -6,8 +6,30 @@
 import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
 import * as nls from '../../../nls.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { AuthenticationSession, AuthenticationSessionsChangeEvent, getDynamicAuthenticationProviderId, IAuthenticationProvider, IAuthenticationService, IAuthenticationExtensionsService, AuthenticationSessionAccount, IAuthenticationProviderSessionOptions, isAuthenticationWwwAuthenticateRequest, IAuthenticationConstraint, IAuthenticationWwwAuthenticateRequest, withoutWorkbenchOnlySessionOptions } from '../../services/authentication/common/authentication.js';
-import { AuthenticationGetSessionOptions, AuthenticationInteractiveOptions, ExtHostAuthenticationShape, ExtHostContext, IRegisterAuthenticationProviderDetails, IRegisterDynamicAuthenticationProviderDetails, MainContext, MainThreadAuthenticationShape } from '../common/extHost.protocol.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionsChangeEvent,
+	getDynamicAuthenticationProviderId,
+	IAuthenticationProvider,
+	IAuthenticationService,
+	IAuthenticationExtensionsService,
+	AuthenticationSessionAccount,
+	IAuthenticationProviderSessionOptions,
+	isAuthenticationWwwAuthenticateRequest,
+	IAuthenticationConstraint,
+	IAuthenticationWwwAuthenticateRequest,
+	withoutWorkbenchOnlySessionOptions
+} from '../../services/authentication/common/authentication.js';
+import {
+	AuthenticationGetSessionOptions,
+	AuthenticationInteractiveOptions,
+	ExtHostAuthenticationShape,
+	ExtHostContext,
+	IRegisterAuthenticationProviderDetails,
+	IRegisterDynamicAuthenticationProviderDetails,
+	MainContext,
+	MainThreadAuthenticationShape
+} from '../common/extHost.protocol.js';
 import { IDialogService, IPromptButton } from '../../../platform/dialogs/common/dialogs.js';
 import Severity from '../../../base/common/severity.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
@@ -66,7 +88,6 @@ function prepareSessionRequest(options: AuthenticationGetSessionOptions) {
 }
 
 class MainThreadAuthenticationProvider extends Disposable implements IAuthenticationProvider {
-
 	readonly onDidChangeSessions: Event<AuthenticationSessionsChangeEvent>;
 
 	constructor(
@@ -76,7 +97,7 @@ class MainThreadAuthenticationProvider extends Disposable implements IAuthentica
 		public readonly supportsMultipleAccounts: boolean,
 		public readonly authorizationServers: ReadonlyArray<URI>,
 		public readonly resourceServer: URI | undefined,
-		onDidChangeSessionsEmitter: Emitter<AuthenticationSessionsChangeEvent>,
+		onDidChangeSessionsEmitter: Emitter<AuthenticationSessionsChangeEvent>
 	) {
 		super();
 		this.onDidChangeSessions = onDidChangeSessionsEmitter.event;
@@ -97,7 +118,6 @@ class MainThreadAuthenticationProvider extends Disposable implements IAuthentica
 }
 
 class MainThreadAuthenticationProviderWithChallenges extends MainThreadAuthenticationProvider implements IAuthenticationProvider {
-
 	constructor(
 		proxy: Proxied<ExtHostAuthenticationShape>,
 		id: string,
@@ -105,20 +125,15 @@ class MainThreadAuthenticationProviderWithChallenges extends MainThreadAuthentic
 		supportsMultipleAccounts: boolean,
 		authorizationServers: ReadonlyArray<URI>,
 		resourceServer: URI | undefined,
-		onDidChangeSessionsEmitter: Emitter<AuthenticationSessionsChangeEvent>,
+		onDidChangeSessionsEmitter: Emitter<AuthenticationSessionsChangeEvent>
 	) {
-		super(
-			proxy,
-			id,
-			label,
-			supportsMultipleAccounts,
-			authorizationServers,
-			resourceServer,
-			onDidChangeSessionsEmitter
-		);
+		super(proxy, id, label, supportsMultipleAccounts, authorizationServers, resourceServer, onDidChangeSessionsEmitter);
 	}
 
-	async getSessionsFromChallenges(constraint: IAuthenticationConstraint, options: IAuthenticationProviderSessionOptions): Promise<readonly AuthenticationSession[]> {
+	async getSessionsFromChallenges(
+		constraint: IAuthenticationConstraint,
+		options: IAuthenticationProviderSessionOptions
+	): Promise<readonly AuthenticationSession[]> {
 		const sessions = await this._proxy.$getSessionsFromChallenges(this.id, constraint, options);
 		return sessions.map(reviveAuthenticationSession);
 	}
@@ -154,91 +169,99 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		@IClipboardService private readonly clipboardService: IClipboardService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ISecretStorageService private readonly secretStorageService: ISecretStorageService,
+		@ISecretStorageService private readonly secretStorageService: ISecretStorageService
 	) {
 		super();
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostAuthentication);
 
 		this._register(this.authenticationService.onDidChangeSessions(e => this._proxy.$onDidChangeAuthenticationSessions(e.providerId, e.label)));
-		this._register(this.authenticationService.onDidUnregisterAuthenticationProvider(e => {
-			if (!this._suppressUnregisterEvent) {
-				this._registrations.deleteAndDispose(e.id);
-				this._proxy.$onDidUnregisterAuthenticationProvider(e.id);
-			}
-		}));
-		this._register(this.authenticationExtensionsService.onDidChangeAccountPreference(e => {
-			const providerInfo = this.authenticationService.getProvider(e.providerId);
-			this._proxy.$onDidChangeAuthenticationSessions(providerInfo.id, providerInfo.label, e.extensionIds);
-		}));
+		this._register(
+			this.authenticationService.onDidUnregisterAuthenticationProvider(e => {
+				if (!this._suppressUnregisterEvent) {
+					this._registrations.deleteAndDispose(e.id);
+					this._proxy.$onDidUnregisterAuthenticationProvider(e.id);
+				}
+			})
+		);
+		this._register(
+			this.authenticationExtensionsService.onDidChangeAccountPreference(e => {
+				const providerInfo = this.authenticationService.getProvider(e.providerId);
+				this._proxy.$onDidChangeAuthenticationSessions(providerInfo.id, providerInfo.label, e.extensionIds);
+			})
+		);
 
 		// Listen for dynamic authentication provider token changes
-		this._register(this.dynamicAuthProviderStorageService.onDidChangeTokens(e => {
-			this._proxy.$onDidChangeDynamicAuthProviderTokens(e.authProviderId, e.clientId, e.tokens);
-		}));
+		this._register(
+			this.dynamicAuthProviderStorageService.onDidChangeTokens(e => {
+				this._proxy.$onDidChangeDynamicAuthProviderTokens(e.authProviderId, e.clientId, e.tokens);
+			})
+		);
 
-		this._register(authenticationService.registerAuthenticationProviderHostDelegate({
-			// Prefer Node.js extension hosts when they're available. No CORS issues etc.
-			priority: extHostContext.extensionHostKind === ExtensionHostKind.LocalWebWorker ? 0 : 1,
-			create: async (authorizationServer, serverMetadata, resource, overrideClientId, overrideClientSecret, providerId) => {
-				const authProviderId = providerId ?? getDynamicAuthenticationProviderId(authorizationServer, resource);
-				const clientDetails = await this.dynamicAuthProviderStorageService.getClientRegistration(authProviderId);
-				let clientId = overrideClientId ?? clientDetails?.clientId;
-				const clientSecret = overrideClientId
-					? overrideClientSecret
-					: (overrideClientSecret ?? clientDetails?.clientSecret);
-				let initialTokens: (IAuthorizationTokenResponse & { created_at: number })[] | undefined = undefined;
-				if (clientId) {
-					initialTokens = await this.dynamicAuthProviderStorageService.getSessionsForDynamicAuthProvider(authProviderId, clientId);
-					// If we don't already have a client id, check if the server supports the Client Id Metadata flow (see docs on the property)
-					// and add the "client id" if so.
-				} else if (serverMetadata.client_id_metadata_document_supported) {
-					clientId = this.productService.authClientIdMetadataUrl;
-				}
-				return await this._proxy.$registerDynamicAuthProvider(
-					authorizationServer,
-					serverMetadata,
-					resource,
-					clientId,
-					clientSecret,
-					initialTokens,
-					authProviderId
-				);
-			},
-			createXaa: async (issuer) => {
-				// XAA providers are keyed by issuer alone so they can be reused across many enterprise-managed servers.
-				const authProviderId = `xaa:${issuer.toString(true)}`;
-				const { metadata: serverMetadata } = await fetchAuthorizationServerMetadata(issuer.toString(true));
+		this._register(
+			authenticationService.registerAuthenticationProviderHostDelegate({
+				// Prefer Node.js extension hosts when they're available. No CORS issues etc.
+				priority: extHostContext.extensionHostKind === ExtensionHostKind.LocalWebWorker ? 0 : 1,
+				create: async (authorizationServer, serverMetadata, resource, overrideClientId, overrideClientSecret, providerId) => {
+					const authProviderId = providerId ?? getDynamicAuthenticationProviderId(authorizationServer, resource);
+					const clientDetails = await this.dynamicAuthProviderStorageService.getClientRegistration(authProviderId);
+					let clientId = overrideClientId ?? clientDetails?.clientId;
+					const clientSecret = overrideClientId ? overrideClientSecret : (overrideClientSecret ?? clientDetails?.clientSecret);
+					let initialTokens: (IAuthorizationTokenResponse & { created_at: number })[] | undefined = undefined;
+					if (clientId) {
+						initialTokens = await this.dynamicAuthProviderStorageService.getSessionsForDynamicAuthProvider(authProviderId, clientId);
+						// If we don't already have a client id, check if the server supports the Client Id Metadata flow (see docs on the property)
+						// and add the "client id" if so.
+					} else if (serverMetadata.client_id_metadata_document_supported) {
+						clientId = this.productService.authClientIdMetadataUrl;
+					}
+					return await this._proxy.$registerDynamicAuthProvider(
+						authorizationServer,
+						serverMetadata,
+						resource,
+						clientId,
+						clientSecret,
+						initialTokens,
+						authProviderId
+					);
+				},
+				createXaa: async issuer => {
+					// XAA providers are keyed by issuer alone so they can be reused across many enterprise-managed servers.
+					const authProviderId = `xaa:${issuer.toString(true)}`;
+					const { metadata: serverMetadata } = await fetchAuthorizationServerMetadata(issuer.toString(true));
 
-				// Prefer the user-configured IdP client_id / client_secret over any cached registration.
-				// XAA requires a pre-provisioned (admin-approved) client_id at the IdP — there is no DCR
-				// fallback — so an explicit setting is the most reliable source. Typically delivered via
-				// enterprise policy; developers may hand-edit settings.json for local testing.
-				const configuredIdp = this.configurationService.getValue<IMcpEnterpriseManagedAuthIdpConfig | undefined>(mcpEnterpriseManagedAuthIdpSection) ?? {};
-				const configuredClientId = configuredIdp.clientId?.trim() || undefined;
-				const configuredClientSecret = configuredIdp.clientSecret?.trim() || undefined;
-				const cached = await this.dynamicAuthProviderStorageService.getClientRegistration(authProviderId);
-				const clientId = configuredClientId ?? cached?.clientId;
-				const clientSecret = configuredClientSecret ?? cached?.clientSecret;
-				let initialTokens: (IAuthorizationTokenResponse & { created_at: number })[] | undefined = undefined;
-				if (clientId) {
-					initialTokens = await this.dynamicAuthProviderStorageService.getSessionsForDynamicAuthProvider(authProviderId, clientId);
+					// Prefer the user-configured IdP client_id / client_secret over any cached registration.
+					// XAA requires a pre-provisioned (admin-approved) client_id at the IdP — there is no DCR
+					// fallback — so an explicit setting is the most reliable source. Typically delivered via
+					// enterprise policy; developers may hand-edit settings.json for local testing.
+					const configuredIdp =
+						this.configurationService.getValue<IMcpEnterpriseManagedAuthIdpConfig | undefined>(mcpEnterpriseManagedAuthIdpSection) ?? {};
+					const configuredClientId = configuredIdp.clientId?.trim() || undefined;
+					const configuredClientSecret = configuredIdp.clientSecret?.trim() || undefined;
+					const cached = await this.dynamicAuthProviderStorageService.getClientRegistration(authProviderId);
+					const clientId = configuredClientId ?? cached?.clientId;
+					const clientSecret = configuredClientSecret ?? cached?.clientSecret;
+					let initialTokens: (IAuthorizationTokenResponse & { created_at: number })[] | undefined = undefined;
+					if (clientId) {
+						initialTokens = await this.dynamicAuthProviderStorageService.getSessionsForDynamicAuthProvider(authProviderId, clientId);
+					}
+					// Note: XAA does NOT use CIMD or DCR — the requesting app must be pre-registered with the
+					// IdP under an admin-approved cross-app-access trust relationship. The ext-host side
+					// (`$registerXaaAuthProvider`) prompts the user for client_id + client_secret when there
+					// is no cached registration and no configured value.
+					return await this._proxy.$registerXaaAuthProvider(issuer, serverMetadata, clientId, clientSecret, initialTokens);
 				}
-				// Note: XAA does NOT use CIMD or DCR — the requesting app must be pre-registered with the
-				// IdP under an admin-approved cross-app-access trust relationship. The ext-host side
-				// (`$registerXaaAuthProvider`) prompts the user for client_id + client_secret when there
-				// is no cached registration and no configured value.
-				return await this._proxy.$registerXaaAuthProvider(
-					issuer,
-					serverMetadata,
-					clientId,
-					clientSecret,
-					initialTokens
-				);
-			}
-		}));
+			})
+		);
 	}
 
-	async $registerAuthenticationProvider({ id, label, supportsMultipleAccounts, resourceServer, supportedAuthorizationServers, supportsChallenges }: IRegisterAuthenticationProviderDetails): Promise<void> {
+	async $registerAuthenticationProvider({
+		id,
+		label,
+		supportsMultipleAccounts,
+		resourceServer,
+		supportedAuthorizationServers,
+		supportsChallenges
+	}: IRegisterAuthenticationProviderDetails): Promise<void> {
 		if (!this.authenticationService.declaredProviders.find(p => p.id === id)) {
 			// If telemetry shows that this is not happening much, we can instead throw an error here.
 			this.logService.warn(`Authentication provider ${id} was not declared in the Extension Manifest.`);
@@ -251,9 +274,8 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		}
 		const emitter = new Emitter<AuthenticationSessionsChangeEvent>();
 		const supportedAuthorizationServerUris = (supportedAuthorizationServers ?? []).map(i => URI.revive(i));
-		const provider =
-			supportsChallenges
-				? new MainThreadAuthenticationProviderWithChallenges(
+		const provider = supportsChallenges
+			? new MainThreadAuthenticationProviderWithChallenges(
 					this._proxy,
 					id,
 					label,
@@ -262,7 +284,7 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 					resourceServer ? URI.revive(resourceServer) : undefined,
 					emitter
 				)
-				: new MainThreadAuthenticationProvider(
+			: new MainThreadAuthenticationProvider(
 					this._proxy,
 					id,
 					label,
@@ -332,22 +354,27 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 	}
 
 	$showContinueNotification(message: string): Promise<boolean> {
-		const yes = nls.localize('yes', "Yes");
-		const no = nls.localize('no', "No");
+		const yes = nls.localize('yes', 'Yes');
+		const no = nls.localize('no', 'No');
 		const deferredPromise = new DeferredPromise<boolean>();
 		let result = false;
 		const handle = this.notificationService.prompt(
 			Severity.Warning,
 			message,
-			[{
-				telemetryId: NotificationActionTelemetryId.Continue,
-				label: yes,
-				run: () => result = true
-			}, {
-				telemetryId: NotificationActionTelemetryId.Decline,
-				label: no,
-				run: () => result = false
-			}], { telemetry: NotificationTelemetryId.AuthenticationContinue });
+			[
+				{
+					telemetryId: NotificationActionTelemetryId.Continue,
+					label: yes,
+					run: () => (result = true)
+				},
+				{
+					telemetryId: NotificationActionTelemetryId.Decline,
+					label: no,
+					run: () => (result = false)
+				}
+			],
+			{ telemetry: NotificationTelemetryId.AuthenticationContinue }
+		);
 		const disposable = handle.onDidClose(() => {
 			deferredPromise.complete(result);
 			disposable.dispose();
@@ -361,16 +388,32 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 			label: details.label,
 			supportsMultipleAccounts: true,
 			supportedAuthorizationServers: [details.authorizationServer],
-			resourceServer: details.resourceServer,
+			resourceServer: details.resourceServer
 		});
-		await this.dynamicAuthProviderStorageService.storeClientRegistration(details.id, URI.revive(details.authorizationServer).toString(true), details.clientId, details.clientSecret, details.label);
+		await this.dynamicAuthProviderStorageService.storeClientRegistration(
+			details.id,
+			URI.revive(details.authorizationServer).toString(true),
+			details.clientId,
+			details.clientSecret,
+			details.label
+		);
 	}
 
-	async $setSessionsForDynamicAuthProvider(authProviderId: string, clientId: string, sessions: (IAuthorizationTokenResponse & { created_at: number })[]): Promise<void> {
+	async $setSessionsForDynamicAuthProvider(
+		authProviderId: string,
+		clientId: string,
+		sessions: (IAuthorizationTokenResponse & { created_at: number })[]
+	): Promise<void> {
 		await this.dynamicAuthProviderStorageService.setSessionsForDynamicAuthProvider(authProviderId, clientId, sessions);
 	}
 
-	async $sendDidChangeDynamicProviderInfo({ providerId, clientId, authorizationServer, label, clientSecret }: Partial<{ providerId: string; clientId: string; authorizationServer: UriComponents; label: string; clientSecret: string }>): Promise<void> {
+	async $sendDidChangeDynamicProviderInfo({
+		providerId,
+		clientId,
+		authorizationServer,
+		label,
+		clientSecret
+	}: Partial<{ providerId: string; clientId: string; authorizationServer: UriComponents; label: string; clientSecret: string }>): Promise<void> {
 		this.logService.info(`Client ID for authentication provider ${providerId} changed to ${clientId}`);
 		const existing = this.dynamicAuthProviderStorageService.getInteractedProviders().find(p => p.providerId === providerId);
 		if (!existing) {
@@ -387,7 +430,12 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		);
 	}
 
-	private async loginPrompt(provider: IAuthenticationProvider, extensionName: string, recreatingSession: boolean, options?: AuthenticationInteractiveOptions): Promise<boolean> {
+	private async loginPrompt(
+		provider: IAuthenticationProvider,
+		extensionName: string,
+		recreatingSession: boolean,
+		options?: AuthenticationInteractiveOptions
+	): Promise<boolean> {
 		let message: string;
 
 		// Check if the provider has a custom confirmation message
@@ -402,15 +450,15 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 
 		const buttons: IPromptButton<boolean | undefined>[] = [
 			{
-				label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, "&&Allow"),
+				label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, '&&Allow'),
 				run() {
 					return true;
-				},
+				}
 			}
 		];
 		if (options?.learnMore) {
 			buttons.push({
-				label: nls.localize('learnMore', "Learn more"),
+				label: nls.localize('learnMore', 'Learn more'),
 				run: async () => {
 					const result = this.loginPrompt(provider, extensionName, recreatingSession, options);
 					await this.openerService.open(URI.revive(options.learnMore!), { allowCommands: true });
@@ -423,7 +471,7 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 			message,
 			buttons,
 			detail: options?.detail,
-			cancelButton: true,
+			cancelButton: true
 		});
 
 		return result ?? false;
@@ -431,8 +479,13 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 
 	private async continueWithIncorrectAccountPrompt(chosenAccountLabel: string, requestedAccountLabel: string): Promise<boolean> {
 		const result = await this.dialogService.prompt({
-			message: nls.localize('incorrectAccount', "Incorrect account detected"),
-			detail: nls.localize('incorrectAccountDetail', "The chosen account, {0}, does not match the requested account, {1}.", chosenAccountLabel, requestedAccountLabel),
+			message: nls.localize('incorrectAccount', 'Incorrect account detected'),
+			detail: nls.localize(
+				'incorrectAccountDetail',
+				'The chosen account, {0}, does not match the requested account, {1}.',
+				chosenAccountLabel,
+				requestedAccountLabel
+			),
 			type: Severity.Warning,
 			cancelButton: true,
 			buttons: [
@@ -444,7 +497,7 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 					label: nls.localize('loginWith', 'Login with {0}', requestedAccountLabel),
 					run: () => requestedAccountLabel
 				}
-			],
+			]
 		});
 
 		if (!result.result) {
@@ -454,13 +507,24 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		return result.result === chosenAccountLabel;
 	}
 
-	private async doGetSession(providerId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, extensionId: string, extensionName: string, options: AuthenticationGetSessionOptions): Promise<AuthenticationSession | undefined> {
+	private async doGetSession(
+		providerId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		extensionId: string,
+		extensionName: string,
+		options: AuthenticationGetSessionOptions
+	): Promise<AuthenticationSession | undefined> {
 		const { clearSessionPreference, createIfNone, forceNewSession, silent, providerOptions } = prepareSessionRequest(options);
-		const sessions = await this.authenticationService.getSessions(providerId, scopeListOrRequest, {
-			...providerOptions,
-			// The default request is passive too; only the interactive options permit provider UI.
-			silent: !createIfNone && !forceNewSession
-		}, true);
+		const sessions = await this.authenticationService.getSessions(
+			providerId,
+			scopeListOrRequest,
+			{
+				...providerOptions,
+				// The default request is passive too; only the interactive options permit provider UI.
+				silent: !createIfNone && !forceNewSession
+			},
+			true
+		);
 		const provider = this.authenticationService.getProvider(providerId);
 
 		if (clearSessionPreference) {
@@ -472,14 +536,17 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		const matchingAccountPreferenceSession =
 			// If an account was passed in, that takes precedence over the account preference
 			providerOptions.account
-				// We only support one session per account per set of scopes so grab the first one here
-				? sessions[0]
+				? // We only support one session per account per set of scopes so grab the first one here
+					sessions[0]
 				: this._getAccountPreference(extensionId, providerId, sessions);
 
 		// Check if the sessions we have are valid
 		if (!forceNewSession && sessions.length) {
 			// If we have an existing session preference, use that. If not, we'll return any valid session at the end of this function.
-			if (matchingAccountPreferenceSession && this.authenticationAccessService.isAccessAllowed(providerId, matchingAccountPreferenceSession.account.label, extensionId)) {
+			if (
+				matchingAccountPreferenceSession &&
+				this.authenticationAccessService.isAccessAllowed(providerId, matchingAccountPreferenceSession.account.label, extensionId)
+			) {
 				return matchingAccountPreferenceSession;
 			}
 			// If we only have one account for a single auth provider, lets just check if it's allowed and return it if it is.
@@ -508,30 +575,38 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 
 			let session: AuthenticationSession;
 			if (sessions?.length && !forceNewSession) {
-				session = provider.supportsMultipleAccounts && !providerOptions.account
-					? await this.authenticationExtensionsService.selectSession(providerId, extensionId, extensionName, scopeListOrRequest, sessions, providerOptions)
-					: sessions[0];
+				session =
+					provider.supportsMultipleAccounts && !providerOptions.account
+						? await this.authenticationExtensionsService.selectSession(
+								providerId,
+								extensionId,
+								extensionName,
+								scopeListOrRequest,
+								sessions,
+								providerOptions
+							)
+						: sessions[0];
 			} else {
 				const accountToCreate: AuthenticationSessionAccount | undefined = providerOptions.account ?? matchingAccountPreferenceSession?.account;
 				do {
-					session = await this.authenticationService.createSession(
-						providerId,
-						scopeListOrRequest,
-						{
-							...providerOptions,
-							activateImmediate: true,
-							account: accountToCreate
-						});
+					session = await this.authenticationService.createSession(providerId, scopeListOrRequest, {
+						...providerOptions,
+						activateImmediate: true,
+						account: accountToCreate
+					});
 				} while (
-					accountToCreate
-					&& accountToCreate.label !== session.account.label
-					&& !await this.continueWithIncorrectAccountPrompt(session.account.label, accountToCreate.label)
+					accountToCreate &&
+					accountToCreate.label !== session.account.label &&
+					!(await this.continueWithIncorrectAccountPrompt(session.account.label, accountToCreate.label))
 				);
 			}
 
-			this.authenticationAccessService.updateAllowedExtensions(providerId, session.account.label, [{ id: extensionId, name: extensionName, allowed: true }]);
+			this.authenticationAccessService.updateAllowedExtensions(providerId, session.account.label, [
+				{ id: extensionId, name: extensionName, allowed: true }
+			]);
 			// Rechecking other pending contexts must not delay a successful sign-in.
-			void this.authenticationExtensionsService.updateNewSessionRequests(providerId, [session])
+			void this.authenticationExtensionsService
+				.updateNewSessionRequests(providerId, [session])
 				.catch(error => this.logService.warn('Failed to update pending authentication requests.', error));
 			this.authenticationExtensionsService.updateAccountPreference(extensionId, providerId, session.account);
 			return session;
@@ -550,13 +625,26 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 			// If there is a potential session, but the extension doesn't have access to it, use the "grant access" flow,
 			// otherwise request a new one.
 			sessions.length
-				? this.authenticationExtensionsService.requestSessionAccess(providerId, extensionId, extensionName, scopeListOrRequest, sessions, providerOptions)
+				? this.authenticationExtensionsService.requestSessionAccess(
+						providerId,
+						extensionId,
+						extensionName,
+						scopeListOrRequest,
+						sessions,
+						providerOptions
+					)
 				: await this.authenticationExtensionsService.requestNewSession(providerId, scopeListOrRequest, extensionId, extensionName, providerOptions);
 		}
 		return undefined;
 	}
 
-	async $getSession(providerId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, extensionId: string, extensionName: string, options: AuthenticationGetSessionOptions): Promise<Dto<AuthenticationSession> | undefined> {
+	async $getSession(
+		providerId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		extensionId: string,
+		extensionName: string,
+		options: AuthenticationGetSessionOptions
+	): Promise<Dto<AuthenticationSession> | undefined> {
 		const scopes = isAuthenticationWwwAuthenticateRequest(scopeListOrRequest) ? scopeListOrRequest.fallbackScopes : scopeListOrRequest;
 		if (scopes) {
 			this.sendClientIdUsageTelemetry(extensionId, providerId, scopes);
@@ -610,7 +698,10 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 			extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension id.' };
 			providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The provider id.' };
 		};
-		this.telemetryService.publicLog2<{ extensionId: string; providerId: string }, AuthProviderUsageClassification>('authentication.providerUsage', { providerId, extensionId });
+		this.telemetryService.publicLog2<{ extensionId: string; providerId: string }, AuthProviderUsageClassification>('authentication.providerUsage', {
+			providerId,
+			extensionId
+		});
 	}
 
 	//#region Account Preferences
@@ -632,11 +723,16 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 	async $showDeviceCodeModal(userCode: string, verificationUri: string): Promise<boolean> {
 		const { result } = await this.dialogService.prompt({
 			type: Severity.Info,
-			message: nls.localize('deviceCodeTitle', "Device Code Authentication"),
-			detail: nls.localize('deviceCodeDetail', "Your code: {0}\n\nTo complete authentication, navigate to {1} and enter the code above.", userCode, verificationUri),
+			message: nls.localize('deviceCodeTitle', 'Device Code Authentication'),
+			detail: nls.localize(
+				'deviceCodeDetail',
+				'Your code: {0}\n\nTo complete authentication, navigate to {1} and enter the code above.',
+				userCode,
+				verificationUri
+			),
 			buttons: [
 				{
-					label: nls.localize('copyAndContinue', "Copy & Continue"),
+					label: nls.localize('copyAndContinue', 'Copy & Continue'),
 					run: () => true
 				}
 			],
@@ -649,7 +745,7 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 				await this.clipboardService.writeText(userCode);
 				return await this.openerService.open(URI.parse(verificationUri));
 			} catch (error) {
-				this.notificationService.error(nls.localize('failedToOpenUri', "Failed to open {0}", verificationUri));
+				this.notificationService.error(nls.localize('failedToOpenUri', 'Failed to open {0}', verificationUri));
 			}
 		}
 		return false;
@@ -661,23 +757,28 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		// Show modal dialog first to explain the situation and get user consent
 		const result = await this.dialogService.prompt({
 			type: Severity.Info,
-			message: nls.localize('dcrNotSupported', "Dynamic Client Registration not supported"),
-			detail: nls.localize('dcrNotSupportedDetail', "The authorization server '{0}' does not support automatic client registration. Do you want to proceed by manually providing a client registration (client ID)?\n\nNote: When registering your OAuth application, make sure to include these redirect URIs:\n{1}", authorizationServerUrl, redirectUrls),
+			message: nls.localize('dcrNotSupported', 'Dynamic Client Registration not supported'),
+			detail: nls.localize(
+				'dcrNotSupportedDetail',
+				"The authorization server '{0}' does not support automatic client registration. Do you want to proceed by manually providing a client registration (client ID)?\n\nNote: When registering your OAuth application, make sure to include these redirect URIs:\n{1}",
+				authorizationServerUrl,
+				redirectUrls
+			),
 			buttons: [
 				{
-					label: nls.localize('dcrCopyUrlsAndProceed', "Copy URIs & Proceed"),
+					label: nls.localize('dcrCopyUrlsAndProceed', 'Copy URIs & Proceed'),
 					run: async () => {
 						try {
 							await this.clipboardService.writeText(redirectUrls);
 						} catch (error) {
-							this.notificationService.error(nls.localize('dcrFailedToCopy', "Failed to copy redirect URIs to clipboard."));
+							this.notificationService.error(nls.localize('dcrFailedToCopy', 'Failed to copy redirect URIs to clipboard.'));
 						}
 						return true;
 					}
-				},
+				}
 			],
 			cancelButton: {
-				label: nls.localize('cancel', "Cancel"),
+				label: nls.localize('cancel', 'Cancel'),
 				run: () => false
 			}
 		});
@@ -686,16 +787,19 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 			return undefined;
 		}
 
-		const sharedTitle = nls.localize('addClientRegistrationDetails', "Add Client Registration Details");
+		const sharedTitle = nls.localize('addClientRegistrationDetails', 'Add Client Registration Details');
 
 		const clientId = await this.quickInputService.input({
 			title: sharedTitle,
-			prompt: nls.localize('clientIdPrompt', "Enter an existing client ID that has been registered with the following redirect URIs: http://127.0.0.1:33418, https://vscode.dev/redirect"),
-			placeHolder: nls.localize('clientIdPlaceholder', "OAuth client ID (azye39d...)"),
+			prompt: nls.localize(
+				'clientIdPrompt',
+				'Enter an existing client ID that has been registered with the following redirect URIs: http://127.0.0.1:33418, https://vscode.dev/redirect'
+			),
+			placeHolder: nls.localize('clientIdPlaceholder', 'OAuth client ID (azye39d...)'),
 			ignoreFocusLost: true,
 			validateInput: async (value: string) => {
 				if (!value || value.trim().length === 0) {
-					return nls.localize('clientIdRequired', "Client ID is required");
+					return nls.localize('clientIdRequired', 'Client ID is required');
 				}
 				return undefined;
 			}
@@ -707,8 +811,12 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 
 		const clientSecret = await this.quickInputService.input({
 			title: sharedTitle,
-			prompt: nls.localize('clientSecretPrompt', "(optional) Enter an existing client secret associated with the client id '{0}' or leave this field blank", clientId),
-			placeHolder: nls.localize('clientSecretPlaceholder', "OAuth client secret (wer32o50f...) or leave it blank"),
+			prompt: nls.localize(
+				'clientSecretPrompt',
+				"(optional) Enter an existing client secret associated with the client id '{0}' or leave this field blank",
+				clientId
+			),
+			placeHolder: nls.localize('clientSecretPlaceholder', 'OAuth client secret (wer32o50f...) or leave it blank'),
 			password: true,
 			ignoreFocusLost: true
 		});
@@ -731,16 +839,16 @@ export class MainThreadAuthentication extends Disposable implements MainThreadAu
 		//     cache this as an explicit answer (public client / token_endpoint_auth_method=none).
 		//   - `'value'` — user supplied a secret.
 		const value = await this.quickInputService.input({
-			title: nls.localize('xaaResourceSecretTitle', "Resource Client Secret Required"),
+			title: nls.localize('xaaResourceSecretTitle', 'Resource Client Secret Required'),
 			prompt: nls.localize(
 				'xaaResourceSecretPrompt',
 				"The resource at '{0}' uses a per-resource client identifier '{1}'. Enter the matching client secret (leave blank if none). The value is saved in OS secret storage; manage it later via the 'Set Client Secret' code lens in mcp.json.",
 				resource,
-				resourceClientId,
+				resourceClientId
 			),
-			placeHolder: nls.localize('xaaResourceSecretPlaceholder', "Resource client secret"),
+			placeHolder: nls.localize('xaaResourceSecretPlaceholder', 'Resource client secret'),
 			password: true,
-			ignoreFocusLost: true,
+			ignoreFocusLost: true
 		});
 		if (value === undefined) {
 			// User cancelled (Escape). Don't persist anything.

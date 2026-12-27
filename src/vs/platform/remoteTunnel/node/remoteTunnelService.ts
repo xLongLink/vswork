@@ -16,7 +16,20 @@ import { ILogger, ILoggerService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { CONFIGURATION_KEY_HOST_NAME, CONFIGURATION_KEY_PREVENT_SLEEP, ConnectionInfo, IRemoteTunnelSession, IRemoteTunnelService, LOGGER_NAME, LOG_ID, TunnelMode, TunnelStates, TunnelStatus, INACTIVE_TUNNEL_MODE, ActiveTunnelMode } from '../common/remoteTunnel.js';
+import {
+	CONFIGURATION_KEY_HOST_NAME,
+	CONFIGURATION_KEY_PREVENT_SLEEP,
+	ConnectionInfo,
+	IRemoteTunnelSession,
+	IRemoteTunnelService,
+	LOGGER_NAME,
+	LOG_ID,
+	TunnelMode,
+	TunnelStates,
+	TunnelStatus,
+	INACTIVE_TUNNEL_MODE,
+	ActiveTunnelMode
+} from '../common/remoteTunnel.js';
 import { ITunnelProcessCoordinator, ITunnelProcessMachineStatus, ITunnelProcessOutput, ITunnelProcessStatus } from './tunnelProcessCoordinator.js';
 
 type RemoteTunnelEnablementClassification = {
@@ -37,9 +50,18 @@ type RemoteTunnelConnectedClassification = {
 	owner: 'aeschli';
 	comment: 'Reporting when a Remote Tunnel connection is established';
 	tunnelName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The name of the connected tunnel' };
-	isAttached: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the connection is attached to an existing tunnel process' };
+	isAttached: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the connection is attached to an existing tunnel process';
+	};
 	tunnelSessionId?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The VS Code telemetry session ID supplied to the CLI.' };
-	operationId?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The operation ID supplied to the CLI for tunnel service requests.' };
+	operationId?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'The operation ID supplied to the CLI for tunnel service requests.';
+	};
 };
 
 type RemoteTunnelConnectedEvent = {
@@ -49,10 +71,7 @@ type RemoteTunnelConnectedEvent = {
 	operationId?: string;
 };
 
-const restartTunnelOnConfigurationChanges: readonly string[] = [
-	CONFIGURATION_KEY_HOST_NAME,
-	CONFIGURATION_KEY_PREVENT_SLEEP,
-];
+const restartTunnelOnConfigurationChanges: readonly string[] = [CONFIGURATION_KEY_HOST_NAME, CONFIGURATION_KEY_PREVENT_SLEEP];
 
 const TUNNEL_ACCESS_SESSION = 'remoteTunnelSession';
 const TUNNEL_ACCESS_IS_SERVICE = 'remoteTunnelIsService';
@@ -60,7 +79,6 @@ const TUNNEL_ACCESS_IS_SECONDARY = 'remoteTunnelIsSecondary';
 
 /** Publishes Remote Tunnel Access status while the coordinator owns the CLI process. */
 export class RemoteTunnelService extends Disposable implements IRemoteTunnelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidTokenFailedEmitter = this._register(new Emitter<IRemoteTunnelSession | undefined>());
@@ -87,7 +105,7 @@ export class RemoteTunnelService extends Disposable implements IRemoteTunnelServ
 		@ISharedProcessLifecycleService sharedProcessLifecycleService: ISharedProcessLifecycleService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ITunnelProcessCoordinator private readonly tunnelProcessCoordinator: ITunnelProcessCoordinator,
+		@ITunnelProcessCoordinator private readonly tunnelProcessCoordinator: ITunnelProcessCoordinator
 	) {
 		super();
 		this._logger = this._register(loggerService.createLogger(joinPath(environmentService.logsHome, `${LOG_ID}.log`), { id: LOG_ID, name: LOGGER_NAME }));
@@ -95,11 +113,13 @@ export class RemoteTunnelService extends Disposable implements IRemoteTunnelServ
 		this._register(this.tunnelProcessCoordinator.onDidOutput(output => this._handleCoordinatorOutput(output)));
 		this._register(this.tunnelProcessCoordinator.onDidMachineStatus(status => this._handleMachineStatus(status)));
 		this._register(sharedProcessLifecycleService.onWillShutdown(() => this.dispose()));
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (restartTunnelOnConfigurationChanges.some(c => e.affectsConfiguration(c))) {
-				this._startTunnelProcessDelayer.trigger(() => this.updateTunnelProcess());
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (restartTunnelOnConfigurationChanges.some(c => e.affectsConfiguration(c))) {
+					this._startTunnelProcessDelayer.trigger(() => this.updateTunnelProcess());
+				}
+			})
+		);
 		this._mode = this._restoreMode();
 	}
 
@@ -172,9 +192,12 @@ export class RemoteTunnelService extends Disposable implements IRemoteTunnelServ
 
 	async stopSecondaryTunnel(options?: { readonly unlessConnected?: boolean; readonly onlyIfDisconnected?: boolean }): Promise<void> {
 		// Decided on the current mode and status, so a tunnel that was promoted, or that a client got, keeps running.
-		if (this._mode.active && this._mode.secondary
-			&& !(options?.unlessConnected && this._tunnelStatus.type === 'connected')
-			&& !(options?.onlyIfDisconnected && (this._tunnelStatus.type !== 'disconnected' || this._pendingStarts > 0))) {
+		if (
+			this._mode.active &&
+			this._mode.secondary &&
+			!(options?.unlessConnected && this._tunnelStatus.type === 'connected') &&
+			!(options?.onlyIfDisconnected && (this._tunnelStatus.type !== 'disconnected' || this._pendingStarts > 0))
+		) {
 			await this.stopTunnel();
 		}
 	}
@@ -208,9 +231,13 @@ export class RemoteTunnelService extends Disposable implements IRemoteTunnelServ
 		this.telemetryService.publicLog2<RemoteTunnelEnablementEvent, RemoteTunnelEnablementClassification>('remoteTunnel.enablement', {
 			enabled: this._mode.active,
 			service: this._mode.active && this._mode.asService,
-			tunnelName,
+			tunnelName
 		});
-		if (this._mode.active || this.tunnelProcessCoordinator.getStatus().mode === 'remoteAccess' || this.tunnelProcessCoordinator.getStatus().mode === 'service') {
+		if (
+			this._mode.active ||
+			this.tunnelProcessCoordinator.getStatus().mode === 'remoteAccess' ||
+			this.tunnelProcessCoordinator.getStatus().mode === 'service'
+		) {
 			await this.tunnelProcessCoordinator.setRemoteAccess(this._mode, this._logger.getLevel());
 		} else {
 			await this.tunnelProcessCoordinator.restart();
@@ -265,12 +292,12 @@ export class RemoteTunnelService extends Disposable implements IRemoteTunnelServ
 				tunnelName,
 				isAttached,
 				...(tunnelId === undefined ? {} : { tunnelId }),
-				...(link === undefined ? {} : { link, domain }),
+				...(link === undefined ? {} : { link, domain })
 			};
 			this.telemetryService.publicLog2<RemoteTunnelConnectedEvent, RemoteTunnelConnectedClassification>('remoteTunnel.connected', {
 				tunnelName: info.tunnelName,
 				isAttached: info.isAttached,
-				...(event.correlation ? { tunnelSessionId: event.correlation.sessionId, operationId: event.correlation.operationId } : {}),
+				...(event.correlation ? { tunnelSessionId: event.correlation.sessionId, operationId: event.correlation.operationId } : {})
 			});
 			this.setTunnelStatus(TunnelStates.connected(info, this.tunnelProcessCoordinator.getStatus().serviceInstallFailed));
 		} else if (event.status.type === 'tokenError') {

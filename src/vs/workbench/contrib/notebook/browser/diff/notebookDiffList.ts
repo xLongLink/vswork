@@ -15,9 +15,31 @@ import { IInstantiationService } from '../../../../../platform/instantiation/com
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { IListService, IWorkbenchListOptions, WorkbenchList } from '../../../../../platform/list/browser/listService.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { DiffElementPlaceholderViewModel, IDiffElementViewModelBase, NotebookDocumentMetadataViewModel, SideBySideDiffElementViewModel, SingleSideDiffElementViewModel } from './diffElementViewModel.js';
-import { CellDiffPlaceholderRenderTemplate, CellDiffSideBySideRenderTemplate, CellDiffSingleSideRenderTemplate, DIFF_CELL_MARGIN, INotebookTextDiffEditor, NotebookDocumentDiffElementRenderTemplate } from './notebookDiffEditorBrowser.js';
-import { CellDiffPlaceholderElement, CollapsedCellOverlayWidget, DeletedElement, getOptimizedNestedCodeEditorWidgetOptions, InsertElement, ModifiedElement, NotebookDocumentMetadataElement, UnchangedCellOverlayWidget } from './diffComponents.js';
+import {
+	DiffElementPlaceholderViewModel,
+	IDiffElementViewModelBase,
+	NotebookDocumentMetadataViewModel,
+	SideBySideDiffElementViewModel,
+	SingleSideDiffElementViewModel
+} from './diffElementViewModel.js';
+import {
+	CellDiffPlaceholderRenderTemplate,
+	CellDiffSideBySideRenderTemplate,
+	CellDiffSingleSideRenderTemplate,
+	DIFF_CELL_MARGIN,
+	INotebookTextDiffEditor,
+	NotebookDocumentDiffElementRenderTemplate
+} from './notebookDiffEditorBrowser.js';
+import {
+	CellDiffPlaceholderElement,
+	CollapsedCellOverlayWidget,
+	DeletedElement,
+	getOptimizedNestedCodeEditorWidgetOptions,
+	InsertElement,
+	ModifiedElement,
+	NotebookDocumentMetadataElement,
+	UnchangedCellOverlayWidget
+} from './diffComponents.js';
 import { CodeEditorWidget } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
 import { DiffEditorWidget } from '../../../../../editor/browser/widget/diffEditor/diffEditorWidget.js';
 import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
@@ -78,7 +100,7 @@ export class CellDiffPlaceholderRenderer implements IListRenderer<DiffElementPla
 	constructor(
 		readonly notebookEditor: INotebookTextDiffEditor,
 		@IInstantiationService protected readonly instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	get templateId() {
 		return CellDiffPlaceholderRenderer.TEMPLATE_ID;
@@ -129,7 +151,7 @@ export class NotebookDocumentMetadataDiffRenderer implements IListRenderer<Noteb
 		@INotificationService protected readonly notificationService: INotificationService,
 		@IThemeService protected readonly themeService: IThemeService,
 		@IAccessibilityService protected readonly accessibilityService: IAccessibilityService
-	) { }
+	) {}
 
 	get templateId() {
 		return NotebookDocumentMetadataDiffRenderer.TEMPLATE_ID;
@@ -150,7 +172,16 @@ export class NotebookDocumentMetadataDiffRenderer implements IListRenderer<Noteb
 		const toolbar = this.instantiationService.createInstance(WorkbenchToolBar, cellToolbarContainer, {
 			actionViewItemProvider: (action, options) => {
 				if (action instanceof MenuItemAction) {
-					const item = new CodiconActionViewItem(action, { hoverDelegate: options.hoverDelegate }, this.keybindingService, this.notificationService, this.contextKeyService, this.themeService, this.contextMenuService, this.accessibilityService);
+					const item = new CodiconActionViewItem(
+						action,
+						{ hoverDelegate: options.hoverDelegate },
+						this.keybindingService,
+						this.notificationService,
+						this.contextKeyService,
+						this.themeService,
+						this.contextMenuService,
+						this.accessibilityService
+					);
 					return item;
 				}
 
@@ -191,7 +222,9 @@ export class NotebookDocumentMetadataDiffRenderer implements IListRenderer<Noteb
 
 	renderElement(element: NotebookDocumentMetadataViewModel, index: number, templateData: NotebookDocumentDiffElementRenderTemplate): void {
 		templateData.body.classList.remove('full');
-		templateData.elementDisposables.add(this.instantiationService.createInstance(NotebookDocumentMetadataElement, this.notebookEditor, element, templateData));
+		templateData.elementDisposables.add(
+			this.instantiationService.createInstance(NotebookDocumentMetadataElement, this.notebookEditor, element, templateData)
+		);
 	}
 
 	disposeTemplate(templateData: NotebookDocumentDiffElementRenderTemplate): void {
@@ -209,14 +242,16 @@ export class NotebookDocumentMetadataDiffRenderer implements IListRenderer<Noteb
 	}
 }
 
-
-export class CellDiffSingleSideRenderer implements IListRenderer<SingleSideDiffElementViewModel, CellDiffSingleSideRenderTemplate | CellDiffSideBySideRenderTemplate> {
+export class CellDiffSingleSideRenderer implements IListRenderer<
+	SingleSideDiffElementViewModel,
+	CellDiffSingleSideRenderTemplate | CellDiffSideBySideRenderTemplate
+> {
 	static readonly TEMPLATE_ID = 'cell_diff_single';
 
 	constructor(
 		readonly notebookEditor: INotebookTextDiffEditor,
 		@IInstantiationService protected readonly instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	get templateId() {
 		return CellDiffSingleSideRenderer.TEMPLATE_ID;
@@ -296,7 +331,6 @@ export class CellDiffSingleSideRenderer implements IListRenderer<SingleSideDiffE
 	}
 }
 
-
 export class CellDiffSideBySideRenderer implements IListRenderer<SideBySideDiffElementViewModel, CellDiffSideBySideRenderTemplate> {
 	static readonly TEMPLATE_ID = 'cell_diff_side_by_side';
 
@@ -310,7 +344,7 @@ export class CellDiffSideBySideRenderer implements IListRenderer<SideBySideDiffE
 		@INotificationService protected readonly notificationService: INotificationService,
 		@IThemeService protected readonly themeService: IThemeService,
 		@IAccessibilityService protected readonly accessibilityService: IAccessibilityService
-	) { }
+	) {}
 
 	get templateId() {
 		return CellDiffSideBySideRenderer.TEMPLATE_ID;
@@ -331,7 +365,16 @@ export class CellDiffSideBySideRenderer implements IListRenderer<SideBySideDiffE
 		const toolbar = this.instantiationService.createInstance(WorkbenchToolBar, cellToolbarContainer, {
 			actionViewItemProvider: (action, options) => {
 				if (action instanceof MenuItemAction) {
-					const item = new CodiconActionViewItem(action, { hoverDelegate: options.hoverDelegate }, this.keybindingService, this.notificationService, this.contextKeyService, this.themeService, this.contextMenuService, this.accessibilityService);
+					const item = new CodiconActionViewItem(
+						action,
+						{ hoverDelegate: options.hoverDelegate },
+						this.keybindingService,
+						this.notificationService,
+						this.contextKeyService,
+						this.themeService,
+						this.contextMenuService,
+						this.accessibilityService
+					);
 					return item;
 				}
 
@@ -432,12 +475,16 @@ export class NotebookTextDiffList extends WorkbenchList<IDiffElementViewModelBas
 		listUser: string,
 		container: HTMLElement,
 		delegate: IListVirtualDelegate<IDiffElementViewModelBase>,
-		renderers: IListRenderer<IDiffElementViewModelBase, CellDiffSingleSideRenderTemplate | CellDiffSideBySideRenderTemplate | CellDiffPlaceholderRenderTemplate | NotebookDocumentDiffElementRenderTemplate>[],
+		renderers: IListRenderer<
+			IDiffElementViewModelBase,
+			CellDiffSingleSideRenderTemplate | CellDiffSideBySideRenderTemplate | CellDiffPlaceholderRenderTemplate | NotebookDocumentDiffElementRenderTemplate
+		>[],
 		contextKeyService: IContextKeyService,
 		options: IWorkbenchListOptions<IDiffElementViewModelBase>,
 		@IListService listService: IListService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IInstantiationService instantiationService: IInstantiationService) {
+		@IInstantiationService instantiationService: IInstantiationService
+	) {
 		super(listUser, container, delegate, renderers, options, contextKeyService, listService, configurationService, instantiationService);
 	}
 
@@ -471,7 +518,6 @@ export class NotebookTextDiffList extends WorkbenchList<IDiffElementViewModelBas
 		super.splice(0, this.length);
 	}
 
-
 	updateElementHeight2(element: IDiffElementViewModelBase, size: number) {
 		const viewIndex = this.indexOf(element);
 		const focused = this.getFocus();
@@ -492,21 +538,33 @@ export class NotebookTextDiffList extends WorkbenchList<IDiffElementViewModelBas
 		}
 
 		if (styles.listFocusBackground) {
-			content.push(`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { background-color: ${styles.listFocusBackground}; }`);
-			content.push(`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused:hover { background-color: ${styles.listFocusBackground}; }`); // overwrite :hover style in this case!
+			content.push(
+				`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { background-color: ${styles.listFocusBackground}; }`
+			);
+			content.push(
+				`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused:hover { background-color: ${styles.listFocusBackground}; }`
+			); // overwrite :hover style in this case!
 		}
 
 		if (styles.listFocusForeground) {
-			content.push(`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { color: ${styles.listFocusForeground}; }`);
+			content.push(
+				`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { color: ${styles.listFocusForeground}; }`
+			);
 		}
 
 		if (styles.listActiveSelectionBackground) {
-			content.push(`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { background-color: ${styles.listActiveSelectionBackground}; }`);
-			content.push(`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected:hover { background-color: ${styles.listActiveSelectionBackground}; }`); // overwrite :hover style in this case!
+			content.push(
+				`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { background-color: ${styles.listActiveSelectionBackground}; }`
+			);
+			content.push(
+				`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected:hover { background-color: ${styles.listActiveSelectionBackground}; }`
+			); // overwrite :hover style in this case!
 		}
 
 		if (styles.listActiveSelectionForeground) {
-			content.push(`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { color: ${styles.listActiveSelectionForeground}; }`);
+			content.push(
+				`.monaco-list${suffix}:focus > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { color: ${styles.listActiveSelectionForeground}; }`
+			);
 		}
 
 		if (styles.listFocusAndSelectionBackground) {
@@ -524,29 +582,45 @@ export class NotebookTextDiffList extends WorkbenchList<IDiffElementViewModelBas
 		}
 
 		if (styles.listInactiveFocusBackground) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { background-color:  ${styles.listInactiveFocusBackground}; }`);
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused:hover { background-color:  ${styles.listInactiveFocusBackground}; }`); // overwrite :hover style in this case!
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { background-color:  ${styles.listInactiveFocusBackground}; }`
+			);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused:hover { background-color:  ${styles.listInactiveFocusBackground}; }`
+			); // overwrite :hover style in this case!
 		}
 
 		if (styles.listInactiveSelectionBackground) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { background-color:  ${styles.listInactiveSelectionBackground}; }`);
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected:hover { background-color:  ${styles.listInactiveSelectionBackground}; }`); // overwrite :hover style in this case!
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { background-color:  ${styles.listInactiveSelectionBackground}; }`
+			);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected:hover { background-color:  ${styles.listInactiveSelectionBackground}; }`
+			); // overwrite :hover style in this case!
 		}
 
 		if (styles.listInactiveSelectionForeground) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { color: ${styles.listInactiveSelectionForeground}; }`);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { color: ${styles.listInactiveSelectionForeground}; }`
+			);
 		}
 
 		if (styles.listHoverBackground) {
-			content.push(`.monaco-list${suffix}:not(.drop-target) > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row:hover:not(.selected):not(.focused) { background-color:  ${styles.listHoverBackground}; }`);
+			content.push(
+				`.monaco-list${suffix}:not(.drop-target) > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row:hover:not(.selected):not(.focused) { background-color:  ${styles.listHoverBackground}; }`
+			);
 		}
 
 		if (styles.listHoverForeground) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row:hover:not(.selected):not(.focused) { color:  ${styles.listHoverForeground}; }`);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row:hover:not(.selected):not(.focused) { color:  ${styles.listHoverForeground}; }`
+			);
 		}
 
 		if (styles.listSelectionOutline) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { outline: 1px dotted ${styles.listSelectionOutline}; outline-offset: -1px; }`);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.selected { outline: 1px dotted ${styles.listSelectionOutline}; outline-offset: -1px; }`
+			);
 		}
 
 		if (styles.listFocusOutline) {
@@ -557,11 +631,15 @@ export class NotebookTextDiffList extends WorkbenchList<IDiffElementViewModelBas
 		}
 
 		if (styles.listInactiveFocusOutline) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { outline: 1px dotted ${styles.listInactiveFocusOutline}; outline-offset: -1px; }`);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row.focused { outline: 1px dotted ${styles.listInactiveFocusOutline}; outline-offset: -1px; }`
+			);
 		}
 
 		if (styles.listHoverOutline) {
-			content.push(`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row:hover { outline: 1px dashed ${styles.listHoverOutline}; outline-offset: -1px; }`);
+			content.push(
+				`.monaco-list${suffix} > div.monaco-scrollable-element > .monaco-list-rows > .monaco-list-row:hover { outline: 1px dashed ${styles.listHoverOutline}; outline-offset: -1px; }`
+			);
 		}
 
 		if (styles.listDropOverBackground) {
@@ -579,27 +657,36 @@ export class NotebookTextDiffList extends WorkbenchList<IDiffElementViewModelBas
 	}
 }
 
-
-function buildDiffEditorWidget(instantiationService: IInstantiationService, notebookEditor: INotebookTextDiffEditor, sourceContainer: HTMLElement, options: IDiffEditorConstructionOptions = {}) {
+function buildDiffEditorWidget(
+	instantiationService: IInstantiationService,
+	notebookEditor: INotebookTextDiffEditor,
+	sourceContainer: HTMLElement,
+	options: IDiffEditorConstructionOptions = {}
+) {
 	const editorContainer = DOM.append(sourceContainer, DOM.$('.editor-container'));
 
-	const editor = instantiationService.createInstance(DiffEditorWidget, editorContainer, {
-		...fixedDiffEditorOptions,
-		overflowWidgetsDomNode: notebookEditor.getOverflowContainerDomNode(),
-		originalEditable: false,
-		ignoreTrimWhitespace: false,
-		automaticLayout: false,
-		dimension: {
-			height: 0,
-			width: 0
+	const editor = instantiationService.createInstance(
+		DiffEditorWidget,
+		editorContainer,
+		{
+			...fixedDiffEditorOptions,
+			overflowWidgetsDomNode: notebookEditor.getOverflowContainerDomNode(),
+			originalEditable: false,
+			ignoreTrimWhitespace: false,
+			automaticLayout: false,
+			dimension: {
+				height: 0,
+				width: 0
+			},
+			renderSideBySide: true,
+			useInlineViewWhenSpaceIsLimited: false,
+			...options
 		},
-		renderSideBySide: true,
-		useInlineViewWhenSpaceIsLimited: false,
-		...options
-	}, {
-		originalEditor: getOptimizedNestedCodeEditorWidgetOptions(),
-		modifiedEditor: getOptimizedNestedCodeEditorWidgetOptions()
-	});
+		{
+			originalEditor: getOptimizedNestedCodeEditorWidgetOptions(),
+			modifiedEditor: getOptimizedNestedCodeEditorWidgetOptions()
+		}
+	);
 
 	return {
 		editor,
@@ -607,25 +694,33 @@ function buildDiffEditorWidget(instantiationService: IInstantiationService, note
 	};
 }
 
-function buildSourceEditor(instantiationService: IInstantiationService, notebookEditor: INotebookTextDiffEditor, sourceContainer: HTMLElement, options: IEditorConstructionOptions = {}) {
+function buildSourceEditor(
+	instantiationService: IInstantiationService,
+	notebookEditor: INotebookTextDiffEditor,
+	sourceContainer: HTMLElement,
+	options: IEditorConstructionOptions = {}
+) {
 	const editorContainer = DOM.append(sourceContainer, DOM.$('.editor-container'));
-	const skipContributions = [
-		'editor.contrib.emptyTextEditorHint'
-	];
-	const editor = instantiationService.createInstance(CodeEditorWidget, editorContainer, {
-		...fixedEditorOptions,
-		glyphMargin: false,
-		dimension: {
-			width: (notebookEditor.getLayoutInfo().width - 2 * DIFF_CELL_MARGIN) / 2 - 18,
-			height: 0
+	const skipContributions = ['editor.contrib.emptyTextEditorHint'];
+	const editor = instantiationService.createInstance(
+		CodeEditorWidget,
+		editorContainer,
+		{
+			...fixedEditorOptions,
+			glyphMargin: false,
+			dimension: {
+				width: (notebookEditor.getLayoutInfo().width - 2 * DIFF_CELL_MARGIN) / 2 - 18,
+				height: 0
+			},
+			automaticLayout: false,
+			overflowWidgetsDomNode: notebookEditor.getOverflowContainerDomNode(),
+			allowVariableLineHeights: false,
+			readOnly: true
 		},
-		automaticLayout: false,
-		overflowWidgetsDomNode: notebookEditor.getOverflowContainerDomNode(),
-		allowVariableLineHeights: false,
-		readOnly: true,
-	}, {
-		contributions: EditorExtensionsRegistry.getEditorContributions().filter(c => skipContributions.indexOf(c.id) === -1)
-	});
+		{
+			contributions: EditorExtensionsRegistry.getEditorContributions().filter(c => skipContributions.indexOf(c.id) === -1)
+		}
+	);
 
 	return { editor, editorContainer };
 }

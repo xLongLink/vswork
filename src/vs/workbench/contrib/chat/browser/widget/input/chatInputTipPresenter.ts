@@ -36,7 +36,6 @@ export interface IChatInputTipPresenterOptions {
  * Agents window composer so tip presentation exists in exactly one place.
  */
 export class ChatInputTipPresenter extends Disposable {
-
 	private readonly _part = this._register(new MutableDisposable<DisposableStore>());
 	private readonly _lease = this._register(new MutableDisposable<IDisposable>());
 	private _partRef: ChatTipContentPart | undefined;
@@ -52,7 +51,7 @@ export class ChatInputTipPresenter extends Disposable {
 		private readonly _noticeHost: ChatInputNoticeHost,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
-		@IChatTipService private readonly _chatTipService: IChatTipService,
+		@IChatTipService private readonly _chatTipService: IChatTipService
 	) {
 		super();
 
@@ -60,13 +59,15 @@ export class ChatInputTipPresenter extends Disposable {
 		// gone, so disposal never depends on a stand-down that will not arrive.
 		this._register(toDisposable(() => this._clearContent()));
 		this._register(this._chatTipService.onDidChangeTip(() => this._refreshTip()));
-		this._register(this._contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(tipConfigurationContextKeys)) {
-				this._refreshTip();
-			} else if (e.affectsSome(tipStateContextKeys)) {
-				this._refreshTip({ keepUnchangedTip: true });
-			}
-		}));
+		this._register(
+			this._contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(tipConfigurationContextKeys)) {
+					this._refreshTip();
+				} else if (e.affectsSome(tipStateContextKeys)) {
+					this._refreshTip({ keepUnchangedTip: true });
+				}
+			})
+		);
 
 		this.update();
 	}
@@ -107,9 +108,9 @@ export class ChatInputTipPresenter extends Disposable {
 					focus: () => this._partRef?.focus(),
 					// The lane is claimed while this surface wants a tip, but there is
 					// only something to focus once one is actually rendered.
-					canFocus: () => !!this._partRef,
+					canFocus: () => !!this._partRef
 				},
-				onDidChangeLeading: leading => this._setLeading(leading),
+				onDidChangeLeading: leading => this._setLeading(leading)
 			});
 		} else if (this._leading) {
 			// Already on screen: re-evaluate which tip should be showing.
@@ -148,10 +149,12 @@ export class ChatInputTipPresenter extends Disposable {
 		const renderer = this._instantiationService.createInstance(ChatContentMarkdownRenderer);
 		const tipPart = store.add(this._instantiationService.createInstance(ChatTipContentPart, tip, renderer));
 
-		store.add(tipPart.onDidHide(() => {
-			this.clear();
-			this._options.focusInput();
-		}));
+		store.add(
+			tipPart.onDidHide(() => {
+				this.clear();
+				this._options.focusInput();
+			})
+		);
 
 		// Set both before touching the DOM so re-entrant calls triggered by
 		// context-key changes during construction do not append a second tip.

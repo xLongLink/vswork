@@ -72,13 +72,7 @@ export function getUpdateRequestHeaders(productVersion: string): Record<string, 
 }
 
 export type UpdateErrorCategory =
-	| 'earlyStagingTimeout'
-	| 'earlyStagingPreparationError'
-	| 'codeSignature'
-	| 'shipItLaunch'
-	| 'network'
-	| 'filesystem'
-	| 'updater';
+	'earlyStagingTimeout' | 'earlyStagingPreparationError' | 'codeSignature' | 'shipItLaunch' | 'network' | 'filesystem' | 'updater';
 
 export type UpdateErrorEvent = {
 	messageHash: string;
@@ -96,13 +90,45 @@ export type UpdateErrorClassification = {
 	owner: 'joaomoreno';
 	messageHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The hash of the error message.' };
 	state?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The update service state when the error occurred.' };
-	earlyStaging?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether macOS early update staging was enabled for the active update attempt.' };
-	downloadId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Random, per-download correlation ID matching update:downloadStarted for a macOS download error.' };
-	errorCategory?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted updater error category classifying macOS update failures.' };
-	errorDomain?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted native macOS or Squirrel error domain, or other when unrecognized.' };
-	errorCode?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Numeric native error code paired with errorDomain.' };
-	durationMs?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Monotonic milliseconds elapsed since update:downloadStarted when the error occurred.' };
-	isOverwrite?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the failed download was overwriting a previously ready update.' };
+	earlyStaging?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether macOS early update staging was enabled for the active update attempt.';
+	};
+	downloadId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Random, per-download correlation ID matching update:downloadStarted for a macOS download error.';
+	};
+	errorCategory?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Allowlisted updater error category classifying macOS update failures.';
+	};
+	errorDomain?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Allowlisted native macOS or Squirrel error domain, or other when unrecognized.';
+	};
+	errorCode?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Numeric native error code paired with errorDomain.';
+	};
+	durationMs?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Monotonic milliseconds elapsed since update:downloadStarted when the error occurred.';
+	};
+	isOverwrite?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the failed download was overwriting a previously ready update.';
+	};
 	comment: 'This is used to know how often VS Code updates have failed.';
 };
 
@@ -131,7 +157,6 @@ interface IInternalUpdateState {
 }
 
 export abstract class AbstractUpdateService extends Disposable implements IUpdateService {
-
 	declare readonly _serviceBrand: undefined;
 
 	protected quality: string | undefined;
@@ -199,18 +224,19 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 		@ITelemetryService protected readonly telemetryService: ITelemetryService,
 		@IApplicationStorageMainService protected readonly applicationStorageMainService: IApplicationStorageMainService,
 		@IMeteredConnectionService protected readonly meteredConnectionService: IMeteredConnectionService,
-		protected readonly supportsUpdateOverwrite: boolean,
+		protected readonly supportsUpdateOverwrite: boolean
 	) {
 		super();
 
-		lifecycleMainService.when(LifecycleMainPhase.AfterWindowOpen)
-			.finally(() => this.initialize());
+		lifecycleMainService.when(LifecycleMainPhase.AfterWindowOpen).finally(() => this.initialize());
 
-		this._register(this.meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
-			if (!isMetered) {
-				this.resumeAutomaticUpdates();
-			}
-		}));
+		this._register(
+			this.meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
+				if (!isMetered) {
+					this.resumeAutomaticUpdates();
+				}
+			})
+		);
 	}
 
 	/**
@@ -241,11 +267,13 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 		await this.meteredConnectionService.whenConnectionStateInitialized;
 
 		// React to runtime `update.mode`/policy changes so switching to/from `none` applies without a restart.
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('update.mode')) {
-				this.reconfigure().catch(err => this.logService.error('update#reconfigure - failed to apply update mode change', err));
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('update.mode')) {
+					this.reconfigure().catch(err => this.logService.error('update#reconfigure - failed to apply update mode change', err));
+				}
+			})
+		);
 
 		// Apply the currently configured update mode.
 		await this.reconfigure();
@@ -425,7 +453,7 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 		const to: ILastKnownVersion = {
 			version: this.productService.version,
 			commit: this.productService.commit,
-			timestamp: Date.now(),
+			timestamp: Date.now()
 		};
 
 		if (from?.commit === to.commit) {
@@ -453,10 +481,19 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 			comment: 'Fired when VS Code detects a version change on startup.';
 			fromVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The previous version of VS Code.' };
 			fromCommit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The commit hash of the previous version.' };
-			fromVersionTime: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Timestamp when the previous version was first detected.' };
+			fromVersionTime: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Timestamp when the previous version was first detected.';
+			};
 			toVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The current version of VS Code.' };
 			toCommit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The commit hash of the current version.' };
-			timeToUpdateMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Milliseconds between the previous version install and this version install.' };
+			timeToUpdateMs: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Milliseconds between the previous version install and this version install.';
+			};
 			updateMode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The update mode configured by the user.' };
 		};
 
@@ -467,7 +504,7 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 			toVersion: to.version,
 			toCommit: to.commit,
 			timeToUpdateMs: to.timestamp - from.timestamp,
-			updateMode: this.configurationService.getValue<string>('update.mode'),
+			updateMode: this.configurationService.getValue<string>('update.mode')
 		});
 	}
 
@@ -623,7 +660,10 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 
 		const cts = new CancellationTokenSource();
 		try {
-			const timeoutPromise = timeout(2000, cts.token).then(() => { cts.cancel(); return undefined; });
+			const timeoutPromise = timeout(2000, cts.token).then(() => {
+				cts.cancel();
+				return undefined;
+			});
 			isLatest = await Promise.race([this.doIsLatestVersion(pendingUpdateCommit, cts.token), timeoutPromise]);
 		} catch (error) {
 			this.logService.warn('update#checkForOverwriteUpdates(): failed to check for updates, proceeding with restart');
@@ -706,7 +746,6 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 			this.logService.trace('update#isLatestVersion() - response', { statusCode });
 			// The update server replies with 204 (No Content) when no update is available.
 			return statusCode === 204;
-
 		} catch (error) {
 			this.logService.error('update#isLatestVersion(): failed to check for updates');
 			this.logService.error(error);

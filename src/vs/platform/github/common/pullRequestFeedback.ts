@@ -13,9 +13,7 @@ export function isCopilotReviewAuthor(login: string | undefined): boolean {
 }
 
 export function isPullRequestFeedbackAuthor(actor: GitHubActor | undefined): boolean {
-	return !!actor && (maintainerAssociations.has(actor.association?.toUpperCase() ?? '')
-		|| actor.id === '175728472'
-		|| isCopilotReviewAuthor(actor.login));
+	return !!actor && (maintainerAssociations.has(actor.association?.toUpperCase() ?? '') || actor.id === '175728472' || isCopilotReviewAuthor(actor.login));
 }
 
 /**

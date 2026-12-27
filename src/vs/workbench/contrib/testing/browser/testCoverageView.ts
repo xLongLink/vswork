@@ -60,7 +60,7 @@ import { CoverageBarSource, ManagedTestCoverageBars } from './testCoverageBars.j
 const enum CoverageSortOrder {
 	Coverage,
 	Location,
-	Name,
+	Name
 }
 
 export class TestCoverageView extends ViewPane {
@@ -79,9 +79,20 @@ export class TestCoverageView extends ViewPane {
 		@IThemeService themeService: IThemeService,
 		@IHoverService hoverService: IHoverService,
 		@ITestCoverageService private readonly coverageService: ITestCoverageService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 		const storedOrder = this.storageService.getNumber('testing.coverageSortOrder', StorageScope.WORKSPACE);
 		if (storedOrder !== undefined && storedOrder >= CoverageSortOrder.Coverage && storedOrder <= CoverageSortOrder.Name) {
 			this.sortOrder.set(storedOrder, undefined);
@@ -91,22 +102,26 @@ export class TestCoverageView extends ViewPane {
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 
-		this._register(autorun(reader => {
-			const order = this.sortOrder.read(reader);
-			this.storageService.store('testing.coverageSortOrder', order, StorageScope.WORKSPACE, StorageTarget.MACHINE);
-		}));
+		this._register(
+			autorun(reader => {
+				const order = this.sortOrder.read(reader);
+				this.storageService.store('testing.coverageSortOrder', order, StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			})
+		);
 
 		const labels = this._register(this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this.onDidChangeBodyVisibility }));
 
-		this._register(autorun(reader => {
-			const coverage = this.coverageService.selected.read(reader);
-			if (coverage) {
-				const t = (this.tree.value ??= this.instantiationService.createInstance(TestCoverageTree, container, labels, this.sortOrder));
-				t.setInput(coverage, this.coverageService.filterToTest.read(reader));
-			} else {
-				this.tree.clear();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const coverage = this.coverageService.selected.read(reader);
+				if (coverage) {
+					const t = (this.tree.value ??= this.instantiationService.createInstance(TestCoverageTree, container, labels, this.sortOrder));
+					t.setInput(coverage, this.coverageService.filterToTest.read(reader));
+				} else {
+					this.tree.clear();
+				}
+			})
+		);
 	}
 
 	protected override layoutBody(height: number, width: number): void {
@@ -146,7 +161,7 @@ class DeclarationCoverageNode {
 	constructor(
 		public readonly uri: URI,
 		private readonly data: IDeclarationCoverage,
-		details: readonly CoverageDetails[],
+		details: readonly CoverageDetails[]
 	) {
 		if (data.location instanceof Range) {
 			for (const detail of details) {
@@ -200,25 +215,25 @@ class RevealUncoveredDeclarations {
 	public readonly id = String(fnNodeId++);
 
 	public get label() {
-		return localize('functionsWithoutCoverage', "{0} declarations without coverage...", this.n);
+		return localize('functionsWithoutCoverage', '{0} declarations without coverage...', this.n);
 	}
 
-	constructor(public readonly n: number) { }
+	constructor(public readonly n: number) {}
 }
 
 class CurrentlyFilteredTo {
 	public readonly id = String(fnNodeId++);
 
 	public get label() {
-		return localize('filteredToTest', "Showing coverage for \"{0}\"", this.testItem.label);
+		return localize('filteredToTest', 'Showing coverage for "{0}"', this.testItem.label);
 	}
 
-	constructor(public readonly testItem: ITestItem) { }
+	constructor(public readonly testItem: ITestItem) {}
 }
 
 class LoadingDetails {
 	public readonly id = String(fnNodeId++);
-	public readonly label = localize('loadingCoverageDetails', "Loading Coverage Details...");
+	public readonly label = localize('loadingCoverageDetails', 'Loading Coverage Details...');
 }
 
 /** Type of nodes returned from {@link TestCoverage}. Note: value is *always* defined. */
@@ -240,7 +255,7 @@ class TestCoverageTree extends Disposable {
 		sortOrder: IObservable<CoverageSortOrder>,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IEditorService editorService: IEditorService,
-		@ICommandService commandService: ICommandService,
+		@ICommandService commandService: ICommandService
 	) {
 		super();
 
@@ -255,7 +270,7 @@ class TestCoverageTree extends Disposable {
 				instantiationService.createInstance(FileCoverageRenderer, labels),
 				instantiationService.createInstance(DeclarationCoverageRenderer),
 				instantiationService.createInstance(BasicRenderer),
-				instantiationService.createInstance(CurrentlyFilteredToRenderer),
+				instantiationService.createInstance(CurrentlyFilteredToRenderer)
 			],
 			{
 				expandOnlyOnTwistieClick: true,
@@ -265,74 +280,81 @@ class TestCoverageTree extends Disposable {
 						return elements.map(e => this.getKeyboardNavigationLabel(e)).join('/');
 					},
 					getKeyboardNavigationLabel(e: CoverageTreeElement) {
-						return isFileCoverage(e)
-							? basenameOrAuthority(e.value!.uri)
-							: e.label;
-					},
+						return isFileCoverage(e) ? basenameOrAuthority(e.value!.uri) : e.label;
+					}
 				},
 				accessibilityProvider: {
 					getAriaLabel(element: CoverageTreeElement) {
 						if (isFileCoverage(element)) {
 							const name = basenameOrAuthority(element.value!.uri);
-							return localize('testCoverageItemLabel', "{0} coverage: {0}%", name, (element.value!.tpc * 100).toFixed(2));
+							return localize('testCoverageItemLabel', '{0} coverage: {0}%', name, (element.value!.tpc * 100).toFixed(2));
 						} else {
 							return element.label;
 						}
 					},
 					getWidgetAriaLabel() {
-						return localize('testCoverageTreeLabel', "Test Coverage Explorer");
+						return localize('testCoverageTreeLabel', 'Test Coverage Explorer');
 					}
 				},
-				identityProvider: new TestCoverageIdentityProvider(),
+				identityProvider: new TestCoverageIdentityProvider()
 			}
 		);
 
-		this._register(autorun(reader => {
-			sortOrder.read(reader);
-			this.tree.resort(null, true);
-		}));
+		this._register(
+			autorun(reader => {
+				sortOrder.read(reader);
+				this.tree.resort(null, true);
+			})
+		);
 
 		this._register(this.tree);
-		this._register(this.tree.onDidChangeCollapseState(e => {
-			const el = e.node.element;
-			if (!e.node.collapsed && !e.node.children.length && el && shouldShowDeclDetailsOnExpand(el)) {
-				if (el.value!.hasSynchronousDetails) {
-					this.tree.setChildren(el, [{ element: new LoadingDetails(), incompressible: true }]);
-				}
+		this._register(
+			this.tree.onDidChangeCollapseState(e => {
+				const el = e.node.element;
+				if (!e.node.collapsed && !e.node.children.length && el && shouldShowDeclDetailsOnExpand(el)) {
+					if (el.value!.hasSynchronousDetails) {
+						this.tree.setChildren(el, [{ element: new LoadingDetails(), incompressible: true }]);
+					}
 
-				el.value!.details().then(details => this.updateWithDetails(el, details));
-			}
-		}));
-		this._register(this.tree.onDidOpen(e => {
-			let resource: URI | undefined;
-			let selection: Range | Position | undefined;
-			if (e.element) {
-				if (isFileCoverage(e.element) && !e.element.children?.size) {
-					resource = e.element.value!.uri;
-				} else if (isDeclarationCoverage(e.element)) {
-					resource = e.element.uri;
-					selection = e.element.location;
-				} else if (e.element instanceof CurrentlyFilteredTo) {
-					commandService.executeCommand(TestCommandId.CoverageFilterToTest);
+					el.value!.details().then(details => this.updateWithDetails(el, details));
+				}
+			})
+		);
+		this._register(
+			this.tree.onDidOpen(e => {
+				let resource: URI | undefined;
+				let selection: Range | Position | undefined;
+				if (e.element) {
+					if (isFileCoverage(e.element) && !e.element.children?.size) {
+						resource = e.element.value!.uri;
+					} else if (isDeclarationCoverage(e.element)) {
+						resource = e.element.uri;
+						selection = e.element.location;
+					} else if (e.element instanceof CurrentlyFilteredTo) {
+						commandService.executeCommand(TestCommandId.CoverageFilterToTest);
+						return;
+					}
+				}
+				if (!resource) {
 					return;
 				}
-			}
-			if (!resource) {
-				return;
-			}
 
-			editorService.openEditor({
-				resource,
-				options: {
-					selection: selection instanceof Position ? Range.fromPositions(selection, selection) : selection,
-					revealIfOpened: true,
-					selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport,
-					preserveFocus: e.editorOptions.preserveFocus,
-					pinned: e.editorOptions.pinned,
-					source: EditorOpenSource.USER,
-				},
-			}, e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP);
-		}));
+				editorService.openEditor(
+					{
+						resource,
+						options: {
+							selection: selection instanceof Position ? Range.fromPositions(selection, selection) : selection,
+							revealIfOpened: true,
+							selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport,
+							preserveFocus: e.editorOptions.preserveFocus,
+							pinned: e.editorOptions.pinned,
+							source: EditorOpenSource.USER
+						}
+					},
+					e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP
+				);
+			})
+		);
 	}
 
 	public setInput(coverage: TestCoverage, showOnlyTest?: TestId) {
@@ -366,16 +388,16 @@ class TestCoverageTree extends Disposable {
 			};
 		};
 
-		this.inputDisposables.add(onObservableChange(coverage.didAddCoverage, nodes => {
-			const toRender = findLast(nodes, n => this.tree.hasElement(n));
-			if (toRender) {
-				this.tree.setChildren(
-					toRender,
-					Iterable.map(toRender.children?.values() || [], toChild),
-					{ diffIdentityProvider: { getId: el => (el as TestCoverageFileNode).value!.id } }
-				);
-			}
-		}));
+		this.inputDisposables.add(
+			onObservableChange(coverage.didAddCoverage, nodes => {
+				const toRender = findLast(nodes, n => this.tree.hasElement(n));
+				if (toRender) {
+					this.tree.setChildren(toRender, Iterable.map(toRender.children?.values() || [], toChild), {
+						diffIdentityProvider: { getId: el => (el as TestCoverageFileNode).value!.id }
+					});
+				}
+			})
+		);
 
 		let children = Iterable.map(files, toChild);
 		const filteredTo = showOnlyTest && coverage.result.getTestById(showOnlyTest.toString());
@@ -383,9 +405,9 @@ class TestCoverageTree extends Disposable {
 			children = Iterable.concat(
 				Iterable.single<ICompressedTreeElement<CoverageTreeElement>>({
 					element: new CurrentlyFilteredTo(filteredTo),
-					incompressible: true,
+					incompressible: true
 				}),
-				children,
+				children
 			);
 		}
 
@@ -459,7 +481,7 @@ class TestCoverageTreeListDelegate implements IListVirtualDelegate<CoverageTreeE
 }
 
 class Sorter implements ITreeSorter<CoverageTreeElement> {
-	constructor(private readonly order: IObservable<CoverageSortOrder>) { }
+	constructor(private readonly order: IObservable<CoverageSortOrder>) {}
 	compare(a: CoverageTreeElement, b: CoverageTreeElement): number {
 		const order = this.order.get();
 		if (isFileCoverage(a) && isFileCoverage(b)) {
@@ -475,16 +497,14 @@ class Sorter implements ITreeSorter<CoverageTreeElement> {
 				case CoverageSortOrder.Location:
 					return Position.compare(
 						a.location instanceof Range ? a.location.getStartPosition() : a.location,
-						b.location instanceof Range ? b.location.getStartPosition() : b.location,
+						b.location instanceof Range ? b.location.getStartPosition() : b.location
 					);
 				case CoverageSortOrder.Name:
 					return a.label.localeCompare(b.label);
 				case CoverageSortOrder.Coverage: {
 					const attrA = a.tpc;
 					const attrB = b.tpc;
-					return (attrA !== undefined && attrB !== undefined && attrB - attrA)
-						|| (+b.hits - +a.hits)
-						|| a.label.localeCompare(b.label);
+					return (attrA !== undefined && attrB !== undefined && attrB - attrA) || +b.hits - +a.hits || a.label.localeCompare(b.label);
 				}
 			}
 		} else {
@@ -504,8 +524,8 @@ class CurrentlyFilteredToRenderer implements ICompressibleTreeRenderer<CoverageT
 
 	constructor(
 		@IMenuService private readonly menuService: IMenuService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-	) { }
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
+	) {}
 
 	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<CoverageTreeElement>, FuzzyScore>, index: number, templateData: IFilteredToTemplate): void {
 		this.renderInner(node.element.elements[node.element.elements.length - 1] as CurrentlyFilteredTo, templateData);
@@ -515,7 +535,7 @@ class CurrentlyFilteredToRenderer implements ICompressibleTreeRenderer<CoverageT
 		container.classList.add('testing-stdtree-container');
 		const label = dom.append(container, dom.$('.label'));
 		const menu = this.menuService.getMenuActions(MenuId.TestCoverageFilterItem, this.contextKeyService, {
-			shouldForwardArgs: true,
+			shouldForwardArgs: true
 		});
 
 		const actions = new ActionBar(container);
@@ -553,8 +573,8 @@ class FileCoverageRenderer implements ICompressibleTreeRenderer<CoverageTreeElem
 	constructor(
 		private readonly labels: ResourceLabels,
 		@ILabelService private readonly labelService: ILabelService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {}
 
 	/** @inheritdoc */
 	public renderTemplate(container: HTMLElement): FileTemplateData {
@@ -564,11 +584,13 @@ class FileCoverageRenderer implements ICompressibleTreeRenderer<CoverageTreeElem
 		return {
 			container,
 			bars: templateDisposables.add(this.instantiationService.createInstance(ManagedTestCoverageBars, { compact: false, container })),
-			label: templateDisposables.add(this.labels.create(container, {
-				supportHighlights: true,
-			})),
+			label: templateDisposables.add(
+				this.labels.create(container, {
+					supportHighlights: true
+				})
+			),
 			elementsDisposables: templateDisposables.add(new DisposableStore()),
-			templateDisposables,
+			templateDisposables
 		};
 	}
 
@@ -578,7 +600,11 @@ class FileCoverageRenderer implements ICompressibleTreeRenderer<CoverageTreeElem
 	}
 
 	/** @inheritdoc */
-	public renderCompressedElements(node: ITreeNode<ICompressedTreeNode<CoverageTreeElement>, FuzzyScore>, _index: number, templateData: FileTemplateData): void {
+	public renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<CoverageTreeElement>, FuzzyScore>,
+		_index: number,
+		templateData: FileTemplateData
+	): void {
 		this.doRender(node.element.elements, templateData, node.filterData);
 	}
 
@@ -596,20 +622,25 @@ class FileCoverageRenderer implements ICompressibleTreeRenderer<CoverageTreeElem
 		if (file instanceof BypassedFileCoverage) {
 			templateData.bars.setCoverageInfo(undefined);
 		} else {
-			templateData.elementsDisposables.add(autorun(reader => {
-				stat.value?.didChange.read(reader);
-				templateData.bars.setCoverageInfo(file);
-			}));
+			templateData.elementsDisposables.add(
+				autorun(reader => {
+					stat.value?.didChange.read(reader);
+					templateData.bars.setCoverageInfo(file);
+				})
+			);
 
 			templateData.bars.setCoverageInfo(file);
 		}
 
-		templateData.label.setResource({ resource: file.uri, name }, {
-			fileKind: stat.children?.size ? FileKind.FOLDER : FileKind.FILE,
-			matches: createMatches(filterData),
-			separator: this.labelService.getSeparator(file.uri.scheme, file.uri.authority),
-			extraClasses: ['label'],
-		});
+		templateData.label.setResource(
+			{ resource: file.uri, name },
+			{
+				fileKind: stat.children?.size ? FileKind.FOLDER : FileKind.FILE,
+				matches: createMatches(filterData),
+				separator: this.labelService.getSeparator(file.uri.scheme, file.uri.authority),
+				extraClasses: ['label']
+			}
+		);
 	}
 }
 
@@ -625,9 +656,7 @@ class DeclarationCoverageRenderer implements ICompressibleTreeRenderer<CoverageT
 	public static readonly ID = 'N';
 	public readonly templateId = DeclarationCoverageRenderer.ID;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	/** @inheritdoc */
 	public renderTemplate(container: HTMLElement): DeclarationTemplateData {
@@ -642,7 +671,7 @@ class DeclarationCoverageRenderer implements ICompressibleTreeRenderer<CoverageT
 			bars: templateDisposables.add(this.instantiationService.createInstance(ManagedTestCoverageBars, { compact: false, container })),
 			templateDisposables,
 			icon,
-			label,
+			label
 		};
 	}
 
@@ -652,7 +681,11 @@ class DeclarationCoverageRenderer implements ICompressibleTreeRenderer<CoverageT
 	}
 
 	/** @inheritdoc */
-	public renderCompressedElements(node: ITreeNode<ICompressedTreeNode<CoverageTreeElement>, FuzzyScore>, _index: number, templateData: DeclarationTemplateData): void {
+	public renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<CoverageTreeElement>, FuzzyScore>,
+		_index: number,
+		templateData: DeclarationTemplateData
+	): void {
 		this.doRender(node.element.elements[node.element.elements.length - 1] as DeclarationCoverageNode, templateData, node.filterData);
 	}
 
@@ -698,127 +731,147 @@ class BasicRenderer implements ICompressibleTreeRenderer<CoverageTreeElement, Fu
 
 class TestCoverageIdentityProvider implements IIdentityProvider<CoverageTreeElement> {
 	public getId(element: CoverageTreeElement) {
-		return isFileCoverage(element)
-			? element.value!.uri.toString()
-			: element.id;
+		return isFileCoverage(element) ? element.value!.uri.toString() : element.id;
 	}
 }
 
-registerAction2(class TestCoverageChangePerTestFilterAction extends Action2 {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageFilterToTest,
-			category: Categories.Test,
-			title: localize2('testing.changeCoverageFilter', 'Filter Coverage by Test'),
-			icon: Codicon.filter,
-			toggled: {
-				icon: Codicon.filterFilled,
-				condition: TestingContextKeys.isCoverageFilteredToTest,
-			},
-			menu: [
-				{ id: MenuId.CommandPalette, when: TestingContextKeys.hasPerTestCoverage },
-				{ id: MenuId.TestCoverageFilterItem, group: 'inline' },
-				{
-					id: MenuId.ViewTitle,
-					when: ContextKeyExpr.and(TestingContextKeys.hasPerTestCoverage, ContextKeyExpr.equals('view', Testing.CoverageViewId)),
-					group: 'navigation',
+registerAction2(
+	class TestCoverageChangePerTestFilterAction extends Action2 {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageFilterToTest,
+				category: Categories.Test,
+				title: localize2('testing.changeCoverageFilter', 'Filter Coverage by Test'),
+				icon: Codicon.filter,
+				toggled: {
+					icon: Codicon.filterFilled,
+					condition: TestingContextKeys.isCoverageFilteredToTest
 				},
-			]
-		});
-	}
-
-	override run(accessor: ServicesAccessor): void {
-		const coverageService = accessor.get(ITestCoverageService);
-		const quickInputService = accessor.get(IQuickInputService);
-		const coverage = coverageService.selected.get();
-		if (!coverage) {
-			return;
+				menu: [
+					{ id: MenuId.CommandPalette, when: TestingContextKeys.hasPerTestCoverage },
+					{ id: MenuId.TestCoverageFilterItem, group: 'inline' },
+					{
+						id: MenuId.ViewTitle,
+						when: ContextKeyExpr.and(TestingContextKeys.hasPerTestCoverage, ContextKeyExpr.equals('view', Testing.CoverageViewId)),
+						group: 'navigation'
+					}
+				]
+			});
 		}
 
-		const tests = [...coverage.allPerTestIDs()].map(TestId.fromString);
-		const commonPrefix = TestId.getLengthOfCommonPrefix(tests.length, i => tests[i]);
-		const result = coverage.result;
-		const previousSelection = coverageService.filterToTest.get();
-		const previousSelectionStr = previousSelection?.toString();
-
-		type TItem = { label: string; description?: string; testId?: TestId };
-
-		const items: QuickPickInput<TItem>[] = [
-			{ label: coverUtils.labels.allTests, id: undefined },
-			{ type: 'separator' },
-			...tests.map(testId => ({ ...coverUtils.getLabelForItem(result, testId, commonPrefix), testId })),
-		];
-
-		quickInputService.pick(items, {
-			activeItem: items.find((item): item is TItem => 'testId' in item && item.testId?.toString() === previousSelectionStr),
-			placeHolder: coverUtils.labels.pickShowCoverage,
-			onDidFocus: (entry) => {
-				coverageService.filterToTest.set(entry.testId, undefined);
-			},
-		}).then(selected => {
-			coverageService.filterToTest.set(selected ? selected.testId : previousSelection, undefined);
-		});
-	}
-});
-
-registerAction2(class TestCoverageChangeSortingAction extends ViewAction<TestCoverageView> {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageViewChangeSorting,
-			viewId: Testing.CoverageViewId,
-			title: localize2('testing.changeCoverageSort', 'Change Sort Order'),
-			icon: Codicon.sortPrecedence,
-			menu: {
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.equals('view', Testing.CoverageViewId),
-				group: 'navigation',
-				order: 1,
+		override run(accessor: ServicesAccessor): void {
+			const coverageService = accessor.get(ITestCoverageService);
+			const quickInputService = accessor.get(IQuickInputService);
+			const coverage = coverageService.selected.get();
+			if (!coverage) {
+				return;
 			}
-		});
+
+			const tests = [...coverage.allPerTestIDs()].map(TestId.fromString);
+			const commonPrefix = TestId.getLengthOfCommonPrefix(tests.length, i => tests[i]);
+			const result = coverage.result;
+			const previousSelection = coverageService.filterToTest.get();
+			const previousSelectionStr = previousSelection?.toString();
+
+			type TItem = { label: string; description?: string; testId?: TestId };
+
+			const items: QuickPickInput<TItem>[] = [
+				{ label: coverUtils.labels.allTests, id: undefined },
+				{ type: 'separator' },
+				...tests.map(testId => ({ ...coverUtils.getLabelForItem(result, testId, commonPrefix), testId }))
+			];
+
+			quickInputService
+				.pick(items, {
+					activeItem: items.find((item): item is TItem => 'testId' in item && item.testId?.toString() === previousSelectionStr),
+					placeHolder: coverUtils.labels.pickShowCoverage,
+					onDidFocus: entry => {
+						coverageService.filterToTest.set(entry.testId, undefined);
+					}
+				})
+				.then(selected => {
+					coverageService.filterToTest.set(selected ? selected.testId : previousSelection, undefined);
+				});
+		}
 	}
+);
 
-	override runInView(accessor: ServicesAccessor, view: TestCoverageView) {
-		type Item = IQuickPickItem & { value: CoverageSortOrder };
+registerAction2(
+	class TestCoverageChangeSortingAction extends ViewAction<TestCoverageView> {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageViewChangeSorting,
+				viewId: Testing.CoverageViewId,
+				title: localize2('testing.changeCoverageSort', 'Change Sort Order'),
+				icon: Codicon.sortPrecedence,
+				menu: {
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.equals('view', Testing.CoverageViewId),
+					group: 'navigation',
+					order: 1
+				}
+			});
+		}
 
-		const disposables = new DisposableStore();
-		const quickInput = disposables.add(accessor.get(IQuickInputService).createQuickPick<Item>());
-		const items: Item[] = [
-			{ label: localize('testing.coverageSortByLocation', 'Sort by Location'), value: CoverageSortOrder.Location, description: localize('testing.coverageSortByLocationDescription', 'Files are sorted alphabetically, declarations are sorted by position') },
-			{ label: localize('testing.coverageSortByCoverage', 'Sort by Coverage'), value: CoverageSortOrder.Coverage, description: localize('testing.coverageSortByCoverageDescription', 'Files and declarations are sorted by total coverage') },
-			{ label: localize('testing.coverageSortByName', 'Sort by Name'), value: CoverageSortOrder.Name, description: localize('testing.coverageSortByNameDescription', 'Files and declarations are sorted alphabetically') },
-		];
+		override runInView(accessor: ServicesAccessor, view: TestCoverageView) {
+			type Item = IQuickPickItem & { value: CoverageSortOrder };
 
-		quickInput.placeholder = localize('testing.coverageSortPlaceholder', 'Sort the Test Coverage view...');
-		quickInput.items = items;
-		quickInput.show();
-		disposables.add(quickInput.onDidHide(() => disposables.dispose()));
-		disposables.add(quickInput.onDidAccept(() => {
-			const picked = quickInput.selectedItems[0]?.value;
-			if (picked !== undefined) {
-				view.sortOrder.set(picked, undefined);
-				quickInput.dispose();
-			}
-		}));
+			const disposables = new DisposableStore();
+			const quickInput = disposables.add(accessor.get(IQuickInputService).createQuickPick<Item>());
+			const items: Item[] = [
+				{
+					label: localize('testing.coverageSortByLocation', 'Sort by Location'),
+					value: CoverageSortOrder.Location,
+					description: localize('testing.coverageSortByLocationDescription', 'Files are sorted alphabetically, declarations are sorted by position')
+				},
+				{
+					label: localize('testing.coverageSortByCoverage', 'Sort by Coverage'),
+					value: CoverageSortOrder.Coverage,
+					description: localize('testing.coverageSortByCoverageDescription', 'Files and declarations are sorted by total coverage')
+				},
+				{
+					label: localize('testing.coverageSortByName', 'Sort by Name'),
+					value: CoverageSortOrder.Name,
+					description: localize('testing.coverageSortByNameDescription', 'Files and declarations are sorted alphabetically')
+				}
+			];
+
+			quickInput.placeholder = localize('testing.coverageSortPlaceholder', 'Sort the Test Coverage view...');
+			quickInput.items = items;
+			quickInput.show();
+			disposables.add(quickInput.onDidHide(() => disposables.dispose()));
+			disposables.add(
+				quickInput.onDidAccept(() => {
+					const picked = quickInput.selectedItems[0]?.value;
+					if (picked !== undefined) {
+						view.sortOrder.set(picked, undefined);
+						quickInput.dispose();
+					}
+				})
+			);
+		}
 	}
-});
+);
 
-registerAction2(class TestCoverageCollapseAllAction extends ViewAction<TestCoverageView> {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageViewCollapseAll,
-			viewId: Testing.CoverageViewId,
-			title: localize2('testing.coverageCollapseAll', 'Collapse All Coverage'),
-			icon: Codicon.collapseAll,
-			menu: {
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.equals('view', Testing.CoverageViewId),
-				group: 'navigation',
-				order: 2,
-			}
-		});
-	}
+registerAction2(
+	class TestCoverageCollapseAllAction extends ViewAction<TestCoverageView> {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageViewCollapseAll,
+				viewId: Testing.CoverageViewId,
+				title: localize2('testing.coverageCollapseAll', 'Collapse All Coverage'),
+				icon: Codicon.collapseAll,
+				menu: {
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.equals('view', Testing.CoverageViewId),
+					group: 'navigation',
+					order: 2
+				}
+			});
+		}
 
-	override runInView(_accessor: ServicesAccessor, view: TestCoverageView) {
-		view.collapseAll();
+		override runInView(_accessor: ServicesAccessor, view: TestCoverageView) {
+			view.collapseAll();
+		}
 	}
-});
+);

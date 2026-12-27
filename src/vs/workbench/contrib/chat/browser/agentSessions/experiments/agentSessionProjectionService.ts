@@ -80,11 +80,12 @@ export const IAgentSessionProjectionService = createDecorator<IAgentSessionProje
 //#region Agent Session Projection Service Implementation
 
 export class AgentSessionProjectionService extends Disposable implements IAgentSessionProjectionService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _isActive = false;
-	get isActive(): boolean { return this._isActive; }
+	get isActive(): boolean {
+		return this._isActive;
+	}
 
 	/** Prevents re-entrant exits and enter-on-exit races */
 	private _isExiting = false;
@@ -93,7 +94,9 @@ export class AgentSessionProjectionService extends Disposable implements IAgentS
 	private _isSwappingSessions = false;
 
 	private _activeSession: IAgentSession | undefined;
-	get activeSession(): IAgentSession | undefined { return this._activeSession; }
+	get activeSession(): IAgentSession | undefined {
+		return this._activeSession;
+	}
 
 	private readonly _onDidChangeProjectionMode = this._register(new Emitter<boolean>());
 	readonly onDidChangeProjectionMode = this._onDidChangeProjectionMode.event;
@@ -124,7 +127,7 @@ export class AgentSessionProjectionService extends Disposable implements IAgentS
 		@ICommandService private readonly commandService: ICommandService,
 		@IChatEditingService private readonly chatEditingService: IChatEditingService,
 		@IAgentTitleBarStatusService private readonly agentTitleBarStatusService: IAgentTitleBarStatusService,
-		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService,
+		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService
 	) {
 		super();
 
@@ -214,14 +217,17 @@ export class AgentSessionProjectionService extends Disposable implements IAgentS
 
 			if (diffResources.length > 0) {
 				// Open multi-diff editor showing all changes in a modal editor
-				await this.editorService.openEditor({
-					multiDiffSource: session.resource.with({ scheme: session.resource.scheme + '-agent-session-projection' }),
-					resources: diffResources.map(dr => ({
-						original: { resource: dr.originalUri },
-						modified: { resource: dr.modifiedUri }
-					})),
-					label: localize('agentSessionProjection.changes.title', '{0} - All Changes', session.label),
-				}, MODAL_GROUP);
+				await this.editorService.openEditor(
+					{
+						multiDiffSource: session.resource.with({ scheme: session.resource.scheme + '-agent-session-projection' }),
+						resources: diffResources.map(dr => ({
+							original: { resource: dr.originalUri },
+							modified: { resource: dr.modifiedUri }
+						})),
+						label: localize('agentSessionProjection.changes.title', '{0} - All Changes', session.label)
+					},
+					MODAL_GROUP
+				);
 
 				this.logService.trace(`[AgentSessionProjection] Multi-diff editor opened successfully in modal view`);
 

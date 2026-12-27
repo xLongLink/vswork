@@ -21,26 +21,28 @@ suite('CommentFormActions', () => {
 	test('renders an additional primary action and keeps it as the default action', async () => {
 		const container = dom.$('.comment-actions-test');
 		const additionalAction = store.add(new Action('additional', 'Add Feedback', undefined, false));
-		const menu = new class extends mock<IMenu>() {
+		const menu = new (class extends mock<IMenu>() {
 			override readonly onDidChange = Event.None;
 			override getActions() {
 				return [];
 			}
-		}();
+		})();
 		const invokedActions: string[] = [];
-		const actions = store.add(new CommentFormActions(
-			new class extends mock<IKeybindingService>() {
-				override lookupKeybinding() {
-					return undefined;
+		const actions = store.add(
+			new CommentFormActions(
+				new (class extends mock<IKeybindingService>() {
+					override lookupKeybinding() {
+						return undefined;
+					}
+				})(),
+				new (class extends mock<IContextKeyService>() {})(),
+				new (class extends mock<IContextMenuService>() {})(),
+				container,
+				action => {
+					invokedActions.push(action.id);
 				}
-			}(),
-			new class extends mock<IContextKeyService>() { }(),
-			new class extends mock<IContextMenuService>() { }(),
-			container,
-			action => {
-				invokedActions.push(action.id);
-			},
-		));
+			)
+		);
 
 		actions.setActions(menu, false, [additionalAction]);
 		const buttons = [...container.querySelectorAll<HTMLElement>('.monaco-button')];
@@ -50,16 +52,19 @@ suite('CommentFormActions', () => {
 		const disabledAfter = buttons.map(button => button.getAttribute('aria-disabled') === 'true');
 		await actions.triggerDefaultAction();
 
-		assert.deepStrictEqual({
-			labels: buttons.map(button => button.textContent),
-			disabledBefore,
-			disabledAfter,
-			invokedActions,
-		}, {
-			labels: ['Add Feedback'],
-			disabledBefore: [true],
-			disabledAfter: [false],
-			invokedActions: ['additional'],
-		});
+		assert.deepStrictEqual(
+			{
+				labels: buttons.map(button => button.textContent),
+				disabledBefore,
+				disabledAfter,
+				invokedActions
+			},
+			{
+				labels: ['Add Feedback'],
+				disabledBefore: [true],
+				disabledAfter: [false],
+				invokedActions: ['additional']
+			}
+		);
 	});
 });

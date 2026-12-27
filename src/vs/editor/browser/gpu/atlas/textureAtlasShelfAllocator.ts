@@ -13,7 +13,6 @@ import { UsagePreviewColors, type ITextureAtlasAllocator, type ITextureAtlasPage
  * current row is full. Due to its simplicity, it can waste space but it is very fast.
  */
 export class TextureAtlasShelfAllocator implements ITextureAtlasAllocator {
-
 	private readonly _ctx: OffscreenCanvasRenderingContext2D;
 
 	private _currentRow: ITextureAtlasShelf = {
@@ -29,11 +28,13 @@ export class TextureAtlasShelfAllocator implements ITextureAtlasAllocator {
 
 	constructor(
 		private readonly _canvas: OffscreenCanvas,
-		private readonly _textureIndex: number,
+		private readonly _textureIndex: number
 	) {
-		this._ctx = ensureNonNullable(this._canvas.getContext('2d', {
-			willReadFrequently: true
-		}));
+		this._ctx = ensureNonNullable(
+			this._canvas.getContext('2d', {
+				willReadFrequently: true
+			})
+		);
 	}
 
 	public allocate(rasterizedGlyph: IRasterizedGlyph): ITextureAtlasPageGlyph | undefined {
@@ -82,7 +83,7 @@ export class TextureAtlasShelfAllocator implements ITextureAtlasAllocator {
 			originOffsetX: rasterizedGlyph.originOffset.x,
 			originOffsetY: rasterizedGlyph.originOffset.y,
 			fontBoundingBoxAscent: rasterizedGlyph.fontBoundingBoxAscent,
-			fontBoundingBoxDescent: rasterizedGlyph.fontBoundingBoxDescent,
+			fontBoundingBoxDescent: rasterizedGlyph.fontBoundingBoxDescent
 		};
 
 		// Shift current row
@@ -152,7 +153,7 @@ export class TextureAtlasShelfAllocator implements ITextureAtlasAllocator {
 			`     Total: ${totalPixels} (${w}x${h})`,
 			`      Used: ${usedPixels} (${((usedPixels / totalPixels) * 100).toPrecision(2)}%)`,
 			`    Wasted: ${wastedPixels} (${((wastedPixels / totalPixels) * 100).toPrecision(2)}%)`,
-			`Efficiency: ${((usedPixels / (usedPixels + wastedPixels)) * 100).toPrecision(2)}%`,
+			`Efficiency: ${((usedPixels / (usedPixels + wastedPixels)) * 100).toPrecision(2)}%`
 		].join('\n');
 	}
 }

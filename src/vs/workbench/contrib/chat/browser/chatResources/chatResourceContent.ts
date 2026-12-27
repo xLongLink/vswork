@@ -49,7 +49,7 @@ export async function createChatResourceContent(
 	body: HTMLElement,
 	getClippingContainer: () => HTMLElement,
 	instantiationService: IInstantiationService,
-	owner: DisposableStore,
+	owner: DisposableStore
 ): Promise<IChatResourceContent> {
 	return instantiationService.invokeFunction(async accessor => {
 		const defaultEditor = accessor.get(IEditorResolverService).getEditorMatches(target.resource).defaultRule.editor.id;
@@ -63,7 +63,18 @@ export async function createChatResourceContent(
 			// the resource as text.
 			const capabilities = customEditorService.getCustomEditorCapabilities(defaultEditor);
 			if (capabilities) {
-				return whenReady(owner.add(instantiationService.createInstance(ChatResourceWebviewContent, target, defaultEditor, !capabilities.supportsMultipleEditorsPerDocument, body, getClippingContainer)));
+				return whenReady(
+					owner.add(
+						instantiationService.createInstance(
+							ChatResourceWebviewContent,
+							target,
+							defaultEditor,
+							!capabilities.supportsMultipleEditorsPerDocument,
+							body,
+							getClippingContainer
+						)
+					)
+				);
 			}
 		}
 		return whenReady(owner.add(instantiationService.createInstance(ChatResourceTextContent, target.resource, body)));
@@ -80,13 +91,13 @@ async function whenReady<T extends IChatResourceContent & { ready(): Promise<T> 
 	}
 }
 
-
-const editorContributions = () => EditorExtensionsRegistry.getSomeEditorContributions([
-	MenuPreventer.ID,
-	SelectionClipboardContributionID,
-	ContextMenuController.ID,
-	ContentHoverController.ID,
-]);
+const editorContributions = () =>
+	EditorExtensionsRegistry.getSomeEditorContributions([
+		MenuPreventer.ID,
+		SelectionClipboardContributionID,
+		ContextMenuController.ID,
+		ContentHoverController.ID
+	]);
 
 const embeddedEditorOptions: IEditorConstructionOptions = {
 	// The resource is a document, so it looks like it does in an editor, rather than like the input boxes of the part around the chat.
@@ -103,7 +114,7 @@ const embeddedEditorOptions: IEditorConstructionOptions = {
 	renderLineHighlight: 'none',
 	overviewRulerLanes: 0,
 	scrollbar: { alwaysConsumeMouseWheel: false, useShadows: false },
-	automaticLayout: false,
+	automaticLayout: false
 };
 
 /** A text resource in a readonly code editor, showing the document an editor of the resource edits, including unsaved changes. */
@@ -116,7 +127,7 @@ class ChatResourceTextContent extends Disposable implements IChatResourceContent
 		private readonly _resource: URI,
 		body: HTMLElement,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ITextModelService private readonly _textModelService: ITextModelService,
+		@ITextModelService private readonly _textModelService: ITextModelService
 	) {
 		super();
 		const options: ICodeEditorWidgetOptions = { isSimpleWidget: false, contributions: editorContributions() };
@@ -158,31 +169,39 @@ class ChatResourceWebviewContent extends Disposable implements IChatResourceCont
 		private readonly _body: HTMLElement,
 		private readonly _getClippingContainer: () => HTMLElement,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super();
 	}
 
 	async ready(): Promise<this> {
 		if (this._singlePerResource) {
-			this._register(this._editorService.onDidEditorsChange(() => {
-				if (this._presentation.value && this._isOpenInEditor()) {
-					this._showOpenInEditor();
-				}
-			}));
+			this._register(
+				this._editorService.onDidEditorsChange(() => {
+					if (this._presentation.value && this._isOpenInEditor()) {
+						this._showOpenInEditor();
+					}
+				})
+			);
 			if (this._isOpenInEditor()) {
 				this._showOpenInEditor();
 				return this;
 			}
 		}
-		const presentation = this._presentation.value = new DisposableStore();
-		const input = presentation.add(CustomEditorInput.create(this._instantiationService, {
-			resource: this._target.resource,
-			viewType: this._viewType,
-			webviewTitle: this._target.label,
-			preferredName: this._target.label,
-			iconPath: undefined,
-		}, undefined));
+		const presentation = (this._presentation.value = new DisposableStore());
+		const input = presentation.add(
+			CustomEditorInput.create(
+				this._instantiationService,
+				{
+					resource: this._target.resource,
+					viewType: this._viewType,
+					webviewTitle: this._target.label,
+					preferredName: this._target.label,
+					iconPath: undefined
+				},
+				undefined
+			)
+		);
 		if (!(input instanceof CustomEditorInput)) {
 			return this;
 		}
@@ -194,24 +213,35 @@ class ChatResourceWebviewContent extends Disposable implements IChatResourceCont
 	}
 
 	private _isOpenInEditor(): boolean {
-		return this._editorService.editors.some(editor => editor instanceof CustomEditorInput && editor.viewType === this._viewType && isEqual(editor.resource, this._target.resource));
+		return this._editorService.editors.some(
+			editor => editor instanceof CustomEditorInput && editor.viewType === this._viewType && isEqual(editor.resource, this._target.resource)
+		);
 	}
 
 	private _showOpenInEditor(): void {
 		this._presentation.clear();
-		dom.reset(this._body, dom.$('.chat-embedded-resource-message', undefined, localize('chatResources.openInEditorElsewhere', "{0} is open in an editor.", this._target.label)));
+		dom.reset(
+			this._body,
+			dom.$(
+				'.chat-embedded-resource-message',
+				undefined,
+				localize('chatResources.openInEditorElsewhere', '{0} is open in an editor.', this._target.label)
+			)
+		);
 	}
 
 	private _attach(input: CustomEditorInput, presentation: DisposableStore): void {
 		const webview = input.webview;
 		const targetWindow = dom.getWindow(this._body);
 		// Webviews report the height of their document, which is the content height.
-		presentation.add(autorun(reader => {
-			const size = webview.intrinsicContentSize.read(reader);
-			if (size) {
-				this._contentHeight.set(size.height, undefined);
-			}
-		}));
+		presentation.add(
+			autorun(reader => {
+				const size = webview.intrinsicContentSize.read(reader);
+				if (size) {
+					this._contentHeight.set(size.height, undefined);
+				}
+			})
+		);
 
 		// Like MCP apps in chat, claim the overlay only while its anchor is visible.
 		let claimed = false;
@@ -231,10 +261,12 @@ class ChatResourceWebviewContent extends Disposable implements IChatResourceCont
 			}
 		});
 		observer.observe(this._body);
-		presentation.add(toDisposable(() => {
-			observer.disconnect();
-			release();
-		}));
+		presentation.add(
+			toDisposable(() => {
+				observer.disconnect();
+				release();
+			})
+		);
 	}
 
 	layout(): void {

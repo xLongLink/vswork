@@ -50,7 +50,11 @@ export interface ISessionChatPillsDebugService {
 	showDialog(): Promise<void>;
 }
 
-const SessionChatPillsDebugAvailableContext = new RawContextKey<boolean>('sessionsChatPillsDebugAvailable', false, localize('sessionsChatPillsDebugAvailable', "Whether a session chat view is active and can show fake status pills"));
+const SessionChatPillsDebugAvailableContext = new RawContextKey<boolean>(
+	'sessionsChatPillsDebugAvailable',
+	false,
+	localize('sessionsChatPillsDebugAvailable', 'Whether a session chat view is active and can show fake status pills')
+);
 const SHOW_SESSION_CHAT_PILLS_DEBUG_COMMAND_ID = 'sessions.debug.showFakeChatPills';
 
 interface IDebugFormState {
@@ -80,7 +84,6 @@ export function isNonNegativeIntegerInput(raw: string): boolean {
 }
 
 export class SessionChatPillsDebugService extends Disposable implements ISessionChatPillsDebugService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _availableContext;
@@ -95,44 +98,52 @@ export class SessionChatPillsDebugService extends Disposable implements ISession
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@ILayoutService private readonly _layoutService: ILayoutService,
 		@IProductService productService: IProductService,
-		@IHostService private readonly _hostService: IHostService,
+		@IHostService private readonly _hostService: IHostService
 	) {
 		super();
 		this._availableContext = SessionChatPillsDebugAvailableContext.bindTo(contextKeyService);
 
 		if (productService.quality !== 'stable') {
-			this._register(registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id: SHOW_SESSION_CHAT_PILLS_DEBUG_COMMAND_ID,
-						title: localize2('sessions.debug.showFakeChatPills', "Configure Fake Session Chat UI"),
-						category: Categories.Developer,
-						precondition: SessionChatPillsDebugAvailableContext,
-						menu: [{ id: MenuId.CommandPalette, when: SessionChatPillsDebugAvailableContext }],
-					});
-				}
+			this._register(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: SHOW_SESSION_CHAT_PILLS_DEBUG_COMMAND_ID,
+								title: localize2('sessions.debug.showFakeChatPills', 'Configure Fake Session Chat UI'),
+								category: Categories.Developer,
+								precondition: SessionChatPillsDebugAvailableContext,
+								menu: [{ id: MenuId.CommandPalette, when: SessionChatPillsDebugAvailableContext }]
+							});
+						}
 
-				override run(accessor: ServicesAccessor): Promise<void> {
-					return accessor.get(ISessionChatPillsDebugService).showDialog();
-				}
-			}));
+						override run(accessor: ServicesAccessor): Promise<void> {
+							return accessor.get(ISessionChatPillsDebugService).showDialog();
+						}
+					}
+				)
+			);
 		}
 	}
 
 	register(toolbar: SessionChatInputToolbar, banners: SessionInputBanners, isActive: IObservable<boolean>): IDisposable {
 		const disposables = new DisposableStore();
-		disposables.add(autorun(reader => {
-			if (isActive.read(reader)) {
-				this._setActiveTarget(toolbar, banners);
-			} else if (this._activeToolbar === toolbar) {
-				this._setActiveTarget(undefined, undefined);
-			}
-		}));
-		disposables.add(toDisposable(() => {
-			if (this._activeToolbar === toolbar) {
-				this._setActiveTarget(undefined, undefined);
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				if (isActive.read(reader)) {
+					this._setActiveTarget(toolbar, banners);
+				} else if (this._activeToolbar === toolbar) {
+					this._setActiveTarget(undefined, undefined);
+				}
+			})
+		);
+		disposables.add(
+			toDisposable(() => {
+				if (this._activeToolbar === toolbar) {
+					this._setActiveTarget(undefined, undefined);
+				}
+			})
+		);
 		return disposables;
 	}
 
@@ -160,76 +171,182 @@ export class SessionChatPillsDebugService extends Disposable implements ISession
 			ciPending: String(initial?.ciPending ?? 0),
 			prFeedback: String(initial?.prFeedback ?? 0),
 			agentFeedback: String(initial?.agentFeedback ?? 0),
-			autoIncrementChanges: initial?.autoIncrementChanges ?? false,
+			autoIncrementChanges: initial?.autoIncrementChanges ?? false
 		};
 
 		const disposables = new DisposableStore();
 		let applyButton: IButton | undefined;
 		let numericInputs: readonly InputBox[] = [];
-		let revalidate = () => { };
-		const dialog = disposables.add(new Dialog(
-			this._layoutService.activeContainer,
-			localize('sessions.debug.chatPills.title', "Fake Session Chat UI"),
-			[
-				localize('sessions.debug.chatPills.apply', "Apply"),
-				localize('sessions.debug.chatPills.clear', "Clear"),
-				localize('sessions.debug.chatPills.cancel', "Cancel"),
-			],
-			createWorkbenchDialogOptions({
-				type: 'none',
-				extraClasses: ['session-chat-pills-debug-dialog'],
-				cancelId: 2,
-				dialogStyles: defaultDialogStyles,
-				buttonOptions: [{
-					styleButton: button => {
-						applyButton = button;
-						revalidate();
-					},
-				}],
-				renderBody: container => {
-					const form = DOM.append(container, $('.session-chat-pills-debug-form'));
-					DOM.append(form, $('p.session-chat-pills-debug-description', undefined, localize('sessions.debug.chatPills.description', "Configure the values shown by status pills and input banners. Separate multiple names with commas or new lines.")));
+		let revalidate = () => {};
+		const dialog = disposables.add(
+			new Dialog(
+				this._layoutService.activeContainer,
+				localize('sessions.debug.chatPills.title', 'Fake Session Chat UI'),
+				[
+					localize('sessions.debug.chatPills.apply', 'Apply'),
+					localize('sessions.debug.chatPills.clear', 'Clear'),
+					localize('sessions.debug.chatPills.cancel', 'Cancel')
+				],
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						extraClasses: ['session-chat-pills-debug-dialog'],
+						cancelId: 2,
+						dialogStyles: defaultDialogStyles,
+						buttonOptions: [
+							{
+								styleButton: button => {
+									applyButton = button;
+									revalidate();
+								}
+							}
+						],
+						renderBody: container => {
+							const form = DOM.append(container, $('.session-chat-pills-debug-form'));
+							DOM.append(
+								form,
+								$(
+									'p.session-chat-pills-debug-description',
+									undefined,
+									localize(
+										'sessions.debug.chatPills.description',
+										'Configure the values shown by status pills and input banners. Separate multiple names with commas or new lines.'
+									)
+								)
+							);
 
-					const stats = DOM.append(form, $('.session-chat-pills-debug-stats'));
-					const files = this._createInput(stats, disposables, localize('sessions.debug.chatPills.files', "Files"), state.files, value => state.files = value, true, () => revalidate());
-					const insertions = this._createInput(stats, disposables, localize('sessions.debug.chatPills.insertions', "Insertions"), state.insertions, value => state.insertions = value, true, () => revalidate());
-					const deletions = this._createInput(stats, disposables, localize('sessions.debug.chatPills.deletions', "Deletions"), state.deletions, value => state.deletions = value, true, () => revalidate());
-					numericInputs = [files, insertions, deletions];
+							const stats = DOM.append(form, $('.session-chat-pills-debug-stats'));
+							const files = this._createInput(
+								stats,
+								disposables,
+								localize('sessions.debug.chatPills.files', 'Files'),
+								state.files,
+								value => (state.files = value),
+								true,
+								() => revalidate()
+							);
+							const insertions = this._createInput(
+								stats,
+								disposables,
+								localize('sessions.debug.chatPills.insertions', 'Insertions'),
+								state.insertions,
+								value => (state.insertions = value),
+								true,
+								() => revalidate()
+							);
+							const deletions = this._createInput(
+								stats,
+								disposables,
+								localize('sessions.debug.chatPills.deletions', 'Deletions'),
+								state.deletions,
+								value => (state.deletions = value),
+								true,
+								() => revalidate()
+							);
+							numericInputs = [files, insertions, deletions];
 
-					const autoIncrementLabel = localize('sessions.debug.chatPills.autoIncrementChanges', "Automatically increase insertions and deletions every 2 seconds");
-					const autoIncrementRow = DOM.append(form, $('.session-chat-pills-debug-checkbox-row'));
-					const autoIncrementCheckbox = disposables.add(new Checkbox(autoIncrementLabel, state.autoIncrementChanges, defaultCheckboxStyles));
-					DOM.append(autoIncrementRow, autoIncrementCheckbox.domNode);
-					const autoIncrementLabelElement = DOM.append(autoIncrementRow, $('span.session-chat-pills-debug-checkbox-label', undefined, autoIncrementLabel));
-					const setAutoIncrement = (value: boolean) => {
-						autoIncrementCheckbox.checked = value;
-						state.autoIncrementChanges = value;
-					};
-					disposables.add(autoIncrementCheckbox.onChange(() => state.autoIncrementChanges = autoIncrementCheckbox.checked));
-					disposables.add(DOM.addDisposableListener(autoIncrementLabelElement, DOM.EventType.CLICK, () => setAutoIncrement(!autoIncrementCheckbox.checked)));
+							const autoIncrementLabel = localize(
+								'sessions.debug.chatPills.autoIncrementChanges',
+								'Automatically increase insertions and deletions every 2 seconds'
+							);
+							const autoIncrementRow = DOM.append(form, $('.session-chat-pills-debug-checkbox-row'));
+							const autoIncrementCheckbox = disposables.add(new Checkbox(autoIncrementLabel, state.autoIncrementChanges, defaultCheckboxStyles));
+							DOM.append(autoIncrementRow, autoIncrementCheckbox.domNode);
+							const autoIncrementLabelElement = DOM.append(
+								autoIncrementRow,
+								$('span.session-chat-pills-debug-checkbox-label', undefined, autoIncrementLabel)
+							);
+							const setAutoIncrement = (value: boolean) => {
+								autoIncrementCheckbox.checked = value;
+								state.autoIncrementChanges = value;
+							};
+							disposables.add(autoIncrementCheckbox.onChange(() => (state.autoIncrementChanges = autoIncrementCheckbox.checked)));
+							disposables.add(
+								DOM.addDisposableListener(autoIncrementLabelElement, DOM.EventType.CLICK, () =>
+									setAutoIncrement(!autoIncrementCheckbox.checked)
+								)
+							);
 
-					this._createInput(form, disposables, localize('sessions.debug.chatPills.artifactFiles', "Artifact File Names"), state.markdownFiles, value => state.markdownFiles = value);
-					this._createInput(form, disposables, localize('sessions.debug.chatPills.subagents', "Subagent Names"), state.subagents, value => state.subagents = value);
-					this._createInput(form, disposables, localize('sessions.debug.chatPills.browsers', "Browser Labels"), state.browsers, value => state.browsers = value);
+							this._createInput(
+								form,
+								disposables,
+								localize('sessions.debug.chatPills.artifactFiles', 'Artifact File Names'),
+								state.markdownFiles,
+								value => (state.markdownFiles = value)
+							);
+							this._createInput(
+								form,
+								disposables,
+								localize('sessions.debug.chatPills.subagents', 'Subagent Names'),
+								state.subagents,
+								value => (state.subagents = value)
+							);
+							this._createInput(
+								form,
+								disposables,
+								localize('sessions.debug.chatPills.browsers', 'Browser Labels'),
+								state.browsers,
+								value => (state.browsers = value)
+							);
 
-					DOM.append(form, $('h3.session-chat-pills-debug-heading', undefined, localize('sessions.debug.chatPills.inputBanners', "Input Banners")));
-					const bannerStats = DOM.append(form, $('.session-chat-pills-debug-banner-stats'));
-					const ciFailed = this._createInput(bannerStats, disposables, localize('sessions.debug.chatPills.ciFailed', "Failed CI Checks"), state.ciFailed, value => state.ciFailed = value, true, () => revalidate());
-					const ciPending = this._createInput(bannerStats, disposables, localize('sessions.debug.chatPills.ciPending', "Pending CI Checks"), state.ciPending, value => state.ciPending = value, true, () => revalidate());
-					const prFeedback = this._createInput(bannerStats, disposables, localize('sessions.debug.chatPills.prFeedback', "PR Feedback to Address"), state.prFeedback, value => state.prFeedback = value, true, () => revalidate());
-					const agentFeedback = this._createInput(bannerStats, disposables, localize('sessions.debug.chatPills.agentFeedback', "Agent Feedback to Address"), state.agentFeedback, value => state.agentFeedback = value, true, () => revalidate());
-					numericInputs = [...numericInputs, ciFailed, ciPending, prFeedback, agentFeedback];
+							DOM.append(
+								form,
+								$('h3.session-chat-pills-debug-heading', undefined, localize('sessions.debug.chatPills.inputBanners', 'Input Banners'))
+							);
+							const bannerStats = DOM.append(form, $('.session-chat-pills-debug-banner-stats'));
+							const ciFailed = this._createInput(
+								bannerStats,
+								disposables,
+								localize('sessions.debug.chatPills.ciFailed', 'Failed CI Checks'),
+								state.ciFailed,
+								value => (state.ciFailed = value),
+								true,
+								() => revalidate()
+							);
+							const ciPending = this._createInput(
+								bannerStats,
+								disposables,
+								localize('sessions.debug.chatPills.ciPending', 'Pending CI Checks'),
+								state.ciPending,
+								value => (state.ciPending = value),
+								true,
+								() => revalidate()
+							);
+							const prFeedback = this._createInput(
+								bannerStats,
+								disposables,
+								localize('sessions.debug.chatPills.prFeedback', 'PR Feedback to Address'),
+								state.prFeedback,
+								value => (state.prFeedback = value),
+								true,
+								() => revalidate()
+							);
+							const agentFeedback = this._createInput(
+								bannerStats,
+								disposables,
+								localize('sessions.debug.chatPills.agentFeedback', 'Agent Feedback to Address'),
+								state.agentFeedback,
+								value => (state.agentFeedback = value),
+								true,
+								() => revalidate()
+							);
+							numericInputs = [...numericInputs, ciFailed, ciPending, prFeedback, agentFeedback];
 
-					revalidate = () => {
-						const valid = numericInputs.every(input => input.validate() !== MessageType.ERROR);
-						if (applyButton) {
-							applyButton.enabled = valid;
+							revalidate = () => {
+								const valid = numericInputs.every(input => input.validate() !== MessageType.ERROR);
+								if (applyButton) {
+									applyButton.enabled = valid;
+								}
+							};
+							revalidate();
 						}
-					};
-					revalidate();
-				},
-			}, this._keybindingService, this._layoutService, this._hostService),
-		));
+					},
+					this._keybindingService,
+					this._layoutService,
+					this._hostService
+				)
+			)
+		);
 
 		try {
 			const result = await dialog.show();
@@ -248,7 +365,7 @@ export class SessionChatPillsDebugService extends Disposable implements ISession
 				stats: {
 					files: Number(state.files),
 					insertions: Number(state.insertions),
-					deletions: Number(state.deletions),
+					deletions: Number(state.deletions)
 				},
 				markdownFiles: this._parseList(state.markdownFiles),
 				subagents: this._parseList(state.subagents),
@@ -257,44 +374,67 @@ export class SessionChatPillsDebugService extends Disposable implements ISession
 				ciPending: Number(state.ciPending),
 				prFeedback: Number(state.prFeedback),
 				agentFeedback: Number(state.agentFeedback),
-				autoIncrementChanges: state.autoIncrementChanges,
+				autoIncrementChanges: state.autoIncrementChanges
 			});
 		} finally {
 			disposables.dispose();
 		}
 	}
 
-	private _createInput(container: HTMLElement, disposables: DisposableStore, label: string, value: string, onChange: (value: string) => void, numeric = false, onDidChange?: () => void): InputBox {
+	private _createInput(
+		container: HTMLElement,
+		disposables: DisposableStore,
+		label: string,
+		value: string,
+		onChange: (value: string) => void,
+		numeric = false,
+		onDidChange?: () => void
+	): InputBox {
 		const row = DOM.append(container, $('.session-chat-pills-debug-row'));
 		DOM.append(row, $('span.session-chat-pills-debug-label', undefined, label));
-		const input = disposables.add(new InputBox(DOM.append(row, $('.session-chat-pills-debug-input')), this._contextViewService, {
-			inputBoxStyles: defaultInputBoxStyles,
-			ariaLabel: label,
-			type: numeric ? 'number' : 'text',
-			flexibleHeight: !numeric,
-			flexibleMaxHeight: 100,
-			validationOptions: numeric ? {
-				validation: raw => {
-					return isNonNegativeIntegerInput(raw)
-						? null
-						: { content: localize('sessions.debug.chatPills.nonNegativeInteger', "Enter a whole number greater than or equal to 0."), type: MessageType.ERROR };
-				},
-			} : undefined,
-		}));
+		const input = disposables.add(
+			new InputBox(DOM.append(row, $('.session-chat-pills-debug-input')), this._contextViewService, {
+				inputBoxStyles: defaultInputBoxStyles,
+				ariaLabel: label,
+				type: numeric ? 'number' : 'text',
+				flexibleHeight: !numeric,
+				flexibleMaxHeight: 100,
+				validationOptions: numeric
+					? {
+							validation: raw => {
+								return isNonNegativeIntegerInput(raw)
+									? null
+									: {
+											content: localize(
+												'sessions.debug.chatPills.nonNegativeInteger',
+												'Enter a whole number greater than or equal to 0.'
+											),
+											type: MessageType.ERROR
+										};
+							}
+						}
+					: undefined
+			})
+		);
 		input.value = value;
 		if (numeric) {
 			input.inputElement.min = '0';
 			input.inputElement.step = '1';
 		}
-		disposables.add(input.onDidChange(changed => {
-			onChange(changed);
-			onDidChange?.();
-		}));
+		disposables.add(
+			input.onDidChange(changed => {
+				onChange(changed);
+				onDidChange?.();
+			})
+		);
 		return input;
 	}
 
 	private _parseList(value: string): readonly string[] {
-		return value.split(/[\n,]/).map(item => item.trim()).filter(item => item.length > 0);
+		return value
+			.split(/[\n,]/)
+			.map(item => item.trim())
+			.filter(item => item.length > 0);
 	}
 
 	private _setDebugData(data: ISessionChatPillsDebugData | undefined): void {
@@ -324,8 +464,8 @@ export class SessionChatPillsDebugService extends Disposable implements ISession
 			stats: {
 				...data.stats,
 				insertions: data.stats.insertions + weightedRandomDebugIncrement(),
-				deletions: data.stats.deletions + weightedRandomDebugIncrement(),
-			},
+				deletions: data.stats.deletions + weightedRandomDebugIncrement()
+			}
 		};
 		this._applyDebugData(this._debugData);
 	}

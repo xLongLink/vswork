@@ -3,12 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IEditorWhitespace, IPartialViewLinesViewportData, ILineHeightChangeAccessor, IViewWhitespaceViewportData, IWhitespaceChangeAccessor } from '../viewModel.js';
+import {
+	IEditorWhitespace,
+	IPartialViewLinesViewportData,
+	ILineHeightChangeAccessor,
+	IViewWhitespaceViewportData,
+	IWhitespaceChangeAccessor
+} from '../viewModel.js';
 import * as strings from '../../../base/common/strings.js';
 import { CustomLineHeightData, ICustomLineHeight, LineHeightsManager } from './lineHeights.js';
 
-interface IPendingChange { id: string; newAfterLineNumber: number; newHeight: number }
-interface IPendingRemove { id: string }
+interface IPendingChange {
+	id: string;
+	newAfterLineNumber: number;
+	newHeight: number;
+}
+interface IPendingRemove {
+	id: string;
+}
 
 class PendingChanges {
 	private _hasPending: boolean;
@@ -81,7 +93,6 @@ export class EditorWhitespace implements IEditorWhitespace {
  * This provides commodity operations for working with lines that contain whitespace that pushes lines lower (vertically).
  */
 export class LinesLayout {
-
 	private static INSTANCE_COUNT = 0;
 
 	private readonly _instanceId: string;
@@ -117,7 +128,7 @@ export class LinesLayout {
 		let high = arr.length;
 
 		while (low < high) {
-			const mid = ((low + high) >>> 1);
+			const mid = (low + high) >>> 1;
 
 			if (afterLineNumber === arr[mid].afterLineNumber) {
 				if (ordinal < arr[mid].ordinal) {
@@ -186,7 +197,7 @@ export class LinesLayout {
 					ordinal = ordinal | 0;
 					heightInPx = heightInPx | 0;
 					minWidth = minWidth | 0;
-					const id = this._instanceId + (++this._lastWhitespaceId);
+					const id = this._instanceId + ++this._lastWhitespaceId;
 					this._pendingChanges.insert(new EditorWhitespace(id, afterLineNumber, ordinal, heightInPx, minWidth));
 					return id;
 				},
@@ -327,7 +338,7 @@ export class LinesLayout {
 		fromLineNumber = fromLineNumber | 0;
 		toLineNumber = toLineNumber | 0;
 
-		this._lineCount -= (toLineNumber - fromLineNumber + 1);
+		this._lineCount -= toLineNumber - fromLineNumber + 1;
 		for (let i = 0, len = this._arr.length; i < len; i++) {
 			const afterLineNumber = this._arr[i].afterLineNumber;
 
@@ -338,7 +349,7 @@ export class LinesLayout {
 			} else if (afterLineNumber > toLineNumber) {
 				// The line this whitespace was after has been moved up
 				//  => move whitespace up
-				this._arr[i].afterLineNumber -= (toLineNumber - fromLineNumber + 1);
+				this._arr[i].afterLineNumber -= toLineNumber - fromLineNumber + 1;
 			}
 		}
 		this._lineHeightsManager.onLinesDeleted(fromLineNumber, toLineNumber);
@@ -354,12 +365,12 @@ export class LinesLayout {
 		fromLineNumber = fromLineNumber | 0;
 		toLineNumber = toLineNumber | 0;
 
-		this._lineCount += (toLineNumber - fromLineNumber + 1);
+		this._lineCount += toLineNumber - fromLineNumber + 1;
 		for (let i = 0, len = this._arr.length; i < len; i++) {
 			const afterLineNumber = this._arr[i].afterLineNumber;
 
 			if (fromLineNumber <= afterLineNumber) {
-				this._arr[i].afterLineNumber += (toLineNumber - fromLineNumber + 1);
+				this._arr[i].afterLineNumber += toLineNumber - fromLineNumber + 1;
 			}
 		}
 		this._lineHeightsManager.onLinesInserted(fromLineNumber, toLineNumber);
@@ -556,7 +567,7 @@ export class LinesLayout {
 		if (this._paddingTop === 0) {
 			return false;
 		}
-		return (verticalOffset < this._paddingTop);
+		return verticalOffset < this._paddingTop;
 	}
 
 	public isInBottomPadding(verticalOffset: number): boolean {
@@ -564,7 +575,7 @@ export class LinesLayout {
 			return false;
 		}
 		const totalHeight = this.getLinesTotalHeight();
-		return (verticalOffset >= totalHeight - this._paddingBottom);
+		return verticalOffset >= totalHeight - this._paddingBottom;
 	}
 
 	/**
@@ -732,7 +743,7 @@ export class LinesLayout {
 			centeredLineNumber: centeredLineNumber,
 			completelyVisibleStartLineNumber: completelyVisibleStartLineNumber,
 			completelyVisibleEndLineNumber: completelyVisibleEndLineNumber,
-			lineHeight: this._lineHeightsManager.defaultLineHeight,
+			lineHeight: this._lineHeightsManager.defaultLineHeight
 		};
 	}
 

@@ -23,7 +23,6 @@ const SKIP_VERSION_KEY = 'nps/skipVersion';
 const IS_CANDIDATE_KEY = 'nps/isCandidate';
 
 class NPSContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.npsSurvey';
 
 	constructor(
@@ -59,8 +58,7 @@ class NPSContribution implements IWorkbenchContribution {
 			return;
 		}
 
-		const isCandidate = storageService.getBoolean(IS_CANDIDATE_KEY, StorageScope.APPLICATION, false)
-			|| Math.random() < PROBABILITY;
+		const isCandidate = storageService.getBoolean(IS_CANDIDATE_KEY, StorageScope.APPLICATION, false) || Math.random() < PROBABILITY;
 
 		storageService.store(IS_CANDIDATE_KEY, isCandidate, StorageScope.APPLICATION, StorageTarget.USER);
 
@@ -71,24 +69,32 @@ class NPSContribution implements IWorkbenchContribution {
 
 		notificationService.prompt(
 			Severity.Info,
-			nls.localize('surveyQuestion', "Do you mind taking a quick feedback survey?"),
-			[{
-				label: nls.localize('takeSurvey', "Take Survey"),
-				run: () => {
-					openerService.open(URI.parse(`${productService.npsSurveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`));
-					storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
-					storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
+			nls.localize('surveyQuestion', 'Do you mind taking a quick feedback survey?'),
+			[
+				{
+					label: nls.localize('takeSurvey', 'Take Survey'),
+					run: () => {
+						openerService.open(
+							URI.parse(
+								`${productService.npsSurveyUrl}?o=${encodeURIComponent(platform)}&v=${encodeURIComponent(productService.version)}&m=${encodeURIComponent(telemetryService.machineId)}`
+							)
+						);
+						storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
+						storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
+					}
+				},
+				{
+					label: nls.localize('remindLater', 'Remind Me Later'),
+					run: () => storageService.store(SESSION_COUNT_KEY, sessionCount - 3, StorageScope.APPLICATION, StorageTarget.USER)
+				},
+				{
+					label: nls.localize('neverAgain', "Don't Show Again"),
+					run: () => {
+						storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
+						storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
+					}
 				}
-			}, {
-				label: nls.localize('remindLater', "Remind Me Later"),
-				run: () => storageService.store(SESSION_COUNT_KEY, sessionCount - 3, StorageScope.APPLICATION, StorageTarget.USER)
-			}, {
-				label: nls.localize('neverAgain', "Don't Show Again"),
-				run: () => {
-					storageService.store(IS_CANDIDATE_KEY, false, StorageScope.APPLICATION, StorageTarget.USER);
-					storageService.store(SKIP_VERSION_KEY, productService.version, StorageScope.APPLICATION, StorageTarget.USER);
-				}
-			}],
+			],
 			{ priority: NotificationPriority.URGENT }
 		);
 	}

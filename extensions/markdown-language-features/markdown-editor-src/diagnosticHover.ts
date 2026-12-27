@@ -18,55 +18,61 @@ export class DiagnosticHover extends Disposable {
 		this.element.setAttribute('role', 'tooltip');
 		this.element.id = `markdown-diagnostic-hover-${crypto.randomUUID()}`;
 		this.element.tabIndex = -1;
-		this._register(autorun(reader => {
-			const state = this.#state.read(reader);
-			this.element.hidden = !state;
-			this.element.replaceChildren();
-			if (!state) { return; }
-			for (const item of state.items) {
-				const row = document.createElement('div');
-				row.className = 'md-diagnostic-hover-row';
-				const message = document.createElement('span');
-				message.textContent = item.message;
-				row.append(message);
-				const details = document.createElement('span');
-				details.className = 'md-diagnostic-hover-details';
-				details.append(document.createTextNode(item.source ?? ''));
-				if (item.code !== undefined) {
-					if (item.codeTarget) {
-						const link = document.createElement('a');
-						link.href = item.codeTarget;
-						link.textContent = `(${item.code})`;
-						link.addEventListener('click', event => {
-							event.preventDefault();
-							event.stopPropagation();
-							void openLink(item.codeTarget!).catch(error => {
-								const failure = document.createElement('div');
-								failure.setAttribute('role', 'alert');
-								failure.textContent = `Could not open diagnostic link: ${error instanceof Error ? error.message : String(error)}`;
-								row.append(failure);
-							});
-						});
-						details.append(link);
-					} else {
-						details.append(document.createTextNode(`(${item.code})`));
-					}
+		this._register(
+			autorun(reader => {
+				const state = this.#state.read(reader);
+				this.element.hidden = !state;
+				this.element.replaceChildren();
+				if (!state) {
+					return;
 				}
-				row.append(details);
-				this.element.append(row);
-			}
-			this.element.style.left = '0px';
-			this.element.style.top = '0px';
-			const scale = this.element.currentCSSZoom;
-			const bounds = this.element.getBoundingClientRect();
-			const inset = 4 * scale;
-			const left = Math.max(inset, Math.min(state.anchor.left, window.innerWidth - bounds.width - inset));
-			const above = state.anchor.top - bounds.height;
-			const top = Math.max(inset, Math.min(above >= inset ? above : state.anchor.bottom, window.innerHeight - bounds.height - inset));
-			this.element.style.left = `${left / scale}px`;
-			this.element.style.top = `${top / scale}px`;
-		}));
-		const enter = (): void => { clearTimeout(this.#timer); };
+				for (const item of state.items) {
+					const row = document.createElement('div');
+					row.className = 'md-diagnostic-hover-row';
+					const message = document.createElement('span');
+					message.textContent = item.message;
+					row.append(message);
+					const details = document.createElement('span');
+					details.className = 'md-diagnostic-hover-details';
+					details.append(document.createTextNode(item.source ?? ''));
+					if (item.code !== undefined) {
+						if (item.codeTarget) {
+							const link = document.createElement('a');
+							link.href = item.codeTarget;
+							link.textContent = `(${item.code})`;
+							link.addEventListener('click', event => {
+								event.preventDefault();
+								event.stopPropagation();
+								void openLink(item.codeTarget!).catch(error => {
+									const failure = document.createElement('div');
+									failure.setAttribute('role', 'alert');
+									failure.textContent = `Could not open diagnostic link: ${error instanceof Error ? error.message : String(error)}`;
+									row.append(failure);
+								});
+							});
+							details.append(link);
+						} else {
+							details.append(document.createTextNode(`(${item.code})`));
+						}
+					}
+					row.append(details);
+					this.element.append(row);
+				}
+				this.element.style.left = '0px';
+				this.element.style.top = '0px';
+				const scale = this.element.currentCSSZoom;
+				const bounds = this.element.getBoundingClientRect();
+				const inset = 4 * scale;
+				const left = Math.max(inset, Math.min(state.anchor.left, window.innerWidth - bounds.width - inset));
+				const above = state.anchor.top - bounds.height;
+				const top = Math.max(inset, Math.min(above >= inset ? above : state.anchor.bottom, window.innerHeight - bounds.height - inset));
+				this.element.style.left = `${left / scale}px`;
+				this.element.style.top = `${top / scale}px`;
+			})
+		);
+		const enter = (): void => {
+			clearTimeout(this.#timer);
+		};
 		const leave = (): void => this.scheduleHide();
 		const escape = (event: KeyboardEvent): void => {
 			if (event.key === 'Escape' && this.#state.get()) {
@@ -77,7 +83,9 @@ export class DiagnosticHover extends Disposable {
 		};
 		const hide = (): void => this.hide();
 		const scroll = (event: Event): void => {
-			if (!(event.target instanceof Node) || !this.element.contains(event.target)) { this.hide(); }
+			if (!(event.target instanceof Node) || !this.element.contains(event.target)) {
+				this.hide();
+			}
 		};
 		const stopPropagation = (event: Event): void => event.stopPropagation();
 		this.element.addEventListener('mouseenter', enter);
@@ -102,7 +110,9 @@ export class DiagnosticHover extends Disposable {
 
 	show(items: readonly MarkdownDiagnostic[], anchor: DOMRect): void {
 		if (items.length === this.#pending.length && items.every((item, index) => item === this.#pending[index])) {
-			if (this.#state.get()) { clearTimeout(this.#timer); }
+			if (this.#state.get()) {
+				clearTimeout(this.#timer);
+			}
 			return;
 		}
 		clearTimeout(this.#timer);

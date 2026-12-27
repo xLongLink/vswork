@@ -31,10 +31,14 @@ suite('downloadFile', () => {
 		const writeFile = sinon.stub().resolves();
 		const readImage = sinon.stub().resolves(VSBuffer.wrap(bytes));
 		return {
-			defaultFilePath, showSaveDialog, readFile, writeFile, readImage,
+			defaultFilePath,
+			showSaveDialog,
+			readFile,
+			writeFile,
+			readImage,
 			fileService: upcastPartial<IFileService>({ readFile, writeFile }),
 			fileDialogService: upcastPartial<IFileDialogService>({ defaultFilePath, showSaveDialog }),
-			webContentExtractorService: upcastPartial<ISharedWebContentExtractorService>({ readImage }),
+			webContentExtractorService: upcastPartial<ISharedWebContentExtractorService>({ readImage })
 		};
 	}
 
@@ -42,26 +46,31 @@ suite('downloadFile', () => {
 		['local resource', URI.file('/images/image.png')],
 		['remote resource', URI.parse('vscode-agent-host://remote/opaque/image?version=1')],
 		['buffer', VSBuffer.wrap(bytes)],
-		['byte array view', new Uint8Array([0, ...bytes, 0]).subarray(1, 4)],
+		['byte array view', new Uint8Array([0, ...bytes, 0]).subarray(1, 4)]
 	] as const) {
 		desktopTest(`downloads original bytes from a ${kind}`, async () => {
 			const services = createServices();
 
 			await downloadFile(source, 'image.png', services.fileService, services.fileDialogService, services.webContentExtractorService);
 
-			assert.deepStrictEqual({
-				defaultPathArguments: services.defaultFilePath.args,
-				dialogs: services.showSaveDialog.args,
-				reads: services.readFile.args,
-				webReads: services.readImage.args,
-				writes: services.writeFile.args,
-			}, {
-				defaultPathArguments: [[Schemas.file]],
-				dialogs: [{ defaultUri: URI.file('/downloads/image.png'), availableFileSystems: [Schemas.file], title: 'Download' }].map(options => [options]),
-				reads: URI.isUri(source) ? [[source]] : [],
-				webReads: [],
-				writes: [[target, VSBuffer.wrap(bytes)]],
-			});
+			assert.deepStrictEqual(
+				{
+					defaultPathArguments: services.defaultFilePath.args,
+					dialogs: services.showSaveDialog.args,
+					reads: services.readFile.args,
+					webReads: services.readImage.args,
+					writes: services.writeFile.args
+				},
+				{
+					defaultPathArguments: [[Schemas.file]],
+					dialogs: [{ defaultUri: URI.file('/downloads/image.png'), availableFileSystems: [Schemas.file], title: 'Download' }].map(options => [
+						options
+					]),
+					reads: URI.isUri(source) ? [[source]] : [],
+					webReads: [],
+					writes: [[target, VSBuffer.wrap(bytes)]]
+				}
+			);
 		});
 	}
 
@@ -88,7 +97,10 @@ suite('downloadFile', () => {
 			const error = new Error(`${operation} failed`);
 			services[operation].rejects(error);
 
-			await assert.rejects(downloadFile(URI.file('/image.png'), 'image.png', services.fileService, services.fileDialogService, services.webContentExtractorService), error);
+			await assert.rejects(
+				downloadFile(URI.file('/image.png'), 'image.png', services.fileService, services.fileDialogService, services.webContentExtractorService),
+				error
+			);
 		});
 	}
 
@@ -100,15 +112,18 @@ suite('downloadFile', () => {
 
 			await downloadFile(source, 'image.png', services.fileService, services.fileDialogService, services.webContentExtractorService);
 
-			assert.deepStrictEqual({
-				reads: services.readFile.args,
-				webReads: services.readImage.args,
-				writes: services.writeFile.args,
-			}, {
-				reads: [],
-				webReads: [[source, CancellationToken.None]],
-				writes: [[target, VSBuffer.wrap(bytes)]],
-			});
+			assert.deepStrictEqual(
+				{
+					reads: services.readFile.args,
+					webReads: services.readImage.args,
+					writes: services.writeFile.args
+				},
+				{
+					reads: [],
+					webReads: [[source, CancellationToken.None]],
+					writes: [[target, VSBuffer.wrap(bytes)]]
+				}
+			);
 		});
 	}
 
@@ -116,7 +131,13 @@ suite('downloadFile', () => {
 		const services = createServices();
 		services.showSaveDialog.resolves(undefined);
 
-		await downloadFile(URI.parse('https://example.com/image.png'), 'image.png', services.fileService, services.fileDialogService, services.webContentExtractorService);
+		await downloadFile(
+			URI.parse('https://example.com/image.png'),
+			'image.png',
+			services.fileService,
+			services.fileDialogService,
+			services.webContentExtractorService
+		);
 
 		assert.deepStrictEqual({ reads: services.readImage.args, writes: services.writeFile.args }, { reads: [], writes: [] });
 	});
@@ -132,8 +153,14 @@ suite('downloadFile', () => {
 			}
 
 			await assert.rejects(
-				downloadFile(URI.parse('https://example.com/image.png'), 'image.png', services.fileService, services.fileDialogService, services.webContentExtractorService),
-				failed ? error : /Unable to read image data from the URL/,
+				downloadFile(
+					URI.parse('https://example.com/image.png'),
+					'image.png',
+					services.fileService,
+					services.fileDialogService,
+					services.webContentExtractorService
+				),
+				failed ? error : /Unable to read image data from the URL/
 			);
 			assert.deepStrictEqual(services.writeFile.args, []);
 		});

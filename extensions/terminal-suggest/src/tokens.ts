@@ -5,16 +5,47 @@
 
 import { TerminalShellType } from './constants';
 
-
 export const enum TokenType {
 	Command,
-	Argument,
+	Argument
 }
 
 export const shellTypeResetChars = new Map<TerminalShellType, string[]>([
 	[TerminalShellType.Bash, ['>', '>>', '<', '2>', '2>>', '&>', '&>>', '|', '|&', '&&', '||', '&', ';', '(', '{', '<<']],
 	[TerminalShellType.Zsh, ['>', '>>', '<', '2>', '2>>', '&>', '&>>', '<>', '|', '|&', '&&', '||', '&', ';', '(', '{', '<<', '<<<', '<(']],
-	[TerminalShellType.PowerShell, ['>', '>>', '<', '2>', '2>>', '*>', '*>>', '|', ';', ' -and ', ' -or ', ' -not ', '!', '&', ' -eq ', ' -ne ', ' -gt ', ' -lt ', ' -ge ', ' -le ', ' -like ', ' -notlike ', ' -match ', ' -notmatch ', ' -contains ', ' -notcontains ', ' -in ', ' -notin ']]
+	[
+		TerminalShellType.PowerShell,
+		[
+			'>',
+			'>>',
+			'<',
+			'2>',
+			'2>>',
+			'*>',
+			'*>>',
+			'|',
+			';',
+			' -and ',
+			' -or ',
+			' -not ',
+			'!',
+			'&',
+			' -eq ',
+			' -ne ',
+			' -gt ',
+			' -lt ',
+			' -ge ',
+			' -le ',
+			' -like ',
+			' -notlike ',
+			' -match ',
+			' -notmatch ',
+			' -contains ',
+			' -notcontains ',
+			' -in ',
+			' -notin '
+		]
+	]
 ]);
 
 export const defaultShellTypeResetChars = shellTypeResetChars.get(TerminalShellType.Bash)!;
@@ -22,7 +53,7 @@ export const defaultShellTypeResetChars = shellTypeResetChars.get(TerminalShellT
 export function getTokenType(ctx: { commandLine: string; cursorIndex: number }, shellType: TerminalShellType | undefined): TokenType {
 	const commandLine = ctx.commandLine;
 	const cursorPosition = ctx.cursorIndex;
-	const commandResetChars = shellType === undefined ? defaultShellTypeResetChars : shellTypeResetChars.get(shellType) ?? defaultShellTypeResetChars;
+	const commandResetChars = shellType === undefined ? defaultShellTypeResetChars : (shellTypeResetChars.get(shellType) ?? defaultShellTypeResetChars);
 
 	// Check for reset char before the current word
 	const beforeCursor = commandLine.substring(0, cursorPosition);

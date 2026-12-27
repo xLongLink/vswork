@@ -42,39 +42,60 @@ import { INotebookRendererMessagingService } from '../../common/notebookRenderer
 suite('NotebookEditor layout styles', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createLayoutStyles(fontFamily: string, configurationService = new TestConfigurationService({ editor: { fontFamily, fontSize: 14 } })): HTMLStyleElement {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-		}, disposables);
+	function createLayoutStyles(
+		fontFamily: string,
+		configurationService = new TestConfigurationService({ editor: { fontFamily, fontSize: 14 } })
+	): HTMLStyleElement {
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			disposables
+		);
 		instantiationService.stub(IContextKeyService, disposables.add(instantiationService.createInstance(ContextKeyService)));
 		instantiationService.stub(ISizeService, {
 			_serviceBrand: undefined,
 			onDidChangeSizes: Event.None,
-			getSize: () => undefined,
+			getSize: () => undefined
 		});
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { });
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() { });
-		instantiationService.stub(INotebookRendererMessagingService, new class extends mock<INotebookRendererMessagingService>() { });
-		instantiationService.stub(INotebookExecutionService, new class extends mock<INotebookExecutionService>() { });
+		instantiationService.stub(ICommandService, new (class extends mock<ICommandService>() {})());
+		instantiationService.stub(IEditorProgressService, new (class extends mock<IEditorProgressService>() {})());
+		instantiationService.stub(INotebookRendererMessagingService, new (class extends mock<INotebookRendererMessagingService>() {})());
+		instantiationService.stub(INotebookExecutionService, new (class extends mock<INotebookExecutionService>() {})());
 		instantiationService.stub(INotebookExecutionStateService, new TestNotebookExecutionStateService());
 		instantiationService.stub(INotebookLoggingService, new NullLogService());
-		instantiationService.stub(INotebookEditorService, new class extends mock<INotebookEditorService>() {
-			override addNotebookEditor(): void { }
-			override removeNotebookEditor(): void { }
-		});
-		instantiationService.stub(INotebookService, new class extends mock<INotebookService>() {
-			override onDidChangeOutputRenderers = Event.None;
-		});
-		instantiationService.stub(INotebookKernelService, new class extends mock<INotebookKernelService>() {
-			override onDidAddKernel = Event.None;
-			override onDidChangeSelectedNotebooks = Event.None;
-			override onDidChangeSourceActions = Event.None;
-		});
-		const widget = disposables.add(instantiationService.createInstance(NotebookEditorWidget, {
-			...getDefaultNotebookCreationOptions(),
-			contributions: [],
-			cellEditorContributions: [],
-		}, undefined));
+		instantiationService.stub(
+			INotebookEditorService,
+			new (class extends mock<INotebookEditorService>() {
+				override addNotebookEditor(): void {}
+				override removeNotebookEditor(): void {}
+			})()
+		);
+		instantiationService.stub(
+			INotebookService,
+			new (class extends mock<INotebookService>() {
+				override onDidChangeOutputRenderers = Event.None;
+			})()
+		);
+		instantiationService.stub(
+			INotebookKernelService,
+			new (class extends mock<INotebookKernelService>() {
+				override onDidAddKernel = Event.None;
+				override onDidChangeSelectedNotebooks = Event.None;
+				override onDidChangeSourceActions = Event.None;
+			})()
+		);
+		const widget = disposables.add(
+			instantiationService.createInstance(
+				NotebookEditorWidget,
+				{
+					...getDefaultNotebookCreationOptions(),
+					contributions: [],
+					cellEditorContributions: []
+				},
+				undefined
+			)
+		);
 		const style = widget.getDomNode().querySelector<HTMLStyleElement>('.cell-list-container > style');
 		assert.ok(style);
 		return style;
@@ -83,28 +104,25 @@ suite('NotebookEditor layout styles', () => {
 	test('preserves valid editor font lists in notebook layout CSS', () => {
 		const fontFamily = '"Fira Code", monospace';
 		const style = createLayoutStyles(fontFamily);
-		assert.strictEqual(
-			style.textContent?.match(/--notebook-cell-input-preview-font-family: ([^\n]*)/u)?.[1],
-			`${fontFamily};`
-		);
+		assert.strictEqual(style.textContent?.match(/--notebook-cell-input-preview-font-family: ([^\n]*)/u)?.[1], `${fontFamily};`);
 	});
 
 	test('prevents editor font families from injecting declarations or workbench rules', () => {
-		const fontFamilies = [
-			'monospace; color: red',
-			'monospace; } .notebook-font-injection { color: red; } /*',
-		];
-		assert.deepStrictEqual(fontFamilies.map(fontFamily => {
-			const style = createLayoutStyles(fontFamily);
-			assert.ok(style.sheet);
-			return {
-				fontFamily: style.textContent?.match(/--notebook-cell-input-preview-font-family: ([^\n]*)/u)?.[1],
-				injectedRule: Array.from(style.sheet.cssRules).some(rule => rule.cssText.includes('.notebook-font-injection')),
-			};
-		}), fontFamilies.map(() => ({
-			fontFamily: `${EDITOR_FONT_DEFAULTS.fontFamily};`,
-			injectedRule: false,
-		})));
+		const fontFamilies = ['monospace; color: red', 'monospace; } .notebook-font-injection { color: red; } /*'];
+		assert.deepStrictEqual(
+			fontFamilies.map(fontFamily => {
+				const style = createLayoutStyles(fontFamily);
+				assert.ok(style.sheet);
+				return {
+					fontFamily: style.textContent?.match(/--notebook-cell-input-preview-font-family: ([^\n]*)/u)?.[1],
+					injectedRule: Array.from(style.sheet.cssRules).some(rule => rule.cssText.includes('.notebook-font-injection'))
+				};
+			}),
+			fontFamilies.map(() => ({
+				fontFamily: `${EDITOR_FONT_DEFAULTS.fontFamily};`,
+				injectedRule: false
+			}))
+		);
 	});
 
 	function readFontSizeStyles(style: HTMLStyleElement) {
@@ -112,48 +130,52 @@ suite('NotebookEditor layout styles', () => {
 		return {
 			fontSize: style.textContent?.match(/--notebook-cell-input-preview-font-size: ([^\n]*)/u)?.[1],
 			outputFontSize: style.textContent?.match(/--notebook-cell-output-font-size: ([^\n]*)/u)?.[1],
-			injectedRule: Array.from(style.sheet.cssRules).some(rule => rule.cssText.includes('.notebook-font-size-injection')),
+			injectedRule: Array.from(style.sheet.cssRules).some(rule => rule.cssText.includes('.notebook-font-size-injection'))
 		};
 	}
 
 	test('preserves numeric font sizes and the zero output font size fallback', () => {
 		const sizes = [
 			{ fontSize: 14, outputFontSize: 18.5 },
-			{ fontSize: 16.5, outputFontSize: 0 },
+			{ fontSize: 16.5, outputFontSize: 0 }
 		];
-		assert.deepStrictEqual(sizes.map(({ fontSize, outputFontSize }) => {
-			const configurationService = new TestConfigurationService({
-				editor: { fontSize },
-				[NotebookSetting.outputFontSize]: outputFontSize,
-			});
-			return readFontSizeStyles(createLayoutStyles('monospace', configurationService));
-		}), [
-			{ fontSize: '14px;', outputFontSize: '18.5px;', injectedRule: false },
-			{ fontSize: '16.5px;', outputFontSize: '16.5px;', injectedRule: false },
-		]);
+		assert.deepStrictEqual(
+			sizes.map(({ fontSize, outputFontSize }) => {
+				const configurationService = new TestConfigurationService({
+					editor: { fontSize },
+					[NotebookSetting.outputFontSize]: outputFontSize
+				});
+				return readFontSizeStyles(createLayoutStyles('monospace', configurationService));
+			}),
+			[
+				{ fontSize: '14px;', outputFontSize: '18.5px;', injectedRule: false },
+				{ fontSize: '16.5px;', outputFontSize: '16.5px;', injectedRule: false }
+			]
+		);
 	});
 
 	test('prevents nonnumeric font sizes from injecting workbench rules', () => {
 		const payload = '14px; } .notebook-font-size-injection { color: red; } /*';
 		const invalidSizes = [payload, [payload], '14', [14], null, true, NaN, Infinity, -Infinity];
-		assert.deepStrictEqual(invalidSizes.flatMap(value => {
-			const configurations = [
-				{ editor: { fontSize: value }, [NotebookSetting.outputFontSize]: 0 },
-				{ editor: { fontSize: 16 }, [NotebookSetting.outputFontSize]: value },
-			];
-			return configurations.map(configuration => readFontSizeStyles(
-				createLayoutStyles('monospace', new TestConfigurationService(configuration))
-			));
-		}), invalidSizes.flatMap(() => [
-			{ fontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, outputFontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, injectedRule: false },
-			{ fontSize: '16px;', outputFontSize: '16px;', injectedRule: false },
-		]));
+		assert.deepStrictEqual(
+			invalidSizes.flatMap(value => {
+				const configurations = [
+					{ editor: { fontSize: value }, [NotebookSetting.outputFontSize]: 0 },
+					{ editor: { fontSize: 16 }, [NotebookSetting.outputFontSize]: value }
+				];
+				return configurations.map(configuration => readFontSizeStyles(createLayoutStyles('monospace', new TestConfigurationService(configuration))));
+			}),
+			invalidSizes.flatMap(() => [
+				{ fontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, outputFontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, injectedRule: false },
+				{ fontSize: '16px;', outputFontSize: '16px;', injectedRule: false }
+			])
+		);
 	});
 
 	test('validates font sizes again when configuration changes', async () => {
 		const configurationService = new TestConfigurationService({
 			editor: { fontSize: 14 },
-			[NotebookSetting.outputFontSize]: 0,
+			[NotebookSetting.outputFontSize]: 0
 		});
 		const style = createLayoutStyles('monospace', configurationService);
 		const container = style.parentElement!;
@@ -162,7 +184,7 @@ suite('NotebookEditor layout styles', () => {
 			['editor.fontSize', ['14px; } .notebook-font-size-injection { color: red; } /*']],
 			[NotebookSetting.outputFontSize, '14px; } .notebook-font-size-injection { color: red; } /*'],
 			['editor.fontSize', 16],
-			[NotebookSetting.outputFontSize, 0],
+			[NotebookSetting.outputFontSize, 0]
 		] as const;
 		for (const [key, value] of changes) {
 			await configurationService.setUserConfiguration(key, value);
@@ -170,7 +192,7 @@ suite('NotebookEditor layout styles', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([key]),
 				change: { keys: [key], overrides: [] },
-				affectsConfiguration: section => section === key,
+				affectsConfiguration: section => section === key
 			});
 			const updatedStyle = container.querySelector<HTMLStyleElement>(':scope > style');
 			assert.ok(updatedStyle);
@@ -180,7 +202,7 @@ suite('NotebookEditor layout styles', () => {
 			{ fontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, outputFontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, injectedRule: false },
 			{ fontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, outputFontSize: `${EDITOR_FONT_DEFAULTS.fontSize}px;`, injectedRule: false },
 			{ fontSize: '16px;', outputFontSize: '16px;', injectedRule: false },
-			{ fontSize: '16px;', outputFontSize: '16px;', injectedRule: false },
+			{ fontSize: '16px;', outputFontSize: '16px;', injectedRule: false }
 		]);
 	});
 });
@@ -192,11 +214,11 @@ suite('NotebookEditor focus', () => {
 
 	test('includes detached cell popups without including unrelated elements', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() { });
-		instantiationService.stub(INotebookEditorService, new class extends mock<INotebookEditorService>() { });
-		instantiationService.stub(INotebookService, new class extends mock<INotebookService>() { });
-		instantiationService.stub(IExtensionsWorkbenchService, new class extends mock<IExtensionsWorkbenchService>() { });
-		instantiationService.stub(IPreferencesService, new class extends mock<IPreferencesService>() { });
+		instantiationService.stub(IEditorProgressService, new (class extends mock<IEditorProgressService>() {})());
+		instantiationService.stub(INotebookEditorService, new (class extends mock<INotebookEditorService>() {})());
+		instantiationService.stub(INotebookService, new (class extends mock<INotebookService>() {})());
+		instantiationService.stub(IExtensionsWorkbenchService, new (class extends mock<IExtensionsWorkbenchService>() {})());
+		instantiationService.stub(IPreferencesService, new (class extends mock<IPreferencesService>() {})());
 		const pane = disposables.add(instantiationService.createInstance(NotebookEditor, instantiationService.get(IEditorGroupsService).activeGroup));
 		const container = DOM.append(document.body, DOM.$('.notebook-pane-focus-test'));
 		disposables.add(toDisposable(() => container.remove()));
@@ -207,10 +229,14 @@ suite('NotebookEditor focus', () => {
 		const outside = DOM.append(container, DOM.$('button'));
 
 		const focusStates = [pane.hasFocus()];
-		const widget = new class extends mock<NotebookEditorWidget>() {
-			override getDomNode() { return notebookRoot; }
-			override getOverflowContainerDomNode() { return overflowHost; }
-		};
+		const widget = new (class extends mock<NotebookEditorWidget>() {
+			override getDomNode() {
+				return notebookRoot;
+			}
+			override getOverflowContainerDomNode() {
+				return overflowHost;
+			}
+		})();
 		sinon.stub(pane, 'getControl').returns(widget);
 		input.focus();
 		focusStates.push(pane.hasFocus());
@@ -280,15 +306,28 @@ suite('ListViewInfoAccessor', () => {
 				assert.deepStrictEqual(listViewInfoAccessor.getCellsFromViewRange(0, 1), viewModel.getCellsInRange({ start: 0, end: 2 }));
 				assert.deepStrictEqual(listViewInfoAccessor.getCellsFromViewRange(1, 2), viewModel.getCellsInRange({ start: 2, end: 5 }));
 
-				const notebookEditor = new class extends mock<INotebookEditor>() {
-					override getViewIndexByModelIndex(index: number) { return listViewInfoAccessor.getViewIndex(viewModel.viewCells[index]!); }
-					override getCellRangeFromViewRange(startIndex: number, endIndex: number) { return listViewInfoAccessor.getCellRangeFromViewRange(startIndex, endIndex); }
-					override cellAt(index: number) { return viewModel.cellAt(index); }
-				};
+				const notebookEditor = new (class extends mock<INotebookEditor>() {
+					override getViewIndexByModelIndex(index: number) {
+						return listViewInfoAccessor.getViewIndex(viewModel.viewCells[index]!);
+					}
+					override getCellRangeFromViewRange(startIndex: number, endIndex: number) {
+						return listViewInfoAccessor.getCellRangeFromViewRange(startIndex, endIndex);
+					}
+					override cellAt(index: number) {
+						return viewModel.cellAt(index);
+					}
+				})();
 
 				assert.deepStrictEqual(expandCellRangesWithHiddenCells(notebookEditor, [{ start: 0, end: 1 }]), [{ start: 0, end: 2 }]);
 				assert.deepStrictEqual(expandCellRangesWithHiddenCells(notebookEditor, [{ start: 2, end: 3 }]), [{ start: 2, end: 5 }]);
-				assert.deepStrictEqual(expandCellRangesWithHiddenCells(notebookEditor, [{ start: 0, end: 1 }, { start: 2, end: 3 }]), [{ start: 0, end: 5 }]);
-			});
+				assert.deepStrictEqual(
+					expandCellRangesWithHiddenCells(notebookEditor, [
+						{ start: 0, end: 1 },
+						{ start: 2, end: 3 }
+					]),
+					[{ start: 0, end: 5 }]
+				);
+			}
+		);
 	});
 });

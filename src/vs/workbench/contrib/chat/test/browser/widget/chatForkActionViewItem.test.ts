@@ -28,29 +28,40 @@ suite('ChatForkActionViewItem', () => {
 	function createViewItem() {
 		store.add(toDisposable(() => ModifierKeyEmitter.disposeInstance()));
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const action = instantiationService.createInstance(MenuItemAction, {
-			id: ForkConversationActionId,
-			title: 'Fork Conversation',
-			tooltip: 'Fork conversation from this point',
-			icon: Codicon.repoForked,
-		}, undefined, undefined, undefined, undefined);
+		const action = instantiationService.createInstance(
+			MenuItemAction,
+			{
+				id: ForkConversationActionId,
+				title: 'Fork Conversation',
+				tooltip: 'Fork conversation from this point',
+				icon: Codicon.repoForked
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		);
 		const viewItem = store.add(instantiationService.createInstance(ChatForkActionViewItem, action, undefined));
-		const context = Object.freeze(upcastPartial<IChatRequestViewModel>({
-			id: 'request-2',
-			sessionResource: URI.parse('test-chat:/source'),
-			message: { text: 'second request', parts: [] },
-		}));
+		const context = Object.freeze(
+			upcastPartial<IChatRequestViewModel>({
+				id: 'request-2',
+				sessionResource: URI.parse('test-chat:/source'),
+				message: { text: 'second request', parts: [] }
+			})
+		);
 		return { action, viewItem, context };
 	}
 
 	test('forwards Alt-click with the checkpoint without changing ordinary clicks or keyboard activation', async () => {
 		const { action, viewItem, context } = createViewItem();
 		const calls: { action: IAction; context: unknown }[] = [];
-		const actionRunner = store.add(new class extends ActionRunner {
-			protected override async runAction(action: IAction, context?: unknown): Promise<void> {
-				calls.push({ action, context });
-			}
-		});
+		const actionRunner = store.add(
+			new (class extends ActionRunner {
+				protected override async runAction(action: IAction, context?: unknown): Promise<void> {
+					calls.push({ action, context });
+				}
+			})()
+		);
 		const container = append(mainWindow.document.body, $('div'));
 		store.add(toDisposable(() => container.remove()));
 		const actionBar = store.add(new ActionBar(container, { actionViewItemProvider: () => viewItem, actionRunner, context }));
@@ -68,13 +79,19 @@ suite('ChatForkActionViewItem', () => {
 			await didRun;
 		}
 
-		assert.deepStrictEqual({
-			calls,
-			context: viewItem._context,
-		}, {
-			calls: [context, context, context, context, { element: context, toSide: true }, context, context, context].map(context => ({ action, context })),
-			context,
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				context: viewItem._context
+			},
+			{
+				calls: [context, context, context, context, { element: context, toSide: true }, context, context, context].map(context => ({
+					action,
+					context
+				})),
+				context
+			}
+		);
 	});
 
 	test('clears the Alt-click running state when forking fails', async () => {
@@ -84,11 +101,13 @@ suite('ChatForkActionViewItem', () => {
 		viewItem.render(container);
 		viewItem.setActionContext(context);
 		const operation = new DeferredPromise<void>();
-		const actionRunner = store.add(new class extends ActionRunner {
-			protected override async runAction(): Promise<void> {
-				await operation.p;
-			}
-		});
+		const actionRunner = store.add(
+			new (class extends ActionRunner {
+				protected override async runAction(): Promise<void> {
+					await operation.p;
+				}
+			})()
+		);
 		viewItem.actionRunner = actionRunner;
 		const didRun = Event.toPromise(actionRunner.onDidRun);
 		const click = viewItem.onClick(new MouseEvent('click', { altKey: true }));
@@ -98,30 +117,40 @@ suite('ChatForkActionViewItem', () => {
 		await operation.error(error);
 		await click;
 
-		assert.deepStrictEqual({
-			result: await didRun,
-			busyDuring,
-			busyAfter: label?.getAttribute('aria-busy'),
-			label: label?.getAttribute('aria-label'),
-			context: viewItem._context,
-		}, {
-			result: { action, error },
-			busyDuring: 'true',
-			busyAfter: 'false',
-			label: 'Fork conversation from this point',
-			context,
-		});
+		assert.deepStrictEqual(
+			{
+				result: await didRun,
+				busyDuring,
+				busyAfter: label?.getAttribute('aria-busy'),
+				label: label?.getAttribute('aria-label'),
+				context: viewItem._context
+			},
+			{
+				result: { action, error },
+				busyDuring: 'true',
+				busyAfter: 'false',
+				label: 'Fork conversation from this point',
+				context
+			}
+		);
 	});
 
 	test('centers the fork icon and shows a centered spinner while the fork action is running', async () => {
 		store.add(toDisposable(() => ModifierKeyEmitter.disposeInstance()));
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const action = instantiationService.createInstance(MenuItemAction, {
-			id: ForkConversationActionId,
-			title: 'Fork Conversation',
-			tooltip: 'Fork conversation from this point',
-			icon: Codicon.repoForked,
-		}, undefined, undefined, undefined, undefined);
+		const action = instantiationService.createInstance(
+			MenuItemAction,
+			{
+				id: ForkConversationActionId,
+				title: 'Fork Conversation',
+				tooltip: 'Fork conversation from this point',
+				icon: Codicon.repoForked
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		);
 		const viewItem = store.add(instantiationService.createInstance(ChatForkActionViewItem, action, undefined));
 		const session = append(mainWindow.document.body, $('.interactive-session'));
 		store.add(toDisposable(() => session.remove()));
@@ -136,17 +165,21 @@ suite('ChatForkActionViewItem', () => {
 		viewItem.render(container);
 
 		const operation = new DeferredPromise<void>();
-		const actionRunner = store.add(new class extends ActionRunner {
-			protected override async runAction(_action: IAction): Promise<void> {
-				await operation.p;
-			}
-		});
+		const actionRunner = store.add(
+			new (class extends ActionRunner {
+				protected override async runAction(_action: IAction): Promise<void> {
+					await operation.p;
+				}
+			})()
+		);
 		viewItem.actionRunner = actionRunner;
-		viewItem.setActionContext(upcastPartial<IChatRequestViewModel>({
-			id: 'request-2',
-			sessionResource: URI.parse('test-chat:/source'),
-			message: { text: 'second request', parts: [] },
-		}));
+		viewItem.setActionContext(
+			upcastPartial<IChatRequestViewModel>({
+				id: 'request-2',
+				sessionResource: URI.parse('test-chat:/source'),
+				message: { text: 'second request', parts: [] }
+			})
+		);
 
 		const forkIconClass = `codicon-${Codicon.repoForkedCompact.id}`;
 		const loadingIconClass = `codicon-${Codicon.loadingCompact.id}`;
@@ -163,7 +196,7 @@ suite('ChatForkActionViewItem', () => {
 				centeredHorizontally: Math.abs(iconBounds.x + iconBounds.width / 2 - labelBounds.x - labelBounds.width / 2) < 0.5,
 				centeredVertically: Math.abs(iconBounds.y + iconBounds.height / 2 - labelBounds.y - labelBounds.height / 2) < 0.5,
 				buttonWidth: labelBounds.width,
-				buttonHeight: labelBounds.height,
+				buttonHeight: labelBounds.height
 			};
 		};
 		const expectedLayout = {
@@ -171,14 +204,59 @@ suite('ChatForkActionViewItem', () => {
 			centeredHorizontally: true,
 			centeredVertically: true,
 			buttonWidth: 30,
-			buttonHeight: 22,
+			buttonHeight: 22
 		};
 		const idleLayout = getLayout();
 		const runPromise = viewItem.onClick(new MouseEvent('click', { altKey: true }));
 		const runningLayout = getLayout();
 
-		assert.deepStrictEqual({
-			during: {
+		assert.deepStrictEqual(
+			{
+				during: {
+					buttonCodicon: label.classList.contains('codicon'),
+					buttonSpinning: label.classList.contains('codicon-modifier-spin'),
+					forkIcon: icon.classList.contains(forkIconClass),
+					loadingIcon: icon.classList.contains(loadingIconClass),
+					iconSpinning: icon.classList.contains('codicon-modifier-spin'),
+					busy: label.getAttribute('aria-busy'),
+					label: label.getAttribute('aria-label'),
+					itemClass: container.classList.contains('chat-fork-action-item'),
+					labelClass: label.classList.contains('chat-fork-action-label')
+				}
+			},
+			{
+				during: {
+					buttonCodicon: true,
+					buttonSpinning: false,
+					forkIcon: false,
+					loadingIcon: true,
+					iconSpinning: true,
+					busy: 'true',
+					label: 'Forking conversation',
+					itemClass: true,
+					labelClass: true
+				}
+			}
+		);
+
+		operation.complete();
+		await runPromise;
+
+		assert.deepStrictEqual(
+			{
+				idle: idleLayout,
+				running: runningLayout,
+				completed: getLayout()
+			},
+			{
+				idle: expectedLayout,
+				running: expectedLayout,
+				completed: expectedLayout
+			}
+		);
+
+		assert.deepStrictEqual(
+			{
 				buttonCodicon: label.classList.contains('codicon'),
 				buttonSpinning: label.classList.contains('codicon-modifier-spin'),
 				forkIcon: icon.classList.contains(forkIconClass),
@@ -187,67 +265,38 @@ suite('ChatForkActionViewItem', () => {
 				busy: label.getAttribute('aria-busy'),
 				label: label.getAttribute('aria-label'),
 				itemClass: container.classList.contains('chat-fork-action-item'),
-				labelClass: label.classList.contains('chat-fork-action-label'),
+				labelClass: label.classList.contains('chat-fork-action-label')
 			},
-		}, {
-			during: {
+			{
 				buttonCodicon: true,
 				buttonSpinning: false,
-				forkIcon: false,
-				loadingIcon: true,
-				iconSpinning: true,
-				busy: 'true',
-				label: 'Forking conversation',
+				forkIcon: true,
+				loadingIcon: false,
+				iconSpinning: false,
+				busy: 'false',
+				label: 'Fork conversation from this point',
 				itemClass: true,
-				labelClass: true,
-			},
-		});
-
-		operation.complete();
-		await runPromise;
-
-		assert.deepStrictEqual({
-			idle: idleLayout,
-			running: runningLayout,
-			completed: getLayout(),
-		}, {
-			idle: expectedLayout,
-			running: expectedLayout,
-			completed: expectedLayout,
-		});
-
-		assert.deepStrictEqual({
-			buttonCodicon: label.classList.contains('codicon'),
-			buttonSpinning: label.classList.contains('codicon-modifier-spin'),
-			forkIcon: icon.classList.contains(forkIconClass),
-			loadingIcon: icon.classList.contains(loadingIconClass),
-			iconSpinning: icon.classList.contains('codicon-modifier-spin'),
-			busy: label.getAttribute('aria-busy'),
-			label: label.getAttribute('aria-label'),
-			itemClass: container.classList.contains('chat-fork-action-item'),
-			labelClass: label.classList.contains('chat-fork-action-label'),
-		}, {
-			buttonCodicon: true,
-			buttonSpinning: false,
-			forkIcon: true,
-			loadingIcon: false,
-			iconSpinning: false,
-			busy: 'false',
-			label: 'Fork conversation from this point',
-			itemClass: true,
-			labelClass: true,
-		});
+				labelClass: true
+			}
+		);
 	});
 
 	test('keeps the hover, focus ring and click target on the fork button when a separator precedes it', () => {
 		store.add(toDisposable(() => ModifierKeyEmitter.disposeInstance()));
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const action = instantiationService.createInstance(MenuItemAction, {
-			id: ForkConversationActionId,
-			title: 'Fork Conversation',
-			tooltip: 'Fork conversation from this point',
-			icon: Codicon.repoForked,
-		}, undefined, undefined, undefined, undefined);
+		const action = instantiationService.createInstance(
+			MenuItemAction,
+			{
+				id: ForkConversationActionId,
+				title: 'Fork Conversation',
+				tooltip: 'Fork conversation from this point',
+				icon: Codicon.repoForked
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		);
 		const viewItem = store.add(instantiationService.createInstance(ChatForkActionViewItem, action, undefined));
 		const session = append(mainWindow.document.body, $('.interactive-session'));
 		store.add(toDisposable(() => session.remove()));
@@ -273,23 +322,26 @@ suite('ChatForkActionViewItem', () => {
 		const separator = getWindow(container).getComputedStyle(container, '::before');
 		const separatorRight = itemBounds.left - parseFloat(separator.marginRight);
 
-		assert.deepStrictEqual({
-			separatorContent: separator.content,
-			separatorPosition: separator.position,
-			separatorPointerEvents: separator.pointerEvents,
-			separatorRendered: parseFloat(separator.width) > 0,
-			separatorRightEdgeToButton: labelBounds.left - separatorRight,
-			// The hover, focus ring and click listeners all derive from the item's box.
-			targetLeftOffset: itemBounds.left - labelBounds.left,
-			targetWidthOffset: itemBounds.width - labelBounds.width,
-		}, {
-			separatorContent: '"\u00B7"',
-			separatorPosition: 'absolute',
-			separatorPointerEvents: 'none',
-			separatorRendered: true,
-			separatorRightEdgeToButton: 4,
-			targetLeftOffset: 0,
-			targetWidthOffset: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				separatorContent: separator.content,
+				separatorPosition: separator.position,
+				separatorPointerEvents: separator.pointerEvents,
+				separatorRendered: parseFloat(separator.width) > 0,
+				separatorRightEdgeToButton: labelBounds.left - separatorRight,
+				// The hover, focus ring and click listeners all derive from the item's box.
+				targetLeftOffset: itemBounds.left - labelBounds.left,
+				targetWidthOffset: itemBounds.width - labelBounds.width
+			},
+			{
+				separatorContent: '"\u00B7"',
+				separatorPosition: 'absolute',
+				separatorPointerEvents: 'none',
+				separatorRendered: true,
+				separatorRightEdgeToButton: 4,
+				targetLeftOffset: 0,
+				targetWidthOffset: 0
+			}
+		);
 	});
 });

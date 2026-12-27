@@ -10,7 +10,13 @@ import { ViewPart } from '../../view/viewPart.js';
 import { Position } from '../../../common/core/position.js';
 import { IEditorConfiguration } from '../../../common/config/editorConfiguration.js';
 import { TokenizationRegistry } from '../../../common/languages.js';
-import { editorCursorForeground, editorOverviewRulerBorder, editorOverviewRulerBackground, editorMultiCursorSecondaryForeground, editorMultiCursorPrimaryForeground } from '../../../common/core/editorColorRegistry.js';
+import {
+	editorCursorForeground,
+	editorOverviewRulerBorder,
+	editorOverviewRulerBackground,
+	editorMultiCursorSecondaryForeground,
+	editorMultiCursorPrimaryForeground
+} from '../../../common/core/editorColorRegistry.js';
 import { RenderingContext, RestrictedRenderingContext } from '../../view/renderingContext.js';
 import { ViewContext } from '../../../common/viewModel/viewContext.js';
 import { EditorTheme } from '../../../common/editorTheme.js';
@@ -59,7 +65,6 @@ export interface IOverviewRulerPainter {
 }
 
 class Settings {
-
 	public readonly lineHeight: number;
 	public readonly pixelRatio: number;
 	public readonly overviewRulerLanes: number;
@@ -159,8 +164,9 @@ class Settings {
 					rightOffset, // Right
 					leftOffset, // Left | Right
 					centerOffset, // Center | Right
-					leftOffset, // Left | Center | Right
-				], [
+					leftOffset // Left | Center | Right
+				],
+				[
 					0,
 					leftWidth, // Left
 					centerWidth, // Center
@@ -168,7 +174,7 @@ class Settings {
 					rightWidth, // Right
 					leftWidth + centerWidth + rightWidth, // Left | Right
 					centerWidth + rightWidth, // Center | Right
-					leftWidth + centerWidth + rightWidth, // Left | Center | Right
+					leftWidth + centerWidth + rightWidth // Left | Center | Right
 				]
 			];
 		} else if (laneCount === 2) {
@@ -186,8 +192,9 @@ class Settings {
 					rightOffset, // Right
 					leftOffset, // Left | Right
 					leftOffset, // Center | Right
-					leftOffset, // Left | Center | Right
-				], [
+					leftOffset // Left | Center | Right
+				],
+				[
 					0,
 					leftWidth, // Left
 					leftWidth, // Center
@@ -195,7 +202,7 @@ class Settings {
 					rightWidth, // Right
 					leftWidth + rightWidth, // Left | Right
 					leftWidth + rightWidth, // Center | Right
-					leftWidth + rightWidth, // Left | Center | Right
+					leftWidth + rightWidth // Left | Center | Right
 				]
 			];
 		} else {
@@ -211,8 +218,9 @@ class Settings {
 					offset, // Right
 					offset, // Left | Right
 					offset, // Center | Right
-					offset, // Left | Center | Right
-				], [
+					offset // Left | Center | Right
+				],
+				[
 					0,
 					width, // Left
 					width, // Center
@@ -220,7 +228,7 @@ class Settings {
 					width, // Right
 					width, // Left | Right
 					width, // Center | Right
-					width, // Left | Center | Right
+					width // Left | Center | Right
 				]
 			];
 		}
@@ -228,23 +236,23 @@ class Settings {
 
 	public equals(other: Settings): boolean {
 		return (
-			this.lineHeight === other.lineHeight
-			&& this.pixelRatio === other.pixelRatio
-			&& this.overviewRulerLanes === other.overviewRulerLanes
-			&& this.renderBorder === other.renderBorder
-			&& this.borderColor === other.borderColor
-			&& this.hideCursor === other.hideCursor
-			&& this.cursorColorSingle === other.cursorColorSingle
-			&& this.cursorColorPrimary === other.cursorColorPrimary
-			&& this.cursorColorSecondary === other.cursorColorSecondary
-			&& this.themeType === other.themeType
-			&& Color.equals(this.backgroundColor, other.backgroundColor)
-			&& this.top === other.top
-			&& this.right === other.right
-			&& this.domWidth === other.domWidth
-			&& this.domHeight === other.domHeight
-			&& this.canvasWidth === other.canvasWidth
-			&& this.canvasHeight === other.canvasHeight
+			this.lineHeight === other.lineHeight &&
+			this.pixelRatio === other.pixelRatio &&
+			this.overviewRulerLanes === other.overviewRulerLanes &&
+			this.renderBorder === other.renderBorder &&
+			this.borderColor === other.borderColor &&
+			this.hideCursor === other.hideCursor &&
+			this.cursorColorSingle === other.cursorColorSingle &&
+			this.cursorColorPrimary === other.cursorColorPrimary &&
+			this.cursorColorSecondary === other.cursorColorSecondary &&
+			this.themeType === other.themeType &&
+			Color.equals(this.backgroundColor, other.backgroundColor) &&
+			this.top === other.top &&
+			this.right === other.right &&
+			this.domWidth === other.domWidth &&
+			this.domHeight === other.domHeight &&
+			this.canvasWidth === other.canvasWidth &&
+			this.canvasHeight === other.canvasHeight
 		);
 	}
 }
@@ -272,7 +280,6 @@ const enum ShouldRenderValue {
 }
 
 export class DecorationsOverviewRuler extends ViewPart {
-
 	private _actualShouldRender: ShouldRenderValue = ShouldRenderValue.NotNeeded;
 
 	private readonly _tokensColorTrackerListener: IDisposable;
@@ -311,17 +318,19 @@ export class DecorationsOverviewRuler extends ViewPart {
 			this._painterCanvas.setContain('size');
 			this._painterCanvas.setAttribute('aria-hidden', 'true');
 			this._painterCanvas.setDisplay('none');
-			this._register(painter.onDidChangeCanPaint(() => {
-				// Repaint everything with whichever paints next.
-				this._renderedDecorations = [];
-				this._markRenderingIsNeeded();
-				this.forceShouldRender();
-			}));
+			this._register(
+				painter.onDidChangeCanPaint(() => {
+					// Repaint everything with whichever paints next.
+					this._renderedDecorations = [];
+					this._markRenderingIsNeeded();
+					this.forceShouldRender();
+				})
+			);
 		}
 
 		this._updateSettings(false);
 
-		this._tokensColorTrackerListener = TokenizationRegistry.onDidChange((e) => {
+		this._tokensColorTrackerListener = TokenizationRegistry.onDidChange(e => {
 			if (e.changedColorMap) {
 				this._updateSettings(true);
 			}
@@ -451,7 +460,7 @@ export class DecorationsOverviewRuler extends ViewPart {
 			scrollHeight: this._context.viewLayout.getScrollHeight(),
 			decorations,
 			decorationsChanged: decorationsChanged || !wasPainting,
-			cursors: this._cursorPositions,
+			cursors: this._cursorPositions
 		});
 		if (!painted) {
 			this._setPaintsWithPainter(false);
@@ -488,7 +497,10 @@ export class DecorationsOverviewRuler extends ViewPart {
 		if (this._actualShouldRender === ShouldRenderValue.Maybe && decorationsChanged) {
 			this._actualShouldRender = ShouldRenderValue.Needed;
 		}
-		if (this._actualShouldRender === ShouldRenderValue.Maybe && !equals(this._renderedCursorPositions, this._cursorPositions, (a, b) => a.position.lineNumber === b.position.lineNumber && a.color === b.color)) {
+		if (
+			this._actualShouldRender === ShouldRenderValue.Maybe &&
+			!equals(this._renderedCursorPositions, this._cursorPositions, (a, b) => a.position.lineNumber === b.position.lineNumber && a.color === b.color)
+		) {
 			this._actualShouldRender = ShouldRenderValue.Needed;
 		}
 		if (this._actualShouldRender === ShouldRenderValue.Maybe) {
@@ -533,8 +545,6 @@ export class DecorationsOverviewRuler extends ViewPart {
 
 		const x = this._settings.x;
 		const w = this._settings.w;
-
-
 
 		for (const decorationGroup of decorations) {
 			const color = decorationGroup.color;

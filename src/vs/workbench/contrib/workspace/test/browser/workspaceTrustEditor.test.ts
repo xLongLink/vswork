@@ -18,7 +18,12 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IFileDialogService, IOpenDialogOptions } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IWorkspaceTrustManagementService, IWorkspaceTrustUriInfo } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { TestEditorGroupView, TestFileDialogService, TestWorkbenchExtensionEnablementService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	TestEditorGroupView,
+	TestFileDialogService,
+	TestWorkbenchExtensionEnablementService,
+	workbenchInstantiationService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { TestWorkspaceTrustManagementService } from '../../../../test/common/workbenchTestServices.js';
 import { WorkspaceTrustedUrisTable, WorkspaceTrustEditor } from '../../browser/workspaceTrustEditor.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
@@ -164,32 +169,47 @@ suite('WorkspaceTrustEditor source recovery', () => {
 		mainWindow.document.body.appendChild(container);
 
 		const changed = store.add(new Emitter<void>());
-		const trustService = store.add(new class extends TestWorkspaceTrustManagementService {
-			override onDidChangeTrustedFolders = changed.event;
-			override isWorkspaceTrusted() { return false; }
-			override getTrustedUris() { return []; }
-			override canSetWorkspaceTrust() { return resolved && allowTrustChanges; }
-			override isWorkspaceTrustSourceResolved() { return resolved; }
-			override async setWorkspaceTrust() { trustChanges++; }
-			override async resolveWorkspaceTrust() {
-				retries++;
-				await retryGate?.p;
-				if (retryFailure) {
-					throw retryFailure;
+		const trustService = store.add(
+			new (class extends TestWorkspaceTrustManagementService {
+				override onDidChangeTrustedFolders = changed.event;
+				override isWorkspaceTrusted() {
+					return false;
 				}
-				resolved = resolveOnRetry;
-				changed.fire();
-			}
-		});
+				override getTrustedUris() {
+					return [];
+				}
+				override canSetWorkspaceTrust() {
+					return resolved && allowTrustChanges;
+				}
+				override isWorkspaceTrustSourceResolved() {
+					return resolved;
+				}
+				override async setWorkspaceTrust() {
+					trustChanges++;
+				}
+				override async resolveWorkspaceTrust() {
+					retries++;
+					await retryGate?.p;
+					if (retryFailure) {
+						throw retryFailure;
+					}
+					resolved = resolveOnRetry;
+					changed.fire();
+				}
+			})()
+		);
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IWorkspaceTrustManagementService, trustService);
 		instantiationService.stub(IExtensionsWorkbenchService, { onChange: Event.None, local: [] });
-		instantiationService.stub(IWorkbenchConfigurationService, Object.assign(new TestConfigurationService(), {
-			restrictedSettings: { default: [] },
-			onDidChangeRestrictedSettings: Event.None,
-		}));
+		instantiationService.stub(
+			IWorkbenchConfigurationService,
+			Object.assign(new TestConfigurationService(), {
+				restrictedSettings: { default: [] },
+				onDidChangeRestrictedSettings: Event.None
+			})
+		);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, new TestWorkbenchExtensionEnablementService());
-		instantiationService.stub(IExtensionManifestPropertiesService, new class extends mock<IExtensionManifestPropertiesService>() { });
+		instantiationService.stub(IExtensionManifestPropertiesService, new (class extends mock<IExtensionManifestPropertiesService>() {})());
 		const editor = store.add(instantiationService.createInstance(WorkspaceTrustEditor, new TestEditorGroupView(1)));
 		editor.create(container);
 		await editor.setInput(store.add(new WorkspaceTrustEditorInput()), {}, {}, CancellationToken.None);
@@ -323,15 +343,16 @@ suite('WorkspaceTrustedUrisTable', () => {
 
 	function getState(): ITableState {
 		const list = container.querySelector('.monaco-list')!;
-		const rows = Array.from(container.querySelectorAll('.monaco-list-row'))
-			.sort((a, b) => Number(a.getAttribute('data-index')) - Number(b.getAttribute('data-index')));
+		const rows = Array.from(container.querySelectorAll('.monaco-list-row')).sort(
+			(a, b) => Number(a.getAttribute('data-index')) - Number(b.getAttribute('data-index'))
+		);
 		const activeDescendantId = list.getAttribute('aria-activedescendant');
 		return {
 			rows: rows.map(label).filter((name): name is string => !!name),
 			selected: rows.filter(row => row.getAttribute('aria-selected') === 'true').map(row => label(row)!),
 			focused: rows.filter(row => row.classList.contains('focused')).map(row => label(row)!),
 			activeDescendant: activeDescendantId ? label(mainWindow.document.getElementById(activeDescendantId)) : undefined,
-			tableHasDomFocus: list === mainWindow.document.activeElement,
+			tableHasDomFocus: list === mainWindow.document.activeElement
 		};
 	}
 
@@ -377,7 +398,7 @@ suite('WorkspaceTrustedUrisTable', () => {
 		assert.deepStrictEqual(results, [
 			focusedState(['a-first', 'c-two', 'n-three', 'z-last'], 'a-first'),
 			focusedState(['c-two', 'm-middle', 'n-three', 'z-last'], 'm-middle'),
-			focusedState(['c-two', 'n-three', 'z-last', 'zz-end'], 'zz-end'),
+			focusedState(['c-two', 'n-three', 'z-last', 'zz-end'], 'zz-end')
 		]);
 	});
 
@@ -397,7 +418,10 @@ suite('WorkspaceTrustedUrisTable', () => {
 			content.appendChild(container);
 			mainWindow.document.body.appendChild(viewport);
 			store.add(toDisposable(() => viewport.remove()));
-			createTable(Array.from({ length: 20 }, (_, i) => `n-${String(i).padStart(2, '0')}`), scrollableElement);
+			createTable(
+				Array.from({ length: 20 }, (_, i) => `n-${String(i).padStart(2, '0')}`),
+				scrollableElement
+			);
 			scrollableElement.scanDomNode();
 			scrollableElement.setScrollPosition({ scrollTop: Number.MAX_SAFE_INTEGER });
 			const scrollTopBefore = scrollableElement.getScrollPosition().scrollTop;
@@ -407,17 +431,23 @@ suite('WorkspaceTrustedUrisTable', () => {
 			const row = Array.from(container.querySelectorAll('.monaco-list-row')).find(row => label(row) === 'a-first')!;
 			const rowRect = row.getBoundingClientRect();
 			const viewportRect = viewport.getBoundingClientRect();
-			assert.deepStrictEqual({
-				scrolledUp: scrollableElement.getScrollPosition().scrollTop < scrollTopBefore,
-				rowVisible: rowRect.top >= viewportRect.top && rowRect.bottom <= viewportRect.bottom,
-				focused: getState().focused,
-			}, { scrolledUp: true, rowVisible: true, focused: ['a-first'] });
+			assert.deepStrictEqual(
+				{
+					scrolledUp: scrollableElement.getScrollPosition().scrollTop < scrollTopBefore,
+					rowVisible: rowRect.top >= viewportRect.top && rowRect.bottom <= viewportRect.bottom,
+					focused: getState().focused
+				},
+				{ scrolledUp: true, rowVisible: true, focused: ['a-first'] }
+			);
 		});
 	}
 
 	test('trusts every picked folder in one call and focuses the topmost picked row', async () => {
 		const results: { state: ITableState; calls: string[][] }[] = [];
-		for (const pick of [['z-new', 'm-new'], ['z-new', 'b-existing', 'm-new']]) {
+		for (const pick of [
+			['z-new', 'm-new'],
+			['z-new', 'b-existing', 'm-new']
+		]) {
 			container.replaceChildren();
 			createTable(['b-existing', 'z-last']);
 			selectRow('z-last');
@@ -427,7 +457,7 @@ suite('WorkspaceTrustedUrisTable', () => {
 
 		assert.deepStrictEqual(results, [
 			{ state: focusedState(['b-existing', 'm-new', 'z-last', 'z-new'], 'm-new'), calls: [['z-new', 'm-new']] },
-			{ state: focusedState(['b-existing', 'm-new', 'z-last', 'z-new'], 'b-existing'), calls: [['z-new', 'b-existing', 'm-new']] },
+			{ state: focusedState(['b-existing', 'm-new', 'z-last', 'z-new'], 'b-existing'), calls: [['z-new', 'b-existing', 'm-new']] }
 		]);
 	});
 
@@ -451,12 +481,15 @@ suite('WorkspaceTrustedUrisTable', () => {
 		} finally {
 			errorHandler.setUnexpectedErrorHandler(previousHandler);
 		}
-		assert.deepStrictEqual({
-			trusted: trustService.getTrustedUris().map(uri => basename(uri)),
-			errors: errors.length,
-			selected: getState().selected,
-			addButtonFocused: mainWindow.document.activeElement === getAddButton(),
-		}, { trusted: ['c-two', 'z-last'], errors: 1, selected: ['z-last'], addButtonFocused: true });
+		assert.deepStrictEqual(
+			{
+				trusted: trustService.getTrustedUris().map(uri => basename(uri)),
+				errors: errors.length,
+				selected: getState().selected,
+				addButtonFocused: mainWindow.document.activeElement === getAddButton()
+			},
+			{ trusted: ['c-two', 'z-last'], errors: 1, selected: ['z-last'], addButtonFocused: true }
+		);
 	});
 
 	test('keeps focus on the add button when no picked folder gets an entry', async () => {
@@ -464,17 +497,23 @@ suite('WorkspaceTrustedUrisTable', () => {
 		selectRow('z-last');
 		trustService.autoTrusted = () => true;
 		await addFolder([folder('a-implicit'), folder('m-implicit')]);
-		assert.deepStrictEqual([getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()], [['c-two', 'z-last'], ['z-last'], true]);
+		assert.deepStrictEqual(
+			[getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()],
+			[['c-two', 'z-last'], ['z-last'], true]
+		);
 	});
 
 	test('add picks several folders while edit picks one', async () => {
 		createTable(['c-two']);
 		await addFolder(undefined);
 		await table.edit({ uri: folder('c-two'), parentOfWorkspaceItem: false }, true);
-		assert.deepStrictEqual(dialogService.openDialogOptions.map(({ canSelectMany, title, openLabel }) => ({ canSelectMany, title, openLabel })), [
-			{ canSelectMany: true, title: 'Select Folders to Trust', openLabel: 'Trust Folders' },
-			{ canSelectMany: false, title: 'Select Folder To Trust', openLabel: 'Trust Folder' },
-		]);
+		assert.deepStrictEqual(
+			dialogService.openDialogOptions.map(({ canSelectMany, title, openLabel }) => ({ canSelectMany, title, openLabel })),
+			[
+				{ canSelectMany: true, title: 'Select Folders to Trust', openLabel: 'Trust Folders' },
+				{ canSelectMany: false, title: 'Select Folder To Trust', openLabel: 'Trust Folder' }
+			]
+		);
 	});
 
 	test('moves focus only after the addition completes', async () => {
@@ -488,10 +527,13 @@ suite('WorkspaceTrustedUrisTable', () => {
 		gate.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual([pending, getState()], [
-			{ rows: ['c-two', 'm-middle', 'z-last'], selected: ['z-last'], focused: ['z-last'], activeDescendant: 'z-last', tableHasDomFocus: false },
-			focusedState(['c-two', 'm-middle', 'z-last'], 'm-middle'),
-		]);
+		assert.deepStrictEqual(
+			[pending, getState()],
+			[
+				{ rows: ['c-two', 'm-middle', 'z-last'], selected: ['z-last'], focused: ['z-last'], activeDescendant: 'z-last', tableHasDomFocus: false },
+				focusedState(['c-two', 'm-middle', 'z-last'], 'm-middle')
+			]
+		);
 	});
 
 	test('focuses the existing row when a duplicate folder is added', async () => {
@@ -510,7 +552,10 @@ suite('WorkspaceTrustedUrisTable', () => {
 
 	test('focuses the stored entry when canonicalization changes the path', async () => {
 		const results: ITableState[] = [];
-		for (const existing of [['c-two', 'z-last'], ['c-two', 'm-middle', 'z-last']]) {
+		for (const existing of [
+			['c-two', 'z-last'],
+			['c-two', 'm-middle', 'z-last']
+		]) {
 			container.replaceChildren();
 			createTable(existing);
 			trustService.canonicalize = uri => uri.with({ path: uri.path.replace(/^\/alias\//, folder('').path) });
@@ -519,10 +564,7 @@ suite('WorkspaceTrustedUrisTable', () => {
 			results.push(getState());
 		}
 
-		assert.deepStrictEqual(results, [
-			focusedState(['c-two', 'm-middle', 'z-last'], 'm-middle'),
-			focusedState(['c-two', 'm-middle', 'z-last'], 'm-middle'),
-		]);
+		assert.deepStrictEqual(results, [focusedState(['c-two', 'm-middle', 'z-last'], 'm-middle'), focusedState(['c-two', 'm-middle', 'z-last'], 'm-middle')]);
 	});
 
 	test('does not focus an unrelated folder added externally while the addition is pending', async () => {
@@ -544,7 +586,7 @@ suite('WorkspaceTrustedUrisTable', () => {
 
 		assert.deepStrictEqual(results, [
 			{ rows: ['b-other', 'c-two', 'z-last'], selected: ['z-last'], focused: ['z-last'], activeDescendant: 'z-last', tableHasDomFocus: false },
-			focusedState(['b-other', 'c-two', 'm-middle', 'z-last'], 'm-middle'),
+			focusedState(['b-other', 'c-two', 'm-middle', 'z-last'], 'm-middle')
 		]);
 	});
 
@@ -553,7 +595,10 @@ suite('WorkspaceTrustedUrisTable', () => {
 		selectRow('z-last');
 		trustService.autoTrusted = () => true;
 		await addFolder([folder('c-two/child')]);
-		assert.deepStrictEqual([getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()], [['c-two', 'z-last'], ['z-last'], true]);
+		assert.deepStrictEqual(
+			[getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()],
+			[['c-two', 'z-last'], ['z-last'], true]
+		);
 	});
 
 	test('leaves focus unchanged when the picker is cancelled', async () => {
@@ -561,7 +606,10 @@ suite('WorkspaceTrustedUrisTable', () => {
 		selectRow('z-last');
 		await addFolder(undefined);
 		await addFolder([]);
-		assert.deepStrictEqual([getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()], [['c-two', 'z-last'], ['z-last'], true]);
+		assert.deepStrictEqual(
+			[getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()],
+			[['c-two', 'z-last'], ['z-last'], true]
+		);
 	});
 
 	test('does not steal focus on external refresh', () => {
@@ -569,7 +617,10 @@ suite('WorkspaceTrustedUrisTable', () => {
 		selectRow('z-last');
 		getAddButton().focus();
 		trustService.addExternally(folder('m-middle'));
-		assert.deepStrictEqual([getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()], [['c-two', 'm-middle', 'z-last'], ['z-last'], true]);
+		assert.deepStrictEqual(
+			[getState().rows, getState().selected, mainWindow.document.activeElement === getAddButton()],
+			[['c-two', 'm-middle', 'z-last'], ['z-last'], true]
+		);
 	});
 
 	test('reports failures and keeps the previous selection', async () => {
@@ -598,15 +649,18 @@ suite('WorkspaceTrustedUrisTable', () => {
 		gate.complete();
 		await edit;
 
-		assert.deepStrictEqual({
-			acceptedBeforeCompletion,
-			accepted,
-			trustedUris: trustService.getTrustedUris().map(uri => uri.toString()),
-		}, {
-			acceptedBeforeCompletion: 0,
-			accepted: 1,
-			trustedUris: [folder('m-middle').toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				acceptedBeforeCompletion,
+				accepted,
+				trustedUris: trustService.getTrustedUris().map(uri => uri.toString())
+			},
+			{
+				acceptedBeforeCompletion: 0,
+				accepted: 1,
+				trustedUris: [folder('m-middle').toString()]
+			}
+		);
 	});
 
 	test('reports a failed edit without accepting it or changing stored trust', async () => {
@@ -623,22 +677,25 @@ suite('WorkspaceTrustedUrisTable', () => {
 			errorHandler.setUnexpectedErrorHandler(previousHandler);
 		}
 
-		assert.deepStrictEqual({
-			errors,
-			accepted,
-			trustedUris: trustService.getTrustedUris().map(uri => uri.toString()),
-		}, {
-			errors: [trustService.failure],
-			accepted: 0,
-			trustedUris: [folder('c-two').toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				errors,
+				accepted,
+				trustedUris: trustService.getTrustedUris().map(uri => uri.toString())
+			},
+			{
+				errors: [trustService.failure],
+				accepted: 0,
+				trustedUris: [folder('c-two').toString()]
+			}
+		);
 	});
 
 	test('inline editing shows the saved path until verification and then the canonical path', async () => {
 		createTable(['c-two']);
 		const gate = new DeferredPromise<void>();
 		trustService.verificationGate = gate.p;
-		trustService.canonicalize = uri => uri.path === folder('m-middle').path ? folder('verified-source') : uri;
+		trustService.canonicalize = uri => (uri.path === folder('m-middle').path ? folder('verified-source') : uri);
 
 		acceptInlineEdit('c-two', 'm-middle');
 		const pendingLabel = container.querySelector('.path-label')!.textContent;
@@ -646,17 +703,20 @@ suite('WorkspaceTrustedUrisTable', () => {
 		await gate.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			pendingLabel,
-			pendingUris,
-			label: container.querySelector('.path-label')!.textContent,
-			trustedUris: trustService.getTrustedUris().map(uri => uri.toString()),
-		}, {
-			pendingLabel: normalizeDriveLetter(folder('c-two').fsPath),
-			pendingUris: [folder('c-two').toString()],
-			label: normalizeDriveLetter(folder('verified-source').fsPath),
-			trustedUris: [folder('verified-source').toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				pendingLabel,
+				pendingUris,
+				label: container.querySelector('.path-label')!.textContent,
+				trustedUris: trustService.getTrustedUris().map(uri => uri.toString())
+			},
+			{
+				pendingLabel: normalizeDriveLetter(folder('c-two').fsPath),
+				pendingUris: [folder('c-two').toString()],
+				label: normalizeDriveLetter(folder('verified-source').fsPath),
+				trustedUris: [folder('verified-source').toString()]
+			}
+		);
 	});
 
 	test('inline editing keeps the saved path visible when verification fails', async () => {
@@ -677,17 +737,20 @@ suite('WorkspaceTrustedUrisTable', () => {
 			errorHandler.setUnexpectedErrorHandler(previousHandler);
 		}
 
-		assert.deepStrictEqual({
-			pendingLabel,
-			errors,
-			label: container.querySelector('.path-label')!.textContent,
-			trustedUris: trustService.getTrustedUris().map(uri => uri.toString()),
-		}, {
-			pendingLabel: normalizeDriveLetter(folder('c-two').fsPath),
-			errors: [trustService.failure],
-			label: normalizeDriveLetter(folder('c-two').fsPath),
-			trustedUris: [folder('c-two').toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				pendingLabel,
+				errors,
+				label: container.querySelector('.path-label')!.textContent,
+				trustedUris: trustService.getTrustedUris().map(uri => uri.toString())
+			},
+			{
+				pendingLabel: normalizeDriveLetter(folder('c-two').fsPath),
+				errors: [trustService.failure],
+				label: normalizeDriveLetter(folder('c-two').fsPath),
+				trustedUris: [folder('c-two').toString()]
+			}
+		);
 	});
 
 	test('does not touch the table when disposed during the addition', async () => {
@@ -745,11 +808,14 @@ suite('WorkspaceTrustedUrisTable', () => {
 		};
 
 		createTable(['c-two', 'm-middle', 'z-last']);
-		assert.deepStrictEqual([await removeRow('m-middle'), await removeRow('z-last'), await removeRow('c-two')], [
-			[['c-two', 'z-last'], ['z-last']],
-			[['c-two'], ['c-two']],
-			[[], []],
-		]);
+		assert.deepStrictEqual(
+			[await removeRow('m-middle'), await removeRow('z-last'), await removeRow('c-two')],
+			[
+				[['c-two', 'z-last'], ['z-last']],
+				[['c-two'], ['c-two']],
+				[[], []]
+			]
+		);
 	});
 });
 

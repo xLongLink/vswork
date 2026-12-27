@@ -116,7 +116,6 @@ export interface ISessionSummaryHoverData {
  * listeners, so it needs no disposal.
  */
 export class SessionSummaryHoverWidget {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _title: HTMLElement;
@@ -167,7 +166,13 @@ export class SessionSummaryHoverWidget {
 
 		dom.clearNode(this._createdBy);
 		if (data.createdBy) {
-			this._appendButtonRow(this._createdBy, Codicon.reply, data.createdBy.onOpen, localize('sessionSummaryHover.createdBy', "Created by"), data.createdBy.title);
+			this._appendButtonRow(
+				this._createdBy,
+				Codicon.reply,
+				data.createdBy.onOpen,
+				localize('sessionSummaryHover.createdBy', 'Created by'),
+				data.createdBy.title
+			);
 		}
 		this._createdBy.classList.toggle('hidden', !this._createdBy.hasChildNodes());
 
@@ -175,7 +180,10 @@ export class SessionSummaryHoverWidget {
 
 		dom.clearNode(this._sessionSummary);
 		if (data.sessionSummary) {
-			dom.append(this._sessionSummary, dom.$('.session-summary-hover-section-title', undefined, localize('sessionSummaryHover.sessionSummary', "Session summary")));
+			dom.append(
+				this._sessionSummary,
+				dom.$('.session-summary-hover-section-title', undefined, localize('sessionSummaryHover.sessionSummary', 'Session summary'))
+			);
 			this._renderWorkspaces(this._sessionSummary, data.sessionSummary.workspaces);
 			this._appendChangesRow(this._sessionSummary, data.sessionSummary.changes);
 			this._renderPullRequests(this._sessionSummary, data.sessionSummary.pullRequests);
@@ -186,7 +194,13 @@ export class SessionSummaryHoverWidget {
 	updateApplication(application: ISessionSummaryHoverData['application']): void {
 		dom.clearNode(this._application);
 		if (application) {
-			this._appendButtonRow(this._application, Codicon.window, application.onOpen, localize('sessionSummaryHover.createdIn', "Created in"), application.label);
+			this._appendButtonRow(
+				this._application,
+				Codicon.window,
+				application.onOpen,
+				localize('sessionSummaryHover.createdIn', 'Created in'),
+				application.label
+			);
 		}
 		this._application.classList.toggle('hidden', !this._application.hasChildNodes());
 	}
@@ -200,17 +214,22 @@ export class SessionSummaryHoverWidget {
 		// list of facts about the session rather than a stack of bare paths. The
 		// name carries the emphasis; the value it names stays muted behind it.
 		if (location.workspace) {
-			this._appendRow(parent, location.workspaceIcon ?? Codicon.folder, localize('sessionSummaryHover.workspace', "Workspace"), location.workspace);
+			this._appendRow(parent, location.workspaceIcon ?? Codicon.folder, localize('sessionSummaryHover.workspace', 'Workspace'), location.workspace);
 		}
 
 		if (location.worktreePending) {
-			this._appendRow(parent, Codicon.worktree, localize('sessionSummaryHover.worktree', "Worktree"), localize('sessionSummaryHover.worktreeCreating', "Creating…"));
+			this._appendRow(
+				parent,
+				Codicon.worktree,
+				localize('sessionSummaryHover.worktree', 'Worktree'),
+				localize('sessionSummaryHover.worktreeCreating', 'Creating…')
+			);
 		} else if (location.worktree) {
-			this._appendRow(parent, Codicon.worktree, localize('sessionSummaryHover.worktree', "Worktree"), location.worktree);
+			this._appendRow(parent, Codicon.worktree, localize('sessionSummaryHover.worktree', 'Worktree'), location.worktree);
 		}
 
 		if (location.branch) {
-			this._appendRow(parent, Codicon.gitBranch, localize('sessionSummaryHover.branch', "Branch"), location.branch);
+			this._appendRow(parent, Codicon.gitBranch, localize('sessionSummaryHover.branch', 'Branch'), location.branch);
 		}
 
 		// Changes name themselves, so they take no separate label.
@@ -238,9 +257,10 @@ export class SessionSummaryHoverWidget {
 		if (!changes) {
 			return;
 		}
-		const files = changes.files === 1
-			? localize('sessionSummaryHover.fileChanged', "1 file changed")
-			: localize('sessionSummaryHover.filesChanged', "{0} files changed", changes.files);
+		const files =
+			changes.files === 1
+				? localize('sessionSummaryHover.fileChanged', '1 file changed')
+				: localize('sessionSummaryHover.filesChanged', '{0} files changed', changes.files);
 		const text = this._appendRow(parent, Codicon.diffMultiple, files);
 		appendCount(text, 'session-summary-hover-insertions', chatLinesAddedForeground, `+${changes.insertions}`);
 		appendCount(text, 'session-summary-hover-deletions', chatLinesRemovedForeground, `-${changes.deletions}`);

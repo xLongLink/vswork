@@ -16,7 +16,6 @@ import { IWindowsMainService } from '../../windows/electron-main/windows.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 
 export class ExtensionHostStarter extends Disposable implements IDisposable, IExtensionHostStarter {
-
 	readonly _serviceBrand: undefined;
 
 	private static _lastId: number = 0;
@@ -29,15 +28,17 @@ export class ExtensionHostStarter extends Disposable implements IDisposable, IEx
 		@ILifecycleMainService private readonly _lifecycleMainService: ILifecycleMainService,
 		@IWindowsMainService private readonly _windowsMainService: IWindowsMainService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
 		// On shutdown: gracefully await extension host shutdowns
-		this._register(this._lifecycleMainService.onWillShutdown(e => {
-			this._shutdown = true;
-			e.join('extHostStarter', this._waitForAllExit(6000));
-		}));
+		this._register(
+			this._lifecycleMainService.onWillShutdown(e => {
+				this._shutdown = true;
+				e.join('extHostStarter', this._waitForAllExit(6000));
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -173,6 +174,6 @@ export class ExtensionHostStarter extends Disposable implements IDisposable, IEx
 		for (const [, extHost] of this._extHosts) {
 			exitPromises.push(extHost.waitForExit(maxWaitTimeMs));
 		}
-		return Promises.settled(exitPromises).then(() => { });
+		return Promises.settled(exitPromises).then(() => {});
 	}
 }

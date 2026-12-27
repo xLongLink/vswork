@@ -26,13 +26,13 @@ import { isBash, isFish, isPowerShell, isZsh } from './runInTerminalHelpers.js';
 const enum ShellLaunchType {
 	Unknown = 0,
 	Default = 1,
-	Fallback = 2,
+	Fallback = 2
 }
 
 export const enum ShellIntegrationQuality {
 	None = 'none',
 	Basic = 'basic',
-	Rich = 'rich',
+	Rich = 'rich'
 }
 
 export interface IToolTerminal {
@@ -53,23 +53,19 @@ export class ToolTerminalCreator {
 		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ITerminalLogService private readonly _logService: ITerminalLogService,
-		@ITerminalService private readonly _terminalService: ITerminalService,
-	) {
-	}
+		@ITerminalService private readonly _terminalService: ITerminalService
+	) {}
 
 	async createTerminal(shellOrProfile: string | ITerminalProfile, os: OperatingSystem, token: CancellationToken): Promise<IToolTerminal> {
 		const instance = await this._createCopilotTerminal(shellOrProfile, os);
 		const toolTerminal: IToolTerminal = {
 			instance,
-			shellIntegrationQuality: ShellIntegrationQuality.None,
+			shellIntegrationQuality: ShellIntegrationQuality.None
 		};
 		let processReadyTimestamp = 0;
 
 		// Ensure the shell process launches successfully
-		const initResult = await Promise.any([
-			instance.processReady.then(() => processReadyTimestamp = Date.now()),
-			Event.toPromise(instance.onExit),
-		]);
+		const initResult = await Promise.any([instance.processReady.then(() => (processReadyTimestamp = Date.now())), Event.toPromise(instance.onExit)]);
 		if (!isNumber(initResult) && isObject(initResult) && hasKey(initResult, { message: true })) {
 			throw new Error(initResult.message);
 		}
@@ -80,17 +76,9 @@ export class ToolTerminalCreator {
 		const siInjectionEnabled = this._configurationService.getValue(TerminalSettingId.ShellIntegrationEnabled) === true;
 
 		// Get the configurable timeout to wait for shell integration
-		const waitTime = getShellIntegrationTimeout(
-			this._configurationService,
-			siInjectionEnabled,
-			instance.hasRemoteAuthority,
-			processReadyTimestamp
-		);
+		const waitTime = getShellIntegrationTimeout(this._configurationService, siInjectionEnabled, instance.hasRemoteAuthority, processReadyTimestamp);
 
-		if (
-			ToolTerminalCreator._lastSuccessfulShell !== ShellLaunchType.Fallback ||
-			siInjectionEnabled
-		) {
+		if (ToolTerminalCreator._lastSuccessfulShell !== ShellLaunchType.Fallback || siInjectionEnabled) {
 			this._logService.info(`ToolTerminalCreator#createTerminal: Waiting ${waitTime}ms for shell integration`);
 			const shellIntegrationQuality = await this._waitForShellIntegration(instance, waitTime);
 			if (token.isCancellationRequested) {
@@ -118,7 +106,9 @@ export class ToolTerminalCreator {
 				return toolTerminal;
 			}
 		} else {
-			this._logService.info(`ToolTerminalCreator#createTerminal: Skipping wait for shell integration - last successful launch type ${ToolTerminalCreator._lastSuccessfulShell}`);
+			this._logService.info(
+				`ToolTerminalCreator#createTerminal: Skipping wait for shell integration - last successful launch type ${ToolTerminalCreator._lastSuccessfulShell}`
+			);
 		}
 
 		// Fallback case: No shell integration in default profile
@@ -168,18 +158,13 @@ export class ToolTerminalCreator {
 			// Prevent apt/dpkg from opening interactive prompts (e.g. needrestart
 			// "Which services should be restarted?" dialogs). The agent cannot
 			// drive TUI prompts, so non-interactive mode picks safe defaults.
-			DEBIAN_FRONTEND: 'noninteractive',
+			DEBIAN_FRONTEND: 'noninteractive'
 		};
 
 		const preventShellHistory = this._configurationService.getValue(TerminalChatAgentToolsSettingId.PreventShellHistory) === true;
 		if (preventShellHistory) {
 			// Check if the shell supports history exclusion via shell integration scripts
-			if (
-				isBash(shellPath, os) ||
-				isZsh(shellPath, os) ||
-				isFish(shellPath, os) ||
-				isPowerShell(shellPath, os)
-			) {
+			if (isBash(shellPath, os) || isZsh(shellPath, os) || isFish(shellPath, os) || isPowerShell(shellPath, os)) {
 				env.VSCODE_PREVENT_SHELL_HISTORY = '1';
 			}
 		}
@@ -195,7 +180,7 @@ export class ToolTerminalCreator {
 			icon: ThemeIcon.fromId(Codicon.chatSparkle.id),
 			hideFromUser: true,
 			forcePersist: true,
-			env,
+			env
 		};
 
 		if (isString(shellOrProfile)) {
@@ -214,10 +199,7 @@ export class ToolTerminalCreator {
 		return this._terminalService.createTerminal({ config });
 	}
 
-	private _waitForShellIntegration(
-		instance: ITerminalInstance,
-		timeoutMs: number
-	): Promise<ShellIntegrationQuality> {
+	private _waitForShellIntegration(instance: ITerminalInstance, timeoutMs: number): Promise<ShellIntegrationQuality> {
 		const store = new DisposableStore();
 		const result = new DeferredPromise<ShellIntegrationQuality>();
 
@@ -227,10 +209,10 @@ export class ToolTerminalCreator {
 		// causes `shellIntegrationQuality` to be stuck at `None` and the "Enable shell integration"
 		// banner to show up incorrectly. Only extend non-zero timeouts so tests using 0 remain 0.
 		const isScreenReaderOptimized = this._accessibilityService.isScreenReaderOptimized();
-		const effectiveTimeoutMs = timeoutMs > 0 && isScreenReaderOptimized
-			? timeoutMs + 3000
-			: timeoutMs;
-		this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: base ${timeoutMs}ms, effective ${effectiveTimeoutMs}ms, screenReaderOptimized=${isScreenReaderOptimized}`);
+		const effectiveTimeoutMs = timeoutMs > 0 && isScreenReaderOptimized ? timeoutMs + 3000 : timeoutMs;
+		this._logService.info(
+			`ToolTerminalCreator#_waitForShellIntegration: base ${timeoutMs}ms, effective ${effectiveTimeoutMs}ms, screenReaderOptimized=${isScreenReaderOptimized}`
+		);
 
 		const siNoneTimer = store.add(new MutableDisposable());
 		siNoneTimer.value = disposableTimeout(() => {
@@ -244,37 +226,47 @@ export class ToolTerminalCreator {
 			this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Rich SI available immediately`);
 			result.complete(ShellIntegrationQuality.Rich);
 		} else {
-			const onSetRichCommandDetection = store.add(this._terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, e => e.onSetRichCommandDetection));
-			store.add(onSetRichCommandDetection.event((e) => {
-				if (e.instance !== instance) {
-					return;
-				}
-				siNoneTimer.clear();
-				// Rich command detection becomes available some time after the terminal is created.
-				this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Rich SI available eventually`);
-				result.complete(ShellIntegrationQuality.Rich);
-			}));
+			const onSetRichCommandDetection = store.add(
+				this._terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, e => e.onSetRichCommandDetection)
+			);
+			store.add(
+				onSetRichCommandDetection.event(e => {
+					if (e.instance !== instance) {
+						return;
+					}
+					siNoneTimer.clear();
+					// Rich command detection becomes available some time after the terminal is created.
+					this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Rich SI available eventually`);
+					result.complete(ShellIntegrationQuality.Rich);
+				})
+			);
 
 			const commandDetection = instance.capabilities.get(TerminalCapability.CommandDetection);
 			if (commandDetection) {
 				siNoneTimer.clear();
 				// When SI lights up, allow up to 200ms for the rich command
 				// detection sequence to come in before declaring it as basic shell integration.
-				store.add(disposableTimeout(() => {
-					this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Timed out 200ms, using basic SI`);
-					result.complete(ShellIntegrationQuality.Basic);
-				}, 200));
-			} else {
-				store.add(instance.capabilities.onDidAddCommandDetectionCapability(e => {
-					siNoneTimer.clear();
-					// When command detection lights up, allow up to 200ms for the rich command
-					// detection sequence to come in before declaring it as basic shell
-					// integration.
-					store.add(disposableTimeout(() => {
-						this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Timed out 200ms, using basic SI (via listener)`);
+				store.add(
+					disposableTimeout(() => {
+						this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Timed out 200ms, using basic SI`);
 						result.complete(ShellIntegrationQuality.Basic);
-					}, 200));
-				}));
+					}, 200)
+				);
+			} else {
+				store.add(
+					instance.capabilities.onDidAddCommandDetectionCapability(e => {
+						siNoneTimer.clear();
+						// When command detection lights up, allow up to 200ms for the rich command
+						// detection sequence to come in before declaring it as basic shell
+						// integration.
+						store.add(
+							disposableTimeout(() => {
+								this._logService.info(`ToolTerminalCreator#_waitForShellIntegration: Timed out 200ms, using basic SI (via listener)`);
+								result.complete(ShellIntegrationQuality.Basic);
+							}, 200)
+						);
+					})
+				);
 			}
 		}
 

@@ -10,7 +10,13 @@ import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/
 import { ILifecycleService, WillShutdownEvent } from '../../lifecycle/common/lifecycle.js';
 import { WorkingCopyHistoryTracker } from './workingCopyHistoryTracker.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IWorkingCopyHistoryEntry, IWorkingCopyHistoryEntryDescriptor, IWorkingCopyHistoryEvent, IWorkingCopyHistoryService, MAX_PARALLEL_HISTORY_IO_OPS } from './workingCopyHistory.js';
+import {
+	IWorkingCopyHistoryEntry,
+	IWorkingCopyHistoryEntryDescriptor,
+	IWorkingCopyHistoryEvent,
+	IWorkingCopyHistoryService,
+	MAX_PARALLEL_HISTORY_IO_OPS
+} from './workingCopyHistory.js';
 import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata } from '../../../../platform/files/common/files.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -43,7 +49,6 @@ interface ISerializedWorkingCopyHistoryModelEntry {
 }
 
 export interface IWorkingCopyHistoryModelOptions {
-
 	/**
 	 * Whether to flush when the model changes. If not
 	 * configured, `model.store()` has to be called
@@ -53,14 +58,13 @@ export interface IWorkingCopyHistoryModelOptions {
 }
 
 export class WorkingCopyHistoryModel {
-
 	static readonly ENTRIES_FILE = 'entries.json';
 
 	// Entries are named with 4 random characters and the extension the file had when the entry was
 	// created, which can differ from the current one when the file was renamed
 	private static readonly ENTRY_NAME_MATCHER = /^[A-Za-z0-9]{4}(\.[^.]*)?$/;
 
-	private static readonly FILE_SAVED_SOURCE = SaveSourceRegistry.registerSource('default.source', localize('default.source', "File Saved"));
+	private static readonly FILE_SAVED_SOURCE = SaveSourceRegistry.registerSource('default.source', localize('default.source', 'File Saved'));
 
 	private static readonly SETTINGS = {
 		MAX_ENTRIES: 'workbench.localHistory.maxFileEntries',
@@ -99,7 +103,6 @@ export class WorkingCopyHistoryModel {
 	}
 
 	private setWorkingCopy(workingCopyResource: URI): void {
-
 		// Update working copy
 		this.workingCopyResource = workingCopyResource;
 		this.workingCopyName = this.labelService.getUriBasenameLabel(workingCopyResource);
@@ -117,7 +120,12 @@ export class WorkingCopyHistoryModel {
 		return joinPath(historyHome, hash(workingCopyResource.toString()).toString(16));
 	}
 
-	async addEntry(source = WorkingCopyHistoryModel.FILE_SAVED_SOURCE, sourceDescription: string | undefined = undefined, timestamp = Date.now(), token: CancellationToken): Promise<IWorkingCopyHistoryEntry> {
+	async addEntry(
+		source = WorkingCopyHistoryModel.FILE_SAVED_SOURCE,
+		sourceDescription: string | undefined = undefined,
+		timestamp = Date.now(),
+		token: CancellationToken
+	): Promise<IWorkingCopyHistoryEntry> {
 		let entryToReplace: IWorkingCopyHistoryEntry | undefined = undefined;
 
 		// Figure out if the last entry should be replaced based
@@ -126,8 +134,10 @@ export class WorkingCopyHistoryModel {
 		// However, when save source is different, never replace.
 		const lastEntry = this.entries.at(-1);
 		if (lastEntry && lastEntry.source === source) {
-			const configuredReplaceInterval = this.configurationService.getValue<number>(WorkingCopyHistoryModel.SETTINGS.MERGE_PERIOD, { resource: this.workingCopyResource });
-			if (timestamp - lastEntry.timestamp <= (configuredReplaceInterval * 1000 /* convert to millies */)) {
+			const configuredReplaceInterval = this.configurationService.getValue<number>(WorkingCopyHistoryModel.SETTINGS.MERGE_PERIOD, {
+				resource: this.workingCopyResource
+			});
+			if (timestamp - lastEntry.timestamp <= configuredReplaceInterval * 1000 /* convert to millies */) {
 				entryToReplace = lastEntry;
 			}
 		}
@@ -152,7 +162,12 @@ export class WorkingCopyHistoryModel {
 		return entry;
 	}
 
-	private async doAddEntry(source: SaveSource, sourceDescription: string | undefined = undefined, timestamp: number, token: CancellationToken): Promise<IWorkingCopyHistoryEntry> {
+	private async doAddEntry(
+		source: SaveSource,
+		sourceDescription: string | undefined = undefined,
+		timestamp: number,
+		token: CancellationToken
+	): Promise<IWorkingCopyHistoryEntry> {
 		const workingCopyResource = assertReturnsDefined(this.workingCopyResource);
 		const workingCopyName = assertReturnsDefined(this.workingCopyName);
 		const historyEntriesFolder = assertReturnsDefined(this.historyEntriesFolder);
@@ -182,7 +197,13 @@ export class WorkingCopyHistoryModel {
 		return entry;
 	}
 
-	private async doReplaceEntry(entry: IWorkingCopyHistoryEntry, source: SaveSource, sourceDescription: string | undefined = undefined, timestamp: number, token: CancellationToken): Promise<IWorkingCopyHistoryEntry> {
+	private async doReplaceEntry(
+		entry: IWorkingCopyHistoryEntry,
+		source: SaveSource,
+		sourceDescription: string | undefined = undefined,
+		timestamp: number,
+		token: CancellationToken
+	): Promise<IWorkingCopyHistoryEntry> {
 		const workingCopyResource = assertReturnsDefined(this.workingCopyResource);
 
 		// Perform a fast clone operation with minimal overhead to the existing location
@@ -203,7 +224,6 @@ export class WorkingCopyHistoryModel {
 	}
 
 	async removeEntry(entry: IWorkingCopyHistoryEntry, token: CancellationToken): Promise<boolean> {
-
 		// Make sure to await resolving when removing entries
 		await this.resolveEntriesOnce();
 
@@ -237,7 +257,6 @@ export class WorkingCopyHistoryModel {
 	}
 
 	async updateEntry(entry: IWorkingCopyHistoryEntry, properties: { source: SaveSource }, token: CancellationToken): Promise<void> {
-
 		// Make sure to await resolving when updating entries
 		await this.resolveEntriesOnce();
 
@@ -266,12 +285,13 @@ export class WorkingCopyHistoryModel {
 	}
 
 	async getEntries(): Promise<readonly IWorkingCopyHistoryEntry[]> {
-
 		// Make sure to await resolving when all entries are asked for
 		await this.resolveEntriesOnce();
 
 		// Return as many entries as configured by user settings
-		const configuredMaxEntries = this.configurationService.getValue<number>(WorkingCopyHistoryModel.SETTINGS.MAX_ENTRIES, { resource: this.workingCopyResource });
+		const configuredMaxEntries = this.configurationService.getValue<number>(WorkingCopyHistoryModel.SETTINGS.MAX_ENTRIES, {
+			resource: this.workingCopyResource
+		});
 		if (this.entries.length > configuredMaxEntries) {
 			return this.entries.slice(this.entries.length - configuredMaxEntries);
 		}
@@ -280,7 +300,6 @@ export class WorkingCopyHistoryModel {
 	}
 
 	async hasEntries(skipResolve: boolean): Promise<boolean> {
-
 		// Make sure to await resolving unless explicitly skipped
 		if (!skipResolve) {
 			await this.resolveEntriesOnce();
@@ -298,7 +317,6 @@ export class WorkingCopyHistoryModel {
 	}
 
 	private async doResolveEntries(): Promise<void> {
-
 		// Resolve from disk
 		const entries = await this.resolveEntriesFromDisk();
 
@@ -319,7 +337,6 @@ export class WorkingCopyHistoryModel {
 		const workingCopyName = assertReturnsDefined(this.workingCopyName);
 
 		const [entryListing, entryStats] = await Promise.all([
-
 			// Resolve entries listing file
 			this.readEntriesFile(),
 
@@ -471,7 +488,9 @@ export class WorkingCopyHistoryModel {
 	}
 
 	private async cleanUpEntries(): Promise<void> {
-		const configuredMaxEntries = this.configurationService.getValue<number>(WorkingCopyHistoryModel.SETTINGS.MAX_ENTRIES, { resource: this.workingCopyResource });
+		const configuredMaxEntries = this.configurationService.getValue<number>(WorkingCopyHistoryModel.SETTINGS.MAX_ENTRIES, {
+			resource: this.workingCopyResource
+		});
 		if (this.entries.length <= configuredMaxEntries) {
 			return; // nothing to cleanup
 		}
@@ -556,9 +575,10 @@ export class WorkingCopyHistoryModel {
 		}
 
 		// Skip entries that do not seem to have valid file name
-		return rawEntries.filter(entry =>
-			!isEqual(entry.resource, this.historyEntriesListingFile) && // not the listings file
-			WorkingCopyHistoryModel.ENTRY_NAME_MATCHER.test(entry.name)	// matching our expected file pattern for entries
+		return rawEntries.filter(
+			entry =>
+				!isEqual(entry.resource, this.historyEntriesListingFile) && // not the listings file
+				WorkingCopyHistoryModel.ENTRY_NAME_MATCHER.test(entry.name) // matching our expected file pattern for entries
 		);
 	}
 
@@ -572,9 +592,8 @@ export class WorkingCopyHistoryModel {
 }
 
 export abstract class WorkingCopyHistoryService extends Disposable implements IWorkingCopyHistoryService {
-
-	private static readonly FILE_MOVED_SOURCE = SaveSourceRegistry.registerSource('moved.source', localize('moved.source', "File Moved"));
-	private static readonly FILE_RENAMED_SOURCE = SaveSourceRegistry.registerSource('renamed.source', localize('renamed.source', "File Renamed"));
+	private static readonly FILE_MOVED_SOURCE = SaveSourceRegistry.registerSource('moved.source', localize('moved.source', 'File Moved'));
+	private static readonly FILE_RENAMED_SOURCE = SaveSourceRegistry.registerSource('renamed.source', localize('renamed.source', 'File Renamed'));
 
 	declare readonly _serviceBrand: undefined;
 
@@ -678,8 +697,12 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 		return resources;
 	}
 
-	private async doMoveEntries(source: WorkingCopyHistoryModel, saveSource: SaveSource, sourceWorkingCopyResource: URI, targetWorkingCopyResource: URI): Promise<URI> {
-
+	private async doMoveEntries(
+		source: WorkingCopyHistoryModel,
+		saveSource: SaveSource,
+		sourceWorkingCopyResource: URI,
+		targetWorkingCopyResource: URI
+	): Promise<URI> {
 		// Move to target via model
 		const target = await this.getModel(targetWorkingCopyResource);
 		await source.moveEntries(target, saveSource, CancellationToken.None);
@@ -691,7 +714,10 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 		return targetWorkingCopyResource;
 	}
 
-	async addEntry({ resource, source, timestamp }: IWorkingCopyHistoryEntryDescriptor, token: CancellationToken): Promise<IWorkingCopyHistoryEntry | undefined> {
+	async addEntry(
+		{ resource, source, timestamp }: IWorkingCopyHistoryEntryDescriptor,
+		token: CancellationToken
+	): Promise<IWorkingCopyHistoryEntry | undefined> {
 		if (!this.fileService.hasProvider(resource)) {
 			return undefined; // we require the working copy resource to be file service accessible
 		}
@@ -707,7 +733,6 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 	}
 
 	async updateEntry(entry: IWorkingCopyHistoryEntry, properties: { source: SaveSource }, token: CancellationToken): Promise<void> {
-
 		// Resolve history model for working copy
 		const model = await this.getModel(entry.workingCopy.resource);
 		if (token.isCancellationRequested) {
@@ -719,7 +744,6 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 	}
 
 	async removeEntry(entry: IWorkingCopyHistoryEntry, token: CancellationToken): Promise<boolean> {
-
 		// Resolve history model for working copy
 		const model = await this.getModel(entry.workingCopy.resource);
 		if (token.isCancellationRequested) {
@@ -780,20 +804,24 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 				const promises = [];
 
 				for (const child of resolvedHistoryHome.children) {
-					promises.push(limiter.queue(async () => {
-						if (token.isCancellationRequested) {
-							return;
-						}
-
-						try {
-							const serializedModel: ISerializedWorkingCopyHistoryModel = JSON.parse((await this.fileService.readFile(joinPath(child.resource, WorkingCopyHistoryModel.ENTRIES_FILE))).value.toString());
-							if (serializedModel.entries.length > 0) {
-								all.set(URI.parse(serializedModel.resource), true);
+					promises.push(
+						limiter.queue(async () => {
+							if (token.isCancellationRequested) {
+								return;
 							}
-						} catch (error) {
-							// ignore - model might be missing or corrupt, but we need it
-						}
-					}));
+
+							try {
+								const serializedModel: ISerializedWorkingCopyHistoryModel = JSON.parse(
+									(await this.fileService.readFile(joinPath(child.resource, WorkingCopyHistoryModel.ENTRIES_FILE))).value.toString()
+								);
+								if (serializedModel.entries.length > 0) {
+									all.set(URI.parse(serializedModel.resource), true);
+								}
+							} catch (error) {
+								// ignore - model might be missing or corrupt, but we need it
+							}
+						})
+					);
 				}
 
 				await Promise.all(promises);
@@ -810,7 +838,19 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 
 		let model = this.models.get(resource);
 		if (!model) {
-			model = new WorkingCopyHistoryModel(resource, historyHome, this._onDidAddEntry, this._onDidChangeEntry, this._onDidReplaceEntry, this._onDidRemoveEntry, this.getModelOptions(), this.fileService, this.labelService, this.logService, this.configurationService);
+			model = new WorkingCopyHistoryModel(
+				resource,
+				historyHome,
+				this._onDidAddEntry,
+				this._onDidChangeEntry,
+				this._onDidReplaceEntry,
+				this._onDidRemoveEntry,
+				this.getModelOptions(),
+				this.fileService,
+				this.labelService,
+				this.logService,
+				this.configurationService
+			);
 			this.models.set(resource, model);
 		}
 
@@ -818,17 +858,17 @@ export abstract class WorkingCopyHistoryService extends Disposable implements IW
 	}
 
 	protected abstract getModelOptions(): IWorkingCopyHistoryModelOptions;
-
 }
 
 export class NativeWorkingCopyHistoryService extends WorkingCopyHistoryService {
-
 	private static readonly STORE_ALL_INTERVAL = 5 * 60 * 1000; // 5min
 
 	private readonly isRemotelyStored = typeof this.environmentService.remoteAuthority === 'string';
 
 	private readonly storeAllCts = this._register(new CancellationTokenSource());
-	private readonly storeAllScheduler = this._register(new RunOnceScheduler(() => this.storeAll(this.storeAllCts.token), NativeWorkingCopyHistoryService.STORE_ALL_INTERVAL));
+	private readonly storeAllScheduler = this._register(
+		new RunOnceScheduler(() => this.storeAll(this.storeAllCts.token), NativeWorkingCopyHistoryService.STORE_ALL_INTERVAL)
+	);
 
 	constructor(
 		@IFileService fileService: IFileService,
@@ -847,7 +887,6 @@ export class NativeWorkingCopyHistoryService extends WorkingCopyHistoryService {
 
 	private registerListeners(): void {
 		if (!this.isRemotelyStored) {
-
 			// Local: persist all on shutdown
 			this._register(this.lifecycleService.onWillShutdown(e => this.onWillShutdown(e)));
 
@@ -861,13 +900,12 @@ export class NativeWorkingCopyHistoryService extends WorkingCopyHistoryService {
 	}
 
 	private onWillShutdown(e: WillShutdownEvent): void {
-
 		// Dispose the scheduler...
 		this.storeAllScheduler.dispose();
 		this.storeAllCts.dispose(true);
 
 		// ...because we now explicitly store all models
-		e.join(this.storeAll(e.token), { id: 'join.workingCopyHistory', label: localize('join.workingCopyHistory', "Saving local history") });
+		e.join(this.storeAll(e.token), { id: 'join.workingCopyHistory', label: localize('join.workingCopyHistory', 'Saving local history') });
 	}
 
 	private onDidChangeModels(): void {
@@ -882,17 +920,19 @@ export class NativeWorkingCopyHistoryService extends WorkingCopyHistoryService {
 
 		const models = Array.from(this.models.values());
 		for (const model of models) {
-			promises.push(limiter.queue(async () => {
-				if (token.isCancellationRequested) {
-					return;
-				}
+			promises.push(
+				limiter.queue(async () => {
+					if (token.isCancellationRequested) {
+						return;
+					}
 
-				try {
-					await model.store(token);
-				} catch (error) {
-					this.logService.trace(error);
-				}
-			}));
+					try {
+						await model.store(token);
+					} catch (error) {
+						this.logService.trace(error);
+					}
+				})
+			);
 		}
 
 		await Promise.all(promises);

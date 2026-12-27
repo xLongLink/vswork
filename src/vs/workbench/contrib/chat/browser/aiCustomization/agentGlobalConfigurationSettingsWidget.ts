@@ -11,7 +11,10 @@ import { Disposable, DisposableStore, MutableDisposable } from '../../../../../b
 import { autorun, type IObservable } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
-import { readAgentCustomizationSettings, type IAgentCustomizationSettingsDescriptor } from '../../../../../platform/agentHost/common/agentCustomizationSettings.js';
+import {
+	readAgentCustomizationSettings,
+	type IAgentCustomizationSettingsDescriptor
+} from '../../../../../platform/agentHost/common/agentCustomizationSettings.js';
 import type { ConfigPropertySchema, RootState } from '../../../../../platform/agentHost/common/state/protocol/state.js';
 import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
@@ -35,23 +38,32 @@ export class AHPAgentSettingsWidget extends Disposable {
 	private target: IAgentGlobalConfigurationSettingsTarget | undefined;
 	private focusTarget: (() => void) | undefined;
 
-	constructor(parent: HTMLElement, private readonly agentProvider: string, target: IObservable<IAgentGlobalConfigurationSettingsTarget | undefined>,
+	constructor(
+		parent: HTMLElement,
+		private readonly agentProvider: string,
+		target: IObservable<IAgentGlobalConfigurationSettingsTarget | undefined>,
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IEditorService private readonly editorService: IEditorService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 		this.container = DOM.append(parent, DOM.$('.agent-global-configuration-settings'));
 		this._register(autorun(reader => this.connect(target.read(reader))));
 	}
 
-	layout(): void { this.container.classList.toggle('narrow', this.container.clientWidth < 560); }
-	focus(): void { this.focusTarget?.(); }
+	layout(): void {
+		this.container.classList.toggle('narrow', this.container.clientWidth < 560);
+	}
+	focus(): void {
+		this.focusTarget?.();
+	}
 
 	private connect(target: IAgentGlobalConfigurationSettingsTarget | undefined): void {
-		if (this.target === target && target) { return; }
+		if (this.target === target && target) {
+			return;
+		}
 		this.target = target;
 		this.targetListener.value = target?.onDidChange(() => this.render());
 		this.render();
@@ -64,7 +76,10 @@ export class AHPAgentSettingsWidget extends Disposable {
 		const state = this.target?.getState();
 		const descriptor = readAgentCustomizationSettings(state, this.agentProvider);
 		if (!state?.config || !descriptor) {
-			DOM.append(this.container, DOM.$('.agent-global-configuration-settings-status')).textContent = localize('agentSettings.unavailable', "These harness settings are not available from the connected agent host.");
+			DOM.append(this.container, DOM.$('.agent-global-configuration-settings-status')).textContent = localize(
+				'agentSettings.unavailable',
+				'These harness settings are not available from the connected agent host.'
+			);
 			return;
 		}
 		const content = DOM.append(this.container, DOM.$('.agent-global-configuration-settings-content'));
@@ -76,17 +91,29 @@ export class AHPAgentSettingsWidget extends Disposable {
 			const card = DOM.append(section, DOM.$('.agent-global-configuration-settings-card'));
 			for (const setting of descriptor.settings.filter(setting => setting.group === group)) {
 				const schema = state.config.schema.properties[setting.key];
-				if (schema) { this.renderSetting(card, descriptor, setting.key, setting.kind, setting.saveLabel, schema, state.config.values[setting.key]); }
+				if (schema) {
+					this.renderSetting(card, descriptor, setting.key, setting.kind, setting.saveLabel, schema, state.config.values[setting.key]);
+				}
 			}
 		}
 		this.renderConfigurationFile(content, descriptor);
 	}
 
-	private renderSetting(parent: HTMLElement, _descriptor: IAgentCustomizationSettingsDescriptor, key: string, kind: 'multiline' | undefined, saveLabel: string | undefined, schema: ConfigPropertySchema, value: unknown): void {
+	private renderSetting(
+		parent: HTMLElement,
+		_descriptor: IAgentCustomizationSettingsDescriptor,
+		key: string,
+		kind: 'multiline' | undefined,
+		saveLabel: string | undefined,
+		schema: ConfigPropertySchema,
+		value: unknown
+	): void {
 		const row = DOM.append(parent, DOM.$('.agent-global-configuration-settings-row'));
 		const labels = DOM.append(row, DOM.$('.agent-global-configuration-settings-labels'));
 		DOM.append(labels, DOM.$('.agent-global-configuration-settings-label')).textContent = schema.title;
-		if (schema.description) { DOM.append(labels, DOM.$('.agent-global-configuration-settings-description')).textContent = schema.description; }
+		if (schema.description) {
+			DOM.append(labels, DOM.$('.agent-global-configuration-settings-description')).textContent = schema.description;
+		}
 		if (kind === 'multiline') {
 			row.classList.add('agent-global-configuration-settings-text-row');
 			const input = DOM.append(row, DOM.$('textarea.agent-global-configuration-settings-text')) as HTMLTextAreaElement;
@@ -95,32 +122,51 @@ export class AHPAgentSettingsWidget extends Disposable {
 			this.focusTarget ??= () => input.focus();
 			const actions = DOM.append(row, DOM.$('.agent-global-configuration-settings-actions'));
 			const button = this.renderDisposables.add(new Button(actions, { ...defaultButtonStyles, secondary: true }));
-			button.label = saveLabel ?? localize('agentSettings.save', "Save");
+			button.label = saveLabel ?? localize('agentSettings.save', 'Save');
 			this.renderDisposables.add(button.onDidClick(() => void this.save(key, input.value.trim())));
 			return;
 		}
 		const options = schema.enum?.map((option, index) => ({ text: schema.enumLabels?.[index] ?? String(option) })) ?? [];
 		const selected = Math.max(0, schema.enum?.findIndex(option => option === value) ?? 0);
 		const selectContainer = DOM.append(row, DOM.$('.agent-global-configuration-settings-select'));
-		const select = this.renderDisposables.add(new SelectBox(options, selected, this.contextViewService, { ...defaultSelectBoxStyles }, { ariaLabel: schema.title }));
+		const select = this.renderDisposables.add(
+			new SelectBox(options, selected, this.contextViewService, { ...defaultSelectBoxStyles }, { ariaLabel: schema.title })
+		);
 		select.render(selectContainer);
 		this.focusTarget ??= () => select.focus();
 		this.renderDisposables.add(select.onDidSelect(event => void this.save(key, schema.enum?.[event.index])));
 	}
 
 	private async save(key: string, value: unknown): Promise<void> {
-		try { await this.target?.setValue(key, value); } catch (error) { this.notificationService.error(error); }
+		try {
+			await this.target?.setValue(key, value);
+		} catch (error) {
+			this.notificationService.error(error);
+		}
 	}
 
 	private renderConfigurationFile(parent: HTMLElement, descriptor: IAgentCustomizationSettingsDescriptor): void {
 		const file = descriptor.configurationFile;
-		if (!file) { return; }
+		if (!file) {
+			return;
+		}
 		const section = DOM.append(parent, DOM.$('.agent-global-configuration-settings-section'));
 		DOM.append(section, DOM.$('h2')).textContent = file.title;
 		DOM.append(section, DOM.$('p.agent-global-configuration-settings-section-description')).textContent = file.description;
-		if (file.documentationUrl && file.documentationLabel) { this.renderDisposables.add(new Link(section, { label: file.documentationLabel, href: file.documentationUrl }, {}, this.hoverService, this.openerService)); }
+		if (file.documentationUrl && file.documentationLabel) {
+			this.renderDisposables.add(
+				new Link(section, { label: file.documentationLabel, href: file.documentationUrl }, {}, this.hoverService, this.openerService)
+			);
+		}
 		const button = this.renderDisposables.add(new Button(section, { ...defaultButtonStyles, secondary: true }));
 		button.label = file.openLabel;
-		this.renderDisposables.add(button.onDidClick(() => this.editorService.openEditor({ resource: this.target?.mapResource(URI.parse(file.resource)) ?? URI.parse(file.resource), options: { pinned: true } })));
+		this.renderDisposables.add(
+			button.onDidClick(() =>
+				this.editorService.openEditor({
+					resource: this.target?.mapResource(URI.parse(file.resource)) ?? URI.parse(file.resource),
+					options: { pinned: true }
+				})
+			)
+		);
 	}
 }

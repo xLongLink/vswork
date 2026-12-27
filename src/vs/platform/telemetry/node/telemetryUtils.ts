@@ -10,7 +10,6 @@ import { ILogService } from '../../log/common/log.js';
 import { IStateReadService } from '../../state/node/state.js';
 import { machineIdKey, sqmIdKey, devDeviceIdKey } from '../common/telemetry.js';
 
-
 export async function resolveMachineId(stateService: IStateReadService, logService: ILogService): Promise<string> {
 	// We cache the machineId for faster lookups
 	// and resolve it only once initially if not cached or we need to replace the macOS iBridge device

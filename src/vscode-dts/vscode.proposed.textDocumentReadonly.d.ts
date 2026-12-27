@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface TextDocument {
 		/**
 		 * `true` if the document is read-only.

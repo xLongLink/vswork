@@ -10,7 +10,6 @@ import { Range } from '../../../../editor/common/core/range.js';
 import { createParentList, isSearchTreeFileMatch, isSearchTreeFolderMatch, isSearchTreeMatch, RenderableMatch } from './searchTreeModel/searchTreeCommon.js';
 import { isSearchTreeAIFileMatch } from './AISearch/aiSearchModelBase.js';
 
-
 let elemAIndex: number = -1;
 let elemBIndex: number = -1;
 
@@ -70,7 +69,6 @@ export function searchMatchComparer(elementA: RenderableMatch, elementB: Rendera
 				const fileStatB = elementB.fileStat;
 				if (fileStatA && fileStatB) {
 					return fileStatB.mtime - fileStatA.mtime;
-
 				}
 			}
 			// Fall through otherwise
@@ -92,7 +90,6 @@ export function searchMatchComparer(elementA: RenderableMatch, elementB: Rendera
 
 function compareNotebookPos(match1: IMatchInNotebook, match2: IMatchInNotebook): number {
 	if (match1.cellIndex === match2.cellIndex) {
-
 		if (match1.webviewIndex !== undefined && match2.webviewIndex !== undefined) {
 			return match1.webviewIndex - match2.webviewIndex;
 		} else if (match1.webviewIndex === undefined && match2.webviewIndex === undefined) {
@@ -135,4 +132,3 @@ export function searchComparer(elementA: RenderableMatch, elementB: RenderableMa
 	}
 	return 0;
 }
-

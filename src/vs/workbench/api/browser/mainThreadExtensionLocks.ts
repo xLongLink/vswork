@@ -19,7 +19,6 @@ import { ExtHostExtensionServiceShape } from '../common/extHost.protocol.js';
  * lock, or stops waiting for it.
  */
 class LockRequest extends Disposable {
-
 	/**
 	 * Settles the call of the extension host: resolves once it holds the lock.
 	 */
@@ -33,9 +32,11 @@ class LockRequest extends Disposable {
 
 	constructor(readonly extensionId: string) {
 		super();
-		this._register(toDisposable(() => {
-			void this.granted.cancel(); // only has an effect on a request that still waits
-		}));
+		this._register(
+			toDisposable(() => {
+				void this.granted.cancel(); // only has an effect on a request that still waits
+			})
+		);
 	}
 }
 
@@ -45,24 +46,25 @@ class LockRequest extends Disposable {
  * a lock from staying with an extension host that crashed, was killed, or went offline.
  */
 export class MainThreadExtensionLocks extends Disposable {
-
 	private readonly _requests = this._register(new DisposableMap<string, LockRequest>());
 	private readonly _drained = new Lazy(() => this._drain());
 
 	constructor(
 		isConnected: IObservable<boolean>,
 		private readonly _extHostExtensionService: ExtHostExtensionServiceShape,
-		private readonly _extensionLockService: IExtensionLockService,
+		private readonly _extensionLockService: IExtensionLockService
 	) {
 		super();
 
-		this._register(autorun(reader => {
-			if (isConnected.read(reader)) {
-				this._rejoinQueue();
-			} else {
-				this._leaveQueue();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (isConnected.read(reader)) {
+					this._rejoinQueue();
+				} else {
+					this._leaveQueue();
+				}
+			})
+		);
 	}
 
 	/**
@@ -115,10 +117,12 @@ export class MainThreadExtensionLocks extends Disposable {
 
 	private _enqueue(callId: string, request: LockRequest): void {
 		const requestId = generateUuid();
-		const place = request.place.value = new DisposableStore();
-		place.add(toDisposable(() => {
-			this._extensionLockService.release(requestId).catch(onUnexpectedError);
-		}));
+		const place = (request.place.value = new DisposableStore());
+		place.add(
+			toDisposable(() => {
+				this._extensionLockService.release(requestId).catch(onUnexpectedError);
+			})
+		);
 		this._extensionLockService.acquire(requestId, request.extensionId).then(
 			() => {
 				// Nothing to do for a request that left the queue meanwhile, leaving also gives the lock back

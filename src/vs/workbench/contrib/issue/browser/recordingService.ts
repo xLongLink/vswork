@@ -29,7 +29,7 @@ export function shouldShowScreenCapturePermissionSettings(status: ScreenCaptureP
 export const enum RecordingState {
 	Idle = 'idle',
 	Recording = 'recording',
-	Stopped = 'stopped',
+	Stopped = 'stopped'
 }
 
 export const IRecordingService = createDecorator<IRecordingService>('recordingService');

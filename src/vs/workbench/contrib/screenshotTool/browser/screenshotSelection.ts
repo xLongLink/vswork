@@ -22,8 +22,7 @@ export interface IScreenshotRect {
 /** What the user selected, in CSS pixels relative to the window. */
 export type ScreenshotSelection =
 	/** All of the window. */
-	| { readonly kind: 'all' }
-	| { readonly kind: 'area'; readonly rect: IScreenshotRect };
+	{ readonly kind: 'all' } | { readonly kind: 'area'; readonly rect: IScreenshotRect };
 
 /** Pointer travel, in CSS pixels, below which a press counts as a click rather than a drag. */
 export const SCREENSHOT_DRAG_THRESHOLD = 4;
@@ -55,7 +54,6 @@ export interface IScreenshotSelectionOverlayOptions {
  * selects an area, and Escape cancels. The window keeps running underneath.
  */
 export class ScreenshotSelectionOverlay extends Disposable {
-
 	static readonly CLASS_NAME = 'screenshot-tool-overlay';
 
 	private readonly element: HTMLElement;
@@ -63,13 +61,16 @@ export class ScreenshotSelectionOverlay extends Disposable {
 	private readonly result = new DeferredPromise<ScreenshotSelection | undefined>();
 	private drag: { readonly pointerId: number; readonly start: { x: number; y: number }; dragging: boolean } | undefined;
 
-	constructor(container: HTMLElement, private readonly options: IScreenshotSelectionOverlayOptions) {
+	constructor(
+		container: HTMLElement,
+		private readonly options: IScreenshotSelectionOverlayOptions
+	) {
 		super();
 		this.element = append(container, $(`.${ScreenshotSelectionOverlay.CLASS_NAME}`));
 		this.element.tabIndex = -1;
 		this.element.setAttribute('role', 'dialog');
 		this.element.setAttribute('aria-modal', 'true');
-		this.element.setAttribute('aria-label', localize('screenshotTool', "Screenshot"));
+		this.element.setAttribute('aria-label', localize('screenshotTool', 'Screenshot'));
 		this._register(toDisposable(() => this.element.remove()));
 
 		const hint = append(this.element, $('.screenshot-tool-hint'));
@@ -183,7 +184,10 @@ export class ScreenshotSelectionOverlay extends Disposable {
 
 /** The instructions of the selection overlay, shown at its bottom and announced when it opens. */
 export function getScreenshotSelectionHint(): string {
-	return localize('screenshotSelectionHint', "Click to capture the window, or drag to capture an area. Press Enter to capture the window or Escape to cancel.");
+	return localize(
+		'screenshotSelectionHint',
+		'Click to capture the window, or drag to capture an area. Press Enter to capture the window or Escape to cancel.'
+	);
 }
 
 function setBounds(element: HTMLElement, rect: IScreenshotRect | undefined): void {

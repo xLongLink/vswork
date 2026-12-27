@@ -15,8 +15,8 @@ import { CustomViewService } from '../../browser/customViewService.js';
 
 class TestCustomView extends AbstractCustomView {
 	readonly title: IObservable<string> = constObservable('test');
-	render(): void { }
-	layout(): void { }
+	render(): void {}
+	layout(): void {}
 }
 
 suite('Sessions - CustomViewService', () => {
@@ -44,17 +44,20 @@ suite('Sessions - CustomViewService', () => {
 		const replaced = service.activeCustomView.get();
 		service.hideCustomView();
 
-		assert.deepStrictEqual({
-			initial,
-			shown,
-			replaced,
-			hidden: service.activeCustomView.get(),
-		}, {
-			initial: undefined,
-			shown: first,
-			replaced: second,
-			hidden: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				shown,
+				replaced,
+				hidden: service.activeCustomView.get()
+			},
+			{
+				initial: undefined,
+				shown: first,
+				replaced: second,
+				hidden: undefined
+			}
+		);
 	});
 
 	test('hides a custom view atomically with its replacement destination', () => {
@@ -63,10 +66,14 @@ suite('Sessions - CustomViewService', () => {
 		service.showCustomView('view');
 		const session = observableValue('session', 'first');
 		const observed: { view: string | undefined; session: string }[] = [];
-		disposables.add(autorun(reader => observed.push({
-			view: service.activeCustomView.read(reader)?.id,
-			session: session.read(reader),
-		})));
+		disposables.add(
+			autorun(reader =>
+				observed.push({
+					view: service.activeCustomView.read(reader)?.id,
+					session: session.read(reader)
+				})
+			)
+		);
 
 		transaction(tx => {
 			service.hideCustomView(tx);
@@ -75,7 +82,7 @@ suite('Sessions - CustomViewService', () => {
 
 		assert.deepStrictEqual(observed, [
 			{ view: 'view', session: 'first' },
-			{ view: undefined, session: 'second' },
+			{ view: undefined, session: 'second' }
 		]);
 	});
 
@@ -84,22 +91,27 @@ suite('Sessions - CustomViewService', () => {
 		disposables.add(service.registerCustomView(descriptor('view')));
 		const openings: string[] = [];
 		const descriptors: (string | undefined)[] = [];
-		disposables.add(autorun(reader => {
-			const opening = service.activeCustomViewOpen.read(reader);
-			if (opening) {
-				openings.push(opening.source);
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				const opening = service.activeCustomViewOpen.read(reader);
+				if (opening) {
+					openings.push(opening.source);
+				}
+			})
+		);
 		disposables.add(autorun(reader => descriptors.push(service.activeCustomView.read(reader)?.id)));
 
 		service.showCustomView('view');
 		service.showCustomView('view', { source: 'history' });
 		service.showCustomView('view');
 
-		assert.deepStrictEqual({ openings, descriptors }, {
-			openings: ['explicit', 'history', 'explicit'],
-			descriptors: [undefined, 'view'],
-		});
+		assert.deepStrictEqual(
+			{ openings, descriptors },
+			{
+				openings: ['explicit', 'history', 'explicit'],
+				descriptors: [undefined, 'view']
+			}
+		);
 	});
 
 	test('publishes the state of each opening and keeps the shown opening when the view declines a state', () => {
@@ -140,13 +152,16 @@ suite('Sessions - CustomViewService', () => {
 		service.showCustomView('first');
 		registration.dispose();
 
-		assert.deepStrictEqual({
-			afterUnknown,
-			afterUnregister: service.activeCustomView.get(),
-		}, {
-			afterUnknown: undefined,
-			afterUnregister: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				afterUnknown,
+				afterUnregister: service.activeCustomView.get()
+			},
+			{
+				afterUnknown: undefined,
+				afterUnregister: undefined
+			}
+		);
 	});
 
 	test('rejects a duplicate registration', () => {
@@ -198,13 +213,16 @@ suite('Sessions - CustomViewService', () => {
 		const nextService = disposables.add(new CustomViewService(new NullLogService(), storageService));
 		disposables.add(nextService.registerCustomView(descriptor('automations')));
 
-		assert.deepStrictEqual({
-			restored: restoredService.activeCustomView.get(),
-			nextReload: nextService.activeCustomView.get(),
-		}, {
-			restored: undefined,
-			nextReload: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				restored: restoredService.activeCustomView.get(),
+				nextReload: nextService.activeCustomView.get()
+			},
+			{
+				restored: undefined,
+				nextReload: undefined
+			}
+		);
 	});
 
 	test('unregistering clears the effective view but preserves restoration intent', () => {

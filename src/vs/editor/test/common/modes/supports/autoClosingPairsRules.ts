@@ -9,7 +9,7 @@ export const javascriptAutoClosingPairsRules: IAutoClosingPairConditional[] = [
 	{ open: '{', close: '}' },
 	{ open: '[', close: ']' },
 	{ open: '(', close: ')' },
-	{ open: '\'', close: '\'', notIn: ['string', 'comment'] },
+	{ open: `'`, close: `'`, notIn: ['string', 'comment'] },
 	{ open: '"', close: '"', notIn: ['string'] },
 	{ open: '`', close: '`', notIn: ['string', 'comment'] },
 	{ open: '/**', close: ' */', notIn: ['string'] }
@@ -37,5 +37,5 @@ export const latexAutoClosingPairsRules: IAutoClosingPair[] = [
 	{ open: '{', close: '}' },
 	{ open: '[', close: ']' },
 	{ open: '(', close: ')' },
-	{ open: '`', close: '\'' },
+	{ open: '`', close: `'` }
 ];

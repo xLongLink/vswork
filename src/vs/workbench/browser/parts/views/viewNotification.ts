@@ -44,7 +44,7 @@ export class ViewNotification extends Disposable {
 		options: IViewNotificationOptions,
 		@IOpenerService openerService: IOpenerService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 
@@ -58,9 +58,17 @@ export class ViewNotification extends Disposable {
 		if (isMarkdownString(options.message)) {
 			const isTrusted = options.message.isTrusted;
 			const allowCommands = typeof isTrusted === 'object' ? isTrusted.enabledCommands : !!isTrusted;
-			this._register(renderMarkdown(options.message, {
-				actionHandler: link => { void openerService.open(link, { allowCommands }).catch(error => this.notificationService.error(error)); },
-			}, messageElement));
+			this._register(
+				renderMarkdown(
+					options.message,
+					{
+						actionHandler: link => {
+							void openerService.open(link, { allowCommands }).catch(error => this.notificationService.error(error));
+						}
+					},
+					messageElement
+				)
+			);
 		} else {
 			messageElement.textContent = options.message;
 		}
@@ -73,29 +81,41 @@ export class ViewNotification extends Disposable {
 			this.actionElements.primary = button.element;
 			button.label = action.label;
 			this._register(addDisposableListener(button.element, EventType.MOUSE_DOWN, event => event.stopPropagation()));
-			this._register(button.onDidClick(event => {
-				event.stopPropagation();
-				void this.runAction(action);
-			}));
+			this._register(
+				button.onDidClick(event => {
+					event.stopPropagation();
+					void this.runAction(action);
+				})
+			);
 		}
 		if (options.secondaryAction && actionsContainer) {
 			const action = options.secondaryAction;
-			const element = append(actionsContainer, $('span.message-text-action', {
-				tabindex: '0',
-				role: 'button',
-				'aria-label': action.ariaLabel ?? action.label,
-			}, action.label));
+			const element = append(
+				actionsContainer,
+				$(
+					'span.message-text-action',
+					{
+						tabindex: '0',
+						role: 'button',
+						'aria-label': action.ariaLabel ?? action.label
+					},
+					action.label
+				)
+			);
 			this.actionElements.secondary = element;
 			this.registerAction(element, action);
 		}
 		if (options.dismiss) {
 			const action = options.dismiss;
-			const label = action.label ?? localize('dismissViewNotification', "Dismiss");
-			const element = append(container, $('span.dismiss-action.codicon.codicon-close', {
-				tabindex: '0',
-				role: 'button',
-				'aria-label': label,
-			}));
+			const label = action.label ?? localize('dismissViewNotification', 'Dismiss');
+			const element = append(
+				container,
+				$('span.dismiss-action.codicon.codicon-close', {
+					tabindex: '0',
+					role: 'button',
+					'aria-label': label
+				})
+			);
 			this.actionElements.dismiss = element;
 			this._register(hoverService.setupDelayedHover(element, { content: label, style: HoverStyle.Pointer }));
 			this.registerAction(element, action);
@@ -118,18 +138,22 @@ export class ViewNotification extends Disposable {
 
 	private registerAction(element: HTMLElement, action: { run(): void | Promise<void> }): void {
 		this._register(addDisposableListener(element, EventType.MOUSE_DOWN, event => event.stopPropagation()));
-		this._register(addDisposableListener(element, EventType.CLICK, event => {
-			event.stopPropagation();
-			void this.runAction(action);
-		}));
-		this._register(addDisposableListener(element, EventType.KEY_DOWN, (event: KeyboardEvent) => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.keyCode === KeyCode.Enter || keyboardEvent.keyCode === KeyCode.Space) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
+		this._register(
+			addDisposableListener(element, EventType.CLICK, event => {
+				event.stopPropagation();
 				void this.runAction(action);
-			}
-		}));
+			})
+		);
+		this._register(
+			addDisposableListener(element, EventType.KEY_DOWN, (event: KeyboardEvent) => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (keyboardEvent.keyCode === KeyCode.Enter || keyboardEvent.keyCode === KeyCode.Space) {
+					keyboardEvent.preventDefault();
+					keyboardEvent.stopPropagation();
+					void this.runAction(action);
+				}
+			})
+		);
 	}
 
 	private async runAction(action: { run(): void | Promise<void> }): Promise<void> {

@@ -35,7 +35,16 @@ export function append(parent: HTMLElement | ShadowRoot, className: string): HTM
 export function createFrostedGlassOverlays(store: Pick<DisposableStore, 'add'>, background = '#242424', rootClassName = 'monaco-workbench modern-ui') {
 	const root = append(document.body, rootClassName);
 	store.add(toDisposable(() => root.remove()));
-	for (const token of ['quickInput-background', 'menu-background', 'editorHoverWidget-background', 'editorWidget-background', 'notifications-background', 'editor-background', 'input-background', 'peekViewResult-background']) {
+	for (const token of [
+		'quickInput-background',
+		'menu-background',
+		'editorHoverWidget-background',
+		'editorWidget-background',
+		'notifications-background',
+		'editor-background',
+		'input-background',
+		'peekViewResult-background'
+	]) {
 		root.style.setProperty(`--vscode-${token}`, background);
 	}
 	for (const token of ['widget-border', 'editorWidget-border', 'editorHoverWidget-border']) {
@@ -94,7 +103,30 @@ export function createFrostedGlassOverlays(store: Pick<DisposableStore, 'add'>, 
 	toast.style.border = '1px solid var(--vscode-widget-border)';
 	const toastList = append(toast, 'notifications-list-container');
 	return {
-		root, quickInput, menu, menuContainer, menubarMenuContainer, shadowMenuContainer, picker, pickerFilter, pickerRows, pickerFooter, hover, resizableHover, resizableHoverContent, commentCard, commentWidget, commentHeader, commentBody, dialog, dialogShadow, spotlightCallout, spotlightPointer, center, toast, toastList,
+		root,
+		quickInput,
+		menu,
+		menuContainer,
+		menubarMenuContainer,
+		shadowMenuContainer,
+		picker,
+		pickerFilter,
+		pickerRows,
+		pickerFooter,
+		hover,
+		resizableHover,
+		resizableHoverContent,
+		commentCard,
+		commentWidget,
+		commentHeader,
+		commentBody,
+		dialog,
+		dialogShadow,
+		spotlightCallout,
+		spotlightPointer,
+		center,
+		toast,
+		toastList,
 		geometrySurfaces: [
 			{ name: 'quick input', surface: quickInput },
 			{ name: 'action widget', surface: picker },
@@ -103,10 +135,28 @@ export function createFrostedGlassOverlays(store: Pick<DisposableStore, 'add'>, 
 			{ name: 'comment card', surface: commentCard },
 			{ name: 'spotlight callout', surface: spotlightCallout },
 			{ name: 'notification center', surface: center },
-			{ name: 'notification toast', surface: toast },
+			{ name: 'notification toast', surface: toast }
 		],
 		surfaces: [quickInput, menuContainer, shadowMenuContainer, picker, hover, resizableHover, commentCard, dialogShadow, spotlightCallout, center, toast],
-		backgrounds: [quickInput, menuBackground, shadowMenuBackground, picker, pickerRows, hover, resizableHover, resizableHoverContent, commentCard, commentWidget, commentHeader, commentBody, dialog, spotlightCallout, centerBackground, toast, toastList],
+		backgrounds: [
+			quickInput,
+			menuBackground,
+			shadowMenuBackground,
+			picker,
+			pickerRows,
+			hover,
+			resizableHover,
+			resizableHoverContent,
+			commentCard,
+			commentWidget,
+			commentHeader,
+			commentBody,
+			dialog,
+			spotlightCallout,
+			centerBackground,
+			toast,
+			toastList
+		]
 	};
 }
 
@@ -120,7 +170,9 @@ export function readColor(element: HTMLElement, pseudo?: string): Color {
 
 export function supportsGlass(root: HTMLElement): boolean {
 	const targetWindow = getWindow(root);
-	return targetWindow.CSS.supports('backdrop-filter', 'blur(12px)')
-		&& targetWindow.CSS.supports('background-color', 'color-mix(in srgb, black 80%, transparent)')
-		&& targetWindow.matchMedia('(prefers-reduced-transparency: no-preference) and (forced-colors: none)').matches;
+	return (
+		targetWindow.CSS.supports('backdrop-filter', 'blur(12px)') &&
+		targetWindow.CSS.supports('background-color', 'color-mix(in srgb, black 80%, transparent)') &&
+		targetWindow.matchMedia('(prefers-reduced-transparency: no-preference) and (forced-colors: none)').matches
+	);
 }

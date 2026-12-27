@@ -24,8 +24,37 @@ import { CommandsRegistry, ICommandService } from '../../../../../platform/comma
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IAuthenticationService } from '../../../../services/authentication/common/authentication.js';
 import { AgentsVoiceSettingId, AgentsVoiceStorageKeys } from '../../../agentsVoice/common/agentsVoice.js';
-import { IVoiceTranscriptEntryMetadata, IVoiceTranscriptStore, IVoiceTranscriptTurn, VoiceTranscriptKind } from '../../../agentsVoice/common/voiceTranscriptStore.js';
-import { IVoiceAudioResponse, IVoiceBargeIn, IVoiceCheckpointNarrationMetadata, IVoiceClientService, IVoiceFatalDisconnect, IVoicePriorTimelineEntry, IVoiceSessionContext, IVoiceTranscription, IVoiceTurnAutoEnded, IVoiceNarrationAck, IVoiceNarrationSignal, isVoiceCheckpointId, VoiceCheckpointId, VoiceConfirmationType, VoiceNarrationKind, IVoiceSessionPending, IVoicePendingQuestion, derivePendingId, getVoiceToolApprovalCommand, getVoiceRecentTurns, isPendingIdResolved, restoreResolvedPendingId, VOICE_AGENT_PROGRESS_SETTING } from '../../common/voiceClient/voiceClientService.js';
+import {
+	IVoiceTranscriptEntryMetadata,
+	IVoiceTranscriptStore,
+	IVoiceTranscriptTurn,
+	VoiceTranscriptKind
+} from '../../../agentsVoice/common/voiceTranscriptStore.js';
+import {
+	IVoiceAudioResponse,
+	IVoiceBargeIn,
+	IVoiceCheckpointNarrationMetadata,
+	IVoiceClientService,
+	IVoiceFatalDisconnect,
+	IVoicePriorTimelineEntry,
+	IVoiceSessionContext,
+	IVoiceTranscription,
+	IVoiceTurnAutoEnded,
+	IVoiceNarrationAck,
+	IVoiceNarrationSignal,
+	isVoiceCheckpointId,
+	VoiceCheckpointId,
+	VoiceConfirmationType,
+	VoiceNarrationKind,
+	IVoiceSessionPending,
+	IVoicePendingQuestion,
+	derivePendingId,
+	getVoiceToolApprovalCommand,
+	getVoiceRecentTurns,
+	isPendingIdResolved,
+	restoreResolvedPendingId,
+	VOICE_AGENT_PROGRESS_SETTING
+} from '../../common/voiceClient/voiceClientService.js';
 import { voiceCloseCodeInfo, VoiceCloseCode } from '../../common/voiceClient/voiceCloseCodes.js';
 import { getVoiceConfirmationType, isPendingVoiceQuestionnaireInvocation, isVoiceQuestionnaireInvocation } from '../../common/voiceClient/voiceConfirmation.js';
 import { IMicCaptureService, IPttDiagnostic, isMicrophonePermissionDeniedError } from './micCaptureService.js';
@@ -35,7 +64,19 @@ import { acceptVoiceInput } from './voiceInputUtils.js';
 import { IVoicePlaybackService } from '../../common/voicePlaybackService.js';
 import { IAgentSessionsService } from '../agentSessions/agentSessionsService.js';
 import { AgentSessionStatus } from '../agentSessions/agentSessionsModel.js';
-import { ChatRequestQueueKind, ChatSendResult, ConfirmedReason, IChatConfirmation, IChatElicitationRequest, IChatPlanReview, IChatQuestionCarousel, IChatService, IChatToolInvocation, ToolConfirmKind, IChatModelReference } from '../../common/chatService/chatService.js';
+import {
+	ChatRequestQueueKind,
+	ChatSendResult,
+	ConfirmedReason,
+	IChatConfirmation,
+	IChatElicitationRequest,
+	IChatPlanReview,
+	IChatQuestionCarousel,
+	IChatService,
+	IChatToolInvocation,
+	ToolConfirmKind,
+	IChatModelReference
+} from '../../common/chatService/chatService.js';
 import { getDisplayedQuestionText, getOptionsWithDefaultsFirst } from '../../common/chatService/chatQuestionCarouselHelpers.js';
 import { formatQuestionPrompt } from '../../common/voiceClient/voicePendingNarration.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
@@ -55,16 +96,27 @@ import { SESSION_META_EHCLI_ADOPTABLE_KEY } from '../../../../../platform/agentH
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
 import { ChatEntitlement, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
 import {
-	VoiceFirstConnectClassification, VoiceFirstConnectEvent,
-	VoiceSessionStartedClassification, VoiceSessionStartedEvent,
-	VoiceSessionEndedClassification, VoiceSessionEndedEvent,
-	VoicePttClassification, VoicePttEvent,
-	VoiceTtsListenThroughClassification, VoiceTtsListenThroughEvent,
-	VoiceToolApprovalClassification, VoiceToolApprovalEvent,
-	VoiceReconnectClassification, VoiceReconnectEvent,
-	VoiceLatencyClassification, VoiceLatencyEvent,
-	VoiceNarrationDeferredClassification, VoiceNarrationDeferredEvent,
-	VoiceNarrationDroppedClassification, VoiceNarrationDroppedEvent, toVoiceNarrationRejectionReason,
+	VoiceFirstConnectClassification,
+	VoiceFirstConnectEvent,
+	VoiceSessionStartedClassification,
+	VoiceSessionStartedEvent,
+	VoiceSessionEndedClassification,
+	VoiceSessionEndedEvent,
+	VoicePttClassification,
+	VoicePttEvent,
+	VoiceTtsListenThroughClassification,
+	VoiceTtsListenThroughEvent,
+	VoiceToolApprovalClassification,
+	VoiceToolApprovalEvent,
+	VoiceReconnectClassification,
+	VoiceReconnectEvent,
+	VoiceLatencyClassification,
+	VoiceLatencyEvent,
+	VoiceNarrationDeferredClassification,
+	VoiceNarrationDeferredEvent,
+	VoiceNarrationDroppedClassification,
+	VoiceNarrationDroppedEvent,
+	toVoiceNarrationRejectionReason
 } from './voiceTelemetry.js';
 
 export type VoiceState = 'idle' | 'listening' | 'processing' | 'speaking' | 'error';
@@ -72,10 +124,11 @@ export type VoiceState = 'idle' | 'listening' | 'processing' | 'speaking' | 'err
 const voiceAutoApprovalReason: ConfirmedReason = { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'auto-approve-all' };
 
 export function isVoiceEntitled(chatEntitlementService: IChatEntitlementService): boolean {
-	return isProUser(chatEntitlementService.entitlement)
-		&& (chatEntitlementService.isInternal
-			|| (chatEntitlementService.entitlement !== ChatEntitlement.Business
-				&& chatEntitlementService.entitlement !== ChatEntitlement.Enterprise));
+	return (
+		isProUser(chatEntitlementService.entitlement) &&
+		(chatEntitlementService.isInternal ||
+			(chatEntitlementService.entitlement !== ChatEntitlement.Business && chatEntitlementService.entitlement !== ChatEntitlement.Enterprise))
+	);
 }
 
 /** One buffered audio chunk of a deferred response. */
@@ -319,7 +372,13 @@ export type VoiceNewSessionPreparationResult = 'prepared' | 'sent' | 'failed';
  * Whether a chat input owns the current Voice Mode session. A session that
  * targets a draft belongs only to the input whose host owns that draft.
  */
-export function isVoiceSessionActiveForInput(inputFocused: boolean, targetSession: URI | undefined, hasDraftTarget: boolean, sessionResource: URI | undefined, ownsDraftTarget = false): boolean {
+export function isVoiceSessionActiveForInput(
+	inputFocused: boolean,
+	targetSession: URI | undefined,
+	hasDraftTarget: boolean,
+	sessionResource: URI | undefined,
+	ownsDraftTarget = false
+): boolean {
 	if (hasDraftTarget) {
 		return ownsDraftTarget;
 	}
@@ -330,7 +389,6 @@ export function isVoiceSessionActiveForInput(inputFocused: boolean, targetSessio
 }
 
 export class VoiceSessionController extends Disposable implements IVoiceSessionController {
-
 	declare readonly _serviceBrand: undefined;
 
 	// --- Observables ---
@@ -653,7 +711,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	private _replaySourceNode: AudioBufferSourceNode | undefined;
 
 	// --- Session state tracking for explicit change notifications ---
-	private readonly _prevSessionStates = new Map<string, { state: string; detail: string; pendingId: string; confirmationType?: VoiceConfirmationType; lastResponseSummary: string }>();
+	private readonly _prevSessionStates = new Map<
+		string,
+		{ state: string; detail: string; pendingId: string; confirmationType?: VoiceConfirmationType; lastResponseSummary: string }
+	>();
 
 	/** After a focus-change discard, drop a stray backend `send_to_chat` for
 	 *  this long so late-finalized buffered speech isn't misrouted. */
@@ -680,7 +741,23 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	 * also records the burst's baseline (``fromState``/``fromDetail``) so a wobble
 	 * that returns to its starting state is recognized as net-zero.
 	 */
-	private readonly _pendingStateChanges = new Map<string, { sessionId: string; currentState: string; label: string; detail?: string; confirmationType?: VoiceConfirmationType; lastResponseSummary?: string; fromState: string; fromDetail: string; fromConfirmationType?: VoiceConfirmationType; fromResponseSummary: string; pendingId: string; fromPendingId: string }>();
+	private readonly _pendingStateChanges = new Map<
+		string,
+		{
+			sessionId: string;
+			currentState: string;
+			label: string;
+			detail?: string;
+			confirmationType?: VoiceConfirmationType;
+			lastResponseSummary?: string;
+			fromState: string;
+			fromDetail: string;
+			fromConfirmationType?: VoiceConfirmationType;
+			fromResponseSummary: string;
+			pendingId: string;
+			fromPendingId: string;
+		}
+	>();
 	private _stateChangeEmitTimer: ReturnType<typeof setTimeout> | undefined;
 	private static readonly _STATE_CHANGE_SETTLE_MS = 120;
 
@@ -851,37 +928,43 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		@INotificationService private readonly notificationService: INotificationService,
 		@IPromptsService private readonly promptsService: IPromptsService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 
-		this._register(this.chatEntitlementService.onDidChangeEntitlement(() => {
-			if (this._entitlementCheckScheduled) {
-				return;
-			}
-			this._entitlementCheckScheduled = true;
-			queueMicrotask(() => {
-				this._entitlementCheckScheduled = false;
-				if (!this._store.isDisposed && !this._usingGptLiveByok && !isVoiceEntitled(this.chatEntitlementService)) {
+		this._register(
+			this.chatEntitlementService.onDidChangeEntitlement(() => {
+				if (this._entitlementCheckScheduled) {
+					return;
+				}
+				this._entitlementCheckScheduled = true;
+				queueMicrotask(() => {
+					this._entitlementCheckScheduled = false;
+					if (!this._store.isDisposed && !this._usingGptLiveByok && !isVoiceEntitled(this.chatEntitlementService)) {
+						this.disconnect();
+					}
+				});
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('agents.voice.enabled') && !this._isVoiceModeEnabled()) {
 					this.disconnect();
 				}
-			});
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('agents.voice.enabled') && !this._isVoiceModeEnabled()) {
-				this.disconnect();
-			}
-		}));
+			})
+		);
 
 		// Track the focused chat session so we can defer voice responses that
 		// arrive for a session the user isn't currently looking at, and flush
 		// them once that session becomes focused.
 		this._register(this.chatWidgetService.onDidChangeFocusedSession(() => this._onFocusedSessionChanged()));
-		this._register(this.chatWidgetService.onDidChangeWidgetVisibility(widget => {
-			if (widget.visible) {
-				this._onSessionShown(widget.viewModel?.sessionResource);
-			}
-		}));
+		this._register(
+			this.chatWidgetService.onDidChangeWidgetVisibility(widget => {
+				if (widget.visible) {
+					this._onSessionShown(widget.viewModel?.sessionResource);
+				}
+			})
+		);
 
 		// `onDidChangeFocusedSession` only fires for the DOM-focused widget, so a
 		// session opened into a non-focused widget (e.g. revealed in the chat view
@@ -909,9 +992,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				return resourceStr ? URI.parse(resourceStr) : undefined;
 			},
 			switchToSession: async (resource: URI): Promise<boolean> =>
-				await this.commandService.executeCommand<boolean>('_chat.voice.switchToSession', resource.toString()).catch(() => false) === true,
+				(await this.commandService.executeCommand<boolean>('_chat.voice.switchToSession', resource.toString()).catch(() => false)) === true,
 			resolveSessionResource: async (sessionIdOrLabel: string): Promise<URI | undefined> => {
-				const resourceStr = await this.commandService.executeCommand<string | undefined>('_chat.voice.resolveSession', sessionIdOrLabel).catch(() => undefined);
+				const resourceStr = await this.commandService
+					.executeCommand<string | undefined>('_chat.voice.resolveSession', sessionIdOrLabel)
+					.catch(() => undefined);
 				return resourceStr ? URI.parse(resourceStr) : undefined;
 			},
 			getSessionInfo: async (): Promise<string | undefined> =>
@@ -927,8 +1012,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			},
 			getTargetSessionResource: (): URI | undefined => this._targetSession.get(),
 			selectModel: async (requestedModel: string): Promise<IVoiceModelSelectionResult> =>
-				(await this.commandService.executeCommand<IVoiceModelSelectionResult>('_chat.voice.selectModel', requestedModel)
-					.catch(() => undefined)) ?? { ok: false, reason: 'no_input' },
+				(await this.commandService.executeCommand<IVoiceModelSelectionResult>('_chat.voice.selectModel', requestedModel).catch(() => undefined)) ?? {
+					ok: false,
+					reason: 'no_input'
+				},
 			getAutoApprovedSessions: (): Set<string> => {
 				return this._autoApprovedSessions;
 			},
@@ -947,144 +1034,161 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			},
 			triggerAutoApproveCheck: (): void => {
 				this._autoApproveCheck();
-			},
+			}
 		});
 
 		// Always-on autorun to track pending tool confirmations across all sessions
 		// (both agent sessions AND regular chat sessions).
-		this._register(autorun(reader => {
-			const agentSessions = this.agentSessionsService.model.sessions.filter(s => !s.isArchived());
-			const toolConfirmations: IPendingToolConfirmation[] = [];
-			const processedResources = new Set<string>();
-			// Sessions suppressed by a terminal teardown until the next connect()
-			// (see _suppressPendingConfirmationsUntilConnect). Read reactively so
-			// clearing the set on reconnect re-fires this tracker.
-			const suppressedSessions = this._suppressedConfirmationSessions.read(reader);
+		this._register(
+			autorun(reader => {
+				const agentSessions = this.agentSessionsService.model.sessions.filter(s => !s.isArchived());
+				const toolConfirmations: IPendingToolConfirmation[] = [];
+				const processedResources = new Set<string>();
+				// Sessions suppressed by a terminal teardown until the next connect()
+				// (see _suppressPendingConfirmationsUntilConnect). Read reactively so
+				// clearing the set on reconnect re-fires this tracker.
+				const suppressedSessions = this._suppressedConfirmationSessions.read(reader);
 
-			// Collect chat models from agent sessions
-			const modelsToCheck: { model: IChatModel; resource: URI; label: string }[] = [];
-			for (const s of agentSessions) {
-				processedResources.add(s.resource.toString());
-				const model = this.chatService.getSession(s.resource);
-				if (model) {
-					modelsToCheck.push({ model, resource: s.resource, label: s.label || 'Untitled session' });
-				}
-			}
-
-			// Also collect regular (non-agent) chat sessions reactively
-			for (const chatModel of this.chatService.chatModels.read(reader)) {
-				const key = chatModel.sessionResource.toString();
-				if (processedResources.has(key)) { continue; }
-				if (chatModel.getRequests().length === 0) { continue; }
-				processedResources.add(key);
-				modelsToCheck.push({ model: chatModel, resource: chatModel.sessionResource, label: chatModel.title || 'Chat' });
-			}
-
-			for (const { model, resource, label } of modelsToCheck) {
-				if (suppressedSessions.has(resource.toString())) { continue; }
-				const lastReq = model.lastRequestObs.read(reader);
-				if (lastReq?.response) {
-					const pending = lastReq.response.isPendingConfirmation.read(reader);
-					if (pending && !this._autoApprovedSessions.has(resource.toString())) {
-						const confirmType = this._classifyPendingType(lastReq.response);
-						const desc = this._getConfirmationDescription(lastReq.response);
-						toolConfirmations.push({
-							type: confirmType,
-							sessionLabel: label,
-							sessionResource: resource,
-							description: desc || pending.detail || (confirmType === 'input' ? 'Needs your input' : 'Needs approval'),
-							approve: () => {
-								if (lastReq.response) {
-									for (const part of lastReq.response.response.value) {
-										if (part.kind === 'toolInvocation') {
-											IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.UserAction });
-										}
-									}
-								}
-							},
-							deny: () => {
-								if (lastReq.response) {
-									for (const part of lastReq.response.response.value) {
-										if (part.kind === 'toolInvocation') {
-											IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.Denied, source: 'user' });
-										}
-									}
-								}
-							},
-						});
+				// Collect chat models from agent sessions
+				const modelsToCheck: { model: IChatModel; resource: URI; label: string }[] = [];
+				for (const s of agentSessions) {
+					processedResources.add(s.resource.toString());
+					const model = this.chatService.getSession(s.resource);
+					if (model) {
+						modelsToCheck.push({ model, resource: s.resource, label: s.label || 'Untitled session' });
 					}
+				}
 
-					// Fallback: detect WaitingForConfirmation without confirmationMessages
-					// (e.g. askQuestions). Read tool states reactively so the autorun
-					// re-fires when a tool enters WaitingForConfirmation.
-					if (!pending && !this._autoApprovedSessions.has(resource.toString())) {
-						for (const part of lastReq.response.response.value) {
-							if (part.kind === 'toolInvocation') {
-								const toolState = (part as IChatToolInvocation).state.read(reader);
-								if (toolState.type === IChatToolInvocation.StateKind.WaitingForConfirmation) {
-									const params = toolState.parameters as Record<string, unknown> | undefined;
-									const questions = params?.questions;
-									let desc = '';
-									if (Array.isArray(questions) && questions.length > 0) {
-										desc = questions.map((q: Record<string, unknown>) => {
-											const title = q.header || q.question;
-											if (!title) {
-												return '';
+				// Also collect regular (non-agent) chat sessions reactively
+				for (const chatModel of this.chatService.chatModels.read(reader)) {
+					const key = chatModel.sessionResource.toString();
+					if (processedResources.has(key)) {
+						continue;
+					}
+					if (chatModel.getRequests().length === 0) {
+						continue;
+					}
+					processedResources.add(key);
+					modelsToCheck.push({ model: chatModel, resource: chatModel.sessionResource, label: chatModel.title || 'Chat' });
+				}
+
+				for (const { model, resource, label } of modelsToCheck) {
+					if (suppressedSessions.has(resource.toString())) {
+						continue;
+					}
+					const lastReq = model.lastRequestObs.read(reader);
+					if (lastReq?.response) {
+						const pending = lastReq.response.isPendingConfirmation.read(reader);
+						if (pending && !this._autoApprovedSessions.has(resource.toString())) {
+							const confirmType = this._classifyPendingType(lastReq.response);
+							const desc = this._getConfirmationDescription(lastReq.response);
+							toolConfirmations.push({
+								type: confirmType,
+								sessionLabel: label,
+								sessionResource: resource,
+								description: desc || pending.detail || (confirmType === 'input' ? 'Needs your input' : 'Needs approval'),
+								approve: () => {
+									if (lastReq.response) {
+										for (const part of lastReq.response.response.value) {
+											if (part.kind === 'toolInvocation') {
+												IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.UserAction });
 											}
-											const options = q.options;
-											if (Array.isArray(options) && options.length > 0) {
-												const labels = options
-													.map((o: Record<string, unknown>) => o.label)
-													.filter(Boolean);
-												if (labels.length > 0) {
-													return `${title}: ${labels.join(', ')}`;
-												}
-											}
-											return title;
-										}).filter(Boolean).join('; ');
+										}
 									}
-									toolConfirmations.push({
-										type: 'input',
-										sessionLabel: label,
-										sessionResource: resource,
-										description: desc || 'Needs your input',
-										approve: () => {
-											IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.UserAction });
-										},
-										deny: () => {
-											IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.Denied, source: 'user' });
-										},
-									});
-									break;
+								},
+								deny: () => {
+									if (lastReq.response) {
+										for (const part of lastReq.response.response.value) {
+											if (part.kind === 'toolInvocation') {
+												IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.Denied, source: 'user' });
+											}
+										}
+									}
+								}
+							});
+						}
+
+						// Fallback: detect WaitingForConfirmation without confirmationMessages
+						// (e.g. askQuestions). Read tool states reactively so the autorun
+						// re-fires when a tool enters WaitingForConfirmation.
+						if (!pending && !this._autoApprovedSessions.has(resource.toString())) {
+							for (const part of lastReq.response.response.value) {
+								if (part.kind === 'toolInvocation') {
+									const toolState = (part as IChatToolInvocation).state.read(reader);
+									if (toolState.type === IChatToolInvocation.StateKind.WaitingForConfirmation) {
+										const params = toolState.parameters as Record<string, unknown> | undefined;
+										const questions = params?.questions;
+										let desc = '';
+										if (Array.isArray(questions) && questions.length > 0) {
+											desc = questions
+												.map((q: Record<string, unknown>) => {
+													const title = q.header || q.question;
+													if (!title) {
+														return '';
+													}
+													const options = q.options;
+													if (Array.isArray(options) && options.length > 0) {
+														const labels = options.map((o: Record<string, unknown>) => o.label).filter(Boolean);
+														if (labels.length > 0) {
+															return `${title}: ${labels.join(', ')}`;
+														}
+													}
+													return title;
+												})
+												.filter(Boolean)
+												.join('; ');
+										}
+										toolConfirmations.push({
+											type: 'input',
+											sessionLabel: label,
+											sessionResource: resource,
+											description: desc || 'Needs your input',
+											approve: () => {
+												IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.UserAction });
+											},
+											deny: () => {
+												IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.Denied, source: 'user' });
+											}
+										});
+										break;
+									}
 								}
 							}
 						}
 					}
 				}
-			}
-			this._pendingToolConfirmations.set(toolConfirmations, undefined);
-		}));
+				this._pendingToolConfirmations.set(toolConfirmations, undefined);
+			})
+		);
 
 		// Register replay/stop commands for VoicePlaybackService
-		this._register(CommandsRegistry.registerCommand('_chat.voicePlayback.replay', (_accessor, payload?: { sessionId?: string; transcript?: string }) => {
-			const sessionId = payload?.sessionId;
-			if (!sessionId) { return; }
-			this._replaySessionAudio(sessionId);
-		}));
-		this._register(CommandsRegistry.registerCommand('_chat.voicePlayback.stop', (_accessor, payload?: { sessionId?: string }) => {
-			this._stopReplay();
-			if (payload?.sessionId) {
-				this.voicePlaybackService.notifyPlaybackEnd(URI.parse(payload.sessionId));
-			}
-		}));
+		this._register(
+			CommandsRegistry.registerCommand('_chat.voicePlayback.replay', (_accessor, payload?: { sessionId?: string; transcript?: string }) => {
+				const sessionId = payload?.sessionId;
+				if (!sessionId) {
+					return;
+				}
+				this._replaySessionAudio(sessionId);
+			})
+		);
+		this._register(
+			CommandsRegistry.registerCommand('_chat.voicePlayback.stop', (_accessor, payload?: { sessionId?: string }) => {
+				this._stopReplay();
+				if (payload?.sessionId) {
+					this.voicePlaybackService.notifyPlaybackEnd(URI.parse(payload.sessionId));
+				}
+			})
+		);
 
 		this._register({ dispose: () => this.disconnect() });
 	}
 
 	async connect(window: Window & typeof globalThis): Promise<void> {
-		if (this._isConnecting.get() || this._isConnected.get()) { return; }
+		if (this._isConnecting.get() || this._isConnected.get()) {
+			return;
+		}
 		if (!this._isVoiceModeEnabled()) {
-			this.notificationService.warn(localize('voiceMode.disabled', "Voice Mode is disabled."));
+			this.notificationService.warn(localize('voiceMode.disabled', 'Voice Mode is disabled.'));
 			return;
 		}
 		const connectAttemptGeneration = ++this._connectAttemptGeneration;
@@ -1093,7 +1197,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			this.ttsPlaybackService.ensureContext(window);
 		} catch (error) {
 			this.logService.error('[voice] Could not initialize audio playback', error);
-			this.notificationService.error(localize('voiceMode.audioInitializationFailed', "Voice audio could not be initialized. Please try starting Voice Mode again."));
+			this.notificationService.error(
+				localize('voiceMode.audioInitializationFailed', 'Voice audio could not be initialized. Please try starting Voice Mode again.')
+			);
 			return;
 		}
 		this._isConnecting.set(true, undefined);
@@ -1124,21 +1230,34 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			if (byokModelId) {
 				this.logService.warn('[voice] Configured GPT-Live BYOK availability check failed; stopping voice startup');
 				this.disconnect();
-				this.notificationService.error(localize('voiceMode.gptLiveAvailabilityCheckFailed', "Couldn't verify the configured OpenAI GPT-Live model. Check your OpenAI API key and model setting, then try again."));
+				this.notificationService.error(
+					localize(
+						'voiceMode.gptLiveAvailabilityCheckFailed',
+						"Couldn't verify the configured OpenAI GPT-Live model. Check your OpenAI API key and model setting, then try again."
+					)
+				);
 				return;
 			}
 			this.logService.warn('[voice] GPT-Live BYOK availability check failed; checking hosted voice entitlement');
 		}
 		if (byokModelId && !hasGptLiveByok) {
 			this.disconnect();
-			this.notificationService.error(localize('voiceMode.gptLiveUnavailable', "The configured OpenAI GPT-Live model '{0}' is unavailable. Check your OpenAI API key and model setting, then try again.", byokModelId));
+			this.notificationService.error(
+				localize(
+					'voiceMode.gptLiveUnavailable',
+					"The configured OpenAI GPT-Live model '{0}' is unavailable. Check your OpenAI API key and model setting, then try again.",
+					byokModelId
+				)
+			);
 			return;
 		}
 		if (!hasGptLiveByok && !isVoiceEntitled(this.chatEntitlementService)) {
 			this.disconnect();
-			this.notificationService.warn(this.chatEntitlementService.entitlement === ChatEntitlement.Business || this.chatEntitlementService.entitlement === ChatEntitlement.Enterprise
-				? localize('voiceMode.organizationUnavailable', "Voice Mode is not available for GitHub Copilot Business or Enterprise accounts.")
-				: localize('voiceMode.requiresPaidPlan', "Voice Mode requires a paid GitHub Copilot plan."));
+			this.notificationService.warn(
+				this.chatEntitlementService.entitlement === ChatEntitlement.Business || this.chatEntitlementService.entitlement === ChatEntitlement.Enterprise
+					? localize('voiceMode.organizationUnavailable', 'Voice Mode is not available for GitHub Copilot Business or Enterprise accounts.')
+					: localize('voiceMode.requiresPaidPlan', 'Voice Mode requires a paid GitHub Copilot plan.')
+			);
 			return;
 		}
 		this._usingGptLiveByok = hasGptLiveByok;
@@ -1185,10 +1304,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				// this once on the first command after reconnect so the
 				// model can answer "what were we doing?" / "remember xyz?".
 				try {
-					const recent = await this.voiceTranscriptStore.loadTurns(
-						this._userLogin,
-						{ limit: VoiceSessionController.PRIOR_TIMELINE_ENTRY_LIMIT }
-					);
+					const recent = await this.voiceTranscriptStore.loadTurns(this._userLogin, { limit: VoiceSessionController.PRIOR_TIMELINE_ENTRY_LIMIT });
 					if (connectAttemptGeneration !== this._connectAttemptGeneration) {
 						return;
 					}
@@ -1213,202 +1329,175 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._voiceEventDisposables.add(toDisposable(() => this._voiceRequestDisposables.clear()));
 
 		// Streaming PTT: send start/chunks/end as they arrive
-		this._voiceEventDisposables.add(this.micCaptureService.onPttStart((passive) => {
-			this.voiceClientService.sendPttStart(this._pttCurrentTurnId, {
-				hasActiveSession: this._hasSessionInProgress(),
-				passive,
-			});
-		}));
-		this._voiceEventDisposables.add(this.micCaptureService.onPttAudioChunk(b64 => {
-			// While the user has muted the microphone, keep the session alive but
-			// drop captured audio so nothing reaches transcription / the backend.
-			if (this._isMuted.get()) {
-				return;
-			}
-			this.voiceClientService.sendPttAudioChunk(b64);
-		}));
-		this._voiceEventDisposables.add(this.micCaptureService.onPttEnd(() => {
-			this.voiceClientService.sendPttEnd();
-		}));
-		this._voiceEventDisposables.add(this.micCaptureService.onPttDiagnostic((diag: IPttDiagnostic) => {
-			// Local log so the same correlation key surfaces in the
-			// VS Code log files even if the WS is closed mid-flight.
-			this.logService.trace(
-				`[voice] ptt.diagnostic turn_id=${diag.turnId} ` +
-				`msHeld=${diag.msHeld} chunksSent=${diag.chunksSent} samplesSent=${diag.samplesSent} ` +
-				`drainFired=${diag.drainFired} drainChunks=${diag.drainChunks} drainSamples=${diag.drainSamples} drainWindowMs=${diag.drainWindowMs} ` +
-				`drainSkippedByMute=${diag.drainSkippedByMute} drainSkippedBySuppression=${diag.drainSkippedBySuppression} ` +
-				`postReleaseCallbacks=${diag.postReleaseCallbacks} postReleaseSamples=${diag.postReleaseSamples} ` +
-				`postReleaseSkippedByMute=${diag.postReleaseSkippedByMute} postReleaseSkippedBySuppression=${diag.postReleaseSkippedBySuppression} ` +
-				`postReleaseWindowMs=${diag.postReleaseWindowMs} ` +
-				`releasedDuringAcquire=${diag.releasedDuringAcquire} pttUpWithoutCapture=${diag.pttUpWithoutCapture}`
-			);
-			this.voiceClientService.sendPttDiagnostic(diag.turnId, {
-				ms_held: diag.msHeld,
-				chunks_sent: diag.chunksSent,
-				samples_sent: diag.samplesSent,
-				drain_fired: diag.drainFired,
-				drain_chunks: diag.drainChunks,
-				drain_samples: diag.drainSamples,
-				drain_window_ms: diag.drainWindowMs,
-				drain_skipped_by_mute: diag.drainSkippedByMute,
-				drain_skipped_by_suppression: diag.drainSkippedBySuppression,
-				post_release_callbacks: diag.postReleaseCallbacks,
-				post_release_samples: diag.postReleaseSamples,
-				post_release_skipped_by_mute: diag.postReleaseSkippedByMute,
-				post_release_skipped_by_suppression: diag.postReleaseSkippedBySuppression,
-				post_release_window_ms: diag.postReleaseWindowMs,
-				released_during_acquire: diag.releasedDuringAcquire,
-				ptt_up_without_capture: diag.pttUpWithoutCapture,
-			});
-		}));
-
-		// TTS playback stopped → cache audio, process next in queue or restore status
-		this._voiceEventDisposables.add(this.ttsPlaybackService.onPlaybackStopped(() => {
-			// Capture the interruption flag FIRST: onPlaybackStopped also fires when
-			// playback is stopped intentionally (barge-in, PTT, _interruptAssistantPlayback,
-			// disconnect), and we must not treat an interrupted reply as heard.
-			const wasInterrupted = this._telemetryTtsInterrupted;
-			// Telemetry: TTS listen-through rate
-			const listenedToEnd = !wasInterrupted;
-			this.telemetryService.publicLog2<VoiceTtsListenThroughEvent, VoiceTtsListenThroughClassification>('voiceTtsListenThrough', {
-				listenedToEnd,
-				listenedPct: listenedToEnd ? 100 : 50, // approximation; exact % requires tracking audio position
-			});
-			this._telemetryTtsInterrupted = false;
-			// Cache the played audio for replay
-			const finishedSessionId = this._currentPlaybackSessionId;
-			const samples = this.ttsPlaybackService.getLastPlayedSamples();
-			if (samples && finishedSessionId !== null) {
-				const cacheKey = finishedSessionId ?? '__generic__';
-				this._sessionAudioCache.set(cacheKey, samples);
-			}
-
-			this.voicePlaybackService.notifyPlaybackEnd(undefined);
-			this._currentPlaybackSessionId = null;
-			this._currentPlaybackFinalized = false;
-			const finishedResponseId = this._currentPlaybackResponseId;
-			this._currentPlaybackResponseId = undefined;
-			const finishedNarration = this._currentPlaybackNarration;
-			this._currentPlaybackNarration = undefined;
-			const finishedTranscript = this._currentPlaybackTranscript;
-			this._currentPlaybackTranscript = undefined;
-			if (!wasInterrupted) {
-				const spokenSessionId = finishedSessionId ?? this._shownSessionId();
-				if (spokenSessionId) {
-					const spokenSessionKey = this._sessionKey(spokenSessionId);
-					this._lastSpokenAtBySession.set(spokenSessionKey, Date.now());
-					if (finishedResponseId) {
-						this._notifyCheckpointPlaybackComplete(spokenSessionId, finishedResponseId, finishedNarration);
-					}
-					if (finishedNarration?.kind === 'response' || finishedNarration === undefined) {
-						if (finishedTranscript) {
-							this._lastNarratedText.set(spokenSessionKey, finishedTranscript);
-						}
-						this._clearPendingResponse(spokenSessionKey);
-					}
-				}
-				// The response actually played to the end: mark it heard (set the
-				// exactly-once dedup and clear its pending indicator). This is the
-				// only point that means the audio truly played through, not merely
-				// that it was queued or received.
-				if (finishedResponseId) {
-					this._markNarrationHeard(finishedResponseId);
-				}
-			} else if (finishedResponseId && wasInterrupted) {
-				// Interrupted before finishing: DON'T mark heard - leave the pending
-				// summary + indicator intact so the reply stays retryable. Drop the
-				// in-flight solicited-narration guard now (rather than waiting for
-				// its timeout) so clicking the session again re-requests immediately.
-				const pending = this._pendingSolicitedNarrations.get(finishedResponseId);
-				if (pending) {
-					this._deferInterruptedNarration(finishedResponseId, pending);
-				}
-			}
-
-			// Check if there's more in the queue
-			if (this._audioQueue.length > 0) {
-				setTimeout(() => this._processQueue(), 500);
-			} else {
-				if (this._pttHeld) {
-					if (this._bargeInListenActive) {
-						// The passive barge-in turn opened during playback is now
-						// a normal listening turn (the user stayed silent through
-						// playback). Behave like an auto-listen turn: a tap stops
-						// it, and the backend's server-VAD ends it via
-						// `turn_auto_ended`.
-						this._bargeInListenActive = false;
-						this._pttToggleMode = true;
-					}
-					this._voiceState.set('listening', undefined);
-					this._statusText.set('Listening...', undefined);
-				} else {
-					this._voiceState.set('idle', undefined);
-					this._statusText.set('Hold to speak...', undefined);
-					if (this._pttWaitingForPlayback) {
-						this._scheduleDelayedMicStop();
-					}
-					// Hands-free: re-enter listening after the assistant's reply
-					// audio finishes.
-					if (this._isHandsFreeEnabled() && !this._awaitingReplyAudio && this._replyPlayedSinceSend) {
-						this._scheduleAutoListen();
-					}
-				}
-			}
-		}));
-
-		// Connection state → start mic + send start session
-		this._voiceEventDisposables.add(this.voiceClientService.onDidChangeConnectionState(async connected => {
-			if (connected) {
-				const sessionInitializationGeneration = ++this._sessionInitializationGeneration;
-				// Every socket open, including reconnects, gets a full timeout window
-				// covering voice instructions, mic warm-up, and the session command.
-				this._armConnectWatchdog();
-				const pbCtx = this.ttsPlaybackService.ensureContext(window);
-				pbCtx.resume();
-
-				const isResuming = this.voiceClientService.isResuming;
-
-				const now = Date.now();
-				const voiceInstructions = await this.promptsService.getVoiceInstructions(CancellationToken.None);
-				if (
-					connectAttemptGeneration !== this._connectAttemptGeneration ||
-					sessionInitializationGeneration !== this._sessionInitializationGeneration ||
-					!this.voiceClientService.isConnected ||
-					(!this._isConnecting.get() && !this._isReconnecting.get())
-				) {
+		this._voiceEventDisposables.add(
+			this.micCaptureService.onPttStart(passive => {
+				this.voiceClientService.sendPttStart(this._pttCurrentTurnId, {
+					hasActiveSession: this._hasSessionInProgress(),
+					passive
+				});
+			})
+		);
+		this._voiceEventDisposables.add(
+			this.micCaptureService.onPttAudioChunk(b64 => {
+				// While the user has muted the microphone, keep the session alive but
+				// drop captured audio so nothing reaches transcription / the backend.
+				if (this._isMuted.get()) {
 					return;
 				}
+				this.voiceClientService.sendPttAudioChunk(b64);
+			})
+		);
+		this._voiceEventDisposables.add(
+			this.micCaptureService.onPttEnd(() => {
+				this.voiceClientService.sendPttEnd();
+			})
+		);
+		this._voiceEventDisposables.add(
+			this.micCaptureService.onPttDiagnostic((diag: IPttDiagnostic) => {
+				// Local log so the same correlation key surfaces in the
+				// VS Code log files even if the WS is closed mid-flight.
+				this.logService.trace(
+					`[voice] ptt.diagnostic turn_id=${diag.turnId} ` +
+						`msHeld=${diag.msHeld} chunksSent=${diag.chunksSent} samplesSent=${diag.samplesSent} ` +
+						`drainFired=${diag.drainFired} drainChunks=${diag.drainChunks} drainSamples=${diag.drainSamples} drainWindowMs=${diag.drainWindowMs} ` +
+						`drainSkippedByMute=${diag.drainSkippedByMute} drainSkippedBySuppression=${diag.drainSkippedBySuppression} ` +
+						`postReleaseCallbacks=${diag.postReleaseCallbacks} postReleaseSamples=${diag.postReleaseSamples} ` +
+						`postReleaseSkippedByMute=${diag.postReleaseSkippedByMute} postReleaseSkippedBySuppression=${diag.postReleaseSkippedBySuppression} ` +
+						`postReleaseWindowMs=${diag.postReleaseWindowMs} ` +
+						`releasedDuringAcquire=${diag.releasedDuringAcquire} pttUpWithoutCapture=${diag.pttUpWithoutCapture}`
+				);
+				this.voiceClientService.sendPttDiagnostic(diag.turnId, {
+					ms_held: diag.msHeld,
+					chunks_sent: diag.chunksSent,
+					samples_sent: diag.samplesSent,
+					drain_fired: diag.drainFired,
+					drain_chunks: diag.drainChunks,
+					drain_samples: diag.drainSamples,
+					drain_window_ms: diag.drainWindowMs,
+					drain_skipped_by_mute: diag.drainSkippedByMute,
+					drain_skipped_by_suppression: diag.drainSkippedBySuppression,
+					post_release_callbacks: diag.postReleaseCallbacks,
+					post_release_samples: diag.postReleaseSamples,
+					post_release_skipped_by_mute: diag.postReleaseSkippedByMute,
+					post_release_skipped_by_suppression: diag.postReleaseSkippedBySuppression,
+					post_release_window_ms: diag.postReleaseWindowMs,
+					released_during_acquire: diag.releasedDuringAcquire,
+					ptt_up_without_capture: diag.pttUpWithoutCapture
+				});
+			})
+		);
 
-				// Deferred to the backend's session ack: an open socket is not proof of
-				// admission (a refusal is accepted before it is closed), so emitting
-				// here would log a session for every refused connect.
-				this._pendingConnectTelemetry = {
-					connectMs: this._telemetryConnectStartMs ? now - this._telemetryConnectStartMs : 0,
-					isResuming,
-					at: now,
-				};
-				if (isResuming) {
-					this.micCaptureService.stopCapture();
+		// TTS playback stopped → cache audio, process next in queue or restore status
+		this._voiceEventDisposables.add(
+			this.ttsPlaybackService.onPlaybackStopped(() => {
+				// Capture the interruption flag FIRST: onPlaybackStopped also fires when
+				// playback is stopped intentionally (barge-in, PTT, _interruptAssistantPlayback,
+				// disconnect), and we must not treat an interrupted reply as heard.
+				const wasInterrupted = this._telemetryTtsInterrupted;
+				// Telemetry: TTS listen-through rate
+				const listenedToEnd = !wasInterrupted;
+				this.telemetryService.publicLog2<VoiceTtsListenThroughEvent, VoiceTtsListenThroughClassification>('voiceTtsListenThrough', {
+					listenedToEnd,
+					listenedPct: listenedToEnd ? 100 : 50 // approximation; exact % requires tracking audio position
+				});
+				this._telemetryTtsInterrupted = false;
+				// Cache the played audio for replay
+				const finishedSessionId = this._currentPlaybackSessionId;
+				const samples = this.ttsPlaybackService.getLastPlayedSamples();
+				if (samples && finishedSessionId !== null) {
+					const cacheKey = finishedSessionId ?? '__generic__';
+					this._sessionAudioCache.set(cacheKey, samples);
 				}
-				this.micCaptureService.prepare(window);
-				if (this._isHandsFreeEnabled()) {
-					try {
-						await this.micCaptureService.startCapture(window);
-					} catch (err) {
-						if (
-							connectAttemptGeneration !== this._connectAttemptGeneration ||
-							sessionInitializationGeneration !== this._sessionInitializationGeneration ||
-							!this.voiceClientService.isConnected ||
-							(!this._isConnecting.get() && !this._isReconnecting.get())
-						) {
-							return;
+
+				this.voicePlaybackService.notifyPlaybackEnd(undefined);
+				this._currentPlaybackSessionId = null;
+				this._currentPlaybackFinalized = false;
+				const finishedResponseId = this._currentPlaybackResponseId;
+				this._currentPlaybackResponseId = undefined;
+				const finishedNarration = this._currentPlaybackNarration;
+				this._currentPlaybackNarration = undefined;
+				const finishedTranscript = this._currentPlaybackTranscript;
+				this._currentPlaybackTranscript = undefined;
+				if (!wasInterrupted) {
+					const spokenSessionId = finishedSessionId ?? this._shownSessionId();
+					if (spokenSessionId) {
+						const spokenSessionKey = this._sessionKey(spokenSessionId);
+						this._lastSpokenAtBySession.set(spokenSessionKey, Date.now());
+						if (finishedResponseId) {
+							this._notifyCheckpointPlaybackComplete(spokenSessionId, finishedResponseId, finishedNarration);
 						}
-						this.logService.warn('[voice] failed to warm microphone capture for hands-free mode; resetting voice mode', err);
-						const permissionDenied = isMicrophonePermissionDeniedError(err);
-						this._resetFailedConnection(!permissionDenied);
-						return;
+						if (finishedNarration?.kind === 'response' || finishedNarration === undefined) {
+							if (finishedTranscript) {
+								this._lastNarratedText.set(spokenSessionKey, finishedTranscript);
+							}
+							this._clearPendingResponse(spokenSessionKey);
+						}
 					}
+					// The response actually played to the end: mark it heard (set the
+					// exactly-once dedup and clear its pending indicator). This is the
+					// only point that means the audio truly played through, not merely
+					// that it was queued or received.
+					if (finishedResponseId) {
+						this._markNarrationHeard(finishedResponseId);
+					}
+				} else if (finishedResponseId && wasInterrupted) {
+					// Interrupted before finishing: DON'T mark heard - leave the pending
+					// summary + indicator intact so the reply stays retryable. Drop the
+					// in-flight solicited-narration guard now (rather than waiting for
+					// its timeout) so clicking the session again re-requests immediately.
+					const pending = this._pendingSolicitedNarrations.get(finishedResponseId);
+					if (pending) {
+						this._deferInterruptedNarration(finishedResponseId, pending);
+					}
+				}
+
+				// Check if there's more in the queue
+				if (this._audioQueue.length > 0) {
+					setTimeout(() => this._processQueue(), 500);
+				} else {
+					if (this._pttHeld) {
+						if (this._bargeInListenActive) {
+							// The passive barge-in turn opened during playback is now
+							// a normal listening turn (the user stayed silent through
+							// playback). Behave like an auto-listen turn: a tap stops
+							// it, and the backend's server-VAD ends it via
+							// `turn_auto_ended`.
+							this._bargeInListenActive = false;
+							this._pttToggleMode = true;
+						}
+						this._voiceState.set('listening', undefined);
+						this._statusText.set('Listening...', undefined);
+					} else {
+						this._voiceState.set('idle', undefined);
+						this._statusText.set('Hold to speak...', undefined);
+						if (this._pttWaitingForPlayback) {
+							this._scheduleDelayedMicStop();
+						}
+						// Hands-free: re-enter listening after the assistant's reply
+						// audio finishes.
+						if (this._isHandsFreeEnabled() && !this._awaitingReplyAudio && this._replyPlayedSinceSend) {
+							this._scheduleAutoListen();
+						}
+					}
+				}
+			})
+		);
+
+		// Connection state → start mic + send start session
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onDidChangeConnectionState(async connected => {
+				if (connected) {
+					const sessionInitializationGeneration = ++this._sessionInitializationGeneration;
+					// Every socket open, including reconnects, gets a full timeout window
+					// covering voice instructions, mic warm-up, and the session command.
+					this._armConnectWatchdog();
+					const pbCtx = this.ttsPlaybackService.ensureContext(window);
+					pbCtx.resume();
+
+					const isResuming = this.voiceClientService.isResuming;
+
+					const now = Date.now();
+					const voiceInstructions = await this.promptsService.getVoiceInstructions(CancellationToken.None);
 					if (
 						connectAttemptGeneration !== this._connectAttemptGeneration ||
 						sessionInitializationGeneration !== this._sessionInitializationGeneration ||
@@ -1417,463 +1506,641 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					) {
 						return;
 					}
-				}
 
-				if (isResuming) {
-					this.voiceClientService.sendResumeSession(this._buildSessionContext(), this._getMachineId(), voiceInstructions);
-				} else {
-					const priorTimeline = this._pendingPriorTimeline;
-					this._pendingPriorTimeline = [];
-					this.voiceClientService.sendStartSession(this._buildSessionContext(), this._getMachineId(), priorTimeline, undefined, voiceInstructions);
-				}
-
-				// An open socket is not proof of a live session: a rejected connect is
-				// accepted first so its close frame can carry a reason, so `onopen`
-				// fires for doomed sockets too. Hold the connected state until the
-				// backend acks, with a bounded fallback for a backend that never does.
-				this._sessionAckGrace.value = disposableTimeout(
-					() => this._commitConnected(true),
-					VoiceSessionController._SESSION_ACK_GRACE_MS);
-
-				// Seed previous session states so existing sessions don't trigger false transitions
-				const seededResources = new Set<string>();
-				for (const s of this.agentSessionsService.model.sessions.filter(ss => !ss.isArchived())) {
-					seededResources.add(s.resource.toString());
-					const model = this.chatService.getSession(s.resource);
-					const info = model ? this._getAgentStateInfo(model) : undefined;
-					const currentState = info?.state
-						?? (s.status === AgentSessionStatus.InProgress ? 'thinking'
-							: s.status === AgentSessionStatus.NeedsInput ? 'waiting_for_confirmation'
-								: s.status === AgentSessionStatus.Completed ? 'idle'
-									: 'unknown');
-					if (currentState !== 'unknown') {
-						this._prevSessionStates.set(s.resource.toString(), { state: currentState, detail: info?.detail ?? '', pendingId: currentState === 'waiting_for_confirmation' ? this._pendingIdFor(s.resource.toString()) : '', confirmationType: info?.confirmation_type, lastResponseSummary: info?.last_response_summary ?? '' });
+					// Deferred to the backend's session ack: an open socket is not proof of
+					// admission (a refusal is accepted before it is closed), so emitting
+					// here would log a session for every refused connect.
+					this._pendingConnectTelemetry = {
+						connectMs: this._telemetryConnectStartMs ? now - this._telemetryConnectStartMs : 0,
+						isResuming,
+						at: now
+					};
+					if (isResuming) {
+						this.micCaptureService.stopCapture();
 					}
-				}
-				// Also seed regular chat sessions so the autorun doesn't trigger false transitions
-				for (const chatModel of this.chatService.chatModels.get()) {
-					const key = chatModel.sessionResource.toString();
-					if (seededResources.has(key)) { continue; }
-					if (chatModel.getRequests().length === 0) { continue; }
-					const info = this._getAgentStateInfo(chatModel);
-					if (info.state !== 'unknown') {
-						this._prevSessionStates.set(key, { state: info.state, detail: info.detail ?? '', pendingId: info.state === 'waiting_for_confirmation' ? this._pendingIdFor(key) : '', confirmationType: info.confirmation_type, lastResponseSummary: info.last_response_summary ?? '' });
+					this.micCaptureService.prepare(window);
+					if (this._isHandsFreeEnabled()) {
+						try {
+							await this.micCaptureService.startCapture(window);
+						} catch (err) {
+							if (
+								connectAttemptGeneration !== this._connectAttemptGeneration ||
+								sessionInitializationGeneration !== this._sessionInitializationGeneration ||
+								!this.voiceClientService.isConnected ||
+								(!this._isConnecting.get() && !this._isReconnecting.get())
+							) {
+								return;
+							}
+							this.logService.warn('[voice] failed to warm microphone capture for hands-free mode; resetting voice mode', err);
+							const permissionDenied = isMicrophonePermissionDeniedError(err);
+							this._resetFailedConnection(!permissionDenied);
+							return;
+						}
+						if (
+							connectAttemptGeneration !== this._connectAttemptGeneration ||
+							sessionInitializationGeneration !== this._sessionInitializationGeneration ||
+							!this.voiceClientService.isConnected ||
+							(!this._isConnecting.get() && !this._isReconnecting.get())
+						) {
+							return;
+						}
 					}
-				}
 
-				// Reactive session context autorun
-				const sessionChangeListener = this.agentSessionsService.model.onDidChangeSessions(() => {
-					// Check state changes first so any deferred idle narration is
-					// registered (and premature idle suppressed) before we flush
-					// the session context to the backend.
-					this._checkSessionStateChanges();
-					this._sendContext();
-				});
-				const autorunDisposable = autorun(reader => {
-					const agentSessions = this.agentSessionsService.model.sessions.filter(s => !s.isArchived());
-					let needsRecheck = false;
-					const stateChanges: { sessionId: string; currentState: string; label: string; detail?: string; confirmationType?: VoiceConfirmationType; lastResponseSummary?: string; fromState: string; fromDetail: string; fromConfirmationType?: VoiceConfirmationType; fromResponseSummary: string; pendingId: string; fromPendingId: string }[] = [];
-					const waitingForConfirmationSessions: { sessionId: string; label: string; detail?: string; transition: boolean }[] = [];
-					const processedResources = new Set<string>();
+					if (isResuming) {
+						this.voiceClientService.sendResumeSession(this._buildSessionContext(), this._getMachineId(), voiceInstructions);
+					} else {
+						const priorTimeline = this._pendingPriorTimeline;
+						this._pendingPriorTimeline = [];
+						this.voiceClientService.sendStartSession(
+							this._buildSessionContext(),
+							this._getMachineId(),
+							priorTimeline,
+							undefined,
+							voiceInstructions
+						);
+					}
 
-					// --- Helper: subscribe to a chat model's observables and detect state changes ---
-					const processModel = (model: IChatModel, resource: URI, label: string) => {
-						const sessionId = resource.toString();
-						const lastReq = model.lastRequestObs.read(reader);
-						if (lastReq?.response) {
-							lastReq.response.isIncomplete.read(reader);
-							const pending = lastReq.response.isPendingConfirmation.read(reader);
+					// An open socket is not proof of a live session: a rejected connect is
+					// accepted first so its close frame can carry a reason, so `onopen`
+					// fires for doomed sockets too. Hold the connected state until the
+					// backend acks, with a bounded fallback for a backend that never does.
+					this._sessionAckGrace.value = disposableTimeout(() => this._commitConnected(true), VoiceSessionController._SESSION_ACK_GRACE_MS);
 
-							const confirmationType = getVoiceConfirmationType(lastReq.response.response.value);
-							if (pending && confirmationType === 'tool' && this._autoApprovedSessions.has(sessionId)) {
-								for (const part of lastReq.response.response.value) {
-									if (part.kind === 'toolInvocation') {
-										if (IChatToolInvocation.confirmWith(part as IChatToolInvocation, voiceAutoApprovalReason)) {
-											needsRecheck = true;
+					// Seed previous session states so existing sessions don't trigger false transitions
+					const seededResources = new Set<string>();
+					for (const s of this.agentSessionsService.model.sessions.filter(ss => !ss.isArchived())) {
+						seededResources.add(s.resource.toString());
+						const model = this.chatService.getSession(s.resource);
+						const info = model ? this._getAgentStateInfo(model) : undefined;
+						const currentState =
+							info?.state ??
+							(s.status === AgentSessionStatus.InProgress
+								? 'thinking'
+								: s.status === AgentSessionStatus.NeedsInput
+									? 'waiting_for_confirmation'
+									: s.status === AgentSessionStatus.Completed
+										? 'idle'
+										: 'unknown');
+						if (currentState !== 'unknown') {
+							this._prevSessionStates.set(s.resource.toString(), {
+								state: currentState,
+								detail: info?.detail ?? '',
+								pendingId: currentState === 'waiting_for_confirmation' ? this._pendingIdFor(s.resource.toString()) : '',
+								confirmationType: info?.confirmation_type,
+								lastResponseSummary: info?.last_response_summary ?? ''
+							});
+						}
+					}
+					// Also seed regular chat sessions so the autorun doesn't trigger false transitions
+					for (const chatModel of this.chatService.chatModels.get()) {
+						const key = chatModel.sessionResource.toString();
+						if (seededResources.has(key)) {
+							continue;
+						}
+						if (chatModel.getRequests().length === 0) {
+							continue;
+						}
+						const info = this._getAgentStateInfo(chatModel);
+						if (info.state !== 'unknown') {
+							this._prevSessionStates.set(key, {
+								state: info.state,
+								detail: info.detail ?? '',
+								pendingId: info.state === 'waiting_for_confirmation' ? this._pendingIdFor(key) : '',
+								confirmationType: info.confirmation_type,
+								lastResponseSummary: info.last_response_summary ?? ''
+							});
+						}
+					}
+
+					// Reactive session context autorun
+					const sessionChangeListener = this.agentSessionsService.model.onDidChangeSessions(() => {
+						// Check state changes first so any deferred idle narration is
+						// registered (and premature idle suppressed) before we flush
+						// the session context to the backend.
+						this._checkSessionStateChanges();
+						this._sendContext();
+					});
+					const autorunDisposable = autorun(reader => {
+						const agentSessions = this.agentSessionsService.model.sessions.filter(s => !s.isArchived());
+						let needsRecheck = false;
+						const stateChanges: {
+							sessionId: string;
+							currentState: string;
+							label: string;
+							detail?: string;
+							confirmationType?: VoiceConfirmationType;
+							lastResponseSummary?: string;
+							fromState: string;
+							fromDetail: string;
+							fromConfirmationType?: VoiceConfirmationType;
+							fromResponseSummary: string;
+							pendingId: string;
+							fromPendingId: string;
+						}[] = [];
+						const waitingForConfirmationSessions: { sessionId: string; label: string; detail?: string; transition: boolean }[] = [];
+						const processedResources = new Set<string>();
+
+						// --- Helper: subscribe to a chat model's observables and detect state changes ---
+						const processModel = (model: IChatModel, resource: URI, label: string) => {
+							const sessionId = resource.toString();
+							const lastReq = model.lastRequestObs.read(reader);
+							if (lastReq?.response) {
+								lastReq.response.isIncomplete.read(reader);
+								const pending = lastReq.response.isPendingConfirmation.read(reader);
+
+								const confirmationType = getVoiceConfirmationType(lastReq.response.response.value);
+								if (pending && confirmationType === 'tool' && this._autoApprovedSessions.has(sessionId)) {
+									for (const part of lastReq.response.response.value) {
+										if (part.kind === 'toolInvocation') {
+											if (IChatToolInvocation.confirmWith(part as IChatToolInvocation, voiceAutoApprovalReason)) {
+												needsRecheck = true;
+											}
 										}
 									}
 								}
+
+								// Always subscribe to response changes so the autorun
+								// re-fires when tool parts change (new confirmations,
+								// questions added, or existing ones resolved). Without
+								// this, a pending→pending detail change is invisible.
+								const responseSignal = observableSignalFromEvent(lastReq.response, lastReq.response.onDidChange);
+								responseSignal.read(reader);
 							}
 
-							// Always subscribe to response changes so the autorun
-							// re-fires when tool parts change (new confirmations,
-							// questions added, or existing ones resolved). Without
-							// this, a pending→pending detail change is invisible.
-							const responseSignal = observableSignalFromEvent(lastReq.response, lastReq.response.onDidChange);
-							responseSignal.read(reader);
-						}
-
-						// Detect state changes
-						const info = this._getAgentStateInfo(model);
-						// Hold a summary-less idle while an eager reload is still
-						// replaying this session's response (see _effectiveResidentState),
-						// so the idle transition isn't consumed before the summary
-						// exists. Once we stop holding, the model is resident with a
-						// proper summary, so drop the pending idle deferral.
-						const currentState = this._effectiveResidentState(sessionId, info);
-						if (currentState === info.state) {
-							this._pendingIdleNarration.delete(sessionId);
-						}
-						const detail = info.detail;
-						const confirmationType = info.confirmation_type;
-						const lastResponseSummary = info.last_response_summary;
-						// Capture the summary while the model is resident so a later
-						// completion reported after disposal can still narrate.
-						this._cacheResponseSummary(sessionId, info.state, lastResponseSummary);
-
-						const prev = this._prevSessionStates.get(sessionId);
-						const normalizedSummary = lastResponseSummary ?? '';
-						const isStateTransition = prev !== undefined && prev.state !== currentState && currentState !== 'unknown';
-						// `detail` is prose - for a question form it is just the titles, so
-						// a second form asking the same things looks identical. The pending
-						// id names the occurrence, and is what makes replacing one form
-						// with another a transition worth narrating.
-						const pendingId = currentState === 'waiting_for_confirmation' ? this._pendingIdFor(sessionId) : '';
-						const isDetailTransition = !isStateTransition && prev !== undefined && currentState === 'waiting_for_confirmation'
-							&& ((detail ?? '') !== prev.detail || pendingId !== prev.pendingId || confirmationType !== prev.confirmationType);
-						// A completed reply's summary often lands AFTER the idle
-						// transition (or updates while still idle); the model stays
-						// idle so no state transition fires. Detect the summary
-						// becoming available/changing as its own narratable transition,
-						// mirroring the confirmation detail transition above - but ONLY
-						// for a session that actually ran this lifetime (see
-						// _sessionsAwaitingResponseSummary), so an old summary surfacing
-						// from a rehydrated dormant model isn't mistaken for a new reply.
-						const isResponseSummaryTransition = !isStateTransition && prev !== undefined && currentState === 'idle' && !!normalizedSummary && normalizedSummary !== prev.lastResponseSummary && this._sessionsAwaitingResponseSummary.has(sessionId);
-						const isTransition = isStateTransition || isDetailTransition || isResponseSummaryTransition;
-						if (isTransition) {
-							this.logService.trace(`[voice] autorun transition id=${sessionId.slice(-32)} ${prev?.state}→${currentState} detailChanged=${isDetailTransition} summaryChanged=${isResponseSummaryTransition} hasDetail=${!!detail}`);
-							// A new turn supersedes prior narration; clear dedup here (before coalescing collapses a fast idle→thinking→idle to net-zero), skipping eager-reload wobble. Arm the awaiting-summary marker so this run's completion (whenever its summary lands) is recognized as new.
-							if (currentState === 'thinking' && !this._eagerModelLoading.has(sessionId)) {
-								this._clearLastNarratedText(sessionId);
-								// A new turn also supersedes any narration deferred from the
-								// previous turn. Clear it here in the immediate path because
-								// coalescing can collapse an idle→thinking→idle burst to
-								// net-zero, so _handleNarratableStateChange never sees the
-								// `thinking` and would otherwise leave the stale entry behind.
-								this._clearDeferred(this._sessionKey(sessionId));
-								this._sessionsAwaitingResponseSummary.add(sessionId);
+							// Detect state changes
+							const info = this._getAgentStateInfo(model);
+							// Hold a summary-less idle while an eager reload is still
+							// replaying this session's response (see _effectiveResidentState),
+							// so the idle transition isn't consumed before the summary
+							// exists. Once we stop holding, the model is resident with a
+							// proper summary, so drop the pending idle deferral.
+							const currentState = this._effectiveResidentState(sessionId, info);
+							if (currentState === info.state) {
+								this._pendingIdleNarration.delete(sessionId);
 							}
-							// The completion for this run has been accepted; consume the marker so a later rehydration of the same summary can't re-fire.
-							if (currentState === 'idle' && !!normalizedSummary) {
-								this._sessionsAwaitingResponseSummary.delete(sessionId);
-							}
-							stateChanges.push({ sessionId, currentState, label, detail, confirmationType, lastResponseSummary, fromState: prev?.state ?? currentState, fromDetail: prev?.detail ?? '', fromConfirmationType: prev?.confirmationType, fromResponseSummary: prev?.lastResponseSummary ?? '', pendingId, fromPendingId: prev?.pendingId ?? '' });
-						}
-						if (currentState !== 'unknown') {
-							// Preserve a known summary rather than clobbering it with ''
-							// so a model unload→reload can't manufacture an ''→old-summary
-							// "transition" that looks like a fresh reply.
-							const rememberedSummary = normalizedSummary || this._lastResponseSummaryById.get(sessionId) || prev?.lastResponseSummary || '';
-							this._prevSessionStates.set(sessionId, { state: currentState, detail: detail ?? '', pendingId, confirmationType, lastResponseSummary: rememberedSummary });
-							// Leaving waiting_for_confirmation releases the per-occurrence
-							// narration marker, so the next confirmation - even with
-							// identical text - is narrated afresh on focus.
-							if (currentState !== 'waiting_for_confirmation') {
-								this._narratedPending.delete(this._sessionKey(sessionId));
-								// The confirmation was just answered (Allow/Deny/auto):
-								// stop reading the now-stale approval request aloud.
-								if (prev?.state === 'waiting_for_confirmation') {
-									this._stopPendingNarration(sessionId);
-								}
-							} else if (isDetailTransition) {
-								// Pending content changed without leaving
-								// waiting_for_confirmation. Stop the superseded narration
-								// before speaking the updated actionable state.
-								this._narratedPending.delete(this._sessionKey(sessionId));
-								this._stopPendingNarration(sessionId);
-							}
-						}
-
-						if (currentState === 'waiting_for_confirmation') {
-							waitingForConfirmationSessions.push({ sessionId, label, detail, transition: isTransition });
-						}
-					};
-
-					// --- Process agent sessions ---
-					for (const s of agentSessions) {
-						processedResources.add(s.resource.toString());
-						const model = this.chatService.getSession(s.resource);
-						if (model) {
-							processModel(model, s.resource, s.label || 'Untitled session');
-						} else {
-							// No model loaded — fall back to agent session status
-							const sessionId = s.resource.toString();
-							const currentState = s.status === AgentSessionStatus.InProgress ? 'thinking'
-								: s.status === AgentSessionStatus.NeedsInput ? 'waiting_for_confirmation'
-									: s.status === AgentSessionStatus.Completed ? 'idle'
-										: 'unknown';
-							// A new turn (thinking) supersedes any cached summary even
-							// without a resident model, so a later completion never
-							// narrates the previous reply.
-							this._cacheResponseSummary(sessionId, currentState, undefined);
-							if (s.status === AgentSessionStatus.NeedsInput) {
-								this._ensureModelLoaded(s.resource);
-							}
+							const detail = info.detail;
+							const confirmationType = info.confirmation_type;
+							const lastResponseSummary = info.last_response_summary;
+							// Capture the summary while the model is resident so a later
+							// completion reported after disposal can still narrate.
+							this._cacheResponseSummary(sessionId, info.state, lastResponseSummary);
 
 							const prev = this._prevSessionStates.get(sessionId);
+							const normalizedSummary = lastResponseSummary ?? '';
 							const isStateTransition = prev !== undefined && prev.state !== currentState && currentState !== 'unknown';
-
-							// Arm the awaiting-summary marker on a genuine new turn so the
-							// completion detected once the model loads counts as new.
-							if (isStateTransition && currentState === 'thinking') {
-								this._sessionsAwaitingResponseSummary.add(sessionId);
-							}
-
-							// Leaving waiting_for_confirmation for an unloaded remote
-							// session: stop the now-stale approval narration and release
-							// the per-occurrence marker HERE, before the idle branch's
-							// early-exit `continue`s below, which would otherwise skip it
-							// and let the resolved approval keep playing.
-							if (prev?.state === 'waiting_for_confirmation' && currentState !== 'waiting_for_confirmation' && currentState !== 'unknown') {
-								this._narratedPending.delete(this._sessionKey(sessionId));
-								this._stopPendingNarration(sessionId);
-							}
-
-							// Remote/Copilot sessions don't keep their model resident, so a
-							// coarse ``idle`` transition would carry no last_response_summary
-							// and the backend would narrate an empty completion. If we
-							// captured the summary while the model was resident, narrate
-							// now using the cache. Otherwise defer: eagerly load the model
-							// and let the autorun re-fire with the summary once it resolves
-							// (do not record the idle state yet so the transition is still
-							// detected after the model loads).
-							if (isStateTransition && currentState === 'idle') {
-								const cachedSummary = this._lastResponseSummaryById.get(sessionId);
-								if (!cachedSummary) {
-									this._deferIdleNarrationUntilModelLoaded(s.resource);
-									continue;
+							// `detail` is prose - for a question form it is just the titles, so
+							// a second form asking the same things looks identical. The pending
+							// id names the occurrence, and is what makes replacing one form
+							// with another a transition worth narrating.
+							const pendingId = currentState === 'waiting_for_confirmation' ? this._pendingIdFor(sessionId) : '';
+							const isDetailTransition =
+								!isStateTransition &&
+								prev !== undefined &&
+								currentState === 'waiting_for_confirmation' &&
+								((detail ?? '') !== prev.detail || pendingId !== prev.pendingId || confirmationType !== prev.confirmationType);
+							// A completed reply's summary often lands AFTER the idle
+							// transition (or updates while still idle); the model stays
+							// idle so no state transition fires. Detect the summary
+							// becoming available/changing as its own narratable transition,
+							// mirroring the confirmation detail transition above - but ONLY
+							// for a session that actually ran this lifetime (see
+							// _sessionsAwaitingResponseSummary), so an old summary surfacing
+							// from a rehydrated dormant model isn't mistaken for a new reply.
+							const isResponseSummaryTransition =
+								!isStateTransition &&
+								prev !== undefined &&
+								currentState === 'idle' &&
+								!!normalizedSummary &&
+								normalizedSummary !== prev.lastResponseSummary &&
+								this._sessionsAwaitingResponseSummary.has(sessionId);
+							const isTransition = isStateTransition || isDetailTransition || isResponseSummaryTransition;
+							if (isTransition) {
+								this.logService.trace(
+									`[voice] autorun transition id=${sessionId.slice(-32)} ${prev?.state}→${currentState} detailChanged=${isDetailTransition} summaryChanged=${isResponseSummaryTransition} hasDetail=${!!detail}`
+								);
+								// A new turn supersedes prior narration; clear dedup here (before coalescing collapses a fast idle→thinking→idle to net-zero), skipping eager-reload wobble. Arm the awaiting-summary marker so this run's completion (whenever its summary lands) is recognized as new.
+								if (currentState === 'thinking' && !this._eagerModelLoading.has(sessionId)) {
+									this._clearLastNarratedText(sessionId);
+									// A new turn also supersedes any narration deferred from the
+									// previous turn. Clear it here in the immediate path because
+									// coalescing can collapse an idle→thinking→idle burst to
+									// net-zero, so _handleNarratableStateChange never sees the
+									// `thinking` and would otherwise leave the stale entry behind.
+									this._clearDeferred(this._sessionKey(sessionId));
+									this._sessionsAwaitingResponseSummary.add(sessionId);
 								}
-								this._sessionsAwaitingResponseSummary.delete(sessionId);
-								stateChanges.push({ sessionId, currentState, label: s.label || 'Untitled session', lastResponseSummary: cachedSummary, fromState: prev?.state ?? currentState, fromDetail: prev?.detail ?? '', fromConfirmationType: prev?.confirmationType, fromResponseSummary: prev?.lastResponseSummary ?? '', pendingId: '', fromPendingId: prev?.pendingId ?? '' });
-								this._prevSessionStates.set(sessionId, { state: currentState, detail: '', pendingId: '', lastResponseSummary: cachedSummary ?? '' });
-								continue;
-							}
-
-							if (isStateTransition) {
-								stateChanges.push({ sessionId, currentState, label: s.label || 'Untitled session', fromState: prev?.state ?? currentState, fromDetail: prev?.detail ?? '', fromConfirmationType: prev?.confirmationType, fromResponseSummary: prev?.lastResponseSummary ?? '', pendingId: '', fromPendingId: prev?.pendingId ?? '' });
+								// The completion for this run has been accepted; consume the marker so a later rehydration of the same summary can't re-fire.
+								if (currentState === 'idle' && !!normalizedSummary) {
+									this._sessionsAwaitingResponseSummary.delete(sessionId);
+								}
+								stateChanges.push({
+									sessionId,
+									currentState,
+									label,
+									detail,
+									confirmationType,
+									lastResponseSummary,
+									fromState: prev?.state ?? currentState,
+									fromDetail: prev?.detail ?? '',
+									fromConfirmationType: prev?.confirmationType,
+									fromResponseSummary: prev?.lastResponseSummary ?? '',
+									pendingId,
+									fromPendingId: prev?.pendingId ?? ''
+								});
 							}
 							if (currentState !== 'unknown') {
-								// Preserve a known summary rather than clobbering with ''
-								// (a later reload of the same summary must not look new).
-								const rememberedSummary = this._lastResponseSummaryById.get(sessionId) || prev?.lastResponseSummary || '';
-								this._prevSessionStates.set(sessionId, { state: currentState, detail: '', pendingId: '', lastResponseSummary: rememberedSummary });
-								// Mirror the resident path: drop the confirmation-occurrence
-								// marker once this session is no longer awaiting confirmation.
+								// Preserve a known summary rather than clobbering it with ''
+								// so a model unload→reload can't manufacture an ''→old-summary
+								// "transition" that looks like a fresh reply.
+								const rememberedSummary = normalizedSummary || this._lastResponseSummaryById.get(sessionId) || prev?.lastResponseSummary || '';
+								this._prevSessionStates.set(sessionId, {
+									state: currentState,
+									detail: detail ?? '',
+									pendingId,
+									confirmationType,
+									lastResponseSummary: rememberedSummary
+								});
+								// Leaving waiting_for_confirmation releases the per-occurrence
+								// narration marker, so the next confirmation - even with
+								// identical text - is narrated afresh on focus.
 								if (currentState !== 'waiting_for_confirmation') {
 									this._narratedPending.delete(this._sessionKey(sessionId));
-									// The waiting→non-waiting confirmation stop already ran
-									// above (before the idle early-exits), so it isn't
-									// repeated here.
+									// The confirmation was just answered (Allow/Deny/auto):
+									// stop reading the now-stale approval request aloud.
+									if (prev?.state === 'waiting_for_confirmation') {
+										this._stopPendingNarration(sessionId);
+									}
+								} else if (isDetailTransition) {
+									// Pending content changed without leaving
+									// waiting_for_confirmation. Stop the superseded narration
+									// before speaking the updated actionable state.
+									this._narratedPending.delete(this._sessionKey(sessionId));
+									this._stopPendingNarration(sessionId);
 								}
 							}
+
 							if (currentState === 'waiting_for_confirmation') {
-								waitingForConfirmationSessions.push({ sessionId, label: s.label || 'Untitled session', detail: undefined, transition: isStateTransition });
+								waitingForConfirmationSessions.push({ sessionId, label, detail, transition: isTransition });
+							}
+						};
+
+						// --- Process agent sessions ---
+						for (const s of agentSessions) {
+							processedResources.add(s.resource.toString());
+							const model = this.chatService.getSession(s.resource);
+							if (model) {
+								processModel(model, s.resource, s.label || 'Untitled session');
+							} else {
+								// No model loaded — fall back to agent session status
+								const sessionId = s.resource.toString();
+								const currentState =
+									s.status === AgentSessionStatus.InProgress
+										? 'thinking'
+										: s.status === AgentSessionStatus.NeedsInput
+											? 'waiting_for_confirmation'
+											: s.status === AgentSessionStatus.Completed
+												? 'idle'
+												: 'unknown';
+								// A new turn (thinking) supersedes any cached summary even
+								// without a resident model, so a later completion never
+								// narrates the previous reply.
+								this._cacheResponseSummary(sessionId, currentState, undefined);
+								if (s.status === AgentSessionStatus.NeedsInput) {
+									this._ensureModelLoaded(s.resource);
+								}
+
+								const prev = this._prevSessionStates.get(sessionId);
+								const isStateTransition = prev !== undefined && prev.state !== currentState && currentState !== 'unknown';
+
+								// Arm the awaiting-summary marker on a genuine new turn so the
+								// completion detected once the model loads counts as new.
+								if (isStateTransition && currentState === 'thinking') {
+									this._sessionsAwaitingResponseSummary.add(sessionId);
+								}
+
+								// Leaving waiting_for_confirmation for an unloaded remote
+								// session: stop the now-stale approval narration and release
+								// the per-occurrence marker HERE, before the idle branch's
+								// early-exit `continue`s below, which would otherwise skip it
+								// and let the resolved approval keep playing.
+								if (prev?.state === 'waiting_for_confirmation' && currentState !== 'waiting_for_confirmation' && currentState !== 'unknown') {
+									this._narratedPending.delete(this._sessionKey(sessionId));
+									this._stopPendingNarration(sessionId);
+								}
+
+								// Remote/Copilot sessions don't keep their model resident, so a
+								// coarse ``idle`` transition would carry no last_response_summary
+								// and the backend would narrate an empty completion. If we
+								// captured the summary while the model was resident, narrate
+								// now using the cache. Otherwise defer: eagerly load the model
+								// and let the autorun re-fire with the summary once it resolves
+								// (do not record the idle state yet so the transition is still
+								// detected after the model loads).
+								if (isStateTransition && currentState === 'idle') {
+									const cachedSummary = this._lastResponseSummaryById.get(sessionId);
+									if (!cachedSummary) {
+										this._deferIdleNarrationUntilModelLoaded(s.resource);
+										continue;
+									}
+									this._sessionsAwaitingResponseSummary.delete(sessionId);
+									stateChanges.push({
+										sessionId,
+										currentState,
+										label: s.label || 'Untitled session',
+										lastResponseSummary: cachedSummary,
+										fromState: prev?.state ?? currentState,
+										fromDetail: prev?.detail ?? '',
+										fromConfirmationType: prev?.confirmationType,
+										fromResponseSummary: prev?.lastResponseSummary ?? '',
+										pendingId: '',
+										fromPendingId: prev?.pendingId ?? ''
+									});
+									this._prevSessionStates.set(sessionId, {
+										state: currentState,
+										detail: '',
+										pendingId: '',
+										lastResponseSummary: cachedSummary ?? ''
+									});
+									continue;
+								}
+
+								if (isStateTransition) {
+									stateChanges.push({
+										sessionId,
+										currentState,
+										label: s.label || 'Untitled session',
+										fromState: prev?.state ?? currentState,
+										fromDetail: prev?.detail ?? '',
+										fromConfirmationType: prev?.confirmationType,
+										fromResponseSummary: prev?.lastResponseSummary ?? '',
+										pendingId: '',
+										fromPendingId: prev?.pendingId ?? ''
+									});
+								}
+								if (currentState !== 'unknown') {
+									// Preserve a known summary rather than clobbering with ''
+									// (a later reload of the same summary must not look new).
+									const rememberedSummary = this._lastResponseSummaryById.get(sessionId) || prev?.lastResponseSummary || '';
+									this._prevSessionStates.set(sessionId, {
+										state: currentState,
+										detail: '',
+										pendingId: '',
+										lastResponseSummary: rememberedSummary
+									});
+									// Mirror the resident path: drop the confirmation-occurrence
+									// marker once this session is no longer awaiting confirmation.
+									if (currentState !== 'waiting_for_confirmation') {
+										this._narratedPending.delete(this._sessionKey(sessionId));
+										// The waiting→non-waiting confirmation stop already ran
+										// above (before the idle early-exits), so it isn't
+										// repeated here.
+									}
+								}
+								if (currentState === 'waiting_for_confirmation') {
+									waitingForConfirmationSessions.push({
+										sessionId,
+										label: s.label || 'Untitled session',
+										detail: undefined,
+										transition: isStateTransition
+									});
+								}
 							}
 						}
-					}
 
-					// --- Process regular (non-agent) chat sessions reactively ---
-					for (const chatModel of this.chatService.chatModels.read(reader)) {
-						const key = chatModel.sessionResource.toString();
-						if (processedResources.has(key)) { continue; }
-						if (chatModel.getRequests().length === 0) { continue; }
-						processedResources.add(key);
-						processModel(chatModel, chatModel.sessionResource, chatModel.title || 'Chat');
-					}
-
-					if (needsRecheck) {
-						setTimeout(() => this._autoApproveCheck(), 500);
-					}
-					// Evict per-session caches for sessions that are no longer tracked
-					// (archived/removed/disposed), so long-lived voice connections don't
-					// retain summaries or state for sessions that will never be narrated.
-					this._pruneSessionCaches(processedResources);
-					// Context tracks per-session state only; it is NO LONGER a narration trigger (backend speaks solely on `request_narration`). Still coalesce so shipped context reflects the settled state.
-					if (stateChanges.length > 0) {
-						// Coalesce rapid transitions into a single settled emission
-						// (see _pendingStateChanges). Buffer the latest change per
-						// session (preserving the burst's baseline so a net-zero
-						// wobble is recognized) and (re)arm the settle timer; the
-						// flush, cache invalidation and timeline persist all happen
-						// once the storm settles, in _emitPendingStateChanges().
-						//
-						// Deliberately do NOT `_sendContext()` here: staging the
-						// intermediate (glitching) state into the shared pending
-						// context would let a `flushSessionContext()` during the
-						// settle window (e.g. _activateShownSession) ship the wobble
-						// and bypass coalescing.
-						for (const change of stateChanges) {
-							const existing = this._pendingStateChanges.get(change.sessionId);
-							this._pendingStateChanges.set(change.sessionId, existing
-								? { ...change, fromState: existing.fromState, fromDetail: existing.fromDetail, fromConfirmationType: existing.fromConfirmationType, fromResponseSummary: existing.fromResponseSummary, fromPendingId: existing.fromPendingId }
-								: change);
+						// --- Process regular (non-agent) chat sessions reactively ---
+						for (const chatModel of this.chatService.chatModels.read(reader)) {
+							const key = chatModel.sessionResource.toString();
+							if (processedResources.has(key)) {
+								continue;
+							}
+							if (chatModel.getRequests().length === 0) {
+								continue;
+							}
+							processedResources.add(key);
+							processModel(chatModel, chatModel.sessionResource, chatModel.title || 'Chat');
 						}
-						this._scheduleStateChangeEmit();
-					} else {
-						this._sendContext();
-					}
 
-					// Arm a paranoid re-flush watchdog for any session currently
-					// awaiting confirmation. If the immediate flush above is
-					// somehow not picked up by the BE (race, debounce hiccup),
-					// a second flush ~1.5s later guarantees the state ships.
-					// The merge-patch in _sendDelta short-circuits when no
-					// fields changed, so re-narration is impossible.
-					for (const w of waitingForConfirmationSessions) {
-						this._armConfirmationFlushWatchdog(w.sessionId, w.label, w.transition);
-					}
-					// Clear watchdogs for sessions that are no longer awaiting confirmation
-					const stillWaiting = new Set(waitingForConfirmationSessions.map(w => w.sessionId));
-					// Keep the sessions-list pending indicator in sync with the set
-					// of sessions awaiting confirmation while unfocused.
-					this._reconcileConfirmationIndicators(stillWaiting);
-					for (const id of [...this._confirmationFlushWatchdogs.keys()]) {
-						if (!stillWaiting.has(id)) {
-							const t = this._confirmationFlushWatchdogs.get(id);
-							if (t) { clearTimeout(t); }
-							this._confirmationFlushWatchdogs.delete(id);
+						if (needsRecheck) {
+							setTimeout(() => this._autoApproveCheck(), 500);
 						}
-					}
-					// Release eagerly-loaded model refs for sessions no longer awaiting input
-					for (const id of [...this._eagerModelRefs.keys()]) {
-						if (!stillWaiting.has(id)) {
-							this._eagerModelRefs.get(id)!.dispose();
-							this._eagerModelRefs.delete(id);
+						// Evict per-session caches for sessions that are no longer tracked
+						// (archived/removed/disposed), so long-lived voice connections don't
+						// retain summaries or state for sessions that will never be narrated.
+						this._pruneSessionCaches(processedResources);
+						// Context tracks per-session state only; it is NO LONGER a narration trigger (backend speaks solely on `request_narration`). Still coalesce so shipped context reflects the settled state.
+						if (stateChanges.length > 0) {
+							// Coalesce rapid transitions into a single settled emission
+							// (see _pendingStateChanges). Buffer the latest change per
+							// session (preserving the burst's baseline so a net-zero
+							// wobble is recognized) and (re)arm the settle timer; the
+							// flush, cache invalidation and timeline persist all happen
+							// once the storm settles, in _emitPendingStateChanges().
+							//
+							// Deliberately do NOT `_sendContext()` here: staging the
+							// intermediate (glitching) state into the shared pending
+							// context would let a `flushSessionContext()` during the
+							// settle window (e.g. _activateShownSession) ship the wobble
+							// and bypass coalescing.
+							for (const change of stateChanges) {
+								const existing = this._pendingStateChanges.get(change.sessionId);
+								this._pendingStateChanges.set(
+									change.sessionId,
+									existing
+										? {
+												...change,
+												fromState: existing.fromState,
+												fromDetail: existing.fromDetail,
+												fromConfirmationType: existing.fromConfirmationType,
+												fromResponseSummary: existing.fromResponseSummary,
+												fromPendingId: existing.fromPendingId
+											}
+										: change
+								);
+							}
+							this._scheduleStateChangeEmit();
+						} else {
+							this._sendContext();
 						}
-					}
-				});
-				// Periodic fallback: check session state changes every 5s
-				// to catch transitions missed when the chat model isn't loaded
-				// (e.g. remote agent host sessions that haven't been opened).
-				const connectionDisposables = new DisposableStore();
-				connectionDisposables.add(sessionChangeListener);
-				connectionDisposables.add(autorunDisposable);
-				connectionDisposables.add(disposableWindowInterval(this._window!, () => this._checkSessionStateChanges(), 5000));
-				this._voiceAutorunDisposable.value = connectionDisposables;
 
-				this.micCaptureService.isMuted = false;
-				this._isMuted.set(false, undefined);
-				this._statusText.set('Hold to speak...', undefined);
-				this._voiceState.set('idle', undefined);
-
-				// Wait for the backend session ack before opening the hands-free PTT turn.
-				this._enterListenOnSessionInit = this._shouldEnterListenOnSessionInit(isResuming);
-				this.logService.trace(`[voice] connected: isResuming=${isResuming} handsFree=${this._isHandsFreeEnabled()} armListen=${this._enterListenOnSessionInit}`);
-			} else {
-				this._sessionInitializationGeneration++;
-				this._voiceRequestDisposables.clear();
-				if (this._fatalDisconnect) {
-					// Terminal close already handled by _handleFatalDisconnect: stay in
-					// the clean, restartable state and do NOT enter the reconnect path
-					// (which would strand the UI on "Reconnecting..." with no reconnect).
-				} else if (!this.voiceClientService.willReconnect) {
-					this.disconnect();
-				} else if (this._isConnected.get()) {
-					this._onConnectionLost();
-				} else {
-					// A transient socket drop invalidates the in-flight warm-up. Keep
-					// the controller armed for the service's already-scheduled retry.
-					this.micCaptureService.stopCapture();
-					transaction(tx => {
-						this._isConnecting.set(false, tx);
-						this._isReconnecting.set(true, tx);
+						// Arm a paranoid re-flush watchdog for any session currently
+						// awaiting confirmation. If the immediate flush above is
+						// somehow not picked up by the BE (race, debounce hiccup),
+						// a second flush ~1.5s later guarantees the state ships.
+						// The merge-patch in _sendDelta short-circuits when no
+						// fields changed, so re-narration is impossible.
+						for (const w of waitingForConfirmationSessions) {
+							this._armConfirmationFlushWatchdog(w.sessionId, w.label, w.transition);
+						}
+						// Clear watchdogs for sessions that are no longer awaiting confirmation
+						const stillWaiting = new Set(waitingForConfirmationSessions.map(w => w.sessionId));
+						// Keep the sessions-list pending indicator in sync with the set
+						// of sessions awaiting confirmation while unfocused.
+						this._reconcileConfirmationIndicators(stillWaiting);
+						for (const id of [...this._confirmationFlushWatchdogs.keys()]) {
+							if (!stillWaiting.has(id)) {
+								const t = this._confirmationFlushWatchdogs.get(id);
+								if (t) {
+									clearTimeout(t);
+								}
+								this._confirmationFlushWatchdogs.delete(id);
+							}
+						}
+						// Release eagerly-loaded model refs for sessions no longer awaiting input
+						for (const id of [...this._eagerModelRefs.keys()]) {
+							if (!stillWaiting.has(id)) {
+								this._eagerModelRefs.get(id)!.dispose();
+								this._eagerModelRefs.delete(id);
+							}
+						}
 					});
-					this._voiceState.set('idle', undefined);
-					this._statusText.set('Reconnecting...', undefined);
-				}
-			}
-		}));
+					// Periodic fallback: check session state changes every 5s
+					// to catch transitions missed when the chat model isn't loaded
+					// (e.g. remote agent host sessions that haven't been opened).
+					const connectionDisposables = new DisposableStore();
+					connectionDisposables.add(sessionChangeListener);
+					connectionDisposables.add(autorunDisposable);
+					connectionDisposables.add(disposableWindowInterval(this._window!, () => this._checkSessionStateChanges(), 5000));
+					this._voiceAutorunDisposable.value = connectionDisposables;
 
-		this._voiceEventDisposables.add(this.voiceClientService.onDidChangeRemoteAudioState(speaking => {
-			if (this._pttHeld && !this._pttCurrentTurnPassive) {
-				return;
-			}
-			this._remoteAudioSpeaking = speaking;
-			if (speaking) {
-				this._clearAutoListenTimer();
-				this._awaitingReplyAudio = false;
-				this._replyPlayedSinceSend = true;
-				this._voiceState.set('speaking', undefined);
-				this._statusText.set('Speaking...', undefined);
-				this._startBargeInListen();
-			} else if (this._isConnected.get()) {
-				this._voiceState.set(this._pttHeld ? 'listening' : 'idle', undefined);
-				this._statusText.set(this._pttHeld ? 'Listening...' : 'Hold to speak...', undefined);
-				if (this._isHandsFreeEnabled()) {
-					this._scheduleAutoListen();
+					this.micCaptureService.isMuted = false;
+					this._isMuted.set(false, undefined);
+					this._statusText.set('Hold to speak...', undefined);
+					this._voiceState.set('idle', undefined);
+
+					// Wait for the backend session ack before opening the hands-free PTT turn.
+					this._enterListenOnSessionInit = this._shouldEnterListenOnSessionInit(isResuming);
+					this.logService.trace(
+						`[voice] connected: isResuming=${isResuming} handsFree=${this._isHandsFreeEnabled()} armListen=${this._enterListenOnSessionInit}`
+					);
+				} else {
+					this._sessionInitializationGeneration++;
+					this._voiceRequestDisposables.clear();
+					if (this._fatalDisconnect) {
+						// Terminal close already handled by _handleFatalDisconnect: stay in
+						// the clean, restartable state and do NOT enter the reconnect path
+						// (which would strand the UI on "Reconnecting..." with no reconnect).
+					} else if (!this.voiceClientService.willReconnect) {
+						this.disconnect();
+					} else if (this._isConnected.get()) {
+						this._onConnectionLost();
+					} else {
+						// A transient socket drop invalidates the in-flight warm-up. Keep
+						// the controller armed for the service's already-scheduled retry.
+						this.micCaptureService.stopCapture();
+						transaction(tx => {
+							this._isConnecting.set(false, tx);
+							this._isReconnecting.set(true, tx);
+						});
+						this._voiceState.set('idle', undefined);
+						this._statusText.set('Reconnecting...', undefined);
+					}
 				}
-			}
-		}));
+			})
+		);
+
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onDidChangeRemoteAudioState(speaking => {
+				if (this._pttHeld && !this._pttCurrentTurnPassive) {
+					return;
+				}
+				this._remoteAudioSpeaking = speaking;
+				if (speaking) {
+					this._clearAutoListenTimer();
+					this._awaitingReplyAudio = false;
+					this._replyPlayedSinceSend = true;
+					this._voiceState.set('speaking', undefined);
+					this._statusText.set('Speaking...', undefined);
+					this._startBargeInListen();
+				} else if (this._isConnected.get()) {
+					this._voiceState.set(this._pttHeld ? 'listening' : 'idle', undefined);
+					this._statusText.set(this._pttHeld ? 'Listening...' : 'Hold to speak...', undefined);
+					if (this._isHandsFreeEnabled()) {
+						this._scheduleAutoListen();
+					}
+				}
+			})
+		);
 
 		// Session ready: the backend has acked start_session. This is the
 		// point at which the mic/handshake is settled and a turn will stick,
 		// so enter hands-free listening here (armed in the connect handler).
-		this._voiceEventDisposables.add(this.voiceClientService.onSessionInit(() => {
-			if (hasGptLiveByok && byokModelId && !this.storageService.getBoolean(AgentsVoiceStorageKeys.GptLiveNoticeShown, StorageScope.PROFILE, false)) {
-				this.storageService.store(AgentsVoiceStorageKeys.GptLiveNoticeShown, true, StorageScope.PROFILE, StorageTarget.USER);
-				this.notificationService.info(localize('voiceMode.usingOpenAIModel', "Using {0} from your OpenAI provider for Voice Mode.", byokModelId));
-			}
-			// The ack the socket-open path was waiting on: this is the first proof
-			// the session is real rather than about to be closed with a reason.
-			this._commitConnected();
-			this.logService.trace(`[voice] session_init received; armListen=${this._enterListenOnSessionInit} pendingRetries=${this._pendingNarrationRetries.size} deferredNarrations=${this._deferredNarrations.size}`);
-			// Replay any narration that was dropped because the socket was closed
-			// (see _narrate). Do this BEFORE entering listening: a real pending
-			// narration should play now (its playback drives re-listen) rather
-			// than being torn down right after we start listening. On a normal
-			// first connect there are no pending retries, so listening is entered
-			// as usual.
-			let narrated = false;
-			if (this._pendingNarrationRetries.size > 0) {
-				const retries = [...this._pendingNarrationRetries.entries()];
-				this._pendingNarrationRetries.clear();
-				for (const [sessionId, item] of retries) {
-					narrated = this._retryPendingNarration(sessionId, item) || narrated;
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onSessionInit(() => {
+				if (hasGptLiveByok && byokModelId && !this.storageService.getBoolean(AgentsVoiceStorageKeys.GptLiveNoticeShown, StorageScope.PROFILE, false)) {
+					this.storageService.store(AgentsVoiceStorageKeys.GptLiveNoticeShown, true, StorageScope.PROFILE, StorageTarget.USER);
+					this.notificationService.info(localize('voiceMode.usingOpenAIModel', 'Using {0} from your OpenAI provider for Voice Mode.', byokModelId));
 				}
-			}
-			// The `narration_unblocked` nudge was lost with the dropped socket, so
-			// also replay anything still deferred; `_retryDeferredNarration`
-			// revalidates and reuses the id so already-spoken items aren't re-synthesised.
-			if (this._deferredNarrations.size > 0) {
-				const deferredKeys = [...this._deferredNarrations.keys()];
-				for (const sessionKey of deferredKeys) {
-					narrated = this._retryDeferredNarration(sessionKey) || narrated;
+				// The ack the socket-open path was waiting on: this is the first proof
+				// the session is real rather than about to be closed with a reason.
+				this._commitConnected();
+				this.logService.trace(
+					`[voice] session_init received; armListen=${this._enterListenOnSessionInit} pendingRetries=${this._pendingNarrationRetries.size} deferredNarrations=${this._deferredNarrations.size}`
+				);
+				// Replay any narration that was dropped because the socket was closed
+				// (see _narrate). Do this BEFORE entering listening: a real pending
+				// narration should play now (its playback drives re-listen) rather
+				// than being torn down right after we start listening. On a normal
+				// first connect there are no pending retries, so listening is entered
+				// as usual.
+				let narrated = false;
+				if (this._pendingNarrationRetries.size > 0) {
+					const retries = [...this._pendingNarrationRetries.entries()];
+					this._pendingNarrationRetries.clear();
+					for (const [sessionId, item] of retries) {
+						narrated = this._retryPendingNarration(sessionId, item) || narrated;
+					}
 				}
-			}
-			if (this._enterListenOnSessionInit && !narrated) {
-				this._enterListenOnSessionInit = false;
-				this._enterAutoListen('connect');
-			} else if (narrated) {
-				this._enterListenOnSessionInit = false;
-			}
-		}));
+				// The `narration_unblocked` nudge was lost with the dropped socket, so
+				// also replay anything still deferred; `_retryDeferredNarration`
+				// revalidates and reuses the id so already-spoken items aren't re-synthesised.
+				if (this._deferredNarrations.size > 0) {
+					const deferredKeys = [...this._deferredNarrations.keys()];
+					for (const sessionKey of deferredKeys) {
+						narrated = this._retryDeferredNarration(sessionKey) || narrated;
+					}
+				}
+				if (this._enterListenOnSessionInit && !narrated) {
+					this._enterListenOnSessionInit = false;
+					this._enterAutoListen('connect');
+				} else if (narrated) {
+					this._enterListenOnSessionInit = false;
+				}
+			})
+		);
 
 		this._voiceEventDisposables.add(this.voiceClientService.onBargeIn(e => this._handleBargeIn(e)));
 
 		// NACK + client-revalidation protocol for client-driven narration.
-		this._voiceEventDisposables.add(this.voiceClientService.onNarrationAck(e => {
-			this._handleNarrationAck(e);
-		}));
-		this._voiceEventDisposables.add(this.voiceClientService.onNarrationUnblocked(e => {
-			this._retryDeferredNarration(this._sessionKey(e.codingSessionId), e.narrationId || undefined);
-		}));
-		this._voiceEventDisposables.add(this.voiceClientService.onNarrationInterrupted(e => {
-			this._handleNarrationInterrupted(e);
-		}));
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onNarrationAck(e => {
+				this._handleNarrationAck(e);
+			})
+		);
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onNarrationUnblocked(e => {
+				this._retryDeferredNarration(this._sessionKey(e.codingSessionId), e.narrationId || undefined);
+			})
+		);
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onNarrationInterrupted(e => {
+				this._handleNarrationInterrupted(e);
+			})
+		);
 
 		// Speech started → stop TTS, suppress late chunks from the previous turn
 		// (same flow as pttDown, but for server-VAD path).
-		this._voiceEventDisposables.add(this.voiceClientService.onSpeechStarted(event => {
-			this._speechDetectedInTurn = true;
-			this._clearAutoListenTimer();
-			this._interruptAssistantPlayback();
-			const turnId = event.turnId || this._pttCurrentTurnId;
-			if (turnId && this._transcriptionTurnState?.turnId !== turnId) {
-				this._beginTranscriptionTurn(turnId);
-			}
-			this._startUserTurn();
-		}));
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onSpeechStarted(event => {
+				this._speechDetectedInTurn = true;
+				this._clearAutoListenTimer();
+				this._interruptAssistantPlayback();
+				const turnId = event.turnId || this._pttCurrentTurnId;
+				if (turnId && this._transcriptionTurnState?.turnId !== turnId) {
+					this._beginTranscriptionTurn(turnId);
+				}
+				this._startUserTurn();
+			})
+		);
 
 		// Backend ended the held turn itself (server VAD silence / stop phrase).
 		// Treat it like a local ptt_end — stop capture, move to processing — but
@@ -1891,183 +2158,199 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._voiceEventDisposables.add(this.voiceClientService.onTranscription(e => this._handleTranscription(e)));
 
 		// Audio response → fade transcript, queue for sequential playback
-		this._voiceEventDisposables.add(this.voiceClientService.onAudioResponse(e => {
-			if (this._isInterruptedAudio(e)) {
-				return;
-			}
-			const solicitedNarration = e.responseId ? this._pendingSolicitedNarrations.get(e.responseId) : undefined;
-			const echoedCheckpoint: IVoiceCheckpointNarrationMetadata | undefined = e.requestId && e.checkpointId && e.sequence !== undefined
-				? { requestId: e.requestId, checkpointId: e.checkpointId, sequence: e.sequence }
-				: undefined;
-			const narrationKind = e.narrationKind ?? solicitedNarration?.kind;
-			const playbackNarration: IPlaybackNarration | undefined = narrationKind
-				? {
-					kind: narrationKind,
-					checkpoint: echoedCheckpoint ?? solicitedNarration?.checkpoint,
-					playbackId: e.playbackId,
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onAudioResponse(e => {
+				if (this._isInterruptedAudio(e)) {
+					return;
 				}
-				: undefined;
-			const isCheckpointNarration = playbackNarration?.kind === 'checkpoint';
-			if (isCheckpointNarration && e.isFinal) {
-				this.logService.trace(`[voice][checkpoint] received narration_id=${e.responseId} request_id=${playbackNarration.checkpoint?.requestId ?? '<unknown>'} phase=${playbackNarration.checkpoint?.checkpointId ?? '<unknown>'} sequence=${playbackNarration.checkpoint?.sequence ?? 0} playback_id=${playbackNarration.playbackId ?? '<none>'} spoken=${JSON.stringify(e.transcript ?? '')}`);
-			}
-			// Latency telemetry: first audio chunk marks end of turn
-			if (e.isFirstChunk && this._telemetryPttUpMs) {
-				const ttft = this._telemetryFirstTranscriptionMs && this._telemetryPttDownMs
-					? this._telemetryFirstTranscriptionMs - this._telemetryPttDownMs : 0;
-				const e2e = Date.now() - this._telemetryPttUpMs;
-				this.telemetryService.publicLog2<VoiceLatencyEvent, VoiceLatencyClassification>('voiceLatency', {
-					timeToFirstTranscriptionMs: ttft,
-					endToEndTurnMs: e2e,
-				});
-				this._telemetryPttUpMs = undefined;
-			}
-			// The backend tags a background (unfocused) session's audio with its
-			// bare backend id, while focus tracking and the deferred-buffer keys
-			// live in the UI agent-host resource space. Canonicalize once here so a
-			// deferred response's buffer key matches the resource we flush on focus
-			// (otherwise it is stranded and never read). Untagged / non-agent-host
-			// ids pass through unchanged.
-			const codingSessionId = this._canonicalSessionId(e.codingSessionId ?? solicitedNarration?.sessionId ?? (e.responseId ? this._responseSessionIds.get(e.responseId) : undefined));
-			if (e.responseId && codingSessionId) {
-				this._responseSessionIds.set(e.responseId, codingSessionId);
-			}
-			if (e.responseId && this._ownershipDroppedResponseIds.has(e.responseId)) {
-				if (e.isFinal) {
-					this._ownershipDroppedResponseIds.delete(e.responseId);
+				const solicitedNarration = e.responseId ? this._pendingSolicitedNarrations.get(e.responseId) : undefined;
+				const echoedCheckpoint: IVoiceCheckpointNarrationMetadata | undefined =
+					e.requestId && e.checkpointId && e.sequence !== undefined
+						? { requestId: e.requestId, checkpointId: e.checkpointId, sequence: e.sequence }
+						: undefined;
+				const narrationKind = e.narrationKind ?? solicitedNarration?.kind;
+				const playbackNarration: IPlaybackNarration | undefined = narrationKind
+					? {
+							kind: narrationKind,
+							checkpoint: echoedCheckpoint ?? solicitedNarration?.checkpoint,
+							playbackId: e.playbackId
+						}
+					: undefined;
+				const isCheckpointNarration = playbackNarration?.kind === 'checkpoint';
+				if (isCheckpointNarration && e.isFinal) {
+					this.logService.trace(
+						`[voice][checkpoint] received narration_id=${e.responseId} request_id=${playbackNarration.checkpoint?.requestId ?? '<unknown>'} phase=${playbackNarration.checkpoint?.checkpointId ?? '<unknown>'} sequence=${playbackNarration.checkpoint?.sequence ?? 0} playback_id=${playbackNarration.playbackId ?? '<none>'} spoken=${JSON.stringify(e.transcript ?? '')}`
+					);
+				}
+				// Latency telemetry: first audio chunk marks end of turn
+				if (e.isFirstChunk && this._telemetryPttUpMs) {
+					const ttft =
+						this._telemetryFirstTranscriptionMs && this._telemetryPttDownMs ? this._telemetryFirstTranscriptionMs - this._telemetryPttDownMs : 0;
+					const e2e = Date.now() - this._telemetryPttUpMs;
+					this.telemetryService.publicLog2<VoiceLatencyEvent, VoiceLatencyClassification>('voiceLatency', {
+						timeToFirstTranscriptionMs: ttft,
+						endToEndTurnMs: e2e
+					});
+					this._telemetryPttUpMs = undefined;
+				}
+				// The backend tags a background (unfocused) session's audio with its
+				// bare backend id, while focus tracking and the deferred-buffer keys
+				// live in the UI agent-host resource space. Canonicalize once here so a
+				// deferred response's buffer key matches the resource we flush on focus
+				// (otherwise it is stranded and never read). Untagged / non-agent-host
+				// ids pass through unchanged.
+				const codingSessionId = this._canonicalSessionId(
+					e.codingSessionId ?? solicitedNarration?.sessionId ?? (e.responseId ? this._responseSessionIds.get(e.responseId) : undefined)
+				);
+				if (e.responseId && codingSessionId) {
+					this._responseSessionIds.set(e.responseId, codingSessionId);
+				}
+				if (e.responseId && this._ownershipDroppedResponseIds.has(e.responseId)) {
+					if (e.isFinal) {
+						this._ownershipDroppedResponseIds.delete(e.responseId);
+						this._responseSessionIds.delete(e.responseId);
+						this._responseRoutes.delete(e.responseId);
+					}
+					return;
+				}
+				// A confirmation was resolved (e.g. the user pressed Allow) while its
+				// narration was still being requested/streamed: drop the now-stale
+				// approval narration so it isn't read aloud after the fact. Matched
+				// by narration id, so the agent's real reply (a different id) is
+				// unaffected. Clear the id once its final chunk has passed.
+				if (e.responseId !== undefined && this._cancelledPendingNarrationIds.has(e.responseId)) {
+					if (e.isFinal) {
+						this._cancelledPendingNarrationIds.delete(e.responseId);
+					}
+					return;
+				}
+				if (e.audio) {
+					this._markSolicitedNarrationAudioStarted(e.responseId);
+				}
+				if (isCheckpointNarration && solicitedNarration && e.isFinal && !e.audio && !solicitedNarration.hasReceivedAudio) {
+					if (e.responseId) {
+						this._clearPendingSolicitedNarration(e.responseId, solicitedNarration);
+						this._solicitedNarrationIds.delete(e.responseId);
+						this._responseRoutes.delete(e.responseId);
+					}
+					return;
+				}
+				// If this response is for a session the user isn't currently looking
+				// at, don't play it now: buffer it until that session is focused and
+				// notify with a short audio cue instead. When the backend echoes a
+				// per-response id, the decision is made once (on the first chunk) and
+				// every later chunk of that response follows it; otherwise fall back to
+				// the legacy session-keyed heuristic.
+				// Classify a backend re-narration BEFORE deciding to defer, so a
+				// duplicate of a reply we already read is dropped outright rather than
+				// buffered and replayed when its session is later focused. Awaited
+				// replies bypass this inside _isRenarration.
+				const isRenarration = this._isRenarration(e.responseId, codingSessionId, e.transcript, e.isFirstChunk, e.isFinal);
+				const targetSessionId = this._targetSession.get()?.toString();
+				const belongsToVoiceSession =
+					!codingSessionId || (!this._hasDraftTarget.get() && (!targetSessionId || this._isSameSession(codingSessionId, targetSessionId)));
+				if (!belongsToVoiceSession) {
+					if (e.responseId && !e.isFinal) {
+						this._ownershipDroppedResponseIds.add(e.responseId);
+					}
+					if (e.responseId) {
+						const pending = this._pendingSolicitedNarrations.get(e.responseId);
+						if (pending) {
+							if (pending.kind === 'response') {
+								const key = this._sessionKey(pending.sessionId);
+								this._pendingResponseSummaries.set(key, pending.text);
+								this._markPendingResponse(key, true);
+							}
+							this._deferInterruptedNarration(e.responseId, pending);
+						}
+					}
+					if (e.responseId && e.isFinal) {
+						this._responseSessionIds.delete(e.responseId);
+						this._responseRoutes.delete(e.responseId);
+					}
+					this.logService.trace(`[voice] dropping audio for non-target session=${codingSessionId} target=${targetSessionId}`);
+					return;
+				}
+				const defer = isRenarration ? false : this._shouldDeferResponseStream(e.responseId, codingSessionId, e.isFirstChunk);
+				if (e.isFirstChunk || e.isFinal) {
+					this.logService.trace(
+						`[voice] audio_response codingSessionId=${codingSessionId ?? '<none>'} responseId=${e.responseId?.slice(0, 8) ?? '<none>'} shown=${this._shownSessionId() ?? '<none>'} focused=${this._getFocusedSessionId() ?? '<none>'} external=${this._activeSessionShown ?? '<none>'} awaiting=${this._awaitingReplyForSession ?? '<none>'} isFirstChunk=${e.isFirstChunk} isFinal=${e.isFinal} suppress=${this._suppressIncomingAudio} renarration=${isRenarration} defer=${defer}`
+					);
+				}
+				if (isRenarration) {
+					// Backend re-narrated a reply we already read for this session
+					// (matched by content). Drop it so the user never hears it twice.
+					this.logService.trace(
+						`[voice] dropping re-narration for session=${codingSessionId} responseId=${e.responseId?.slice(0, 8) ?? '<none>'} isFirstChunk=${e.isFirstChunk} isFinal=${e.isFinal}`
+					);
+				} else if (defer && isCheckpointNarration) {
+					if (e.responseId && solicitedNarration) {
+						this._clearPendingSolicitedNarration(e.responseId, solicitedNarration);
+						this._solicitedNarrationIds.delete(e.responseId);
+					}
+					return;
+				} else if (defer) {
+					this._deferResponse(codingSessionId!, e.audio, e.isFirstChunk, e.isFinal, e.transcript, e.responseId, e.turnId);
+				} else {
+					if (e.audio && !isCheckpointNarration) {
+						this._preemptCheckpointPlayback();
+					}
+					// A fresh reply is about to play live for this session. Anything
+					// still buffered for it (earlier background updates the user never
+					// returned to hear) must be played FIRST, in order, so nothing is
+					// lost - then this newer reply plays after. Guard on responseId so a
+					// response being promoted from deferred to live (same id) isn't
+					// flushed-and-replayed as if it were a different, older response.
+					if (
+						e.isFirstChunk &&
+						codingSessionId &&
+						this._deferredResponses.has(codingSessionId) &&
+						!this._deferredBufferHasResponse(codingSessionId, e.responseId)
+					) {
+						this._flushDeferredResponse(codingSessionId);
+					}
+					this._enqueueAudio(codingSessionId, e.audio, e.isFirstChunk, e.isFinal, e.transcript, e.responseId, playbackNarration);
+					if (e.isFinal) {
+						this._liveReplyKeys.delete(codingSessionId ?? '');
+						// Record this heard reply so an immediate backend re-narration
+						// of it (on activation) is dropped as a re-read, and so later
+						// on-focus re-reads of it are deduped by content. Untagged
+						// audio that plays live belongs to the session the user is
+						// awaiting a reply for, else the one they're viewing — the same
+						// notion the deferral uses. Do NOT use the sticky
+						// `_getActiveSessionId()` (input-routing) here: it can point at a
+						// not-currently-viewed session and poison another session's dedup
+						// (dropping its next reply / misrouting this one). See
+						// _reconcileConfirmationIndicators for the same caveat.
+						const heardSessionId = codingSessionId ?? this._awaitingReplyForSession ?? this._shownSessionId();
+						if (!isCheckpointNarration && heardSessionId && e.transcript) {
+							const heard = this._normalizeTranscript(e.transcript);
+							if (heard) {
+								const heardKey = this._sessionKey(heardSessionId);
+								this._lastHeardTranscriptById.set(heardKey, heard);
+								this._recentlyReadResponse.set(heardKey, { transcript: heard, at: Date.now() });
+							}
+						}
+					}
+				}
+				// On the final chunk we have the complete assistant transcript to persist.
+				if (!isCheckpointNarration && e.isFinal && e.transcript) {
+					this._persistTurn('assistant', e.transcript);
+				}
+				// NOTE: a reply is marked "heard" (dedup set, pending indicator cleared)
+				// only when its audio finishes PLAYING - see onPlaybackStopped and the
+				// speech-disabled branch of _playChunk, keyed by responseId. Final-chunk
+				// RECEIPT here is not proof of playback (the audio may be queued behind
+				// another session, or later dropped/interrupted), so we deliberately do
+				// not mark it heard at this point.
+				// Retire the per-response route once its stream ends. Done last so the
+				// route stays inspectable for the whole handler (defer/dedupe/enqueue).
+				if (e.isFinal && e.responseId) {
 					this._responseSessionIds.delete(e.responseId);
 					this._responseRoutes.delete(e.responseId);
 				}
-				return;
-			}
-			// A confirmation was resolved (e.g. the user pressed Allow) while its
-			// narration was still being requested/streamed: drop the now-stale
-			// approval narration so it isn't read aloud after the fact. Matched
-			// by narration id, so the agent's real reply (a different id) is
-			// unaffected. Clear the id once its final chunk has passed.
-			if (e.responseId !== undefined && this._cancelledPendingNarrationIds.has(e.responseId)) {
-				if (e.isFinal) {
-					this._cancelledPendingNarrationIds.delete(e.responseId);
-				}
-				return;
-			}
-			if (e.audio) {
-				this._markSolicitedNarrationAudioStarted(e.responseId);
-			}
-			if (isCheckpointNarration && solicitedNarration && e.isFinal && !e.audio && !solicitedNarration.hasReceivedAudio) {
-				if (e.responseId) {
-					this._clearPendingSolicitedNarration(e.responseId, solicitedNarration);
-					this._solicitedNarrationIds.delete(e.responseId);
-					this._responseRoutes.delete(e.responseId);
-				}
-				return;
-			}
-			// If this response is for a session the user isn't currently looking
-			// at, don't play it now: buffer it until that session is focused and
-			// notify with a short audio cue instead. When the backend echoes a
-			// per-response id, the decision is made once (on the first chunk) and
-			// every later chunk of that response follows it; otherwise fall back to
-			// the legacy session-keyed heuristic.
-			// Classify a backend re-narration BEFORE deciding to defer, so a
-			// duplicate of a reply we already read is dropped outright rather than
-			// buffered and replayed when its session is later focused. Awaited
-			// replies bypass this inside _isRenarration.
-			const isRenarration = this._isRenarration(e.responseId, codingSessionId, e.transcript, e.isFirstChunk, e.isFinal);
-			const targetSessionId = this._targetSession.get()?.toString();
-			const belongsToVoiceSession = !codingSessionId || (!this._hasDraftTarget.get() && (!targetSessionId || this._isSameSession(codingSessionId, targetSessionId)));
-			if (!belongsToVoiceSession) {
-				if (e.responseId && !e.isFinal) {
-					this._ownershipDroppedResponseIds.add(e.responseId);
-				}
-				if (e.responseId) {
-					const pending = this._pendingSolicitedNarrations.get(e.responseId);
-					if (pending) {
-						if (pending.kind === 'response') {
-							const key = this._sessionKey(pending.sessionId);
-							this._pendingResponseSummaries.set(key, pending.text);
-							this._markPendingResponse(key, true);
-						}
-						this._deferInterruptedNarration(e.responseId, pending);
-					}
-				}
-				if (e.responseId && e.isFinal) {
-					this._responseSessionIds.delete(e.responseId);
-					this._responseRoutes.delete(e.responseId);
-				}
-				this.logService.trace(`[voice] dropping audio for non-target session=${codingSessionId} target=${targetSessionId}`);
-				return;
-			}
-			const defer = isRenarration ? false : this._shouldDeferResponseStream(e.responseId, codingSessionId, e.isFirstChunk);
-			if (e.isFirstChunk || e.isFinal) {
-				this.logService.trace(`[voice] audio_response codingSessionId=${codingSessionId ?? '<none>'} responseId=${e.responseId?.slice(0, 8) ?? '<none>'} shown=${this._shownSessionId() ?? '<none>'} focused=${this._getFocusedSessionId() ?? '<none>'} external=${this._activeSessionShown ?? '<none>'} awaiting=${this._awaitingReplyForSession ?? '<none>'} isFirstChunk=${e.isFirstChunk} isFinal=${e.isFinal} suppress=${this._suppressIncomingAudio} renarration=${isRenarration} defer=${defer}`);
-			}
-			if (isRenarration) {
-				// Backend re-narrated a reply we already read for this session
-				// (matched by content). Drop it so the user never hears it twice.
-				this.logService.trace(`[voice] dropping re-narration for session=${codingSessionId} responseId=${e.responseId?.slice(0, 8) ?? '<none>'} isFirstChunk=${e.isFirstChunk} isFinal=${e.isFinal}`);
-			} else if (defer && isCheckpointNarration) {
-				if (e.responseId && solicitedNarration) {
-					this._clearPendingSolicitedNarration(e.responseId, solicitedNarration);
-					this._solicitedNarrationIds.delete(e.responseId);
-				}
-				return;
-			} else if (defer) {
-				this._deferResponse(codingSessionId!, e.audio, e.isFirstChunk, e.isFinal, e.transcript, e.responseId, e.turnId);
-			} else {
-				if (e.audio && !isCheckpointNarration) {
-					this._preemptCheckpointPlayback();
-				}
-				// A fresh reply is about to play live for this session. Anything
-				// still buffered for it (earlier background updates the user never
-				// returned to hear) must be played FIRST, in order, so nothing is
-				// lost - then this newer reply plays after. Guard on responseId so a
-				// response being promoted from deferred to live (same id) isn't
-				// flushed-and-replayed as if it were a different, older response.
-				if (e.isFirstChunk && codingSessionId && this._deferredResponses.has(codingSessionId)
-					&& !this._deferredBufferHasResponse(codingSessionId, e.responseId)) {
-					this._flushDeferredResponse(codingSessionId);
-				}
-				this._enqueueAudio(codingSessionId, e.audio, e.isFirstChunk, e.isFinal, e.transcript, e.responseId, playbackNarration);
-				if (e.isFinal) {
-					this._liveReplyKeys.delete(codingSessionId ?? '');
-					// Record this heard reply so an immediate backend re-narration
-					// of it (on activation) is dropped as a re-read, and so later
-					// on-focus re-reads of it are deduped by content. Untagged
-					// audio that plays live belongs to the session the user is
-					// awaiting a reply for, else the one they're viewing — the same
-					// notion the deferral uses. Do NOT use the sticky
-					// `_getActiveSessionId()` (input-routing) here: it can point at a
-					// not-currently-viewed session and poison another session's dedup
-					// (dropping its next reply / misrouting this one). See
-					// _reconcileConfirmationIndicators for the same caveat.
-					const heardSessionId = codingSessionId ?? this._awaitingReplyForSession ?? this._shownSessionId();
-					if (!isCheckpointNarration && heardSessionId && e.transcript) {
-						const heard = this._normalizeTranscript(e.transcript);
-						if (heard) {
-							const heardKey = this._sessionKey(heardSessionId);
-							this._lastHeardTranscriptById.set(heardKey, heard);
-							this._recentlyReadResponse.set(heardKey, { transcript: heard, at: Date.now() });
-						}
-					}
-				}
-			}
-			// On the final chunk we have the complete assistant transcript to persist.
-			if (!isCheckpointNarration && e.isFinal && e.transcript) {
-				this._persistTurn('assistant', e.transcript);
-			}
-			// NOTE: a reply is marked "heard" (dedup set, pending indicator cleared)
-			// only when its audio finishes PLAYING - see onPlaybackStopped and the
-			// speech-disabled branch of _playChunk, keyed by responseId. Final-chunk
-			// RECEIPT here is not proof of playback (the audio may be queued behind
-			// another session, or later dropped/interrupted), so we deliberately do
-			// not mark it heard at this point.
-			// Retire the per-response route once its stream ends. Done last so the
-			// route stays inspectable for the whole handler (defer/dedupe/enqueue).
-			if (e.isFinal && e.responseId) {
-				this._responseSessionIds.delete(e.responseId);
-				this._responseRoutes.delete(e.responseId);
-			}
-		}));
+			})
+		);
 
 		// Tool calls → dispatch the binary-router tools from the voice LLM.
 		// send_to_chat is the LLM's signal that the utterance is a task for the
@@ -2076,207 +2359,241 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// We route send_to_chat through the controller's own send path (which
 		// honors the user-picked _targetSession and the workbench chat
 		// commands), not through the generic dispatch service.
-		this._voiceEventDisposables.add(this.voiceClientService.onToolCall(e => {
-			const generation = this._connectAttemptGeneration;
-			const initializationGeneration = this._sessionInitializationGeneration;
-			const isCurrent = () => generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration;
-			const explicitSessionId = typeof e.args?.coding_session_id === 'string' ? this._canonicalSessionId(e.args.coding_session_id) : undefined;
-			if (explicitSessionId) {
-				e.args.coding_session_id = explicitSessionId;
-			}
-			if ((e.name === 'send_to_chat' || e.name === 'respond_to_session')
-				&& (e.turnId ? this._discardedInputTurns.has(e.turnId) : Date.now() < this._suppressSendToChatUntil)) {
-				this.logService.trace(`[voice] dropping ${e.name}: input turn was discarded`);
-				this.voiceClientService.sendToolResult(e.callId, e.name === 'respond_to_session' ? { ok: false, reason: 'stale_pending' } : 'error');
-				return;
-			}
-			this.logService.trace(`[voice] tool_call received name=${e.name} coding_session_id=${typeof e.args?.coding_session_id === 'string' ? String(e.args.coding_session_id).slice(-32) : '<none>'} activeId=${this._getActiveSessionId()?.slice(-32) ?? '<none>'}`);
-			const allowedTools = [
-				'send_to_chat',
-				'get_session_info', 'get_session_changes', 'get_session_thread',
-				'respond_to_session',
-				'auto_approve_session', 'revoke_auto_approve',
-				'focus_session',
-			];
-			if (e.name === 'send_to_chat') {
-				const rawText = typeof e.args?.text === 'string' ? (e.args.text as string) : '';
-				// Defensively strip a trailing stop phrase (e.g. "send it") that
-				// the backend should have removed but sometimes leaves in.
-				const text = this._stripStopPhrase(rawText);
-				if (text !== rawText && e.args) {
-					e.args.text = text;
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onToolCall(e => {
+				const generation = this._connectAttemptGeneration;
+				const initializationGeneration = this._sessionInitializationGeneration;
+				const isCurrent = () => generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration;
+				const explicitSessionId = typeof e.args?.coding_session_id === 'string' ? this._canonicalSessionId(e.args.coding_session_id) : undefined;
+				if (explicitSessionId) {
+					e.args.coding_session_id = explicitSessionId;
 				}
-				const createNewSession = e.args?.new_session === true;
-				this._statusText.set(VoiceToolDispatchService.getActionLabel(e.name), undefined);
-				this._persistEntry('agent_tool_call', this._renderToolCallSummary(e.name, e.args), {
-					toolName: e.name,
-					toolArgs: e.args,
-				});
-				const shouldSend = text.trim().length > 0;
-				if (shouldSend) {
-					this._setAwaitingReply(explicitSessionId);
+				if (
+					(e.name === 'send_to_chat' || e.name === 'respond_to_session') &&
+					(e.turnId ? this._discardedInputTurns.has(e.turnId) : Date.now() < this._suppressSendToChatUntil)
+				) {
+					this.logService.trace(`[voice] dropping ${e.name}: input turn was discarded`);
+					this.voiceClientService.sendToolResult(e.callId, e.name === 'respond_to_session' ? { ok: false, reason: 'stale_pending' } : 'error');
+					return;
 				}
-				const finishSend = (result: 'ok' | 'error'): void => {
-					if (!isCurrent()) {
-						return;
+				this.logService.trace(
+					`[voice] tool_call received name=${e.name} coding_session_id=${typeof e.args?.coding_session_id === 'string' ? String(e.args.coding_session_id).slice(-32) : '<none>'} activeId=${this._getActiveSessionId()?.slice(-32) ?? '<none>'}`
+				);
+				const allowedTools = [
+					'send_to_chat',
+					'get_session_info',
+					'get_session_changes',
+					'get_session_thread',
+					'respond_to_session',
+					'auto_approve_session',
+					'revoke_auto_approve',
+					'focus_session'
+				];
+				if (e.name === 'send_to_chat') {
+					const rawText = typeof e.args?.text === 'string' ? (e.args.text as string) : '';
+					// Defensively strip a trailing stop phrase (e.g. "send it") that
+					// the backend should have removed but sometimes leaves in.
+					const text = this._stripStopPhrase(rawText);
+					if (text !== rawText && e.args) {
+						e.args.text = text;
 					}
-					this._voiceState.set(this._remoteAudioSpeaking ? 'speaking' : this._awaitingReplyAudio ? 'processing' : 'idle', undefined);
-					this._statusText.set(this._remoteAudioSpeaking ? 'Speaking...' : this._awaitingReplyAudio ? 'Waiting for response...' : 'Hold to speak...', undefined);
-					this._sendContext();
-					this.voiceClientService.sendToolResult(e.callId, result, e.name, e.args);
-				};
-				const sendPromise = this._prepareNewSessionTarget(createNewSession, text).then(result => {
-					if (!isCurrent()) {
-						return false;
-					}
-					if (result === 'failed') {
-						return false;
-					}
-					if (result === 'sent' || !shouldSend) {
-						return true;
-					}
-					return this._sendTranscriptionToChat(text, explicitSessionId ? URI.parse(explicitSessionId) : undefined);
-				});
-				sendPromise.then(sent => {
-					if (!isCurrent()) {
-						return;
-					}
-					if (!sent) {
-						this._clearAwaitingReply();
-					}
-					finishSend(sent ? 'ok' : 'error');
-				}, err => {
-					this.logService.warn('[voice] send_to_chat delivery failed:', err);
-					if (!isCurrent()) {
-						return;
-					}
-					this._clearAwaitingReply();
-					finishSend('error');
-				});
-				return;
-			}
-			if (allowedTools.includes(e.name)) {
-				// Answer read-only backend queries without touching PTT/state, so the backend's connect-time probe can't end a just-started auto-listen.
-				const passiveTools = ['get_session_info', 'get_session_changes', 'get_session_thread'];
-				if (passiveTools.includes(e.name)) {
-					this.voiceToolDispatchService.dispatchToolCall(e).then(result => {
-						if (isCurrent()) {
-							this.voiceClientService.sendToolResult(e.callId, result, e.name, e.args);
-						}
-					}, err => {
-						// Always answer, even on failure, so the backend isn't left waiting on this callId.
-						this.logService.error(`[voice] passive tool ${e.name} dispatch failed`, err);
-						if (isCurrent()) {
-							this.voiceClientService.sendToolResult(e.callId, 'error', e.name, e.args);
-						}
+					const createNewSession = e.args?.new_session === true;
+					this._statusText.set(VoiceToolDispatchService.getActionLabel(e.name), undefined);
+					this._persistEntry('agent_tool_call', this._renderToolCallSummary(e.name, e.args), {
+						toolName: e.name,
+						toolArgs: e.args
 					});
-					return;
-				}
-				this._statusText.set(VoiceToolDispatchService.getActionLabel(e.name), undefined);
-				this._persistEntry('agent_tool_call', this._renderToolCallSummary(e.name, e.args), {
-					toolName: e.name,
-					toolArgs: e.args,
-				});
-				// Exit listening mode so the response audio isn't suppressed.
-				if (this._pttHeld) {
-					this._finishPtt();
-				}
-				this._suppressIncomingAudio = false;
-				this._setAwaitingReply(explicitSessionId);
-				const settle = (): void => {
-					if (!isCurrent()) {
-						return;
+					const shouldSend = text.trim().length > 0;
+					if (shouldSend) {
+						this._setAwaitingReply(explicitSessionId);
 					}
-					this._voiceState.set('idle', undefined);
-					this._statusText.set('Hold to speak...', undefined);
-					this._sendContext();
-				};
-				if (e.name === 'respond_to_session') {
-					// The one tool whose result the backend acts on: it speaks an
-					// acknowledgement only for an outcome it has observed, so this
-					// must report what actually happened rather than a blanket 'ok'.
-					const response = e.args?.response;
-					const responseType = response && typeof response === 'object' && !Array.isArray(response)
-						? (response as Record<string, unknown>).type
-						: undefined;
-					const cts = new CancellationTokenSource();
-					const request = this._voiceRequestDisposables.add(toDisposable(() => cts.dispose(true)));
-					this.voiceToolDispatchService.respondToSession(e, cts.token).then(result => {
+					const finishSend = (result: 'ok' | 'error'): void => {
 						if (!isCurrent()) {
 							return;
 						}
-						this.logService.trace(`[voice] respond_to_session type=${String(responseType)} ok=${result.ok} reason=${result.reason ?? '<none>'} coding_session_id=${typeof e.args?.coding_session_id === 'string' ? String(e.args.coding_session_id).slice(-32) : '<none>'}`);
-						if (responseType === 'approve' || responseType === 'reject') {
-							this.telemetryService.publicLog2<VoiceToolApprovalEvent, VoiceToolApprovalClassification>('voiceToolApproval', {
-								toolName: e.name,
-								approved: responseType === 'approve',
-							});
+						this._voiceState.set(this._remoteAudioSpeaking ? 'speaking' : this._awaitingReplyAudio ? 'processing' : 'idle', undefined);
+						this._statusText.set(
+							this._remoteAudioSpeaking ? 'Speaking...' : this._awaitingReplyAudio ? 'Waiting for response...' : 'Hold to speak...',
+							undefined
+						);
+						this._sendContext();
+						this.voiceClientService.sendToolResult(e.callId, result, e.name, e.args);
+					};
+					const sendPromise = this._prepareNewSessionTarget(createNewSession, text).then(result => {
+						if (!isCurrent()) {
+							return false;
 						}
-						this.voiceClientService.sendToolResult(e.callId, result);
-						settle();
-					}, err => {
-						this.logService.error(`[voice] respond_to_session dispatch failed`, err);
+						if (result === 'failed') {
+							return false;
+						}
+						if (result === 'sent' || !shouldSend) {
+							return true;
+						}
+						return this._sendTranscriptionToChat(text, explicitSessionId ? URI.parse(explicitSessionId) : undefined);
+					});
+					sendPromise.then(
+						sent => {
+							if (!isCurrent()) {
+								return;
+							}
+							if (!sent) {
+								this._clearAwaitingReply();
+							}
+							finishSend(sent ? 'ok' : 'error');
+						},
+						err => {
+							this.logService.warn('[voice] send_to_chat delivery failed:', err);
+							if (!isCurrent()) {
+								return;
+							}
+							this._clearAwaitingReply();
+							finishSend('error');
+						}
+					);
+					return;
+				}
+				if (allowedTools.includes(e.name)) {
+					// Answer read-only backend queries without touching PTT/state, so the backend's connect-time probe can't end a just-started auto-listen.
+					const passiveTools = ['get_session_info', 'get_session_changes', 'get_session_thread'];
+					if (passiveTools.includes(e.name)) {
+						this.voiceToolDispatchService.dispatchToolCall(e).then(
+							result => {
+								if (isCurrent()) {
+									this.voiceClientService.sendToolResult(e.callId, result, e.name, e.args);
+								}
+							},
+							err => {
+								// Always answer, even on failure, so the backend isn't left waiting on this callId.
+								this.logService.error(`[voice] passive tool ${e.name} dispatch failed`, err);
+								if (isCurrent()) {
+									this.voiceClientService.sendToolResult(e.callId, 'error', e.name, e.args);
+								}
+							}
+						);
+						return;
+					}
+					this._statusText.set(VoiceToolDispatchService.getActionLabel(e.name), undefined);
+					this._persistEntry('agent_tool_call', this._renderToolCallSummary(e.name, e.args), {
+						toolName: e.name,
+						toolArgs: e.args
+					});
+					// Exit listening mode so the response audio isn't suppressed.
+					if (this._pttHeld) {
+						this._finishPtt();
+					}
+					this._suppressIncomingAudio = false;
+					this._setAwaitingReply(explicitSessionId);
+					const settle = (): void => {
 						if (!isCurrent()) {
 							return;
 						}
-						this.voiceClientService.sendToolResult(e.callId, { ok: false, reason: 'unsupported' });
-						settle();
-					}).finally(() => this._voiceRequestDisposables.delete(request));
-					return;
+						this._voiceState.set('idle', undefined);
+						this._statusText.set('Hold to speak...', undefined);
+						this._sendContext();
+					};
+					if (e.name === 'respond_to_session') {
+						// The one tool whose result the backend acts on: it speaks an
+						// acknowledgement only for an outcome it has observed, so this
+						// must report what actually happened rather than a blanket 'ok'.
+						const response = e.args?.response;
+						const responseType =
+							response && typeof response === 'object' && !Array.isArray(response) ? (response as Record<string, unknown>).type : undefined;
+						const cts = new CancellationTokenSource();
+						const request = this._voiceRequestDisposables.add(toDisposable(() => cts.dispose(true)));
+						this.voiceToolDispatchService
+							.respondToSession(e, cts.token)
+							.then(
+								result => {
+									if (!isCurrent()) {
+										return;
+									}
+									this.logService.trace(
+										`[voice] respond_to_session type=${String(responseType)} ok=${result.ok} reason=${result.reason ?? '<none>'} coding_session_id=${typeof e.args?.coding_session_id === 'string' ? String(e.args.coding_session_id).slice(-32) : '<none>'}`
+									);
+									if (responseType === 'approve' || responseType === 'reject') {
+										this.telemetryService.publicLog2<VoiceToolApprovalEvent, VoiceToolApprovalClassification>('voiceToolApproval', {
+											toolName: e.name,
+											approved: responseType === 'approve'
+										});
+									}
+									this.voiceClientService.sendToolResult(e.callId, result);
+									settle();
+								},
+								err => {
+									this.logService.error(`[voice] respond_to_session dispatch failed`, err);
+									if (!isCurrent()) {
+										return;
+									}
+									this.voiceClientService.sendToolResult(e.callId, { ok: false, reason: 'unsupported' });
+									settle();
+								}
+							)
+							.finally(() => this._voiceRequestDisposables.delete(request));
+						return;
+					}
+					this.voiceToolDispatchService.dispatchToolCall(e).then(
+						result => {
+							if (!isCurrent()) {
+								return;
+							}
+							this.voiceClientService.sendToolResult(e.callId, result, e.name, e.args);
+							settle();
+						},
+						err => {
+							// Always answer, even on failure, so the backend isn't left waiting on this callId.
+							this.logService.error(`[voice] tool ${e.name} dispatch failed`, err);
+							if (!isCurrent()) {
+								return;
+							}
+							this.voiceClientService.sendToolResult(e.callId, 'error', e.name, e.args);
+							settle();
+						}
+					);
+				} else {
+					// Unknown / disallowed tool: answer so the backend isn't left
+					// blocked. This is deliberately not evidence of anything: the
+					// backend must not read a bare 'ok' as "the thing happened".
+					this.voiceClientService.sendToolResult(e.callId, 'ok');
 				}
-				this.voiceToolDispatchService.dispatchToolCall(e).then(result => {
-					if (!isCurrent()) {
-						return;
-					}
-					this.voiceClientService.sendToolResult(e.callId, result, e.name, e.args);
-					settle();
-				}, err => {
-					// Always answer, even on failure, so the backend isn't left waiting on this callId.
-					this.logService.error(`[voice] tool ${e.name} dispatch failed`, err);
-					if (!isCurrent()) {
-						return;
-					}
-					this.voiceClientService.sendToolResult(e.callId, 'error', e.name, e.args);
-					settle();
-				});
-			} else {
-				// Unknown / disallowed tool: answer so the backend isn't left
-				// blocked. This is deliberately not evidence of anything: the
-				// backend must not read a bare 'ok' as "the thing happened".
-				this.voiceClientService.sendToolResult(e.callId, 'ok');
-			}
-		}));
+			})
+		);
 
 		// Errors (only surface if not in connecting/reconnect phase)
-		this._voiceEventDisposables.add(this.voiceClientService.onError(detail => {
-			if (!this._isConnecting.get()) {
-				this._voiceState.set('error', undefined);
-				this._statusText.set(`Error: ${detail}`, undefined);
-			}
-		}));
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onError(detail => {
+				if (!this._isConnecting.get()) {
+					this._voiceState.set('error', undefined);
+					this._statusText.set(`Error: ${detail}`, undefined);
+				}
+			})
+		);
 
-		this._voiceEventDisposables.add(this.voiceClientService.onFatalDisconnect(e => {
-			this._handleFatalDisconnect(e);
-		}));
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onFatalDisconnect(e => {
+				this._handleFatalDisconnect(e);
+			})
+		);
 
 		// A retryable failure still deserves an explanation rather than a bare
 		// "Reconnecting..." spinner.
-		this._voiceEventDisposables.add(this.voiceClientService.onConnectionIssue(e => {
-			// A handshake that fails before `onopen` (DNS/TLS, surfaced as 1006) never
-			// produces a connection-state event, so the controller is still
-			// `connecting` rather than `reconnecting`. Covering only the latter would
-			// drop the sole explanation and strand the UI on "Connecting...".
-			if (!this._isReconnecting.get() && !this._isConnecting.get()) {
-				return;
-			}
-			if (!this._isReconnecting.get() && this.voiceClientService.willReconnect) {
-				transaction(tx => {
-					this._isConnecting.set(false, tx);
-					this._isReconnecting.set(true, tx);
-				});
-			}
-			this._statusText.set(this._reconnectingMessage(e.code, e.reason), undefined);
-		}));
+		this._voiceEventDisposables.add(
+			this.voiceClientService.onConnectionIssue(e => {
+				// A handshake that fails before `onopen` (DNS/TLS, surfaced as 1006) never
+				// produces a connection-state event, so the controller is still
+				// `connecting` rather than `reconnecting`. Covering only the latter would
+				// drop the sole explanation and strand the UI on "Connecting...".
+				if (!this._isReconnecting.get() && !this._isConnecting.get()) {
+					return;
+				}
+				if (!this._isReconnecting.get() && this.voiceClientService.willReconnect) {
+					transaction(tx => {
+						this._isConnecting.set(false, tx);
+						this._isReconnecting.set(true, tx);
+					});
+				}
+				this._statusText.set(this._reconnectingMessage(e.code, e.reason), undefined);
+			})
+		);
 
 		await this.voiceClientService.connect(window, authToken);
 		if (!this._isConnecting.get() || connectAttemptGeneration !== this._connectAttemptGeneration) {
@@ -2356,7 +2673,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._pendingConnectTelemetry = undefined;
 		if (this._telemetryFirstConnect) {
 			this._telemetryFirstConnect = false;
-			this.telemetryService.publicLog2<VoiceFirstConnectEvent, VoiceFirstConnectClassification>('voiceFirstConnect', { timeToConnectMs: pending.connectMs });
+			this.telemetryService.publicLog2<VoiceFirstConnectEvent, VoiceFirstConnectClassification>('voiceFirstConnect', {
+				timeToConnectMs: pending.connectMs
+			});
 		}
 		if (pending.isResuming) {
 			this._telemetryReconnectCount++;
@@ -2367,7 +2686,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			this._telemetrySessionStart = pending.at;
 			this._telemetryTurnCount = 0;
 			this._telemetryReconnectCount = 0;
-			this.telemetryService.publicLog2<VoiceSessionStartedEvent, VoiceSessionStartedClassification>('voiceSessionStarted', { sessionIndex: this._telemetrySessionIndex });
+			this.telemetryService.publicLog2<VoiceSessionStartedEvent, VoiceSessionStartedClassification>('voiceSessionStarted', {
+				sessionIndex: this._telemetrySessionIndex
+			});
 		}
 		this._telemetryLastConnectMs = pending.at;
 	}
@@ -2377,7 +2698,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		if (notifyUser) {
 			this.notificationService.notify({
 				severity: Severity.Warning,
-				message: localize('voice.unreachableToast', "Couldn't reach the voice service. Check your connection and try again."),
+				message: localize('voice.unreachableToast', "Couldn't reach the voice service. Check your connection and try again.")
 			});
 		}
 	}
@@ -2464,11 +2785,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._cancelledPendingNarrationIds.clear();
 		this._awaitingReplyForSession = undefined;
 		this._prevSessionStates.clear();
-		for (const t of this._confirmationFlushWatchdogs.values()) { clearTimeout(t); }
+		for (const t of this._confirmationFlushWatchdogs.values()) {
+			clearTimeout(t);
+		}
 		this._confirmationFlushWatchdogs.clear();
-		if (this._stateChangeEmitTimer) { clearTimeout(this._stateChangeEmitTimer); this._stateChangeEmitTimer = undefined; }
+		if (this._stateChangeEmitTimer) {
+			clearTimeout(this._stateChangeEmitTimer);
+			this._stateChangeEmitTimer = undefined;
+		}
 		this._pendingStateChanges.clear();
-		for (const ref of this._eagerModelRefs.values()) { ref.dispose(); }
+		for (const ref of this._eagerModelRefs.values()) {
+			ref.dispose();
+		}
 		this._eagerModelRefs.clear();
 		this._eagerModelLoading.clear();
 		this._pendingIdleNarration.clear();
@@ -2498,7 +2826,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		if (shouldPlayStoppedSignal) {
 			void this.accessibilitySignalService.playSignal(AccessibilitySignal.voiceModeStopped, {
 				source: 'voiceMode.disconnect',
-				userGesture: true,
+				userGesture: true
 			});
 		}
 	}
@@ -2511,33 +2839,67 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._statusText.set('Hold to speak...', undefined);
 
 		// Simulate a user speaking after 1s
-		this._voiceEventDisposables.add(disposableTimeout(() => {
-			if (!this._isConnected.get()) { return; }
-			this._voiceState.set('listening', undefined);
-			this._transcriptTurns.set([{ speaker: 'user', text: 'Create a', committed: '', isPartial: true }], undefined);
-		}, 1000));
+		this._voiceEventDisposables.add(
+			disposableTimeout(() => {
+				if (!this._isConnected.get()) {
+					return;
+				}
+				this._voiceState.set('listening', undefined);
+				this._transcriptTurns.set([{ speaker: 'user', text: 'Create a', committed: '', isPartial: true }], undefined);
+			}, 1000)
+		);
 
 		// Partial grows
-		this._voiceEventDisposables.add(disposableTimeout(() => {
-			if (!this._isConnected.get()) { return; }
-			this._transcriptTurns.set([{ speaker: 'user', text: 'Create a new React component', committed: 'Create a ', isPartial: true }], undefined);
-		}, 2000));
+		this._voiceEventDisposables.add(
+			disposableTimeout(() => {
+				if (!this._isConnected.get()) {
+					return;
+				}
+				this._transcriptTurns.set([{ speaker: 'user', text: 'Create a new React component', committed: 'Create a ', isPartial: true }], undefined);
+			}, 2000)
+		);
 
 		// Final user turn
-		this._voiceEventDisposables.add(disposableTimeout(() => {
-			if (!this._isConnected.get()) { return; }
-			this._transcriptTurns.set([{ speaker: 'user', text: 'Create a new React component for the dashboard', committed: 'Create a new React component for the dashboard', isPartial: false }], undefined);
-			this._voiceState.set('idle', undefined);
-		}, 3000));
+		this._voiceEventDisposables.add(
+			disposableTimeout(() => {
+				if (!this._isConnected.get()) {
+					return;
+				}
+				this._transcriptTurns.set(
+					[
+						{
+							speaker: 'user',
+							text: 'Create a new React component for the dashboard',
+							committed: 'Create a new React component for the dashboard',
+							isPartial: false
+						}
+					],
+					undefined
+				);
+				this._voiceState.set('idle', undefined);
+			}, 3000)
+		);
 
 		// Assistant response
-		this._voiceEventDisposables.add(disposableTimeout(() => {
-			if (!this._isConnected.get()) { return; }
-			this._transcriptTurns.set([
-				{ speaker: 'user', text: 'Create a new React component for the dashboard', committed: 'Create a new React component for the dashboard', isPartial: false },
-				{ speaker: 'assistant', text: 'I\'ll create a Dashboard component with some widgets...', committed: '', isPartial: false },
-			], undefined);
-		}, 4500));
+		this._voiceEventDisposables.add(
+			disposableTimeout(() => {
+				if (!this._isConnected.get()) {
+					return;
+				}
+				this._transcriptTurns.set(
+					[
+						{
+							speaker: 'user',
+							text: 'Create a new React component for the dashboard',
+							committed: 'Create a new React component for the dashboard',
+							isPartial: false
+						},
+						{ speaker: 'assistant', text: `I'll create a Dashboard component with some widgets...`, committed: '', isPartial: false }
+					],
+					undefined
+				);
+			}, 4500)
+		);
 	}
 
 	/**
@@ -2621,30 +2983,30 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	private _fatalDisconnectMessage(event: IVoiceFatalDisconnect): string {
 		if (event.clientSide) {
-			return localize('voice.notConfigured', "Voice Mode has no backend URL configured.");
+			return localize('voice.notConfigured', 'Voice Mode has no backend URL configured.');
 		}
 		switch (event.code) {
 			case VoiceCloseCode.Unauthenticated:
-				return localize('voice.signInRequired', "Sign in to GitHub to use Voice Mode.");
+				return localize('voice.signInRequired', 'Sign in to GitHub to use Voice Mode.');
 			case VoiceCloseCode.Forbidden:
 				return localize('voice.noAccess', "Your GitHub account doesn't have access to Voice Mode.");
 			case VoiceCloseCode.SessionReplaced:
-				return localize('voice.movedToAnotherWindow', "Voice moved to another window. Tap to start.");
+				return localize('voice.movedToAnotherWindow', 'Voice moved to another window. Tap to start.');
 			case VoiceCloseCode.ServerBusy:
 			case 1013:
-				return localize('voice.serverBusy', "Voice Mode is at capacity right now. Try again in a moment.");
+				return localize('voice.serverBusy', 'Voice Mode is at capacity right now. Try again in a moment.');
 			case VoiceCloseCode.InternalError:
 			case 1011:
-				return localize('voice.internalError', "The voice service hit an error. Try again in a moment.");
+				return localize('voice.internalError', 'The voice service hit an error. Try again in a moment.');
 			case VoiceCloseCode.AuthUnavailable:
 				return localize('voice.authUnavailable', "Can't reach GitHub to check your account. Try again in a moment.");
 			case 1000:
 			case 1001:
-				return localize('voice.sessionEnded', "Voice session ended. Tap to start.");
+				return localize('voice.sessionEnded', 'Voice session ended. Tap to start.');
 			case 1006:
 				return localize('voice.unreachable', "Couldn't reach the voice service. Check your connection and try again.");
 			default:
-				return event.reason || localize('voice.fatalDisconnect', "Voice disconnected. Tap to start.");
+				return event.reason || localize('voice.fatalDisconnect', 'Voice disconnected. Tap to start.');
 		}
 	}
 
@@ -2655,10 +3017,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		switch (code) {
 			case VoiceCloseCode.ServerBusy:
 			case 1013:
-				return localize('voice.reconnectingBusy', "Reconnecting - voice service is at capacity");
+				return localize('voice.reconnectingBusy', 'Reconnecting - voice service is at capacity');
 			case VoiceCloseCode.InternalError:
 			case 1011:
-				return localize('voice.reconnectingInternal', "Reconnecting - the voice service hit an error");
+				return localize('voice.reconnectingInternal', 'Reconnecting - the voice service hit an error');
 			case VoiceCloseCode.AuthUnavailable:
 				return localize('voice.reconnectingAuthUnavailable', "Reconnecting - can't reach GitHub to check your account");
 			// A browser reports 1006 with no reason for anything it cannot inspect.
@@ -2666,9 +3028,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				return localize('voice.reconnectingUnreachable', "Reconnecting - can't reach the voice service");
 		}
 		if (reason) {
-			return localize('voice.reconnectingBecause', "Reconnecting - {0}", reason);
+			return localize('voice.reconnectingBecause', 'Reconnecting - {0}', reason);
 		}
-		return localize('voice.reconnecting', "Reconnecting...");
+		return localize('voice.reconnecting', 'Reconnecting...');
 	}
 
 	private _promptFatalDisconnect(event: IVoiceFatalDisconnect, message: string): void {
@@ -2678,19 +3040,23 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// `agents.voice.backendUrl` is registered `included: false`, so a Settings
 		// button would open a list of unrelated voice settings without the one
 		// that fixes this.
-		const action = event.clientSide ? undefined : (info ? info.action : 'retry');
+		const action = event.clientSide ? undefined : info ? info.action : 'retry';
 		const choices: IPromptChoice[] = [];
 		if (action === 'signIn') {
 			choices.push({
-				label: localize('voice.signInAction', "Sign in"),
+				label: localize('voice.signInAction', 'Sign in'),
 				// Force reauthorization: an expired or under-scoped token still counts
 				// as signed in, so plain setup can no-op and leave the user stuck.
-				run: () => { void this.commandService.executeCommand('workbench.action.chat.triggerSetupForceSignIn'); },
+				run: () => {
+					void this.commandService.executeCommand('workbench.action.chat.triggerSetupForceSignIn');
+				}
 			});
 		} else if (action === 'retry') {
 			choices.push({
-				label: localize('voice.retryAction', "Retry"),
-				run: () => { void this.connect(this._window ?? mainWindow); },
+				label: localize('voice.retryAction', 'Retry'),
+				run: () => {
+					void this.connect(this._window ?? mainWindow);
+				}
 			});
 		}
 		this.notificationService.prompt(Severity.Error, message, choices);
@@ -2704,7 +3070,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this.telemetryService.publicLog2<VoiceSessionEndedEvent, VoiceSessionEndedClassification>('voiceSessionEnded', {
 			turnCount: this._telemetryTurnCount,
 			durationSec,
-			reconnectCount: this._telemetryReconnectCount,
+			reconnectCount: this._telemetryReconnectCount
 		});
 		this._telemetrySessionStart = undefined;
 	}
@@ -2730,7 +3096,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._transcriptionTurnState = {
 			turnId,
 			highestRevision: undefined,
-			phase: 'active',
+			phase: 'active'
 		};
 	}
 
@@ -2793,15 +3159,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	private _isInterruptedAudio(event: IVoiceAudioResponse): boolean {
-		return (event.turnId !== undefined && this._interruptedAudioIds.has(event.turnId))
-			|| (event.responseId !== undefined && this._interruptedAudioIds.has(event.responseId));
+		return (
+			(event.turnId !== undefined && this._interruptedAudioIds.has(event.turnId)) ||
+			(event.responseId !== undefined && this._interruptedAudioIds.has(event.responseId))
+		);
 	}
 
 	private _dropInterruptedDeferredAudio(): void {
 		for (const [key, responses] of this._deferredResponses) {
 			const kept = responses.filter(response => {
-				const interrupted = (response.turnId !== undefined && this._interruptedAudioIds.has(response.turnId))
-					|| (response.responseId !== undefined && this._interruptedAudioIds.has(response.responseId));
+				const interrupted =
+					(response.turnId !== undefined && this._interruptedAudioIds.has(response.turnId)) ||
+					(response.responseId !== undefined && this._interruptedAudioIds.has(response.responseId));
 				if (interrupted && response.responseId) {
 					this._responseRoutes.delete(response.responseId);
 				}
@@ -2864,7 +3233,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	pttDown(source: 'explicit' | 'auto' | 'connect' = 'explicit', forceNewTurn = false): void {
-		if (!this._isConnected.get()) { this.logService.trace('[voice] pttDown ignored: not connected'); return; }
+		if (!this._isConnected.get()) {
+			this.logService.trace('[voice] pttDown ignored: not connected');
+			return;
+		}
 
 		// A press is passive when the mic opened without a deliberate user gesture
 		// (auto-listen re-arm or connect). Passive turns tell the backend not to
@@ -2944,7 +3316,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return;
 		}
 
-		if (this._pttHeld) { this.logService.trace('[voice] pttDown ignored: already held'); return; }
+		if (this._pttHeld) {
+			this.logService.trace('[voice] pttDown ignored: already held');
+			return;
+		}
 		if (source === 'explicit') {
 			const shownSessionId = this._shownSessionId();
 			if (shownSessionId) {
@@ -2995,7 +3370,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this.micCaptureService.suppressUntil(0);
 		// Lazily acquire the mic — fire-and-forget. The mic service handles
 		// the case where the user releases before acquisition completes.
-		this.micCaptureService.pttDown(this._pttCurrentTurnId, passive).catch((err) => {
+		this.micCaptureService.pttDown(this._pttCurrentTurnId, passive).catch(err => {
 			this.logService.warn('[voice] mic acquisition failed on pttDown; disconnecting', err);
 			this._pttHeld = false;
 			this._statusText.set('Microphone denied', undefined);
@@ -3025,7 +3400,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	pttUp(source: 'explicit' | 'internal' = 'explicit', forceFinish = false): void {
-		if (!this._pttHeld) { return; }
+		if (!this._pttHeld) {
+			return;
+		}
 
 		// Short tap: enter toggle mode — keep recording until next tap
 		if (!forceFinish) {
@@ -3083,7 +3460,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// re-arm loop (auto-send mode) is suppressed until the user talks
 		// again. The connection stays open so the user can resume via the
 		// Voice Mode button without a new handshake.
-		if (!this._isConnected.get()) { return; }
+		if (!this._isConnected.get()) {
+			return;
+		}
 		this._autoListenSuppressed = true;
 		this._pttToggleMode = false;
 		this._clearAutoListenTimer();
@@ -3102,7 +3481,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// would otherwise be routed to the now-focused session. Also drop a
 		// stray `send_to_chat` the backend may already have in flight (e.g. it
 		// auto-ended the turn via VAD before we discarded).
-		if (!this._isConnected.get()) { return; }
+		if (!this._isConnected.get()) {
+			return;
+		}
 		if (this._usingGptLiveByok) {
 			// Direct audio has no client-turn reset/flush command. Retire the
 			// connection so buffered remote speech cannot act on another input.
@@ -3129,7 +3510,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// so finalize the turn (send `ptt_end`) and pin the resulting
 		// `send_to_chat` to `session` (the session they were dictating into) so
 		// their words aren't misrouted to the newly focused session.
-		if (!this._isConnected.get()) { return; }
+		if (!this._isConnected.get()) {
+			return;
+		}
 		this._autoListenSuppressed = true;
 		this._pttToggleMode = false;
 		this._clearAutoListenTimer();
@@ -3186,7 +3569,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// End toggle (hands-free) mode on every turn-ending path — even when not held — so an out-of-band finish can't leave a stale toggle that self-kills the next auto-listen.
 		this._pttToggleMode = false;
 		this._bargeInListenActive = false;
-		if (!this._pttHeld) { return; }
+		if (!this._pttHeld) {
+			return;
+		}
 		this._clearAutoListenTimer();
 		this._pttHeld = false;
 		this._speechDetectedInTurn = false;
@@ -3228,7 +3613,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	private _playRecordingStoppedSignal(userGesture: boolean): void {
 		void this.accessibilitySignalService.playSignal(AccessibilitySignal.voiceRecordingStopped, {
 			source: userGesture ? 'voiceMode.explicitListeningStopped' : 'voiceMode.listeningStopped',
-			userGesture,
+			userGesture
 		});
 	}
 
@@ -3277,7 +3662,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		} catch (error) {
 			if (!isCancellationError(error)) {
 				this.logService.error('[voice] Failed to create a chat session', error);
-				this.notificationService.error(localize('agentsVoice.newSessionFailed', "Unable to start a new voice conversation. Try again."));
+				this.notificationService.error(localize('agentsVoice.newSessionFailed', 'Unable to start a new voice conversation. Try again.'));
 			}
 			return false;
 		}
@@ -3290,8 +3675,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const cts = new CancellationTokenSource();
 		const request = this._voiceRequestDisposables.add(new DisposableStore());
 		request.add(toDisposable(() => cts.dispose(true)));
-		const isCurrent = () => !this._store.isDisposed && generation === this._newSessionTargetGeneration
-			&& connectionGeneration === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration;
+		const isCurrent = () =>
+			!this._store.isDisposed &&
+			generation === this._newSessionTargetGeneration &&
+			connectionGeneration === this._connectAttemptGeneration &&
+			initializationGeneration === this._sessionInitializationGeneration;
 		try {
 			const ref = await this.voiceToolDispatchService.createChatSession(cts.token);
 			if (!isCurrent()) {
@@ -3308,7 +3696,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					throw new CancellationError();
 				}
 				if (switched !== true) {
-					throw new Error(localize('agentsVoice.switchSessionFailed', "Unable to show the new voice conversation."));
+					throw new Error(localize('agentsVoice.switchSessionFailed', 'Unable to show the new voice conversation.'));
 				}
 			}
 			request.deleteAndLeak(ref);
@@ -3340,8 +3728,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	private _prepareDirectVoiceForInputChange(resource: URI | undefined): void {
 		const previous = this._getActiveSessionId();
-		if (this._usingGptLiveByok && this._isConnected.get()
-			&& (previous || resource) && !this._isSameSession(previous, resource?.toString())) {
+		if (this._usingGptLiveByok && this._isConnected.get() && (previous || resource) && !this._isSameSession(previous, resource?.toString())) {
 			this.voiceClientService.prepareForInputTargetChange();
 			this._interruptAssistantPlayback();
 		}
@@ -3393,14 +3780,15 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	 */
 	private _stripStopPhrase(text: string): string {
 		const raw = this.configurationService.getValue<string[]>('agents.voice.turn.stopPhrases');
-		const phrases = Array.isArray(raw)
-			? raw.map(p => (typeof p === 'string' ? p.trim() : '')).filter(p => p.length > 0)
-			: [];
+		const phrases = Array.isArray(raw) ? raw.map(p => (typeof p === 'string' ? p.trim() : '')).filter(p => p.length > 0) : [];
 		if (phrases.length === 0) {
 			return text;
 		}
 		// Strip trailing punctuation that speech recognizers often append.
-		const trimmed = text.trimEnd().replace(/[.,!?;:]+$/, '').trimEnd();
+		const trimmed = text
+			.trimEnd()
+			.replace(/[.,!?;:]+$/, '')
+			.trimEnd();
 		const trimmedLower = trimmed.toLowerCase();
 		// Prefer the longest matching phrase so more specific phrases win.
 		const sorted = [...phrases].sort((a, b) => b.length - a.length);
@@ -3457,7 +3845,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	private _enterAutoListen(source: 'auto' | 'connect' = 'auto'): void {
 		this._clearAutoListenTimer();
 		if (this._autoListenHeld || this._autoListenSuppressed || !this._isConnected.get() || this._pttHeld) {
-			this.logService.trace(`[voice] _enterAutoListen skipped: held=${this._autoListenHeld} suppressed=${this._autoListenSuppressed} connected=${this._isConnected.get()} pttHeld=${this._pttHeld}`);
+			this.logService.trace(
+				`[voice] _enterAutoListen skipped: held=${this._autoListenHeld} suppressed=${this._autoListenSuppressed} connected=${this._isConnected.get()} pttHeld=${this._pttHeld}`
+			);
 			return;
 		}
 		// In multi-window hands-free, only the focused window keeps auto-listening
@@ -3470,7 +3860,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 		// Don't enter listening if audio is still playing or queued.
 		if (this.ttsPlaybackService.isPlaying || this._audioQueue.length > 0 || this._currentPlaybackSessionId !== null) {
-			this.logService.trace(`[voice] _enterAutoListen skipped: audio busy (playing=${this.ttsPlaybackService.isPlaying} queue=${this._audioQueue.length} pbSession=${this._currentPlaybackSessionId !== null})`);
+			this.logService.trace(
+				`[voice] _enterAutoListen skipped: audio busy (playing=${this.ttsPlaybackService.isPlaying} queue=${this._audioQueue.length} pbSession=${this._currentPlaybackSessionId !== null})`
+			);
 			return;
 		}
 		this.logService.trace('[voice] _enterAutoListen entering listening');
@@ -3482,14 +3874,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		if (source === 'connect') {
 			void this.accessibilitySignalService.playSignal(AccessibilitySignal.voiceModeStarted, {
 				source: 'voiceMode.connectListeningStarted',
-				userGesture: true,
+				userGesture: true
 			});
 			return;
 		}
 
 		void this.accessibilitySignalService.playSignal(AccessibilitySignal.voiceRecordingStarted, {
 			source: 'voiceMode.explicitListeningStarted',
-			userGesture: true,
+			userGesture: true
 		});
 	}
 
@@ -3549,7 +3941,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._autoListenTimer = setTimeout(() => {
 			this._autoListenTimer = undefined;
 			// Re-check: don't enter listening if we're now awaiting reply audio.
-			if (this._awaitingReplyAudio) { return; }
+			if (this._awaitingReplyAudio) {
+				return;
+			}
 			this._enterAutoListen();
 		}, VoiceSessionController._AUTO_LISTEN_QUIET_MS);
 	}
@@ -3595,11 +3989,24 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		try {
 			const widget = this._externalActiveSessionMode ? undefined : this.chatWidgetService.getWidgetBySessionResource(sessionResource);
 			const result = widget
-				? widget.viewModel && isEqual(widget.viewModel.sessionResource, sessionResource) && await acceptVoiceInput(widget, text, this._isVoiceProgressEnabled())
-				: await this.commandService.executeCommand<IChatResponseModel | boolean | undefined>('_chat.voice.acceptInput', text, sessionResource.toString());
+				? widget.viewModel &&
+					isEqual(widget.viewModel.sessionResource, sessionResource) &&
+					(await acceptVoiceInput(widget, text, this._isVoiceProgressEnabled()))
+				: await this.commandService.executeCommand<IChatResponseModel | boolean | undefined>(
+						'_chat.voice.acceptInput',
+						text,
+						sessionResource.toString()
+					);
 			const response = typeof result === 'object' ? result : undefined;
-			this.logService.info(`[voice] acceptInput completed session=${sessionResource.toString()} response=${response?.id ?? 'none'} connected=${this._isConnected.get()}`);
-			if (response && this._isConnected.get() && generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration) {
+			this.logService.info(
+				`[voice] acceptInput completed session=${sessionResource.toString()} response=${response?.id ?? 'none'} connected=${this._isConnected.get()}`
+			);
+			if (
+				response &&
+				this._isConnected.get() &&
+				generation === this._connectAttemptGeneration &&
+				initializationGeneration === this._sessionInitializationGeneration
+			) {
 				this._watchVoiceProgress(sessionResource, response);
 			}
 			return result === true || !!response;
@@ -3614,14 +4021,17 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const initializationGeneration = this._sessionInitializationGeneration;
 		const targetGeneration = this._newSessionTargetGeneration;
 		const ownedTarget = isEqual(this._targetSession.get(), sessionResource);
-		const isCurrent = () => !this._store.isDisposed && generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration;
-		let result = await this.chatService.sendRequest(sessionResource, text, {
-			isVoiceModeInput: this._isVoiceProgressEnabled(),
-			...(this.chatService.getSession(sessionResource)?.requestInProgress.get() ? { queue: ChatRequestQueueKind.Steering } : {}),
-		}).catch(err => {
-			this.logService.warn('[voice] Error sending transcription:', err);
-			return undefined;
-		});
+		const isCurrent = () =>
+			!this._store.isDisposed && generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration;
+		let result = await this.chatService
+			.sendRequest(sessionResource, text, {
+				isVoiceModeInput: this._isVoiceProgressEnabled(),
+				...(this.chatService.getSession(sessionResource)?.requestInProgress.get() ? { queue: ChatRequestQueueKind.Steering } : {})
+			})
+			.catch(err => {
+				this.logService.warn('[voice] Error sending transcription:', err);
+				return undefined;
+			});
 		if (!result || !isCurrent()) {
 			return undefined;
 		}
@@ -3638,12 +4048,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 		if (!ChatSendResult.isQueued(result) && result.newSessionResource) {
 			const materializedResource = result.newSessionResource;
-			const canAdopt = () => isCurrent() && (targetGeneration === this._newSessionTargetGeneration || isEqual(this._targetSession.get(), materializedResource));
+			const canAdopt = () =>
+				isCurrent() && (targetGeneration === this._newSessionTargetGeneration || isEqual(this._targetSession.get(), materializedResource));
 			if (!canAdopt()) {
 				return undefined;
 			}
 			const shown = CommandsRegistry.getCommand('_chat.voice.getCurrentSession')
-				? await this.commandService.executeCommand<string | undefined>('_chat.voice.getCurrentSession') : undefined;
+				? await this.commandService.executeCommand<string | undefined>('_chat.voice.getCurrentSession')
+				: undefined;
 			if (!canAdopt()) {
 				return undefined;
 			}
@@ -3653,19 +4065,20 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					return undefined;
 				}
 				if (switched !== true) {
-					throw new Error(localize('agentsVoice.switchSessionFailed', "Unable to show the new voice conversation."));
+					throw new Error(localize('agentsVoice.switchSessionFailed', 'Unable to show the new voice conversation.'));
 				}
 			} else if (ownedTarget) {
 				const cts = new CancellationTokenSource();
 				const request = this._voiceRequestDisposables.add(toDisposable(() => cts.dispose(true)));
-				const ref = await this.chatService.acquireOrLoadSession(materializedResource, ChatAgentLocation.Chat, cts.token, 'voice-materialized-session')
+				const ref = await this.chatService
+					.acquireOrLoadSession(materializedResource, ChatAgentLocation.Chat, cts.token, 'voice-materialized-session')
 					.finally(() => this._voiceRequestDisposables.delete(request));
 				if (!canAdopt()) {
 					ref?.dispose();
 					return undefined;
 				}
 				if (!ref) {
-					throw new Error(localize('agentsVoice.sessionUnavailable', "Unable to start the selected chat session."));
+					throw new Error(localize('agentsVoice.sessionUnavailable', 'Unable to start the selected chat session.'));
 				}
 				this._newSessionRef.value = ref;
 			}
@@ -3673,14 +4086,20 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 
 		const sentResult = ChatSendResult.isQueued(result) ? result.deferred : Promise.resolve(result);
-		sentResult.then(async sent => {
-			if (ChatSendResult.isSent(sent)) {
-				const response = await sent.data.responseCreatedPromise;
-				if (this._isConnected.get() && generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration) {
-					this._watchVoiceProgress(sent.newSessionResource ?? sessionResource, response);
+		sentResult
+			.then(async sent => {
+				if (ChatSendResult.isSent(sent)) {
+					const response = await sent.data.responseCreatedPromise;
+					if (
+						this._isConnected.get() &&
+						generation === this._connectAttemptGeneration &&
+						initializationGeneration === this._sessionInitializationGeneration
+					) {
+						this._watchVoiceProgress(sent.newSessionResource ?? sessionResource, response);
+					}
 				}
-			}
-		}).catch(err => this.logService.warn('[voice] Failed to watch voice response:', err));
+			})
+			.catch(err => this.logService.warn('[voice] Failed to watch voice response:', err));
 		return result;
 	}
 
@@ -3708,7 +4127,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const lastSpokenAt = this._lastSpokenAtBySession.get(sessionKey);
 			return Math.max(
 				requestStartedAt + VoiceSessionController._VOICE_PROGRESS_INITIAL_DELAY_MS,
-				(lastSpokenAt ?? 0) + VoiceSessionController._VOICE_PROGRESS_INITIAL_DELAY_MS,
+				(lastSpokenAt ?? 0) + VoiceSessionController._VOICE_PROGRESS_INITIAL_DELAY_MS
 			);
 		};
 		const flush = () => {
@@ -3742,12 +4161,15 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const metadata: IVoiceCheckpointNarrationMetadata = {
 				requestId: response.requestId,
 				checkpointId: checkpoint.id,
-				sequence: nextSequence++,
+				sequence: nextSequence++
 			};
-			const narrated = this._isConnected.get()
-				&& this._isSameSession(sessionId, this._shownSessionId())
-				&& this._narrate(sessionId, 'checkpoint', checkpoint.value, undefined, metadata);
-			this.logService.info(`[voice] checkpoint dispatch session=${sessionId} response=${response.id} stage=${checkpoint.id} sequence=${metadata.sequence} narrated=${Boolean(narrated)}`);
+			const narrated =
+				this._isConnected.get() &&
+				this._isSameSession(sessionId, this._shownSessionId()) &&
+				this._narrate(sessionId, 'checkpoint', checkpoint.value, undefined, metadata);
+			this.logService.info(
+				`[voice] checkpoint dispatch session=${sessionId} response=${response.id} stage=${checkpoint.id} sequence=${metadata.sequence} narrated=${Boolean(narrated)}`
+			);
 			if (narrated) {
 				narratedCount++;
 				lastCheckpointAt = Date.now();
@@ -3786,16 +4208,20 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		};
 
 		disposables.add(response.onDidChange(update));
-		disposables.add(autorun(reader => {
-			if (this._isConnected.read(reader) && pending) {
-				schedule();
-			}
-		}));
-		disposables.add(this.ttsPlaybackService.onPlaybackStopped(() => {
-			if (pending) {
-				schedule();
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				if (this._isConnected.read(reader) && pending) {
+					schedule();
+				}
+			})
+		);
+		disposables.add(
+			this.ttsPlaybackService.onPlaybackStopped(() => {
+				if (pending) {
+					schedule();
+				}
+			})
+		);
 		disposables.add({ dispose: () => this._voiceProgressSessionByResponse.delete(response.id) });
 		this._voiceProgressListeners.set(response.id, disposables);
 		this._voiceProgressSessionByResponse.set(response.id, sessionKey);
@@ -3846,10 +4272,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				// Target is NOT visible — ensure session is loaded, then send
 				const cts = new CancellationTokenSource();
 				const request = this._voiceRequestDisposables.add(toDisposable(() => cts.dispose(true)));
-				const ref = await this.chatService.acquireOrLoadSession(target, ChatAgentLocation.Chat, cts.token, 'voice-send').catch(err => {
-					this.logService.warn('[voice] Failed to load target session:', err);
-					return undefined;
-				}).finally(() => this._voiceRequestDisposables.delete(request));
+				const ref = await this.chatService
+					.acquireOrLoadSession(target, ChatAgentLocation.Chat, cts.token, 'voice-send')
+					.catch(err => {
+						this.logService.warn('[voice] Failed to load target session:', err);
+						return undefined;
+					})
+					.finally(() => this._voiceRequestDisposables.delete(request));
 				if (!isCurrent()) {
 					ref?.dispose();
 					return false;
@@ -3869,7 +4298,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					throw err;
 				});
 				const accepted = !!result && !ChatSendResult.isRejected(result);
-				const responseResource = result && !ChatSendResult.isQueued(result) ? result.newSessionResource ?? target : target;
+				const responseResource = result && !ChatSendResult.isQueued(result) ? (result.newSessionResource ?? target) : target;
 				if (!isCurrent()) {
 					ref.dispose();
 					return accepted;
@@ -3914,10 +4343,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 				if (sessionResource) {
 					// Switch to and send to the existing session
-					const switched = await this.commandService.executeCommand<boolean>('_chat.voice.switchToSession', sessionResource.toString()).catch(() => false);
+					const switched = await this.commandService
+						.executeCommand<boolean>('_chat.voice.switchToSession', sessionResource.toString())
+						.catch(() => false);
 					if (switched) {
 						await new Promise(resolve => setTimeout(resolve, 200));
-						accepted = isCurrent() && await this._acceptVoiceInput(text, sessionResource);
+						accepted = isCurrent() && (await this._acceptVoiceInput(text, sessionResource));
 					} else {
 						// Direct send as fallback
 						if (!isCurrent()) {
@@ -3937,7 +4368,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			}
 
 			// Ensure the chat view is visible so the user sees/hears the response
-			this.commandService.executeCommand('workbench.panel.chat.view.copilot.focus').catch(() => { /* ignore */ });
+			this.commandService.executeCommand('workbench.panel.chat.view.copilot.focus').catch(() => {
+				/* ignore */
+			});
 			return accepted;
 		}
 	}
@@ -3966,14 +4399,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._setPinnedSubmitSession(undefined);
 		if (CommandsRegistry.getCommand('_chat.voice.prepareNewSession')) {
 			try {
-				return await this.commandService.executeCommand<VoiceNewSessionPreparationResult>('_chat.voice.prepareNewSession', text) ?? 'failed';
+				return (await this.commandService.executeCommand<VoiceNewSessionPreparationResult>('_chat.voice.prepareNewSession', text)) ?? 'failed';
 			} catch (error) {
 				this.logService.error('Failed to prepare a host session for Voice Mode:', error);
 				return 'failed';
 			}
 		}
 
-		if (!await this.newSessionAsTarget()) {
+		if (!(await this.newSessionAsTarget())) {
 			return 'failed';
 		}
 		if (text.trim()) {
@@ -4039,11 +4472,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		};
 
 		// The response may not exist yet — listen for model changes
-		disposables.add(model.onDidChange(e => {
-			if (e.kind === 'addResponse') {
-				checkResponse();
-			}
-		}));
+		disposables.add(
+			model.onDidChange(e => {
+				if (e.kind === 'addResponse') {
+					checkResponse();
+				}
+			})
+		);
 		this._floatingResponseWatchers.set(sessionKey, disposables);
 		checkResponse();
 
@@ -4131,11 +4566,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	 * pane. ``agent_tool_call`` and ``coding_event`` are persisted only so we
 	 * can replay them as cross-session context to the backend on reconnect.
 	 */
-	private _persistEntry(
-		kind: VoiceTranscriptKind,
-		text: string,
-		metadata?: IVoiceTranscriptEntryMetadata,
-	): void {
+	private _persistEntry(kind: VoiceTranscriptKind, text: string, metadata?: IVoiceTranscriptEntryMetadata): void {
 		const userId = this._userLogin;
 		if (!userId || !text) {
 			return;
@@ -4147,7 +4578,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			role: kind === 'user_voice' ? 'user' : 'assistant',
 			text,
 			timestamp: new Date().toISOString(),
-			...(metadata ? { metadata } : {}),
+			...(metadata ? { metadata } : {})
 		};
 		this._lastPersistedTurnId = entry.turnId;
 		this.voiceTranscriptStore.appendTurn(userId, entry).catch(err => {
@@ -4223,7 +4654,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				timestamp: new Date(t.timestamp).toISOString(),
 				...(t.metadata?.toolName ? { toolName: t.metadata.toolName } : {}),
 				...(t.metadata?.codingSessionId ? { codingSessionId: t.metadata.codingSessionId } : {}),
-				...(t.metadata?.codingStatus ? { codingStatus: t.metadata.codingStatus } : {}),
+				...(t.metadata?.codingStatus ? { codingStatus: t.metadata.codingStatus } : {})
 			};
 			out.push(entry);
 		}
@@ -4255,7 +4686,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					kind: 'coding_agent_reply',
 					text: summary,
 					timestamp: new Date().toISOString(),
-					codingSessionId: session.resource.toString(),
+					codingSessionId: session.resource.toString()
 				});
 			}
 		} catch (err) {
@@ -4341,9 +4772,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	/** Whether any of the three indicator owners still holds this canonical key. */
 	private _pendingOwned(key: string): boolean {
-		return this._confirmationPendingSessions.has(key)
-			|| this._deferredResponses.has(key)
-			|| this._pendingResponseSummaries.has(key);
+		return this._confirmationPendingSessions.has(key) || this._deferredResponses.has(key) || this._pendingResponseSummaries.has(key);
 	}
 
 	/**
@@ -4403,10 +4832,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return;
 		}
 
-		this._widgetSessionListeners.set(widget, widget.onDidChangeViewModel(e => {
-			this._rebindMaterializedSession(e.previousSessionResource, e.currentSessionResource);
-			this._onSessionShown(e.currentSessionResource);
-		}));
+		this._widgetSessionListeners.set(
+			widget,
+			widget.onDidChangeViewModel(e => {
+				this._rebindMaterializedSession(e.previousSessionResource, e.currentSessionResource);
+				this._onSessionShown(e.currentSessionResource);
+			})
+		);
 		// Seed from the widget's current view-model. When a session opens in a
 		// freshly-created widget, its view-model is often already set by the time
 		// we subscribe above, so the initial `onDidChangeViewModel` never fires
@@ -4417,12 +4849,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	private _rebindMaterializedSession(previous: URI | undefined, current: URI | undefined): void {
 		if (
-			!previous
-			|| !current
-			|| previous.scheme !== current.scheme
-			|| !isAgentHostTarget(previous.scheme)
-			|| !previous.path.replace(/^\//, '').startsWith('untitled-')
-			|| current.path.replace(/^\//, '').startsWith('untitled-')
+			!previous ||
+			!current ||
+			previous.scheme !== current.scheme ||
+			!isAgentHostTarget(previous.scheme) ||
+			!previous.path.replace(/^\//, '').startsWith('untitled-') ||
+			current.path.replace(/^\//, '').startsWith('untitled-')
 		) {
 			return;
 		}
@@ -4483,7 +4915,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// kept so routing is correct once connected; the reply is narrated on the
 		// next focus/state event (or an explicit activateSession) after connect.
 		if (!this._isConnected.get()) {
-			this.logService.trace(`[voice] _activateShownSession(${key.slice(-32)}) skipped: controller not connected (external=${this._externalActiveSessionMode})`);
+			this.logService.trace(
+				`[voice] _activateShownSession(${key.slice(-32)}) skipped: controller not connected (external=${this._externalActiveSessionMode})`
+			);
 			return;
 		}
 		if (this._hasDraftTarget.get()) {
@@ -4514,9 +4948,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		let narratable = this._currentNarratable(resource);
 		const sessionKey = this._sessionKey(key);
 		const pendingSummary = this._pendingResponseSummaries.get(sessionKey);
-		const pendingSummaryFlushed = !!pendingSummary
-			&& flushResult.finalTranscripts.includes(this._normalizeTranscript(pendingSummary));
-		this.logService.trace(`[voice] activate shown=${key.slice(-32)} pendingKey=${this._pendingResponseSummaries.has(sessionKey) ? sessionKey.slice(-32) : '<none>'} narratable=${narratable?.kind ?? '<none>'} flushedFinal=${flushResult.finalTranscripts.length} pendingFlushed=${pendingSummaryFlushed}`);
+		const pendingSummaryFlushed = !!pendingSummary && flushResult.finalTranscripts.includes(this._normalizeTranscript(pendingSummary));
+		this.logService.trace(
+			`[voice] activate shown=${key.slice(-32)} pendingKey=${this._pendingResponseSummaries.has(sessionKey) ? sessionKey.slice(-32) : '<none>'} narratable=${narratable?.kind ?? '<none>'} flushedFinal=${flushResult.finalTranscripts.length} pendingFlushed=${pendingSummaryFlushed}`
+		);
 		// Fall back to the stored summary (the source of the pending indicator)
 		// when the model isn't resident to surface the completed reply - but only
 		// if that exact summary wasn't just flushed as audio (else it'd read twice).
@@ -4537,8 +4972,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._sendContext();
 		this.voiceClientService.flushSessionContext();
 		if (narratable) {
-			const wasJustPlayed = narratable.kind === 'response'
-				&& flushResult.finalTranscripts.includes(this._normalizeTranscript(narratable.text));
+			const wasJustPlayed = narratable.kind === 'response' && flushResult.finalTranscripts.includes(this._normalizeTranscript(narratable.text));
 			if (wasJustPlayed) {
 				this._lastNarratedText.set(sessionKey, narratable.text);
 				handledResponse = true;
@@ -4547,15 +4981,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				// listening/auto-listen first (so the echoed audio isn't suppressed
 				// or captured as the user's turn), then requests narration -
 				// responses on focus are narrated exactly like confirmations.
-				const alreadyNarrated = narratable.kind === 'response'
-					&& this._getLastNarratedText(key) === narratable.text;
+				const alreadyNarrated = narratable.kind === 'response' && this._getLastNarratedText(key) === narratable.text;
 				// A still-pending confirmation or question we already spoke must not
 				// be re-narrated on a mere refocus. _narratedPending records
 				// the text only once its audio finalized, so one that was
 				// deferred/dropped (never heard) still retries here, while one the
 				// user already heard stays silent until it changes or resolves.
-				const pendingAlreadyHeard = narratable.kind !== 'response'
-					&& this._narratedPending.get(sessionKey) === this._narratableIdentity(narratable);
+				const pendingAlreadyHeard = narratable.kind !== 'response' && this._narratedPending.get(sessionKey) === this._narratableIdentity(narratable);
 				// Only narrate a response on focus when it's a completion recorded
 				// THIS run - i.e. the session owns a pending-response summary, set on
 				// the observed idle transition in _handleNarratableStateChange. A
@@ -4567,18 +4999,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				// that drives the unread-reply indicator), so focus narrates exactly
 				// the replies that show as unread. Confirmations are exempt: they are
 				// current actionable state, deduped separately by _narratedPending.
-				const staleResponse = narratable.kind === 'response'
-					&& !this._pendingResponseSummaries.has(sessionKey);
+				const staleResponse = narratable.kind === 'response' && !this._pendingResponseSummaries.has(sessionKey);
 				// A held deliberate press kept THIS reply buffered (see
 				// _flushDeferredResponse), so it will play on release. Re-issuing
 				// it now would be NACK'd busy, deferred, and then double up with
 				// that buffer. Suppress only that exact duplicate: an unrelated
 				// confirmation or a newer, different response for the session must
 				// still narrate (the buffer holds a different, older reply).
-				const bufferRetainedUnderPress = flushResult.retained === true
-					&& narratable.kind === 'response'
-					&& !!flushResult.retainedTranscript
-					&& this._normalizeTranscript(narratable.text) === flushResult.retainedTranscript;
+				const bufferRetainedUnderPress =
+					flushResult.retained === true &&
+					narratable.kind === 'response' &&
+					!!flushResult.retainedTranscript &&
+					this._normalizeTranscript(narratable.text) === flushResult.retainedTranscript;
 				if (pendingAlreadyHeard) {
 					this.logService.trace(`[voice] activate skip: ${narratable.kind} already heard for ${key.slice(-32)}`);
 				} else if (staleResponse) {
@@ -4615,7 +5047,15 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	/** Ask the backend to narrate a session's pending item, de-duped by the exact text last spoken for it ({@link _lastNarratedText}) and by any in-flight request for the same text ({@link _pendingSolicitedNarrations}); the single narration trigger for both live and on-focus paths. Returns `true` when a request was actually SENT - NOT that the reply was heard (the audio may still be dropped/deferred/never arrive). The reply is marked narrated and its pending indicator cleared only once its audio finalizes (see {@link _markNarrationHeard}). */
-	private _narrate(sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata, confirmationType?: VoiceConfirmationType, pending?: { pendingId: string }): boolean {
+	private _narrate(
+		sessionId: string,
+		kind: VoiceNarrationKind,
+		text: string,
+		reuseId?: string,
+		checkpoint?: IVoiceCheckpointNarrationMetadata,
+		confirmationType?: VoiceConfirmationType,
+		pending?: { pendingId: string }
+	): boolean {
 		if (!text) {
 			return false;
 		}
@@ -4677,7 +5117,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return false;
 		}
 		if (kind === 'checkpoint') {
-			this.logService.trace(`[voice][checkpoint] requested narration_id=${narrationId} request_id=${checkpoint?.requestId ?? '<unknown>'} phase=${checkpoint?.checkpointId ?? '<unknown>'} sequence=${checkpoint?.sequence ?? 0} seed=${JSON.stringify(text)}`);
+			this.logService.trace(
+				`[voice][checkpoint] requested narration_id=${narrationId} request_id=${checkpoint?.requestId ?? '<unknown>'} phase=${checkpoint?.checkpointId ?? '<unknown>'} sequence=${checkpoint?.sequence ?? 0} seed=${JSON.stringify(text)}`
+			);
 		}
 		// The narration audio is now inbound. Get out of listening/auto-listen so
 		// the echoed audio isn't suppressed (or captured as the user's own turn)
@@ -4723,7 +5165,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			checkpoint,
 			confirmationType,
 			audioStartTimer,
-			hasReceivedAudio: false,
+			hasReceivedAudio: false
 		});
 		return true;
 	}
@@ -4756,7 +5198,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// idle / re-entering the hands-free mic here could suppress that other
 		// response's audio. Leave restoration to whichever watchdog fires last.
 		if (this._awaitingReplyAudio || this._hasNarrationAwaitingAudio()) {
-			this.logService.trace(`[voice] solicited narration ${narrationId.slice(0, 8)} timed out waiting for audio start; another response still expected, deferring state restore`);
+			this.logService.trace(
+				`[voice] solicited narration ${narrationId.slice(0, 8)} timed out waiting for audio start; another response still expected, deferring state restore`
+			);
 			return;
 		}
 		this.logService.trace(`[voice] solicited narration ${narrationId.slice(0, 8)} timed out waiting for audio start; restoring idle state`);
@@ -4853,7 +5297,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				this.telemetryService.publicLog2<VoiceNarrationDroppedEvent, VoiceNarrationDroppedClassification>('voiceNarrationDropped', {
 					kind: solicited.kind,
 					reason: e.disposition,
-					...(e.disposition === 'invalid' && solicited.kind === 'confirmation' ? { rejectionReason: toVoiceNarrationRejectionReason(e.reason) } : {}),
+					...(e.disposition === 'invalid' && solicited.kind === 'confirmation' ? { rejectionReason: toVoiceNarrationRejectionReason(e.reason) } : {})
 				});
 			}
 			return;
@@ -4867,8 +5311,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				return;
 			}
 			this.logService.trace(`[voice] narration_ack busy id=${e.narrationId.slice(0, 8)} reason=${e.reason ?? '<none>'}; deferring`);
-			this._deferredNarrations.set(key, { narrationId: e.narrationId, kind, text, reuseNarrationId: true, confirmationType: solicited.confirmationType, pending: solicited.pending });
-			this.telemetryService.publicLog2<VoiceNarrationDeferredEvent, VoiceNarrationDeferredClassification>('voiceNarrationDeferred', { kind, reason: 'busy' });
+			this._deferredNarrations.set(key, {
+				narrationId: e.narrationId,
+				kind,
+				text,
+				reuseNarrationId: true,
+				confirmationType: solicited.confirmationType,
+				pending: solicited.pending
+			});
+			this.telemetryService.publicLog2<VoiceNarrationDeferredEvent, VoiceNarrationDeferredClassification>('voiceNarrationDeferred', {
+				kind,
+				reason: 'busy'
+			});
 		}
 	}
 
@@ -4887,7 +5341,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			}
 			this._deferInterruptedNarration(e.narrationId, solicited);
 			this.logService.trace(`[voice] narration_interrupted id=${e.narrationId.slice(0, 8)}; deferring for revalidation`);
-			this.telemetryService.publicLog2<VoiceNarrationDeferredEvent, VoiceNarrationDeferredClassification>('voiceNarrationDeferred', { kind: solicited.kind, reason: 'interrupted' });
+			this.telemetryService.publicLog2<VoiceNarrationDeferredEvent, VoiceNarrationDeferredClassification>('voiceNarrationDeferred', {
+				kind: solicited.kind,
+				reason: 'interrupted'
+			});
 		} else {
 			this._solicitedNarrationIds.delete(e.narrationId);
 		}
@@ -4905,7 +5362,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			text: solicited.text,
 			reuseNarrationId: false,
 			pending: solicited.pending,
-			confirmationType: solicited.confirmationType,
+			confirmationType: solicited.confirmationType
 		});
 	}
 
@@ -4924,7 +5381,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return false;
 		}
 		if (unblockedNarrationId && deferred.narrationId !== unblockedNarrationId) {
-			this.logService.trace(`[voice] narration_unblocked id=${unblockedNarrationId.slice(0, 8)} for ${sessionKey.slice(-32)} does not match currently deferred id=${deferred.narrationId.slice(0, 8)}; a newer entry superseded it, skipping`);
+			this.logService.trace(
+				`[voice] narration_unblocked id=${unblockedNarrationId.slice(0, 8)} for ${sessionKey.slice(-32)} does not match currently deferred id=${deferred.narrationId.slice(0, 8)}; a newer entry superseded it, skipping`
+			);
 			return false;
 		}
 		let resource: URI | undefined;
@@ -4934,13 +5393,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			resource = undefined;
 		}
 		const narratable = resource ? this._currentNarratable(resource) : undefined;
-		if (!narratable
-			|| narratable.kind !== deferred.kind
-			|| narratable.text !== deferred.text
-			|| (deferred.kind === 'confirmation' && narratable.confirmationType !== deferred.confirmationType)) {
+		if (
+			!narratable ||
+			narratable.kind !== deferred.kind ||
+			narratable.text !== deferred.text ||
+			(deferred.kind === 'confirmation' && narratable.confirmationType !== deferred.confirmationType)
+		) {
 			this.logService.trace(`[voice] deferred narration for ${sessionKey.slice(-32)} no longer warranted; dropping`);
 			this._clearDeferred(sessionKey);
-			this.telemetryService.publicLog2<VoiceNarrationDroppedEvent, VoiceNarrationDroppedClassification>('voiceNarrationDropped', { kind: deferred.kind, reason: 'stale' });
+			this.telemetryService.publicLog2<VoiceNarrationDroppedEvent, VoiceNarrationDroppedClassification>('voiceNarrationDropped', {
+				kind: deferred.kind,
+				reason: 'stale'
+			});
 			return false;
 		}
 		// The session may no longer be the one shown (the user switched away while
@@ -4951,13 +5415,17 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		if (this._shouldDeferForSession(sessionKey)) {
 			this.logService.trace(`[voice] deferred narration for ${sessionKey.slice(-32)} no longer shown; dropping`);
 			this._clearDeferred(sessionKey);
-			this.telemetryService.publicLog2<VoiceNarrationDroppedEvent, VoiceNarrationDroppedClassification>('voiceNarrationDropped', { kind: deferred.kind, reason: 'session_changed' });
+			this.telemetryService.publicLog2<VoiceNarrationDroppedEvent, VoiceNarrationDroppedClassification>('voiceNarrationDropped', {
+				kind: deferred.kind,
+				reason: 'session_changed'
+			});
 			return false;
 		}
 		// Reuse the id only for the same *occurrence*, so the backend dedups a lost
 		// ack rather than being handed an id that now names a different form. An
 		// interrupted narration never reuses: its id is tombstoned.
-		const reuseId = deferred.reuseNarrationId && this._narratableIdentity(narratable) === this._narratableIdentity(deferred) ? deferred.narrationId : undefined;
+		const reuseId =
+			deferred.reuseNarrationId && this._narratableIdentity(narratable) === this._narratableIdentity(deferred) ? deferred.narrationId : undefined;
 		this.logService.trace(`[voice] retrying deferred narration for ${sessionKey.slice(-32)} reuse=${!!reuseId}`);
 		this._clearDeferred(sessionKey);
 		return this._narrate(sessionKey, narratable.kind, narratable.text, reuseId, undefined, narratable.confirmationType, narratable.pending);
@@ -4972,9 +5440,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return false;
 		}
 		const current = this._currentNarratable(resource);
-		if (!current
-			|| current.kind !== pending.kind
-			|| this._narratableIdentity(current) !== this._narratableIdentity(pending)) {
+		if (!current || current.kind !== pending.kind || this._narratableIdentity(current) !== this._narratableIdentity(pending)) {
 			this.logService.trace(`[voice] queued narration for ${sessionId.slice(-32)} no longer matches current state; dropping`);
 			return false;
 		}
@@ -5083,7 +5549,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		return {
 			kind: 'question',
 			text: formatQuestionPrompt(question, pending.allow_skip === true, pending.message, pending.questions?.length),
-			pending: { pendingId: pending.pending_id },
+			pending: { pendingId: pending.pending_id }
 		};
 	}
 
@@ -5362,7 +5828,15 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		return this._shouldDeferForSession(sessionId);
 	}
 
-	private _deferResponse(sessionId: string, audio: string, isFirstChunk: boolean, isFinal: boolean, transcript: string | undefined, responseId?: string, turnId?: string): void {
+	private _deferResponse(
+		sessionId: string,
+		audio: string,
+		isFirstChunk: boolean,
+		isFinal: boolean,
+		transcript: string | undefined,
+		responseId?: string,
+		turnId?: string
+	): void {
 		const key = this._sessionKey(sessionId);
 		let responses = this._deferredResponses.get(key);
 		if (!responses) {
@@ -5377,9 +5851,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// response only when the backend didn't echo a responseId.
 		let response: IDeferredResponse | undefined;
 		if (!isFirstChunk) {
-			response = responseId
-				? responses.find(r => r.responseId === responseId)
-				: [...responses].reverse().find(r => !r.finalized);
+			response = responseId ? responses.find(r => r.responseId === responseId) : [...responses].reverse().find(r => !r.finalized);
 		}
 		if (!response) {
 			response = { responseId, turnId, finalized: false, chunks: [] };
@@ -5406,12 +5878,20 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return undefined;
 		}
 		let focusedUri: URI | undefined;
-		try { focusedUri = URI.parse(key); } catch { focusedUri = undefined; }
+		try {
+			focusedUri = URI.parse(key);
+		} catch {
+			focusedUri = undefined;
+		}
 		if (focusedUri) {
 			for (const candidate of this._deferredResponses.keys()) {
 				try {
-					if (isEqual(URI.parse(candidate), focusedUri)) { return candidate; }
-				} catch { /* ignore unparseable keys */ }
+					if (isEqual(URI.parse(candidate), focusedUri)) {
+						return candidate;
+					}
+				} catch {
+					/* ignore unparseable keys */
+				}
 			}
 		}
 		return undefined;
@@ -5425,7 +5905,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const key = this._matchDeferredKey(sessionId);
 		if (!key) {
 			if (this._deferredResponses.size > 0) {
-				this.logService.trace(`[voice] no buffered response matches focused=${sessionId}; pending keys=[${[...this._deferredResponses.keys()].join(', ')}]`);
+				this.logService.trace(
+					`[voice] no buffered response matches focused=${sessionId}; pending keys=[${[...this._deferredResponses.keys()].join(', ')}]`
+				);
 			}
 			return { flushed: false, finalTranscripts: [] };
 		}
@@ -5445,7 +5927,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// (_checkSessionStateChanges) or a later focus. Nothing is consumed here,
 		// so the deferred entry and its indicator stay intact.
 		if (!this._prepareForPlayback()) {
-			this.logService.trace(`[voice] deferred flush for session=${key} deferred: held deliberate press preserved, keeping ${responses.length} buffered response(s)`);
+			this.logService.trace(
+				`[voice] deferred flush for session=${key} deferred: held deliberate press preserved, keeping ${responses.length} buffered response(s)`
+			);
 			// Report the most recent buffered reply's transcript so the caller
 			// suppresses only a duplicate re-narrate of that exact reply, not an
 			// unrelated confirmation or a newer, different response for the session.
@@ -5570,7 +6054,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	 * session was heard before, which is what let the backend's server-side
 	 * deferral of a NEW reply (delivered as an on-focus narration) be swallowed.
 	 */
-	private _isRenarration(responseId: string | undefined, sessionId: string | undefined, transcript: string | undefined, isFirstChunk: boolean, isFinal: boolean): boolean {
+	private _isRenarration(
+		responseId: string | undefined,
+		sessionId: string | undefined,
+		transcript: string | undefined,
+		isFirstChunk: boolean,
+		isFinal: boolean
+	): boolean {
 		if (!sessionId) {
 			return false;
 		}
@@ -5621,7 +6111,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	/** Lowercase, collapse whitespace and strip surrounding punctuation so two
 	 *  transcripts of the same reply compare equal despite minor formatting. */
 	private _normalizeTranscript(text: string): string {
-		return text.toLowerCase().replace(/\s+/g, ' ').replace(/^[\s.,!?;:'"]+|[\s.,!?;:'"]+$/g, '').trim();
+		return text
+			.toLowerCase()
+			.replace(/\s+/g, ' ')
+			.replace(/^[\s.,!?;:'"]+|[\s.,!?;:'"]+$/g, '')
+			.trim();
 	}
 
 	private _markPendingResponse(sessionId: string, pending: boolean): void {
@@ -5647,9 +6141,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// the focused session. Deliberately avoid the _getActiveSessionId()
 		// fallback chain (_targetSession / _lastShownSessionId), which can point
 		// at a not-currently-visible session and wrongly hide its indicator.
-		const activeId = this._externalActiveSessionMode
-			? this._activeSessionShown
-			: this._getFocusedSessionId();
+		const activeId = this._externalActiveSessionMode ? this._activeSessionShown : this._getFocusedSessionId();
 		const activeKey = activeId ? this._sessionKey(activeId) : undefined;
 		const waitingKeys = new Set<string>();
 		for (const sessionId of waitingSessionIds) {
@@ -5754,9 +6246,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	private _preemptCheckpointPlayback(sessionId?: string, targetNarrationId?: string, stopActivePlayback = true): void {
 		const sessionKey = sessionId ? this._sessionKey(sessionId) : undefined;
 		const shouldPreempt = (candidateSessionId: string | undefined, candidateNarrationId: string | undefined, narration: IPlaybackNarration | undefined) => {
-			return narration?.kind === 'checkpoint'
-				&& (targetNarrationId === undefined || candidateNarrationId === targetNarrationId)
-				&& (sessionKey === undefined || (candidateSessionId !== undefined && this._sessionKey(candidateSessionId) === sessionKey));
+			return (
+				narration?.kind === 'checkpoint' &&
+				(targetNarrationId === undefined || candidateNarrationId === targetNarrationId) &&
+				(sessionKey === undefined || (candidateSessionId !== undefined && this._sessionKey(candidateSessionId) === sessionKey))
+			);
 		};
 
 		const interruptedIds = new Set<string>();
@@ -5771,9 +6265,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			this._audioQueue.splice(i, 1);
 		}
 		for (const [candidateNarrationId, pending] of this._pendingSolicitedNarrations) {
-			if (pending.kind !== 'checkpoint'
-				|| (targetNarrationId !== undefined && candidateNarrationId !== targetNarrationId)
-				|| (sessionKey !== undefined && this._sessionKey(pending.sessionId) !== sessionKey)) {
+			if (
+				pending.kind !== 'checkpoint' ||
+				(targetNarrationId !== undefined && candidateNarrationId !== targetNarrationId) ||
+				(sessionKey !== undefined && this._sessionKey(pending.sessionId) !== sessionKey)
+			) {
 				continue;
 			}
 			interruptedIds.add(candidateNarrationId);
@@ -5784,7 +6280,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			this._rememberInterruptedAudioId(narrationId);
 		}
 
-		const activeCheckpointMatches = shouldPreempt(this._currentPlaybackSessionId ?? undefined, this._currentPlaybackResponseId, this._currentPlaybackNarration);
+		const activeCheckpointMatches = shouldPreempt(
+			this._currentPlaybackSessionId ?? undefined,
+			this._currentPlaybackResponseId,
+			this._currentPlaybackNarration
+		);
 		if (activeCheckpointMatches && this._currentPlaybackResponseId) {
 			this._rememberInterruptedAudioId(this._currentPlaybackResponseId);
 		}
@@ -5943,7 +6443,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 		for (let i = this._audioQueue.length - 1; i >= 0; i--) {
 			const queued = this._audioQueue[i];
-			if (queued.sessionId && this._sessionKey(queued.sessionId) === sessionKey && queued.narration?.kind !== 'confirmation' && queued.narration?.kind !== 'question') {
+			if (
+				queued.sessionId &&
+				this._sessionKey(queued.sessionId) === sessionKey &&
+				queued.narration?.kind !== 'confirmation' &&
+				queued.narration?.kind !== 'question'
+			) {
 				if (queued.responseId) {
 					discardedIds.add(queued.responseId);
 				}
@@ -5968,11 +6473,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._sessionAudioCache.delete(sessionKey);
 		this._maybeHideIndicator(sessionKey);
 
-		const activeIsSupersededResponse = this._currentPlaybackSessionId !== null
-			&& this._currentPlaybackSessionId !== undefined
-			&& this._sessionKey(this._currentPlaybackSessionId) === sessionKey
-			&& this._currentPlaybackNarration?.kind !== 'confirmation'
-			&& this._currentPlaybackNarration?.kind !== 'question';
+		const activeIsSupersededResponse =
+			this._currentPlaybackSessionId !== null &&
+			this._currentPlaybackSessionId !== undefined &&
+			this._sessionKey(this._currentPlaybackSessionId) === sessionKey &&
+			this._currentPlaybackNarration?.kind !== 'confirmation' &&
+			this._currentPlaybackNarration?.kind !== 'question';
 		if (activeIsSupersededResponse) {
 			this._rememberInterruptedAudioId(this._currentPlaybackResponseId);
 			this._stopCurrentPlaybackAsInterrupted();
@@ -5982,14 +6488,22 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	private _hasResponseAudioInFlight(sessionId: string): boolean {
 		const sessionKey = this._sessionKey(sessionId);
 		const isResponseForSession = (candidateSessionId: string | undefined, narration: IPlaybackNarration | undefined) =>
-			!!candidateSessionId
-			&& this._sessionKey(candidateSessionId) === sessionKey
-			&& (narration === undefined || narration.kind === 'response');
-		return isResponseForSession(this._currentPlaybackSessionId ?? undefined, this._currentPlaybackNarration)
-			|| this._audioQueue.some(queued => isResponseForSession(queued.sessionId, queued.narration));
+			!!candidateSessionId && this._sessionKey(candidateSessionId) === sessionKey && (narration === undefined || narration.kind === 'response');
+		return (
+			isResponseForSession(this._currentPlaybackSessionId ?? undefined, this._currentPlaybackNarration) ||
+			this._audioQueue.some(queued => isResponseForSession(queued.sessionId, queued.narration))
+		);
 	}
 
-	private _enqueueAudio(sessionId: string | undefined, audio: string, isFirstChunk: boolean, isFinal: boolean, transcript: string | undefined, responseId?: string, narration?: IPlaybackNarration): void {
+	private _enqueueAudio(
+		sessionId: string | undefined,
+		audio: string,
+		isFirstChunk: boolean,
+		isFinal: boolean,
+		transcript: string | undefined,
+		responseId?: string,
+		narration?: IPlaybackNarration
+	): void {
 		const isCheckpointNarration = narration?.kind === 'checkpoint';
 		// An incoming response frame means the assistant is actively replying, so
 		// cancel any pending auto-listen. Otherwise a debounced listen scheduled
@@ -6046,9 +6560,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// recent still-open (not-yet-finalized) entry.
 		let entry = isFirstChunk
 			? undefined
-			: [...this._audioQueue].reverse().find(e =>
-				!e.finalized && (e.sessionId === sessionId || (e.sessionId === undefined && sessionId === undefined))
-			);
+			: [...this._audioQueue].reverse().find(e => !e.finalized && (e.sessionId === sessionId || (e.sessionId === undefined && sessionId === undefined)));
 		if (!entry) {
 			entry = { sessionId, responseId, narration, finalized: false, chunks: [] };
 			this._audioQueue.push(entry);
@@ -6064,7 +6576,15 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 	}
 
-	private _playChunk(sessionId: string | undefined, audio: string, isFirstChunk: boolean, isFinal: boolean, transcript: string | undefined, responseId?: string, narration?: IPlaybackNarration): void {
+	private _playChunk(
+		sessionId: string | undefined,
+		audio: string,
+		isFirstChunk: boolean,
+		isFinal: boolean,
+		transcript: string | undefined,
+		responseId?: string,
+		narration?: IPlaybackNarration
+	): void {
 		const isCheckpointNarration = narration?.kind === 'checkpoint';
 		// Streaming pipeline sends a monotonically-growing transcript on every
 		// chunk. On the FIRST chunk of a response we push a fresh assistant
@@ -6179,7 +6699,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._stopReplay();
 
 		const samples = this._sessionAudioCache.get(sessionId);
-		if (!samples || !this._window) { return; }
+		if (!samples || !this._window) {
+			return;
+		}
 
 		const ctx = this.ttsPlaybackService.ensureContext(this._window);
 		const buffer = ctx.createBuffer(1, samples.length, 24000);
@@ -6209,7 +6731,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	private _stopReplay(): void {
 		if (this._replaySourceNode) {
-			try { this._replaySourceNode.stop(); } catch { /* already stopped */ }
+			try {
+				this._replaySourceNode.stop();
+			} catch {
+				/* already stopped */
+			}
 			this._replaySourceNode = undefined;
 		}
 	}
@@ -6237,7 +6763,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	/** React to a session reaching a narratable state. If it's the shown session, speak it now; a completed reply on another background session instead shows the sessions-list pending indicator and is read when focused. A new turn (`thinking`) clears both the dedup and any stale pending indicator. */
-	private _handleNarratableStateChange(sessionId: string, currentState: string, detail: string | undefined, lastResponseSummary: string | undefined, shownNow: string | undefined, confirmationType?: VoiceConfirmationType): void {
+	private _handleNarratableStateChange(
+		sessionId: string,
+		currentState: string,
+		detail: string | undefined,
+		lastResponseSummary: string | undefined,
+		shownNow: string | undefined,
+		confirmationType?: VoiceConfirmationType
+	): void {
 		const sessionKey = this._sessionKey(sessionId);
 		if (currentState === 'idle' || currentState === 'waiting_for_confirmation') {
 			this._cancelVoiceProgress(sessionId);
@@ -6356,15 +6889,17 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 		// Keep only changes whose settled state differs from the burst baseline;
 		// classify a same-state confirmation whose detail changed as detail-only.
-		const netChanges: { change: typeof changes[number]; detailOnly: boolean }[] = [];
+		const netChanges: { change: (typeof changes)[number]; detailOnly: boolean }[] = [];
 		for (const change of changes) {
 			const detail = change.detail ?? '';
 			const summary = change.lastResponseSummary ?? '';
 			const stateChanged = change.fromState !== change.currentState;
 			// Same pendingId test as the per-session path: two forms asking the same
 			// things have identical detail, so only the id distinguishes them.
-			const detailOnly = !stateChanged && change.currentState === 'waiting_for_confirmation'
-				&& (change.fromDetail !== detail || change.fromPendingId !== change.pendingId || change.fromConfirmationType !== change.confirmationType);
+			const detailOnly =
+				!stateChanged &&
+				change.currentState === 'waiting_for_confirmation' &&
+				(change.fromDetail !== detail || change.fromPendingId !== change.pendingId || change.fromConfirmationType !== change.confirmationType);
 			// A summary that appeared/changed while the session stayed idle is a
 			// real narratable change even though the coarse state didn't move.
 			const responseSummaryOnly = !stateChanged && change.currentState === 'idle' && !!summary && change.fromResponseSummary !== summary;
@@ -6400,22 +6935,27 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// surfaced only by the latter are covered too.
 		const shownNow = this._shownSessionId();
 		for (const { change } of netChanges) {
-			this._handleNarratableStateChange(change.sessionId, change.currentState, change.detail, change.lastResponseSummary, shownNow, change.confirmationType);
+			this._handleNarratableStateChange(
+				change.sessionId,
+				change.currentState,
+				change.detail,
+				change.lastResponseSummary,
+				shownNow,
+				change.confirmationType
+			);
 		}
-		this.logService.trace(`[voice] emitting ${netChanges.length} settled stateChange(s): ${netChanges.map(({ change, detailOnly }) => `${change.label}:${change.currentState}${detailOnly ? ' (detail-only)' : ''}`).join(', ')}`);
+		this.logService.trace(
+			`[voice] emitting ${netChanges.length} settled stateChange(s): ${netChanges.map(({ change, detailOnly }) => `${change.label}:${change.currentState}${detailOnly ? ' (detail-only)' : ''}`).join(', ')}`
+		);
 		for (const { change } of netChanges) {
 			// Persist as a coding_event in the local timeline so
 			// "session X went from thinking → waiting_for_confirmation"
 			// can be replayed as cross-session context on reconnect.
-			this._persistEntry(
-				'coding_event',
-				`session "${change.label}" → ${change.currentState}`,
-				{
-					codingSessionId: change.sessionId,
-					codingStatus: change.currentState,
-					codingSessionLabel: change.label,
-				},
-			);
+			this._persistEntry('coding_event', `session "${change.label}" → ${change.currentState}`, {
+				codingSessionId: change.sessionId,
+				codingStatus: change.currentState,
+				codingSessionLabel: change.label
+			});
 		}
 	}
 
@@ -6487,7 +7027,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 
 		const sessions = this.agentSessionsService.model.sessions.filter(s => !s.isArchived());
-		const stateChanges: { sessionId: string; currentState: string; label: string; detail?: string; confirmationType?: VoiceConfirmationType; lastResponseSummary?: string }[] = [];
+		const stateChanges: {
+			sessionId: string;
+			currentState: string;
+			label: string;
+			detail?: string;
+			confirmationType?: VoiceConfirmationType;
+			lastResponseSummary?: string;
+		}[] = [];
 		const processedResources = new Set<string>();
 		const waitingSessionIds = new Set<string>();
 
@@ -6515,10 +7062,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					this._pendingIdleNarration.delete(sessionId);
 				}
 			} else {
-				currentState = s.status === AgentSessionStatus.InProgress ? 'thinking'
-					: s.status === AgentSessionStatus.NeedsInput ? 'waiting_for_confirmation'
-						: s.status === AgentSessionStatus.Completed ? 'idle'
-							: 'unknown';
+				currentState =
+					s.status === AgentSessionStatus.InProgress
+						? 'thinking'
+						: s.status === AgentSessionStatus.NeedsInput
+							? 'waiting_for_confirmation'
+							: s.status === AgentSessionStatus.Completed
+								? 'idle'
+								: 'unknown';
 				// A new turn supersedes any cached summary even without a resident
 				// model, so a later completion never narrates the previous reply.
 				this._cacheResponseSummary(sessionId, currentState, undefined);
@@ -6530,8 +7081,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const prev = this._prevSessionStates.get(sessionId);
 			const isStateChange = prev !== undefined && prev.state !== currentState && currentState !== 'unknown';
 			const pendingId = currentState === 'waiting_for_confirmation' ? this._pendingIdFor(sessionId) : '';
-			const isDetailChange = !isStateChange && prev !== undefined && currentState === 'waiting_for_confirmation'
-				&& ((detail ?? '') !== prev.detail || pendingId !== prev.pendingId || confirmationType !== prev.confirmationType);
+			const isDetailChange =
+				!isStateChange &&
+				prev !== undefined &&
+				currentState === 'waiting_for_confirmation' &&
+				((detail ?? '') !== prev.detail || pendingId !== prev.pendingId || confirmationType !== prev.confirmationType);
 
 			// Arm the awaiting-summary marker on a genuine new turn so this run's
 			// completion is later recognized as new (see autorun for rationale).
@@ -6558,7 +7112,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			// summary surfacing from a rehydrated dormant model isn't mistaken for
 			// a new reply.
 			const normalizedSummary = lastResponseSummary ?? '';
-			const isResponseSummaryChange = !isStateChange && prev !== undefined && currentState === 'idle' && !!normalizedSummary && normalizedSummary !== prev.lastResponseSummary && this._sessionsAwaitingResponseSummary.has(sessionId);
+			const isResponseSummaryChange =
+				!isStateChange &&
+				prev !== undefined &&
+				currentState === 'idle' &&
+				!!normalizedSummary &&
+				normalizedSummary !== prev.lastResponseSummary &&
+				this._sessionsAwaitingResponseSummary.has(sessionId);
 
 			// The completion for this run has been accepted; consume the marker.
 			if ((isStateChange && currentState === 'idle' && !!normalizedSummary) || isResponseSummaryChange) {
@@ -6575,7 +7135,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				// Preserve a known summary rather than clobbering with '' so a
 				// model unload→reload can't manufacture a fresh-reply transition.
 				const rememberedSummary = normalizedSummary || this._lastResponseSummaryById.get(sessionId) || prev?.lastResponseSummary || '';
-				this._prevSessionStates.set(sessionId, { state: currentState, detail: detail ?? '', pendingId, confirmationType, lastResponseSummary: rememberedSummary });
+				this._prevSessionStates.set(sessionId, {
+					state: currentState,
+					detail: detail ?? '',
+					pendingId,
+					confirmationType,
+					lastResponseSummary: rememberedSummary
+				});
 			}
 			if (currentState === 'waiting_for_confirmation') {
 				waitingSessionIds.add(sessionId);
@@ -6585,8 +7151,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// Also check regular (non-agent) chat sessions
 		for (const chatModel of this.chatService.chatModels.get()) {
 			const key = chatModel.sessionResource.toString();
-			if (processedResources.has(key)) { continue; }
-			if (chatModel.getRequests().length === 0) { continue; }
+			if (processedResources.has(key)) {
+				continue;
+			}
+			if (chatModel.getRequests().length === 0) {
+				continue;
+			}
 
 			const info = this._getAgentStateInfo(chatModel);
 			const currentState = info.state;
@@ -6597,8 +7167,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const prev = this._prevSessionStates.get(key);
 			const isStateChange = prev !== undefined && prev.state !== currentState && currentState !== 'unknown';
 			const pendingId = currentState === 'waiting_for_confirmation' ? this._pendingIdFor(key) : '';
-			const isDetailChange = !isStateChange && prev !== undefined && currentState === 'waiting_for_confirmation'
-				&& ((detail ?? '') !== prev.detail || pendingId !== prev.pendingId || confirmationType !== prev.confirmationType);
+			const isDetailChange =
+				!isStateChange &&
+				prev !== undefined &&
+				currentState === 'waiting_for_confirmation' &&
+				((detail ?? '') !== prev.detail || pendingId !== prev.pendingId || confirmationType !== prev.confirmationType);
 
 			// Arm the awaiting-summary marker on a genuine new turn.
 			if (isStateChange && currentState === 'thinking' && !this._eagerModelLoading.has(key)) {
@@ -6606,7 +7179,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			}
 
 			const normalizedSummary = lastResponseSummary ?? '';
-			const isResponseSummaryChange = !isStateChange && prev !== undefined && currentState === 'idle' && !!normalizedSummary && normalizedSummary !== prev.lastResponseSummary && this._sessionsAwaitingResponseSummary.has(key);
+			const isResponseSummaryChange =
+				!isStateChange &&
+				prev !== undefined &&
+				currentState === 'idle' &&
+				!!normalizedSummary &&
+				normalizedSummary !== prev.lastResponseSummary &&
+				this._sessionsAwaitingResponseSummary.has(key);
 
 			// The completion for this run has been accepted; consume the marker.
 			if ((isStateChange && currentState === 'idle' && !!normalizedSummary) || isResponseSummaryChange) {
@@ -6621,7 +7200,13 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			}
 			if (currentState !== 'unknown') {
 				const rememberedSummary = normalizedSummary || this._lastResponseSummaryById.get(key) || prev?.lastResponseSummary || '';
-				this._prevSessionStates.set(key, { state: currentState, detail: detail ?? '', pendingId, confirmationType, lastResponseSummary: rememberedSummary });
+				this._prevSessionStates.set(key, {
+					state: currentState,
+					detail: detail ?? '',
+					pendingId,
+					confirmationType,
+					lastResponseSummary: rememberedSummary
+				});
 			}
 			if (currentState === 'waiting_for_confirmation') {
 				waitingSessionIds.add(key);
@@ -6634,7 +7219,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this._reconcileConfirmationIndicators(waitingSessionIds);
 
 		if (stateChanges.length > 0) {
-			this.logService.trace(`[voice] onDidChangeSessions detected ${stateChanges.length} state change(s): ${stateChanges.map(c => `${c.label}: ${c.currentState}`).join(', ')}`);
+			this.logService.trace(
+				`[voice] onDidChangeSessions detected ${stateChanges.length} state change(s): ${stateChanges.map(c => `${c.label}: ${c.currentState}`).join(', ')}`
+			);
 			// Flush the context before narrating; see `_activateShownSession`.
 			this._sendContext();
 			this.voiceClientService.flushSessionContext();
@@ -6645,20 +7232,23 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// are spoken on focus.
 		const shownNow = this._shownSessionId();
 		for (const change of stateChanges) {
-			this._handleNarratableStateChange(change.sessionId, change.currentState, change.detail, change.lastResponseSummary, shownNow, change.confirmationType);
+			this._handleNarratableStateChange(
+				change.sessionId,
+				change.currentState,
+				change.detail,
+				change.lastResponseSummary,
+				shownNow,
+				change.confirmationType
+			);
 		}
 
 		if (stateChanges.length > 0) {
 			for (const change of stateChanges) {
-				this._persistEntry(
-					'coding_event',
-					`session "${change.label}" → ${change.currentState}`,
-					{
-						codingSessionId: change.sessionId,
-						codingStatus: change.currentState,
-						codingSessionLabel: change.label,
-					},
-				);
+				this._persistEntry('coding_event', `session "${change.label}" → ${change.currentState}`, {
+					codingSessionId: change.sessionId,
+					codingStatus: change.currentState,
+					codingSessionLabel: change.label
+				});
 			}
 		}
 	}
@@ -6691,24 +7281,29 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 	private _getInputContext(model: IChatModel): Pick<IVoiceSessionContext['sessions'][number], 'selected_model' | 'attachment_names' | 'attachment_count'> {
 		const state = model.inputModel?.state?.get();
-		const selectedModel = state?.selectedModel
-			?? this.chatWidgetService.getWidgetBySessionResource(model.sessionResource)?.inputPart.selectedLanguageModel.get();
-		const attachmentNames = state?.attachments
-			.filter(isExplicitFileOrImageVariableEntry)
-			.map(attachment => attachment.name)
-			.filter(name => name.length > 0) ?? [];
+		const selectedModel =
+			state?.selectedModel ?? this.chatWidgetService.getWidgetBySessionResource(model.sessionResource)?.inputPart.selectedLanguageModel.get();
+		const attachmentNames =
+			state?.attachments
+				.filter(isExplicitFileOrImageVariableEntry)
+				.map(attachment => attachment.name)
+				.filter(name => name.length > 0) ?? [];
 		return {
-			...(selectedModel ? {
-				selected_model: {
-					identifier: selectedModel.identifier,
-					name: selectedModel.metadata.name,
-					vendor: selectedModel.metadata.vendor,
-				},
-			} : {}),
-			...(attachmentNames.length > 0 ? {
-				attachment_names: attachmentNames.slice(0, 10),
-				attachment_count: attachmentNames.length,
-			} : {}),
+			...(selectedModel
+				? {
+						selected_model: {
+							identifier: selectedModel.identifier,
+							name: selectedModel.metadata.name,
+							vendor: selectedModel.metadata.vendor
+						}
+					}
+				: {}),
+			...(attachmentNames.length > 0
+				? {
+						attachment_names: attachmentNames.slice(0, 10),
+						attachment_count: attachmentNames.length
+					}
+				: {})
 		};
 	}
 
@@ -6718,9 +7313,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return false;
 		}
 
-		const session = this.agentSessionsService.model.sessions.find(session =>
-			!session.isArchived() && session.resource.toString() === activeSessionId
-		);
+		const session = this.agentSessionsService.model.sessions.find(session => !session.isArchived() && session.resource.toString() === activeSessionId);
 		if (session) {
 			const model = this.chatService.getSession(session.resource);
 			return session.status === AgentSessionStatus.InProgress || (model !== undefined && this._getAgentStateInfo(model).state === 'thinking');
@@ -6736,8 +7329,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	private _buildSessionContext(): IVoiceSessionContext {
 		const oneHourAgo = Date.now() - 60 * 60 * 1000;
 		const sessions = this.agentSessionsService.model.sessions.filter(s => {
-			if (s.isArchived()) { return false; }
-			if (s.status === AgentSessionStatus.InProgress || s.status === AgentSessionStatus.NeedsInput) { return true; }
+			if (s.isArchived()) {
+				return false;
+			}
+			if (s.status === AgentSessionStatus.InProgress || s.status === AgentSessionStatus.NeedsInput) {
+				return true;
+			}
 			if (s.status === AgentSessionStatus.Completed) {
 				const endedAt = s.timing.lastRequestEnded ?? s.timing.created;
 				return endedAt !== undefined && endedAt > oneHourAgo;
@@ -6757,10 +7354,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const isActive = s.resource.toString() === targetSessionId;
 			if (!model) {
 				const sessionIdStr = s.resource.toString();
-				let fallbackState = s.status === AgentSessionStatus.InProgress ? 'thinking'
-					: s.status === AgentSessionStatus.NeedsInput ? 'waiting_for_confirmation'
-						: s.status === AgentSessionStatus.Completed ? 'idle'
-							: 'unknown';
+				let fallbackState =
+					s.status === AgentSessionStatus.InProgress
+						? 'thinking'
+						: s.status === AgentSessionStatus.NeedsInput
+							? 'waiting_for_confirmation'
+							: s.status === AgentSessionStatus.Completed
+								? 'idle'
+								: 'unknown';
 				// A confirmation whose model isn't resident has no detail yet; report `thinking` (and load the model) so the backend's state tracking doesn't briefly show a detail-less confirmation. Narration follows once the detail renders.
 				if (fallbackState === 'waiting_for_confirmation') {
 					this._ensureModelLoaded(s.resource);
@@ -6777,7 +7378,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					session_type: 'agent' as const,
 					is_active: isActive,
 					agent_state: scoped.state,
-					...(cachedSummary ? { last_response_summary: cachedSummary } : {}),
+					...(cachedSummary ? { last_response_summary: cachedSummary } : {})
 				};
 			}
 			const stateInfo = this._getAgentStateInfo(model);
@@ -6790,9 +7391,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			// response, so we don't ship (and consume) the idle before the summary
 			// is ready. See _effectiveResidentState.
 			const heldState = this._effectiveResidentState(s.resource.toString(), stateInfo);
-			const scoped = detailPending
-				? { state: 'thinking', hideConfirmationDetail: true }
-				: this._reportedAgentState(heldState, isActive);
+			const scoped = detailPending ? { state: 'thinking', hideConfirmationDetail: true } : this._reportedAgentState(heldState, isActive);
 			const shipSummary = heldState === stateInfo.state ? stateInfo.last_response_summary : undefined;
 			// `pending` ships even when the detail is held back: it is what makes a
 			// form answerable, and withholding it would leave a form the user can
@@ -6808,7 +7407,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				...(!scoped.hideConfirmationDetail && stateInfo.confirmation_type ? { confirmation_type: stateInfo.confirmation_type } : {}),
 				...(shipSummary ? { last_response_summary: shipSummary } : {}),
 				...(pending ? { pending } : {}),
-				...this._getInputContext(model),
+				...this._getInputContext(model)
 			};
 		});
 
@@ -6817,13 +7416,19 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const agentResources = new Set(this.agentSessionsService.model.sessions.map(s => s.resource.toString()));
 		for (const chatModel of this.chatService.chatModels.get()) {
 			const key = chatModel.sessionResource.toString();
-			if (agentResources.has(key)) { continue; }
-			if (chatModel.getRequests().length === 0 && key !== targetSessionId) { continue; }
+			if (agentResources.has(key)) {
+				continue;
+			}
+			if (chatModel.getRequests().length === 0 && key !== targetSessionId) {
+				continue;
+			}
 			const stateInfo = this._getAgentStateInfo(chatModel);
 			// Include active/waiting sessions always, idle only if recent
 			if (stateInfo.state === 'idle') {
 				const lastActive = chatModel.lastMessageDate;
-				if (lastActive < oneHourAgo && key !== targetSessionId) { continue; }
+				if (lastActive < oneHourAgo && key !== targetSessionId) {
+					continue;
+				}
 			}
 			const isActive = key === targetSessionId;
 			const scoped = this._reportedAgentState(stateInfo.state, isActive);
@@ -6838,7 +7443,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				...(!scoped.hideConfirmationDetail && stateInfo.confirmation_type ? { confirmation_type: stateInfo.confirmation_type } : {}),
 				...(stateInfo.last_response_summary ? { last_response_summary: stateInfo.last_response_summary } : {}),
 				...(pending ? { pending } : {}),
-				...this._getInputContext(chatModel),
+				...this._getInputContext(chatModel)
 			});
 		}
 
@@ -6857,7 +7462,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		// names the focused session, and the backend keys the marker off it.
 		return {
 			sessions: sessionList,
-			display_locale: this._window?.navigator.language || 'en-US',
+			display_locale: this._window?.navigator.language || 'en-US'
 		};
 	}
 
@@ -6884,38 +7489,45 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		this.logService.trace(`[voice] eagerly loading model for session ${key.slice(-32)}`);
 		this._eagerModelLoading.add(key);
 		const cts = new CancellationTokenSource();
-		this.chatService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, cts.token, 'VoiceSessionController#eagerLoad').then(ref => {
-			this._eagerModelLoading.delete(key);
-			if (ref) {
-				const existing = this._eagerModelRefs.get(key);
-				if (!this._isConnected.get() || existing) {
-					ref.dispose();
-					if (!this._isConnected.get()) {
-						this._pendingIdleNarration.delete(key);
+		this.chatService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, cts.token, 'VoiceSessionController#eagerLoad').then(
+			ref => {
+				this._eagerModelLoading.delete(key);
+				if (ref) {
+					const existing = this._eagerModelRefs.get(key);
+					if (!this._isConnected.get() || existing) {
+						ref.dispose();
+						if (!this._isConnected.get()) {
+							this._pendingIdleNarration.delete(key);
+						}
+					} else {
+						this._eagerModelRefs.set(key, ref);
+						// Model state/detail are now readable; flush so confirmation narrates
+						// immediately instead of waiting for the next context send.
+						this._checkSessionStateChanges();
+						this._sendContext();
+						this.voiceClientService.flushSessionContext();
+						// If the user is looking at this session, narrate its now-resident
+						// pending item directly. _checkSessionStateChanges only narrates on
+						// a state transition, but a completed reply focused after it settled
+						// shows no idle->idle transition and would otherwise stay silent.
+						// _narrate's _lastNarratedText guard prevents double-reading an
+						// already-read reply; this mirrors the confirmation-on-focus path.
+						if (this._shownSessionId() === key) {
+							this._activateShownSession(resource);
+						}
 					}
 				} else {
-					this._eagerModelRefs.set(key, ref);
-					// Model state/detail are now readable; flush so confirmation narrates
-					// immediately instead of waiting for the next context send.
-					this._checkSessionStateChanges();
-					this._sendContext();
-					this.voiceClientService.flushSessionContext();
-					// If the user is looking at this session, narrate its now-resident
-					// pending item directly. _checkSessionStateChanges only narrates on
-					// a state transition, but a completed reply focused after it settled
-					// shows no idle->idle transition and would otherwise stay silent.
-					// _narrate's _lastNarratedText guard prevents double-reading an
-					// already-read reply; this mirrors the confirmation-on-focus path.
-					if (this._shownSessionId() === key) {
-						this._activateShownSession(resource);
-					}
+					// Load failed; stop suppressing the coarse idle for this session.
+					this._pendingIdleNarration.delete(key);
 				}
-			} else {
-				// Load failed; stop suppressing the coarse idle for this session.
+				cts.dispose();
+			},
+			() => {
+				this._eagerModelLoading.delete(key);
 				this._pendingIdleNarration.delete(key);
+				cts.dispose();
 			}
-			cts.dispose();
-		}, () => { this._eagerModelLoading.delete(key); this._pendingIdleNarration.delete(key); cts.dispose(); });
+		);
 	}
 
 	/**
@@ -6993,10 +7605,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	 * callback clears ``_eagerModelLoading``), so the hold can never last forever.
 	 */
 	private _effectiveResidentState(sessionId: string, stateInfo: { state: string; last_response_summary?: string }): string {
-		if (stateInfo.state === 'idle'
-			&& !stateInfo.last_response_summary
-			&& this._pendingIdleNarration.has(sessionId)
-			&& this._eagerModelLoading.has(sessionId)) {
+		if (
+			stateInfo.state === 'idle' &&
+			!stateInfo.last_response_summary &&
+			this._pendingIdleNarration.has(sessionId) &&
+			this._eagerModelLoading.has(sessionId)
+		) {
 			const prev = this._prevSessionStates.get(sessionId);
 			return prev?.state ?? 'thinking';
 		}
@@ -7007,14 +7621,16 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		if (!value) {
 			return '';
 		}
-		const plainText = renderAsPlaintext(typeof value === 'string' ? { value } : value, { useLinkFormatter: true }).replace(/\s+/g, ' ').trim();
+		const plainText = renderAsPlaintext(typeof value === 'string' ? { value } : value, { useLinkFormatter: true })
+			.replace(/\s+/g, ' ')
+			.trim();
 		if (plainText.length <= maxLength) {
 			return plainText;
 		}
 		const prefix = plainText.slice(0, maxLength - 3);
 		const wordBoundary = prefix.lastIndexOf(' ');
 		const truncated = wordBoundary > Math.floor(maxLength * 0.6) ? prefix.slice(0, wordBoundary) : prefix;
-		return localize('voice.confirmation.truncated', "{0}...", truncated);
+		return localize('voice.confirmation.truncated', '{0}...', truncated);
 	}
 
 	private _boundedConfirmationLines(lines: readonly string[], fallback: string): string {
@@ -7034,10 +7650,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			context: carousel.message,
 			questions: carousel.questions.map(question => ({
 				prompt: question.message ?? (question.title !== question.id ? question.title : undefined),
-				details: includeDetails ? question.description ?? question.detailedMessage : undefined,
+				details: includeDetails ? (question.description ?? question.detailedMessage) : undefined,
 				options: (question.options ?? []).map(option => option.label),
-				allowFreeformInput: question.allowFreeformInput !== false,
-			})),
+				allowFreeformInput: question.allowFreeformInput !== false
+			}))
 		};
 	}
 
@@ -7059,41 +7675,37 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				if (!isObject(rawQuestion)) {
 					return { options: [], allowFreeformInput: true };
 				}
-				const prompt = hasOwn(rawQuestion, 'question') && typeof rawQuestion.question === 'string'
-					? rawQuestion.question
-					: undefined;
+				const prompt = hasOwn(rawQuestion, 'question') && typeof rawQuestion.question === 'string' ? rawQuestion.question : undefined;
 				const options: string[] = [];
 				if (hasOwn(rawQuestion, 'options') && Array.isArray(rawQuestion.options)) {
 					for (const rawOption of rawQuestion.options) {
 						if (!isObject(rawOption) || !hasOwn(rawOption, 'label') || typeof rawOption.label !== 'string') {
 							continue;
 						}
-						const description = hasOwn(rawOption, 'description') && typeof rawOption.description === 'string'
-							? rawOption.description
-							: undefined;
+						const description = hasOwn(rawOption, 'description') && typeof rawOption.description === 'string' ? rawOption.description : undefined;
 						options.push(description ? `${rawOption.label} - ${description}` : rawOption.label);
 					}
 				}
 				const allowFreeformInput = !(hasOwn(rawQuestion, 'allowFreeformInput') && rawQuestion.allowFreeformInput === false);
 				return { prompt, options, allowFreeformInput };
-			}),
+			})
 		};
 	}
 
 	private _formatQuestionnaireNarration(questionnaire: IVisibleVoiceQuestionnaire): string | undefined {
-		const fallback = localize('voice.questionnaire.fallback', "I need your input in the open questionnaire.");
+		const fallback = localize('voice.questionnaire.fallback', 'I need your input in the open questionnaire.');
 		if (questionnaire.questions.length === 0) {
 			return undefined;
 		}
 
 		const lines = [
 			questionnaire.questions.length === 1
-				? localize('voice.questionnaire.single', "questionnaire: 1 question")
-				: localize('voice.questionnaire.multiple', "questionnaire: {0} questions", questionnaire.questions.length),
+				? localize('voice.questionnaire.single', 'questionnaire: 1 question')
+				: localize('voice.questionnaire.multiple', 'questionnaire: {0} questions', questionnaire.questions.length)
 		];
 		const context = this._visibleConfirmationText(questionnaire.context, 220);
 		if (context) {
-			lines.push(localize('voice.questionnaire.context', "context: {0}", context));
+			lines.push(localize('voice.questionnaire.context', 'context: {0}', context));
 		}
 
 		let includedQuestions = 0;
@@ -7101,38 +7713,35 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		for (let index = 0; index < questionLimit; index++) {
 			const question = questionnaire.questions[index];
 			const prompt = this._visibleConfirmationText(question.prompt);
-			const questionLines = [
-				localize('voice.questionnaire.question', "{0}. {1}", index + 1, prompt || fallback),
-			];
+			const questionLines = [localize('voice.questionnaire.question', '{0}. {1}', index + 1, prompt || fallback)];
 			const description = this._visibleConfirmationText(question.details, 180);
 			if (description && description !== prompt) {
-				questionLines.push(localize('voice.questionnaire.description', "details: {0}", description));
+				questionLines.push(localize('voice.questionnaire.description', 'details: {0}', description));
 			}
 
-			const visibleOptions = question.options
-				.map(option => this._visibleConfirmationText(option, 160))
-				.filter(Boolean);
+			const visibleOptions = question.options.map(option => this._visibleConfirmationText(option, 160)).filter(Boolean);
 			if (visibleOptions.length > 0) {
 				const includedOptions = visibleOptions.slice(0, VoiceSessionController._MAX_QUESTIONNAIRE_OPTIONS);
 				const omittedOptions = visibleOptions.length - includedOptions.length;
 				let optionsText = includedOptions.join('; ');
 				if (omittedOptions > 0) {
-					optionsText = localize('voice.questionnaire.moreOptions', "{0}; {1} more options", optionsText, omittedOptions);
+					optionsText = localize('voice.questionnaire.moreOptions', '{0}; {1} more options', optionsText, omittedOptions);
 				}
 				if (question.allowFreeformInput) {
-					optionsText = localize('voice.questionnaire.customOption', "{0}; a custom response is also available", optionsText);
+					optionsText = localize('voice.questionnaire.customOption', '{0}; a custom response is also available', optionsText);
 				}
-				questionLines.push(localize('voice.questionnaire.options', "options: {0}", optionsText));
+				questionLines.push(localize('voice.questionnaire.options', 'options: {0}', optionsText));
 			} else {
-				questionLines.push(localize('voice.questionnaire.freeform', "response: enter a free-form answer in GitHub Copilot"));
+				questionLines.push(localize('voice.questionnaire.freeform', 'response: enter a free-form answer in GitHub Copilot'));
 			}
 
 			const remainingAfterCandidate = questionnaire.questions.length - (includedQuestions + 1);
-			const reservedSuffix = remainingAfterCandidate > 0
-				? remainingAfterCandidate === 1
-					? localize('voice.questionnaire.oneOmitted', "1 more question is open in GitHub Copilot.")
-					: localize('voice.questionnaire.manyOmitted', "{0} more questions are open in GitHub Copilot.", remainingAfterCandidate)
-				: localize('voice.questionnaire.open', "The questionnaire is open in GitHub Copilot.");
+			const reservedSuffix =
+				remainingAfterCandidate > 0
+					? remainingAfterCandidate === 1
+						? localize('voice.questionnaire.oneOmitted', '1 more question is open in GitHub Copilot.')
+						: localize('voice.questionnaire.manyOmitted', '{0} more questions are open in GitHub Copilot.', remainingAfterCandidate)
+					: localize('voice.questionnaire.open', 'The questionnaire is open in GitHub Copilot.');
 			const candidate = [...lines, ...questionLines, reservedSuffix].join('\n');
 			if (candidate.length > VoiceSessionController._MAX_CONFIRMATION_NARRATION_CHARS) {
 				break;
@@ -7143,50 +7752,52 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 
 		const omittedQuestions = questionnaire.questions.length - includedQuestions;
 		if (omittedQuestions > 0) {
-			lines.push(omittedQuestions === 1
-				? localize('voice.questionnaire.oneOmitted', "1 more question is open in GitHub Copilot.")
-				: localize('voice.questionnaire.manyOmitted', "{0} more questions are open in GitHub Copilot.", omittedQuestions));
+			lines.push(
+				omittedQuestions === 1
+					? localize('voice.questionnaire.oneOmitted', '1 more question is open in GitHub Copilot.')
+					: localize('voice.questionnaire.manyOmitted', '{0} more questions are open in GitHub Copilot.', omittedQuestions)
+			);
 		} else {
-			lines.push(localize('voice.questionnaire.open', "The questionnaire is open in GitHub Copilot."));
+			lines.push(localize('voice.questionnaire.open', 'The questionnaire is open in GitHub Copilot.'));
 		}
 		return lines.join('\n') || fallback;
 	}
 
 	private _formatChoiceLabels(choices: readonly { label: string; description?: string }[]): string | undefined {
-		const visibleChoices = choices.map(choice => {
-			const label = this._visibleConfirmationText(choice.label, 160);
-			const description = this._visibleConfirmationText(choice.description, 160);
-			return description ? localize('voice.confirmation.choiceDescription', "{0} - {1}", label, description) : label;
-		}).filter(Boolean);
+		const visibleChoices = choices
+			.map(choice => {
+				const label = this._visibleConfirmationText(choice.label, 160);
+				const description = this._visibleConfirmationText(choice.description, 160);
+				return description ? localize('voice.confirmation.choiceDescription', '{0} - {1}', label, description) : label;
+			})
+			.filter(Boolean);
 		if (visibleChoices.length === 0) {
 			return undefined;
 		}
 		const includedChoices = visibleChoices.slice(0, VoiceSessionController._MAX_QUESTIONNAIRE_OPTIONS);
 		const omittedChoices = visibleChoices.length - includedChoices.length;
 		const text = includedChoices.join('; ');
-		return omittedChoices > 0
-			? localize('voice.confirmation.moreChoices', "{0}; {1} more choices", text, omittedChoices)
-			: text;
+		return omittedChoices > 0 ? localize('voice.confirmation.moreChoices', '{0}; {1} more choices', text, omittedChoices) : text;
 	}
 
 	private _formatPlanNarration(plan: IChatPlanReview): string {
-		const fallback = localize('voice.plan.fallback', "A plan is open in GitHub Copilot and needs your approval.");
+		const fallback = localize('voice.plan.fallback', 'A plan is open in GitHub Copilot and needs your approval.');
 		const title = this._visibleConfirmationText(plan.title) || fallback;
-		const lines = [localize('voice.plan.title', "plan approval: {0}", title)];
+		const lines = [localize('voice.plan.title', 'plan approval: {0}', title)];
 		const choices = this._formatChoiceLabels(plan.actions);
 		if (choices) {
-			lines.push(localize('voice.plan.choices', "choices: {0}", choices));
+			lines.push(localize('voice.plan.choices', 'choices: {0}', choices));
 		}
-		lines.push(localize('voice.plan.open', "The plan is open in GitHub Copilot."));
+		lines.push(localize('voice.plan.open', 'The plan is open in GitHub Copilot.'));
 		return this._boundedConfirmationLines(lines, fallback);
 	}
 
 	private _formatElicitationNarration(elicitation: IChatElicitationRequest): string {
-		const fallback = localize('voice.elicitation.fallback', "GitHub Copilot needs your input in the open request.");
+		const fallback = localize('voice.elicitation.fallback', 'GitHub Copilot needs your input in the open request.');
 		const title = this._visibleConfirmationText(elicitation.title);
 		const message = this._visibleConfirmationText(elicitation.message);
 		const subtitle = this._visibleConfirmationText(elicitation.subtitle);
-		const lines = [localize('voice.elicitation.title', "input request: {0}", title || message || fallback)];
+		const lines = [localize('voice.elicitation.title', 'input request: {0}', title || message || fallback)];
 		if (subtitle && subtitle !== title) {
 			lines.push(subtitle);
 		}
@@ -7196,31 +7807,31 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const choices = this._formatChoiceLabels([
 			{ label: elicitation.acceptButtonLabel },
 			...(elicitation.rejectButtonLabel ? [{ label: elicitation.rejectButtonLabel }] : []),
-			...(elicitation.moreActions ?? []).map(action => ({ label: action.label })),
+			...(elicitation.moreActions ?? []).map(action => ({ label: action.label }))
 		]);
 		if (choices) {
-			lines.push(localize('voice.elicitation.choices', "choices: {0}", choices));
+			lines.push(localize('voice.elicitation.choices', 'choices: {0}', choices));
 		}
 		return this._boundedConfirmationLines(lines, fallback);
 	}
 
 	private _formatConfirmationNarration(confirmation: IChatConfirmation): string {
-		const fallback = localize('voice.confirmation.fallback', "GitHub Copilot needs your approval to continue.");
+		const fallback = localize('voice.confirmation.fallback', 'GitHub Copilot needs your approval to continue.');
 		const title = this._visibleConfirmationText(confirmation.title);
 		const message = this._visibleConfirmationText(confirmation.message);
-		const lines = [localize('voice.confirmation.title', "confirmation: {0}", title || message || fallback)];
+		const lines = [localize('voice.confirmation.title', 'confirmation: {0}', title || message || fallback)];
 		if (message && message !== title) {
 			lines.push(message);
 		}
 		const choices = this._formatChoiceLabels((confirmation.buttons ?? []).map(label => ({ label })));
 		if (choices) {
-			lines.push(localize('voice.confirmation.choices', "choices: {0}", choices));
+			lines.push(localize('voice.confirmation.choices', 'choices: {0}', choices));
 		}
 		return this._boundedConfirmationLines(lines, fallback);
 	}
 
 	private _formatToolNarration(toolInvocation: IChatToolInvocation): string {
-		const fallback = localize('voice.toolConfirmation.fallback', "GitHub Copilot needs your approval to continue.");
+		const fallback = localize('voice.toolConfirmation.fallback', 'GitHub Copilot needs your approval to continue.');
 		const state = toolInvocation.state.get();
 		if (state.type !== IChatToolInvocation.StateKind.WaitingForConfirmation && state.type !== IChatToolInvocation.StateKind.WaitingForPostApproval) {
 			return fallback;
@@ -7228,12 +7839,12 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		const messages = state.confirmationMessages;
 		const title = this._visibleConfirmationText(messages?.title) || this._visibleConfirmationText(toolInvocation.invocationMessage);
 		const message = this._visibleConfirmationText(messages?.message);
-		const lines = [localize('voice.toolConfirmation.title', "tool approval: {0}", title || message || fallback)];
+		const lines = [localize('voice.toolConfirmation.title', 'tool approval: {0}', title || message || fallback)];
 		// Only narrate a command the UI explicitly presents. Parameters can carry
 		// hidden/internal values that must remain identity-only.
 		const command = getVoiceToolApprovalCommand(toolInvocation, false);
 		if (command) {
-			lines.push(localize('voice.toolConfirmation.command', "command: {0}", command));
+			lines.push(localize('voice.toolConfirmation.command', 'command: {0}', command));
 		}
 		if (message && message !== title) {
 			lines.push(message);
@@ -7242,8 +7853,8 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	private _formatToolNarrationFallback(): string {
-		const fallback = localize('voice.toolConfirmation.fallback', "GitHub Copilot needs your approval to continue.");
-		return localize('voice.toolConfirmation.title', "tool approval: {0}", fallback);
+		const fallback = localize('voice.toolConfirmation.fallback', 'GitHub Copilot needs your approval to continue.');
+		return localize('voice.toolConfirmation.title', 'tool approval: {0}', fallback);
 	}
 
 	private _formatToolAuthenticationNarration(toolInvocation: IChatToolInvocation): string | undefined {
@@ -7252,17 +7863,22 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return undefined;
 		}
 		const serverName = this._visibleConfirmationText(state.server.name);
-		const fallback = localize('voice.authentication.fallback', "GitHub Copilot needs authentication to continue.");
-		return this._boundedConfirmationLines([
-			localize('voice.authentication.title', "authentication request: MCP authentication required"),
-			serverName
-				? localize('voice.authentication.message', "The MCP server {0} requires authentication to continue this tool call.", serverName)
-				: fallback,
-			localize('voice.authentication.choices', "choices: Authenticate; Cancel"),
-		], fallback);
+		const fallback = localize('voice.authentication.fallback', 'GitHub Copilot needs authentication to continue.');
+		return this._boundedConfirmationLines(
+			[
+				localize('voice.authentication.title', 'authentication request: MCP authentication required'),
+				serverName
+					? localize('voice.authentication.message', 'The MCP server {0} requires authentication to continue this tool call.', serverName)
+					: fallback,
+				localize('voice.authentication.choices', 'choices: Authenticate; Cancel')
+			],
+			fallback
+		);
 	}
 
-	private _selectPendingPart(model: IChatModel | undefined | null): { requestId: string; type: VoiceConfirmationType; part: IChatProgressResponseContent } | undefined {
+	private _selectPendingPart(
+		model: IChatModel | undefined | null
+	): { requestId: string; type: VoiceConfirmationType; part: IChatProgressResponseContent } | undefined {
 		const lastRequest = model?.getRequests().at(-1);
 		const parts = lastRequest?.response?.response.value;
 		if (!lastRequest || !parts) {
@@ -7288,10 +7904,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					}
 				}
 				if (type === 'questionnaire' && isVoiceQuestionnaireInvocation(part)) {
-					const carousel = parts.slice(index + 1).find(candidate =>
-						candidate.kind === 'questionCarousel'
-						&& candidate.resolveId === part.toolCallId
-						&& this._isOpenPendingPart(candidate));
+					const carousel = parts
+						.slice(index + 1)
+						.find(
+							candidate => candidate.kind === 'questionCarousel' && candidate.resolveId === part.toolCallId && this._isOpenPendingPart(candidate)
+						);
 					if (carousel) {
 						return { requestId: lastRequest.id, type, part: carousel };
 					}
@@ -7314,9 +7931,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 		if (part.kind === 'toolInvocation') {
 			const state = part.state.get();
-			return state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-				|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-				|| state.type === IChatToolInvocation.StateKind.WaitingForAuthentication;
+			return (
+				state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+				state.type === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+				state.type === IChatToolInvocation.StateKind.WaitingForAuthentication
+			);
 		}
 		return false;
 	}
@@ -7334,9 +7953,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		}
 		const { type, part } = selected;
 
-		const askQuestionsCallIds = new Set(parts
-			.filter(isVoiceQuestionnaireInvocation)
-			.map(part => part.toolCallId));
+		const askQuestionsCallIds = new Set(parts.filter(isVoiceQuestionnaireInvocation).map(part => part.toolCallId));
 		if (type === 'questionnaire' && part?.kind === 'questionCarousel') {
 			const includeDetails = !part.resolveId || !askQuestionsCallIds.has(part.resolveId);
 			return { type, detail: this._formatQuestionnaireNarration(this._visibleQuestionnaireFromCarousel(part, includeDetails)) };
@@ -7391,7 +8008,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return {
 				state: 'waiting_for_confirmation',
 				...(confirmation?.detail ? { detail: confirmation.detail } : !confirmation ? { detail: this._formatToolNarrationFallback() } : {}),
-				confirmation_type: confirmation?.type ?? 'generic',
+				confirmation_type: confirmation?.type ?? 'generic'
 			};
 		}
 
@@ -7400,10 +8017,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			return { state: 'thinking' };
 		}
 
-		const responseText = [
-			lastRequest?.response?.response.getMarkdown().trim(),
-			lastRequest?.response?.result?.errorDetails?.message.trim(),
-		].filter(value => !!value).join('\n\n');
+		const responseText = [lastRequest?.response?.response.getMarkdown().trim(), lastRequest?.response?.result?.errorDetails?.message.trim()]
+			.filter(value => !!value)
+			.join('\n\n');
 		return { state: 'idle', ...(responseText ? { last_response_summary: responseText } : {}) };
 	}
 
@@ -7455,9 +8071,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					allow_freeform: question.allowFreeformInput !== false,
 					options: getOptionsWithDefaultsFirst(question).map(({ option }) => ({
 						label: option.label,
-						value: option.value,
-					})),
-				})),
+						value: option.value
+					}))
+				}))
 			};
 		}
 		if (type === 'plan' && part.kind === 'planReview') {
@@ -7484,8 +8100,10 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			if (part.kind === 'toolInvocation') {
 				const invocation = part as IChatToolInvocation;
 				const state = invocation.state.get();
-				if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
-					state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
+				if (
+					state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+					state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
+				) {
 					result = 'approval';
 				}
 			}
@@ -7545,12 +8163,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 	}
 
 	private _autoApproveCheck(): void {
-		if (this._autoApprovedSessions.size === 0) { return; }
+		if (this._autoApprovedSessions.size === 0) {
+			return;
+		}
 		const sessions = this.agentSessionsService.model.sessions.filter(s => !s.isArchived());
 		for (const s of sessions) {
-			if (!this._autoApprovedSessions.has(s.resource.toString())) { continue; }
+			if (!this._autoApprovedSessions.has(s.resource.toString())) {
+				continue;
+			}
 			const model = this.chatService.getSession(s.resource);
-			if (!model) { continue; }
+			if (!model) {
+				continue;
+			}
 			this._autoApprovePendingTools(model);
 		}
 	}

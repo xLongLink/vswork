@@ -57,16 +57,23 @@ export class ChatResourceGroupWidget extends Disposable {
 
 	constructor(
 		parts: IChatCollapsibleIODataPart[],
-		private readonly _options: { showImageInHover?: boolean; imagePresentation?: 'thumbnail' | 'inline'; imageReveal?: IChatImageRevealOrigin; imageDimensions?: ResourceMap<dom.IDimension> } | undefined,
+		private readonly _options:
+			| {
+					showImageInHover?: boolean;
+					imagePresentation?: 'thumbnail' | 'inline';
+					imageReveal?: IChatImageRevealOrigin;
+					imageDimensions?: ResourceMap<dom.IDimension>;
+			  }
+			| undefined,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IContextMenuService private readonly _contextMenuService: IContextMenuService,
-		@IFileService private readonly _fileService: IFileService,
+		@IFileService private readonly _fileService: IFileService
 	) {
 		super();
 
 		const el = dom.h('.chat-collapsible-io-resource-group', [
 			dom.h('.chat-collapsible-io-resource-items@items'),
-			dom.h('.chat-collapsible-io-resource-actions@actions'),
+			dom.h('.chat-collapsible-io-resource-actions@actions')
 		]);
 
 		this.domNode = el.root;
@@ -90,19 +97,46 @@ export class ChatResourceGroupWidget extends Disposable {
 						imageBase64Data.set(id, { data: part.base64Value, mimeType: imageMimeType });
 					}
 					const value = part.base64Value === undefined ? part.value : undefined;
-					entries.push({ kind: 'image', id, name, value: value ?? part.uri, mimeType: imageMimeType, isURL: !value && part.base64Value === undefined, references: [{ kind: 'reference', reference: part.uri }] });
+					entries.push({
+						kind: 'image',
+						id,
+						name,
+						value: value ?? part.uri,
+						mimeType: imageMimeType,
+						isURL: !value && part.base64Value === undefined,
+						references: [{ kind: 'reference', reference: part.uri }]
+					});
 				} else if (part.base64Value) {
 					// Defer base64 decode - use file placeholder for now
 					entries.push({ kind: 'file', id: generateUuid(), name, fullName: part.uri.path, value: part.uri });
 					deferredImageParts.push({ index: i, part, mimeType: imageMimeType });
 				} else if (part.value) {
-					entries.push({ kind: 'image', id: generateUuid(), name, value: part.value, mimeType: imageMimeType, isURL: false, references: [{ kind: 'reference', reference: part.uri }] });
+					entries.push({
+						kind: 'image',
+						id: generateUuid(),
+						name,
+						value: part.value,
+						mimeType: imageMimeType,
+						isURL: false,
+						references: [{ kind: 'reference', reference: part.uri }]
+					});
 				} else {
-					const value = await this._fileService.readFile(part.uri).then(f => f.value.buffer, () => undefined);
+					const value = await this._fileService.readFile(part.uri).then(
+						f => f.value.buffer,
+						() => undefined
+					);
 					if (!value) {
 						entries.push({ kind: 'file', id: generateUuid(), name, fullName: part.uri.path, value: part.uri });
 					} else {
-						entries.push({ kind: 'image', id: generateUuid(), name, value, mimeType: imageMimeType, isURL: false, references: [{ kind: 'reference', reference: part.uri }] });
+						entries.push({
+							kind: 'image',
+							id: generateUuid(),
+							name,
+							value,
+							mimeType: imageMimeType,
+							isURL: false,
+							references: [{ kind: 'reference', reference: part.uri }]
+						});
 					}
 				}
 			} else {
@@ -114,9 +148,8 @@ export class ChatResourceGroupWidget extends Disposable {
 			return;
 		}
 
-		const attachments = this._register(this._instantiationService.createInstance(
-			ChatAttachmentsContentPart,
-			{
+		const attachments = this._register(
+			this._instantiationService.createInstance(ChatAttachmentsContentPart, {
 				variables: entries,
 				// Tool output files and images, which no session-aware attachment widget renders.
 				sessionResource: undefined,
@@ -127,9 +160,9 @@ export class ChatResourceGroupWidget extends Disposable {
 				imagePresentation: this._options?.imagePresentation,
 				imageReveal: this._options?.imageReveal,
 				imageDimensions: this._options?.imageDimensions,
-				imageBase64Data,
-			}
-		));
+				imageBase64Data
+			})
+		);
 
 		attachments.contextMenuHandler = (attachment, event) => {
 			if (isImageVariableEntry(attachment)) {
@@ -145,7 +178,7 @@ export class ChatResourceGroupWidget extends Disposable {
 					menuId: MenuId.ChatToolOutputResourceContext,
 					menuActionOptions: { shouldForwardArgs: true },
 					getAnchor: () => ({ x: event.pageX, y: event.pageY }),
-					getActionsContext: () => ({ parts: [part] } satisfies IChatToolOutputResourceToolbarContext),
+					getActionsContext: () => ({ parts: [part] }) satisfies IChatToolOutputResourceToolbarContext
 				});
 			}
 		};
@@ -153,29 +186,41 @@ export class ChatResourceGroupWidget extends Disposable {
 		itemsContainer.appendChild(attachments.domNode!);
 		this._onDidChangeHeight.fire();
 
-		const toolbar = this._register(this._instantiationService.createInstance(MenuWorkbenchToolBar, actionsContainer, MenuId.ChatToolOutputResourceToolbar, {
-			menuOptions: {
-				shouldForwardArgs: true,
-			},
-		}));
+		const toolbar = this._register(
+			this._instantiationService.createInstance(MenuWorkbenchToolBar, actionsContainer, MenuId.ChatToolOutputResourceToolbar, {
+				menuOptions: {
+					shouldForwardArgs: true
+				}
+			})
+		);
 		toolbar.context = { parts } satisfies IChatToolOutputResourceToolbarContext;
 
 		// Second pass: decode base64 images asynchronously and update in place
 		if (deferredImageParts.length > 0) {
-			this._register(disposableTimeout(() => {
-				for (const { index, part, mimeType } of deferredImageParts) {
-					try {
-						const value = decodeBase64(part.base64Value!).buffer;
-						entries[index] = { kind: 'image', id: generateUuid(), name: part.name ?? basename(part.uri), value, mimeType, isURL: false, references: [{ kind: 'reference', reference: part.uri }] };
-					} catch {
-						// Keep the file placeholder on decode failure
+			this._register(
+				disposableTimeout(() => {
+					for (const { index, part, mimeType } of deferredImageParts) {
+						try {
+							const value = decodeBase64(part.base64Value!).buffer;
+							entries[index] = {
+								kind: 'image',
+								id: generateUuid(),
+								name: part.name ?? basename(part.uri),
+								value,
+								mimeType,
+								isURL: false,
+								references: [{ kind: 'reference', reference: part.uri }]
+							};
+						} catch {
+							// Keep the file placeholder on decode failure
+						}
 					}
-				}
 
-				// Update attachments in place
-				attachments.updateVariables(entries);
-				this._onDidChangeHeight.fire();
-			}, IMAGE_DECODE_DELAY_MS));
+					// Update attachments in place
+					attachments.updateVariables(entries);
+					this._onDidChangeHeight.fire();
+				}, IMAGE_DECODE_DELAY_MS)
+			);
 		}
 	}
 }
@@ -189,21 +234,23 @@ function getResourceImageMimeType(part: IChatCollapsibleIODataPart): string | un
 	return CHAT_ATTACHABLE_IMAGE_MIME_TYPES[extension];
 }
 
-
 class SaveResourcesAction extends Action2 {
 	public static readonly ID = 'chat.toolOutput.save';
 	constructor() {
 		super({
 			id: SaveResourcesAction.ID,
-			title: localize2('chat.saveResources', "Save..."),
+			title: localize2('chat.saveResources', 'Save...'),
 			icon: Codicon.cloudDownload,
-			menu: [{
-				id: MenuId.ChatToolOutputResourceToolbar,
-				group: 'navigation',
-				order: 1
-			}, {
-				id: MenuId.ChatToolOutputResourceContext,
-			}]
+			menu: [
+				{
+					id: MenuId.ChatToolOutputResourceToolbar,
+					group: 'navigation',
+					order: 1
+				},
+				{
+					id: MenuId.ChatToolOutputResourceContext
+				}
+			]
 		});
 	}
 
@@ -227,26 +274,29 @@ class SaveResourcesAction extends Action2 {
 					await fileService.writeFile(target, contents.value);
 				}
 			} catch (e) {
-				notificationService.error(localize('chat.saveResources.error', "Failed to save {0}: {1}", basename(part.uri), e));
+				notificationService.error(localize('chat.saveResources.error', 'Failed to save {0}: {1}', basename(part.uri), e));
 			}
 		};
 
 		const withProgress = async (thenReveal: URI, todo: (() => Promise<void>)[]) => {
-			await progressService.withProgress({
-				location: ProgressLocation.Notification,
-				delay: 5_000,
-				title: localize('chat.saveResources.progress', "Saving resources..."),
-			}, async report => {
-				for (const task of todo) {
-					await task();
-					report.report({ increment: 1, total: todo.length });
+			await progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					delay: 5_000,
+					title: localize('chat.saveResources.progress', 'Saving resources...')
+				},
+				async report => {
+					for (const task of todo) {
+						await task();
+						report.report({ increment: 1, total: todo.length });
+					}
 				}
-			});
+			);
 
 			if (workspaceContextService.isInsideWorkspace(thenReveal)) {
 				commandService.executeCommand(REVEAL_IN_EXPLORER_COMMAND_ID, thenReveal);
 			} else {
-				notificationService.info(localize('chat.saveResources.reveal', "Saved resources to {0}", labelService.getUriLabel(thenReveal)));
+				notificationService.info(localize('chat.saveResources.reveal', 'Saved resources to {0}', labelService.getUriLabel(thenReveal)));
 			}
 		};
 
@@ -259,11 +309,11 @@ class SaveResourcesAction extends Action2 {
 			await withProgress(uri, [() => savePart(part, uri)]);
 		} else {
 			const uris = await fileDialog.showOpenDialog({
-				title: localize('chat.saveResources.title', "Pick folder to save resources"),
+				title: localize('chat.saveResources.title', 'Pick folder to save resources'),
 				canSelectFiles: false,
 				canSelectFolders: true,
 				canSelectMany: false,
-				defaultUri: workspaceContextService.getWorkspace().folders[0]?.uri,
+				defaultUri: workspaceContextService.getWorkspace().folders[0]?.uri
 			});
 
 			if (!uris?.length) {
@@ -272,7 +322,7 @@ class SaveResourcesAction extends Action2 {
 
 			const folder = uris[0];
 			const caseSensitive = fileService.hasCapability(folder, FileSystemProviderCapabilities.PathCaseSensitive);
-			const nameKey = (name: string) => caseSensitive ? name : name.toLowerCase();
+			const nameKey = (name: string) => (caseSensitive ? name : name.toLowerCase());
 			const reservedNames = new Set(context.parts.map(part => nameKey(part.name ?? basename(part.uri))));
 			const usedNames = new Set<string>();
 			const saves = context.parts.map(part => {

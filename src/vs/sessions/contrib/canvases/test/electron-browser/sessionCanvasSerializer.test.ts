@@ -18,17 +18,23 @@ suite('SessionCanvasSerializer', () => {
 	function createHarness() {
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IEditorGroupsService, {});
-		const input = store.add(instantiationService.createInstance(CanvasInput, {
-			providerId: 'host-advertised-provider',
-			session: URI.parse('opaque-session:/exact'),
-			chat: URI.parse('opaque-chat:/exact'),
-			canvas: URI.parse('opaque-canvas:/exact'),
-		}, {
-			resource: URI.parse('opaque-canvas:/exact'),
-			instanceId: 'instance',
-			title: 'Private title',
-			source: URI.parse('http://127.0.0.1:12345/private?token=secret'),
-		}));
+		const input = store.add(
+			instantiationService.createInstance(
+				CanvasInput,
+				{
+					providerId: 'host-advertised-provider',
+					session: URI.parse('opaque-session:/exact'),
+					chat: URI.parse('opaque-chat:/exact'),
+					canvas: URI.parse('opaque-canvas:/exact')
+				},
+				{
+					resource: URI.parse('opaque-canvas:/exact'),
+					instanceId: 'instance',
+					title: 'Private title',
+					source: URI.parse('http://127.0.0.1:12345/private?token=secret')
+				}
+			)
+		);
 		input.setSerializationId('runtime-capability');
 		const requests: string[] = [];
 		const warnings: string[] = [];
@@ -36,11 +42,15 @@ suite('SessionCanvasSerializer', () => {
 			restoreCanvasInput: serializationId => {
 				requests.push(serializationId);
 				return input;
-			},
+			}
 		});
-		const serializer = new SessionCanvasSerializer(new class extends NullLogService {
-			override warn(message: string): void { warnings.push(message); }
-		}());
+		const serializer = new SessionCanvasSerializer(
+			new (class extends NullLogService {
+				override warn(message: string): void {
+					warnings.push(message);
+				}
+			})()
+		);
 		return { input, instantiationService, requests, serializer, warnings };
 	}
 
@@ -49,25 +59,28 @@ suite('SessionCanvasSerializer', () => {
 		const serialized = serializer.serialize(input)!;
 		const restored = serializer.deserialize(instantiationService, serialized);
 
-		assert.deepStrictEqual({
-			data: JSON.parse(serialized),
-			containsProvider: serialized.includes(input.reference.providerId),
-			containsSession: serialized.includes(input.reference.session.toString()),
-			containsChat: serialized.includes(input.reference.chat.toString()),
-			containsCanvas: serialized.includes(input.reference.canvas.toString()),
-			containsSource: serialized.includes('127.0.0.1'),
-			requests,
-			canonical: restored === input,
-		}, {
-			data: { version: 1, id: 'runtime-capability' },
-			containsProvider: false,
-			containsSession: false,
-			containsChat: false,
-			containsCanvas: false,
-			containsSource: false,
-			requests: ['runtime-capability'],
-			canonical: true,
-		});
+		assert.deepStrictEqual(
+			{
+				data: JSON.parse(serialized),
+				containsProvider: serialized.includes(input.reference.providerId),
+				containsSession: serialized.includes(input.reference.session.toString()),
+				containsChat: serialized.includes(input.reference.chat.toString()),
+				containsCanvas: serialized.includes(input.reference.canvas.toString()),
+				containsSource: serialized.includes('127.0.0.1'),
+				requests,
+				canonical: restored === input
+			},
+			{
+				data: { version: 1, id: 'runtime-capability' },
+				containsProvider: false,
+				containsSession: false,
+				containsChat: false,
+				containsCanvas: false,
+				containsSource: false,
+				requests: ['runtime-capability'],
+				canonical: true
+			}
+		);
 	});
 
 	test('does not serialize a presentation before its live open is admitted', () => {
@@ -86,20 +99,23 @@ suite('SessionCanvasSerializer', () => {
 			'{}',
 			JSON.stringify({ version: 2, id: 'runtime-capability' }),
 			JSON.stringify({ version: 1, id: '' }),
-			JSON.stringify({ version: 1, id: 42 }),
+			JSON.stringify({ version: 1, id: 42 })
 		].map(value => serializer.deserialize(instantiationService, value));
 
-		assert.deepStrictEqual({
-			results,
-			requests,
-			warnings: warnings.length,
-			warningsAreContentFree: warnings.every(warning => warning === '[SessionCanvasSerializer] Ignoring invalid canvas presentation'),
-		}, {
-			results: Array(7).fill(undefined),
-			requests: [],
-			warnings: 7,
-			warningsAreContentFree: true,
-		});
+		assert.deepStrictEqual(
+			{
+				results,
+				requests,
+				warnings: warnings.length,
+				warningsAreContentFree: warnings.every(warning => warning === '[SessionCanvasSerializer] Ignoring invalid canvas presentation')
+			},
+			{
+				results: Array(7).fill(undefined),
+				requests: [],
+				warnings: 7,
+				warningsAreContentFree: true
+			}
+		);
 	});
 
 	test('a valid capability has no authority in a fresh service instance', () => {

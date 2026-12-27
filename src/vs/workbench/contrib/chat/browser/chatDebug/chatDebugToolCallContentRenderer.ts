@@ -57,7 +57,7 @@ export function renderSection(
 	disposables: DisposableStore,
 	initiallyCollapsed: boolean = false,
 	clipboardService?: IClipboardService,
-	scrollable?: { scanDomNode(): void },
+	scrollable?: { scanDomNode(): void }
 ): void {
 	const sectionEl = DOM.append(parent, $('div.chat-debug-message-section'));
 	const header = DOM.append(sectionEl, $('div.chat-debug-message-section-header'));
@@ -65,17 +65,23 @@ export function renderSection(
 	DOM.append(header, $('span.chat-debug-message-section-title', undefined, label));
 
 	if (clipboardService) {
-		const copyBtn = disposables.add(new CopyButton(header, {
-			copy: () => clipboardService.writeText(plainText),
-			hoverDelegate: getDefaultHoverDelegate('mouse'),
-		}));
+		const copyBtn = disposables.add(
+			new CopyButton(header, {
+				copy: () => clipboardService.writeText(plainText),
+				hoverDelegate: getDefaultHoverDelegate('mouse')
+			})
+		);
 		copyBtn.element.classList.add('chat-debug-section-copy-btn');
-		disposables.add(DOM.addDisposableListener(copyBtn.element, DOM.EventType.MOUSE_ENTER, () => {
-			header.classList.add('chat-debug-section-copy-header-passthrough');
-		}));
-		disposables.add(DOM.addDisposableListener(copyBtn.element, DOM.EventType.MOUSE_LEAVE, () => {
-			header.classList.remove('chat-debug-section-copy-header-passthrough');
-		}));
+		disposables.add(
+			DOM.addDisposableListener(copyBtn.element, DOM.EventType.MOUSE_ENTER, () => {
+				header.classList.add('chat-debug-section-copy-header-passthrough');
+			})
+		);
+		disposables.add(
+			DOM.addDisposableListener(copyBtn.element, DOM.EventType.MOUSE_LEAVE, () => {
+				header.classList.remove('chat-debug-section-copy-header-passthrough');
+			})
+		);
 	}
 
 	const wrapper = DOM.append(sectionEl, $('div.chat-debug-message-section-content-wrapper'));
@@ -99,7 +105,12 @@ export function renderSection(
  * When JSON is detected in input/output, renders it with syntax highlighting
  * using the editor's tokenization.
  */
-export async function renderToolCallContent(content: IChatDebugEventToolCallContent, languageService: ILanguageService, clipboardService?: IClipboardService, scrollable?: { scanDomNode(): void }): Promise<{ element: HTMLElement; disposables: DisposableStore }> {
+export async function renderToolCallContent(
+	content: IChatDebugEventToolCallContent,
+	languageService: ILanguageService,
+	clipboardService?: IClipboardService,
+	scrollable?: { scanDomNode(): void }
+): Promise<{ element: HTMLElement; disposables: DisposableStore }> {
 	const disposables = new DisposableStore();
 	const container = $('div.chat-debug-message-content');
 	container.tabIndex = 0;
@@ -110,12 +121,10 @@ export async function renderToolCallContent(content: IChatDebugEventToolCallCont
 	// Status summary line
 	const statusParts: string[] = [];
 	if (content.result) {
-		statusParts.push(content.result === 'success'
-			? localize('chatDebug.toolCall.success', "Success")
-			: localize('chatDebug.toolCall.error', "Error"));
+		statusParts.push(content.result === 'success' ? localize('chatDebug.toolCall.success', 'Success') : localize('chatDebug.toolCall.error', 'Error'));
 	}
 	if (content.durationInMillis !== undefined) {
-		statusParts.push(localize('chatDebug.toolCall.duration', "{0}ms", content.durationInMillis));
+		statusParts.push(localize('chatDebug.toolCall.duration', '{0}ms', content.durationInMillis));
 	}
 	if (statusParts.length > 0) {
 		DOM.append(container, $('div.chat-debug-message-content-summary', undefined, statusParts.join(' \u00b7 ')));
@@ -126,12 +135,30 @@ export async function renderToolCallContent(content: IChatDebugEventToolCallCont
 
 	if (content.input) {
 		const { plainText, tokenizedHtml } = await tokenizeContent(content.input, languageService);
-		renderSection(sectionsContainer, localize('chatDebug.toolCall.arguments', "Arguments"), plainText, tokenizedHtml, disposables, false, clipboardService, scrollable);
+		renderSection(
+			sectionsContainer,
+			localize('chatDebug.toolCall.arguments', 'Arguments'),
+			plainText,
+			tokenizedHtml,
+			disposables,
+			false,
+			clipboardService,
+			scrollable
+		);
 	}
 
 	if (content.output) {
 		const { plainText, tokenizedHtml } = await tokenizeContent(content.output, languageService);
-		renderSection(sectionsContainer, localize('chatDebug.toolCall.output', "Output"), plainText, tokenizedHtml, disposables, false, clipboardService, scrollable);
+		renderSection(
+			sectionsContainer,
+			localize('chatDebug.toolCall.output', 'Output'),
+			plainText,
+			tokenizedHtml,
+			disposables,
+			false,
+			clipboardService,
+			scrollable
+		);
 	}
 
 	return { element: container, disposables };
@@ -142,18 +169,18 @@ export async function renderToolCallContent(content: IChatDebugEventToolCallCont
  */
 export function toolCallContentToPlainText(content: IChatDebugEventToolCallContent): string {
 	const lines: string[] = [];
-	lines.push(localize('chatDebug.toolCall.toolLabel', "Tool: {0}", content.toolName));
+	lines.push(localize('chatDebug.toolCall.toolLabel', 'Tool: {0}', content.toolName));
 
 	if (content.result) {
-		lines.push(localize('chatDebug.toolCall.statusLabel', "Status: {0}", content.result));
+		lines.push(localize('chatDebug.toolCall.statusLabel', 'Status: {0}', content.result));
 	}
 	if (content.durationInMillis !== undefined) {
-		lines.push(localize('chatDebug.toolCall.durationLabel', "Duration: {0}ms", content.durationInMillis));
+		lines.push(localize('chatDebug.toolCall.durationLabel', 'Duration: {0}ms', content.durationInMillis));
 	}
 
 	if (content.input) {
 		lines.push('');
-		lines.push(`[${localize('chatDebug.toolCall.arguments', "Arguments")}]`);
+		lines.push(`[${localize('chatDebug.toolCall.arguments', 'Arguments')}]`);
 		try {
 			const parsed = JSON.parse(content.input);
 			lines.push(JSON.stringify(parsed, null, 2));
@@ -164,7 +191,7 @@ export function toolCallContentToPlainText(content: IChatDebugEventToolCallConte
 
 	if (content.output) {
 		lines.push('');
-		lines.push(`[${localize('chatDebug.toolCall.output', "Output")}]`);
+		lines.push(`[${localize('chatDebug.toolCall.output', 'Output')}]`);
 		try {
 			const parsed = JSON.parse(content.output);
 			lines.push(JSON.stringify(parsed, null, 2));

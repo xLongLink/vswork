@@ -48,7 +48,7 @@ const maxDetails = 10;
 /** The findings of the checks installed by {@link installIsolationCheck}, shared with the test runner through the global object. */
 export function getIsolationFindings(): IIsolationFinding[] {
 	const global = globalThis as { [findingsKey]?: IIsolationFinding[] };
-	return global[findingsKey] ??= [];
+	return (global[findingsKey] ??= []);
 }
 
 /**
@@ -65,7 +65,7 @@ function pushFindings(kind: string, suite: { title: string; file?: string } | un
 			kind,
 			suite: suite?.title ?? '',
 			file: suite?.file,
-			details: details.length > maxDetails ? [...details.slice(0, maxDetails), `... and ${details.length - maxDetails} more`] : details,
+			details: details.length > maxDetails ? [...details.slice(0, maxDetails), `... and ${details.length - maxDetails} more`] : details
 		});
 	}
 }
@@ -94,10 +94,11 @@ function describePath(element: Element): string {
 export const leftoverDomDetector: IIsolationDetector<ReadonlySet<Element>> = {
 	kind: 'dom',
 	snapshot: () => new Set(Array.from(mainWindow.document.body.children)),
-	check: before => Array.from(mainWindow.document.body.children)
-		// aria.ts adds one container for screen reader announcements to the page the first time it is used, by design.
-		.filter(child => !before.has(child) && child.tagName !== 'SCRIPT' && !child.classList.contains('monaco-aria-container'))
-		.map(child => `left ${describeElement(child)} in body`),
+	check: before =>
+		Array.from(mainWindow.document.body.children)
+			// aria.ts adds one container for screen reader announcements to the page the first time it is used, by design.
+			.filter(child => !before.has(child) && child.tagName !== 'SCRIPT' && !child.classList.contains('monaco-aria-container'))
+			.map(child => `left ${describeElement(child)} in body`)
 };
 
 /** A focused element other than the body, which changes focus and keyboard behavior for later suites. */
@@ -110,7 +111,7 @@ export const focusDetector: IIsolationDetector<Element | null> = {
 			return [];
 		}
 		return [`left focus on ${describePath(active)}${active.isConnected ? '' : ' (detached)'}`];
-	},
+	}
 };
 
 interface IScrollPosition {
@@ -124,7 +125,7 @@ function getScrollPosition(): IScrollPosition {
 	return {
 		page: [mainWindow.scrollX, mainWindow.scrollY],
 		body: [document.body.scrollLeft, document.body.scrollTop],
-		root: [document.documentElement.scrollLeft, document.documentElement.scrollTop],
+		root: [document.documentElement.scrollLeft, document.documentElement.scrollTop]
 	};
 }
 
@@ -139,7 +140,10 @@ export const scrollDetector: IIsolationDetector<IScrollPosition> = {
 		const after = getScrollPosition();
 		return (['page', 'body', 'root'] as const)
 			.filter(key => after[key][0] !== before[key][0] || after[key][1] !== before[key][1])
-			.map(key => `left the ${key === 'page' ? 'page' : key === 'body' ? 'body' : 'document element'} scrolled to (${after[key][0]}, ${after[key][1]}), it was (${before[key][0]}, ${before[key][1]})`);
+			.map(
+				key =>
+					`left the ${key === 'page' ? 'page' : key === 'body' ? 'body' : 'document element'} scrolled to (${after[key][0]}, ${after[key][1]}), it was (${before[key][0]}, ${before[key][1]})`
+			);
 	},
 	// Suites share one page, so a suite that scrolls it moves the origin of every later suite that measures positions.
 	reset: before => {
@@ -149,7 +153,7 @@ export const scrollDetector: IIsolationDetector<IScrollPosition> = {
 		document.documentElement.scrollLeft = before.root[0];
 		document.documentElement.scrollTop = before.root[1];
 		mainWindow.scrollTo(before.page[0], before.page[1]);
-	},
+	}
 };
 /**
  * The real pointer over the page after the suite when it was not before, or over an element the suite added. Either way
@@ -170,7 +174,7 @@ export const hoverDetector: IIsolationDetector<ReadonlySet<Element>> = {
 			return ['left the real pointer over the page'];
 		}
 		return [`left the pointer over ${describePath(innermost)}`];
-	},
+	}
 };
 
 function captureTimeGlobals() {
@@ -182,7 +186,7 @@ function captureTimeGlobals() {
 		Date: globalThis.Date,
 		'performance.now': globalThis.performance?.now,
 		requestAnimationFrame: globalThis.requestAnimationFrame,
-		cancelAnimationFrame: globalThis.cancelAnimationFrame,
+		cancelAnimationFrame: globalThis.cancelAnimationFrame
 	};
 }
 
@@ -205,10 +209,11 @@ export const fakeTimersDetector: IIsolationDetector<ReturnType<typeof captureTim
 	check: before => {
 		// Report what this suite changed, even when an earlier suite had already replaced the same global.
 		const current = captureTimeGlobals();
-		const replaced = (Object.keys(originalTimeGlobals) as (keyof typeof originalTimeGlobals)[])
-			.filter(name => current[name] !== before[name] && current[name] !== originalTimeGlobals[name]);
+		const replaced = (Object.keys(originalTimeGlobals) as (keyof typeof originalTimeGlobals)[]).filter(
+			name => current[name] !== before[name] && current[name] !== originalTimeGlobals[name]
+		);
 		return replaced.length ? [`left fake ${replaced.join(', ')} installed`] : [];
-	},
+	}
 };
 
 export interface IAnimationFrameQueueProbeHost {
@@ -270,7 +275,9 @@ export function createAnimationFrameQueueDetector(host: IAnimationFrameQueueProb
 		kind: 'animationFrame',
 		snapshot: () => undefined,
 		check: () => {
-			const { settled, findings } = settle('scheduleAtNextAnimationFrame runners stopped running before this suite started: a native frame ran but the runner scheduled at the end of the previous suite did not');
+			const { settled, findings } = settle(
+				'scheduleAtNextAnimationFrame runners stopped running before this suite started: a native frame ran but the runner scheduled at the end of the previous suite did not'
+			);
 			if (!settled) {
 				return findings;
 			}
@@ -279,8 +286,8 @@ export function createAnimationFrameQueueDetector(host: IAnimationFrameQueueProb
 				return findings;
 			}
 			const next: IAnimationFrameProbe = { scheduledRan: false, nativeRan: false };
-			host.scheduleAtNextAnimationFrame(() => next.scheduledRan = true);
-			host.requestNativeAnimationFrame(() => next.nativeRan = true);
+			host.scheduleAtNextAnimationFrame(() => (next.scheduledRan = true));
+			host.requestNativeAnimationFrame(() => (next.nativeRan = true));
 			pending = next;
 			return findings;
 		},
@@ -289,10 +296,12 @@ export function createAnimationFrameQueueDetector(host: IAnimationFrameQueueProb
 				// Frames run in request order, so once this one runs, so has the probe's.
 				await Promise.race([new Promise<void>(resolve => host.requestNativeAnimationFrame(resolve)), host.timeout(finalizeFrameTimeout)]);
 			}
-			const { findings } = settle('scheduleAtNextAnimationFrame runners stopped running by the end of the last suite: a native frame ran but the runner scheduled at the end of this suite did not');
+			const { findings } = settle(
+				'scheduleAtNextAnimationFrame runners stopped running by the end of the last suite: a native frame ran but the runner scheduled at the end of this suite did not'
+			);
 			pending = undefined;
 			return findings;
-		},
+		}
 	};
 }
 
@@ -300,7 +309,7 @@ export const animationFrameQueueDetector = createAnimationFrameQueueDetector({
 	scheduleAtNextAnimationFrame: runner => scheduleAtNextAnimationFrame(mainWindow, runner),
 	requestNativeAnimationFrame: callback => originalTimeGlobals.requestAnimationFrame.call(mainWindow, callback),
 	hasFakeTimers: () => getReplacedTimeGlobals().length > 0,
-	timeout: ms => new Promise(resolve => originalTimeGlobals.setTimeout.call(globalThis, resolve, ms)),
+	timeout: ms => new Promise(resolve => originalTimeGlobals.setTimeout.call(globalThis, resolve, ms))
 });
 
 export const defaultIsolationDetectors: readonly IIsolationDetector[] = [leftoverDomDetector, focusDetector, hoverDetector, scrollDetector, fakeTimersDetector];
@@ -335,13 +344,16 @@ export function installIsolationCheck(root: Mocha.Suite, detectors: readonly IIs
 			return;
 		}
 		suite.beforeAll('Isolation check: snapshot', () => {
-			snapshots.set(suite, detectors.map(detector => {
-				try {
-					return detector.snapshot();
-				} catch {
-					return undefined;
-				}
-			}));
+			snapshots.set(
+				suite,
+				detectors.map(detector => {
+					try {
+						return detector.snapshot();
+					} catch {
+						return undefined;
+					}
+				})
+			);
 		});
 	});
 

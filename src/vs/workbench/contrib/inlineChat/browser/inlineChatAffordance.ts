@@ -36,7 +36,6 @@ type InlineChatAffordanceClassification = {
 };
 
 export class InlineChatAffordance extends Disposable {
-
 	readonly #editor: ICodeEditor;
 	readonly #instantiationService: IInstantiationService;
 	readonly #selectionData = observableValue<Selection | undefined>(this, undefined);
@@ -48,7 +47,7 @@ export class InlineChatAffordance extends Disposable {
 		@IChatEntitlementService chatEntiteldService: IChatEntitlementService,
 		@IInlineChatSessionService inlineChatSessionService: IInlineChatSessionService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		this.#editor = editor;
@@ -66,33 +65,43 @@ export class InlineChatAffordance extends Disposable {
 		let explicitSelection = false;
 		let affordanceId: string | undefined;
 
-		this._store.add(runOnChange(editorObs.selections, (value, _prev, events) => {
-			explicitSelection = events.every(e => e.reason === CursorChangeReason.Explicit);
-			if (!value || value.length !== 1 || value[0].isEmpty() || !explicitSelection) {
-				selectionData.set(undefined, undefined);
-			}
-		}));
+		this._store.add(
+			runOnChange(editorObs.selections, (value, _prev, events) => {
+				explicitSelection = events.every(e => e.reason === CursorChangeReason.Explicit);
+				if (!value || value.length !== 1 || value[0].isEmpty() || !explicitSelection) {
+					selectionData.set(undefined, undefined);
+				}
+			})
+		);
 
-		this._store.add(autorun(r => {
-			const value = debouncedSelection.read(r);
-			if (!value || value.isEmpty() || !explicitSelection || this.#editor.getModel()?.getValueInRange(value).match(/^\s+$/)) {
-				selectionData.set(undefined, undefined);
-				affordanceId = undefined;
-				return;
-			}
-			affordanceId = generateUuid();
-			const mode = affordance.read(undefined);
-			if (mode === 'editor') {
-				telemetryService.publicLog2<InlineChatAffordanceEvent, InlineChatAffordanceClassification>('inlineChatAffordance/shown', { mode, id: affordanceId, commandId: '' });
-			}
-			selectionData.set(value, undefined);
-		}));
+		this._store.add(
+			autorun(r => {
+				const value = debouncedSelection.read(r);
+				if (!value || value.isEmpty() || !explicitSelection || this.#editor.getModel()?.getValueInRange(value).match(/^\s+$/)) {
+					selectionData.set(undefined, undefined);
+					affordanceId = undefined;
+					return;
+				}
+				affordanceId = generateUuid();
+				const mode = affordance.read(undefined);
+				if (mode === 'editor') {
+					telemetryService.publicLog2<InlineChatAffordanceEvent, InlineChatAffordanceClassification>('inlineChatAffordance/shown', {
+						mode,
+						id: affordanceId,
+						commandId: ''
+					});
+				}
+				selectionData.set(value, undefined);
+			})
+		);
 
-		this._store.add(autorun(r => {
-			if (chatEntiteldService.sentimentObs.read(r).hidden) {
-				selectionData.set(undefined, undefined);
-			}
-		}));
+		this._store.add(
+			autorun(r => {
+				if (chatEntiteldService.sentimentObs.read(r).hidden) {
+					selectionData.set(undefined, undefined);
+				}
+			})
+		);
 
 		const hasSessionObs = derived(r => {
 			observableSignalFromEvent(this, inlineChatSessionService.onDidChangeSessions).read(r);
@@ -100,52 +109,67 @@ export class InlineChatAffordance extends Disposable {
 			return model ? inlineChatSessionService.getSessionByTextModel(model.uri) !== undefined : false;
 		});
 
-		this._store.add(autorun(r => {
-			if (hasSessionObs.read(r)) {
-				selectionData.set(undefined, undefined);
-			}
-		}));
+		this._store.add(
+			autorun(r => {
+				if (hasSessionObs.read(r)) {
+					selectionData.set(undefined, undefined);
+				}
+			})
+		);
 
 		// Hide when the editor context menu shows
-		this._store.add(this.#editor.onContextMenu(() => {
-			selectionData.set(undefined, undefined);
-		}));
+		this._store.add(
+			this.#editor.onContextMenu(() => {
+				selectionData.set(undefined, undefined);
+			})
+		);
 
 		// Hide when the editor loses focus (e.g., switching tabs in notebooks)
-		this._store.add(autorun(r => {
-			if (!editorObs.isFocused.read(r)) {
-				selectionData.set(undefined, undefined);
-			}
-		}));
+		this._store.add(
+			autorun(r => {
+				if (!editorObs.isFocused.read(r)) {
+					selectionData.set(undefined, undefined);
+				}
+			})
+		);
 
-		this._store.add(autorun(r => {
-			const sel = selectionData.read(r);
-			const mode = affordance.read(r);
-			ctxAffordanceVisible.set(sel !== undefined && mode === 'editor');
-		}));
+		this._store.add(
+			autorun(r => {
+				const sel = selectionData.read(r);
+				const mode = affordance.read(r);
+				ctxAffordanceVisible.set(sel !== undefined && mode === 'editor');
+			})
+		);
 
 		const editorAffordance = this.#instantiationService.createInstance(
 			InlineChatAffordanceWidget,
 			this.#editor,
-			derived(r => affordance.read(r) === 'editor' ? selectionData.read(r) : undefined)
+			derived(r => (affordance.read(r) === 'editor' ? selectionData.read(r) : undefined))
 		);
 		this._store.add(editorAffordance);
 
-		this._store.add(editorAffordance.onDidRunAction(commandId => {
-			if (affordanceId) {
-				telemetryService.publicLog2<InlineChatAffordanceEvent, InlineChatAffordanceClassification>('inlineChatAffordance/selected', { mode: affordance.get(), id: affordanceId, commandId });
-			}
-		}));
+		this._store.add(
+			editorAffordance.onDidRunAction(commandId => {
+				if (affordanceId) {
+					telemetryService.publicLog2<InlineChatAffordanceEvent, InlineChatAffordanceClassification>('inlineChatAffordance/selected', {
+						mode: affordance.get(),
+						id: affordanceId,
+						commandId
+					});
+				}
+			})
+		);
 
-		this._store.add(autorun(r => {
-			const mode = affordance.read(r);
-			const hideWithSelection = mode === 'editor';
-			const controller = CodeActionController.get(this.#editor);
-			if (controller) {
-				controller.onlyLightBulbWithEmptySelection = hideWithSelection;
-			}
-		}));
-
+		this._store.add(
+			autorun(r => {
+				const mode = affordance.read(r);
+				const hideWithSelection = mode === 'editor';
+				const controller = CodeActionController.get(this.#editor);
+				if (controller) {
+					controller.onlyLightBulbWithEmptySelection = hideWithSelection;
+				}
+			})
+		);
 	}
 
 	dismiss(): void {

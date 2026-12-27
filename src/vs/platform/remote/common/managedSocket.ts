@@ -37,7 +37,9 @@ export interface RemoteSocketHalf {
 /** Should be called immediately after making a ManagedSocket to make it ready for data flow. */
 export async function connectManagedSocket<T extends ManagedSocket>(
 	socket: T,
-	path: string, query: string, debugLabel: string,
+	path: string,
+	query: string,
+	debugLabel: string,
 	half: RemoteSocketHalf
 ): Promise<T> {
 	socket.write(VSBuffer.fromString(makeRawSocketHeaders(path, query, debugLabel)));
@@ -46,29 +48,31 @@ export async function connectManagedSocket<T extends ManagedSocket>(
 	try {
 		return await new Promise<T>((resolve, reject) => {
 			let dataSoFar: VSBuffer | undefined;
-			d.add(socket.onData(d_1 => {
-				if (!dataSoFar) {
-					dataSoFar = d_1;
-				} else {
-					dataSoFar = VSBuffer.concat([dataSoFar, d_1], dataSoFar.byteLength + d_1.byteLength);
-				}
+			d.add(
+				socket.onData(d_1 => {
+					if (!dataSoFar) {
+						dataSoFar = d_1;
+					} else {
+						dataSoFar = VSBuffer.concat([dataSoFar, d_1], dataSoFar.byteLength + d_1.byteLength);
+					}
 
-				const index = dataSoFar.indexOf(socketRawEndHeaderSequence);
-				if (index === -1) {
-					return;
-				}
+					const index = dataSoFar.indexOf(socketRawEndHeaderSequence);
+					if (index === -1) {
+						return;
+					}
 
-				resolve(socket);
-				// pause data events until the socket consumer is hooked up. We may
-				// immediately emit remaining data, but if not there may still be
-				// microtasks queued which would fire data into the abyss.
-				socket.pauseData();
+					resolve(socket);
+					// pause data events until the socket consumer is hooked up. We may
+					// immediately emit remaining data, but if not there may still be
+					// microtasks queued which would fire data into the abyss.
+					socket.pauseData();
 
-				const rest = dataSoFar.slice(index + socketRawEndHeaderSequence.byteLength);
-				if (rest.byteLength) {
-					half.onData.fire(rest);
-				}
-			}));
+					const rest = dataSoFar.slice(index + socketRawEndHeaderSequence.byteLength);
+					if (rest.byteLength) {
+						half.onData.fire(rest);
+					}
+				})
+			);
 
 			d.add(socket.onClose(err => reject(err ?? new Error('socket closed'))));
 			d.add(socket.onEnd(() => reject(new Error('socket ended'))));
@@ -100,7 +104,7 @@ export abstract class ManagedSocket extends Disposable implements ISocket {
 
 	protected constructor(
 		private readonly debugLabel: string,
-		half: RemoteSocketHalf,
+		half: RemoteSocketHalf
 	) {
 		super();
 

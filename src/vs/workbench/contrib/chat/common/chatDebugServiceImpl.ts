@@ -11,7 +11,15 @@ import { Disposable, IDisposable, toDisposable } from '../../../../base/common/l
 import { ResourceMap } from '../../../../base/common/map.js';
 import { extUri } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
-import { CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST, CHAT_DEBUG_HAS_ACTIVE_SESSION, ChatDebugLogLevel, IChatDebugEvent, IChatDebugLogProvider, IChatDebugResolvedEventContent, IChatDebugService } from './chatDebugService.js';
+import {
+	CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST,
+	CHAT_DEBUG_HAS_ACTIVE_SESSION,
+	ChatDebugLogLevel,
+	IChatDebugEvent,
+	IChatDebugLogProvider,
+	IChatDebugResolvedEventContent,
+	IChatDebugService
+} from './chatDebugService.js';
 import { isAgentHostTarget, localChatSessionType } from './chatSessionsService.js';
 import { getChatSessionType } from './model/chatUri.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -157,15 +165,17 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		this._hasActiveSessionContextKey = CHAT_DEBUG_HAS_ACTIVE_SESSION.bindTo(contextKeyService);
 		this._activeSessionIsAgentHostContextKey = CHAT_DEBUG_ACTIVE_SESSION_IS_AGENT_HOST.bindTo(contextKeyService);
-		this._register(toDisposable(() => {
-			this._hasActiveSessionContextKey.reset();
-			this._activeSessionIsAgentHostContextKey.reset();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._hasActiveSessionContextKey.reset();
+				this._activeSessionIsAgentHostContextKey.reset();
+			})
+		);
 	}
 
 	/** Priority for deduplicating events with the same ID: lower = richer. */
@@ -175,23 +185,25 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 		toolCall: 2,
 		agentResponse: 3,
 		userMessage: 4,
-		generic: 5,
+		generic: 5
 	};
 
 	/** Session types eligible for debug logging and provider invocation. */
 	private static readonly _debugEligibleSessionTypes = new Set([
-		localChatSessionType,			// local sessions
-		'copilotcli',				// Copilot CLI background sessions
-		'agent-host-copilotcli',		// local Agent Host Copilot CLI sessions
+		localChatSessionType, // local sessions
+		'copilotcli', // Copilot CLI background sessions
+		'agent-host-copilotcli' // local Agent Host Copilot CLI sessions
 	]);
 
 	private _isDebugEligibleSession(sessionResource: URI): boolean {
 		const sessionType = getChatSessionType(sessionResource);
-		return ChatDebugServiceImpl._debugEligibleSessionTypes.has(sessionType)
+		return (
+			ChatDebugServiceImpl._debugEligibleSessionTypes.has(sessionType) ||
 			// Remote Agent Host Copilot CLI sessions use a dynamic
 			// `remote-<authority>-copilotcli` scheme; see copilotCliEventsUri.ts.
-			|| (sessionType.startsWith('remote-') && sessionType.endsWith('-copilotcli'))
-			|| this._importedSessions.has(sessionResource);
+			(sessionType.startsWith('remote-') && sessionType.endsWith('-copilotcli')) ||
+			this._importedSessions.has(sessionResource)
+		);
 	}
 
 	/**
@@ -211,7 +223,13 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 		return ChatDebugServiceImpl.MAX_EVENTS_PER_SESSION;
 	}
 
-	log(sessionResource: URI, name: string, details?: string, level: ChatDebugLogLevel = ChatDebugLogLevel.Info, options?: { id?: string; category?: string; parentEventId?: string }): void {
+	log(
+		sessionResource: URI,
+		name: string,
+		details?: string,
+		level: ChatDebugLogLevel = ChatDebugLogLevel.Info,
+		options?: { id?: string; category?: string; parentEventId?: string }
+	): void {
 		if (!this._isDebugEligibleSession(sessionResource)) {
 			return;
 		}
@@ -224,7 +242,7 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 			details,
 			level,
 			category: options?.category,
-			parentEventId: options?.parentEventId,
+			parentEventId: options?.parentEventId
 		});
 	}
 
@@ -417,7 +435,6 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 	}
 
 	async invokeProviders(sessionResource: URI): Promise<void> {
-
 		if (!this._isDebugEligibleSession(sessionResource)) {
 			return;
 		}
@@ -440,9 +457,7 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 		this._invocationCts.set(sessionResource, cts);
 
 		try {
-			const promises = [...this._providers].map(provider =>
-				this._invokeProvider(provider, sessionResource, cts.token)
-			);
+			const promises = [...this._providers].map(provider => this._invokeProvider(provider, sessionResource, cts.token));
 			await Promise.allSettled(promises);
 		} catch (err) {
 			onUnexpectedError(err);
@@ -467,7 +482,7 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 					}
 					this.addProviderEvent({
 						...events[i],
-						sessionResource: events[i].sessionResource ?? sessionResource,
+						sessionResource: events[i].sessionResource ?? sessionResource
 					});
 					if (i > 0 && i % BATCH_SIZE === 0) {
 						await timeout(0);
@@ -553,7 +568,10 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 	}
 
 	/** Lazy fetchers for available sessions from providers. Each is invoked at most once. */
-	private readonly _availableSessionsFetchers = new Set<{ readonly fetcher: (token: CancellationToken) => Promise<{ uri: URI; title?: string }[]>; started: boolean }>();
+	private readonly _availableSessionsFetchers = new Set<{
+		readonly fetcher: (token: CancellationToken) => Promise<{ uri: URI; title?: string }[]>;
+		started: boolean;
+	}>();
 	private _availableSessionsRequested = false;
 
 	getAvailableSessionResources(): readonly URI[] {
@@ -590,11 +608,14 @@ export class ChatDebugServiceImpl extends Disposable implements IChatDebugServic
 			}
 			entry.started = true;
 			// Fire-and-forget: don't block the caller.
-			entry.fetcher(CancellationToken.None).then(entries => {
-				if (entries.length > 0) {
-					this.addAvailableSessionResources(entries);
-				}
-			}).catch(onUnexpectedError);
+			entry
+				.fetcher(CancellationToken.None)
+				.then(entries => {
+					if (entries.length > 0) {
+						this.addAvailableSessionResources(entries);
+					}
+				})
+				.catch(onUnexpectedError);
 		}
 	}
 

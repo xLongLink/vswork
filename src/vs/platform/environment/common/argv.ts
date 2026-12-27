@@ -13,7 +13,6 @@ export interface INativeCliOptions {
  * A list of command line arguments we support natively.
  */
 export interface NativeParsedArgs {
-
 	// subcommands
 	tunnel?: INativeCliOptions & {
 		user: {

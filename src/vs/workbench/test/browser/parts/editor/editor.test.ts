@@ -4,11 +4,44 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EditorResourceAccessor, SideBySideEditor, EditorInputWithPreferredResource, EditorInputCapabilities, isEditorIdentifier, IResourceDiffEditorInput, IUntitledTextResourceEditorInput, isResourceEditorInput, isUntitledResourceEditorInput, isResourceDiffEditorInput, isEditorInputWithOptionsAndGroup, EditorInputWithOptions, isEditorInputWithOptions, isEditorInput, EditorInputWithOptionsAndGroup, isResourceSideBySideEditorInput, IResourceSideBySideEditorInput, isTextEditorViewState, isResourceMergeEditorInput, IResourceMergeEditorInput, IEditorPane } from '../../../../common/editor.js';
+import {
+	EditorResourceAccessor,
+	SideBySideEditor,
+	EditorInputWithPreferredResource,
+	EditorInputCapabilities,
+	isEditorIdentifier,
+	IResourceDiffEditorInput,
+	IUntitledTextResourceEditorInput,
+	isResourceEditorInput,
+	isUntitledResourceEditorInput,
+	isResourceDiffEditorInput,
+	isEditorInputWithOptionsAndGroup,
+	EditorInputWithOptions,
+	isEditorInputWithOptions,
+	isEditorInput,
+	EditorInputWithOptionsAndGroup,
+	isResourceSideBySideEditorInput,
+	IResourceSideBySideEditorInput,
+	isTextEditorViewState,
+	isResourceMergeEditorInput,
+	IResourceMergeEditorInput,
+	IEditorPane
+} from '../../../../common/editor.js';
 import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { workbenchInstantiationService, TestServiceAccessor, TestEditorInput, registerTestEditor, registerTestFileEditor, registerTestResourceEditor, TestFileEditorInput, createEditorPart, createEditorParts, registerTestSideBySideEditor } from '../../workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	TestServiceAccessor,
+	TestEditorInput,
+	registerTestEditor,
+	registerTestFileEditor,
+	registerTestResourceEditor,
+	TestFileEditorInput,
+	createEditorPart,
+	createEditorParts,
+	registerTestSideBySideEditor
+} from '../../workbenchTestServices.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
 import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
@@ -34,10 +67,12 @@ import { EditorGroupView } from '../../../../browser/parts/editor/editorGroupVie
 import { mainWindow } from '../../../../../base/browser/window.js';
 
 suite('Workbench editor utils', () => {
-
 	class TestEditorInputWithPreferredResource extends TestEditorInput implements EditorInputWithPreferredResource {
-
-		constructor(resource: URI, public preferredResource: URI, typeId: string) {
+		constructor(
+			resource: URI,
+			public preferredResource: URI,
+			typeId: string
+		) {
 			super(resource, typeId);
 		}
 	}
@@ -68,34 +103,39 @@ suite('Workbench editor utils', () => {
 		const source = disposables.add(new TestEditorInput(URI.file('/source'), 'test'));
 		const other = disposables.add(new TestEditorInput(URI.file('/other'), 'test'));
 		const selection = new Selection(30, 4, 32, 9);
-		const pane = new class extends mock<IEditorPane>() {
+		const pane = new (class extends mock<IEditorPane>() {
 			override readonly input = source;
-			override getSelection() { return new TextEditorPaneSelection(selection); }
-		};
-		const group = new class extends mock<IEditorGroup>() {
+			override getSelection() {
+				return new TextEditorPaneSelection(selection);
+			}
+		})();
+		const group = new (class extends mock<IEditorGroup>() {
 			override readonly activeEditor = source;
 			override readonly activeEditorPane = pane;
-		};
+		})();
 		const options: ITextEditorOptions = { override: 'new-type', pinned: true, selection: { startLineNumber: 1, startColumn: 1 } };
-		assert.deepStrictEqual({
-			source: fillActiveEditorSelection(group, source, options),
-			other: fillActiveEditorSelection(group, other, options),
-			original: options
-		}, {
-			source: { override: 'new-type', pinned: true, selection, selectionRevealType: TextEditorSelectionRevealType.CenterIfOutsideViewport },
-			other: { override: 'new-type', pinned: true, selection: { startLineNumber: 1, startColumn: 1 } },
-			original: { override: 'new-type', pinned: true, selection: { startLineNumber: 1, startColumn: 1 } }
-		});
+		assert.deepStrictEqual(
+			{
+				source: fillActiveEditorSelection(group, source, options),
+				other: fillActiveEditorSelection(group, other, options),
+				original: options
+			},
+			{
+				source: { override: 'new-type', pinned: true, selection, selectionRevealType: TextEditorSelectionRevealType.CenterIfOutsideViewport },
+				other: { override: 'new-type', pinned: true, selection: { startLineNumber: 1, startColumn: 1 } },
+				original: { override: 'new-type', pinned: true, selection: { startLineNumber: 1, startColumn: 1 } }
+			}
+		);
 	});
 
 	test('fillActiveEditorSelection preserves options when selection is unsupported', () => {
 		const source = disposables.add(new TestEditorInput(URI.file('/source'), 'test'));
-		const group = new class extends mock<IEditorGroup>() {
+		const group = new (class extends mock<IEditorGroup>() {
 			override readonly activeEditor = source;
-			override readonly activeEditorPane = new class extends mock<IEditorPane>() {
+			override readonly activeEditorPane = new (class extends mock<IEditorPane>() {
 				override readonly input = source;
-			};
-		};
+			})();
+		})();
 		const options = { override: 'new-type', pinned: true };
 		assert.strictEqual(fillActiveEditorSelection(group, source, options), options);
 	});
@@ -115,7 +155,14 @@ suite('Workbench editor utils', () => {
 		assert.ok(!isResourceDiffEditorInput({}));
 		assert.ok(!isResourceDiffEditorInput({ resource: URI.file('/') }));
 		assert.ok(isResourceDiffEditorInput({ original: { resource: URI.file('/') }, modified: { resource: URI.file('/') } }));
-		assert.ok(isResourceDiffEditorInput({ original: { resource: URI.file('/') }, modified: { resource: URI.file('/') }, primary: { resource: URI.file('/') }, secondary: { resource: URI.file('/') } }));
+		assert.ok(
+			isResourceDiffEditorInput({
+				original: { resource: URI.file('/') },
+				modified: { resource: URI.file('/') },
+				primary: { resource: URI.file('/') },
+				secondary: { resource: URI.file('/') }
+			})
+		);
 		assert.ok(!isResourceDiffEditorInput({ primary: { resource: URI.file('/') }, secondary: { resource: URI.file('/') } }));
 
 		assert.ok(!isResourceSideBySideEditorInput(undefined));
@@ -123,12 +170,26 @@ suite('Workbench editor utils', () => {
 		assert.ok(!isResourceSideBySideEditorInput({ resource: URI.file('/') }));
 		assert.ok(isResourceSideBySideEditorInput({ primary: { resource: URI.file('/') }, secondary: { resource: URI.file('/') } }));
 		assert.ok(!isResourceSideBySideEditorInput({ original: { resource: URI.file('/') }, modified: { resource: URI.file('/') } }));
-		assert.ok(!isResourceSideBySideEditorInput({ primary: { resource: URI.file('/') }, secondary: { resource: URI.file('/') }, original: { resource: URI.file('/') }, modified: { resource: URI.file('/') } }));
+		assert.ok(
+			!isResourceSideBySideEditorInput({
+				primary: { resource: URI.file('/') },
+				secondary: { resource: URI.file('/') },
+				original: { resource: URI.file('/') },
+				modified: { resource: URI.file('/') }
+			})
+		);
 
 		assert.ok(!isResourceMergeEditorInput(undefined));
 		assert.ok(!isResourceMergeEditorInput({}));
 		assert.ok(!isResourceMergeEditorInput({ resource: URI.file('/') }));
-		assert.ok(isResourceMergeEditorInput({ input1: { resource: URI.file('/') }, input2: { resource: URI.file('/') }, base: { resource: URI.file('/') }, result: { resource: URI.file('/') } }));
+		assert.ok(
+			isResourceMergeEditorInput({
+				input1: { resource: URI.file('/') },
+				input2: { resource: URI.file('/') },
+				base: { resource: URI.file('/') },
+				result: { resource: URI.file('/') }
+			})
+		);
 	});
 
 	test('EditorInputCapabilities', () => {
@@ -198,21 +259,51 @@ suite('Workbench editor utils', () => {
 		const untitled = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, service.create()));
 
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled)?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), untitled.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+			untitled.resource.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(),
+			untitled.resource.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			untitled.resource.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(),
+			untitled.resource.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: Schemas.untitled })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			untitled.resource.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: Schemas.file }));
 
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled)?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), untitled.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+			untitled.resource.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(),
+			untitled.resource.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			untitled.resource.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(),
+			untitled.resource.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: Schemas.untitled })?.toString(), untitled.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			untitled.resource.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: Schemas.file }));
 
 		const file = disposables.add(new TestEditorInput(URI.file('/some/path.txt'), 'editorResourceFileTest'));
@@ -220,19 +311,31 @@ suite('Workbench editor utils', () => {
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file)?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.ANY })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			file.resource.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			file.resource.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: Schemas.untitled }));
 
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file)?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.ANY })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			file.resource.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			file.resource.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getOriginalUri(file, { filterByScheme: Schemas.untitled }));
 
 		const diffInput = instantiationService.createInstance(DiffEditorInput, 'name', 'description', untitled, file, undefined);
@@ -241,52 +344,185 @@ suite('Workbench editor utils', () => {
 			assert.ok(!EditorResourceAccessor.getCanonicalUri(input));
 			assert.ok(!EditorResourceAccessor.getCanonicalUri(input, { filterByScheme: Schemas.file }));
 
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(input, {
+					supportSideBySide: SideBySideEditor.PRIMARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: Schemas.untitled })?.toString(), untitled.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: Schemas.untitled })?.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(input, {
+					supportSideBySide: SideBySideEditor.SECONDARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				untitled.resource.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(input, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).secondary.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(input, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource.toString()
+			);
 
 			assert.ok(!EditorResourceAccessor.getOriginalUri(input));
 			assert.ok(!EditorResourceAccessor.getOriginalUri(input, { filterByScheme: Schemas.file }));
 
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(input, {
+					supportSideBySide: SideBySideEditor.PRIMARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: Schemas.untitled })?.toString(), untitled.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: Schemas.untitled })?.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(input, {
+					supportSideBySide: SideBySideEditor.SECONDARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				untitled.resource.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(input, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).secondary.toString(),
+				untitled.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(input, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource.toString()
+			);
 		}
 
 		const resource = URI.file('/some/path.txt');
 		const preferredResource = URI.file('/some/PATH.txt');
-		const fileWithPreferredResource = disposables.add(new TestEditorInputWithPreferredResource(URI.file('/some/path.txt'), URI.file('/some/PATH.txt'), 'editorResourceFileTest'));
+		const fileWithPreferredResource = disposables.add(
+			new TestEditorInputWithPreferredResource(URI.file('/some/path.txt'), URI.file('/some/PATH.txt'), 'editorResourceFileTest')
+		);
 
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(fileWithPreferredResource)?.toString(), resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(fileWithPreferredResource)?.toString(), preferredResource.toString());
 	});
 
 	test('EditorResourceAccessor - untyped inputs', () => {
-
 		assert.ok(!EditorResourceAccessor.getCanonicalUri(null));
 		assert.ok(!EditorResourceAccessor.getOriginalUri(null));
 
@@ -300,21 +536,51 @@ suite('Workbench editor utils', () => {
 		};
 
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled)?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), untitled.resource?.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+			untitled.resource?.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(),
+			untitled.resource?.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			untitled.resource?.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(),
+			untitled.resource?.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: Schemas.untitled })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource?.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			untitled.resource?.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getCanonicalUri(untitled, { filterByScheme: Schemas.file }));
 
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled)?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), untitled.resource?.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+			untitled.resource?.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.ANY })?.toString(),
+			untitled.resource?.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			untitled.resource?.toString()
+		);
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { supportSideBySide: SideBySideEditor.BOTH })?.toString(),
+			untitled.resource?.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: Schemas.untitled })?.toString(), untitled.resource?.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource?.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			untitled.resource?.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getOriginalUri(untitled, { filterByScheme: Schemas.file }));
 
 		const file: IResourceEditorInput = {
@@ -324,19 +590,31 @@ suite('Workbench editor utils', () => {
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file)?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.ANY })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			file.resource.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			file.resource.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getCanonicalUri(file, { filterByScheme: Schemas.untitled }));
 
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file)?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.ANY })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+			file.resource.toString()
+		);
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { supportSideBySide: SideBySideEditor.BOTH })?.toString(), file.resource.toString());
 		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-		assert.strictEqual(EditorResourceAccessor.getOriginalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+		assert.strictEqual(
+			EditorResourceAccessor.getOriginalUri(file, { filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(),
+			file.resource.toString()
+		);
 		assert.ok(!EditorResourceAccessor.getOriginalUri(file, { filterByScheme: Schemas.untitled }));
 
 		const diffInput: IResourceDiffEditorInput = { original: untitled, modified: file };
@@ -345,40 +623,178 @@ suite('Workbench editor utils', () => {
 			assert.ok(!EditorResourceAccessor.getCanonicalUri(untypedInput));
 			assert.ok(!EditorResourceAccessor.getCanonicalUri(untypedInput, { filterByScheme: Schemas.file }));
 
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(untypedInput, {
+					supportSideBySide: SideBySideEditor.PRIMARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource?.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: Schemas.untitled })?.toString(), untitled.resource?.toString());
-			assert.strictEqual(EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource?.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(untypedInput, {
+					supportSideBySide: SideBySideEditor.SECONDARY,
+					filterByScheme: Schemas.untitled
+				})?.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getCanonicalUri(untypedInput, {
+					supportSideBySide: SideBySideEditor.SECONDARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				untitled.resource?.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(untypedInput, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource?.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource?.toString());
-			assert.strictEqual((EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource?.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).secondary.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getCanonicalUri(untypedInput, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource?.toString()
+			);
 
 			assert.ok(!EditorResourceAccessor.getOriginalUri(untypedInput));
 			assert.ok(!EditorResourceAccessor.getOriginalUri(untypedInput, { filterByScheme: Schemas.file }));
 
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(), file.resource.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), file.resource.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.PRIMARY, filterByScheme: Schemas.file })?.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(untypedInput, {
+					supportSideBySide: SideBySideEditor.PRIMARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(), untitled.resource?.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: Schemas.untitled })?.toString(), untitled.resource?.toString());
-			assert.strictEqual(EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: [Schemas.file, Schemas.untitled] })?.toString(), untitled.resource?.toString());
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.SECONDARY })?.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(untypedInput, {
+					supportSideBySide: SideBySideEditor.SECONDARY,
+					filterByScheme: Schemas.untitled
+				})?.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				EditorResourceAccessor.getOriginalUri(untypedInput, {
+					supportSideBySide: SideBySideEditor.SECONDARY,
+					filterByScheme: [Schemas.file, Schemas.untitled]
+				})?.toString(),
+				untitled.resource?.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).primary.toString(), file.resource.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.file }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).primary.toString(),
+				file.resource.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(untypedInput, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).primary.toString(),
+				file.resource.toString()
+			);
 
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource?.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource?.toString());
-			assert.strictEqual((EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: [Schemas.file, Schemas.untitled] }) as { primary: URI; secondary: URI }).secondary.toString(), untitled.resource?.toString());
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH }) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(untypedInput, { supportSideBySide: SideBySideEditor.BOTH, filterByScheme: Schemas.untitled }) as {
+						primary: URI;
+						secondary: URI;
+					}
+				).secondary.toString(),
+				untitled.resource?.toString()
+			);
+			assert.strictEqual(
+				(
+					EditorResourceAccessor.getOriginalUri(untypedInput, {
+						supportSideBySide: SideBySideEditor.BOTH,
+						filterByScheme: [Schemas.file, Schemas.untitled]
+					}) as { primary: URI; secondary: URI }
+				).secondary.toString(),
+				untitled.resource?.toString()
+			);
 		}
 
 		const fileMerge: IResourceMergeEditorInput = {
@@ -413,7 +829,11 @@ suite('Workbench editor utils', () => {
 		assert.strictEqual(isEditorInputWithOptionsAndGroup(editorInputWithOptions), false);
 
 		const service = accessor.editorGroupService;
-		const editorInputWithOptionsAndGroup: EditorInputWithOptionsAndGroup = { editor: editorInput, options: { override: EditorResolution.EXCLUSIVE_ONLY }, group: service.activeGroup };
+		const editorInputWithOptionsAndGroup: EditorInputWithOptionsAndGroup = {
+			editor: editorInput,
+			options: { override: EditorResolution.EXCLUSIVE_ONLY },
+			group: service.activeGroup
+		};
 		assert.strictEqual(isEditorInput(editorInputWithOptionsAndGroup), false);
 		assert.strictEqual(isEditorInputWithOptions(editorInputWithOptionsAndGroup), true);
 		assert.strictEqual(isEditorInputWithOptionsAndGroup(editorInputWithOptionsAndGroup), true);
@@ -446,26 +866,32 @@ suite('Workbench editor utils', () => {
 	test('editor tab action space reservation reserves by default and can be configured or enforced', async () => {
 		assert.strictEqual(DEFAULT_EDITOR_PART_OPTIONS.tabActionReserveSpace, true);
 
-		const configuredInstantiationService = workbenchInstantiationService({
-			configurationService: () => {
-				const configurationService = new TestConfigurationService({
-					workbench: { editor: { tabActionReserveSpace: false } }
-				});
-				disposables.add(configurationService.onDidChangeConfigurationEmitter);
-				return configurationService;
-			}
-		}, disposables);
+		const configuredInstantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => {
+					const configurationService = new TestConfigurationService({
+						workbench: { editor: { tabActionReserveSpace: false } }
+					});
+					disposables.add(configurationService.onDidChangeConfigurationEmitter);
+					return configurationService;
+				}
+			},
+			disposables
+		);
 		const part = await createEditorPart(configuredInstantiationService, disposables);
 
 		const configured = part.partOptions.tabActionReserveSpace;
 		const enforcedOverride = part.enforcePartOptions({ tabActionReserveSpace: true });
-		assert.deepStrictEqual({
-			configured,
-			enforced: part.partOptions.tabActionReserveSpace,
-		}, {
-			configured: false,
-			enforced: true,
-		});
+		assert.deepStrictEqual(
+			{
+				configured,
+				enforced: part.partOptions.tabActionReserveSpace
+			},
+			{
+				configured: false,
+				enforced: true
+			}
+		);
 
 		enforcedOverride.dispose();
 		assert.strictEqual(part.partOptions.tabActionReserveSpace, false);
@@ -486,24 +912,39 @@ suite('Workbench editor utils', () => {
 		const title = root.querySelector<HTMLElement>('.editor-group-container > .title')!;
 		title.classList.add('title-border-bottom');
 		const results = [];
-		for (const { width, inset, left = 0 } of [{ width: 600, inset: 0 }, { width: 600, inset: 220 }, { width: 750, inset: 220 }, { width: 750, inset: 0 }, { width: 400, inset: 500 }, { width: 600, inset: 0, left: 220 }, { width: 700, inset: 100, left: 220 }, { width: 400, inset: 0, left: 500 }, { width: 600, inset: 0, left: 0 }]) {
+		for (const { width, inset, left = 0 } of [
+			{ width: 600, inset: 0 },
+			{ width: 600, inset: 220 },
+			{ width: 750, inset: 220 },
+			{ width: 750, inset: 0 },
+			{ width: 400, inset: 500 },
+			{ width: 600, inset: 0, left: 220 },
+			{ width: 700, inset: 100, left: 220 },
+			{ width: 400, inset: 0, left: 500 },
+			{ width: 600, inset: 0, left: 0 }
+		]) {
 			group.layout(width, 400, 0, 0);
 			group.setContentHorizontalInsets(left, inset);
 			results.push({
-				width, inset, left,
+				width,
+				inset,
+				left,
 				separatorWidth: mainWindow.getComputedStyle(title, '::after').width,
 				separatorLeft: mainWindow.getComputedStyle(title, '::after').left,
 				editorWidth: root.querySelector<HTMLElement>('.editor-container')!.style.width,
-				editorLeft: root.querySelector<HTMLElement>('.editor-container')!.style.marginLeft,
+				editorLeft: root.querySelector<HTMLElement>('.editor-container')!.style.marginLeft
 			});
 		}
-		assert.deepStrictEqual(results, results.map(result => ({
-			...result,
-			separatorWidth: `${Math.max(0, result.width - result.left - result.inset)}px`,
-			separatorLeft: `${result.left}px`,
-			editorWidth: `${Math.max(0, result.width - result.left - result.inset)}px`,
-			editorLeft: result.left ? `${result.left}px` : '',
-		})));
+		assert.deepStrictEqual(
+			results,
+			results.map(result => ({
+				...result,
+				separatorWidth: `${Math.max(0, result.width - result.left - result.inset)}px`,
+				separatorLeft: `${result.left}px`,
+				editorWidth: `${Math.max(0, result.width - result.left - result.inset)}px`,
+				editorLeft: result.left ? `${result.left}px` : ''
+			}))
+		);
 	});
 
 	test('vertical content insets reserve detail space without moving editor tabs or changing the right inset', async () => {
@@ -515,25 +956,39 @@ suite('Workbench editor utils', () => {
 		group.setContentRightInset(100);
 		const titleHeight = group.titleHeight.total;
 		const editor = group.element.querySelector<HTMLElement>('.editor-container')!;
-		const values = [[60, 0, 400], [0, 90, 400], [60, 90, 500], [0, 2000, 400], [0, 0, 400]];
+		const values = [
+			[60, 0, 400],
+			[0, 90, 400],
+			[60, 90, 500],
+			[0, 2000, 400],
+			[0, 0, 400]
+		];
 		const results = values.map(([top, bottom, height]) => {
 			group.layout(600, height, 0, 0);
 			group.setContentVerticalInsets(top, bottom);
 			return { width: editor.style.width, height: editor.style.height, margin: editor.style.marginTop, titleHeight: group.titleHeight.total };
 		});
-		assert.deepStrictEqual(results, values.map(([top, bottom, height]) => ({
-			width: '500px', height: `${Math.max(0, height - titleHeight - top - bottom)}px`, margin: top ? `${top}px` : '', titleHeight,
-		})));
+		assert.deepStrictEqual(
+			results,
+			values.map(([top, bottom, height]) => ({
+				width: '500px',
+				height: `${Math.max(0, height - titleHeight - top - bottom)}px`,
+				margin: top ? `${top}px` : '',
+				titleHeight
+			}))
+		);
 	});
 
 	test('group header spans the content insets only for the editors the group opts in', async () => {
 		const parts = await createEditorParts(instantiationService, disposables);
 		const layoutWith = async (headerSpansContentInset: IEditorGroupViewOptions['headerSpansContentInset'], left: number, right: number) => {
-			const group = disposables.add(EditorGroupView.createNew(parts, parts.testMainPart, 'Group', 1, instantiationService, {
-				showHeader: true,
-				reserveHeaderSpace: () => true,
-				headerSpansContentInset,
-			}) as EditorGroupView);
+			const group = disposables.add(
+				EditorGroupView.createNew(parts, parts.testMainPart, 'Group', 1, instantiationService, {
+					showHeader: true,
+					reserveHeaderSpace: () => true,
+					headerSpansContentInset
+				}) as EditorGroupView
+			);
 			group.layout(800, 400, 0, 0);
 			group.setContentHorizontalInsets(left, right);
 			await group.openEditor(disposables.add(new TestFileEditorInput(URI.file('/file.ts'), TEST_EDITOR_ID)), { pinned: true });
@@ -542,26 +997,57 @@ suite('Workbench editor utils', () => {
 			const editor = group.element.querySelector<HTMLElement>('.editor-container')!;
 			return {
 				header: { left: header.style.marginLeft, width: header.style.width },
-				separator: { left: title.style.getPropertyValue('--title-border-bottom-left'), width: title.style.getPropertyValue('--title-border-bottom-width') },
+				separator: {
+					left: title.style.getPropertyValue('--title-border-bottom-left'),
+					width: title.style.getPropertyValue('--title-border-bottom-width')
+				},
 				editor: { left: editor.style.marginLeft, width: editor.style.width },
-				spansInset: title.classList.contains('header-spans-content-inset'),
+				spansInset: title.classList.contains('header-spans-content-inset')
 			};
 		};
 		const spansFileEditors = (editor: EditorInput | undefined) => editor instanceof TestFileEditorInput;
 
-		assert.deepStrictEqual({
-			spanningRightInset: await layoutWith(spansFileEditors, 0, 300),
-			spanningLeftInset: await layoutWith(spansFileEditors, 300, 0),
-			notForActiveEditor: await layoutWith(() => false, 0, 300),
-			notOptedIn: await layoutWith(undefined, 300, 0),
-			spanningWithoutInset: await layoutWith(spansFileEditors, 0, 0),
-		}, {
-			spanningRightInset: { header: { left: '', width: '800px' }, separator: { left: '0px', width: '800px' }, editor: { left: '', width: '500px' }, spansInset: true },
-			spanningLeftInset: { header: { left: '', width: '800px' }, separator: { left: '0px', width: '800px' }, editor: { left: '300px', width: '500px' }, spansInset: true },
-			notForActiveEditor: { header: { left: '', width: '500px' }, separator: { left: '0px', width: '500px' }, editor: { left: '', width: '500px' }, spansInset: false },
-			notOptedIn: { header: { left: '300px', width: '500px' }, separator: { left: '300px', width: '500px' }, editor: { left: '300px', width: '500px' }, spansInset: false },
-			spanningWithoutInset: { header: { left: '', width: '800px' }, separator: { left: '0px', width: '800px' }, editor: { left: '', width: '800px' }, spansInset: false },
-		});
+		assert.deepStrictEqual(
+			{
+				spanningRightInset: await layoutWith(spansFileEditors, 0, 300),
+				spanningLeftInset: await layoutWith(spansFileEditors, 300, 0),
+				notForActiveEditor: await layoutWith(() => false, 0, 300),
+				notOptedIn: await layoutWith(undefined, 300, 0),
+				spanningWithoutInset: await layoutWith(spansFileEditors, 0, 0)
+			},
+			{
+				spanningRightInset: {
+					header: { left: '', width: '800px' },
+					separator: { left: '0px', width: '800px' },
+					editor: { left: '', width: '500px' },
+					spansInset: true
+				},
+				spanningLeftInset: {
+					header: { left: '', width: '800px' },
+					separator: { left: '0px', width: '800px' },
+					editor: { left: '300px', width: '500px' },
+					spansInset: true
+				},
+				notForActiveEditor: {
+					header: { left: '', width: '500px' },
+					separator: { left: '0px', width: '500px' },
+					editor: { left: '', width: '500px' },
+					spansInset: false
+				},
+				notOptedIn: {
+					header: { left: '300px', width: '500px' },
+					separator: { left: '300px', width: '500px' },
+					editor: { left: '300px', width: '500px' },
+					spansInset: false
+				},
+				spanningWithoutInset: {
+					header: { left: '', width: '800px' },
+					separator: { left: '0px', width: '800px' },
+					editor: { left: '', width: '800px' },
+					spansInset: false
+				}
+			}
+		);
 	});
 
 	test('group header follows the editor that the group shows, which changes once opening the editor completes', async () => {
@@ -577,11 +1063,13 @@ suite('Workbench editor utils', () => {
 		const parts = await createEditorParts(instantiationService, disposables);
 		let group: EditorGroupView | undefined = undefined;
 		const showsSlowEditor = () => !!group && ActiveEditorContext.getValue(group.scopedContextKeyService) === SLOW_TEST_EDITOR_ID;
-		group = disposables.add(EditorGroupView.createNew(parts, parts.testMainPart, 'Group', 1, instantiationService, {
-			showHeader: true,
-			reserveHeaderSpace: showsSlowEditor,
-			headerSpansContentInset: showsSlowEditor,
-		}) as EditorGroupView);
+		group = disposables.add(
+			EditorGroupView.createNew(parts, parts.testMainPart, 'Group', 1, instantiationService, {
+				showHeader: true,
+				reserveHeaderSpace: showsSlowEditor,
+				headerSpansContentInset: showsSlowEditor
+			}) as EditorGroupView
+		);
 		group.layout(800, 400, 0, 0);
 		group.setContentRightInset(300);
 		await group.openEditor(disposables.add(new TestFileEditorInput(URI.file('/file.ts'), TEST_EDITOR_ID)), { pinned: true });
@@ -601,15 +1089,18 @@ suite('Workbench editor utils', () => {
 	});
 
 	test('editor tab mode class follows configured and enforced part options', async () => {
-		const configuredInstantiationService = workbenchInstantiationService({
-			configurationService: () => {
-				const configurationService = new TestConfigurationService({
-					workbench: { editor: { showTabs: 'single' } }
-				});
-				disposables.add(configurationService.onDidChangeConfigurationEmitter);
-				return configurationService;
-			}
-		}, disposables);
+		const configuredInstantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => {
+					const configurationService = new TestConfigurationService({
+						workbench: { editor: { showTabs: 'single' } }
+					});
+					disposables.add(configurationService.onDidChangeConfigurationEmitter);
+					return configurationService;
+				}
+			},
+			disposables
+		);
 		const part = await createEditorPart(configuredInstantiationService, disposables);
 		const hasMultipleTabs = () => part.getContainer()!.classList.contains('editor-tabs-multiple');
 		const states = [hasMultipleTabs()];
@@ -665,7 +1156,16 @@ suite('Workbench editor utils', () => {
 			if (custom) {
 				await accessor.editorService.openEditor(new TestFileEditorInput(resource, 'testTypeId'), { pinned: true });
 			} else if (sideBySide) {
-				await accessor.editorService.openEditor(instantiationService.createInstance(SideBySideEditorInput, 'testSideBySideEditor', undefined, new TestFileEditorInput(resource, 'testTypeId'), new TestFileEditorInput(resource, 'testTypeId')), { pinned: true });
+				await accessor.editorService.openEditor(
+					instantiationService.createInstance(
+						SideBySideEditorInput,
+						'testSideBySideEditor',
+						undefined,
+						new TestFileEditorInput(resource, 'testTypeId'),
+						new TestFileEditorInput(resource, 'testTypeId')
+					),
+					{ pinned: true }
+				);
 			} else {
 				await accessor.editorService.openEditor({ resource, options: { pinned: true } });
 			}

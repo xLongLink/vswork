@@ -7,12 +7,21 @@ import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
 import { ActionListItemKind, IActionListItem } from '../../../../../../../../platform/actionWidget/browser/actionList.js';
 import { IActionWidgetDropdownAction } from '../../../../../../../../platform/actionWidget/browser/actionWidgetDropdown.js';
-import { getControlModelsForEntitlement, getModelPickerAccessibilityProvider, getModelPickerControlModels } from '../../../../../browser/widget/input/modelPicker/modelPickerItems.js';
+import {
+	getControlModelsForEntitlement,
+	getModelPickerAccessibilityProvider,
+	getModelPickerControlModels
+} from '../../../../../browser/widget/input/modelPicker/modelPickerItems.js';
 import { createModelAction, createModelItem } from '../../../../../browser/widget/input/modelPicker/modelPickerItemPrimitives.js';
 import { buildModelPickerDestinations } from '../../../../../browser/widget/input/modelPicker/modelPickerTabs.js';
 import { filterModelsForSession } from '../../../../../browser/widget/input/chatInputModelUtils.js';
 import { ChatAgentLocation, ChatModeKind } from '../../../../../common/constants.js';
-import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService, IModelsControlManifest } from '../../../../../common/languageModels.js';
+import {
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelsService,
+	IModelsControlManifest
+} from '../../../../../common/languageModels.js';
 import { ChatEntitlement } from '../../../../../../../services/chat/common/chatEntitlementService.js';
 
 function createModel(id: string, name: string, vendor = 'copilot'): ILanguageModelChatMetadataAndIdentifier {
@@ -26,8 +35,8 @@ function createModel(id: string, name: string, vendor = 'copilot'): ILanguageMod
 			family: vendor,
 			maxInputTokens: 128000,
 			maxOutputTokens: 4096,
-			isDefaultForLocation: {},
-		} as ILanguageModelChatMetadata,
+			isDefaultForLocation: {}
+		} as ILanguageModelChatMetadata
 	};
 }
 
@@ -50,8 +59,8 @@ function createAgentHostModel(id: string, name: string, modelGroup: { id: string
 			maxOutputTokens: 4096,
 			isDefaultForLocation: {},
 			targetChatSessionType: vendor,
-			modelGroup,
-		} as ILanguageModelChatMetadata,
+			modelGroup
+		} as ILanguageModelChatMetadata
 	};
 }
 
@@ -60,7 +69,9 @@ function createAgentHostModel(id: string, name: string, modelGroup: { id: string
  * groups: each `vendors` entry advertises one or more user-configured
  * groups (mapping group name to model identifiers).
  */
-function createLanguageModelsServiceStub(vendors: { vendor: string; displayName: string; groups: { name: string; modelIdentifiers: string[] }[] }[]): ILanguageModelsService {
+function createLanguageModelsServiceStub(
+	vendors: { vendor: string; displayName: string; groups: { name: string; modelIdentifiers: string[] }[] }[]
+): ILanguageModelsService {
 	return {
 		getModelConfigurationActions: () => [],
 		getModelConfiguration: () => undefined,
@@ -72,31 +83,30 @@ function createLanguageModelsServiceStub(vendors: { vendor: string; displayName:
 			}
 			return v.groups.map(g => ({
 				group: { vendor: v.vendor, name: g.name },
-				modelIdentifiers: g.modelIdentifiers,
+				modelIdentifiers: g.modelIdentifiers
 			}));
-		},
+		}
 	} as unknown as ILanguageModelsService;
 }
 
 /** A picker row for `model`, described the way the tabbed picker describes it. */
 function createRow(model: ILanguageModelChatMetadataAndIdentifier): IActionListItem<IActionWidgetDropdownAction> {
-	const { action, ariaDescription } = createModelAction(model, undefined, () => { });
+	const { action, ariaDescription } = createModelAction(model, undefined, () => {});
 	return { ...createModelItem(action), ariaDescription };
 }
 
 function createControlManifest(): IModelsControlManifest {
 	return {
 		free: {
-			'free-model': { label: 'Free Model', featured: true, exists: true },
+			'free-model': { label: 'Free Model', featured: true, exists: true }
 		},
 		paid: {
-			'paid-model': { label: 'Paid Model', featured: true, exists: true },
-		},
+			'paid-model': { label: 'Paid Model', featured: true, exists: true }
+		}
 	};
 }
 
 suite('getModelPickerAccessibilityProvider', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('uses radio semantics for model items', () => {
@@ -118,42 +128,51 @@ suite('getModelPickerAccessibilityProvider', () => {
 				checked: true,
 				class: undefined,
 				tooltip: '',
-				run: () => { },
-			},
+				run: () => {}
+			}
 		};
-		assert.deepStrictEqual({
-			role: provider.getRole(item),
-			listRole: provider.getWidgetRole(),
-			checked: provider.isChecked(item),
-			label: provider.getAriaLabel(item),
-			separatorRole: provider.getRole({ kind: ActionListItemKind.Separator }),
-		}, {
-			role: 'option',
-			listRole: 'listbox',
-			checked: undefined,
-			label: 'Test Model, Current model',
-			separatorRole: 'separator',
-		});
+		assert.deepStrictEqual(
+			{
+				role: provider.getRole(item),
+				listRole: provider.getWidgetRole(),
+				checked: provider.isChecked(item),
+				label: provider.getAriaLabel(item),
+				separatorRole: provider.getRole({ kind: ActionListItemKind.Separator })
+			},
+			{
+				role: 'option',
+				listRole: 'listbox',
+				checked: undefined,
+				label: 'Test Model, Current model',
+				separatorRole: 'separator'
+			}
+		);
 	});
 
 	test('includes inline source and right-aligned multiplier', () => {
 		const provider = getModelPickerAccessibilityProvider();
-		assert.strictEqual(provider.getAriaLabel({
-			kind: ActionListItemKind.Action,
-			label: 'Claude Opus 4.7',
-			badge: 'Copilot',
-			description: '15x',
-		} as IActionListItem<IActionWidgetDropdownAction>), 'Claude Opus 4.7, Copilot, 15x');
+		assert.strictEqual(
+			provider.getAriaLabel({
+				kind: ActionListItemKind.Action,
+				label: 'Claude Opus 4.7',
+				badge: 'Copilot',
+				description: '15x'
+			} as IActionListItem<IActionWidgetDropdownAction>),
+			'Claude Opus 4.7, Copilot, 15x'
+		);
 	});
 
 	test('prefers ariaDescription over description', () => {
 		const provider = getModelPickerAccessibilityProvider();
-		assert.strictEqual(provider.getAriaLabel({
-			kind: ActionListItemKind.Action,
-			label: 'Claude Sonnet 4.6',
-			description: 'Copilot',
-			ariaDescription: 'Medium cost',
-		} as IActionListItem<IActionWidgetDropdownAction>), 'Claude Sonnet 4.6, Medium cost');
+		assert.strictEqual(
+			provider.getAriaLabel({
+				kind: ActionListItemKind.Action,
+				label: 'Claude Sonnet 4.6',
+				description: 'Copilot',
+				ariaDescription: 'Medium cost'
+			} as IActionListItem<IActionWidgetDropdownAction>),
+			'Claude Sonnet 4.6, Medium cost'
+		);
 	});
 
 	test('announces hover notices with their severity', () => {
@@ -162,13 +181,14 @@ suite('getModelPickerAccessibilityProvider', () => {
 			...model.metadata,
 			priceCategory: 'medium',
 			warningText: { data_retention: 'Prompts are **retained** for 30 days.' },
-			infoText: { model_relocated: 'Now serves from a [new region](https://aka.ms/region).' },
+			infoText: { model_relocated: 'Now serves from a [new region](https://aka.ms/region).' }
 		} as ILanguageModelChatMetadata;
 		const provider = getModelPickerAccessibilityProvider();
 
 		assert.strictEqual(
 			provider.getAriaLabel(createRow(model)),
-			'GPT-4.1, Medium cost, Warning: Prompts are retained for 30 days., Info: Now serves from a new region.');
+			'GPT-4.1, Medium cost, Warning: Prompts are retained for 30 days., Info: Now serves from a new region.'
+		);
 	});
 
 	test('leaves models without notices unchanged', () => {
@@ -178,7 +198,6 @@ suite('getModelPickerAccessibilityProvider', () => {
 });
 
 suite('getModelPickerControlModels', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('edu entitlement uses free featured control manifest', () => {
@@ -194,7 +213,7 @@ suite('getModelPickerControlModels', () => {
 
 		assert.deepStrictEqual(getModelPickerControlModels(createControlManifest(), ChatEntitlement.Unknown, [auto, freeFeatured, paidFeatured, other]), {
 			'free-model': { label: 'Free Model', featured: true, exists: true },
-			'paid-model': { label: 'Paid Model', featured: true, exists: true },
+			'paid-model': { label: 'Paid Model', featured: true, exists: true }
 		});
 	});
 
@@ -203,16 +222,16 @@ suite('getModelPickerControlModels', () => {
 			free: {
 				'available-targeted': { label: 'Available Targeted', featured: true, exists: false },
 				'unavailable-targeted': { label: 'Unavailable Targeted', featured: true, exists: false },
-				'byok-model': { label: 'BYOK Model', featured: true, exists: true },
+				'byok-model': { label: 'BYOK Model', featured: true, exists: true }
 			},
-			paid: {},
+			paid: {}
 		};
 		const availableTargeted = createAgentHostModel('available-targeted', 'Available Targeted', { id: 'copilotcli' });
 		const baseByokModel = createAgentHostModel('byok-model', 'BYOK Model', { id: 'custom' });
 		const byokModel = { ...baseByokModel, metadata: { ...baseByokModel.metadata, byokModelIdentifier: 'custom/byok-model' } };
 
 		assert.deepStrictEqual(getModelPickerControlModels(manifest, ChatEntitlement.Unknown, [availableTargeted, byokModel]), {
-			'available-targeted': { label: 'Available Targeted', featured: true, exists: true },
+			'available-targeted': { label: 'Available Targeted', featured: true, exists: true }
 		});
 	});
 });
@@ -232,14 +251,9 @@ suite('getModelPickerControlModels', () => {
  * the model configuration view surfaces.
  */
 suite('chat model picker - languageModelChatProvider visibility regression', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createCopilotModel(
-		id: string,
-		name: string,
-		overrides: Partial<ILanguageModelChatMetadata> = {},
-	): ILanguageModelChatMetadataAndIdentifier {
+	function createCopilotModel(id: string, name: string, overrides: Partial<ILanguageModelChatMetadata> = {}): ILanguageModelChatMetadataAndIdentifier {
 		return {
 			identifier: `copilot/${id}`,
 			metadata: {
@@ -253,16 +267,12 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 				isDefaultForLocation: {},
 				isUserSelectable: true,
 				capabilities: { toolCalling: true, agentMode: true },
-				...overrides,
-			} as ILanguageModelChatMetadata,
+				...overrides
+			} as ILanguageModelChatMetadata
 		};
 	}
 
-	function createThirdPartyModel(
-		id: string,
-		name: string,
-		overrides: Partial<ILanguageModelChatMetadata> = {},
-	): ILanguageModelChatMetadataAndIdentifier {
+	function createThirdPartyModel(id: string, name: string, overrides: Partial<ILanguageModelChatMetadata> = {}): ILanguageModelChatMetadataAndIdentifier {
 		return {
 			identifier: `my-vendor/${id}`,
 			metadata: {
@@ -275,8 +285,8 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 				maxOutputTokens: 4_096,
 				isDefaultForLocation: {},
 				capabilities: { toolCalling: true, agentMode: true },
-				...overrides,
-			} as ILanguageModelChatMetadata,
+				...overrides
+			} as ILanguageModelChatMetadata
 		};
 	}
 
@@ -285,16 +295,8 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 	 * `buildModelPickerDestinations`) for an Ask-mode/Chat-location session and
 	 * returns the models listed across every provider tab.
 	 */
-	function runPickerPipeline(
-		models: ILanguageModelChatMetadataAndIdentifier[],
-		languageModelsService: ILanguageModelsService,
-	): { readonly label: string }[] {
-		const filtered = filterModelsForSession(
-			models,
-			undefined,
-			ChatModeKind.Ask,
-			ChatAgentLocation.Chat,
-		);
+	function runPickerPipeline(models: ILanguageModelChatMetadataAndIdentifier[], languageModelsService: ILanguageModelsService): { readonly label: string }[] {
+		const filtered = filterModelsForSession(models, undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
 		return buildModelPickerDestinations(filtered, languageModelsService)
 			.flatMap(destination => destination.models)
 			.map(model => ({ label: model.metadata.name }));
@@ -304,15 +306,13 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 	 * Builds a one-group-per-vendor `ILanguageModelsService` stub on top of
 	 * the file-level `createLanguageModelsServiceStub` helper.
 	 */
-	function buildLmService(
-		vendors: { vendor: string; displayName: string; modelIdentifiers: string[] }[],
-	): ILanguageModelsService {
+	function buildLmService(vendors: { vendor: string; displayName: string; modelIdentifiers: string[] }[]): ILanguageModelsService {
 		return createLanguageModelsServiceStub(
 			vendors.map(v => ({
 				vendor: v.vendor,
 				displayName: v.displayName,
-				groups: [{ name: v.displayName, modelIdentifiers: v.modelIdentifiers }],
-			})),
+				groups: [{ name: v.displayName, modelIdentifiers: v.modelIdentifiers }]
+			}))
 		);
 	}
 
@@ -321,23 +321,15 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 		// `isUserSelectable` was treated as falsy and dropped from the picker
 		// even though the model configuration view kept showing it.
 		const tp = createThirdPartyModel('tp', 'TP', { isUserSelectable: undefined });
-		const lmService = buildLmService([
-			{ vendor: 'my-vendor', displayName: 'My Vendor', modelIdentifiers: [tp.identifier] },
-		]);
+		const lmService = buildLmService([{ vendor: 'my-vendor', displayName: 'My Vendor', modelIdentifiers: [tp.identifier] }]);
 
 		const labels = runPickerPipeline([tp], lmService).map(i => i.label);
-		assert.deepStrictEqual(
-			labels,
-			['TP'],
-			'A third-party `languageModelChatProvider` model that omits isUserSelectable must still appear in the picker.',
-		);
+		assert.deepStrictEqual(labels, ['TP'], 'A third-party `languageModelChatProvider` model that omits isUserSelectable must still appear in the picker.');
 	});
 
 	test('regression: third-party model with isUserSelectable: true is shown in the picker', () => {
 		const tp = createThirdPartyModel('tp', 'TP', { isUserSelectable: true });
-		const lmService = buildLmService([
-			{ vendor: 'my-vendor', displayName: 'My Vendor', modelIdentifiers: [tp.identifier] },
-		]);
+		const lmService = buildLmService([{ vendor: 'my-vendor', displayName: 'My Vendor', modelIdentifiers: [tp.identifier] }]);
 
 		const labels = runPickerPipeline([tp], lmService).map(i => i.label);
 		assert.deepStrictEqual(labels, ['TP']);
@@ -347,39 +339,25 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 		// The default-to-true rule: only an explicit `false` hides a model.
 		// This applies uniformly to copilot and third-party vendors.
 		const tp = createThirdPartyModel('tp', 'TP', { isUserSelectable: false });
-		const lmService = buildLmService([
-			{ vendor: 'my-vendor', displayName: 'My Vendor', modelIdentifiers: [tp.identifier] },
-		]);
+		const lmService = buildLmService([{ vendor: 'my-vendor', displayName: 'My Vendor', modelIdentifiers: [tp.identifier] }]);
 
 		const labels = runPickerPipeline([tp], lmService).map(i => i.label);
-		assert.deepStrictEqual(
-			labels,
-			[],
-			'An explicit `isUserSelectable: false` must hide the model regardless of vendor.',
-		);
+		assert.deepStrictEqual(labels, [], 'An explicit `isUserSelectable: false` must hide the model regardless of vendor.');
 	});
 
 	test('regression: copilot internal model (isUserSelectable: false) is hidden from the picker', () => {
 		const internal = createCopilotModel('internal', 'Internal', { isUserSelectable: false });
-		const lmService = buildLmService([
-			{ vendor: 'copilot', displayName: 'GitHub Copilot', modelIdentifiers: [internal.identifier] },
-		]);
+		const lmService = buildLmService([{ vendor: 'copilot', displayName: 'GitHub Copilot', modelIdentifiers: [internal.identifier] }]);
 
 		const labels = runPickerPipeline([internal], lmService).map(i => i.label);
-		assert.deepStrictEqual(
-			labels,
-			[],
-			'Internal copilot models marked isUserSelectable: false must remain hidden from the picker.',
-		);
+		assert.deepStrictEqual(labels, [], 'Internal copilot models marked isUserSelectable: false must remain hidden from the picker.');
 	});
 
 	test('regression: copilot model with omitted isUserSelectable defaults to visible', () => {
 		// `isUserSelectable` defaults to `true` for every vendor, so a copilot
 		// model that omits the flag is now treated as user-selectable.
 		const model = createCopilotModel('public', 'Public', { isUserSelectable: undefined });
-		const lmService = buildLmService([
-			{ vendor: 'copilot', displayName: 'GitHub Copilot', modelIdentifiers: [model.identifier] },
-		]);
+		const lmService = buildLmService([{ vendor: 'copilot', displayName: 'GitHub Copilot', modelIdentifiers: [model.identifier] }]);
 
 		const labels = runPickerPipeline([model], lmService).map(i => i.label);
 		assert.deepStrictEqual(labels, ['Public']);
@@ -387,9 +365,7 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 
 	test('regression: copilot public model (isUserSelectable: true) is shown in the picker', () => {
 		const pub = createCopilotModel('gpt-4o', 'GPT-4o', { isUserSelectable: true });
-		const lmService = buildLmService([
-			{ vendor: 'copilot', displayName: 'GitHub Copilot', modelIdentifiers: [pub.identifier] },
-		]);
+		const lmService = buildLmService([{ vendor: 'copilot', displayName: 'GitHub Copilot', modelIdentifiers: [pub.identifier] }]);
 
 		const labels = runPickerPipeline([pub], lmService).map(i => i.label);
 		assert.deepStrictEqual(labels, ['GPT-4o']);
@@ -406,24 +382,23 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 			{
 				vendor: 'copilot',
 				displayName: 'GitHub Copilot',
-				modelIdentifiers: [copilotPublic.identifier, copilotInternal.identifier],
+				modelIdentifiers: [copilotPublic.identifier, copilotInternal.identifier]
 			},
 			{
 				vendor: 'my-vendor',
 				displayName: 'My Vendor',
-				modelIdentifiers: [tpTrue.identifier, tpFalse.identifier, tpUndefined.identifier],
-			},
+				modelIdentifiers: [tpTrue.identifier, tpFalse.identifier, tpUndefined.identifier]
+			}
 		]);
 
-		const labels = runPickerPipeline(
-			[copilotPublic, copilotInternal, tpTrue, tpFalse, tpUndefined],
-			lmService,
-		).map(i => i.label).sort();
+		const labels = runPickerPipeline([copilotPublic, copilotInternal, tpTrue, tpFalse, tpUndefined], lmService)
+			.map(i => i.label)
+			.sort();
 
 		assert.deepStrictEqual(
 			labels,
 			['GPT-4o', 'TP True', 'TP Undef'],
-			'Picker must show every model except those with an explicit isUserSelectable: false.',
+			'Picker must show every model except those with an explicit isUserSelectable: false.'
 		);
 	});
 
@@ -440,11 +415,12 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 			{
 				vendor: 'my-vendor',
 				displayName: 'My Vendor',
-				modelIdentifiers: allThirdParty.map(m => m.identifier),
-			},
+				modelIdentifiers: allThirdParty.map(m => m.identifier)
+			}
 		]);
 
-		const configurationView = lmService.getLanguageModelGroups('my-vendor')
+		const configurationView = lmService
+			.getLanguageModelGroups('my-vendor')
 			.flatMap(g => g.modelIdentifiers)
 			.sort();
 		const picker = runPickerPipeline(allThirdParty, lmService)
@@ -454,7 +430,7 @@ suite('chat model picker - languageModelChatProvider visibility regression', () 
 		assert.deepStrictEqual(
 			picker,
 			configurationView,
-			'When no third-party model opts out, the picker must show exactly the same models as the configuration view.',
+			'When no third-party model opts out, the picker must show exactly the same models as the configuration view.'
 		);
 	});
 });

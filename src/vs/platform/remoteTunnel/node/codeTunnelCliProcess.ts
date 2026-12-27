@@ -28,7 +28,12 @@ const STOP_GRACE_PERIOD_MS = 5_000;
 export type CodeTunnelSpawn = (command: string, args: readonly string[], options: SpawnOptions) => ChildProcess;
 
 /** Resolves the absolute path of a tunnel CLI binary for an installation. */
-export function resolveTunnelCommandLocation(appRoot: string, platform: NodeJS.Platform, tunnelApplicationName: string | undefined, win32VersionedUpdate: boolean): string {
+export function resolveTunnelCommandLocation(
+	appRoot: string,
+	platform: NodeJS.Platform,
+	tunnelApplicationName: string | undefined,
+	win32VersionedUpdate: boolean
+): string {
 	let binParentLocation: string;
 	if (platform === 'darwin') {
 		binParentLocation = appRoot;
@@ -54,14 +59,13 @@ export interface ICodeTunnelCliOptions {
 
 /** Runs the code-tunnel CLI for a VS Code installation. */
 export class CodeTunnelCli {
-
 	private _commandLocation: string | undefined;
 	private readonly _spawn: CodeTunnelSpawn;
 	private readonly _onLog: (message: string) => void;
 
 	constructor(private readonly _options: ICodeTunnelCliOptions) {
 		this._spawn = _options.spawn ?? spawn;
-		this._onLog = _options.onLog ?? (() => { });
+		this._onLog = _options.onLog ?? (() => {});
 	}
 
 	/** Absolute path of the `code-tunnel` binary for this installation. */
@@ -82,7 +86,7 @@ export class CodeTunnelCli {
 		let tunnelProcess: ChildProcess | undefined;
 		let didStop = false;
 		let resolveExit: (() => void) | undefined;
-		const exited = new Promise<void>(resolve => resolveExit = resolve);
+		const exited = new Promise<void>(resolve => (resolveExit = resolve));
 		const stop = (): Promise<void> => {
 			if (tunnelProcess && !didStop) {
 				didStop = true;
@@ -115,7 +119,11 @@ export class CodeTunnelCli {
 					if (!this._options.isBuilt) {
 						onOutput('Building tunnel CLI from sources and run\n', false);
 						onOutput(`${logLabel} Spawning: cargo run -- ${args.join(' ')}\n`, false);
-						tunnelProcess = this._spawn('cargo', ['run', '--', ...args], { cwd: join(this._options.appRoot, 'cli'), stdio, env: { ...process.env, RUST_BACKTRACE: '1', ...env } });
+						tunnelProcess = this._spawn('cargo', ['run', '--', ...args], {
+							cwd: join(this._options.appRoot, 'cli'),
+							stdio,
+							env: { ...process.env, RUST_BACKTRACE: '1', ...env }
+						});
 					} else {
 						onOutput('Running tunnel CLI\n', false);
 						const tunnelCommand = this.commandLocation;

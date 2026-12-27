@@ -10,7 +10,6 @@ import { IExtHostRpcService } from './extHostRpcService.js';
 import { ExtHostPowerShape, MainContext, MainThreadPowerShape, PowerSaveBlockerType, PowerSystemIdleState, PowerThermalState } from './extHost.protocol.js';
 
 export class ExtHostPower extends Disposable implements ExtHostPowerShape {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _proxy: MainThreadPowerShape;
@@ -40,9 +39,7 @@ export class ExtHostPower extends Disposable implements ExtHostPowerShape {
 	private readonly _onDidUnlockScreen = this._register(new Emitter<void>());
 	readonly onDidUnlockScreen: Event<void> = this._onDidUnlockScreen.event;
 
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService) {
 		super();
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadPower);
 	}
@@ -121,4 +118,4 @@ export class ExtHostPower extends Disposable implements ExtHostPowerShape {
 }
 
 export const IExtHostPower = createDecorator<IExtHostPower>('IExtHostPower');
-export interface IExtHostPower extends ExtHostPower, ExtHostPowerShape { }
+export interface IExtHostPower extends ExtHostPower, ExtHostPowerShape {}

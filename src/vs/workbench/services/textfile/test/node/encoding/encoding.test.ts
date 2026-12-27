@@ -79,7 +79,6 @@ function readExactlyByFile(file: string, totalBytes: number): Promise<ReadResult
 }
 
 suite('Encoding', () => {
-
 	test('detectBOM does not return error for non existing file', async () => {
 		const file = FileAccess.asFileUri('vs/workbench/services/textfile/test/node/encoding/fixtures/not-exist.css').fsPath;
 
@@ -226,7 +225,12 @@ suite('Encoding', () => {
 			{ name: 'normalized candidates', bytes: cp950Bytes, candidates: ['utf-8', 'CP950'], expected: 'cp950' },
 			{ name: 'duplicate candidates', bytes: cp950Bytes, candidates: ['cp950', 'cp950'], expected: 'cp950' },
 			{ name: 'only one lossless candidate', bytes: cp950Bytes, candidates: ['shiftjis', 'cp950', 'eucjp'], expected: 'cp950' },
-			{ name: 'mostly ASCII', bytes: Buffer.concat([cp950Bytes, Buffer.from('echo hello world\n'.repeat(300))]), candidates: ['cp950'], expected: 'cp950' },
+			{
+				name: 'mostly ASCII',
+				bytes: Buffer.concat([cp950Bytes, Buffer.from('echo hello world\n'.repeat(300))]),
+				candidates: ['cp950'],
+				expected: 'cp950'
+			},
 			{ name: 'valid UTF-8', bytes: Buffer.from('一般中文\n'), candidates: ['cp950'], expected: null },
 			{ name: 'ASCII', bytes: Buffer.from('echo hello world\n'), candidates: ['cp950'], expected: null },
 			{ name: 'empty', bytes: Buffer.alloc(0), candidates: ['cp950'], expected: null },
@@ -237,7 +241,7 @@ suite('Encoding', () => {
 			{ name: 'candidates that decode the same', bytes: Buffer.from('d6d0cec40a', 'hex'), candidates: ['gbk', 'gb18030'], expected: 'gbk' },
 			{ name: 'no candidates', bytes: cp950Bytes, candidates: [], expected: 'windows1252' },
 			{ name: 'unsupported candidates', bytes: cp950Bytes, candidates: ['unsupported'], expected: 'windows1252' },
-			{ name: 'BOM takes precedence', bytes: Buffer.from('efbbbf41', 'hex'), candidates: ['cp950'], expected: 'utf8bom' },
+			{ name: 'BOM takes precedence', bytes: Buffer.from('efbbbf41', 'hex'), candidates: ['cp950'], expected: 'utf8bom' }
 		]) {
 			test(name, async () => {
 				const buffer = VSBuffer.wrap(bytes);
@@ -269,7 +273,12 @@ suite('Encoding', () => {
 			{ name: 'GB18030 candidate', bytes: rareGb18030Bytes, candidates: ['utf8', 'gb18030'], expected: 'gb18030' },
 			{ name: 'first lossless candidate (GBK)', bytes: gbkBytes, candidates: ['gbk', 'gb18030'], expected: 'gbk' },
 			{ name: 'first lossless candidate (GB18030)', bytes: gb18030Bytes, candidates: ['gb2312', 'gbk', 'gb18030'], expected: 'gb18030' },
-			{ name: 'first lossless candidate (incomplete GB18030)', bytes: gb18030Bytes.subarray(0, 17), candidates: ['gb2312', 'gbk', 'gb18030'], expected: 'gb18030' },
+			{
+				name: 'first lossless candidate (incomplete GB18030)',
+				bytes: gb18030Bytes.subarray(0, 17),
+				candidates: ['gb2312', 'gbk', 'gb18030'],
+				expected: 'gb18030'
+			}
 		]) {
 			test(name, async () => {
 				const buffer = VSBuffer.wrap(bytes);
@@ -288,7 +297,11 @@ suite('Encoding', () => {
 				if (err) {
 					reject(err);
 				} else {
-					resolve(importAMDNodeModule<typeof import('@vscode/iconv-lite-umd')>('@vscode/iconv-lite-umd', 'lib/iconv-lite-umd.js').then(iconv => iconv.decode(data, encoding.toNodeEncoding(fileEncoding))));
+					resolve(
+						importAMDNodeModule<typeof import('@vscode/iconv-lite-umd')>('@vscode/iconv-lite-umd', 'lib/iconv-lite-umd.js').then(iconv =>
+							iconv.decode(data, encoding.toNodeEncoding(fileEncoding))
+						)
+					);
 				}
 			});
 		});
@@ -296,13 +309,11 @@ suite('Encoding', () => {
 
 	function newTestReadableStream(buffers: Buffer[]): VSBufferReadableStream {
 		const stream = newWriteableBufferStream();
-		buffers
-			.map(VSBuffer.wrap)
-			.forEach(buffer => {
-				setTimeout(() => {
-					stream.write(buffer);
-				});
+		buffers.map(VSBuffer.wrap).forEach(buffer => {
+			setTimeout(() => {
+				stream.write(buffer);
 			});
+		});
 		setTimeout(() => {
 			stream.end();
 		});
@@ -314,13 +325,15 @@ suite('Encoding', () => {
 	}
 
 	test('toDecodeStream - some stream', async function () {
-		const source = newTestReadableStream([
-			Buffer.from([65, 66, 67]),
-			Buffer.from([65, 66, 67]),
-			Buffer.from([65, 66, 67]),
-		]);
+		const source = newTestReadableStream([Buffer.from([65, 66, 67]), Buffer.from([65, 66, 67]), Buffer.from([65, 66, 67])]);
 
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 4, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 4,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		assert.ok(detected);
 		assert.ok(stream);
@@ -330,13 +343,15 @@ suite('Encoding', () => {
 	});
 
 	test('toDecodeStream - some stream, expect too much data', async function () {
-		const source = newTestReadableStream([
-			Buffer.from([65, 66, 67]),
-			Buffer.from([65, 66, 67]),
-			Buffer.from([65, 66, 67]),
-		]);
+		const source = newTestReadableStream([Buffer.from([65, 66, 67]), Buffer.from([65, 66, 67]), Buffer.from([65, 66, 67])]);
 
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 64, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 64,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		assert.ok(detected);
 		assert.ok(stream);
@@ -349,7 +364,13 @@ suite('Encoding', () => {
 		const source = newWriteableBufferStream();
 		source.end();
 
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 512, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 512,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		assert.ok(detected);
 		assert.ok(stream);
@@ -362,7 +383,13 @@ suite('Encoding', () => {
 		const path = FileAccess.asFileUri('vs/workbench/services/textfile/test/node/encoding/fixtures/some_utf16be.css').fsPath;
 		const source = streamToBufferReadableStream(fs.createReadStream(path));
 
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 64, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 64,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		assert.strictEqual(detected.encoding, 'utf16be');
 		assert.strictEqual(detected.seemsBinary, false);
@@ -375,7 +402,12 @@ suite('Encoding', () => {
 	test('toDecodeStream - empty file', async function () {
 		const path = FileAccess.asFileUri('vs/workbench/services/textfile/test/node/encoding/fixtures/empty.txt').fsPath;
 		const source = streamToBufferReadableStream(fs.createReadStream(path));
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		const expected = await readAndDecodeFromDisk(path, detected.encoding);
 		const actual = await readAllAsString(stream);
@@ -387,30 +419,41 @@ suite('Encoding', () => {
 		{ name: 'mostly ASCII', padding: 'echo hello world\n'.repeat(300) }
 	]) {
 		test(`toDecodeStream - candidate fallback (${name})`, async () => {
-			const source = newTestReadableStream([Buffer.concat([
-				Buffer.from('a440afeba4a4a4e50a', 'hex'),
-				Buffer.from(padding)
-			])]);
-			const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, guessEncoding: true, candidateGuessEncodings: ['utf8', 'cp950'], overwriteEncoding: async detected => detected || encoding.UTF8 });
-
-			assert.deepStrictEqual({ detected, content: await readAllAsString(stream) }, {
-				detected: { encoding: 'cp950', seemsBinary: false },
-				content: `一般中文\n${padding}`
+			const source = newTestReadableStream([Buffer.concat([Buffer.from('a440afeba4a4a4e50a', 'hex'), Buffer.from(padding)])]);
+			const { detected, stream } = await encoding.toDecodeStream(source, {
+				acceptTextOnly: true,
+				guessEncoding: true,
+				candidateGuessEncodings: ['utf8', 'cp950'],
+				overwriteEncoding: async detected => detected || encoding.UTF8
 			});
+
+			assert.deepStrictEqual(
+				{ detected, content: await readAllAsString(stream) },
+				{
+					detected: { encoding: 'cp950', seemsBinary: false },
+					content: `一般中文\n${padding}`
+				}
+			);
 		});
 	}
 
 	test('toDecodeStream - candidate fallback preserves a split UTF-8 character', async () => {
-		const source = newTestReadableStream([
-			Buffer.from('e4b8', 'hex'),
-			Buffer.from('ad', 'hex')
-		]);
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 2, guessEncoding: true, candidateGuessEncodings: ['cp950'], overwriteEncoding: async detected => detected || encoding.UTF8 });
-
-		assert.deepStrictEqual({ detected, content: await readAllAsString(stream) }, {
-			detected: { encoding: 'utf8', seemsBinary: false },
-			content: '中'
+		const source = newTestReadableStream([Buffer.from('e4b8', 'hex'), Buffer.from('ad', 'hex')]);
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 2,
+			guessEncoding: true,
+			candidateGuessEncodings: ['cp950'],
+			overwriteEncoding: async detected => detected || encoding.UTF8
 		});
+
+		assert.deepStrictEqual(
+			{ detected, content: await readAllAsString(stream) },
+			{
+				detected: { encoding: 'utf8', seemsBinary: false },
+				content: '中'
+			}
+		);
 	});
 
 	test('toDecodeStream - decodes buffer entirely', async function () {
@@ -423,7 +466,13 @@ suite('Encoding', () => {
 		}
 
 		const source = newTestReadableStream(buffers);
-		const { stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 4, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 4,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		const expected = new TextDecoder().decode(incompleteEmojis);
 		const actual = await readAllAsString(stream);
@@ -435,7 +484,13 @@ suite('Encoding', () => {
 		const path = FileAccess.asFileUri('vs/workbench/services/textfile/test/node/encoding/fixtures/some_gbk.txt').fsPath;
 		const source = streamToBufferReadableStream(fs.createReadStream(path));
 
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 4, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async () => 'gbk' });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 4,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async () => 'gbk'
+		});
 		assert.ok(detected);
 		assert.ok(stream);
 
@@ -447,7 +502,13 @@ suite('Encoding', () => {
 		const path = FileAccess.asFileUri('vs/workbench/services/textfile/test/node/encoding/fixtures/issue_102202.txt').fsPath;
 		const source = streamToBufferReadableStream(fs.createReadStream(path));
 
-		const { detected, stream } = await encoding.toDecodeStream(source, { acceptTextOnly: true, minBytesRequiredForDetection: 4, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async () => 'utf-8' });
+		const { detected, stream } = await encoding.toDecodeStream(source, {
+			acceptTextOnly: true,
+			minBytesRequiredForDetection: 4,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async () => 'utf-8'
+		});
 		assert.ok(detected);
 		assert.ok(stream);
 
@@ -459,18 +520,19 @@ suite('Encoding', () => {
 
 	test('toDecodeStream - binary', async function () {
 		const source = () => {
-			return newTestReadableStream([
-				Buffer.from([0, 0, 0]),
-				Buffer.from('Hello World'),
-				Buffer.from([0])
-			]);
+			return newTestReadableStream([Buffer.from([0, 0, 0]), Buffer.from('Hello World'), Buffer.from([0])]);
 		};
 
 		// acceptTextOnly: true
 
 		let error: Error | undefined = undefined;
 		try {
-			await encoding.toDecodeStream(source(), { acceptTextOnly: true, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+			await encoding.toDecodeStream(source(), {
+				acceptTextOnly: true,
+				guessEncoding: false,
+				candidateGuessEncodings: [],
+				overwriteEncoding: async detected => detected || encoding.UTF8
+			});
 		} catch (e) {
 			error = e;
 		}
@@ -480,7 +542,12 @@ suite('Encoding', () => {
 
 		// acceptTextOnly: false
 
-		const { detected, stream } = await encoding.toDecodeStream(source(), { acceptTextOnly: false, guessEncoding: false, candidateGuessEncodings: [], overwriteEncoding: async detected => detected || encoding.UTF8 });
+		const { detected, stream } = await encoding.toDecodeStream(source(), {
+			acceptTextOnly: false,
+			guessEncoding: false,
+			candidateGuessEncodings: [],
+			overwriteEncoding: async detected => detected || encoding.UTF8
+		});
 
 		assert.ok(detected);
 		assert.strictEqual(detected.seemsBinary, true);
@@ -493,14 +560,9 @@ suite('Encoding', () => {
 
 		const iconv = await importAMDNodeModule<typeof import('@vscode/iconv-lite-umd')>('@vscode/iconv-lite-umd', 'lib/iconv-lite-umd.js');
 
-		const expected = VSBuffer.wrap(
-			iconv.encode(source, encoding.toNodeEncoding(encoding.UTF16be))
-		).toString();
+		const expected = VSBuffer.wrap(iconv.encode(source, encoding.toNodeEncoding(encoding.UTF16be))).toString();
 
-		const actual = streams.consumeReadable(
-			await encoding.toEncodeReadable(streams.toReadable(source), encoding.UTF16be),
-			VSBuffer.concat
-		).toString();
+		const actual = streams.consumeReadable(await encoding.toEncodeReadable(streams.toReadable(source), encoding.UTF16be), VSBuffer.concat).toString();
 
 		assert.strictEqual(actual, expected);
 	});
@@ -512,27 +574,29 @@ suite('Encoding', () => {
 			}
 		};
 
-		const actual = streams.consumeReadable(
-			await encoding.toEncodeReadable(source, encoding.UTF8),
-			VSBuffer.concat
-		).toString();
+		const actual = streams.consumeReadable(await encoding.toEncodeReadable(source, encoding.UTF8), VSBuffer.concat).toString();
 
 		assert.strictEqual(actual, '');
 	});
 
-	[{
-		utfEncoding: encoding.UTF8,
-		relatedBom: encoding.UTF8_BOM
-	}, {
-		utfEncoding: encoding.UTF8_with_bom,
-		relatedBom: encoding.UTF8_BOM
-	}, {
-		utfEncoding: encoding.UTF16be,
-		relatedBom: encoding.UTF16be_BOM,
-	}, {
-		utfEncoding: encoding.UTF16le,
-		relatedBom: encoding.UTF16le_BOM
-	}].forEach(({ utfEncoding, relatedBom }) => {
+	[
+		{
+			utfEncoding: encoding.UTF8,
+			relatedBom: encoding.UTF8_BOM
+		},
+		{
+			utfEncoding: encoding.UTF8_with_bom,
+			relatedBom: encoding.UTF8_BOM
+		},
+		{
+			utfEncoding: encoding.UTF16be,
+			relatedBom: encoding.UTF16be_BOM
+		},
+		{
+			utfEncoding: encoding.UTF16le,
+			relatedBom: encoding.UTF16le_BOM
+		}
+	].forEach(({ utfEncoding, relatedBom }) => {
 		test(`toEncodeReadable - empty readable to ${utfEncoding} with BOM`, async function () {
 			const source: streams.Readable<string> = {
 				read() {

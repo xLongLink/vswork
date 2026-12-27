@@ -17,15 +17,34 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
 import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
 import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { CountTokensCallback, ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IViewsService } from '../../../../workbench/services/views/common/viewsService.js';
-import { SESSIONS_LIST_AGENT_TOOLS_SETTING, SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
+import {
+	SESSIONS_LIST_AGENT_TOOLS_SETTING,
+	SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING
+} from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { getSessionGroupSectionId, ISessionGroupsService } from '../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { SESSIONS_LIST_UNGROUPED_PLACEMENT, SessionsList, SessionsListSessionPosition, SessionsListSnapshotNode } from '../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
+import {
+	SESSIONS_LIST_UNGROUPED_PLACEMENT,
+	SessionsList,
+	SessionsListSessionPosition,
+	SessionsListSnapshotNode
+} from '../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
 import { SessionsGrouping, SessionsSorting } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { getSessionFilterOptions, SessionFilter, sessionFilterKey } from '../../../../workbench/contrib/sessions/browser/views/sessionsListFilters.js';
 import { LEGACY_WORKSPACES_AND_GROUPS_GROUPING, SessionsView, SessionsViewId } from '../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
@@ -33,7 +52,11 @@ import { LEGACY_WORKSPACES_AND_GROUPS_GROUPING, SessionsView, SessionsViewId } f
 export const ReadSessionsListToolId = 'vscode_readSessionsList';
 export const OrganizeSessionsListToolId = 'vscode_organizeSessionsList';
 
-const sessionsListToolsWhen = ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${SESSIONS_LIST_AGENT_TOOLS_SETTING}`, true));
+const sessionsListToolsWhen = ContextKeyExpr.and(
+	IsSessionsWindowContext,
+	ChatContextKeys.enabled,
+	ContextKeyExpr.equals(`config.${SESSIONS_LIST_AGENT_TOOLS_SETTING}`, true)
+);
 
 /** How many sessions each header lists when the whole list is read. */
 const MAX_SESSIONS_PER_HEADER = 25;
@@ -43,36 +66,36 @@ const sessionStatusNames: Record<SessionStatus, string> = {
 	[SessionStatus.InProgress]: 'inProgress',
 	[SessionStatus.NeedsInput]: 'needsInput',
 	[SessionStatus.Completed]: 'completed',
-	[SessionStatus.Error]: 'error',
+	[SessionStatus.Error]: 'error'
 };
 
 const sessionsListActions = ['setView', 'createGroup', 'renameGroup', 'deleteGroup', 'moveSessions', 'moveHeader', 'setCollapsed'] as const;
-type SessionsListAction = typeof sessionsListActions[number];
+type SessionsListAction = (typeof sessionsListActions)[number];
 /** Actions that resolve their targets against the composed list rather than only the list's state services. */
 const listReadingActions: ReadonlySet<string> = new Set<SessionsListAction>(['createGroup', 'moveSessions', 'moveHeader', 'setCollapsed']);
 
 type SessionsListNodeOutput =
 	| {
-		readonly type: 'section' | 'group';
-		readonly id: string;
-		readonly label: string;
-		readonly collapsed: boolean;
-		readonly hidden?: true;
-		readonly comparison?: true;
-		readonly children: readonly SessionsListNodeOutput[];
-		readonly omittedSessions?: number;
-	}
+			readonly type: 'section' | 'group';
+			readonly id: string;
+			readonly label: string;
+			readonly collapsed: boolean;
+			readonly hidden?: true;
+			readonly comparison?: true;
+			readonly children: readonly SessionsListNodeOutput[];
+			readonly omittedSessions?: number;
+	  }
 	| {
-		readonly type: 'session';
-		readonly id: string;
-		readonly children?: readonly SessionsListNodeOutput[];
-		readonly title: string;
-		readonly status: string;
-		readonly workspace?: string;
-		readonly unread?: true;
-		readonly current?: true;
-		readonly hidden?: true;
-	};
+			readonly type: 'session';
+			readonly id: string;
+			readonly children?: readonly SessionsListNodeOutput[];
+			readonly title: string;
+			readonly status: string;
+			readonly workspace?: string;
+			readonly unread?: true;
+			readonly current?: true;
+			readonly hidden?: true;
+	  };
 
 interface ISessionsListOperationResult {
 	readonly action: string;
@@ -81,14 +104,17 @@ interface ISessionsListOperationResult {
 	readonly error?: string;
 }
 
-class SessionsListToolInputError extends Error { }
+class SessionsListToolInputError extends Error {}
 
 /** Reveals the Sessions list without focusing it, so its list state can be read and changed. */
-async function getSessionsView(viewsService: IViewsService, configurationService: IConfigurationService): Promise<SessionsView & { readonly sessionsControl: SessionsList }> {
+async function getSessionsView(
+	viewsService: IViewsService,
+	configurationService: IConfigurationService
+): Promise<SessionsView & { readonly sessionsControl: SessionsList }> {
 	if (configurationService.getValue<boolean>(SESSIONS_LIST_AGENT_TOOLS_SETTING) !== true) {
 		throw new Error('The Sessions list tools are disabled.');
 	}
-	const view = viewsService.getViewWithId<SessionsView>(SessionsViewId) ?? await viewsService.openView<SessionsView>(SessionsViewId, false);
+	const view = viewsService.getViewWithId<SessionsView>(SessionsViewId) ?? (await viewsService.openView<SessionsView>(SessionsViewId, false));
 	if (!view?.sessionsControl) {
 		throw new Error('The Sessions list is not available.');
 	}
@@ -106,14 +132,13 @@ function toolError(message: string): IToolResult {
 }
 
 export class ReadSessionsListTool implements IToolImpl {
-
 	constructor(
 		@IViewsService private readonly viewsService: IViewsService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-	) { }
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
+	) {}
 
 	getToolData(): IToolData {
 		return {
@@ -121,8 +146,8 @@ export class ReadSessionsListTool implements IToolImpl {
 			toolReferenceName: SessionsListClientToolName.Read,
 			canBeReferencedInPrompt: false,
 			icon: Codicon.listTree,
-			displayName: localize('sessionsList.tool.read.displayName', "Read Sessions List"),
-			userDescription: localize('sessionsList.tool.read.userDescription', "Read how the Sessions list is grouped, sorted, filtered, and organized"),
+			displayName: localize('sessionsList.tool.read.displayName', 'Read Sessions List'),
+			userDescription: localize('sessionsList.tool.read.userDescription', 'Read how the Sessions list is grouped, sorted, filtered, and organized'),
 			modelDescription: `Read the Agents window Sessions list as the user sees it: its view options (grouping, sorting, filters, archived visibility, section capping) and its tree of sections, nested custom groups, and session rows. Use it to find where sessions are and to get the IDs that organizeSessionsList takes before changing the list. Header IDs are stable section IDs: "pinned", "quickchats", "external", "archived" (the Done section), "recent"/"older" when grouped by time, "workspace:<label>", "repository:<owner/name>", "environment:<id>", and "group:<id>" for custom groups. The tree reflects the current filters: sessions they exclude are not listed. Rows and sections that capping hides behind "Show more" are listed with hidden: true. Without headerId, each header lists at most ${MAX_SESSIONS_PER_HEADER} sessions and reports omittedSessions; pass headerId to list every session of one header. The session running this tool is marked current: true. This tool changes nothing.`,
 			source: ToolDataSource.Internal,
 			when: sessionsListToolsWhen,
@@ -133,25 +158,26 @@ export class ReadSessionsListTool implements IToolImpl {
 				properties: {
 					headerId: {
 						type: 'string',
-						description: 'Section or custom group ID to read with all of its sessions. Omit to read the whole list.',
-					},
+						description: 'Section or custom group ID to read with all of its sessions. Omit to read the whole list.'
+					}
 				},
-				additionalProperties: false,
-			},
+				additionalProperties: false
+			}
 		};
 	}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation> {
 		return {
-			invocationMessage: localize('sessionsList.tool.read.invocationMessage', "Reading the Sessions list"),
-			pastTenseMessage: localize('sessionsList.tool.read.pastTenseMessage', "Read the Sessions list"),
+			invocationMessage: localize('sessionsList.tool.read.invocationMessage', 'Reading the Sessions list'),
+			pastTenseMessage: localize('sessionsList.tool.read.pastTenseMessage', 'Read the Sessions list')
 		};
 	}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, _token: CancellationToken): Promise<IToolResult> {
-		const headerId = isObject(invocation.parameters) && typeof (invocation.parameters as { headerId?: unknown }).headerId === 'string'
-			? (invocation.parameters as { headerId: string }).headerId
-			: undefined;
+		const headerId =
+			isObject(invocation.parameters) && typeof (invocation.parameters as { headerId?: unknown }).headerId === 'string'
+				? (invocation.parameters as { headerId: string }).headerId
+				: undefined;
 		let view: SessionsView & { readonly sessionsControl: SessionsList };
 		try {
 			view = await getSessionsView(this.viewsService, this.configurationService);
@@ -170,16 +196,24 @@ export class ReadSessionsListTool implements IToolImpl {
 		}
 		const output = {
 			view: this.getViewState(view),
-			tree: tree.map(node => toNodeOutput(node, currentSessionId, headerId === undefined ? MAX_SESSIONS_PER_HEADER : undefined)),
+			tree: tree.map(node => toNodeOutput(node, currentSessionId, headerId === undefined ? MAX_SESSIONS_PER_HEADER : undefined))
 		};
-		return toolResult(output, headerId === undefined
-			? localize('sessionsList.tool.read.result', "Read the Sessions list")
-			: localize('sessionsList.tool.read.result.header', "Read the {0} section of the Sessions list", headerId));
+		return toolResult(
+			output,
+			headerId === undefined
+				? localize('sessionsList.tool.read.result', 'Read the Sessions list')
+				: localize('sessionsList.tool.read.result.header', 'Read the {0} section of the Sessions list', headerId)
+		);
 	}
 
 	private getViewState(view: SessionsView & { readonly sessionsControl: SessionsList }) {
 		const list = view.sessionsControl;
-		const filterOptions = getSessionFilterOptions(this.sessionsManagementService.getSessions(), this.sessionsProvidersService.getProviders().map(provider => provider.environment), session => list.isSessionInScope(session), this.uriIdentityService.extUri);
+		const filterOptions = getSessionFilterOptions(
+			this.sessionsManagementService.getSessions(),
+			this.sessionsProvidersService.getProviders().map(provider => provider.environment),
+			session => list.isSessionInScope(session),
+			this.uriIdentityService.extUri
+		);
 		return {
 			grouping: view.grouping,
 			sorting: view.sorting,
@@ -188,21 +222,20 @@ export class ReadSessionsListTool implements IToolImpl {
 			compact: view.compact,
 			separateGroupsAndWorkspaces: view.separateGroupsAndWorkspaces,
 			externalSection: this.configurationService.getValue<boolean>(SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING) === true,
-			filters: filterOptions.map(option => ({ ...option.filter, label: option.label, included: !list.filters.isExcluded(option.filter) })),
+			filters: filterOptions.map(option => ({ ...option.filter, label: option.label, included: !list.filters.isExcluded(option.filter) }))
 		};
 	}
 }
 
 export class OrganizeSessionsListTool implements IToolImpl {
-
 	constructor(
 		@IViewsService private readonly viewsService: IViewsService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
 		@ISessionGroupsService private readonly sessionGroupsService: ISessionGroupsService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-	) { }
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
+	) {}
 
 	getToolData(): IToolData {
 		return {
@@ -210,8 +243,8 @@ export class OrganizeSessionsListTool implements IToolImpl {
 			toolReferenceName: SessionsListClientToolName.Organize,
 			canBeReferencedInPrompt: false,
 			icon: Codicon.listTree,
-			displayName: localize('sessionsList.tool.organize.displayName', "Organize Sessions List"),
-			userDescription: localize('sessionsList.tool.organize.userDescription', "Group, order, filter, and sort the Sessions list"),
+			displayName: localize('sessionsList.tool.organize.displayName', 'Organize Sessions List'),
+			userDescription: localize('sessionsList.tool.organize.userDescription', 'Group, order, filter, and sort the Sessions list'),
 			modelDescription: `Change how the Agents window Sessions list is organized and displayed, as the user can by hand: create, rename, nest, reorder, collapse, and delete custom groups; move sessions into a group, Pinned, archived (Done), or back to their ungrouped section, and reorder them; nest or reorder workspace, repository, and environment sections; and change grouping, sorting, filters, archived visibility, and section capping. Use it whenever the user asks to arrange, group, pin, sort, or filter their sessions. It does not rename, open, or delete sessions.
 
 Call readSessionsList first: operations take its header IDs and session IDs. Operations run in order, and later operations can refer to a group created earlier in the same call by its "key". The call stops at the first failing operation; the result reports each operation that ran.
@@ -221,17 +254,18 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
 			when: sessionsListToolsWhen,
 			runsInWorkspace: false,
 			agentHostPreferences: { defer: 'auto' },
-			inputSchema: organizeInputSchema,
+			inputSchema: organizeInputSchema
 		};
 	}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation> {
 		const count = getOperations(context.parameters)?.length ?? 0;
 		return {
-			invocationMessage: count === 1
-				? localize('sessionsList.tool.organize.invocationMessage.single', "Organizing the Sessions list")
-				: localize('sessionsList.tool.organize.invocationMessage', "Organizing the Sessions list ({0} changes)", count),
-			pastTenseMessage: localize('sessionsList.tool.organize.pastTenseMessage', "Organized the Sessions list"),
+			invocationMessage:
+				count === 1
+					? localize('sessionsList.tool.organize.invocationMessage.single', 'Organizing the Sessions list')
+					: localize('sessionsList.tool.organize.invocationMessage', 'Organizing the Sessions list ({0} changes)', count),
+			pastTenseMessage: localize('sessionsList.tool.organize.pastTenseMessage', 'Organized the Sessions list')
 		};
 	}
 
@@ -279,18 +313,25 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
 		const output = {
 			results,
 			...(skipped > 0 ? { skippedOperations: skipped } : {}),
-			...(failed ? { hint: 'Operations after the failure did not run. Call readSessionsList to see the current state before retrying.' } : {}),
+			...(failed ? { hint: 'Operations after the failure did not run. Call readSessionsList to see the current state before retrying.' } : {})
 		};
 		const succeeded = results.filter(result => result.ok).length;
-		return toolResult(output, failed
-			? localize('sessionsList.tool.organize.result.failed', "Applied {0} of {1} Sessions list changes", succeeded, operations.length)
-			: succeeded === 1
-				? localize('sessionsList.tool.organize.result.single', "Applied 1 Sessions list change")
-				: localize('sessionsList.tool.organize.result', "Applied {0} Sessions list changes", succeeded));
+		return toolResult(
+			output,
+			failed
+				? localize('sessionsList.tool.organize.result.failed', 'Applied {0} of {1} Sessions list changes', succeeded, operations.length)
+				: succeeded === 1
+					? localize('sessionsList.tool.organize.result.single', 'Applied 1 Sessions list change')
+					: localize('sessionsList.tool.organize.result', 'Applied {0} Sessions list changes', succeeded)
+		);
 	}
 
 	/** Applies one operation; returns the ID of the group it creates. */
-	private async applyOperation(view: SessionsView & { readonly sessionsControl: SessionsList }, operation: Record<string, unknown>, keys: Map<string, string>): Promise<string | undefined> {
+	private async applyOperation(
+		view: SessionsView & { readonly sessionsControl: SessionsList },
+		operation: Record<string, unknown>,
+		keys: Map<string, string>
+	): Promise<string | undefined> {
 		const list = view.sessionsControl;
 		const action = operation.action as SessionsListAction;
 		switch (action) {
@@ -409,15 +450,23 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
 		if (!Array.isArray(operation.filters)) {
 			throw new SessionsListToolInputError('"filters" must be an array.');
 		}
-		const options = new Map(getSessionFilterOptions(this.sessionsManagementService.getSessions(), this.sessionsProvidersService.getProviders().map(provider => provider.environment), session => list.isSessionInScope(session), this.uriIdentityService.extUri)
-			.map(option => [sessionFilterKey(option.filter), option.filter]));
+		const options = new Map(
+			getSessionFilterOptions(
+				this.sessionsManagementService.getSessions(),
+				this.sessionsProvidersService.getProviders().map(provider => provider.environment),
+				session => list.isSessionInScope(session),
+				this.uriIdentityService.extUri
+			).map(option => [sessionFilterKey(option.filter), option.filter])
+		);
 		return operation.filters.map((entry: unknown) => {
 			if (!isObject(entry)) {
 				throw new SessionsListToolInputError('Each filter must be an object with "kind", "id", and "included".');
 			}
 			const { kind, id, environment, included } = entry as Record<string, unknown>;
 			if (typeof id !== 'string' || typeof included !== 'boolean' || (kind !== 'harness' && kind !== 'environment' && kind !== 'application')) {
-				throw new SessionsListToolInputError('Each filter needs "kind" (harness, environment, or application), a string "id", and a boolean "included".');
+				throw new SessionsListToolInputError(
+					'Each filter needs "kind" (harness, environment, or application), a string "id", and a boolean "included".'
+				);
 			}
 			if (kind === 'application' && typeof environment !== 'string') {
 				throw new SessionsListToolInputError('An application filter needs the "environment" it belongs to.');
@@ -425,7 +474,9 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
 			const filter: SessionFilter = kind === 'application' ? { kind, environment: environment as string, id } : { kind, id };
 			const option = options.get(sessionFilterKey(filter));
 			if (!option) {
-				throw new SessionsListToolInputError(`There is no ${kind} filter "${id}"${kind === 'application' ? ` in environment "${environment}"` : ''}. Use the filters that readSessionsList reports.`);
+				throw new SessionsListToolInputError(
+					`There is no ${kind} filter "${id}"${kind === 'application' ? ` in environment "${environment}"` : ''}. Use the filters that readSessionsList reports.`
+				);
 			}
 			return { filter: option, included };
 		});
@@ -444,7 +495,10 @@ Placement follows the list's precedence: archived > pinned > custom group > ungr
 		return position;
 	}
 
-	private readHeaderSibling(operation: Record<string, unknown>, keys: Map<string, string>): { readonly siblingId: string; readonly position: 'before' | 'after' } | undefined {
+	private readHeaderSibling(
+		operation: Record<string, unknown>,
+		keys: Map<string, string>
+	): { readonly siblingId: string; readonly position: 'before' | 'after' } | undefined {
 		const before = optionalString(operation, 'before');
 		const after = optionalString(operation, 'after');
 		if (before !== undefined && after !== undefined) {
@@ -499,21 +553,44 @@ const organizeInputSchema: IJSONSchema & { type: 'object' } = {
 							'deleteGroup: delete group "id".',
 							'moveSessions: move "sessions" to "to", optionally positioned with "before"/"after" (a session ID in the destination) or "position". Without "to", the sessions join the placement of the "before"/"after" session, which also reorders them.',
 							'moveHeader: move group or workspace/repository/environment section "id" into group "parent" (null for the top level), optionally next to sibling header "before"/"after". Without "parent", it joins the parent of its "before"/"after" sibling. Nested without a sibling, it becomes the first child.',
-							'setCollapsed: collapse or expand section or group "id".',
-						].join('\n'),
+							'setCollapsed: collapse or expand section or group "id".'
+						].join('\n')
 					},
-					id: { type: 'string', description: 'Header ID of the group or section the action changes (renameGroup, deleteGroup, moveHeader, setCollapsed).' },
+					id: {
+						type: 'string',
+						description: 'Header ID of the group or section the action changes (renameGroup, deleteGroup, moveHeader, setCollapsed).'
+					},
 					name: { type: 'string', description: 'Group name (createGroup, renameGroup).' },
-					key: { type: 'string', description: 'Name for the group createGroup creates, which later operations of this call can use instead of its ID.' },
+					key: {
+						type: 'string',
+						description: 'Name for the group createGroup creates, which later operations of this call can use instead of its ID.'
+					},
 					parent: { type: ['string', 'null'], description: 'Group to nest in (createGroup, moveHeader); null moves a header to the top level.' },
-					sessions: { type: 'array', items: { type: 'string' }, description: 'Session IDs (createGroup, moveSessions), moved in their current list order.' },
-					to: { type: 'string', description: 'Destination of moveSessions: "pinned", "archived", "ungrouped" (each session\'s own workspace, repository, environment, chats, or date section), or the header ID of a custom group or an ungrouped section.' },
+					sessions: {
+						type: 'array',
+						items: { type: 'string' },
+						description: 'Session IDs (createGroup, moveSessions), moved in their current list order.'
+					},
+					to: {
+						type: 'string',
+						description:
+							'Destination of moveSessions: "pinned", "archived", "ungrouped" (each session\'s own workspace, repository, environment, chats, or date section), or the header ID of a custom group or an ungrouped section.'
+					},
 					before: { type: 'string', description: 'Position before this session ID (moveSessions) or sibling header ID (moveHeader).' },
 					after: { type: 'string', description: 'Position after this session ID (moveSessions) or sibling header ID (moveHeader).' },
 					position: { type: 'string', enum: ['top', 'bottom'], description: 'Position first or last in the destination (moveSessions).' },
 					collapsed: { type: 'boolean', description: 'Whether to collapse (setCollapsed).' },
-					grouping: { type: 'string', enum: Object.values(SessionsGrouping), description: 'Section the list by workspace, repository, environment, or date, or use inbox triage categories (setView). Inbox mode preserves custom organization and presents attention-state categories as collapsible groups, with pinned sessions always visible.' },
-					separateGroupsAndWorkspaces: { type: 'boolean', description: 'Under workspace grouping, list custom groups under a Groups header and workspaces under a Workspaces header instead of together; applies while workspaces are enabled (setView).' },
+					grouping: {
+						type: 'string',
+						enum: Object.values(SessionsGrouping),
+						description:
+							'Section the list by workspace, repository, environment, or date, or use inbox triage categories (setView). Inbox mode preserves custom organization and presents attention-state categories as collapsible groups, with pinned sessions always visible.'
+					},
+					separateGroupsAndWorkspaces: {
+						type: 'boolean',
+						description:
+							'Under workspace grouping, list custom groups under a Groups header and workspaces under a Workspaces header instead of together; applies while workspaces are enabled (setView).'
+					},
 					sorting: { type: 'string', enum: Object.values(SessionsSorting), description: 'Sort sessions by creation or last update time (setView).' },
 					filters: {
 						type: 'array',
@@ -524,28 +601,35 @@ const organizeInputSchema: IJSONSchema & { type: 'object' } = {
 								kind: { type: 'string', enum: ['harness', 'environment', 'application'] },
 								id: { type: 'string' },
 								environment: { type: 'string', description: 'Environment of an application filter.' },
-								included: { type: 'boolean' },
+								included: { type: 'boolean' }
 							},
-							required: ['kind', 'id', 'included'],
-						},
+							required: ['kind', 'id', 'included']
+						}
 					},
-					resetFilters: { type: 'boolean', description: 'Before applying the other options, reset the filters, archived visibility, sessions per section, and each section\'s show more or show less choice to their defaults; grouping, sorting, compact, and externalSection are unaffected. The user can undo it (setView).' },
+					resetFilters: {
+						type: 'boolean',
+						description: `Before applying the other options, reset the filters, archived visibility, sessions per section, and each section's show more or show less choice to their defaults; grouping, sorting, compact, and externalSection are unaffected. The user can undo it (setView).`
+					},
 					showArchived: { type: 'boolean', description: 'Show archived (Done) sessions (setView).' },
-					sessionsPerSection: { type: 'string', enum: ['recent', 'all'], description: 'Cap workspace, repository, and environment sections to recent sessions, or show all (setView).' },
+					sessionsPerSection: {
+						type: 'string',
+						enum: ['recent', 'all'],
+						description: 'Cap workspace, repository, and environment sections to recent sessions, or show all (setView).'
+					},
 					compact: { type: 'boolean', description: 'Use compact rows (setView).' },
-					externalSection: { type: 'boolean', description: 'Show sessions created outside VS Code in their own External section (setView).' },
+					externalSection: { type: 'boolean', description: 'Show sessions created outside VS Code in their own External section (setView).' }
 				},
-				required: ['action'],
-			},
-		},
+				required: ['action']
+			}
+		}
 	},
 	required: ['operations'],
-	additionalProperties: false,
+	additionalProperties: false
 };
 
 function getOperations(parameters: unknown): Record<string, unknown>[] | undefined {
 	const operations = isObject(parameters) ? (parameters as { operations?: unknown }).operations : undefined;
-	return Array.isArray(operations) ? operations.map(operation => isObject(operation) ? operation as Record<string, unknown> : {}) : undefined;
+	return Array.isArray(operations) ? operations.map(operation => (isObject(operation) ? (operation as Record<string, unknown>) : {})) : undefined;
 }
 
 function optionalString(operation: Record<string, unknown>, property: string): string | undefined {
@@ -640,7 +724,7 @@ function toNodeOutput(node: SessionsListSnapshotNode, currentSessionId: string |
 			...(!session.isRead.get() ? { unread: true } : {}),
 			...(session.sessionId === currentSessionId ? { current: true } : {}),
 			...(node.hidden ? { hidden: true } : {}),
-			...(node.children ? { children: node.children.map(child => toNodeOutput(child, currentSessionId, maxSessions)) } : {}),
+			...(node.children ? { children: node.children.map(child => toNodeOutput(child, currentSessionId, maxSessions)) } : {})
 		};
 	}
 	let sessionCount = 0;
@@ -664,18 +748,14 @@ function toNodeOutput(node: SessionsListSnapshotNode, currentSessionId: string |
 		...(node.hidden ? { hidden: true } : {}),
 		...(node.comparison ? { comparison: true } : {}),
 		children,
-		...(omittedSessions > 0 ? { omittedSessions } : {}),
+		...(omittedSessions > 0 ? { omittedSessions } : {})
 	};
 }
 
 export class SessionsListToolsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.sessionsListTools';
 
-	constructor(
-		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@ILanguageModelToolsService toolsService: ILanguageModelToolsService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		for (const tool of [instantiationService.createInstance(ReadSessionsListTool), instantiationService.createInstance(OrganizeSessionsListTool)]) {
 			this._register(toolsService.registerTool(tool.getToolData(), tool));

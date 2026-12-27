@@ -18,14 +18,11 @@ export const minSize = 1;
 export const maxSize = 20; // see also https://ux.stackexchange.com/questions/39023/what-is-the-optimum-button-size-of-touch-screen-applications
 
 export class SashSettingsController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sash';
 
 	private readonly styleSheet = createStyleSheet();
 
-	constructor(
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService private readonly configurationService: IConfigurationService) {
 		super();
 
 		const onDidChangeSize = Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('workbench.sash.size'));
@@ -64,31 +61,34 @@ export class SashSettingsController extends Disposable implements IWorkbenchCont
 export const SASH_GRIPPERS_HIDDEN_ATTRIBUTE = 'data-sash-grippers-hidden';
 
 export class SashGrippersController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sashGrippers';
 
 	private readonly containers = this._register(new DisposableMap<HTMLElement, DisposableStore>());
 
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ILayoutService layoutService: ILayoutService,
+		@ILayoutService layoutService: ILayoutService
 	) {
 		super();
 
 		for (const container of layoutService.containers) {
 			this.registerContainer(container);
 		}
-		this._register(layoutService.onDidAddContainer(({ container, disposables }) => {
-			this.registerContainer(container);
-			disposables.add(toDisposable(() => this.containers.deleteAndDispose(container)));
-		}));
-		this._register(onDidUnregisterWindow(targetWindow => {
-			for (const container of this.containers.keys()) {
-				if (getWindow(container) === targetWindow) {
-					this.containers.deleteAndDispose(container);
+		this._register(
+			layoutService.onDidAddContainer(({ container, disposables }) => {
+				this.registerContainer(container);
+				disposables.add(toDisposable(() => this.containers.deleteAndDispose(container)));
+			})
+		);
+		this._register(
+			onDidUnregisterWindow(targetWindow => {
+				for (const container of this.containers.keys()) {
+					if (getWindow(container) === targetWindow) {
+						this.containers.deleteAndDispose(container);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private registerContainer(container: HTMLElement): void {
@@ -115,10 +115,12 @@ export class SashGrippersController extends Disposable implements IWorkbenchCont
 				}, autoHideDelay);
 			};
 
-			activityListeners.add(toDisposable(() => {
-				targetWindow.clearTimeout(idleTimeout);
-				container.removeAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE);
-			}));
+			activityListeners.add(
+				toDisposable(() => {
+					targetWindow.clearTimeout(idleTimeout);
+					container.removeAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE);
+				})
+			);
 			const onMouseActivity = ({ screenX, screenY }: WebviewMouseActivity) => {
 				if (lastMousePosition?.x === screenX && lastMousePosition.y === screenY) {
 					return;
@@ -127,24 +129,33 @@ export class SashGrippersController extends Disposable implements IWorkbenchCont
 				showGrippers();
 			};
 			activityListeners.add(addDisposableListener(targetWindow, EventType.MOUSE_MOVE, onMouseActivity, true));
-			activityListeners.add(addDisposableListener(targetWindow, webviewMouseActivityEvent, (e: globalThis.Event) => {
-				if (e instanceof CustomEvent || e instanceof targetWindow.CustomEvent) {
-					const detail: Partial<WebviewMouseActivity> | null | undefined = e.detail;
-					if (typeof detail === 'object' && detail !== null
-						&& typeof detail.screenX === 'number' && Number.isFinite(detail.screenX)
-						&& typeof detail.screenY === 'number' && Number.isFinite(detail.screenY)) {
-						onMouseActivity({ screenX: detail.screenX, screenY: detail.screenY });
+			activityListeners.add(
+				addDisposableListener(targetWindow, webviewMouseActivityEvent, (e: globalThis.Event) => {
+					if (e instanceof CustomEvent || e instanceof targetWindow.CustomEvent) {
+						const detail: Partial<WebviewMouseActivity> | null | undefined = e.detail;
+						if (
+							typeof detail === 'object' &&
+							detail !== null &&
+							typeof detail.screenX === 'number' &&
+							Number.isFinite(detail.screenX) &&
+							typeof detail.screenY === 'number' &&
+							Number.isFinite(detail.screenY)
+						) {
+							onMouseActivity({ screenX: detail.screenX, screenY: detail.screenY });
+						}
 					}
-				}
-			}));
+				})
+			);
 			showGrippers();
 		};
 
-		disposables.add(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('workbench.sash.autoHideGrippers') || e.affectsConfiguration('workbench.sash.autoHideGrippersDelay')) {
-				update();
-			}
-		}));
+		disposables.add(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('workbench.sash.autoHideGrippers') || e.affectsConfiguration('workbench.sash.autoHideGrippersDelay')) {
+					update();
+				}
+			})
+		);
 		update();
 	}
 }

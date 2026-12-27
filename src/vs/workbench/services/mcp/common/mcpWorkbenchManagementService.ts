@@ -4,13 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
-import { ILocalMcpServer, IMcpManagementService, IGalleryMcpServer, InstallOptions, InstallMcpServerEvent, UninstallMcpServerEvent, DidUninstallMcpServerEvent, InstallMcpServerResult, IInstallableMcpServer, IMcpGalleryService, UninstallOptions, IAllowedMcpServersService, RegistryType } from '../../../../platform/mcp/common/mcpManagement.js';
+import {
+	ILocalMcpServer,
+	IMcpManagementService,
+	IGalleryMcpServer,
+	InstallOptions,
+	InstallMcpServerEvent,
+	UninstallMcpServerEvent,
+	DidUninstallMcpServerEvent,
+	InstallMcpServerResult,
+	IInstallableMcpServer,
+	IMcpGalleryService,
+	UninstallOptions,
+	IAllowedMcpServersService,
+	RegistryType
+} from '../../../../platform/mcp/common/mcpManagement.js';
 import { IInstantiationService, refineServiceDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { getErrorMessage } from '../../../../base/common/errors.js';
 import { collectMcpInputIds, IMcpResourceScannerService, McpResourceTarget } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
-import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent } from '../../../../platform/workspace/common/workspace.js';
+import {
+	isWorkspaceFolder,
+	IWorkspaceContextService,
+	IWorkspaceFolder,
+	IWorkspaceFoldersChangeEvent
+} from '../../../../platform/workspace/common/workspace.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { MCP_CONFIGURATION_KEY, WORKSPACE_STANDALONE_CONFIGURATIONS } from '../../configuration/common/configuration.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
@@ -21,12 +40,20 @@ import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { McpManagementChannelClient } from '../../../../platform/mcp/common/mcpManagementIpc.js';
 import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { IRemoteUserDataProfilesService } from '../../userDataProfile/common/remoteUserDataProfiles.js';
-import { AbstractMcpManagementService, AbstractMcpResourceManagementService, ILocalMcpServerInfo } from '../../../../platform/mcp/common/mcpManagementService.js';
+import {
+	AbstractMcpManagementService,
+	AbstractMcpResourceManagementService,
+	ILocalMcpServerInfo
+} from '../../../../platform/mcp/common/mcpManagementService.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { ResourceMap } from '../../../../base/common/map.js';
 import { IMarkdownString } from '../../../../base/common/htmlContent.js';
 import { IMcpServerConfiguration } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { McpResourceFormat, WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX, WORKSPACE_ROOT_MCP_CONFIG_FILE } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+import {
+	McpResourceFormat,
+	WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX,
+	WORKSPACE_ROOT_MCP_CONFIG_FILE
+} from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { localize } from '../../../../nls.js';
 import { IMcpWorkspaceInstallTargetService } from './mcpWorkspaceInstallTargetService.js';
 
@@ -37,7 +64,7 @@ export const WORKSPACE_FOLDER_CONFIG_ID_PREFIX = 'ws';
 
 export const enum WorkspaceMcpConfigKind {
 	Root = 'root',
-	LegacyVscode = 'legacyVscode',
+	LegacyVscode = 'legacyVscode'
 }
 
 export interface IWorkbencMcpServerInstallOptions extends InstallOptions {
@@ -48,7 +75,7 @@ export interface IWorkbencMcpServerInstallOptions extends InstallOptions {
 export const enum LocalMcpServerScope {
 	User = 'user',
 	RemoteUser = 'remoteUser',
-	Workspace = 'workspace',
+	Workspace = 'workspace'
 }
 
 export interface IWorkbenchLocalMcpServer extends ILocalMcpServer {
@@ -91,7 +118,6 @@ export interface IWorkbenchMcpManagementService extends IMcpManagementService {
 }
 
 export class WorkbenchMcpManagementService extends AbstractMcpManagementService implements IWorkbenchMcpManagementService {
-
 	private _onInstallMcpServer = this._register(new Emitter<InstallMcpServerEvent>());
 	readonly onInstallMcpServer = this._onInstallMcpServer.event;
 
@@ -140,117 +166,176 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 		@IRemoteUserDataProfilesService private readonly remoteUserDataProfilesService: IRemoteUserDataProfilesService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IMcpWorkspaceInstallTargetService private readonly workspaceInstallTargetService: IMcpWorkspaceInstallTargetService,
-		@IMcpResourceScannerService private readonly mcpResourceScannerService: IMcpResourceScannerService,
+		@IMcpResourceScannerService private readonly mcpResourceScannerService: IMcpResourceScannerService
 	) {
 		super(allowedMcpServersService, logService);
 
 		this.workspaceMcpManagementService = this._register(instantiationService.createInstance(WorkspaceMcpManagementService));
 		const remoteAgentConnection = remoteAgentService.getConnection();
 		if (remoteAgentConnection) {
-			this.remoteMcpManagementService = this._register(instantiationService.createInstance(McpManagementChannelClient, remoteAgentConnection.getChannel<IChannel>('mcpManagement')));
+			this.remoteMcpManagementService = this._register(
+				instantiationService.createInstance(McpManagementChannelClient, remoteAgentConnection.getChannel<IChannel>('mcpManagement'))
+			);
 		}
 
-		this._register(this.mcpManagementService.onInstallMcpServer(e => {
-			this._onInstallMcpServer.fire(e);
-			if (uriIdentityService.extUri.isEqual(e.mcpResource, this.userDataProfileService.currentProfile.mcpResource)) {
-				this._onInstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.User });
-			}
-		}));
+		this._register(
+			this.mcpManagementService.onInstallMcpServer(e => {
+				this._onInstallMcpServer.fire(e);
+				if (uriIdentityService.extUri.isEqual(e.mcpResource, this.userDataProfileService.currentProfile.mcpResource)) {
+					this._onInstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.User });
+				}
+			})
+		);
 
-		this._register(this.mcpManagementService.onDidInstallMcpServers(e => {
-			const { mcpServerInstallResult, mcpServerInstallResultInCurrentProfile } = this.createInstallMcpServerResultsFromEvent(e, LocalMcpServerScope.User);
-			this._onDidInstallMcpServers.fire(mcpServerInstallResult);
-			if (mcpServerInstallResultInCurrentProfile.length) {
-				this._onDidInstallMcpServersInCurrentProfile.fire(mcpServerInstallResultInCurrentProfile);
-			}
-		}));
+		this._register(
+			this.mcpManagementService.onDidInstallMcpServers(e => {
+				const { mcpServerInstallResult, mcpServerInstallResultInCurrentProfile } = this.createInstallMcpServerResultsFromEvent(
+					e,
+					LocalMcpServerScope.User
+				);
+				this._onDidInstallMcpServers.fire(mcpServerInstallResult);
+				if (mcpServerInstallResultInCurrentProfile.length) {
+					this._onDidInstallMcpServersInCurrentProfile.fire(mcpServerInstallResultInCurrentProfile);
+				}
+			})
+		);
 
-		this._register(this.mcpManagementService.onDidUpdateMcpServers(e => {
-			const { mcpServerInstallResult, mcpServerInstallResultInCurrentProfile } = this.createInstallMcpServerResultsFromEvent(e, LocalMcpServerScope.User);
-			this._onDidUpdateMcpServers.fire(mcpServerInstallResult);
-			if (mcpServerInstallResultInCurrentProfile.length) {
-				this._onDidUpdateMcpServersInCurrentProfile.fire(mcpServerInstallResultInCurrentProfile);
-			}
-		}));
+		this._register(
+			this.mcpManagementService.onDidUpdateMcpServers(e => {
+				const { mcpServerInstallResult, mcpServerInstallResultInCurrentProfile } = this.createInstallMcpServerResultsFromEvent(
+					e,
+					LocalMcpServerScope.User
+				);
+				this._onDidUpdateMcpServers.fire(mcpServerInstallResult);
+				if (mcpServerInstallResultInCurrentProfile.length) {
+					this._onDidUpdateMcpServersInCurrentProfile.fire(mcpServerInstallResultInCurrentProfile);
+				}
+			})
+		);
 
-		this._register(this.mcpManagementService.onUninstallMcpServer(e => {
-			this._onUninstallMcpServer.fire(e);
-			if (uriIdentityService.extUri.isEqual(e.mcpResource, this.userDataProfileService.currentProfile.mcpResource)) {
-				this._onUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.User });
-			}
-		}));
+		this._register(
+			this.mcpManagementService.onUninstallMcpServer(e => {
+				this._onUninstallMcpServer.fire(e);
+				if (uriIdentityService.extUri.isEqual(e.mcpResource, this.userDataProfileService.currentProfile.mcpResource)) {
+					this._onUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.User });
+				}
+			})
+		);
 
-		this._register(this.mcpManagementService.onDidUninstallMcpServer(e => {
-			this._onDidUninstallMcpServer.fire(e);
-			if (uriIdentityService.extUri.isEqual(e.mcpResource, this.userDataProfileService.currentProfile.mcpResource)) {
-				this._onDidUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.User });
-			}
-		}));
+		this._register(
+			this.mcpManagementService.onDidUninstallMcpServer(e => {
+				this._onDidUninstallMcpServer.fire(e);
+				if (uriIdentityService.extUri.isEqual(e.mcpResource, this.userDataProfileService.currentProfile.mcpResource)) {
+					this._onDidUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.User });
+				}
+			})
+		);
 
-		this._register(this.workspaceMcpManagementService.onInstallMcpServer(async e => {
-			this._onInstallMcpServer.fire(e);
-			this._onInstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.Workspace });
-		}));
+		this._register(
+			this.workspaceMcpManagementService.onInstallMcpServer(async e => {
+				this._onInstallMcpServer.fire(e);
+				this._onInstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.Workspace });
+			})
+		);
 
-		this._register(this.workspaceMcpManagementService.onDidInstallMcpServers(async e => {
-			const { mcpServerInstallResult } = this.createInstallMcpServerResultsFromEvent(e, LocalMcpServerScope.Workspace);
-			this._onDidInstallMcpServers.fire(mcpServerInstallResult);
-			this._onDidInstallMcpServersInCurrentProfile.fire(mcpServerInstallResult);
-		}));
+		this._register(
+			this.workspaceMcpManagementService.onDidInstallMcpServers(async e => {
+				const { mcpServerInstallResult } = this.createInstallMcpServerResultsFromEvent(e, LocalMcpServerScope.Workspace);
+				this._onDidInstallMcpServers.fire(mcpServerInstallResult);
+				this._onDidInstallMcpServersInCurrentProfile.fire(mcpServerInstallResult);
+			})
+		);
 
-		this._register(this.workspaceMcpManagementService.onUninstallMcpServer(async e => {
-			this._onUninstallMcpServer.fire(e);
-			this._onUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.Workspace });
-		}));
+		this._register(
+			this.workspaceMcpManagementService.onUninstallMcpServer(async e => {
+				this._onUninstallMcpServer.fire(e);
+				this._onUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.Workspace });
+			})
+		);
 
-		this._register(this.workspaceMcpManagementService.onDidUninstallMcpServer(async e => {
-			this._onDidUninstallMcpServer.fire(e);
-			this._onDidUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.Workspace });
-		}));
+		this._register(
+			this.workspaceMcpManagementService.onDidUninstallMcpServer(async e => {
+				this._onDidUninstallMcpServer.fire(e);
+				this._onDidUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.Workspace });
+			})
+		);
 
-		this._register(this.workspaceMcpManagementService.onDidUpdateMcpServers(e => {
-			const { mcpServerInstallResult } = this.createInstallMcpServerResultsFromEvent(e, LocalMcpServerScope.Workspace);
-			this._onDidUpdateMcpServers.fire(mcpServerInstallResult);
-			this._onDidUpdateMcpServersInCurrentProfile.fire(mcpServerInstallResult);
-		}));
+		this._register(
+			this.workspaceMcpManagementService.onDidUpdateMcpServers(e => {
+				const { mcpServerInstallResult } = this.createInstallMcpServerResultsFromEvent(e, LocalMcpServerScope.Workspace);
+				this._onDidUpdateMcpServers.fire(mcpServerInstallResult);
+				this._onDidUpdateMcpServersInCurrentProfile.fire(mcpServerInstallResult);
+			})
+		);
 
 		if (this.remoteMcpManagementService) {
-			this._register(this.remoteMcpManagementService.onInstallMcpServer(async e => {
-				this._onInstallMcpServer.fire(e);
-				const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
-				if (remoteMcpResource ? uriIdentityService.extUri.isEqual(e.mcpResource, remoteMcpResource) : this.userDataProfileService.currentProfile.isDefault) {
-					this._onInstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.RemoteUser });
-				}
-			}));
+			this._register(
+				this.remoteMcpManagementService.onInstallMcpServer(async e => {
+					this._onInstallMcpServer.fire(e);
+					const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
+					if (
+						remoteMcpResource
+							? uriIdentityService.extUri.isEqual(e.mcpResource, remoteMcpResource)
+							: this.userDataProfileService.currentProfile.isDefault
+					) {
+						this._onInstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.RemoteUser });
+					}
+				})
+			);
 
-			this._register(this.remoteMcpManagementService.onDidInstallMcpServers(e => this.handleRemoteInstallMcpServerResultsFromEvent(e, this._onDidInstallMcpServers, this._onDidInstallMcpServersInCurrentProfile)));
-			this._register(this.remoteMcpManagementService.onDidUpdateMcpServers(e => this.handleRemoteInstallMcpServerResultsFromEvent(e, this._onDidInstallMcpServers, this._onDidInstallMcpServersInCurrentProfile)));
+			this._register(
+				this.remoteMcpManagementService.onDidInstallMcpServers(e =>
+					this.handleRemoteInstallMcpServerResultsFromEvent(e, this._onDidInstallMcpServers, this._onDidInstallMcpServersInCurrentProfile)
+				)
+			);
+			this._register(
+				this.remoteMcpManagementService.onDidUpdateMcpServers(e =>
+					this.handleRemoteInstallMcpServerResultsFromEvent(e, this._onDidInstallMcpServers, this._onDidInstallMcpServersInCurrentProfile)
+				)
+			);
 
-			this._register(this.remoteMcpManagementService.onUninstallMcpServer(async e => {
-				this._onUninstallMcpServer.fire(e);
-				const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
-				if (remoteMcpResource ? uriIdentityService.extUri.isEqual(e.mcpResource, remoteMcpResource) : this.userDataProfileService.currentProfile.isDefault) {
-					this._onUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.RemoteUser });
-				}
-			}));
+			this._register(
+				this.remoteMcpManagementService.onUninstallMcpServer(async e => {
+					this._onUninstallMcpServer.fire(e);
+					const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
+					if (
+						remoteMcpResource
+							? uriIdentityService.extUri.isEqual(e.mcpResource, remoteMcpResource)
+							: this.userDataProfileService.currentProfile.isDefault
+					) {
+						this._onUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.RemoteUser });
+					}
+				})
+			);
 
-			this._register(this.remoteMcpManagementService.onDidUninstallMcpServer(async e => {
-				this._onDidUninstallMcpServer.fire(e);
-				const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
-				if (remoteMcpResource ? uriIdentityService.extUri.isEqual(e.mcpResource, remoteMcpResource) : this.userDataProfileService.currentProfile.isDefault) {
-					this._onDidUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.RemoteUser });
-				}
-			}));
+			this._register(
+				this.remoteMcpManagementService.onDidUninstallMcpServer(async e => {
+					this._onDidUninstallMcpServer.fire(e);
+					const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
+					if (
+						remoteMcpResource
+							? uriIdentityService.extUri.isEqual(e.mcpResource, remoteMcpResource)
+							: this.userDataProfileService.currentProfile.isDefault
+					) {
+						this._onDidUninstallMcpServerInCurrentProfile.fire({ ...e, scope: LocalMcpServerScope.RemoteUser });
+					}
+				})
+			);
 		}
 
-		this._register(userDataProfileService.onDidChangeCurrentProfile(e => {
-			if (!this.uriIdentityService.extUri.isEqual(e.previous.mcpResource, e.profile.mcpResource)) {
-				this._onDidChangeProfile.fire();
-			}
-		}));
+		this._register(
+			userDataProfileService.onDidChangeCurrentProfile(e => {
+				if (!this.uriIdentityService.extUri.isEqual(e.previous.mcpResource, e.profile.mcpResource)) {
+					this._onDidChangeProfile.fire();
+				}
+			})
+		);
 	}
 
-	private createInstallMcpServerResultsFromEvent(e: readonly InstallMcpServerResult[], scope: LocalMcpServerScope): { mcpServerInstallResult: IWorkbenchMcpServerInstallResult[]; mcpServerInstallResultInCurrentProfile: IWorkbenchMcpServerInstallResult[] } {
+	private createInstallMcpServerResultsFromEvent(
+		e: readonly InstallMcpServerResult[],
+		scope: LocalMcpServerScope
+	): { mcpServerInstallResult: IWorkbenchMcpServerInstallResult[]; mcpServerInstallResultInCurrentProfile: IWorkbenchMcpServerInstallResult[] } {
 		const mcpServerInstallResult: IWorkbenchMcpServerInstallResult[] = [];
 		const mcpServerInstallResultInCurrentProfile: IWorkbenchMcpServerInstallResult[] = [];
 		for (const result of e) {
@@ -267,7 +352,11 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 		return { mcpServerInstallResult, mcpServerInstallResultInCurrentProfile };
 	}
 
-	private async handleRemoteInstallMcpServerResultsFromEvent(e: readonly InstallMcpServerResult[], emitter: Emitter<readonly InstallMcpServerResult[]>, currentProfileEmitter: Emitter<readonly IWorkbenchMcpServerInstallResult[]>): Promise<void> {
+	private async handleRemoteInstallMcpServerResultsFromEvent(
+		e: readonly InstallMcpServerResult[],
+		emitter: Emitter<readonly InstallMcpServerResult[]>,
+		currentProfileEmitter: Emitter<readonly IWorkbenchMcpServerInstallResult[]>
+	): Promise<void> {
 		const mcpServerInstallResult: IWorkbenchMcpServerInstallResult[] = [];
 		const mcpServerInstallResultInCurrentProfile: IWorkbenchMcpServerInstallResult[] = [];
 		const remoteMcpResource = await this.getRemoteMcpResource(this.userDataProfileService.currentProfile.mcpResource);
@@ -277,7 +366,11 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 				local: result.local ? this.toWorkspaceMcpServer(result.local, LocalMcpServerScope.RemoteUser) : undefined
 			};
 			mcpServerInstallResult.push(workbenchResult);
-			if (remoteMcpResource ? this.uriIdentityService.extUri.isEqual(result.mcpResource, remoteMcpResource) : this.userDataProfileService.currentProfile.isDefault) {
+			if (
+				remoteMcpResource
+					? this.uriIdentityService.extUri.isEqual(result.mcpResource, remoteMcpResource)
+					: this.userDataProfileService.currentProfile.isDefault
+			) {
 				mcpServerInstallResultInCurrentProfile.push(workbenchResult);
 			}
 		}
@@ -293,7 +386,7 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 		const [userServers, remoteServers, workspaceServers] = await Promise.all([
 			this.mcpManagementService.getInstalled(this.userDataProfileService.currentProfile.mcpResource),
 			this.remoteMcpManagementService?.getInstalled(await this.getRemoteMcpResource()) ?? Promise.resolve<ILocalMcpServer[]>([]),
-			this.workspaceMcpManagementService?.getInstalled() ?? Promise.resolve<ILocalMcpServer[]>([]),
+			this.workspaceMcpManagementService?.getInstalled() ?? Promise.resolve<ILocalMcpServer[]>([])
 		]);
 
 		for (const server of userServers) {
@@ -310,14 +403,19 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 	}
 
 	private toWorkspaceMcpServer(server: ILocalMcpServer, scope: LocalMcpServerScope): IWorkbenchLocalMcpServer {
-		const rootFolder = scope === LocalMcpServerScope.Workspace
-			? this.workspaceContextService.getWorkspace().folders.find(folder => this.uriIdentityService.extUri.isEqual(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE), server.mcpResource))
-			: undefined;
+		const rootFolder =
+			scope === LocalMcpServerScope.Workspace
+				? this.workspaceContextService
+						.getWorkspace()
+						.folders.find(folder => this.uriIdentityService.extUri.isEqual(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE), server.mcpResource))
+				: undefined;
 		return {
 			...server,
-			id: rootFolder ? `${WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX}${rootFolder.index}.${server.name}` : `mcp.config.${this.getConfigId(server, scope)}.${server.name}`,
+			id: rootFolder
+				? `${WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX}${rootFolder.index}.${server.name}`
+				: `mcp.config.${this.getConfigId(server, scope)}.${server.name}`,
 			scope,
-			format: rootFolder ? McpResourceFormat.WorkspaceRoot : McpResourceFormat.Vscode,
+			format: rootFolder ? McpResourceFormat.WorkspaceRoot : McpResourceFormat.Vscode
 		};
 	}
 
@@ -339,7 +437,12 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 			const workspaceFolders = workspace.folders;
 			for (let index = 0; index < workspaceFolders.length; index++) {
 				const workspaceFolder = workspaceFolders[index];
-				if (this.uriIdentityService.extUri.isEqual(this.uriIdentityService.extUri.joinPath(workspaceFolder.uri, WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]), server.mcpResource)) {
+				if (
+					this.uriIdentityService.extUri.isEqual(
+						this.uriIdentityService.extUri.joinPath(workspaceFolder.uri, WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]),
+						server.mcpResource
+					)
+				) {
 					return `${WORKSPACE_FOLDER_CONFIG_ID_PREFIX}${index}`;
 				}
 			}
@@ -352,9 +455,14 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 		this.validateWorkspaceConfigOptions(options);
 
 		if (options.target === ConfigurationTarget.WORKSPACE || isWorkspaceFolder(options.target)) {
-			const mcpResource = options.target === ConfigurationTarget.WORKSPACE ? this.workspaceContextService.getWorkspace().configuration : options.target.toResource(
-				options.workspaceConfig === WorkspaceMcpConfigKind.Root ? WORKSPACE_ROOT_MCP_CONFIG_FILE : WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]
-			);
+			const mcpResource =
+				options.target === ConfigurationTarget.WORKSPACE
+					? this.workspaceContextService.getWorkspace().configuration
+					: options.target.toResource(
+							options.workspaceConfig === WorkspaceMcpConfigKind.Root
+								? WORKSPACE_ROOT_MCP_CONFIG_FILE
+								: WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]
+						);
 			if (!mcpResource) {
 				throw new Error(`Illegal target: ${options.target}`);
 			}
@@ -384,12 +492,15 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 	async installFromGallery(server: IGalleryMcpServer, options?: IWorkbencMcpServerInstallOptions): Promise<IWorkbenchLocalMcpServer> {
 		options = options ?? {};
 		this.validateWorkspaceConfigOptions(options);
-		if (options.workspaceConfig === WorkspaceMcpConfigKind.Root || options.mcpResource && this.isWorkspaceRootResource(options.mcpResource)) {
-			throw new Error(localize('rootGalleryUnsupported', "Gallery MCP servers cannot be installed in .mcp.json."));
+		if (options.workspaceConfig === WorkspaceMcpConfigKind.Root || (options.mcpResource && this.isWorkspaceRootResource(options.mcpResource))) {
+			throw new Error(localize('rootGalleryUnsupported', 'Gallery MCP servers cannot be installed in .mcp.json.'));
 		}
 
 		if (options.target === ConfigurationTarget.WORKSPACE || isWorkspaceFolder(options.target)) {
-			const mcpResource = options.target === ConfigurationTarget.WORKSPACE ? this.workspaceContextService.getWorkspace().configuration : options.target.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]);
+			const mcpResource =
+				options.target === ConfigurationTarget.WORKSPACE
+					? this.workspaceContextService.getWorkspace().configuration
+					: options.target.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]);
 			if (!mcpResource) {
 				throw new Error(`Illegal target: ${options.target}`);
 			}
@@ -421,21 +532,34 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 	private validateWorkspaceConfigOptions(options: IWorkbencMcpServerInstallOptions): void {
 		const targets = this.workspaceInstallTargetService.getTargets();
 		const workspaceConfiguration = this.workspaceContextService.getWorkspace().configuration;
-		if ((options.target === ConfigurationTarget.WORKSPACE || options.mcpResource && workspaceConfiguration && this.uriIdentityService.extUri.isEqual(options.mcpResource, workspaceConfiguration))
-			&& !targets.includes(ConfigurationTarget.WORKSPACE)) {
-			throw new Error(localize('unsupportedMcpWorkspaceTarget', "This workspace configuration does not support MCP server installation. Select a workspace folder instead."));
+		if (
+			(options.target === ConfigurationTarget.WORKSPACE ||
+				(options.mcpResource && workspaceConfiguration && this.uriIdentityService.extUri.isEqual(options.mcpResource, workspaceConfiguration))) &&
+			!targets.includes(ConfigurationTarget.WORKSPACE)
+		) {
+			throw new Error(
+				localize(
+					'unsupportedMcpWorkspaceTarget',
+					'This workspace configuration does not support MCP server installation. Select a workspace folder instead.'
+				)
+			);
 		}
 		const target = options.target;
-		if (isWorkspaceFolder(target) && !targets.some(candidate => isWorkspaceFolder(candidate) && this.uriIdentityService.extUri.isEqual(candidate.uri, target.uri))) {
-			throw new Error(localize('unsupportedMcpWorkspaceFolderTarget', "This workspace folder is no longer available for MCP server installation."));
+		if (
+			isWorkspaceFolder(target) &&
+			!targets.some(candidate => isWorkspaceFolder(candidate) && this.uriIdentityService.extUri.isEqual(candidate.uri, target.uri))
+		) {
+			throw new Error(localize('unsupportedMcpWorkspaceFolderTarget', 'This workspace folder is no longer available for MCP server installation.'));
 		}
 		if (options.workspaceConfig !== undefined && !isWorkspaceFolder(options.target)) {
-			throw new Error(localize('workspaceConfigRequiresFolder', "An MCP workspace configuration file can only be selected for a workspace folder."));
+			throw new Error(localize('workspaceConfigRequiresFolder', 'An MCP workspace configuration file can only be selected for a workspace folder.'));
 		}
 	}
 
 	private isWorkspaceRootResource(resource: URI): boolean {
-		return this.workspaceContextService.getWorkspace().folders.some(folder => this.uriIdentityService.extUri.isEqual(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE), resource));
+		return this.workspaceContextService
+			.getWorkspace()
+			.folders.some(folder => this.uriIdentityService.extUri.isEqual(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE), resource));
 	}
 
 	async updateMetadata(local: IWorkbenchLocalMcpServer, server: IGalleryMcpServer, profileLocation: URI): Promise<IWorkbenchLocalMcpServer> {
@@ -459,9 +583,10 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 	async uninstall(server: IWorkbenchLocalMcpServer): Promise<void> {
 		const mcpResource = server.mcpResource;
 		const options: UninstallOptions = {
-			preserveInputIds: server.format === undefined || server.format === McpResourceFormat.Vscode
-				? await this.getInputIdsReferencedByOtherResources(mcpResource)
-				: undefined,
+			preserveInputIds:
+				server.format === undefined || server.format === McpResourceFormat.Vscode
+					? await this.getInputIdsReferencedByOtherResources(mcpResource)
+					: undefined
 		};
 		if (server.scope === LocalMcpServerScope.Workspace) {
 			return this.workspaceMcpManagementService.uninstall(server, options);
@@ -497,14 +622,19 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 		resources.delete(mcpResource);
 
 		const referencedInputs = new Set<string>();
-		await Promise.all(Array.from(resources, async ([resource, target]) => {
-			try {
-				const configuration = await this.mcpResourceScannerService.scanMcpServers(resource, target);
-				collectMcpInputIds(configuration, referencedInputs);
-			} catch (error) {
-				throw new Error(localize('readMcpConfigurationError', "Unable to read MCP configuration '{0}': {1}", resource.toString(), getErrorMessage(error)), { cause: error });
-			}
-		}));
+		await Promise.all(
+			Array.from(resources, async ([resource, target]) => {
+				try {
+					const configuration = await this.mcpResourceScannerService.scanMcpServers(resource, target);
+					collectMcpInputIds(configuration, referencedInputs);
+				} catch (error) {
+					throw new Error(
+						localize('readMcpConfigurationError', "Unable to read MCP configuration '{0}': {1}", resource.toString(), getErrorMessage(error)),
+						{ cause: error }
+					);
+				}
+			})
+		);
 		return [...referencedInputs];
 	}
 
@@ -517,14 +647,15 @@ export class WorkbenchMcpManagementService extends AbstractMcpManagementService 
 		if (profile) {
 			profile = await this.remoteUserDataProfilesService.getRemoteProfile(profile);
 		} else {
-			profile = (await this.remoteUserDataProfilesService.getRemoteProfiles()).find(p => this.uriIdentityService.extUri.isEqual(p.mcpResource, mcpResource));
+			profile = (await this.remoteUserDataProfilesService.getRemoteProfiles()).find(p =>
+				this.uriIdentityService.extUri.isEqual(p.mcpResource, mcpResource)
+			);
 		}
 		return profile?.mcpResource;
 	}
 }
 
 class WorkspaceMcpResourceManagementService extends AbstractMcpResourceManagementService {
-
 	constructor(
 		mcpResource: URI,
 		target: McpResourceTarget,
@@ -534,14 +665,14 @@ class WorkspaceMcpResourceManagementService extends AbstractMcpResourceManagemen
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@ILogService logService: ILogService,
 		@IMcpResourceScannerService mcpResourceScannerService: IMcpResourceScannerService,
-		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService,
+		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService
 	) {
 		super(mcpResource, target, format, mcpGalleryService, fileService, uriIdentityService, logService, mcpResourceScannerService, allowedMcpServersService);
 	}
 
 	override async installFromGallery(server: IGalleryMcpServer, options?: InstallOptions): Promise<ILocalMcpServer> {
 		if (this.format === McpResourceFormat.WorkspaceRoot) {
-			throw new Error(localize('rootGalleryUnsupported', "Gallery MCP servers cannot be installed in .mcp.json."));
+			throw new Error(localize('rootGalleryUnsupported', 'Gallery MCP servers cannot be installed in .mcp.json.'));
 		}
 		this.logService.trace('MCP Management Service: installGallery', server.name, server.galleryUrl);
 
@@ -610,7 +741,7 @@ class WorkspaceMcpResourceManagementService extends AbstractMcpResourceManagemen
 			publisher: mcpServer.publisher,
 			publisherDisplayName: mcpServer.publisherDisplayName,
 			repositoryUrl: mcpServer.repositoryUrl,
-			icon: mcpServer.icon,
+			icon: mcpServer.icon
 		};
 	}
 
@@ -620,7 +751,6 @@ class WorkspaceMcpResourceManagementService extends AbstractMcpResourceManagemen
 }
 
 class WorkspaceMcpManagementService extends AbstractMcpManagementService implements IMcpManagementService {
-
 	private readonly _onInstallMcpServer = this._register(new Emitter<InstallMcpServerEvent>());
 	readonly onInstallMcpServer = this._onInstallMcpServer.event;
 
@@ -647,21 +777,27 @@ class WorkspaceMcpManagementService extends AbstractMcpManagementService impleme
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ILogService logService: ILogService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(allowedMcpServersService, logService);
 		this.workspaceMcpManagementServices = new ResourceMap(resource => this.uriIdentityService.extUri.getComparisonKey(resource));
 		this.workspaceUpdatePromise = this.initialize();
-		this._register(this.workspaceContextService.onDidChangeWorkspaceFolders(e => {
-			this.workspaceUpdatePromise = this.workspaceUpdatePromise.then(() => this.onDidChangeWorkspaceFolders(e));
-		}));
-		this._register(this.workspaceContextService.onDidChangeWorkbenchState(() => {
-			this.workspaceUpdatePromise = this.workspaceUpdatePromise.then(() => this.onDidChangeWorkbenchState());
-		}));
+		this._register(
+			this.workspaceContextService.onDidChangeWorkspaceFolders(e => {
+				this.workspaceUpdatePromise = this.workspaceUpdatePromise.then(() => this.onDidChangeWorkspaceFolders(e));
+			})
+		);
+		this._register(
+			this.workspaceContextService.onDidChangeWorkbenchState(() => {
+				this.workspaceUpdatePromise = this.workspaceUpdatePromise.then(() => this.onDidChangeWorkbenchState());
+			})
+		);
 		// Entering or leaving Agents mode from a saved workspace changes the workspace file without changing the state
-		this._register(this.workspaceContextService.onDidChangeWorkbenchMode(() => {
-			this.workspaceUpdatePromise = this.workspaceUpdatePromise.then(() => this.onDidChangeWorkbenchState());
-		}));
+		this._register(
+			this.workspaceContextService.onDidChangeWorkbenchMode(() => {
+				this.workspaceUpdatePromise = this.workspaceUpdatePromise.then(() => this.onDidChangeWorkbenchState());
+			})
+		);
 	}
 
 	private async initialize(): Promise<void> {
@@ -675,7 +811,10 @@ class WorkspaceMcpManagementService extends AbstractMcpManagementService impleme
 
 	private async onDidChangeWorkbenchState(): Promise<void> {
 		const workspaceConfiguration = this.workspaceContextService.getWorkspace().configuration;
-		if (this.workspaceConfiguration !== undefined && this.uriIdentityService.extUri.isEqual(this.workspaceConfiguration ?? undefined, workspaceConfiguration ?? undefined)) {
+		if (
+			this.workspaceConfiguration !== undefined &&
+			this.uriIdentityService.extUri.isEqual(this.workspaceConfiguration ?? undefined, workspaceConfiguration ?? undefined)
+		) {
 			return;
 		}
 		if (this.workspaceConfiguration) {
@@ -689,21 +828,38 @@ class WorkspaceMcpManagementService extends AbstractMcpManagementService impleme
 
 	private async onDidChangeWorkspaceFolders(e: IWorkspaceFoldersChangeEvent): Promise<void> {
 		try {
-			await Promise.allSettled(e.removed.flatMap(folder => [
-				this.removeWorkspaceService(folder.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY])),
-				this.removeWorkspaceService(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE)),
-			]));
+			await Promise.allSettled(
+				e.removed.flatMap(folder => [
+					this.removeWorkspaceService(folder.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY])),
+					this.removeWorkspaceService(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE))
+				])
+			);
 		} catch (error) {
 			this.logService.error(error);
 		}
 		try {
-			await Promise.allSettled(e.added.flatMap(folder => [
-				this.addWorkspaceService(folder.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]), ConfigurationTarget.WORKSPACE_FOLDER),
-				this.addWorkspaceService(folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE), ConfigurationTarget.WORKSPACE_FOLDER, McpResourceFormat.WorkspaceRoot),
-			]));
-			const changedServers = this.allMcpServers.filter(server => e.changed.some(folder =>
-				this.uriIdentityService.extUri.isEqual(server.mcpResource, folder.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]))
-				|| this.uriIdentityService.extUri.isEqual(server.mcpResource, folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE))));
+			await Promise.allSettled(
+				e.added.flatMap(folder => [
+					this.addWorkspaceService(
+						folder.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]),
+						ConfigurationTarget.WORKSPACE_FOLDER
+					),
+					this.addWorkspaceService(
+						folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE),
+						ConfigurationTarget.WORKSPACE_FOLDER,
+						McpResourceFormat.WorkspaceRoot
+					)
+				])
+			);
+			const changedServers = this.allMcpServers.filter(server =>
+				e.changed.some(
+					folder =>
+						this.uriIdentityService.extUri.isEqual(
+							server.mcpResource,
+							folder.toResource(WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY])
+						) || this.uriIdentityService.extUri.isEqual(server.mcpResource, folder.toResource(WORKSPACE_ROOT_MCP_CONFIG_FILE))
+				)
+			);
 			if (changedServers.length) {
 				this._onDidUpdateMcpServers.fire(changedServers.map(local => ({ name: local.name, local, mcpResource: local.mcpResource })));
 			}
@@ -743,33 +899,43 @@ class WorkspaceMcpManagementService extends AbstractMcpManagementService impleme
 			return;
 		}
 		disposables.add(service.onInstallMcpServer(e => this._onInstallMcpServer.fire(e)));
-		disposables.add(service.onDidInstallMcpServers(e => {
-			for (const { local } of e) {
-				if (local) {
-					this.allMcpServers.push(local);
-				}
-			}
-			this._onDidInstallMcpServers.fire(e);
-		}));
-		disposables.add(service.onDidUpdateMcpServers(e => {
-			for (const { local, mcpResource } of e) {
-				if (local) {
-					const index = this.allMcpServers.findIndex(server => this.uriIdentityService.extUri.isEqual(server.mcpResource, mcpResource) && server.name === local.name);
-					if (index !== -1) {
-						this.allMcpServers.splice(index, 1, local);
+		disposables.add(
+			service.onDidInstallMcpServers(e => {
+				for (const { local } of e) {
+					if (local) {
+						this.allMcpServers.push(local);
 					}
 				}
-			}
-			this._onDidUpdateMcpServers.fire(e);
-		}));
+				this._onDidInstallMcpServers.fire(e);
+			})
+		);
+		disposables.add(
+			service.onDidUpdateMcpServers(e => {
+				for (const { local, mcpResource } of e) {
+					if (local) {
+						const index = this.allMcpServers.findIndex(
+							server => this.uriIdentityService.extUri.isEqual(server.mcpResource, mcpResource) && server.name === local.name
+						);
+						if (index !== -1) {
+							this.allMcpServers.splice(index, 1, local);
+						}
+					}
+				}
+				this._onDidUpdateMcpServers.fire(e);
+			})
+		);
 		disposables.add(service.onUninstallMcpServer(e => this._onUninstallMcpServer.fire(e)));
-		disposables.add(service.onDidUninstallMcpServer(e => {
-			const index = this.allMcpServers.findIndex(server => this.uriIdentityService.extUri.isEqual(server.mcpResource, e.mcpResource) && server.name === e.name);
-			if (index !== -1) {
-				this.allMcpServers.splice(index, 1);
-				this._onDidUninstallMcpServer.fire(e);
-			}
-		}));
+		disposables.add(
+			service.onDidUninstallMcpServer(e => {
+				const index = this.allMcpServers.findIndex(
+					server => this.uriIdentityService.extUri.isEqual(server.mcpResource, e.mcpResource) && server.name === e.name
+				);
+				if (index !== -1) {
+					this.allMcpServers.splice(index, 1);
+					this._onDidUninstallMcpServer.fire(e);
+				}
+			})
+		);
 	}
 
 	private async removeWorkspaceService(mcpResource: URI): Promise<void> {
@@ -777,7 +943,9 @@ class WorkspaceMcpManagementService extends AbstractMcpManagementService impleme
 		if (serviceItem) {
 			try {
 				const installedServers = await serviceItem.service.getInstalled();
-				this.allMcpServers = this.allMcpServers.filter(server => !installedServers.some(uninstalled => this.uriIdentityService.extUri.isEqual(uninstalled.mcpResource, server.mcpResource)));
+				this.allMcpServers = this.allMcpServers.filter(
+					server => !installedServers.some(uninstalled => this.uriIdentityService.extUri.isEqual(uninstalled.mcpResource, server.mcpResource))
+				);
 				for (const server of installedServers) {
 					this._onDidUninstallMcpServer.fire({
 						name: server.name,

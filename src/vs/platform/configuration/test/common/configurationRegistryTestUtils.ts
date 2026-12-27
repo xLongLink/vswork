@@ -45,7 +45,9 @@ function getForgettableHiddenSettings(registry: IConfigurationRegistry, configur
 		// the same section. The setting then belongs to that node, which only matters when one of the two is deregistered
 		// on its own: tests only do that with nodes they registered themselves.
 		const { section } = property;
-		const node = nodes.find(node => node.id === section?.id && node.title === section?.title && node.order === section?.order && node.extensionInfo === section?.extensionInfo);
+		const node = nodes.find(
+			node => node.id === section?.id && node.title === section?.title && node.order === section?.order && node.extensionInfo === section?.extensionInfo
+		);
 		if (node) {
 			result.push({ node, key, property });
 		}

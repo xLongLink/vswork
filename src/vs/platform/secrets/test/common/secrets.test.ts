@@ -70,12 +70,9 @@ suite('secrets', () => {
 		setup(() => {
 			sandbox = sinon.createSandbox();
 			spyEncryptionService = sandbox.spy(new TestEncryptionService());
-			service = store.add(new BaseSecretStorageService(
-				true,
-				store.add(new InMemoryStorageService()),
-				spyEncryptionService,
-				store.add(new NullLogService())
-			));
+			service = store.add(
+				new BaseSecretStorageService(true, store.add(new InMemoryStorageService()), spyEncryptionService, store.add(new NullLogService()))
+			);
 		});
 
 		teardown(() => {
@@ -115,10 +112,12 @@ suite('secrets', () => {
 			const key = 'my-secret';
 			const value = 'my-secret-value';
 			let eventFired = false;
-			store.add(service.onDidChangeSecret((changedKey) => {
-				assert.strictEqual(changedKey, key);
-				eventFired = true;
-			}));
+			store.add(
+				service.onDidChangeSecret(changedKey => {
+					assert.strictEqual(changedKey, key);
+					eventFired = true;
+				})
+			);
 			await service.set(key, value);
 			assert.strictEqual(eventFired, true);
 		});
@@ -132,11 +131,8 @@ suite('secrets', () => {
 		setup(() => {
 			sandbox = sinon.createSandbox();
 			spyEncryptionService = sandbox.spy(new TestEncryptionService());
-			service = store.add(new BaseSecretStorageService(
-				false,
-				store.add(new InMemoryStorageService()),
-				spyEncryptionService,
-				store.add(new NullLogService()))
+			service = store.add(
+				new BaseSecretStorageService(false, store.add(new InMemoryStorageService()), spyEncryptionService, store.add(new NullLogService()))
 			);
 		});
 
@@ -178,12 +174,7 @@ suite('secrets', () => {
 			const fullKey = secretStorageKey(key);
 			const storageService = store.add(new InMemoryStorageService());
 			const encryptionService = new TestFailingEncryptionService();
-			const failingService = store.add(new BaseSecretStorageService(
-				false,
-				storageService,
-				encryptionService,
-				store.add(new NullLogService()))
-			);
+			const failingService = store.add(new BaseSecretStorageService(false, storageService, encryptionService, store.add(new NullLogService())));
 
 			storageService.store(fullKey, 'encrypted+my-secret-value', StorageScope.APPLICATION, StorageTarget.MACHINE);
 			assert.strictEqual(await failingService.get(key), undefined);
@@ -198,10 +189,12 @@ suite('secrets', () => {
 			const key = 'my-secret';
 			const value = 'my-secret-value';
 			let eventFired = false;
-			store.add(service.onDidChangeSecret((changedKey) => {
-				assert.strictEqual(changedKey, key);
-				eventFired = true;
-			}));
+			store.add(
+				service.onDidChangeSecret(changedKey => {
+					assert.strictEqual(changedKey, key);
+					eventFired = true;
+				})
+			);
 			await service.set(key, value);
 			assert.strictEqual(eventFired, true);
 		});
@@ -215,11 +208,8 @@ suite('secrets', () => {
 		setup(() => {
 			sandbox = sinon.createSandbox();
 			spyNoEncryptionService = sandbox.spy(new TestNoEncryptionService());
-			service = store.add(new BaseSecretStorageService(
-				false,
-				store.add(new InMemoryStorageService()),
-				spyNoEncryptionService,
-				store.add(new NullLogService()))
+			service = store.add(
+				new BaseSecretStorageService(false, store.add(new InMemoryStorageService()), spyNoEncryptionService, store.add(new NullLogService()))
 			);
 		});
 
@@ -249,7 +239,6 @@ suite('secrets', () => {
 	});
 
 	suite('BaseSecretStorageService cross-app shared secrets', () => {
-
 		class TestSharedSecretStorageService extends BaseSecretStorageService {
 			protected override useSharedStorage(key: string): boolean {
 				return CROSS_APP_SHARED_SECRET_KEYS.includes(key);
@@ -263,11 +252,8 @@ suite('secrets', () => {
 		setup(() => {
 			sandbox = sinon.createSandbox();
 			storageService = store.add(new InMemoryStorageService());
-			service = store.add(new TestSharedSecretStorageService(
-				false,
-				storageService,
-				sandbox.spy(new TestEncryptionService()),
-				store.add(new NullLogService()))
+			service = store.add(
+				new TestSharedSecretStorageService(false, storageService, sandbox.spy(new TestEncryptionService()), store.add(new NullLogService()))
 			);
 		});
 
@@ -291,10 +277,12 @@ suite('secrets', () => {
 		test('onDidChangeSecret fires for APPLICATION_SHARED changes', async () => {
 			const sharedKey = CROSS_APP_SHARED_SECRET_KEYS[0];
 			let eventFired = false;
-			store.add(service.onDidChangeSecret(changedKey => {
-				assert.strictEqual(changedKey, sharedKey);
-				eventFired = true;
-			}));
+			store.add(
+				service.onDidChangeSecret(changedKey => {
+					assert.strictEqual(changedKey, sharedKey);
+					eventFired = true;
+				})
+			);
 			await service.set(sharedKey, 'value');
 			assert.strictEqual(eventFired, true);
 		});

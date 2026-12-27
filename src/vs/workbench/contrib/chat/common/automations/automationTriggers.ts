@@ -19,12 +19,12 @@ const scalarFields = new Set(['query', 'body_substring']);
 const arrayFields = new Set(['labels', 'assignees', 'paths', 'states']);
 const preservedFields = new Set(['write_scope', 'allow_copilot_triggers']);
 const fieldLabels: Readonly<Record<string, string>> = {
-	query: localize('automation.trigger.query', "Query"),
-	body_substring: localize('automation.trigger.body', "Comment text"),
-	labels: localize('automation.trigger.labels', "Labels added"),
-	assignees: localize('automation.trigger.assignees', "Assignees"),
-	paths: localize('automation.trigger.paths', "Changed paths"),
-	states: localize('automation.trigger.states', "Review states"),
+	query: localize('automation.trigger.query', 'Query'),
+	body_substring: localize('automation.trigger.body', 'Comment text'),
+	labels: localize('automation.trigger.labels', 'Labels added'),
+	assignees: localize('automation.trigger.assignees', 'Assignees'),
+	paths: localize('automation.trigger.paths', 'Changed paths'),
+	states: localize('automation.trigger.states', 'Review states')
 };
 
 export type AutomationTriggerFamily = 'issue' | 'pullRequest';
@@ -37,29 +37,79 @@ interface IEvent {
 }
 
 const events: readonly IEvent[] = [
-	{ name: 'issues', type: 'opened', family: 'issue', label: localize('automation.event.issueCreated', "Issue created") },
-	{ name: 'issue_assigned', type: 'assigned', family: 'issue', label: localize('automation.event.issueAssigned', "Issue assigned") },
-	{ name: 'issue_labeled', type: 'labeled', family: 'issue', label: localize('automation.event.issueLabeled', "Issue labeled") },
-	{ name: 'issue_comment', type: 'created', family: 'issue', label: localize('automation.event.issueComment', "Issue comment") },
-	{ name: 'issue_closed', type: 'closed', family: 'issue', label: localize('automation.event.issueClosed', "Issue closed") },
-	{ name: 'issue_reopened', type: 'reopened', family: 'issue', label: localize('automation.event.issueReopened', "Issue reopened") },
-	{ name: 'pull_request_opened', type: 'opened', family: 'pullRequest', label: localize('automation.event.prOpened', "Pull request opened") },
-	{ name: 'pull_request_synchronize', type: 'synchronize', family: 'pullRequest', label: localize('automation.event.prSynchronized', "Pull request synchronized") },
-	{ name: 'pull_request_merged', type: 'merged', family: 'pullRequest', label: localize('automation.event.prMerged', "Pull request merged") },
-	{ name: 'pull_request_assigned', type: 'assigned', family: 'pullRequest', label: localize('automation.event.prAssigned', "Pull request assigned") },
-	{ name: 'pull_request_labeled', type: 'labeled', family: 'pullRequest', label: localize('automation.event.prLabeled', "Pull request labeled") },
-	{ name: 'pull_request_ready_for_review', type: 'ready_for_review', family: 'pullRequest', label: localize('automation.event.prReady', "Pull request ready for review") },
-	{ name: 'pull_request_closed', type: 'closed', family: 'pullRequest', label: localize('automation.event.prClosed', "Pull request closed") },
-	{ name: 'pull_request_reopened', type: 'reopened', family: 'pullRequest', label: localize('automation.event.prReopened', "Pull request reopened") },
-	{ name: 'pull_request_converted_to_draft', type: 'converted_to_draft', family: 'pullRequest', label: localize('automation.event.prDraft', "Pull request converted to draft") },
-	{ name: 'pull_request_merge_conflict', type: 'conflicted', family: 'pullRequest', label: localize('automation.event.prConflict', "Pull request merge conflict") },
-	{ name: 'pull_request_comment', type: 'timeline_comment', family: 'pullRequest', label: localize('automation.event.prTimelineComment', "Timeline comment") },
-	{ name: 'pull_request_comment', type: 'review_comment', family: 'pullRequest', label: localize('automation.event.prReviewComment', "Review comment") },
-	{ name: 'pull_request_review_submitted', type: 'submitted', family: 'pullRequest', label: localize('automation.event.prReviewSubmitted', "Review submitted") },
-	{ name: 'pull_request_review_requested', type: 'requested', family: 'pullRequest', label: localize('automation.event.prReviewRequested', "Review requested") },
-	{ name: 'pull_request_review_dismissed', type: 'dismissed', family: 'pullRequest', label: localize('automation.event.prReviewDismissed', "Review dismissed") },
-	{ name: 'pull_request_review_thread_resolved', type: 'resolved', family: 'pullRequest', label: localize('automation.event.prThreadResolved', "Review thread resolved") },
-	{ name: 'pull_request_review_thread_unresolved', type: 'unresolved', family: 'pullRequest', label: localize('automation.event.prThreadUnresolved', "Review thread unresolved") },
+	{ name: 'issues', type: 'opened', family: 'issue', label: localize('automation.event.issueCreated', 'Issue created') },
+	{ name: 'issue_assigned', type: 'assigned', family: 'issue', label: localize('automation.event.issueAssigned', 'Issue assigned') },
+	{ name: 'issue_labeled', type: 'labeled', family: 'issue', label: localize('automation.event.issueLabeled', 'Issue labeled') },
+	{ name: 'issue_comment', type: 'created', family: 'issue', label: localize('automation.event.issueComment', 'Issue comment') },
+	{ name: 'issue_closed', type: 'closed', family: 'issue', label: localize('automation.event.issueClosed', 'Issue closed') },
+	{ name: 'issue_reopened', type: 'reopened', family: 'issue', label: localize('automation.event.issueReopened', 'Issue reopened') },
+	{ name: 'pull_request_opened', type: 'opened', family: 'pullRequest', label: localize('automation.event.prOpened', 'Pull request opened') },
+	{
+		name: 'pull_request_synchronize',
+		type: 'synchronize',
+		family: 'pullRequest',
+		label: localize('automation.event.prSynchronized', 'Pull request synchronized')
+	},
+	{ name: 'pull_request_merged', type: 'merged', family: 'pullRequest', label: localize('automation.event.prMerged', 'Pull request merged') },
+	{ name: 'pull_request_assigned', type: 'assigned', family: 'pullRequest', label: localize('automation.event.prAssigned', 'Pull request assigned') },
+	{ name: 'pull_request_labeled', type: 'labeled', family: 'pullRequest', label: localize('automation.event.prLabeled', 'Pull request labeled') },
+	{
+		name: 'pull_request_ready_for_review',
+		type: 'ready_for_review',
+		family: 'pullRequest',
+		label: localize('automation.event.prReady', 'Pull request ready for review')
+	},
+	{ name: 'pull_request_closed', type: 'closed', family: 'pullRequest', label: localize('automation.event.prClosed', 'Pull request closed') },
+	{ name: 'pull_request_reopened', type: 'reopened', family: 'pullRequest', label: localize('automation.event.prReopened', 'Pull request reopened') },
+	{
+		name: 'pull_request_converted_to_draft',
+		type: 'converted_to_draft',
+		family: 'pullRequest',
+		label: localize('automation.event.prDraft', 'Pull request converted to draft')
+	},
+	{
+		name: 'pull_request_merge_conflict',
+		type: 'conflicted',
+		family: 'pullRequest',
+		label: localize('automation.event.prConflict', 'Pull request merge conflict')
+	},
+	{
+		name: 'pull_request_comment',
+		type: 'timeline_comment',
+		family: 'pullRequest',
+		label: localize('automation.event.prTimelineComment', 'Timeline comment')
+	},
+	{ name: 'pull_request_comment', type: 'review_comment', family: 'pullRequest', label: localize('automation.event.prReviewComment', 'Review comment') },
+	{
+		name: 'pull_request_review_submitted',
+		type: 'submitted',
+		family: 'pullRequest',
+		label: localize('automation.event.prReviewSubmitted', 'Review submitted')
+	},
+	{
+		name: 'pull_request_review_requested',
+		type: 'requested',
+		family: 'pullRequest',
+		label: localize('automation.event.prReviewRequested', 'Review requested')
+	},
+	{
+		name: 'pull_request_review_dismissed',
+		type: 'dismissed',
+		family: 'pullRequest',
+		label: localize('automation.event.prReviewDismissed', 'Review dismissed')
+	},
+	{
+		name: 'pull_request_review_thread_resolved',
+		type: 'resolved',
+		family: 'pullRequest',
+		label: localize('automation.event.prThreadResolved', 'Review thread resolved')
+	},
+	{
+		name: 'pull_request_review_thread_unresolved',
+		type: 'unresolved',
+		family: 'pullRequest',
+		label: localize('automation.event.prThreadUnresolved', 'Review thread unresolved')
+	}
 ];
 
 export interface IAutomationTriggerChoice extends IEvent {
@@ -71,12 +121,14 @@ export interface IAutomationTriggerFieldGroup extends IAutomationTriggerField {
 }
 
 export function automationTriggerChoices(definitions: readonly AutomationTriggerDefinition[]): readonly IAutomationTriggerChoice[] {
-	const definitionsByName = new Map(definitions.flatMap(definition => {
-		const name = definition.name ?? definition.id;
-		const types = definition.fields.find(field => (field.name ?? field.id) === 'types')?.options;
-		const fields = automationTriggerFields(definition);
-		return name && fields ? [[name, { types, fields }] as const] : [];
-	}));
+	const definitionsByName = new Map(
+		definitions.flatMap(definition => {
+			const name = definition.name ?? definition.id;
+			const types = definition.fields.find(field => (field.name ?? field.id) === 'types')?.options;
+			const fields = automationTriggerFields(definition);
+			return name && fields ? [[name, { types, fields }] as const] : [];
+		})
+	);
 	return events.flatMap(event => {
 		const definition = definitionsByName.get(event.name);
 		return definition?.types?.includes(event.type) ? [{ ...event, fields: definition.fields }] : [];
@@ -93,10 +145,15 @@ export function automationTriggerFieldGroups(choices: readonly IAutomationTrigge
 		for (const field of choice.fields) {
 			const key = stableStringify(field);
 			const current = groups.get(key);
-			groups.set(key, current ? {
-				...current,
-				choices: [...current.choices, choice],
-			} : { ...field, choices: [choice] });
+			groups.set(
+				key,
+				current
+					? {
+							...current,
+							choices: [...current.choices, choice]
+						}
+					: { ...field, choices: [choice] }
+			);
 		}
 	}
 	return [...groups.values()];
@@ -106,7 +163,9 @@ export function automationTriggerFamily(triggers: Readonly<Record<string, Automa
 	if (Object.values(triggers).some(trigger => !trigger.types?.length)) {
 		return undefined;
 	}
-	const selected = Object.entries(triggers).flatMap(([name, trigger]) => trigger.types?.map(type => events.find(event => event.name === name && event.type === type)) ?? [undefined]);
+	const selected = Object.entries(triggers).flatMap(
+		([name, trigger]) => trigger.types?.map(type => events.find(event => event.name === name && event.type === type)) ?? [undefined]
+	);
 	if (!selected.length || selected.some(event => !event) || selected.some(event => event?.family !== selected[0]?.family)) {
 		return undefined;
 	}
@@ -114,7 +173,10 @@ export function automationTriggerFamily(triggers: Readonly<Record<string, Automa
 }
 
 /** Keeps existing event entries intact when only the event selection changes. */
-export function selectAutomationTriggerEvents(current: Readonly<Record<string, AutomationTrigger>>, selected: readonly IAutomationTriggerChoice[]): Readonly<Record<string, AutomationTrigger>> {
+export function selectAutomationTriggerEvents(
+	current: Readonly<Record<string, AutomationTrigger>>,
+	selected: readonly IAutomationTriggerChoice[]
+): Readonly<Record<string, AutomationTrigger>> {
 	const result: Record<string, AutomationTrigger> = {};
 	for (const choice of selected) {
 		const types = [...(result[choice.name]?.types ?? []), choice.type];
@@ -164,9 +226,7 @@ export function automationTriggerSummary(triggers: Readonly<Record<string, Autom
 	if (!entries.length || (entries.length === 1 && entries[0][0] === 'interval')) {
 		return undefined;
 	}
-	const labels = events
-		.filter(event => triggers[event.name]?.types?.includes(event.type))
-		.map(event => event.label);
+	const labels = events.filter(event => triggers[event.name]?.types?.includes(event.type)).map(event => event.label);
 	for (const [name, trigger] of entries) {
 		if (!trigger.types?.length) {
 			labels.push(name);
@@ -178,7 +238,7 @@ export function automationTriggerSummary(triggers: Readonly<Record<string, Autom
 			}
 		}
 	}
-	return compact && labels.length > 1 ? localize('automation.trigger.multiple', "Multiple") : labels.join(', ');
+	return compact && labels.length > 1 ? localize('automation.trigger.multiple', 'Multiple') : labels.join(', ');
 }
 
 /** Returns undefined when the catalog requires controls this editor cannot represent. */
@@ -196,7 +256,13 @@ export function automationTriggerFields(definition: AutomationTriggerDefinition)
 		if (field.type && field.type !== (scalar ? 'string' : 'string_array')) {
 			return undefined;
 		}
-		fields.push({ name, label: field.label ?? definition.field_labels?.[name] ?? fieldLabels[name] ?? name, scalar, required: field.required, options: field.options });
+		fields.push({
+			name,
+			label: field.label ?? definition.field_labels?.[name] ?? fieldLabels[name] ?? name,
+			scalar,
+			required: field.required,
+			options: field.options
+		});
 	}
 	return fields;
 }
@@ -215,11 +281,13 @@ export function validateAutomationTriggerFields(fields: readonly IAutomationTrig
 		const value = trigger[field.name];
 		const values = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
 		if (field.required && !values.some(value => typeof value === 'string' && value.trim())) {
-			return localize('automation.trigger.required', "{0} is required.", field.label);
+			return localize('automation.trigger.required', '{0} is required.', field.label);
 		}
-		if (value !== undefined && (field.scalar ? typeof value !== 'string' : !Array.isArray(value))
-			|| values.some(value => typeof value !== 'string' || (field.options?.length && !field.options.includes(value)))) {
-			return localize('automation.trigger.invalid', "Choose a supported value for {0}.", field.label);
+		if (
+			(value !== undefined && (field.scalar ? typeof value !== 'string' : !Array.isArray(value))) ||
+			values.some(value => typeof value !== 'string' || (field.options?.length && !field.options.includes(value)))
+		) {
+			return localize('automation.trigger.invalid', 'Choose a supported value for {0}.', field.label);
 		}
 	}
 	return undefined;

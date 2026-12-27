@@ -9,7 +9,6 @@ import { DisposableStore } from '../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('CancellationToken', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('None', () => {
@@ -18,7 +17,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('cancel before token', function () {
-
 		const source = new CancellationTokenSource();
 		assert.strictEqual(source.token.isCancellationRequested, false);
 		source.cancel();
@@ -31,7 +29,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('cancel happens only once', function () {
-
 		const source = new CancellationTokenSource();
 		assert.strictEqual(source.token.isCancellationRequested, false);
 
@@ -49,7 +46,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('cancel calls all listeners', function () {
-
 		let count = 0;
 
 		const source = new CancellationTokenSource();
@@ -62,7 +58,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('token stays the same', function () {
-
 		let source = new CancellationTokenSource();
 		let token = source.token;
 		assert.ok(token === source.token); // doesn't change on get
@@ -80,7 +75,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('dispose calls no listeners', function () {
-
 		let count = 0;
 
 		const source = new CancellationTokenSource();
@@ -92,7 +86,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('dispose calls no listeners (unless told to cancel)', function () {
-
 		let count = 0;
 
 		const source = new CancellationTokenSource();
@@ -110,7 +103,6 @@ suite('CancellationToken', function () {
 	});
 
 	test('parent cancels child', function () {
-
 		const parent = new CancellationTokenSource();
 		const child = new CancellationTokenSource(parent.token);
 
@@ -134,19 +126,16 @@ suite('CancellationToken', function () {
 		const cancelledToken = cancelled.token;
 		cancelled.cancel();
 
-		assert.deepStrictEqual([
-			CancellationToken.any([], lifetime),
-			CancellationToken.any([CancellationToken.None, CancellationToken.None], lifetime),
-			CancellationToken.any([CancellationToken.Cancelled], lifetime),
-			CancellationToken.any([active.token, cancelledToken], lifetime),
-			CancellationToken.any([cancelledToken, active.token], lifetime),
-		], [
-			CancellationToken.None,
-			CancellationToken.None,
-			CancellationToken.Cancelled,
-			CancellationToken.Cancelled,
-			CancellationToken.Cancelled,
-		]);
+		assert.deepStrictEqual(
+			[
+				CancellationToken.any([], lifetime),
+				CancellationToken.any([CancellationToken.None, CancellationToken.None], lifetime),
+				CancellationToken.any([CancellationToken.Cancelled], lifetime),
+				CancellationToken.any([active.token, cancelledToken], lifetime),
+				CancellationToken.any([cancelledToken, active.token], lifetime)
+			],
+			[CancellationToken.None, CancellationToken.None, CancellationToken.Cancelled, CancellationToken.Cancelled, CancellationToken.Cancelled]
+		);
 	});
 
 	test('any keeps a single distinct active input tied to its parent after lifetime disposal', () => {
@@ -154,7 +143,7 @@ suite('CancellationToken', function () {
 		const source = store.add(new CancellationTokenSource());
 		const tokens = [
 			CancellationToken.any([source.token], lifetime),
-			CancellationToken.any([CancellationToken.None, source.token, source.token, CancellationToken.None], lifetime),
+			CancellationToken.any([CancellationToken.None, source.token, source.token, CancellationToken.None], lifetime)
 		];
 		const notifications = [0, 0];
 		tokens.forEach((token, index) => store.add(token.onCancellationRequested(() => notifications[index]++)));
@@ -163,17 +152,20 @@ suite('CancellationToken', function () {
 		const cancelledOnDispose = tokens.map(token => token.isCancellationRequested);
 		source.cancel();
 
-		assert.deepStrictEqual({
-			reusesParent: tokens.map(token => token === source.token),
-			cancelledOnDispose,
-			cancelled: tokens.map(token => token.isCancellationRequested),
-			notifications,
-		}, {
-			reusesParent: [true, true],
-			cancelledOnDispose: [false, false],
-			cancelled: [true, true],
-			notifications: [1, 1],
-		});
+		assert.deepStrictEqual(
+			{
+				reusesParent: tokens.map(token => token === source.token),
+				cancelledOnDispose,
+				cancelled: tokens.map(token => token.isCancellationRequested),
+				notifications
+			},
+			{
+				reusesParent: [true, true],
+				cancelledOnDispose: [false, false],
+				cancelled: [true, true],
+				notifications: [1, 1]
+			}
+		);
 	});
 
 	for (const firstToCancel of [0, 1]) {
@@ -190,16 +182,25 @@ suite('CancellationToken', function () {
 			const otherParentCancelled = parents[1 - firstToCancel].token.isCancellationRequested;
 			parents[1 - firstToCancel].cancel();
 
-			assert.deepStrictEqual({
-				initiallyCancelled, cancelledByFirstParent, otherParentCancelled, notifications,
-			}, { initiallyCancelled: false, cancelledByFirstParent: true, otherParentCancelled: false, notifications: 1 });
+			assert.deepStrictEqual(
+				{
+					initiallyCancelled,
+					cancelledByFirstParent,
+					otherParentCancelled,
+					notifications
+				},
+				{ initiallyCancelled: false, cancelledByFirstParent: true, otherParentCancelled: false, notifications: 1 }
+			);
 		});
 	}
 
 	test('any stops forwarding multiple inputs after lifetime disposal without cancelling them', () => {
 		const lifetime = store.add(new DisposableStore());
 		const parents = [store.add(new CancellationTokenSource()), store.add(new CancellationTokenSource())];
-		const token = CancellationToken.any(parents.map(parent => parent.token), lifetime);
+		const token = CancellationToken.any(
+			parents.map(parent => parent.token),
+			lifetime
+		);
 		let notifications = 0;
 		store.add(token.onCancellationRequested(() => notifications++));
 
@@ -207,9 +208,14 @@ suite('CancellationToken', function () {
 		const parentsCancelledOnDispose = parents.map(parent => parent.token.isCancellationRequested);
 		parents.forEach(parent => parent.cancel());
 
-		assert.deepStrictEqual({
-			parentsCancelledOnDispose, cancelled: token.isCancellationRequested, notifications,
-		}, { parentsCancelledOnDispose: [false, false], cancelled: false, notifications: 0 });
+		assert.deepStrictEqual(
+			{
+				parentsCancelledOnDispose,
+				cancelled: token.isCancellationRequested,
+				notifications
+			},
+			{ parentsCancelledOnDispose: [false, false], cancelled: false, notifications: 0 }
+		);
 	});
 
 	test('any delivers cancellation when a listener disposes its lifetime', () => {
@@ -218,10 +224,12 @@ suite('CancellationToken', function () {
 		const second = store.add(new CancellationTokenSource());
 		const token = CancellationToken.any([first.token, second.token], lifetime);
 		const notifications: string[] = [];
-		store.add(token.onCancellationRequested(() => {
-			notifications.push('cleanup');
-			lifetime.dispose();
-		}));
+		store.add(
+			token.onCancellationRequested(() => {
+				notifications.push('cleanup');
+				lifetime.dispose();
+			})
+		);
 		store.add(token.onCancellationRequested(() => notifications.push('observer')));
 
 		first.cancel();
@@ -251,12 +259,15 @@ suite('CancellationToken', function () {
 		lifetime.add(token.onCancellationRequested(() => notifications++));
 		controller.abort();
 		controller.abort();
-		assert.deepStrictEqual({
-			initiallyCancelled,
-			cancelled: token.isCancellationRequested,
-			alreadyAborted: CancellationToken.fromAbortSignal(controller.signal, lifetime).isCancellationRequested,
-			notifications,
-		}, { initiallyCancelled: false, cancelled: true, alreadyAborted: true, notifications: 1 });
+		assert.deepStrictEqual(
+			{
+				initiallyCancelled,
+				cancelled: token.isCancellationRequested,
+				alreadyAborted: CancellationToken.fromAbortSignal(controller.signal, lifetime).isCancellationRequested,
+				notifications
+			},
+			{ initiallyCancelled: false, cancelled: true, alreadyAborted: true, notifications: 1 }
+		);
 	});
 
 	test('fromAbortSignal stops forwarding after lifetime disposal', () => {
@@ -266,9 +277,14 @@ suite('CancellationToken', function () {
 		lifetime.dispose();
 		const abortedOnDispose = controller.signal.aborted;
 		controller.abort();
-		assert.deepStrictEqual({
-			abortedOnDispose, signalAborted: controller.signal.aborted, tokenCancelled: token.isCancellationRequested,
-		}, { abortedOnDispose: false, signalAborted: true, tokenCancelled: false });
+		assert.deepStrictEqual(
+			{
+				abortedOnDispose,
+				signalAborted: controller.signal.aborted,
+				tokenCancelled: token.isCancellationRequested
+			},
+			{ abortedOnDispose: false, signalAborted: true, tokenCancelled: false }
+		);
 	});
 
 	test('toAbortSignal reflects current and future cancellation', () => {
@@ -281,21 +297,24 @@ suite('CancellationToken', function () {
 		const cancelledSignals = [
 			signal,
 			CancellationToken.toAbortSignal(token, lifetime),
-			CancellationToken.toAbortSignal(CancellationToken.Cancelled, lifetime),
+			CancellationToken.toAbortSignal(CancellationToken.Cancelled, lifetime)
 		];
-		assert.deepStrictEqual({
-			initiallyAborted,
-			cancelledSignals: cancelledSignals.map(signal => ({ aborted: signal.aborted, cancellationError: isCancellationError(signal.reason) })),
-			none: CancellationToken.toAbortSignal(CancellationToken.None, lifetime).aborted,
-		}, {
-			initiallyAborted: false,
-			cancelledSignals: [
-				{ aborted: true, cancellationError: true },
-				{ aborted: true, cancellationError: true },
-				{ aborted: true, cancellationError: true },
-			],
-			none: false,
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyAborted,
+				cancelledSignals: cancelledSignals.map(signal => ({ aborted: signal.aborted, cancellationError: isCancellationError(signal.reason) })),
+				none: CancellationToken.toAbortSignal(CancellationToken.None, lifetime).aborted
+			},
+			{
+				initiallyAborted: false,
+				cancelledSignals: [
+					{ aborted: true, cancellationError: true },
+					{ aborted: true, cancellationError: true },
+					{ aborted: true, cancellationError: true }
+				],
+				none: false
+			}
+		);
 	});
 
 	test('toAbortSignal stops forwarding after lifetime disposal', () => {
@@ -305,9 +324,14 @@ suite('CancellationToken', function () {
 		lifetime.dispose();
 		const cancelledOnDispose = source.token.isCancellationRequested;
 		source.cancel();
-		assert.deepStrictEqual({
-			cancelledOnDispose, tokenCancelled: source.token.isCancellationRequested, signalAborted: signal.aborted,
-		}, { cancelledOnDispose: false, tokenCancelled: true, signalAborted: false });
+		assert.deepStrictEqual(
+			{
+				cancelledOnDispose,
+				tokenCancelled: source.token.isCancellationRequested,
+				signalAborted: signal.aborted
+			},
+			{ cancelledOnDispose: false, tokenCancelled: true, signalAborted: false }
+		);
 	});
 
 	test('abortOnDispose aborts when the store is disposed', () => {
@@ -315,16 +339,18 @@ suite('CancellationToken', function () {
 		const signal = abortOnDispose(lifetime);
 		const initiallyAborted = signal.aborted;
 		lifetime.dispose();
-		assert.deepStrictEqual({
-			initiallyAborted,
-			aborted: signal.aborted,
-			cancellationError: isCancellationError(signal.reason),
-		}, { initiallyAborted: false, aborted: true, cancellationError: true });
+		assert.deepStrictEqual(
+			{
+				initiallyAborted,
+				aborted: signal.aborted,
+				cancellationError: isCancellationError(signal.reason)
+			},
+			{ initiallyAborted: false, aborted: true, cancellationError: true }
+		);
 	});
 });
 
 suite('CancellationTokenPool', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('empty pool token is not cancelled', function () {

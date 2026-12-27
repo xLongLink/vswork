@@ -22,7 +22,6 @@ export const NON_EMPTY_WORKSPACE_ID_LENGTH = 128 / 4;
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 export function getWorkspaceIdentifier(configPath: URI): IWorkspaceIdentifier {
-
 	function getWorkspaceId(): string {
 		let configPathStr = configPath.scheme === Schemas.file ? originalFSPath(configPath) : configPath.toString();
 		if (!isLinux) {
@@ -45,9 +44,7 @@ export function getWorkspaceIdentifier(configPath: URI): IWorkspaceIdentifier {
 export function getSingleFolderWorkspaceIdentifier(folderUri: URI): ISingleFolderWorkspaceIdentifier | undefined;
 export function getSingleFolderWorkspaceIdentifier(folderUri: URI, folderStat: Stats): ISingleFolderWorkspaceIdentifier;
 export function getSingleFolderWorkspaceIdentifier(folderUri: URI, folderStat?: Stats): ISingleFolderWorkspaceIdentifier | undefined {
-
 	function getFolderId(): string | undefined {
-
 		// Remote: produce a hash from the entire URI
 		if (folderUri.scheme !== Schemas.file) {
 			return createHash('md5').update(folderUri.toString()).digest('hex'); // CodeQL [SM04514] Using MD5 to convert a file path to a fixed length
@@ -77,7 +74,10 @@ export function getSingleFolderWorkspaceIdentifier(folderUri: URI, folderStat?: 
 			}
 		}
 
-		return createHash('md5').update(folderUri.fsPath).update(ctime ? String(ctime) : '').digest('hex'); // CodeQL [SM04514] Using MD5 to convert a file path to a fixed length
+		return createHash('md5')
+			.update(folderUri.fsPath)
+			.update(ctime ? String(ctime) : '')
+			.digest('hex'); // CodeQL [SM04514] Using MD5 to convert a file path to a fixed length
 	}
 
 	const folderId = getFolderId();

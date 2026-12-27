@@ -8,7 +8,6 @@ import { Orientation, Sash } from '../../../../browser/ui/sash/sash.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 suite('Sash', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('keeps leased and pre-existing classes until their owners release them', () => {
@@ -28,12 +27,15 @@ suite('Sash', () => {
 
 		preExistingClassLease.dispose();
 
-		assert.deepStrictEqual({
-			leasedClassStates,
-			preExistingClassAfterRelease: sashElement?.classList.contains('vertical'),
-		}, {
-			leasedClassStates: [true, true, false],
-			preExistingClassAfterRelease: true,
-		});
+		assert.deepStrictEqual(
+			{
+				leasedClassStates,
+				preExistingClassAfterRelease: sashElement?.classList.contains('vertical')
+			},
+			{
+				leasedClassStates: [true, true, false],
+				preExistingClassAfterRelease: true
+			}
+		);
 	});
 });

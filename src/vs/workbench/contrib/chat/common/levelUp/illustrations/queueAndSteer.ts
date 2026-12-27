@@ -4,7 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../../nls.js';
-import { bar, bars, CHAT, codeLine, COMPOSER_HEIGHT, EDITOR_TOP, editorWindow, g, icon, IllustrationBuilder, menu, outline, pill, progressRing, rect, request, ILevelUpIllustration, WINDOW_BOTTOM } from './illustrationKit.js';
+import {
+	bar,
+	bars,
+	CHAT,
+	codeLine,
+	COMPOSER_HEIGHT,
+	EDITOR_TOP,
+	editorWindow,
+	g,
+	icon,
+	IllustrationBuilder,
+	menu,
+	outline,
+	pill,
+	progressRing,
+	rect,
+	request,
+	ILevelUpIllustration,
+	WINDOW_BOTTOM
+} from './illustrationKit.js';
 
 /**
  * While the agent works, the user types a follow-up, opens the menu of the send button and adds the
@@ -16,16 +35,22 @@ export default function queueAndSteerIllustration(): ILevelUpIllustration {
 	const right = CHAT.x + CHAT.width - 8;
 	const left = CHAT.x + 8;
 	const row = (index: number) => EDITOR_TOP + index * 12;
-	const steering = localize('copilotPowerUser.queue.steering', "Steering");
-	const queued = localize('copilotPowerUser.queue.queued', "Queued");
-	const steerWithMessage = localize('copilotPowerUser.queue.steerWithMessage', "Steer with Message");
-	const addToQueue = localize('copilotPowerUser.queue.addToQueue', "Add to Queue");
+	const steering = localize('copilotPowerUser.queue.steering', 'Steering');
+	const queued = localize('copilotPowerUser.queue.queued', 'Queued');
+	const steerWithMessage = localize('copilotPowerUser.queue.steerWithMessage', 'Steer with Message');
+	const addToQueue = localize('copilotPowerUser.queue.addToQueue', 'Add to Queue');
 	const firstDone = 7.8;
 	const queuedSent = 8.3;
 	const secondDone = 11;
 	// While the input has a follow-up, the send button becomes a split button with a menu.
-	const typing = [{ from: 1.2, to: 2.9 }, { from: 3.6, to: 4.95 }];
-	const menuOpen = [{ from: 2.2, to: 2.85 }, { from: 4.2, to: 4.9 }];
+	const typing = [
+		{ from: 1.2, to: 2.9 },
+		{ from: 3.6, to: 4.95 }
+	];
+	const menuOpen = [
+		{ from: 2.2, to: 2.85 },
+		{ from: 4.2, to: 4.9 }
+	];
 	const composerY = WINDOW_BOTTOM - COMPOSER_HEIGHT - 8;
 	const split = { x: right - 38, y: composerY + 11, width: 34, height: 14 };
 	const chevron = { x: split.x + 19, y: split.y + 2.5 };
@@ -35,21 +60,34 @@ export default function queueAndSteerIllustration(): ILevelUpIllustration {
 	builder.add(
 		editorWindow('app.ts'),
 		outline(left, composerY, CHAT.width - 16, COMPOSER_HEIGHT, 'raised', 4),
-		g(builder.animate(typing.flatMap(({ from, to }) => [
-			{ at: from, style: 'opacity: 1' },
-			{ at: from + 0.1, style: 'opacity: 0' },
-			{ at: to, style: 'opacity: 0' },
-			{ at: to + 0.15, style: 'opacity: 1' },
-		])), icon('send', right - 16, composerY + 15, 10, 'glyph muted')),
-		...typing.map(({ from, to }) => g(builder.showBetween(from, to, 0.15),
-			rect(split.x, split.y, split.width, split.height, 'accent-fill', 3),
-			icon('add', split.x + 4, split.y + 2.5, 9, 'glyph on-accent'),
-			rect(split.x + 16.5, split.y + 3, 1, split.height - 6, 'bar on-accent'),
-		)),
-		...typing.map(({ from, to }, index) => g(builder.showBetween(from, to, 0.15),
-			g(builder.press(menuOpen[index].from - 0.15), icon('chevronDown', chevron.x, chevron.y, 9, 'glyph on-accent')),
-		)),
-		...menuOpen.map(({ from, to }) => g(builder.showBetween(from - 0.05, to, 0.1), outline(chevron.x - 2.5, split.y - 1.5, 14, split.height + 3, 'focus-ring', 3))),
+		g(
+			builder.animate(
+				typing.flatMap(({ from, to }) => [
+					{ at: from, style: 'opacity: 1' },
+					{ at: from + 0.1, style: 'opacity: 0' },
+					{ at: to, style: 'opacity: 0' },
+					{ at: to + 0.15, style: 'opacity: 1' }
+				])
+			),
+			icon('send', right - 16, composerY + 15, 10, 'glyph muted')
+		),
+		...typing.map(({ from, to }) =>
+			g(
+				builder.showBetween(from, to, 0.15),
+				rect(split.x, split.y, split.width, split.height, 'accent-fill', 3),
+				icon('add', split.x + 4, split.y + 2.5, 9, 'glyph on-accent'),
+				rect(split.x + 16.5, split.y + 3, 1, split.height - 6, 'bar on-accent')
+			)
+		),
+		...typing.map(({ from, to }, index) =>
+			g(
+				builder.showBetween(from, to, 0.15),
+				g(builder.press(menuOpen[index].from - 0.15), icon('chevronDown', chevron.x, chevron.y, 9, 'glyph on-accent'))
+			)
+		),
+		...menuOpen.map(({ from, to }) =>
+			g(builder.showBetween(from - 0.05, to, 0.1), outline(chevron.x - 2.5, split.y - 1.5, 14, split.height + 3, 'focus-ring', 3))
+		),
 		codeLine(row(0), 0, 100),
 		codeLine(row(1), 1, 130),
 		codeLine(row(2), 1, 90),
@@ -88,21 +126,31 @@ export default function queueAndSteerIllustration(): ILevelUpIllustration {
 		// Typing the two messages, and sending them from the menu of the send button
 		g(builder.fadeOut(2.9, 0.15), g(builder.type(1.1, 0.6), bar(left + 8, composerY + 10, 110, 'bar strong'))),
 		g(builder.fadeOut(4.95, 0.15), g(builder.type(3.5, 0.5), bar(left + 8, composerY + 10, 92, 'bar strong'))),
-		menu(builder, right - menuWidth, menuY, menuWidth, [addToQueue, steerWithMessage], [
-			{ from: menuOpen[0].from, to: menuOpen[0].to, highlight: 0, highlightAt: 2.55 },
-			{ from: menuOpen[1].from, to: menuOpen[1].to, highlight: 1, highlightAt: 4.55 },
-		]),
-		builder.pointer([
-			[1.5, 430, 200],
-			[1.95, chevron.x + 5, chevron.y + 6],
-			[2.2, chevron.x + 5, chevron.y + 6],
-			[2.5, right - 70, menuY + 11],
-			[3.2, 430, 214],
-			[3.95, chevron.x + 5, chevron.y + 6],
-			[4.2, chevron.x + 5, chevron.y + 6],
-			[4.5, right - 70, menuY + 27],
-			[5.2, 430, 214],
-		], 5.2),
+		menu(
+			builder,
+			right - menuWidth,
+			menuY,
+			menuWidth,
+			[addToQueue, steerWithMessage],
+			[
+				{ from: menuOpen[0].from, to: menuOpen[0].to, highlight: 0, highlightAt: 2.55 },
+				{ from: menuOpen[1].from, to: menuOpen[1].to, highlight: 1, highlightAt: 4.55 }
+			]
+		),
+		builder.pointer(
+			[
+				[1.5, 430, 200],
+				[1.95, chevron.x + 5, chevron.y + 6],
+				[2.2, chevron.x + 5, chevron.y + 6],
+				[2.5, right - 70, menuY + 11],
+				[3.2, 430, 214],
+				[3.95, chevron.x + 5, chevron.y + 6],
+				[4.2, chevron.x + 5, chevron.y + 6],
+				[4.5, right - 70, menuY + 27],
+				[5.2, 430, 214]
+			],
+			5.2
+		)
 	);
 
 	return builder.build();
@@ -110,7 +158,9 @@ export default function queueAndSteerIllustration(): ILevelUpIllustration {
 
 function pendingMessage(y: number, label: string, width: number): string {
 	const left = CHAT.x + 8;
-	return outline(left, y, CHAT.width - 16, 26, 'raised', 4)
-		+ pill(left + 6, y + 2, 120, label, { classes: 'plain', height: 11 })
-		+ bar(left + 6, y + 16, width, 'bar strong');
+	return (
+		outline(left, y, CHAT.width - 16, 26, 'raised', 4) +
+		pill(left + 6, y + 2, 120, label, { classes: 'plain', height: 11 }) +
+		bar(left + 6, y + 16, width, 'bar strong')
+	);
 }

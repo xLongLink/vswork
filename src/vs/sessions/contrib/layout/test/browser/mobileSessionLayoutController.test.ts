@@ -13,7 +13,6 @@ import { MobileLayoutController } from '../../browser/mobileSessionLayoutControl
 import { createTestHarness, ICreateOptions, ITestLayoutHarness, makeChange, makeSession } from './layoutControllerTestUtils.js';
 
 suite('MobileLayoutController', () => {
-
 	const store = new DisposableStore();
 	let harness: ITestLayoutHarness;
 
@@ -40,10 +39,7 @@ suite('MobileLayoutController', () => {
 
 		assert.strictEqual(harness.openedViews.length, 0, 'should never open a view in the auxiliary bar');
 		assert.strictEqual(harness.openedViewContainers.length, 0, 'should never open a view container in the auxiliary bar');
-		assert.ok(
-			!harness.setPartHiddenCalls.some(c => c.part === Parts.AUXILIARYBAR_PART),
-			'should never toggle the auxiliary bar visibility'
-		);
+		assert.ok(!harness.setPartHiddenCalls.some(c => c.part === Parts.AUXILIARYBAR_PART), 'should never toggle the auxiliary bar visibility');
 	});
 
 	test('[M2] ignores auxiliary bar maximize events', () => {

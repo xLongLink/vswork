@@ -7,12 +7,7 @@ import { PullRequestFragment, PullRequestPriority } from './githubPullRequestSer
 import { GitHubHostCapabilities } from './githubTypes.js';
 import { RequestPriority } from './types.js';
 
-export type PullRequestRequestStrategy =
-	| 'rest'
-	| 'graphql'
-	| 'restChecksFallback'
-	| 'restMergeabilityFallback'
-	| 'unavailable';
+export type PullRequestRequestStrategy = 'rest' | 'graphql' | 'restChecksFallback' | 'restMergeabilityFallback' | 'unavailable';
 
 export interface PullRequestRequestPlan {
 	readonly strategy: PullRequestRequestStrategy;
@@ -21,7 +16,6 @@ export interface PullRequestRequestPlan {
 }
 
 export class PullRequestRequestPlanner {
-
 	plan(fragment: PullRequestFragment, priority: PullRequestPriority, capabilities: GitHubHostCapabilities): PullRequestRequestPlan {
 		const requestPriority = toGitHubRequestPriority(priority);
 		switch (fragment) {
@@ -47,8 +41,11 @@ export class PullRequestRequestPlanner {
 
 function toGitHubRequestPriority(priority: PullRequestPriority): RequestPriority {
 	switch (priority) {
-		case 'interactive': return 'interactive';
-		case 'visible': return 'visible';
-		case 'background': return 'background';
+		case 'interactive':
+			return 'interactive';
+		case 'visible':
+			return 'visible';
+		case 'background':
+			return 'background';
 	}
 }

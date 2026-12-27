@@ -25,21 +25,24 @@ function renderTitle({ container, disposableStore }: ComponentFixtureContext, wi
 	part.toolbar.relayout();
 }
 
-export default defineThemedFixtureGroup({ path: 'workbench/' }, {
-	Narrow: defineComponentFixture({
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderTitle(ctx, 140),
-	}),
-	Medium: defineComponentFixture({
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderTitle(ctx, 185),
-	}),
-	Wide: defineComponentFixture({
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderTitle(ctx, 360),
-	}),
-	NarrowCompact: defineComponentFixture({
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderTitle(ctx, 140, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'workbench/' },
+	{
+		Narrow: defineComponentFixture({
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderTitle(ctx, 140)
+		}),
+		Medium: defineComponentFixture({
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderTitle(ctx, 185)
+		}),
+		Wide: defineComponentFixture({
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderTitle(ctx, 360)
+		}),
+		NarrowCompact: defineComponentFixture({
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderTitle(ctx, 140, true)
+		})
+	}
+);

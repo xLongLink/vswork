@@ -31,13 +31,13 @@ export interface IFolderQuickPickItem extends IQuickPickItem {
 /** Builds the flat folder quick pick list: own recents, then VS Code recents (deduplicated), then Browse. */
 export function buildFolderQuickPickItems(
 	recentWorkspacesService: ISessionsRecentWorkspacesService,
-	labelService: ILabelService,
+	labelService: ILabelService
 ): (IFolderQuickPickItem | IQuickPickSeparator)[] {
 	const recents = recentWorkspacesService.getRecentWorkspaces();
 
 	const items: (IFolderQuickPickItem | IQuickPickSeparator)[] = [];
 	if (recents.length > 0) {
-		items.push({ type: 'separator', label: localize('sessions.newSession.pickFolderQuickPick.recent', "Recent") });
+		items.push({ type: 'separator', label: localize('sessions.newSession.pickFolderQuickPick.recent', 'Recent') });
 		for (const { workspace, providerId } of recents) {
 			const folderUri = workspace.folders[0]?.root;
 			if (!folderUri) {
@@ -47,15 +47,15 @@ export function buildFolderQuickPickItems(
 				folderUri,
 				providerId,
 				label: `$(${workspace.icon.id}) ${workspace.label}`,
-				description: labelService.getUriLabel(folderUri, { relative: false }),
+				description: labelService.getUriLabel(folderUri, { relative: false })
 			});
 		}
 		items.push({ type: 'separator', label: '' });
 	}
 
 	items.push({
-		label: `$(${Codicon.folderOpened.id}) ${localize('sessions.newSession.pickFolderQuickPick.browse', "Browse...")}`,
-		browse: true,
+		label: `$(${Codicon.folderOpened.id}) ${localize('sessions.newSession.pickFolderQuickPick.browse', 'Browse...')}`,
+		browse: true
 	});
 
 	return items;
@@ -73,11 +73,10 @@ const NewSessionInFolderEnabledContext = ContextKeyExpr.or(IsSessionsWindowConte
  * is run from.
  */
 export class NewSessionPickFolderQuickPickAction extends Action2 {
-
 	constructor() {
 		super({
 			id: NEW_SESSION_PICK_FOLDER_COMMAND_ID,
-			title: localize2('sessions.newSession.pickFolderQuickPick.label', "New Session in Folder..."),
+			title: localize2('sessions.newSession.pickFolderQuickPick.label', 'New Session in Folder...'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: NewSessionInFolderEnabledContext,
@@ -85,8 +84,8 @@ export class NewSessionPickFolderQuickPickAction extends Action2 {
 				id: Menus.SidebarSessionsNew,
 				group: '1_new',
 				order: 20,
-				when: NewSessionInFolderEnabledContext,
-			},
+				when: NewSessionInFolderEnabledContext
+			}
 		});
 	}
 
@@ -102,8 +101,8 @@ export class NewSessionPickFolderQuickPickAction extends Action2 {
 		const items = buildFolderQuickPickItems(recentWorkspacesService, labelService);
 
 		const picked = await quickInputService.pick(items, {
-			placeHolder: localize('sessions.newSession.pickFolderQuickPick.placeholder', "Select a folder to start a new session in"),
-			matchOnDescription: true,
+			placeHolder: localize('sessions.newSession.pickFolderQuickPick.placeholder', 'Select a folder to start a new session in'),
+			matchOnDescription: true
 		});
 		if (!picked) {
 			return;
@@ -115,7 +114,7 @@ export class NewSessionPickFolderQuickPickAction extends Action2 {
 			const result = await fileDialogService.showOpenDialog({
 				canSelectFolders: true,
 				canSelectFiles: false,
-				canSelectMany: false,
+				canSelectMany: false
 			});
 			folderUri = result?.[0];
 			providerId = undefined;

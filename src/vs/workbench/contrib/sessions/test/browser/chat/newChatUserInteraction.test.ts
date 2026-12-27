@@ -44,22 +44,39 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 		const activeChat = observableValue('activeChat', chat);
 		const preparing = observableValue('preparing', newSession);
 		const session = upcastPartial<ITestSessionWithChat>({
-			sessionId: 'source-session', resource: URI.parse('test-session:/source'), providerId: 'test', sessionType: 'test-chat',
+			sessionId: 'source-session',
+			resource: URI.parse('test-session:/source'),
+			providerId: 'test',
+			sessionType: 'test-chat',
 			status: constObservable(newSession ? SessionStatus.Untitled : SessionStatus.Completed),
-			mainChat: constObservable(chat), activeChat, isNewSessionRequestInProgress: preparing,
+			mainChat: constObservable(chat),
+			activeChat,
+			isNewSessionRequestInProgress: preparing
 		});
 		const visibleSessions = observableValue<readonly (ITestSessionWithChat | undefined)[]>('visibleSessions', [session]);
 		const replaced = disposables.add(new Emitter<{ from: ISession; to: ISession }>());
 		const replacedDraft = disposables.add(new Emitter<{ from: ISession; to: ISession }>());
 		h.instantiationService.stub(ISessionsManagementService, { onDidReplaceSession: replaced.event, onDidReplaceNewDraftSession: replacedDraft.event });
-		h.instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({ gridShown: visibleSessions, slotPanes: testGridPanes(visibleSessions) }));
+		h.instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ITestSessionsService>({ gridShown: visibleSessions, slotPanes: testGridPanes(visibleSessions) })
+		);
 		const added = disposables.add(new Emitter<IChatWidget>());
 		const removed = disposables.add(new Emitter<IChatWidget>());
 		const widgets: IChatWidget[] = [];
 		h.instantiationService.stub(IChatWidgetService, { onDidAddWidget: added.event, onDidRemoveWidget: removed.event, getAllWidgets: () => widgets });
 		const source = { window: h.window, visible: sourceVisible, hostVisible };
 		return {
-			...h, session, chat, activeChat, preparing, visibleSessions, replaced, replacedDraft, sourceVisible, hostVisible,
+			...h,
+			session,
+			chat,
+			activeChat,
+			preparing,
+			visibleSessions,
+			replaced,
+			replacedDraft,
+			sourceVisible,
+			hostVisible,
 			createInteraction: () => h.instantiationService.createInstance(NewChatUserInteraction, source),
 			createResponse: (resource = chat.resource, properties: Partial<IChatResponseModel> = {}) => h.createResponse(resource, properties),
 			addWidget: (response?: IChatResponseModel, progressActive = false) => {
@@ -68,18 +85,32 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 				added.fire(view.widget);
 				return {
 					...view,
-					finishPreparation: () => { view.finishPreparation(); preparing.set(false, undefined); },
-					remove: () => { widgets.splice(widgets.indexOf(view.widget), 1); removed.fire(view.widget); },
+					finishPreparation: () => {
+						view.finishPreparation();
+						preparing.set(false, undefined);
+					},
+					remove: () => {
+						widgets.splice(widgets.indexOf(view.widget), 1);
+						removed.fire(view.widget);
+					}
 				};
 			},
 			assertFinished: (...results: ChatUserInteractionTimingResult[]) => {
 				h.assertFinished(...results);
-				assert.strictEqual([added, removed, replaced, replacedDraft].some(emitter => emitter.hasListeners()), false);
-			},
+				assert.strictEqual(
+					[added, removed, replaced, replacedDraft].some(emitter => emitter.hasListeners()),
+					false
+				);
+			}
 		};
 	}
 
-	function createInput(h: ReturnType<typeof createHarness>, sendRequest: (request: INewChatInputSendRequest) => Promise<boolean>, tryHandle: () => Promise<boolean> = async () => false, confirmSend?: (query: string) => Promise<boolean>) {
+	function createInput(
+		h: ReturnType<typeof createHarness>,
+		sendRequest: (request: INewChatInputSendRequest) => Promise<boolean>,
+		tryHandle: () => Promise<boolean> = async () => false,
+		confirmSend?: (query: string) => Promise<boolean>
+	) {
 		let query = 'test request';
 		const sourceOwner = disposables.add(new MutableDisposable());
 		const input: SharedChatInputComposer = Object.assign(Object.create(SharedChatInputComposer.prototype), {
@@ -87,16 +118,20 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 				domNode: h.element,
 				getInput: () => query,
 				getContrib: () => undefined,
-				setInput: (value: string) => { query = value; },
-				inputEditor: { getModel: () => undefined },
-				attachmentModel: { attachments: [], addContext: () => { } },
-				input: {
-					setInputEnabled: () => { },
-					hasFocus: () => false,
-					focus: () => { },
-					getAttachedContext: () => ({ asArray: () => [] }),
-					acceptInput: async () => { query = ''; },
+				setInput: (value: string) => {
+					query = value;
 				},
+				inputEditor: { getModel: () => undefined },
+				attachmentModel: { attachments: [], addContext: () => {} },
+				input: {
+					setInputEnabled: () => {},
+					hasFocus: () => false,
+					focus: () => {},
+					getAttachedContext: () => ({ asArray: () => [] }),
+					acceptInput: async () => {
+						query = '';
+					}
+				}
 			},
 			_store: { isDisposed: false },
 			_sending: observableValue('sending', false),
@@ -107,9 +142,11 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			options: { session: constObservable(h.session), inputVisible: h.sourceVisible, hostVisible: h.hostVisible, sendRequest, confirmSend },
 			instantiationService: h.instantiationService,
 			// As the service answers for a handler: `true` handled the request, `false` went on
-			chatSubmitRequestHandlerService: { tryHandle: async () => ({ outcome: await tryHandle() ? ChatSubmitRequestOutcome.Handled : ChatSubmitRequestOutcome.Continue }) },
-			storageService: { store: () => { } },
-			logService: { error: () => { } },
+			chatSubmitRequestHandlerService: {
+				tryHandle: async () => ({ outcome: (await tryHandle()) ? ChatSubmitRequestOutcome.Handled : ChatSubmitRequestOutcome.Continue })
+			},
+			storageService: { store: () => {} },
+			logService: { error: () => {} }
 		});
 		return { input, sourceOwner };
 	}
@@ -126,21 +163,21 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			_isQuickChatComposer: constObservable(false),
 			_workspaceSupport: constObservable(undefined),
 			_comparisonSelection: { enabled: constObservable(false) },
-			_workspacePicker: { validateSelectedWorkspace: async () => true, clearAttachedContext: () => { }, showPicker: () => { } },
-			_pendingBackgroundSends: { set: () => { }, deleteAndDispose: () => { } },
-			agentFeedbackService: { removeFeedback: () => { } },
+			_workspacePicker: { validateSelectedWorkspace: async () => true, clearAttachedContext: () => {}, showPicker: () => {} },
+			_pendingBackgroundSends: { set: () => {}, deleteAndDispose: () => {} },
+			agentFeedbackService: { removeFeedback: () => {} },
 			_getWorkspaceRoots: () => [],
 			_reconcileDraftBeforeSend: async (session: ISession) => session,
 			_isCurrentSendTarget: () => true,
 			_hasSelectionFollowedFrom: () => false,
 			_getComparisonIntent: () => undefined,
-			newSessionComposerService: { notifyWillSendRequest: () => { } },
+			newSessionComposerService: { notifyWillSendRequest: () => {} },
 			sessionsManagementService: {
 				sendNewChatRequest: (_session: ISession, options: ISendRequestOptions) => dispatch(options),
-				sendRequest: (_session: ISession, _chat: IChat, options: ISendRequestOptions) => dispatch(options),
+				sendRequest: (_session: ISession, _chat: IChat, options: ISendRequestOptions) => dispatch(options)
 			},
-			notificationService: { error: () => { } },
-			logService: { error: () => { } },
+			notificationService: { error: () => {} },
+			logService: { error: () => {} }
 		};
 		return (request: INewChatInputSendRequest) => owner.send(request.query, request.attachments, request.background, request.userInteraction);
 	}
@@ -149,10 +186,13 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 		test(`${newSession ? 'new-session' : 'peer-chat'} queued responses are excluded even when they later make progress`, async () => {
 			const h = createHarness(newSession);
 			let sentOptions: ISendRequestOptions | undefined;
-			const { input } = createInput(h, createSend(h, newSession, async options => {
-				sentOptions = options;
-				options.onDidCreateResponse?.(undefined, 'queued');
-			}));
+			const { input } = createInput(
+				h,
+				createSend(h, newSession, async options => {
+					sentOptions = options;
+					options.onDidCreateResponse?.(undefined, 'queued');
+				})
+			);
 			assert.strictEqual(await input.submit(), true);
 			const response = h.createResponse();
 			sentOptions?.onDidCreateResponse?.(response.response, 'sent');
@@ -160,7 +200,10 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			response.progress();
 			h.frame(2);
 			assert.deepStrictEqual([h.events[0].data.timeToFirstProgress, h.events[0].data.firstProgressKind], [undefined, undefined]);
-			assert.deepStrictEqual(h.otelRoutes.map(route => route.resource), [h.chat.resource]);
+			assert.deepStrictEqual(
+				h.otelRoutes.map(route => route.resource),
+				[h.chat.resource]
+			);
 			h.assertFinished('queued');
 		});
 
@@ -170,11 +213,15 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			const provider = new DeferredPromise<void>();
 			const providerStarted = new DeferredPromise<void>();
 			let sentOptions: ISendRequestOptions | undefined;
-			const { input, sourceOwner } = createInput(h, createSend(h, newSession, async options => {
-				sentOptions = options;
-				void providerStarted.complete();
-				await provider.p;
-			}), () => handler.p);
+			const { input, sourceOwner } = createInput(
+				h,
+				createSend(h, newSession, async options => {
+					sentOptions = options;
+					void providerStarted.complete();
+					await provider.p;
+				}),
+				() => handler.p
+			);
 			const send = input.submit();
 			assert.deepStrictEqual({ started: h.starts.length, sent: sentOptions }, { started: 1, sent: undefined });
 			const id = h.starts[0];
@@ -199,9 +246,15 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			h.setTime(350);
 			h.frame();
 			await provider.complete();
-			assert.deepStrictEqual({ sent: await send, starts: h.starts, duration: h.events[0].data.timeToFirstProgress, request: h.events[0].data.requestId }, {
-				sent: true, starts: [id], duration: 250, request: response.response.requestId,
-			});
+			assert.deepStrictEqual(
+				{ sent: await send, starts: h.starts, duration: h.events[0].data.timeToFirstProgress, request: h.events[0].data.requestId },
+				{
+					sent: true,
+					starts: [id],
+					duration: 250,
+					request: response.response.requestId
+				}
+			);
 			h.assertFinished('success');
 			response.progress();
 			assert.strictEqual(response.response.isComplete, false);
@@ -209,7 +262,12 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 
 		test(`${newSession ? 'new session' : 'peer chat'} provider errors clean up the original measurement`, async () => {
 			const h = createHarness(newSession);
-			const { input } = createInput(h, createSend(h, newSession, async () => { throw new Error('dispatch failed'); }));
+			const { input } = createInput(
+				h,
+				createSend(h, newSession, async () => {
+					throw new Error('dispatch failed');
+				})
+			);
 			assert.deepStrictEqual({ sent: await input.submit(), starts: h.starts.length }, { sent: false, starts: 1 });
 			h.assertFinished('error');
 		});
@@ -220,13 +278,18 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 		const answers = [new DeferredPromise<boolean>(), new DeferredPromise<boolean>()];
 		const confirmed: string[] = [];
 		const sent: string[] = [];
-		const { input } = createInput(h, async request => {
-			sent.push(request.query);
-			return false;
-		}, undefined, query => {
-			confirmed.push(query);
-			return answers[confirmed.length - 1].p;
-		});
+		const { input } = createInput(
+			h,
+			async request => {
+				sent.push(request.query);
+				return false;
+			},
+			undefined,
+			query => {
+				confirmed.push(query);
+				return answers[confirmed.length - 1].p;
+			}
+		);
 
 		const declined = input.submit();
 		const startsWhileDeclining = h.starts.length;
@@ -237,14 +300,17 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 		await answers[1].complete(true);
 		await continued;
 
-		assert.deepStrictEqual({ startsWhileDeclining, declinedResult, startsWhileContinuing, starts: h.starts.length, confirmed, sent }, {
-			startsWhileDeclining: 0,
-			declinedResult: false,
-			startsWhileContinuing: 0,
-			starts: 1,
-			confirmed: ['test request', 'test request'],
-			sent: ['test request'],
-		});
+		assert.deepStrictEqual(
+			{ startsWhileDeclining, declinedResult, startsWhileContinuing, starts: h.starts.length, confirmed, sent },
+			{
+				startsWhileDeclining: 0,
+				declinedResult: false,
+				startsWhileContinuing: 0,
+				starts: 1,
+				confirmed: ['test request', 'test request'],
+				sent: ['test request']
+			}
+		);
 		h.assertFinished('notDispatched');
 	});
 
@@ -258,7 +324,10 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			const prepared = { ...h.session, sessionId: 'prepared', mainChat: constObservable(chat), activeChat: constObservable(chat) };
 			h[replacement].fire({ from: h.session, to: prepared });
 			interaction.cancel('error');
-			assert.deepStrictEqual(h.otelRoutes.map(route => route.resource), [resource]);
+			assert.deepStrictEqual(
+				h.otelRoutes.map(route => route.resource),
+				[resource]
+			);
 			h.assertFinished('error');
 		});
 
@@ -293,10 +362,18 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 	test('background composer submissions do not start a measurement', async () => {
 		const h = createHarness();
 		let sent: INewChatInputSendRequest | undefined;
-		const { input } = createInput(h, async request => { sent = request; return true; });
-		assert.deepStrictEqual({ sent: await input.submit(true), interaction: sent?.userInteraction, starts: h.starts.length }, {
-			sent: true, interaction: undefined, starts: 0,
+		const { input } = createInput(h, async request => {
+			sent = request;
+			return true;
 		});
+		assert.deepStrictEqual(
+			{ sent: await input.submit(true), interaction: sent?.userInteraction, starts: h.starts.length },
+			{
+				sent: true,
+				interaction: undefined,
+				starts: 0
+			}
+		);
 		h.assertFinished();
 	});
 
@@ -306,13 +383,17 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 			const handler = new DeferredPromise<boolean>();
 			let requests = 0;
 			h.sourceVisible.set(!initial, undefined);
-			const { input } = createInput(h, createSend(h, true, async options => {
-				requests++;
-				const response = h.createResponse();
-				options.onDidCreateResponse?.(response.response);
-				h.addWidget(response.response);
-				response.progress();
-			}), () => handler.p);
+			const { input } = createInput(
+				h,
+				createSend(h, true, async options => {
+					requests++;
+					const response = h.createResponse();
+					options.onDidCreateResponse?.(response.response);
+					h.addWidget(response.response);
+					response.progress();
+				}),
+				() => handler.p
+			);
 			const send = input.submit();
 			h.sourceVisible.set(false, undefined);
 			h.sourceVisible.set(true, undefined);
@@ -404,16 +485,27 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 		});
 	}
 
-	for (const [outcome, result] of [[true, 'notDispatched'], [new Error('handler failure'), 'error'], [new CancellationError(), 'cancelled']] as const) {
+	for (const [outcome, result] of [
+		[true, 'notDispatched'],
+		[new Error('handler failure'), 'error'],
+		[new CancellationError(), 'cancelled']
+	] as const) {
 		test(`submit-handler ${result} never dispatches a provider request`, async () => {
 			const h = createHarness();
 			let requests = 0;
-			const { input } = createInput(h, async () => { requests++; return true; }, async () => {
-				if (outcome instanceof Error) {
-					throw outcome;
+			const { input } = createInput(
+				h,
+				async () => {
+					requests++;
+					return true;
+				},
+				async () => {
+					if (outcome instanceof Error) {
+						throw outcome;
+					}
+					return outcome;
 				}
-				return outcome;
-			});
+			);
 			await input.submit();
 			assert.strictEqual(requests, 0);
 			assert.deepStrictEqual(h.otelRoutes, [{ resource: undefined, sessionType: undefined }]);
@@ -429,8 +521,9 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 		interaction.onDidCreateResponse(response.response);
 		h.addWidget(response.response);
 		response.progress([
-			{ kind: 'thinking' }, { kind: 'markdownContent', content: new MarkdownString(' \n') },
-			upcastPartial<IChatToolInvocation>({ kind: 'toolInvocation', presentation: ToolInvocationPresentation.Hidden }),
+			{ kind: 'thinking' },
+			{ kind: 'markdownContent', content: new MarkdownString(' \n') },
+			upcastPartial<IChatToolInvocation>({ kind: 'toolInvocation', presentation: ToolInvocationPresentation.Hidden })
 		]);
 		assert.strictEqual(h.frames.size, 0);
 		response.progress([upcastPartial<IChatToolInvocation>({ kind: 'toolInvocation' })]);
@@ -464,11 +557,17 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 				const created = new DeferredPromise<IChatResponseModel>();
 				const completed = new DeferredPromise<void>();
 				const queued = new DeferredPromise<ChatSendResult>();
-				const sent: ChatSendResult = { kind: 'sent', data: upcastPartial<IChatSendRequestData>({ responseCreatedPromise: created.p, responseCompletePromise: completed.p }) };
+				const sent: ChatSendResult = {
+					kind: 'sent',
+					data: upcastPartial<IChatSendRequestData>({ responseCreatedPromise: created.p, responseCompletePromise: completed.p })
+				};
 				const result: ChatSendResult = kind === 'sent' ? sent : kind === 'queued' ? { kind, deferred: queued.p } : { kind, reason: 'test' };
 				let requestOptions: IChatSendRequestOptions | undefined;
 				const service: ChatService = Object.assign(Object.create(ChatService.prototype), {
-					sendRequestInternal: async (_resource: URI, _request: string, options: IChatSendRequestOptions | undefined) => { requestOptions = options; return result; },
+					sendRequestInternal: async (_resource: URI, _request: string, options: IChatSendRequestOptions | undefined) => {
+						requestOptions = options;
+						return result;
+					}
 				});
 				const observed: [IChatResponseModel | undefined, ChatSendResult['kind'] | undefined][] = [];
 				const errors: unknown[] = [];
@@ -482,7 +581,7 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 							if (throws) {
 								throw failure;
 							}
-						},
+						}
 					};
 					assert.strictEqual(await service.sendRequest(h.chat.resource, 'test request', options), result);
 					assert.deepStrictEqual(observed, kind === 'sent' ? [] : [[undefined, kind]]);
@@ -490,9 +589,22 @@ suite('Sessions - New chat user-perceived TTFP', () => {
 					await queued.complete(sent);
 					await created.complete(response.response);
 					await Promise.resolve();
-					assert.deepStrictEqual({ observed, errors, callback: requestOptions?.onDidCreateResponse, persisted: Object.hasOwn(serializeSendOptions(options), 'onDidCreateResponse'), completed: completed.isSettled }, {
-						observed: [[kind === 'sent' ? response.response : undefined, kind]], errors: throws ? [failure] : [], callback: undefined, persisted: false, completed: false,
-					});
+					assert.deepStrictEqual(
+						{
+							observed,
+							errors,
+							callback: requestOptions?.onDidCreateResponse,
+							persisted: Object.hasOwn(serializeSendOptions(options), 'onDidCreateResponse'),
+							completed: completed.isSettled
+						},
+						{
+							observed: [[kind === 'sent' ? response.response : undefined, kind]],
+							errors: throws ? [failure] : [],
+							callback: undefined,
+							persisted: false,
+							completed: false
+						}
+					);
 					await completed.complete();
 				} finally {
 					errorHandler.setUnexpectedErrorHandler(previousHandler);

@@ -17,7 +17,6 @@ import { WebviewFindAccessibilityHelp } from './webviewFindAccessibilityHelp.js'
 import { WebviewUnattendedRestartParticipant } from './webviewUnattendedRestart.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 
-
 const PRIORITY = 100;
 
 function overrideCommandForWebview(command: MultiCommand | undefined, f: (webview: IWebview) => void) {
@@ -56,11 +55,11 @@ if (CutAction) {
 	MenuRegistry.appendMenuItem(MenuId.WebviewContext, {
 		command: {
 			id: CutAction.id,
-			title: nls.localize('cut', "Cut"),
+			title: nls.localize('cut', 'Cut')
 		},
 		group: '5_cutcopypaste',
 		order: 1,
-		when: ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName),
+		when: ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName)
 	});
 }
 
@@ -68,11 +67,11 @@ if (CopyAction) {
 	MenuRegistry.appendMenuItem(MenuId.WebviewContext, {
 		command: {
 			id: CopyAction.id,
-			title: nls.localize('copy', "Copy"),
+			title: nls.localize('copy', 'Copy')
 		},
 		group: '5_cutcopypaste',
 		order: 2,
-		when: ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName),
+		when: ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName)
 	});
 }
 
@@ -80,11 +79,11 @@ if (PasteAction) {
 	MenuRegistry.appendMenuItem(MenuId.WebviewContext, {
 		command: {
 			id: PasteAction.id,
-			title: nls.localize('paste', "Paste"),
+			title: nls.localize('paste', 'Paste')
 		},
 		group: '5_cutcopypaste',
 		order: 3,
-		when: ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName),
+		when: ContextKeyExpr.not(PreventDefaultContextMenuItemsContextKeyName)
 	});
 }
 

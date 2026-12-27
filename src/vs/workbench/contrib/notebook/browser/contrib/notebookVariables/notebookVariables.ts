@@ -24,7 +24,6 @@ import { INotebookService } from '../../../common/notebookService.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 
 export class NotebookVariables extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.notebookVariables';
 
 	private listeners: IDisposable[] = [];
@@ -47,9 +46,9 @@ export class NotebookVariables extends Disposable implements IWorkbenchContribut
 		this.viewEnabled = NOTEBOOK_VARIABLE_VIEW_ENABLED.bindTo(contextKeyService);
 
 		this.listeners.push(this.editorService.onDidActiveEditorChange(() => this.handleInitEvent()));
-		this.listeners.push(this.notebookExecutionStateService.onDidChangeExecution((e) => this.handleInitEvent(e.notebook)));
+		this.listeners.push(this.notebookExecutionStateService.onDidChangeExecution(e => this.handleInitEvent(e.notebook)));
 
-		this.configListener = configurationService.onDidChangeConfiguration((e) => this.handleConfigChange(e));
+		this.configListener = configurationService.onDidChangeConfiguration(e => this.handleConfigChange(e));
 	}
 
 	private handleConfigChange(e: IConfigurationChangeEvent) {
@@ -74,9 +73,9 @@ export class NotebookVariables extends Disposable implements IWorkbenchContribut
 	}
 
 	private hasVariableProvider(notebookUri?: URI) {
-		const notebook = notebookUri ?
-			this.notebookDocumentService.getNotebookTextModel(notebookUri) :
-			getNotebookEditorFromEditorPane(this.editorService.activeEditorPane)?.getViewModel()?.notebookDocument;
+		const notebook = notebookUri
+			? this.notebookDocumentService.getNotebookTextModel(notebookUri)
+			: getNotebookEditorFromEditorPane(this.editorService.activeEditorPane)?.getViewModel()?.notebookDocument;
 		return notebook && this.notebookKernelService.getMatchingKernel(notebook).selected?.hasVariableProvider;
 	}
 
@@ -86,9 +85,16 @@ export class NotebookVariables extends Disposable implements IWorkbenchContribut
 		if (debugViewContainer) {
 			const viewsRegistry = Registry.as<IViewsRegistry>(Extensions.ViewsRegistry);
 			const viewDescriptor = {
-				id: 'workbench.notebook.variables', name: nls.localize2('notebookVariables', "Notebook Variables"),
-				containerIcon: variablesViewIcon, ctorDescriptor: new SyncDescriptor(NotebookVariablesView),
-				order: 50, weight: 5, canToggleVisibility: true, canMoveView: true, collapsed: false, when: NOTEBOOK_VARIABLE_VIEW_ENABLED
+				id: 'workbench.notebook.variables',
+				name: nls.localize2('notebookVariables', 'Notebook Variables'),
+				containerIcon: variablesViewIcon,
+				ctorDescriptor: new SyncDescriptor(NotebookVariablesView),
+				order: 50,
+				weight: 5,
+				canToggleVisibility: true,
+				canMoveView: true,
+				collapsed: false,
+				when: NOTEBOOK_VARIABLE_VIEW_ENABLED
 			};
 
 			viewsRegistry.registerViews([viewDescriptor], debugViewContainer);
@@ -103,5 +109,4 @@ export class NotebookVariables extends Disposable implements IWorkbenchContribut
 		this.listeners.forEach(listener => listener.dispose());
 		this.configListener.dispose();
 	}
-
 }

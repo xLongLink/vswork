@@ -26,7 +26,7 @@ export interface IMcpSandboxConfiguration {
 
 export const enum McpServerVariableType {
 	PROMPT = 'promptString',
-	PICK = 'pickString',
+	PICK = 'pickString'
 }
 
 export interface IMcpServerVariable {
@@ -41,7 +41,7 @@ export interface IMcpServerVariable {
 
 export const enum McpServerType {
 	LOCAL = 'stdio',
-	REMOTE = 'http',
+	REMOTE = 'http'
 }
 
 export interface ICommonMcpServerConfiguration {

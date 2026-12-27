@@ -11,7 +11,12 @@ import { Disposable, DisposableStore } from '../../../../../base/common/lifecycl
 import { basename } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType, IAccessibleViewContentProvider } from '../../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	AccessibleContentProvider,
+	AccessibleViewProviderId,
+	AccessibleViewType,
+	IAccessibleViewContentProvider
+} from '../../../../../platform/accessibility/browser/accessibleView.js';
 import { IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -22,12 +27,39 @@ import { getTerminalExecutionTargetDescription, migrateLegacyTerminalToolSpecifi
 import { autoModeRoutingTitle } from '../../common/chatAutoModeExplainability.js';
 import { formatChatToolError } from '../../common/chatProgressFormatting.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { IChatAgentFeedbackReviewConfirmationData, IChatAutomationConfigurationData, IChatAutomationConfiguredData, IChatConnectorSuggestionData, IChatExtensionsContent, IChatGeneratedImageData, IChatModifiedFilesConfirmationData, IChatPullRequestContent, IChatSearchToolInvocationData, IChatSessionTargetData, IChatSimpleToolInvocationData, IChatSubagentToolInvocationData, IChatTerminalToolInvocationData, IChatTodoListContent, IChatToolInputInvocationData, IChatToolInvocation, IChatToolResourcesInvocationData, ILegacyChatTerminalToolInvocationData, IToolResultOutputDetailsSerialized, isLegacyChatTerminalToolInvocationData } from '../../common/chatService/chatService.js';
+import {
+	IChatAgentFeedbackReviewConfirmationData,
+	IChatAutomationConfigurationData,
+	IChatAutomationConfiguredData,
+	IChatConnectorSuggestionData,
+	IChatExtensionsContent,
+	IChatGeneratedImageData,
+	IChatModifiedFilesConfirmationData,
+	IChatPullRequestContent,
+	IChatSearchToolInvocationData,
+	IChatSessionTargetData,
+	IChatSimpleToolInvocationData,
+	IChatSubagentToolInvocationData,
+	IChatTerminalToolInvocationData,
+	IChatTodoListContent,
+	IChatToolInputInvocationData,
+	IChatToolInvocation,
+	IChatToolResourcesInvocationData,
+	ILegacyChatTerminalToolInvocationData,
+	IToolResultOutputDetailsSerialized,
+	isLegacyChatTerminalToolInvocationData
+} from '../../common/chatService/chatService.js';
 import { IChatProgressResponseContent } from '../../common/model/chatModel.js';
 import { IChatResponseViewModel, isResponseVM, isRequestVM, isScheduledRequestVM } from '../../common/model/chatViewModel.js';
 import { annotateSpecialMarkdownContentWithSource } from '../../common/widget/annotations.js';
 import { getChatRequestAccessibleText, getChatScheduledRequestAccessibleText } from '../chatRequestText.js';
-import { IToolResultInputOutputDetails, IToolResultOutputDetails, isToolResultInputOutputDetails, isToolResultOutputDetails, toolContentToA11yString } from '../../common/tools/languageModelToolsService.js';
+import {
+	IToolResultInputOutputDetails,
+	IToolResultOutputDetails,
+	isToolResultInputOutputDetails,
+	isToolResultOutputDetails,
+	toolContentToA11yString
+} from '../../common/tools/languageModelToolsService.js';
 import { ChatTreeItem, IChatWidget, IChatWidgetService } from '../chat.js';
 import { getChatNativeComponentsRenderer, getNativeComponentsFenceInfo } from '../widget/chatContentParts/chatNativeComponents.js';
 import { getChatWorkPresentationRenderer, isWorkPresentationCodeBlock } from '../widget/chatContentParts/chatWorkPresentation.js';
@@ -63,7 +95,7 @@ export class ChatResponseAccessibleView implements IAccessibleViewImplementation
 				() => verifiedWidget.focus(request),
 				AccessibilityVerbositySettingId.Chat,
 				undefined,
-				[...request.actions],
+				[...request.actions]
 			);
 		}
 		if (focusedItem && isRequestVM(focusedItem) && focusedItem.artifactRequest) {
@@ -73,7 +105,7 @@ export class ChatResponseAccessibleView implements IAccessibleViewImplementation
 				{ type: AccessibleViewType.View },
 				() => getChatRequestAccessibleText(request),
 				() => verifiedWidget.focus(request),
-				AccessibilityVerbositySettingId.Chat,
+				AccessibilityVerbositySettingId.Chat
 			);
 		}
 		if (!focusedItem || !isResponseVM(focusedItem)) {
@@ -110,7 +142,24 @@ export class ChatResponseAccessibleView implements IAccessibleViewImplementation
  */
 export type ChatCodeBlockDescriber = (languageId: string, text: string, raw: string) => string | undefined;
 
-type ToolSpecificData = IChatTerminalToolInvocationData | ILegacyChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatPullRequestContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatSimpleToolInvocationData | IChatSearchToolInvocationData | IChatToolResourcesInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfigurationData | IChatAutomationConfiguredData | IChatConnectorSuggestionData;
+type ToolSpecificData =
+	| IChatTerminalToolInvocationData
+	| ILegacyChatTerminalToolInvocationData
+	| IChatToolInputInvocationData
+	| IChatExtensionsContent
+	| IChatPullRequestContent
+	| IChatTodoListContent
+	| IChatSubagentToolInvocationData
+	| IChatSimpleToolInvocationData
+	| IChatSearchToolInvocationData
+	| IChatToolResourcesInvocationData
+	| IChatModifiedFilesConfirmationData
+	| IChatAgentFeedbackReviewConfirmationData
+	| IChatSessionTargetData
+	| IChatGeneratedImageData
+	| IChatAutomationConfigurationData
+	| IChatAutomationConfiguredData
+	| IChatConnectorSuggestionData;
 type ResultDetails = Array<URI | Location> | IToolResultInputOutputDetails | IToolResultOutputDetails | IToolResultOutputDetailsSerialized;
 
 export const CHAT_ACCESSIBLE_VIEW_INCLUDE_THINKING_STORAGE_KEY = 'chat.accessibleView.includeThinking';
@@ -121,10 +170,14 @@ export function isThinkingContentIncludedInAccessibleView(storageService: IStora
 }
 
 function isOutputDetailsSerialized(obj: unknown): obj is IToolResultOutputDetailsSerialized {
-	return typeof obj === 'object' && obj !== null && 'output' in obj &&
+	return (
+		typeof obj === 'object' &&
+		obj !== null &&
+		'output' in obj &&
 		typeof (obj as IToolResultOutputDetailsSerialized).output === 'object' &&
 		(obj as IToolResultOutputDetailsSerialized).output?.type === 'data' &&
-		typeof (obj as IToolResultOutputDetailsSerialized).output?.base64Data === 'string';
+		typeof (obj as IToolResultOutputDetailsSerialized).output?.base64Data === 'string'
+	);
 }
 
 export function getToolSpecificDataDescription(toolSpecificData: ToolSpecificData | undefined): string {
@@ -136,7 +189,7 @@ export function getToolSpecificDataDescription(toolSpecificData: ToolSpecificDat
 		const terminalData = migrateLegacyTerminalToolSpecificData(toolSpecificData);
 		const commandLine = terminalData.commandLine.userEdited ?? terminalData.commandLine.toolEdited ?? terminalData.commandLine.original;
 		const executionTarget = getTerminalExecutionTargetDescription(terminalData);
-		return executionTarget ? localize('terminalCommandWithExecutionTarget', "{0} ({1})", commandLine, executionTarget) : commandLine;
+		return executionTarget ? localize('terminalCommandWithExecutionTarget', '{0} ({1})', commandLine, executionTarget) : commandLine;
 	}
 
 	switch (toolSpecificData.kind) {
@@ -144,71 +197,73 @@ export function getToolSpecificDataDescription(toolSpecificData: ToolSpecificDat
 			const parts: string[] = [];
 			const agentName = toolSpecificData.agentDisplayName ?? toolSpecificData.agentName;
 			if (agentName) {
-				parts.push(localize('subagentName', "Agent: {0}", agentName));
+				parts.push(localize('subagentName', 'Agent: {0}', agentName));
 			}
 			if (toolSpecificData.description) {
 				parts.push(toolSpecificData.description);
 			}
 			if (toolSpecificData.prompt) {
-				parts.push(localize('subagentPrompt', "Task: {0}", toolSpecificData.prompt));
+				parts.push(localize('subagentPrompt', 'Task: {0}', toolSpecificData.prompt));
 			}
 			return parts.join('. ') || '';
 		}
 		case 'extensions':
-			return toolSpecificData.extensions.length > 0
-				? localize('extensionsList', "Extensions: {0}", toolSpecificData.extensions.join(', '))
-				: '';
+			return toolSpecificData.extensions.length > 0 ? localize('extensionsList', 'Extensions: {0}', toolSpecificData.extensions.join(', ')) : '';
 		case 'todoList': {
 			const todos = toolSpecificData.todoList;
 			if (todos.length === 0) {
 				return '';
 			}
-			const todoDescriptions = todos.map(t =>
-				localize('todoItem', "{0} ({1})", t.title, t.status)
-			);
-			return localize('todoListCount', "{0} items: {1}", todos.length, todoDescriptions.join('; '));
+			const todoDescriptions = todos.map(t => localize('todoItem', '{0} ({1})', t.title, t.status));
+			return localize('todoListCount', '{0} items: {1}', todos.length, todoDescriptions.join('; '));
 		}
 		case 'pullRequest':
-			return localize('pullRequestInfo', "PR: {0} by {1}", toolSpecificData.title, toolSpecificData.author);
+			return localize('pullRequestInfo', 'PR: {0} by {1}', toolSpecificData.title, toolSpecificData.author);
 		case 'input':
-			return typeof toolSpecificData.rawInput === 'string'
-				? toolSpecificData.rawInput
-				: JSON.stringify(toolSpecificData.rawInput);
+			return typeof toolSpecificData.rawInput === 'string' ? toolSpecificData.rawInput : JSON.stringify(toolSpecificData.rawInput);
 		case 'resources': {
 			const values = toolSpecificData.values;
 			if (values.length === 0) {
 				return '';
 			}
-			const paths = values.map(v => {
-				if ('uri' in v && 'range' in v) {
-					// Location
-					return `${v.uri.fsPath || v.uri.path}:${v.range.startLineNumber}`;
-				} else {
-					// URI
-					return v.fsPath || v.path;
-				}
-			}).join(', ');
-			return localize('resourcesList', "Resources: {0}", paths);
+			const paths = values
+				.map(v => {
+					if ('uri' in v && 'range' in v) {
+						// Location
+						return `${v.uri.fsPath || v.uri.path}:${v.range.startLineNumber}`;
+					} else {
+						// URI
+						return v.fsPath || v.path;
+					}
+				})
+				.join(', ');
+			return localize('resourcesList', 'Resources: {0}', paths);
 		}
 		case 'simpleToolInvocation': {
 			const inputText = toolSpecificData.input;
 			const outputText = toolSpecificData.output;
-			return localize('simpleToolInvocation', "Input: {0}, Output: {1}", inputText, outputText);
+			return localize('simpleToolInvocation', 'Input: {0}, Output: {1}', inputText, outputText);
 		}
 		case 'modifiedFilesConfirmation': {
 			if (toolSpecificData.modifiedFiles.length === 0) {
 				return '';
 			}
 
-			return localize('modifiedFilesConfirmation', "Modified files: {0}", toolSpecificData.modifiedFiles.map(file => {
-				const revivedUri = URI.revive(file.uri);
-				return revivedUri.fsPath || revivedUri.path;
-			}).join(', '));
+			return localize(
+				'modifiedFilesConfirmation',
+				'Modified files: {0}',
+				toolSpecificData.modifiedFiles
+					.map(file => {
+						const revivedUri = URI.revive(file.uri);
+						return revivedUri.fsPath || revivedUri.path;
+					})
+					.join(', ')
+			);
 		}
 		case 'automationConfigured':
 			return toolSpecificData.operation === 'created'
-				? localize('automationConfigured.created', "Created an automation: {0}", toolSpecificData.automationName)
-				: localize('automationConfigured.updated', "Edited an automation: {0}", toolSpecificData.automationName);
+				? localize('automationConfigured.created', 'Created an automation: {0}', toolSpecificData.automationName)
+				: localize('automationConfigured.updated', 'Edited an automation: {0}', toolSpecificData.automationName);
 		case 'sessionCreated':
 			return toolSpecificData.fullTitle ?? toolSpecificData.label;
 		case 'connectorSuggestion':
@@ -242,13 +297,13 @@ export function getResultDetailsDescription(resultDetails: ResultDetails | undef
 
 	if (isOutputDetailsSerialized(resultDetails)) {
 		return {
-			input: localize('binaryOutput', "{0} data", resultDetails.output.mimeType)
+			input: localize('binaryOutput', '{0} data', resultDetails.output.mimeType)
 		};
 	}
 
 	if (isToolResultOutputDetails(resultDetails)) {
 		return {
-			input: localize('binaryOutput', "{0} data", resultDetails.output.mimeType)
+			input: localize('binaryOutput', '{0} data', resultDetails.output.mimeType)
 		};
 	}
 
@@ -262,7 +317,7 @@ export function getToolInvocationA11yDescription(
 	resultDetails: ResultDetails | undefined,
 	isComplete: boolean,
 	originMessage?: string,
-	resultError?: string | boolean,
+	resultError?: string | boolean
 ): string {
 	const parts: string[] = [];
 
@@ -286,13 +341,13 @@ export function getToolInvocationA11yDescription(
 		if (error) {
 			parts.unshift(error);
 		} else if (details.isError) {
-			parts.unshift(localize('errored', "Errored"));
+			parts.unshift(localize('errored', 'Errored'));
 		}
 		if (details.input && !toolDataDesc) {
-			parts.push(localize('input', "Input: {0}", details.input));
+			parts.push(localize('input', 'Input: {0}', details.input));
 		}
 		if (details.files && details.files.length > 0) {
-			parts.push(localize('files', "Files: {0}", details.files.join(', ')));
+			parts.push(localize('files', 'Files: {0}', details.files.join(', ')));
 		}
 	}
 
@@ -310,12 +365,18 @@ class ChatResponseAccessibleProvider extends Disposable implements IAccessibleVi
 		item: ChatTreeItem,
 		private readonly _wasOpenedFromInput: boolean,
 		private readonly _storageService: IStorageService,
-		private readonly _describeCodeBlock: ChatCodeBlockDescriber,
+		private readonly _describeCodeBlock: ChatCodeBlockDescriber
 	) {
 		super();
-		this._storageDisposables.add(this._storageService.onDidChangeValue(StorageScope.PROFILE, CHAT_ACCESSIBLE_VIEW_INCLUDE_THINKING_STORAGE_KEY, this._storageDisposables)(() => {
-			this._onDidChangeContent.fire();
-		}));
+		this._storageDisposables.add(
+			this._storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				CHAT_ACCESSIBLE_VIEW_INCLUDE_THINKING_STORAGE_KEY,
+				this._storageDisposables
+			)(() => {
+				this._onDidChangeContent.fire();
+			})
+		);
 		this._setFocusedItem(item);
 	}
 
@@ -417,11 +478,13 @@ function renderResponseMarkdown(content: IMarkdownString, describeCodeBlock: Cha
 	const text = renderAsPlaintext(content, {
 		includeCodeBlocksFences: true,
 		useLinkFormatter: true,
-		codeBlockText: describeCodeBlock && ((languageId, code, raw) => {
-			const description = describeCodeBlock(languageId, code, raw);
-			described += description === undefined ? 0 : 1;
-			return description;
-		}),
+		codeBlockText:
+			describeCodeBlock &&
+			((languageId, code, raw) => {
+				const description = describeCodeBlock(languageId, code, raw);
+				described += description === undefined ? 0 : 1;
+				return description;
+			})
 	});
 	return { text, described };
 }
@@ -468,7 +531,11 @@ function describeJoinedCodeBlocks(parts: readonly IChatProgressResponseContent[]
  * the transcript Find feature, so collapsed/virtualized content remains
  * fully searchable and both features stay in sync.
  */
-export function getChatResponsePlaintextParts(item: IChatResponseViewModel, includeThinking: boolean, describeCodeBlock?: ChatCodeBlockDescriber): IChatResponsePlaintextPart[] {
+export function getChatResponsePlaintextParts(
+	item: IChatResponseViewModel,
+	includeThinking: boolean,
+	describeCodeBlock?: ChatCodeBlockDescriber
+): IChatResponsePlaintextPart[] {
 	const contentParts: IChatResponsePlaintextPart[] = [];
 
 	if ('errorDetails' in item && item.errorDetails) {
@@ -491,10 +558,10 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 				if (!includeThinking) {
 					break;
 				}
-				const thinkingValue = Array.isArray(part.value) ? part.value.join('') : (part.value || '');
+				const thinkingValue = Array.isArray(part.value) ? part.value.join('') : part.value || '';
 				const trimmed = thinkingValue.trim();
 				if (trimmed) {
-					contentParts.push({ partIndex, text: localize('thinkingContent', "Thinking: {0}", trimmed) });
+					contentParts.push({ partIndex, text: localize('thinkingContent', 'Thinking: {0}', trimmed) });
 				}
 				break;
 			}
@@ -515,7 +582,10 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 			case 'warning': {
 				const text = renderChatMessageAsPlaintext(part.content).trim();
 				if (text) {
-					contentParts.push({ partIndex, text: part.isError ? localize('errorContent', "Error: {0}", text) : localize('warningContent', "Warning: {0}", text) });
+					contentParts.push({
+						partIndex,
+						text: part.isError ? localize('errorContent', 'Error: {0}', text) : localize('warningContent', 'Warning: {0}', text)
+					});
 				}
 				break;
 			}
@@ -523,9 +593,18 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 				const servers = part.isUsed ? [] : part.servers.get();
 				if (servers.length) {
 					const serverNames = servers.map(server => server.name).join(', ');
-					const text = servers.length === 1
-						? localize('mcpAuthenticationRequiredSingle', "The MCP server {0} requires authentication. Use the Authenticate button in the chat response to continue.", serverNames)
-						: localize('mcpAuthenticationRequiredMultiple', "The MCP servers {0} require authentication. Use the Authenticate button in the chat response to continue.", serverNames);
+					const text =
+						servers.length === 1
+							? localize(
+									'mcpAuthenticationRequiredSingle',
+									'The MCP server {0} requires authentication. Use the Authenticate button in the chat response to continue.',
+									serverNames
+								)
+							: localize(
+									'mcpAuthenticationRequiredMultiple',
+									'The MCP servers {0} require authentication. Use the Authenticate button in the chat response to continue.',
+									serverNames
+								);
 					contentParts.push({ partIndex, text });
 				}
 				break;
@@ -543,7 +622,7 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 					text = `${name} (${path}:${ref.range.startLineNumber})`;
 				} else {
 					// IWorkspaceSymbol
-					const path = ref.location.uri.scheme === 'file' ? (ref.location.uri.fsPath || ref.location.uri.path) : ref.location.uri.toString(true);
+					const path = ref.location.uri.scheme === 'file' ? ref.location.uri.fsPath || ref.location.uri.path : ref.location.uri.toString(true);
 					text = `${ref.name} (${path}:${ref.location.range.startLineNumber})`;
 				}
 				contentParts.push({ partIndex, text });
@@ -592,7 +671,12 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 					}
 					contentParts.push({ partIndex, text: toolContent });
 				} else if (state.type === IChatToolInvocation.StateKind.WaitingForAuthentication) {
-					const message = localize('toolAuthenticationA11yView', "MCP authentication required for {0} to continue {1}.", state.server.name, invocationMessage);
+					const message = localize(
+						'toolAuthenticationA11yView',
+						'MCP authentication required for {0} to continue {1}.',
+						state.server.name,
+						invocationMessage
+					);
 					contentParts.push({ partIndex, text: [message, originMessage].filter(Boolean).join('\n') });
 				} else if (state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
 					const postApprovalDetails = isToolResultInputOutputDetails(state.resultDetails)
@@ -600,7 +684,7 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 						: isToolResultOutputDetails(state.resultDetails)
 							? undefined
 							: toolContentToA11yString(state.contentForModel);
-					const message = localize('toolPostApprovalA11yView', "Approve results of {0}? Result: ", invocationMessage) + (postApprovalDetails ?? '');
+					const message = localize('toolPostApprovalA11yView', 'Approve results of {0}? Result: ', invocationMessage) + (postApprovalDetails ?? '');
 					contentParts.push({ partIndex, text: [message, originMessage].filter(Boolean).join('\n') });
 				} else {
 					const resultDetails = IChatToolInvocation.resultDetails(part);
@@ -612,7 +696,7 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 						resultDetails,
 						isComplete,
 						originMessage,
-						IChatToolInvocation.resultError(part),
+						IChatToolInvocation.resultError(part)
 					);
 					if (description) {
 						contentParts.push({ partIndex, text: description });
@@ -628,7 +712,7 @@ export function getChatResponsePlaintextParts(item: IChatResponseViewModel, incl
 					part.resultDetails,
 					part.isComplete,
 					part.originMessage ? renderChatMessageAsPlaintext(part.originMessage) : undefined,
-					part.resultError,
+					part.resultError
 				);
 				if (description) {
 					contentParts.push({ partIndex, text: description });

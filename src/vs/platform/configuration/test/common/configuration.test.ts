@@ -8,7 +8,6 @@ import { mergeChanges } from '../../common/configurationModels.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('Configuration', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('simple merge', () => {
@@ -124,26 +123,27 @@ suite('Configuration', () => {
 		const prototype = Object.prototype as { pollutedByValuesTree?: unknown };
 
 		try {
-			const result = toValuesTree({ 'box': {}, 'box.__proto__.pollutedByValuesTree': true, 'a': {}, 'a.b.c': 1 }, () => { });
+			const result = toValuesTree({ 'box': {}, 'box.__proto__.pollutedByValuesTree': true, 'a': {}, 'a.b.c': 1 }, () => {});
 
-			assert.deepStrictEqual({
-				pollutedPrototype: prototype.pollutedByValuesTree,
-				pollutedObject: ({} as { pollutedByValuesTree?: unknown }).pollutedByValuesTree,
-				leaf: ((result.a as { b: { c: number } }).b.c),
-			}, {
-				pollutedPrototype: undefined,
-				pollutedObject: undefined,
-				leaf: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					pollutedPrototype: prototype.pollutedByValuesTree,
+					pollutedObject: ({} as { pollutedByValuesTree?: unknown }).pollutedByValuesTree,
+					leaf: (result.a as { b: { c: number } }).b.c
+				},
+				{
+					pollutedPrototype: undefined,
+					pollutedObject: undefined,
+					leaf: 1
+				}
+			);
 		} finally {
 			delete prototype.pollutedByValuesTree;
 		}
 	});
-
 });
 
 suite('Configuration Changes: Merge', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('merge only keys', () => {
@@ -158,27 +158,90 @@ suite('Configuration Changes: Merge', () => {
 
 	test('merge only overrides', () => {
 		const actual = mergeChanges({ keys: [], overrides: [['a', ['1', '2']]] }, { keys: [], overrides: [['b', ['3', '4']]] });
-		assert.deepStrictEqual(actual, { keys: [], overrides: [['a', ['1', '2']], ['b', ['3', '4']]] });
+		assert.deepStrictEqual(actual, {
+			keys: [],
+			overrides: [
+				['a', ['1', '2']],
+				['b', ['3', '4']]
+			]
+		});
 	});
 
 	test('merge only overrides with duplicates', () => {
-		const actual = mergeChanges({ keys: [], overrides: [['a', ['1', '2']], ['b', ['5', '4']]] }, { keys: [], overrides: [['b', ['3', '4']]] }, { keys: [], overrides: [['c', ['1', '4']], ['a', ['2', '3']]] });
-		assert.deepStrictEqual(actual, { keys: [], overrides: [['a', ['1', '2', '3']], ['b', ['5', '4', '3']], ['c', ['1', '4']]] });
+		const actual = mergeChanges(
+			{
+				keys: [],
+				overrides: [
+					['a', ['1', '2']],
+					['b', ['5', '4']]
+				]
+			},
+			{ keys: [], overrides: [['b', ['3', '4']]] },
+			{
+				keys: [],
+				overrides: [
+					['c', ['1', '4']],
+					['a', ['2', '3']]
+				]
+			}
+		);
+		assert.deepStrictEqual(actual, {
+			keys: [],
+			overrides: [
+				['a', ['1', '2', '3']],
+				['b', ['5', '4', '3']],
+				['c', ['1', '4']]
+			]
+		});
 	});
 
 	test('merge', () => {
-		const actual = mergeChanges({ keys: ['b', 'b'], overrides: [['a', ['1', '2']], ['b', ['5', '4']]] }, { keys: ['b'], overrides: [['b', ['3', '4']]] }, { keys: ['c', 'a'], overrides: [['c', ['1', '4']], ['a', ['2', '3']]] });
-		assert.deepStrictEqual(actual, { keys: ['b', 'c', 'a'], overrides: [['a', ['1', '2', '3']], ['b', ['5', '4', '3']], ['c', ['1', '4']]] });
+		const actual = mergeChanges(
+			{
+				keys: ['b', 'b'],
+				overrides: [
+					['a', ['1', '2']],
+					['b', ['5', '4']]
+				]
+			},
+			{ keys: ['b'], overrides: [['b', ['3', '4']]] },
+			{
+				keys: ['c', 'a'],
+				overrides: [
+					['c', ['1', '4']],
+					['a', ['2', '3']]
+				]
+			}
+		);
+		assert.deepStrictEqual(actual, {
+			keys: ['b', 'c', 'a'],
+			overrides: [
+				['a', ['1', '2', '3']],
+				['b', ['5', '4', '3']],
+				['c', ['1', '4']]
+			]
+		});
 	});
 
 	test('merge single change', () => {
-		const actual = mergeChanges({ keys: ['b', 'b'], overrides: [['a', ['1', '2']], ['b', ['5', '4']]] });
-		assert.deepStrictEqual(actual, { keys: ['b', 'b'], overrides: [['a', ['1', '2']], ['b', ['5', '4']]] });
+		const actual = mergeChanges({
+			keys: ['b', 'b'],
+			overrides: [
+				['a', ['1', '2']],
+				['b', ['5', '4']]
+			]
+		});
+		assert.deepStrictEqual(actual, {
+			keys: ['b', 'b'],
+			overrides: [
+				['a', ['1', '2']],
+				['b', ['5', '4']]
+			]
+		});
 	});
 
 	test('merge no changes', () => {
 		const actual = mergeChanges();
 		assert.deepStrictEqual(actual, { keys: [], overrides: [] });
 	});
-
 });

@@ -22,7 +22,7 @@ export const enum WebSocketOpcode {
 	Binary = 0x2,
 	Close = 0x8,
 	Ping = 0x9,
-	Pong = 0xA,
+	Pong = 0xa
 }
 
 /** A parsed RFC 6455 frame with an unmasked payload. */
@@ -54,14 +54,16 @@ export interface IWebSocketFrameParserOptions {
 
 /** Indicates that a WebSocket frame exceeded the configured payload limit. */
 export class WebSocketFrameTooLargeError extends Error {
-	constructor(readonly payloadLength: number, readonly maxPayloadLength: number) {
+	constructor(
+		readonly payloadLength: number,
+		readonly maxPayloadLength: number
+	) {
 		super(`WebSocket frame payload length ${payloadLength} exceeds the configured limit of ${maxPayloadLength}.`);
 	}
 }
 
 /** Incrementally parses RFC 6455 frames from arbitrarily chunked input. */
 export class WebSocketFrameParser {
-
 	private readonly _incomingData = new ChunkStream();
 	private readonly _maxPayloadLength: number;
 	private readonly _unmaskInPlace: boolean;
@@ -124,7 +126,7 @@ export class WebSocketFrameParser {
 				compressed: (firstByte & firstByteCompressedMask) !== 0,
 				opcode,
 				payload: unmaskedPayload,
-				mask,
+				mask
 			});
 		}
 		return frames;
@@ -243,12 +245,14 @@ function validateFrame(firstByte: number, payloadLength: number): void {
 }
 
 function validateOpcode(opcode: number): asserts opcode is WebSocketOpcode {
-	if (opcode !== WebSocketOpcode.Continuation
-		&& opcode !== WebSocketOpcode.Text
-		&& opcode !== WebSocketOpcode.Binary
-		&& opcode !== WebSocketOpcode.Close
-		&& opcode !== WebSocketOpcode.Ping
-		&& opcode !== WebSocketOpcode.Pong) {
+	if (
+		opcode !== WebSocketOpcode.Continuation &&
+		opcode !== WebSocketOpcode.Text &&
+		opcode !== WebSocketOpcode.Binary &&
+		opcode !== WebSocketOpcode.Close &&
+		opcode !== WebSocketOpcode.Ping &&
+		opcode !== WebSocketOpcode.Pong
+	) {
 		throw new Error(`WebSocket frame has reserved opcode ${opcode}.`);
 	}
 }

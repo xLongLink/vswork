@@ -41,7 +41,7 @@ export async function generateSelfSignedCert(): Promise<ISelfSignedCert> {
 	const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', {
 		namedCurve: 'prime256v1',
 		publicKeyEncoding: { type: 'spki', format: 'pem' },
-		privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+		privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
 	});
 
 	const cert = createSelfSignedCertPem(crypto, privateKey, publicKey);
@@ -59,11 +59,7 @@ export async function generateSelfSignedCert(): Promise<ISelfSignedCert> {
  * PEM-encode it. Uses raw ASN.1 construction to avoid external
  * dependencies.
  */
-function createSelfSignedCertPem(
-	crypto: typeof import('crypto'),
-	privateKeyPem: string,
-	publicKeyPem: string,
-): string {
+function createSelfSignedCertPem(crypto: typeof import('crypto'), privateKeyPem: string, publicKeyPem: string): string {
 	// Parse the SPKI public key from PEM
 	const spkiDer = pemToDer(publicKeyPem);
 
@@ -78,20 +74,10 @@ function createSelfSignedCertPem(
 
 	const cnOid = derOid(Buffer.from([0x55, 0x04, 0x03])); // 2.5.4.3
 
-	const issuerAndSubject = derSequence([
-		derSet([
-			derSequence([
-				cnOid,
-				derUtf8String('TunnelProxy'),
-			]),
-		]),
-	]);
+	const issuerAndSubject = derSequence([derSet([derSequence([cnOid, derUtf8String('TunnelProxy')])])]);
 
 	// Validity
-	const validity = derSequence([
-		derTime(now),
-		derTime(notAfter),
-	]);
+	const validity = derSequence([derTime(now), derTime(notAfter)]);
 
 	// Version v3 [0] EXPLICIT INTEGER 2
 	const version = Buffer.from([0xa0, 0x03, 0x02, 0x01, 0x02]);
@@ -104,22 +90,10 @@ function createSelfSignedCertPem(
 	const sigAlg = derSequence([derOid(sigAlgOidBytes)]);
 
 	// Extensions [3] EXPLICIT SEQUENCE — SAN with IP 127.0.0.1 and EKU serverAuth
-	const extensions = Buffer.concat([
-		Buffer.from([0xa3]),
-		derLengthPrefix(derSequence([buildSanExtension(), buildServerAuthExtension()])),
-	]);
+	const extensions = Buffer.concat([Buffer.from([0xa3]), derLengthPrefix(derSequence([buildSanExtension(), buildServerAuthExtension()]))]);
 
 	// TBSCertificate
-	const tbs = derSequence([
-		version,
-		serialNumber,
-		sigAlg,
-		issuerAndSubject,
-		validity,
-		issuerAndSubject,
-		spkiDer,
-		extensions,
-	]);
+	const tbs = derSequence([version, serialNumber, sigAlg, issuerAndSubject, validity, issuerAndSubject, spkiDer, extensions]);
 
 	// Sign the TBS
 	const signer = crypto.createSign('SHA256');
@@ -131,7 +105,7 @@ function createSelfSignedCertPem(
 		Buffer.from([0x03]),
 		derLength(signature.length + 1),
 		Buffer.from([0x00]), // no unused bits
-		signature,
+		signature
 	]);
 
 	// Full certificate

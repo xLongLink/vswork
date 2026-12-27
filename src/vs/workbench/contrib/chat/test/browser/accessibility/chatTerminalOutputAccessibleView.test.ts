@@ -15,7 +15,7 @@ import { workbenchInstantiationService } from '../../../../../test/browser/workb
 import { ChatTerminalOutputAccessibleView } from '../../../browser/accessibility/chatTerminalOutputAccessibleView.js';
 
 function createProgressPart(content: string | undefined, fullOutputAction: IAction | undefined, onFocusOutput: () => void): IChatTerminalToolProgressPart {
-	return new class extends mock<IChatTerminalToolProgressPart>() {
+	return new (class extends mock<IChatTerminalToolProgressPart>() {
 		override readonly fullOutputAction = fullOutputAction;
 		override getCommandAndOutputAsText(): string | undefined {
 			return content;
@@ -23,7 +23,7 @@ function createProgressPart(content: string | undefined, fullOutputAction: IActi
 		override focusOutput(): void {
 			onFocusOutput();
 		}
-	}();
+	})();
 }
 
 suite('ChatTerminalOutputAccessibleView', () => {
@@ -31,17 +31,20 @@ suite('ChatTerminalOutputAccessibleView', () => {
 
 	function getProvider(part: IChatTerminalToolProgressPart | undefined) {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(ITerminalChatService, new class extends mock<ITerminalChatService>() {
-			override getFocusedProgressPart(): IChatTerminalToolProgressPart | undefined {
-				return part;
-			}
-		}());
+		instantiationService.stub(
+			ITerminalChatService,
+			new (class extends mock<ITerminalChatService>() {
+				override getFocusedProgressPart(): IChatTerminalToolProgressPart | undefined {
+					return part;
+				}
+			})()
+		);
 		return instantiationService.invokeFunction(accessor => new ChatTerminalOutputAccessibleView().getProvider(accessor));
 	}
 
 	test('requires a focused output part with accessible content', () => {
 		const noPart = getProvider(undefined);
-		const noContent = getProvider(createProgressPart(undefined, undefined, () => { }));
+		const noContent = getProvider(createProgressPart(undefined, undefined, () => {}));
 
 		assert.deepStrictEqual({ noPart, noContent }, { noPart: undefined, noContent: undefined });
 	});
@@ -53,23 +56,26 @@ suite('ChatTerminalOutputAccessibleView', () => {
 		assert.ok(provider);
 		store.add(provider);
 
-		assert.deepStrictEqual({
-			id: provider.id,
-			type: provider.options.type,
-			language: provider.options.language,
-			verbositySettingKey: provider.verbositySettingKey,
-			content: provider.provideContent(),
-			actions: provider.actions,
-			focusBeforeClose: focusCount,
-		}, {
-			id: AccessibleViewProviderId.ChatTerminalOutput,
-			type: AccessibleViewType.View,
-			language: 'text',
-			verbositySettingKey: AccessibilityVerbositySettingId.TerminalChatOutput,
-			content,
-			actions: undefined,
-			focusBeforeClose: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				id: provider.id,
+				type: provider.options.type,
+				language: provider.options.language,
+				verbositySettingKey: provider.verbositySettingKey,
+				content: provider.provideContent(),
+				actions: provider.actions,
+				focusBeforeClose: focusCount
+			},
+			{
+				id: AccessibleViewProviderId.ChatTerminalOutput,
+				type: AccessibleViewType.View,
+				language: 'text',
+				verbositySettingKey: AccessibilityVerbositySettingId.TerminalChatOutput,
+				content,
+				actions: undefined,
+				focusBeforeClose: 0
+			}
+		);
 
 		provider.onClose();
 		assert.strictEqual(focusCount, 1);
@@ -87,7 +93,7 @@ suite('ChatTerminalOutputAccessibleView', () => {
 			run: () => {
 				openCount++;
 				return openEditor.p;
-			},
+			}
 		});
 		const content = 'Command: printf output\nFull output is available. Use the Open Full Output action to open it in an editor.';
 		const provider = getProvider(createProgressPart(content, action, () => focusCount++));
@@ -96,19 +102,24 @@ suite('ChatTerminalOutputAccessibleView', () => {
 
 		assert.strictEqual(openCount, 0);
 		assert.strictEqual(provider.provideContent(), content);
-		assert.deepStrictEqual(provider.actions?.map(accessibleAction => ({
-			id: accessibleAction.id,
-			label: accessibleAction.label,
-			tooltip: accessibleAction.tooltip,
-			class: accessibleAction.class,
-			enabled: accessibleAction.enabled,
-		})), [{
-			id: action.id,
-			label: action.label,
-			tooltip: action.tooltip,
-			class: action.class,
-			enabled: action.enabled,
-		}]);
+		assert.deepStrictEqual(
+			provider.actions?.map(accessibleAction => ({
+				id: accessibleAction.id,
+				label: accessibleAction.label,
+				tooltip: accessibleAction.tooltip,
+				class: accessibleAction.class,
+				enabled: accessibleAction.enabled
+			})),
+			[
+				{
+					id: action.id,
+					label: action.label,
+					tooltip: action.tooltip,
+					class: action.class,
+					enabled: action.enabled
+				}
+			]
+		);
 
 		const accessibleAction = provider.actions?.[0];
 		assert.ok(accessibleAction);
@@ -128,7 +139,7 @@ suite('ChatTerminalOutputAccessibleView', () => {
 			label: 'Open Full Output',
 			run: async () => {
 				throw expectedError;
-			},
+			}
 		});
 		const provider = getProvider(createProgressPart('Command: printf output\npreview output', action, () => focusCount++));
 		assert.ok(provider);
@@ -146,11 +157,17 @@ suite('ChatTerminalOutputAccessibleView', () => {
 			let focusCount = 0;
 			const opening = new DeferredPromise<undefined>();
 			const failure = new Error('open failed');
-			const provider = getProvider(createProgressPart('Command: build\npreview', toAction({
-				id: 'test.openFullOutput',
-				label: 'Open Full Output',
-				run: () => opening.p,
-			}), () => focusCount++));
+			const provider = getProvider(
+				createProgressPart(
+					'Command: build\npreview',
+					toAction({
+						id: 'test.openFullOutput',
+						label: 'Open Full Output',
+						run: () => opening.p
+					}),
+					() => focusCount++
+				)
+			);
 			assert.ok(provider);
 			store.add(provider);
 			const action = provider.actions?.[0];

@@ -42,9 +42,14 @@ suite('TestingExplorerView', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IHoverService, hoverService);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService(false));
-		instantiationService.stub(IKeybindingService, new class extends MockKeybindingService {
-			override softDispatch(): ResolutionResult { return resolution; }
-		}());
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends MockKeybindingService {
+				override softDispatch(): ResolutionResult {
+					return resolution;
+				}
+			})()
+		);
 		const container = upcastPartial<ViewContainer>({ id: Testing.ExplorerViewId });
 		instantiationService.stub(IViewDescriptorService, {
 			onDidChangeLocation: Event.None,
@@ -52,35 +57,38 @@ suite('TestingExplorerView', () => {
 			getViewDescriptorById: () => null,
 			getViewContainerByViewId: () => container,
 			getDefaultContainerById: () => container,
-			getViewContainerModel: () => upcastPartial<IViewContainerModel>({ onDidChangeContainerInfo: Event.None }),
+			getViewContainerModel: () => upcastPartial<IViewContainerModel>({ onDidChangeContainerInfo: Event.None })
 		});
-		instantiationService.stub(IActivityService, upcastPartial<IActivityService>({ onDidChangeViewTitleBadge: Event.None, getViewTitleBadge: () => undefined }));
+		instantiationService.stub(
+			IActivityService,
+			upcastPartial<IActivityService>({ onDidChangeViewTitleBadge: Event.None, getViewTitleBadge: () => undefined })
+		);
 		instantiationService.stub(ITestService, {
 			collection: await getInitializedMainTestCollection(),
 			excluded: disposables.add(instantiationService.createInstance(TestExclusions)),
 			onWillProcessDiff: Event.None,
 			onDidProcessDiff: Event.None,
-			getTestController: () => undefined,
+			getTestController: () => undefined
 		});
 		instantiationService.stub(ITestProfileService, {
 			onDidChange: Event.None,
 			all: () => [],
 			capabilitiesForTest: () => 0,
-			getGroupDefaultProfiles: () => [],
+			getGroupDefaultProfiles: () => []
 		});
 		const onTestChanged = disposables.add(new Emitter<TestResultItemChange>());
 		instantiationService.stub(ITestResultService, {
 			results: [],
 			onResultsChanged: Event.None,
 			onTestChanged: onTestChanged.event,
-			getStateById: () => undefined,
+			getStateById: () => undefined
 		});
 		instantiationService.stub(ITestingContinuousRunService, {
 			onDidChange: Event.None,
 			isEnabled: () => false,
 			isSpecificallyEnabledFor: () => false,
 			isEnabledForAParentOf: () => false,
-			isEnabledForAChildOf: () => false,
+			isEnabledForAChildOf: () => false
 		});
 		instantiationService.stub(ITestingPeekOpener, {});
 		const filterState = disposables.add(instantiationService.createInstance(TestExplorerFilterState));
@@ -119,15 +127,23 @@ suite('TestingExplorerView', () => {
 	for (const key of ['j', 'k', 'o']) {
 		test(`preserves tree focus for a matching ${key} shortcut`, async () => {
 			const { view, filterState } = await createView({ kind: ResultKind.KbFound, commandId: 'list.focusDown', commandArgs: undefined, isBubble: false });
-			view.viewModel.tree.getHTMLElement().dispatchEvent(new KeyboardEvent('keydown', { key, code: `Key${key.toUpperCase()}`, keyCode: key.toUpperCase().charCodeAt(0), bubbles: true }));
-			assert.deepStrictEqual({ text: filterState.text.value, treeFocused: view.viewModel.tree.isDOMFocused() }, { text: 'existing-filter', treeFocused: true });
+			view.viewModel.tree
+				.getHTMLElement()
+				.dispatchEvent(new KeyboardEvent('keydown', { key, code: `Key${key.toUpperCase()}`, keyCode: key.toUpperCase().charCodeAt(0), bubbles: true }));
+			assert.deepStrictEqual(
+				{ text: filterState.text.value, treeFocused: view.viewModel.tree.isDOMFocused() },
+				{ text: 'existing-filter', treeFocused: true }
+			);
 		});
 	}
 
 	test('preserves tree focus for a shortcut chord prefix', async () => {
 		const { view, filterState } = await createView({ kind: ResultKind.MoreChordsNeeded });
 		view.viewModel.tree.getHTMLElement().dispatchEvent(new KeyboardEvent('keydown', { key: 'j', code: 'KeyJ', keyCode: 74, bubbles: true }));
-		assert.deepStrictEqual({ text: filterState.text.value, treeFocused: view.viewModel.tree.isDOMFocused() }, { text: 'existing-filter', treeFocused: true });
+		assert.deepStrictEqual(
+			{ text: filterState.text.value, treeFocused: view.viewModel.tree.isDOMFocused() },
+			{ text: 'existing-filter', treeFocused: true }
+		);
 	});
 
 	test('starts filtering for an unbound printable key', async () => {
@@ -144,12 +160,17 @@ suite('TestingExplorerView', () => {
 				const hover = { target, content, disposed: false, updates: 0 };
 				hovers.push(hover);
 				return {
-					show: () => { },
-					hide: () => { },
-					update: content => { hover.content = content; hover.updates++; },
-					dispose: () => { hover.disposed = true; },
+					show: () => {},
+					hide: () => {},
+					update: content => {
+						hover.content = content;
+						hover.updates++;
+					},
+					dispose: () => {
+						hover.disposed = true;
+					}
 				};
-			},
+			}
 		};
 		const { view, projection, onTestChanged } = await createView({ kind: ResultKind.NoMatchingKb }, { filterText: '', hoverService });
 		const element = projection.getElementByTestId('ctrlId\0id-b')!;
@@ -161,7 +182,7 @@ suite('TestingExplorerView', () => {
 			...element.test,
 			tasks: [],
 			ownComputedState: TestResultState.Running,
-			computedState: TestResultState.Running,
+			computedState: TestResultState.Running
 		};
 
 		const updateDuration = (duration: number) => {
@@ -172,7 +193,7 @@ suite('TestingExplorerView', () => {
 				result: undefined!,
 				item,
 				previousState: TestResultState.Running,
-				previousOwnDuration,
+				previousOwnDuration
 			});
 		};
 		const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -183,10 +204,21 @@ suite('TestingExplorerView', () => {
 			clock.tick(0);
 
 			const rowHovers = hovers.filter(hover => hover.target === label);
-			assert.deepStrictEqual({ count: rowHovers.length, active: rowHovers.filter(hover => !hover.disposed).length, updates: initialHover.updates - initialUpdates, content: rowHovers.at(-1)?.content }, { count: 1, active: 1, updates: 1, content: 'b (Running), in 2.0ms' });
+			assert.deepStrictEqual(
+				{
+					count: rowHovers.length,
+					active: rowHovers.filter(hover => !hover.disposed).length,
+					updates: initialHover.updates - initialUpdates,
+					content: rowHovers.at(-1)?.content
+				},
+				{ count: 1, active: 1, updates: 1, content: 'b (Running), in 2.0ms' }
+			);
 			element.test.item.label = 'renamed';
 			view.viewModel.tree.rerender(element);
-			assert.deepStrictEqual({ count: hovers.filter(hover => hover.target === label).length, content: rowHovers[0].content }, { count: 1, content: 'renamed (Running), in 2.0ms' });
+			assert.deepStrictEqual(
+				{ count: hovers.filter(hover => hover.target === label).length, content: rowHovers[0].content },
+				{ count: 1, content: 'renamed (Running), in 2.0ms' }
+			);
 			const updatesBeforeDispose = initialHover.updates;
 			updateDuration(3);
 			view.dispose();

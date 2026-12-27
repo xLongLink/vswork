@@ -14,13 +14,15 @@ export class MainThreadNotebookRenderers extends Disposable implements MainThrea
 
 	constructor(
 		extHostContext: IExtHostContext,
-		@INotebookRendererMessagingService private readonly messaging: INotebookRendererMessagingService,
+		@INotebookRendererMessagingService private readonly messaging: INotebookRendererMessagingService
 	) {
 		super();
 		this.proxy = extHostContext.getProxy(ExtHostContext.ExtHostNotebookRenderers);
-		this._register(messaging.onShouldPostMessage(e => {
-			this.proxy.$postRendererMessage(e.editorId, e.rendererId, e.message);
-		}));
+		this._register(
+			messaging.onShouldPostMessage(e => {
+				this.proxy.$postRendererMessage(e.editorId, e.rendererId, e.message);
+			})
+		);
 	}
 
 	$postMessage(editorId: string | undefined, rendererId: string, message: unknown): Promise<boolean> {

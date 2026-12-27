@@ -14,7 +14,6 @@ import { CDPEvent, ICDPConnection } from '../../common/cdp/types.js';
 import { BrowserViewFrameInspector, extractNodeData } from '../../electron-main/browserViewFrameInspector.js';
 
 suite('BrowserViewFrameInspector remote element handles', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const data: IElementData = { outerHTML: '<a>Selected element</a>', computedStyle: '', bounds: { x: 0, y: 0, width: 10, height: 10 } };
 
@@ -22,7 +21,7 @@ suite('BrowserViewFrameInspector remote element handles', () => {
 		const released: string[] = [];
 		const extracted: string[] = [];
 		let nextId = 0;
-		const connection = new class extends mock<ICDPConnection>() {
+		const connection = new (class extends mock<ICDPConnection>() {
 			override readonly onEvent = Event.None;
 			override readonly onClose = Event.None;
 			override async sendCommand(method: string, params?: { objectId?: string }): Promise<object> {
@@ -38,17 +37,19 @@ suite('BrowserViewFrameInspector remote element handles', () => {
 				}
 				return {};
 			}
-		};
-		const frame = new class extends mock<Electron.WebFrameMain>() {
+		})();
+		const frame = new (class extends mock<Electron.WebFrameMain>() {
 			override readonly ipc = new EventEmitter() as Electron.IpcMain;
-		};
-		const inspector = disposables.add(new class extends BrowserViewFrameInspector {
-			override async extractNodeData(id: { backendNodeId?: number; objectId?: string }): Promise<IElementData> {
-				assert.ok(id.objectId);
-				extracted.push(id.objectId);
-				return options.extract ? options.extract() : data;
-			}
-		}(connection, frame, 'context', 'frame'));
+		})();
+		const inspector = disposables.add(
+			new (class extends BrowserViewFrameInspector {
+				override async extractNodeData(id: { backendNodeId?: number; objectId?: string }): Promise<IElementData> {
+					assert.ok(id.objectId);
+					extracted.push(id.objectId);
+					return options.extract ? options.extract() : data;
+				}
+			})(connection, frame, 'context', 'frame')
+		);
 		return { inspector, released, extracted };
 	}
 
@@ -56,14 +57,24 @@ suite('BrowserViewFrameInspector remote element handles', () => {
 		const { inspector, released, extracted } = createInspector();
 		const first = await inspector.extractNodeDataById('first');
 		const second = await inspector.extractNodeDataById('second');
-		assert.deepStrictEqual({ first, second, released, extracted }, {
-			first: data, second: data, released: ['element-1', 'element-2'], extracted: ['element-1', 'element-2']
-		});
+		assert.deepStrictEqual(
+			{ first, second, released, extracted },
+			{
+				first: data,
+				second: data,
+				released: ['element-1', 'element-2'],
+				extracted: ['element-1', 'element-2']
+			}
+		);
 	});
 
 	test('releases the temporary handle when extraction fails', async () => {
 		const error = new Error('Node removed during extraction');
-		const { inspector, released } = createInspector({ extract: async () => { throw error; } });
+		const { inspector, released } = createInspector({
+			extract: async () => {
+				throw error;
+			}
+		});
 		await assert.rejects(inspector.extractNodeDataById('selected'), candidate => candidate === error);
 		assert.deepStrictEqual(released, ['element-1']);
 	});
@@ -85,7 +96,12 @@ suite('BrowserViewFrameInspector remote element handles', () => {
 
 	test('preserves the original extraction error if release also fails', async () => {
 		const error = new Error('Extraction failed');
-		const { inspector, released } = createInspector({ releaseError: new Error('Context destroyed'), extract: async () => { throw error; } });
+		const { inspector, released } = createInspector({
+			releaseError: new Error('Context destroyed'),
+			extract: async () => {
+				throw error;
+			}
+		});
 		await assert.rejects(inspector.extractNodeDataById('selected'), candidate => candidate === error);
 		assert.deepStrictEqual(released, ['element-1']);
 	});
@@ -105,25 +121,42 @@ suite('BrowserViewFrameInspector element data', () => {
 			const events = disposables.add(new Emitter<CDPEvent>());
 			const target = { nodeId: 7, backendNodeId: 70, localName: 'button', attributes: ['id', 'target'] };
 			const innerHost = {
-				nodeId: 5, backendNodeId: 50, localName: 'inner-app', attributes: [],
-				...(shadow ? { shadowRoots: [{ nodeId: 6, backendNodeId: 60, localName: '', shadowRootType: 'open', children: [target] }] } : { children: [target] })
+				nodeId: 5,
+				backendNodeId: 50,
+				localName: 'inner-app',
+				attributes: [],
+				...(shadow
+					? { shadowRoots: [{ nodeId: 6, backendNodeId: 60, localName: '', shadowRootType: 'open', children: [target] }] }
+					: { children: [target] })
 			};
 			const outerHost = {
-				nodeId: 3, backendNodeId: 30, localName: 'example-app', attributes: [],
-				...(shadow ? { shadowRoots: [{ nodeId: 4, backendNodeId: 40, localName: '', shadowRootType: 'open', children: [innerHost] }] } : { children: [innerHost] })
+				nodeId: 3,
+				backendNodeId: 30,
+				localName: 'example-app',
+				attributes: [],
+				...(shadow
+					? { shadowRoots: [{ nodeId: 4, backendNodeId: 40, localName: '', shadowRootType: 'open', children: [innerHost] }] }
+					: { children: [innerHost] })
 			};
-			const connection = new class extends mock<ICDPConnection>() {
+			const connection = new (class extends mock<ICDPConnection>() {
 				override readonly onEvent = events.event;
 				override async sendCommand(method: string): Promise<object> {
 					switch (method) {
 						case 'DOM.getDocument':
 							return {
 								root: {
-									nodeId: 1, backendNodeId: 10, localName: '',
-									children: [{
-										nodeId: 8, backendNodeId: 80, localName: 'html', attributes: [],
-										children: [{ nodeId: 2, backendNodeId: 20, localName: 'body', attributes: [] }]
-									}]
+									nodeId: 1,
+									backendNodeId: 10,
+									localName: '',
+									children: [
+										{
+											nodeId: 8,
+											backendNodeId: 80,
+											localName: 'html',
+											attributes: [],
+											children: [{ nodeId: 2, backendNodeId: 20, localName: 'body', attributes: [] }]
+										}
+									]
 								}
 							};
 						case 'DOM.describeNode':
@@ -143,23 +176,26 @@ suite('BrowserViewFrameInspector element data', () => {
 							return {};
 					}
 				}
-			};
+			})();
 
 			const data = await extractNodeData(connection, { backendNodeId: target.backendNodeId });
 			const element = (tagName: string, id?: string) => ({ tagName, id, classNames: undefined });
 			const shadowRoot = shadow ? [{ tagName: '#shadow-root' }] : [];
-			assert.deepStrictEqual({ outerHTML: data.outerHTML, ancestors: data.ancestors }, {
-				outerHTML: '<button id="target">Pick me</button>',
-				ancestors: [
-					element('html'),
-					element('body'),
-					element('example-app'),
-					...shadowRoot,
-					element('inner-app'),
-					...shadowRoot,
-					element('button', 'target')
-				]
-			});
+			assert.deepStrictEqual(
+				{ outerHTML: data.outerHTML, ancestors: data.ancestors },
+				{
+					outerHTML: '<button id="target">Pick me</button>',
+					ancestors: [
+						element('html'),
+						element('body'),
+						element('example-app'),
+						...shadowRoot,
+						element('inner-app'),
+						...shadowRoot,
+						element('button', 'target')
+					]
+				}
+			);
 		});
 	}
 });

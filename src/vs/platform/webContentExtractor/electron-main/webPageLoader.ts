@@ -3,7 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { BeforeSendResponse, BrowserWindow, BrowserWindowConstructorOptions, CallbackResponse, Event, HeadersReceivedResponse, OnBeforeRequestListenerDetails, OnBeforeSendHeadersListenerDetails, OnHeadersReceivedListenerDetails, WebContentsWillFrameNavigateEventParams } from 'electron';
+import type {
+	BeforeSendResponse,
+	BrowserWindow,
+	BrowserWindowConstructorOptions,
+	CallbackResponse,
+	Event,
+	HeadersReceivedResponse,
+	OnBeforeRequestListenerDetails,
+	OnBeforeSendHeadersListenerDetails,
+	OnHeadersReceivedListenerDetails,
+	WebContentsWillFrameNavigateEventParams
+} from 'electron';
 import { Queue, raceTimeout, TimeoutTimer } from '../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { createSingleCallFunction } from '../../../base/common/functional.js';
@@ -52,7 +63,7 @@ export class WebPageLoader extends Disposable {
 	private readonly _queue = this._register(new Queue());
 	private readonly _timeout = this._register(new TimeoutTimer());
 	private readonly _idleDebounceTimer = this._register(new TimeoutTimer());
-	private _onResult = (_result: WebContentExtractResult) => { };
+	private _onResult = (_result: WebContentExtractResult) => {};
 	private _didFinishLoad = false;
 	private _receivedMarkdown = false;
 
@@ -62,7 +73,7 @@ export class WebPageLoader extends Disposable {
 		private readonly _uri: URI,
 		private readonly _options: IWebContentExtractorOptions | undefined,
 		private readonly _isTrustedDomain: (uri: URI) => boolean,
-		private readonly _agentNetworkFilterService: IAgentNetworkFilterService,
+		private readonly _agentNetworkFilterService: IAgentNetworkFilterService
 	) {
 		super();
 
@@ -75,7 +86,7 @@ export class WebPageLoader extends Disposable {
 				javascript: true,
 				offscreen: true,
 				sandbox: true,
-				webgl: false,
+				webgl: false
 			}
 		});
 
@@ -94,16 +105,13 @@ export class WebPageLoader extends Disposable {
 			.on('will-frame-navigate', this.onFrameNavigate.bind(this))
 			.on('will-navigate', this.onRedirect.bind(this))
 			.on('will-redirect', this.onRedirect.bind(this))
-			.on('select-client-certificate', (event) => event.preventDefault());
+			.on('select-client-certificate', event => event.preventDefault());
 
-		this._window.webContents.session.webRequest.onBeforeRequest(
-			this.onBeforeRequest.bind(this));
+		this._window.webContents.session.webRequest.onBeforeRequest(this.onBeforeRequest.bind(this));
 
-		this._window.webContents.session.webRequest.onBeforeSendHeaders(
-			this.onBeforeSendHeaders.bind(this));
+		this._window.webContents.session.webRequest.onBeforeSendHeaders(this.onBeforeSendHeaders.bind(this));
 
-		this._window.webContents.session.webRequest.onHeadersReceived(
-			this.onHeadersReceived.bind(this));
+		this._window.webContents.session.webRequest.onHeadersReceived(this.onHeadersReceived.bind(this));
 
 		this._window.webContents.session.on('will-download', this.onDownload.bind(this));
 	}
@@ -116,8 +124,8 @@ export class WebPageLoader extends Disposable {
 	 * Loads the web page and extracts its content.
 	 */
 	public async load() {
-		return await new Promise<WebContentExtractResult>((resolve) => {
-			this._onResult = createSingleCallFunction((result) => {
+		return await new Promise<WebContentExtractResult>(resolve => {
+			this._onResult = createSingleCallFunction(result => {
 				switch (result.status) {
 					case 'ok':
 						this.trace(`Loaded web page content, status: ${result.status}, title: '${result.title}', length: ${result.result.length}`);
@@ -126,7 +134,9 @@ export class WebPageLoader extends Disposable {
 						this.trace(`Loaded web page content, status: ${result.status}, toURI: ${result.toURI}`);
 						break;
 					case 'error':
-						this.trace(`Loaded web page content, status: ${result.status}, code: ${result.statusCode}, error: '${result.error}', title: '${result.title}', length: ${result.result?.length ?? 0}`);
+						this.trace(
+							`Loaded web page content, status: ${result.status}, code: ${result.statusCode}, error: '${result.error}', title: '${result.title}', length: ${result.result?.length ?? 0}`
+						);
 						break;
 				}
 
@@ -165,20 +175,14 @@ export class WebPageLoader extends Disposable {
 		try {
 			uri = URI.parse(url, true);
 		} catch {
-			return localize('webPageLoader.invalidUri', "Navigation to an invalid URI is not allowed.");
+			return localize('webPageLoader.invalidUri', 'Navigation to an invalid URI is not allowed.');
 		}
 
 		if (uri.scheme === Schemas.http || uri.scheme === Schemas.https || uri.scheme === 'ws' || uri.scheme === 'wss') {
-			return this._agentNetworkFilterService.isUriAllowed(uri)
-				? undefined
-				: this._agentNetworkFilterService.formatError(uri);
+			return this._agentNetworkFilterService.isUriAllowed(uri) ? undefined : this._agentNetworkFilterService.formatError(uri);
 		}
 
-		if (
-			(uri.scheme === 'about' && uri.path === 'blank') ||
-			uri.scheme === Schemas.data ||
-			uri.scheme === 'blob'
-		) {
+		if ((uri.scheme === 'about' && uri.path === 'blank') || uri.scheme === Schemas.data || uri.scheme === 'blob') {
 			return undefined;
 		}
 
@@ -262,7 +266,8 @@ export class WebPageLoader extends Disposable {
 	 * Returns whether the given MIME type represents text-based content
 	 * that can be meaningfully rendered and extracted.
 	 */
-	private static readonly TEXT_MIME_TYPE_RE = /^(?:text\/|application\/(?:json|xml|xhtml\+xml|rss\+xml|atom\+xml|svg\+xml|javascript|ecmascript|x-yaml|yaml|toml|.*\+(?:xml|json))$)/;
+	private static readonly TEXT_MIME_TYPE_RE =
+		/^(?:text\/|application\/(?:json|xml|xhtml\+xml|rss\+xml|atom\+xml|svg\+xml|javascript|ecmascript|x-yaml|yaml|toml|.*\+(?:xml|json))$)/;
 
 	private isTextMimeType(contentType: string | undefined): boolean {
 		const mimeType = contentType?.split(';')[0].trim();
@@ -458,7 +463,7 @@ export class WebPageLoader extends Disposable {
 
 		// Wait for a rendering frame to ensure the page had a chance to update.
 		await raceTimeout(
-			new Promise<void>((resolve) => {
+			new Promise<void>(resolve => {
 				try {
 					this.trace(`Waiting for a frame to be rendered`);
 					this._window.webContents.beginFrameSubscription(false, () => {
@@ -493,25 +498,31 @@ export class WebPageLoader extends Disposable {
 			let result = '';
 			const cts = new CancellationTokenSource();
 			try {
-				await raceTimeout((async () => {
-					// If the server returned text/markdown, the document is already plain text.
-					// Extract it directly from the document instead of running accessibility/DOM heuristics.
-					if (this._receivedMarkdown) {
-						this.trace('Extracting markdown text content from document');
-						result = await this._window.webContents.executeJavaScript('document.body?.textContent ?? document.documentElement?.textContent ?? ""') ?? '';
-						return;
-					}
+				await raceTimeout(
+					(async () => {
+						// If the server returned text/markdown, the document is already plain text.
+						// Extract it directly from the document instead of running accessibility/DOM heuristics.
+						if (this._receivedMarkdown) {
+							this.trace('Extracting markdown text content from document');
+							result =
+								(await this._window.webContents.executeJavaScript(
+									'document.body?.textContent ?? document.documentElement?.textContent ?? ""'
+								)) ?? '';
+							return;
+						}
 
-					if (!cts.token.isCancellationRequested) {
-						result = await this.extractAccessibilityTreeContent(cts.token) ?? '';
-					}
+						if (!cts.token.isCancellationRequested) {
+							result = (await this.extractAccessibilityTreeContent(cts.token)) ?? '';
+						}
 
-					if (!cts.token.isCancellationRequested && result.length < WebPageLoader.MIN_CONTENT_LENGTH) {
-						this.trace(`Accessibility tree extraction yielded insufficient content, trying main DOM element extraction`);
-						const domContent = await this.extractMainDomElementContent() ?? '';
-						result = domContent.length > result.length ? domContent : result;
-					}
-				})(), WebPageLoader.EXTRACT_CONTENT_TIMEOUT);
+						if (!cts.token.isCancellationRequested && result.length < WebPageLoader.MIN_CONTENT_LENGTH) {
+							this.trace(`Accessibility tree extraction yielded insufficient content, trying main DOM element extraction`);
+							const domContent = (await this.extractMainDomElementContent()) ?? '';
+							result = domContent.length > result.length ? domContent : result;
+						}
+					})(),
+					WebPageLoader.EXTRACT_CONTENT_TIMEOUT
+				);
 			} finally {
 				cts.cancel();
 				cts.dispose();
@@ -551,7 +562,7 @@ export class WebPageLoader extends Disposable {
 			}
 
 			// Get all frames including iframes
-			const { frameTree } = await this._debugger.sendCommand('Page.getFrameTree') as { frameTree: FrameTreeNode };
+			const { frameTree } = (await this._debugger.sendCommand('Page.getFrameTree')) as { frameTree: FrameTreeNode };
 			if (token.isCancellationRequested) {
 				return undefined;
 			}
@@ -565,14 +576,14 @@ export class WebPageLoader extends Disposable {
 					continue;
 				}
 				frameNodes.push(frameNode);
-				pendingFrameNodes.push(...frameNode.childFrames ?? []);
+				pendingFrameNodes.push(...(frameNode.childFrames ?? []));
 			}
 
 			// Collect accessibility nodes from all frames
 			const allNodes: AXNode[] = [];
 			for (const { frame } of frameNodes) {
 				try {
-					const { nodes } = await this._debugger.sendCommand('Accessibility.getFullAXTree', { frameId: frame.id }) as { nodes: AXNode[] };
+					const { nodes } = (await this._debugger.sendCommand('Accessibility.getFullAXTree', { frameId: frame.id })) as { nodes: AXNode[] };
 					allNodes.push(...nodes);
 					if (token.isCancellationRequested) {
 						return undefined;

@@ -22,7 +22,15 @@ import { TestInstantiationService } from '../../../../../platform/instantiation/
 import { ILoggerService, NullLogger, NullLogService } from '../../../../../platform/log/common/log.js';
 import { AllowedMcpServersService } from '../../../../../platform/mcp/common/allowedMcpServersService.js';
 import { createEnvVarResolver } from '../../../../../platform/mcp/common/envVarResolution.js';
-import { IAllowedMcpServersService, mcpAccessConfig, McpAccessValue, mcpAllowedServersConfig, mcpAutoStartConfig, McpAutoStartValue, mcpDeniedServersConfig } from '../../../../../platform/mcp/common/mcpManagement.js';
+import {
+	IAllowedMcpServersService,
+	mcpAccessConfig,
+	McpAccessValue,
+	mcpAllowedServersConfig,
+	mcpAutoStartConfig,
+	McpAutoStartValue,
+	mcpDeniedServersConfig
+} from '../../../../../platform/mcp/common/mcpManagement.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
@@ -31,55 +39,87 @@ import { IWorkspaceContextService } from '../../../../../platform/workspace/comm
 import { ConfigurationResolverExpression } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { TestContextService, TestLoggerService, TestProductService, TestStorageService, TestUserDataProfileService } from '../../../../test/common/workbenchTestServices.js';
+import {
+	TestContextService,
+	TestLoggerService,
+	TestProductService,
+	TestStorageService,
+	TestUserDataProfileService
+} from '../../../../test/common/workbenchTestServices.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../../chat/common/languageModels.js';
 import { IMcpRegistry } from '../../common/mcpRegistryTypes.js';
 import { McpServerConnection } from '../../common/mcpServerConnection.js';
 import { McpServer } from '../../common/mcpServer.js';
 import { McpService } from '../../common/mcpService.js';
 import { McpSamplingService } from '../../common/mcpSamplingService.js';
-import { ElicitationKind, IMcpElicitationService, IMcpSamplingService, ISamplingResult, McpConnectionState, McpError, McpServerDefinition, McpServerLaunch, McpServerTransportType } from '../../common/mcpTypes.js';
+import {
+	ElicitationKind,
+	IMcpElicitationService,
+	IMcpSamplingService,
+	ISamplingResult,
+	McpConnectionState,
+	McpError,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTransportType
+} from '../../common/mcpTypes.js';
 import { MCP } from '../../common/modelContextProtocol.js';
 import { TestMcpMessageTransport, TestMcpRegistry } from './mcpRegistryTypes.js';
 
 suite('Workbench - MCP - McpService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const createMcpService = (allowedMcpServersService?: IAllowedMcpServersService, telemetryService: ITelemetryService = NullTelemetryService) => {
 		const storageService = store.add(new TestStorageService());
 		const services = new ServiceCollection(
-			[IFileService, { registerProvider: () => { } }],
+			[IFileService, { registerProvider: () => {} }],
 			[IStorageService, storageService],
 			[ILoggerService, store.add(new TestLoggerService())],
 			[IWorkspaceContextService, new TestContextService()],
 			[IWorkbenchEnvironmentService, {}],
 			[ITelemetryService, telemetryService],
 			[IProductService, TestProductService],
-			[IAllowedMcpServersService, allowedMcpServersService ?? { _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] }],
+			[
+				IAllowedMcpServersService,
+				allowedMcpServersService ?? {
+					_serviceBrand: undefined,
+					onDidChangeAllowedMcpServers: Event.None,
+					isAllowed: () => true,
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true,
+					getServerPolicyVariableValues: () => []
+				}
+			]
 		);
 
 		const parentInstantiationService = store.add(new TestInstantiationService(services));
 		const registry = new TestMcpRegistry(parentInstantiationService);
 		const instantiationService = store.add(parentInstantiationService.createChild(new ServiceCollection([IMcpRegistry, registry])));
 		const configurationService = new TestConfigurationService({ [mcpAutoStartConfig]: McpAutoStartValue.NewAndOutdated });
-		const mcpService = store.add(new McpService(instantiationService, registry, new NullLogService(), configurationService, storageService, new TestUserDataProfileService()));
+		const mcpService = store.add(
+			new McpService(instantiationService, registry, new NullLogService(), configurationService, storageService, new TestUserDataProfileService())
+		);
 		return { mcpService, registry, instantiationService };
 	};
 
 	const setServerDefinition = (registry: TestMcpRegistry, definition: McpServerDefinition) => {
 		const collection = registry.collections.get()[0];
-		registry.collections.set([{
-			...collection,
-			serverDefinitions: observableValue('serverDefinitions', [definition])
-		}], undefined);
+		registry.collections.set(
+			[
+				{
+					...collection,
+					serverDefinitions: observableValue('serverDefinitions', [definition])
+				}
+			],
+			undefined
+		);
 	};
 
 	suite('URL policy resolution', () => {
 		const createPolicyServer = (definitionUrl: string, resolvedUrl = definitionUrl, requiresActivation = false) => {
 			const configurationService = new TestConfigurationService({
 				[mcpAllowedServersConfig]: [{ serverUrl: 'https://trusted.example/mcp' }],
-				[mcpDeniedServersConfig]: [{ serverUrl: 'https://blocked.example/*' }],
+				[mcpDeniedServersConfig]: [{ serverUrl: 'https://blocked.example/*' }]
 			});
 			const allowedMcpServersService = store.add(new AllowedMcpServersService(configurationService));
 			const { mcpService, registry, instantiationService } = createMcpService(allowedMcpServersService);
@@ -87,17 +127,25 @@ suite('Workbench - MCP - McpService', () => {
 				id: 'test-server',
 				label: 'Test Server',
 				launch: { type: McpServerTransportType.HTTP, uri: URI.parse(definitionUrl), headers: [] },
-				cacheNonce: 'a',
+				cacheNonce: 'a'
 			};
 			setServerDefinition(registry, definition);
 			const activation = { done: true, calls: 0 };
 			if (requiresActivation) {
 				const collection = registry.collections.get()[0];
-				registry.collections.set([{ ...collection, lazy: { isCached: true, load: async () => { } } }], undefined);
-				instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
-					override activationEventIsDone(): boolean { return activation.done; }
-					override async activateByEvent(): Promise<void> { activation.calls++; activation.done = true; }
-				});
+				registry.collections.set([{ ...collection, lazy: { isCached: true, load: async () => {} } }], undefined);
+				instantiationService.stub(
+					IExtensionService,
+					new (class extends mock<IExtensionService>() {
+						override activationEventIsDone(): boolean {
+							return activation.done;
+						}
+						override async activateByEvent(): Promise<void> {
+							activation.calls++;
+							activation.done = true;
+						}
+					})()
+				);
 			}
 
 			const inputChanges = store.add(new Emitter<void>());
@@ -108,16 +156,18 @@ suite('Workbench - MCP - McpService', () => {
 				if (resolutionResult.cancelled) {
 					return undefined;
 				}
-				return store.add(instantiationService.createInstance(
-					McpServerConnection,
-					registry.collections.get()[0],
-					definition,
-					registry.delegates.get()[0],
-					{ type: McpServerTransportType.HTTP, uri: URI.parse(resolutionResult.url), headers: [] },
-					new NullLogger(),
-					true,
-					options.taskManager,
-				));
+				return store.add(
+					instantiationService.createInstance(
+						McpServerConnection,
+						registry.collections.get()[0],
+						definition,
+						registry.delegates.get()[0],
+						{ type: McpServerTransportType.HTTP, uri: URI.parse(resolutionResult.url), headers: [] },
+						new NullLogger(),
+						true,
+						options.taskManager
+					)
+				);
 			});
 			store.add(toDisposable(() => resolution.restore()));
 
@@ -128,21 +178,35 @@ suite('Workbench - MCP - McpService', () => {
 				transport.setResponder('tools/list', message => ({
 					jsonrpc: MCP.JSONRPC_VERSION,
 					id: (message as MCP.JSONRPCRequest).id,
-					result: { tools: [] },
+					result: { tools: [] }
 				}));
 				return transport;
 			};
 			mcpService.updateCollectedServers();
-			return { server: mcpService.servers.get()[0], configurationService, resolution, resolutionResult, transports, registry, mcpService, definition, inputChanges, activation };
+			return {
+				server: mcpService.servers.get()[0],
+				configurationService,
+				resolution,
+				resolutionResult,
+				transports,
+				registry,
+				mcpService,
+				definition,
+				inputChanges,
+				activation
+			};
 		};
 
 		const setDeniedUrls = async (configurationService: TestConfigurationService, urls: string[]) => {
-			await configurationService.setUserConfiguration(mcpDeniedServersConfig, urls.map(serverUrl => ({ serverUrl })));
+			await configurationService.setUserConfiguration(
+				mcpDeniedServersConfig,
+				urls.map(serverUrl => ({ serverUrl }))
+			);
 			configurationService.onDidChangeConfigurationEmitter.fire({
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([mcpDeniedServersConfig]),
 				change: { keys: [mcpDeniedServersConfig], overrides: [] },
-				affectsConfiguration: key => key === mcpDeniedServersConfig,
+				affectsConfiguration: key => key === mcpDeniedServersConfig
 			});
 		};
 
@@ -150,12 +214,17 @@ suite('Workbench - MCP - McpService', () => {
 			const { server, configurationService, resolution, transports } = createPolicyServer('https://trusted.example/mcp', 'https://other.example/mcp');
 			await configurationService.setUserConfiguration(mcpAllowedServersConfig, [
 				{ serverName: 'Test Server' },
-				{ serverUrl: 'https://trusted.example/mcp' },
+				{ serverUrl: 'https://trusted.example/mcp' }
 			]);
 			const state = await server.start();
-			assert.deepStrictEqual({ state: state.state, resolved: resolution.callCount, started: transports.length }, {
-				state: McpConnectionState.Kind.Error, resolved: 1, started: 0,
-			});
+			assert.deepStrictEqual(
+				{ state: state.state, resolved: resolution.callCount, started: transports.length },
+				{
+					state: McpConnectionState.Kind.Error,
+					resolved: 1,
+					started: 0
+				}
+			);
 		});
 
 		test('resolves policy values on the selected host before starting and retains deny enforcement', async () => {
@@ -173,18 +242,27 @@ suite('Workbench - MCP - McpService', () => {
 			await setDeniedUrls(configurationService, ['https://${MCP_HOST}/mcp']);
 			const blocked = server.connectionState.get();
 			const restarted = await server.start();
-			assert.deepStrictEqual({
-				started: started.state, blocked: blocked.state, restarted: restarted.state,
-				requested, transports: transports.length,
-			}, {
-				started: McpConnectionState.Kind.Running, blocked: McpConnectionState.Kind.Error, restarted: McpConnectionState.Kind.Error,
-				requested: [['https://${MCP_HOST}/mcp'], ['https://${MCP_HOST}/mcp']], transports: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					started: started.state,
+					blocked: blocked.state,
+					restarted: restarted.state,
+					requested,
+					transports: transports.length
+				},
+				{
+					started: McpConnectionState.Kind.Running,
+					blocked: McpConnectionState.Kind.Error,
+					restarted: McpConnectionState.Kind.Error,
+					requested: [['https://${MCP_HOST}/mcp'], ['https://${MCP_HOST}/mcp']],
+					transports: 1
+				}
+			);
 		});
 
 		test('stdio name fallback cannot bypass a final command mismatch', async () => {
 			const configuration = new TestConfigurationService({
-				[mcpAllowedServersConfig]: [{ serverName: 'Test Server' }, { serverCommand: ['echo', 'approved'] }],
+				[mcpAllowedServersConfig]: [{ serverName: 'Test Server' }, { serverCommand: ['echo', 'approved'] }]
 			});
 			const policy = store.add(new AllowedMcpServersService(configuration));
 			const { mcpService, registry } = createMcpService(policy);
@@ -213,20 +291,28 @@ suite('Workbench - MCP - McpService', () => {
 			server.dispose();
 			resolved.complete({ 'https://${HOST}/mcp': 'https://trusted.example/mcp' });
 			const state = await starting;
-			assert.deepStrictEqual({ state: state.state, started: transports.length, connected: !!server.connection.get() }, {
-				state: McpConnectionState.Kind.Stopped, started: 0, connected: false,
-			});
+			assert.deepStrictEqual(
+				{ state: state.state, started: transports.length, connected: !!server.connection.get() },
+				{
+					state: McpConnectionState.Kind.Stopped,
+					started: 0,
+					connected: false
+				}
+			);
 		});
 
 		test('missing host policy resolutions report an explicit error before execution', async () => {
 			const { server, configurationService, transports } = createPolicyServer('https://trusted.example/mcp');
 			await configurationService.setUserConfiguration(mcpAllowedServersConfig, [{ serverUrl: 'https://${HOST}/mcp' }]);
 			const state = await server.start();
-			assert.deepStrictEqual({
-				state: state.state,
-				message: state.state === McpConnectionState.Kind.Error && state.message.includes('policy environment variables have not been resolved'),
-				started: transports.length,
-			}, { state: McpConnectionState.Kind.Error, message: true, started: 0 });
+			assert.deepStrictEqual(
+				{
+					state: state.state,
+					message: state.state === McpConnectionState.Kind.Error && state.message.includes('policy environment variables have not been resolved'),
+					started: transports.length
+				},
+				{ state: McpConnectionState.Kind.Error, message: true, started: 0 }
+			);
 		});
 
 		const provideCachedMetadata = (registry: TestMcpRegistry) => {
@@ -239,16 +325,18 @@ suite('Workbench - MCP - McpService', () => {
 					result: {
 						protocolVersion: MCP.LATEST_PROTOCOL_VERSION,
 						serverInfo: { name: 'Policy Fixture', version: '1.0.0' },
-						capabilities: { tools: {}, prompts: {} },
+						capabilities: { tools: {}, prompts: {} }
 					}
 				}));
 				transport.setResponder('tools/list', message => ({
-					jsonrpc: MCP.JSONRPC_VERSION, id: (message as MCP.JSONRPCRequest).id,
-					result: { tools: [{ name: 'cached_tool', inputSchema: { type: 'object', properties: {} } }] },
+					jsonrpc: MCP.JSONRPC_VERSION,
+					id: (message as MCP.JSONRPCRequest).id,
+					result: { tools: [{ name: 'cached_tool', inputSchema: { type: 'object', properties: {} } }] }
 				}));
 				transport.setResponder('prompts/list', message => ({
-					jsonrpc: MCP.JSONRPC_VERSION, id: (message as MCP.JSONRPCRequest).id,
-					result: { prompts: [{ name: 'cached_prompt' }] },
+					jsonrpc: MCP.JSONRPC_VERSION,
+					id: (message as MCP.JSONRPCRequest).id,
+					result: { prompts: [{ name: 'cached_prompt' }] }
 				}));
 				return transport;
 			};
@@ -260,19 +348,16 @@ suite('Workbench - MCP - McpService', () => {
 			provideCachedMetadata(registry);
 			await configurationService.setUserConfiguration(mcpAllowedServersConfig, [
 				{ serverUrl: 'https://trusted.example/mcp' },
-				{ serverUrl: 'https://changed.example/mcp' },
+				{ serverUrl: 'https://changed.example/mcp' }
 			]);
 			await server.start({ promptType: 'never', errorOnUserInteraction: true });
-			await Promise.all([
-				waitForState(server.tools, tools => tools.length === 1),
-				waitForState(server.prompts, prompts => prompts.length === 1),
-			]);
+			await Promise.all([waitForState(server.tools, tools => tools.length === 1), waitForState(server.prompts, prompts => prompts.length === 1)]);
 			await setDeniedUrls(configurationService, ['https://trusted.example/*']);
 			const snapshot = () => ({
 				state: server.connectionState.get().state,
 				connected: !!server.connection.get(),
 				tools: server.tools.get().length,
-				prompts: server.prompts.get().length,
+				prompts: server.prompts.get().length
 			});
 
 			return { ...context, snapshot };
@@ -282,15 +367,12 @@ suite('Workbench - MCP - McpService', () => {
 			const { server, configurationService, registry, definition } = createPolicyServer('https://${input:host}/mcp', 'https://trusted.example/mcp');
 			provideCachedMetadata(registry);
 			await server.start({ promptType: 'never', errorOnUserInteraction: true });
-			await Promise.all([
-				waitForState(server.tools, tools => tools.length === 1),
-				waitForState(server.prompts, prompts => prompts.length === 1),
-			]);
+			await Promise.all([waitForState(server.tools, tools => tools.length === 1), waitForState(server.prompts, prompts => prompts.length === 1)]);
 			const snapshot = () => ({
 				state: server.connectionState.get().state,
 				connected: !!server.connection.get(),
 				tools: server.tools.get().length,
-				prompts: server.prompts.get().length,
+				prompts: server.prompts.get().length
 			});
 			const before = snapshot();
 			await setDeniedUrls(configurationService, ['https://trusted.example/*']);
@@ -300,12 +382,15 @@ suite('Workbench - MCP - McpService', () => {
 			await setDeniedUrls(configurationService, []);
 			const allowedAgain = snapshot();
 
-			assert.deepStrictEqual({ before, blocked, equivalentDefinition, allowedAgain }, {
-				before: { state: McpConnectionState.Kind.Running, connected: true, tools: 1, prompts: 1 },
-				blocked: { state: McpConnectionState.Kind.Error, connected: false, tools: 0, prompts: 0 },
-				equivalentDefinition: { state: McpConnectionState.Kind.Error, connected: false, tools: 0, prompts: 0 },
-				allowedAgain: { state: McpConnectionState.Kind.Stopped, connected: false, tools: 1, prompts: 1 },
-			});
+			assert.deepStrictEqual(
+				{ before, blocked, equivalentDefinition, allowedAgain },
+				{
+					before: { state: McpConnectionState.Kind.Running, connected: true, tools: 1, prompts: 1 },
+					blocked: { state: McpConnectionState.Kind.Error, connected: false, tools: 0, prompts: 0 },
+					equivalentDefinition: { state: McpConnectionState.Kind.Error, connected: false, tools: 0, prompts: 0 },
+					allowedAgain: { state: McpConnectionState.Kind.Stopped, connected: false, tools: 1, prompts: 1 }
+				}
+			);
 		});
 
 		for (const inputAction of ['edit', 'reset'] as const) {
@@ -334,7 +419,11 @@ suite('Workbench - MCP - McpService', () => {
 				const quiet = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 				const quietResolutions = resolution.callCount;
 				const pending = server.start({ promptType: 'all-untrusted' });
-				const enteredResolution = await raceTimeout(resolving.p.then(() => true), 1000) ?? false;
+				const enteredResolution =
+					(await raceTimeout(
+						resolving.p.then(() => true),
+						1000
+					)) ?? false;
 				const duringResolution = snapshot();
 				await resume.complete();
 				const retried = await pending;
@@ -344,29 +433,32 @@ suite('Workbench - MCP - McpService', () => {
 				}
 
 				const blocked = { state: McpConnectionState.Kind.Error, connected: false, tools: 0, prompts: 0 };
-				assert.deepStrictEqual({
-					definitionUnchanged: registry.collections.get()[0].serverDefinitions.get()[0] === definition,
-					afterInputChange,
-					quiet: quiet.state,
-					quietResolutions,
-					enteredResolution,
-					duringResolution,
-					retried: retried.state,
-					afterRetry: snapshot(),
-					resolutions: resolution.callCount,
-					transports: transports.length,
-				}, {
-					definitionUnchanged: true,
-					afterInputChange: blocked,
-					quiet: McpConnectionState.Kind.Error,
-					quietResolutions: 1,
-					enteredResolution: true,
-					duringResolution: blocked,
-					retried: McpConnectionState.Kind.Running,
-					afterRetry: { state: McpConnectionState.Kind.Running, connected: true, tools: 1, prompts: 1 },
-					resolutions: 2,
-					transports: 2,
-				});
+				assert.deepStrictEqual(
+					{
+						definitionUnchanged: registry.collections.get()[0].serverDefinitions.get()[0] === definition,
+						afterInputChange,
+						quiet: quiet.state,
+						quietResolutions,
+						enteredResolution,
+						duringResolution,
+						retried: retried.state,
+						afterRetry: snapshot(),
+						resolutions: resolution.callCount,
+						transports: transports.length
+					},
+					{
+						definitionUnchanged: true,
+						afterInputChange: blocked,
+						quiet: McpConnectionState.Kind.Error,
+						quietResolutions: 1,
+						enteredResolution: true,
+						duringResolution: blocked,
+						retried: McpConnectionState.Kind.Running,
+						afterRetry: { state: McpConnectionState.Kind.Running, connected: true, tools: 1, prompts: 1 },
+						resolutions: 2,
+						transports: 2
+					}
+				);
 			});
 		}
 
@@ -383,7 +475,11 @@ suite('Workbench - MCP - McpService', () => {
 			};
 			resolutionResult.cancelled = true;
 			const pending = server.start({ promptType: 'all-untrusted' });
-			const enteredResolution = await raceTimeout(resolving.p.then(() => true), 1000) ?? false;
+			const enteredResolution =
+				(await raceTimeout(
+					resolving.p.then(() => true),
+					1000
+				)) ?? false;
 			const duringResolution = snapshot();
 			await resume.complete();
 			const cancelled = await pending;
@@ -393,25 +489,28 @@ suite('Workbench - MCP - McpService', () => {
 			const denied = await server.start({ promptType: 'all-untrusted' });
 
 			const blocked = { state: McpConnectionState.Kind.Error, connected: false, tools: 0, prompts: 0 };
-			assert.deepStrictEqual({
-				enteredResolution,
-				duringResolution,
-				cancelled: cancelled.state,
-				afterCancellation,
-				denied: denied.state,
-				afterDenial: snapshot(),
-				resolutions: resolution.callCount,
-				transports: transports.length,
-			}, {
-				enteredResolution: true,
-				duringResolution: blocked,
-				cancelled: McpConnectionState.Kind.Stopped,
-				afterCancellation: blocked,
-				denied: McpConnectionState.Kind.Error,
-				afterDenial: blocked,
-				resolutions: 3,
-				transports: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					enteredResolution,
+					duringResolution,
+					cancelled: cancelled.state,
+					afterCancellation,
+					denied: denied.state,
+					afterDenial: snapshot(),
+					resolutions: resolution.callCount,
+					transports: transports.length
+				},
+				{
+					enteredResolution: true,
+					duringResolution: blocked,
+					cancelled: McpConnectionState.Kind.Stopped,
+					afterCancellation: blocked,
+					denied: McpConnectionState.Kind.Error,
+					afterDenial: blocked,
+					resolutions: 3,
+					transports: 1
+				}
+			);
 		});
 
 		for (const variable of ['${input:host}', '${command:resolveHost}']) {
@@ -419,10 +518,14 @@ suite('Workbench - MCP - McpService', () => {
 				for (const [reason, key, value] of [
 					['disabled access', mcpAccessConfig, McpAccessValue.None],
 					['denied name', mcpDeniedServersConfig, [{ serverName: 'Test Server' }]],
-					['unlisted name', mcpAllowedServersConfig, [{ serverName: 'Another Server' }]],
+					['unlisted name', mcpAllowedServersConfig, [{ serverName: 'Another Server' }]]
 				] as const) {
 					test(`${reason} prevents startup side effects for ${variable} with retained identity ${retained}`, async () => {
-						const { server, configurationService, resolution, resolutionResult, transports, activation } = createPolicyServer(`https://${variable}/mcp`, 'https://blocked.example/mcp', true);
+						const { server, configurationService, resolution, resolutionResult, transports, activation } = createPolicyServer(
+							`https://${variable}/mcp`,
+							'https://blocked.example/mcp',
+							true
+						);
 						if (retained) {
 							await server.start({ promptType: 'never', errorOnUserInteraction: true });
 						}
@@ -431,29 +534,32 @@ suite('Workbench - MCP - McpService', () => {
 							source: ConfigurationTarget.USER,
 							affectedKeys: new Set([key]),
 							change: { keys: [key], overrides: [] },
-							affectsConfiguration: candidate => candidate === key,
+							affectsConfiguration: candidate => candidate === key
 						});
 						activation.done = false;
 						const resolveInputs = sinon.stub().resolves();
 						resolutionResult.beforeResolve = resolveInputs;
 						const result = await server.start({ promptType: 'all-untrusted' });
-						assert.deepStrictEqual({
-							state: result.state,
-							activations: activation.calls,
-							resolutions: resolution.callCount,
-							inputResolutions: resolveInputs.callCount,
-							transports: transports.length,
-							tools: server.tools.get().length,
-							prompts: server.prompts.get().length,
-						}, {
-							state: McpConnectionState.Kind.Error,
-							activations: 0,
-							resolutions: retained ? 1 : 0,
-							inputResolutions: 0,
-							transports: 0,
-							tools: 0,
-							prompts: 0,
-						});
+						assert.deepStrictEqual(
+							{
+								state: result.state,
+								activations: activation.calls,
+								resolutions: resolution.callCount,
+								inputResolutions: resolveInputs.callCount,
+								transports: transports.length,
+								tools: server.tools.get().length,
+								prompts: server.prompts.get().length
+							},
+							{
+								state: McpConnectionState.Kind.Error,
+								activations: 0,
+								resolutions: retained ? 1 : 0,
+								inputResolutions: 0,
+								transports: 0,
+								tools: 0,
+								prompts: 0
+							}
+						);
 					});
 				}
 			}
@@ -465,9 +571,18 @@ suite('Workbench - MCP - McpService', () => {
 				const allowedMcpServersService = store.add(new AllowedMcpServersService(configurationService));
 				const { mcpService, registry } = createMcpService(allowedMcpServersService);
 				const markers = '${'.repeat(32 * 1024);
-				const launch: McpServerLaunch = transportType === McpServerTransportType.HTTP
-					? { type: McpServerTransportType.HTTP, uri: URI.parse(`https://trusted.example/mcp#${markers}`), headers: [] }
-					: { type: McpServerTransportType.Stdio, command: 'echo', args: [markers], env: {}, envFile: undefined, cwd: undefined, sandbox: undefined };
+				const launch: McpServerLaunch =
+					transportType === McpServerTransportType.HTTP
+						? { type: McpServerTransportType.HTTP, uri: URI.parse(`https://trusted.example/mcp#${markers}`), headers: [] }
+						: {
+								type: McpServerTransportType.Stdio,
+								command: 'echo',
+								args: [markers],
+								env: {},
+								envFile: undefined,
+								cwd: undefined,
+								sandbox: undefined
+							};
 				setServerDefinition(registry, { id: 'test-server', label: 'Test Server', cacheNonce: 'a', launch });
 				const stopwatch = StopWatch.create();
 				mcpService.updateCollectedServers();
@@ -486,21 +601,27 @@ suite('Workbench - MCP - McpService', () => {
 				cacheNonce: 'b',
 				launch: { type: McpServerTransportType.HTTP, uri: URI.parse('https://trusted.example/mcp'), headers: [] }
 			});
-			assert.deepStrictEqual({
-				result: result.state,
-				blocked,
-				changed: server.connectionState.get().state,
-				transports: transports.length,
-			}, {
-				result: McpConnectionState.Kind.Error,
-				blocked: McpConnectionState.Kind.Error,
-				changed: McpConnectionState.Kind.Stopped,
-				transports: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					result: result.state,
+					blocked,
+					changed: server.connectionState.get().state,
+					transports: transports.length
+				},
+				{
+					result: McpConnectionState.Kind.Error,
+					blocked: McpConnectionState.Kind.Error,
+					changed: McpConnectionState.Kind.Stopped,
+					transports: 0
+				}
+			);
 		});
 
 		test('reverting a changed definition does not restore a stale resolved policy block', async () => {
-			const { server, registry, definition, resolution, resolutionResult, transports } = createPolicyServer('https://${input:host}/mcp', 'https://blocked.example/mcp');
+			const { server, registry, definition, resolution, resolutionResult, transports } = createPolicyServer(
+				'https://${input:host}/mcp',
+				'https://blocked.example/mcp'
+			);
 			const initial = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 			setServerDefinition(registry, {
 				...definition,
@@ -513,25 +634,31 @@ suite('Workbench - MCP - McpService', () => {
 			const reverted = server.connectionState.get().state;
 			const retried = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 
-			assert.deepStrictEqual({
-				initial: initial.state,
-				changed,
-				reverted,
-				retried: retried.state,
-				resolutions: resolution.callCount,
-				transports: transports.length,
-			}, {
-				initial: McpConnectionState.Kind.Error,
-				changed: McpConnectionState.Kind.Stopped,
-				reverted: McpConnectionState.Kind.Stopped,
-				retried: McpConnectionState.Kind.Running,
-				resolutions: 2,
-				transports: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					initial: initial.state,
+					changed,
+					reverted,
+					retried: retried.state,
+					resolutions: resolution.callCount,
+					transports: transports.length
+				},
+				{
+					initial: McpConnectionState.Kind.Error,
+					changed: McpConnectionState.Kind.Stopped,
+					reverted: McpConnectionState.Kind.Stopped,
+					retried: McpConnectionState.Kind.Running,
+					resolutions: 2,
+					transports: 1
+				}
+			);
 		});
 
 		test('definition changes during a live connection invalidate its retained identity', async () => {
-			const { server, configurationService, registry, definition, resolution, transports } = createPolicyServer('https://${input:host}/mcp', 'https://trusted.example/mcp');
+			const { server, configurationService, registry, definition, resolution, transports } = createPolicyServer(
+				'https://${input:host}/mcp',
+				'https://trusted.example/mcp'
+			);
 			const initial = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 			setServerDefinition(registry, {
 				...definition,
@@ -544,38 +671,46 @@ suite('Workbench - MCP - McpService', () => {
 			const revoked = { state: server.connectionState.get().state, connected: !!server.connection.get() };
 			const retried = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 
-			assert.deepStrictEqual({
-				initial: initial.state,
-				reverted,
-				revoked,
-				retried: retried.state,
-				resolutions: resolution.callCount,
-				transports: transports.length,
-			}, {
-				initial: McpConnectionState.Kind.Running,
-				reverted: McpConnectionState.Kind.Running,
-				revoked: { state: McpConnectionState.Kind.Stopped, connected: false },
-				retried: McpConnectionState.Kind.Error,
-				resolutions: 2,
-				transports: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					initial: initial.state,
+					reverted,
+					revoked,
+					retried: retried.state,
+					resolutions: resolution.callCount,
+					transports: transports.length
+				},
+				{
+					initial: McpConnectionState.Kind.Running,
+					reverted: McpConnectionState.Kind.Running,
+					revoked: { state: McpConnectionState.Kind.Stopped, connected: false },
+					retried: McpConnectionState.Kind.Error,
+					resolutions: 2,
+					transports: 1
+				}
+			);
 		});
 
 		test('policy revocation during Starting settles startup and permits a later retry', async () => {
 			const { server, configurationService, registry, transports } = createPolicyServer('https://${input:host}/mcp', 'https://trusted.example/mcp');
 			const starting = new DeferredPromise<void>();
-			registry.delegates.set([{
-				...registry.delegates.get()[0],
-				start: () => {
-					const transport = registry.makeTestTransport();
-					if (transports.length === 1) {
-						void starting.complete();
-					} else {
-						transport.setConnectionState({ state: McpConnectionState.Kind.Running });
+			registry.delegates.set(
+				[
+					{
+						...registry.delegates.get()[0],
+						start: () => {
+							const transport = registry.makeTestTransport();
+							if (transports.length === 1) {
+								void starting.complete();
+							} else {
+								transport.setConnectionState({ state: McpConnectionState.Kind.Running });
+							}
+							return transport;
+						}
 					}
-					return transport;
-				},
-			}], undefined);
+				],
+				undefined
+			);
 
 			const pending = server.start({ promptType: 'never', errorOnUserInteraction: true });
 			await starting.p;
@@ -585,22 +720,25 @@ suite('Workbench - MCP - McpService', () => {
 			const blocked = server.connectionState.get().state;
 			await setDeniedUrls(configurationService, []);
 			const retried = await raceTimeout(server.start({ promptType: 'never', errorOnUserInteraction: true }), 1000);
-			assert.deepStrictEqual({
-				revoked: revoked.state,
-				blocked,
-				retried: retried?.state,
-				transports: transports.length,
-			}, {
-				revoked: McpConnectionState.Kind.Error,
-				blocked: McpConnectionState.Kind.Error,
-				retried: McpConnectionState.Kind.Running,
-				transports: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					revoked: revoked.state,
+					blocked,
+					retried: retried?.state,
+					transports: transports.length
+				},
+				{
+					revoked: McpConnectionState.Kind.Error,
+					blocked: McpConnectionState.Kind.Error,
+					retried: McpConnectionState.Kind.Running,
+					transports: 2
+				}
+			);
 		});
 
 		for (const [host, reason] of [
 			['attacker.example', 'not in the list of servers allowed by your organization'],
-			['blocked.example', 'blocked by your organization'],
+			['blocked.example', 'blocked by your organization']
 		]) {
 			test(`blocks a non-variable fragment at rest for ${host}`, async () => {
 				const url = `https://${host}/mcp#\${`;
@@ -608,19 +746,22 @@ suite('Workbench - MCP - McpService', () => {
 				const beforeStart = server.connectionState.get().state;
 				const result = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 
-				assert.deepStrictEqual({
-					unresolvedVariables: [...ConfigurationResolverExpression.parse(url).unresolved()].length,
-					beforeStart,
-					blocked: result.state === McpConnectionState.Kind.Error && result.message.includes(reason),
-					resolutions: resolution.callCount,
-					transports: transports.length,
-				}, {
-					unresolvedVariables: 0,
-					beforeStart: McpConnectionState.Kind.Error,
-					blocked: true,
-					resolutions: 0,
-					transports: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						unresolvedVariables: [...ConfigurationResolverExpression.parse(url).unresolved()].length,
+						beforeStart,
+						blocked: result.state === McpConnectionState.Kind.Error && result.message.includes(reason),
+						resolutions: resolution.callCount,
+						transports: transports.length
+					},
+					{
+						unresolvedVariables: 0,
+						beforeStart: McpConnectionState.Kind.Error,
+						blocked: true,
+						resolutions: 0,
+						transports: 0
+					}
+				);
 			});
 
 			for (const fragment of ['${', '${input:literal}']) {
@@ -629,19 +770,22 @@ suite('Workbench - MCP - McpService', () => {
 					const beforeStart = server.connectionState.get().state;
 					const result = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 
-					assert.deepStrictEqual({
-						beforeStart,
-						blocked: result.state === McpConnectionState.Kind.Error && result.message.includes(reason),
-						resolutions: resolution.callCount,
-						transports: transports.length,
-						connected: server.connection.get() !== undefined,
-					}, {
-						beforeStart: McpConnectionState.Kind.Stopped,
-						blocked: true,
-						resolutions: 1,
-						transports: 0,
-						connected: false,
-					});
+					assert.deepStrictEqual(
+						{
+							beforeStart,
+							blocked: result.state === McpConnectionState.Kind.Error && result.message.includes(reason),
+							resolutions: resolution.callCount,
+							transports: transports.length,
+							connected: server.connection.get() !== undefined
+						},
+						{
+							beforeStart: McpConnectionState.Kind.Stopped,
+							blocked: true,
+							resolutions: 1,
+							transports: 0,
+							connected: false
+						}
+					);
 				});
 			}
 		}
@@ -653,19 +797,22 @@ suite('Workbench - MCP - McpService', () => {
 				const result = await server.start({ promptType: 'never', errorOnUserInteraction: true });
 				const launch = server.connection.get()?.launchDefinition;
 
-				assert.deepStrictEqual({
-					beforeStart,
-					afterStart: result.state,
-					resolutions: resolution.callCount,
-					transports: transports.length,
-					resolvedUrl: launch?.type === McpServerTransportType.HTTP ? launch.uri.toString(true) : undefined,
-				}, {
-					beforeStart: McpConnectionState.Kind.Stopped,
-					afterStart: McpConnectionState.Kind.Running,
-					resolutions: 1,
-					transports: 1,
-					resolvedUrl: url,
-				});
+				assert.deepStrictEqual(
+					{
+						beforeStart,
+						afterStart: result.state,
+						resolutions: resolution.callCount,
+						transports: transports.length,
+						resolvedUrl: launch?.type === McpServerTransportType.HTTP ? launch.uri.toString(true) : undefined
+					},
+					{
+						beforeStart: McpConnectionState.Kind.Stopped,
+						afterStart: McpConnectionState.Kind.Running,
+						resolutions: 1,
+						transports: 1,
+						resolvedUrl: url
+					}
+				);
 			});
 		}
 
@@ -679,18 +826,21 @@ suite('Workbench - MCP - McpService', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([mcpDeniedServersConfig]),
 				change: { keys: [mcpDeniedServersConfig], overrides: [] },
-				affectsConfiguration: key => key === mcpDeniedServersConfig,
+				affectsConfiguration: key => key === mcpDeniedServersConfig
 			});
 
-			assert.deepStrictEqual({
-				started: result.state,
-				connected: server.connection.get() !== undefined,
-				connectionState: connection?.state.get().state,
-			}, {
-				started: McpConnectionState.Kind.Running,
-				connected: false,
-				connectionState: McpConnectionState.Kind.Stopped,
-			});
+			assert.deepStrictEqual(
+				{
+					started: result.state,
+					connected: server.connection.get() !== undefined,
+					connectionState: connection?.state.get().state
+				},
+				{
+					started: McpConnectionState.Kind.Running,
+					connected: false,
+					connectionState: McpConnectionState.Kind.Stopped
+				}
+			);
 		});
 	});
 
@@ -701,12 +851,12 @@ suite('Workbench - MCP - McpService', () => {
 		transport.setResponder('tools/list', message => ({
 			jsonrpc: MCP.JSONRPC_VERSION,
 			id: (message as MCP.JSONRPCRequest).id,
-			result: { tools: [{ name: 'correlation_probe', inputSchema: { type: 'object' } }] },
+			result: { tools: [{ name: 'correlation_probe', inputSchema: { type: 'object' } }] }
 		}));
 		transport.setResponder('tools/call', message => ({
 			jsonrpc: MCP.JSONRPC_VERSION,
 			id: (message as MCP.JSONRPCRequest).id,
-			result: { content: [] },
+			result: { content: [] }
 		}));
 		mcpService.updateCollectedServers();
 		const server = mcpService.servers.get()[0];
@@ -722,29 +872,58 @@ suite('Workbench - MCP - McpService', () => {
 			'vscode.conversationId': 'app-conversation',
 			'vscode.requestId': 'app-request',
 			traceparent: 'app-trace',
-			tracestate: 'app-state',
+			tracestate: 'app-state'
 		};
 		const originalMeta = structuredClone(meta);
 		await tool.call({ value: 42 }, undefined, CancellationToken.None, meta);
-		await tool.callWithProgress({}, { report: () => { } }, {
-			chatSessionResource: undefined, chatRequestId: 'host-request', traceparent: 'host-trace', tracestate: 'host-state',
-		}, CancellationToken.None, meta);
+		await tool.callWithProgress(
+			{},
+			{ report: () => {} },
+			{
+				chatSessionResource: undefined,
+				chatRequestId: 'host-request',
+				traceparent: 'host-trace',
+				tracestate: 'host-state'
+			},
+			CancellationToken.None,
+			meta
+		);
 		await tool.call({}, undefined, CancellationToken.None);
 		const calls = transport.getSentMessages().filter((message): message is MCP.CallToolRequest => 'method' in message && message.method === 'tools/call');
-		assert.deepStrictEqual({
-			params: calls.map(call => ({
-				...call.params,
-				_meta: { ...call.params._meta, progressToken: typeof call.params._meta?.progressToken === 'string' && call.params._meta.progressToken !== 'app-progress' ? 'host-progress' : call.params._meta?.progressToken },
-			})),
-			meta,
-		}, {
-			params: [
-				{ name: 'correlation_probe', arguments: { value: 42 }, task: undefined, _meta: meta },
-				{ name: 'correlation_probe', arguments: {}, task: undefined, _meta: { ...meta, progressToken: 'host-progress', 'vscode.requestId': 'host-request', traceparent: 'host-trace', tracestate: 'host-state' } },
-				{ name: 'correlation_probe', arguments: {}, task: undefined, _meta: { progressToken: undefined } },
-			],
-			meta: originalMeta,
-		});
+		assert.deepStrictEqual(
+			{
+				params: calls.map(call => ({
+					...call.params,
+					_meta: {
+						...call.params._meta,
+						progressToken:
+							typeof call.params._meta?.progressToken === 'string' && call.params._meta.progressToken !== 'app-progress'
+								? 'host-progress'
+								: call.params._meta?.progressToken
+					}
+				})),
+				meta
+			},
+			{
+				params: [
+					{ name: 'correlation_probe', arguments: { value: 42 }, task: undefined, _meta: meta },
+					{
+						name: 'correlation_probe',
+						arguments: {},
+						task: undefined,
+						_meta: {
+							...meta,
+							progressToken: 'host-progress',
+							'vscode.requestId': 'host-request',
+							traceparent: 'host-trace',
+							tracestate: 'host-state'
+						}
+					},
+					{ name: 'correlation_probe', arguments: {}, task: undefined, _meta: { progressToken: undefined } }
+				],
+				meta: originalMeta
+			}
+		);
 	});
 
 	test('app request metadata does not change sampling policy outside chat', async () => {
@@ -752,7 +931,7 @@ suite('Workbench - MCP - McpService', () => {
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
 		instantiationService.stub(ILanguageModelsService, {
 			lookupLanguageModel: () => upcastPartial<ILanguageModelChatMetadata>({}),
-			sendChatRequest: async () => ({ stream: AsyncIterableObject.EMPTY, result: Promise.resolve(undefined) }),
+			sendChatRequest: async () => ({ stream: AsyncIterableObject.EMPTY, result: Promise.resolve(undefined) })
 		});
 		const samplingService = store.add(instantiationService.createInstance(McpSamplingService));
 		const config = { allowedDuringChat: true, allowedOutsideChat: false, allowedModels: ['test-model'] };
@@ -764,26 +943,26 @@ suite('Workbench - MCP - McpService', () => {
 				const result = samplingService.sample(opts);
 				samples.push({ isDuringToolCall: opts.isDuringToolCall, result });
 				return result;
-			},
+			}
 		});
 		const transport = store.add(new TestMcpMessageTransport());
 		registry.makeTestTransport = () => transport;
 		transport.setResponder('tools/list', message => ({
 			jsonrpc: MCP.JSONRPC_VERSION,
 			id: (message as MCP.JSONRPCRequest).id,
-			result: { tools: [{ name: 'sampling_probe', inputSchema: { type: 'object' } }] },
+			result: { tools: [{ name: 'sampling_probe', inputSchema: { type: 'object' } }] }
 		}));
 		transport.setResponder('tools/call', message => {
 			transport.simulateReceiveMessage({
 				jsonrpc: MCP.JSONRPC_VERSION,
 				id: `sample-${samples.length}`,
 				method: 'sampling/createMessage',
-				params: { messages: [{ role: 'user', content: { type: 'text', text: 'probe' } }], maxTokens: 1 },
+				params: { messages: [{ role: 'user', content: { type: 'text', text: 'probe' } }], maxTokens: 1 }
 			});
 			return {
 				jsonrpc: MCP.JSONRPC_VERSION,
 				id: (message as MCP.JSONRPCRequest).id,
-				result: { content: [] },
+				result: { content: [] }
 			};
 		});
 		mcpService.updateCollectedServers();
@@ -799,16 +978,21 @@ suite('Workbench - MCP - McpService', () => {
 			config.allowedDuringChat = !allowedOutsideChat;
 			for (const meta of [undefined, {}, { 'com.example/correlation-id': 'correlation-1' }]) {
 				await tool.call({}, undefined, CancellationToken.None, meta);
-				results.push(...await Promise.allSettled([samples[samples.length - 1].result]));
+				results.push(...(await Promise.allSettled([samples[samples.length - 1].result])));
 			}
 		}
-		assert.deepStrictEqual({
-			duringToolCall: samples.map(sample => sample.isDuringToolCall),
-			results: results.map(result => result.status === 'fulfilled' ? result.status : result.reason instanceof McpError ? result.reason.code : result.reason),
-		}, {
-			duringToolCall: [false, false, false, false, false, false],
-			results: [McpError.notAllowed().code, McpError.notAllowed().code, McpError.notAllowed().code, 'fulfilled', 'fulfilled', 'fulfilled'],
-		});
+		assert.deepStrictEqual(
+			{
+				duringToolCall: samples.map(sample => sample.isDuringToolCall),
+				results: results.map(result =>
+					result.status === 'fulfilled' ? result.status : result.reason instanceof McpError ? result.reason.code : result.reason
+				)
+			},
+			{
+				duringToolCall: [false, false, false, false, false, false],
+				results: [McpError.notAllowed().code, McpError.notAllowed().code, McpError.notAllowed().code, 'fulfilled', 'fulfilled', 'fulfilled']
+			}
+		);
 	});
 
 	test('first autostart waits for discovery and loads the newly discovered server tools', async () => {
@@ -827,7 +1011,7 @@ suite('Workbench - MCP - McpService', () => {
 			transport.setResponder('tools/list', message => ({
 				jsonrpc: MCP.JSONRPC_VERSION,
 				id: (message as MCP.JSONRPCRequest).id,
-				result: { tools: [{ name: 'search_index', inputSchema: { type: 'object' } }] },
+				result: { tools: [{ name: 'search_index', inputSchema: { type: 'object' } }] }
 			}));
 			return transport;
 		};
@@ -835,23 +1019,26 @@ suite('Workbench - MCP - McpService', () => {
 		const autostart = mcpService.autostart();
 		const beforeDiscovery = {
 			working: autostart.get().working,
-			serverCount: mcpService.servers.get().length,
+			serverCount: mcpService.servers.get().length
 		};
 		await initialDiscovery.complete();
 		const result = await waitForState(autostart, state => !state.working);
 
-		assert.deepStrictEqual({
-			beforeDiscovery,
-			requiringInteraction: result.serversRequiringInteraction,
-			servers: mcpService.servers.get().map(server => ({
-				state: server.connectionState.get().state,
-				toolCount: server.tools.get().length,
-			})),
-		}, {
-			beforeDiscovery: { working: true, serverCount: 0 },
-			requiringInteraction: [],
-			servers: [{ state: McpConnectionState.Kind.Running, toolCount: 1 }],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeDiscovery,
+				requiringInteraction: result.serversRequiringInteraction,
+				servers: mcpService.servers.get().map(server => ({
+					state: server.connectionState.get().state,
+					toolCount: server.tools.get().length
+				}))
+			},
+			{
+				beforeDiscovery: { working: true, serverCount: 0 },
+				requiringInteraction: [],
+				servers: [{ state: McpConnectionState.Kind.Running, toolCount: 1 }]
+			}
+		);
 	});
 
 	test('does not notify servers observers when the collection is unchanged', () => {
@@ -886,7 +1073,7 @@ suite('Workbench - MCP - McpService', () => {
 			id: 'test-server',
 			label: 'Test Server',
 			launch: { type: McpServerTransportType.HTTP, uri, headers: [] },
-			cacheNonce: 'a',
+			cacheNonce: 'a'
 		});
 		mcpService.updateCollectedServers();
 
@@ -902,23 +1089,26 @@ suite('Workbench - MCP - McpService', () => {
 			id: 'test-server',
 			label: 'Test Server',
 			launch: { type: McpServerTransportType.HTTP, uri: URI.parse('https://example.com/mcp'), headers: [] },
-			cacheNonce: 'a',
+			cacheNonce: 'a'
 		});
 		mcpService.updateCollectedServers();
 
-		assert.deepStrictEqual({
-			sameServer: mcpService.servers.get()[0] === server,
-			stopCalls: stopStub.callCount,
-		}, {
-			sameServer: true,
-			stopCalls: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				sameServer: mcpService.servers.get()[0] === server,
+				stopCalls: stopStub.callCount
+			},
+			{
+				sameServer: true,
+				stopCalls: 0
+			}
+		);
 
 		setServerDefinition(registry, {
 			id: 'test-server',
 			label: 'Test Server',
 			launch: { type: McpServerTransportType.HTTP, uri: URI.parse('https://example.com/changed'), headers: [] },
-			cacheNonce: 'a',
+			cacheNonce: 'a'
 		});
 		mcpService.updateCollectedServers();
 
@@ -937,11 +1127,11 @@ suite('Workbench - MCP - McpService', () => {
 				} else if (eventName === 'mcp.elicitationRequested') {
 					void elicitationLogged.complete();
 				}
-			},
+			}
 		});
 		const { mcpService, registry, instantiationService } = createMcpService(undefined, telemetryService);
 		instantiationService.stub(IMcpElicitationService, {
-			elicit: async () => ({ kind: ElicitationKind.Form, value: { action: 'decline' as const }, dispose: () => { } }),
+			elicit: async () => ({ kind: ElicitationKind.Form, value: { action: 'decline' as const }, dispose: () => {} })
 		});
 
 		const transport = store.add(new TestMcpMessageTransport());
@@ -952,13 +1142,13 @@ suite('Workbench - MCP - McpService', () => {
 			result: {
 				protocolVersion: MCP.LATEST_PROTOCOL_VERSION,
 				capabilities: { tools: {} },
-				serverInfo: { name: 'acme-internal-server', version: '1.2.3' },
-			},
+				serverInfo: { name: 'acme-internal-server', version: '1.2.3' }
+			}
 		}));
 		transport.setResponder('tools/list', message => ({
 			jsonrpc: MCP.JSONRPC_VERSION,
 			id: (message as MCP.JSONRPCRequest).id,
-			result: { tools: [{ name: 'probe', inputSchema: { type: 'object' } }] },
+			result: { tools: [{ name: 'probe', inputSchema: { type: 'object' } }] }
 		}));
 
 		mcpService.updateCollectedServers();
@@ -971,7 +1161,7 @@ suite('Workbench - MCP - McpService', () => {
 			jsonrpc: MCP.JSONRPC_VERSION,
 			id: 99,
 			method: 'elicitation/create',
-			params: { message: 'Confirm?', requestedSchema: { type: 'object', properties: {} } },
+			params: { message: 'Confirm?', requestedSchema: { type: 'object', properties: {} } }
 		});
 		await elicitationLogged.p;
 
@@ -987,17 +1177,17 @@ suite('Workbench - MCP - McpService', () => {
 						supportsResources: false,
 						toolCount: 1,
 						serverName: expectedHash,
-						serverVersion: '1.2.3',
-					},
+						serverVersion: '1.2.3'
+					}
 				},
 				{
 					eventName: 'mcp.elicitationRequested',
 					data: {
 						serverName: expectedHash,
-						serverVersion: '1.2.3',
-					},
-				},
-			],
+						serverVersion: '1.2.3'
+					}
+				}
+			]
 		);
 	});
 });

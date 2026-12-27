@@ -17,10 +17,26 @@ import { getSessionApplication } from '../../../../services/sessions/common/sess
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { computePullRequestIcon, GitHubPullRequestState } from '../../../../contrib/sessions/common/github/types.js';
-import { appendNestedStatusHoverSection, getSessionSummaryHoverData, INestedStatusHoverEntry, NestedStatusHoverSection } from '../../../../contrib/sessions/browser/sessionHoverContent.js';
+import {
+	appendNestedStatusHoverSection,
+	getSessionSummaryHoverData,
+	INestedStatusHoverEntry,
+	NestedStatusHoverSection
+} from '../../../../contrib/sessions/browser/sessionHoverContent.js';
 import { ISessionsProvidersService } from '../../../../contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsListModelService, SessionsListModelService } from '../../../../contrib/sessions/browser/sessionsListModelService.js';
-import { IChat, IGitHubInfo, IGitHubPullRequestRef, ISession, ISessionFileChange, ISessionFolder, ISessionType, ISessionWorkspace, SessionStatus, SessionTypeAuthRequirement } from '../../../../services/sessions/common/session.js';
+import {
+	IChat,
+	IGitHubInfo,
+	IGitHubPullRequestRef,
+	ISession,
+	ISessionFileChange,
+	ISessionFolder,
+	ISessionType,
+	ISessionWorkspace,
+	SessionStatus,
+	SessionTypeAuthRequirement
+} from '../../../../services/sessions/common/session.js';
 import { ISessionsProvider } from '../../../../contrib/sessions/common/sessionsProvider.js';
 import { ISessionSummaryHoverData, SessionSummaryHoverWidget } from '../../../../contrib/chat/browser/agentSessions/sessionSummaryHover.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
@@ -57,9 +73,7 @@ interface ISessionSpec {
 
 function createWorkspace(spec: IWorkspaceSpec): ISessionWorkspace {
 	const root = spec.virtual ? URI.from({ scheme: 'vscode-vfs', authority: 'github', path: `/${spec.root}` }) : URI.file(spec.root);
-	const gitHubInfo: IGitHubInfo | undefined = spec.pullRequests
-		? { owner: 'microsoft', repo: 'vscode', pullRequests: spec.pullRequests }
-		: undefined;
+	const gitHubInfo: IGitHubInfo | undefined = spec.pullRequests ? { owner: 'microsoft', repo: 'vscode', pullRequests: spec.pullRequests } : undefined;
 
 	const folder: ISessionFolder = {
 		root,
@@ -71,8 +85,8 @@ function createWorkspace(spec: IWorkspaceSpec): ISessionWorkspace {
 			workTreeUri: spec.worktree ? URI.file(spec.worktree) : undefined,
 			branchName: spec.branch,
 			baseBranchName: 'main',
-			gitHubInfo: constObservable(gitHubInfo),
-		},
+			gitHubInfo: constObservable(gitHubInfo)
+		}
 	};
 
 	return {
@@ -81,7 +95,7 @@ function createWorkspace(spec: IWorkspaceSpec): ISessionWorkspace {
 		icon: spec.virtual ? Codicon.repo : Codicon.folder,
 		folders: [folder],
 		requiresWorkspaceTrust: !spec.virtual,
-		isVirtualWorkspace: !!spec.virtual,
+		isVirtualWorkspace: !!spec.virtual
 	};
 }
 
@@ -89,10 +103,10 @@ function createSession(spec: ISessionSpec): ISession {
 	const changes: readonly ISessionFileChange[] = (spec.changes ?? []).map((change, index) => ({
 		uri: URI.file(`/home/user/projects/vscode/src/file${index}.ts`),
 		insertions: change.insertions,
-		deletions: change.deletions,
+		deletions: change.deletions
 	}));
 
-	return new class extends mock<ISession>() {
+	return new (class extends mock<ISession>() {
 		override readonly providerId = 'local-agent-host';
 		override readonly sessionType = spec.sessionType ?? 'claude';
 		override readonly title: IObservable<string> = constObservable(spec.title);
@@ -101,44 +115,44 @@ function createSession(spec: ISessionSpec): ISession {
 		override readonly isQuickChat: IObservable<boolean> = constObservable(!!spec.isQuickChat);
 		override readonly isExternal: IObservable<boolean> = constObservable(!!spec.isExternal);
 		override readonly application = constObservable(getSessionApplication(spec.application ?? 'vscode'));
-		override readonly mainChat = constObservable(new class extends mock<IChat>() {
-			override readonly changes = constObservable(changes);
-			override readonly changesets = constObservable([]);
-		}());
-	}();
+		override readonly mainChat = constObservable(
+			new (class extends mock<IChat>() {
+				override readonly changes = constObservable(changes);
+				override readonly changesets = constObservable([]);
+			})()
+		);
+	})();
 }
 
 const SESSION_TYPES: readonly ISessionType[] = [
 	{ id: 'claude', label: 'Claude', icon: Codicon.robot, authRequirement: SessionTypeAuthRequirement.None },
-	{ id: 'codex', label: 'Codex', icon: Codicon.robot, authRequirement: SessionTypeAuthRequirement.None },
+	{ id: 'codex', label: 'Codex', icon: Codicon.robot, authRequirement: SessionTypeAuthRequirement.None }
 ];
 
-const SESSIONS_PROVIDERS_SERVICE = new class extends mock<ISessionsProvidersService>() {
+const SESSIONS_PROVIDERS_SERVICE = new (class extends mock<ISessionsProvidersService>() {
 	override readonly onDidChangeProviders = Event.None;
 	override getProvider<T extends ISessionsProvider>(): T | undefined {
-		return new class extends mock<ISessionsProvider>() {
+		return new (class extends mock<ISessionsProvider>() {
 			override readonly id = 'local-agent-host';
 			override readonly label = 'Local Agent Host';
 			override readonly icon: ThemeIcon = Codicon.vm;
 			override readonly sessionTypes = SESSION_TYPES;
-		}() as T;
+		})() as T;
 	}
-}();
+})();
 
-const OPENER_SERVICE = new class extends mock<IOpenerService>() {
+const OPENER_SERVICE = new (class extends mock<IOpenerService>() {
 	override async open(): Promise<boolean> {
 		return true;
 	}
-}();
+})();
 
 /** Stands in for the workbench label service: a POSIX home, tildified. */
-const LABEL_SERVICE = new class extends mock<ILabelService>() {
+const LABEL_SERVICE = new (class extends mock<ILabelService>() {
 	override getUriLabel(resource: URI): string {
-		return resource.scheme === Schemas.file
-			? tildify(resource.path, '/home/user', OperatingSystem.Linux)
-			: resource.toString(true);
+		return resource.scheme === Schemas.file ? tildify(resource.path, '/home/user', OperatingSystem.Linux) : resource.toString(true);
 	}
-}();
+})();
 
 function pullRequest(number: number, title: string | undefined, state: GitHubPullRequestState | 'draft', createdByThisSession = true): IGitHubPullRequestRef {
 	return {
@@ -148,7 +162,7 @@ function pullRequest(number: number, title: string | undefined, state: GitHubPul
 		uri: URI.parse(`https://github.com/microsoft/vscode/pull/${number}`),
 		icon: computePullRequestIcon(state),
 		title,
-		createdByThisSession,
+		createdByThisSession
 	};
 }
 
@@ -195,180 +209,231 @@ function renderHoverData(ctx: ComponentFixtureContext, data: ISessionSummaryHove
 function renderNestedStatus(ctx: ComponentFixtureContext, section: NestedStatusHoverSection, group = false): void {
 	const instantiationService = createEditorServices(ctx.disposableStore, {
 		colorTheme: ctx.theme,
-		additionalServices: reg => reg.defineInstance(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-			override getStatusIcon(status: SessionStatus, isRead: boolean, isArchived: boolean, completedStateIcon?: ThemeIcon): ThemeIcon {
-				return SessionsListModelService.prototype.getStatusIcon(status, isRead, isArchived, completedStateIcon);
-			}
-		}()),
+		additionalServices: reg =>
+			reg.defineInstance(
+				ISessionsListModelService,
+				new (class extends mock<ISessionsListModelService>() {
+					override getStatusIcon(status: SessionStatus, isRead: boolean, isArchived: boolean, completedStateIcon?: ThemeIcon): ThemeIcon {
+						return SessionsListModelService.prototype.getStatusIcon(status, isRead, isArchived, completedStateIcon);
+					}
+				})()
+			)
 	});
-	const content = group ? dom.$('.session-summary-hover') : new SessionSummaryHoverWidget({ title: 'Fix authentication redirect loop', providerLabel: 'Copilot' }).domNode;
-	ctx.disposableStore.add(appendNestedStatusHoverSection(content, section, instantiationService, () => { }));
+	const content = group
+		? dom.$('.session-summary-hover')
+		: new SessionSummaryHoverWidget({ title: 'Fix authentication redirect loop', providerLabel: 'Copilot' }).domNode;
+	ctx.disposableStore.add(appendNestedStatusHoverSection(content, section, instantiationService, () => {}));
 	renderInHover(ctx, content);
 }
 
 function preview(label: string, status: SessionStatus, categoryName: string, isRead = true): INestedStatusHoverEntry {
-	return { label, status, categoryName, isRead, isArchived: false, completedStateIcon: undefined, run: () => { } };
+	return { label, status, categoryName, isRead, isArchived: false, completedStateIcon: undefined, run: () => {} };
 }
 
 // ============================================================================
 // Fixtures
 // ============================================================================
 
-export default defineThemedFixtureGroup({ path: 'sessions/' }, {
-	SessionHover_NestedCounts: defineComponentFixture({
-		render: ctx => renderNestedStatus(ctx, {
-			kind: 'counts',
-			heading: '8 nested sessions',
-			rows: [
-				{ status: SessionStatus.NeedsInput, isRead: true, label: '2 inputs needed' },
-				{ status: SessionStatus.Error, isRead: true, label: '1 failed' },
-				{ status: SessionStatus.Completed, isRead: false, label: '3 ready to review' },
-				{ status: SessionStatus.InProgress, isRead: true, label: '2 working' },
-			],
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/' },
+	{
+		SessionHover_NestedCounts: defineComponentFixture({
+			render: ctx =>
+				renderNestedStatus(ctx, {
+					kind: 'counts',
+					heading: '8 nested sessions',
+					rows: [
+						{ status: SessionStatus.NeedsInput, isRead: true, label: '2 inputs needed' },
+						{ status: SessionStatus.Error, isRead: true, label: '1 failed' },
+						{ status: SessionStatus.Completed, isRead: false, label: '3 ready to review' },
+						{ status: SessionStatus.InProgress, isRead: true, label: '2 working' }
+					]
+				})
 		}),
-	}),
-	SessionHover_NestedPreviews: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: ctx => renderNestedStatus(ctx, {
-			kind: 'previews',
-			heading: '8 nested sessions',
-			entries: [
-				preview('Review authentication changes', SessionStatus.NeedsInput, 'Needs input'),
-				preview('Fix the redirect test', SessionStatus.NeedsInput, 'Needs input'),
-				preview('Investigate a failing build', SessionStatus.Error, 'Failed'),
-				preview('Update documentation', SessionStatus.Completed, 'Unread', false),
-				preview('Check browser compatibility across all supported environments before publishing the authentication changes', SessionStatus.Completed, 'Unread', false),
-			],
-			more: { label: '3 more', run: () => { } },
+		SessionHover_NestedPreviews: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: ctx =>
+				renderNestedStatus(ctx, {
+					kind: 'previews',
+					heading: '8 nested sessions',
+					entries: [
+						preview('Review authentication changes', SessionStatus.NeedsInput, 'Needs input'),
+						preview('Fix the redirect test', SessionStatus.NeedsInput, 'Needs input'),
+						preview('Investigate a failing build', SessionStatus.Error, 'Failed'),
+						preview('Update documentation', SessionStatus.Completed, 'Unread', false),
+						preview(
+							'Check browser compatibility across all supported environments before publishing the authentication changes',
+							SessionStatus.Completed,
+							'Unread',
+							false
+						)
+					],
+					more: { label: '3 more', run: () => {} }
+				})
 		}),
-	}),
-	SessionHover_GroupPreviews: defineComponentFixture({
-		render: ctx => renderNestedStatus(ctx, {
-			kind: 'previews',
-			heading: '4 sessions',
-			entries: [
-				preview('Fix authentication redirect loop', SessionStatus.NeedsInput, 'Needs input'),
-				{ ...preview('Review pull request', SessionStatus.Completed, 'PR needs attention'), completedStateIcon: computePullRequestIcon(GitHubPullRequestState.Open) },
-				preview('Update onboarding copy', SessionStatus.Completed, 'Unread', false),
-				preview('Add regression tests', SessionStatus.InProgress, 'Working'),
-			],
-			more: undefined,
-		}, true),
-	}),
-	SessionHover_GroupCounts: defineComponentFixture({
-		render: ctx => renderNestedStatus(ctx, {
-			kind: 'counts',
-			heading: '3 sessions',
-			rows: [
-				{ status: SessionStatus.Completed, isRead: true, label: '1 PRs need attention' },
-				{ status: SessionStatus.Completed, isRead: false, label: '1 ready to review' },
-				{ status: SessionStatus.InProgress, isRead: true, label: '1 working' },
-			],
-		}, true),
-	}),
-	SessionHover_Folder: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Fix authentication redirect loop',
-			workspace: { root: '/home/user/projects/vscode', branch: 'main' },
+		SessionHover_GroupPreviews: defineComponentFixture({
+			render: ctx =>
+				renderNestedStatus(
+					ctx,
+					{
+						kind: 'previews',
+						heading: '4 sessions',
+						entries: [
+							preview('Fix authentication redirect loop', SessionStatus.NeedsInput, 'Needs input'),
+							{
+								...preview('Review pull request', SessionStatus.Completed, 'PR needs attention'),
+								completedStateIcon: computePullRequestIcon(GitHubPullRequestState.Open)
+							},
+							preview('Update onboarding copy', SessionStatus.Completed, 'Unread', false),
+							preview('Add regression tests', SessionStatus.InProgress, 'Working')
+						],
+						more: undefined
+					},
+					true
+				)
 		}),
-	}),
-	SessionHover_Worktree: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Fix authentication redirect loop',
-			workspace: {
-				root: '/home/user/projects/vscode',
-				worktree: '/home/user/projects/vscode.worktrees/fix-auth-redirect',
-				branch: 'fix-auth-redirect',
-			},
-			changes: [{ insertions: 96, deletions: 12 }, { insertions: 36, deletions: 6 }],
+		SessionHover_GroupCounts: defineComponentFixture({
+			render: ctx =>
+				renderNestedStatus(
+					ctx,
+					{
+						kind: 'counts',
+						heading: '3 sessions',
+						rows: [
+							{ status: SessionStatus.Completed, isRead: true, label: '1 PRs need attention' },
+							{ status: SessionStatus.Completed, isRead: false, label: '1 ready to review' },
+							{ status: SessionStatus.InProgress, isRead: true, label: '1 working' }
+						]
+					},
+					true
+				)
 		}),
-	}),
-	SessionHover_WorktreeWithPullRequests: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Fix authentication redirect loop',
-			workspace: {
-				root: '/home/user/projects/vscode',
-				worktree: '/home/user/projects/vscode.worktrees/fix-auth-redirect',
-				branch: 'fix-auth-redirect',
-				pullRequests: [
-					pullRequest(241533, 'Fix authentication redirect loop', GitHubPullRequestState.Open),
-					pullRequest(241540, 'Add a regression test for the redirect loop', 'draft'),
-					pullRequest(241001, 'Revert the earlier redirect workaround', GitHubPullRequestState.Merged),
-					// Inherited from the checkout: never listed.
-					pullRequest(9001, 'Unrelated pull request on the same branch', GitHubPullRequestState.Open, false),
-				],
-			},
-			changes: [{ insertions: 96, deletions: 12 }, { insertions: 36, deletions: 6 }],
+		SessionHover_Folder: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Fix authentication redirect loop',
+					workspace: { root: '/home/user/projects/vscode', branch: 'main' }
+				})
 		}),
-	}),
-	SessionHover_WorktreePending: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Add reconnect backoff to the agent host transport',
-			workspace: { root: '/home/user/projects/agent-host-protocol', branch: 'main' },
-			worktreePending: true,
+		SessionHover_Worktree: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Fix authentication redirect loop',
+					workspace: {
+						root: '/home/user/projects/vscode',
+						worktree: '/home/user/projects/vscode.worktrees/fix-auth-redirect',
+						branch: 'fix-auth-redirect'
+					},
+					changes: [
+						{ insertions: 96, deletions: 12 },
+						{ insertions: 36, deletions: 6 }
+					]
+				})
 		}),
-	}),
-	SessionHover_CloudWorkspace: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Update onboarding copy',
-			sessionType: 'codex',
-			workspace: {
-				root: 'microsoft/vscode-docs',
-				virtual: true,
-				branch: 'update-onboarding-copy',
-				pullRequests: [pullRequest(87, 'Update onboarding copy', GitHubPullRequestState.Open)],
-			},
+		SessionHover_WorktreeWithPullRequests: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Fix authentication redirect loop',
+					workspace: {
+						root: '/home/user/projects/vscode',
+						worktree: '/home/user/projects/vscode.worktrees/fix-auth-redirect',
+						branch: 'fix-auth-redirect',
+						pullRequests: [
+							pullRequest(241533, 'Fix authentication redirect loop', GitHubPullRequestState.Open),
+							pullRequest(241540, 'Add a regression test for the redirect loop', 'draft'),
+							pullRequest(241001, 'Revert the earlier redirect workaround', GitHubPullRequestState.Merged),
+							// Inherited from the checkout: never listed.
+							pullRequest(9001, 'Unrelated pull request on the same branch', GitHubPullRequestState.Open, false)
+						]
+					},
+					changes: [
+						{ insertions: 96, deletions: 12 },
+						{ insertions: 36, deletions: 6 }
+					]
+				})
 		}),
-	}),
-	SessionHover_QuickChat: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: '',
-			isQuickChat: true,
+		SessionHover_WorktreePending: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Add reconnect backoff to the agent host transport',
+					workspace: { root: '/home/user/projects/agent-host-protocol', branch: 'main' },
+					worktreePending: true
+				})
 		}),
-	}),
-	// Picked up from another application, so the hover closes by naming where
-	// the session came from.
-	SessionHover_ExternalSession: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Fix authentication redirect loop',
-			workspace: { root: '/home/user/projects/vscode', branch: 'main' },
-			isExternal: true,
-			application: 'copilot-cli',
+		SessionHover_CloudWorkspace: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Update onboarding copy',
+					sessionType: 'codex',
+					workspace: {
+						root: 'microsoft/vscode-docs',
+						virtual: true,
+						branch: 'update-onboarding-copy',
+						pullRequests: [pullRequest(87, 'Update onboarding copy', GitHubPullRequestState.Open)]
+					}
+				})
 		}),
-	}),
-	SessionHover_CreatedInApplication: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Fix authentication redirect loop',
-			workspace: { root: '/home/user/projects/vscode', branch: 'main' },
-			application: 'copilot-cli',
+		SessionHover_QuickChat: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: '',
+					isQuickChat: true
+				})
 		}),
-	}),
-	SessionHover_LongValues: defineComponentFixture({
-		render: ctx => renderSessionHover(ctx, {
-			title: 'Investigate why the sessions list hover truncates its workspace path on narrow layouts',
-			workspace: {
-				root: '/home/user/projects/an-extremely-long-workspace-directory-name-that-has-to-wrap',
-				worktree: '/home/user/projects/an-extremely-long-workspace-directory-name-that-has-to-wrap.worktrees/investigate-hover-truncation',
-				branch: 'investigate/hover-truncation-on-narrow-layouts',
-				pullRequests: [pullRequest(241533, 'Investigate why the sessions list hover truncates its workspace path on narrow layouts', GitHubPullRequestState.Open)],
-			},
-			changes: [{ insertions: 1204, deletions: 863 }],
+		// Picked up from another application, so the hover closes by naming where
+		// the session came from.
+		SessionHover_ExternalSession: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Fix authentication redirect loop',
+					workspace: { root: '/home/user/projects/vscode', branch: 'main' },
+					isExternal: true,
+					application: 'copilot-cli'
+				})
 		}),
-	}),
-	// What a thinner data source produces: the editor window resolves a chat
-	// session item, which carries no worktree, pull requests or provider labels.
-	SessionHover_EditorWindowDataSource: defineComponentFixture({
-		render: ctx => renderHoverData(ctx, {
-			title: 'Fix authentication redirect loop',
-			location: {
-				workspace: '/home/user/projects/vscode',
-				branch: 'fix-auth-redirect',
-				changes: { files: 2, insertions: 132, deletions: 18 },
-			},
+		SessionHover_CreatedInApplication: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Fix authentication redirect loop',
+					workspace: { root: '/home/user/projects/vscode', branch: 'main' },
+					application: 'copilot-cli'
+				})
 		}),
-	}),
-	// The narrowest case the widget must still look right in: a title only.
-	SessionHover_TitleOnly: defineComponentFixture({
-		render: ctx => renderHoverData(ctx, { title: 'Fix authentication redirect loop' }),
-	}),
-});
+		SessionHover_LongValues: defineComponentFixture({
+			render: ctx =>
+				renderSessionHover(ctx, {
+					title: 'Investigate why the sessions list hover truncates its workspace path on narrow layouts',
+					workspace: {
+						root: '/home/user/projects/an-extremely-long-workspace-directory-name-that-has-to-wrap',
+						worktree: '/home/user/projects/an-extremely-long-workspace-directory-name-that-has-to-wrap.worktrees/investigate-hover-truncation',
+						branch: 'investigate/hover-truncation-on-narrow-layouts',
+						pullRequests: [
+							pullRequest(
+								241533,
+								'Investigate why the sessions list hover truncates its workspace path on narrow layouts',
+								GitHubPullRequestState.Open
+							)
+						]
+					},
+					changes: [{ insertions: 1204, deletions: 863 }]
+				})
+		}),
+		// What a thinner data source produces: the editor window resolves a chat
+		// session item, which carries no worktree, pull requests or provider labels.
+		SessionHover_EditorWindowDataSource: defineComponentFixture({
+			render: ctx =>
+				renderHoverData(ctx, {
+					title: 'Fix authentication redirect loop',
+					location: {
+						workspace: '/home/user/projects/vscode',
+						branch: 'fix-auth-redirect',
+						changes: { files: 2, insertions: 132, deletions: 18 }
+					}
+				})
+		}),
+		// The narrowest case the widget must still look right in: a title only.
+		SessionHover_TitleOnly: defineComponentFixture({
+			render: ctx => renderHoverData(ctx, { title: 'Fix authentication redirect loop' })
+		})
+	}
+);

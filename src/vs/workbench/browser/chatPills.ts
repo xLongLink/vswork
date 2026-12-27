@@ -139,15 +139,13 @@ export type ChatReferenceKind = 'pullRequest' | 'issue';
 
 export function getChatReferencePillPresentation(kind: ChatReferenceKind, reference: string, title?: string, fallbackTitle?: string) {
 	const displayTitle = title || fallbackTitle;
-	const typeLabel = kind === 'pullRequest'
-		? localize('chatPills.pullRequest', "Pull Request")
-		: localize('chatPills.issue', "Issue");
+	const typeLabel = kind === 'pullRequest' ? localize('chatPills.pullRequest', 'Pull Request') : localize('chatPills.issue', 'Issue');
 	const resourceLabel = displayTitle
-		? localize('chatPills.referenceWithTitle', "{0} {1}: {2}", typeLabel, reference, displayTitle)
-		: localize('chatPills.reference', "{0} {1}", typeLabel, reference);
+		? localize('chatPills.referenceWithTitle', '{0} {1}: {2}', typeLabel, reference, displayTitle)
+		: localize('chatPills.reference', '{0} {1}', typeLabel, reference);
 	const dropdownAriaLabel = displayTitle
-		? localize('chatPills.openReferenceWithTitle', "{0}, Open {1}: {2}", reference, typeLabel, displayTitle)
-		: localize('chatPills.openReference', "{0}, Open {1}", reference, typeLabel);
+		? localize('chatPills.openReferenceWithTitle', '{0}, Open {1}: {2}', reference, typeLabel, displayTitle)
+		: localize('chatPills.openReference', '{0}, Open {1}', reference, typeLabel);
 	return {
 		resourceLabel,
 		entry: {
@@ -157,17 +155,28 @@ export function getChatReferencePillPresentation(kind: ChatReferenceKind, refere
 			pillLabel: reference,
 			className: 'chat-pill-reference',
 			preserveLabelOnRefresh: title !== undefined,
-			ariaLabel: localize('chatPills.openResource', "Open {0}", resourceLabel),
+			ariaLabel: localize('chatPills.openResource', 'Open {0}', resourceLabel),
 			dropdownAriaLabel,
-			ariaDescription: undefined,
-		} satisfies Pick<IChatPillEntry, 'label' | 'badge' | 'badgeBeforeLabel' | 'pillLabel' | 'className' | 'preserveLabelOnRefresh' | 'ariaLabel' | 'dropdownAriaLabel' | 'ariaDescription'>,
+			ariaDescription: undefined
+		} satisfies Pick<
+			IChatPillEntry,
+			| 'label'
+			| 'badge'
+			| 'badgeBeforeLabel'
+			| 'pillLabel'
+			| 'className'
+			| 'preserveLabelOnRefresh'
+			| 'ariaLabel'
+			| 'dropdownAriaLabel'
+			| 'ariaDescription'
+		>
 	};
 }
 
-export const chatPillCopyUrlHoverLabel = localize('chatPills.copyUrl', "Copy URL");
-export const chatPillCopyHashHoverLabel = localize('chatPills.copyHash', "Copy Hash");
-export const chatPillRemoveReferenceHoverLabel = localize('chatPills.removeReference', "Remove Reference");
-export const chatPillRemoveArtifactHoverLabel = localize('chatPills.removeArtifact', "Remove Artifact");
+export const chatPillCopyUrlHoverLabel = localize('chatPills.copyUrl', 'Copy URL');
+export const chatPillCopyHashHoverLabel = localize('chatPills.copyHash', 'Copy Hash');
+export const chatPillRemoveReferenceHoverLabel = localize('chatPills.removeReference', 'Remove Reference');
+export const chatPillRemoveArtifactHoverLabel = localize('chatPills.removeArtifact', 'Remove Artifact');
 
 export function withChatPillHoverLabel<T extends IAction>(action: T, hoverLabel: string): T & IChatPillAction {
 	return Object.assign(action, { hoverLabel });
@@ -179,7 +188,7 @@ export function getChatPillLocationHover(location: string): IActionListItemHover
 	return {
 		content: element,
 		contentOwnsPadding: true,
-		panelClassName: 'chat-pill-hover-panel',
+		panelClassName: 'chat-pill-hover-panel'
 	};
 }
 
@@ -193,7 +202,11 @@ export interface IChatPillMediaPreview {
 const MAX_CHAT_PILL_IMAGE_PREVIEW_FILE_SIZE = 20 * 1024 * 1024;
 
 /** Creates the visual preview shared by direct image pills and image rows in a dropdown. */
-export function createChatPillImagePreview(entry: IChatPillEntry & { readonly imagePreview: NonNullable<IChatPillEntry['imagePreview']> }, fileService: IFileService, token = CancellationToken.None): IChatPillMediaPreview {
+export function createChatPillImagePreview(
+	entry: IChatPillEntry & { readonly imagePreview: NonNullable<IChatPillEntry['imagePreview']> },
+	fileService: IFileService,
+	token = CancellationToken.None
+): IChatPillMediaPreview {
 	const preview = entry.imagePreview;
 	const container = createChatPillHoverElement('chat-pill-image-preview');
 	container.setAttribute('aria-busy', 'true');
@@ -210,38 +223,41 @@ export function createChatPillImagePreview(entry: IChatPillEntry & { readonly im
 		}
 		container.setAttribute('aria-busy', 'false');
 		container.replaceChildren(
-			$('.chat-pill-image-preview-unavailable', undefined, localize('chatPills.imagePreviewUnavailable', "Image preview unavailable.")),
-			$('.chat-image-hover-location', undefined, entry.ariaDescription ?? entry.tooltip ?? preview.resource.toString(true)),
+			$('.chat-pill-image-preview-unavailable', undefined, localize('chatPills.imagePreviewUnavailable', 'Image preview unavailable.')),
+			$('.chat-image-hover-location', undefined, entry.ariaDescription ?? entry.tooltip ?? preview.resource.toString(true))
 		);
 	};
 
-	void fileService.readFile(preview.resource, { limits: { size: MAX_CHAT_PILL_IMAGE_PREVIEW_FILE_SIZE } }, readToken).then(content => {
-		if (disposables.isDisposed) {
-			return;
+	void fileService.readFile(preview.resource, { limits: { size: MAX_CHAT_PILL_IMAGE_PREVIEW_FILE_SIZE } }, readToken).then(
+		content => {
+			if (disposables.isDisposed) {
+				return;
+			}
+			const imageHover = createChatImageHoverContent(
+				preview.resource,
+				entry.ariaDescription ?? entry.tooltip ?? preview.resource.toString(true),
+				content.value.buffer,
+				`${preview.resource.toString()}:${content.etag}`,
+				() => {
+					if (disposables.isDisposed) {
+						return;
+					}
+					container.setAttribute('aria-busy', 'false');
+					container.classList.add('loaded');
+				},
+				undefined,
+				undefined,
+				localize('chatPills.imagePreviewAlt', 'Preview of {0}', entry.label),
+				true,
+				showUnavailable
+			);
+			disposables.add(imageHover.disposable);
+			container.replaceChildren(imageHover.element);
+		},
+		() => {
+			showUnavailable();
 		}
-		const imageHover = createChatImageHoverContent(
-			preview.resource,
-			entry.ariaDescription ?? entry.tooltip ?? preview.resource.toString(true),
-			content.value.buffer,
-			`${preview.resource.toString()}:${content.etag}`,
-			() => {
-				if (disposables.isDisposed) {
-					return;
-				}
-				container.setAttribute('aria-busy', 'false');
-				container.classList.add('loaded');
-			},
-			undefined,
-			undefined,
-			localize('chatPills.imagePreviewAlt', "Preview of {0}", entry.label),
-			true,
-			showUnavailable,
-		);
-		disposables.add(imageHover.disposable);
-		container.replaceChildren(imageHover.element);
-	}, () => {
-		showUnavailable();
-	});
+	);
 
 	return { element: container, disposable: disposables };
 }
@@ -257,7 +273,12 @@ export interface IChatPillMediaPreviewOptions {
 }
 
 /** Creates the visual preview of an entry's image or video, or `undefined` when it has neither. */
-export function createChatPillMediaPreview(entry: IChatPillEntry, fileService: IFileService, token = CancellationToken.None, options?: IChatPillMediaPreviewOptions): IChatPillMediaPreview | undefined {
+export function createChatPillMediaPreview(
+	entry: IChatPillEntry,
+	fileService: IFileService,
+	token = CancellationToken.None,
+	options?: IChatPillMediaPreviewOptions
+): IChatPillMediaPreview | undefined {
 	if (entry.imagePreview) {
 		return createChatPillImagePreview({ ...entry, imagePreview: entry.imagePreview }, fileService, token);
 	}
@@ -278,7 +299,12 @@ const MAX_CHAT_PILL_VIDEO_PREVIEW_FILE_SIZE = 64 * 1024 * 1024;
  * Creates a muted, looping video preview. The bytes are read through the file
  * service, so remote videos preview like local ones.
  */
-export function createChatPillVideoPreview(entry: IChatPillEntry & { readonly videoPreview: NonNullable<IChatPillEntry['videoPreview']> }, fileService: IFileService, token = CancellationToken.None, autoPlay = true): IChatPillMediaPreview {
+export function createChatPillVideoPreview(
+	entry: IChatPillEntry & { readonly videoPreview: NonNullable<IChatPillEntry['videoPreview']> },
+	fileService: IFileService,
+	token = CancellationToken.None,
+	autoPlay = true
+): IChatPillMediaPreview {
 	const preview = entry.videoPreview;
 	const location = entry.ariaDescription ?? entry.tooltip ?? preview.resource.toString(true);
 	const container = createChatPillHoverElement('chat-pill-image-preview');
@@ -298,58 +324,67 @@ export function createChatPillVideoPreview(entry: IChatPillEntry & { readonly vi
 		}
 		container.setAttribute('aria-busy', 'false');
 		container.replaceChildren(
-			$('.chat-pill-image-preview-unavailable', undefined, localize('chatPills.videoPreviewUnavailable', "Video preview unavailable.")),
-			$('.chat-image-hover-location', undefined, location),
+			$('.chat-pill-image-preview-unavailable', undefined, localize('chatPills.videoPreviewUnavailable', 'Video preview unavailable.')),
+			$('.chat-image-hover-location', undefined, location)
 		);
 	};
 
-	void fileService.readFile(preview.resource, { limits: { size: MAX_CHAT_PILL_VIDEO_PREVIEW_FILE_SIZE } }, readToken).then(content => {
-		if (disposables.isDisposed) {
-			return;
+	void fileService.readFile(preview.resource, { limits: { size: MAX_CHAT_PILL_VIDEO_PREVIEW_FILE_SIZE } }, readToken).then(
+		content => {
+			if (disposables.isDisposed) {
+				return;
+			}
+			const url = URL.createObjectURL(new Blob([content.value.buffer as Uint8Array<ArrayBuffer>], { type: preview.mimeType }));
+			const element = (video = $<HTMLVideoElement>('video.chat-image-hover-image.chat-pill-video', {
+				'aria-label': localize('chatPills.videoPreviewLabel', 'Preview of {0}', entry.label)
+			}));
+			element.muted = true;
+			element.loop = true;
+			element.playsInline = true;
+			element.autoplay = autoPlay;
+			element.controls = !autoPlay;
+			disposables.add({
+				dispose: () => {
+					element.pause();
+					element.removeAttribute('src');
+					element.load();
+					URL.revokeObjectURL(url);
+				}
+			});
+			disposables.add(
+				addDisposableListener(element, 'loadeddata', () => {
+					container.setAttribute('aria-busy', 'false');
+					container.classList.add('loaded');
+				})
+			);
+			disposables.add(addDisposableListener(element, EventType.ERROR, showUnavailable));
+			element.src = url;
+			container.replaceChildren(
+				$(
+					'.chat-image-hover',
+					undefined,
+					$('.chat-image-hover-image-container', undefined, element),
+					$('.chat-image-hover-location-separator'),
+					$('.chat-image-hover-location.chat-pill-location-hover', undefined, location)
+				)
+			);
+		},
+		() => {
+			showUnavailable();
 		}
-		const url = URL.createObjectURL(new Blob([content.value.buffer as Uint8Array<ArrayBuffer>], { type: preview.mimeType }));
-		const element = video = $<HTMLVideoElement>('video.chat-image-hover-image.chat-pill-video', {
-			'aria-label': localize('chatPills.videoPreviewLabel', "Preview of {0}", entry.label),
-		});
-		element.muted = true;
-		element.loop = true;
-		element.playsInline = true;
-		element.autoplay = autoPlay;
-		element.controls = !autoPlay;
-		disposables.add({
-			dispose: () => {
-				element.pause();
-				element.removeAttribute('src');
-				element.load();
-				URL.revokeObjectURL(url);
-			},
-		});
-		disposables.add(addDisposableListener(element, 'loadeddata', () => {
-			container.setAttribute('aria-busy', 'false');
-			container.classList.add('loaded');
-		}));
-		disposables.add(addDisposableListener(element, EventType.ERROR, showUnavailable));
-		element.src = url;
-		container.replaceChildren($('.chat-image-hover', undefined,
-			$('.chat-image-hover-image-container', undefined, element),
-			$('.chat-image-hover-location-separator'),
-			$('.chat-image-hover-location.chat-pill-location-hover', undefined, location),
-		));
-	}, () => {
-		showUnavailable();
-	});
+	);
 
 	return {
 		element: container,
 		disposable: disposables,
 		// Playback controls only exist when the video does not play on its own.
-		getTabbableElements: () => video?.controls && container.contains(video) && !disposables.isDisposed ? [video] : [],
+		getTabbableElements: () => (video?.controls && container.contains(video) && !disposables.isDisposed ? [video] : [])
 	};
 }
 
 /** Row actions for an entry: its {@link IChatPillEntry.toolbarActions} followed by any {@link IChatPillEntry.promotedAction}. */
 export function getChatPillEntryToolbarActions(entry: IChatPillEntry): readonly IChatPillAction[] {
-	const actions = [...entry.toolbarActions ?? []];
+	const actions = [...(entry.toolbarActions ?? [])];
 	if (entry.promotedAction && !actions.includes(entry.promotedAction)) {
 		actions.push(entry.promotedAction);
 	}
@@ -358,14 +393,19 @@ export function getChatPillEntryToolbarActions(entry: IChatPillEntry): readonly 
 
 /** Footer actions for a rich entry hover, including row actions and hover-only actions. */
 export function getChatPillEntryHoverActions(entry: IChatPillEntry): readonly IChatPillAction[] {
-	const actions = [...entry.toolbarActions ?? [], ...entry.hoverActions ?? []];
+	const actions = [...(entry.toolbarActions ?? []), ...(entry.hoverActions ?? [])];
 	if (entry.promotedAction && !actions.includes(entry.promotedAction)) {
 		actions.push(entry.promotedAction);
 	}
 	return actions;
 }
 
-export function getChatPillEntryHoverContents(entry: IChatPillEntry | undefined, fileService: IFileService, mediaContents: WeakMap<IChatPillEntry, IManagedHoverContent>, options?: IChatPillMediaPreviewOptions): IManagedHoverContent | undefined {
+export function getChatPillEntryHoverContents(
+	entry: IChatPillEntry | undefined,
+	fileService: IFileService,
+	mediaContents: WeakMap<IChatPillEntry, IManagedHoverContent>,
+	options?: IChatPillMediaPreviewOptions
+): IManagedHoverContent | undefined {
 	if (!entry || !hasChatPillMediaPreview(entry)) {
 		return entry?.pillHover;
 	}
@@ -373,7 +413,7 @@ export function getChatPillEntryHoverContents(entry: IChatPillEntry | undefined,
 	if (!content) {
 		content = {
 			element: token => createChatPillMediaPreview(entry, fileService, token, options)!.element,
-			contentOwnsPadding: true,
+			contentOwnsPadding: true
 		};
 		mediaContents.set(entry, content);
 	}
@@ -382,15 +422,19 @@ export function getChatPillEntryHoverContents(entry: IChatPillEntry | undefined,
 
 export function getChatPillEntryHoverOptions(entry: IChatPillEntry | undefined): IManagedHoverOptions | undefined {
 	const actions = entry ? getChatPillEntryHoverActions(entry) : undefined;
-	return actions?.length ? {
-		trapFocus: true,
-		actions: actions.map(action => ({
-			commandId: action.id,
-			label: action.hoverLabel ?? action.label,
-			iconClass: action.class,
-			run: () => { void action.run(); },
-		})),
-	} : undefined;
+	return actions?.length
+		? {
+				trapFocus: true,
+				actions: actions.map(action => ({
+					commandId: action.id,
+					label: action.hoverLabel ?? action.label,
+					iconClass: action.class,
+					run: () => {
+						void action.run();
+					}
+				}))
+			}
+		: undefined;
 }
 
 /** A titled group of entries, rendered as a dropdown section. */
@@ -400,13 +444,17 @@ export interface IChatPillSection {
 }
 
 /** Describes a pill entry's target while keeping its accessible name action-oriented. */
-export function getChatPillResourceLocation(uri: URI, label: string, ariaLabel = localize('chatPills.open', "Open {0}", label)): Pick<IChatPillEntry, 'ariaDescription' | 'ariaLabel' | 'hover' | 'tooltip'> {
+export function getChatPillResourceLocation(
+	uri: URI,
+	label: string,
+	ariaLabel = localize('chatPills.open', 'Open {0}', label)
+): Pick<IChatPillEntry, 'ariaDescription' | 'ariaLabel' | 'hover' | 'tooltip'> {
 	const value = uri.toString(true);
 	return {
 		ariaDescription: value === label ? undefined : value,
 		ariaLabel,
 		hover: getChatPillLocationHover(value),
-		tooltip: value,
+		tooltip: value
 	};
 }
 
@@ -441,7 +489,6 @@ export interface IChatPillsRowOptions {
 
 /** Shared horizontally scrollable row for pills mounted above a chat input. */
 export class ChatPillsRow extends Disposable {
-
 	readonly element: HTMLElement;
 	readonly content: HTMLElement;
 
@@ -449,7 +496,8 @@ export class ChatPillsRow extends Disposable {
 	private readonly _resizeObserver: DisposableResizeObserver;
 	private readonly _mutationObserver: MutationObserver | undefined;
 	private _getPillElements: (() => readonly HTMLElement[]) | undefined;
-	private _pillMeasurements: { readonly expandedWidth: number; readonly pills: readonly { readonly element: HTMLElement; readonly widthReduction: number }[] } | undefined;
+	private _pillMeasurements:
+		{ readonly expandedWidth: number; readonly pills: readonly { readonly element: HTMLElement; readonly widthReduction: number }[] } | undefined;
 	private _isLayouting = false;
 	private readonly _onDidChangeLayout = this._register(new Emitter<void>());
 	readonly onDidChangeLayout: Event<void> = this._onDidChangeLayout.event;
@@ -462,35 +510,47 @@ export class ChatPillsRow extends Disposable {
 
 		const targetWindow = options?.targetWindow ?? mainWindow;
 		this.content = $('.chat-pills-row-content');
-		this._scrollable = this._register(new DomScrollableElement(this.content, {
-			horizontal: ScrollbarVisibility.Auto,
-			horizontalScrollbarSize: 6,
-			scrollYToX: true,
-			vertical: ScrollbarVisibility.Hidden,
-			useShadows: false,
-		}));
+		this._scrollable = this._register(
+			new DomScrollableElement(this.content, {
+				horizontal: ScrollbarVisibility.Auto,
+				horizontalScrollbarSize: 6,
+				scrollYToX: true,
+				vertical: ScrollbarVisibility.Hidden,
+				useShadows: false
+			})
+		);
 		this.element = this._scrollable.getDomNode();
 		this.element.classList.add('chat-pills-row');
 		const compactMode = options?.compact ?? false;
 		this.element.classList.toggle('compact', compactMode === true);
 
 		this._register(Gesture.addTarget(this.content));
-		this._register(addDisposableListener(this.content, TouchEventType.Change, event => {
-			EventHelper.stop(event, true);
-			const { scrollLeft } = this._scrollable.getScrollPosition();
-			this._scrollable.setScrollPosition({ scrollLeft: scrollLeft - event.translationX });
-		}));
-		this._register(addDisposableListener(this.content, TouchEventType.Contextmenu, event => {
-			EventHelper.stop(event, true);
-			this._onDidRequestContextMenu.fire(isHTMLElement(event.initialTarget) ? event.initialTarget : this.content);
-		}));
+		this._register(
+			addDisposableListener(this.content, TouchEventType.Change, event => {
+				EventHelper.stop(event, true);
+				const { scrollLeft } = this._scrollable.getScrollPosition();
+				this._scrollable.setScrollPosition({ scrollLeft: scrollLeft - event.translationX });
+			})
+		);
+		this._register(
+			addDisposableListener(this.content, TouchEventType.Contextmenu, event => {
+				EventHelper.stop(event, true);
+				this._onDidRequestContextMenu.fire(isHTMLElement(event.initialTarget) ? event.initialTarget : this.content);
+			})
+		);
 
-		this._resizeObserver = this._register(new DisposableResizeObserver(debugName, entries => {
-			if (entries.some(entry => entry.target !== this.content)) {
-				this._pillMeasurements = undefined;
-			}
-			this.layout();
-		}, targetWindow));
+		this._resizeObserver = this._register(
+			new DisposableResizeObserver(
+				debugName,
+				entries => {
+					if (entries.some(entry => entry.target !== this.content)) {
+						this._pillMeasurements = undefined;
+					}
+					this.layout();
+				},
+				targetWindow
+			)
+		);
 		this._register(this._resizeObserver.observe(this.content));
 		if (compactMode === 'auto') {
 			this._mutationObserver = new targetWindow.MutationObserver(() => {
@@ -502,31 +562,35 @@ export class ChatPillsRow extends Disposable {
 		} else {
 			this._mutationObserver = undefined;
 		}
-		this._register(this._scrollable.onScroll(event => {
-			this.element.classList.toggle('can-scroll-left', event.width > 0 && event.scrollLeft > 1);
-			this.element.classList.toggle('can-scroll-right', event.width > 0 && event.scrollLeft + event.width < event.scrollWidth - 1);
-			if (event.scrollLeftChanged) {
-				this._onDidChangeLayout.fire();
-			}
-		}));
+		this._register(
+			this._scrollable.onScroll(event => {
+				this.element.classList.toggle('can-scroll-left', event.width > 0 && event.scrollLeft > 1);
+				this.element.classList.toggle('can-scroll-right', event.width > 0 && event.scrollLeft + event.width < event.scrollWidth - 1);
+				if (event.scrollLeftChanged) {
+					this._onDidChangeLayout.fire();
+				}
+			})
+		);
 		this._register(addDisposableListener(this.content, EventType.SCROLL, () => this.scanDomNode()));
-		this._register(addDisposableListener(this.content, EventType.FOCUS_IN, event => {
-			if (isHTMLElement(event.target)) {
-				event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-			}
-			this.scanDomNode();
-		}));
-		this._register(addDisposableListener(this.content, EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			const target = isHTMLElement(event.target) ? event.target : this.content;
-			const activatesEmptyRow = target === this.content && (keyboardEvent.keyCode === KeyCode.Enter || keyboardEvent.keyCode === KeyCode.Space);
-			if (activatesEmptyRow
-				|| keyboardEvent.keyCode === KeyCode.ContextMenu
-				|| (keyboardEvent.shiftKey && keyboardEvent.keyCode === KeyCode.F10)) {
-				EventHelper.stop(event, true);
-				this._onDidRequestContextMenu.fire(target);
-			}
-		}));
+		this._register(
+			addDisposableListener(this.content, EventType.FOCUS_IN, event => {
+				if (isHTMLElement(event.target)) {
+					event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				}
+				this.scanDomNode();
+			})
+		);
+		this._register(
+			addDisposableListener(this.content, EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				const target = isHTMLElement(event.target) ? event.target : this.content;
+				const activatesEmptyRow = target === this.content && (keyboardEvent.keyCode === KeyCode.Enter || keyboardEvent.keyCode === KeyCode.Space);
+				if (activatesEmptyRow || keyboardEvent.keyCode === KeyCode.ContextMenu || (keyboardEvent.shiftKey && keyboardEvent.keyCode === KeyCode.F10)) {
+					EventHelper.stop(event, true);
+					this._onDidRequestContextMenu.fire(target);
+				}
+			})
+		);
 	}
 
 	/** Observes size changes; supplying the current pill buttons enables automatic compaction. */
@@ -568,8 +632,8 @@ export class ChatPillsRow extends Disposable {
 						expandedWidth,
 						pills: pills.map((element, index) => ({
 							element,
-							widthReduction: expandedWidths[index] - element.getBoundingClientRect().width,
-						})),
+							widthReduction: expandedWidths[index] - element.getBoundingClientRect().width
+						}))
 					};
 				}
 				const { pills } = this._pillMeasurements;
@@ -600,7 +664,7 @@ export class ChatPillsRow extends Disposable {
 			attributeFilter: ['class', 'hidden', 'style'],
 			characterData: true,
 			childList: true,
-			subtree: true,
+			subtree: true
 		});
 	}
 
@@ -637,7 +701,6 @@ export class ChatPillsRow extends Disposable {
  * A reusable horizontal toolbar whose pill set and action context are observable.
  */
 export class ChatPillsWidget extends Disposable {
-
 	readonly element: HTMLElement;
 	readonly isVisible: IObservable<boolean>;
 	private readonly _onDidChangePills = this._register(new Emitter<void>());
@@ -648,73 +711,77 @@ export class ChatPillsWidget extends Disposable {
 	private readonly _toolbar: ChatPillsToolBar;
 	private _pillByAction = new Map<IAction, IChatPill>();
 	private _pills: readonly IChatPill[] = [];
-	constructor(
-		model: IChatPillsModel,
-		options: IChatPillsWidgetOptions | undefined,
-		@IContextMenuService contextMenuService: IContextMenuService,
-	) {
+	constructor(model: IChatPillsModel, options: IChatPillsWidgetOptions | undefined, @IContextMenuService contextMenuService: IContextMenuService) {
 		super();
 
 		this.element = $('.chat-pills.hidden');
-		this._toolbar = this._register(new ChatPillsToolBar(this.element, contextMenuService, {
-			ariaLabel: options?.ariaLabel ?? localize('chatPills.ariaLabel', "Chat status"),
-			actionRunner: options?.actionRunner,
-			allowContextMenu: options?.allowContextMenu,
-			actionViewItemProvider: (action, viewItemOptions) => {
-				const viewItem = this._pillByAction.get(action)?.createActionViewItem?.(viewItemOptions) ?? new ChatPillActionViewItem(undefined, action, viewItemOptions);
-				return viewItem;
-			},
-		}));
+		this._toolbar = this._register(
+			new ChatPillsToolBar(this.element, contextMenuService, {
+				ariaLabel: options?.ariaLabel ?? localize('chatPills.ariaLabel', 'Chat status'),
+				actionRunner: options?.actionRunner,
+				allowContextMenu: options?.allowContextMenu,
+				actionViewItemProvider: (action, viewItemOptions) => {
+					const viewItem =
+						this._pillByAction.get(action)?.createActionViewItem?.(viewItemOptions) ??
+						new ChatPillActionViewItem(undefined, action, viewItemOptions);
+					return viewItem;
+				}
+			})
+		);
 
 		this.isVisible = derived(this, reader => model.pills.read(reader).length > 0);
-		this._register(autorun(reader => {
-			const pills = model.pills.read(reader);
-			this._pillByAction = new Map(pills.map(pill => [pill.action, pill]));
-			this._toolbar.context = model.context?.read(reader);
-			const pillsChanged = pills.length !== this._pills.length || pills.some((pill, index) => pill !== this._pills[index]);
-			if (pillsChanged) {
-				const focusedPill = this._pills.find((_pill, index) => {
-					const viewItem = this._toolbar.getItemViewItem(index);
-					return viewItem instanceof ChatPillActionViewItemBase && viewItem.isFocused();
-				});
-				const expandedPill = focusedPill ? undefined : this._pills.find((_pill, index) => {
-					const viewItem = this._toolbar.getItemViewItem(index);
-					return viewItem instanceof ChatPillActionViewItemBase && viewItem.buttonElement?.getAttribute('aria-expanded') === 'true';
-				});
-				const focusOwner = focusedPill ?? expandedPill;
-				const focusedAction = focusOwner?.action;
-				const focusedIndexBeforeUpdate = focusOwner ? this._pills.indexOf(focusOwner) : -1;
-				const previousPills = this._pills;
-				this._pills = pills;
-				this._toolbar.setPills(previousPills, pills);
-				const expandedPillPreserved = expandedPill && pills.includes(expandedPill);
-				if (!expandedPillPreserved) {
-					let focusedIndex = focusedAction ? pills.findIndex(pill => pill.action === focusedAction) : -1;
-					if (focusedIndex < 0 && focusedIndexBeforeUpdate >= 0 && pills.length > 0) {
-						focusedIndex = Math.min(focusedIndexBeforeUpdate, pills.length - 1);
-					}
-					if (focusedIndex >= 0) {
-						this._toolbar.focus(focusedIndex);
-					} else if (focusedIndexBeforeUpdate >= 0) {
-						this._onDidRemoveFocusedPill.fire();
+		this._register(
+			autorun(reader => {
+				const pills = model.pills.read(reader);
+				this._pillByAction = new Map(pills.map(pill => [pill.action, pill]));
+				this._toolbar.context = model.context?.read(reader);
+				const pillsChanged = pills.length !== this._pills.length || pills.some((pill, index) => pill !== this._pills[index]);
+				if (pillsChanged) {
+					const focusedPill = this._pills.find((_pill, index) => {
+						const viewItem = this._toolbar.getItemViewItem(index);
+						return viewItem instanceof ChatPillActionViewItemBase && viewItem.isFocused();
+					});
+					const expandedPill = focusedPill
+						? undefined
+						: this._pills.find((_pill, index) => {
+								const viewItem = this._toolbar.getItemViewItem(index);
+								return viewItem instanceof ChatPillActionViewItemBase && viewItem.buttonElement?.getAttribute('aria-expanded') === 'true';
+							});
+					const focusOwner = focusedPill ?? expandedPill;
+					const focusedAction = focusOwner?.action;
+					const focusedIndexBeforeUpdate = focusOwner ? this._pills.indexOf(focusOwner) : -1;
+					const previousPills = this._pills;
+					this._pills = pills;
+					this._toolbar.setPills(previousPills, pills);
+					const expandedPillPreserved = expandedPill && pills.includes(expandedPill);
+					if (!expandedPillPreserved) {
+						let focusedIndex = focusedAction ? pills.findIndex(pill => pill.action === focusedAction) : -1;
+						if (focusedIndex < 0 && focusedIndexBeforeUpdate >= 0 && pills.length > 0) {
+							focusedIndex = Math.min(focusedIndexBeforeUpdate, pills.length - 1);
+						}
+						if (focusedIndex >= 0) {
+							this._toolbar.focus(focusedIndex);
+						} else if (focusedIndexBeforeUpdate >= 0) {
+							this._onDidRemoveFocusedPill.fire();
+						}
 					}
 				}
-			}
-			this.element.classList.toggle('hidden', pills.length === 0);
-			if (pillsChanged) {
-				this._onDidChangePills.fire();
-			}
-		}));
+				this.element.classList.toggle('hidden', pills.length === 0);
+				if (pillsChanged) {
+					this._onDidChangePills.fire();
+				}
+			})
+		);
 	}
 
 	/** Returns the rendered button for each pill. */
 	getPillElements(): readonly HTMLElement[] {
-		return this._getPillViewItems().flatMap(viewItem => viewItem.buttonElement ? [viewItem.buttonElement] : []);
+		return this._getPillViewItems().flatMap(viewItem => (viewItem.buttonElement ? [viewItem.buttonElement] : []));
 	}
 
 	/** Returns the rendered item for each pill, which spans its button and any segments joined to it. */
 	getPillItemElements(): readonly HTMLElement[] {
-		return this._getPillViewItems().flatMap(viewItem => viewItem.buttonElement && viewItem.element ? [viewItem.element] : []);
+		return this._getPillViewItems().flatMap(viewItem => (viewItem.buttonElement && viewItem.element ? [viewItem.element] : []));
 	}
 
 	private _getPillViewItems(): readonly ChatPillActionViewItemBase[] {
@@ -759,9 +826,11 @@ class ChatPillsToolBar extends ToolBar {
 		}
 
 		let suffix = 0;
-		while (suffix < previous.length - prefix
-			&& suffix < next.length - prefix
-			&& previous[previous.length - 1 - suffix] === next[next.length - 1 - suffix]) {
+		while (
+			suffix < previous.length - prefix &&
+			suffix < next.length - prefix &&
+			previous[previous.length - 1 - suffix] === next[next.length - 1 - suffix]
+		) {
 			suffix++;
 		}
 
@@ -805,7 +874,7 @@ export function createChatPillButton(container: HTMLElement, options?: { readonl
 		// Keep border sizing in CSS so joined segments can share edges without overriding inline styles.
 		buttonSecondaryBorder: undefined,
 		buttonSecondaryBackground: chatPillBackground,
-		buttonSecondaryHoverBackground: chatPillBackground,
+		buttonSecondaryHoverBackground: chatPillBackground
 	});
 	button.element.classList.add('monaco-text-button', 'chat-pill-button');
 	return button;
@@ -817,7 +886,6 @@ export function createChatPillButton(container: HTMLElement, options?: { readonl
  * what goes inside the button.
  */
 export abstract class ChatPillActionViewItemBase extends BaseActionViewItem {
-
 	protected button: Button | undefined;
 	private _promotedAction: IChatPillAction | undefined;
 	private _promotedActionElement: HTMLElement | undefined;
@@ -832,9 +900,15 @@ export abstract class ChatPillActionViewItemBase extends BaseActionViewItem {
 	 * `chat-pill-button`. A single class each, since these are applied with
 	 * `classList.add`, which rejects space-separated values.
 	 */
-	protected get itemModifierClass(): string | undefined { return undefined; }
-	protected get buttonModifierClass(): string | undefined { return undefined; }
-	protected get buttonOptions(): { readonly supportIcons?: boolean } { return {}; }
+	protected get itemModifierClass(): string | undefined {
+		return undefined;
+	}
+	protected get buttonModifierClass(): string | undefined {
+		return undefined;
+	}
+	protected get buttonOptions(): { readonly supportIcons?: boolean } {
+		return {};
+	}
 
 	override render(container: HTMLElement): void {
 		this.element = container;
@@ -843,21 +917,25 @@ export abstract class ChatPillActionViewItemBase extends BaseActionViewItem {
 			container.classList.add(this.itemModifierClass);
 		}
 
-		const button = this.button = this._register(createChatPillButton(container, this.buttonOptions));
+		const button = (this.button = this._register(createChatPillButton(container, this.buttonOptions)));
 		if (this.buttonModifierClass) {
 			button.element.classList.add(this.buttonModifierClass);
 		}
 		// A click that dismisses this pill's own dropdown must not also re-open it.
-		this._register(addDisposableListener(button.element.ownerDocument.body, EventType.MOUSE_DOWN, event => {
-			if (event.button === 0 && (!isMacintosh || !event.ctrlKey) && this.hasOpenDropdown() && button.element.contains(event.target as Node | null)) {
-				event.stopPropagation();
-			}
-		}));
-		this._register(button.onDidClick(() => {
-			if (this._action.enabled) {
-				this.onDidClickButton();
-			}
-		}));
+		this._register(
+			addDisposableListener(button.element.ownerDocument.body, EventType.MOUSE_DOWN, event => {
+				if (event.button === 0 && (!isMacintosh || !event.ctrlKey) && this.hasOpenDropdown() && button.element.contains(event.target as Node | null)) {
+					event.stopPropagation();
+				}
+			})
+		);
+		this._register(
+			button.onDidClick(() => {
+				if (this._action.enabled) {
+					this.onDidClickButton();
+				}
+			})
+		);
 
 		this.renderContent(button);
 		this.updateEnabled();
@@ -897,7 +975,7 @@ export abstract class ChatPillActionViewItemBase extends BaseActionViewItem {
 			this._promotedActionElement = undefined;
 			return;
 		}
-		const element = this._promotedActionElement ??= this._createPromotedActionElement(icon, hoverService);
+		const element = (this._promotedActionElement ??= this._createPromotedActionElement(icon, hoverService));
 		element.setAttribute('aria-label', action.label);
 		if (element.parentElement !== container) {
 			container.appendChild(element);
@@ -909,20 +987,24 @@ export abstract class ChatPillActionViewItemBase extends BaseActionViewItem {
 		// users take the action from the pill's context menu instead.
 		const element = $(`span.chat-pill-promoted-action${ThemeIcon.asCSSSelector(icon)}`, { role: 'button', tabindex: '-1' });
 		const hoverDelegate = this.options.hoverDelegate ?? getDefaultHoverDelegate('element');
-		this._register(hoverService
-			? hoverService.setupManagedHover(hoverDelegate, element, () => this._promotedAction?.tooltip || this._promotedAction?.label)
-			: getBaseLayerHoverDelegate().setupManagedHover(hoverDelegate, element, () => this._promotedAction?.tooltip || this._promotedAction?.label));
+		this._register(
+			hoverService
+				? hoverService.setupManagedHover(hoverDelegate, element, () => this._promotedAction?.tooltip || this._promotedAction?.label)
+				: getBaseLayerHoverDelegate().setupManagedHover(hoverDelegate, element, () => this._promotedAction?.tooltip || this._promotedAction?.label)
+		);
 		// Leave focus where it is, so a click that removes the pill cannot strand it.
 		this._register(addDisposableListener(element, EventType.MOUSE_DOWN, event => event.preventDefault()));
 		this._register(Gesture.addTarget(element));
 		for (const eventType of [EventType.CLICK, TouchEventType.Tap]) {
-			this._register(addDisposableListener(element, eventType, event => {
-				EventHelper.stop(event, true);
-				const action = this._promotedAction;
-				if (action?.enabled) {
-					Promise.resolve(action.run()).catch(onUnexpectedError);
-				}
-			}));
+			this._register(
+				addDisposableListener(element, eventType, event => {
+					EventHelper.stop(event, true);
+					const action = this._promotedAction;
+					if (action?.enabled) {
+						Promise.resolve(action.run()).catch(onUnexpectedError);
+					}
+				})
+			);
 		}
 		return element;
 	}
@@ -980,7 +1062,6 @@ export abstract class ChatPillActionViewItemBase extends BaseActionViewItem {
 
 /** The default `icon + label` rendering for chat pill actions. */
 export class ChatPillActionViewItem extends ChatPillActionViewItemBase {
-
 	constructor(context: unknown, action: IAction, options: IActionViewItemOptions) {
 		super(context, action, options);
 	}

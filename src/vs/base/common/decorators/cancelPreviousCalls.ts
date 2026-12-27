@@ -84,21 +84,14 @@ type TWithOptionalCancellationToken<TFunction extends Function> = TFunction exte
  * example.doSomethingAsync(2, 'bar');
  * ```
  */
-export function cancelPreviousCalls<
-	TObject extends Disposable,
-	TArgs extends unknown[],
-	TReturn,
->(
+export function cancelPreviousCalls<TObject extends Disposable, TArgs extends unknown[], TReturn>(
 	_proto: TObject,
 	methodName: string,
-	descriptor: TypedPropertyDescriptor<TWithOptionalCancellationToken<(...args: TArgs) => TReturn>>,
+	descriptor: TypedPropertyDescriptor<TWithOptionalCancellationToken<(...args: TArgs) => TReturn>>
 ) {
 	const originalMethod = descriptor.value;
 
-	assertDefined(
-		originalMethod,
-		`Method '${methodName}' is not defined.`,
-	);
+	assertDefined(originalMethod, `Method '${methodName}' is not defined.`);
 
 	// we create the global map that contains `TObjectRecord` for each object instance that
 	// uses this decorator, which itself contains a `{method name} -> TMethodRecord` mapping
@@ -108,10 +101,7 @@ export function cancelPreviousCalls<
 
 	// decorate the original method with the following logic that upon a new invocation
 	// of the method cancels the cancellation token that was passed to a previous call
-	descriptor.value = function (
-		this: TObject,
-		...args: Parameters<typeof originalMethod>
-	): TReturn {
+	descriptor.value = function (this: TObject, ...args: Parameters<typeof originalMethod>): TReturn {
 		// get or create a record for the current object instance
 		// the creation is done once per each object instance
 		let record = objectRecords.get(this);
@@ -123,7 +113,7 @@ export function cancelPreviousCalls<
 				dispose: () => {
 					objectRecords.get(this)?.dispose();
 					objectRecords.delete(this);
-				},
+				}
 			});
 		}
 
@@ -142,12 +132,8 @@ export function cancelPreviousCalls<
 
 		// get the last argument of the arguments list and if it is present,
 		// reuse it as the token for the new cancellation token source
-		const lastArgument = (args.length > 0)
-			? args[args.length - 1]
-			: undefined;
-		const token = CancellationToken.isCancellationToken(lastArgument)
-			? lastArgument
-			: undefined;
+		const lastArgument = args.length > 0 ? args[args.length - 1] : undefined;
+		const token = CancellationToken.isCancellationToken(lastArgument) ? lastArgument : undefined;
 
 		const cancellationSource = new CancellationTokenSource(token);
 		record.set(methodName, cancellationSource);

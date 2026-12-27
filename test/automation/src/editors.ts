@@ -6,8 +6,7 @@
 import { Code } from './code';
 
 export class Editors {
-
-	constructor(private code: Code) { }
+	constructor(private code: Code) {}
 
 	async saveOpenedFile(): Promise<any> {
 		await this.code.dispatchKeybinding(process.platform === 'darwin' ? 'cmd+s' : 'ctrl+s', async () => {
@@ -16,7 +15,6 @@ export class Editors {
 	}
 
 	async selectTab(fileName: string): Promise<void> {
-
 		// Selecting a tab and making an editor have keyboard focus
 		// is critical to almost every test. As such, we try our
 		// best to retry this task in case some other component steals
@@ -46,7 +44,11 @@ export class Editors {
 	}
 
 	private async waitForActiveTab(fileName: string, isDirty: boolean = false, retryCount?: number): Promise<void> {
-		await this.code.waitForElement(`.tabs-container div.tab.active${isDirty ? '.dirty' : ''}[aria-selected="true"][data-resource-name$="${fileName}"]`, undefined, retryCount);
+		await this.code.waitForElement(
+			`.tabs-container div.tab.active${isDirty ? '.dirty' : ''}[aria-selected="true"][data-resource-name$="${fileName}"]`,
+			undefined,
+			retryCount
+		);
 	}
 
 	async waitForActiveEditor(fileName: string, retryCount?: number): Promise<any> {

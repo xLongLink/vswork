@@ -19,9 +19,7 @@ export class BatchedTestRunRpc extends Disposable {
 	private runId: string | undefined;
 	private readonly scheduler = this._register(new RunOnceScheduler(() => this.flush(), 0));
 
-	constructor(
-		private readonly proxy: Pick<MainThreadTestingShape, '$applyTestRunUpdates'>,
-	) {
+	constructor(private readonly proxy: Pick<MainThreadTestingShape, '$applyTestRunUpdates'>) {
 		super();
 	}
 
@@ -45,16 +43,18 @@ export class BatchedTestRunRpc extends Disposable {
 			if (update.type === 'messages') {
 				update = {
 					...update,
-					messages: update.messages.map(message => message.type === TestMessageType.Error && typeof message.message !== 'string'
-						? { ...message, message: snapshotMarkdownTrust(message.message) }
-						: message),
+					messages: update.messages.map(message =>
+						message.type === TestMessageType.Error && typeof message.message !== 'string'
+							? { ...message, message: snapshotMarkdownTrust(message.message) }
+							: message
+					)
 				};
 			} else if (update.type === 'tests') {
 				update = {
 					...update,
-					tests: update.tests.map(test => test.error && typeof test.error !== 'string'
-						? { ...test, error: snapshotMarkdownTrust(test.error) }
-						: test),
+					tests: update.tests.map(test =>
+						test.error && typeof test.error !== 'string' ? { ...test, error: snapshotMarkdownTrust(test.error) } : test
+					)
 				};
 			}
 			size = JSON.stringify(update).length;
@@ -92,7 +92,5 @@ export class BatchedTestRunRpc extends Disposable {
 }
 
 function snapshotMarkdownTrust(markdown: IMarkdownString): IMarkdownString {
-	return typeof markdown.isTrusted === 'object'
-		? { ...markdown, isTrusted: { enabledCommands: [...markdown.isTrusted.enabledCommands] } }
-		: markdown;
+	return typeof markdown.isTrusted === 'object' ? { ...markdown, isTrusted: { enabledCommands: [...markdown.isTrusted.enabledCommands] } } : markdown;
 }

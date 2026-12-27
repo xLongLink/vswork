@@ -23,7 +23,7 @@ export class StandaloneWebWorkerService extends WebWorkerService {
 	}
 
 	protected override _getWorkerLoadingFailedErrorMessage(descriptor: WebWorkerDescriptor): string | undefined {
-		const examplePath = '\'...?esm\''; // Broken up to avoid detection by bundler plugin
+		const examplePath = `'...?esm'`; // Broken up to avoid detection by bundler plugin
 		return `Failed to load worker script for label: ${descriptor.label}.
 Ensure your bundler properly bundles modules referenced by "new URL(${examplePath}, import.meta.url)".`;
 	}
@@ -41,7 +41,9 @@ Ensure your bundler properly bundles modules referenced by "new URL(${examplePat
 		}
 
 		if (!descriptor.esmModuleLocationBundler) {
-			throw new Error(`You must define a function MonacoEnvironment.getWorkerUrl or MonacoEnvironment.getWorker for the worker label: ${descriptor.label}`);
+			throw new Error(
+				`You must define a function MonacoEnvironment.getWorkerUrl or MonacoEnvironment.getWorker for the worker label: ${descriptor.label}`
+			);
 		}
 
 		const url = typeof descriptor.esmModuleLocationBundler === 'function' ? descriptor.esmModuleLocationBundler() : descriptor.esmModuleLocationBundler;

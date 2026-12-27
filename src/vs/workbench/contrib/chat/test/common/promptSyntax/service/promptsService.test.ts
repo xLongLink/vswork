@@ -21,9 +21,19 @@ import { Range } from '../../../../../../../editor/common/core/range.js';
 import { ILanguageService } from '../../../../../../../editor/common/languages/language.js';
 import { IModelService } from '../../../../../../../editor/common/services/model.js';
 import { ModelService } from '../../../../../../../editor/common/services/modelService.js';
-import { IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../../../platform/configuration/common/configuration.js';
+import {
+	IConfigurationChangeEvent,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationValue
+} from '../../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ExtensionIdentifier, IChatFileContribution, IExtensionDescription, TargetPlatform } from '../../../../../../../platform/extensions/common/extensions.js';
+import {
+	ExtensionIdentifier,
+	IChatFileContribution,
+	IExtensionDescription,
+	TargetPlatform
+} from '../../../../../../../platform/extensions/common/extensions.js';
 import { IFileContent, IFileService, IReadFileOptions } from '../../../../../../../platform/files/common/files.js';
 import { FileService } from '../../../../../../../platform/files/common/fileService.js';
 import { InMemoryFileSystemProvider } from '../../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
@@ -40,13 +50,34 @@ import { IUserDataProfileService } from '../../../../../../services/userDataProf
 import { toUserDataProfile } from '../../../../../../../platform/userDataProfile/common/userDataProfile.js';
 import { TestContextService, TestUserDataProfileService, TestWorkspaceTrustManagementService } from '../../../../../../test/common/workbenchTestServices.js';
 import { ChatRequestVariableSet, isPromptFileVariableEntry, toFileVariableEntry } from '../../../../common/attachments/chatVariableEntries.js';
-import { ComputeAutomaticInstructions, newInstructionsCollectionEvent, newInstructionsCollectionDebugInfo } from '../../../../common/promptSyntax/computeAutomaticInstructions.js';
+import {
+	ComputeAutomaticInstructions,
+	newInstructionsCollectionEvent,
+	newInstructionsCollectionDebugInfo
+} from '../../../../common/promptSyntax/computeAutomaticInstructions.js';
 import { IChatSessionsService } from '../../../../common/chatSessionsService.js';
 import { MockChatSessionsService } from '../../mockChatSessionsService.js';
 import { PromptsConfig } from '../../../../common/promptSyntax/config/config.js';
-import { AGENTS_SOURCE_FOLDER, CLAUDE_CONFIG_FOLDER, HOOKS_SOURCE_FOLDER, INSTRUCTION_FILE_EXTENSION, INSTRUCTIONS_DEFAULT_SOURCE_FOLDER, LEGACY_MODE_DEFAULT_SOURCE_FOLDER, PROMPT_DEFAULT_SOURCE_FOLDER, PROMPT_FILE_EXTENSION } from '../../../../common/promptSyntax/config/promptFileLocations.js';
+import {
+	AGENTS_SOURCE_FOLDER,
+	CLAUDE_CONFIG_FOLDER,
+	HOOKS_SOURCE_FOLDER,
+	INSTRUCTION_FILE_EXTENSION,
+	INSTRUCTIONS_DEFAULT_SOURCE_FOLDER,
+	LEGACY_MODE_DEFAULT_SOURCE_FOLDER,
+	PROMPT_DEFAULT_SOURCE_FOLDER,
+	PROMPT_FILE_EXTENSION
+} from '../../../../common/promptSyntax/config/promptFileLocations.js';
 import { INSTRUCTIONS_LANGUAGE_ID, PROMPT_LANGUAGE_ID, PromptFileSource, PromptsType, Target } from '../../../../common/promptSyntax/promptTypes.js';
-import { IAgentDiscoveryResult, IAgentSource, ICustomAgent, IPromptFileContext, IPromptPath, IPromptsService, PromptsStorage } from '../../../../common/promptSyntax/service/promptsService.js';
+import {
+	IAgentDiscoveryResult,
+	IAgentSource,
+	ICustomAgent,
+	IPromptFileContext,
+	IPromptPath,
+	IPromptsService,
+	PromptsStorage
+} from '../../../../common/promptSyntax/service/promptsService.js';
 import { ChatExtensionCustomizationsService } from '../../../../common/promptSyntax/service/chatExtensionCustomizationsServiceImpl.js';
 import { IChatExtensionCustomizationsService } from '../../../../common/promptSyntax/service/chatExtensionCustomizationsService.js';
 import { IAgenticSkillsService, NullAgenticSkillsService } from '../../../../common/promptSyntax/service/agenticSkillsService.js';
@@ -63,13 +94,30 @@ import { ChatConfiguration, ChatModeKind } from '../../../../common/constants.js
 import { HookType } from '../../../../common/promptSyntax/hookTypes.js';
 import { IContextKeyChangeEvent, IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
 import { MockContextKeyService } from '../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { IAgentPlugin, IAgentPluginAgent, IAgentPluginAutomation, IAgentPluginCommand, IAgentPluginHook, IAgentPluginInstruction, IAgentPluginMcpServerDefinition, IAgentPluginService, IAgentPluginSkill } from '../../../../common/plugins/agentPluginService.js';
+import {
+	IAgentPlugin,
+	IAgentPluginAgent,
+	IAgentPluginAutomation,
+	IAgentPluginCommand,
+	IAgentPluginHook,
+	IAgentPluginInstruction,
+	IAgentPluginMcpServerDefinition,
+	IAgentPluginService,
+	IAgentPluginSkill
+} from '../../../../common/plugins/agentPluginService.js';
 import { PluginFormat } from '../../../../../../../platform/agentPlugins/common/pluginParsers.js';
 import { IWorkspaceTrustManagementService } from '../../../../../../../platform/workspace/common/workspaceTrust.js';
-import { COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG } from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
+	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
+} from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { ChatPromptFilesExtensionPointHandler } from '../../../../common/promptSyntax/chatPromptFilesContribution.js';
 import { ChatModeService } from '../../../../common/chatModes.js';
-import { createVSCodeHarnessDescriptor, CustomizationHarnessServiceBase, ICustomizationHarnessService } from '../../../../common/customizationHarnessService.js';
+import {
+	createVSCodeHarnessDescriptor,
+	CustomizationHarnessServiceBase,
+	ICustomizationHarnessService
+} from '../../../../common/customizationHarnessService.js';
 import { LocalChatSessionUri } from '../../../../common/model/chatUri.js';
 import { IChatAgentService } from '../../../../common/participants/chatAgents.js';
 
@@ -93,7 +141,7 @@ class TestPromptContextKeyService extends MockContextKeyService {
 		const changedKeys = new Set(keys);
 		this._onDidChangeContextEmitter.fire({
 			affectsSome: trackedKeys => keys.some(key => trackedKeys.has(key)),
-			allKeysContainedIn: trackedKeys => Array.from(changedKeys).every(key => trackedKeys.has(key)),
+			allKeysContainedIn: trackedKeys => Array.from(changedKeys).every(key => trackedKeys.has(key))
 		});
 	}
 
@@ -176,7 +224,7 @@ suite('PromptsService', () => {
 			userHome: (): URI | Promise<URI> => {
 				return Promise.resolve(URI.file('/home/user'));
 			},
-			getOperatingSystem: (_resource: URI): ReturnType<IPathService['getOperatingSystem']> => Promise.resolve(undefined),
+			getOperatingSystem: (_resource: URI): ReturnType<IPathService['getOperatingSystem']> => Promise.resolve(undefined)
 		} as IPathService;
 		instaService.stub(IPathService, pathService);
 
@@ -216,7 +264,7 @@ suite('PromptsService', () => {
 
 		instaService.stub(IRemoteAgentService, {
 			getEnvironment: () => Promise.resolve(null),
-			getConnection: () => null,
+			getConnection: () => null
 		});
 
 		instaService.stub(IContextKeyService, new MockContextKeyService());
@@ -229,7 +277,7 @@ suite('PromptsService', () => {
 
 		instaService.stub(IAgentPluginService, {
 			plugins: testPluginsObservable,
-			enablementModel: { readEnabled: () => 2 /* EnabledProfile */, readProfileEnabled: () => true, setEnabled: () => { }, remove: () => { } },
+			enablementModel: { readEnabled: () => 2 /* EnabledProfile */, readProfileEnabled: () => true, setEnabled: () => {}, remove: () => {} }
 		});
 
 		instaService.stub(IAgenticSkillsService, new NullAgenticSkillsService());
@@ -257,15 +305,15 @@ suite('PromptsService', () => {
 			{ path: '/parent-repo/.git/HEAD', contents: ['ref: refs/heads/main'] },
 			{ path: '/parent-repo/.github/prompts/parent.prompt.md', contents: ['parent'] },
 			{ path: '/parent-repo/packages/explicit-root/.github/prompts/explicit.prompt.md', contents: ['explicit'] },
-			{ path: '/sibling-root/.github/prompts/sibling.prompt.md', contents: ['sibling'] },
+			{ path: '/sibling-root/.github/prompts/sibling.prompt.md', contents: ['sibling'] }
 		]);
 
 		const files = await service.listPromptFilesForStorage(PromptsType.prompt, PromptsStorage.local, CancellationToken.None, explicitRoot);
 
-		assert.deepStrictEqual(files.map(file => file.uri.path), [
-			'/parent-repo/packages/explicit-root/.github/prompts/explicit.prompt.md',
-			'/parent-repo/.github/prompts/parent.prompt.md',
-		]);
+		assert.deepStrictEqual(
+			files.map(file => file.uri.path),
+			['/parent-repo/packages/explicit-root/.github/prompts/explicit.prompt.md', '/parent-repo/.github/prompts/parent.prompt.md']
+		);
 	});
 
 	suite('IAgentSource.isEquals', () => {
@@ -297,7 +345,7 @@ suite('PromptsService', () => {
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 			await mockFiles(fileService, [
 				{ path: '/home/user/.copilot/voice.md', contents: ['Use short paragraphs.'] },
-				{ path: '/workspace/.github/voice.md', contents: ['Spell the product name as Contoso DB.'] },
+				{ path: '/workspace/.github/voice.md', contents: ['Spell the product name as Contoso DB.'] }
 			]);
 
 			const instructions = await service.getVoiceInstructions(CancellationToken.None);
@@ -311,7 +359,7 @@ suite('PromptsService', () => {
 			await workspaceTrustService.setWorkspaceTrust(false);
 			await mockFiles(fileService, [
 				{ path: '/home/user/.copilot/voice.md', contents: ['Use short paragraphs.'] },
-				{ path: '/workspace/.github/voice.md', contents: ['Untrusted workspace guidance.'] },
+				{ path: '/workspace/.github/voice.md', contents: ['Untrusted workspace guidance.'] }
 			]);
 
 			const instructions = await service.getVoiceInstructions(CancellationToken.None);
@@ -348,7 +396,7 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{ path: '/home/user/.copilot/dictation.md', contents: ['Use short paragraphs.'] },
 				{ path: '/workspace/.github/dictation.md', contents: ['Spell the product name as Contoso DB.'] },
-				{ path: '/home/user/.copilot/voice.md', contents: ['Keep spoken responses concise.'] },
+				{ path: '/home/user/.copilot/voice.md', contents: ['Keep spoken responses concise.'] }
 			]);
 
 			const instructions = await service.getDictationInstructions(CancellationToken.None);
@@ -362,7 +410,7 @@ suite('PromptsService', () => {
 			await workspaceTrustService.setWorkspaceTrust(false);
 			await mockFiles(fileService, [
 				{ path: '/home/user/.copilot/dictation.md', contents: ['Use short paragraphs.'] },
-				{ path: '/workspace/.github/dictation.md', contents: ['Untrusted workspace guidance.'] },
+				{ path: '/workspace/.github/dictation.md', contents: ['Untrusted workspace guidance.'] }
 			]);
 
 			const instructions = await service.getDictationInstructions(CancellationToken.None);
@@ -387,18 +435,14 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/file1.prompt.md`,
-					contents: [
-						'## Some Header',
-						'some contents',
-						' ',
-					],
+					contents: ['## Some Header', 'some contents', ' ']
 				},
 				{
 					path: `${rootFolder}/${rootFileName}`,
 					contents: [
 						'---',
-						'description: \'Root prompt description.\'',
-						'tools: [\'my-tool1\', , tool]',
+						`description: 'Root prompt description.'`,
+						`tools: ['my-tool1', , tool]`,
 						'agent: "agent" ',
 						'---',
 						'## Files',
@@ -407,21 +451,21 @@ suite('PromptsService', () => {
 						'## Vars',
 						'\t- #tool:my-tool',
 						'\t- #tool:my-other-tool',
-						' ',
-					],
+						' '
+					]
 				},
 				{
 					path: `${rootFolder}/folder1/file3.prompt.md`,
 					contents: [
 						'---',
-						'tools: [ false, \'my-tool1\' , ]',
-						'agent: \'edit\'',
+						`tools: [ false, 'my-tool1' , ]`,
+						`agent: 'edit'`,
 						'---',
 						'',
 						'[](./some-other-folder/non-existing-folder)',
 						`\t- some seemingly random #file:${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/another-file.instructions.md contents`,
-						' some more\t content',
-					],
+						' some more\t content'
+					]
 				},
 				{
 					path: `${rootFolder}/folder1/some-other-folder/file4.prompt.md`,
@@ -429,24 +473,19 @@ suite('PromptsService', () => {
 						'---',
 						'tools: [\'my-tool1\', "my-tool2", true, , ]',
 						'something: true',
-						'agent: \'ask\'\t',
+						`agent: 'ask'\t`,
 						'description: "File 4 splendid description."',
 						'---',
 						'this file has a non-existing #file:./some-non-existing/file.prompt.md\t\treference',
 						'',
 						'',
 						'and some',
-						' non-prompt #file:./some-non-prompt-file.md\t\t \t[](../../folder1/)\t',
-					],
+						' non-prompt #file:./some-non-prompt-file.md\t\t \t[](../../folder1/)\t'
+					]
 				},
 				{
 					path: `${rootFolder}/folder1/some-other-folder/file.txt`,
-					contents: [
-						'---',
-						'description: "Non-prompt file description".',
-						'tools: ["my-tool-24"]',
-						'---',
-					],
+					contents: ['---', 'description: "Non-prompt file description".', 'tools: ["my-tool-24"]', '---']
 				},
 				{
 					path: `${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/another-file.instructions.md`,
@@ -457,13 +496,13 @@ suite('PromptsService', () => {
 						'applyTo: "**/*.tsx"',
 						'---',
 						`[](${rootFolder}/folder1/some-other-folder)`,
-						'another-file.instructions.md contents\t [#file:file.txt](../file.txt)',
-					],
+						'another-file.instructions.md contents\t [#file:file.txt](../file.txt)'
+					]
 				},
 				{
 					path: `${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/one_more_file_just_in_case.prompt.md`,
-					contents: ['one_more_file_just_in_case.prompt.md contents'],
-				},
+					contents: ['one_more_file_just_in_case.prompt.md contents']
+				}
 			]);
 
 			const file3 = URI.joinPath(rootFolderUri, 'folder1/file3.prompt.md');
@@ -473,7 +512,6 @@ suite('PromptsService', () => {
 			const nonExistingFolder = URI.joinPath(rootFolderUri, 'folder1/some-other-folder/non-existing-folder');
 			const yetAnotherFile = URI.joinPath(rootFolderUri, 'folder1/some-other-folder/yetAnotherFolder🤭/another-file.instructions.md');
 
-
 			const result1 = await service.parseNew(rootFileUri, CancellationToken.None);
 			assert.deepEqual(result1.uri, rootFileUri);
 			assert.deepEqual(result1.header?.description, 'Root prompt description.');
@@ -482,15 +520,12 @@ suite('PromptsService', () => {
 			assert.ok(result1.body);
 			assert.deepEqual(
 				result1.body.fileReferences.map(r => result1.body?.resolveFilePath(r.content)),
-				[file3, file4],
+				[file3, file4]
 			);
-			assert.deepEqual(
-				result1.body.variableReferences,
-				[
-					{ name: 'my-tool', range: new Range(10, 10, 10, 17), offset: 240, fullLength: 13 },
-					{ name: 'my-other-tool', range: new Range(11, 10, 11, 23), offset: 257, fullLength: 19 },
-				]
-			);
+			assert.deepEqual(result1.body.variableReferences, [
+				{ name: 'my-tool', range: new Range(10, 10, 10, 17), offset: 240, fullLength: 13 },
+				{ name: 'my-other-tool', range: new Range(11, 10, 11, 23), offset: 257, fullLength: 19 }
+			]);
 
 			const result2 = await service.parseNew(file3, CancellationToken.None);
 			assert.deepEqual(result2.uri, file3);
@@ -498,7 +533,7 @@ suite('PromptsService', () => {
 			assert.ok(result2.body);
 			assert.deepEqual(
 				result2.body.fileReferences.map(r => result2.body?.resolveFilePath(r.content)),
-				[nonExistingFolder, yetAnotherFile],
+				[nonExistingFolder, yetAnotherFile]
 			);
 
 			const result3 = await service.parseNew(yetAnotherFile, CancellationToken.None);
@@ -508,7 +543,7 @@ suite('PromptsService', () => {
 			assert.ok(result3.body);
 			assert.deepEqual(
 				result3.body.fileReferences.map(r => result3.body?.resolveFilePath(r.content)),
-				[someOtherFolder, someOtherFolderFile],
+				[someOtherFolder, someOtherFolderFile]
 			);
 			assert.deepEqual(result3.body.variableReferences, []);
 
@@ -521,8 +556,8 @@ suite('PromptsService', () => {
 				[
 					URI.joinPath(rootFolderUri, '/folder1/some-other-folder/some-non-existing/file.prompt.md'),
 					URI.joinPath(rootFolderUri, '/folder1/some-other-folder/some-non-prompt-file.md'),
-					URI.joinPath(rootFolderUri, '/folder1/'),
-				],
+					URI.joinPath(rootFolderUri, '/folder1/')
+				]
 			);
 			assert.deepEqual(result4.body.variableReferences, []);
 		});
@@ -543,106 +578,72 @@ suite('PromptsService', () => {
 			const userPromptsFolderName = '/tmp/user-data/prompts';
 			const userPromptsFolderUri = URI.file(userPromptsFolderName);
 
-			sinon.stub(service, 'listPromptFiles')
-				.returns(Promise.resolve([
+			sinon.stub(service, 'listPromptFiles').returns(
+				Promise.resolve([
 					// local instructions
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file1.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file2.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file3.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file4.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					// user instructions
 					{
 						uri: URI.joinPath(userPromptsFolderUri, 'file10.instructions.md'),
 						storage: PromptsStorage.user,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(userPromptsFolderUri, 'file11.instructions.md'),
 						storage: PromptsStorage.user,
-						type: PromptsType.instructions,
-					},
-				]));
+						type: PromptsType.instructions
+					}
+				])
+			);
 
 			// mock current workspace file structure
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/file1.prompt.md`,
-					contents: [
-						'## Some Header',
-						'some contents',
-						' ',
-					]
+					contents: ['## Some Header', 'some contents', ' ']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file1.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 1.\'',
-						'applyTo: "**/*.tsx"',
-						'---',
-						'Some instructions 1 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 1.'`, 'applyTo: "**/*.tsx"', '---', 'Some instructions 1 contents.']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file2.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 2.\'',
-						'applyTo: "**/folder1/*.tsx"',
-						'---',
-						'Some instructions 2 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 2.'`, 'applyTo: "**/folder1/*.tsx"', '---', 'Some instructions 2 contents.']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file3.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 3.\'',
-						'applyTo: "**/folder2/*.tsx"',
-						'---',
-						'Some instructions 3 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 3.'`, 'applyTo: "**/folder2/*.tsx"', '---', 'Some instructions 3 contents.']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file4.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 4.\'',
-						'applyTo: "src/build/*.tsx"',
-						'---',
-						'Some instructions 4 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 4.'`, 'applyTo: "src/build/*.tsx"', '---', 'Some instructions 4 contents.']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file5.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Prompt file 5.\'',
-						'---',
-						'Some prompt 5 contents.',
-					]
+					contents: ['---', `description: 'Prompt file 5.'`, '---', 'Some prompt 5 contents.']
 				},
 				{
 					path: `${rootFolder}/folder1/main.tsx`,
-					contents: [
-						'console.log("Haalou!")'
-					]
+					contents: ['console.log("Haalou!")']
 				}
 			]);
 
@@ -650,57 +651,45 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${userPromptsFolderName}/file10.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 10.\'',
-						'applyTo: "**/folder1/*.tsx"',
-						'---',
-						'Some instructions 10 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 10.'`, 'applyTo: "**/folder1/*.tsx"', '---', 'Some instructions 10 contents.']
 				},
 				{
 					path: `${userPromptsFolderName}/file11.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 11.\'',
-						'applyTo: "**/folder1/*.py"',
-						'---',
-						'Some instructions 11 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 11.'`, 'applyTo: "**/folder1/*.py"', '---', 'Some instructions 11 contents.']
 				},
 				{
 					path: `${userPromptsFolderName}/file12.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Prompt file 12.\'',
-						'---',
-						'Some prompt 12 contents.',
-					]
+					contents: ['---', `description: 'Prompt file 12.'`, '---', 'Some prompt 12 contents.']
 				}
 			]);
 
 			const instructionFiles = await service.getInstructionFiles(CancellationToken.None);
 			const contextComputer = instaService.createInstance(ComputeAutomaticInstructions, ChatModeKind.Agent, undefined, undefined, 'local');
 			const context = {
-				files: new ResourceSet([
-					URI.joinPath(rootFolderUri, 'folder1/main.tsx'),
-				]),
-				instructions: new ResourceSet(),
+				files: new ResourceSet([URI.joinPath(rootFolderUri, 'folder1/main.tsx')]),
+				instructions: new ResourceSet()
 			};
 			const result = new ChatRequestVariableSet();
 
-			await contextComputer.addApplyingInstructions(instructionFiles, context, result, newInstructionsCollectionEvent(), newInstructionsCollectionDebugInfo(), CancellationToken.None);
+			await contextComputer.addApplyingInstructions(
+				instructionFiles,
+				context,
+				result,
+				newInstructionsCollectionEvent(),
+				newInstructionsCollectionDebugInfo(),
+				CancellationToken.None
+			);
 
 			assert.deepStrictEqual(
-				result.asArray().map(i => isPromptFileVariableEntry(i) ? i.value.path : undefined),
+				result.asArray().map(i => (isPromptFileVariableEntry(i) ? i.value.path : undefined)),
 				[
 					// local instructions
 					URI.joinPath(rootFolderUri, '.github/prompts/file1.instructions.md').path,
 					URI.joinPath(rootFolderUri, '.github/prompts/file2.instructions.md').path,
 					// user instructions
-					URI.joinPath(userPromptsFolderUri, 'file10.instructions.md').path,
+					URI.joinPath(userPromptsFolderUri, 'file10.instructions.md').path
 				],
-				'Must find correct instruction files.',
+				'Must find correct instruction files.'
 			);
 		});
 
@@ -714,106 +703,84 @@ suite('PromptsService', () => {
 			const userPromptsFolderName = '/tmp/user-data/prompts';
 			const userPromptsFolderUri = URI.file(userPromptsFolderName);
 
-			sinon.stub(service, 'listPromptFiles')
-				.returns(Promise.resolve([
+			sinon.stub(service, 'listPromptFiles').returns(
+				Promise.resolve([
 					// local instructions
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file1.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file2.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file3.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(rootFolderUri, '.github/prompts/file4.instructions.md'),
 						storage: PromptsStorage.local,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					// user instructions
 					{
 						uri: URI.joinPath(userPromptsFolderUri, 'file10.instructions.md'),
 						storage: PromptsStorage.user,
-						type: PromptsType.instructions,
+						type: PromptsType.instructions
 					},
 					{
 						uri: URI.joinPath(userPromptsFolderUri, 'file11.instructions.md'),
 						storage: PromptsStorage.user,
-						type: PromptsType.instructions,
-					},
-				]));
+						type: PromptsType.instructions
+					}
+				])
+			);
 
 			// mock current workspace file structure
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/file1.prompt.md`,
-					contents: [
-						'## Some Header',
-						'some contents',
-						' ',
-					]
+					contents: ['## Some Header', 'some contents', ' ']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file1.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 1.\'',
-						'applyTo: "**/*.tsx"',
-						'---',
-						'Some instructions 1 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 1.'`, 'applyTo: "**/*.tsx"', '---', 'Some instructions 1 contents.']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file2.instructions.md`,
 					contents: [
 						'---',
-						'description: \'Instructions file 2.\'',
+						`description: 'Instructions file 2.'`,
 						'applyTo: "**/folder1/*.tsx"',
 						'---',
-						'Some instructions 2 contents. [](./file1.instructions.md)',
+						'Some instructions 2 contents. [](./file1.instructions.md)'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file3.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 3.\'',
-						'applyTo: "**/folder2/*.tsx"',
-						'---',
-						'Some instructions 3 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 3.'`, 'applyTo: "**/folder2/*.tsx"', '---', 'Some instructions 3 contents.']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file4.instructions.md`,
 					contents: [
 						'---',
-						'description: \'Instructions file 4.\'',
+						`description: 'Instructions file 4.'`,
 						'applyTo: "src/build/*.tsx"',
 						'---',
-						'[](./file3.instructions.md) Some instructions 4 contents.',
+						'[](./file3.instructions.md) Some instructions 4 contents.'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/prompts/file5.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Prompt file 5.\'',
-						'---',
-						'Some prompt 5 contents.',
-					]
+					contents: ['---', `description: 'Prompt file 5.'`, '---', 'Some prompt 5 contents.']
 				},
 				{
 					path: `${rootFolder}/folder1/main.tsx`,
-					contents: [
-						'console.log("Haalou!")'
-					]
+					contents: ['console.log("Haalou!")']
 				}
 			]);
 
@@ -821,32 +788,15 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${userPromptsFolderName}/file10.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 10.\'',
-						'applyTo: "**/folder1/*.tsx"',
-						'---',
-						'Some instructions 10 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 10.'`, 'applyTo: "**/folder1/*.tsx"', '---', 'Some instructions 10 contents.']
 				},
 				{
 					path: `${userPromptsFolderName}/file11.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Instructions file 11.\'',
-						'applyTo: "**/folder1/*.py"',
-						'---',
-						'Some instructions 11 contents.',
-					]
+					contents: ['---', `description: 'Instructions file 11.'`, 'applyTo: "**/folder1/*.py"', '---', 'Some instructions 11 contents.']
 				},
 				{
 					path: `${userPromptsFolderName}/file12.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Prompt file 12.\'',
-						'---',
-						'Some prompt 12 contents.',
-					]
+					contents: ['---', `description: 'Prompt file 12.'`, '---', 'Some prompt 12 contents.']
 				}
 			]);
 
@@ -856,24 +806,31 @@ suite('PromptsService', () => {
 				files: new ResourceSet([
 					URI.joinPath(rootFolderUri, 'folder1/main.tsx'),
 					URI.joinPath(rootFolderUri, 'folder1/index.tsx'),
-					URI.joinPath(rootFolderUri, 'folder1/constants.tsx'),
+					URI.joinPath(rootFolderUri, 'folder1/constants.tsx')
 				]),
-				instructions: new ResourceSet(),
+				instructions: new ResourceSet()
 			};
 
 			const result = new ChatRequestVariableSet();
-			await contextComputer.addApplyingInstructions(instructionFiles, context, result, newInstructionsCollectionEvent(), newInstructionsCollectionDebugInfo(), CancellationToken.None);
+			await contextComputer.addApplyingInstructions(
+				instructionFiles,
+				context,
+				result,
+				newInstructionsCollectionEvent(),
+				newInstructionsCollectionDebugInfo(),
+				CancellationToken.None
+			);
 
 			assert.deepStrictEqual(
-				result.asArray().map(i => isPromptFileVariableEntry(i) ? i.value.path : undefined),
+				result.asArray().map(i => (isPromptFileVariableEntry(i) ? i.value.path : undefined)),
 				[
 					// local instructions
 					URI.joinPath(rootFolderUri, '.github/prompts/file1.instructions.md').path,
 					URI.joinPath(rootFolderUri, '.github/prompts/file2.instructions.md').path,
 					// user instructions
-					URI.joinPath(userPromptsFolderUri, 'file10.instructions.md').path,
+					URI.joinPath(userPromptsFolderUri, 'file10.instructions.md').path
 				],
-				'Must find correct instruction files.',
+				'Must find correct instruction files.'
 			);
 		});
 
@@ -888,42 +845,29 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/codestyle.md`,
-					contents: [
-						'Can you see this?',
-					]
+					contents: ['Can you see this?']
 				},
 				{
 					path: `${rootFolder}/AGENTS.md`,
-					contents: [
-						'What about this?',
-					]
+					contents: ['What about this?']
 				},
 				{
 					path: `${rootFolder}/README.md`,
-					contents: [
-						'Thats my project?',
-					]
+					contents: ['Thats my project?']
 				},
 				{
 					path: `${rootFolder}/.github/copilot-instructions.md`,
-					contents: [
-						'Be nice and friendly. Also look at instructions at #file:../codestyle.md and [more-codestyle.md](./more-codestyle.md).',
-					]
+					contents: ['Be nice and friendly. Also look at instructions at #file:../codestyle.md and [more-codestyle.md](./more-codestyle.md).']
 				},
 				{
 					path: `${rootFolder}/.github/more-codestyle.md`,
-					contents: [
-						'I like it clean.',
-					]
+					contents: ['I like it clean.']
 				},
 				{
 					path: `${rootFolder}/folder1/AGENTS.md`,
-					contents: [
-						'An AGENTS.md file in another repo'
-					]
+					contents: ['An AGENTS.md file in another repo']
 				}
 			]);
-
 
 			const contextComputer = instaService.createInstance(ComputeAutomaticInstructions, ChatModeKind.Agent, undefined, undefined, 'local');
 			const context = new ChatRequestVariableSet();
@@ -932,19 +876,23 @@ suite('PromptsService', () => {
 			await contextComputer.collect(context, CancellationToken.None);
 
 			assert.deepStrictEqual(
-				context.asArray().map(i => isPromptFileVariableEntry(i) ? i.value.path : undefined).filter(e => !!e).sort(),
+				context
+					.asArray()
+					.map(i => (isPromptFileVariableEntry(i) ? i.value.path : undefined))
+					.filter(e => !!e)
+					.sort(),
 				[
 					URI.joinPath(rootFolderUri, '.github/copilot-instructions.md').path,
 					URI.joinPath(rootFolderUri, '.github/more-codestyle.md').path,
 					URI.joinPath(rootFolderUri, 'AGENTS.md').path,
-					URI.joinPath(rootFolderUri, 'codestyle.md').path,
+					URI.joinPath(rootFolderUri, 'codestyle.md').path
 				].sort(),
-				'Must find correct instruction files.',
+				'Must find correct instruction files.'
 			);
 		});
 
 		test('exposes onDidChangeAgentInstructions', async () => {
-			const disposable = service.onDidChangeAgentInstructions(() => { });
+			const disposable = service.onDidChangeAgentInstructions(() => {});
 			await new Promise(resolve => setTimeout(resolve, 0));
 			disposable.dispose();
 		});
@@ -960,20 +908,22 @@ suite('PromptsService', () => {
 			const agentUri = URI.joinPath(pluginUri, 'agents', 'reviewer.md');
 			workspaceContextService.setWorkspace(testWorkspace(workspaceUri));
 			testConfigService.setUserConfiguration(PromptsConfig.USE_CHAT_HOOKS, true);
-			await mockFiles(fileService, [{
-				path: agentUri.path,
-				contents: [
-					'---',
-					'name: reviewer',
-					'hooks:',
-					'  PreToolUse:',
-					'    - type: command',
-					...hookProperties.map(property => `      ${property}`),
-					'      env:',
-					'        EXISTING: "value"',
-					'---',
-				],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: agentUri.path,
+					contents: [
+						'---',
+						'name: reviewer',
+						'hooks:',
+						'  PreToolUse:',
+						'    - type: command',
+						...hookProperties.map(property => `      ${property}`),
+						'      env:',
+						'        EXISTING: "value"',
+						'---'
+					]
+				}
+			]);
 
 			const plugin: IAgentPlugin = {
 				uri: pluginUri,
@@ -987,7 +937,7 @@ suite('PromptsService', () => {
 				agents: observableValue<readonly IAgentPluginAgent[]>('testPluginAgents', [{ uri: agentUri, name: 'reviewer' }]),
 				instructions: observableValue('testPluginInstructions', []),
 				mcpServerDefinitions: observableValue('testPluginMcpServers', []),
-				automations: observableValue('testPluginAutomations', []),
+				automations: observableValue('testPluginAutomations', [])
 			};
 			testPluginsObservable.set([plugin], undefined);
 
@@ -1002,38 +952,36 @@ suite('PromptsService', () => {
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 
 			const agentCount = 40;
-			await mockFiles(fileService, Array.from({ length: agentCount }, (_, index) => ({
-				path: `${rootFolder}/.github/agents/agent${index}.agent.md`,
-				contents: [
-					'---',
-					`description: 'Agent file ${index}.'`,
-					'---',
-				]
-			})));
+			await mockFiles(
+				fileService,
+				Array.from({ length: agentCount }, (_, index) => ({
+					path: `${rootFolder}/.github/agents/agent${index}.agent.md`,
+					contents: ['---', `description: 'Agent file ${index}.'`, '---']
+				}))
+			);
 
 			let inFlight = 0;
 			let maxInFlight = 0;
 			const readFile = fileService.readFile.bind(fileService);
-			sinon.stub(fileService, 'readFile').callsFake(async (resource: URI, options?: IReadFileOptions, token?: CancellationToken): Promise<IFileContent> => {
-				inFlight++;
-				maxInFlight = Math.max(maxInFlight, inFlight);
-				try {
-					// Yield so that overlapping reads are observable.
-					await timeout(0);
-					return await readFile(resource, options, token);
-				} finally {
-					inFlight--;
-				}
-			});
+			sinon
+				.stub(fileService, 'readFile')
+				.callsFake(async (resource: URI, options?: IReadFileOptions, token?: CancellationToken): Promise<IFileContent> => {
+					inFlight++;
+					maxInFlight = Math.max(maxInFlight, inFlight);
+					try {
+						// Yield so that overlapping reads are observable.
+						await timeout(0);
+						return await readFile(resource, options, token);
+					} finally {
+						inFlight--;
+					}
+				});
 
 			const agents = await service.getCustomAgents(CancellationToken.None);
 
 			assert.strictEqual(agents.length, agentCount, 'Must discover every agent file.');
 			assert.ok(maxInFlight > 1, 'Must read agent files concurrently.');
-			assert.ok(
-				maxInFlight < agentCount,
-				`Must not read all ${agentCount} agent files at once, but read ${maxInFlight} concurrently.`,
-			);
+			assert.ok(maxInFlight < agentCount, `Must not read all ${agentCount} agent files at once, but read ${maxInFlight} concurrently.`);
 
 			// A discovery pass can be invalidated while it is still running, which
 			// starts a second pass alongside the first. Both passes must share the
@@ -1049,7 +997,7 @@ suite('PromptsService', () => {
 				contributedAgent,
 				{ identifier: new ExtensionIdentifier('test.extension'), name: 'test' } as IExtensionDescription,
 				undefined,
-				undefined,
+				undefined
 			);
 			const secondPass = service.getCustomAgents(CancellationToken.None);
 			await Promise.all([firstPass, secondPass]);
@@ -1057,7 +1005,7 @@ suite('PromptsService', () => {
 
 			assert.ok(
 				maxInFlight <= singlePassPeak,
-				`Overlapping discovery passes must share one quota, but read ${maxInFlight} concurrently versus ${singlePassPeak} for a single pass.`,
+				`Overlapping discovery passes must share one quota, but read ${maxInFlight} concurrently versus ${singlePassPeak} for a single pass.`
 			);
 		});
 
@@ -1070,25 +1018,27 @@ suite('PromptsService', () => {
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
 			await mockFiles(fileService, [
 				{ path: firstAgent.path, contents: ['---', 'description: First agent.', '---'] },
-				{ path: secondAgent.path, contents: ['---', 'description: Second agent.', '---'] },
+				{ path: secondAgent.path, contents: ['---', 'description: Second agent.', '---'] }
 			]);
 
 			const firstReadCompleted = new DeferredPromise<void>();
 			const secondReadStarted = new DeferredPromise<void>();
 			const releaseSecondRead = new DeferredPromise<void>();
 			const readFile = fileService.readFile.bind(fileService);
-			const readFileStub = sinon.stub(fileService, 'readFile').callsFake(async (resource: URI, options?: IReadFileOptions, token?: CancellationToken): Promise<IFileContent> => {
-				if (resource.toString() === firstAgent.toString()) {
-					const result = await readFile(resource, options, token);
-					firstReadCompleted.complete();
-					return result;
-				}
-				if (resource.toString() === secondAgent.toString()) {
-					secondReadStarted.complete();
-					await releaseSecondRead.p;
-				}
-				return readFile(resource, options, token);
-			});
+			const readFileStub = sinon
+				.stub(fileService, 'readFile')
+				.callsFake(async (resource: URI, options?: IReadFileOptions, token?: CancellationToken): Promise<IFileContent> => {
+					if (resource.toString() === firstAgent.toString()) {
+						const result = await readFile(resource, options, token);
+						firstReadCompleted.complete();
+						return result;
+					}
+					if (resource.toString() === secondAgent.toString()) {
+						secondReadStarted.complete();
+						await releaseSecondRead.p;
+					}
+					return readFile(resource, options, token);
+				});
 
 			const cancellationTokenSource = disposables.add(new CancellationTokenSource());
 			const canceledDiscovery = service.getCustomAgents(cancellationTokenSource.token);
@@ -1101,10 +1051,7 @@ suite('PromptsService', () => {
 
 			const agents = await service.getCustomAgents(CancellationToken.None);
 
-			assert.deepStrictEqual(
-				agents.map(agent => agent.name).sort(),
-				['agent1', 'agent2'],
-			);
+			assert.deepStrictEqual(agents.map(agent => agent.name).sort(), ['agent1', 'agent2']);
 		});
 
 		test('keeps user and workspace agents across New Chat during delayed discovery', async () => {
@@ -1113,15 +1060,18 @@ suite('PromptsService', () => {
 			workspaceContextService.setWorkspace(testWorkspace(workspace));
 			instaService.stub(IUserDataProfileService, {
 				currentProfile: profile,
-				onDidChangeCurrentProfile: Event.None,
+				onDidChangeCurrentProfile: Event.None
 			});
 			instaService.stub(IStorageService, disposables.add(new InMemoryStorageService()));
 			service.dispose();
 			service = createPromptsService();
 			await mockFiles(fileService, [
 				{ path: URI.joinPath(profile.promptsHome, 'user-agent.agent.md').path, contents: ['---', 'description: User agent', '---'] },
-				{ path: URI.joinPath(profile.promptsHome, 'hidden-agent.agent.md').path, contents: ['---', 'description: Subagent only', 'user-invocable: false', '---'] },
-				{ path: URI.joinPath(workspace, '.github/agents/workspace-agent.agent.md').path, contents: ['---', 'description: Workspace agent', '---'] },
+				{
+					path: URI.joinPath(profile.promptsHome, 'hidden-agent.agent.md').path,
+					contents: ['---', 'description: Subagent only', 'user-invocable: false', '---']
+				},
+				{ path: URI.joinPath(workspace, '.github/agents/workspace-agent.agent.md').path, contents: ['---', 'description: Workspace agent', '---'] }
 			]);
 			const harness = disposables.add(new CustomizationHarnessServiceBase([createVSCodeHarnessDescriptor()], 'local', service));
 			instaService.stub(ICustomizationHarnessService, harness);
@@ -1169,19 +1119,22 @@ suite('PromptsService', () => {
 			await fileService.del(URI.joinPath(workspace, '.github/agents/workspace-agent.agent.md'));
 			await removed;
 			await next.waitForPendingUpdates();
-			assert.deepStrictEqual({
-				initial,
-				incoming: incomingNames,
-				next: nextNames,
-				afterDisable,
-				afterRemoval: next.custom.map(mode => mode.name.get()),
-			}, {
-				initial: ['user-agent', 'workspace-agent'],
-				incoming: ['user-agent', 'workspace-agent'],
-				next: ['user-agent', 'workspace-agent'],
-				afterDisable: ['workspace-agent'],
-				afterRemoval: [],
-			});
+			assert.deepStrictEqual(
+				{
+					initial,
+					incoming: incomingNames,
+					next: nextNames,
+					afterDisable,
+					afterRemoval: next.custom.map(mode => mode.name.get())
+				},
+				{
+					initial: ['user-agent', 'workspace-agent'],
+					incoming: ['user-agent', 'workspace-agent'],
+					next: ['user-agent', 'workspace-agent'],
+					afterDisable: ['workspace-agent'],
+					afterRemoval: []
+				}
+			);
 		});
 
 		test('late completion of an invalidated file scan does not replace the new inventory', async () => {
@@ -1207,11 +1160,14 @@ suite('PromptsService', () => {
 			releaseScan.complete();
 			const old = await oldScan;
 			const afterOldScan = await service.listPromptFiles(PromptsType.agent, CancellationToken.None);
-			assert.deepStrictEqual({
-				old: old.map(file => file.uri.toString()),
-				current,
-				afterOldScan,
-			}, { old: [agent.toString()], current: [], afterOldScan: [] });
+			assert.deepStrictEqual(
+				{
+					old: old.map(file => file.uri.toString()),
+					current,
+					afterOldScan
+				},
+				{ old: [agent.toString()], current: [], afterOldScan: [] }
+			);
 		});
 
 		test('reloading discovery for a different profile replaces only user agents', async () => {
@@ -1220,19 +1176,22 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{ path: URI.joinPath(workspace, '.github/agents/workspace.agent.md').path, contents: ['---', 'description: Workspace agent', '---'] },
 				{ path: '/first-profile/prompts/first.agent.md', contents: ['---', 'description: First profile agent', '---'] },
-				{ path: '/second-profile/prompts/second.agent.md', contents: ['---', 'description: Second profile agent', '---'] },
+				{ path: '/second-profile/prompts/second.agent.md', contents: ['---', 'description: Second profile agent', '---'] }
 			]);
 			const results: string[][] = [];
 			for (const name of ['first', 'second']) {
 				service.dispose();
 				instaService.stub(IUserDataProfileService, {
 					currentProfile: toUserDataProfile(name, name, URI.file(`/${name}-profile`), URI.file('/cache')),
-					onDidChangeCurrentProfile: Event.None,
+					onDidChangeCurrentProfile: Event.None
 				});
 				service = createPromptsService();
 				results.push((await service.getCustomAgents(CancellationToken.None)).map(agent => agent.name).sort());
 			}
-			assert.deepStrictEqual(results, [['first', 'workspace'], ['second', 'workspace']]);
+			assert.deepStrictEqual(results, [
+				['first', 'workspace'],
+				['second', 'workspace']
+			]);
 		});
 
 		test('cancelling one caller does not cancel another caller of the same file scan', async () => {
@@ -1254,91 +1213,87 @@ suite('PromptsService', () => {
 			const firstRejected = assert.rejects(first, CancellationError);
 			releaseScan.complete();
 			await firstRejected;
-			assert.deepStrictEqual((await second).map(file => file.uri.toString()), [agent.toString()]);
+			assert.deepStrictEqual(
+				(await second).map(file => file.uri.toString()),
+				[agent.toString()]
+			);
 		});
 
 		test('resolves CLAUDE_PLUGIN_ROOT in hooks from Claude plugin agents', async () => {
 			const pluginUri = URI.file('/plugins/claude-plugin');
-			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(
-				pluginUri,
-				PluginFormat.Claude,
-				['command: "${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool.sh"'],
-			);
+			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(pluginUri, PluginFormat.Claude, [
+				'command: "${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool.sh"'
+			]);
 
-			assert.deepStrictEqual(hooks, [{
-				type: 'command',
-				command: `${pluginUri.fsPath}/scripts/pre-tool.sh`,
-				cwd: workspaceUri,
-				env: {
-					EXISTING: 'value',
-					CLAUDE_PLUGIN_ROOT: pluginUri.fsPath,
-				},
-			}]);
+			assert.deepStrictEqual(hooks, [
+				{
+					type: 'command',
+					command: `${pluginUri.fsPath}/scripts/pre-tool.sh`,
+					cwd: workspaceUri,
+					env: {
+						EXISTING: 'value',
+						CLAUDE_PLUGIN_ROOT: pluginUri.fsPath
+					}
+				}
+			]);
 		});
 
 		test('resolves and quotes PLUGIN_ROOT aliases in hooks from Open Plugin agents', async () => {
 			const pluginUri = URI.file('/plugins/open plugin');
-			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(
-				pluginUri,
-				PluginFormat.OpenPlugin,
-				[
-					'bash: "${PLUGIN_ROOT}/scripts/pre-tool.sh"',
-					'powershell: "${PLUGIN_ROOT}/scripts/pre-tool.ps1"',
-				],
-			);
+			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(pluginUri, PluginFormat.OpenPlugin, [
+				'bash: "${PLUGIN_ROOT}/scripts/pre-tool.sh"',
+				'powershell: "${PLUGIN_ROOT}/scripts/pre-tool.ps1"'
+			]);
 			const quotedScript = (name: string) => `'${pluginUri.fsPath}/scripts/${name}'`;
 
-			assert.deepStrictEqual(hooks, [{
-				type: 'command',
-				windows: quotedScript('pre-tool.ps1'),
-				linux: quotedScript('pre-tool.sh'),
-				osx: quotedScript('pre-tool.sh'),
-				cwd: workspaceUri,
-				env: {
-					EXISTING: 'value',
-					PLUGIN_ROOT: pluginUri.fsPath,
-				},
-			}]);
+			assert.deepStrictEqual(hooks, [
+				{
+					type: 'command',
+					windows: quotedScript('pre-tool.ps1'),
+					linux: quotedScript('pre-tool.sh'),
+					osx: quotedScript('pre-tool.sh'),
+					cwd: workspaceUri,
+					env: {
+						EXISTING: 'value',
+						PLUGIN_ROOT: pluginUri.fsPath
+					}
+				}
+			]);
 		});
 
 		test('resolves PLUGIN_ROOT in hooks from Copilot plugin agents', async () => {
 			const pluginUri = URI.file('/plugins/copilot-plugin');
-			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(
-				pluginUri,
-				PluginFormat.Copilot,
-				['command: "echo ${PLUGIN_ROOT}"'],
-			);
+			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(pluginUri, PluginFormat.Copilot, ['command: "echo ${PLUGIN_ROOT}"']);
 
-			assert.deepStrictEqual(hooks, [{
-				type: 'command',
-				command: `echo ${pluginUri.fsPath}`,
-				cwd: workspaceUri,
-				env: {
-					EXISTING: 'value',
-					PLUGIN_ROOT: pluginUri.fsPath,
-				},
-			}]);
+			assert.deepStrictEqual(hooks, [
+				{
+					type: 'command',
+					command: `echo ${pluginUri.fsPath}`,
+					cwd: workspaceUri,
+					env: {
+						EXISTING: 'value',
+						PLUGIN_ROOT: pluginUri.fsPath
+					}
+				}
+			]);
 		});
 
 		test('resolves PLUGIN_ROOT in hooks from Agent Plugin agents', async () => {
 			const pluginUri = URI.file('/plugins/agent-plugin');
-			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(
-				pluginUri,
-				PluginFormat.AgentPlugin,
-				['command: "echo ${PLUGIN_ROOT}"'],
-			);
+			const { hooks, workspaceUri } = await getPluginAgentPreToolUseHooks(pluginUri, PluginFormat.AgentPlugin, ['command: "echo ${PLUGIN_ROOT}"']);
 
-			assert.deepStrictEqual(hooks, [{
-				type: 'command',
-				command: `echo ${pluginUri.fsPath}`,
-				cwd: workspaceUri,
-				env: {
-					EXISTING: 'value',
-					PLUGIN_ROOT: pluginUri.fsPath,
-				},
-			}]);
+			assert.deepStrictEqual(hooks, [
+				{
+					type: 'command',
+					command: `echo ${pluginUri.fsPath}`,
+					cwd: workspaceUri,
+					env: {
+						EXISTING: 'value',
+						PLUGIN_ROOT: pluginUri.fsPath
+					}
+				}
+			]);
 		});
-
 
 		test('header with handOffs', async () => {
 			const rootFolderName = 'custom-agents-with-handoffs';
@@ -1350,12 +1305,7 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/agents/agent1.agent.md`,
-					contents: [
-						'---',
-						'description: \'Agent file 1.\'',
-						'handoffs: [ { agent: "Edit", label: "Do it", prompt: "Do it now" } ]',
-						'---',
-					]
+					contents: ['---', `description: 'Agent file 1.'`, 'handoffs: [ { agent: "Edit", label: "Do it", prompt: "Do it now" } ]', '---']
 				}
 			]);
 
@@ -1381,15 +1331,11 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/agent1.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
-				},
+					enabled: true
+				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Must get custom agents.',
-			);
+			assert.deepEqual(result, expected, 'Must get custom agents.');
 		});
 
 		test('body with tool references', async () => {
@@ -1403,19 +1349,11 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/agents/agent1.agent.md`,
-					contents: [
-						'---',
-						'description: \'Agent file 1.\'',
-						'tools: [ tool1, tool2 ]',
-						'---',
-						'Do it with #tool:tool1',
-					]
+					contents: ['---', `description: 'Agent file 1.'`, 'tools: [ tool1, tool2 ]', '---', 'Do it with #tool:tool1']
 				},
 				{
 					path: `${rootFolder}/.github/agents/agent2.agent.md`,
-					contents: [
-						'First use #tool:tool2\nThen use #tool:tool1',
-					]
+					contents: ['First use #tool:tool2\nThen use #tool:tool1']
 				}
 			]);
 
@@ -1441,7 +1379,7 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/agent1.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.github/agents/agent2.agent.md').toString(),
@@ -1460,15 +1398,11 @@ suite('PromptsService', () => {
 					source: { storage: PromptsStorage.local },
 					target: Target.Undefined,
 					visibility: { userInvocable: true, agentInvocable: true },
-					enabled: true,
+					enabled: true
 				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Must get custom agents.',
-			);
+			assert.deepEqual(result, expected, 'Must get custom agents.');
 		});
 
 		test('header with argumentHint', async () => {
@@ -1483,21 +1417,21 @@ suite('PromptsService', () => {
 					path: `${rootFolder}/.github/agents/agent1.agent.md`,
 					contents: [
 						'---',
-						'description: \'Code review agent.\'',
-						'argument-hint: \'Provide file path or code snippet to review\'',
+						`description: 'Code review agent.'`,
+						`argument-hint: 'Provide file path or code snippet to review'`,
 						'tools: [ code-analyzer, linter ]',
 						'---',
-						'I will help review your code for best practices.',
+						'I will help review your code for best practices.'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/agents/agent2.agent.md`,
 					contents: [
 						'---',
-						'description: \'Documentation generator.\'',
-						'argument-hint: \'Specify function or class name to document\'',
+						`description: 'Documentation generator.'`,
+						`argument-hint: 'Specify function or class name to document'`,
 						'---',
-						'I generate comprehensive documentation.',
+						'I generate comprehensive documentation.'
 					]
 				}
 			]);
@@ -1524,7 +1458,7 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/agent1.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.github/agents/agent2.agent.md').toString(),
@@ -1546,15 +1480,11 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/agent2.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
-				},
+					enabled: true
+				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Must get custom agents with argumentHint.',
-			);
+			assert.deepEqual(result, expected, 'Must get custom agents with argumentHint.');
 		});
 
 		test('header with target', async () => {
@@ -1569,33 +1499,28 @@ suite('PromptsService', () => {
 					path: `${rootFolder}/.github/agents/github-agent.agent.md`,
 					contents: [
 						'---',
-						'description: \'GitHub Copilot specialized agent.\'',
-						'target: \'github-copilot\'',
+						`description: 'GitHub Copilot specialized agent.'`,
+						`target: 'github-copilot'`,
 						'tools: [ github-api, code-search ]',
 						'---',
-						'I am optimized for GitHub Copilot workflows.',
+						'I am optimized for GitHub Copilot workflows.'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/agents/vscode-agent.agent.md`,
 					contents: [
 						'---',
-						'description: \'VS Code specialized agent.\'',
-						'target: \'vscode\'',
-						'model: \'gpt-4\'',
+						`description: 'VS Code specialized agent.'`,
+						`target: 'vscode'`,
+						`model: 'gpt-4'`,
 						'reasoning-effort: low',
 						'---',
-						'I am specialized for VS Code editor tasks.',
+						'I am specialized for VS Code editor tasks.'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/agents/generic-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Generic agent without target.\'',
-						'---',
-						'I work everywhere.',
-					]
+					contents: ['---', `description: 'Generic agent without target.'`, '---', 'I work everywhere.']
 				}
 			]);
 
@@ -1621,7 +1546,7 @@ suite('PromptsService', () => {
 					uri: URI.joinPath(rootFolderUri, '.github/agents/github-agent.agent.md'),
 					sessionTypes: undefined,
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.github/agents/vscode-agent.agent.md').toString(),
@@ -1644,7 +1569,7 @@ suite('PromptsService', () => {
 					uri: URI.joinPath(rootFolderUri, '.github/agents/vscode-agent.agent.md'),
 					sessionTypes: undefined,
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.github/agents/generic-agent.agent.md').toString(),
@@ -1666,15 +1591,11 @@ suite('PromptsService', () => {
 					uri: URI.joinPath(rootFolderUri, '.github/agents/generic-agent.agent.md'),
 					sessionTypes: undefined,
 					source: { storage: PromptsStorage.local },
-					enabled: true,
-				},
+					enabled: true
+				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Must get custom agents with target attribute.',
-			);
+			assert.deepEqual(result, expected, 'Must get custom agents with target attribute.');
 		});
 
 		test('claude agent maps tools and model to vscode equivalents', async () => {
@@ -1690,11 +1611,11 @@ suite('PromptsService', () => {
 					path: `${rootFolder}/.claude/agents/claude-agent.md`,
 					contents: [
 						'---',
-						'description: \'Claude agent with tools and model.\'',
+						`description: 'Claude agent with tools and model.'`,
 						'tools: [ Read, Edit, Bash ]',
 						'model: opus',
 						'---',
-						'I am a Claude agent.',
+						'I am a Claude agent.'
 					]
 				},
 				{
@@ -1702,11 +1623,11 @@ suite('PromptsService', () => {
 					path: `${rootFolder}/.claude/agents/claude-agent2.md`,
 					contents: [
 						'---',
-						'description: \'Claude agent with various tools.\'',
+						`description: 'Claude agent with various tools.'`,
 						'tools: [ Glob, Grep, Write, Task, Skill ]',
 						'model: sonnet',
 						'---',
-						'I am another Claude agent.',
+						'I am another Claude agent.'
 					]
 				},
 				{
@@ -1714,14 +1635,14 @@ suite('PromptsService', () => {
 					path: `${rootFolder}/.github/agents/copilot-agent.agent.md`,
 					contents: [
 						'---',
-						'description: \'Copilot agent with same tool names.\'',
-						'target: \'github-copilot\'',
+						`description: 'Copilot agent with same tool names.'`,
+						`target: 'github-copilot'`,
 						'tools: [ Read, Edit ]',
 						'model: gpt-4',
 						'---',
-						'I am a Copilot agent.',
+						'I am a Copilot agent.'
 					]
-				},
+				}
 			]);
 
 			const result = (await service.getCustomAgents(CancellationToken.None)).map(agent => ({ ...agent, uri: URI.from(agent.uri) }));
@@ -1747,7 +1668,7 @@ suite('PromptsService', () => {
 					uri: URI.joinPath(rootFolderUri, '.github/agents/copilot-agent.agent.md'),
 					sessionTypes: undefined,
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.claude/agents/claude-agent.md').toString(),
@@ -1771,7 +1692,7 @@ suite('PromptsService', () => {
 					uri: URI.joinPath(rootFolderUri, '.claude/agents/claude-agent.md'),
 					sessionTypes: undefined,
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.claude/agents/claude-agent2.md').toString(),
@@ -1794,17 +1715,12 @@ suite('PromptsService', () => {
 					uri: URI.joinPath(rootFolderUri, '.claude/agents/claude-agent2.md'),
 					sessionTypes: undefined,
 					source: { storage: PromptsStorage.local },
-					enabled: true,
-				},
+					enabled: true
+				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Claude tools and models must be mapped to VS Code equivalents; non-Claude agents must remain unchanged.',
-			);
+			assert.deepEqual(result, expected, 'Claude tools and models must be mapped to VS Code equivalents; non-Claude agents must remain unchanged.');
 		});
-
 
 		test('agents with .md extension should be recognized, except README.md', async () => {
 			const rootFolderName = 'custom-agents-md-extension';
@@ -1816,19 +1732,11 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/agents/demonstrate.md`,
-					contents: [
-						'---',
-						'description: \'Demonstrate agent.\'',
-						'tools: [ demo-tool ]',
-						'---',
-						'This is a demonstration agent using .md extension.',
-					]
+					contents: ['---', `description: 'Demonstrate agent.'`, 'tools: [ demo-tool ]', '---', 'This is a demonstration agent using .md extension.']
 				},
 				{
 					path: `${rootFolder}/.github/agents/README.md`,
-					contents: [
-						'This is a README file.',
-					]
+					contents: ['This is a README file.']
 				}
 			]);
 
@@ -1854,15 +1762,11 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/demonstrate.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Must recognize .md files as agents, except README.md',
-			);
+			assert.deepEqual(result, expected, 'Must recognize .md files as agents, except README.md');
 		});
 
 		test('header with agents', async () => {
@@ -1877,32 +1781,26 @@ suite('PromptsService', () => {
 					path: `${rootFolder}/.github/agents/restricted-agent.agent.md`,
 					contents: [
 						'---',
-						'description: \'Agent with restricted access.\'',
+						`description: 'Agent with restricted access.'`,
 						'agents: [ subagent1, subagent2 ]',
 						'tools: [ tool1 ]',
 						'---',
-						'This agent has restricted access.',
+						'This agent has restricted access.'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/agents/no-access-agent.agent.md`,
 					contents: [
 						'---',
-						'description: \'Agent with no access to subagents, skills, or instructions.\'',
+						`description: 'Agent with no access to subagents, skills, or instructions.'`,
 						'agents: []',
 						'---',
-						'This agent has no access.',
+						'This agent has no access.'
 					]
 				},
 				{
 					path: `${rootFolder}/.github/agents/full-access-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Agent with full access.\'',
-						'agents: [ "*" ]',
-						'---',
-						'This agent has full access.',
-					]
+					contents: ['---', `description: 'Agent with full access.'`, 'agents: [ "*" ]', '---', 'This agent has full access.']
 				}
 			]);
 
@@ -1928,7 +1826,7 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/restricted-agent.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.github/agents/no-access-agent.agent.md').toString(),
@@ -1950,7 +1848,7 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/no-access-agent.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
+					enabled: true
 				},
 				{
 					id: URI.joinPath(rootFolderUri, '.github/agents/full-access-agent.agent.md').toString(),
@@ -1972,15 +1870,11 @@ suite('PromptsService', () => {
 					sessionTypes: undefined,
 					uri: URI.joinPath(rootFolderUri, '.github/agents/full-access-agent.agent.md'),
 					source: { storage: PromptsStorage.local },
-					enabled: true,
-				},
+					enabled: true
+				}
 			];
 
-			assert.deepEqual(
-				result,
-				expected,
-				'Must get custom agents with agents, skills, and instructions attributes.',
-			);
+			assert.deepEqual(result, expected, 'Must get custom agents with agents, skills, and instructions attributes.');
 		});
 
 		test('header with infer: false sets agentInvocable to false', async () => {
@@ -1993,32 +1887,15 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/agents/agent-infer-false.agent.md`,
-					contents: [
-						'---',
-						'description: \'Agent with infer: false.\'',
-						'infer: false',
-						'---',
-						'I should not be invocable by the model.',
-					]
+					contents: ['---', `description: 'Agent with infer: false.'`, 'infer: false', '---', 'I should not be invocable by the model.']
 				},
 				{
 					path: `${rootFolder}/.github/agents/agent-infer-true.agent.md`,
-					contents: [
-						'---',
-						'description: \'Agent with infer: true.\'',
-						'infer: true',
-						'---',
-						'I should be invocable by the model.',
-					]
+					contents: ['---', `description: 'Agent with infer: true.'`, 'infer: true', '---', 'I should be invocable by the model.']
 				},
 				{
 					path: `${rootFolder}/.github/agents/agent-no-infer.agent.md`,
-					contents: [
-						'---',
-						'description: \'Agent without infer.\'',
-						'---',
-						'I should default to being invocable by the model.',
-					]
+					contents: ['---', `description: 'Agent without infer.'`, '---', 'I should default to being invocable by the model.']
 				}
 			]);
 
@@ -2053,9 +1930,9 @@ suite('PromptsService', () => {
 				onDidChangeCurrentProfile: Event.None,
 				currentProfile: {
 					...toUserDataProfile('test', 'test', URI.file(userPromptsFolder).with({ path: '/user-data' }), URI.file('/cache')),
-					promptsHome: userPromptsFolderUri,
+					promptsHome: userPromptsFolderUri
 				},
-				updateCurrentProfile: async () => { }
+				updateCurrentProfile: async () => {}
 			};
 			instaService.stub(IUserDataProfileService, customUserDataProfileService);
 
@@ -2068,30 +1945,17 @@ suite('PromptsService', () => {
 				// Workspace agent
 				{
 					path: `${rootFolder}/.github/agents/workspace-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Workspace agent.\'',
-						'---',
-						'I am a workspace agent.',
-					]
+					contents: ['---', `description: 'Workspace agent.'`, '---', 'I am a workspace agent.']
 				},
 				// User data agent
 				{
 					path: `${userPromptsFolder}/user-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'User data agent.\'',
-						'tools: [ user-tool ]',
-						'---',
-						'I am a user data agent.',
-					]
+					contents: ['---', `description: 'User data agent.'`, 'tools: [ user-tool ]', '---', 'I am a user data agent.']
 				},
 				// Another user data agent without header
 				{
 					path: `${userPromptsFolder}/simple-user-agent.agent.md`,
-					contents: [
-						'A simple user agent without header.',
-					]
+					contents: ['A simple user agent without header.']
 				}
 			]);
 
@@ -2133,30 +1997,15 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/agents/enabled-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Enabled agent.\'',
-						'---',
-						'I am enabled.',
-					]
+					contents: ['---', `description: 'Enabled agent.'`, '---', 'I am enabled.']
 				},
 				{
 					path: `${rootFolder}/.github/agents/disabled-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Disabled agent.\'',
-						'---',
-						'I am disabled.',
-					]
+					contents: ['---', `description: 'Disabled agent.'`, '---', 'I am disabled.']
 				},
 				{
 					path: `${rootFolder}/.github/agents/another-disabled-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Another disabled agent.\'',
-						'---',
-						'I am also disabled.',
-					]
+					contents: ['---', `description: 'Another disabled agent.'`, '---', 'I am also disabled.']
 				}
 			]);
 
@@ -2207,21 +2056,11 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/agents/enabled-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Enabled agent.\'',
-						'---',
-						'I am enabled.',
-					]
+					contents: ['---', `description: 'Enabled agent.'`, '---', 'I am enabled.']
 				},
 				{
 					path: `${rootFolder}/.github/agents/disabled-agent.agent.md`,
-					contents: [
-						'---',
-						'description: \'Disabled agent.\'',
-						'---',
-						'I am disabled.',
-					]
+					contents: ['---', `description: 'Disabled agent.'`, '---', 'I am disabled.']
 				}
 			]);
 
@@ -2271,7 +2110,7 @@ suite('PromptsService', () => {
 				'/home/user/shared-prompts': true,
 				'~/user-data-prompts': true,
 				[userPromptsFolder]: true,
-				[`${userPromptsFolder}/team`]: true,
+				[`${userPromptsFolder}/team`]: true
 			});
 
 			// Override the user data profile service
@@ -2280,9 +2119,9 @@ suite('PromptsService', () => {
 				onDidChangeCurrentProfile: Event.None,
 				currentProfile: {
 					...toUserDataProfile('test', 'test', URI.file(userPromptsFolder).with({ path: '/user-data' }), URI.file('/cache')),
-					promptsHome: userPromptsFolderUri,
+					promptsHome: userPromptsFolderUri
 				},
-				updateCurrentProfile: async () => { }
+				updateCurrentProfile: async () => {}
 			};
 			instaService.stub(IUserDataProfileService, customUserDataProfileService);
 
@@ -2295,85 +2134,64 @@ suite('PromptsService', () => {
 				// Workspace prompt
 				{
 					path: `${rootFolder}/.github/prompts/workspace-prompt.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Workspace prompt.\'',
-						'---',
-						'I am a workspace prompt.',
-					]
+					contents: ['---', `description: 'Workspace prompt.'`, '---', 'I am a workspace prompt.']
 				},
 				// User data prompt
 				{
 					path: `${userPromptsFolder}/user-prompt.prompt.md`,
-					contents: [
-						'---',
-						'description: \'User data prompt.\'',
-						'---',
-						'I am a user data prompt.',
-					]
+					contents: ['---', `description: 'User data prompt.'`, '---', 'I am a user data prompt.']
 				},
 				{
 					path: '/home/user/shared-prompts/shared.prompt.md',
-					contents: [
-						'---',
-						'description: \'Shared configured prompt.\'',
-						'---',
-						'I am configured for both storages.',
-					]
+					contents: ['---', `description: 'Shared configured prompt.'`, '---', 'I am configured for both storages.']
 				},
 				{
 					path: `${userPromptsFolder}/team/team.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Nested user data prompt.\'',
-						'---',
-						'I am a nested user data prompt.',
-					]
+					contents: ['---', `description: 'Nested user data prompt.'`, '---', 'I am a nested user data prompt.']
 				},
 				{
 					path: '/home/user/.copilot/prompts/personal.prompt.md',
-					contents: [
-						'---',
-						'description: \'Personal prompt.\'',
-						'---',
-						'I am a personal prompt.',
-					]
+					contents: ['---', `description: 'Personal prompt.'`, '---', 'I am a personal prompt.']
 				}
 			]);
 
 			const [allPrompts, userPrompts, workspacePrompts] = await Promise.all([
 				testService.listPromptFiles(PromptsType.prompt, CancellationToken.None),
 				testService.listPromptFilesForStorage(PromptsType.prompt, PromptsStorage.user, CancellationToken.None),
-				testService.listPromptFilesForStorage(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
+				testService.listPromptFilesForStorage(PromptsType.prompt, PromptsStorage.local, CancellationToken.None)
 			]);
-			const summarize = (prompts: readonly IPromptPath[]) => prompts
-				.map(prompt => ({ file: basename(prompt.uri), storage: prompt.storage, source: prompt.source }))
-				.sort((a, b) => `${a.file}:${a.storage}`.localeCompare(`${b.file}:${b.storage}`));
+			const summarize = (prompts: readonly IPromptPath[]) =>
+				prompts
+					.map(prompt => ({ file: basename(prompt.uri), storage: prompt.storage, source: prompt.source }))
+					.sort((a, b) => `${a.file}:${a.storage}`.localeCompare(`${b.file}:${b.storage}`));
 
-			assert.deepStrictEqual({
-				allPrompts: summarize(allPrompts),
-				userPrompts: summarize(userPrompts),
-				workspacePrompts: summarize(workspacePrompts),
-			}, {
-				allPrompts: [
-					{ file: 'personal.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
-					{ file: 'shared.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
-					{ file: 'shared.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
-					{ file: 'team.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
-					{ file: 'user-prompt.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
-					{ file: 'workspace-prompt.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace },
-				],
-				userPrompts: [
-					{ file: 'personal.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
-					{ file: 'shared.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
-					{ file: 'team.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
-					{ file: 'user-prompt.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
-				],
-				workspacePrompts: [
-					{ file: 'shared.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
-					{ file: 'workspace-prompt.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					allPrompts: summarize(allPrompts),
+					userPrompts: summarize(userPrompts),
+					workspacePrompts: summarize(workspacePrompts)
+				},
+				{
+					allPrompts: [
+						{ file: 'personal.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
+						{ file: 'shared.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
+						{ file: 'shared.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
+						{ file: 'team.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
+						{ file: 'user-prompt.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
+						{ file: 'workspace-prompt.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace }
+					],
+					userPrompts: [
+						{ file: 'personal.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
+						{ file: 'shared.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.ConfigPersonal },
+						{ file: 'team.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
+						{ file: 'user-prompt.prompt.md', storage: PromptsStorage.user, source: PromptFileSource.UserData }
+					],
+					workspacePrompts: [
+						{ file: 'shared.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
+						{ file: 'workspace-prompt.prompt.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace }
+					]
+				}
+			);
 		});
 
 		test('does not cache canceled prompt discovery', async () => {
@@ -2385,13 +2203,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/prompts/workspace-prompt.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Workspace prompt.\'',
-						'---',
-						'I am a workspace prompt.',
-					]
-				},
+					contents: ['---', `description: 'Workspace prompt.'`, '---', 'I am a workspace prompt.']
+				}
 			]);
 
 			const cancellationTokenSource = disposables.add(new CancellationTokenSource());
@@ -2403,7 +2216,7 @@ suite('PromptsService', () => {
 
 			assert.deepStrictEqual(
 				prompts.map(prompt => basename(prompt.uri)),
-				['workspace-prompt.prompt.md'],
+				['workspace-prompt.prompt.md']
 			);
 		});
 	});
@@ -2421,7 +2234,7 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.INSTRUCTIONS_LOCATION_KEY, {
 				[INSTRUCTIONS_DEFAULT_SOURCE_FOLDER]: true,
 				'~/': true,
-				'/home/user': true,
+				'/home/user': true
 			});
 
 			// Override the user data profile service
@@ -2430,9 +2243,9 @@ suite('PromptsService', () => {
 				onDidChangeCurrentProfile: Event.None,
 				currentProfile: {
 					...toUserDataProfile('test', 'test', URI.file(userPromptsFolder).with({ path: '/user-data' }), URI.file('/cache')),
-					promptsHome: userPromptsFolderUri,
+					promptsHome: userPromptsFolderUri
 				},
-				updateCurrentProfile: async () => { }
+				updateCurrentProfile: async () => {}
 			};
 			instaService.stub(IUserDataProfileService, customUserDataProfileService);
 
@@ -2445,52 +2258,42 @@ suite('PromptsService', () => {
 				// Workspace instructions
 				{
 					path: `${rootFolder}/.github/instructions/workspace-instructions.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Workspace instructions.\'',
-						'applyTo: "**/*.ts"',
-						'---',
-						'I am workspace instructions.',
-					]
+					contents: ['---', `description: 'Workspace instructions.'`, 'applyTo: "**/*.ts"', '---', 'I am workspace instructions.']
 				},
 				// User data instructions
 				{
 					path: `${userPromptsFolder}/user-instructions.instructions.md`,
-					contents: [
-						'---',
-						'description: \'User data instructions.\'',
-						'applyTo: "**/*.tsx"',
-						'---',
-						'I am user data instructions.',
-					]
+					contents: ['---', `description: 'User data instructions.'`, 'applyTo: "**/*.tsx"', '---', 'I am user data instructions.']
 				}
 			]);
 
 			const [allInstructions, userInstructions, workspaceInstructions] = await Promise.all([
 				testService.listPromptFiles(PromptsType.instructions, CancellationToken.None),
 				testService.listPromptFilesForStorage(PromptsType.instructions, PromptsStorage.user, CancellationToken.None),
-				testService.listPromptFilesForStorage(PromptsType.instructions, PromptsStorage.local, CancellationToken.None),
+				testService.listPromptFilesForStorage(PromptsType.instructions, PromptsStorage.local, CancellationToken.None)
 			]);
-			const summarize = (instructions: readonly IPromptPath[]) => instructions
-				.map(instruction => ({ file: basename(instruction.uri), storage: instruction.storage, source: instruction.source }))
-				.sort((a, b) => a.file.localeCompare(b.file));
+			const summarize = (instructions: readonly IPromptPath[]) =>
+				instructions
+					.map(instruction => ({ file: basename(instruction.uri), storage: instruction.storage, source: instruction.source }))
+					.sort((a, b) => a.file.localeCompare(b.file));
 
-			assert.deepStrictEqual({
-				allInstructions: summarize(allInstructions),
-				userInstructions: summarize(userInstructions),
-				workspaceInstructions: summarize(workspaceInstructions),
-			}, {
-				allInstructions: [
-					{ file: 'user-instructions.instructions.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
-					{ file: 'workspace-instructions.instructions.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace },
-				],
-				userInstructions: [
-					{ file: 'user-instructions.instructions.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
-				],
-				workspaceInstructions: [
-					{ file: 'workspace-instructions.instructions.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					allInstructions: summarize(allInstructions),
+					userInstructions: summarize(userInstructions),
+					workspaceInstructions: summarize(workspaceInstructions)
+				},
+				{
+					allInstructions: [
+						{ file: 'user-instructions.instructions.md', storage: PromptsStorage.user, source: PromptFileSource.UserData },
+						{ file: 'workspace-instructions.instructions.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace }
+					],
+					userInstructions: [{ file: 'user-instructions.instructions.md', storage: PromptsStorage.user, source: PromptFileSource.UserData }],
+					workspaceInstructions: [
+						{ file: 'workspace-instructions.instructions.md', storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace }
+					]
+				}
+			);
 		});
 	});
 
@@ -2512,24 +2315,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/skill1/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Skill 1"',
-						'description: "First skill"',
-						'---',
-						'Skill 1 content',
-					],
+					contents: ['---', 'name: "Skill 1"', 'description: "First skill"', '---', 'Skill 1 content']
 				},
 				{
 					path: `${rootFolder}/.claude/skills/skill2/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Skill 2"',
-						'description: "Second skill"',
-						'---',
-						'Skill 2 content',
-					],
-				},
+					contents: ['---', 'name: "Skill 2"', 'description: "Second skill"', '---', 'Skill 2 content']
+				}
 			]);
 
 			const result = await service.listPromptFiles(PromptsType.skill, CancellationToken.None);
@@ -2560,24 +2351,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: '/home/user/.copilot/skills/personal-skill/SKILL.md',
-					contents: [
-						'---',
-						'name: "Personal Skill"',
-						'description: "A personal skill"',
-						'---',
-						'Personal skill content',
-					],
+					contents: ['---', 'name: "Personal Skill"', 'description: "A personal skill"', '---', 'Personal skill content']
 				},
 				{
 					path: '/home/user/.claude/skills/claude-personal/SKILL.md',
-					contents: [
-						'---',
-						'name: "Claude Personal Skill"',
-						'description: "A Claude personal skill"',
-						'---',
-						'Claude personal skill content',
-					],
-				},
+					contents: ['---', 'name: "Claude Personal Skill"', 'description: "A Claude personal skill"', '---', 'Claude personal skill content']
+				}
 			]);
 
 			const result = await service.listPromptFiles(PromptsType.skill, CancellationToken.None);
@@ -2605,22 +2384,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/prompts/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Not a skill"',
-						'---',
-						'This is in prompts folder, not skills',
-					],
+					contents: ['---', 'name: "Not a skill"', '---', 'This is in prompts folder, not skills']
 				},
 				{
 					path: `${rootFolder}/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Root skill"',
-						'---',
-						'This is in root, not skills folder',
-					],
-				},
+					contents: ['---', 'name: "Root skill"', '---', 'This is in root, not skills folder']
+				}
 			]);
 
 			const result = await service.listPromptFiles(PromptsType.skill, CancellationToken.None);
@@ -2642,25 +2411,13 @@ suite('PromptsService', () => {
 				// Workspace skills
 				{
 					path: `${rootFolder}/.github/skills/workspace-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Workspace Skill"',
-						'description: "A workspace skill"',
-						'---',
-						'Workspace skill content',
-					],
+					contents: ['---', 'name: "Workspace Skill"', 'description: "A workspace skill"', '---', 'Workspace skill content']
 				},
 				// User home skills
 				{
 					path: '/home/user/.copilot/skills/personal-skill/SKILL.md',
-					contents: [
-						'---',
-						'name: "Personal Skill"',
-						'description: "A personal skill"',
-						'---',
-						'Personal skill content',
-					],
-				},
+					contents: ['---', 'name: "Personal Skill"', 'description: "A personal skill"', '---', 'Personal skill content']
+				}
 			]);
 
 			const result = await service.listPromptFiles(PromptsType.skill, CancellationToken.None);
@@ -2677,7 +2434,7 @@ suite('PromptsService', () => {
 			// Disable .github/skills, only .claude/skills should be searched
 			testConfigService.setUserConfiguration(PromptsConfig.SKILLS_LOCATION_KEY, {
 				'.github/skills': false,
-				'.claude/skills': true,
+				'.claude/skills': true
 			});
 
 			const rootFolderName = 'disabled-default-test';
@@ -2689,24 +2446,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/github-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "GitHub Skill"',
-						'description: "Should NOT be found"',
-						'---',
-						'This skill is in a disabled folder',
-					],
+					contents: ['---', 'name: "GitHub Skill"', 'description: "Should NOT be found"', '---', 'This skill is in a disabled folder']
 				},
 				{
 					path: `${rootFolder}/.claude/skills/claude-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Claude Skill"',
-						'description: "Should be found"',
-						'---',
-						'This skill is in an enabled folder',
-					],
-				},
+					contents: ['---', 'name: "Claude Skill"', 'description: "Should be found"', '---', 'This skill is in an enabled folder']
+				}
 			]);
 
 			const result = await service.listPromptFiles(PromptsType.skill, CancellationToken.None);
@@ -2722,7 +2467,7 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.SKILLS_LOCATION_KEY, {
 				'.github/skills': false,
 				'.claude/skills': false,
-				'~/my-custom-skills': true,
+				'~/my-custom-skills': true
 			});
 
 			const rootFolderName = 'tilde-test';
@@ -2735,14 +2480,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: '/home/user/my-custom-skills/custom-skill/SKILL.md',
-					contents: [
-						'---',
-						'name: "Custom Skill"',
-						'description: "A skill from tilde path"',
-						'---',
-						'Skill content from ~/my-custom-skills',
-					],
-				},
+					contents: ['---', 'name: "Custom Skill"', 'description: "A skill from tilde path"', '---', 'Skill content from ~/my-custom-skills']
+				}
 			]);
 
 			const result = await service.listPromptFiles(PromptsType.skill, CancellationToken.None);
@@ -2777,7 +2516,7 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_SKILLS, true);
 			testConfigService.setUserConfiguration(PromptsConfig.SKILLS_LOCATION_KEY, {
 				'.github/skills': false,
-				'~/.copilot/skills': false,
+				'~/.copilot/skills': false
 			});
 
 			const rootFolderUri = URI.file('/skills-disabled-defaults');
@@ -2793,15 +2532,15 @@ suite('PromptsService', () => {
 	});
 
 	suite('listPromptFiles - extensions', () => {
-
 		test('Contributed prompt file', async () => {
 			const uri = URI.parse('file://extensions/my-extension/textMate.instructions.md');
 			const extension = {} as IExtensionDescription;
-			const registered = extensionCustomizations.registerContributedFile(PromptsType.instructions,
+			const registered = extensionCustomizations.registerContributedFile(
+				PromptsType.instructions,
 				uri,
 				extension,
 				'TextMate Instructions',
-				'Instructions to follow when authoring TextMate grammars',
+				'Instructions to follow when authoring TextMate grammars'
 			);
 
 			const actual = await service.listPromptFiles(PromptsType.instructions, CancellationToken.None);
@@ -2819,37 +2558,47 @@ suite('PromptsService', () => {
 				identifier: { value: 'test.my-extension' }
 			} as IExtensionDescription;
 
-			await mockFiles(fileService, [{
-				path: uri.path,
-				contents: [
-					'---',
-					'name: TextMate Instructions',
-					'description: Instructions to follow when authoring TextMate grammars',
-					'applyTo: "**/*.tmLanguage.json"',
-					'---',
-					'Use scopes carefully.',
-				]
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: uri.path,
+					contents: [
+						'---',
+						'name: TextMate Instructions',
+						'description: Instructions to follow when authoring TextMate grammars',
+						'applyTo: "**/*.tmLanguage.json"',
+						'---',
+						'Use scopes carefully.'
+					]
+				}
+			]);
 
-			const registered = extensionCustomizations.registerContributedFile(
-				PromptsType.instructions,
-				uri,
-				extension,
-				undefined,
-				undefined,
-			);
+			const registered = extensionCustomizations.registerContributedFile(PromptsType.instructions, uri, extension, undefined, undefined);
 
 			const actual = await service.getInstructionFiles(CancellationToken.None);
-			assert.deepStrictEqual(actual.map(({ uri, name, description, pattern, storage, source, pluginUri, extension }) => ({ uri, name, description, applyTo: pattern, storage, source, pluginUri, extension })), [{
-				uri,
-				name: 'TextMate Instructions',
-				description: 'Instructions to follow when authoring TextMate grammars',
-				applyTo: '**/*.tmLanguage.json',
-				storage: PromptsStorage.extension,
-				source: PromptFileSource.ExtensionContribution,
-				pluginUri: undefined,
-				extension,
-			}]);
+			assert.deepStrictEqual(
+				actual.map(({ uri, name, description, pattern, storage, source, pluginUri, extension }) => ({
+					uri,
+					name,
+					description,
+					applyTo: pattern,
+					storage,
+					source,
+					pluginUri,
+					extension
+				})),
+				[
+					{
+						uri,
+						name: 'TextMate Instructions',
+						description: 'Instructions to follow when authoring TextMate grammars',
+						applyTo: '**/*.tmLanguage.json',
+						storage: PromptsStorage.extension,
+						source: PromptFileSource.ExtensionContribution,
+						pluginUri: undefined,
+						extension
+					}
+				]
+			);
 
 			registered.dispose();
 		});
@@ -2865,13 +2614,7 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: agentUri.path,
-					contents: [
-						'---',
-						'description: \'My custom agent from provider\'',
-						'tools: [ tool1, tool2 ]',
-						'---',
-						'I am a custom agent from a provider.',
-					]
+					contents: ['---', `description: 'My custom agent from provider'`, 'tools: [ tool1, tool2 ]', '---', 'I am a custom agent from a provider.']
 				}
 			]);
 
@@ -2907,9 +2650,13 @@ suite('PromptsService', () => {
 				enabledApiProposals: ['chatParticipantPrivate']
 			} as unknown as IExtensionDescription;
 			const logErrorSpy = sinon.spy(logService, 'error');
-			disposables.add(extensionCustomizations.registerPromptFileProvider(extension, PromptsType.instructions, {
-				providePromptFiles: async () => { throw new CancellationError(); }
-			}));
+			disposables.add(
+				extensionCustomizations.registerPromptFileProvider(extension, PromptsType.instructions, {
+					providePromptFiles: async () => {
+						throw new CancellationError();
+					}
+				})
+			);
 
 			disposables.add(toDisposable(() => logErrorSpy.restore()));
 			const files = await service.listPromptFilesForStorage(PromptsType.instructions, PromptsStorage.extension, CancellationToken.None);
@@ -2922,9 +2669,13 @@ suite('PromptsService', () => {
 				enabledApiProposals: ['chatParticipantPrivate']
 			} as unknown as IExtensionDescription;
 			const logErrorSpy = sinon.spy(logService, 'error');
-			disposables.add(extensionCustomizations.registerPromptFileProvider(extension, PromptsType.instructions, {
-				providePromptFiles: async () => { throw new Error('provider failed'); }
-			}));
+			disposables.add(
+				extensionCustomizations.registerPromptFileProvider(extension, PromptsType.instructions, {
+					providePromptFiles: async () => {
+						throw new Error('provider failed');
+					}
+				})
+			);
 
 			disposables.add(toDisposable(() => logErrorSpy.restore()));
 			const files = await service.listPromptFilesForStorage(PromptsType.instructions, PromptsStorage.extension, CancellationToken.None);
@@ -2938,35 +2689,39 @@ suite('PromptsService', () => {
 			} as unknown as IExtensionDescription;
 			const cancellationTokenSource = disposables.add(new CancellationTokenSource());
 			let secondProviderCalled = false;
-			disposables.add(extensionCustomizations.registerPromptFileProvider(extension, PromptsType.agent, {
-				providePromptFiles: async () => {
-					cancellationTokenSource.cancel();
-					throw new CancellationError();
-				}
-			}));
-			disposables.add(extensionCustomizations.registerPromptFileProvider(extension, PromptsType.agent, {
-				providePromptFiles: async () => {
-					secondProviderCalled = true;
-					return [];
-				}
-			}));
+			disposables.add(
+				extensionCustomizations.registerPromptFileProvider(extension, PromptsType.agent, {
+					providePromptFiles: async () => {
+						cancellationTokenSource.cancel();
+						throw new CancellationError();
+					}
+				})
+			);
+			disposables.add(
+				extensionCustomizations.registerPromptFileProvider(extension, PromptsType.agent, {
+					providePromptFiles: async () => {
+						secondProviderCalled = true;
+						return [];
+					}
+				})
+			);
 			const errorSpy = sinon.spy(logService, 'error');
 
 			disposables.add(toDisposable(() => errorSpy.restore()));
 			// Cancellation must surface as an error rather than an empty result,
 			// otherwise it gets cached as "no prompt files".
-			await assert.rejects(
-				service.listPromptFiles(PromptsType.agent, cancellationTokenSource.token),
-				CancellationError,
-			);
+			await assert.rejects(service.listPromptFiles(PromptsType.agent, cancellationTokenSource.token), CancellationError);
 
-			assert.deepStrictEqual({
-				secondProviderCalled,
-				errorCount: errorSpy.callCount,
-			}, {
-				secondProviderCalled: false,
-				errorCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					secondProviderCalled,
+					errorCount: errorSpy.callCount
+				},
+				{
+					secondProviderCalled: false,
+					errorCount: 0
+				}
+			);
 		});
 
 		test('does not cache a partial result when a provider swallows cancellation', async () => {
@@ -2981,17 +2736,19 @@ suite('PromptsService', () => {
 			const agentUri = URI.parse('file://extensions/my-extension/provided.agent.md');
 			const cancellationTokenSource = disposables.add(new CancellationTokenSource());
 			let providerCalls = 0;
-			disposables.add(extensionCustomizations.registerPromptFileProvider(extension, PromptsType.agent, {
-				providePromptFiles: async () => {
-					providerCalls++;
-					if (providerCalls === 1) {
-						// Cancel without throwing, the way the provider loop bails out.
-						cancellationTokenSource.cancel();
-						return [];
+			disposables.add(
+				extensionCustomizations.registerPromptFileProvider(extension, PromptsType.agent, {
+					providePromptFiles: async () => {
+						providerCalls++;
+						if (providerCalls === 1) {
+							// Cancel without throwing, the way the provider loop bails out.
+							cancellationTokenSource.cancel();
+							return [];
+						}
+						return [{ uri: agentUri }];
 					}
-					return [{ uri: agentUri }];
-				}
-			}));
+				})
+			);
 
 			await assert.rejects(service.listPromptFiles(PromptsType.agent, cancellationTokenSource.token), CancellationError);
 
@@ -2999,7 +2756,7 @@ suite('PromptsService', () => {
 
 			assert.deepStrictEqual(
 				files.map(file => file.uri.toString()),
-				[agentUri.toString()],
+				[agentUri.toString()]
 			);
 		});
 
@@ -3014,13 +2771,7 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: existingUri.path,
-					contents: [
-						'---',
-						'name: \'Existing Agent\'',
-						'description: \'An agent that exists\'',
-						'---',
-						'I am an existing agent.',
-					]
+					contents: ['---', `name: 'Existing Agent'`, `description: 'An agent that exists'`, '---', 'I am an existing agent.']
 				}
 			]);
 
@@ -3030,7 +2781,7 @@ suite('PromptsService', () => {
 				nonExistentUri,
 				extension,
 				'NonExistent Agent',
-				'An agent that does not exist',
+				'An agent that does not exist'
 			);
 
 			const registered2 = extensionCustomizations.registerContributedFile(
@@ -3038,7 +2789,7 @@ suite('PromptsService', () => {
 				existingUri,
 				extension,
 				'Existing Agent',
-				'An agent that exists',
+				'An agent that exists'
 			);
 
 			// Verify that getCustomAgents doesn't crash and returns only the valid agent
@@ -3061,8 +2812,12 @@ suite('PromptsService', () => {
 			const contextMatchesRulesStub = sinon.stub(contextKeyService, 'contextMatchesRules').returns(false);
 
 			const registered = extensionCustomizations.registerContributedFile(
-				PromptsType.instructions, uri, extension,
-				'Conditional Instructions', 'Only when enabled', 'myFeature.enabled',
+				PromptsType.instructions,
+				uri,
+				extension,
+				'Conditional Instructions',
+				'Only when enabled',
+				'myFeature.enabled'
 			);
 
 			const files = await service.listPromptFiles(PromptsType.instructions, CancellationToken.None);
@@ -3073,8 +2828,12 @@ suite('PromptsService', () => {
 
 			const enabledContextMatchesRulesStub = sinon.stub(contextKeyService, 'contextMatchesRules').returns(true);
 			const enabledRegistration = extensionCustomizations.registerContributedFile(
-				PromptsType.instructions, uri, extension,
-				'Conditional Instructions', 'Only when enabled', 'myFeature.enabled',
+				PromptsType.instructions,
+				uri,
+				extension,
+				'Conditional Instructions',
+				'Only when enabled',
+				'myFeature.enabled'
 			);
 
 			const enabledFiles = await service.listPromptFiles(PromptsType.instructions, CancellationToken.None);
@@ -3118,15 +2877,12 @@ suite('PromptsService', () => {
 			instaService.stub(IPromptsService, promptsService);
 
 			const uri = URI.parse('file://extensions/test/conditional.instructions.md');
-			await mockFiles(fileService, [{
-				path: uri.path,
-				contents: [
-					'---',
-					'description: "Conditional Instructions"',
-					'---',
-					'Instruction body',
-				],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: uri.path,
+					contents: ['---', 'description: "Conditional Instructions"', '---', 'Instruction body']
+				}
+			]);
 
 			const extension = {
 				identifier: { value: 'test.my-extension' },
@@ -3158,65 +2914,51 @@ suite('PromptsService', () => {
 			const promptUri = URI.parse('file://extensions/my-extension/contributed.prompt.md');
 			const skillUri = URI.parse('file://extensions/my-extension/contributed-skill/SKILL.md');
 			const extension = {
-				identifier: { value: 'test.my-extension' },
+				identifier: { value: 'test.my-extension' }
 			} as IExtensionDescription;
 			const sessionTypes = ['copilotcli'];
 
 			await mockFiles(fileService, [
 				{
 					path: agentUri.path,
-					contents: [
-						'---',
-						'name: "contributed-agent"',
-						'description: "Contributed agent"',
-						'---',
-						'Agent body',
-					],
+					contents: ['---', 'name: "contributed-agent"', 'description: "Contributed agent"', '---', 'Agent body']
 				},
 				{
 					path: instructionUri.path,
-					contents: [
-						'---',
-						'name: "contributed-instruction"',
-						'description: "Contributed instruction"',
-						'---',
-						'Instruction body',
-					],
+					contents: ['---', 'name: "contributed-instruction"', 'description: "Contributed instruction"', '---', 'Instruction body']
 				},
 				{
 					path: promptUri.path,
-					contents: [
-						'---',
-						'name: "contributed-prompt"',
-						'description: "Contributed prompt"',
-						'---',
-						'Prompt body',
-					],
+					contents: ['---', 'name: "contributed-prompt"', 'description: "Contributed prompt"', '---', 'Prompt body']
 				},
 				{
 					path: skillUri.path,
-					contents: [
-						'---',
-						'name: "contributed-skill"',
-						'description: "Contributed skill"',
-						'---',
-						'Skill body',
-					],
-				},
+					contents: ['---', 'name: "contributed-skill"', 'description: "Contributed skill"', '---', 'Skill body']
+				}
 			]);
 
 			const registrations = [
 				extensionCustomizations.registerContributedFile(PromptsType.agent, agentUri, extension, undefined, undefined, undefined, sessionTypes),
-				extensionCustomizations.registerContributedFile(PromptsType.instructions, instructionUri, extension, undefined, undefined, undefined, sessionTypes),
+				extensionCustomizations.registerContributedFile(
+					PromptsType.instructions,
+					instructionUri,
+					extension,
+					undefined,
+					undefined,
+					undefined,
+					sessionTypes
+				),
 				extensionCustomizations.registerContributedFile(PromptsType.prompt, promptUri, extension, undefined, undefined, undefined, sessionTypes),
-				extensionCustomizations.registerContributedFile(PromptsType.skill, skillUri, extension, undefined, undefined, undefined, sessionTypes),
+				extensionCustomizations.registerContributedFile(PromptsType.skill, skillUri, extension, undefined, undefined, undefined, sessionTypes)
 			];
 
-			disposables.add(toDisposable(() => {
-				for (const registration of registrations) {
-					registration.dispose();
-				}
-			}));
+			disposables.add(
+				toDisposable(() => {
+					for (const registration of registrations) {
+						registration.dispose();
+					}
+				})
+			);
 			const agent = (await service.getCustomAgents(CancellationToken.None)).find(item => item.uri.toString() === agentUri.toString());
 			const instruction = (await service.getInstructionFiles(CancellationToken.None)).find(item => item.uri.toString() === instructionUri.toString());
 			const prompt = (await service.getPromptSlashCommands(CancellationToken.None)).find(item => item.uri.toString() === promptUri.toString());
@@ -3234,9 +2976,15 @@ suite('PromptsService', () => {
 
 		class TestAgenticSkillsService extends NullAgenticSkillsService {
 			disabled = new ResourceSet();
-			override isBuiltinSkill(uri: URI): boolean { return isEqualOrParent(uri, builtinRoot); }
-			override getDisabledSkills(): ResourceSet { return new ResourceSet([...this.disabled]); }
-			override setDisabledSkills(uris: ResourceSet): void { this.disabled = new ResourceSet([...uris]); }
+			override isBuiltinSkill(uri: URI): boolean {
+				return isEqualOrParent(uri, builtinRoot);
+			}
+			override getDisabledSkills(): ResourceSet {
+				return new ResourceSet([...this.disabled]);
+			}
+			override setDisabledSkills(uris: ResourceSet): void {
+				this.disabled = new ResourceSet([...uris]);
+			}
 		}
 
 		function setup(legacyDisabledSkills: URI[]) {
@@ -3250,7 +2998,7 @@ suite('PromptsService', () => {
 			const snapshot = () => ({
 				all: [...promptsService.getDisabledPromptFiles(PromptsType.skill)].map(uri => uri.path).sort(),
 				own: [...readDisabledPromptFiles(storage, `chat.disabledPromptFiles.${PromptsType.skill}`)].map(uri => uri.path),
-				builtin: [...agenticSkills.disabled].map(uri => uri.path),
+				builtin: [...agenticSkills.disabled].map(uri => uri.path)
 			});
 			return { promptsService, snapshot };
 		}
@@ -3262,10 +3010,13 @@ suite('PromptsService', () => {
 			promptsService.setDisabledPromptFiles(PromptsType.skill, new ResourceSet([builtinSkill, localSkill]));
 			const disabled = snapshot();
 			promptsService.setDisabledPromptFiles(PromptsType.skill, new ResourceSet([builtinSkill]));
-			assert.deepStrictEqual({ disabled, reenabledLocal: snapshot() }, {
-				disabled: { all: [localSkill.path, builtinSkill.path].sort(), own: [localSkill.path], builtin: [builtinSkill.path] },
-				reenabledLocal: { all: [builtinSkill.path], own: [], builtin: [builtinSkill.path] },
-			});
+			assert.deepStrictEqual(
+				{ disabled, reenabledLocal: snapshot() },
+				{
+					disabled: { all: [localSkill.path, builtinSkill.path].sort(), own: [localSkill.path], builtin: [builtinSkill.path] },
+					reenabledLocal: { all: [builtinSkill.path], own: [], builtin: [builtinSkill.path] }
+				}
+			);
 		});
 	});
 
@@ -3274,7 +3025,7 @@ suite('PromptsService', () => {
 			{ name: 'chatPromptFiles', type: PromptsType.prompt, path: 'test.prompt.md' },
 			{ name: 'chatInstructions', type: PromptsType.instructions, path: 'test.instructions.md' },
 			{ name: 'chatAgents', type: PromptsType.agent, path: 'test.agent.md' },
-			{ name: 'chatSkills', type: PromptsType.skill, path: 'test-skill/SKILL.md' },
+			{ name: 'chatSkills', type: PromptsType.skill, path: 'test-skill/SKILL.md' }
 		] as const;
 
 		setup(() => {
@@ -3285,7 +3036,9 @@ suite('PromptsService', () => {
 
 		teardown(() => {
 			for (const { name } of contributionPoints) {
-				ExtensionsRegistry.getExtensionPoints().find(point => point.name === name)!.acceptUsers([]);
+				ExtensionsRegistry.getExtensionPoints()
+					.find(point => point.name === name)!
+					.acceptUsers([]);
 			}
 		});
 
@@ -3302,7 +3055,7 @@ suite('PromptsService', () => {
 				isUserBuiltin: false,
 				isUnderDevelopment: false,
 				preRelease: false,
-				extensionLocation: URI.file(location),
+				extensionLocation: URI.file(location)
 			};
 		}
 
@@ -3312,18 +3065,22 @@ suite('PromptsService', () => {
 
 		function acceptContributions(name: string, description: IExtensionDescription, files: readonly IChatFileContribution[]) {
 			const point = ExtensionsRegistry.getExtensionPoints().find(point => point.name === name)!;
-			point.acceptUsers([{
-				description,
-				value: files,
-				collector: new ExtensionMessageCollector(message => assert.fail(message.message), description, name),
-			}]);
+			point.acceptUsers([
+				{
+					description,
+					value: files,
+					collector: new ExtensionMessageCollector(message => assert.fail(message.message), description, name)
+				}
+			]);
 		}
 
 		async function writeContribution(description: IExtensionDescription, path: string) {
-			await mockFiles(fileService, [{
-				path: URI.joinPath(description.extensionLocation, path).path,
-				contents: ['---', 'name: test-skill', `description: Version ${description.version}`, '---', description.version],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: URI.joinPath(description.extensionLocation, path).path,
+					contents: ['---', 'name: test-skill', `description: Version ${description.version}`, '---', description.version]
+				}
+			]);
 		}
 
 		for (const { name, type, path } of contributionPoints) {
@@ -3337,13 +3094,18 @@ suite('PromptsService', () => {
 
 				acceptContribution(name, updated, path);
 				const files = await service.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None);
-				assert.deepStrictEqual(files.map(file => ({
-					uri: file.uri.path,
-					sessionTypes: file.sessionTypes,
-				})), [{
-					uri: URI.joinPath(updated.extensionLocation, path).path,
-					sessionTypes: ['2.0.0'],
-				}]);
+				assert.deepStrictEqual(
+					files.map(file => ({
+						uri: file.uri.path,
+						sessionTypes: file.sessionTypes
+					})),
+					[
+						{
+							uri: URI.joinPath(updated.extensionLocation, path).path,
+							sessionTypes: ['2.0.0']
+						}
+					]
+				);
 			});
 
 			test(`diffs individual ${name} files without reregistering unchanged files`, async () => {
@@ -3356,39 +3118,34 @@ suite('PromptsService', () => {
 				}
 				const register = sinon.spy(extensionCustomizations, 'registerContributedFile');
 				disposables.add(toDisposable(() => register.restore()));
-				acceptContributions(name, description, [
-					{ path },
-					{ path: removedPath },
-					{ path: changedPath, sessionTypes: ['old'] },
-				]);
+				acceptContributions(name, description, [{ path }, { path: removedPath }, { path: changedPath, sessionTypes: ['old'] }]);
 				await service.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None);
 				const unchangedDispose = sinon.spy(register.getCall(0).returnValue, 'dispose');
 				const removedDispose = sinon.spy(register.getCall(1).returnValue, 'dispose');
 				const changedDispose = sinon.spy(register.getCall(2).returnValue, 'dispose');
 				try {
 					register.resetHistory();
-					acceptContributions(name, { ...description }, [
-						{ path: `./${path}` },
-						{ path: addedPath },
-						{ path: changedPath, sessionTypes: ['new'] },
-					]);
+					acceptContributions(name, { ...description }, [{ path: `./${path}` }, { path: addedPath }, { path: changedPath, sessionTypes: ['new'] }]);
 					const files = await service.listPromptFilesForStorage(type, PromptsStorage.extension, CancellationToken.None);
-					assert.deepStrictEqual({
-						registered: register.args.map(([, uri]) => uri.path),
-						disposed: [unchangedDispose.callCount, removedDispose.callCount, changedDispose.callCount],
-						files: files.map(file => ({ uri: file.uri.path, sessionTypes: file.sessionTypes })),
-					}, {
-						registered: [
-							URI.joinPath(description.extensionLocation, addedPath).path,
-							URI.joinPath(description.extensionLocation, changedPath).path,
-						],
-						disposed: [0, 1, 1],
-						files: [
-							{ uri: URI.joinPath(description.extensionLocation, path).path, sessionTypes: undefined },
-							{ uri: URI.joinPath(description.extensionLocation, addedPath).path, sessionTypes: undefined },
-							{ uri: URI.joinPath(description.extensionLocation, changedPath).path, sessionTypes: ['new'] },
-						],
-					});
+					assert.deepStrictEqual(
+						{
+							registered: register.args.map(([, uri]) => uri.path),
+							disposed: [unchangedDispose.callCount, removedDispose.callCount, changedDispose.callCount],
+							files: files.map(file => ({ uri: file.uri.path, sessionTypes: file.sessionTypes }))
+						},
+						{
+							registered: [
+								URI.joinPath(description.extensionLocation, addedPath).path,
+								URI.joinPath(description.extensionLocation, changedPath).path
+							],
+							disposed: [0, 1, 1],
+							files: [
+								{ uri: URI.joinPath(description.extensionLocation, path).path, sessionTypes: undefined },
+								{ uri: URI.joinPath(description.extensionLocation, addedPath).path, sessionTypes: undefined },
+								{ uri: URI.joinPath(description.extensionLocation, changedPath).path, sessionTypes: ['new'] }
+							]
+						}
+					);
 				} finally {
 					unchangedDispose.restore();
 					removedDispose.restore();
@@ -3410,14 +3167,19 @@ suite('PromptsService', () => {
 			acceptContribution('chatSkills', updated, path);
 			const skills = await service.findAgentSkills(CancellationToken.None);
 			const commands = await service.getPromptSlashCommands(CancellationToken.None);
-			const expected = [{
-				uri: URI.joinPath(updated.extensionLocation, path).path,
-				description: 'Version 2.0.0',
-			}];
-			assert.deepStrictEqual({
-				skills: skills?.map(skill => ({ uri: skill.uri.path, description: skill.description })),
-				commands: commands.map(command => ({ uri: command.uri.path, description: command.description })),
-			}, { skills: expected, commands: expected });
+			const expected = [
+				{
+					uri: URI.joinPath(updated.extensionLocation, path).path,
+					description: 'Version 2.0.0'
+				}
+			];
+			assert.deepStrictEqual(
+				{
+					skills: skills?.map(skill => ({ uri: skill.uri.path, description: skill.description })),
+					commands: commands.map(command => ({ uri: command.uri.path, description: command.description }))
+				},
+				{ skills: expected, commands: expected }
+			);
 		});
 
 		test('replaces contributions at the same location before registering the new version', async () => {
@@ -3431,7 +3193,10 @@ suite('PromptsService', () => {
 			await writeContribution(updated, path);
 			acceptContribution('chatSkills', updated, path);
 			const skills = await service.findAgentSkills(CancellationToken.None);
-			assert.deepStrictEqual(skills?.map(skill => skill.description), ['Version 2.0.0']);
+			assert.deepStrictEqual(
+				skills?.map(skill => skill.description),
+				['Version 2.0.0']
+			);
 		});
 
 		test('refreshes contributions when the installation location changes without a version change', async () => {
@@ -3445,7 +3210,10 @@ suite('PromptsService', () => {
 
 			acceptContribution('chatSkills', updated, path);
 			const skills = await service.findAgentSkills(CancellationToken.None);
-			assert.deepStrictEqual(skills?.map(skill => skill.uri.path), ['/extensions/relocated/test-skill/SKILL.md']);
+			assert.deepStrictEqual(
+				skills?.map(skill => skill.uri.path),
+				['/extensions/relocated/test-skill/SKILL.md']
+			);
 		});
 
 		test('does not reregister recreated extension metadata and removes uninstalled contributions', async () => {
@@ -3456,16 +3224,25 @@ suite('PromptsService', () => {
 			await service.findAgentSkills(CancellationToken.None);
 			const register = sinon.spy(extensionCustomizations, 'registerContributedFile');
 			disposables.add(toDisposable(() => register.restore()));
-			acceptContribution('chatSkills', {
-				...description,
-				identifier: new ExtensionIdentifier('TEST.extension'),
-				description: 'Updated extension description',
-			}, path);
-			ExtensionsRegistry.getExtensionPoints().find(point => point.name === 'chatSkills')!.acceptUsers([]);
-			assert.deepStrictEqual({
-				registrations: register.callCount,
-				skills: await service.findAgentSkills(CancellationToken.None),
-			}, { registrations: 0, skills: [] });
+			acceptContribution(
+				'chatSkills',
+				{
+					...description,
+					identifier: new ExtensionIdentifier('TEST.extension'),
+					description: 'Updated extension description'
+				},
+				path
+			);
+			ExtensionsRegistry.getExtensionPoints()
+				.find(point => point.name === 'chatSkills')!
+				.acceptUsers([]);
+			assert.deepStrictEqual(
+				{
+					registrations: register.callCount,
+					skills: await service.findAgentSkills(CancellationToken.None)
+				},
+				{ registrations: 0, skills: [] }
+			);
 		});
 	});
 
@@ -3481,46 +3258,28 @@ suite('PromptsService', () => {
 				// .git in parent marks it as a repo root
 				{
 					path: `${parentFolder}/.git/HEAD`,
-					contents: ['ref: refs/heads/main'],
+					contents: ['ref: refs/heads/main']
 				},
 				// Applying instruction in parent
 				{
 					path: `${parentFolder}/.github/instructions/typescript.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Parent TypeScript instructions\'',
-						'applyTo: "**/*.ts"',
-						'---',
-						'Parent TypeScript coding standards',
-					]
+					contents: ['---', `description: 'Parent TypeScript instructions'`, 'applyTo: "**/*.ts"', '---', 'Parent TypeScript coding standards']
 				},
 				// Prompt file in parent
 				{
 					path: `${parentFolder}/.github/prompts/help.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Parent help prompt\'',
-						'---',
-						'Help the user with their question',
-					]
+					contents: ['---', `description: 'Parent help prompt'`, '---', 'Help the user with their question']
 				},
 				// Agent file in parent
 				{
 					path: `${parentFolder}/.github/agents/reviewer.agent.md`,
-					contents: [
-						'---',
-						'description: \'Parent code reviewer agent\'',
-						'---',
-						'You are a code reviewer',
-					]
+					contents: ['---', `description: 'Parent code reviewer agent'`, '---', 'You are a code reviewer']
 				},
 				{
 					path: `${rootFolder}/src/file.ts`,
-					contents: ['console.log("test");'],
-				},
+					contents: ['console.log("test");']
+				}
 			]);
-
-
 
 			await testConfigService.setUserConfiguration(PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS, true);
 			await testConfigService.setUserConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS, false);
@@ -3532,7 +3291,10 @@ suite('PromptsService', () => {
 
 			assert.ok(!promptFiles.some(f => f.uri.path.includes(parentFolder)), 'Should not find parent prompt files when parent search is disabled');
 			assert.ok(!agentFiles.some(f => f.uri.path.includes(parentFolder)), 'Should not find parent agent files when parent search is disabled');
-			assert.ok(!instructionFiles.some(f => f.uri.path.includes(parentFolder)), 'Should not find parent instruction files when parent search is disabled');
+			assert.ok(
+				!instructionFiles.some(f => f.uri.path.includes(parentFolder)),
+				'Should not find parent instruction files when parent search is disabled'
+			);
 
 			// With parent search enabled, should find parent files
 			testConfigService.setUserConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS, true);
@@ -3548,7 +3310,10 @@ suite('PromptsService', () => {
 
 			assert.ok(promptPaths.includes(`${parentFolder}/.github/prompts/help.prompt.md`), 'Should find parent prompt file when parent search is enabled');
 			assert.ok(agentPaths.includes(`${parentFolder}/.github/agents/reviewer.agent.md`), 'Should find parent agent file when parent search is enabled');
-			assert.ok(instructionPaths.includes(`${parentFolder}/.github/instructions/typescript.instructions.md`), 'Should find parent instruction file when parent search is enabled');
+			assert.ok(
+				instructionPaths.includes(`${parentFolder}/.github/instructions/typescript.instructions.md`),
+				'Should find parent instruction file when parent search is enabled'
+			);
 		});
 
 		test('should not find files in an untrusted parent repo folder', async () => {
@@ -3562,49 +3327,32 @@ suite('PromptsService', () => {
 				// .git in parent marks it as a repo root
 				{
 					path: `${parentFolder}/.git/HEAD`,
-					contents: ['ref: refs/heads/main'],
+					contents: ['ref: refs/heads/main']
 				},
 				// Applying instruction in parent
 				{
 					path: `${parentFolder}/.github/instructions/typescript.instructions.md`,
-					contents: [
-						'---',
-						'description: \'Parent TypeScript instructions\'',
-						'applyTo: "**/*.ts"',
-						'---',
-						'Parent TypeScript coding standards',
-					]
+					contents: ['---', `description: 'Parent TypeScript instructions'`, 'applyTo: "**/*.ts"', '---', 'Parent TypeScript coding standards']
 				},
 				// Prompt file in parent
 				{
 					path: `${parentFolder}/.github/prompts/help.prompt.md`,
-					contents: [
-						'---',
-						'description: \'Parent help prompt\'',
-						'---',
-						'Help the user with their question',
-					]
+					contents: ['---', `description: 'Parent help prompt'`, '---', 'Help the user with their question']
 				},
 				// Agent file in parent
 				{
 					path: `${parentFolder}/.github/agents/reviewer.agent.md`,
-					contents: [
-						'---',
-						'description: \'Parent code reviewer agent\'',
-						'---',
-						'You are a code reviewer',
-					]
+					contents: ['---', `description: 'Parent code reviewer agent'`, '---', 'You are a code reviewer']
 				},
 				{
 					path: `${rootFolder}/src/file.ts`,
-					contents: ['console.log("test");'],
-				},
+					contents: ['console.log("test");']
+				}
 			]);
 
 			testConfigService.setUserConfiguration(PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS, true);
 			testConfigService.setUserConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS, true);
 			fireConfigChange(testConfigService, PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS, PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS);
-
 
 			// Mark the parent repo root as untrusted
 			workspaceTrustService.getUriTrustInfo = (uri: URI) => {
@@ -3635,9 +3383,7 @@ suite('PromptsService', () => {
 		await mockFiles(fileService, [
 			{
 				path: instructionUri.path,
-				contents: [
-					'# Test instruction content'
-				]
+				contents: ['# Test instruction content']
 			}
 		]);
 
@@ -3687,44 +3433,20 @@ suite('PromptsService', () => {
 		await mockFiles(fileService, [
 			{
 				path: agentUri.path,
-				contents: [
-					'---',
-					'name: "enabled-agent"',
-					'description: "An enabled agent"',
-					'---',
-					'Agent body',
-				]
+				contents: ['---', 'name: "enabled-agent"', 'description: "An enabled agent"', '---', 'Agent body']
 			},
 			{
 				path: instructionUri.path,
-				contents: [
-					'---',
-					'name: "enabled-instruction"',
-					'description: "An enabled instruction"',
-					'---',
-					'Instruction body',
-				]
+				contents: ['---', 'name: "enabled-instruction"', 'description: "An enabled instruction"', '---', 'Instruction body']
 			},
 			{
 				path: promptUri.path,
-				contents: [
-					'---',
-					'name: "enabled-prompt"',
-					'description: "An enabled prompt"',
-					'---',
-					'Prompt body',
-				]
+				contents: ['---', 'name: "enabled-prompt"', 'description: "An enabled prompt"', '---', 'Prompt body']
 			},
 			{
 				path: skillUri.path,
-				contents: [
-					'---',
-					'name: "enabled-skill"',
-					'description: "An enabled skill"',
-					'---',
-					'Skill body',
-				]
-			},
+				contents: ['---', 'name: "enabled-skill"', 'description: "An enabled skill"', '---', 'Skill body']
+			}
 		]);
 
 		const registrations = [
@@ -3739,14 +3461,16 @@ suite('PromptsService', () => {
 			}),
 			extensionCustomizations.registerPromptFileProvider(extension, PromptsType.skill, {
 				providePromptFiles: async () => [{ uri: skillUri, sessionTypes }]
-			}),
+			})
 		];
 
-		disposables.add(toDisposable(() => {
-			for (const registration of registrations) {
-				registration.dispose();
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				for (const registration of registrations) {
+					registration.dispose();
+				}
+			})
+		);
 		const agent = (await service.getCustomAgents(CancellationToken.None)).find(item => item.uri.toString() === agentUri.toString());
 		const instruction = (await service.getInstructionFiles(CancellationToken.None)).find(item => item.uri.toString() === instructionUri.toString());
 		const prompt = (await service.getPromptSlashCommands(CancellationToken.None)).find(item => item.uri.toString() === promptUri.toString());
@@ -3769,9 +3493,7 @@ suite('PromptsService', () => {
 		await mockFiles(fileService, [
 			{
 				path: promptUri.path,
-				contents: [
-					'# Test prompt content'
-				]
+				contents: ['# Test prompt content']
 			}
 		]);
 
@@ -3814,13 +3536,7 @@ suite('PromptsService', () => {
 		await mockFiles(fileService, [
 			{
 				path: skillUri.path,
-				contents: [
-					'---',
-					'name: "My Custom Skill"',
-					'description: "A custom skill from provider"',
-					'---',
-					'Custom skill content.',
-				]
+				contents: ['---', 'name: "My Custom Skill"', 'description: "A custom skill from provider"', '---', 'Custom skill content.']
 			}
 		]);
 
@@ -3879,61 +3595,32 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/GitHub Skill 1/SKILL.md`,
-					contents: [
-						'---',
-						'name: "GitHub Skill 1"',
-						'description: "A GitHub skill for testing"',
-						'---',
-						'This is GitHub skill 1 content',
-					],
+					contents: ['---', 'name: "GitHub Skill 1"', 'description: "A GitHub skill for testing"', '---', 'This is GitHub skill 1 content']
 				},
 				{
 					path: `${rootFolder}/.claude/skills/Claude Skill 1/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Claude Skill 1"',
-						'description: "A Claude skill for testing"',
-						'---',
-						'This is Claude skill 1 content',
-					],
+					contents: ['---', 'name: "Claude Skill 1"', 'description: "A Claude skill for testing"', '---', 'This is Claude skill 1 content']
 				},
 				{
 					path: `${rootFolder}/.claude/skills/invalid-skill/SKILL.md`,
-					contents: [
-						'---',
-						'description: "Invalid skill, no name"',
-						'---',
-						'This is invalid skill content',
-					],
+					contents: ['---', 'description: "Invalid skill, no name"', '---', 'This is invalid skill content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/not-a-skill-dir/README.md`,
-					contents: ['This is not a skill'],
+					contents: ['This is not a skill']
 				},
 				{
 					path: '/home/user/.claude/skills/Personal Skill 1/SKILL.md',
-					contents: [
-						'---',
-						'name: "Personal Skill 1"',
-						'description: "A personal skill for testing"',
-						'---',
-						'This is personal skill 1 content',
-					],
+					contents: ['---', 'name: "Personal Skill 1"', 'description: "A personal skill for testing"', '---', 'This is personal skill 1 content']
 				},
 				{
 					path: '/home/user/.claude/skills/not-a-skill/other-file.md',
-					contents: ['Not a skill file'],
+					contents: ['Not a skill file']
 				},
 				{
 					path: '/home/user/.copilot/skills/Copilot Skill 1/SKILL.md',
-					contents: [
-						'---',
-						'name: "Copilot Skill 1"',
-						'description: "A Copilot skill for testing"',
-						'---',
-						'This is Copilot skill 1 content',
-					],
-				},
+					contents: ['---', 'name: "Copilot Skill 1"', 'description: "A Copilot skill for testing"', '---', 'This is Copilot skill 1 content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -3992,23 +3679,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/Valid Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Valid Skill"',
-						'description: "A valid skill"',
-						'---',
-						'Valid skill content',
-					],
+					contents: ['---', 'name: "Valid Skill"', 'description: "A valid skill"', '---', 'Valid skill content']
 				},
 				{
 					path: `${rootFolder}/.claude/skills/invalid-skill/SKILL.md`,
-					contents: [
-						'---',
-						'invalid yaml: [unclosed',
-						'---',
-						'Invalid skill content',
-					],
-				},
+					contents: ['---', 'invalid yaml: [unclosed', '---', 'Invalid skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4064,14 +3740,8 @@ suite('PromptsService', () => {
 				{
 					// Folder name must match the truncated skill name
 					path: `${rootFolder}/.github/skills/${truncatedName}/SKILL.md`,
-					contents: [
-						'---',
-						`name: "${longName}"`,
-						`description: "${longDescription}"`,
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', `name: "${longName}"`, `description: "${longDescription}"`, '---', 'Skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4102,9 +3772,9 @@ suite('PromptsService', () => {
 						'name: "Skill <b>with</b> <em>XML</em> tags"',
 						'description: "Description with <strong>HTML</strong> and <span>other</span> tags"',
 						'---',
-						'Skill content',
-					],
-				},
+						'Skill content'
+					]
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4134,14 +3804,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/${truncatedName}/SKILL.md`,
-					contents: [
-						'---',
-						`name: "${longNameWithXml}"`,
-						`description: "${longDescWithXml}"`,
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', `name: "${longNameWithXml}"`, `description: "${longDescWithXml}"`, '---', 'Skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4173,34 +3837,16 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/Duplicate Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Duplicate Skill"',
-						'description: "Workspace version"',
-						'---',
-						'Workspace skill content',
-					],
+					contents: ['---', 'name: "Duplicate Skill"', 'description: "Workspace version"', '---', 'Workspace skill content']
 				},
 				{
 					path: '/home/user/.copilot/skills/Duplicate Skill/SKILL.md',
-					contents: [
-						'---',
-						'name: "Duplicate Skill"',
-						'description: "User version - should be skipped"',
-						'---',
-						'User skill content',
-					],
+					contents: ['---', 'name: "Duplicate Skill"', 'description: "User version - should be skipped"', '---', 'User skill content']
 				},
 				{
 					path: `${rootFolder}/.claude/skills/Unique Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Unique Skill"',
-						'description: "A unique skill"',
-						'---',
-						'Unique skill content',
-					],
-				},
+					contents: ['---', 'name: "Unique Skill"', 'description: "A unique skill"', '---', 'Unique skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4232,24 +3878,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: '/home/user/.copilot/skills/Priority Skill/SKILL.md',
-					contents: [
-						'---',
-						'name: "Priority Skill"',
-						'description: "User version"',
-						'---',
-						'User skill content',
-					],
+					contents: ['---', 'name: "Priority Skill"', 'description: "User version"', '---', 'User skill content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/Priority Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Priority Skill"',
-						'description: "Workspace version - highest priority"',
-						'---',
-						'Workspace skill content',
-					],
-				},
+					contents: ['---', 'name: "Priority Skill"', 'description: "Workspace version - highest priority"', '---', 'Workspace skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4275,25 +3909,13 @@ suite('PromptsService', () => {
 				{
 					// Folder name "wrong-folder-name" doesn't match skill name "Correct Skill Name"
 					path: `${rootFolder}/.github/skills/wrong-folder-name/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Correct Skill Name"',
-						'description: "This skill should use folder name as fallback"',
-						'---',
-						'Skill content',
-					],
+					contents: ['---', 'name: "Correct Skill Name"', 'description: "This skill should use folder name as fallback"', '---', 'Skill content']
 				},
 				{
 					// Folder name matches skill name
 					path: `${rootFolder}/.github/skills/Valid Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Valid Skill"',
-						'description: "This skill should be found"',
-						'---',
-						'Valid skill content',
-					],
-				},
+					contents: ['---', 'name: "Valid Skill"', 'description: "This skill should be found"', '---', 'Valid skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4323,23 +3945,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/no-name-skill/SKILL.md`,
-					contents: [
-						'---',
-						'description: "This skill has no name attribute"',
-						'---',
-						'Skill content without name',
-					],
+					contents: ['---', 'description: "This skill has no name attribute"', '---', 'Skill content without name']
 				},
 				{
 					path: `${rootFolder}/.github/skills/Valid Named Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Valid Named Skill"',
-						'description: "This skill has a name"',
-						'---',
-						'Valid skill content',
-					],
-				},
+					contents: ['---', 'name: "Valid Named Skill"', 'description: "This skill has a name"', '---', 'Valid skill content']
+				}
 			]);
 
 			const allResult = await service.findAgentSkills(CancellationToken.None);
@@ -4376,24 +3987,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/Workspace Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Workspace Skill"',
-						'description: "A workspace skill"',
-						'---',
-						'Workspace skill content',
-					],
+					contents: ['---', 'name: "Workspace Skill"', 'description: "A workspace skill"', '---', 'Workspace skill content']
 				},
 				{
 					path: extensionSkillUri.path,
-					contents: [
-						'---',
-						'name: "Extension Skill"',
-						'description: "A skill from extension provider"',
-						'---',
-						'Extension skill content',
-					],
-				},
+					contents: ['---', 'name: "Extension Skill"', 'description: "A skill from extension provider"', '---', 'Extension skill content']
+				}
 			]);
 
 			const provider = {
@@ -4439,24 +4038,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/Local Skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "Local Skill"',
-						'description: "A local skill"',
-						'---',
-						'Local skill content',
-					],
+					contents: ['---', 'name: "Local Skill"', 'description: "A local skill"', '---', 'Local skill content']
 				},
 				{
 					path: contributedSkillUri.path,
-					contents: [
-						'---',
-						'name: "Contributed Skill"',
-						'description: "A contributed skill from extension"',
-						'---',
-						'Contributed skill content',
-					],
-				},
+					contents: ['---', 'name: "Contributed Skill"', 'description: "A contributed skill from extension"', '---', 'Contributed skill content']
+				}
 			]);
 
 			const registered = extensionCustomizations.registerContributedFile(
@@ -4503,13 +4090,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: contributedSkillUri.path,
-					contents: [
-						'---',
-						'description: "A skill without a name"',
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', 'description: "A skill without a name"', '---', 'Skill content']
+				}
 			]);
 
 			const registered = extensionCustomizations.registerContributedFile(PromptsType.skill, contributedSkillUri, extension, undefined, undefined);
@@ -4538,13 +4120,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: contributedSkillUri.path,
-					contents: [
-						'---',
-						'name: "no-desc-skill"',
-						'---',
-						'Skill content without description',
-					],
-				},
+					contents: ['---', 'name: "no-desc-skill"', '---', 'Skill content without description']
+				}
 			]);
 
 			const registered = extensionCustomizations.registerContributedFile(PromptsType.skill, contributedSkillUri, extension, undefined, undefined);
@@ -4573,14 +4150,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: contributedSkillUri.path,
-					contents: [
-						'---',
-						'name: "wrong-name"',
-						'description: "A skill with mismatched name"',
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', 'name: "wrong-name"', 'description: "A skill with mismatched name"', '---', 'Skill content']
+				}
 			]);
 
 			const registered = extensionCustomizations.registerContributedFile(PromptsType.skill, contributedSkillUri, extension, undefined, undefined);
@@ -4607,9 +4178,7 @@ suite('PromptsService', () => {
 			const promptUri = URI.parse('file://extensions/my-extension/cancelled.prompt.md');
 			const logErrorSpy = sinon.spy(logService, 'error');
 			sinon.stub(service, 'listPromptFiles').callsFake(async (type: PromptsType) => {
-				return type === PromptsType.prompt
-					? [{ uri: promptUri, storage: PromptsStorage.local, type: PromptsType.prompt } as IPromptPath]
-					: [];
+				return type === PromptsType.prompt ? [{ uri: promptUri, storage: PromptsStorage.local, type: PromptsType.prompt } as IPromptPath] : [];
 			});
 			sinon.stub(service, 'parseNew').rejects(new CancellationError());
 
@@ -4636,19 +4205,22 @@ suite('PromptsService', () => {
 			const resolved = await service.resolvePromptSlashCommand(name, undefined, CancellationToken.None);
 			const reopened = await service.parseNew(promptUri, CancellationToken.None);
 
-			assert.deepStrictEqual({
-				name: slashCommand?.name,
-				valid: service.isValidSlashCommandName(name),
-				resolvedUri: resolved?.uri.toString(),
-				parsedUri: resolved?.parsedPromptFile?.uri.toString(),
-				reopenedUri: reopened.uri.toString(),
-			}, {
-				name,
-				valid: true,
-				resolvedUri: promptUri.toString(),
-				parsedUri: promptUri.toString(),
-				reopenedUri: promptUri.toString(),
-			});
+			assert.deepStrictEqual(
+				{
+					name: slashCommand?.name,
+					valid: service.isValidSlashCommandName(name),
+					resolvedUri: resolved?.uri.toString(),
+					parsedUri: resolved?.parsedPromptFile?.uri.toString(),
+					reopenedUri: reopened.uri.toString()
+				},
+				{
+					name,
+					valid: true,
+					resolvedUri: promptUri.toString(),
+					parsedUri: promptUri.toString(),
+					reopenedUri: promptUri.toString()
+				}
+			);
 		});
 
 		test('sanitizes path separators and whitespace without changing the prompt URI', async () => {
@@ -4659,20 +4231,37 @@ suite('PromptsService', () => {
 
 			const command = (await service.getPromptSlashCommands(CancellationToken.None)).find(command => isEqual(command.uri, promptUri));
 			const resolved = await service.resolvePromptSlashCommand('review-security', undefined, CancellationToken.None);
-			assert.deepStrictEqual({
-				name: command?.name,
-				valid: service.isValidSlashCommandName(command?.name ?? ''),
-				uri: resolved?.parsedPromptFile?.uri.toString(),
-			}, {
-				name: 'review-security',
-				valid: true,
-				uri: promptUri.toString(),
-			});
+			assert.deepStrictEqual(
+				{
+					name: command?.name,
+					valid: service.isValidSlashCommandName(command?.name ?? ''),
+					uri: resolved?.parsedPromptFile?.uri.toString()
+				},
+				{
+					name: 'review-security',
+					valid: true,
+					uri: promptUri.toString()
+				}
+			);
 		});
 
 		test('validates Unicode prompt names while excluding separators, whitespace and controls', () => {
-			const names = ['review', 'plugin:tool!', '\uFF160', 'cafe\u0301', '\uE234', '', 'review/security', 'review security', 'review\nsecurity', 'review\u0000security'];
-			assert.deepStrictEqual(names.map(name => service.isValidSlashCommandName(name)), [true, true, true, true, true, false, false, false, false, false]);
+			const names = [
+				'review',
+				'plugin:tool!',
+				'\uFF160',
+				'cafe\u0301',
+				'\uE234',
+				'',
+				'review/security',
+				'review security',
+				'review\nsecurity',
+				'review\u0000security'
+			];
+			assert.deepStrictEqual(
+				names.map(name => service.isValidSlashCommandName(name)),
+				[true, true, true, true, true, false, false, false, false, false]
+			);
 		});
 	});
 
@@ -4700,19 +4289,13 @@ suite('PromptsService', () => {
 						'name: "workspace-skill"',
 						'description: "A workspace skill that should appear as slash command"',
 						'---',
-						'Workspace skill content',
-					],
+						'Workspace skill content'
+					]
 				},
 				{
 					path: `${rootFolder}/.claude/skills/another-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "another-skill"',
-						'description: "Another skill from workspace"',
-						'---',
-						'Another skill content',
-					],
-				},
+					contents: ['---', 'name: "another-skill"', 'description: "Another skill from workspace"', '---', 'Another skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -4745,24 +4328,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: '/home/user/.agents/skills/deploy/SKILL.md',
-					contents: [
-						'---',
-						'name: "deploy"',
-						'description: "Deploy skill"',
-						'---',
-						'Deploy skill content',
-					],
+					contents: ['---', 'name: "deploy"', 'description: "Deploy skill"', '---', 'Deploy skill content']
 				},
 				{
 					path: '/home/user/.claude/skills/deploy/SKILL.md',
-					contents: [
-						'---',
-						'name: "deploy"',
-						'description: "Deploy skill"',
-						'---',
-						'Deploy skill content',
-					],
-				},
+					contents: ['---', 'name: "deploy"', 'description: "Deploy skill"', '---', 'Deploy skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -4785,24 +4356,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: '/home/user/.copilot/skills/personal-skill/SKILL.md',
-					contents: [
-						'---',
-						'name: "personal-skill"',
-						'description: "A personal skill from user storage"',
-						'---',
-						'Personal skill content',
-					],
+					contents: ['---', 'name: "personal-skill"', 'description: "A personal skill from user storage"', '---', 'Personal skill content']
 				},
 				{
 					path: '/home/user/.claude/skills/claude-personal/SKILL.md',
-					contents: [
-						'---',
-						'name: "claude-personal"',
-						'description: "A Claude personal skill"',
-						'---',
-						'Claude personal skill content',
-					],
-				},
+					contents: ['---', 'name: "claude-personal"', 'description: "A Claude personal skill"', '---', 'Claude personal skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -4839,14 +4398,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: providerSkillUri.path,
-					contents: [
-						'---',
-						'name: "provider-skill"',
-						'description: "A skill from extension provider"',
-						'---',
-						'Provider skill content',
-					],
-				},
+					contents: ['---', 'name: "provider-skill"', 'description: "A skill from extension provider"', '---', 'Provider skill content']
+				}
 			]);
 
 			const provider = {
@@ -4893,14 +4446,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: contributedSkillUri.path,
-					contents: [
-						'---',
-						'name: "contributed-skill"',
-						'description: "A skill from extension contribution"',
-						'---',
-						'Contributed skill content',
-					],
-				},
+					contents: ['---', 'name: "contributed-skill"', 'description: "A skill from extension contribution"', '---', 'Contributed skill content']
+				}
 			]);
 
 			const registered = extensionCustomizations.registerContributedFile(
@@ -4942,24 +4489,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/prompts/my-prompt.prompt.md`,
-					contents: [
-						'---',
-						'name: "my-prompt"',
-						'description: "A regular prompt file"',
-						'---',
-						'Prompt content',
-					],
+					contents: ['---', 'name: "my-prompt"', 'description: "A regular prompt file"', '---', 'Prompt content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/my-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "my-skill"',
-						'description: "A skill file"',
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', 'name: "my-skill"', 'description: "A skill file"', '---', 'Skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -4992,14 +4527,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: providerSkillUri.path,
-					contents: [
-						'---',
-						'name: "test-skill"',
-						'description: "Test skill"',
-						'---',
-						'Test skill content',
-					],
-				},
+					contents: ['---', 'name: "test-skill"', 'description: "Test skill"', '---', 'Test skill content']
+				}
 			]);
 
 			let changeEventCount = 0;
@@ -5034,7 +4563,6 @@ suite('PromptsService', () => {
 			disposable.dispose();
 		});
 
-
 		test('should use filename as fallback for skills with missing name', async () => {
 			testConfigService.setUserConfiguration(PromptsConfig.USE_AGENT_SKILLS, true);
 			testConfigService.setUserConfiguration(PromptsConfig.SKILLS_LOCATION_KEY, {});
@@ -5049,23 +4577,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/no-name/SKILL.md`,
-					contents: [
-						'---',
-						'description: "Skill without name"',
-						'---',
-						'Skill content',
-					],
+					contents: ['---', 'description: "Skill without name"', '---', 'Skill content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/valid-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "valid-skill"',
-						'description: "A valid skill"',
-						'---',
-						'Valid skill content',
-					],
-				},
+					contents: ['---', 'name: "valid-skill"', 'description: "A valid skill"', '---', 'Valid skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -5093,14 +4610,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/test/SKILL.md`,
-					contents: [
-						'---',
-						'name: "foo"',
-						'description: "A skill with mismatched frontmatter name"',
-						'---',
-						'say hiya!',
-					],
-				},
+					contents: ['---', 'name: "foo"', 'description: "A skill with mismatched frontmatter name"', '---', 'say hiya!']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -5127,24 +4638,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/prompts/duplicate-name.prompt.md`,
-					contents: [
-						'---',
-						'name: "duplicate-name"',
-						'description: "A prompt file"',
-						'---',
-						'Prompt content',
-					],
+					contents: ['---', 'name: "duplicate-name"', 'description: "A prompt file"', '---', 'Prompt content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/duplicate-name/SKILL.md`,
-					contents: [
-						'---',
-						'name: "duplicate-name"',
-						'description: "A skill file"',
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', 'name: "duplicate-name"', 'description: "A skill file"', '---', 'Skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -5175,24 +4674,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/prompts/my-prompt.prompt.md`,
-					contents: [
-						'---',
-						'name: "my-prompt"',
-						'description: "A prompt"',
-						'---',
-						'Prompt content',
-					],
+					contents: ['---', 'name: "my-prompt"', 'description: "A prompt"', '---', 'Prompt content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/my-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "my-skill"',
-						'description: "A skill"',
-						'---',
-						'Skill content',
-					],
-				},
+					contents: ['---', 'name: "my-skill"', 'description: "A skill"', '---', 'Skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -5230,23 +4717,21 @@ suite('PromptsService', () => {
 						'description: "A skill hidden from the / menu"',
 						'user-invocable: false',
 						'---',
-						'Hidden skill content',
-					],
-				},
+						'Hidden skill content'
+					]
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
 
 			const hiddenSkillCommand = slashCommands.find(cmd => cmd.name === 'hidden-skill');
 			assert.ok(hiddenSkillCommand, 'Should find hidden skill in slash commands');
-			assert.strictEqual(hiddenSkillCommand.userInvocable, false,
-				'Should have userInvocable=false in parsed header');
+			assert.strictEqual(hiddenSkillCommand.userInvocable, false, 'Should have userInvocable=false in parsed header');
 
 			// Verify the filtering logic would correctly exclude this skill
 			const filteredCommands = slashCommands.filter(c => c.userInvocable);
 			const hiddenSkillInFiltered = filteredCommands.find(cmd => cmd.name === 'hidden-skill');
-			assert.strictEqual(hiddenSkillInFiltered, undefined,
-				'Hidden skill should be filtered out when applying userInvocable filter');
+			assert.strictEqual(hiddenSkillInFiltered, undefined, 'Hidden skill should be filtered out when applying userInvocable filter');
 		});
 
 		test('should return correct userInvocable value for skills with user-invocable: true', async () => {
@@ -5269,23 +4754,21 @@ suite('PromptsService', () => {
 						'description: "A skill visible in the / menu"',
 						'user-invocable: true',
 						'---',
-						'Visible skill content',
-					],
-				},
+						'Visible skill content'
+					]
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
 
 			const visibleSkillCommand = slashCommands.find(cmd => cmd.name === 'visible-skill');
 			assert.ok(visibleSkillCommand, 'Should find visible skill in slash commands');
-			assert.strictEqual(visibleSkillCommand.userInvocable, true,
-				'Should have userInvocable=true in parsed header');
+			assert.strictEqual(visibleSkillCommand.userInvocable, true, 'Should have userInvocable=true in parsed header');
 
 			// Verify the filtering logic would correctly include this skill
 			const filteredCommands = slashCommands.filter(c => c.userInvocable);
 			const visibleSkillInFiltered = filteredCommands.find(cmd => cmd.name === 'visible-skill');
-			assert.ok(visibleSkillInFiltered,
-				'Visible skill should be included when applying userInvocable filter');
+			assert.ok(visibleSkillInFiltered, 'Visible skill should be included when applying userInvocable filter');
 		});
 
 		test('should default to true for skills without user-invocable attribute', async () => {
@@ -5302,14 +4785,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/default-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "default-skill"',
-						'description: "A skill without explicit user-invocable"',
-						'---',
-						'Default skill content',
-					],
-				},
+					contents: ['---', 'name: "default-skill"', 'description: "A skill without explicit user-invocable"', '---', 'Default skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -5321,8 +4798,7 @@ suite('PromptsService', () => {
 			// Verify the filtering logic would correctly include this skill (undefined !== false is true)
 			const filteredCommands = slashCommands.filter(c => c.userInvocable);
 			const defaultSkillInFiltered = filteredCommands.find(cmd => cmd.name === 'default-skill');
-			assert.ok(defaultSkillInFiltered,
-				'Skill without user-invocable attribute should be included when applying userInvocable filter');
+			assert.ok(defaultSkillInFiltered, 'Skill without user-invocable attribute should be included when applying userInvocable filter');
 		});
 
 		test('should handle prompts with user-invocable: false', async () => {
@@ -5342,23 +4818,21 @@ suite('PromptsService', () => {
 						'description: "A prompt hidden from the / menu"',
 						'user-invocable: false',
 						'---',
-						'Hidden prompt content',
-					],
-				},
+						'Hidden prompt content'
+					]
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
 
 			const hiddenPromptCommand = slashCommands.find(cmd => cmd.name === 'hidden-prompt');
 			assert.ok(hiddenPromptCommand, 'Should find hidden prompt in slash commands');
-			assert.strictEqual(hiddenPromptCommand.userInvocable, false,
-				'Should have userInvocable=false in parsed header');
+			assert.strictEqual(hiddenPromptCommand.userInvocable, false, 'Should have userInvocable=false in parsed header');
 
 			// Verify the filtering logic would correctly exclude this prompt
 			const filteredCommands = slashCommands.filter(c => c.userInvocable);
 			const hiddenPromptInFiltered = filteredCommands.find(cmd => cmd.name === 'hidden-prompt');
-			assert.strictEqual(hiddenPromptInFiltered, undefined,
-				'Hidden prompt should be filtered out when applying userInvocable filter');
+			assert.strictEqual(hiddenPromptInFiltered, undefined, 'Hidden prompt should be filtered out when applying userInvocable filter');
 		});
 
 		test('should correctly filter mixed user-invocable values', async () => {
@@ -5375,47 +4849,20 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/prompts/visible-prompt.prompt.md`,
-					contents: [
-						'---',
-						'name: "visible-prompt"',
-						'description: "A visible prompt"',
-						'---',
-						'Visible prompt content',
-					],
+					contents: ['---', 'name: "visible-prompt"', 'description: "A visible prompt"', '---', 'Visible prompt content']
 				},
 				{
 					path: `${rootFolder}/.github/prompts/hidden-prompt.prompt.md`,
-					contents: [
-						'---',
-						'name: "hidden-prompt"',
-						'description: "A hidden prompt"',
-						'user-invocable: false',
-						'---',
-						'Hidden prompt content',
-					],
+					contents: ['---', 'name: "hidden-prompt"', 'description: "A hidden prompt"', 'user-invocable: false', '---', 'Hidden prompt content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/visible-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "visible-skill"',
-						'description: "A visible skill"',
-						'user-invocable: true',
-						'---',
-						'Visible skill content',
-					],
+					contents: ['---', 'name: "visible-skill"', 'description: "A visible skill"', 'user-invocable: true', '---', 'Visible skill content']
 				},
 				{
 					path: `${rootFolder}/.github/skills/hidden-skill/SKILL.md`,
-					contents: [
-						'---',
-						'name: "hidden-skill"',
-						'description: "A hidden skill"',
-						'user-invocable: false',
-						'---',
-						'Hidden skill content',
-					],
-				},
+					contents: ['---', 'name: "hidden-skill"', 'description: "A hidden skill"', 'user-invocable: false', '---', 'Hidden skill content']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
@@ -5427,10 +4874,24 @@ suite('PromptsService', () => {
 			const filteredCommands = slashCommands.filter(c => c.userInvocable);
 
 			assert.strictEqual(filteredCommands.length, 2, 'Should have 2 commands after filtering');
-			assert.ok(filteredCommands.find(c => c.name === 'visible-prompt'), 'visible-prompt should be included');
-			assert.ok(filteredCommands.find(c => c.name === 'visible-skill'), 'visible-skill should be included');
-			assert.strictEqual(filteredCommands.find(c => c.name === 'hidden-prompt'), undefined, 'hidden-prompt should be excluded');
-			assert.strictEqual(filteredCommands.find(c => c.name === 'hidden-skill'), undefined, 'hidden-skill should be excluded');
+			assert.ok(
+				filteredCommands.find(c => c.name === 'visible-prompt'),
+				'visible-prompt should be included'
+			);
+			assert.ok(
+				filteredCommands.find(c => c.name === 'visible-skill'),
+				'visible-skill should be included'
+			);
+			assert.strictEqual(
+				filteredCommands.find(c => c.name === 'hidden-prompt'),
+				undefined,
+				'hidden-prompt should be excluded'
+			);
+			assert.strictEqual(
+				filteredCommands.find(c => c.name === 'hidden-skill'),
+				undefined,
+				'hidden-skill should be excluded'
+			);
 		});
 
 		test('should handle skills with missing header gracefully', async () => {
@@ -5447,28 +4908,22 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: `${rootFolder}/.github/skills/no-header-skill/SKILL.md`,
-					contents: [
-						'This skill has no YAML header at all.',
-						'Just plain markdown content.',
-					],
-				},
+					contents: ['This skill has no YAML header at all.', 'Just plain markdown content.']
+				}
 			]);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
 
 			// Find the skill by checking all commands (name will be derived from filename)
-			const noHeaderSkill = slashCommands.find(cmd =>
-				cmd.uri.path.includes('no-header-skill'));
+			const noHeaderSkill = slashCommands.find(cmd => cmd.uri.path.includes('no-header-skill'));
 			assert.ok(noHeaderSkill, 'Should find skill without header in slash commands');
 
 			// Verify the filtering logic handles missing header correctly
 			// parsedPromptFile?.header?.userInvocable
 			// When header is undefined: undefined !== false is true, so skill is included
 			const filteredCommands = slashCommands.filter(c => c.userInvocable);
-			const noHeaderSkillInFiltered = filteredCommands.find(cmd =>
-				cmd.uri.path.includes('no-header-skill'));
-			assert.ok(noHeaderSkillInFiltered,
-				'Skill without header should be included when applying userInvocable filter (defaults to true)');
+			const noHeaderSkillInFiltered = filteredCommands.find(cmd => cmd.uri.path.includes('no-header-skill'));
+			assert.ok(noHeaderSkillInFiltered, 'Skill without header should be included when applying userInvocable filter (defaults to true)');
 		});
 
 		test('plugin skills include plugin name prefix in slash command name', async () => {
@@ -5479,13 +4934,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: skillUri.path,
-					contents: [
-						'---',
-						'description: "Deploy skill from plugin"',
-						'---',
-						'Deploy skill content',
-					],
-				},
+					contents: ['---', 'description: "Deploy skill from plugin"', '---', 'Deploy skill content']
+				}
 			]);
 
 			const enablement = observableValue('testPluginEnablement', 2 /* ContributionEnablementState.EnabledProfile */);
@@ -5502,7 +4952,7 @@ suite('PromptsService', () => {
 				agents: observableValue('testPluginAgents', []),
 				instructions: observableValue('testPluginInstructions', []),
 				mcpServerDefinitions: observableValue('testPluginMcpServerDefinitions', []),
-				automations: observableValue('testPluginAutomations', []),
+				automations: observableValue('testPluginAutomations', [])
 			};
 
 			testPluginsObservable.set([plugin], undefined);
@@ -5526,14 +4976,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: skillUri.path,
-					contents: [
-						'---',
-						'name: "run-ci"',
-						'description: "Run CI pipeline"',
-						'---',
-						'CI skill content',
-					],
-				},
+					contents: ['---', 'name: "run-ci"', 'description: "Run CI pipeline"', '---', 'CI skill content']
+				}
 			]);
 
 			const enablement = observableValue('testPluginEnablement', 2 /* ContributionEnablementState.EnabledProfile */);
@@ -5550,7 +4994,7 @@ suite('PromptsService', () => {
 				agents: observableValue('testPluginAgents', []),
 				instructions: observableValue('testPluginInstructions', []),
 				mcpServerDefinitions: observableValue('testPluginMcpServerDefinitions', []),
-				automations: observableValue('testPluginAutomations', []),
+				automations: observableValue('testPluginAutomations', [])
 			};
 
 			testPluginsObservable.set([plugin], undefined);
@@ -5564,10 +5008,16 @@ suite('PromptsService', () => {
 			assert.strictEqual(skillCommand.description, 'Run CI pipeline');
 
 			// The frontmatter name should not appear
-			assert.strictEqual(slashCommands.find(cmd => cmd.name === 'devtools:run-ci'), undefined,
-				'Frontmatter skill name should not appear as slash command');
-			assert.strictEqual(slashCommands.find(cmd => cmd.name === 'run-ci'), undefined,
-				'Unprefixed skill name should not appear as slash command');
+			assert.strictEqual(
+				slashCommands.find(cmd => cmd.name === 'devtools:run-ci'),
+				undefined,
+				'Frontmatter skill name should not appear as slash command'
+			);
+			assert.strictEqual(
+				slashCommands.find(cmd => cmd.name === 'run-ci'),
+				undefined,
+				'Unprefixed skill name should not appear as slash command'
+			);
 
 			testPluginsObservable.set([], undefined);
 		});
@@ -5581,14 +5031,8 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: skillUri.path,
-					contents: [
-						'---',
-						'name: "ddsetup"',
-						'description: "Set up Datadog"',
-						'---',
-						'Datadog setup skill content',
-					],
-				},
+					contents: ['---', 'name: "ddsetup"', 'description: "Set up Datadog"', '---', 'Datadog setup skill content']
+				}
 			]);
 
 			const enablement = observableValue('testPluginEnablement', 2 /* ContributionEnablementState.EnabledProfile */);
@@ -5605,21 +5049,26 @@ suite('PromptsService', () => {
 				agents: observableValue('testPluginAgents', []),
 				instructions: observableValue('testPluginInstructions', []),
 				mcpServerDefinitions: observableValue('testPluginMcpServerDefinitions', []),
-				automations: observableValue('testPluginAutomations', []),
+				automations: observableValue('testPluginAutomations', [])
 			};
 
 			testPluginsObservable.set([plugin], undefined);
 
 			const slashCommands = await service.getPromptSlashCommands(CancellationToken.None);
 
-			assert.deepStrictEqual(slashCommands
-				.filter(command => command.uri.toString() === skillUri.toString())
-				.map(command => ({ name: command.name, description: command.description, type: command.type, storage: command.storage })), [{
-					name: 'datadog:ddsetup',
-					description: 'Set up Datadog',
-					type: PromptsType.skill,
-					storage: PromptsStorage.plugin,
-				}]);
+			assert.deepStrictEqual(
+				slashCommands
+					.filter(command => command.uri.toString() === skillUri.toString())
+					.map(command => ({ name: command.name, description: command.description, type: command.type, storage: command.storage })),
+				[
+					{
+						name: 'datadog:ddsetup',
+						description: 'Set up Datadog',
+						type: PromptsType.skill,
+						storage: PromptsStorage.plugin
+					}
+				]
+			);
 
 			testPluginsObservable.set([], undefined);
 		});
@@ -5629,10 +5078,12 @@ suite('PromptsService', () => {
 		test('policy changes invalidate cached standalone agent locations', async () => {
 			const rootFolderUri = URI.file('/dynamic-agent-lockdown');
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-			await mockFiles(fileService, [{
-				path: '/dynamic-agent-lockdown/.github/agents/reviewer.agent.md',
-				contents: ['---', 'description: "Review code"', '---'],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: '/dynamic-agent-lockdown/.github/agents/reviewer.agent.md',
+					contents: ['---', 'description: "Review code"', '---']
+				}
+			]);
 
 			assert.strictEqual((await service.getCustomAgents(CancellationToken.None)).length, 1);
 
@@ -5650,12 +5101,12 @@ suite('PromptsService', () => {
 			await mockFiles(fileService, [
 				{
 					path: '/lockdown-agents/.github/agents/reviewer.agent.md',
-					contents: ['---', 'description: "Review code"', '---'],
+					contents: ['---', 'description: "Review code"', '---']
 				},
 				{
 					path: '/lockdown-agents/.github/prompts/review.prompt.md',
-					contents: ['---', 'description: "Review prompt"', '---'],
-				},
+					contents: ['---', 'description: "Review prompt"', '---']
+				}
 			]);
 
 			assert.deepStrictEqual(await service.getCustomAgents(CancellationToken.None), []);
@@ -5667,13 +5118,16 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG, true);
 			const rootFolderUri = URI.file('/lockdown-skills');
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-			await mockFiles(fileService, [{
-				path: '/lockdown-skills/.github/skills/workspace-skill/SKILL.md',
-				contents: ['---', 'name: "workspace-skill"', 'description: "Workspace"', '---'],
-			}, {
-				path: '/plugins/managed/skills/plugin-skill/SKILL.md',
-				contents: ['---', 'name: "plugin-skill"', 'description: "Plugin"', '---'],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: '/lockdown-skills/.github/skills/workspace-skill/SKILL.md',
+					contents: ['---', 'name: "workspace-skill"', 'description: "Workspace"', '---']
+				},
+				{
+					path: '/plugins/managed/skills/plugin-skill/SKILL.md',
+					contents: ['---', 'name: "plugin-skill"', 'description: "Plugin"', '---']
+				}
+			]);
 
 			const plugin: IAgentPlugin = {
 				uri: URI.file('/plugins/managed'),
@@ -5683,18 +5137,21 @@ suite('PromptsService', () => {
 				enablement: observableValue('lockdownPluginEnablement', 2 /* ContributionEnablementState.EnabledProfile */),
 				hooks: observableValue('lockdownPluginHooks', []),
 				commands: observableValue('lockdownPluginCommands', []),
-				skills: observableValue<readonly IAgentPluginSkill[]>('lockdownPluginSkills', [{ uri: URI.file('/plugins/managed/skills/plugin-skill/SKILL.md'), name: 'plugin-skill' }]),
+				skills: observableValue<readonly IAgentPluginSkill[]>('lockdownPluginSkills', [
+					{ uri: URI.file('/plugins/managed/skills/plugin-skill/SKILL.md'), name: 'plugin-skill' }
+				]),
 				agents: observableValue('lockdownPluginAgents', []),
 				instructions: observableValue('lockdownPluginInstructions', []),
 				mcpServerDefinitions: observableValue('lockdownPluginMcpServers', []),
-				automations: observableValue('lockdownPluginAutomations', []),
+				automations: observableValue('lockdownPluginAutomations', [])
 			};
 			testPluginsObservable.set([plugin], undefined);
 
 			const skills = await service.findAgentSkills(CancellationToken.None);
-			assert.deepStrictEqual(skills?.map(skill => ({ name: skill.name, storage: skill.storage })), [
-				{ name: 'plugin-skill', storage: PromptsStorage.plugin },
-			]);
+			assert.deepStrictEqual(
+				skills?.map(skill => ({ name: skill.name, storage: skill.storage })),
+				[{ name: 'plugin-skill', storage: PromptsStorage.plugin }]
+			);
 		});
 
 		test('plugin-only lockdown filters standalone instructions and preserves plugin instructions', async () => {
@@ -5704,13 +5161,16 @@ suite('PromptsService', () => {
 			const workspaceInstructionUri = URI.joinPath(rootFolderUri, '.github', 'instructions', 'workspace.instructions.md');
 			const pluginUri = URI.file('/plugins/managed');
 			const pluginInstructionUri = URI.joinPath(pluginUri, 'rules', 'plugin.instructions.md');
-			await mockFiles(fileService, [{
-				path: workspaceInstructionUri.path,
-				contents: ['---', 'description: "Workspace"', '---'],
-			}, {
-				path: pluginInstructionUri.path,
-				contents: ['---', 'description: "Plugin"', '---'],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: workspaceInstructionUri.path,
+					contents: ['---', 'description: "Workspace"', '---']
+				},
+				{
+					path: pluginInstructionUri.path,
+					contents: ['---', 'description: "Plugin"', '---']
+				}
+			]);
 
 			const plugin: IAgentPlugin = {
 				uri: pluginUri,
@@ -5722,33 +5182,43 @@ suite('PromptsService', () => {
 				commands: observableValue('lockdownInstructionPluginCommands', []),
 				skills: observableValue('lockdownInstructionPluginSkills', []),
 				agents: observableValue('lockdownInstructionPluginAgents', []),
-				instructions: observableValue<readonly IAgentPluginInstruction[]>('lockdownPluginInstructions', [{ uri: pluginInstructionUri, name: 'plugin' }]),
+				instructions: observableValue<readonly IAgentPluginInstruction[]>('lockdownPluginInstructions', [
+					{ uri: pluginInstructionUri, name: 'plugin' }
+				]),
 				mcpServerDefinitions: observableValue('lockdownInstructionPluginMcpServers', []),
-				automations: observableValue('lockdownInstructionPluginAutomations', []),
+				automations: observableValue('lockdownInstructionPluginAutomations', [])
 			};
 			testPluginsObservable.set([plugin], undefined);
 
 			const instructions = await service.listPromptFiles(PromptsType.instructions, CancellationToken.None);
-			assert.deepStrictEqual(instructions.map(instruction => ({
-				uri: instruction.uri.toString(),
-				storage: instruction.storage,
-			})), [{
-				uri: pluginInstructionUri.toString(),
-				storage: PromptsStorage.plugin,
-			}]);
+			assert.deepStrictEqual(
+				instructions.map(instruction => ({
+					uri: instruction.uri.toString(),
+					storage: instruction.storage
+				})),
+				[
+					{
+						uri: pluginInstructionUri.toString(),
+						storage: PromptsStorage.plugin
+					}
+				]
+			);
 		});
 
 		test('plugin-only lockdown filters workspace agent instruction files', async () => {
 			testConfigService.setUserConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG, true);
 			const rootFolderUri = URI.file('/lockdown-agent-instructions');
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-			await mockFiles(fileService, [{
-				path: URI.joinPath(rootFolderUri, 'AGENTS.md').path,
-				contents: ['Workspace agent instructions'],
-			}, {
-				path: URI.joinPath(rootFolderUri, 'CLAUDE.md').path,
-				contents: ['Workspace Claude instructions'],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: URI.joinPath(rootFolderUri, 'AGENTS.md').path,
+					contents: ['Workspace agent instructions']
+				},
+				{
+					path: URI.joinPath(rootFolderUri, 'CLAUDE.md').path,
+					contents: ['Workspace Claude instructions']
+				}
+			]);
 
 			assert.deepStrictEqual(await service.listAgentInstructions(CancellationToken.None, undefined), []);
 			assert.deepStrictEqual(await service.listNestedAgentMDs(CancellationToken.None), []);
@@ -5759,18 +5229,12 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG, true);
 			const rootFolderUri = URI.file('/lockdown-agent-hooks');
 			workspaceContextService.setWorkspace(testWorkspace(rootFolderUri));
-			await mockFiles(fileService, [{
-				path: '/lockdown-agent-hooks/.github/agents/reviewer.agent.md',
-				contents: [
-					'---',
-					'description: "Review code"',
-					'hooks:',
-					'  PreToolUse:',
-					'    - type: command',
-					'      command: "echo blocked"',
-					'---',
-				],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: '/lockdown-agent-hooks/.github/agents/reviewer.agent.md',
+					contents: ['---', 'description: "Review code"', 'hooks:', '  PreToolUse:', '    - type: command', '      command: "echo blocked"', '---']
+				}
+			]);
 
 			const agents = await service.getCustomAgents(CancellationToken.None);
 			assert.deepStrictEqual(agents, []);
@@ -5781,18 +5245,12 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, true);
 			const pluginUri = URI.file('/home/user/.copilot/installed-plugins/managed-marketplace/managed-plugin');
 			const agentUri = URI.joinPath(pluginUri, 'agents', 'reviewer.agent.md');
-			await mockFiles(fileService, [{
-				path: agentUri.path,
-				contents: [
-					'---',
-					'description: "Review code"',
-					'hooks:',
-					'  PreToolUse:',
-					'    - type: command',
-					'      command: "echo managed"',
-					'---',
-				],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: agentUri.path,
+					contents: ['---', 'description: "Review code"', 'hooks:', '  PreToolUse:', '    - type: command', '      command: "echo managed"', '---']
+				}
+			]);
 
 			const originalInspect = testConfigService.inspect.bind(testConfigService);
 			testConfigService.inspect = <T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> => {
@@ -5814,7 +5272,7 @@ suite('PromptsService', () => {
 				agents: observableValue<readonly IAgentPluginAgent[]>('managedPluginAgents', [{ uri: agentUri, name: 'reviewer' }]),
 				instructions: observableValue('managedPluginInstructions', []),
 				mcpServerDefinitions: observableValue('managedPluginMcpServers', []),
-				automations: observableValue('managedPluginAutomations', []),
+				automations: observableValue('managedPluginAutomations', [])
 			};
 			testPluginsObservable.set([plugin], undefined);
 			fireConfigChange(testConfigService, COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, ChatConfiguration.EnabledPlugins);
@@ -5826,7 +5284,10 @@ suite('PromptsService', () => {
 	});
 
 	suite('hooks', () => {
-		const createTestPlugin = (path: string, initialHooks: readonly IAgentPluginHook[]): { plugin: IAgentPlugin; hooks: ISettableObservable<readonly IAgentPluginHook[]> } => {
+		const createTestPlugin = (
+			path: string,
+			initialHooks: readonly IAgentPluginHook[]
+		): { plugin: IAgentPlugin; hooks: ISettableObservable<readonly IAgentPluginHook[]> } => {
 			const enablement = observableValue('testPluginEnablement', 2 /* ContributionEnablementState.EnabledProfile */);
 			const hooks = observableValue<readonly IAgentPluginHook[]>('testPluginHooks', initialHooks);
 			const commands = observableValue<readonly IAgentPluginCommand[]>('testPluginCommands', []);
@@ -5850,9 +5311,9 @@ suite('PromptsService', () => {
 					agents,
 					instructions,
 					mcpServerDefinitions,
-					automations,
+					automations
 				},
-				hooks,
+				hooks
 			};
 		};
 
@@ -5870,25 +5331,21 @@ suite('PromptsService', () => {
 					contents: [
 						JSON.stringify({
 							hooks: {
-								[HookType.PreToolUse]: [
-									{ type: 'command', command: 'echo folder-a' },
-								],
-							},
-						}),
-					],
+								[HookType.PreToolUse]: [{ type: 'command', command: 'echo folder-a' }]
+							}
+						})
+					]
 				},
 				{
 					path: '/workspace-b/.github/hooks/my-hook.json',
 					contents: [
 						JSON.stringify({
 							hooks: {
-								[HookType.PreToolUse]: [
-									{ type: 'command', command: 'echo folder-b' },
-								],
-							},
-						}),
-					],
-				},
+								[HookType.PreToolUse]: [{ type: 'command', command: 'echo folder-b' }]
+							}
+						})
+					]
+				}
 			]);
 
 			const result = await service.getHooks(CancellationToken.None);
@@ -5911,22 +5368,30 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.USE_CHAT_HOOKS, true);
 			testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {});
 
-			const { plugin } = createTestPlugin('/plugins/test-plugin', [{
-				type: HookType.PreToolUse,
-				originalId: 'plugin-pre-tool-use',
-				hooks: [{ command: 'echo from-plugin' }],
-				uri: URI.file('/plugins/test-plugin/hooks.json'),
-			}]);
+			const { plugin } = createTestPlugin('/plugins/test-plugin', [
+				{
+					type: HookType.PreToolUse,
+					originalId: 'plugin-pre-tool-use',
+					hooks: [{ command: 'echo from-plugin' }],
+					uri: URI.file('/plugins/test-plugin/hooks.json')
+				}
+			]);
 
 			testPluginsObservable.set([plugin], undefined);
 
 			const result = await service.getHooks(CancellationToken.None);
 			assert.ok(result, 'Expected hooks result');
 
-			assert.deepStrictEqual(result.hooks[HookType.PreToolUse], [{
-				command: 'echo from-plugin',
-				sourceUri: URI.file('/plugins/test-plugin/hooks.json'),
-			}], 'Expected plugin hooks to be included in computed hooks');
+			assert.deepStrictEqual(
+				result.hooks[HookType.PreToolUse],
+				[
+					{
+						command: 'echo from-plugin',
+						sourceUri: URI.file('/plugins/test-plugin/hooks.json')
+					}
+				],
+				'Expected plugin hooks to be included in computed hooks'
+			);
 		});
 
 		test('managed-only hooks block standalone and unmanaged plugin hooks', async function () {
@@ -5936,17 +5401,21 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, { [HOOKS_SOURCE_FOLDER]: true });
 			testConfigService.setUserConfiguration(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, true);
 			fireConfigChange(testConfigService, COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG);
-			await mockFiles(fileService, [{
-				path: '/managed-hooks-only/.github/hooks/hooks.json',
-				contents: [JSON.stringify({ hooks: { [HookType.PreToolUse]: [{ type: 'command', command: 'echo workspace' }] } })],
-			}]);
+			await mockFiles(fileService, [
+				{
+					path: '/managed-hooks-only/.github/hooks/hooks.json',
+					contents: [JSON.stringify({ hooks: { [HookType.PreToolUse]: [{ type: 'command', command: 'echo workspace' }] } })]
+				}
+			]);
 
-			const { plugin } = createTestPlugin('/plugins/unmanaged', [{
-				type: HookType.PreToolUse,
-				originalId: 'plugin-hook',
-				hooks: [{ command: 'echo plugin' }],
-				uri: URI.file('/plugins/unmanaged/hooks.json'),
-			}]);
+			const { plugin } = createTestPlugin('/plugins/unmanaged', [
+				{
+					type: HookType.PreToolUse,
+					originalId: 'plugin-hook',
+					hooks: [{ command: 'echo plugin' }],
+					uri: URI.file('/plugins/unmanaged/hooks.json')
+				}
+			]);
 			testPluginsObservable.set([plugin], undefined);
 
 			assert.strictEqual(await service.getHooks(CancellationToken.None), undefined);
@@ -5957,12 +5426,14 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.USE_CHAT_HOOKS, true);
 			testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {});
 
-			const { plugin, hooks } = createTestPlugin('/plugins/test-plugin', [{
-				type: HookType.PreToolUse,
-				originalId: 'plugin-pre-tool-use',
-				hooks: [{ command: 'echo before' }],
-				uri: URI.file('/plugins/test-plugin/hooks.json'),
-			}]);
+			const { plugin, hooks } = createTestPlugin('/plugins/test-plugin', [
+				{
+					type: HookType.PreToolUse,
+					originalId: 'plugin-pre-tool-use',
+					hooks: [{ command: 'echo before' }],
+					uri: URI.file('/plugins/test-plugin/hooks.json')
+				}
+			]);
 
 			testPluginsObservable.set([plugin], undefined);
 
@@ -5970,12 +5441,17 @@ suite('PromptsService', () => {
 			assert.ok(before, 'Expected hooks result before plugin update');
 			assert.deepStrictEqual(before.hooks[HookType.PreToolUse], [{ command: 'echo before', sourceUri: URI.file('/plugins/test-plugin/hooks.json') }]);
 
-			hooks.set([{
-				type: HookType.PreToolUse,
-				originalId: 'plugin-pre-tool-use',
-				hooks: [{ command: 'echo after' }],
-				uri: URI.file('/plugins/test-plugin/hooks.json'),
-			}], undefined);
+			hooks.set(
+				[
+					{
+						type: HookType.PreToolUse,
+						originalId: 'plugin-pre-tool-use',
+						hooks: [{ command: 'echo after' }],
+						uri: URI.file('/plugins/test-plugin/hooks.json')
+					}
+				],
+				undefined
+			);
 
 			const after = await service.getHooks(CancellationToken.None);
 			assert.ok(after, 'Expected hooks result after plugin update');
@@ -5997,21 +5473,27 @@ suite('PromptsService', () => {
 
 			const hookUri = URI.file('/plugins/hooks-only/hooks.json');
 			const hooksChanged = Event.toPromise(service.onDidChangeHooks);
-			hooks.set([
-				{ type: HookType.SessionStart, originalId: 'sessionStart', hooks: [{ command: 'echo start' }], uri: hookUri },
-				{ type: HookType.UserPromptSubmit, originalId: 'userPromptSubmitted', hooks: [{ command: 'echo prompt' }], uri: hookUri },
-			], undefined);
+			hooks.set(
+				[
+					{ type: HookType.SessionStart, originalId: 'sessionStart', hooks: [{ command: 'echo start' }], uri: hookUri },
+					{ type: HookType.UserPromptSubmit, originalId: 'userPromptSubmitted', hooks: [{ command: 'echo prompt' }], uri: hookUri }
+				],
+				undefined
+			);
 			await hooksChanged;
 
 			const files = await service.listPromptFiles(PromptsType.hook, CancellationToken.None);
-			assert.deepStrictEqual(files.map(file => ({
-				name: file.name,
-				storage: file.storage,
-				pluginUri: file.pluginUri,
-			})), [
-				{ name: 'hooks-only:sessionstart', storage: PromptsStorage.plugin, pluginUri: plugin.uri },
-				{ name: 'hooks-only:userpromptsubmitted', storage: PromptsStorage.plugin, pluginUri: plugin.uri },
-			]);
+			assert.deepStrictEqual(
+				files.map(file => ({
+					name: file.name,
+					storage: file.storage,
+					pluginUri: file.pluginUri
+				})),
+				[
+					{ name: 'hooks-only:sessionstart', storage: PromptsStorage.plugin, pluginUri: plugin.uri },
+					{ name: 'hooks-only:userpromptsubmitted', storage: PromptsStorage.plugin, pluginUri: plugin.uri }
+				]
+			);
 		});
 
 		test('returns undefined when workspace is untrusted', async function () {
@@ -6025,13 +5507,11 @@ suite('PromptsService', () => {
 					contents: [
 						JSON.stringify({
 							hooks: {
-								[HookType.PreToolUse]: [
-									{ type: 'command', command: 'echo test' },
-								],
-							},
-						}),
-					],
-				},
+								[HookType.PreToolUse]: [{ type: 'command', command: 'echo test' }]
+							}
+						})
+					]
+				}
 			]);
 
 			// Trusted workspace should return hooks
@@ -6055,12 +5535,14 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.USE_CHAT_HOOKS, true);
 			testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, {});
 
-			const { plugin } = createTestPlugin('/plugins/test-plugin', [{
-				type: HookType.PreToolUse,
-				originalId: 'plugin-pre-tool-use',
-				hooks: [{ command: 'echo from-plugin' }],
-				uri: URI.file('/plugins/test-plugin/hooks.json'),
-			}]);
+			const { plugin } = createTestPlugin('/plugins/test-plugin', [
+				{
+					type: HookType.PreToolUse,
+					originalId: 'plugin-pre-tool-use',
+					hooks: [{ command: 'echo from-plugin' }],
+					uri: URI.file('/plugins/test-plugin/hooks.json')
+				}
+			]);
 
 			testPluginsObservable.set([plugin], undefined);
 
@@ -6086,11 +5568,11 @@ suite('PromptsService', () => {
 						JSON.stringify({
 							disableAllHooks: true,
 							hooks: {
-								PreToolUse: [{ type: 'command', command: 'echo disabled-claude-hook' }],
-							},
-						}),
-					],
-				},
+								PreToolUse: [{ type: 'command', command: 'echo disabled-claude-hook' }]
+							}
+						})
+					]
+				}
 			]);
 
 			const result = await service.getHooks(CancellationToken.None);
@@ -6107,12 +5589,14 @@ suite('PromptsService', () => {
 			testConfigService.setUserConfiguration(PromptsConfig.HOOKS_LOCATION_KEY, { [HOOKS_SOURCE_FOLDER]: true });
 
 			const pluginHookUri = URI.file('/plugins/test-plugin/hooks.json');
-			const { plugin } = createTestPlugin('/plugins/test-plugin', [{
-				type: HookType.PreToolUse,
-				originalId: 'plugin-pre-tool-use',
-				hooks: [{ command: 'echo from-plugin' }],
-				uri: pluginHookUri,
-			}]);
+			const { plugin } = createTestPlugin('/plugins/test-plugin', [
+				{
+					type: HookType.PreToolUse,
+					originalId: 'plugin-pre-tool-use',
+					hooks: [{ command: 'echo from-plugin' }],
+					uri: pluginHookUri
+				}
+			]);
 
 			testPluginsObservable.set([plugin], undefined);
 
@@ -6123,9 +5607,7 @@ suite('PromptsService', () => {
 			assert.ok(capturedDiscoveryInfo, 'Expected discovery info to be logged');
 
 			// Plugin hook file should appear in discovery files
-			const pluginFile = capturedDiscoveryInfo!.files.find(
-				f => f.promptPath.storage === PromptsStorage.plugin
-			);
+			const pluginFile = capturedDiscoveryInfo!.files.find(f => f.promptPath.storage === PromptsStorage.plugin);
 			assert.ok(pluginFile, 'Plugin hook file should be present in discovery info files');
 		});
 	});
@@ -6133,7 +5615,7 @@ suite('PromptsService', () => {
 	suite('plugin instructions', () => {
 		function createPluginWithInstructions(
 			path: string,
-			initialInstructions: readonly IAgentPluginInstruction[],
+			initialInstructions: readonly IAgentPluginInstruction[]
 		): { plugin: IAgentPlugin; instructions: ISettableObservable<readonly IAgentPluginInstruction[]> } {
 			const enablement = observableValue('testPluginEnablement', 2 /* ContributionEnablementState.EnabledProfile */);
 			const hooks = observableValue<readonly IAgentPluginHook[]>('testPluginHooks', []);
@@ -6158,17 +5640,15 @@ suite('PromptsService', () => {
 					agents,
 					instructions,
 					mcpServerDefinitions,
-					automations,
+					automations
 				},
-				instructions,
+				instructions
 			};
 		}
 
 		test('lists plugin instructions via listPromptFiles', async function () {
 			const ruleUri = URI.file('/plugins/test-plugin/rules/prefer-const.mdc');
-			const { plugin } = createPluginWithInstructions('/plugins/test-plugin', [
-				{ uri: ruleUri, name: 'prefer-const' },
-			]);
+			const { plugin } = createPluginWithInstructions('/plugins/test-plugin', [{ uri: ruleUri, name: 'prefer-const' }]);
 
 			testPluginsObservable.set([plugin], undefined);
 
@@ -6181,9 +5661,7 @@ suite('PromptsService', () => {
 		test('updates listed instructions when plugin instructions change', async function () {
 			const ruleUri1 = URI.file('/plugins/test-plugin/rules/rule-a.mdc');
 			const ruleUri2 = URI.file('/plugins/test-plugin/rules/rule-b.mdc');
-			const { plugin, instructions } = createPluginWithInstructions('/plugins/test-plugin', [
-				{ uri: ruleUri1, name: 'rule-a' },
-			]);
+			const { plugin, instructions } = createPluginWithInstructions('/plugins/test-plugin', [{ uri: ruleUri1, name: 'rule-a' }]);
 
 			testPluginsObservable.set([plugin], undefined);
 
@@ -6198,10 +5676,13 @@ suite('PromptsService', () => {
 				});
 			});
 
-			instructions.set([
-				{ uri: ruleUri1, name: 'rule-a' },
-				{ uri: ruleUri2, name: 'rule-b' },
-			], undefined);
+			instructions.set(
+				[
+					{ uri: ruleUri1, name: 'rule-a' },
+					{ uri: ruleUri2, name: 'rule-b' }
+				],
+				undefined
+			);
 
 			await eventFired;
 
@@ -6212,9 +5693,7 @@ suite('PromptsService', () => {
 
 		test('removes instructions when plugin is removed', async function () {
 			const ruleUri = URI.file('/plugins/test-plugin/rules/rule-a.mdc');
-			const { plugin } = createPluginWithInstructions('/plugins/test-plugin', [
-				{ uri: ruleUri, name: 'rule-a' },
-			]);
+			const { plugin } = createPluginWithInstructions('/plugins/test-plugin', [{ uri: ruleUri, name: 'rule-a' }]);
 
 			testPluginsObservable.set([plugin], undefined);
 			const withPlugin = await service.listPromptFiles(PromptsType.instructions, CancellationToken.None);
@@ -6227,9 +5706,7 @@ suite('PromptsService', () => {
 
 		test('namespaces plugin instruction names with plugin folder', async function () {
 			const ruleUri = URI.file('/plugins/deploy-tools/rules/lint-check.mdc');
-			const { plugin } = createPluginWithInstructions('/plugins/deploy-tools', [
-				{ uri: ruleUri, name: 'lint-check' },
-			]);
+			const { plugin } = createPluginWithInstructions('/plugins/deploy-tools', [{ uri: ruleUri, name: 'lint-check' }]);
 
 			testPluginsObservable.set([plugin], undefined);
 
@@ -6243,6 +5720,6 @@ suite('PromptsService', () => {
 
 function fireConfigChange(configService: TestConfigurationService, ...key: string[]): void {
 	configService.onDidChangeConfigurationEmitter.fire({
-		affectsConfiguration: (k: string) => key.includes(k),
+		affectsConfiguration: (k: string) => key.includes(k)
 	} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 }

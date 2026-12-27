@@ -30,13 +30,27 @@ import type { IChatSession, IChatSessionDraftState } from '../chatSessionsServic
 import { ChatAgentLocation, SessionTypeSelectionReason, ChatModeKind } from '../constants.js';
 import { IChatEditingSession } from '../editing/chatEditingService.js';
 import type { getAutoModelTier } from '../languageModels.js';
-import { IChatModel, IChatRequestModeInfo, IChatRequestModel, IChatRequestVariableData, IChatResponseModel, IExportableChatData, ISerializableChatData } from '../model/chatModel.js';
+import {
+	IChatModel,
+	IChatRequestModeInfo,
+	IChatRequestModel,
+	IChatRequestVariableData,
+	IChatResponseModel,
+	IExportableChatData,
+	ISerializableChatData
+} from '../model/chatModel.js';
 import type { IChatModelReferenceDebugSnapshot } from '../model/chatModelStore.js';
 import { IChatAgentCommand, IChatAgentData, IChatAgentResult, UserSelectedTools } from '../participants/chatAgents.js';
 import { HookTypeValue } from '../promptSyntax/hookTypes.js';
 import { IParsedChatRequest } from '../requestParser/chatParserTypes.js';
 import { IChatParserContext } from '../requestParser/chatRequestParser.js';
-import { IPreparedToolInvocation, IToolConfirmationMessages, IToolResult, IToolResultInputOutputDetails, ToolDataSource } from '../tools/languageModelToolsService.js';
+import {
+	IPreparedToolInvocation,
+	IToolConfirmationMessages,
+	IToolResult,
+	IToolResultInputOutputDetails,
+	ToolDataSource
+} from '../tools/languageModelToolsService.js';
 import type { ChatToolInvocationSummary } from '../tools/toolInvocationSummary.js';
 import type { McpServerAuthenticateTarget } from '../../../../../platform/agentHost/common/state/sessionProtocol.js';
 import { ConfirmationOptionKind, type McpOAuthClient, type MessageOrigin } from '../../../../../platform/agentHost/common/state/protocol/state.js';
@@ -97,9 +111,13 @@ export function isIDocumentContext(obj: unknown): obj is IDocumentContext {
 	return (
 		!!obj &&
 		typeof obj === 'object' &&
-		'uri' in obj && obj.uri instanceof URI &&
-		'version' in obj && typeof obj.version === 'number' &&
-		'ranges' in obj && Array.isArray(obj.ranges) && obj.ranges.every(Range.isIRange)
+		'uri' in obj &&
+		obj.uri instanceof URI &&
+		'version' in obj &&
+		typeof obj.version === 'number' &&
+		'ranges' in obj &&
+		Array.isArray(obj.ranges) &&
+		obj.ranges.every(Range.isIRange)
 	);
 }
 
@@ -109,13 +127,7 @@ export interface IChatUsedContext {
 }
 
 export function isIUsedContext(obj: unknown): obj is IChatUsedContext {
-	return (
-		!!obj &&
-		typeof obj === 'object' &&
-		'documents' in obj &&
-		Array.isArray(obj.documents) &&
-		obj.documents.every(isIDocumentContext)
-	);
+	return !!obj && typeof obj === 'object' && 'documents' in obj && Array.isArray(obj.documents) && obj.documents.every(isIDocumentContext);
 }
 
 export interface IChatContentVariableReference {
@@ -132,7 +144,7 @@ export enum ChatResponseReferencePartStatusKind {
 export enum ChatResponseClearToPreviousToolInvocationReason {
 	NoReason = 0,
 	FilteredContentRetry = 1,
-	CopyrightContentRetry = 2,
+	CopyrightContentRetry = 2
 }
 
 export interface IChatContentReference {
@@ -240,9 +252,7 @@ export function formatCopilotCredits(credits: number): string {
  */
 export function formatCopilotCreditsLabel(credits: number): string {
 	const formatted = formatCopilotCredits(credits);
-	return parseFloat(credits.toFixed(1)) === 1
-		? localize('chat.credit', "{0} credit", formatted)
-		: localize('chat.credits', "{0} credits", formatted);
+	return parseFloat(credits.toFixed(1)) === 1 ? localize('chat.credit', '{0} credit', formatted) : localize('chat.credits', '{0} credits', formatted);
 }
 
 export interface IChatContentInlineReference {
@@ -320,9 +330,7 @@ export interface IChatModelRouterDecisionRoute {
 }
 
 /** A piece of the instructions of a question to a decision model: its own text, or what the router's file says there. */
-export type ChatModelRouterDecisionInstruction =
-	| { readonly kind: 'text'; readonly text: string }
-	| { readonly kind: 'guidance' | 'routes' };
+export type ChatModelRouterDecisionInstruction = { readonly kind: 'text'; readonly text: string } | { readonly kind: 'guidance' | 'routes' };
 
 /** A question a decision model was asked. */
 export interface IChatModelRouterDecisionQuestion {
@@ -676,7 +684,7 @@ export interface IChatQuestionCarousel {
 export const enum ElicitationState {
 	Pending = 'pending',
 	Accepted = 'accepted',
-	Rejected = 'rejected',
+	Rejected = 'rejected'
 }
 
 export interface IChatElicitationRequest {
@@ -939,34 +947,34 @@ export function isLegacyChatTerminalToolInvocationData(data: unknown): data is I
  */
 export type ChatMcpAppData =
 	| {
-		kind: 'local';
-		/** URI of the UI resource for rendering (e.g., "ui://weather-server/dashboard") */
-		resourceUri: string;
-		/** Reference to the server definition for reconnection */
-		serverDefinitionId: string;
-		/** Reference to the collection containing the server */
-		collectionId: string;
-	}
+			kind: 'local';
+			/** URI of the UI resource for rendering (e.g., "ui://weather-server/dashboard") */
+			resourceUri: string;
+			/** Reference to the server definition for reconnection */
+			serverDefinitionId: string;
+			/** Reference to the collection containing the server */
+			collectionId: string;
+	  }
 	| {
-		kind: 'agentHost';
-		/** URI of the UI resource for rendering (e.g., "ui://weather-server/dashboard") */
-		resourceUri: string;
-		/** Sanitized connection identifier used to resolve App-provided resource URIs. */
-		connectionAuthority: string;
-		/** AHP `mcp://` channel URI for the originating server. */
-		channel: string;
-		/** Host-provided name of the originating server, used to observe availability. */
-		serverName?: string;
-		/**
-		 * Stable identifier for the originating server, used as the
-		 * additional key when computing the webview origin. Typically the
-		 * AHP customization id. For top-level (bare) MCP servers this id
-		 * is currently session-scoped, so see {@link ChatMcpAppModel} for
-		 * how it avoids growing persistent application storage on every
-		 * new session.
-		 */
-		serverId: string;
-	};
+			kind: 'agentHost';
+			/** URI of the UI resource for rendering (e.g., "ui://weather-server/dashboard") */
+			resourceUri: string;
+			/** Sanitized connection identifier used to resolve App-provided resource URIs. */
+			connectionAuthority: string;
+			/** AHP `mcp://` channel URI for the originating server. */
+			channel: string;
+			/** Host-provided name of the originating server, used to observe availability. */
+			serverName?: string;
+			/**
+			 * Stable identifier for the originating server, used as the
+			 * additional key when computing the webview origin. Typically the
+			 * AHP customization id. For top-level (bare) MCP servers this id
+			 * is currently session-scoped, so see {@link ChatMcpAppModel} for
+			 * how it avoids growing persistent application storage on every
+			 * new session.
+			 */
+			serverId: string;
+	  };
 
 export interface IChatToolInputInvocationData {
 	kind: 'input';
@@ -1023,7 +1031,24 @@ export interface IChatToolInvocationOtherClientData {
 
 export interface IChatToolInvocation {
 	readonly presentation: IPreparedToolInvocation['presentation'];
-	readonly toolSpecificData?: IChatTerminalToolInvocationData | ILegacyChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatPullRequestContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatSimpleToolInvocationData | IChatSearchToolInvocationData | IChatToolResourcesInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfigurationData | IChatAutomationConfiguredData | IChatConnectorSuggestionData;
+	readonly toolSpecificData?:
+		| IChatTerminalToolInvocationData
+		| ILegacyChatTerminalToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatExtensionsContent
+		| IChatPullRequestContent
+		| IChatTodoListContent
+		| IChatSubagentToolInvocationData
+		| IChatSimpleToolInvocationData
+		| IChatSearchToolInvocationData
+		| IChatToolResourcesInvocationData
+		| IChatModifiedFilesConfirmationData
+		| IChatAgentFeedbackReviewConfirmationData
+		| IChatSessionTargetData
+		| IChatGeneratedImageData
+		| IChatAutomationConfigurationData
+		| IChatAutomationConfiguredData
+		| IChatConnectorSuggestionData;
 	/** Active-only metadata that is omitted when the invocation is serialized. */
 	readonly otherClientToolCall?: IChatToolInvocationOtherClientData;
 	/**
@@ -1069,7 +1094,7 @@ export namespace IChatToolInvocation {
 		WaitingForPostApproval,
 		Completed,
 		Cancelled,
-		WaitingForAuthentication,
+		WaitingForAuthentication
 	}
 
 	interface IChatToolInvocationStateBase {
@@ -1173,18 +1198,22 @@ export namespace IChatToolInvocation {
 		const store = new DisposableStore();
 		return new Promise<ConfirmedReason>(resolve => {
 			if (token) {
-				store.add(token.onCancellationRequested(() => {
-					resolve({ type: ToolConfirmKind.Denied });
-				}));
+				store.add(
+					token.onCancellationRequested(() => {
+						resolve({ type: ToolConfirmKind.Denied });
+					})
+				);
 			}
 
-			store.add(autorun(reader => {
-				const reason = executionConfirmedOrDenied(invocation, reader);
-				if (reason) {
-					store.dispose();
-					resolve(reason);
-				}
-			}));
+			store.add(
+				autorun(reader => {
+					const reason = executionConfirmedOrDenied(invocation, reader);
+					if (reason) {
+						store.dispose();
+						resolve(reason);
+					}
+				})
+			);
 		}).finally(() => {
 			store.dispose();
 		});
@@ -1220,18 +1249,22 @@ export namespace IChatToolInvocation {
 		const store = new DisposableStore();
 		return new Promise<ConfirmedReason>(resolve => {
 			if (token) {
-				store.add(token.onCancellationRequested(() => {
-					resolve({ type: ToolConfirmKind.Denied });
-				}));
+				store.add(
+					token.onCancellationRequested(() => {
+						resolve({ type: ToolConfirmKind.Denied });
+					})
+				);
 			}
 
-			store.add(autorun(reader => {
-				const reason = postApprovalConfirmedOrDenied(invocation, reader);
-				if (reason) {
-					store.dispose();
-					resolve(reason);
-				}
-			}));
+			store.add(
+				autorun(reader => {
+					const reason = postApprovalConfirmedOrDenied(invocation, reader);
+					if (reason) {
+						store.dispose();
+						resolve(reason);
+					}
+				})
+			);
 		}).finally(() => {
 			store.dispose();
 		});
@@ -1278,10 +1311,12 @@ export namespace IChatToolInvocation {
 	}
 
 	export function isImageGeneration(invocation: IChatToolInvocation | IChatToolInvocationSerialized): boolean {
-		return invocation.toolSpecificData?.kind === 'generatedImage'
-			|| (invocation.toolSpecificData?.kind === 'input' && !!invocation.toolSpecificData.imageGeneration)
-			|| invocation.toolId === 'image_gen.imagegen'
-			|| invocation.toolId === 'image_generation';
+		return (
+			invocation.toolSpecificData?.kind === 'generatedImage' ||
+			(invocation.toolSpecificData?.kind === 'input' && !!invocation.toolSpecificData.imageGeneration) ||
+			invocation.toolId === 'image_gen.imagegen' ||
+			invocation.toolId === 'image_generation'
+		);
 	}
 
 	export function isStreaming(invocation: IChatToolInvocation | IChatToolInvocationSerialized, reader?: IReader): boolean {
@@ -1312,7 +1347,10 @@ export namespace IChatToolInvocation {
 	/**
 	 * Get confirmation messages from invocation. Returns undefined during streaming state.
 	 */
-	export function getConfirmationMessages(invocation: IChatToolInvocation | IChatToolInvocationSerialized, reader?: IReader): IToolConfirmationMessages | undefined {
+	export function getConfirmationMessages(
+		invocation: IChatToolInvocation | IChatToolInvocationSerialized,
+		reader?: IReader
+	): IToolConfirmationMessages | undefined {
 		if (invocation.kind === 'toolInvocationSerialized') {
 			return undefined; // serialized invocations don't store confirmation messages
 		}
@@ -1339,7 +1377,21 @@ export interface IToolResultOutputDetailsSerialized {
  */
 export interface IChatToolInvocationSerialized {
 	presentation: IPreparedToolInvocation['presentation'];
-	toolSpecificData?: IChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatPullRequestContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatSimpleToolInvocationData | IChatSearchToolInvocationData | IChatToolResourcesInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfiguredData;
+	toolSpecificData?:
+		| IChatTerminalToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatExtensionsContent
+		| IChatPullRequestContent
+		| IChatTodoListContent
+		| IChatSubagentToolInvocationData
+		| IChatSimpleToolInvocationData
+		| IChatSearchToolInvocationData
+		| IChatToolResourcesInvocationData
+		| IChatModifiedFilesConfirmationData
+		| IChatAgentFeedbackReviewConfirmationData
+		| IChatSessionTargetData
+		| IChatGeneratedImageData
+		| IChatAutomationConfiguredData;
 	invocationMessage: string | IMarkdownString;
 	originMessage: string | IMarkdownString | undefined;
 	pastTenseMessage: string | IMarkdownString | undefined;
@@ -1441,7 +1493,13 @@ export interface IChatExternalToolInvocationUpdate {
 	errorMessage?: string;
 	invocationMessage?: string | IMarkdownString;
 	pastTenseMessage?: string | IMarkdownString;
-	toolSpecificData?: IChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatModifiedFilesConfirmationData;
+	toolSpecificData?:
+		| IChatTerminalToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatExtensionsContent
+		| IChatTodoListContent
+		| IChatSubagentToolInvocationData
+		| IChatModifiedFilesConfirmationData;
 	subagentInvocationId?: string;
 	resultDetails?: IToolResultInputOutputDetails;
 }
@@ -1626,7 +1684,7 @@ export const enum AgentFeedbackReviewCommandId {
 	/** `(sessionOrChatResource, commentId)` -> deletes the comment entirely. */
 	Delete = '_agentFeedbackReview.delete',
 	/** `(sessionOrChatResource, commentIds)` -> accepts (reveals) the given comments. */
-	Accept = '_agentFeedbackReview.accept',
+	Accept = '_agentFeedbackReview.accept'
 }
 
 export interface IChatMcpServersStarting {
@@ -1768,7 +1826,7 @@ export class ChatMcpServersStarting implements IChatMcpServersStarting {
 		return !s.working && s.serversRequiringInteraction.length === 0;
 	}
 
-	constructor(public readonly state: IObservable<IAutostartResult>) { }
+	constructor(public readonly state: IObservable<IAutostartResult>) {}
 
 	wait() {
 		return new Promise<IAutostartResult>(resolve => {
@@ -1948,7 +2006,18 @@ export interface IChatEditingHunkAction {
 	languageId?: string;
 }
 
-export type ChatUserAction = IChatVoteAction | IChatCopyAction | IChatInsertAction | IChatApplyAction | IChatTerminalAction | IChatCommandAction | IChatFollowupAction | IChatBugReportAction | IChatInlineChatCodeAction | IChatEditingSessionAction | IChatEditingHunkAction;
+export type ChatUserAction =
+	| IChatVoteAction
+	| IChatCopyAction
+	| IChatInsertAction
+	| IChatApplyAction
+	| IChatTerminalAction
+	| IChatCommandAction
+	| IChatFollowupAction
+	| IChatBugReportAction
+	| IChatInlineChatCodeAction
+	| IChatEditingSessionAction
+	| IChatEditingHunkAction;
 
 export interface IChatUserActionEvent {
 	action: ChatUserAction;
@@ -2006,7 +2075,7 @@ export function convertLegacyChatSessionTiming(timing: IChatSessionTiming | ILeg
 	return {
 		created: timing.startTime,
 		lastRequestStarted: timing.startTime,
-		lastRequestEnded: timing.endTime,
+		lastRequestEnded: timing.endTime
 	};
 }
 
@@ -2015,7 +2084,7 @@ export const enum ResponseModelState {
 	Complete,
 	Cancelled,
 	Failed,
-	NeedsInput,
+	NeedsInput
 }
 
 export interface IChatDetail {
@@ -2047,10 +2116,7 @@ export interface IChatSendRequestData extends IChatSendRequestResponseState {
 /**
  * Result of a sendRequest call - a discriminated union of possible outcomes.
  */
-export type ChatSendResult =
-	| ChatSendResultRejected
-	| ChatSendResultSent
-	| ChatSendResultQueued;
+export type ChatSendResult = ChatSendResultRejected | ChatSendResultSent | ChatSendResultQueued;
 
 export interface ChatSendResultRejected {
 	readonly kind: 'rejected';
@@ -2327,12 +2393,22 @@ export interface IChatService {
 	 *
 	 * @returns A reference to the session's model, or undefined if the session could not be loaded
 	 */
-	acquireOrLoadSession(sessionResource: URI, location: ChatAgentLocation, token: CancellationToken, debugOwner?: string, sessionTypeSelectionReason?: SessionTypeSelectionReason): Promise<IChatModelReference | undefined>;
+	acquireOrLoadSession(
+		sessionResource: URI,
+		location: ChatAgentLocation,
+		token: CancellationToken,
+		debugOwner?: string,
+		sessionTypeSelectionReason?: SessionTypeSelectionReason
+	): Promise<IChatModelReference | undefined>;
 
 	/**
 	 * Loads a session from exported chat data
 	 */
-	loadSessionFromData(data: IExportableChatData | ISerializableChatData, debugOwner?: string, sessionTypeSelectionReason?: SessionTypeSelectionReason): IChatModelReference;
+	loadSessionFromData(
+		data: IExportableChatData | ISerializableChatData,
+		debugOwner?: string,
+		sessionTypeSelectionReason?: SessionTypeSelectionReason
+	): IChatModelReference;
 
 	getChatModelReferenceDebugInfo(): IChatModelReferenceDebugSnapshot;
 
@@ -2390,7 +2466,13 @@ export interface IChatService {
 	 * turn, since the server does not drain its queue on cancellation.
 	 */
 	sendPendingRequestImmediately(sessionResource: URI, requestId: string): Promise<void>;
-	addCompleteRequest(sessionResource: URI, message: IParsedChatRequest | string, variableData: IChatRequestVariableData | undefined, attempt: number | undefined, response: IChatCompleteResponse): void;
+	addCompleteRequest(
+		sessionResource: URI,
+		message: IParsedChatRequest | string,
+		variableData: IChatRequestVariableData | undefined,
+		attempt: number | undefined,
+		response: IChatCompleteResponse
+	): void;
 	setChatSessionTitle(sessionResource: URI, title: string): void;
 	getLocalSessionHistory(): Promise<IChatDetail[]>;
 	clearAllHistoryEntries(): Promise<void>;
@@ -2461,10 +2543,27 @@ export type ChatStopCancellationNoopEvent = {
 export type ChatStopCancellationNoopClassification = {
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The layer where stop cancellation no-op occurred.' };
 	reason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The no-op reason when stop cancellation did not dispatch fully.' };
-	requestInProgress: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether request-in-progress was true, false, or unknown at no-op time.' };
-	pendingRequests: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The number of queued pending requests at no-op time when known.'; isMeasurement: true };
-	sessionScheme?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The URI scheme of the session resource (e.g. vscodeLocalChatSession vs remote).' };
-	lastRequestId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the last request in the session, for correlating with tool invocations.' };
+	requestInProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether request-in-progress was true, false, or unknown at no-op time.';
+	};
+	pendingRequests: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The number of queued pending requests at no-op time when known.';
+		isMeasurement: true;
+	};
+	sessionScheme?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The URI scheme of the session resource (e.g. vscodeLocalChatSession vs remote).';
+	};
+	lastRequestId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The ID of the last request in the session, for correlating with tool invocations.';
+	};
 	chatSessionId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat session ID.' };
 	owner: 'roblourens';
 	comment: 'Tracks possible no-op stop cancellation paths.';
@@ -2481,7 +2580,11 @@ export type ChatPendingRequestChangeEvent = {
 };
 
 export type ChatPendingRequestChangeClassification = {
-	agentSessionId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The owning Agent Host session identifier, when the chat has a resolved backend session.' };
+	agentSessionId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The owning Agent Host session identifier, when the chat has a resolved backend session.';
+	};
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether a pending request was added or removed.' };
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The method that triggered the pending request change.' };
 	requestId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The request ID associated with the pending request change.' };

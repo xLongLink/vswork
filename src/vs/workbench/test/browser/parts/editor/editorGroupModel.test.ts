@@ -4,8 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { EditorGroupModel, IGroupEditorChangeEvent, IGroupEditorCloseEvent, IGroupEditorMoveEvent, IGroupEditorOpenEvent, ISerializedEditorGroupModel, isGroupEditorChangeEvent, isGroupEditorCloseEvent, isGroupEditorMoveEvent, isGroupEditorOpenEvent } from '../../../../common/editor/editorGroupModel.js';
-import { EditorExtensions, IEditorFactoryRegistry, IFileEditorInput, IEditorSerializer, CloseDirection, EditorsOrder, IResourceDiffEditorInput, IResourceSideBySideEditorInput, SideBySideEditor, EditorCloseContext, GroupModelChangeKind } from '../../../../common/editor.js';
+import {
+	EditorGroupModel,
+	IGroupEditorChangeEvent,
+	IGroupEditorCloseEvent,
+	IGroupEditorMoveEvent,
+	IGroupEditorOpenEvent,
+	ISerializedEditorGroupModel,
+	isGroupEditorChangeEvent,
+	isGroupEditorCloseEvent,
+	isGroupEditorMoveEvent,
+	isGroupEditorOpenEvent
+} from '../../../../common/editor/editorGroupModel.js';
+import {
+	EditorExtensions,
+	IEditorFactoryRegistry,
+	IFileEditorInput,
+	IEditorSerializer,
+	CloseDirection,
+	EditorsOrder,
+	IResourceDiffEditorInput,
+	IResourceSideBySideEditorInput,
+	SideBySideEditor,
+	EditorCloseContext,
+	GroupModelChangeKind
+} from '../../../../common/editor.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { TestLifecycleService, workbenchInstantiationService } from '../../workbenchTestServices.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -27,7 +50,6 @@ import { isEqual } from '../../../../../base/common/resources.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('EditorGroupModel', () => {
-
 	let testInstService: TestInstantiationService | undefined;
 
 	suiteTeardown(() => {
@@ -55,11 +77,13 @@ suite('EditorGroupModel', () => {
 	function createEditorGroupModel(serialized?: ISerializedEditorGroupModel): EditorGroupModel {
 		const group = disposables.add(inst().createInstance(EditorGroupModel, serialized));
 
-		disposables.add(toDisposable(() => {
-			for (const editor of group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)) {
-				group.closeEditor(editor);
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				for (const editor of group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)) {
+					group.closeEditor(editor);
+				}
+			})
+		);
 
 		return group;
 	}
@@ -92,7 +116,10 @@ suite('EditorGroupModel', () => {
 
 		// Both directions
 		else {
-			group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE).filter(editor => !editor.matches(except)).forEach(editor => group.closeEditor(editor));
+			group
+				.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)
+				.filter(editor => !editor.matches(except))
+				.forEach(editor => group.closeEditor(editor));
 		}
 	}
 
@@ -131,80 +158,85 @@ suite('EditorGroupModel', () => {
 			disposed: []
 		};
 
-		disposables.add(group.onDidModelChange(e => {
-			if (e.kind === GroupModelChangeKind.GROUP_LOCKED) {
-				groupEvents.locked.push(group.id);
-				return;
-			} else if (e.kind === GroupModelChangeKind.GROUP_ACTIVE) {
-				groupEvents.active.push(group.id);
-				return;
-			} else if (e.kind === GroupModelChangeKind.GROUP_INDEX) {
-				groupEvents.index.push(group.id);
-				return;
-			} else if (e.kind === GroupModelChangeKind.GROUP_LABEL) {
-				groupEvents.label.push(group.id);
-				return;
-			}
-			if (!e.editor) {
-				return;
-			}
-			switch (e.kind) {
-				case GroupModelChangeKind.EDITOR_OPEN:
-					if (isGroupEditorOpenEvent(e)) {
-						groupEvents.opened.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_CLOSE:
-					if (isGroupEditorCloseEvent(e)) {
-						groupEvents.closed.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_ACTIVE:
-					if (isGroupEditorChangeEvent(e)) {
-						groupEvents.activated.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_PIN:
-					if (isGroupEditorChangeEvent(e)) {
-						group.isPinned(e.editor) ? groupEvents.pinned.push(e) : groupEvents.unpinned.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_STICKY:
-					if (isGroupEditorChangeEvent(e)) {
-						group.isSticky(e.editor) ? groupEvents.sticky.push(e) : groupEvents.unsticky.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_TRANSIENT:
-					if (isGroupEditorChangeEvent(e)) {
-						groupEvents.transient.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_MOVE:
-					if (isGroupEditorMoveEvent(e)) {
-						groupEvents.moved.push(e);
-					}
-					break;
-				case GroupModelChangeKind.EDITOR_WILL_DISPOSE:
-					if (isGroupEditorChangeEvent(e)) {
-						groupEvents.disposed.push(e);
-					}
-					break;
-			}
-		}));
+		disposables.add(
+			group.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.GROUP_LOCKED) {
+					groupEvents.locked.push(group.id);
+					return;
+				} else if (e.kind === GroupModelChangeKind.GROUP_ACTIVE) {
+					groupEvents.active.push(group.id);
+					return;
+				} else if (e.kind === GroupModelChangeKind.GROUP_INDEX) {
+					groupEvents.index.push(group.id);
+					return;
+				} else if (e.kind === GroupModelChangeKind.GROUP_LABEL) {
+					groupEvents.label.push(group.id);
+					return;
+				}
+				if (!e.editor) {
+					return;
+				}
+				switch (e.kind) {
+					case GroupModelChangeKind.EDITOR_OPEN:
+						if (isGroupEditorOpenEvent(e)) {
+							groupEvents.opened.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_CLOSE:
+						if (isGroupEditorCloseEvent(e)) {
+							groupEvents.closed.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_ACTIVE:
+						if (isGroupEditorChangeEvent(e)) {
+							groupEvents.activated.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_PIN:
+						if (isGroupEditorChangeEvent(e)) {
+							group.isPinned(e.editor) ? groupEvents.pinned.push(e) : groupEvents.unpinned.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_STICKY:
+						if (isGroupEditorChangeEvent(e)) {
+							group.isSticky(e.editor) ? groupEvents.sticky.push(e) : groupEvents.unsticky.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_TRANSIENT:
+						if (isGroupEditorChangeEvent(e)) {
+							groupEvents.transient.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_MOVE:
+						if (isGroupEditorMoveEvent(e)) {
+							groupEvents.moved.push(e);
+						}
+						break;
+					case GroupModelChangeKind.EDITOR_WILL_DISPOSE:
+						if (isGroupEditorChangeEvent(e)) {
+							groupEvents.disposed.push(e);
+						}
+						break;
+				}
+			})
+		);
 
 		return groupEvents;
 	}
 
 	let index = 0;
 	class TestEditorInput extends EditorInput {
-
 		readonly resource = undefined;
 
 		constructor(public id: string) {
 			super();
 		}
-		override get typeId() { return 'testEditorInputForGroups'; }
-		override async resolve(): Promise<IDisposable> { return null!; }
+		override get typeId() {
+			return 'testEditorInputForGroups';
+		}
+		override async resolve(): Promise<IDisposable> {
+			return null!;
+		}
 
 		override matches(other: TestEditorInput): boolean {
 			return other && this.id === other.id && other instanceof TestEditorInput;
@@ -220,14 +252,17 @@ suite('EditorGroupModel', () => {
 	}
 
 	class NonSerializableTestEditorInput extends EditorInput {
-
 		readonly resource = undefined;
 
 		constructor(public id: string) {
 			super();
 		}
-		override get typeId() { return 'testEditorInputForGroups-nonSerializable'; }
-		override async resolve(): Promise<IDisposable | null> { return null; }
+		override get typeId() {
+			return 'testEditorInputForGroups-nonSerializable';
+		}
+		override async resolve(): Promise<IDisposable | null> {
+			return null;
+		}
 
 		override matches(other: NonSerializableTestEditorInput): boolean {
 			return other && this.id === other.id && other instanceof NonSerializableTestEditorInput;
@@ -235,28 +270,40 @@ suite('EditorGroupModel', () => {
 	}
 
 	class TestFileEditorInput extends EditorInput implements IFileEditorInput {
-
 		readonly preferredResource;
 
-		constructor(public id: string, public resource: URI) {
+		constructor(
+			public id: string,
+			public resource: URI
+		) {
 			super();
 
 			this.preferredResource = this.resource;
 		}
-		override get typeId() { return 'testFileEditorInputForGroups'; }
-		override get editorId() { return this.id; }
-		override async resolve(): Promise<IDisposable | null> { return null; }
-		setPreferredName(name: string): void { }
-		setPreferredDescription(description: string): void { }
-		setPreferredResource(resource: URI): void { }
-		async setEncoding(encoding: string) { }
-		getEncoding() { return undefined; }
-		setPreferredEncoding(encoding: string) { }
-		setForceOpenAsBinary(): void { }
-		setPreferredContents(contents: string): void { }
-		setLanguageId(languageId: string) { }
-		setPreferredLanguageId(languageId: string) { }
-		isResolved(): boolean { return false; }
+		override get typeId() {
+			return 'testFileEditorInputForGroups';
+		}
+		override get editorId() {
+			return this.id;
+		}
+		override async resolve(): Promise<IDisposable | null> {
+			return null;
+		}
+		setPreferredName(name: string): void {}
+		setPreferredDescription(description: string): void {}
+		setPreferredResource(resource: URI): void {}
+		async setEncoding(encoding: string) {}
+		getEncoding() {
+			return undefined;
+		}
+		setPreferredEncoding(encoding: string) {}
+		setForceOpenAsBinary(): void {}
+		setPreferredContents(contents: string): void {}
+		setLanguageId(languageId: string) {}
+		setPreferredLanguageId(languageId: string) {}
+		isResolved(): boolean {
+			return false;
+		}
 
 		override matches(other: TestFileEditorInput): boolean {
 			if (super.matches(other)) {
@@ -284,7 +331,6 @@ suite('EditorGroupModel', () => {
 	}
 
 	class TestEditorInputSerializer implements IEditorSerializer {
-
 		static disableSerialize = false;
 		static disableDeserialize = false;
 
@@ -322,7 +368,9 @@ suite('EditorGroupModel', () => {
 		TestEditorInputSerializer.disableSerialize = false;
 		TestEditorInputSerializer.disableDeserialize = false;
 
-		disposables.add(Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer('testEditorInputForGroups', TestEditorInputSerializer));
+		disposables.add(
+			Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer('testEditorInputForGroups', TestEditorInputSerializer)
+		);
 	});
 
 	teardown(() => {
@@ -358,7 +406,7 @@ suite('EditorGroupModel', () => {
 		assert.strictEqual(clone.isLocked, false); // locking does not clone over
 
 		let didEditorLabelChange = false;
-		const toDispose = clone.onDidModelChange((e) => {
+		const toDispose = clone.onDidModelChange(e => {
 			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
 				didEditorLabelChange = true;
 			}
@@ -1970,32 +2018,40 @@ suite('EditorGroupModel', () => {
 		group2.openEditor(input2, { pinned: true, active: true });
 
 		let dirty1Counter = 0;
-		disposables.add(group1.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
-				dirty1Counter++;
-			}
-		}));
+		disposables.add(
+			group1.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
+					dirty1Counter++;
+				}
+			})
+		);
 
 		let dirty2Counter = 0;
-		disposables.add(group2.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
-				dirty2Counter++;
-			}
-		}));
+		disposables.add(
+			group2.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
+					dirty2Counter++;
+				}
+			})
+		);
 
 		let label1ChangeCounter = 0;
-		disposables.add(group1.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
-				label1ChangeCounter++;
-			}
-		}));
+		disposables.add(
+			group1.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
+					label1ChangeCounter++;
+				}
+			})
+		);
 
 		let label2ChangeCounter = 0;
-		disposables.add(group2.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
-				label2ChangeCounter++;
-			}
-		}));
+		disposables.add(
+			group2.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
+					label2ChangeCounter++;
+				}
+			})
+		);
 
 		(<TestEditorInput>input1).setDirty();
 		(<TestEditorInput>input1).setLabel();

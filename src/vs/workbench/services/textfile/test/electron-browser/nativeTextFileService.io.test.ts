@@ -43,18 +43,29 @@ suite('Files - NativeTextFileService i/o', function () {
 
 			const collection = new ServiceCollection();
 			collection.set(IFileService, fileService);
-			collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, disposables.add(new UriIdentityService(fileService)))));
+			collection.set(
+				IWorkingCopyFileService,
+				disposables.add(
+					new WorkingCopyFileService(
+						fileService,
+						disposables.add(new WorkingCopyService()),
+						instantiationService,
+						disposables.add(new UriIdentityService(fileService))
+					)
+				)
+			);
 
 			service = disposables.add(instantiationService.createChild(collection).createInstance(TestNativeTextFileServiceWithEncodingOverrides));
 			disposables.add(<TextFileEditorModelManager>service.files);
 
 			await fileProvider.mkdir(URI.file(testDir));
 			for (const fileName in files) {
-				await fileProvider.writeFile(
-					URI.file(join(testDir, fileName)),
-					files[fileName],
-					{ create: true, overwrite: false, unlock: false, atomic: false }
-				);
+				await fileProvider.writeFile(URI.file(join(testDir, fileName)), files[fileName], {
+					create: true,
+					overwrite: false,
+					unlock: false,
+					atomic: false
+				});
 			}
 
 			return { service, testDir };
@@ -74,8 +85,7 @@ suite('Files - NativeTextFileService i/o', function () {
 		try {
 			await fileProvider.readFile(URI.file(fsPath));
 			return true;
-		}
-		catch (e) {
+		} catch (e) {
 			return false;
 		}
 	}

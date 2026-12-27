@@ -18,10 +18,14 @@ import type { BrowserView } from './browserView.js';
  */
 export class BrowserViewCDPTarget extends Disposable implements ICDPTarget {
 	protected readonly _sessions = new Map<string, ICDPConnection>();
-	get sessions(): ReadonlyMap<string, ICDPConnection> { return this._sessions; }
+	get sessions(): ReadonlyMap<string, ICDPConnection> {
+		return this._sessions;
+	}
 
 	private readonly _subTargets = this._register(new DisposableMap<string, BrowserViewCDPTarget>());
-	get subTargets(): Iterable<BrowserViewCDPTarget> { return this._subTargets.values(); }
+	get subTargets(): Iterable<BrowserViewCDPTarget> {
+		return this._subTargets.values();
+	}
 
 	private readonly _onDidAddSubTarget = this._register(new Emitter<BrowserViewCDPTarget>());
 	readonly onDidAddSubTarget = this._onDidAddSubTarget.event;
@@ -43,23 +47,27 @@ export class BrowserViewCDPTarget extends Disposable implements ICDPTarget {
 	) {
 		super();
 
-		this._register(this.view.debugger.onTargetInfoChanged(info => {
-			if (info.targetId !== this._targetInfo.targetId) {
-				return;
-			}
+		this._register(
+			this.view.debugger.onTargetInfoChanged(info => {
+				if (info.targetId !== this._targetInfo.targetId) {
+					return;
+				}
 
-			if (info.title !== this._targetInfo.title || info.url !== this._targetInfo.url) {
-				this._targetInfo.title = info.title;
-				this._targetInfo.url = info.url;
-				this._onTargetInfoChanged.fire(this.targetInfo);
-			}
-		}));
+				if (info.title !== this._targetInfo.title || info.url !== this._targetInfo.url) {
+					this._targetInfo.title = info.title;
+					this._targetInfo.url = info.url;
+					this._onTargetInfoChanged.fire(this.targetInfo);
+				}
+			})
+		);
 
-		this._register(this.view.debugger.onTargetDestroyed(targetId => {
-			if (targetId === this._targetInfo.targetId) {
-				this.dispose();
-			}
-		}));
+		this._register(
+			this.view.debugger.onTargetDestroyed(targetId => {
+				if (targetId === this._targetInfo.targetId) {
+					this.dispose();
+				}
+			})
+		);
 
 		if (this._targetInfo.targetId === view.debugger.targetId) {
 			for (const info of view.debugger.knownTargets.values()) {

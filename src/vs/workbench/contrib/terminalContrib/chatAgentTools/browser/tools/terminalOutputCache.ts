@@ -31,13 +31,13 @@ export const enum CacheClass {
 	/** test runners. */
 	Medium = 'medium',
 	/** `git log`, `find`, `tree`. */
-	Slow = 'slow',
+	Slow = 'slow'
 }
 
 const TTL_MS: Record<CacheClass, number> = {
 	[CacheClass.Fast]: 30_000,
 	[CacheClass.Medium]: 120_000,
-	[CacheClass.Slow]: 300_000,
+	[CacheClass.Slow]: 300_000
 };
 
 const MAX_ENTRIES = 256;
@@ -80,7 +80,12 @@ function classifySingleHead(head: { head: string; sub: string | undefined }): IC
 	switch (head.head) {
 		case 'git': {
 			// Mutations clear all cached `git ...` results in this cwd.
-			if (head.sub && /^(add|commit|push|pull|fetch|merge|rebase|reset|checkout|switch|restore|cherry-pick|revert|stash|tag|branch|am|apply|clean|rm|mv)$/.test(head.sub)) {
+			if (
+				head.sub &&
+				/^(add|commit|push|pull|fetch|merge|rebase|reset|checkout|switch|restore|cherry-pick|revert|stash|tag|branch|am|apply|clean|rm|mv)$/.test(
+					head.sub
+				)
+			) {
 				return { cls: undefined, invalidates: ['git'] };
 			}
 			if (head.sub === 'status' || head.sub === 'diff' || head.sub === 'show' || head.sub === 'blame') {
@@ -102,7 +107,15 @@ function classifySingleHead(head: { head: string; sub: string | undefined }): IC
 			if (head.sub === 'ls' || head.sub === 'list' || head.sub === 'outdated') {
 				return { cls: CacheClass.Slow, invalidates: [] };
 			}
-			if (head.sub === 'install' || head.sub === 'i' || head.sub === 'ci' || head.sub === 'add' || head.sub === 'remove' || head.sub === 'uninstall' || head.sub === 'update') {
+			if (
+				head.sub === 'install' ||
+				head.sub === 'i' ||
+				head.sub === 'ci' ||
+				head.sub === 'add' ||
+				head.sub === 'remove' ||
+				head.sub === 'uninstall' ||
+				head.sub === 'update'
+			) {
 				return { cls: undefined, invalidates: ['npm', 'pnpm', 'yarn'] };
 			}
 			if (head.sub === 'test' || head.sub === 'run' || head.sub === undefined) {
@@ -228,7 +241,7 @@ export class TerminalOutputCache implements IToolResultCache {
 			command: parsed.command,
 			text,
 			timestamp: this._now(),
-			cls,
+			cls
 		});
 		while (this._entries.size > MAX_ENTRIES) {
 			const oldestKey = this._entries.keys().next().value;
@@ -256,7 +269,9 @@ export class TerminalOutputCache implements IToolResultCache {
 			if (e.cwd !== cwd) {
 				continue;
 			}
-			const head = segmentHead(parseCommand(e.command)?.segments[0] ?? { raw: '', tokens: [], rawTokens: [], envPrefixes: [], wrappers: [], trailingSeparator: undefined });
+			const head = segmentHead(
+				parseCommand(e.command)?.segments[0] ?? { raw: '', tokens: [], rawTokens: [], envPrefixes: [], wrappers: [], trailingSeparator: undefined }
+			);
 			if (head && progSet.has(head.head)) {
 				this._entries.delete(key);
 			}

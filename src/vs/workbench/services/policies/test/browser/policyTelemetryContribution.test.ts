@@ -11,7 +11,6 @@ import { AbstractPolicyService, PolicyValue, PolicyValueSource } from '../../../
 import { PolicyTelemetryContribution } from '../../browser/policyTelemetry.contribution.js';
 
 class TestPolicyService extends AbstractPolicyService {
-
 	setPolicy(name: PolicyName, value: PolicyValue, source?: PolicyValueSource): void {
 		const type = typeof value === 'string' ? 'string' : typeof value === 'number' ? 'number' : 'boolean';
 		this.policyDefinitions[name] = { type };
@@ -26,7 +25,7 @@ class TestPolicyService extends AbstractPolicyService {
 		this._onDidChange.fire([]);
 	}
 
-	protected async _updatePolicyDefinitions(): Promise<void> { }
+	protected async _updatePolicyDefinitions(): Promise<void> {}
 }
 
 const POLICY_SOURCE_FIELDS = {
@@ -50,7 +49,7 @@ const POLICY_SOURCE_FIELDS = {
 	otelHeadersSource: 'CopilotOtelHeaders',
 	agentNetworkFilterSource: 'ChatAgentNetworkFilter',
 	agentAllowedNetworkDomainsSource: 'ChatAgentAllowedNetworkDomains',
-	agentDeniedNetworkDomainsSource: 'ChatAgentDeniedNetworkDomains',
+	agentDeniedNetworkDomainsSource: 'ChatAgentDeniedNetworkDomains'
 };
 
 const EMPTY_EVENT = {
@@ -73,11 +72,10 @@ const EMPTY_EVENT = {
 	toolsAutoApproveForcedOff: false,
 	otelForcedEnabled: false,
 	telemetryLevel: undefined,
-	...Object.fromEntries(Object.keys(POLICY_SOURCE_FIELDS).map(field => [field, 'none'])),
+	...Object.fromEntries(Object.keys(POLICY_SOURCE_FIELDS).map(field => [field, 'none']))
 };
 
 suite('PolicyTelemetryContribution', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	teardown(() => sinon.restore());
 
@@ -85,13 +83,12 @@ suite('PolicyTelemetryContribution', () => {
 		const clock = sinon.useFakeTimers();
 		const events: { name: string; data: unknown }[] = [];
 		const telemetryService = {
-			publicLog2: (name: string, data: unknown) => { events.push({ name, data }); },
+			publicLog2: (name: string, data: unknown) => {
+				events.push({ name, data });
+			}
 		};
 		store.add(policyService);
-		store.add(new PolicyTelemetryContribution(
-			policyService,
-			telemetryService as never,
-		));
+		store.add(new PolicyTelemetryContribution(policyService, telemetryService as never));
 		return { events, clock };
 	}
 
@@ -133,7 +130,7 @@ suite('PolicyTelemetryContribution', () => {
 			telemetryLevel: 'all',
 			enabledPluginsSource: PolicyValueSource.Device,
 			extraMarketplacesSource: PolicyValueSource.Device,
-			otelEnabledSource: PolicyValueSource.Device,
+			otelEnabledSource: PolicyValueSource.Device
 		});
 	});
 
@@ -148,7 +145,7 @@ suite('PolicyTelemetryContribution', () => {
 			...EMPTY_EVENT,
 			devicePolicyCount: 1,
 			telemetryLevelSet: true,
-			telemetryLevel: 'unknown',
+			telemetryLevel: 'unknown'
 		});
 	});
 
@@ -161,7 +158,7 @@ suite('PolicyTelemetryContribution', () => {
 
 		assert.deepStrictEqual(events[0].data, {
 			...EMPTY_EVENT,
-			devicePolicyCount: 1,
+			devicePolicyCount: 1
 		});
 	});
 
@@ -187,7 +184,7 @@ suite('PolicyTelemetryContribution', () => {
 			fileManagedSettingsPolicyCount: 1,
 			mixedManagedSettingsPolicyCount: 1,
 			accountPolicyCount: 1,
-			accountGatePolicyCount: 1,
+			accountGatePolicyCount: 1
 		});
 	});
 
@@ -208,8 +205,8 @@ suite('PolicyTelemetryContribution', () => {
 					enabledPluginsSet: name === 'ChatEnabledPlugins',
 					extraMarketplacesSet: name === 'ChatExtraMarketplaces',
 					otelSet: name === 'CopilotOtelEnabled',
-					[field]: PolicyValueSource.Device,
-				},
+					[field]: PolicyValueSource.Device
+				}
 			});
 			policyService.removePolicy(name);
 		}
@@ -225,7 +222,7 @@ suite('PolicyTelemetryContribution', () => {
 		[PolicyValueSource.MixedManagedSettings, 'mixedManagedSettingsPolicyCount'],
 		[PolicyValueSource.Account, 'accountPolicyCount'],
 		[PolicyValueSource.AccountGate, 'accountGatePolicyCount'],
-		[undefined, 'devicePolicyCount'],
+		[undefined, 'devicePolicyCount']
 	] as const) {
 		test(`reports every tracked policy source: ${source ?? 'device fallback'}`, () => {
 			const policyService = new TestPolicyService();
@@ -239,17 +236,19 @@ suite('PolicyTelemetryContribution', () => {
 			const { events, clock } = createContribution(policyService);
 			clock.tick(500);
 
-			assert.deepStrictEqual(events, [{
-				name: 'policy.applied',
-				data: {
-					...EMPTY_EVENT,
-					[countField]: Object.keys(POLICY_SOURCE_FIELDS).length,
-					enabledPluginsSet: true,
-					extraMarketplacesSet: true,
-					otelSet: true,
-					...Object.fromEntries(Object.keys(POLICY_SOURCE_FIELDS).map(field => [field, source ?? PolicyValueSource.Device])),
-				},
-			}]);
+			assert.deepStrictEqual(events, [
+				{
+					name: 'policy.applied',
+					data: {
+						...EMPTY_EVENT,
+						[countField]: Object.keys(POLICY_SOURCE_FIELDS).length,
+						enabledPluginsSet: true,
+						extraMarketplacesSet: true,
+						otelSet: true,
+						...Object.fromEntries(Object.keys(POLICY_SOURCE_FIELDS).map(field => [field, source ?? PolicyValueSource.Device]))
+					}
+				}
+			]);
 		});
 	}
 
@@ -263,19 +262,21 @@ suite('PolicyTelemetryContribution', () => {
 		const { events, clock } = createContribution(policyService);
 		clock.tick(500);
 
-		assert.deepStrictEqual(events, [{
-			name: 'policy.applied',
-			data: {
-				...EMPTY_EVENT,
-				devicePolicyCount: 2,
-				serverManagedSettingsPolicyCount: 1,
-				nativeMdmPolicyCount: 1,
-				allowedMcpServersSource: PolicyValueSource.Device,
-				otelHeadersSource: PolicyValueSource.ServerManagedSettings,
-				agentAllowedNetworkDomainsSource: PolicyValueSource.NativeMdm,
-				mcpAccessSource: PolicyValueSource.Device,
-			},
-		}]);
+		assert.deepStrictEqual(events, [
+			{
+				name: 'policy.applied',
+				data: {
+					...EMPTY_EVENT,
+					devicePolicyCount: 2,
+					serverManagedSettingsPolicyCount: 1,
+					nativeMdmPolicyCount: 1,
+					allowedMcpServersSource: PolicyValueSource.Device,
+					otelHeadersSource: PolicyValueSource.ServerManagedSettings,
+					agentAllowedNetworkDomainsSource: PolicyValueSource.NativeMdm,
+					mcpAccessSource: PolicyValueSource.Device
+				}
+			}
+		]);
 	});
 
 	test('reports source swaps with unchanged counts and values, then policy removal', () => {
@@ -305,8 +306,8 @@ suite('PolicyTelemetryContribution', () => {
 					devicePolicyCount: 1,
 					serverManagedSettingsPolicyCount: 1,
 					hooksSource: PolicyValueSource.Device,
-					mcpAccessSource: PolicyValueSource.ServerManagedSettings,
-				},
+					mcpAccessSource: PolicyValueSource.ServerManagedSettings
+				}
 			},
 			{
 				name: 'policy.applied',
@@ -315,10 +316,10 @@ suite('PolicyTelemetryContribution', () => {
 					devicePolicyCount: 1,
 					serverManagedSettingsPolicyCount: 1,
 					hooksSource: PolicyValueSource.ServerManagedSettings,
-					mcpAccessSource: PolicyValueSource.Device,
-				},
+					mcpAccessSource: PolicyValueSource.Device
+				}
 			},
-			{ name: 'policy.applied', data: EMPTY_EVENT },
+			{ name: 'policy.applied', data: EMPTY_EVENT }
 		]);
 	});
 
@@ -343,8 +344,8 @@ suite('PolicyTelemetryContribution', () => {
 					...EMPTY_EVENT,
 					devicePolicyCount: 1,
 					telemetryLevelSet: true,
-					telemetryLevel: 'off',
-				},
+					telemetryLevel: 'off'
+				}
 			},
 			{
 				name: 'policy.applied',
@@ -352,9 +353,9 @@ suite('PolicyTelemetryContribution', () => {
 					...EMPTY_EVENT,
 					devicePolicyCount: 1,
 					telemetryLevelSet: true,
-					telemetryLevel: 'all',
-				},
-			},
+					telemetryLevel: 'all'
+				}
+			}
 		]);
 	});
 });

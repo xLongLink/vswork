@@ -9,7 +9,21 @@ import { CancellationToken, cancelOnDispose } from '../../../../base/common/canc
 import { arrayEqualsC } from '../../../../base/common/equals.js';
 import { BugIndicatingError, onUnexpectedError } from '../../../../base/common/errors.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, IReader, ISettableObservable, ITransaction, autorun, autorunWithStore, constObservable, derived, derivedOpts, mapObservableArrayCached, observableValue, transaction, waitForState } from '../../../../base/common/observable.js';
+import {
+	IObservable,
+	IReader,
+	ISettableObservable,
+	ITransaction,
+	autorun,
+	autorunWithStore,
+	constObservable,
+	derived,
+	derivedOpts,
+	mapObservableArrayCached,
+	observableValue,
+	transaction,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -30,7 +44,11 @@ import { EditorContextKeys } from '../../../common/editorContextKeys.js';
 import { ICodeEditor } from '../../editorBrowser.js';
 import { translatePosition } from '../diffEditor/utils.js';
 import { allowsTrueInlineDiffRendering } from '../diffEditor/components/diffEditorViewZones/diffEditorViewZones.js';
-import { CompressedVirtualizedScrollView, ICompressedVirtualizedScrollItem, ICompressedVirtualizedScrollItemContext } from './compressedVirtualizedScrollView.js';
+import {
+	CompressedVirtualizedScrollView,
+	ICompressedVirtualizedScrollItem,
+	ICompressedVirtualizedScrollItemContext
+} from './compressedVirtualizedScrollView.js';
 import { ICompressedVirtualizedScrollLayout } from './compressedVirtualizedScrollLayout.js';
 import { binaryFilePlaceholderContentHeight, DiffEditorItemBinding, DiffEditorItemTemplate, ISplitViewRatioSync } from './diffEditorItemTemplate.js';
 import { IDocumentDiffItem } from './model.js';
@@ -90,7 +108,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		@IContextKeyService private readonly _parentContextKeyService: IContextKeyService,
 		@IInstantiationService private readonly _parentInstantiationService: IInstantiationService,
 		@ILogService logService: ILogService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 		this._logger = this._register(new MultiDiffEditorLogger(logService));
@@ -99,14 +117,14 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		});
 		const splitViewRatioSync: ISplitViewRatioSync = {
 			enabled: observableConfigValue(MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING, true, configurationService),
-			ratio: splitViewRatio,
+			ratio: splitViewRatio
 		};
 		this._spaceBetweenPx = observableValue(this, 0);
 		const paddingBottomItem = this._paddingBottomPx.map<ICompressedVirtualizedScrollItem>(this, size => ({
 			size: constObservable(size),
 			maxScroll: constObservable({ maxScroll: 0 }),
-			render() { },
-			hide() { },
+			render() {},
+			hide() {}
 		}));
 
 		let viewItemsInfo!: IObservable<{ items: readonly VirtualizedViewItem[]; getItem: (viewModel: DocumentDiffItemViewModel) => VirtualizedViewItem }>;
@@ -114,60 +132,62 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		// What the scroll view renders is disposed after it: disposing it otherwise makes the scroll view render once more,
 		// such as its templates as their bindings dispose, which would create templates while the widget disposes.
 		const renderedItemsStore = new DisposableStore();
-		this._scrollView = this._register(new CompressedVirtualizedScrollView(
-			this._element,
-			this._dimension,
-			this._spaceBetweenPx,
-			context => {
+		this._scrollView = this._register(
+			new CompressedVirtualizedScrollView(this._element, this._dimension, this._spaceBetweenPx, context => {
 				const sourceItems = derived(this, reader => this._viewModel.read(reader)?.items.read(reader) ?? []);
-				const manager = renderedItemsStore.add(new VirtualizedItemManager<DocumentDiffItemViewModel, DiffEditorItemBinding, DiffEditorItemTemplate>(sourceItems, context, {
-					getId: item => item,
-					getTemplateId: () => 'diffEditor',
-					getUnboundSize: item => derived(item, reader => {
-						const headerHeight = this._variantConfiguration.headerHeight;
-						if (item.collapsed.read(reader)) {
-							return headerHeight;
+				const manager = renderedItemsStore.add(
+					new VirtualizedItemManager<DocumentDiffItemViewModel, DiffEditorItemBinding, DiffEditorItemTemplate>(sourceItems, context, {
+						getId: item => item,
+						getTemplateId: () => 'diffEditor',
+						getUnboundSize: item =>
+							derived(item, reader => {
+								const headerHeight = this._variantConfiguration.headerHeight;
+								if (item.collapsed.read(reader)) {
+									return headerHeight;
+								}
+								if (item.isBinary) {
+									return headerHeight + this._variantConfiguration.contentBottomPadding + binaryFilePlaceholderContentHeight;
+								}
+								return item.lastTemplateData.read(reader).expandedContentHeight;
+							}),
+						createTemplate: () =>
+							this._instantiationService.createInstance(
+								DiffEditorItemTemplate,
+								context.contentDomNode,
+								context.overflowWidgetsDomNode,
+								this._workbenchUIElementFactory,
+								this._variantConfiguration,
+								this._optionsOverride,
+								splitViewRatioSync
+							),
+						onDidBind: binding => {
+							const selections = binding.item.lastTemplateData.get().selections;
+							this._logger.log('acquired editor template', {
+								file: formatUri(binding.item.modifiedUri ?? binding.item.originalUri),
+								collapsed: binding.item.collapsed.get(),
+								expectedExpandedContentHeight: binding.item.lastTemplateData.get().expandedContentHeight,
+								selections: selections?.length ?? 0
+							});
+							if (selections) {
+								binding.editor.setSelections(selections);
+							}
+						},
+						onWillUnbind: (binding, tx) => {
+							this._logger.log('releasing editor template', {
+								file: formatUri(binding.item.modifiedUri ?? binding.item.originalUri),
+								contentHeight: binding.size.get()
+							});
+							binding.item.lastTemplateData.set(
+								{
+									expandedContentHeight: binding.getExpandedContentHeight(),
+									selections: binding.editor.getSelections() ?? undefined,
+									splitViewRatio: binding.editor.getSplitViewRatio()
+								},
+								tx
+							);
 						}
-						if (item.isBinary) {
-							return headerHeight
-								+ this._variantConfiguration.contentBottomPadding
-								+ binaryFilePlaceholderContentHeight;
-						}
-						return item.lastTemplateData.read(reader).expandedContentHeight;
-					}),
-					createTemplate: () => this._instantiationService.createInstance(
-						DiffEditorItemTemplate,
-						context.contentDomNode,
-						context.overflowWidgetsDomNode,
-						this._workbenchUIElementFactory,
-						this._variantConfiguration,
-						this._optionsOverride,
-						splitViewRatioSync,
-					),
-					onDidBind: binding => {
-						const selections = binding.item.lastTemplateData.get().selections;
-						this._logger.log('acquired editor template', {
-							file: formatUri(binding.item.modifiedUri ?? binding.item.originalUri),
-							collapsed: binding.item.collapsed.get(),
-							expectedExpandedContentHeight: binding.item.lastTemplateData.get().expandedContentHeight,
-							selections: selections?.length ?? 0,
-						});
-						if (selections) {
-							binding.editor.setSelections(selections);
-						}
-					},
-					onWillUnbind: (binding, tx) => {
-						this._logger.log('releasing editor template', {
-							file: formatUri(binding.item.modifiedUri ?? binding.item.originalUri),
-							contentHeight: binding.size.get(),
-						});
-						binding.item.lastTemplateData.set({
-							expandedContentHeight: binding.getExpandedContentHeight(),
-							selections: binding.editor.getSelections() ?? undefined,
-							splitViewRatio: binding.editor.getSplitViewRatio(),
-						}, tx);
-					},
-				}));
+					})
+				);
 				const adaptedItems = mapObservableArrayCached(this, manager.virtualizedItems, (item, store) => {
 					const adaptedItem = store.add(new VirtualizedViewItem(item, context.scrollLeft, this._logger));
 					const data = this._lastDocStates?.[adaptedItem.getKey()];
@@ -176,20 +196,23 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 					}
 					return adaptedItem;
 				}).recomputeInitiallyAndOnChange(renderedItemsStore);
-				viewItemsInfo = derived<{ items: readonly VirtualizedViewItem[]; getItem: (viewModel: DocumentDiffItemViewModel) => VirtualizedViewItem }>(this, reader => {
-					const items = adaptedItems.read(reader);
-					const map = new Map(items.map(item => [item.viewModel, item]));
-					const restoredDocStates = items.filter(item => this._lastDocStates?.[item.getKey()] !== undefined).length;
-					this._logger.log('view items updated', {
-						items: items.length,
-						restoredDocStates,
-					});
-					return { items, getItem: d => map.get(d)! };
-				});
+				viewItemsInfo = derived<{ items: readonly VirtualizedViewItem[]; getItem: (viewModel: DocumentDiffItemViewModel) => VirtualizedViewItem }>(
+					this,
+					reader => {
+						const items = adaptedItems.read(reader);
+						const map = new Map(items.map(item => [item.viewModel, item]));
+						const restoredDocStates = items.filter(item => this._lastDocStates?.[item.getKey()] !== undefined).length;
+						this._logger.log('view items updated', {
+							items: items.length,
+							restoredDocStates
+						});
+						return { items, getItem: d => map.get(d)! };
+					}
+				);
 				viewItems = viewItemsInfo.map(this, items => items.items);
 				return derived(this, reader => [...viewItems.read(reader), paddingBottomItem.read(reader)]);
-			},
-		));
+			})
+		);
 		this._register(renderedItemsStore);
 		this._viewItemsInfo = viewItemsInfo;
 		this._viewItems = viewItems;
@@ -212,181 +235,213 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 					trailingScrollSlack: layout.trailingScrollSlack,
 					contentViewport: serializeOffsetRange(layout.contentViewport),
 					renderedViewport: serializeOffsetRange(layout.renderedViewport),
-					hiddenContentHeightAboveViewport: layout.hiddenContentHeightAboveViewport,
+					hiddenContentHeightAboveViewport: layout.hiddenContentHeightAboveViewport
 				},
-				geometryEdit: geometryEdit ? {
-					...geometryEdit,
-					edits: geometryEdit.edits.map(edit => ({
-						oldRange: serializeOffsetRange(edit.oldRange),
-						newRange: serializeOffsetRange(edit.newRange),
-					})),
-				} : undefined,
-				items: items.map((item, index) => item.getLayoutDebugState(reader, layout.items[index])),
+				geometryEdit: geometryEdit
+					? {
+							...geometryEdit,
+							edits: geometryEdit.edits.map(edit => ({
+								oldRange: serializeOffsetRange(edit.oldRange),
+								newRange: serializeOffsetRange(edit.newRange)
+							}))
+						}
+					: undefined,
+				items: items.map((item, index) => item.getLayoutDebugState(reader, layout.items[index]))
 			};
 		});
 		this.visibleDiffItems = derivedOpts<readonly DocumentDiffItemViewModel[]>({ owner: this, equalsFn: arrayEqualsC() }, reader => {
 			const layout = this._scrollView.layout.read(reader);
 			// Layout items are index-aligned with the view items (the trailing padding item is not a view item).
-			return this._viewItems.read(reader)
+			return this._viewItems
+				.read(reader)
 				.filter((_item, index) => layout.items[index]?.visibility === 'visible')
 				.map(item => item.viewModel);
 		});
 		const variantClassNames = this._variantConfiguration.classNames.map(className => `.${className}`).join('');
 		this._elements = h(`div.monaco-component.multiDiffEditor${variantClassNames}`, {}, [
 			this._scrollView.domNode,
-			h('div.placeholder@placeholder', {}, [h('div')]),
+			h('div.placeholder@placeholder', {}, [h('div')])
 		]);
 		this.activeControl = derived(this, reader => {
 			const activeDiffItem = this._viewModel.read(reader)?.activeDiffItem.read(reader);
-			if (!activeDiffItem) { return undefined; }
+			if (!activeDiffItem) {
+				return undefined;
+			}
 			const viewItem = this._viewItemsInfo.read(reader).getItem(activeDiffItem);
 			return viewItem.template.read(reader)?.editor;
 		});
 		this._contextKeyService = this._register(this._parentContextKeyService.createScoped(this._element));
-		this._instantiationService = this._register(this._parentInstantiationService.createChild(
-			new ServiceCollection([IContextKeyService, this._contextKeyService])
-		));
+		this._instantiationService = this._register(
+			this._parentInstantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService]))
+		);
 
 		this._contextKeyService.createKey(EditorContextKeys.inMultiDiffEditor.key, true);
-		this._register(bindContextKey(EditorContextKeys.diffEditorAutomaticRenderSideBySide, this._contextKeyService, reader =>
-			this.activeControl.read(reader)?.renderSideBySideInAutomaticMode.read(reader) ?? true));
-		this._register(bindContextKey(EditorContextKeys.diffEditorTemporaryInlineMode, this._contextKeyService, reader =>
-			this.activeControl.read(reader)?.temporaryInlineMode.read(reader) ?? false));
+		this._register(
+			bindContextKey(
+				EditorContextKeys.diffEditorAutomaticRenderSideBySide,
+				this._contextKeyService,
+				reader => this.activeControl.read(reader)?.renderSideBySideInAutomaticMode.read(reader) ?? true
+			)
+		);
+		this._register(
+			bindContextKey(
+				EditorContextKeys.diffEditorTemporaryInlineMode,
+				this._contextKeyService,
+				reader => this.activeControl.read(reader)?.temporaryInlineMode.read(reader) ?? false
+			)
+		);
 
 		this._lastDocStates = {};
 
-		this._register(autorunWithStore((reader, store) => {
-			const viewModel = this._viewModel.read(reader);
-			if (viewModel && viewModel.contextKeys) {
-				for (const [key, value] of Object.entries(viewModel.contextKeys)) {
-					const contextKey = this._contextKeyService.createKey<ContextKeyValue>(key, undefined);
-					contextKey.set(value);
-					store.add(toDisposable(() => contextKey.reset()));
+		this._register(
+			autorunWithStore((reader, store) => {
+				const viewModel = this._viewModel.read(reader);
+				if (viewModel && viewModel.contextKeys) {
+					for (const [key, value] of Object.entries(viewModel.contextKeys)) {
+						const contextKey = this._contextKeyService.createKey<ContextKeyValue>(key, undefined);
+						contextKey.set(value);
+						store.add(toDisposable(() => contextKey.reset()));
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		const ctxAllCollapsed = this._parentContextKeyService.createKey<boolean>(EditorContextKeys.multiDiffEditorAllCollapsed.key, false);
-		this._register(autorun((reader) => {
-			const viewModel = this._viewModel.read(reader);
-			if (viewModel) {
-				const allCollapsed = viewModel.items.read(reader).every(item => item.collapsed.read(reader));
-				ctxAllCollapsed.set(allCollapsed);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const viewModel = this._viewModel.read(reader);
+				if (viewModel) {
+					const allCollapsed = viewModel.items.read(reader).every(item => item.collapsed.read(reader));
+					ctxAllCollapsed.set(allCollapsed);
+				}
+			})
+		);
 
 		const ctxRenderSideBySide = this._parentContextKeyService.createKey<boolean>(EditorContextKeys.multiDiffEditorRenderSideBySide.key, true);
-		this._register(autorun((reader) => {
-			const renderSideBySide = this._diffLayoutOptions.read(reader)?.renderSideBySide;
-			if (renderSideBySide !== undefined) {
-				ctxRenderSideBySide.set(renderSideBySide);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const renderSideBySide = this._diffLayoutOptions.read(reader)?.renderSideBySide;
+				if (renderSideBySide !== undefined) {
+					ctxRenderSideBySide.set(renderSideBySide);
+				}
+			})
+		);
 
 		// Files keep the shared split once they stop being synced, including files that are not rendered: when syncing is
 		// turned off, and when their view model is detached or replaced, as syncing could be turned off before it is back.
 		let syncedItems = new Set<DocumentDiffItemViewModel>();
-		this._register(autorun(reader => {
-			const items = new Set(splitViewRatioSync.enabled.read(reader) ? this._viewModel.read(reader)?.items.read(reader) : undefined);
-			const unsyncedItems = [...syncedItems].filter(item => !items.has(item) && item.isAlive.read(undefined));
-			syncedItems = items;
-			if (unsyncedItems.length === 0) {
-				return;
-			}
-			const ratio = splitViewRatioSync.ratio.read(undefined);
-			transaction(tx => {
-				for (const item of unsyncedItems) {
-					const data = item.lastTemplateData.read(undefined);
-					if (data.splitViewRatio !== ratio) {
-						item.lastTemplateData.set({ ...data, splitViewRatio: ratio }, tx);
-					}
+		this._register(
+			autorun(reader => {
+				const items = new Set(splitViewRatioSync.enabled.read(reader) ? this._viewModel.read(reader)?.items.read(reader) : undefined);
+				const unsyncedItems = [...syncedItems].filter(item => !items.has(item) && item.isAlive.read(undefined));
+				syncedItems = items;
+				if (unsyncedItems.length === 0) {
+					return;
 				}
-			});
-		}));
+				const ratio = splitViewRatioSync.ratio.read(undefined);
+				transaction(tx => {
+					for (const item of unsyncedItems) {
+						const data = item.lastTemplateData.read(undefined);
+						if (data.splitViewRatio !== ratio) {
+							item.lastTemplateData.set({ ...data, splitViewRatio: ratio }, tx);
+						}
+					}
+				});
+			})
+		);
 
 		this._logger.logStateChanges({
 			viewModel: this._viewModel,
 			items: this._viewItems,
 			spaceBetweenPx: this._spaceBetweenPx.get(),
 			getScrollTop: () => this._scrollView.getScrollPosition().scrollTop,
-			isPreserveFocusOnLoad: () => this._preserveFocusOnLoad,
+			isPreserveFocusOnLoad: () => this._preserveFocusOnLoad
 		});
 
 		const placeholderMessage = derived(reader => {
 			const items = this._viewItems.read(reader);
-			if (items.length > 0) { return undefined; }
+			if (items.length > 0) {
+				return undefined;
+			}
 
 			const vm = this._viewModel.read(reader);
-			return (!vm || vm.isLoading.read(reader))
-				? localize('loading', 'Loading...')
-				: localize('noChangedFiles', 'No Changed Files');
+			return !vm || vm.isLoading.read(reader) ? localize('loading', 'Loading...') : localize('noChangedFiles', 'No Changed Files');
 		});
 
-		this._register(autorun((reader) => {
-			const message = placeholderMessage.read(reader);
-			this._elements.placeholder.innerText = message ?? '';
-			this._elements.placeholder.classList.toggle('visible', !!message);
-		}));
+		this._register(
+			autorun(reader => {
+				const message = placeholderMessage.read(reader);
+				this._elements.placeholder.innerText = message ?? '';
+				this._elements.placeholder.classList.toggle('visible', !!message);
+			})
+		);
 
-		this._register(autorun(reader => {
-			this._scrollView.scrollDimensions.read(reader);
-			// A restored scroll offset applied before the model updated these
-			// dimensions would be clamped against a stale (often 0) scrollHeight, so
-			// apply it here once the dimensions are known.
-			this._applyPendingScrollState();
-		}));
+		this._register(
+			autorun(reader => {
+				this._scrollView.scrollDimensions.read(reader);
+				// A restored scroll offset applied before the model updated these
+				// dimensions would be clamped against a stale (often 0) scrollHeight, so
+				// apply it here once the dimensions are known.
+				this._applyPendingScrollState();
+			})
+		);
 
-		this._register(autorun(reader => {
-			this._viewModel.read(reader);
-			// A range waits for the diff of its file only in the view model that has the file.
-			this._pendingRangeReveal.clear();
-		}));
+		this._register(
+			autorun(reader => {
+				this._viewModel.read(reader);
+				// A range waits for the diff of its file only in the view model that has the file.
+				this._pendingRangeReveal.clear();
+			})
+		);
 
 		_element.replaceChildren(this._elements.root);
-		this._register(toDisposable(() => {
-			_element.replaceChildren();
-		}));
+		this._register(
+			toDisposable(() => {
+				_element.replaceChildren();
+			})
+		);
 
 		// Automatically select the first change in the first file when items are loaded
-		this._register(autorun(reader => {
-			/** @description Initialize first change */
-			const viewModel = this._viewModel.read(reader);
-			if (!viewModel) {
-				return;
-			}
-
-			// Only initialize when loading is complete
-			if (!viewModel.isLoading.read(reader)) {
-				const items = viewModel.items.read(reader);
-				if (items.length === 0) {
+		this._register(
+			autorun(reader => {
+				/** @description Initialize first change */
+				const viewModel = this._viewModel.read(reader);
+				if (!viewModel) {
 					return;
 				}
 
-				// Only initialize if there's no active item yet
-				const activeDiffItem = viewModel.activeDiffItem.read(reader);
-				if (activeDiffItem) {
-					return;
+				// Only initialize when loading is complete
+				if (!viewModel.isLoading.read(reader)) {
+					const items = viewModel.items.read(reader);
+					if (items.length === 0) {
+						return;
+					}
+
+					// Only initialize if there's no active item yet
+					const activeDiffItem = viewModel.activeDiffItem.read(reader);
+					if (activeDiffItem) {
+						return;
+					}
+
+					// Restore the persisted active item instead of selecting the first
+					// change, so the restored scroll/collapsed state is preserved.
+					if (this._restorePendingActiveDiffItem(viewModel, items)) {
+						return;
+					}
+
+					this._logger.log('no active diff item after loading, selecting first change', { items: items.length });
+
+					// Navigate to the first change using the existing navigation
+					// logic. Whether this also moves keyboard focus into the editor
+					// is driven by the last `setViewModel` call: an editor opened
+					// with `preserveFocus` (e.g. restored in the background or on a
+					// session switch) must not steal focus from wherever the user is
+					// (such as the chat input), while a normal user-initiated open
+					// focuses the first change so the editor is ready to use.
+					this._navigateToChange('next', !this._preserveFocusOnLoad);
 				}
-
-				// Restore the persisted active item instead of selecting the first
-				// change, so the restored scroll/collapsed state is preserved.
-				if (this._restorePendingActiveDiffItem(viewModel, items)) {
-					return;
-				}
-
-				this._logger.log('no active diff item after loading, selecting first change', { items: items.length });
-
-				// Navigate to the first change using the existing navigation
-				// logic. Whether this also moves keyboard focus into the editor
-				// is driven by the last `setViewModel` call: an editor opened
-				// with `preserveFocus` (e.g. restored in the background or on a
-				// session switch) must not steal focus from wherever the user is
-				// (such as the chat input), while a normal user-initiated open
-				// focuses the first change so the editor is ready to use.
-				this._navigateToChange('next', !this._preserveFocusOnLoad);
-			}
-		}));
-
+			})
+		);
 	}
 
 	public setScrollState(scrollState: { top?: number; left?: number; anchor?: IMultiDiffEditorScrollAnchor }): void {
@@ -410,13 +465,15 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		const dimensions = this._scrollView.scrollDimensions.get();
 		const current = this._scrollView.getScrollPosition();
 		const expectedTop = top === undefined ? current.scrollTop : Math.min(Math.max(0, top), Math.max(0, dimensions.scrollHeight - dimensions.height));
-		const expectedLeft = pending.left === undefined ? current.scrollLeft : Math.min(Math.max(0, pending.left), Math.max(0, dimensions.scrollWidth - dimensions.width));
+		const expectedLeft =
+			pending.left === undefined ? current.scrollLeft : Math.min(Math.max(0, pending.left), Math.max(0, dimensions.scrollWidth - dimensions.width));
 		const previousDimensions = this._lastPendingScrollDimensions;
-		const dimensionsChanged = !previousDimensions
-			|| previousDimensions.width !== dimensions.width
-			|| previousDimensions.height !== dimensions.height
-			|| previousDimensions.scrollWidth !== dimensions.scrollWidth
-			|| previousDimensions.scrollHeight !== dimensions.scrollHeight;
+		const dimensionsChanged =
+			!previousDimensions ||
+			previousDimensions.width !== dimensions.width ||
+			previousDimensions.height !== dimensions.height ||
+			previousDimensions.scrollWidth !== dimensions.scrollWidth ||
+			previousDimensions.scrollHeight !== dimensions.scrollHeight;
 		if (this._hasAppliedPendingScrollState && !dimensionsChanged && (current.scrollTop !== expectedTop || current.scrollLeft !== expectedLeft)) {
 			this._pendingScrollState = undefined;
 			this._hasAppliedPendingScrollState = false;
@@ -439,7 +496,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 			requested: { top: pending.top, left: pending.left },
 			anchor: pending.anchor ? `${formatDiffItemKey(pending.anchor.key)} + ${pending.anchor.offset}${anchored ? '' : ' (not shown)'}` : undefined,
 			applied: { top: applied.scrollTop, left: applied.scrollLeft },
-			landed: topLanded && leftLanded,
+			landed: topLanded && leftLanded
 		});
 	}
 
@@ -474,7 +531,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		this._logger.log('cleared pending restoration state', {
 			hadDocStates: !!this._lastDocStates,
 			hadActiveDiffItemKey: !!this._lastActiveDiffItemKey,
-			hadScrollState: !!this._pendingScrollState,
+			hadScrollState: !!this._pendingScrollState
 		});
 		this._lastDocStates = undefined;
 		this._lastActiveDiffItemKey = undefined;
@@ -514,8 +571,9 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 	public reveal(resource: IMultiDiffResourceId, options?: RevealOptions): void {
 		const viewItems = this._viewItems.get();
 		const index = viewItems.findIndex(
-			(item) => item.viewModel.originalUri?.toString() === resource.original?.toString()
-				&& item.viewModel.modifiedUri?.toString() === resource.modified?.toString()
+			item =>
+				item.viewModel.originalUri?.toString() === resource.original?.toString() &&
+				item.viewModel.modifiedUri?.toString() === resource.modified?.toString()
 		);
 		if (index === -1) {
 			throw new BugIndicatingError('Resource not found in diff editor');
@@ -529,7 +587,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 			file: viewItem.getLabel(),
 			index,
 			scrollTop: `${this._scrollView.getScrollPosition().scrollTop} -> ${scrollTop}`,
-			range: options?.range,
+			range: options?.range
 		});
 		this._scrollView.setLogicalScrollPosition(scrollTop);
 
@@ -549,7 +607,12 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 
 	private async _revealRangeOnceDiffIsComputed(viewItem: VirtualizedViewItem, options: RevealOptions, token: CancellationToken): Promise<void> {
 		// The diff of a file is not computed once the file is removed, which ends the wait too.
-		await waitForState(derived(this, reader => !this._viewItems.read(reader).includes(viewItem) || viewItem.viewModel.diffEditorViewModel.isDiffUpToDate.read(reader)), isDone => isDone, undefined, token);
+		await waitForState(
+			derived(this, reader => !this._viewItems.read(reader).includes(viewItem) || viewItem.viewModel.diffEditorViewModel.isDiffUpToDate.read(reader)),
+			isDone => isDone,
+			undefined,
+			token
+		);
 		// This continues after the transaction that sets the diff, in which the editors show the diff.
 		if (!token.isCancellationRequested) {
 			this._pendingRangeReveal.clear();
@@ -575,7 +638,8 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 			const start = range.getStartPosition();
 			const modifiedRange = mapToModifiedDocument(range, mappings);
 			const change = mappings.find(mapping => mapping.original.contains(start.lineNumber));
-			const innerChange = change && template.editor.useTrueInlineDiffRendering && allowsTrueInlineDiffRendering(change) ? findInnerChange(change, start) : undefined;
+			const innerChange =
+				change && template.editor.useTrueInlineDiffRendering && allowsTrueInlineDiffRendering(change) ? findInnerChange(change, start) : undefined;
 			if (innerChange) {
 				// A true inline diff shows the original text of a change within lines in the modified editor, in front of its modified text.
 				offset = template.getInjectedTextOffset(innerChange.modifiedRange.getStartPosition(), start.column - innerChange.originalRange.startColumn);
@@ -625,11 +689,11 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		const viewState: IMultiDiffEditorViewState = {
 			scrollState: {
 				top: this.scrollTop.get(),
-				left: this.scrollLeft.get(),
+				left: this.scrollLeft.get()
 			},
 			scrollAnchor: this._getScrollAnchor(),
 			docStates: Object.fromEntries(this._viewItems.get().map(i => [i.getKey(), i.getViewState()])),
-			activeDiffItemKey: this._viewModel.get()?.activeDiffItem.get()?.getKey(),
+			activeDiffItemKey: this._viewModel.get()?.activeDiffItem.get()?.getKey()
 		};
 		if (this._logger.isEnabled) {
 			const docStates = Object.values(viewState.docStates ?? {});
@@ -639,7 +703,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 				scrollAnchor: viewState.scrollAnchor ? `${formatDiffItemKey(viewState.scrollAnchor.key)} + ${viewState.scrollAnchor.offset}` : undefined,
 				docStates: docStates.length,
 				collapsed: docStates.filter(s => s.collapsed).length,
-				activeDiffItem: formatDiffItemKey(viewState.activeDiffItemKey),
+				activeDiffItem: formatDiffItemKey(viewState.activeDiffItemKey)
 			});
 		}
 		return viewState;
@@ -658,7 +722,8 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 	/** A restored scroll offset waiting for the scrollable dimensions to be known. */
 	private _pendingScrollState: { top?: number; left?: number; anchor?: IMultiDiffEditorScrollAnchor } | undefined;
 	private _hasAppliedPendingScrollState = false;
-	private _lastPendingScrollDimensions: { readonly width: number; readonly height: number; readonly scrollWidth: number; readonly scrollHeight: number } | undefined;
+	private _lastPendingScrollDimensions:
+		{ readonly width: number; readonly height: number; readonly scrollWidth: number; readonly scrollHeight: number } | undefined;
 
 	/** A range to reveal once the diff of its file is computed. */
 	private readonly _pendingRangeReveal = this._register(new MutableDisposable<DisposableStore>());
@@ -673,7 +738,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 				docStates: docStates.length,
 				collapsed: docStates.filter(s => s.collapsed).length,
 				activeDiffItem: formatDiffItemKey(viewState.activeDiffItemKey),
-				viewItems: this._viewItems.get().length,
+				viewItems: this._viewItems.get().length
 			});
 		}
 		this.setScrollState({ ...viewState.scrollState, anchor: viewState.scrollAnchor });
@@ -723,7 +788,7 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 			if (this._logger.isEnabled) {
 				this._logger.log('persisted active diff item not found', {
 					key: formatDiffItemKey(key),
-					availableKeys: items.map(i => formatDiffItemKey(i.getKey())),
+					availableKeys: items.map(i => formatDiffItemKey(i.getKey()))
 				});
 			}
 			return false;
@@ -738,10 +803,9 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 	}
 
 	public findDocumentDiffItem(resource: URI): IDocumentDiffItem | undefined {
-		const item = this._viewItems.get().find(v =>
-			v.viewModel.modifiedUri?.toString() === resource.toString()
-			|| v.viewModel.originalUri?.toString() === resource.toString()
-		);
+		const item = this._viewItems
+			.get()
+			.find(v => v.viewModel.modifiedUri?.toString() === resource.toString() || v.viewModel.originalUri?.toString() === resource.toString());
 		return item?.viewModel.documentDiffItem;
 	}
 
@@ -756,10 +820,9 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 	}
 
 	public tryGetCodeEditor(resource: URI): { diffEditor: IDiffEditor; editor: ICodeEditor } | undefined {
-		const item = this._viewItems.get().find(v =>
-			v.viewModel.modifiedUri?.toString() === resource.toString()
-			|| v.viewModel.originalUri?.toString() === resource.toString()
-		);
+		const item = this._viewItems
+			.get()
+			.find(v => v.viewModel.modifiedUri?.toString() === resource.toString() || v.viewModel.originalUri?.toString() === resource.toString());
 		const editor = item?.template.get()?.editor;
 		if (!editor || item.viewModel.isBinary) {
 			return undefined;
@@ -808,7 +871,8 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 		if (editor?.getDiffComputationResult()?.changes2?.length) {
 			const pos = editor.getModifiedEditor().getPosition()?.lineNumber || 1;
 			const changes = editor.getDiffComputationResult()!.changes2!;
-			const hasNext = direction === 'next' ? changes.some(c => c.modified.startLineNumber > pos) : changes.some(c => c.modified.endLineNumberExclusive <= pos);
+			const hasNext =
+				direction === 'next' ? changes.some(c => c.modified.startLineNumber > pos) : changes.some(c => c.modified.endLineNumberExclusive <= pos);
 
 			if (hasNext) {
 				editor.goToDiff(direction);
@@ -846,12 +910,13 @@ export class MultiDiffEditorWidgetImpl extends Disposable {
 			item.binding.get()?.focus();
 		}
 	}
-
 }
 
 function highlightRange(targetEditor: ICodeEditor, range: IRange) {
 	const modelNow = targetEditor.getModel();
-	const decorations = targetEditor.createDecorationsCollection([{ range, options: { description: 'symbol-navigate-action-highlight', className: 'symbolHighlight' } }]);
+	const decorations = targetEditor.createDecorationsCollection([
+		{ range, options: { description: 'symbol-navigate-action-highlight', className: 'symbolHighlight' } }
+	]);
 	setTimeout(() => {
 		if (targetEditor.getModel() === modelNow) {
 			decorations.clear();
@@ -891,7 +956,10 @@ function translateEdge(position: Position, mappings: readonly DetailedLineRangeM
 	if (change && !change.innerChanges && change.original.contains(position.lineNumber)) {
 		return new Position(edge === 'start' ? change.modified.startLineNumber : change.modified.endLineNumberExclusive, 1);
 	}
-	const touched = change?.innerChanges?.find(inner => !inner.originalRange.isEmpty() && position.equals(edge === 'start' ? inner.originalRange.getEndPosition() : inner.originalRange.getStartPosition()));
+	const touched = change?.innerChanges?.find(
+		inner =>
+			!inner.originalRange.isEmpty() && position.equals(edge === 'start' ? inner.originalRange.getEndPosition() : inner.originalRange.getStartPosition())
+	);
 	if (touched) {
 		return edge === 'start' ? touched.modifiedRange.getEndPosition() : touched.modifiedRange.getStartPosition();
 	}
@@ -938,22 +1006,24 @@ export interface IMultiDiffEditorLayoutDebugState {
 		readonly renderedViewport: ISerializedOffsetRange;
 		readonly hiddenContentHeightAboveViewport: number;
 	};
-	readonly geometryEdit: {
-		readonly fromRevision: number;
-		readonly toRevision: number;
-		readonly edits: readonly {
-			readonly oldRange: ISerializedOffsetRange;
-			readonly newRange: ISerializedOffsetRange;
-		}[];
-		readonly anchorKind: 'viewportTop' | 'viewportBottom' | 'logical' | 'item';
-		readonly anchorOffset: number;
-		readonly mappedAnchorOffset: number;
-		readonly anchorViewportOffset: number;
-		readonly desiredScrollTop: number;
-		readonly appliedScrollTop: number;
-		readonly leadingScrollSlack: number;
-		readonly trailingScrollSlack: number;
-	} | undefined;
+	readonly geometryEdit:
+		| {
+				readonly fromRevision: number;
+				readonly toRevision: number;
+				readonly edits: readonly {
+					readonly oldRange: ISerializedOffsetRange;
+					readonly newRange: ISerializedOffsetRange;
+				}[];
+				readonly anchorKind: 'viewportTop' | 'viewportBottom' | 'logical' | 'item';
+				readonly anchorOffset: number;
+				readonly mappedAnchorOffset: number;
+				readonly anchorViewportOffset: number;
+				readonly desiredScrollTop: number;
+				readonly appliedScrollTop: number;
+				readonly leadingScrollSlack: number;
+				readonly trailingScrollSlack: number;
+		  }
+		| undefined;
 	readonly items: readonly IMultiDiffEditorItemLayoutDebugState[];
 }
 
@@ -995,7 +1065,9 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 	public readonly binding;
 	public readonly viewModel;
 
-	public get collapsed(): IObservable<boolean> { return this.viewModel.collapsed; }
+	public get collapsed(): IObservable<boolean> {
+		return this.viewModel.collapsed;
+	}
 
 	public getLayoutDebugState(reader: IReader, layout: ICompressedVirtualizedScrollLayout['items'][number]): IMultiDiffEditorItemLayoutDebugState {
 		const binding = this.binding.read(reader);
@@ -1008,7 +1080,7 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 			hasTemplate: binding !== undefined,
 			verticalState: {
 				contentHeight: this.size.read(reader),
-				itemViewportOffset: layout.scrollOffset,
+				itemViewportOffset: layout.scrollOffset
 			},
 			maxScroll: this.maxScroll.read(reader).maxScroll,
 			layout: {
@@ -1016,8 +1088,8 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 				renderedRange: serializeOffsetRange(layout.renderedRange),
 				maxScrollOffset: layout.maxScrollOffset,
 				scrollOffset: layout.scrollOffset,
-				visibility: layout.visibility,
-			},
+				visibility: layout.visibility
+			}
 		};
 	}
 
@@ -1026,7 +1098,7 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 	constructor(
 		private readonly _managedItem: ManagedVirtualizedItem<DocumentDiffItemViewModel, DiffEditorItemBinding, DiffEditorItemTemplate>,
 		private readonly _scrollLeft: IObservable<number>,
-		private readonly _logger: MultiDiffEditorLogger,
+		private readonly _logger: MultiDiffEditorLogger
 	) {
 		super();
 		this.size = _managedItem.size;
@@ -1039,10 +1111,12 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 
 		this.viewModel.setIsFocused(this._isFocused, undefined);
 
-		this._register(autorun((reader) => {
-			const scrollLeft = this._scrollLeft.read(reader);
-			this.binding.read(reader)?.setScrollLeft(scrollLeft);
-		}));
+		this._register(
+			autorun(reader => {
+				const scrollLeft = this._scrollLeft.read(reader);
+				this.binding.read(reader)?.setScrollLeft(scrollLeft);
+			})
+		);
 	}
 
 	public override toString(): string {
@@ -1064,7 +1138,7 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 		});
 		return {
 			collapsed: this.viewModel.collapsed.get(),
-			selections: this.viewModel.lastTemplateData.get().selections,
+			selections: this.viewModel.lastTemplateData.get().selections
 		};
 	}
 
@@ -1075,10 +1149,13 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 		this._updateTemplateData(tx);
 		const data = this.viewModel.lastTemplateData.get();
 		const selections = viewState.selections?.map(Selection.liftSelection);
-		this.viewModel.lastTemplateData.set({
-			...data,
-			selections,
-		}, tx);
+		this.viewModel.lastTemplateData.set(
+			{
+				...data,
+				selections
+			},
+			tx
+		);
 		const binding = this.binding.get();
 		if (binding && selections) {
 			binding.editor.setSelections(selections);
@@ -1087,12 +1164,17 @@ class VirtualizedViewItem extends Disposable implements ILoggedDiffItem, ICompre
 
 	private _updateTemplateData(tx: ITransaction): void {
 		const binding = this.binding.get();
-		if (!binding) { return; }
-		this.viewModel.lastTemplateData.set({
-			expandedContentHeight: binding.getExpandedContentHeight(),
-			selections: binding.editor.getSelections() ?? undefined,
-			splitViewRatio: binding.editor.getSplitViewRatio(),
-		}, tx);
+		if (!binding) {
+			return;
+		}
+		this.viewModel.lastTemplateData.set(
+			{
+				expandedContentHeight: binding.getExpandedContentHeight(),
+				selections: binding.editor.getSelections() ?? undefined,
+				splitViewRatio: binding.editor.getSplitViewRatio()
+			},
+			tx
+		);
 	}
 
 	public hide(): void {

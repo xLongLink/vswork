@@ -11,22 +11,26 @@ import { GitHubRequestError } from '../githubTypes.js';
 import { ConnectorCatalog, ConnectorConnectionResult, ConnectorPlugin, ConnectorPluginContent, IConnectorsClient } from './connectors.js';
 
 export class ConnectorsClient implements IConnectorsClient {
-	constructor(private readonly provider?: IApiRequestProvider) { }
+	constructor(private readonly provider?: IApiRequestProvider) {}
 
 	async getCatalog(cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ConnectorCatalog> {
 		CancellationToken.throwIfCanceled(cancellationToken);
 		if (!this.provider) {
 			throw new GitHubRequestError('No approved Copilot connectors endpoint is configured for this client', 'validation');
 		}
-		const response = await this.provider.request({
-			domain: 'connectors',
-			method: 'GET',
-			path: '/plugins',
-			authentication: 'required',
-			accept: 'application/json',
-			expectedStatus: 200,
-			options,
-		}, cancellationToken, parseCatalog);
+		const response = await this.provider.request(
+			{
+				domain: 'connectors',
+				method: 'GET',
+				path: '/plugins',
+				authentication: 'required',
+				accept: 'application/json',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseCatalog
+		);
 		return response.data;
 	}
 
@@ -35,16 +39,20 @@ export class ConnectorsClient implements IConnectorsClient {
 		if (!this.provider) {
 			throw new GitHubRequestError('No approved Copilot connectors endpoint is configured for this client', 'validation');
 		}
-		const response = await this.provider.request({
-			domain: 'connectors',
-			method: 'PUT',
-			path: connectionPath(name),
-			authentication: 'required',
-			body: { client_source: 'VS_CODE' },
-			accept: 'application/json',
-			expectedStatus: 200,
-			options,
-		}, cancellationToken, parseConnection);
+		const response = await this.provider.request(
+			{
+				domain: 'connectors',
+				method: 'PUT',
+				path: connectionPath(name),
+				authentication: 'required',
+				body: { client_source: 'VS_CODE' },
+				accept: 'application/json',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseConnection
+		);
 		return response.data;
 	}
 
@@ -53,16 +61,19 @@ export class ConnectorsClient implements IConnectorsClient {
 		if (!this.provider) {
 			throw new GitHubRequestError('No approved Copilot connectors endpoint is configured for this client', 'validation');
 		}
-		await this.provider.request({
-			domain: 'connectors',
-			method: 'DELETE',
-			path: connectionPath(name),
-			authentication: 'required',
-			accept: 'application/json',
-			expectedStatus: 204,
-			responseBody: 'none',
-			options,
-		}, cancellationToken);
+		await this.provider.request(
+			{
+				domain: 'connectors',
+				method: 'DELETE',
+				path: connectionPath(name),
+				authentication: 'required',
+				accept: 'application/json',
+				expectedStatus: 204,
+				responseBody: 'none',
+				options
+			},
+			cancellationToken
+		);
 	}
 }
 
@@ -93,24 +104,25 @@ const parsePlugin = parse.object<ConnectorPlugin>({
 	agents: parse.nullable(parse.arrayOf(parseContent)),
 	skills: parse.nullable(parse.arrayOf(parseContent)),
 	mcpServers: parse.object({
-		mcpServers: parse.dictionary(parse.object({
-			type: parse.string,
-			url: parse.string
-		})),
+		mcpServers: parse.dictionary(
+			parse.object({
+				type: parse.string,
+				url: parse.string
+			})
+		)
 	}),
 	metadata: parse.object({
 		displayName: parse.string,
 		tier: parse.string,
 		releaseTag: parse.string,
 		capabilities: parse.nullable(parse.strings),
-		isExportSupported: parse.boolean,
+		isExportSupported: parse.boolean
 	}),
 	connection: parse.object({
 		status: parse.oneOf('not_connected', 'pending', 'connected', 'error'),
 		protectedResourceMetadataUrl: parse.string,
-		scopes: parse.strings,
-	}),
-
+		scopes: parse.strings
+	})
 });
 
 const parseCatalog = parse.object<ConnectorCatalog>({
@@ -120,13 +132,19 @@ const parseCatalog = parse.object<ConnectorCatalog>({
 const parseConnection = parse.object<ConnectorConnectionResult>({
 	status: parse.string,
 	provisioning_state: parse.string,
-	statuses: parse.optional(parse.arrayOf(parse.object({
-		status: parse.string,
-		target: parse.optional(parse.string),
-		error: parse.optional(parse.object({
-			code: parse.string,
-			message: parse.string
-		})),
-	}))),
-	consent_link: parse.optional(parse.string),
+	statuses: parse.optional(
+		parse.arrayOf(
+			parse.object({
+				status: parse.string,
+				target: parse.optional(parse.string),
+				error: parse.optional(
+					parse.object({
+						code: parse.string,
+						message: parse.string
+					})
+				)
+			})
+		)
+	),
+	consent_link: parse.optional(parse.string)
 });

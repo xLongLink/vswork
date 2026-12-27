@@ -8,14 +8,11 @@ import * as extHostProtocol from './extHost.protocol.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 
 export class ExtHostChatInputNotification {
-
 	private readonly _proxy: extHostProtocol.MainThreadChatInputNotificationShape;
 
 	private readonly _items = new Map<string, vscode.ChatInputNotification>();
 
-	constructor(
-		mainContext: extHostProtocol.IMainContext
-	) {
+	constructor(mainContext: extHostProtocol.IMainContext) {
 		this._proxy = mainContext.getProxy(extHostProtocol.MainContext.MainThreadChatInputNotification);
 	}
 
@@ -33,7 +30,7 @@ export class ExtHostChatInputNotification {
 			actions: [],
 			dismissible: true,
 			autoDismissOnMessage: false,
-			sessionTypes: undefined,
+			sessionTypes: undefined
 		};
 
 		let disposed = false;
@@ -128,7 +125,7 @@ export class ExtHostChatInputNotification {
 				visible = false;
 				this._proxy.$disposeNotification(internalId);
 				this._items.delete(internalId);
-			},
+			}
 		});
 
 		this._items.set(internalId, item);

@@ -17,13 +17,49 @@ import { URI } from '../../../../base/common/uri.js';
 import { IMarkerData } from '../../../../platform/markers/common/markers.js';
 import type { SingleOrMany } from '../../../../base/common/types.js';
 export type { ITaskSummary, Task, ITaskTerminateResponse as TaskTerminateResponse };
-export const CustomExecutionSupportedContext = new RawContextKey<boolean>('customExecutionSupported', false, nls.localize('tasks.customExecutionSupported', "Whether CustomExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution."));
-export const ShellExecutionSupportedContext = new RawContextKey<boolean>('shellExecutionSupported', false, nls.localize('tasks.shellExecutionSupported', "Whether ShellExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution."));
-export const TaskCommandsRegistered = new RawContextKey<boolean>('taskCommandsRegistered', false, nls.localize('tasks.taskCommandsRegistered', "Whether the task commands have been registered yet"));
-export const ProcessExecutionSupportedContext = new RawContextKey<boolean>('processExecutionSupported', false, nls.localize('tasks.processExecutionSupported', "Whether ProcessExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution."));
-export const ServerlessWebContext = new RawContextKey<boolean>('serverlessWebContext', false, nls.localize('tasks.serverlessWebContext', "True when in the web with no remote authority."));
-export const TasksAvailableContext = new RawContextKey<boolean>('tasksAvailable', false, nls.localize('tasks.tasksAvailable', "Whether any tasks are available in the workspace."));
-export const TaskExecutionSupportedContext = ContextKeyExpr.or(ContextKeyExpr.and(ShellExecutionSupportedContext, ProcessExecutionSupportedContext), CustomExecutionSupportedContext);
+export const CustomExecutionSupportedContext = new RawContextKey<boolean>(
+	'customExecutionSupported',
+	false,
+	nls.localize(
+		'tasks.customExecutionSupported',
+		"Whether CustomExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution."
+	)
+);
+export const ShellExecutionSupportedContext = new RawContextKey<boolean>(
+	'shellExecutionSupported',
+	false,
+	nls.localize(
+		'tasks.shellExecutionSupported',
+		"Whether ShellExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution."
+	)
+);
+export const TaskCommandsRegistered = new RawContextKey<boolean>(
+	'taskCommandsRegistered',
+	false,
+	nls.localize('tasks.taskCommandsRegistered', 'Whether the task commands have been registered yet')
+);
+export const ProcessExecutionSupportedContext = new RawContextKey<boolean>(
+	'processExecutionSupported',
+	false,
+	nls.localize(
+		'tasks.processExecutionSupported',
+		"Whether ProcessExecution tasks are supported. Consider using in the when clause of a \'taskDefinition\' contribution."
+	)
+);
+export const ServerlessWebContext = new RawContextKey<boolean>(
+	'serverlessWebContext',
+	false,
+	nls.localize('tasks.serverlessWebContext', 'True when in the web with no remote authority.')
+);
+export const TasksAvailableContext = new RawContextKey<boolean>(
+	'tasksAvailable',
+	false,
+	nls.localize('tasks.tasksAvailable', 'Whether any tasks are available in the workspace.')
+);
+export const TaskExecutionSupportedContext = ContextKeyExpr.or(
+	ContextKeyExpr.and(ShellExecutionSupportedContext, ProcessExecutionSupportedContext),
+	CustomExecutionSupportedContext
+);
 
 export const ITaskService = createDecorator<ITaskService>('taskService');
 
@@ -62,9 +98,11 @@ export interface ITaskFilter {
 
 interface IWorkspaceTaskResult {
 	set: ITaskSet | undefined;
-	configurations: {
-		byIdentifier: IStringDictionary<ConfiguringTask>;
-	} | undefined;
+	configurations:
+		| {
+				byIdentifier: IStringDictionary<ConfiguringTask>;
+		  }
+		| undefined;
 	hasErrors: boolean;
 }
 
@@ -103,7 +141,12 @@ export interface ITaskService {
 	/**
 	 * @param alias The task's name, label or defined identifier.
 	 */
-	getTask(workspaceFolder: IWorkspace | IWorkspaceFolder | string, alias: string | ITaskIdentifier, compareId?: boolean, type?: string): Promise<Task | undefined>;
+	getTask(
+		workspaceFolder: IWorkspace | IWorkspaceFolder | string,
+		alias: string | ITaskIdentifier,
+		compareId?: boolean,
+		type?: string
+	): Promise<Task | undefined>;
 	tryResolveTask(configuringTask: ConfiguringTask): Promise<Task | undefined>;
 	createSorter(): TaskSorter;
 

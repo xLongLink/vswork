@@ -15,7 +15,14 @@ import { anchorGlob } from './ripgrepSearchUtils.js';
 import { getExcludeExceptionGlobs } from './ripgrepTextSearchEngine.js';
 import { rgDiskPath } from '../../../../base/node/ripgrep.js';
 
-export async function spawnRipgrepCmd(config: IFileQuery, folderQuery: IFolderQuery, includePattern?: glob.IExpression, excludePattern?: glob.IExpression, numThreads?: number, excludeExceptions?: readonly string[]) {
+export async function spawnRipgrepCmd(
+	config: IFileQuery,
+	folderQuery: IFolderQuery,
+	includePattern?: glob.IExpression,
+	excludePattern?: glob.IExpression,
+	numThreads?: number,
+	excludeExceptions?: readonly string[]
+) {
 	const rgArgs = getRgArgs(config, folderQuery, includePattern, excludePattern, numThreads, excludeExceptions);
 	const cwd = folderQuery.folder.fsPath;
 	const resolvedRgDiskPath = await rgDiskPath();
@@ -28,7 +35,14 @@ export async function spawnRipgrepCmd(config: IFileQuery, folderQuery: IFolderQu
 	};
 }
 
-function getRgArgs(config: IFileQuery, folderQuery: IFolderQuery, includePattern?: glob.IExpression, excludePattern?: glob.IExpression, numThreads?: number, excludeExceptions?: readonly string[]) {
+function getRgArgs(
+	config: IFileQuery,
+	folderQuery: IFolderQuery,
+	includePattern?: glob.IExpression,
+	excludePattern?: glob.IExpression,
+	numThreads?: number,
+	excludeExceptions?: readonly string[]
+) {
 	const args = ['--files', '--hidden', '--case-sensitive', '--no-require-git'];
 
 	const ignoreGlobCase = config.ignoreGlobCase || folderQuery.ignoreGlobCase;
@@ -49,7 +63,9 @@ function getRgArgs(config: IFileQuery, folderQuery: IFolderQuery, includePattern
 
 	// Includes are applied to the results of an exception run instead, because
 	// ripgrep cannot intersect them with the globs of the exceptions
-	const rgGlobs: IRgGlobResult = excludeExceptions ? { globArgs: [], siblingClauses: {} } : foldersToRgExcludeGlobs([folderQuery], excludePattern, undefined, false);
+	const rgGlobs: IRgGlobResult = excludeExceptions
+		? { globArgs: [], siblingClauses: {} }
+		: foldersToRgExcludeGlobs([folderQuery], excludePattern, undefined, false);
 	if (excludeExceptions) {
 		getExcludeExceptionGlobs(excludeExceptions, ignoreGlobCase).forEach(pushGlob);
 	} else {
@@ -97,7 +113,12 @@ interface IRgGlobResult {
 	siblingClauses: glob.IExpression;
 }
 
-function foldersToRgExcludeGlobs(folderQueries: IFolderQuery[], globalExclude?: glob.IExpression, excludesToSkip?: Set<string>, absoluteGlobs = true): IRgGlobResult {
+function foldersToRgExcludeGlobs(
+	folderQueries: IFolderQuery[],
+	globalExclude?: glob.IExpression,
+	excludesToSkip?: Set<string>,
+	absoluteGlobs = true
+): IRgGlobResult {
 	const globArgs: string[] = [];
 	let siblingClauses: glob.IExpression = {};
 	folderQueries.forEach(folderQuery => {
@@ -126,38 +147,37 @@ function foldersToIncludeGlobs(folderQueries: IFolderQuery[], globalInclude?: gl
 function globExprsToRgGlobs(patterns: glob.IExpression, folder?: string, excludesToSkip?: Set<string>): IRgGlobResult {
 	const globArgs: string[] = [];
 	const siblingClauses: glob.IExpression = {};
-	Object.keys(patterns)
-		.forEach(key => {
-			if (excludesToSkip && excludesToSkip.has(key)) {
-				return;
-			}
+	Object.keys(patterns).forEach(key => {
+		if (excludesToSkip && excludesToSkip.has(key)) {
+			return;
+		}
 
-			if (!key) {
-				return;
-			}
+		if (!key) {
+			return;
+		}
 
-			const value = patterns[key];
-			key = trimTrailingSlash(folder ? getAbsoluteGlob(folder, key) : key);
+		const value = patterns[key];
+		key = trimTrailingSlash(folder ? getAbsoluteGlob(folder, key) : key);
 
-			// glob.ts requires forward slashes, but a UNC path still must start with \\
-			// #38165 and #38151
+		// glob.ts requires forward slashes, but a UNC path still must start with \\
+		// #38165 and #38151
+		if (key.startsWith('\\\\')) {
+			key = '\\\\' + key.substr(2).replace(/\\/g, '/');
+		} else {
+			key = key.replace(/\\/g, '/');
+		}
+
+		if (typeof value === 'boolean' && value) {
 			if (key.startsWith('\\\\')) {
-				key = '\\\\' + key.substr(2).replace(/\\/g, '/');
-			} else {
-				key = key.replace(/\\/g, '/');
+				// Absolute globs UNC paths don't work properly, see #58758
+				key += '**';
 			}
 
-			if (typeof value === 'boolean' && value) {
-				if (key.startsWith('\\\\')) {
-					// Absolute globs UNC paths don't work properly, see #58758
-					key += '**';
-				}
-
-				globArgs.push(fixDriveC(key));
-			} else if (value && value.when) {
-				siblingClauses[key] = value;
-			}
-		});
+			globArgs.push(fixDriveC(key));
+		} else if (value && value.when) {
+			siblingClauses[key] = value;
+		}
+	});
 
 	return { globArgs, siblingClauses };
 }
@@ -169,9 +189,7 @@ function globExprsToRgGlobs(patterns: glob.IExpression, folder?: string, exclude
  * Exported for testing
  */
 export function getAbsoluteGlob(folder: string, key: string): string {
-	return path.isAbsolute(key) ?
-		key :
-		path.join(folder, key);
+	return path.isAbsolute(key) ? key : path.join(folder, key);
 }
 
 function trimTrailingSlash(str: string): string {
@@ -181,7 +199,5 @@ function trimTrailingSlash(str: string): string {
 
 export function fixDriveC(path: string): string {
 	const root = extpath.getRoot(path);
-	return root.toLowerCase() === 'c:/' ?
-		path.replace(/^c:[/\\]/i, '/') :
-		path;
+	return root.toLowerCase() === 'c:/' ? path.replace(/^c:[/\\]/i, '/') : path;
 }

@@ -14,7 +14,6 @@ import { bindSessionActionContextKeys } from '../../../../workbench/contrib/sess
 
 /** Binds the session action context keys of the main window host's session on the global context key service. */
 class ActiveSessionActionContextKeysContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.activeSessionActionContextKeys';
 
 	constructor(
@@ -22,26 +21,32 @@ class ActiveSessionActionContextKeysContribution extends Disposable implements I
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ISessionHostService sessionHostService: ISessionHostService,
 		@IChangesViewService changesViewService: IChangesViewService,
-		@IGitHubService gitHubService: IGitHubService,
+		@IGitHubService gitHubService: IGitHubService
 	) {
 		super();
 		const mainWindowHost = getMainWindowHost(sessionHostService);
-		this._register(bindSessionActionContextKeys(instantiationService, {
-			session: mainWindowHost.session,
-			chat: mainWindowHost.chat,
-			changes: {
-				changesObs: changesViewService.activeSessionChangesObs,
-				changesetsLoadingObs: changesViewService.activeSessionChangesetsLoadingObs,
-				loadingObs: changesViewService.activeSessionLoadingObs,
-				changesetObs: changesViewService.activeSessionChangesetObs,
-				changesetOperationsObs: changesViewService.activeSessionChangesetOperationsObs,
-				stateObs: changesViewService.activeSessionStateObs,
-				operationsChangesetObs: changesViewService.activeSessionOperationsChangesetObs,
-				repositoryObs: changesViewService.activeSessionRepositoryObs,
-			},
-			// Of the repository the Changes show, as their actions are
-			pullRequest: gitHubService.getSessionPullRequest(mainWindowHost.session, changesViewService.activeSessionRepositoryObs),
-		}, contextKeyService));
+		this._register(
+			bindSessionActionContextKeys(
+				instantiationService,
+				{
+					session: mainWindowHost.session,
+					chat: mainWindowHost.chat,
+					changes: {
+						changesObs: changesViewService.activeSessionChangesObs,
+						changesetsLoadingObs: changesViewService.activeSessionChangesetsLoadingObs,
+						loadingObs: changesViewService.activeSessionLoadingObs,
+						changesetObs: changesViewService.activeSessionChangesetObs,
+						changesetOperationsObs: changesViewService.activeSessionChangesetOperationsObs,
+						stateObs: changesViewService.activeSessionStateObs,
+						operationsChangesetObs: changesViewService.activeSessionOperationsChangesetObs,
+						repositoryObs: changesViewService.activeSessionRepositoryObs
+					},
+					// Of the repository the Changes show, as their actions are
+					pullRequest: gitHubService.getSessionPullRequest(mainWindowHost.session, changesViewService.activeSessionRepositoryObs)
+				},
+				contextKeyService
+			)
+		);
 	}
 }
 

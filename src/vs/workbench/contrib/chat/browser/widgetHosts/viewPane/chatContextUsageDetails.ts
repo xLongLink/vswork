@@ -42,7 +42,6 @@ export interface IChatContextUsageData {
  * Displayed when the user clicks on the ChatContextUsageIcon.
  */
 export class ChatContextUsageDetails extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	private readonly sessionCostSection: HTMLElement;
@@ -62,7 +61,7 @@ export class ChatContextUsageDetails extends Disposable {
 		private readonly _dataObservable: IObservable<IChatContextUsageData | undefined>,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IMenuService private readonly menuService: IMenuService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -70,14 +69,14 @@ export class ChatContextUsageDetails extends Disposable {
 
 		// Top-level header
 		const topHeader = this.domNode.appendChild($('div.header'));
-		topHeader.textContent = localize('sessionInfo', "Session Info");
+		topHeader.textContent = localize('sessionInfo', 'Session Info');
 
 		// Session cost section (hidden until cost data is available)
 		this.sessionCostSection = this.domNode.appendChild($('.session-cost-section'));
 		this.sessionCostSection.style.display = 'none';
 		const sessionCostRow = this.sessionCostSection.appendChild($('.session-cost-row'));
 		const sessionCostLabel = sessionCostRow.appendChild($('span.session-cost-label'));
-		sessionCostLabel.textContent = localize('sessionCost', "Session Cost");
+		sessionCostLabel.textContent = localize('sessionCost', 'Session Cost');
 		this.sessionCostValue = sessionCostRow.appendChild($('span.session-cost-value'));
 
 		// Quota indicator — using same structure as ChatStatusDashboard
@@ -85,7 +84,7 @@ export class ChatContextUsageDetails extends Disposable {
 
 		// Context Window header
 		const header = this.domNode.insertBefore($('div.header'), this.quotaItem);
-		header.textContent = localize('contextWindow', "Context Window");
+		header.textContent = localize('contextWindow', 'Context Window');
 
 		// Quota label row with token count + percentage
 		const quotaLabel = this.quotaItem.appendChild($('.quota-label'));
@@ -101,7 +100,7 @@ export class ChatContextUsageDetails extends Disposable {
 		this.outputBufferLegend = this.quotaItem.appendChild($('.output-buffer-legend'));
 		this.outputBufferLegend.appendChild($('.output-buffer-swatch'));
 		const legendLabel = this.outputBufferLegend.appendChild($('span'));
-		legendLabel.textContent = localize('outputReserved', "Reserved for response");
+		legendLabel.textContent = localize('outputReserved', 'Reserved for response');
 		this.outputBufferLegend.style.display = 'none';
 
 		// Token details container (for category breakdown)
@@ -109,15 +108,17 @@ export class ChatContextUsageDetails extends Disposable {
 
 		// Warning message (shown when usage is high)
 		this.warningMessage = this.domNode.appendChild($('div.description'));
-		this.warningMessage.textContent = localize('qualityWarning', "Quality may decline as limit nears.");
+		this.warningMessage.textContent = localize('qualityWarning', 'Quality may decline as limit nears.');
 		this.warningMessage.style.display = 'none';
 
 		// Actions section with button bar
 		this.actionsSection = this.domNode.appendChild($('.actions-section'));
 		const buttonBarContainer = this.actionsSection.appendChild($('.button-bar-container'));
-		const buttonBar = this._register(this.instantiationService.createInstance(WorkbenchButtonBar, buttonBarContainer, {
-			buttonConfigProvider: () => ({ isSecondary: true })
-		}));
+		const buttonBar = this._register(
+			this.instantiationService.createInstance(WorkbenchButtonBar, buttonBarContainer, {
+				buttonConfigProvider: () => ({ isSecondary: true })
+			})
+		);
 
 		// Listen to menu changes to show/hide actions section
 		const menu = this._register(this.menuService.createMenu(MenuId.ChatContextUsageActions, this.contextKeyService));
@@ -131,13 +132,15 @@ export class ChatContextUsageDetails extends Disposable {
 		this._register(menu.onDidChange(updateActions));
 		updateActions();
 
-		this._register(autorun(reader => {
-			const data = this._dataObservable.read(reader);
-			// Re-render when the usage data changes; keep the last-rendered DOM when data becomes undefined.
-			if (data) {
-				this._render(data);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const data = this._dataObservable.read(reader);
+				// Re-render when the usage data changes; keep the last-rendered DOM when data becomes undefined.
+				if (data) {
+					this._render(data);
+				}
+			})
+		);
 	}
 
 	setChatWidget(widget: IChatWidget): void {
@@ -158,7 +161,7 @@ export class ChatContextUsageDetails extends Disposable {
 			class: action.class,
 			enabled: action.enabled,
 			checked: action.checked,
-			run: () => action.run(this._chatWidget),
+			run: () => action.run(this._chatWidget)
 		});
 	}
 
@@ -176,11 +179,11 @@ export class ChatContextUsageDetails extends Disposable {
 		// Update token count and percentage — reflects actual usage only
 		this.tokenCountLabel.textContent = localize(
 			'tokenCount',
-			"{0} / {1} tokens",
+			'{0} / {1} tokens',
 			this.formatTokenCount(usedTokens, 1),
 			this.formatTokenCount(totalContextWindow, 0)
 		);
-		this.percentageLabel.textContent = localize('quotaDisplay', "{0}%", Math.min(100, percentage).toFixed(0));
+		this.percentageLabel.textContent = localize('quotaDisplay', '{0}%', Math.min(100, percentage).toFixed(0));
 
 		// Progress bar: actual usage fill + remaining reserved output fill
 		const usageBarWidth = Math.max(0, Math.min(100, percentage));
@@ -249,9 +252,7 @@ export class ChatContextUsageDetails extends Disposable {
 		// Add uncategorized if percentages don't sum to 100%
 		if (totalPercentage < 100) {
 			const uncategorizedPercentage = 100 - totalPercentage;
-			categoryMap.set(localize('uncategorized', "Uncategorized"), [
-				{ label: localize('other', "Other"), percentageOfPrompt: uncategorizedPercentage }
-			]);
+			categoryMap.set(localize('uncategorized', 'Uncategorized'), [{ label: localize('other', 'Other'), percentageOfPrompt: uncategorizedPercentage }]);
 		}
 
 		// Render each category

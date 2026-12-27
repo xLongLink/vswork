@@ -7,7 +7,11 @@ import { derived, IObservable, observableSignalFromEvent, observableValue, ISett
 import { relativePath, basename } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IAICustomizationWorkspaceService, AICustomizationManagementSection, IAICustomizationTargetLabels } from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import {
+	IAICustomizationWorkspaceService,
+	AICustomizationManagementSection,
+	IAICustomizationTargetLabels
+} from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { IChatPromptSlashCommand, IPromptsService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
 import { IChatSessionContext, IActiveChatSessionService } from '../../../../workbench/contrib/chat/common/activeChatSessionService.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -56,7 +60,7 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		@ILogService private readonly logService: ILogService,
 		@IFileService private readonly fileService: IFileService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ILabelService private readonly labelService: ILabelService,
+		@ILabelService private readonly labelService: ILabelService
 	) {
 		this._overrideRoot = observableValue(this, undefined);
 		this._activeTarget = derived(this, reader => {
@@ -112,7 +116,7 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 	ensureCustomizationTarget(resource?: URI): boolean {
 		const context = resource ? this.activeChatSessionService.getContext(resource) : this.activeChatSessionService.activeContext.get();
 		if (!context?.sessionResource) {
-			this.notificationService.info(localize('customizationsTargetRequired', "Choose a workspace or a chat before managing customizations."));
+			this.notificationService.info(localize('customizationsTargetRequired', 'Choose a workspace or a chat before managing customizations.'));
 			return false;
 		}
 		return true;
@@ -135,10 +139,12 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		if (!target) {
 			return undefined;
 		}
-		return target.repositoryRoot ? {
-			root: target.repositoryRoot,
-			workingDirectory: target.projectRoot ?? target.repositoryRoot,
-		} : undefined;
+		return target.repositoryRoot
+			? {
+					root: target.repositoryRoot,
+					workingDirectory: target.projectRoot ?? target.repositoryRoot
+				}
+			: undefined;
 	}
 
 	readonly managementSections: readonly AICustomizationManagementSection[] = [
@@ -152,13 +158,13 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		AICustomizationManagementSection.Tools,
 		AICustomizationManagementSection.Extensions,
 		AICustomizationManagementSection.Automations,
-		AICustomizationManagementSection.HarnessSettings,
+		AICustomizationManagementSection.HarnessSettings
 	];
 
 	readonly isSessionsWindow = true;
 
 	readonly welcomePageFeatures = {
-		showGettingStartedBanner: true,
+		showGettingStartedBanner: true
 	};
 
 	/**
@@ -172,7 +178,7 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		const workingDirectory = folder?.workingDirectory ?? projectRoot;
 		let succeeded = true;
 		for (const fileUri of fileUris) {
-			succeeded = await this.commitFileToRepos(fileUri, repositoryRoot, workingDirectory) && succeeded;
+			succeeded = (await this.commitFileToRepos(fileUri, repositoryRoot, workingDirectory)) && succeeded;
 		}
 		return succeeded;
 	}
@@ -188,7 +194,7 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		const workingDirectory = folder?.workingDirectory ?? projectRoot;
 		let succeeded = true;
 		for (const fileUri of fileUris) {
-			succeeded = await this.commitDeletionToRepos(fileUri, repositoryRoot, workingDirectory) && succeeded;
+			succeeded = (await this.commitDeletionToRepos(fileUri, repositoryRoot, workingDirectory)) && succeeded;
 		}
 		return succeeded;
 	}
@@ -234,13 +240,20 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		} catch (error) {
 			succeeded = false;
 			this.logService.error('[SessionsAICustomizationWorkspaceService] Failed to commit to repository:', error);
-			this.notificationService.notify(worktreeUri ? {
-				severity: Severity.Warning,
-				message: localize('commitToRepoFailed', "Your customization was saved to this session's worktree, but we couldn't apply it to the default branch. You may need to apply it manually."),
-			} : {
-				severity: Severity.Error,
-				message: localize('commitToRepoOnlyFailed', "Your customization was saved, but we couldn't commit it to the repository."),
-			});
+			this.notificationService.notify(
+				worktreeUri
+					? {
+							severity: Severity.Warning,
+							message: localize(
+								'commitToRepoFailed',
+								"Your customization was saved to this session's worktree, but we couldn't apply it to the default branch. You may need to apply it manually."
+							)
+						}
+					: {
+							severity: Severity.Error,
+							message: localize('commitToRepoOnlyFailed', "Your customization was saved, but we couldn't commit it to the repository.")
+						}
+			);
 		}
 
 		// 2. Also commit to the worktree if active
@@ -257,7 +270,7 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 				this.logService.error('[SessionsAICustomizationWorkspaceService] Failed to commit to worktree:', error);
 				this.notificationService.notify({
 					severity: Severity.Error,
-					message: localize('commitToWorktreeFailed', "Your customization was saved, but we couldn't commit it to this session's worktree."),
+					message: localize('commitToWorktreeFailed', "Your customization was saved, but we couldn't commit it to this session's worktree.")
 				});
 			}
 		}
@@ -291,13 +304,23 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 		} catch (error) {
 			succeeded = false;
 			this.logService.error('[SessionsAICustomizationWorkspaceService] Failed to commit deletion to repository:', error);
-			this.notificationService.notify(worktreeUri ? {
-				severity: Severity.Warning,
-				message: localize('deleteFromRepoFailed', "Your customization was removed from this session's worktree, but we couldn't apply the change to the default branch. You may need to remove it manually."),
-			} : {
-				severity: Severity.Error,
-				message: localize('deleteFromRepoOnlyFailed', "Your customization was removed, but we couldn't commit the removal to the repository."),
-			});
+			this.notificationService.notify(
+				worktreeUri
+					? {
+							severity: Severity.Warning,
+							message: localize(
+								'deleteFromRepoFailed',
+								"Your customization was removed from this session's worktree, but we couldn't apply the change to the default branch. You may need to remove it manually."
+							)
+						}
+					: {
+							severity: Severity.Error,
+							message: localize(
+								'deleteFromRepoOnlyFailed',
+								"Your customization was removed, but we couldn't commit the removal to the repository."
+							)
+						}
+			);
 		}
 
 		// 2. Also commit the deletion in the worktree if active
@@ -311,7 +334,10 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 				this.logService.error('[SessionsAICustomizationWorkspaceService] Failed to commit deletion to worktree:', error);
 				this.notificationService.notify({
 					severity: Severity.Error,
-					message: localize('deleteFromWorktreeFailed', "Your customization was removed, but we couldn't commit the removal to this session's worktree."),
+					message: localize(
+						'deleteFromWorktreeFailed',
+						"Your customization was removed, but we couldn't commit the removal to this session's worktree."
+					)
 				});
 			}
 		}
@@ -331,11 +357,10 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 			return;
 		}
 
-		await repository.commitFiles(
-			[fileUri],
-			localize('commitCustomizationMessage', "Update customization: {0}", basename(fileUri)),
-			{ noVerify: true, signCommit: false }
-		);
+		await repository.commitFiles([fileUri], localize('commitCustomizationMessage', 'Update customization: {0}', basename(fileUri)), {
+			noVerify: true,
+			signCommit: false
+		});
 	}
 
 	async generateCustomization(type: PromptsType, workspaceFolder?: URI): Promise<void> {
@@ -348,15 +373,15 @@ export class SessionsAICustomizationWorkspaceService implements IAICustomization
 	}
 
 	private static readonly _skillUIIntegrations: ReadonlyMap<string, string> = new Map([
-		['act-on-feedback', localize('skillUI.actOnFeedback', "Used by the Submit Feedback button in the Changes toolbar")],
-		['fix-ci', localize('skillUI.fixCi', "Used by the Fix Checks button in the Changes toolbar")],
-		['code-review', localize('skillUI.codeReview', "Used by the Run Code Review button in the Changes view")],
-		['generate-run-commands', localize('skillUI.generateRunCommands', "Used by the Run button in the title bar")],
-		['create-pr', localize('skillUI.createPr', "Used by the Create PR button in the Changes toolbar")],
-		['create-draft-pr', localize('skillUI.createDraftPr', "Used by the Create Draft PR button in the Changes toolbar")],
-		['update-pr', localize('skillUI.updatePr', "Used by the Update Pull Request button in the Changes toolbar")],
-		['merge-changes', localize('skillUI.mergeChanges', "Used by the Merge button in the Changes toolbar")],
-		['commit', localize('skillUI.commit', "Used by the Commit button in the Changes toolbar")],
+		['act-on-feedback', localize('skillUI.actOnFeedback', 'Used by the Submit Feedback button in the Changes toolbar')],
+		['fix-ci', localize('skillUI.fixCi', 'Used by the Fix Checks button in the Changes toolbar')],
+		['code-review', localize('skillUI.codeReview', 'Used by the Run Code Review button in the Changes view')],
+		['generate-run-commands', localize('skillUI.generateRunCommands', 'Used by the Run button in the title bar')],
+		['create-pr', localize('skillUI.createPr', 'Used by the Create PR button in the Changes toolbar')],
+		['create-draft-pr', localize('skillUI.createDraftPr', 'Used by the Create Draft PR button in the Changes toolbar')],
+		['update-pr', localize('skillUI.updatePr', 'Used by the Update Pull Request button in the Changes toolbar')],
+		['merge-changes', localize('skillUI.mergeChanges', 'Used by the Merge button in the Changes toolbar')],
+		['commit', localize('skillUI.commit', 'Used by the Commit button in the Changes toolbar')]
 	]);
 
 	getSkillUIIntegrations(): ReadonlyMap<string, string> {

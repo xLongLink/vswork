@@ -102,37 +102,33 @@ suite('ProblemPatternParser', () => {
 
 	suite('multi-pattern definitions', () => {
 		test('defines a pattern based on regexp and property fields, with file/line location', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', file: 3, line: 4, column: 5, message: 6 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', file: 3, line: 4, column: 5, message: 6 }];
 			const parsed = parser.parse(problemPattern);
 			assert(reporter.isOK());
-			assert.deepStrictEqual(parsed,
-				[{
+			assert.deepStrictEqual(parsed, [
+				{
 					regexp: testRegexp,
 					kind: matchers.ProblemLocationKind.Location,
 					file: 3,
 					line: 4,
 					character: 5,
 					message: 6
-				}]
-			);
+				}
+			]);
 		});
 		test('defines a pattern bsaed on regexp and property fields, with location', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', file: 3, location: 4, message: 6 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', file: 3, location: 4, message: 6 }];
 			const parsed = parser.parse(problemPattern);
 			assert(reporter.isOK());
-			assert.deepStrictEqual(parsed,
-				[{
+			assert.deepStrictEqual(parsed, [
+				{
 					regexp: testRegexp,
 					kind: matchers.ProblemLocationKind.Location,
 					file: 3,
 					location: 4,
 					message: 6
-				}]
-			);
+				}
+			]);
 		});
 		test('accepts a pattern that provides the fields from multiple entries', () => {
 			const problemPattern: matchers.Config.MultiLineProblemPattern = [
@@ -172,9 +168,7 @@ suite('ProblemPatternParser', () => {
 		});
 
 		test('kind: Location requires a regexp', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ file: 0, line: 1, column: 20, message: 0 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ file: 0, line: 1, column: 20, message: 0 }];
 			const parsed = parser.parse(problemPattern);
 			assert.strictEqual(null, parsed);
 			assert.strictEqual(ValidationState.Error, reporter.state);
@@ -193,9 +187,7 @@ suite('ProblemPatternParser', () => {
 			assert(reporter.hasMessage('The problem pattern is missing a regular expression.'));
 		});
 		test('kind: Location requires a message', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', file: 0, line: 1, column: 20 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', file: 0, line: 1, column: 20 }];
 			const parsed = parser.parse(problemPattern);
 			assert.strictEqual(null, parsed);
 			assert.strictEqual(ValidationState.Error, reporter.state);
@@ -203,9 +195,7 @@ suite('ProblemPatternParser', () => {
 		});
 
 		test('kind: Location requires a file', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', line: 1, column: 20, message: 0 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', line: 1, column: 20, message: 0 }];
 			const parsed = parser.parse(problemPattern);
 			assert.strictEqual(null, parsed);
 			assert.strictEqual(ValidationState.Error, reporter.state);
@@ -213,9 +203,7 @@ suite('ProblemPatternParser', () => {
 		});
 
 		test('kind: Location requires either a line or location', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', file: 1, column: 20, message: 0 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', file: 1, column: 20, message: 0 }];
 			const parsed = parser.parse(problemPattern);
 			assert.strictEqual(null, parsed);
 			assert.strictEqual(ValidationState.Error, reporter.state);
@@ -223,25 +211,21 @@ suite('ProblemPatternParser', () => {
 		});
 
 		test('kind: File accepts a regexp, file and message', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', file: 2, kind: 'file', message: 6 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', file: 2, kind: 'file', message: 6 }];
 			const parsed = parser.parse(problemPattern);
 			assert(reporter.isOK());
-			assert.deepStrictEqual(parsed,
-				[{
+			assert.deepStrictEqual(parsed, [
+				{
 					regexp: testRegexp,
 					kind: matchers.ProblemLocationKind.File,
 					file: 2,
 					message: 6
-				}]
-			);
+				}
+			]);
 		});
 
 		test('kind: File requires a file', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', kind: 'file', message: 6 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', kind: 'file', message: 6 }];
 			const parsed = parser.parse(problemPattern);
 			assert.strictEqual(null, parsed);
 			assert.strictEqual(ValidationState.Error, reporter.state);
@@ -249,9 +233,7 @@ suite('ProblemPatternParser', () => {
 		});
 
 		test('kind: File requires a message', () => {
-			const problemPattern: matchers.Config.MultiLineProblemPattern = [
-				{ regexp: 'test', kind: 'file', file: 6 }
-			];
+			const problemPattern: matchers.Config.MultiLineProblemPattern = [{ regexp: 'test', kind: 'file', file: 6 }];
 			const parsed = parser.parse(problemPattern);
 			assert.strictEqual(null, parsed);
 			assert.strictEqual(ValidationState.Error, reporter.state);
@@ -307,12 +289,12 @@ suite('ProblemPatternRegistry - msCompile', () => {
 			fileLocation: matchers.FileLocationKind.Absolute,
 			pattern: matchers.ProblemPatternRegistry.get('msCompile')
 		});
-		const line = 'Main.cs: warning CS0168: The variable \'x\' is declared but never used';
+		const line = `Main.cs: warning CS0168: The variable 'x' is declared but never used`;
 		const result = matcher.handle([line]);
 		assert.ok(result.match);
 		const marker = result.match!.marker;
 		assert.strictEqual(marker.code, 'CS0168');
-		assert.strictEqual(marker.message, 'The variable \'x\' is declared but never used');
+		assert.strictEqual(marker.message, `The variable 'x' is declared but never used`);
 		assert.strictEqual(marker.severity, MarkerSeverity.Warning);
 	});
 
@@ -355,12 +337,12 @@ suite('ProblemPatternRegistry - msCompile', () => {
 			fileLocation: matchers.FileLocationKind.Absolute,
 			pattern: matchers.ProblemPatternRegistry.get('msCompile')
 		});
-		const line = 'Main.cs(17,20): subcategory warning CS0168: The variable \'x\' is declared but never used';
+		const line = `Main.cs(17,20): subcategory warning CS0168: The variable 'x' is declared but never used`;
 		const result = matcher.handle([line]);
 		assert.ok(result.match);
 		const marker = result.match!.marker;
 		assert.strictEqual(marker.code, 'CS0168');
-		assert.strictEqual(marker.message, 'The variable \'x\' is declared but never used');
+		assert.strictEqual(marker.message, `The variable 'x' is declared but never used`);
 		assert.strictEqual(marker.severity, MarkerSeverity.Warning);
 	});
 
@@ -391,7 +373,7 @@ suite('ProblemPatternRegistry - msCompile', () => {
 			fileLocation: matchers.FileLocationKind.Absolute,
 			pattern: matchers.ProblemPatternRegistry.get('msCompile')
 		});
-		const line = 'warning: The variable \'x\' is declared but never used';
+		const line = `warning: The variable 'x' is declared but never used`;
 		const result = matcher.handle([line]);
 		assert.strictEqual(result.match, null);
 	});

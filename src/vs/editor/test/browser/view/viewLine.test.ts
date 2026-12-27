@@ -35,7 +35,7 @@ suite('ViewLine', () => {
 			'.viewLineTest-before, .viewLineTest-before2, .viewLineTest-after { display: inline-block; }',
 			'.viewLineTest-before { width: 40px; }',
 			'.viewLineTest-before2 { width: 25px; }',
-			'.viewLineTest-after { width: 30px; }',
+			'.viewLineTest-after { width: 30px; }'
 		].join('\n');
 		const container = mainWindow.document.createElement('div');
 		container.style.position = 'absolute';
@@ -51,16 +51,21 @@ suite('ViewLine', () => {
 				model.deltaDecorations([], decorations);
 
 				const lineHeight = configuration.options.get(EditorOption.lineHeight);
-				const viewportData = new ViewportData([], {
-					bigNumbersDelta: 0,
-					startLineNumber: 1,
-					endLineNumber: 1,
-					relativeVerticalOffset: [0],
-					centeredLineNumber: 1,
-					completelyVisibleStartLineNumber: 1,
-					completelyVisibleEndLineNumber: 1,
-					lineHeight
-				}, [], viewModel);
+				const viewportData = new ViewportData(
+					[],
+					{
+						bigNumbersDelta: 0,
+						startLineNumber: 1,
+						endLineNumber: 1,
+						relativeVerticalOffset: [0],
+						centeredLineNumber: 1,
+						completelyVisibleStartLineNumber: 1,
+						completelyVisibleEndLineNumber: 1,
+						lineHeight
+					},
+					[],
+					viewModel
+				);
 
 				const viewLine = new ViewLine(undefined, new ViewLineOptions(configuration, ColorScheme.LIGHT));
 				const sb = new StringBuilder(1000);
@@ -92,9 +97,7 @@ suite('ViewLine', () => {
 	}
 
 	test('cursor is painted after a before decoration on an empty line (#215390)', () => {
-		const rendered = renderEmptyLineWithDecorations([
-			decoration({ beforeContentClassName: 'viewLineTest-before' })
-		]);
+		const rendered = renderEmptyLineWithDecorations([decoration({ beforeContentClassName: 'viewLineTest-before' })]);
 		assert.deepStrictEqual(rendered, {
 			cursorLeft: 40,
 			decorationEdges: [{ className: 'viewLineTest-before', left: 0, right: 40 }]
@@ -129,9 +132,7 @@ suite('ViewLine', () => {
 	});
 
 	test('cursor is painted before an after decoration on an empty line', () => {
-		const rendered = renderEmptyLineWithDecorations([
-			decoration({ afterContentClassName: 'viewLineTest-after' })
-		]);
+		const rendered = renderEmptyLineWithDecorations([decoration({ afterContentClassName: 'viewLineTest-after' })]);
 		assert.deepStrictEqual(rendered, {
 			cursorLeft: 0,
 			decorationEdges: [{ className: 'viewLineTest-after', left: 0, right: 30 }]

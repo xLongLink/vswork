@@ -10,7 +10,15 @@ import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.j
 import { localize } from '../../../../nls.js';
 import { IOnboardingScenario, OnboardingOutcome } from '../common/onboardingScenario.js';
 import { ONBOARDING_SEQUENCE_PRESENTATION_KIND, onboardingSequenceStepPresentationRegistry } from '../common/onboardingSequence.js';
-import { IOnboardingTryoutPresentation, IOnboardingTryoutRunContext, IOnboardingTryoutUnavailable, onboardingTryoutPresentationRegistry, OnboardingTryoutAvailability, OnboardingTryoutPreparation, OnboardingTryoutResult } from '../common/onboardingTryout.js';
+import {
+	IOnboardingTryoutPresentation,
+	IOnboardingTryoutRunContext,
+	IOnboardingTryoutUnavailable,
+	onboardingTryoutPresentationRegistry,
+	OnboardingTryoutAvailability,
+	OnboardingTryoutPreparation,
+	OnboardingTryoutResult
+} from '../common/onboardingTryout.js';
 import { IGuidedTryoutPayload, isGuidedTryoutPayload } from '../common/onboardingTryoutActions.js';
 import { OnboardingSequencePresentation } from './sequence/sequencePresentation.js';
 import { runWithOnboardingPresentation } from './onboardingPresentationQueue.js';
@@ -19,10 +27,7 @@ export const GUIDED_TRYOUT_PRESENTATION_KIND = 'guidedTryout';
 
 export class GuidedTryoutPresentation extends Disposable implements IOnboardingTryoutPresentation {
 	readonly kind = GUIDED_TRYOUT_PRESENTATION_KIND;
-	readonly onDidChangeAvailability = Event.any(
-		onboardingTryoutPresentationRegistry.onDidChange,
-		onboardingSequenceStepPresentationRegistry.onDidChange,
-	);
+	readonly onDidChangeAvailability = Event.any(onboardingTryoutPresentationRegistry.onDidChange, onboardingSequenceStepPresentationRegistry.onDidChange);
 
 	private readonly sequencePresentation = this._register(new OnboardingSequencePresentation());
 
@@ -51,49 +56,55 @@ export class GuidedTryoutPresentation extends Disposable implements IOnboardingT
 		}
 		return {
 			kind: 'ready',
-			run: () => runWithOnboardingPresentation<OnboardingTryoutResult>(mainWindow, context.token, async () => {
-				if (this.getLaunchPresentation(payload) !== launch) {
-					return this.unavailable(payload);
-				}
-				const availability = this.getAvailability(scenario);
-				if (availability.kind !== 'ready') {
-					return availability.kind === 'hidden' ? this.unavailable(payload) : availability;
-				}
-				const launchResult = await preparation.run();
-				if (!this.didLaunch(launchResult) || context.token.isCancellationRequested) {
-					return context.token.isCancellationRequested ? { kind: 'cancelled' } : launchResult;
-				}
-				context.onDidLaunch?.(launchResult.kind);
+			run: () =>
+				runWithOnboardingPresentation<OnboardingTryoutResult>(mainWindow, context.token, async () => {
+					if (this.getLaunchPresentation(payload) !== launch) {
+						return this.unavailable(payload);
+					}
+					const availability = this.getAvailability(scenario);
+					if (availability.kind !== 'ready') {
+						return availability.kind === 'hidden' ? this.unavailable(payload) : availability;
+					}
+					const launchResult = await preparation.run();
+					if (!this.didLaunch(launchResult) || context.token.isCancellationRequested) {
+						return context.token.isCancellationRequested ? { kind: 'cancelled' } : launchResult;
+					}
+					context.onDidLaunch?.(launchResult.kind);
 
-				const guidanceStore = new DisposableStore();
-				const abort = guidanceStore.add(new Emitter<void>());
-				guidanceStore.add(context.token.onCancellationRequested(() => abort.fire()));
-				const guidanceResult = await this.sequencePresentation.run({
-					...scenario,
-					presentation: {
-						kind: ONBOARDING_SEQUENCE_PRESENTATION_KIND,
-						payload: { steps: payload.steps },
-					},
-				}, {
-					targetWindow: mainWindow,
-					onAbort: abort.event,
-					targetScope: launchResult.targetScope,
-				}).finally(() => guidanceStore.dispose());
+					const guidanceStore = new DisposableStore();
+					const abort = guidanceStore.add(new Emitter<void>());
+					guidanceStore.add(context.token.onCancellationRequested(() => abort.fire()));
+					const guidanceResult = await this.sequencePresentation
+						.run(
+							{
+								...scenario,
+								presentation: {
+									kind: ONBOARDING_SEQUENCE_PRESENTATION_KIND,
+									payload: { steps: payload.steps }
+								}
+							},
+							{
+								targetWindow: mainWindow,
+								onAbort: abort.event,
+								targetScope: launchResult.targetScope
+							}
+						)
+						.finally(() => guidanceStore.dispose());
 
-				context.onDidFinishGuidance?.(guidanceResult);
-				if (context.token.isCancellationRequested) {
-					return { kind: 'cancelled' };
-				}
-				if (!guidanceResult.shown || guidanceResult.outcome === OnboardingOutcome.Aborted) {
-					return this.unavailable(payload);
-				}
-				return launchResult;
-			}).catch((error): OnboardingTryoutResult => {
-				if (isCancellationError(error)) {
-					return { kind: 'cancelled' };
-				}
-				throw error;
-			}),
+					context.onDidFinishGuidance?.(guidanceResult);
+					if (context.token.isCancellationRequested) {
+						return { kind: 'cancelled' };
+					}
+					if (!guidanceResult.shown || guidanceResult.outcome === OnboardingOutcome.Aborted) {
+						return this.unavailable(payload);
+					}
+					return launchResult;
+				}).catch((error): OnboardingTryoutResult => {
+					if (isCancellationError(error)) {
+						return { kind: 'cancelled' };
+					}
+					throw error;
+				})
 		};
 	}
 
@@ -120,7 +131,9 @@ export class GuidedTryoutPresentation extends Disposable implements IOnboardingT
 	private unavailable(payload: IGuidedTryoutPayload): IOnboardingTryoutUnavailable {
 		return {
 			kind: 'unavailable',
-			message: payload.unavailableMessage ?? localize('onboarding.tryout.guidanceUnavailable', "The example opened, but its highlighted control is not available."),
+			message:
+				payload.unavailableMessage ??
+				localize('onboarding.tryout.guidanceUnavailable', 'The example opened, but its highlighted control is not available.')
 		};
 	}
 }

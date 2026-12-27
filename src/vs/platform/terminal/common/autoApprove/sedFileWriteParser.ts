@@ -58,7 +58,7 @@ export class SedFileWriteParser {
 				continue;
 			}
 
-			if (char === '\'' && !inDoubleQuote) {
+			if (char === `'` && !inDoubleQuote) {
 				inSingleQuote = !inSingleQuote;
 				current += char;
 				continue;
@@ -149,12 +149,12 @@ export class SedFileWriteParser {
 					// macOS/BSD style: -i '' or -i "" (empty string backup suffix)
 					// Only treat it as a backup suffix if it's empty or looks like a backup
 					// extension (starts with '.' and is short). Don't match sed scripts like 's/foo/bar/'.
-					if (nextToken === '\'\'' || nextToken === '""') {
+					if (nextToken === `''` || nextToken === '""') {
 						i += 2;
 						continue;
 					}
 					// Check for quoted backup suffixes like '.bak' or ".backup"
-					if ((nextToken.startsWith('\'') && nextToken.endsWith('\'')) || (nextToken.startsWith('"') && nextToken.endsWith('"'))) {
+					if ((nextToken.startsWith(`'`) && nextToken.endsWith(`'`)) || (nextToken.startsWith('"') && nextToken.endsWith('"'))) {
 						const unquoted = nextToken.slice(1, -1);
 						// Backup suffixes typically start with '.' and are short extensions
 						if (unquoted.startsWith('.') && unquoted.length <= 10 && !unquoted.includes('/')) {
@@ -198,7 +198,7 @@ export class SedFileWriteParser {
 			// Subsequent non-option arguments are files
 			// Strip surrounding quotes from file path
 			let file = token;
-			if ((file.startsWith('\'') && file.endsWith('\'')) || (file.startsWith('"') && file.endsWith('"'))) {
+			if ((file.startsWith(`'`) && file.endsWith(`'`)) || (file.startsWith('"') && file.endsWith('"'))) {
 				file = file.slice(1, -1);
 			}
 			files.push(file);

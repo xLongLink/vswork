@@ -5,14 +5,21 @@
 
 import { Event } from '../../../base/common/event.js';
 import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
-import { ActiveTunnelMode, INACTIVE_TUNNEL_MODE, IRemoteTunnelService, IRemoteTunnelSession, TunnelMode, TunnelStates, TunnelStatus } from '../common/remoteTunnel.js';
+import {
+	ActiveTunnelMode,
+	INACTIVE_TUNNEL_MODE,
+	IRemoteTunnelService,
+	IRemoteTunnelSession,
+	TunnelMode,
+	TunnelStates,
+	TunnelStatus
+} from '../common/remoteTunnel.js';
 
 /**
  * Browser-safe Remote Tunnel service. Tunnel hosting requires the local CLI,
  * but discovery consumers still need the authoritative inactive state.
  */
 export class BrowserRemoteTunnelService implements IRemoteTunnelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChangeTunnelStatus = Event.None;
@@ -39,13 +46,13 @@ export class BrowserRemoteTunnelService implements IRemoteTunnelService {
 		return TunnelStates.uninitialized;
 	}
 
-	async stopTunnel(): Promise<void> { }
+	async stopTunnel(): Promise<void> {}
 
 	async promoteSecondaryTunnel(): Promise<TunnelMode> {
 		return INACTIVE_TUNNEL_MODE;
 	}
 
-	async stopSecondaryTunnel(): Promise<void> { }
+	async stopSecondaryTunnel(): Promise<void> {}
 
 	async getTunnelName(): Promise<string | undefined> {
 		return undefined;

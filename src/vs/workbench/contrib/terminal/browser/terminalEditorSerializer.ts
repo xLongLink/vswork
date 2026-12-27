@@ -11,9 +11,7 @@ import { ISerializedTerminalEditorInput, ITerminalEditorService, ITerminalInstan
 import { TerminalEditorInput } from './terminalEditorInput.js';
 
 export class TerminalInputSerializer implements IEditorSerializer {
-	constructor(
-		@ITerminalEditorService private readonly _terminalEditorService: ITerminalEditorService
-	) { }
+	constructor(@ITerminalEditorService private readonly _terminalEditorService: ITerminalEditorService) {}
 
 	public canSerialize(editorInput: TerminalEditorInput): editorInput is TerminalEditorInput & { readonly terminalInstance: ITerminalInstance } {
 		return isNumber(editorInput.terminalInstance?.persistentProcessId) && editorInput.terminalInstance.shouldPersist;

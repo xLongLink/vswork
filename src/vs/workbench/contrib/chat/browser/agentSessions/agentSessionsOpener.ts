@@ -37,7 +37,6 @@ export interface ISessionOpenOptions {
 }
 
 class SessionOpenerRegistry {
-
 	private readonly participants = new Set<ISessionOpenerParticipant>();
 
 	registerParticipant(participant: ISessionOpenerParticipant): IDisposable {
@@ -139,7 +138,7 @@ async function openSessionDefault(accessor: ServicesAccessor, session: IAgentSes
 		let options: IChatEditorOptions = {
 			...sessionOptions,
 			...openOptions?.editorOptions,
-			revealIfOpened: true, // always try to reveal if already opened
+			revealIfOpened: true // always try to reveal if already opened
 		};
 
 		await chatSessionsService.activateChatSessionItemProvider(session.providerType); // ensure provider is activated before trying to open
@@ -147,7 +146,10 @@ async function openSessionDefault(accessor: ServicesAccessor, session: IAgentSes
 
 		let target: typeof SIDE_GROUP | typeof ACTIVE_GROUP | typeof ChatViewPaneTarget | undefined;
 		// The Agents window keeps its own presentation: the setting is shared with it
-		if (configurationService.getValue<string>(ChatConfiguration.ChatViewSessionsOpenChatIn) === ChatViewSessionsOpenChatIn.EditorArea && !environmentService.isSessionsWindow) {
+		if (
+			configurationService.getValue<string>(ChatConfiguration.ChatViewSessionsOpenChatIn) === ChatViewSessionsOpenChatIn.EditorArea &&
+			!environmentService.isSessionsWindow
+		) {
 			// Like files: a click opens the session in the active group, a modifier-click to the side.
 			target = openOptions?.sideBySide ? SIDE_GROUP : ACTIVE_GROUP;
 			options = { ...options, revealIfOpened: !openOptions?.sideBySide && shouldRevealSessionEditor(chatWidgetService, session.resource) };
@@ -166,7 +168,7 @@ async function openSessionDefault(accessor: ServicesAccessor, session: IAgentSes
 		return await chatWidgetService.openSession(session.resource, target, options);
 	} catch (error) {
 		logService.error(`[AgentSessions] openSession failed: ${session.resource.toString()}`, error);
-		notificationService.error(localize('chat.openSessionFailed', "Failed to open chat session: {0}", toErrorMessage(error)));
+		notificationService.error(localize('chat.openSessionFailed', 'Failed to open chat session: {0}', toErrorMessage(error)));
 		return undefined;
 	}
 }

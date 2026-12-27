@@ -11,9 +11,7 @@ import { getSelectionSearchString } from '../../browser/findController.js';
 import { FindDecorations } from '../../browser/findDecorations.js';
 import { withTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 
-
 suite('Find', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('large match sets keep the match foreground decoration', () => {
@@ -23,10 +21,13 @@ suite('Find', () => {
 			try {
 				decorations.set(model.findMatches('match', false, false, false, null, false, 1001), null);
 				const matches = model.getAllDecorations().filter(decoration => decoration.options.className === 'findMatch');
-				assert.deepStrictEqual({
-					count: matches.length,
-					foregroundClasses: [...new Set(matches.map(match => match.options.inlineClassName))],
-				}, { count: 1001, foregroundClasses: ['findMatchInline'] });
+				assert.deepStrictEqual(
+					{
+						count: matches.length,
+						foregroundClasses: [...new Set(matches.map(match => match.options.inlineClassName))]
+					},
+					{ count: 1001, foregroundClasses: ['findMatchInline'] }
+				);
 			} finally {
 				decorations.dispose();
 			}
@@ -34,11 +35,7 @@ suite('Find', () => {
 	});
 
 	test('search string at position', () => {
-		withTestCodeEditor([
-			'ABC DEF',
-			'0123 456'
-		], {}, (editor) => {
-
+		withTestCodeEditor(['ABC DEF', '0123 456'], {}, editor => {
 			// The cursor is at the very top, of the file, at the first ABC
 			const searchStringAtTop = getSelectionSearchString(editor);
 			assert.strictEqual(searchStringAtTop, 'ABC');
@@ -52,16 +49,11 @@ suite('Find', () => {
 			editor.setPosition(new Position(1, 5));
 			const searchStringInsideDEF = getSelectionSearchString(editor);
 			assert.strictEqual(searchStringInsideDEF, 'DEF');
-
 		});
 	});
 
 	test('search string with selection', () => {
-		withTestCodeEditor([
-			'ABC DEF',
-			'0123 456'
-		], {}, (editor) => {
-
+		withTestCodeEditor(['ABC DEF', '0123 456'], {}, editor => {
 			// Select A of ABC
 			editor.setSelection(new Range(1, 1, 1, 2));
 			const searchStringSelectionA = getSelectionSearchString(editor);
@@ -76,16 +68,11 @@ suite('Find', () => {
 			editor.setSelection(new Range(1, 2, 1, 7));
 			const searchStringSelectionBCDE = getSelectionSearchString(editor);
 			assert.strictEqual(searchStringSelectionBCDE, 'BC DE');
-
 		});
 	});
 
 	test('search string with multiline selection', () => {
-		withTestCodeEditor([
-			'ABC DEF',
-			'0123 456'
-		], {}, (editor) => {
-
+		withTestCodeEditor(['ABC DEF', '0123 456'], {}, editor => {
 			// Select first line and newline
 			editor.setSelection(new Range(1, 1, 2, 1));
 			const searchStringSelectionWholeLine = getSelectionSearchString(editor);
@@ -100,8 +87,6 @@ suite('Find', () => {
 			editor.setSelection(new Range(1, 7, 2, 4));
 			const searchStringSelectionSpanLines = getSelectionSearchString(editor);
 			assert.strictEqual(searchStringSelectionSpanLines, null);
-
 		});
 	});
-
 });

@@ -3,7 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, addStandardDisposableListener, append, clearNode, Dimension, EventHelper, EventType, isAncestorOfActiveElement } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	addStandardDisposableListener,
+	append,
+	clearNode,
+	Dimension,
+	EventHelper,
+	EventType,
+	isAncestorOfActiveElement
+} from '../../../../base/browser/dom.js';
 import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { ButtonBar, IButton } from '../../../../base/browser/ui/button/button.js';
 import { IMessage, InputBox, MessageType } from '../../../../base/browser/ui/inputbox/inputBox.js';
@@ -63,11 +73,27 @@ import { IEditorGroup } from '../../../services/editor/common/editorGroupsServic
 
 export const shieldIcon = registerIcon('workspace-trust-banner', Codicon.shield, localize('shieldIcon', 'Icon for workspace trust ion the banner.'));
 
-const checkListIcon = registerIcon('workspace-trust-editor-check', Codicon.check, localize('checkListIcon', 'Icon for the checkmark in the workspace trust editor.'));
+const checkListIcon = registerIcon(
+	'workspace-trust-editor-check',
+	Codicon.check,
+	localize('checkListIcon', 'Icon for the checkmark in the workspace trust editor.')
+);
 const xListIcon = registerIcon('workspace-trust-editor-cross', Codicon.x, localize('xListIcon', 'Icon for the cross in the workspace trust editor.'));
-const folderPickerIcon = registerIcon('workspace-trust-editor-folder-picker', Codicon.folder, localize('folderPickerIcon', 'Icon for the pick folder icon in the workspace trust editor.'));
-const editIcon = registerIcon('workspace-trust-editor-edit-folder', Codicon.edit, localize('editIcon', 'Icon for the edit folder icon in the workspace trust editor.'));
-const removeIcon = registerIcon('workspace-trust-editor-remove-folder', Codicon.close, localize('removeIcon', 'Icon for the remove folder icon in the workspace trust editor.'));
+const folderPickerIcon = registerIcon(
+	'workspace-trust-editor-folder-picker',
+	Codicon.folder,
+	localize('folderPickerIcon', 'Icon for the pick folder icon in the workspace trust editor.')
+);
+const editIcon = registerIcon(
+	'workspace-trust-editor-edit-folder',
+	Codicon.edit,
+	localize('editIcon', 'Icon for the edit folder icon in the workspace trust editor.')
+);
+const removeIcon = registerIcon(
+	'workspace-trust-editor-remove-folder',
+	Codicon.close,
+	localize('removeIcon', 'Icon for the remove folder icon in the workspace trust editor.')
+);
 
 interface ITrustedUriItem {
 	parentOfWorkspaceItem: boolean;
@@ -107,98 +133,112 @@ export class WorkspaceTrustedUrisTable extends Disposable {
 		const tableElement = container.appendChild($('.trusted-uris-table'));
 		const addButtonBarElement = container.appendChild($('.trusted-uris-button-bar'));
 
-		this.table = this._register(this.instantiationService.createInstance(
-			WorkbenchTable,
-			'WorkspaceTrust',
-			tableElement,
-			new TrustedUriTableVirtualDelegate(),
-			[
-				{
-					label: localize('hostColumnLabel', "Host"),
-					tooltip: '',
-					weight: 1,
-					templateId: TrustedUriHostColumnRenderer.TEMPLATE_ID,
-					project(row: ITrustedUriItem): ITrustedUriItem { return row; }
-				},
-				{
-					label: localize('pathColumnLabel', "Path"),
-					tooltip: '',
-					weight: 8,
-					templateId: TrustedUriPathColumnRenderer.TEMPLATE_ID,
-					project(row: ITrustedUriItem): ITrustedUriItem { return row; }
-				},
-				{
-					label: '',
-					tooltip: '',
-					weight: 1,
-					minimumWidth: 75,
-					maximumWidth: 75,
-					templateId: TrustedUriActionsColumnRenderer.TEMPLATE_ID,
-					project(row: ITrustedUriItem): ITrustedUriItem { return row; }
-				},
-			],
-			[
-				this.instantiationService.createInstance(TrustedUriHostColumnRenderer),
-				this.instantiationService.createInstance(TrustedUriPathColumnRenderer, this),
-				this.instantiationService.createInstance(TrustedUriActionsColumnRenderer, this, this.currentWorkspaceUri),
-			],
-			{
-				horizontalScrolling: false,
-				alwaysConsumeMouseWheel: false,
-				openOnSingleClick: false,
-				multipleSelectionSupport: false,
-				accessibilityProvider: {
-					getAriaLabel: (item: ITrustedUriItem) => {
-						const hostLabel = getHostLabel(this.labelService, item);
-						if (hostLabel === undefined || hostLabel.length === 0) {
-							return localize('trustedFolderAriaLabel', "{0}, trusted", this.labelService.getUriLabel(item.uri));
+		this.table = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchTable,
+				'WorkspaceTrust',
+				tableElement,
+				new TrustedUriTableVirtualDelegate(),
+				[
+					{
+						label: localize('hostColumnLabel', 'Host'),
+						tooltip: '',
+						weight: 1,
+						templateId: TrustedUriHostColumnRenderer.TEMPLATE_ID,
+						project(row: ITrustedUriItem): ITrustedUriItem {
+							return row;
 						}
+					},
+					{
+						label: localize('pathColumnLabel', 'Path'),
+						tooltip: '',
+						weight: 8,
+						templateId: TrustedUriPathColumnRenderer.TEMPLATE_ID,
+						project(row: ITrustedUriItem): ITrustedUriItem {
+							return row;
+						}
+					},
+					{
+						label: '',
+						tooltip: '',
+						weight: 1,
+						minimumWidth: 75,
+						maximumWidth: 75,
+						templateId: TrustedUriActionsColumnRenderer.TEMPLATE_ID,
+						project(row: ITrustedUriItem): ITrustedUriItem {
+							return row;
+						}
+					}
+				],
+				[
+					this.instantiationService.createInstance(TrustedUriHostColumnRenderer),
+					this.instantiationService.createInstance(TrustedUriPathColumnRenderer, this),
+					this.instantiationService.createInstance(TrustedUriActionsColumnRenderer, this, this.currentWorkspaceUri)
+				],
+				{
+					horizontalScrolling: false,
+					alwaysConsumeMouseWheel: false,
+					openOnSingleClick: false,
+					multipleSelectionSupport: false,
+					accessibilityProvider: {
+						getAriaLabel: (item: ITrustedUriItem) => {
+							const hostLabel = getHostLabel(this.labelService, item);
+							if (hostLabel === undefined || hostLabel.length === 0) {
+								return localize('trustedFolderAriaLabel', '{0}, trusted', this.labelService.getUriLabel(item.uri));
+							}
 
-						return localize('trustedFolderWithHostAriaLabel', "{0} on {1}, trusted", this.labelService.getUriLabel(item.uri), hostLabel);
+							return localize('trustedFolderWithHostAriaLabel', '{0} on {1}, trusted', this.labelService.getUriLabel(item.uri), hostLabel);
+						},
+						getWidgetAriaLabel: () => localize('trustedFoldersAndWorkspaces', 'Trusted Folders & Workspaces')
 					},
-					getWidgetAriaLabel: () => localize('trustedFoldersAndWorkspaces', "Trusted Folders & Workspaces")
-				},
-				identityProvider: {
-					getId(element: ITrustedUriItem) {
-						return element.uri.toString();
-					},
+					identityProvider: {
+						getId(element: ITrustedUriItem) {
+							return element.uri.toString();
+						}
+					}
 				}
-			}
-		) as WorkbenchTable<ITrustedUriItem>);
+			) as WorkbenchTable<ITrustedUriItem>
+		);
 
-		this._register(this.table.onDidOpen(item => {
-			// default prevented when input box is double clicked #125052
-			if (item && item.element && !item.browserEvent?.defaultPrevented) {
-				this.edit(item.element, true);
-			}
-		}));
+		this._register(
+			this.table.onDidOpen(item => {
+				// default prevented when input box is double clicked #125052
+				if (item && item.element && !item.browserEvent?.defaultPrevented) {
+					this.edit(item.element, true);
+				}
+			})
+		);
 
 		const buttonBar = this._register(new ButtonBar(addButtonBarElement));
-		const addButton = this._register(buttonBar.addButton({ title: localize('addButton', "Add Folder"), ...defaultButtonStyles }));
-		addButton.label = localize('addButton', "Add Folder");
+		const addButton = this._register(buttonBar.addButton({ title: localize('addButton', 'Add Folder'), ...defaultButtonStyles }));
+		addButton.label = localize('addButton', 'Add Folder');
 
-		this._register(addButton.onDidClick(async () => {
-			const uris = await this.fileDialogService.showOpenDialog({
-				canSelectFiles: false,
-				canSelectFolders: true,
-				canSelectMany: true,
-				defaultUri: this.currentWorkspaceUri,
-				openLabel: localize('trustUris', "Trust Folders"),
-				title: localize('selectTrustedUris', "Select Folders to Trust")
-			});
+		this._register(
+			addButton.onDidClick(async () => {
+				const uris = await this.fileDialogService.showOpenDialog({
+					canSelectFiles: false,
+					canSelectFolders: true,
+					canSelectMany: true,
+					defaultUri: this.currentWorkspaceUri,
+					openLabel: localize('trustUris', 'Trust Folders'),
+					title: localize('selectTrustedUris', 'Select Folders to Trust')
+				});
 
-			if (uris?.length) {
-				try {
-					await this.addTrustedUris(uris);
-				} catch (error) {
-					onUnexpectedError(error);
+				if (uris?.length) {
+					try {
+						await this.addTrustedUris(uris);
+					} catch (error) {
+						onUnexpectedError(error);
+					}
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => {
-			this.updateTable();
-		}));
+		this._register(
+			this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => {
+				this.updateTable();
+			})
+		);
 	}
 
 	private async addTrustedUris(uris: URI[]): Promise<void> {
@@ -267,8 +307,11 @@ export class WorkspaceTrustedUrisTable extends Disposable {
 		this.scrollableElement.scanDomNode();
 		const viewportTop = this.scrollableElement.getDomNode().getBoundingClientRect().top;
 		const viewportHeight = this.scrollableElement.getScrollDimensions().height;
-		const rowTop = this.table.getHTMLElement().getBoundingClientRect().top - viewportTop
-			+ TrustedUriTableVirtualDelegate.HEADER_ROW_HEIGHT + index * TrustedUriTableVirtualDelegate.ROW_HEIGHT;
+		const rowTop =
+			this.table.getHTMLElement().getBoundingClientRect().top -
+			viewportTop +
+			TrustedUriTableVirtualDelegate.HEADER_ROW_HEIGHT +
+			index * TrustedUriTableVirtualDelegate.ROW_HEIGHT;
 		const rowBottom = rowTop + TrustedUriTableVirtualDelegate.ROW_HEIGHT;
 		const { scrollTop } = this.scrollableElement.getScrollPosition();
 
@@ -291,7 +334,6 @@ export class WorkspaceTrustedUrisTable extends Disposable {
 		}
 
 		const entries = this.workspaceTrustManagementService.getTrustedUris().map(uri => {
-
 			let relatedToCurrentWorkspace = false;
 			for (const workspaceUri of currentWorkspaceUris) {
 				relatedToCurrentWorkspace = relatedToCurrentWorkspace || this.uriService.extUri.isEqualOrParent(workspaceUri, uri);
@@ -335,16 +377,19 @@ export class WorkspaceTrustedUrisTable extends Disposable {
 	}
 
 	layout(): void {
-		this.table.layout((this.trustedUriEntries.length * TrustedUriTableVirtualDelegate.ROW_HEIGHT) + TrustedUriTableVirtualDelegate.HEADER_ROW_HEIGHT, undefined);
+		this.table.layout(
+			this.trustedUriEntries.length * TrustedUriTableVirtualDelegate.ROW_HEIGHT + TrustedUriTableVirtualDelegate.HEADER_ROW_HEIGHT,
+			undefined
+		);
 	}
 
 	updateTable(): void {
 		const entries = this.trustedUriEntries;
 		this.container.classList.toggle('empty', entries.length === 0);
 
-		this.descriptionElement.innerText = entries.length ?
-			localize('trustedFoldersDescription', "You trust the following folders, their subfolders, and workspace files.") :
-			localize('noTrustedFoldersDescriptions', "You haven't trusted any folders or workspace files yet.");
+		this.descriptionElement.innerText = entries.length
+			? localize('trustedFoldersDescription', 'You trust the following folders, their subfolders, and workspace files.')
+			: localize('noTrustedFoldersDescriptions', "You haven't trusted any folders or workspace files yet.");
 
 		this.table.splice(0, Number.POSITIVE_INFINITY, this.trustedUriEntries);
 		this.layout();
@@ -360,21 +405,33 @@ export class WorkspaceTrustedUrisTable extends Disposable {
 			if (segments.length === 0 && path.startsWith(posix.sep)) {
 				return {
 					type: MessageType.WARNING,
-					content: localize({ key: 'trustAll', comment: ['The {0} will be a host name where repositories are hosted.'] }, "You will trust all repositories on {0}.", getHostLabel(this.labelService, item))
+					content: localize(
+						{ key: 'trustAll', comment: ['The {0} will be a host name where repositories are hosted.'] },
+						'You will trust all repositories on {0}.',
+						getHostLabel(this.labelService, item)
+					)
 				};
 			}
 
 			if (segments.length === 1) {
 				return {
 					type: MessageType.WARNING,
-					content: localize({ key: 'trustOrg', comment: ['The {0} will be an organization or user name.', 'The {1} will be a host name where repositories are hosted.'] }, "You will trust all repositories and forks under '{0}' on {1}.", segments[0], getHostLabel(this.labelService, item))
+					content: localize(
+						{
+							key: 'trustOrg',
+							comment: ['The {0} will be an organization or user name.', 'The {1} will be a host name where repositories are hosted.']
+						},
+						"You will trust all repositories and forks under '{0}' on {1}.",
+						segments[0],
+						getHostLabel(this.labelService, item)
+					)
 				};
 			}
 
 			if (segments.length > 2) {
 				return {
 					type: MessageType.ERROR,
-					content: localize('invalidTrust', "You cannot trust individual folders within a repository.", path)
+					content: localize('invalidTrust', 'You cannot trust individual folders within a repository.', path)
 				};
 			}
 		}
@@ -422,20 +479,19 @@ export class WorkspaceTrustedUrisTable extends Disposable {
 	}
 
 	async edit(item: ITrustedUriItem, usePickerIfPossible?: boolean) {
-		const canUseOpenDialog = item.uri.scheme === Schemas.file ||
-			(
-				item.uri.scheme === this.currentWorkspaceUri.scheme &&
+		const canUseOpenDialog =
+			item.uri.scheme === Schemas.file ||
+			(item.uri.scheme === this.currentWorkspaceUri.scheme &&
 				this.uriService.extUri.isEqualAuthority(this.currentWorkspaceUri.authority, item.uri.authority) &&
-				!isVirtualResource(item.uri)
-			);
+				!isVirtualResource(item.uri));
 		if (canUseOpenDialog && usePickerIfPossible) {
 			const uri = await this.fileDialogService.showOpenDialog({
 				canSelectFiles: false,
 				canSelectFolders: true,
 				canSelectMany: false,
 				defaultUri: item.uri,
-				openLabel: localize('trustUri', "Trust Folder"),
-				title: localize('selectTrustedUri', "Select Folder To Trust")
+				openLabel: localize('trustUri', 'Trust Folder'),
+				title: localize('selectTrustedUri', 'Select Folder To Trust')
 			});
 
 			if (uri) {
@@ -464,7 +520,6 @@ interface IActionsColumnTemplateData {
 }
 
 class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem, IActionsColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'actions';
 
 	readonly templateId: string = TrustedUriActionsColumnRenderer.TEMPLATE_ID;
@@ -472,7 +527,8 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem,
 	constructor(
 		private readonly table: WorkspaceTrustedUrisTable,
 		private readonly currentWorkspaceUri: URI,
-		@IUriIdentityService private readonly uriService: IUriIdentityService) { }
+		@IUriIdentityService private readonly uriService: IUriIdentityService
+	) {}
 
 	renderTemplate(container: HTMLElement): IActionsColumnTemplateData {
 		const element = container.appendChild($('.actions'));
@@ -483,12 +539,11 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem,
 	renderElement(item: ITrustedUriItem, index: number, templateData: IActionsColumnTemplateData): void {
 		templateData.actionBar.clear();
 
-		const canUseOpenDialog = item.uri.scheme === Schemas.file ||
-			(
-				item.uri.scheme === this.currentWorkspaceUri.scheme &&
+		const canUseOpenDialog =
+			item.uri.scheme === Schemas.file ||
+			(item.uri.scheme === this.currentWorkspaceUri.scheme &&
 				this.uriService.extUri.isEqualAuthority(this.currentWorkspaceUri.authority, item.uri.authority) &&
-				!isVirtualResource(item.uri)
-			);
+				!isVirtualResource(item.uri));
 
 		const actions: IAction[] = [];
 		if (canUseOpenDialog) {
@@ -505,7 +560,7 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem,
 			class: ThemeIcon.asClassName(editIcon),
 			enabled: true,
 			id: 'editTrustedUri',
-			tooltip: localize('editTrustedUri', "Edit Path"),
+			tooltip: localize('editTrustedUri', 'Edit Path'),
 			run: () => {
 				this.table.edit(item, false);
 			}
@@ -518,7 +573,7 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem,
 			class: ThemeIcon.asClassName(folderPickerIcon),
 			enabled: true,
 			id: 'pickerTrustedUri',
-			tooltip: localize('pickerTrustedUri', "Open File Picker"),
+			tooltip: localize('pickerTrustedUri', 'Open File Picker'),
 			run: () => {
 				this.table.edit(item, true);
 			}
@@ -531,7 +586,7 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem,
 			class: ThemeIcon.asClassName(removeIcon),
 			enabled: true,
 			id: 'deleteTrustedUri',
-			tooltip: localize('deleteTrustedUri', "Delete Path"),
+			tooltip: localize('deleteTrustedUri', 'Delete Path'),
 			run: async () => {
 				await this.table.delete(item);
 			}
@@ -541,7 +596,6 @@ class TrustedUriActionsColumnRenderer implements ITableRenderer<ITrustedUriItem,
 	disposeTemplate(templateData: IActionsColumnTemplateData): void {
 		templateData.actionBar.dispose();
 	}
-
 }
 
 interface ITrustedUriPathColumnTemplateData {
@@ -561,20 +615,21 @@ class TrustedUriPathColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 	constructor(
 		private readonly table: WorkspaceTrustedUrisTable,
 		@IContextViewService private readonly contextViewService: IContextViewService
-	) {
-	}
+	) {}
 
 	renderTemplate(container: HTMLElement): ITrustedUriPathColumnTemplateData {
 		const element = container.appendChild($('.path'));
 		const pathLabel = element.appendChild($('div.path-label'));
 
 		const disposables = new DisposableStore();
-		const pathInput = disposables.add(new InputBox(element, this.contextViewService, {
-			validationOptions: {
-				validation: value => this.table.validateUri(value, this.currentItem)
-			},
-			inputBoxStyles: defaultInputBoxStyles
-		}));
+		const pathInput = disposables.add(
+			new InputBox(element, this.contextViewService, {
+				validationOptions: {
+					validation: value => this.table.validateUri(value, this.currentItem)
+				},
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 
 		const renderDisposables = disposables.add(new DisposableStore());
 
@@ -591,20 +646,23 @@ class TrustedUriPathColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 		templateData.renderDisposables.clear();
 
 		this.currentItem = item;
-		templateData.renderDisposables.add(this.table.onEdit(async (e) => {
-			if (item === e) {
-				templateData.element.classList.add('input-mode');
-				templateData.pathInput.focus();
-				templateData.pathInput.select();
-				templateData.element.parentElement!.style.paddingLeft = '0px';
-			}
-		}));
+		templateData.renderDisposables.add(
+			this.table.onEdit(async e => {
+				if (item === e) {
+					templateData.element.classList.add('input-mode');
+					templateData.pathInput.focus();
+					templateData.pathInput.select();
+					templateData.element.parentElement!.style.paddingLeft = '0px';
+				}
+			})
+		);
 
 		// stop double click action from re-rendering the element on the table #125052
-		templateData.renderDisposables.add(addDisposableListener(templateData.pathInput.element, EventType.DBLCLICK, e => {
-			EventHelper.stop(e);
-		}));
-
+		templateData.renderDisposables.add(
+			addDisposableListener(templateData.pathInput.element, EventType.DBLCLICK, e => {
+				EventHelper.stop(e);
+			})
+		);
 
 		const hideInputBox = () => {
 			templateData.element.classList.remove('input-mode');
@@ -628,24 +686,28 @@ class TrustedUriPathColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 			this.table.rejectEdit(item);
 		};
 
-		templateData.renderDisposables.add(addStandardDisposableListener(templateData.pathInput.inputElement, EventType.KEY_DOWN, e => {
-			let handled = false;
-			if (e.equals(KeyCode.Enter)) {
-				accept();
-				handled = true;
-			} else if (e.equals(KeyCode.Escape)) {
-				reject();
-				handled = true;
-			}
+		templateData.renderDisposables.add(
+			addStandardDisposableListener(templateData.pathInput.inputElement, EventType.KEY_DOWN, e => {
+				let handled = false;
+				if (e.equals(KeyCode.Enter)) {
+					accept();
+					handled = true;
+				} else if (e.equals(KeyCode.Escape)) {
+					reject();
+					handled = true;
+				}
 
-			if (handled) {
-				e.preventDefault();
-				e.stopPropagation();
-			}
-		}));
-		templateData.renderDisposables.add((addDisposableListener(templateData.pathInput.inputElement, EventType.BLUR, () => {
-			reject();
-		})));
+				if (handled) {
+					e.preventDefault();
+					e.stopPropagation();
+				}
+			})
+		);
+		templateData.renderDisposables.add(
+			addDisposableListener(templateData.pathInput.inputElement, EventType.BLUR, () => {
+				reject();
+			})
+		);
 
 		const stringValue = this.formatPath(item.uri);
 		templateData.pathInput.value = stringValue;
@@ -675,9 +737,7 @@ class TrustedUriPathColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 
 		return uri.path;
 	}
-
 }
-
 
 interface ITrustedUriHostColumnTemplateData {
 	element: HTMLElement;
@@ -688,7 +748,7 @@ interface ITrustedUriHostColumnTemplateData {
 }
 
 function getHostLabel(labelService: ILabelService, item: ITrustedUriItem): string {
-	return item.uri.authority ? labelService.getHostLabel(item.uri.scheme, item.uri.authority) : localize('localAuthority', "Local");
+	return item.uri.authority ? labelService.getHostLabel(item.uri.scheme, item.uri.authority) : localize('localAuthority', 'Local');
 }
 
 class TrustedUriHostColumnRenderer implements ITableRenderer<ITrustedUriItem, ITrustedUriHostColumnTemplateData> {
@@ -696,9 +756,7 @@ class TrustedUriHostColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 
 	readonly templateId: string = TrustedUriHostColumnRenderer.TEMPLATE_ID;
 
-	constructor(
-		@ILabelService private readonly labelService: ILabelService,
-	) { }
+	constructor(@ILabelService private readonly labelService: ILabelService) {}
 
 	renderTemplate(container: HTMLElement): ITrustedUriHostColumnTemplateData {
 		const disposables = new DisposableStore();
@@ -719,7 +777,11 @@ class TrustedUriHostColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 
 	renderElement(item: ITrustedUriItem, index: number, templateData: ITrustedUriHostColumnTemplateData): void {
 		templateData.renderDisposables.clear();
-		templateData.renderDisposables.add({ dispose: () => { clearNode(templateData.buttonBarContainer); } });
+		templateData.renderDisposables.add({
+			dispose: () => {
+				clearNode(templateData.buttonBarContainer);
+			}
+		});
 
 		templateData.hostContainer.innerText = getHostLabel(this.labelService, item);
 		templateData.element.classList.toggle('current-workspace-parent', item.parentOfWorkspaceItem);
@@ -731,7 +793,6 @@ class TrustedUriHostColumnRenderer implements ITableRenderer<ITrustedUriItem, IT
 	disposeTemplate(templateData: ITrustedUriHostColumnTemplateData): void {
 		templateData.disposables.dispose();
 	}
-
 }
 
 export class WorkspaceTrustEditor extends EditorPane {
@@ -769,8 +830,10 @@ export class WorkspaceTrustEditor extends EditorPane {
 		@IWorkbenchConfigurationService private readonly configurationService: IWorkbenchConfigurationService,
 		@IWorkbenchExtensionEnablementService private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
 		@IProductService private readonly productService: IProductService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
-	) { super(WorkspaceTrustEditor.ID, group, telemetryService, themeService, storageService); }
+		@IKeybindingService private readonly keybindingService: IKeybindingService
+	) {
+		super(WorkspaceTrustEditor.ID, group, telemetryService, themeService, storageService);
+	}
 
 	protected createEditor(parent: HTMLElement): void {
 		this.rootElement = append(parent, $('.workspace-trust-editor', { tabindex: '0' }));
@@ -778,10 +841,12 @@ export class WorkspaceTrustEditor extends EditorPane {
 		this.createHeaderElement(this.rootElement);
 
 		const scrollableContent = $('.workspace-trust-editor-body');
-		this.bodyScrollBar = this._register(new DomScrollableElement(scrollableContent, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-		}));
+		this.bodyScrollBar = this._register(
+			new DomScrollableElement(scrollableContent, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto
+			})
+		);
 
 		append(this.rootElement, this.bodyScrollBar.getDomNode());
 
@@ -798,35 +863,39 @@ export class WorkspaceTrustEditor extends EditorPane {
 		this.rootElement.style.setProperty('--workspace-trust-x-color', asCssVariable(editorErrorForeground));
 
 		// Navigate page with keyboard
-		this._register(addDisposableListener(this.rootElement, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
+		this._register(
+			addDisposableListener(this.rootElement, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
 
-			if (event.equals(KeyCode.UpArrow) || event.equals(KeyCode.DownArrow)) {
-				const navOrder = [this.headerContainer, this.trustedContainer, this.untrustedContainer, this.configurationContainer];
-				const currentIndex = navOrder.findIndex(element => {
-					return isAncestorOfActiveElement(element);
-				});
+				if (event.equals(KeyCode.UpArrow) || event.equals(KeyCode.DownArrow)) {
+					const navOrder = [this.headerContainer, this.trustedContainer, this.untrustedContainer, this.configurationContainer];
+					const currentIndex = navOrder.findIndex(element => {
+						return isAncestorOfActiveElement(element);
+					});
 
-				let newIndex = currentIndex;
-				if (event.equals(KeyCode.DownArrow)) {
-					newIndex++;
-				} else if (event.equals(KeyCode.UpArrow)) {
-					newIndex = Math.max(0, newIndex);
-					newIndex--;
+					let newIndex = currentIndex;
+					if (event.equals(KeyCode.DownArrow)) {
+						newIndex++;
+					} else if (event.equals(KeyCode.UpArrow)) {
+						newIndex = Math.max(0, newIndex);
+						newIndex--;
+					}
+
+					newIndex += navOrder.length;
+					newIndex %= navOrder.length;
+
+					navOrder[newIndex].focus();
+				} else if (event.equals(KeyCode.Escape)) {
+					this.rootElement.focus();
+				} else if (event.equals(KeyMod.CtrlCmd | KeyCode.Enter)) {
+					if (this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
+						this.workspaceTrustManagementService
+							.setWorkspaceTrust(!this.workspaceTrustManagementService.isWorkspaceTrusted())
+							.catch(onUnexpectedError);
+					}
 				}
-
-				newIndex += navOrder.length;
-				newIndex %= navOrder.length;
-
-				navOrder[newIndex].focus();
-			} else if (event.equals(KeyCode.Escape)) {
-				this.rootElement.focus();
-			} else if (event.equals(KeyMod.CtrlCmd | KeyCode.Enter)) {
-				if (this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
-					this.workspaceTrustManagementService.setWorkspaceTrust(!this.workspaceTrustManagementService.isWorkspaceTrusted()).catch(onUnexpectedError);
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	override focus() {
@@ -835,10 +904,16 @@ export class WorkspaceTrustEditor extends EditorPane {
 		this.rootElement.focus();
 	}
 
-	override async setInput(input: WorkspaceTrustEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
-
+	override async setInput(
+		input: WorkspaceTrustEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
-		if (token.isCancellationRequested) { return; }
+		if (token.isCancellationRequested) {
+			return;
+		}
 
 		await this.workspaceTrustManagementService.workspaceTrustInitialized;
 		this.registerListeners();
@@ -863,20 +938,20 @@ export class WorkspaceTrustEditor extends EditorPane {
 	private getHeaderTitleText(trusted: boolean): string {
 		if (trusted) {
 			if (this.workspaceTrustManagementService.isWorkspaceTrustForced()) {
-				return localize('trustedUnsettableWindow', "This window is trusted");
+				return localize('trustedUnsettableWindow', 'This window is trusted');
 			}
 
 			switch (this.workspaceService.getWorkbenchState()) {
 				case WorkbenchState.EMPTY:
-					return localize('trustedHeaderWindow', "You trust this window");
+					return localize('trustedHeaderWindow', 'You trust this window');
 				case WorkbenchState.FOLDER:
-					return localize('trustedHeaderFolder', "You trust this folder");
+					return localize('trustedHeaderFolder', 'You trust this folder');
 				case WorkbenchState.WORKSPACE:
-					return localize('trustedHeaderWorkspace', "You trust this workspace");
+					return localize('trustedHeaderWorkspace', 'You trust this workspace');
 			}
 		}
 
-		return localize('untrustedHeader', "You are in Restricted Mode");
+		return localize('untrustedHeader', 'You are in Restricted Mode');
 	}
 
 	private getHeaderTitleIconClassNames(trusted: boolean): string[] {
@@ -889,21 +964,33 @@ export class WorkspaceTrustEditor extends EditorPane {
 
 		switch (this.workspaceService.getWorkbenchState()) {
 			case WorkbenchState.EMPTY: {
-				title = trusted ? localize('trustedWindow', "In a Trusted Window") : localize('untrustedWorkspace', "In Restricted Mode");
-				subTitle = trusted ? localize('trustedWindowSubtitle', "You trust the authors of the files in the current window. All features are enabled:") :
-					localize('untrustedWindowSubtitle', "You do not trust the authors of the files in the current window. The following features are disabled:");
+				title = trusted ? localize('trustedWindow', 'In a Trusted Window') : localize('untrustedWorkspace', 'In Restricted Mode');
+				subTitle = trusted
+					? localize('trustedWindowSubtitle', 'You trust the authors of the files in the current window. All features are enabled:')
+					: localize(
+							'untrustedWindowSubtitle',
+							'You do not trust the authors of the files in the current window. The following features are disabled:'
+						);
 				break;
 			}
 			case WorkbenchState.FOLDER: {
-				title = trusted ? localize('trustedFolder', "In a Trusted Folder") : localize('untrustedWorkspace', "In Restricted Mode");
-				subTitle = trusted ? localize('trustedFolderSubtitle', "You trust the authors of the files in the current folder. All features are enabled:") :
-					localize('untrustedFolderSubtitle', "You do not trust the authors of the files in the current folder. The following features are disabled:");
+				title = trusted ? localize('trustedFolder', 'In a Trusted Folder') : localize('untrustedWorkspace', 'In Restricted Mode');
+				subTitle = trusted
+					? localize('trustedFolderSubtitle', 'You trust the authors of the files in the current folder. All features are enabled:')
+					: localize(
+							'untrustedFolderSubtitle',
+							'You do not trust the authors of the files in the current folder. The following features are disabled:'
+						);
 				break;
 			}
 			case WorkbenchState.WORKSPACE: {
-				title = trusted ? localize('trustedWorkspace', "In a Trusted Workspace") : localize('untrustedWorkspace', "In Restricted Mode");
-				subTitle = trusted ? localize('trustedWorkspaceSubtitle', "You trust the authors of the files in the current workspace. All features are enabled:") :
-					localize('untrustedWorkspaceSubtitle', "You do not trust the authors of the files in the current workspace. The following features are disabled:");
+				title = trusted ? localize('trustedWorkspace', 'In a Trusted Workspace') : localize('untrustedWorkspace', 'In Restricted Mode');
+				subTitle = trusted
+					? localize('trustedWorkspaceSubtitle', 'You trust the authors of the files in the current workspace. All features are enabled:')
+					: localize(
+							'untrustedWorkspaceSubtitle',
+							'You do not trust the authors of the files in the current workspace. The following features are disabled:'
+						);
 				break;
 			}
 		}
@@ -943,12 +1030,19 @@ export class WorkspaceTrustEditor extends EditorPane {
 		this.headerDescription.innerText = '';
 
 		const headerDescriptionText = append(this.headerDescription, $('div'));
-		headerDescriptionText.innerText = isWorkspaceTrusted ?
-			localize('trustedDescription', "All features are enabled because trust has been granted to the workspace.") :
-			localize('untrustedDescription', "{0} is in a restricted mode intended for safe code browsing.", this.productService.nameShort);
+		headerDescriptionText.innerText = isWorkspaceTrusted
+			? localize('trustedDescription', 'All features are enabled because trust has been granted to the workspace.')
+			: localize('untrustedDescription', '{0} is in a restricted mode intended for safe code browsing.', this.productService.nameShort);
 
 		const headerDescriptionActions = append(this.headerDescription, $('div'));
-		const headerDescriptionActionsText = localize({ key: 'workspaceTrustEditorHeaderActions', comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'] }, "[Configure your settings]({0}) or [learn more](https://aka.ms/vscode-workspace-trust).", `command:workbench.trust.configure`);
+		const headerDescriptionActionsText = localize(
+			{
+				key: 'workspaceTrustEditorHeaderActions',
+				comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)']
+			},
+			'[Configure your settings]({0}) or [learn more](https://aka.ms/vscode-workspace-trust).',
+			`command:workbench.trust.configure`
+		);
 		for (const node of parseLinkedText(headerDescriptionActionsText).nodes) {
 			if (typeof node === 'string') {
 				append(headerDescriptionActions, document.createTextNode(node));
@@ -958,7 +1052,7 @@ export class WorkspaceTrustEditor extends EditorPane {
 		}
 
 		this.headerContainer.className = this.getHeaderContainerClass(isWorkspaceTrusted);
-		this.rootElement.setAttribute('aria-label', `${localize('root element label', "Manage Workspace Trust")}:  ${this.headerContainer.innerText}`);
+		this.rootElement.setAttribute('aria-label', `${localize('root element label', 'Manage Workspace Trust')}:  ${this.headerContainer.innerText}`);
 
 		// Settings
 		const restrictedSettings = this.configurationService.restrictedSettings;
@@ -1011,8 +1105,12 @@ export class WorkspaceTrustEditor extends EditorPane {
 
 		for (const extension of localExtensions) {
 			const enablementState = this.extensionEnablementService.getEnablementState(extension);
-			if (enablementState !== EnablementState.EnabledGlobally && enablementState !== EnablementState.EnabledWorkspace &&
-				enablementState !== EnablementState.DisabledByTrustRequirement && enablementState !== EnablementState.DisabledByExtensionDependency) {
+			if (
+				enablementState !== EnablementState.EnabledGlobally &&
+				enablementState !== EnablementState.EnabledWorkspace &&
+				enablementState !== EnablementState.DisabledByTrustRequirement &&
+				enablementState !== EnablementState.DisabledByExtensionDependency
+			) {
 				continue;
 			}
 
@@ -1045,9 +1143,11 @@ export class WorkspaceTrustEditor extends EditorPane {
 	private createConfigurationElement(parent: HTMLElement): void {
 		this.configurationContainer = append(parent, $('.workspace-trust-settings', { tabIndex: '0' }));
 		const configurationTitle = append(this.configurationContainer, $('.workspace-trusted-folders-title'));
-		configurationTitle.innerText = localize('trustedFoldersAndWorkspaces', "Trusted Folders & Workspaces");
+		configurationTitle.innerText = localize('trustedFoldersAndWorkspaces', 'Trusted Folders & Workspaces');
 
-		this.workspaceTrustedUrisTable = this._register(this.instantiationService.createInstance(WorkspaceTrustedUrisTable, this.configurationContainer, this.bodyScrollBar));
+		this.workspaceTrustedUrisTable = this._register(
+			this.instantiationService.createInstance(WorkspaceTrustedUrisTable, this.configurationContainer, this.bodyScrollBar)
+		);
 	}
 
 	private createAffectedFeaturesElement(parent: HTMLElement): void {
@@ -1064,36 +1164,70 @@ export class WorkspaceTrustEditor extends EditorPane {
 		const [trustedTitle, trustedSubTitle] = this.getFeaturesHeaderText(true);
 
 		this.renderLimitationsHeaderElement(this.trustedContainer, trustedTitle, trustedSubTitle);
-		const trustedContainerItems = this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY ?
-			[
-				localize('trustedTasks', "Tasks are allowed to run"),
-				localize('trustedDebugging', "Debugging is enabled"),
-				localize('trustedExtensions', "All enabled extensions are activated")
-			] :
-			[
-				localize('trustedTasks', "Tasks are allowed to run"),
-				localize('trustedDebugging', "Debugging is enabled"),
-				localize('trustedSettings', "All workspace settings are applied"),
-				localize('trustedExtensions', "All enabled extensions are activated")
-			];
+		const trustedContainerItems =
+			this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
+				? [
+						localize('trustedTasks', 'Tasks are allowed to run'),
+						localize('trustedDebugging', 'Debugging is enabled'),
+						localize('trustedExtensions', 'All enabled extensions are activated')
+					]
+				: [
+						localize('trustedTasks', 'Tasks are allowed to run'),
+						localize('trustedDebugging', 'Debugging is enabled'),
+						localize('trustedSettings', 'All workspace settings are applied'),
+						localize('trustedExtensions', 'All enabled extensions are activated')
+					];
 		this.renderLimitationsListElement(this.trustedContainer, trustedContainerItems, ThemeIcon.asClassNameArray(checkListIcon));
 
 		// Restricted Mode features
 		const [untrustedTitle, untrustedSubTitle] = this.getFeaturesHeaderText(false);
 
 		this.renderLimitationsHeaderElement(this.untrustedContainer, untrustedTitle, untrustedSubTitle);
-		const untrustedContainerItems = this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY ?
-			[
-				localize('untrustedTasks', "Tasks are not allowed to run"),
-				localize('untrustedDebugging', "Debugging is disabled"),
-				fixBadLocalizedLinks(localize({ key: 'untrustedExtensions', comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'] }, "[{0} extensions]({1}) are disabled or have limited functionality", numExtensions, `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`))
-			] :
-			[
-				localize('untrustedTasks', "Tasks are not allowed to run"),
-				localize('untrustedDebugging', "Debugging is disabled"),
-				fixBadLocalizedLinks(numSettings ? localize({ key: 'untrustedSettings', comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'] }, "[{0} workspace settings]({1}) are not applied", numSettings, 'command:settings.filterUntrusted') : localize('no untrustedSettings', "Workspace settings requiring trust are not applied")),
-				fixBadLocalizedLinks(localize({ key: 'untrustedExtensions', comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'] }, "[{0} extensions]({1}) are disabled or have limited functionality", numExtensions, `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`))
-			];
+		const untrustedContainerItems =
+			this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
+				? [
+						localize('untrustedTasks', 'Tasks are not allowed to run'),
+						localize('untrustedDebugging', 'Debugging is disabled'),
+						fixBadLocalizedLinks(
+							localize(
+								{
+									key: 'untrustedExtensions',
+									comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)']
+								},
+								'[{0} extensions]({1}) are disabled or have limited functionality',
+								numExtensions,
+								`command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`
+							)
+						)
+					]
+				: [
+						localize('untrustedTasks', 'Tasks are not allowed to run'),
+						localize('untrustedDebugging', 'Debugging is disabled'),
+						fixBadLocalizedLinks(
+							numSettings
+								? localize(
+										{
+											key: 'untrustedSettings',
+											comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)']
+										},
+										'[{0} workspace settings]({1}) are not applied',
+										numSettings,
+										'command:settings.filterUntrusted'
+									)
+								: localize('no untrustedSettings', 'Workspace settings requiring trust are not applied')
+						),
+						fixBadLocalizedLinks(
+							localize(
+								{
+									key: 'untrustedExtensions',
+									comment: ['Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)']
+								},
+								'[{0} extensions]({1}) are disabled or have limited functionality',
+								numExtensions,
+								`command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`
+							)
+						)
+					];
 		this.renderLimitationsListElement(this.untrustedContainer, untrustedContainerItems, ThemeIcon.asClassNameArray(xListIcon));
 
 		if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
@@ -1105,12 +1239,19 @@ export class WorkspaceTrustEditor extends EditorPane {
 		} else {
 			if (!this.workspaceTrustManagementService.isWorkspaceTrustSourceResolved()) {
 				const description = append(this.trustedContainer, $('.workspace-trust-untrusted-description'));
-				description.innerText = localize('unresolvedTrustSource', "The source repository for this workspace could not be verified. You can keep reviewing files in Restricted Mode. Make sure the repository extension is enabled and you are signed in, then retry.");
-				this.createButtonRow(this.trustedContainer, [{
-					action: this.rerenderDisposables.add(new Action('workspace.trust.button.action.retry', localize('retryTrustSource', "Retry Source Check"), undefined, true, async () => {
-						await this.workspaceTrustManagementService.resolveWorkspaceTrust();
-					}))
-				}]);
+				description.innerText = localize(
+					'unresolvedTrustSource',
+					'The source repository for this workspace could not be verified. You can keep reviewing files in Restricted Mode. Make sure the repository extension is enabled and you are signed in, then retry.'
+				);
+				this.createButtonRow(this.trustedContainer, [
+					{
+						action: this.rerenderDisposables.add(
+							new Action('workspace.trust.button.action.retry', localize('retryTrustSource', 'Retry Source Check'), undefined, true, async () => {
+								await this.workspaceTrustManagementService.resolveWorkspaceTrust();
+							})
+						)
+					}
+				]);
 			} else if (this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
 				this.addTrustButtonToElement(this.trustedContainer);
 			}
@@ -1129,29 +1270,35 @@ export class WorkspaceTrustEditor extends EditorPane {
 			button.label = action.label;
 			button.enabled = enabled !== undefined ? enabled : action.enabled;
 			button.description = keybinding?.getLabel() ?? '';
-			button.element.ariaLabel = keybinding ? action.label + ', ' + localize('keyboardShortcut', "Keyboard Shortcut: {0}", keybinding.getAriaLabel()!) : action.label;
+			button.element.ariaLabel = keybinding
+				? action.label + ', ' + localize('keyboardShortcut', 'Keyboard Shortcut: {0}', keybinding.getAriaLabel()!)
+				: action.label;
 
-			this.rerenderDisposables.add(button.onDidClick(async e => {
-				if (e) {
-					EventHelper.stop(e, true);
-				}
+			this.rerenderDisposables.add(
+				button.onDidClick(async e => {
+					if (e) {
+						EventHelper.stop(e, true);
+					}
 
-				button.enabled = false;
-				try {
-					await action.run();
-				} catch (error) {
-					onUnexpectedError(error);
-				} finally {
-					button.enabled = enabled !== undefined ? enabled : action.enabled;
-				}
-			}));
+					button.enabled = false;
+					try {
+						await action.run();
+					} catch (error) {
+						onUnexpectedError(error);
+					} finally {
+						button.enabled = enabled !== undefined ? enabled : action.enabled;
+					}
+				})
+			);
 		}
 	}
 
 	private addTrustButtonToElement(parent: HTMLElement): void {
-		const trustAction = this.rerenderDisposables.add(new Action('workspace.trust.button.action.grant', localize('trustButton', "Trust"), undefined, true, async () => {
-			await this.workspaceTrustManagementService.setWorkspaceTrust(true);
-		}));
+		const trustAction = this.rerenderDisposables.add(
+			new Action('workspace.trust.button.action.grant', localize('trustButton', 'Trust'), undefined, true, async () => {
+				await this.workspaceTrustManagementService.setWorkspaceTrust(true);
+			})
+		);
 
 		const trustActions = [{ action: trustAction, keybinding: this.keybindingService.resolveUserBinding(isMacintosh ? 'Cmd+Enter' : 'Ctrl+Enter')[0] }];
 
@@ -1159,12 +1306,16 @@ export class WorkspaceTrustEditor extends EditorPane {
 	}
 
 	private addDontTrustButtonToElement(parent: HTMLElement): void {
-		this.createButtonRow(parent, [{
-			action: this.rerenderDisposables.add(new Action('workspace.trust.button.action.deny', localize('dontTrustButton', "Don't Trust"), undefined, true, async () => {
-				await this.workspaceTrustManagementService.setWorkspaceTrust(false);
-			})),
-			keybinding: this.keybindingService.resolveUserBinding(isMacintosh ? 'Cmd+Enter' : 'Ctrl+Enter')[0]
-		}]);
+		this.createButtonRow(parent, [
+			{
+				action: this.rerenderDisposables.add(
+					new Action('workspace.trust.button.action.deny', localize('dontTrustButton', "Don't Trust"), undefined, true, async () => {
+						await this.workspaceTrustManagementService.setWorkspaceTrust(false);
+					})
+				),
+				keybinding: this.keybindingService.resolveUserBinding(isMacintosh ? 'Cmd+Enter' : 'Ctrl+Enter')[0]
+			}
+		]);
 	}
 
 	private addTrustedTextToElement(parent: HTMLElement): void {
@@ -1174,9 +1325,12 @@ export class WorkspaceTrustEditor extends EditorPane {
 
 		const textElement = append(parent, $('.workspace-trust-untrusted-description'));
 		if (!this.workspaceTrustManagementService.isWorkspaceTrustForced()) {
-			textElement.innerText = this.workspaceService.getWorkbenchState() === WorkbenchState.WORKSPACE ? localize('untrustedWorkspaceReason', "This workspace is trusted via the bolded entries in the trusted folders below.") : localize('untrustedFolderReason', "This folder is trusted via the bolded entries in the trusted folders below.");
+			textElement.innerText =
+				this.workspaceService.getWorkbenchState() === WorkbenchState.WORKSPACE
+					? localize('untrustedWorkspaceReason', 'This workspace is trusted via the bolded entries in the trusted folders below.')
+					: localize('untrustedFolderReason', 'This folder is trusted via the bolded entries in the trusted folders below.');
 		} else {
-			textElement.innerText = localize('trustedForcedReason', "This window is trusted by nature of the workspace that is opened.");
+			textElement.innerText = localize('trustedForcedReason', 'This window is trusted by nature of the workspace that is opened.');
 		}
 	}
 

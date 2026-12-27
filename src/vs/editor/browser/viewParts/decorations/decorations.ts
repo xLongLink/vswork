@@ -20,7 +20,6 @@ interface INormalDecoration {
 }
 
 export class DecorationsOverlay extends DynamicViewOverlay {
-
 	private readonly _context: ViewContext;
 	private readonly _shouldRenderDecoration: (decoration: ViewModelDecoration) => boolean;
 	/** Whether {@link _shouldRenderDecoration} can change with focus, as the editorView renderer's does. */
@@ -28,10 +27,7 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 	private _typicalHalfwidthCharacterWidth: number;
 	private _renderResult: string[] | null;
 
-	constructor(
-		context: ViewContext,
-		shouldRenderDecoration?: (decoration: ViewModelDecoration) => boolean,
-	) {
+	constructor(context: ViewContext, shouldRenderDecoration?: (decoration: ViewModelDecoration) => boolean) {
 		super();
 		this._context = context;
 		this._shouldRenderDecoration = shouldRenderDecoration ?? (() => true);
@@ -141,11 +137,7 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 				continue;
 			}
 
-			const decorationOutput = (
-				'<div class="cdr '
-				+ d.options.className
-				+ '" style="left:0;width:100%;"></div>'
-			);
+			const decorationOutput = '<div class="cdr ' + d.options.className + '" style="left:0;width:100%;"></div>';
 
 			const startLineNumber = Math.max(d.range.startLineNumber, visibleStartLineNumber);
 			const endLineNumber = Math.min(d.range.endLineNumber, visibleEndLineNumber);
@@ -170,7 +162,7 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 					range: prevRange!,
 					className: prevClassName,
 					shouldFillLineOnLineBreak: prevShouldFillLineOnLineBreak,
-					showIfCollapsed: prevShowIfCollapsed,
+					showIfCollapsed: prevShowIfCollapsed
 				});
 			}
 		};
@@ -187,7 +179,12 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 
 			let range = d.range;
 			if (showIfCollapsed && range.endColumn === 1 && range.endLineNumber !== range.startLineNumber) {
-				range = new Range(range.startLineNumber, range.startColumn, range.endLineNumber - 1, this._context.viewModel.getLineMaxColumn(range.endLineNumber - 1));
+				range = new Range(
+					range.startLineNumber,
+					range.startColumn,
+					range.endLineNumber - 1,
+					this._context.viewModel.getLineMaxColumn(range.endLineNumber - 1)
+				);
 			}
 
 			if (prevClassName === className && prevShowIfCollapsed === showIfCollapsed && Range.areIntersectingOrTouching(prevRange!, range)) {
@@ -212,10 +209,12 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 		}
 
 		// Measured together: GPU lines that can measure several ranges at once do.
-		const linesVisibleRanges = ctx.linesVisibleRangesForRanges(normalDecorations.map(decoration => ({
-			range: decoration.range,
-			includeNewLines: /*TODO@Alex*/decoration.className === 'findMatch',
-		})));
+		const linesVisibleRanges = ctx.linesVisibleRangesForRanges(
+			normalDecorations.map(decoration => ({
+				range: decoration.range,
+				includeNewLines: /*TODO@Alex*/ decoration.className === 'findMatch'
+			}))
+		);
 		for (let i = 0; i < normalDecorations.length; i++) {
 			const decoration = normalDecorations[i];
 			this._renderNormalDecoration(
@@ -224,12 +223,19 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 				decoration.shouldFillLineOnLineBreak,
 				decoration.showIfCollapsed,
 				visibleStartLineNumber,
-				output,
+				output
 			);
 		}
 	}
 
-	private _renderNormalDecoration(linesVisibleRanges: LineVisibleRanges[] | null, className: string, shouldFillLineOnLineBreak: boolean, showIfCollapsed: boolean, visibleStartLineNumber: number, output: string[]): void {
+	private _renderNormalDecoration(
+		linesVisibleRanges: LineVisibleRanges[] | null,
+		className: string,
+		shouldFillLineOnLineBreak: boolean,
+		showIfCollapsed: boolean,
+		visibleStartLineNumber: number,
+		output: string[]
+	): void {
 		if (!linesVisibleRanges) {
 			return;
 		}
@@ -255,18 +261,14 @@ export class DecorationsOverlay extends DynamicViewOverlay {
 			for (let k = 0, lenK = lineVisibleRanges.ranges.length; k < lenK; k++) {
 				const expandToLeft = shouldFillLineOnLineBreak && lineVisibleRanges.continuesOnNextLine && lenK === 1;
 				const visibleRange = lineVisibleRanges.ranges[k];
-				const decorationOutput = (
-					'<div class="cdr '
-					+ className
-					+ '" style="left:'
-					+ String(visibleRange.left)
-					+ 'px;width:'
-					+ (expandToLeft ?
-						'100%;' :
-						(String(visibleRange.width) + 'px;')
-					)
-					+ '"></div>'
-				);
+				const decorationOutput =
+					'<div class="cdr ' +
+					className +
+					'" style="left:' +
+					String(visibleRange.left) +
+					'px;width:' +
+					(expandToLeft ? '100%;' : String(visibleRange.width) + 'px;') +
+					'"></div>';
 				output[lineIndex] += decorationOutput;
 			}
 		}

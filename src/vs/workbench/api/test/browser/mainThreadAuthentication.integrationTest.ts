@@ -44,11 +44,17 @@ import { SyncDescriptor } from '../../../../platform/instantiation/common/descri
 
 class TestAuthUsageService implements IAuthenticationUsageService {
 	_serviceBrand: undefined;
-	initializeExtensionUsageCache(): Promise<void> { return Promise.resolve(); }
-	extensionUsesAuth(extensionId: string): Promise<boolean> { return Promise.resolve(false); }
-	readAccountUsages(providerId: string, accountName: string): IAccountUsage[] { return []; }
-	removeAccountUsage(providerId: string, accountName: string): void { }
-	addAccountUsage(providerId: string, accountName: string, scopes: ReadonlyArray<string>, extensionId: string, extensionName: string): void { }
+	initializeExtensionUsageCache(): Promise<void> {
+		return Promise.resolve();
+	}
+	extensionUsesAuth(extensionId: string): Promise<boolean> {
+		return Promise.resolve(false);
+	}
+	readAccountUsages(providerId: string, accountName: string): IAccountUsage[] {
+		return [];
+	}
+	removeAccountUsage(providerId: string, accountName: string): void {}
+	addAccountUsage(providerId: string, accountName: string, scopes: ReadonlyArray<string>, extensionId: string, extensionName: string): void {}
 }
 
 suite('MainThreadAuthentication', () => {
@@ -112,28 +118,36 @@ suite('MainThreadAuthentication', () => {
 		const providerId = 'https://auth.example.com/ https://resource.example.com/mcp client:configured-client';
 		const tokens = [{ access_token: 'stored-token', token_type: 'Bearer', created_at: 0 }];
 		const registrations: Parameters<ExtHostAuthenticationShape['$registerDynamicAuthProvider']>[] = [];
-		rpcProtocol.set(ExtHostContext.ExtHostAuthentication, upcastPartial<ExtHostAuthenticationShape>({
-			$registerDynamicAuthProvider: async (...args) => {
-				registrations.push(args);
-				const id = args[6] ?? 'unexpected-legacy-id';
-				await mainThreadAuthentication.$registerAuthenticationProvider({ id, label: 'Test', supportsMultipleAccounts: false });
-				return id;
-			},
-			$onDidChangeDynamicAuthProviderTokens: async () => { },
-		}));
+		rpcProtocol.set(
+			ExtHostContext.ExtHostAuthentication,
+			upcastPartial<ExtHostAuthenticationShape>({
+				$registerDynamicAuthProvider: async (...args) => {
+					registrations.push(args);
+					const id = args[6] ?? 'unexpected-legacy-id';
+					await mainThreadAuthentication.$registerAuthenticationProvider({ id, label: 'Test', supportsMultipleAccounts: false });
+					return id;
+				},
+				$onDidChangeDynamicAuthProviderTokens: async () => {}
+			})
+		);
 		const storage = instantiationService.get(IDynamicAuthenticationProviderStorageService);
 		await storage.storeClientRegistration(providerId, authorizationServer.toString(true), 'configured-client', 'configured-secret');
 		await storage.setSessionsForDynamicAuthProvider(providerId, 'configured-client', tokens);
 		const metadata = { issuer: authorizationServer.toString(true), response_types_supported: ['code'] };
 
-		const provider = await instantiationService.get(IAuthenticationService).createDynamicAuthenticationProvider(authorizationServer, metadata, resource, undefined, undefined, providerId);
+		const provider = await instantiationService
+			.get(IAuthenticationService)
+			.createDynamicAuthenticationProvider(authorizationServer, metadata, resource, undefined, undefined, providerId);
 		await mainThreadAuthentication.$unregisterAuthenticationProvider(providerId);
 		await rpcProtocol.sync();
 
-		assert.deepStrictEqual({ providerId: provider?.id, registrations }, {
-			providerId,
-			registrations: [[authorizationServer.toJSON(), metadata, resource, 'configured-client', 'configured-secret', tokens, providerId]],
-		});
+		assert.deepStrictEqual(
+			{ providerId: provider?.id, registrations },
+			{
+				providerId,
+				registrations: [[authorizationServer.toJSON(), metadata, resource, 'configured-client', 'configured-secret', tokens, providerId]]
+			}
+		);
 	});
 
 	test('event suppression during explicit unregistration', async () => {
@@ -157,7 +171,7 @@ suite('MainThreadAuthentication', () => {
 			$onDidChangeDynamicAuthProviderTokens: () => Promise.resolve(),
 			$getSessionsFromChallenges: () => Promise.resolve([]),
 			// eslint-disable-next-line local/code-no-any-casts
-			$createSessionFromChallenges: () => Promise.resolve({} as any),
+			$createSessionFromChallenges: () => Promise.resolve({} as any)
 		};
 		rpcProtocol.set(ExtHostContext.ExtHostAuthentication, mockExtHost);
 
@@ -217,12 +231,15 @@ suite('MainThreadAuthentication', () => {
 
 	test('never lets an extension send workbench-only session options to a provider', async () => {
 		const received: unknown[] = [];
-		rpcProtocol.set(ExtHostContext.ExtHostAuthentication, upcastPartial<ExtHostAuthenticationShape>({
-			$getSessions: (_id, _scopes, options) => {
-				received.push(options);
-				return Promise.resolve([]);
-			},
-		}));
+		rpcProtocol.set(
+			ExtHostContext.ExtHostAuthentication,
+			upcastPartial<ExtHostAuthenticationShape>({
+				$getSessions: (_id, _scopes, options) => {
+					received.push(options);
+					return Promise.resolve([]);
+				}
+			})
+		);
 		await mainThreadAuthentication.$registerAuthenticationProvider({ id: 'test-reserved', label: 'Test Reserved', supportsMultipleAccounts: false });
 
 		await mainThreadAuthentication.$getSession('test-reserved', ['scope'], 'publisher.extension', 'Extension', {

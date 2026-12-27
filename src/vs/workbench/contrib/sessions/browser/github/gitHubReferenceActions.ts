@@ -36,11 +36,13 @@ export function isPullRequestActionContext(target: unknown): target is IPullRequ
 	}
 
 	const candidate = target as { readonly pullRequest?: IGitHubPullRequestRef };
-	return !!candidate.pullRequest &&
+	return (
+		!!candidate.pullRequest &&
 		typeof candidate.pullRequest.owner === 'string' &&
 		typeof candidate.pullRequest.repo === 'string' &&
 		typeof candidate.pullRequest.number === 'number' &&
-		URI.isUri(candidate.pullRequest.uri);
+		URI.isUri(candidate.pullRequest.uri)
+	);
 }
 
 export function isIssueActionContext(target: unknown): target is IIssueActionContext {
@@ -49,11 +51,13 @@ export function isIssueActionContext(target: unknown): target is IIssueActionCon
 	}
 
 	const candidate = target as { readonly issue?: IGitHubIssueRef };
-	return !!candidate.issue &&
+	return (
+		!!candidate.issue &&
 		typeof candidate.issue.owner === 'string' &&
 		typeof candidate.issue.repo === 'string' &&
 		typeof candidate.issue.number === 'number' &&
-		URI.isUri(candidate.issue.uri);
+		URI.isUri(candidate.issue.uri)
+	);
 }
 
 /** The pull request session-level commands act on: the session folder's first, else the first recorded of another repository. */
@@ -68,13 +72,12 @@ export function getSessionIssues(session: ISession | undefined): readonly IGitHu
 
 export const openPullRequestCommand = {
 	id: OPEN_PULL_REQUEST_ACTION_ID,
-	title: localize2('agentSessions.openPullRequest', "Open Pull Request"),
-	icon: Codicon.gitPullRequest,
+	title: localize2('agentSessions.openPullRequest', 'Open Pull Request'),
+	icon: Codicon.gitPullRequest
 } satisfies ICommandAction;
 
 /** Opens the pull request of a session or of a {@link IPullRequestActionContext}, such as a chat's pull request pill. */
 class OpenPullRequestAction extends Action2 {
-
 	constructor() {
 		super({ ...openPullRequestCommand, f1: false });
 	}
@@ -94,13 +97,12 @@ registerAction2(OpenPullRequestAction);
 
 /** Opens the issue of a session or of a {@link IIssueActionContext}, such as a chat's issue pill. */
 class OpenIssueAction extends Action2 {
-
 	constructor() {
 		super({
 			id: OPEN_ISSUE_ACTION_ID,
 			title: localize2('agentSessions.openIssue', 'Open Issue'),
 			icon: Codicon.issues,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -121,8 +123,8 @@ class OpenIssueAction extends Action2 {
 				query: JSON.stringify({
 					owner: issue.owner,
 					repo: issue.repo,
-					issueNumber: issue.number,
-				}),
+					issueNumber: issue.number
+				})
 			});
 			if (await urlService.open(uri, { trusted: true })) {
 				return;

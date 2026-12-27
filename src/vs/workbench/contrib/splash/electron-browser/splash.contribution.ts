@@ -11,7 +11,6 @@ import { PartsSplash } from '../browser/partsSplash.js';
 import { IPartsSplash } from '../../../../platform/theme/common/themeService.js';
 
 class SplashStorageService implements ISplashStorageService {
-
 	_serviceBrand: undefined;
 
 	readonly saveWindowSplash: (splash: IPartsSplash) => Promise<void>;
@@ -23,8 +22,4 @@ class SplashStorageService implements ISplashStorageService {
 
 registerSingleton(ISplashStorageService, SplashStorageService, InstantiationType.Delayed);
 
-registerWorkbenchContribution2(
-	PartsSplash.ID,
-	PartsSplash,
-	WorkbenchPhase.BlockStartup
-);
+registerWorkbenchContribution2(PartsSplash.ID, PartsSplash, WorkbenchPhase.BlockStartup);

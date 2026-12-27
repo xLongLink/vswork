@@ -19,7 +19,7 @@ export class PythonCommandLinePresenter implements ICommandLinePresenter {
 			return {
 				commandLine: extractedPython,
 				language: 'python',
-				languageDisplayName: 'Python',
+				languageDisplayName: 'Python'
 			};
 		}
 		return undefined;

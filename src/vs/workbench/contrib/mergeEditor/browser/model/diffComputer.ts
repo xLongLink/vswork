@@ -27,11 +27,13 @@ export class MergeDiffComputer implements IMergeDiffComputer {
 
 	constructor(
 		@IEditorWorkerService private readonly editorWorkerService: IEditorWorkerService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		this.mergeAlgorithm = observableConfigValue<'smart' | 'experimental' | 'legacy' | 'advanced' | 'advanced-external' | 'advanced-wasm'>(
-			'mergeEditor.diffAlgorithm', 'advanced-wasm', this.configurationService)
-			.map(v => v === 'smart' ? 'legacy' : v === 'experimental' ? 'advanced' : v);
+			'mergeEditor.diffAlgorithm',
+			'advanced-wasm',
+			this.configurationService
+		).map(v => (v === 'smart' ? 'legacy' : v === 'experimental' ? 'advanced' : v));
 	}
 
 	async computeDiff(textModel1: ITextModel, textModel2: ITextModel, reader: IReader): Promise<IMergeDiffComputerResult> {
@@ -45,9 +47,9 @@ export class MergeDiffComputer implements IMergeDiffComputer {
 			{
 				ignoreTrimWhitespace: false,
 				maxComputationTimeMs: 0,
-				computeMoves: false,
+				computeMoves: false
 			},
-			diffAlgorithm,
+			diffAlgorithm
 		);
 
 		if (!result) {
@@ -58,14 +60,15 @@ export class MergeDiffComputer implements IMergeDiffComputer {
 			return { diffs: null };
 		}
 
-		const changes = result.changes.map(c =>
-			new DetailedLineRangeMapping(
-				toLineRange(c.original),
-				textModel1,
-				toLineRange(c.modified),
-				textModel2,
-				c.innerChanges?.map(ic => toRangeMapping(ic))
-			)
+		const changes = result.changes.map(
+			c =>
+				new DetailedLineRangeMapping(
+					toLineRange(c.original),
+					textModel1,
+					toLineRange(c.modified),
+					textModel2,
+					c.innerChanges?.map(ic => toRangeMapping(ic))
+				)
 		);
 
 		const newInputVersion = textModel1.getVersionId();
@@ -111,13 +114,19 @@ export class MergeDiffComputer implements IMergeDiffComputer {
 				}
 			}*/
 
-			return changes.length === 0 || (changes[0].inputRange.startLineNumber === changes[0].outputRange.startLineNumber &&
-				checkAdjacentItems(changes,
-					(m1, m2) => m2.inputRange.startLineNumber - m1.inputRange.endLineNumberExclusive === m2.outputRange.startLineNumber - m1.outputRange.endLineNumberExclusive &&
-						// There has to be an unchanged line in between (otherwise both diffs should have been joined)
-						m1.inputRange.endLineNumberExclusive < m2.inputRange.startLineNumber &&
-						m1.outputRange.endLineNumberExclusive < m2.outputRange.startLineNumber,
-				));
+			return (
+				changes.length === 0 ||
+				(changes[0].inputRange.startLineNumber === changes[0].outputRange.startLineNumber &&
+					checkAdjacentItems(
+						changes,
+						(m1, m2) =>
+							m2.inputRange.startLineNumber - m1.inputRange.endLineNumberExclusive ===
+								m2.outputRange.startLineNumber - m1.outputRange.endLineNumberExclusive &&
+							// There has to be an unchanged line in between (otherwise both diffs should have been joined)
+							m1.inputRange.endLineNumberExclusive < m2.inputRange.startLineNumber &&
+							m1.outputRange.endLineNumberExclusive < m2.outputRange.startLineNumber
+					))
+			);
 		});
 
 		return {

@@ -17,7 +17,11 @@ import { ColorDetector } from './colorDetector.js';
 import { DefaultDocumentColorProviderFeature } from './defaultDocumentColorProvider.js';
 import { HoverColorPickerContribution } from './hoverColorPicker/hoverColorPickerContribution.js';
 import { HoverColorPickerParticipant } from './hoverColorPicker/hoverColorPickerParticipant.js';
-import { HideStandaloneColorPicker, InsertColorWithStandaloneColorPicker, ShowOrFocusStandaloneColorPicker } from './standaloneColorPicker/standaloneColorPickerActions.js';
+import {
+	HideStandaloneColorPicker,
+	InsertColorWithStandaloneColorPicker,
+	ShowOrFocusStandaloneColorPicker
+} from './standaloneColorPicker/standaloneColorPickerActions.js';
 import { StandaloneColorPickerController } from './standaloneColorPicker/standaloneColorPickerController.js';
 import { Range } from '../../../common/core/range.js';
 
@@ -53,5 +57,11 @@ CommandsRegistry.registerCommand('_executeColorPresentationProvider', function (
 	}
 	const { model, colorProviderRegistry, defaultColorDecoratorsEnablement } = _setupColorCommand(accessor, uri);
 	const [red, green, blue, alpha] = color;
-	return _findColorData<IColorPresentation>(new ColorPresentationsCollector({ range: range, color: { red, green, blue, alpha } }), colorProviderRegistry, model, CancellationToken.None, defaultColorDecoratorsEnablement);
+	return _findColorData<IColorPresentation>(
+		new ColorPresentationsCollector({ range: range, color: { red, green, blue, alpha } }),
+		colorProviderRegistry,
+		model,
+		CancellationToken.None,
+		defaultColorDecoratorsEnablement
+	);
 });

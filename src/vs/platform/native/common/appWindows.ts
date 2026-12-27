@@ -86,7 +86,9 @@ export function orderAppWindows<T extends { readonly id: string }>(sources: read
 	return [
 		...captured.map(({ source, window }) => ({ source, window })),
 		...offScreen.map(window => ({ source: undefined, window })),
-		...sorted.filter(({ source, group }) => group > 1 && !offScreenHandles.has(getWindowHandle(source.id) ?? '')).map(({ source, window }) => ({ source, window })),
+		...sorted
+			.filter(({ source, group }) => group > 1 && !offScreenHandles.has(getWindowHandle(source.id) ?? ''))
+			.map(({ source, window }) => ({ source, window }))
 	];
 }
 

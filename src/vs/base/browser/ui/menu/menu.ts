@@ -5,7 +5,24 @@
 
 import { getVisibleWCOTitlebarAreaRect, isFirefox } from '../../browser.js';
 import { EventType as TouchEventType, Gesture } from '../../touch.js';
-import { $, addDisposableListener, append, clearNode, Dimension, EventHelper, EventLike, EventType, getActiveElement, getDomNodeZoomLevel, getWindow, IDomNodePagePosition, isAncestor, isHTMLElement, isInShadowDOM, ModifierKeyEmitter } from '../../dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	clearNode,
+	Dimension,
+	EventHelper,
+	EventLike,
+	EventType,
+	getActiveElement,
+	getDomNodeZoomLevel,
+	getWindow,
+	IDomNodePagePosition,
+	isAncestor,
+	isHTMLElement,
+	isInShadowDOM,
+	ModifierKeyEmitter
+} from '../../dom.js';
 import { createStyleSheet } from '../../domStylesheets.js';
 import { StandardKeyboardEvent } from '../../keyboardEvent.js';
 import { StandardMouseEvent } from '../../mouseEvent.js';
@@ -27,13 +44,20 @@ import { isLinux, isMacintosh } from '../../../common/platform.js';
 import { ScrollbarVisibility, ScrollEvent } from '../../../common/scrollable.js';
 import * as strings from '../../../common/strings.js';
 import { AnchorAlignment, layout, LayoutAnchorMode, LayoutAnchorPosition } from '../../../common/layout.js';
-import { CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE, CONTEXT_VIEW_MENU_MOTION_BACKDROP_OPACITY_VARIABLE, CONTEXT_VIEW_MENU_MOTION_CLOSE_START_OPACITY_VARIABLE, CONTEXT_VIEW_MENU_MOTION_CLOSE_START_TRANSFORM_VARIABLE, CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS, CONTEXT_VIEW_MENU_MOTION_EASING, CONTEXT_VIEW_MENU_MOTION_OPEN_DURATION_MS, CONTEXT_VIEW_MENU_MOTION_SHADOW_VARIABLE } from '../contextview/contextview.js';
+import {
+	CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE,
+	CONTEXT_VIEW_MENU_MOTION_BACKDROP_OPACITY_VARIABLE,
+	CONTEXT_VIEW_MENU_MOTION_CLOSE_START_OPACITY_VARIABLE,
+	CONTEXT_VIEW_MENU_MOTION_CLOSE_START_TRANSFORM_VARIABLE,
+	CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS,
+	CONTEXT_VIEW_MENU_MOTION_EASING,
+	CONTEXT_VIEW_MENU_MOTION_OPEN_DURATION_MS,
+	CONTEXT_VIEW_MENU_MOTION_SHADOW_VARIABLE
+} from '../contextview/contextview.js';
 
 export const MENU_MNEMONIC_REGEX = /\(&([^\s&])\)|(^|[^&])&([^\s&])/;
 export const MENU_ESCAPED_MNEMONIC_REGEX = /(&amp;)?(&amp;)([^\s&])/g;
 const FROSTED_GLASS_MENU_OPEN_ANIMATION = 'frosted-glass-menu-motion-open';
-
-
 
 export enum HorizontalDirection {
 	Right,
@@ -66,7 +90,12 @@ export interface IMenuContentLayout {
  */
 export function layoutMenuContentAround(windowDimensions: Dimension, content: Dimension, row: IDomNodePagePosition): IMenuContentLayout {
 	const maxWidth = content.width > windowDimensions.width ? windowDimensions.width : undefined;
-	const left = layout(windowDimensions.width, maxWidth ?? content.width, { position: LayoutAnchorPosition.Before, offset: row.left, size: row.width, mode: LayoutAnchorMode.ALIGN }).position;
+	const left = layout(windowDimensions.width, maxWidth ?? content.width, {
+		position: LayoutAnchorPosition.Before,
+		offset: row.left,
+		size: row.width,
+		mode: LayoutAnchorMode.ALIGN
+	}).position;
 	const vertical = layout(windowDimensions.height, content.height, { position: LayoutAnchorPosition.Before, offset: row.top, size: row.height });
 	if (vertical.result !== 'overlap') {
 		return { top: vertical.position, left, maxWidth };
@@ -77,23 +106,25 @@ export function layoutMenuContentAround(windowDimensions: Dimension, content: Di
 	if (space < content.height / 2) {
 		return { top: 0, left, maxWidth, maxHeight: windowDimensions.height };
 	}
-	return below >= above
-		? { top: row.top + row.height, left, maxWidth, maxHeight: below }
-		: { top: 0, left, maxWidth, maxHeight: above };
+	return below >= above ? { top: row.top + row.height, left, maxWidth, maxHeight: below } : { top: 0, left, maxWidth, maxHeight: above };
 }
 
 /**
  * Keeps open menu content that changed size at {@link position}, moving it only as far as it must to fit the window,
  * so the part under the pointer stays under it. Content larger than the window scrolls in the whole window.
  */
-function keepMenuContentInWindow(windowDimensions: Dimension, content: Dimension, position: { readonly top: number; readonly left: number }): IMenuContentLayout {
+function keepMenuContentInWindow(
+	windowDimensions: Dimension,
+	content: Dimension,
+	position: { readonly top: number; readonly left: number }
+): IMenuContentLayout {
 	const maxWidth = content.width > windowDimensions.width ? windowDimensions.width : undefined;
 	const maxHeight = content.height > windowDimensions.height ? windowDimensions.height : undefined;
 	return {
 		top: Math.max(0, Math.min(position.top, windowDimensions.height - (maxHeight ?? content.height))),
 		left: Math.max(0, Math.min(position.left, windowDimensions.width - (maxWidth ?? content.width))),
 		maxWidth,
-		maxHeight,
+		maxHeight
 	};
 }
 
@@ -181,7 +212,7 @@ export class MenuContentAction extends Action {
 		readonly render: (container: HTMLElement, delegate: IMenuContentDelegate) => IMenuContent,
 		run: () => Promise<void>,
 		/** The label of a native menu, whose item opens the content on its own rather than as a submenu. */
-		readonly nativeLabel?: string,
+		readonly nativeLabel?: string
 	) {
 		super(id, label, undefined, true, run);
 	}
@@ -216,9 +247,17 @@ export class Menu extends ActionBar {
 	private readonly _onDidRequestClose = this._register(new Emitter<void>());
 	private readonly parentData: ISubMenuData;
 
-	override get onDidCancel(): Event<void> { return Event.any(super.onDidCancel, this._onDidRequestClose.event); }
+	override get onDidCancel(): Event<void> {
+		return Event.any(super.onDidCancel, this._onDidRequestClose.event);
+	}
 
-	constructor(container: HTMLElement, actions: ReadonlyArray<IAction>, options: IMenuOptions, private readonly menuStyles: IMenuStyles, private readonly parentMenu?: Menu) {
+	constructor(
+		container: HTMLElement,
+		actions: ReadonlyArray<IAction>,
+		options: IMenuOptions,
+		private readonly menuStyles: IMenuStyles,
+		private readonly parentMenu?: Menu
+	) {
 		container.classList.add('monaco-menu-container');
 		container.setAttribute('role', 'presentation');
 		const menuElement = document.createElement('div');
@@ -244,76 +283,89 @@ export class Menu extends ActionBar {
 
 		this._register(Gesture.addTarget(menuElement));
 
-		this._register(addDisposableListener(menuElement, EventType.KEY_DOWN, (e) => {
-			if (isHTMLElement(e.target) && e.target.closest('.monaco-menu-content')) {
-				return;
-			}
-			this.setKeyboardNavigation(true);
-			const event = new StandardKeyboardEvent(e);
+		this._register(
+			addDisposableListener(
+				menuElement,
+				EventType.KEY_DOWN,
+				e => {
+					if (isHTMLElement(e.target) && e.target.closest('.monaco-menu-content')) {
+						return;
+					}
+					this.setKeyboardNavigation(true);
+					const event = new StandardKeyboardEvent(e);
 
-			// Stop tab navigation of menus
-			if (event.equals(KeyCode.Tab)) {
-				e.preventDefault();
-			}
-		}, true));
+					// Stop tab navigation of menus
+					if (event.equals(KeyCode.Tab)) {
+						e.preventDefault();
+					}
+				},
+				true
+			)
+		);
 
 		if (options.enableMnemonics) {
-			this._register(addDisposableListener(menuElement, EventType.KEY_DOWN, (e) => {
-				const key = e.key.toLocaleLowerCase();
-				const actions = this.mnemonics.get(key);
-				if (actions !== undefined) {
-					EventHelper.stop(e, true);
+			this._register(
+				addDisposableListener(menuElement, EventType.KEY_DOWN, e => {
+					const key = e.key.toLocaleLowerCase();
+					const actions = this.mnemonics.get(key);
+					if (actions !== undefined) {
+						EventHelper.stop(e, true);
 
-					if (actions.length === 1) {
-						if (actions[0] instanceof SubmenuMenuActionViewItem && actions[0].container) {
-							this.focusItemByElement(actions[0].container);
+						if (actions.length === 1) {
+							if (actions[0] instanceof SubmenuMenuActionViewItem && actions[0].container) {
+								this.focusItemByElement(actions[0].container);
+							}
+
+							actions[0].onClick(e);
 						}
 
-						actions[0].onClick(e);
-					}
+						if (actions.length > 1) {
+							const action = actions.shift();
+							if (action && action.container) {
+								this.focusItemByElement(action.container);
+								actions.push(action);
+							}
 
-					if (actions.length > 1) {
-						const action = actions.shift();
-						if (action && action.container) {
-							this.focusItemByElement(action.container);
-							actions.push(action);
+							this.mnemonics.set(key, actions);
 						}
-
-						this.mnemonics.set(key, actions);
 					}
-				}
-			}));
+				})
+			);
 		}
 
 		if (isLinux) {
-			this._register(addDisposableListener(menuElement, EventType.KEY_DOWN, e => {
-				const event = new StandardKeyboardEvent(e);
+			this._register(
+				addDisposableListener(menuElement, EventType.KEY_DOWN, e => {
+					const event = new StandardKeyboardEvent(e);
 
-				if (event.equals(KeyCode.Home) || event.equals(KeyCode.PageUp)) {
-					this.focusedItem = this.viewItems.length - 1;
-					this.focusNext();
-					EventHelper.stop(e, true);
-				} else if (event.equals(KeyCode.End) || event.equals(KeyCode.PageDown)) {
-					this.focusedItem = 0;
-					this.focusPrevious();
-					EventHelper.stop(e, true);
-				}
-			}));
+					if (event.equals(KeyCode.Home) || event.equals(KeyCode.PageUp)) {
+						this.focusedItem = this.viewItems.length - 1;
+						this.focusNext();
+						EventHelper.stop(e, true);
+					} else if (event.equals(KeyCode.End) || event.equals(KeyCode.PageDown)) {
+						this.focusedItem = 0;
+						this.focusPrevious();
+						EventHelper.stop(e, true);
+					}
+				})
+			);
 		}
 
-		this._register(addDisposableListener(this.domNode, EventType.MOUSE_OUT, e => {
-			const relatedTarget = e.relatedTarget as HTMLElement;
-			if (!isAncestor(relatedTarget, this.domNode)) {
-				// A pointer leaving the window, as for an operating system emoji picker, leaves focus in open content
-				if (!relatedTarget && isAncestor(getActiveElement(this.domNode.ownerDocument), this.getOpenContentElement() ?? null)) {
+		this._register(
+			addDisposableListener(this.domNode, EventType.MOUSE_OUT, e => {
+				const relatedTarget = e.relatedTarget as HTMLElement;
+				if (!isAncestor(relatedTarget, this.domNode)) {
+					// A pointer leaving the window, as for an operating system emoji picker, leaves focus in open content
+					if (!relatedTarget && isAncestor(getActiveElement(this.domNode.ownerDocument), this.getOpenContentElement() ?? null)) {
+						e.stopPropagation();
+						return;
+					}
+					this.focusedItem = undefined;
+					this.updateFocus();
 					e.stopPropagation();
-					return;
 				}
-				this.focusedItem = undefined;
-				this.updateFocus();
-				e.stopPropagation();
-			}
-		}));
+			})
+		);
 
 		const resolveActionItem = (eventTarget: EventTarget | null): HTMLElement | undefined => {
 			let target = eventTarget as HTMLElement | null;
@@ -334,97 +386,125 @@ export class Menu extends ActionBar {
 		let travelOrigin: { x: number; y: number } | undefined;
 		let pendingHover: { target: EventTarget; x: number; y: number } | undefined;
 		let replayingHover = false;
-		const hoverIntent = this._register(new RunOnceScheduler(() => {
-			const pending = pendingHover;
-			pendingHover = undefined;
-			if (pending) {
-				travelOrigin = { x: pending.x, y: pending.y };
-				// Replay even when the content closed meanwhile, since the pointer still rests on the row
-				replayingHover = true;
-				try {
-					pending.target.dispatchEvent(new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, clientX: pending.x, clientY: pending.y, movementX: 1 }));
-				} finally {
-					replayingHover = false;
+		const hoverIntent = this._register(
+			new RunOnceScheduler(() => {
+				const pending = pendingHover;
+				pendingHover = undefined;
+				if (pending) {
+					travelOrigin = { x: pending.x, y: pending.y };
+					// Replay even when the content closed meanwhile, since the pointer still rests on the row
+					replayingHover = true;
+					try {
+						pending.target.dispatchEvent(
+							new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, clientX: pending.x, clientY: pending.y, movementX: 1 })
+						);
+					} finally {
+						replayingHover = false;
+					}
 				}
-			}
-		}, 300));
+			}, 300)
+		);
 		const cancelHoverIntent = () => {
 			pendingHover = undefined;
 			hoverIntent.cancel();
 		};
-		this._register(addDisposableListener(this.actionsList, EventType.MOUSE_MOVE, e => {
-			if (replayingHover || (e.movementX === 0 && e.movementY === 0)) {
-				return;
-			}
-			const from = travelOrigin;
-			const to = { x: e.clientX, y: e.clientY };
-			const content = this.getOpenContentElement();
-			const target = resolveActionItem(e.target);
-			if (content && target && from && content.parentElement !== target && isPointerMovingToward(from, to, content.getBoundingClientRect())) {
-				// The row is crossed on the way to the content; it takes the hover only if the pointer rests on it
-				e.stopPropagation();
-				pendingHover = { target: e.target!, x: to.x, y: to.y };
-				hoverIntent.schedule();
-			} else {
-				travelOrigin = to;
-				cancelHoverIntent();
-			}
-		}, true));
+		this._register(
+			addDisposableListener(
+				this.actionsList,
+				EventType.MOUSE_MOVE,
+				e => {
+					if (replayingHover || (e.movementX === 0 && e.movementY === 0)) {
+						return;
+					}
+					const from = travelOrigin;
+					const to = { x: e.clientX, y: e.clientY };
+					const content = this.getOpenContentElement();
+					const target = resolveActionItem(e.target);
+					if (content && target && from && content.parentElement !== target && isPointerMovingToward(from, to, content.getBoundingClientRect())) {
+						// The row is crossed on the way to the content; it takes the hover only if the pointer rests on it
+						e.stopPropagation();
+						pendingHover = { target: e.target!, x: to.x, y: to.y };
+						hoverIntent.schedule();
+					} else {
+						travelOrigin = to;
+						cancelHoverIntent();
+					}
+				},
+				true
+			)
+		);
 		this._register(addDisposableListener(menuElement, EventType.KEY_DOWN, cancelHoverIntent, true));
-		this._register(addDisposableListener(this.domNode, EventType.MOUSE_OUT, e => {
-			if (!isAncestor(e.relatedTarget as HTMLElement | null, this.domNode)) {
-				travelOrigin = undefined;
-				cancelHoverIntent();
-			}
-		}, true));
+		this._register(
+			addDisposableListener(
+				this.domNode,
+				EventType.MOUSE_OUT,
+				e => {
+					if (!isAncestor(e.relatedTarget as HTMLElement | null, this.domNode)) {
+						travelOrigin = undefined;
+						cancelHoverIntent();
+					}
+				},
+				true
+			)
+		);
 
-		this._register(addDisposableListener(this.actionsList, EventType.MOUSE_MOVE, e => {
-			if (e.movementX === 0 && e.movementY === 0) {
-				return;
-			}
-			const target = resolveActionItem(e.target);
-			if (!target) {
-				return;
-			}
-			this.setKeyboardNavigation(false);
-
-			const lastFocusedItem = this.focusedItem;
-			const withinFocusedItem = lastFocusedItem !== undefined && this.actionsList.children[lastFocusedItem] === target;
-			// Moving within the focused item is the common case; skip the item lookup for it
-			if (withinFocusedItem) {
-				return;
-			}
-
-			this.setFocusedItem(target);
-
-			if (lastFocusedItem !== this.focusedItem) {
-				this.updateFocus();
-			}
-		}));
-
-		this._register(addDisposableListener(this.actionsList, EventType.MOUSE_DOWN, e => {
-			if (resolveActionItem(e.target)) {
+		this._register(
+			addDisposableListener(this.actionsList, EventType.MOUSE_MOVE, e => {
+				if (e.movementX === 0 && e.movementY === 0) {
+					return;
+				}
+				const target = resolveActionItem(e.target);
+				if (!target) {
+					return;
+				}
 				this.setKeyboardNavigation(false);
-			}
-		}, true));
+
+				const lastFocusedItem = this.focusedItem;
+				const withinFocusedItem = lastFocusedItem !== undefined && this.actionsList.children[lastFocusedItem] === target;
+				// Moving within the focused item is the common case; skip the item lookup for it
+				if (withinFocusedItem) {
+					return;
+				}
+
+				this.setFocusedItem(target);
+
+				if (lastFocusedItem !== this.focusedItem) {
+					this.updateFocus();
+				}
+			})
+		);
+
+		this._register(
+			addDisposableListener(
+				this.actionsList,
+				EventType.MOUSE_DOWN,
+				e => {
+					if (resolveActionItem(e.target)) {
+						this.setKeyboardNavigation(false);
+					}
+				},
+				true
+			)
+		);
 
 		// Support touch on actions list to focus items (needed for submenus)
 		this._register(Gesture.addTarget(this.actionsList));
-		this._register(addDisposableListener(this.actionsList, TouchEventType.Tap, e => {
-			const target = resolveActionItem(e.initialTarget);
-			if (!target) {
-				return;
-			}
-			this.setKeyboardNavigation(false);
+		this._register(
+			addDisposableListener(this.actionsList, TouchEventType.Tap, e => {
+				const target = resolveActionItem(e.initialTarget);
+				if (!target) {
+					return;
+				}
+				this.setKeyboardNavigation(false);
 
-			const lastFocusedItem = this.focusedItem;
-			this.setFocusedItem(target);
+				const lastFocusedItem = this.focusedItem;
+				this.setFocusedItem(target);
 
-			if (lastFocusedItem !== this.focusedItem) {
-				this.updateFocus();
-			}
-		}));
-
+				if (lastFocusedItem !== this.focusedItem) {
+					this.updateFocus();
+				}
+			})
+		);
 
 		this.parentData = {
 			parent: this
@@ -433,14 +513,16 @@ export class Menu extends ActionBar {
 		this.mnemonics = new Map<string, Array<BaseMenuActionViewItem>>();
 
 		// Scroll Logic
-		this.scrollableElement = this._register(new DomScrollableElement(menuElement, {
-			alwaysConsumeMouseWheel: true,
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Visible,
-			verticalScrollbarSize: 7,
-			handleMouseWheel: true,
-			useShadows: true
-		}));
+		this.scrollableElement = this._register(
+			new DomScrollableElement(menuElement, {
+				alwaysConsumeMouseWheel: true,
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Visible,
+				verticalScrollbarSize: 7,
+				handleMouseWheel: true,
+				useShadows: true
+			})
+		);
 
 		const scrollElement = this.scrollableElement.getDomNode();
 		scrollElement.style.position = '';
@@ -448,18 +530,22 @@ export class Menu extends ActionBar {
 		this.styleScrollElement(scrollElement, menuStyles);
 
 		// Support scroll on menu drag
-		this._register(addDisposableListener(menuElement, TouchEventType.Change, e => {
-			EventHelper.stop(e, true);
+		this._register(
+			addDisposableListener(menuElement, TouchEventType.Change, e => {
+				EventHelper.stop(e, true);
 
-			const scrollTop = this.scrollableElement.getScrollPosition().scrollTop;
-			this.scrollableElement.setScrollPosition({ scrollTop: scrollTop - e.translationY });
-		}));
+				const scrollTop = this.scrollableElement.getScrollPosition().scrollTop;
+				this.scrollableElement.setScrollPosition({ scrollTop: scrollTop - e.translationY });
+			})
+		);
 
-		this._register(addDisposableListener(scrollElement, EventType.MOUSE_UP, e => {
-			// Absorb clicks in menu dead space https://github.com/microsoft/vscode/issues/63575
-			// We do this on the scroll element so the scroll bar doesn't dismiss the menu either
-			e.preventDefault();
-		}));
+		this._register(
+			addDisposableListener(scrollElement, EventType.MOUSE_UP, e => {
+				// Absorb clicks in menu dead space https://github.com/microsoft/vscode/issues/63575
+				// We do this on the scroll element so the scroll bar doesn't dismiss the menu either
+				e.preventDefault();
+			})
+		);
 
 		const window = getWindow(container);
 		const containerZoom = getDomNodeZoomLevel(container);
@@ -470,9 +556,11 @@ export class Menu extends ActionBar {
 		container.appendChild(this.scrollableElement.getDomNode());
 		this.scrollableElement.scanDomNode();
 
-		this.viewItems.filter(item => !(item instanceof MenuSeparatorActionViewItem)).forEach((item, index, array) => {
-			(item as BaseMenuActionViewItem).updatePositionInSet(index + 1, array.length);
-		});
+		this.viewItems
+			.filter(item => !(item instanceof MenuSeparatorActionViewItem))
+			.forEach((item, index, array) => {
+				(item as BaseMenuActionViewItem).updatePositionInSet(index + 1, array.length);
+			});
 
 		// Describe the items of a group by the group's header
 		let headerId: string | undefined;
@@ -484,18 +572,20 @@ export class Menu extends ActionBar {
 			}
 		}
 
-		this._register(ModifierKeyEmitter.getInstance().event(() => {
-			this.mnemonics.clear();
-			for (const item of this.viewItems) {
-				if (item instanceof BaseMenuActionViewItem) {
-					item.updateAlternativeAction();
-					if (options.enableMnemonics) {
-						this._registerMnemonic(item);
+		this._register(
+			ModifierKeyEmitter.getInstance().event(() => {
+				this.mnemonics.clear();
+				for (const item of this.viewItems) {
+					if (item instanceof BaseMenuActionViewItem) {
+						item.updateAlternativeAction();
+						if (options.enableMnemonics) {
+							this._registerMnemonic(item);
+						}
 					}
 				}
-			}
-			this.scrollableElement.scanDomNode();
-		}));
+				this.scrollableElement.scanDomNode();
+			})
+		);
 	}
 
 	private setKeyboardNavigation(keyboardNavigation: boolean): void {
@@ -529,7 +619,6 @@ export class Menu extends ActionBar {
 	}
 
 	private styleScrollElement(scrollElement: HTMLElement, style: IMenuStyles): void {
-
 		const fgColor = style.foregroundColor ?? '';
 		const bgColor = style.backgroundColor ?? '';
 		const borderRadius = 'var(--vscode-cornerRadius-large)';
@@ -642,7 +731,14 @@ export class Menu extends ActionBar {
 		if (action instanceof Separator) {
 			return new MenuSeparatorActionViewItem(options.context, action, { icon: true }, this.menuStyles);
 		} else if (action instanceof SubmenuAction || action instanceof MenuContentAction) {
-			const menuActionViewItem = new SubmenuMenuActionViewItem(action, action instanceof SubmenuAction ? action.actions : [], parentData, { ...options, submenuIds: new Set([...(options.submenuIds || []), action.id]) }, this.menuStyles, action instanceof MenuContentAction ? action : undefined);
+			const menuActionViewItem = new SubmenuMenuActionViewItem(
+				action,
+				action instanceof SubmenuAction ? action.actions : [],
+				parentData,
+				{ ...options, submenuIds: new Set([...(options.submenuIds || []), action.id]) },
+				this.menuStyles,
+				action instanceof MenuContentAction ? action : undefined
+			);
 
 			if (options.enableMnemonics) {
 				this._registerMnemonic(menuActionViewItem);
@@ -653,7 +749,7 @@ export class Menu extends ActionBar {
 			const menuItemOptions: IMenuItemOptions = {
 				enableMnemonics: options.enableMnemonics,
 				useEventAsContext: options.useEventAsContext,
-				getKeyBinding: options.getKeyBinding,
+				getKeyBinding: options.getKeyBinding
 			};
 
 			const menuActionViewItem = new BaseMenuActionViewItem(options.context, action, menuItemOptions, this.menuStyles);
@@ -685,7 +781,6 @@ interface IMenuItemOptions extends IActionViewItemOptions {
 }
 
 class BaseMenuActionViewItem extends BaseActionViewItem {
-
 	public container: HTMLElement | undefined;
 
 	protected override options: IMenuItemOptions;
@@ -703,12 +798,17 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
 		return this._displayedAction;
 	}
 
-	constructor(ctx: unknown, action: IAction, options: IMenuItemOptions, protected readonly menuStyle: IMenuStyles) {
+	constructor(
+		ctx: unknown,
+		action: IAction,
+		options: IMenuItemOptions,
+		protected readonly menuStyle: IMenuStyles
+	) {
 		options = {
 			...options,
 			isMenu: true,
 			icon: options.icon !== undefined ? options.icon : false,
-			label: options.label !== undefined ? options.label : true,
+			label: options.label !== undefined ? options.label : true
 		};
 		super(action, action, options);
 
@@ -733,45 +833,49 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
 				return;
 			}
 
-			this._register(addDisposableListener(this.element, EventType.MOUSE_UP, e => {
-				// removed default prevention as it conflicts
-				// with BaseActionViewItem #101537
-				// add back if issues arise and link new issue
-				EventHelper.stop(e, true);
+			this._register(
+				addDisposableListener(this.element, EventType.MOUSE_UP, e => {
+					// removed default prevention as it conflicts
+					// with BaseActionViewItem #101537
+					// add back if issues arise and link new issue
+					EventHelper.stop(e, true);
 
-				// See https://developer.mozilla.org/en-US/Add-ons/WebExtensions/Interact_with_the_clipboard
-				// > Writing to the clipboard
-				// > You can use the "cut" and "copy" commands without any special
-				// permission if you are using them in a short-lived event handler
-				// for a user action (for example, a click handler).
+					// See https://developer.mozilla.org/en-US/Add-ons/WebExtensions/Interact_with_the_clipboard
+					// > Writing to the clipboard
+					// > You can use the "cut" and "copy" commands without any special
+					// permission if you are using them in a short-lived event handler
+					// for a user action (for example, a click handler).
 
-				// => to get the Copy and Paste context menu actions working on Firefox,
-				// there should be no timeout here
-				if (isFirefox) {
-					const mouseEvent = new StandardMouseEvent(getWindow(this.element), e);
+					// => to get the Copy and Paste context menu actions working on Firefox,
+					// there should be no timeout here
+					if (isFirefox) {
+						const mouseEvent = new StandardMouseEvent(getWindow(this.element), e);
 
-					// Allowing right click to trigger the event causes the issue described below,
-					// but since the solution below does not work in FF, we must disable right click
-					if (mouseEvent.rightButton) {
-						return;
+						// Allowing right click to trigger the event causes the issue described below,
+						// but since the solution below does not work in FF, we must disable right click
+						if (mouseEvent.rightButton) {
+							return;
+						}
+
+						this.onClick(e);
 					}
 
-					this.onClick(e);
-				}
+					// In all other cases, set timeout to allow context menu cancellation to trigger
+					// otherwise the action will destroy the menu and a second context menu
+					// will still trigger for right click.
+					else {
+						setTimeout(() => {
+							this.onClick(e);
+						}, 0);
+					}
+				})
+			);
 
-				// In all other cases, set timeout to allow context menu cancellation to trigger
-				// otherwise the action will destroy the menu and a second context menu
-				// will still trigger for right click.
-				else {
-					setTimeout(() => {
-						this.onClick(e);
-					}, 0);
-				}
-			}));
-
-			this._register(addDisposableListener(this.element, EventType.CONTEXT_MENU, e => {
-				EventHelper.stop(e, true);
-			}));
+			this._register(
+				addDisposableListener(this.element, EventType.CONTEXT_MENU, e => {
+					EventHelper.stop(e, true);
+				})
+			);
 		}, 100);
 
 		this._register(this.runOnceToEnableMouseUp);
@@ -897,9 +1001,9 @@ class BaseMenuActionViewItem extends BaseActionViewItem {
 					if (escMatch) {
 						this.label.append(
 							strings.ltrim(replaceDoubleEscapes(label.substr(0, escMatch.index)), ' '),
-							$('u', { 'aria-hidden': 'true' },
-								escMatch[3]),
-							strings.rtrim(replaceDoubleEscapes(label.substr(escMatch.index + escMatch[0].length)), ' '));
+							$('u', { 'aria-hidden': 'true' }, escMatch[3]),
+							strings.rtrim(replaceDoubleEscapes(label.substr(escMatch.index + escMatch[0].length)), ' ')
+						);
 					} else {
 						this.label.textContent = replaceDoubleEscapes(label).trim();
 					}
@@ -1016,25 +1120,32 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 		private parentData: ISubMenuData,
 		private submenuOptions: IMenuOptions,
 		menuStyles: IMenuStyles,
-		private readonly contentAction?: MenuContentAction,
+		private readonly contentAction?: MenuContentAction
 	) {
 		super(action, action, submenuOptions, menuStyles);
 
-		this.expandDirection = submenuOptions && submenuOptions.expandDirection !== undefined ? submenuOptions.expandDirection : { horizontal: HorizontalDirection.Right, vertical: VerticalDirection.Below };
+		this.expandDirection =
+			submenuOptions && submenuOptions.expandDirection !== undefined
+				? submenuOptions.expandDirection
+				: { horizontal: HorizontalDirection.Right, vertical: VerticalDirection.Below };
 
-		this.showScheduler = this._register(new RunOnceScheduler(() => {
-			if (this.mouseOver) {
-				this.cleanupExistingSubmenu(false);
-				this.createSubmenu(false);
-			}
-		}, 250));
+		this.showScheduler = this._register(
+			new RunOnceScheduler(() => {
+				if (this.mouseOver) {
+					this.cleanupExistingSubmenu(false);
+					this.createSubmenu(false);
+				}
+			}, 250)
+		);
 
-		this.hideScheduler = this._register(new RunOnceScheduler(() => {
-			if (this.element && (!isAncestor(getActiveElement(this.element.ownerDocument), this.element) && this.parentData.submenu === this.mysubmenu)) {
-				this.parentData.parent.focus(false);
-				this.cleanupExistingSubmenu(true);
-			}
-		}, 750));
+		this.hideScheduler = this._register(
+			new RunOnceScheduler(() => {
+				if (this.element && !isAncestor(getActiveElement(this.element.ownerDocument), this.element) && this.parentData.submenu === this.mysubmenu) {
+					this.parentData.parent.focus(false);
+					this.cleanupExistingSubmenu(true);
+				}
+			}, 750)
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -1053,62 +1164,75 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 			this.submenuIndicator.setAttribute('aria-hidden', 'true');
 		}
 
-		this._register(addDisposableListener(this.element, EventType.KEY_UP, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (this.isOpenKey(event)) {
-				EventHelper.stop(e, true);
-
-				this.createSubmenu(true);
-			}
-		}));
-
-		this._register(addDisposableListener(this.element, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-
-			if (getActiveElement() === this.item) {
+		this._register(
+			addDisposableListener(this.element, EventType.KEY_UP, e => {
+				const event = new StandardKeyboardEvent(e);
 				if (this.isOpenKey(event)) {
 					EventHelper.stop(e, true);
+
+					this.createSubmenu(true);
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.MOUSE_MOVE, e => {
-			if (e.movementX === 0 && e.movementY === 0) {
-				return;
-			}
+		this._register(
+			addDisposableListener(this.element, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
 
-			if (!this.mouseOver) {
-				this.mouseOver = true;
-
-				this.showScheduler.schedule();
-			}
-		}));
-
-		this._register(addDisposableListener(this.element, EventType.MOUSE_LEAVE, e => {
-			this.mouseOver = false;
-		}));
-
-		this._register(addDisposableListener(this.element, EventType.FOCUS_OUT, e => {
-			if (this.element && !isAncestor(getActiveElement(this.element.ownerDocument), this.element)) {
-				this.hideScheduler.schedule();
-			}
-		}));
-
-		this._register(this.parentData.parent.onScroll(e => {
-			if (this.parentData.submenu === this.mysubmenu) {
-				if (e.scrollTopChanged || e.scrollLeftChanged) {
-					this.parentData.parent.focus(false);
-					this.cleanupExistingSubmenu(true);
-				} else {
-					this._layoutSubmenu();
+				if (getActiveElement() === this.item) {
+					if (this.isOpenKey(event)) {
+						EventHelper.stop(e, true);
+					}
 				}
-			}
-		}));
+			})
+		);
+
+		this._register(
+			addDisposableListener(this.element, EventType.MOUSE_MOVE, e => {
+				if (e.movementX === 0 && e.movementY === 0) {
+					return;
+				}
+
+				if (!this.mouseOver) {
+					this.mouseOver = true;
+
+					this.showScheduler.schedule();
+				}
+			})
+		);
+
+		this._register(
+			addDisposableListener(this.element, EventType.MOUSE_LEAVE, e => {
+				this.mouseOver = false;
+			})
+		);
+
+		this._register(
+			addDisposableListener(this.element, EventType.FOCUS_OUT, e => {
+				if (this.element && !isAncestor(getActiveElement(this.element.ownerDocument), this.element)) {
+					this.hideScheduler.schedule();
+				}
+			})
+		);
+
+		this._register(
+			this.parentData.parent.onScroll(e => {
+				if (this.parentData.submenu === this.mysubmenu) {
+					if (e.scrollTopChanged || e.scrollLeftChanged) {
+						this.parentData.parent.focus(false);
+						this.cleanupExistingSubmenu(true);
+					} else {
+						this._layoutSubmenu();
+					}
+				}
+			})
+		);
 	}
 
 	private isOpenKey(event: StandardKeyboardEvent): boolean {
-		return event.equals(KeyCode.RightArrow) || event.equals(KeyCode.Enter)
-			|| (!!this.contentAction && (isMacintosh || isLinux) && event.equals(KeyCode.Space));
+		return (
+			event.equals(KeyCode.RightArrow) || event.equals(KeyCode.Enter) || (!!this.contentAction && (isMacintosh || isLinux) && event.equals(KeyCode.Space))
+		);
 	}
 
 	protected override updateEnabled(): void {
@@ -1139,12 +1263,11 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 	}
 
 	private cleanupExistingSubmenu(force: boolean): void {
-		if (this.parentData.submenu && (force || (this.parentData.submenu !== this.mysubmenu))) {
-
+		if (this.parentData.submenu && (force || this.parentData.submenu !== this.mysubmenu)) {
 			// disposal may throw if the submenu has already been removed
 			try {
 				this.parentData.submenu.dispose();
-			} catch { }
+			} catch {}
 
 			this.parentData.submenu = undefined;
 			this.updateAriaExpanded('false');
@@ -1156,11 +1279,20 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 		}
 	}
 
-	private calculateSubmenuMenuLayout(windowDimensions: Dimension, submenu: Dimension, entry: IDomNodePagePosition, expandDirection: IMenuDirection): { top: number; left: number } {
+	private calculateSubmenuMenuLayout(
+		windowDimensions: Dimension,
+		submenu: Dimension,
+		entry: IDomNodePagePosition,
+		expandDirection: IMenuDirection
+	): { top: number; left: number } {
 		const ret = { top: 0, left: 0 };
 
 		// Start with horizontal
-		ret.left = layout(windowDimensions.width, submenu.width, { position: expandDirection.horizontal === HorizontalDirection.Right ? LayoutAnchorPosition.Before : LayoutAnchorPosition.After, offset: entry.left, size: entry.width }).position;
+		ret.left = layout(windowDimensions.width, submenu.width, {
+			position: expandDirection.horizontal === HorizontalDirection.Right ? LayoutAnchorPosition.Before : LayoutAnchorPosition.After,
+			offset: entry.left,
+			size: entry.width
+		}).position;
 
 		// We don't have enough room to layout the menu fully, so we are overlapping the menu
 		if (ret.left >= entry.left && ret.left < entry.left + entry.width) {
@@ -1219,7 +1351,11 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 					parent.focus(index >= 0 ? index : undefined);
 					this.cleanupExistingSubmenu(true);
 				};
-				const content = this.contentAction.render(container, { close, closeAll: () => this.parentData.parent.close(), layout: () => this._layoutSubmenu() });
+				const content = this.contentAction.render(container, {
+					close,
+					closeAll: () => this.parentData.parent.close(),
+					layout: () => this._layoutSubmenu()
+				});
 				const contentLifetime = this.submenuDisposables.add(toDisposable(() => content.dispose()));
 				this.parentData.submenu = {
 					focus: (selectFirst?: boolean) => content.focus(selectFirst),
@@ -1231,63 +1367,97 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 						this.submenuContainer = undefined;
 						this.mysubmenu = null;
 						this.updateAriaExpanded('false');
-					},
+					}
 				};
-				for (const type of [EventType.KEY_DOWN, EventType.KEY_UP, EventType.KEY_PRESS, EventType.MOUSE_DOWN, EventType.MOUSE_UP, EventType.CLICK, EventType.MOUSE_MOVE, EventType.MOUSE_OVER, EventType.MOUSE_OUT, EventType.WHEEL, TouchEventType.Tap]) {
+				for (const type of [
+					EventType.KEY_DOWN,
+					EventType.KEY_UP,
+					EventType.KEY_PRESS,
+					EventType.MOUSE_DOWN,
+					EventType.MOUSE_UP,
+					EventType.CLICK,
+					EventType.MOUSE_MOVE,
+					EventType.MOUSE_OVER,
+					EventType.MOUSE_OUT,
+					EventType.WHEEL,
+					TouchEventType.Tap
+				]) {
 					this.submenuDisposables.add(addDisposableListener(container, type, e => e.stopPropagation()));
 				}
-				this.submenuDisposables.add(addDisposableListener(container, EventType.KEY_DOWN, e => {
-					if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
-						EventHelper.stop(e, true);
-						close();
-					}
-				}));
+				this.submenuDisposables.add(
+					addDisposableListener(container, EventType.KEY_DOWN, e => {
+						if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
+							EventHelper.stop(e, true);
+							close();
+						}
+					})
+				);
 				// A pointer that leaves the content closes it after a grace period, unless it comes back or rests on the
 				// row's trigger. Content opened from the keyboard stays open until the pointer has moved inside it. A pointer
 				// outside the window, as over an operating system emoji picker, keeps the content open until it comes back.
 				let pointerInside = false;
 				let pointerOutsideWindow = false;
-				const leaveDismissal = this.submenuDisposables.add(new RunOnceScheduler(() => {
-					if (this.parentData.submenu !== this.mysubmenu || pointerOutsideWindow) {
-						return;
-					}
-					if (this.mouseOver) {
-						// Check again once the pointer has left the trigger
-						leaveDismissal.schedule();
-					} else if (isAncestor(getActiveElement(), container)) {
-						close();
-					} else {
-						this.cleanupExistingSubmenu(true);
-					}
-				}, 300));
-				this.submenuDisposables.add(addDisposableListener(container, EventType.MOUSE_MOVE, e => {
-					if (e.movementX !== 0 || e.movementY !== 0) {
-						pointerInside = true;
-						leaveDismissal.cancel();
-					}
-				}));
+				const leaveDismissal = this.submenuDisposables.add(
+					new RunOnceScheduler(() => {
+						if (this.parentData.submenu !== this.mysubmenu || pointerOutsideWindow) {
+							return;
+						}
+						if (this.mouseOver) {
+							// Check again once the pointer has left the trigger
+							leaveDismissal.schedule();
+						} else if (isAncestor(getActiveElement(), container)) {
+							close();
+						} else {
+							this.cleanupExistingSubmenu(true);
+						}
+					}, 300)
+				);
+				this.submenuDisposables.add(
+					addDisposableListener(container, EventType.MOUSE_MOVE, e => {
+						if (e.movementX !== 0 || e.movementY !== 0) {
+							pointerInside = true;
+							leaveDismissal.cancel();
+						}
+					})
+				);
 				this.submenuDisposables.add(addDisposableListener(container, EventType.MOUSE_ENTER, () => leaveDismissal.cancel()));
-				this.submenuDisposables.add(addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
-					if (pointerInside) {
-						leaveDismissal.schedule();
-					}
-				}));
+				this.submenuDisposables.add(
+					addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
+						if (pointerInside) {
+							leaveDismissal.schedule();
+						}
+					})
+				);
 				// The window sees the pointer cross its edge before the content stops these events
 				const targetWindow = getWindow(container);
-				this.submenuDisposables.add(addDisposableListener(targetWindow, EventType.MOUSE_OUT, e => {
-					if (!e.relatedTarget) {
-						pointerOutsideWindow = true;
-					}
-				}, true));
-				this.submenuDisposables.add(addDisposableListener(targetWindow, EventType.MOUSE_OVER, e => {
-					if (!pointerOutsideWindow) {
-						return;
-					}
-					pointerOutsideWindow = false;
-					if (pointerInside && !isAncestor(e.target as Node | null, container)) {
-						leaveDismissal.schedule();
-					}
-				}, true));
+				this.submenuDisposables.add(
+					addDisposableListener(
+						targetWindow,
+						EventType.MOUSE_OUT,
+						e => {
+							if (!e.relatedTarget) {
+								pointerOutsideWindow = true;
+							}
+						},
+						true
+					)
+				);
+				this.submenuDisposables.add(
+					addDisposableListener(
+						targetWindow,
+						EventType.MOUSE_OVER,
+						e => {
+							if (!pointerOutsideWindow) {
+								return;
+							}
+							pointerOutsideWindow = false;
+							if (pointerInside && !isAncestor(e.target as Node | null, container)) {
+								leaveDismissal.schedule();
+							}
+						},
+						true
+					)
+				);
 				this.mysubmenu = this.parentData.submenu;
 				this.contentPosition = undefined;
 				this._layoutSubmenu();
@@ -1295,35 +1465,46 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 				return;
 			}
 
-			const submenu = new Menu(this.submenuContainer, this.submenuActions.length ? this.submenuActions : [new EmptySubmenuAction()], this.submenuOptions, this.menuStyle, this.parentData.parent);
+			const submenu = new Menu(
+				this.submenuContainer,
+				this.submenuActions.length ? this.submenuActions : [new EmptySubmenuAction()],
+				this.submenuOptions,
+				this.menuStyle,
+				this.parentData.parent
+			);
 			this.parentData.submenu = submenu;
 
 			this._layoutSubmenu();
 
-			this.submenuDisposables.add(addDisposableListener(this.submenuContainer, EventType.KEY_UP, e => {
-				const event = new StandardKeyboardEvent(e);
-				if (event.equals(KeyCode.LeftArrow)) {
-					EventHelper.stop(e, true);
+			this.submenuDisposables.add(
+				addDisposableListener(this.submenuContainer, EventType.KEY_UP, e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.equals(KeyCode.LeftArrow)) {
+						EventHelper.stop(e, true);
 
+						this.parentData.parent.focus();
+
+						this.cleanupExistingSubmenu(true);
+					}
+				})
+			);
+
+			this.submenuDisposables.add(
+				addDisposableListener(this.submenuContainer, EventType.KEY_DOWN, e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.equals(KeyCode.LeftArrow)) {
+						EventHelper.stop(e, true);
+					}
+				})
+			);
+
+			this.submenuDisposables.add(
+				submenu.onDidCancel(() => {
 					this.parentData.parent.focus();
 
 					this.cleanupExistingSubmenu(true);
-				}
-			}));
-
-			this.submenuDisposables.add(addDisposableListener(this.submenuContainer, EventType.KEY_DOWN, e => {
-				const event = new StandardKeyboardEvent(e);
-				if (event.equals(KeyCode.LeftArrow)) {
-					EventHelper.stop(e, true);
-				}
-			}));
-
-
-			this.submenuDisposables.add(submenu.onDidCancel(() => {
-				this.parentData.parent.focus();
-
-				this.cleanupExistingSubmenu(true);
-			}));
+				})
+			);
 
 			submenu.focus(selectFirstItem);
 
@@ -1368,7 +1549,14 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 		let layoutResult: IMenuContentLayout;
 		if (this.contentAction && this.contentPosition) {
 			layoutResult = keepMenuContentInWindow(windowDimensions, Dimension.lift(viewBox), this.contentPosition);
-		} else if (this.contentAction && layout(windowDimensions.width, viewBox.width, { position: this.expandDirection.horizontal === HorizontalDirection.Right ? LayoutAnchorPosition.Before : LayoutAnchorPosition.After, offset: entryBoxUpdated.left, size: entryBoxUpdated.width }).result === 'overlap') {
+		} else if (
+			this.contentAction &&
+			layout(windowDimensions.width, viewBox.width, {
+				position: this.expandDirection.horizontal === HorizontalDirection.Right ? LayoutAnchorPosition.Before : LayoutAnchorPosition.After,
+				offset: entryBoxUpdated.left,
+				size: entryBoxUpdated.width
+			}).result === 'overlap'
+		) {
 			// Content has no room beside its row; overlapping like a text submenu would cover the row that opened it
 			layoutResult = layoutMenuContentAround(windowDimensions, Dimension.lift(viewBox), entryBox);
 		} else {
@@ -1377,7 +1565,10 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 				layoutResult = { ...layoutResult, maxHeight: windowDimensions.height };
 			}
 		}
-		const size = { width: Math.min(viewBox.width, layoutResult.maxWidth ?? Infinity), height: Math.min(viewBox.height, layoutResult.maxHeight ?? Infinity) };
+		const size = {
+			width: Math.min(viewBox.width, layoutResult.maxWidth ?? Infinity),
+			height: Math.min(viewBox.height, layoutResult.maxHeight ?? Infinity)
+		};
 		const { top, left } = avoidWindowControlsOverlay(
 			getVisibleWCOTitlebarAreaRect(window),
 			{ top: 0, left: 0, width: window.innerWidth, height: window.innerHeight },
@@ -1432,13 +1623,17 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
 }
 
 class MenuSeparatorActionViewItem extends ActionViewItem {
-
 	private static headerIdPool = 0;
 
 	/** The id of the element that labels the group after a separator with a label. */
 	readonly headerId: string | undefined;
 
-	constructor(context: unknown, action: IAction, options: IActionViewItemOptions, private readonly menuStyles: IMenuStyles) {
+	constructor(
+		context: unknown,
+		action: IAction,
+		options: IActionViewItemOptions,
+		private readonly menuStyles: IMenuStyles
+	) {
 		super(context, action, options);
 		this.headerId = action.label ? `monaco-menu-header-${MenuSeparatorActionViewItem.headerIdPool++}` : undefined;
 	}
@@ -1467,7 +1662,11 @@ class MenuSeparatorActionViewItem extends ActionViewItem {
  * consecutive separators where one has a label, the last is kept since it introduces the actions
  * that follow.
  */
-function cleanMenuActions(actions: ReadonlyArray<IAction>, submenuIds: ReadonlySet<string> | undefined, getGroupTitle: IMenuOptions['getGroupTitle']): IAction[] {
+function cleanMenuActions(
+	actions: ReadonlyArray<IAction>,
+	submenuIds: ReadonlySet<string> | undefined,
+	getGroupTitle: IMenuOptions['getGroupTitle']
+): IAction[] {
 	const result: IAction[] = [];
 	let separator: Separator | undefined;
 	for (const action of actions) {
@@ -1517,7 +1716,7 @@ export function getMenuWidgetCSS(style: IMenuStyles, isForShadowDom: boolean): s
 	const frostedGlassMenuSelector = `${isForShadowDom ? `:host-context(${frostedGlassWorkbenchSelector})` : frostedGlassWorkbenchSelector} .monaco-menu-container`;
 	const frostedGlassMotionWorkbenchSelector = `${frostedGlassWorkbenchSelector}.monaco-enable-motion`;
 	const frostedGlassMotionMenuSelector = `${isForShadowDom ? `:host-context(${frostedGlassMotionWorkbenchSelector})` : frostedGlassMotionWorkbenchSelector} .monaco-menu-container:not(.monaco-submenu)`;
-	let result = /* css */`
+	let result = /* css */ `
 .monaco-menu {
 	font-size: 13px;
 	border-radius: var(--vscode-cornerRadius-large);

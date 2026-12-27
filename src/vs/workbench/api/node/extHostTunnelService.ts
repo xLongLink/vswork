@@ -39,7 +39,7 @@ export function getSockets(stdout: string): Record<string, { pid: number; socket
 			});
 		}
 	});
-	const socketMap = mapped.reduce((m: Record<string, typeof mapped[0]>, socket) => {
+	const socketMap = mapped.reduce((m: Record<string, (typeof mapped)[0]>, socket) => {
 		m[socket.socket] = socket;
 		return m;
 	}, {});
@@ -50,7 +50,8 @@ export function loadListeningPorts(...stdouts: string[]): { socket: number; ip: 
 	const table = ([] as Record<string, string>[]).concat(...stdouts.map(loadConnectionTable));
 	return [
 		...new Map(
-			table.filter(row => row.st === '0A')
+			table
+				.filter(row => row.st === '0A')
 				.map(row => {
 					const address = row.local_address.split(':');
 					return {
@@ -58,7 +59,8 @@ export function loadListeningPorts(...stdouts: string[]): { socket: number; ip: 
 						ip: parseIpAddress(address[0]),
 						port: parseInt(address[1], 16)
 					};
-				}).map(port => [port.ip + ':' + port.port, port])
+				})
+				.map(port => [port.ip + ':' + port.port, port])
 		).values()
 	];
 }
@@ -79,7 +81,7 @@ export function parseIpAddress(hex: string): string {
 			let subWord = '';
 			for (let j = 8; j >= 2; j -= 2) {
 				subWord += word.substring(j - 2, j);
-				if ((j === 6) || (j === 2)) {
+				if (j === 6 || j === 2) {
 					// Trim leading zeros
 					subWord = parseInt(subWord, 16).toString(16);
 					result += `${subWord}`;
@@ -96,12 +98,20 @@ export function parseIpAddress(hex: string): string {
 
 export function loadConnectionTable(stdout: string): Record<string, string>[] {
 	const lines = stdout.trim().split('\n');
-	const names = lines.shift()!.trim().split(/\s+/)
+	const names = lines
+		.shift()!
+		.trim()
+		.split(/\s+/)
 		.filter(name => name !== 'rx_queue' && name !== 'tm->when');
-	const table = lines.map(line => line.trim().split(/\s+/).reduce((obj: Record<string, string>, value, i) => {
-		obj[names[i] || i] = value;
-		return obj;
-	}, {}));
+	const table = lines.map(line =>
+		line
+			.trim()
+			.split(/\s+/)
+			.reduce((obj: Record<string, string>, value, i) => {
+				obj[names[i] || i] = value;
+				return obj;
+			}, {})
+	);
 	return table;
 }
 
@@ -109,9 +119,9 @@ function knownExcludeCmdline(command: string): boolean {
 	if (command.length > 500) {
 		return false;
 	}
-	return !!command.match(/.*\.vscode-server-[a-zA-Z]+\/bin.*/)
-		|| (command.indexOf('out/server-main.js') !== -1)
-		|| (command.indexOf('_productName=VSCode') !== -1);
+	return (
+		!!command.match(/.*\.vscode-server-[a-zA-Z]+\/bin.*/) || command.indexOf('out/server-main.js') !== -1 || command.indexOf('_productName=VSCode') !== -1
+	);
 }
 
 export function getRootProcesses(stdout: string) {
@@ -130,8 +140,12 @@ export function getRootProcesses(stdout: string) {
 	return mapped;
 }
 
-export async function findPorts(connections: { socket: number; ip: string; port: number }[], socketMap: Record<string, { pid: number; socket: number }>, processes: { pid: number; cwd: string; cmd: string }[]): Promise<CandidatePort[]> {
-	const processMap = processes.reduce((m: Record<string, typeof processes[0]>, process) => {
+export async function findPorts(
+	connections: { socket: number; ip: string; port: number }[],
+	socketMap: Record<string, { pid: number; socket: number }>,
+	processes: { pid: number; cwd: string; cmd: string }[]
+): Promise<CandidatePort[]> {
+	const processMap = processes.reduce((m: Record<string, (typeof processes)[0]>, process) => {
 		m[process.pid] = process;
 		return m;
 	}, {});
@@ -147,7 +161,11 @@ export async function findPorts(connections: { socket: number; ip: string; port:
 	return ports;
 }
 
-export function tryFindRootPorts(connections: { socket: number; ip: string; port: number }[], rootProcessesStdout: string, previousPorts: Map<number, CandidatePort & { ppid: number }>): Map<number, CandidatePort & { ppid: number }> {
+export function tryFindRootPorts(
+	connections: { socket: number; ip: string; port: number }[],
+	rootProcessesStdout: string,
+	previousPorts: Map<number, CandidatePort & { ppid: number }>
+): Map<number, CandidatePort & { ppid: number }> {
 	const ports: Map<number, CandidatePort & { ppid: number }> = new Map();
 	const rootProcesses = getRootProcesses(rootProcessesStdout);
 
@@ -157,7 +175,7 @@ export function tryFindRootPorts(connections: { socket: number; ip: string; port
 			ports.set(connection.port, previousPort);
 			continue;
 		}
-		const rootProcessMatch = rootProcesses.find((value) => value.cmd.includes(`${connection.port}`));
+		const rootProcessMatch = rootProcesses.find(value => value.cmd.includes(`${connection.port}`));
 		if (rootProcessMatch) {
 			let bestMatch = rootProcessMatch;
 			// There are often several processes that "look" like they could match the port.
@@ -189,7 +207,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 		@IExtHostInitDataService private readonly initData: IExtHostInitDataService,
 		@ILogService logService: ILogService,
 		@ISignService private readonly signService: ISignService,
-		@IExtHostConfiguration private readonly configurationService: IExtHostConfiguration,
+		@IExtHostConfiguration private readonly configurationService: IExtHostConfiguration
 	) {
 		super(extHostRpc, initData, logService);
 		if (isLinux && initData.remote.isRemote && initData.remote.authority) {
@@ -218,7 +236,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 		let scanCount = 0;
 		while (this._candidateFindingEnabled) {
 			const startTime = new Date().getTime();
-			const newPorts = (await this.findCandidatePorts()).filter(candidate => (isLocalhost(candidate.host) || isAllInterfaces(candidate.host)));
+			const newPorts = (await this.findCandidatePorts()).filter(candidate => isLocalhost(candidate.host) || isAllInterfaces(candidate.host));
 			this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) found candidate ports ${newPorts.map(port => port.port).join(', ')}`);
 			const timeTaken = new Date().getTime() - startTime;
 			this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) candidate port scan took ${timeTaken} ms.`);
@@ -226,13 +244,13 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 			if (scanCount++ > 3) {
 				movingAverage.update(timeTaken);
 			}
-			if (!oldPorts || (JSON.stringify(oldPorts) !== JSON.stringify(newPorts))) {
+			if (!oldPorts || JSON.stringify(oldPorts) !== JSON.stringify(newPorts)) {
 				oldPorts = newPorts;
 				await this._proxy.$onFoundNewCandidates(oldPorts);
 			}
 			const delay = this.calculateDelay(movingAverage.value);
 			this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) next candidate port scan in ${delay} ms.`);
-			await (new Promise<void>(resolve => setTimeout(() => resolve(), delay)));
+			await new Promise<void>(resolve => setTimeout(() => resolve(), delay));
 		}
 	}
 
@@ -257,16 +275,18 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 		}
 		const connections: { socket: number; ip: string; port: number }[] = loadListeningPorts(tcp, tcp6);
 
-		const procSockets: string = await (new Promise(resolve => {
+		const procSockets: string = await new Promise(resolve => {
 			exec('ls -l /proc/[0-9]*/fd/[0-9]* | grep socket:', (error, stdout, stderr) => {
 				resolve(stdout);
 			});
-		}));
+		});
 		const socketMap = getSockets(procSockets);
 
 		const procChildren = await pfs.Promises.readdir('/proc');
 		const processes: {
-			pid: number; cwd: string; cmd: string;
+			pid: number;
+			cwd: string;
+			cmd: string;
 		}[] = [];
 		for (const childName of procChildren) {
 			try {
@@ -284,27 +304,28 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 		}
 
 		const unFoundConnections: { socket: number; ip: string; port: number }[] = [];
-		const filteredConnections = connections.filter((connection => {
+		const filteredConnections = connections.filter(connection => {
 			const foundConnection = socketMap[connection.socket];
 			if (!foundConnection) {
 				unFoundConnections.push(connection);
 			}
 			return foundConnection;
-		}));
+		});
 
 		const foundPorts = findPorts(filteredConnections, socketMap, processes);
 		let heuristicPorts: CandidatePort[] | undefined;
 		this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) number of possible root ports ${unFoundConnections.length}`);
 		if (unFoundConnections.length > 0) {
-			const rootProcesses: string = await (new Promise(resolve => {
+			const rootProcesses: string = await new Promise(resolve => {
 				exec('ps -F -A -l | grep root', (error, stdout, stderr) => {
 					resolve(stdout);
 				});
-			}));
+			});
 			this._foundRootPorts = tryFindRootPorts(unFoundConnections, rootProcesses, this._foundRootPorts);
 			heuristicPorts = Array.from(this._foundRootPorts.values());
-			this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) heuristic ports ${heuristicPorts.map(heuristicPort => heuristicPort.port).join(', ')}`);
-
+			this.logService.trace(
+				`ForwardedPorts: (ExtHostTunnelService) heuristic ports ${heuristicPorts.map(heuristicPort => heuristicPort.port).join(', ')}`
+			);
 		}
 		return foundPorts.then(foundCandidates => {
 			if (heuristicPorts) {
@@ -317,7 +338,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 
 	private async defaultTunnelHost(): Promise<string> {
 		const settingValue = (await this.configurationService.getConfigProvider()).getConfiguration('remote').get('localPortHost');
-		return (!settingValue || settingValue === 'localhost') ? '127.0.0.1' : '0.0.0.0';
+		return !settingValue || settingValue === 'localhost' ? '127.0.0.1' : '0.0.0.0';
 	}
 
 	protected override makeManagedTunnelFactory(authority: vscode.ManagedResolvedAuthority): vscode.RemoteAuthorityResolver['tunnelFactory'] {
@@ -327,7 +348,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 		const getAuthority = () => this._managedAuthority ?? authority;
 		// A connection must be made through the authority whose connection token it sends, even if the remote reconnects in between.
 		const connectionAuthorities = new WeakMap<ManagedRemoteConnection, vscode.ManagedResolvedAuthority>();
-		return async (tunnelOptions) => {
+		return async tunnelOptions => {
 			const t = new NodeRemoteTunnel(
 				{
 					commit: this.initData.commit,
@@ -344,7 +365,7 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 						},
 						register() {
 							throw new Error('not implemented');
-						},
+						}
 					},
 					addressProvider: {
 						getAddress() {
@@ -353,16 +374,16 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 							connectionAuthorities.set(connectTo, connectionAuthority);
 							return Promise.resolve({
 								connectTo,
-								connectionToken: connectionAuthority.connectionToken,
+								connectionToken: connectionAuthority.connectionToken
 							});
-						},
+						}
 					},
-					signService: this.signService,
+					signService: this.signService
 				},
 				await this.defaultTunnelHost(),
 				tunnelOptions.remoteAddress.host || 'localhost',
 				tunnelOptions.remoteAddress.port,
-				tunnelOptions.localAddressPort,
+				tunnelOptions.localAddressPort
 			);
 
 			try {
@@ -382,31 +403,32 @@ export class NodeExtHostTunnelService extends ExtHostTunnelService {
 					t.dispose();
 					disposeEmitter.fire();
 					disposeEmitter.dispose();
-				},
+				}
 			};
 		};
 	}
 }
 
 export class ExtHostManagedSocket extends ManagedSocket {
-	public static connect(
-		passing: vscode.ManagedMessagePassing,
-		path: string, query: string, debugLabel: string,
-	): Promise<ExtHostManagedSocket> {
+	public static connect(passing: vscode.ManagedMessagePassing, path: string, query: string, debugLabel: string): Promise<ExtHostManagedSocket> {
 		const d = new DisposableStore();
 		const half: RemoteSocketHalf = {
 			onClose: d.add(new Emitter()),
 			onData: d.add(new Emitter()),
-			onEnd: d.add(new Emitter()),
+			onEnd: d.add(new Emitter())
 		};
 
 		d.add(passing.onDidReceiveMessage(d => half.onData.fire(VSBuffer.wrap(d))));
 		d.add(passing.onDidEnd(() => half.onEnd.fire()));
-		d.add(passing.onDidClose(error => half.onClose.fire({
-			type: SocketCloseEventType.NodeSocketCloseEvent,
-			error,
-			hadError: !!error
-		})));
+		d.add(
+			passing.onDidClose(error =>
+				half.onClose.fire({
+					type: SocketCloseEventType.NodeSocketCloseEvent,
+					error,
+					hadError: !!error
+				})
+			)
+		);
 
 		const socket = new ExtHostManagedSocket(passing, debugLabel, half);
 		socket._register(d);
@@ -416,7 +438,7 @@ export class ExtHostManagedSocket extends ManagedSocket {
 	constructor(
 		private readonly passing: vscode.ManagedMessagePassing,
 		debugLabel: string,
-		half: RemoteSocketHalf,
+		half: RemoteSocketHalf
 	) {
 		super(debugLabel, half);
 	}

@@ -6,7 +6,14 @@
 import { Emitter } from '../../../../base/common/event.js';
 import { TernarySearchTree } from '../../../../base/common/ternarySearchTree.js';
 import { URI } from '../../../../base/common/uri.js';
-import { getConfigurationValue, IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationService, IConfigurationValue, isConfigurationOverrides } from '../../common/configuration.js';
+import {
+	getConfigurationValue,
+	IConfigurationChangeEvent,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationValue,
+	isConfigurationOverrides
+} from '../../common/configuration.js';
 import { Extensions, IConfigurationRegistry } from '../../common/configurationRegistry.js';
 import { Registry } from '../../../registry/common/platform.js';
 
@@ -96,12 +103,17 @@ export class TestConfigurationService implements IConfigurationService {
  * {@link TestConfigurationService.setUserConfiguration} for an assigned setting stand in for a newly assigned default.
  */
 export class TestExperimentConfigurationService extends TestConfigurationService {
-	constructor(assigned: Record<string, unknown>, private readonly userSettings: Record<string, unknown> = {}) {
+	constructor(
+		assigned: Record<string, unknown>,
+		private readonly userSettings: Record<string, unknown> = {}
+	) {
 		super({ ...assigned, ...userSettings });
 	}
 
 	override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
 		const inspected = super.inspect<T>(key, overrides);
-		return Object.hasOwn(this.userSettings, key) ? inspected : { ...inspected, defaultValue: inspected.value, userValue: undefined, userLocalValue: undefined };
+		return Object.hasOwn(this.userSettings, key)
+			? inspected
+			: { ...inspected, defaultValue: inspected.value, userValue: undefined, userLocalValue: undefined };
 	}
 }

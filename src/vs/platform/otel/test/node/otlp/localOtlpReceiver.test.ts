@@ -8,15 +8,8 @@ import type * as http from 'http';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { NullLogService } from '../../../../log/common/log.js';
 import { IDecodeResult } from '../../../node/otlp/otlpJsonDecode.js';
-import {
-	ILocalOtlpHttpReceiver,
-	OTLP_TRACES_PATH,
-	startLocalOtlpHttpReceiver,
-} from '../../../node/otlp/localOtlpReceiver.js';
-import {
-	IOtlpExportTraceServiceRequest,
-	OtlpSpanKind,
-} from '../../../node/otlp/otlpJsonTypes.js';
+import { ILocalOtlpHttpReceiver, OTLP_TRACES_PATH, startLocalOtlpHttpReceiver } from '../../../node/otlp/localOtlpReceiver.js';
+import { IOtlpExportTraceServiceRequest, OtlpSpanKind } from '../../../node/otlp/otlpJsonTypes.js';
 
 interface ITestResponse {
 	statusCode: number;
@@ -26,12 +19,10 @@ interface ITestResponse {
 
 async function send(
 	port: number,
-	options: { method?: string; path?: string; body?: Buffer | string; contentType?: string; contentEncoding?: string },
+	options: { method?: string; path?: string; body?: Buffer | string; contentType?: string; contentEncoding?: string }
 ): Promise<ITestResponse> {
 	const httpModule = await import('http');
-	const payload = options.body === undefined
-		? undefined
-		: typeof options.body === 'string' ? Buffer.from(options.body, 'utf8') : options.body;
+	const payload = options.body === undefined ? undefined : typeof options.body === 'string' ? Buffer.from(options.body, 'utf8') : options.body;
 	const headers: Record<string, string> = {};
 	if (options.contentType) {
 		headers['content-type'] = options.contentType;
@@ -47,17 +38,19 @@ async function send(
 		port,
 		method: options.method ?? 'POST',
 		path: options.path ?? OTLP_TRACES_PATH,
-		headers,
+		headers
 	});
 	const responsePromise = new Promise<ITestResponse>((resolve, reject) => {
 		req.on('response', res => {
 			const chunks: Buffer[] = [];
 			res.on('data', (chunk: Buffer) => chunks.push(chunk));
-			res.on('end', () => resolve({
-				statusCode: res.statusCode ?? 0,
-				body: Buffer.concat(chunks).toString('utf8'),
-				contentType: (res.headers['content-type'] ?? '').toString(),
-			}));
+			res.on('end', () =>
+				resolve({
+					statusCode: res.statusCode ?? 0,
+					body: Buffer.concat(chunks).toString('utf8'),
+					contentType: (res.headers['content-type'] ?? '').toString()
+				})
+			);
 			res.on('error', reject);
 		});
 		req.on('error', reject);
@@ -75,19 +68,25 @@ const ns = '1700000000000000000';
 
 function validRequestBody(): IOtlpExportTraceServiceRequest {
 	return {
-		resourceSpans: [{
-			scopeSpans: [{
-				spans: [{
-					traceId,
-					spanId,
-					name: 'invoke_agent copilotcli',
-					kind: OtlpSpanKind.INTERNAL,
-					startTimeUnixNano: ns,
-					endTimeUnixNano: ns,
-					attributes: [{ key: 'gen_ai.operation.name', value: { stringValue: 'invoke_agent' } }],
-				}],
-			}],
-		}],
+		resourceSpans: [
+			{
+				scopeSpans: [
+					{
+						spans: [
+							{
+								traceId,
+								spanId,
+								name: 'invoke_agent copilotcli',
+								kind: OtlpSpanKind.INTERNAL,
+								startTimeUnixNano: ns,
+								endTimeUnixNano: ns,
+								attributes: [{ key: 'gen_ai.operation.name', value: { stringValue: 'invoke_agent' } }]
+							}
+						]
+					}
+				]
+			}
+		]
 	};
 }
 
@@ -97,13 +96,10 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 
 	test('accepts a valid OTLP-JSON payload and delivers decoded spans', async () => {
 		const received: IDecodeResult[] = [];
-		const receiver = store.add(await startLocalOtlpHttpReceiver(
-			{ onSpans: r => received.push(r) },
-			logService,
-		));
+		const receiver = store.add(await startLocalOtlpHttpReceiver({ onSpans: r => received.push(r) }, logService));
 		const res = await send(receiver.port, {
 			contentType: 'application/json',
-			body: JSON.stringify(validRequestBody()),
+			body: JSON.stringify(validRequestBody())
 		});
 		strictEqual(res.statusCode, 200);
 		ok(res.contentType.startsWith('application/json'));
@@ -115,23 +111,24 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 	});
 
 	test('returns partial_success when some spans are rejected', async () => {
-		const receiver = store.add(await startLocalOtlpHttpReceiver(
-			{ onSpans: () => undefined },
-			logService,
-		));
+		const receiver = store.add(await startLocalOtlpHttpReceiver({ onSpans: () => undefined }, logService));
 		const body: IOtlpExportTraceServiceRequest = {
-			resourceSpans: [{
-				scopeSpans: [{
-					spans: [
-						{ traceId, spanId, name: 'ok', startTimeUnixNano: ns, endTimeUnixNano: ns },
-						{ traceId: 'badhex', spanId, name: 'bad', startTimeUnixNano: ns, endTimeUnixNano: ns },
-					] as never,
-				}],
-			}],
+			resourceSpans: [
+				{
+					scopeSpans: [
+						{
+							spans: [
+								{ traceId, spanId, name: 'ok', startTimeUnixNano: ns, endTimeUnixNano: ns },
+								{ traceId: 'badhex', spanId, name: 'bad', startTimeUnixNano: ns, endTimeUnixNano: ns }
+							] as never
+						}
+					]
+				}
+			]
 		};
 		const res = await send(receiver.port, {
 			contentType: 'application/json',
-			body: JSON.stringify(body),
+			body: JSON.stringify(body)
 		});
 		strictEqual(res.statusCode, 200);
 		const parsed = JSON.parse(res.body);
@@ -142,13 +139,17 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 	test('forwards raw body to onForward callback unchanged', async () => {
 		const raw = JSON.stringify(validRequestBody());
 		let forwarded: { body: Buffer; contentType: string } | undefined;
-		const receiver = store.add(await startLocalOtlpHttpReceiver(
-			{
-				onSpans: () => undefined,
-				onForward: (body, contentType) => { forwarded = { body, contentType }; },
-			},
-			logService,
-		));
+		const receiver = store.add(
+			await startLocalOtlpHttpReceiver(
+				{
+					onSpans: () => undefined,
+					onForward: (body, contentType) => {
+						forwarded = { body, contentType };
+					}
+				},
+				logService
+			)
+		);
 		await send(receiver.port, { contentType: 'application/json', body: raw });
 		ok(forwarded);
 		strictEqual(forwarded.body.toString('utf8'), raw);
@@ -158,14 +159,20 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 	test('transforms the body before forwarding and local decoding', async () => {
 		let forwarded: Buffer | undefined;
 		let decoded: IDecodeResult | undefined;
-		const receiver = store.add(await startLocalOtlpHttpReceiver(
-			{
-				transformBody: body => Buffer.from(body.toString('utf8').replace('invoke_agent copilotcli', 'transformed span')),
-				onSpans: result => { decoded = result; },
-				onForward: body => { forwarded = body; },
-			},
-			logService,
-		));
+		const receiver = store.add(
+			await startLocalOtlpHttpReceiver(
+				{
+					transformBody: body => Buffer.from(body.toString('utf8').replace('invoke_agent copilotcli', 'transformed span')),
+					onSpans: result => {
+						decoded = result;
+					},
+					onForward: body => {
+						forwarded = body;
+					}
+				},
+				logService
+			)
+		);
 		const res = await send(receiver.port, { contentType: 'application/json', body: JSON.stringify(validRequestBody()) });
 		strictEqual(res.statusCode, 200);
 		ok(forwarded?.toString('utf8').includes('transformed span'));
@@ -177,13 +184,26 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 		const warnings: string[] = [];
 		let forwarded = false;
 		let decoded = false;
-		const receiver = store.add(await startLocalOtlpHttpReceiver({
-			transformBody: body => { throw new Error(body.toString('utf8')); },
-			onSpans: () => { decoded = true; },
-			onForward: () => { forwarded = true; },
-		}, new class extends NullLogService {
-			override warn(message: string): void { warnings.push(message); }
-		}));
+		const receiver = store.add(
+			await startLocalOtlpHttpReceiver(
+				{
+					transformBody: body => {
+						throw new Error(body.toString('utf8'));
+					},
+					onSpans: () => {
+						decoded = true;
+					},
+					onForward: () => {
+						forwarded = true;
+					}
+				},
+				new (class extends NullLogService {
+					override warn(message: string): void {
+						warnings.push(message);
+					}
+				})()
+			)
+		);
 		const res = await send(receiver.port, { contentType: 'application/json', body: raw });
 		strictEqual(res.statusCode, 400);
 		strictEqual(forwarded, false);
@@ -194,16 +214,20 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 	});
 
 	test('still responds 200 even if onForward throws', async () => {
-		const receiver = store.add(await startLocalOtlpHttpReceiver(
-			{
-				onSpans: () => undefined,
-				onForward: () => { throw new Error('upstream down'); },
-			},
-			logService,
-		));
+		const receiver = store.add(
+			await startLocalOtlpHttpReceiver(
+				{
+					onSpans: () => undefined,
+					onForward: () => {
+						throw new Error('upstream down');
+					}
+				},
+				logService
+			)
+		);
 		const res = await send(receiver.port, {
 			contentType: 'application/json',
-			body: JSON.stringify(validRequestBody()),
+			body: JSON.stringify(validRequestBody())
 		});
 		strictEqual(res.statusCode, 200);
 	});
@@ -219,7 +243,7 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 		const res = await send(receiver.port, {
 			contentType: 'application/json',
 			contentEncoding: 'gzip',
-			body: '{}',
+			body: '{}'
 		});
 		strictEqual(res.statusCode, 415);
 	});
@@ -243,14 +267,10 @@ suite('platform/otel - localOtlpHttpReceiver', () => {
 	});
 
 	test('returns 413 when body exceeds maxBodyBytes', async () => {
-		const receiver = store.add(await startLocalOtlpHttpReceiver(
-			{ onSpans: () => undefined },
-			logService,
-			{ maxBodyBytes: 16 },
-		));
+		const receiver = store.add(await startLocalOtlpHttpReceiver({ onSpans: () => undefined }, logService, { maxBodyBytes: 16 }));
 		const res = await send(receiver.port, {
 			contentType: 'application/json',
-			body: JSON.stringify({ resourceSpans: [{ scopeSpans: [{ spans: [] }] }] }),
+			body: JSON.stringify({ resourceSpans: [{ scopeSpans: [{ spans: [] }] }] })
 		});
 		strictEqual(res.statusCode, 413);
 	});

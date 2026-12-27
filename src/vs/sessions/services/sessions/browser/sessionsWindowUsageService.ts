@@ -18,7 +18,6 @@ export interface ISessionsWindowUsageService {
 }
 
 export class SessionsWindowUsageService implements ISessionsWindowUsageService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly hadPriorWindowOpen: boolean;

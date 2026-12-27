@@ -8,7 +8,7 @@ import type { GitHubClient } from '@vscode/internal-github';
 import { createRequire } from 'node:module';
 import { DisposableStore } from './util.js';
 
-export class AuthenticationError extends Error { }
+export class AuthenticationError extends Error {}
 
 const github: typeof import('@vscode/internal-github') = createRequire(import.meta.url)('@vscode/internal-github');
 const scopes = ['repo', 'workflow', 'user:email', 'read:user'];
@@ -18,11 +18,14 @@ export async function getSession(): Promise<AuthenticationSession> {
 }
 
 export class GitHubService {
-	private readonly _clients = new Map<string, {
-		readonly promise: Promise<GitHubClient>;
-		readonly source: CancellationTokenSource;
-		readonly lifetime: DisposableStore;
-	}>();
+	private readonly _clients = new Map<
+		string,
+		{
+			readonly promise: Promise<GitHubClient>;
+			readonly source: CancellationTokenSource;
+			readonly lifetime: DisposableStore;
+		}
+	>();
 
 	private _disposed = false;
 	private readonly _onDidChangeSessions = new EventEmitter<void>();
@@ -31,12 +34,14 @@ export class GitHubService {
 
 	constructor() {
 		this._disposables.add(this._onDidChangeSessions);
-		this._disposables.add(authentication.onDidChangeSessions(e => {
-			if (e.provider.id === 'github') {
-				// Bound clients handle grant invalidation; this event can concern another account.
-				this._onDidChangeSessions.fire();
-			}
-		}));
+		this._disposables.add(
+			authentication.onDidChangeSessions(e => {
+				if (e.provider.id === 'github') {
+					// Bound clients handle grant invalidation; this event can concern another account.
+					this._onDidChangeSessions.fire();
+				}
+			})
+		);
 	}
 
 	async getClient(silent = false): Promise<GitHubClient> {
@@ -75,13 +80,15 @@ export class GitHubService {
 				if (source.token.isCancellationRequested) {
 					throw new CancellationError();
 				}
-				lifetime.add(client.onDidInvalidate(() => {
-					if (this._clients.get(session.id)?.source === source) {
-						this._clients.delete(session.id);
-					}
-					source.cancel();
-					lifetime.dispose();
-				}));
+				lifetime.add(
+					client.onDidInvalidate(() => {
+						if (this._clients.get(session.id)?.source === source) {
+							this._clients.delete(session.id);
+						}
+						source.cancel();
+						lifetime.dispose();
+					})
+				);
 				return client;
 			} catch (error) {
 				if (this._clients.get(session.id)?.source === source) {

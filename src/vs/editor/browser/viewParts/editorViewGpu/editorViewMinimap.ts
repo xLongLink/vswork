@@ -18,9 +18,15 @@ function packRGBA8(color: RGBA8): number {
 }
 
 function decorationEquals(a: MinimapDecorationInput, b: MinimapDecorationInput): boolean {
-	return a.startLine === b.startLine && a.startColumn === b.startColumn
-		&& a.endLine === b.endLine && a.endColumn === b.endColumn
-		&& a.color === b.color && a.position === b.position && a.zIndex === b.zIndex;
+	return (
+		a.startLine === b.startLine &&
+		a.startColumn === b.startColumn &&
+		a.endLine === b.endLine &&
+		a.endColumn === b.endColumn &&
+		a.color === b.color &&
+		a.position === b.position &&
+		a.zIndex === b.zIndex
+	);
 }
 
 /**
@@ -30,7 +36,6 @@ function decorationEquals(a: MinimapDecorationInput, b: MinimapDecorationInput):
  * nothing did.
  */
 export class EditorViewMinimapPainter implements IMinimapPainter {
-
 	private readonly _surface = new EditorViewSurface('minimap');
 	private _config = '';
 	private _charRenderer: MinimapCharRenderer | undefined;
@@ -38,7 +43,7 @@ export class EditorViewMinimapPainter implements IMinimapPainter {
 	private _decorations: MinimapDecorationInput[] = [];
 	private _failed = false;
 
-	constructor(private readonly _host: IEditorViewSurfaceHost) { }
+	constructor(private readonly _host: IEditorViewSurfaceHost) {}
 
 	public get onDidChangeCanPaint(): Event<void> {
 		return this._host.onDidChangeEditorView;
@@ -94,7 +99,7 @@ export class EditorViewMinimapPainter implements IMinimapPainter {
 			foregroundAlpha: frame.foregroundAlpha / 255,
 			selectionColor: frame.selectionColor ? packColor(frame.selectionColor) : 0,
 			defaultForeground: packRGBA8(frame.defaultForeground),
-			tabSize: frame.tabSize,
+			tabSize: frame.tabSize
 		};
 		const configKey = JSON.stringify(config);
 		if (configKey !== this._config) {
@@ -119,7 +124,7 @@ export class EditorViewMinimapPainter implements IMinimapPainter {
 				endColumn: decoration.range.endColumn - 1,
 				color: packColor(decoration.color),
 				position: decoration.position === MinimapPosition.Gutter ? 'gutter' : 'inline',
-				zIndex: decoration.zIndex,
+				zIndex: decoration.zIndex
 			}));
 			if (!equals(decorations, this._decorations, decorationEquals)) {
 				view.setMinimapDecorations!(decorations);
@@ -136,7 +141,7 @@ export class EditorViewMinimapPainter implements IMinimapPainter {
 			startLine: frame.startLineNumber - 1,
 			endLine: frame.endLineNumber,
 			topPaddingLines: frame.topPaddingLineCount,
-			sampling: frame.sampling && { ratio: frame.sampling.ratio, lines: frame.sampling.lines.map(line => line - 1) },
+			sampling: frame.sampling && { ratio: frame.sampling.ratio, lines: frame.sampling.lines.map(line => line - 1) }
 		});
 	}
 

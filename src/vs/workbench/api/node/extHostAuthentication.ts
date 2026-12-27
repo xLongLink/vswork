@@ -15,7 +15,17 @@ import { IExtHostUrlsService } from '../common/extHostUrls.js';
 import { ILoggerService, ILogService } from '../../../platform/log/common/log.js';
 import { MainThreadAuthenticationShape } from '../common/extHost.protocol.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
-import { IAuthorizationServerMetadata, IAuthorizationProtectedResourceMetadata, IAuthorizationTokenResponse, IAuthorizationDeviceResponse, isAuthorizationDeviceResponse, isAuthorizationTokenResponse, IAuthorizationDeviceTokenErrorResponse, AuthorizationErrorType, AuthorizationDeviceCodeErrorType } from '../../../base/common/oauth.js';
+import {
+	IAuthorizationServerMetadata,
+	IAuthorizationProtectedResourceMetadata,
+	IAuthorizationTokenResponse,
+	IAuthorizationDeviceResponse,
+	isAuthorizationDeviceResponse,
+	isAuthorizationTokenResponse,
+	IAuthorizationDeviceTokenErrorResponse,
+	AuthorizationErrorType,
+	AuthorizationDeviceCodeErrorType
+} from '../../../base/common/oauth.js';
 import { Emitter } from '../../../base/common/event.js';
 import { raceCancellationError } from '../../../base/common/async.js';
 import { IExtHostProgress } from '../common/extHostProgress.js';
@@ -25,7 +35,6 @@ import { URI } from '../../../base/common/uri.js';
 import { LoopbackAuthServer } from './loopbackServer.js';
 
 export class NodeDynamicAuthProvider extends DynamicAuthProvider {
-
 	constructor(
 		extHostWindow: IExtHostWindow,
 		extHostUrls: IExtHostUrlsService,
@@ -63,7 +72,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 		if (!initData.remote.isRemote && serverMetadata.authorization_endpoint) {
 			// If we are not in a remote environment, we can use the loopback server for authentication
 			this._createFlows.unshift({
-				label: nls.localize('loopback', "Loopback Server"),
+				label: nls.localize('loopback', 'Loopback Server'),
 				handler: (scopes, progress, token) => this._createWithLoopbackServer(scopes, progress, token)
 			});
 		}
@@ -71,13 +80,17 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 		// Add device code flow to the end since it's not as streamlined
 		if (serverMetadata.device_authorization_endpoint) {
 			this._createFlows.push({
-				label: nls.localize('device code', "Device Code"),
+				label: nls.localize('device code', 'Device Code'),
 				handler: (scopes, progress, token) => this._createWithDeviceCode(scopes, progress, token)
 			});
 		}
 	}
 
-	private async _createWithLoopbackServer(scopes: string[], progress: vscode.Progress<IProgressStep>, token: vscode.CancellationToken): Promise<IAuthorizationTokenResponse> {
+	private async _createWithLoopbackServer(
+		scopes: string[],
+		progress: vscode.Progress<IProgressStep>,
+		token: vscode.CancellationToken
+	): Promise<IAuthorizationTokenResponse> {
 		if (!this._serverMetadata.authorization_endpoint) {
 			throw new Error('Authorization Endpoint required');
 		}
@@ -91,7 +104,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 
 		// Generate a random state value to prevent CSRF
 		const nonce = this.generateRandomString(32);
-		const callbackUri = URI.parse(`${this._initData.environment.appUriScheme}://dynamicauthprovider/${this.authorizationServer.authority}/redirect?nonce=${nonce}`);
+		const callbackUri = URI.parse(
+			`${this._initData.environment.appUriScheme}://dynamicauthprovider/${this.authorizationServer.authority}/redirect?nonce=${nonce}`
+		);
 		let appUri: URI;
 		try {
 			appUri = await this._extHostUrls.createAppUri(callbackUri);
@@ -117,11 +132,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 		}
 
 		// Create and start the loopback server
-		const server = new LoopbackAuthServer(
-			this._logger,
-			appUri,
-			this._initData.environment.appName
-		);
+		const server = new LoopbackAuthServer(this._logger, appUri, this._initData.environment.appName);
 		try {
 			await server.start();
 		} catch (err) {
@@ -145,7 +156,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 				throw new CancellationError();
 			}
 			progress.report({
-				message: nls.localize('completeAuth', "Complete the authentication in the browser window that has opened."),
+				message: nls.localize('completeAuth', 'Complete the authentication in the browser window that has opened.')
 			});
 
 			// Wait for the authorization code via the loopback server
@@ -174,7 +185,11 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 		}
 	}
 
-	private async _createWithDeviceCode(scopes: string[], progress: vscode.Progress<IProgressStep>, token: vscode.CancellationToken): Promise<IAuthorizationTokenResponse> {
+	private async _createWithDeviceCode(
+		scopes: string[],
+		progress: vscode.Progress<IProgressStep>,
+		token: vscode.CancellationToken
+	): Promise<IAuthorizationTokenResponse> {
 		if (!this._serverMetadata.token_endpoint) {
 			throw new Error('Token endpoint not available in server metadata');
 		}
@@ -227,10 +242,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 		this._logger.info(`Device code received: ${deviceCodeData.user_code}`);
 
 		// Step 2: Show the device code modal
-		const userConfirmed = await this._proxy.$showDeviceCodeModal(
-			deviceCodeData.user_code,
-			deviceCodeData.verification_uri
-		);
+		const userConfirmed = await this._proxy.$showDeviceCodeModal(deviceCodeData.user_code, deviceCodeData.verification_uri);
 
 		if (!userConfirmed) {
 			throw new CancellationError();
@@ -238,11 +250,16 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 
 		// Step 3: Poll for token
 		progress.report({
-			message: nls.localize('waitingForAuth', "Open [{0}]({0}) in a new tab and paste your one-time code: {1}", deviceCodeData.verification_uri, deviceCodeData.user_code)
+			message: nls.localize(
+				'waitingForAuth',
+				'Open [{0}]({0}) in a new tab and paste your one-time code: {1}',
+				deviceCodeData.verification_uri,
+				deviceCodeData.user_code
+			)
 		});
 
 		const pollInterval = (deviceCodeData.interval || 5) * 1000; // Convert to milliseconds
-		const expiresAt = Date.now() + (deviceCodeData.expires_in * 1000);
+		const expiresAt = Date.now() + deviceCodeData.expires_in * 1000;
 
 		while (Date.now() < expiresAt) {
 			if (token.isCancellationRequested) {
@@ -327,7 +344,6 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
 }
 
 export class NodeExtHostAuthentication extends ExtHostAuthentication implements IExtHostAuthentication {
-
 	protected override readonly _dynamicAuthProviderCtor = NodeDynamicAuthProvider;
 	protected override readonly _xaaAuthProviderCtor = XaaifyAuthProvider(NodeDynamicAuthProvider);
 

@@ -11,7 +11,6 @@ import { FocusTracker } from '../../../browser/controller/editContext/native/nat
 import { registerTestIframe } from '../../../../base/test/browser/testWindow.js';
 
 suite('NativeEditContextUtils', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('tracks focus in the DOM node owner document', () => {
@@ -25,17 +24,20 @@ suite('NativeEditContextUtils', () => {
 		iframe.contentDocument!.body.appendChild(target);
 
 		let focused = false;
-		const tracker = disposables.add(new FocusTracker(new NullLogService(), target, value => focused = value));
+		const tracker = disposables.add(new FocusTracker(new NullLogService(), target, value => (focused = value)));
 		tracker.focus();
 
-		assert.deepStrictEqual({
-			activeElement: iframe.contentDocument!.activeElement === target,
-			focused,
-			trackerFocused: tracker.isFocused,
-		}, {
-			activeElement: true,
-			focused: true,
-			trackerFocused: true,
-		});
+		assert.deepStrictEqual(
+			{
+				activeElement: iframe.contentDocument!.activeElement === target,
+				focused,
+				trackerFocused: tracker.isFocused
+			},
+			{
+				activeElement: true,
+				focused: true,
+				trackerFocused: true
+			}
+		);
 	});
 });

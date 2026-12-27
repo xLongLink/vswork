@@ -20,7 +20,7 @@ export const DEFAULT_PLUGIN_MARKETPLACE = 'github/awesome-copilot#marketplace';
 export const enum MarketplaceReferenceKind {
 	GitHubShorthand = 'githubShorthand',
 	GitUri = 'gitUri',
-	LocalFileUri = 'localFileUri',
+	LocalFileUri = 'localFileUri'
 }
 
 export interface IMarketplaceReference {
@@ -71,27 +71,24 @@ export function readConfiguredMarketplaces(configurationService: IConfigurationS
 		const src = encoded?.source ?? value;
 		const autoUpdate = encoded?.autoUpdate;
 		const isGithubShorthand = _githubShorthandRe.test(src);
-		return [isGithubShorthand
-			? { name, autoUpdate, source: { source: 'github' as const, repo: src } }
-			: { name, autoUpdate, source: { source: 'git' as const, url: src } }];
+		return [
+			isGithubShorthand
+				? { name, autoUpdate, source: { source: 'github' as const, repo: src } }
+				: { name, autoUpdate, source: { source: 'git' as const, url: src } }
+		];
 	});
 
 	return {
 		userValues,
 		extraValues,
-		effectiveValues: [...userValues, ...extraValues],
+		effectiveValues: [...userValues, ...extraValues]
 	};
 }
 
 function parseExtraMarketplaceConfigValue(value: string): IExtraKnownMarketplaceConfigValue | undefined {
 	try {
 		const parsed = JSON.parse(value);
-		return parsed
-			&& typeof parsed === 'object'
-			&& typeof parsed.source === 'string'
-			&& typeof parsed.autoUpdate === 'boolean'
-			? parsed
-			: undefined;
+		return parsed && typeof parsed === 'object' && typeof parsed.source === 'string' && typeof parsed.autoUpdate === 'boolean' ? parsed : undefined;
 	} catch {
 		return undefined;
 	}
@@ -186,7 +183,10 @@ function appendMarketplaceRef(value: string, ref: string | undefined): string {
  * Merges two sets of marketplace references, deduplicating by canonical ID.
  * The first set takes precedence when IDs collide.
  */
-export function deduplicateMarketplaceReferences(primary: readonly IMarketplaceReference[], secondary: readonly IMarketplaceReference[]): IMarketplaceReference[] {
+export function deduplicateMarketplaceReferences(
+	primary: readonly IMarketplaceReference[],
+	secondary: readonly IMarketplaceReference[]
+): IMarketplaceReference[] {
 	const byCanonicalId = new Map<string, IMarketplaceReference>();
 	for (const ref of primary) {
 		byCanonicalId.set(ref.canonicalId, ref);
@@ -236,7 +236,7 @@ export function parseMarketplaceReference(value: string): IMarketplaceReference 
 			cacheSegments: ['github.com', owner, repo, ...getRefCacheSegments(ref)],
 			kind: MarketplaceReferenceKind.GitHubShorthand,
 			ref,
-			githubRepo: `${owner}/${repo}`,
+			githubRepo: `${owner}/${repo}`
 		};
 	}
 
@@ -264,7 +264,7 @@ function parseUriMarketplaceReference(rawValue: string): IMarketplaceReference |
 			canonicalId: `file:${localRepositoryUri.toString().toLowerCase()}`,
 			cacheSegments: [],
 			kind: MarketplaceReferenceKind.LocalFileUri,
-			localRepositoryUri,
+			localRepositoryUri
 		};
 	}
 
@@ -295,7 +295,7 @@ function parseUriMarketplaceReference(rawValue: string): IMarketplaceReference |
 			canonicalId: appendRefSuffix(`git:${uri.authority.toLowerCase()}/`, ref),
 			cacheSegments: [sanitizedAuthority, ...getRefCacheSegments(ref)],
 			kind: MarketplaceReferenceKind.GitUri,
-			ref,
+			ref
 		};
 	}
 
@@ -334,7 +334,7 @@ function parseUriMarketplaceReference(rawValue: string): IMarketplaceReference |
 		cacheSegments: [sanitizedAuthority, ...pathSegments, ...getRefCacheSegments(ref)],
 		kind: MarketplaceReferenceKind.GitUri,
 		ref,
-		githubRepo,
+		githubRepo
 	};
 }
 
@@ -381,7 +381,7 @@ function parseScpMarketplaceReference(rawValue: string): IMarketplaceReference |
 		cacheSegments,
 		kind: MarketplaceReferenceKind.GitUri,
 		ref,
-		githubRepo,
+		githubRepo
 	};
 }
 
@@ -417,8 +417,9 @@ function hasDotSegments(path: string): boolean {
 }
 
 function isValidCacheSegments(segments: readonly string[], windows = isWindows && !isWeb): boolean {
-	return segments.every(segment => !hasDotSegments(segment)
-		&& (!windows || !segment || (isValidBasename(segment, true) && !/[\u0000-\u001f\u007f]/.test(segment))));
+	return segments.every(
+		segment => !hasDotSegments(segment) && (!windows || !segment || (isValidBasename(segment, true) && !/[\u0000-\u001f\u007f]/.test(segment)))
+	);
 }
 
 export function gitRevisionCacheSuffix(ref?: string, sha?: string): string[] {
@@ -436,7 +437,10 @@ export function getGitUrlCacheSegments(url: string): string[] {
 		const parsed = URI.parse(url);
 		path = parsed.path;
 		const authority = sanitizePathSegment(parsed.authority || 'unknown').toLowerCase();
-		const pathPart = path.replace(/^\/+/, '').replace(/\.git$/i, '').replace(/\/+$/g, '');
+		const pathPart = path
+			.replace(/^\/+/, '')
+			.replace(/\.git$/i, '')
+			.replace(/\/+$/g, '');
 		segments = [authority, ...pathPart.split('/').map(sanitizePathSegment)];
 	} catch {
 		path = /^[^@\s]+@[^:\s]+:(?<path>.+)$/.exec(url)?.groups?.path ?? url;
@@ -464,8 +468,11 @@ export function validatePluginCacheUri(cacheRoot: URI, resource: URI): URI {
 	const windows = root.scheme === Schemas.file && isWindows;
 	const comparer = windows ? extUriIgnorePathCase : extUri;
 	const relative = comparer.relativePath(root, directory);
-	if (!comparer.isEqualOrParent(directory, root) || comparer.isEqual(directory, root)
-		|| (windows && (relative === undefined || !isValidCacheSegments(relative.split('/'), true)))) {
+	if (
+		!comparer.isEqualOrParent(directory, root) ||
+		comparer.isEqual(directory, root) ||
+		(windows && (relative === undefined || !isValidCacheSegments(relative.split('/'), true)))
+	) {
 		throw new Error(localize('invalidPluginCachePath', "Invalid plugin cache path '{0}'.", resource.toString()));
 	}
 	return directory;

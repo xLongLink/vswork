@@ -12,7 +12,11 @@ import { IModelService } from '../../common/services/model.js';
  * Create a new web worker that has model syncing capabilities built in.
  * Specify an AMD module to load that will `create` an object that will be proxied.
  */
-export function createWebWorker<T extends object>(modelService: IModelService, webWorkerService: IWebWorkerService, opts: IInternalWebWorkerOptions): MonacoWebWorker<T> {
+export function createWebWorker<T extends object>(
+	modelService: IModelService,
+	webWorkerService: IWebWorkerService,
+	opts: IInternalWebWorkerOptions
+): MonacoWebWorker<T> {
 	return new MonacoWebWorkerImpl<T>(modelService, webWorkerService, opts);
 }
 
@@ -52,7 +56,6 @@ export interface IInternalWebWorkerOptions {
 }
 
 class MonacoWebWorkerImpl<T extends object> extends EditorWorkerClient implements MonacoWebWorker<T> {
-
 	private readonly _foreignModuleHost: { [method: string]: Function } | null;
 	private _foreignProxy: Promise<T>;
 
@@ -60,20 +63,23 @@ class MonacoWebWorkerImpl<T extends object> extends EditorWorkerClient implement
 		super(opts.worker, opts.keepIdleModels || false, modelService, webWorkerService);
 		this._foreignModuleHost = opts.host || null;
 		this._foreignProxy = this._getProxy().then(proxy => {
-			return new Proxy({}, {
-				get(target, prop, receiver) {
-					if (prop === 'then') {
-						// Don't forward the call when the proxy is returned in an async function and the runtime tries to .then it.
-						return undefined;
+			return new Proxy(
+				{},
+				{
+					get(target, prop, receiver) {
+						if (prop === 'then') {
+							// Don't forward the call when the proxy is returned in an async function and the runtime tries to .then it.
+							return undefined;
+						}
+						if (typeof prop !== 'string') {
+							throw new Error(`Not supported`);
+						}
+						return (...args: unknown[]) => {
+							return proxy.$fmr(prop, args);
+						};
 					}
-					if (typeof prop !== 'string') {
-						throw new Error(`Not supported`);
-					}
-					return (...args: unknown[]) => {
-						return proxy.$fmr(prop, args);
-					};
 				}
-			}) as T;
+			) as T;
 		});
 	}
 

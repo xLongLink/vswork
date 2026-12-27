@@ -16,7 +16,6 @@ export const ISessionActivityBarActivityService = createDecorator<ISessionActivi
  * containers. Entries are identified by the id of the command they run.
  */
 export interface ISessionActivityBarActivityService {
-
 	readonly _serviceBrand: undefined;
 
 	/** Emitted with the command id whose activity changed. */
@@ -30,7 +29,6 @@ export interface ISessionActivityBarActivityService {
 }
 
 export class SessionActivityBarActivityService extends Disposable implements ISessionActivityBarActivityService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeActivity = this._register(new Emitter<string>());

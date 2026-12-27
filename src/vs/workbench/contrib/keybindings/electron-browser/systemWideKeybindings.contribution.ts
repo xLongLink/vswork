@@ -21,7 +21,6 @@ import { SystemWideKeybindingsSynchronizer } from './systemWideKeybindingsSynchr
  * user keybinding marked `systemWide`, and for default ones while their `when` clause holds.
  */
 export class SystemWideKeybindingsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.systemWideKeybindings';
 
 	/** User settings labels whose ignored `when` clause we already warned about. */
@@ -33,26 +32,36 @@ export class SystemWideKeybindingsContribution extends Disposable implements IWo
 		@INotificationService private readonly notificationService: INotificationService,
 		@IProductService private readonly productService: IProductService,
 		@ILogService private readonly logService: ILogService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 
-		this._register(new SystemWideKeybindingsSynchronizer({
-			getCandidates: () => {
-				const candidates = this.collectCandidates();
-				this.warnAboutIgnoredWhenClauses(candidates);
-				return candidates;
-			},
-			onRegistrationFailuresChanged: failed => this.reportFailures(failed),
-			logLabel: 'SystemWideKeybindings',
-		}, this.keybindingService, this.nativeHostService, this.logService, this.contextKeyService));
+		this._register(
+			new SystemWideKeybindingsSynchronizer(
+				{
+					getCandidates: () => {
+						const candidates = this.collectCandidates();
+						this.warnAboutIgnoredWhenClauses(candidates);
+						return candidates;
+					},
+					onRegistrationFailuresChanged: failed => this.reportFailures(failed),
+					logLabel: 'SystemWideKeybindings'
+				},
+				this.keybindingService,
+				this.nativeHostService,
+				this.logService,
+				this.contextKeyService
+			)
+		);
 	}
 
 	private collectCandidates(): ISystemWideKeybindingCandidate[] {
 		const { candidates, unsupported, duplicates } = selectSystemWideKeybindings(this.keybindingService.getKeybindings(), this.contextKeyService);
 
 		for (const rejection of unsupported) {
-			this.logService.warn(`[SystemWideKeybindings] '${rejection.userSettingsLabel}' cannot be registered as a system-wide shortcut (only single key combinations are supported).`);
+			this.logService.warn(
+				`[SystemWideKeybindings] '${rejection.userSettingsLabel}' cannot be registered as a system-wide shortcut (only single key combinations are supported).`
+			);
 		}
 		for (const rejection of duplicates) {
 			this.logService.warn(`[SystemWideKeybindings] duplicate system-wide accelerator for '${rejection.userSettingsLabel}', keeping the first binding.`);
@@ -73,7 +82,12 @@ export class SystemWideKeybindingsContribution extends Disposable implements IWo
 		if (newlyWarned.length > 0) {
 			this.notificationService.notify({
 				severity: Severity.Warning,
-				message: nls.localize('systemWideKeybindings.whenIgnored', "The \"when\" clause is ignored for system-wide keybindings ({0}); they are always active while {1} is running.", newlyWarned.join(', '), this.productName()),
+				message: nls.localize(
+					'systemWideKeybindings.whenIgnored',
+					'The "when" clause is ignored for system-wide keybindings ({0}); they are always active while {1} is running.',
+					newlyWarned.join(', '),
+					this.productName()
+				)
 			});
 		}
 	}
@@ -85,7 +99,11 @@ export class SystemWideKeybindingsContribution extends Disposable implements IWo
 
 		this.notificationService.notify({
 			severity: Severity.Warning,
-			message: nls.localize('systemWideKeybindings.registrationFailed', "Some system-wide keybindings could not be registered ({0}); the key combination may already be taken by the operating system or another application.", failed.join(', ')),
+			message: nls.localize(
+				'systemWideKeybindings.registrationFailed',
+				'Some system-wide keybindings could not be registered ({0}); the key combination may already be taken by the operating system or another application.',
+				failed.join(', ')
+			)
 		});
 	}
 
@@ -94,8 +112,4 @@ export class SystemWideKeybindingsContribution extends Disposable implements IWo
 	}
 }
 
-registerWorkbenchContribution2(
-	SystemWideKeybindingsContribution.ID,
-	SystemWideKeybindingsContribution,
-	WorkbenchPhase.AfterRestored,
-);
+registerWorkbenchContribution2(SystemWideKeybindingsContribution.ID, SystemWideKeybindingsContribution, WorkbenchPhase.AfterRestored);

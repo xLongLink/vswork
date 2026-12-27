@@ -9,7 +9,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../ba
 import { ChatRichLink } from '../../../../browser/widget/chatContentParts/chatRichLink.js';
 
 suite('ChatRichLink', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('renders semantic icons for session and chat pills', () => {
@@ -21,21 +20,24 @@ suite('ChatRichLink', () => {
 		sessionLink.update({
 			kind: 'session',
 			title: 'Session',
-			status: { kind: 'success', label: 'Completed' },
+			status: { kind: 'success', label: 'Completed' }
 		});
 		chatLink.update({
 			kind: 'chat',
 			title: 'New Chat',
-			status: { kind: 'success', label: 'Completed' },
+			status: { kind: 'success', label: 'Completed' }
 		});
 
-		assert.deepStrictEqual({
-			sessionIcon: sessionAnchor.firstElementChild?.className,
-			chatIcon: chatAnchor.firstElementChild?.className,
-		}, {
-			sessionIcon: 'chat-rich-link-icon codicon codicon-agent',
-			chatIcon: 'chat-rich-link-icon codicon codicon-comment-discussion',
-		});
+		assert.deepStrictEqual(
+			{
+				sessionIcon: sessionAnchor.firstElementChild?.className,
+				chatIcon: chatAnchor.firstElementChild?.className
+			},
+			{
+				sessionIcon: 'chat-rich-link-icon codicon codicon-agent',
+				chatIcon: 'chat-rich-link-icon codicon codicon-comment-discussion'
+			}
+		);
 	});
 
 	test('renders compact non-success status indicators', () => {
@@ -53,41 +55,49 @@ suite('ChatRichLink', () => {
 		errorLink.update({ kind: 'chat', title: 'Failed chat', status: { kind: 'error', label: 'Error' } });
 		completedLink.update({ kind: 'chat', title: 'Completed chat', status: { kind: 'success', label: 'Completed' } });
 
-		assert.deepStrictEqual({
-			pending: {
-				status: pendingAnchor.dataset.chatRichLinkStatus,
-				spinner: pendingAnchor.querySelector('.chat-rich-link-primary-status .monaco-pixel-spinner') !== null,
+		assert.deepStrictEqual(
+			{
+				pending: {
+					status: pendingAnchor.dataset.chatRichLinkStatus,
+					spinner: pendingAnchor.querySelector('.chat-rich-link-primary-status .monaco-pixel-spinner') !== null
+				},
+				warning: {
+					status: warningAnchor.dataset.chatRichLinkStatus,
+					spinner: warningAnchor.querySelector('.chat-rich-link-primary-status .monaco-pixel-spinner') !== null
+				},
+				error: {
+					status: errorAnchor.dataset.chatRichLinkStatus,
+					icon: errorAnchor.querySelector('.chat-rich-link-primary-status .chat-rich-link-status-icon')?.className
+				},
+				completed: {
+					status: completedAnchor.dataset.chatRichLinkStatus,
+					icon: completedAnchor.querySelector('.chat-rich-link-primary-status .chat-rich-link-status-icon')?.className
+				}
 			},
-			warning: {
-				status: warningAnchor.dataset.chatRichLinkStatus,
-				spinner: warningAnchor.querySelector('.chat-rich-link-primary-status .monaco-pixel-spinner') !== null,
-			},
-			error: {
-				status: errorAnchor.dataset.chatRichLinkStatus,
-				icon: errorAnchor.querySelector('.chat-rich-link-primary-status .chat-rich-link-status-icon')?.className,
-			},
-			completed: {
-				status: completedAnchor.dataset.chatRichLinkStatus,
-				icon: completedAnchor.querySelector('.chat-rich-link-primary-status .chat-rich-link-status-icon')?.className,
-			},
-		}, {
-			pending: { status: 'pending', spinner: true },
-			warning: { status: 'warning', spinner: true },
-			error: { status: 'error', icon: 'chat-rich-link-status-icon codicon codicon-error-compact' },
-			completed: { status: 'success', icon: 'chat-rich-link-status-icon codicon codicon-pass-filled-compact' },
-		});
+			{
+				pending: { status: 'pending', spinner: true },
+				warning: { status: 'warning', spinner: true },
+				error: { status: 'error', icon: 'chat-rich-link-status-icon codicon codicon-error-compact' },
+				completed: { status: 'success', icon: 'chat-rich-link-status-icon codicon codicon-pass-filled-compact' }
+			}
+		);
 	});
 
 	test('does not own link activation behavior', () => {
 		const anchor = mainWindow.document.createElement('a');
 		store.add(ChatRichLink.mount(anchor, mainWindow.document.createElement('span')));
 
-		assert.deepStrictEqual({
-			altClickNotCanceled: anchor.dispatchEvent(new mainWindow.MouseEvent('click', { altKey: true, bubbles: true, cancelable: true })),
-			altEnterNotCanceled: anchor.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, altKey: true, bubbles: true, cancelable: true })),
-		}, {
-			altClickNotCanceled: true,
-			altEnterNotCanceled: true,
-		});
+		assert.deepStrictEqual(
+			{
+				altClickNotCanceled: anchor.dispatchEvent(new mainWindow.MouseEvent('click', { altKey: true, bubbles: true, cancelable: true })),
+				altEnterNotCanceled: anchor.dispatchEvent(
+					new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, altKey: true, bubbles: true, cancelable: true })
+				)
+			},
+			{
+				altClickNotCanceled: true,
+				altEnterNotCanceled: true
+			}
+		);
 	});
 });

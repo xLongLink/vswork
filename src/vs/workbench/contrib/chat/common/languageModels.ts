@@ -67,17 +67,7 @@ export function isLanguageModelVendorAbsenceConclusive(vendor: string, hasLiveMo
  * hardcoded: the in-built provider set is stable and known ahead of time, which lets us report these
  * providers by name while bucketing every other (third-party) provider as `3p-extension`.
  */
-const BUILT_IN_BYOK_VENDOR_IDS = new Set<string>([
-	'openai',
-	'anthropic',
-	'gemini',
-	'ollama',
-	'openrouter',
-	'azure',
-	'xai',
-	'customoai',
-	'customendpoint',
-]);
+const BUILT_IN_BYOK_VENDOR_IDS = new Set<string>(['openai', 'anthropic', 'gemini', 'ollama', 'openrouter', 'azure', 'xai', 'customoai', 'customendpoint']);
 
 /**
  * Bucket reported for any non-Copilot provider that is not an in-built BYOK provider, i.e. a model
@@ -86,10 +76,7 @@ const BUILT_IN_BYOK_VENDOR_IDS = new Set<string>([
  */
 export const THIRD_PARTY_PROVIDER_TELEMETRY_NAME = '3p-extension';
 
-const BUILT_IN_BYOK_EXTENSION_IDS = [
-	'github.copilot-chat',
-	'github.copilot',
-];
+const BUILT_IN_BYOK_EXTENSION_IDS = ['github.copilot-chat', 'github.copilot'];
 
 /**
  * Normalizes a non-Copilot model vendor into a non-identifying provider name suitable for telemetry:
@@ -110,13 +97,13 @@ export function getByokProviderTelemetryName(vendor: string | undefined, extensi
 export const enum ChatMessageRole {
 	System,
 	User,
-	Assistant,
+	Assistant
 }
 
 export enum LanguageModelPartAudience {
 	Assistant = 0,
 	User = 1,
-	Extension = 2,
+	Extension = 2
 }
 
 export interface IChatMessageTextPart {
@@ -165,7 +152,7 @@ export enum ChatImageMimeType {
 	JPEG = 'image/jpeg',
 	GIF = 'image/gif',
 	WEBP = 'image/webp',
-	BMP = 'image/bmp',
+	BMP = 'image/bmp'
 }
 
 export interface IChatMessageToolResultPart {
@@ -175,7 +162,8 @@ export interface IChatMessageToolResultPart {
 	isError?: boolean;
 }
 
-export type IChatMessagePart = IChatMessageTextPart | IChatMessageToolResultPart | IChatResponseToolUsePart | IChatMessageImagePart | IChatMessageDataPart | IChatMessageThinkingPart;
+export type IChatMessagePart =
+	IChatMessageTextPart | IChatMessageToolResultPart | IChatResponseToolUsePart | IChatMessageImagePart | IChatMessageDataPart | IChatMessageThinkingPart;
 
 export interface IChatMessage {
 	readonly name?: string | undefined;
@@ -383,7 +371,10 @@ export interface ILanguageModelChatMetadata {
  * Uses the declared context window, falling back to input/output budgets for legacy providers.
  * A configured input limit can reduce the effective window, but never exceed the declared maximum.
  */
-export function getModelContextWindowTotal(metadata: Pick<ILanguageModelChatMetadata, 'maxInputTokens' | 'maxOutputTokens' | 'maxContextWindowTokens'>, inputTokenLimit?: number): number {
+export function getModelContextWindowTotal(
+	metadata: Pick<ILanguageModelChatMetadata, 'maxInputTokens' | 'maxOutputTokens' | 'maxContextWindowTokens'>,
+	inputTokenLimit?: number
+): number {
 	const tokenBudget = (inputTokenLimit ?? metadata.maxInputTokens ?? 0) + (metadata.maxOutputTokens ?? 0);
 	if (metadata.maxContextWindowTokens === undefined) {
 		return tokenBudget;
@@ -408,12 +399,16 @@ export namespace ILanguageModelChatMetadata {
 		return name === asQualifiedName(metadata);
 	}
 
-	export function hasPromoDiscount(metadata: ILanguageModelChatMetadata): metadata is ILanguageModelChatMetadata & { readonly promo: NonNullable<ILanguageModelChatMetadata['promo']> } {
+	export function hasPromoDiscount(
+		metadata: ILanguageModelChatMetadata
+	): metadata is ILanguageModelChatMetadata & { readonly promo: NonNullable<ILanguageModelChatMetadata['promo']> } {
 		return !!metadata.promo && metadata.promo.discountPercent > 0;
 	}
 
 	/** Whether the model has a promo message to surface, including message-only (0%) promos. */
-	export function hasPromoMessage(metadata: ILanguageModelChatMetadata): metadata is ILanguageModelChatMetadata & { readonly promo: NonNullable<ILanguageModelChatMetadata['promo']> } {
+	export function hasPromoMessage(
+		metadata: ILanguageModelChatMetadata
+	): metadata is ILanguageModelChatMetadata & { readonly promo: NonNullable<ILanguageModelChatMetadata['promo']> } {
 		return !!metadata.promo && metadata.promo.discountPercent >= 0 && !!metadata.promo.message;
 	}
 
@@ -429,7 +424,9 @@ export namespace ILanguageModelChatMetadata {
 	 * Whether the model's promo may also be surfaced as a banner above the chat input.
 	 * Promos are banner-eligible by default; `showBanner: false` keeps them in the model picker only.
 	 */
-	export function hasPromoBanner(metadata: ILanguageModelChatMetadata): metadata is ILanguageModelChatMetadata & { readonly promo: NonNullable<ILanguageModelChatMetadata['promo']> } {
+	export function hasPromoBanner(
+		metadata: ILanguageModelChatMetadata
+	): metadata is ILanguageModelChatMetadata & { readonly promo: NonNullable<ILanguageModelChatMetadata['promo']> } {
 		return hasPromoMessage(metadata) && metadata.promo.showBanner !== false;
 	}
 
@@ -443,7 +440,7 @@ export namespace ILanguageModelChatMetadata {
 			return undefined;
 		}
 		const formattedDate = endsAtDate.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-		return localize('chat.promo.endsAt', "Ends {0}.", formattedDate);
+		return localize('chat.promo.endsAt', 'Ends {0}.', formattedDate);
 	}
 
 	export function isAutoTierPromotionActive(promotion: IAutoModelTierPromotion, now: number): boolean {
@@ -488,17 +485,17 @@ export namespace ILanguageModelChatMetadata {
 	 */
 	export function getAutoModelDescription(fusion?: boolean): string {
 		if (fusion) {
-			const fusionLearnMore = localize('autoModel.fusionLearnMore', "[Learn more]({0})", fusionDocsUrl);
+			const fusionLearnMore = localize('autoModel.fusionLearnMore', '[Learn more]({0})', fusionDocsUrl);
 			return `${getFusionSummary()} ${fusionLearnMore}`;
 		}
-		const base = localize('autoModel.description', "Auto routes based on your task and real-time system health and model performance.");
-		const learnMore = localize('autoModel.learnMore', "[Learn More]({0})", autoModelSelectionDocsUrl);
+		const base = localize('autoModel.description', 'Auto routes based on your task and real-time system health and model performance.');
+		const learnMore = localize('autoModel.learnMore', '[Learn More]({0})', autoModelSelectionDocsUrl);
 		return `${base} ${learnMore}`;
 	}
 
 	/** Copilot Fusion's one-sentence description, as plain text without its "Learn more" link. */
 	export function getFusionSummary(): string {
-		return localize('autoModel.fusionDescription', "Copilot Fusion selects a single model or orchestrates multiple models to complete your task.");
+		return localize('autoModel.fusionDescription', 'Copilot Fusion selects a single model or orchestrates multiple models to complete your task.');
 	}
 
 	/**
@@ -509,8 +506,8 @@ export namespace ILanguageModelChatMetadata {
 	 */
 	export function getAutoModelDiscountDescription(discountPercent: number, tierLabel?: string): string {
 		return tierLabel
-			? localize('autoModel.tierDiscount', "Models routed via Auto {0} receive a {1}% discount.", tierLabel, discountPercent)
-			: localize('autoModel.discount', "Models routed via auto receive a {0}% discount.", discountPercent);
+			? localize('autoModel.tierDiscount', 'Models routed via Auto {0} receive a {1}% discount.', tierLabel, discountPercent)
+			: localize('autoModel.discount', 'Models routed via auto receive a {0}% discount.', discountPercent);
 	}
 
 	/**
@@ -571,7 +568,13 @@ export async function getTextResponseFromStream(response: ILanguageModelChatResp
 export interface ILanguageModelChatProvider {
 	readonly onDidChange: Event<void>;
 	provideLanguageModelChatInfo(options: ILanguageModelChatInfoOptions, token: CancellationToken): Promise<ILanguageModelChatMetadataAndIdentifier[]>;
-	sendChatRequest(modelId: string, messages: IChatMessage[], from: ExtensionIdentifier | undefined, options: ILanguageModelChatRequestOptions, token: CancellationToken): Promise<ILanguageModelChatResponse>;
+	sendChatRequest(
+		modelId: string,
+		messages: IChatMessage[],
+		from: ExtensionIdentifier | undefined,
+		options: ILanguageModelChatRequestOptions,
+		token: CancellationToken
+	): Promise<ILanguageModelChatResponse>;
 	provideTokenCount(modelId: string, message: string | IChatMessage, token: CancellationToken): Promise<number>;
 }
 
@@ -584,7 +587,6 @@ export interface ILanguageModelChatSelector {
 	readonly tokens?: number;
 	readonly extension?: ExtensionIdentifier;
 }
-
 
 export function isILanguageModelChatSelector(value: unknown): value is ILanguageModelChatSelector {
 	if (typeof value !== 'object' || value === null) {
@@ -655,7 +657,6 @@ export interface IModelPinTelemetryContext {
 }
 
 export interface ILanguageModelsService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidChangeLanguageModelVendors: Event<readonly string[]>;
@@ -698,7 +699,13 @@ export interface ILanguageModelsService {
 
 	deltaLanguageModelChatProviderDescriptors(added: IUserFriendlyLanguageModel[], removed: IUserFriendlyLanguageModel[]): void;
 
-	sendChatRequest(modelId: string, from: ExtensionIdentifier | undefined, messages: IChatMessage[], options: ILanguageModelChatRequestOptions, token: CancellationToken): Promise<ILanguageModelChatResponse>;
+	sendChatRequest(
+		modelId: string,
+		from: ExtensionIdentifier | undefined,
+		messages: IChatMessage[],
+		options: ILanguageModelChatRequestOptions,
+		token: CancellationToken
+	): Promise<ILanguageModelChatResponse>;
 
 	computeTokenLength(modelId: string, message: string | IChatMessage, token: CancellationToken): Promise<number>;
 
@@ -838,7 +845,7 @@ export interface ILanguageModelsService {
 export function getLanguageModelProviderDisplayName(languageModelsService: ILanguageModelsService, vendor: string): string {
 	if (vendor === 'copilotcli') {
 		// @vritant24: This is temporary until we have distinct vendors for Copilot CLI and Copilot Chat.
-		return localize('chat.languageModelProvider.copilot', "Copilot");
+		return localize('chat.languageModelProvider.copilot', 'Copilot');
 	}
 	const descriptor = languageModelsService.getVendors().find(candidate => candidate.vendor === vendor);
 	return descriptor?.displayName ?? vendor.charAt(0).toUpperCase() + vendor.slice(1);
@@ -860,15 +867,13 @@ export function getLanguageModelDisplayNameWithProvider(model: ILanguageModelCha
 	const providerVendor = originalMetadata?.vendor ?? metadata.modelGroup?.id ?? metadata.vendor;
 	const providerName = getLanguageModelProviderDisplayName(languageModelsService, providerVendor);
 	const identifierSuffix = originalMetadata?.id;
-	const modelName = identifierSuffix && metadata.name.endsWith(` (${identifierSuffix})`)
-		? metadata.name.slice(0, -identifierSuffix.length - 3)
-		: metadata.name;
-	const groupName = languageModelsService.getLanguageModelGroups(providerVendor)
-		.find(group => group.modelIdentifiers.includes(originalIdentifier))
+	const modelName =
+		identifierSuffix && metadata.name.endsWith(` (${identifierSuffix})`) ? metadata.name.slice(0, -identifierSuffix.length - 3) : metadata.name;
+	const groupName = languageModelsService.getLanguageModelGroups(providerVendor).find(group => group.modelIdentifiers.includes(originalIdentifier))
 		?.group?.name;
 	return groupName && groupName !== providerName
-		? localize('chat.languageModelNameWithProviderAndGroup', "{0}/{1}/{2}", providerName, groupName, modelName)
-		: localize('chat.languageModelNameWithProvider', "{0}/{1}", providerName, modelName);
+		? localize('chat.languageModelNameWithProviderAndGroup', '{0}/{1}/{2}', providerName, groupName, modelName)
+		: localize('chat.languageModelNameWithProvider', '{0}/{1}', providerName, modelName);
 }
 
 export interface IModelControlEntry {
@@ -895,15 +900,15 @@ const languageModelChatProviderType = {
 	properties: {
 		vendor: {
 			type: 'string',
-			description: localize('vscode.extension.contributes.languageModels.vendor', "A globally unique vendor of language model chat provider.")
+			description: localize('vscode.extension.contributes.languageModels.vendor', 'A globally unique vendor of language model chat provider.')
 		},
 		displayName: {
 			type: 'string',
-			description: localize('vscode.extension.contributes.languageModels.displayName', "The display name of the language model chat provider.")
+			description: localize('vscode.extension.contributes.languageModels.displayName', 'The display name of the language model chat provider.')
 		},
 		configuration: {
 			type: 'object',
-			description: localize('vscode.extension.contributes.languageModels.configuration', "Configuration options for the language model chat provider."),
+			description: localize('vscode.extension.contributes.languageModels.configuration', 'Configuration options for the language model chat provider.'),
 			anyOf: [
 				{
 					$ref: 'http://json-schema.org/draft-07/schema#'
@@ -917,7 +922,10 @@ const languageModelChatProviderType = {
 								properties: {
 									secret: {
 										type: 'boolean',
-										description: localize('vscode.extension.contributes.languageModels.configuration.secret', "Whether the property is a secret.")
+										description: localize(
+											'vscode.extension.contributes.languageModels.configuration.secret',
+											'Whether the property is a secret.'
+										)
 									}
 								}
 							}
@@ -927,23 +935,34 @@ const languageModelChatProviderType = {
 							properties: {
 								secret: {
 									type: 'boolean',
-									description: localize('vscode.extension.contributes.languageModels.configuration.secret', "Whether the property is a secret.")
+									description: localize(
+										'vscode.extension.contributes.languageModels.configuration.secret',
+										'Whether the property is a secret.'
+									)
 								}
 							}
 						}
 					}
 				}
 			]
-
 		},
 		managementCommand: {
 			type: 'string',
-			description: localize('vscode.extension.contributes.languageModels.managementCommand', "A command to manage the language model chat provider, e.g. 'Manage Copilot models'. This is used in the chat model picker. If not provided, a gear icon is not rendered during vendor selection."),
+			description: localize(
+				'vscode.extension.contributes.languageModels.managementCommand',
+				"A command to manage the language model chat provider, e.g. 'Manage Copilot models'. This is used in the chat model picker. If not provided, a gear icon is not rendered during vendor selection."
+			),
 			deprecated: true,
-			deprecationMessage: localize('vscode.extension.contributes.languageModels.managementCommand.deprecated', "The managementCommand property is deprecated and will be removed in a future release. Use the new configuration property instead.")
+			deprecationMessage: localize(
+				'vscode.extension.contributes.languageModels.managementCommand.deprecated',
+				'The managementCommand property is deprecated and will be removed in a future release. Use the new configuration property instead.'
+			)
 		},
 		icon: {
-			markdownDescription: localize('vscode.extension.contributes.languageModels.icon', "An icon that represents this language model chat provider, shown in the chat model picker. Either a theme icon reference, like `\\$(zap)`, a file path relative to the extension, or an object with file paths for light and dark themes."),
+			markdownDescription: localize(
+				'vscode.extension.contributes.languageModels.icon',
+				'An icon that represents this language model chat provider, shown in the chat model picker. Either a theme icon reference, like `\\$(zap)`, a file path relative to the extension, or an object with file paths for light and dark themes.'
+			),
 			anyOf: [
 				{
 					type: 'string'
@@ -952,11 +971,11 @@ const languageModelChatProviderType = {
 					type: 'object',
 					properties: {
 						light: {
-							description: localize('vscode.extension.contributes.languageModels.icon.light', "Icon path when a light theme is used."),
+							description: localize('vscode.extension.contributes.languageModels.icon.light', 'Icon path when a light theme is used.'),
 							type: 'string'
 						},
 						dark: {
-							description: localize('vscode.extension.contributes.languageModels.icon.dark', "Icon path when a dark theme is used."),
+							description: localize('vscode.extension.contributes.languageModels.icon.dark', 'Icon path when a dark theme is used.'),
 							type: 'string'
 						}
 					},
@@ -966,17 +985,26 @@ const languageModelChatProviderType = {
 		},
 		deprecation: {
 			type: 'object',
-			description: localize('vscode.extension.contributes.languageModels.deprecation', "Marks this language model chat provider as deprecated. When set, the Manage Models view renders the provider with a link pointing to a replacement."),
+			description: localize(
+				'vscode.extension.contributes.languageModels.deprecation',
+				'Marks this language model chat provider as deprecated. When set, the Manage Models view renders the provider with a link pointing to a replacement.'
+			),
 			properties: {
 				link: {
 					type: 'string',
-					description: localize('vscode.extension.contributes.languageModels.deprecation.link', "A URL opened when the user clicks the deprecation link shown next to the provider name. Use a 'vscode:extension/<publisher>.<name>' URI to open a replacement extension in the Extensions view.")
+					description: localize(
+						'vscode.extension.contributes.languageModels.deprecation.link',
+						"A URL opened when the user clicks the deprecation link shown next to the provider name. Use a 'vscode:extension/<publisher>.<name>' URI to open a replacement extension in the Extensions view."
+					)
 				}
 			}
 		},
 		when: {
 			type: 'string',
-			description: localize('vscode.extension.contributes.languageModels.when', "Condition which must be true to show this language model chat provider in the Manage Models list.")
+			description: localize(
+				'vscode.extension.contributes.languageModels.when',
+				'Condition which must be true to show this language model chat provider in the Manage Models list.'
+			)
 		}
 	}
 } as const satisfies IJSONSchema;
@@ -1004,7 +1032,10 @@ export type IUserFriendlyLanguageModel = Omit<ILanguageModelChatProviderContribu
  * contributing extension. Returns `undefined` for a malformed value, or for a path that
  * leaves the extension's folder.
  */
-export function resolveLanguageModelProviderIcon(icon: ILanguageModelChatProviderContribution['icon'], extensionLocation: URI): LanguageModelProviderIcon | undefined {
+export function resolveLanguageModelProviderIcon(
+	icon: ILanguageModelChatProviderContribution['icon'],
+	extensionLocation: URI
+): LanguageModelProviderIcon | undefined {
 	const resolvePath = (path: string) => {
 		// Images load from a URL that keeps `%` and `\` as written, and loading decodes `%2e%2e`
 		// and treats `\` as a separator, so either could reach outside the folder checked here.
@@ -1047,10 +1078,12 @@ export function resolveProviderDeprecationLink(link: string, urlProtocol: string
 	return uri.scheme === Schemas.vscode && urlProtocol ? uri.with({ scheme: urlProtocol }) : uri;
 }
 
-export const languageModelChatProviderExtensionPoint = ExtensionsRegistry.registerExtensionPoint<ILanguageModelChatProviderContribution | ILanguageModelChatProviderContribution[]>({
+export const languageModelChatProviderExtensionPoint = ExtensionsRegistry.registerExtensionPoint<
+	ILanguageModelChatProviderContribution | ILanguageModelChatProviderContribution[]
+>({
 	extensionPoint: 'languageModelChatProviders',
 	jsonSchema: {
-		description: localize('vscode.extension.contributes.languageModelChatProviders', "Contribute language model chat providers of a specific vendor."),
+		description: localize('vscode.extension.contributes.languageModelChatProviders', 'Contribute language model chat providers of a specific vendor.'),
 		oneOf: [
 			languageModelChatProviderType,
 			{
@@ -1110,10 +1143,7 @@ const BUILT_IN_GROUP_IDS: ReadonlySet<string> = new Set([COPILOT_VENDOR_ID, 'cop
  * those flags on every model it relays, which would file the whole catalogue under the
  * user's own models.
  */
-export function isUserProvidedModel(
-	model: ILanguageModelChatMetadataAndIdentifier,
-	languageModelsService: ILanguageModelsService,
-): boolean {
+export function isUserProvidedModel(model: ILanguageModelChatMetadataAndIdentifier, languageModelsService: ILanguageModelsService): boolean {
 	const groupId = model.metadata.modelGroup?.id ?? model.metadata.vendor;
 	if (BUILT_IN_GROUP_IDS.has(groupId)) {
 		return false;
@@ -1127,12 +1157,14 @@ export function isUserProvidedModel(
  */
 export function getTelemetryModelIdentifier(
 	model: ILanguageModelChatMetadataAndIdentifier | undefined,
-	languageModelsService: ILanguageModelsService,
+	languageModelsService: ILanguageModelsService
 ): string | TelemetryTrustedValue<string> {
 	if (!model || isUserProvidedModel(model, languageModelsService)) {
 		return 'unknown';
 	}
-	return new TelemetryTrustedValue(normalizeModelRouterTelemetryId(model.metadata.id) === MODEL_ROUTER_TELEMETRY_ID ? MODEL_ROUTER_TELEMETRY_ID : model.identifier);
+	return new TelemetryTrustedValue(
+		normalizeModelRouterTelemetryId(model.metadata.id) === MODEL_ROUTER_TELEMETRY_ID ? MODEL_ROUTER_TELEMETRY_ID : model.identifier
+	);
 }
 
 export function isAutoLanguageModel(model: ILanguageModelChatMetadataAndIdentifier | undefined): boolean {
@@ -1178,7 +1210,7 @@ interface IChatControlResponse {
 export function createModelConfigurationActions(
 	schema: ILanguageModelConfigurationSchema | undefined,
 	currentConfig: IStringDictionary<unknown>,
-	setValue: (key: string, value: unknown) => void,
+	setValue: (key: string, value: unknown) => void
 ): IAction[] {
 	if (!schema?.properties) {
 		return [];
@@ -1191,15 +1223,15 @@ export function createModelConfigurationActions(
 			continue;
 		}
 		const currentValue = currentConfig[key] ?? propSchema.default;
-		const label = (typeof propSchema.title === 'string' ? propSchema.title : undefined)
-			?? key.replace(/([a-z])([A-Z])/g, '$1 $2')
-				.replace(/^./, s => s.toUpperCase());
+		const label =
+			(typeof propSchema.title === 'string' ? propSchema.title : undefined) ??
+			key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, s => s.toUpperCase());
 		const defaultValue = propSchema.default;
 		const enumItemLabels = propSchema.enumItemLabels;
 		const enumDescriptions = propSchema.enumDescriptions;
 		const enumActions: IAction[] = propSchema.enum.map((value: unknown, index: number) => {
 			const itemLabel = enumItemLabels?.[index] ?? String(value);
-			const displayLabel = value === defaultValue ? localize('models.enumDefault', "{0} (default)", itemLabel) : itemLabel;
+			const displayLabel = value === defaultValue ? localize('models.enumDefault', '{0} (default)', itemLabel) : itemLabel;
 			const tooltip = enumDescriptions?.[index] ?? '';
 			return {
 				id: `configureModel.${key}.${value}`,
@@ -1240,7 +1272,6 @@ export function getLanguageModelSecretStorageKey(value: unknown): string | undef
 }
 
 export class LanguageModelsService implements ILanguageModelsService {
-
 	private static SECRET_KEY_PREFIX = LANGUAGE_MODEL_SECRET_KEY_PREFIX;
 	private static SECRET_INPUT = '${input:{0}}';
 
@@ -1311,7 +1342,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IOpenerService private readonly _openerService: IOpenerService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
+		@IUserDataProfileService userDataProfileService: IUserDataProfileService
 	) {
 		this._hasUserSelectableModels = ChatContextKeys.languageModelsAreUserSelectable.bindTo(_contextKeyService);
 		this._hasNonCopilotUserSelectableModels = ChatContextKeys.nonCopilotLanguageModelsAreUserSelectable.bindTo(_contextKeyService);
@@ -1329,59 +1360,82 @@ export class LanguageModelsService implements ILanguageModelsService {
 		this._listenForModelPreferenceChanges();
 		this._initChatControlData();
 
-		this._store.add(this.onDidChangeLanguageModels(() => {
-			let hasUserSelectable = false;
-			let hasNonCopilotUserSelectable = false;
-			for (const model of this._modelCache.values()) {
-				if (model.isUserSelectable === false) {
-					continue;
-				}
-				hasUserSelectable = true;
-				if (model.vendor !== COPILOT_VENDOR_ID) {
-					hasNonCopilotUserSelectable = true;
-					break;
-				}
-			}
-			this._hasUserSelectableModels.set(hasUserSelectable);
-			this._hasNonCopilotUserSelectableModels.set(hasNonCopilotUserSelectable);
-			this._refreshModelsControlManifest();
-		}));
-		this._store.add(this._languageModelsConfigurationService.onDidChangeLanguageModelGroups(changedGroups => this._onDidChangeLanguageModelGroups(changedGroups)));
-
-		this._store.add(languageModelChatProviderExtensionPoint.setHandler((extensions, { added, removed }) => {
-			const addedVendors: IUserFriendlyLanguageModel[] = [];
-			const removedVendors: IUserFriendlyLanguageModel[] = [];
-
-			for (const extension of added) {
-				for (const item of Iterable.wrap(extension.value)) {
-					if (this._vendors.has(item.vendor)) {
-						extension.collector.error(localize('vscode.extension.contributes.languageModels.vendorAlreadyRegistered', "The vendor '{0}' is already registered and cannot be registered twice", item.vendor));
+		this._store.add(
+			this.onDidChangeLanguageModels(() => {
+				let hasUserSelectable = false;
+				let hasNonCopilotUserSelectable = false;
+				for (const model of this._modelCache.values()) {
+					if (model.isUserSelectable === false) {
 						continue;
 					}
-					if (isFalsyOrWhitespace(item.vendor)) {
-						extension.collector.error(localize('vscode.extension.contributes.languageModels.emptyVendor', "The vendor field cannot be empty."));
-						continue;
+					hasUserSelectable = true;
+					if (model.vendor !== COPILOT_VENDOR_ID) {
+						hasNonCopilotUserSelectable = true;
+						break;
 					}
-					if (item.vendor.trim() !== item.vendor) {
-						extension.collector.error(localize('vscode.extension.contributes.languageModels.whitespaceVendor', "The vendor field cannot start or end with whitespace."));
-						continue;
-					}
-					const icon = item.icon !== undefined ? resolveLanguageModelProviderIcon(item.icon, extension.description.extensionLocation) : undefined;
-					if (item.icon !== undefined && !icon) {
-						extension.collector.warn(localize('vscode.extension.contributes.languageModels.invalidIcon', "The icon of vendor '{0}' must be a theme icon reference, a file path, or an object with 'light' and 'dark' file paths. File paths must stay inside the extension's folder, use '/' as the separator, and not contain '%'.", item.vendor));
-					}
-					addedVendors.push({ ...item, icon });
 				}
-			}
+				this._hasUserSelectableModels.set(hasUserSelectable);
+				this._hasNonCopilotUserSelectableModels.set(hasNonCopilotUserSelectable);
+				this._refreshModelsControlManifest();
+			})
+		);
+		this._store.add(
+			this._languageModelsConfigurationService.onDidChangeLanguageModelGroups(changedGroups => this._onDidChangeLanguageModelGroups(changedGroups))
+		);
 
-			for (const extension of removed) {
-				for (const item of Iterable.wrap(extension.value)) {
-					removedVendors.push({ ...item, icon: undefined });
+		this._store.add(
+			languageModelChatProviderExtensionPoint.setHandler((extensions, { added, removed }) => {
+				const addedVendors: IUserFriendlyLanguageModel[] = [];
+				const removedVendors: IUserFriendlyLanguageModel[] = [];
+
+				for (const extension of added) {
+					for (const item of Iterable.wrap(extension.value)) {
+						if (this._vendors.has(item.vendor)) {
+							extension.collector.error(
+								localize(
+									'vscode.extension.contributes.languageModels.vendorAlreadyRegistered',
+									"The vendor '{0}' is already registered and cannot be registered twice",
+									item.vendor
+								)
+							);
+							continue;
+						}
+						if (isFalsyOrWhitespace(item.vendor)) {
+							extension.collector.error(localize('vscode.extension.contributes.languageModels.emptyVendor', 'The vendor field cannot be empty.'));
+							continue;
+						}
+						if (item.vendor.trim() !== item.vendor) {
+							extension.collector.error(
+								localize(
+									'vscode.extension.contributes.languageModels.whitespaceVendor',
+									'The vendor field cannot start or end with whitespace.'
+								)
+							);
+							continue;
+						}
+						const icon = item.icon !== undefined ? resolveLanguageModelProviderIcon(item.icon, extension.description.extensionLocation) : undefined;
+						if (item.icon !== undefined && !icon) {
+							extension.collector.warn(
+								localize(
+									'vscode.extension.contributes.languageModels.invalidIcon',
+									"The icon of vendor '{0}' must be a theme icon reference, a file path, or an object with 'light' and 'dark' file paths. File paths must stay inside the extension's folder, use '/' as the separator, and not contain '%'.",
+									item.vendor
+								)
+							);
+						}
+						addedVendors.push({ ...item, icon });
+					}
 				}
-			}
 
-			this.deltaLanguageModelChatProviderDescriptors(addedVendors, removedVendors);
-		}));
+				for (const extension of removed) {
+					for (const item of Iterable.wrap(extension.value)) {
+						removedVendors.push({ ...item, icon: undefined });
+					}
+				}
+
+				this.deltaLanguageModelChatProviderDescriptors(addedVendors, removedVendors);
+			})
+		);
 	}
 
 	deltaLanguageModelChatProviderDescriptors(added: IUserFriendlyLanguageModel[], removed: IUserFriendlyLanguageModel[]): void {
@@ -1446,18 +1500,17 @@ export class LanguageModelsService implements ILanguageModelsService {
 	}
 
 	getVendors(): ILanguageModelProviderDescriptor[] {
-		return Array.from(this._vendors.values())
-			.filter(vendor => {
-				if (!vendor.when) {
-					return true; // No when clause means always visible
-				}
-				let whenClause = this._vendorWhenClauses.get(vendor.when);
-				if (!this._vendorWhenClauses.has(vendor.when)) {
-					whenClause = ContextKeyExpr.deserialize(vendor.when);
-					this._vendorWhenClauses.set(vendor.when, whenClause);
-				}
-				return whenClause ? this._contextKeyService.contextMatchesRules(whenClause) : false;
-			});
+		return Array.from(this._vendors.values()).filter(vendor => {
+			if (!vendor.when) {
+				return true; // No when clause means always visible
+			}
+			let whenClause = this._vendorWhenClauses.get(vendor.when);
+			if (!this._vendorWhenClauses.has(vendor.when)) {
+				whenClause = ContextKeyExpr.deserialize(vendor.when);
+				this._vendorWhenClauses.set(vendor.when, whenClause);
+			}
+			return whenClause ? this._contextKeyService.contextMatchesRules(whenClause) : false;
+		});
 	}
 
 	getVendor(vendor: string): ILanguageModelProviderDescriptor | undefined {
@@ -1482,7 +1535,6 @@ export class LanguageModelsService implements ILanguageModelsService {
 	}
 
 	private async _resolveAllLanguageModels(vendorId: string, silent: boolean): Promise<void> {
-
 		const vendor = this._vendors.get(vendorId);
 
 		if (!vendor) {
@@ -1669,11 +1721,13 @@ export class LanguageModelsService implements ILanguageModelsService {
 		for (let i = 0; i < oldGroups.length; i++) {
 			const oldGroup = oldGroups[i];
 			const newGroup = newGroups[i];
-			if (oldGroup.group?.name !== newGroup.group?.name
-				|| oldGroup.group?.vendor !== newGroup.group?.vendor
-				|| oldGroup.status?.message !== newGroup.status?.message
-				|| oldGroup.status?.severity !== newGroup.status?.severity
-				|| oldGroup.modelIdentifiers.length !== newGroup.modelIdentifiers.length) {
+			if (
+				oldGroup.group?.name !== newGroup.group?.name ||
+				oldGroup.group?.vendor !== newGroup.group?.vendor ||
+				oldGroup.status?.message !== newGroup.status?.message ||
+				oldGroup.status?.severity !== newGroup.status?.severity ||
+				oldGroup.modelIdentifiers.length !== newGroup.modelIdentifiers.length
+			) {
 				return true;
 			}
 		}
@@ -1689,7 +1743,6 @@ export class LanguageModelsService implements ILanguageModelsService {
 	}
 
 	async selectLanguageModels(selector: ILanguageModelChatSelector): Promise<string[]> {
-
 		if (selector.vendor) {
 			await this._resolveAllLanguageModels(selector.vendor, true);
 		} else {
@@ -1700,10 +1753,12 @@ export class LanguageModelsService implements ILanguageModelsService {
 		const result: string[] = [];
 
 		for (const [internalModelIdentifier, model] of this._modelCache) {
-			if ((selector.vendor === undefined || model.vendor === selector.vendor)
-				&& (selector.family === undefined || model.family === selector.family)
-				&& (selector.version === undefined || model.version === selector.version)
-				&& (selector.id === undefined || model.id === selector.id)) {
+			if (
+				(selector.vendor === undefined || model.vendor === selector.vendor) &&
+				(selector.family === undefined || model.family === selector.family) &&
+				(selector.version === undefined || model.version === selector.version) &&
+				(selector.id === undefined || model.id === selector.id)
+			) {
 				result.push(internalModelIdentifier);
 			}
 		}
@@ -1743,7 +1798,13 @@ export class LanguageModelsService implements ILanguageModelsService {
 		});
 	}
 
-	async sendChatRequest(modelId: string, from: ExtensionIdentifier | undefined, messages: IChatMessage[], options: ILanguageModelChatRequestOptions, token: CancellationToken): Promise<ILanguageModelChatResponse> {
+	async sendChatRequest(
+		modelId: string,
+		from: ExtensionIdentifier | undefined,
+		messages: IChatMessage[],
+		options: ILanguageModelChatRequestOptions,
+		token: CancellationToken
+	): Promise<ILanguageModelChatResponse> {
 		const metadata = this._modelCache.get(modelId);
 		const provider = this._providers.get(metadata?.vendor || '');
 		if (!provider) {
@@ -1778,11 +1839,19 @@ export class LanguageModelsService implements ILanguageModelsService {
 		const providerName = (vendor.displayName || metadata.vendor).replace(/\s*\(deprecated\)\s*$/i, '');
 		this._notificationService.prompt(
 			Severity.Info,
-			localize('chat.providerDeprecation.message', "The internal {0} language model provider is being deprecated. Please migrate to the official extension.", providerName),
-			[{
-				label: localize('chat.providerDeprecation.install', "Install Extension"),
-				run: () => { this._openerService.open(resolveProviderDeprecationLink(link, this._productService.urlProtocol)); }
-			}],
+			localize(
+				'chat.providerDeprecation.message',
+				'The internal {0} language model provider is being deprecated. Please migrate to the official extension.',
+				providerName
+			),
+			[
+				{
+					label: localize('chat.providerDeprecation.install', 'Install Extension'),
+					run: () => {
+						this._openerService.open(resolveProviderDeprecationLink(link, this._productService.urlProtocol));
+					}
+				}
+			],
 			{
 				neverShowAgain: { id: `chat.providerDeprecation.${metadata.vendor}`, scope: NeverShowAgainScope.APPLICATION }
 			}
@@ -1803,14 +1872,18 @@ export class LanguageModelsService implements ILanguageModelsService {
 			isBYOK: boolean;
 		};
 		type LanguageModelRequestClassification = {
-			provider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Normalized non-Copilot model provider: an in-built BYOK vendor id (for models contributed by the built-in Copilot extensions) or "3p-extension" for any third-party extension provider.' };
+			provider: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Normalized non-Copilot model provider: an in-built BYOK vendor id (for models contributed by the built-in Copilot extensions) or "3p-extension" for any third-party extension provider.';
+			};
 			isBYOK: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the model is a BYOK model.' };
 			owner: 'vritant24';
 			comment: 'Tracks which non-Copilot language-model provider is used per request to understand adoption of in-built Copilot BYOK providers vs third-party extension providers.';
 		};
 		this._telemetryService.publicLog2<LanguageModelRequestEvent, LanguageModelRequestClassification>('chat.languageModelRequest', {
 			provider,
-			isBYOK: !!metadata?.isBYOK,
+			isBYOK: !!metadata?.isBYOK
 		});
 	}
 
@@ -1875,9 +1948,10 @@ export class LanguageModelsService implements ILanguageModelsService {
 		// Find the group from the configuration service (source of truth)
 		const allGroups = this._languageModelsConfigurationService.getLanguageModelsProviderGroups();
 		const isGrouplessModel = this._modelsGroups.get(metadata.vendor)?.some(g => !g.group && g.modelIdentifiers.includes(modelId));
-		const configurationOnlyGroups = isGrouplessModel && !this._vendors.get(metadata.vendor)?.configuration
-			? allGroups.filter(g => g.vendor === metadata.vendor && g.settings?.[metadata.id] !== undefined)
-			: [];
+		const configurationOnlyGroups =
+			isGrouplessModel && !this._vendors.get(metadata.vendor)?.configuration
+				? allGroups.filter(g => g.vendor === metadata.vendor && g.settings?.[metadata.id] !== undefined)
+				: [];
 		let group: ILanguageModelsProviderGroup | undefined;
 
 		// Configuration-only groups are read in order, with the last model entry winning.
@@ -1908,7 +1982,10 @@ export class LanguageModelsService implements ILanguageModelsService {
 		const schema = metadata.configurationSchema;
 		for (const [key, value] of Object.entries(updatedConfig)) {
 			const propSchema = schema?.properties?.[key];
-			if (value === undefined || (propSchema?.default !== undefined && propSchema.default === value && !metadata.configurationDefaultKeys?.includes(key))) {
+			if (
+				value === undefined ||
+				(propSchema?.default !== undefined && propSchema.default === value && !metadata.configurationDefaultKeys?.includes(key))
+			) {
 				delete updatedConfig[key];
 			}
 		}
@@ -1926,7 +2003,11 @@ export class LanguageModelsService implements ILanguageModelsService {
 					...targetGroup,
 					settings: Object.keys(updatedSettings).length > 0 ? updatedSettings : undefined
 				};
-				if (!updatedGroup.settings && Object.keys(updatedGroup).filter(k => k !== 'name' && k !== 'vendor' && k !== 'range' && k !== 'modelsRange' && k !== 'settings').length === 0) {
+				if (
+					!updatedGroup.settings &&
+					Object.keys(updatedGroup).filter(k => k !== 'name' && k !== 'vendor' && k !== 'range' && k !== 'modelsRange' && k !== 'settings').length ===
+						0
+				) {
 					// Remove the group entirely if it only had model config
 					await this._languageModelsConfigurationService.removeLanguageModelsProviderGroup(targetGroup);
 				} else {
@@ -1963,15 +2044,12 @@ export class LanguageModelsService implements ILanguageModelsService {
 	getModelConfigurationActions(modelId: string): IAction[] {
 		const metadata = this._modelCache.get(modelId);
 		const currentConfig = this._modelConfigurations.get(modelId) ?? {};
-		return createModelConfigurationActions(
-			metadata?.configurationSchema,
-			currentConfig,
-			(key, value) => this.setModelConfiguration(modelId, { [key]: value })
+		return createModelConfigurationActions(metadata?.configurationSchema, currentConfig, (key, value) =>
+			this.setModelConfiguration(modelId, { [key]: value })
 		);
 	}
 
 	async configureLanguageModelsProviderGroup(vendorId: string, providerGroupName?: string): Promise<void> {
-
 		const vendor = this.getVendors().find(({ vendor }) => vendor === vendorId);
 		if (!vendor) {
 			throw new Error(`Vendor ${vendorId} not found.`);
@@ -2043,7 +2121,9 @@ export class LanguageModelsService implements ILanguageModelsService {
 			return;
 		}
 
-		const existing = this._languageModelsConfigurationService.getLanguageModelsProviderGroups().find(group => group.vendor === vendorId && group.name === providerGroupName);
+		const existing = this._languageModelsConfigurationService
+			.getLanguageModelsProviderGroups()
+			.find(group => group.vendor === vendorId && group.name === providerGroupName);
 		if (!existing) {
 			throw new Error(`Language model provider group ${providerGroupName} for vendor ${vendorId} not found.`);
 		}
@@ -2057,7 +2137,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 
 			const configuration = { ...existingConfiguration, apiKey };
 			const updated = {
-				...await this._resolveLanguageModelProviderGroup(existing.name, vendorId, configuration, schema),
+				...(await this._resolveLanguageModelProviderGroup(existing.name, vendorId, configuration, schema)),
 				settings: existing.settings
 			};
 			await this._languageModelsConfigurationService.updateLanguageModelsProviderGroup(existing, updated);
@@ -2075,7 +2155,9 @@ export class LanguageModelsService implements ILanguageModelsService {
 		if (!schema?.properties?.apiKey?.secret) {
 			return undefined;
 		}
-		const group = this._languageModelsConfigurationService.getLanguageModelsProviderGroups().find(group => group.vendor === vendorId && group.name === providerGroupName);
+		const group = this._languageModelsConfigurationService
+			.getLanguageModelsProviderGroups()
+			.find(group => group.vendor === vendorId && group.name === providerGroupName);
 		const secretKey = getLanguageModelSecretStorageKey(group?.apiKey);
 		return secretKey ? this._secretStorageService.get(secretKey) : undefined;
 	}
@@ -2088,7 +2170,9 @@ export class LanguageModelsService implements ILanguageModelsService {
 			return;
 		}
 
-		const group = this._languageModelsConfigurationService.getLanguageModelsProviderGroups().find(group => group.vendor === vendorId && group.name === providerGroupName);
+		const group = this._languageModelsConfigurationService
+			.getLanguageModelsProviderGroups()
+			.find(group => group.vendor === vendorId && group.name === providerGroupName);
 		if (!group) {
 			throw new Error(`Language model provider group ${providerGroupName} for vendor ${vendorId} not found.`);
 		}
@@ -2107,7 +2191,9 @@ export class LanguageModelsService implements ILanguageModelsService {
 	}
 
 	async openLanguageModelsProviderGroupSettings(vendorId: string, providerGroupName: string): Promise<void> {
-		const group = this._languageModelsConfigurationService.getLanguageModelsProviderGroups().find(group => group.vendor === vendorId && group.name === providerGroupName);
+		const group = this._languageModelsConfigurationService
+			.getLanguageModelsProviderGroups()
+			.find(group => group.vendor === vendorId && group.name === providerGroupName);
 		if (!group) {
 			throw new Error(`Language model provider group ${providerGroupName} for vendor ${vendorId} not found.`);
 		}
@@ -2166,9 +2252,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 				}
 			}
 		}
-		const modelContent = properties.length > 0
-			? `{\n${properties.join(',\n')}\n\t\t}`
-			: '{\n\t\t\t$0\n\t\t}';
+		const modelContent = properties.length > 0 ? `{\n${properties.join(',\n')}\n\t\t}` : '{\n\t\t\t$0\n\t\t}';
 		return `"settings": {\n\t\t"${modelId}": ${modelContent}\n\t}`;
 	}
 
@@ -2246,8 +2330,10 @@ export class LanguageModelsService implements ILanguageModelsService {
 		}
 
 		const bodyText = arrayItem
-			? Array.isArray(snippet.body) && snippet.body.length > 0 ? JSON.stringify(snippet.body[0], null, '\t') : undefined
-			: snippet.bodyText ?? JSON.stringify(snippet.body, null, '\t');
+			? Array.isArray(snippet.body) && snippet.body.length > 0
+				? JSON.stringify(snippet.body[0], null, '\t')
+				: undefined
+			: (snippet.bodyText ?? JSON.stringify(snippet.body, null, '\t'));
 		if (!bodyText) {
 			return undefined;
 		}
@@ -2255,7 +2341,11 @@ export class LanguageModelsService implements ILanguageModelsService {
 		return bodyText.replace(/"(\^[^"]*)"/g, (_, value) => value.substring(1));
 	}
 
-	private async promptForName(languageModelProviderGroups: readonly ILanguageModelsProviderGroup[], vendor: IUserFriendlyLanguageModel, existing: ILanguageModelsProviderGroup | undefined): Promise<string | undefined> {
+	private async promptForName(
+		languageModelProviderGroups: readonly ILanguageModelsProviderGroup[],
+		vendor: IUserFriendlyLanguageModel,
+		existing: ILanguageModelsProviderGroup | undefined
+	): Promise<string | undefined> {
 		let providerGroupName = existing?.name;
 		if (!providerGroupName) {
 			providerGroupName = vendor.displayName;
@@ -2271,29 +2361,33 @@ export class LanguageModelsService implements ILanguageModelsService {
 		try {
 			await new Promise<void>(resolve => {
 				const inputBox = disposables.add(this._quickInputService.createInputBox());
-				inputBox.title = localize('configureLanguageModelGroup', "Group Name");
-				inputBox.placeholder = localize('languageModelGroupName', "Enter a name for the group");
+				inputBox.title = localize('configureLanguageModelGroup', 'Group Name');
+				inputBox.placeholder = localize('languageModelGroupName', 'Enter a name for the group');
 				inputBox.value = providerGroupName;
 				inputBox.ignoreFocusOut = true;
 
-				disposables.add(inputBox.onDidChangeValue(value => {
-					if (!value) {
-						inputBox.validationMessage = localize('enterName', "Please enter a name");
-						inputBox.severity = Severity.Error;
-						return;
-					}
-					if (languageModelProviderGroups.some(group => group !== existing && group.vendor === vendor.vendor && group.name === value)) {
-						inputBox.validationMessage = localize('nameExists', "A language models group with this name already exists");
-						inputBox.severity = Severity.Error;
-						return;
-					}
-					inputBox.validationMessage = undefined;
-					inputBox.severity = Severity.Ignore;
-				}));
-				disposables.add(inputBox.onDidAccept(async () => {
-					result = inputBox.value;
-					inputBox.hide();
-				}));
+				disposables.add(
+					inputBox.onDidChangeValue(value => {
+						if (!value) {
+							inputBox.validationMessage = localize('enterName', 'Please enter a name');
+							inputBox.severity = Severity.Error;
+							return;
+						}
+						if (languageModelProviderGroups.some(group => group !== existing && group.vendor === vendor.vendor && group.name === value)) {
+							inputBox.validationMessage = localize('nameExists', 'A language models group with this name already exists');
+							inputBox.severity = Severity.Error;
+							return;
+						}
+						inputBox.validationMessage = undefined;
+						inputBox.severity = Severity.Ignore;
+					})
+				);
+				disposables.add(
+					inputBox.onDidAccept(async () => {
+						result = inputBox.value;
+						inputBox.hide();
+					})
+				);
 				disposables.add(inputBox.onDidHide(() => resolve()));
 				inputBox.show();
 			});
@@ -2303,7 +2397,11 @@ export class LanguageModelsService implements ILanguageModelsService {
 		return result;
 	}
 
-	private async promptForConfiguration(groupName: string, configuration: IJSONSchema, existing: IStringDictionary<unknown> | undefined): Promise<IStringDictionary<unknown> | undefined> {
+	private async promptForConfiguration(
+		groupName: string,
+		configuration: IJSONSchema,
+		existing: IStringDictionary<unknown> | undefined
+	): Promise<IStringDictionary<unknown> | undefined> {
 		if (!configuration.properties) {
 			return;
 		}
@@ -2322,7 +2420,13 @@ export class LanguageModelsService implements ILanguageModelsService {
 		return result;
 	}
 
-	private async promptForValue(groupName: string, property: string, propertySchema: IJSONSchema | undefined, required: boolean, existing: IStringDictionary<unknown> | undefined): Promise<unknown | undefined> {
+	private async promptForValue(
+		groupName: string,
+		property: string,
+		propertySchema: IJSONSchema | undefined,
+		required: boolean,
+		existing: IStringDictionary<unknown> | undefined
+	): Promise<unknown | undefined> {
 		if (!propertySchema) {
 			return undefined;
 		}
@@ -2395,17 +2499,21 @@ export class LanguageModelsService implements ILanguageModelsService {
 				const quickPick = disposables.add(this._quickInputService.createQuickPick());
 				quickPick.title = `${groupName}: ${propertySchema.title ?? property}`;
 				quickPick.items = items.map(item => ({ label: item }));
-				quickPick.placeholder = this.getDescriptionPlaintext(propertySchema) ?? localize('selectValue', "Select value for {0}", property);
+				quickPick.placeholder = this.getDescriptionPlaintext(propertySchema) ?? localize('selectValue', 'Select value for {0}', property);
 				quickPick.canSelectMany = true;
 				quickPick.ignoreFocusOut = true;
 
-				disposables.add(quickPick.onDidAccept(() => {
-					resolve(quickPick.selectedItems.map(item => item.label));
-					quickPick.hide();
-				}));
-				disposables.add(quickPick.onDidHide(() => {
-					resolve(undefined);
-				}));
+				disposables.add(
+					quickPick.onDidAccept(() => {
+						resolve(quickPick.selectedItems.map(item => item.label));
+						quickPick.hide();
+					})
+				);
+				disposables.add(
+					quickPick.onDidHide(() => {
+						resolve(undefined);
+					})
+				);
 				quickPick.show();
 			});
 		} finally {
@@ -2413,14 +2521,20 @@ export class LanguageModelsService implements ILanguageModelsService {
 		}
 	}
 
-	private async promptForEnum(groupName: string, property: string, propertySchema: IJSONSchema & { enumItemLabels?: string[] }, existing: IStringDictionary<unknown> | undefined): Promise<string | undefined> {
+	private async promptForEnum(
+		groupName: string,
+		property: string,
+		propertySchema: IJSONSchema & { enumItemLabels?: string[] },
+		existing: IStringDictionary<unknown> | undefined
+	): Promise<string | undefined> {
 		const values = propertySchema.enum;
 		if (!Array.isArray(values) || values.length === 0) {
 			return undefined;
 		}
 		const enumDescriptions = propertySchema.enumDescriptions;
 		const enumItemLabels = Array.isArray(propertySchema.enumItemLabels) ? propertySchema.enumItemLabels : undefined;
-		const initial = existing?.[property] !== undefined ? String(existing[property]) : (propertySchema.default !== undefined ? String(propertySchema.default) : undefined);
+		const initial =
+			existing?.[property] !== undefined ? String(existing[property]) : propertySchema.default !== undefined ? String(propertySchema.default) : undefined;
 		const items: IQuickPickItem[] = values.map((value, index) => ({
 			label: enumItemLabels?.[index] ?? String(value),
 			description: enumDescriptions?.[index],
@@ -2432,7 +2546,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 				const quickPick = disposables.add(this._quickInputService.createQuickPick<IQuickPickItem>());
 				quickPick.title = `${groupName}: ${propertySchema.title ?? property}`;
 				quickPick.items = items;
-				quickPick.placeholder = this.getDescriptionPlaintext(propertySchema) ?? localize('selectValue', "Select value for {0}", property);
+				quickPick.placeholder = this.getDescriptionPlaintext(propertySchema) ?? localize('selectValue', 'Select value for {0}', property);
 				quickPick.ignoreFocusOut = true;
 				if (initial !== undefined) {
 					const match = items.find(item => item.id === initial);
@@ -2441,14 +2555,18 @@ export class LanguageModelsService implements ILanguageModelsService {
 					}
 				}
 
-				disposables.add(quickPick.onDidAccept(() => {
-					const selected = quickPick.selectedItems[0];
-					resolve(selected?.id);
-					quickPick.hide();
-				}));
-				disposables.add(quickPick.onDidHide(() => {
-					resolve(undefined);
-				}));
+				disposables.add(
+					quickPick.onDidAccept(() => {
+						const selected = quickPick.selectedItems[0];
+						resolve(selected?.id);
+						quickPick.hide();
+					})
+				);
+				disposables.add(
+					quickPick.onDidHide(() => {
+						resolve(undefined);
+					})
+				);
 				quickPick.show();
 			});
 		} finally {
@@ -2456,12 +2574,18 @@ export class LanguageModelsService implements ILanguageModelsService {
 		}
 	}
 
-	private async promptForInput(groupName: string, property: string, propertySchema: IJSONSchema, required: boolean, existing: IStringDictionary<unknown> | undefined): Promise<string | number | boolean | undefined> {
+	private async promptForInput(
+		groupName: string,
+		property: string,
+		propertySchema: IJSONSchema,
+		required: boolean,
+		existing: IStringDictionary<unknown> | undefined
+	): Promise<string | number | boolean | undefined> {
 		const disposables = new DisposableStore();
 		try {
 			const validate = (value: string): string | undefined => {
 				if (!value && required) {
-					return localize('valueRequired', "Value is required");
+					return localize('valueRequired', 'Value is required');
 				}
 				return undefined;
 			};
@@ -2469,7 +2593,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 			const value = await new Promise<string | undefined>((resolve, reject) => {
 				const inputBox = disposables.add(this._quickInputService.createInputBox());
 				inputBox.title = `${groupName}: ${propertySchema.title ?? property}`;
-				inputBox.placeholder = localize('enterValue', "Enter value for {0}", property);
+				inputBox.placeholder = localize('enterValue', 'Enter value for {0}', property);
 				inputBox.password = !!propertySchema.secret;
 				inputBox.ignoreFocusOut = true;
 				if (existing?.[property]) {
@@ -2482,35 +2606,41 @@ export class LanguageModelsService implements ILanguageModelsService {
 					inputBox.prompt = promptText;
 				}
 
-				disposables.add(inputBox.onDidChangeValue(value => {
-					const message = validate(value);
-					if (message) {
-						inputBox.validationMessage = message;
-						inputBox.severity = Severity.Error;
-					} else {
-						inputBox.validationMessage = undefined;
-						inputBox.severity = Severity.Ignore;
-					}
-				}));
+				disposables.add(
+					inputBox.onDidChangeValue(value => {
+						const message = validate(value);
+						if (message) {
+							inputBox.validationMessage = message;
+							inputBox.severity = Severity.Error;
+						} else {
+							inputBox.validationMessage = undefined;
+							inputBox.severity = Severity.Ignore;
+						}
+					})
+				);
 
-				disposables.add(inputBox.onDidAccept(() => {
-					const message = validate(inputBox.value);
-					if (message) {
-						inputBox.validationMessage = message;
-						inputBox.severity = Severity.Error;
-						return;
-					}
-					resolve(inputBox.value);
-					inputBox.hide();
-				}));
+				disposables.add(
+					inputBox.onDidAccept(() => {
+						const message = validate(inputBox.value);
+						if (message) {
+							inputBox.validationMessage = message;
+							inputBox.severity = Severity.Error;
+							return;
+						}
+						resolve(inputBox.value);
+						inputBox.hide();
+					})
+				);
 
-				disposables.add(inputBox.onDidHide((e) => {
-					if (e.reason === QuickInputHideReason.Gesture) {
-						reject(new CancellationError());
-					} else {
-						resolve(undefined);
-					}
-				}));
+				disposables.add(
+					inputBox.onDidHide(e => {
+						if (e.reason === QuickInputHideReason.Gesture) {
+							reject(new CancellationError());
+						} else {
+							resolve(undefined);
+						}
+					})
+				);
 
 				inputBox.show();
 			});
@@ -2526,7 +2656,6 @@ export class LanguageModelsService implements ILanguageModelsService {
 			} else {
 				return value;
 			}
-
 		} finally {
 			disposables.dispose();
 		}
@@ -2583,7 +2712,12 @@ export class LanguageModelsService implements ILanguageModelsService {
 		return result;
 	}
 
-	private async _resolveLanguageModelProviderGroup(name: string, vendor: string, configuration: IStringDictionary<unknown> | undefined, schema: IJSONSchema | undefined): Promise<ILanguageModelsProviderGroup> {
+	private async _resolveLanguageModelProviderGroup(
+		name: string,
+		vendor: string,
+		configuration: IStringDictionary<unknown> | undefined,
+		schema: IJSONSchema | undefined
+	): Promise<ILanguageModelsProviderGroup> {
 		if (!schema) {
 			return { name, vendor };
 		}
@@ -2644,20 +2778,32 @@ export class LanguageModelsService implements ILanguageModelsService {
 	 */
 	private _listenForModelPreferenceChanges(): void {
 		const scope = this._modelPreferencesScope;
-		this._store.add(this._storageService.onDidChangeValue(scope, CHAT_MODEL_PINNED_STORAGE_KEY, this._store)(() => {
-			const pinnedModelIds = this._readPinnedModels();
-			if (!equals(pinnedModelIds, this._pinnedModelIds)) {
-				this._pinnedModelIds = pinnedModelIds;
-				this._onDidChangePinnedModels.fire();
-			}
-		}));
-		this._store.add(this._storageService.onDidChangeValue(scope, CHAT_MODEL_VISIBILITY_STORAGE_KEY, this._store)(() => {
-			const hiddenModelIds = this._readHiddenModelIds();
-			if (!equals(hiddenModelIds, Array.from(this._hiddenModelIds))) {
-				this._hiddenModelIds = new Set(hiddenModelIds);
-				this._onDidChangeModelVisibility.fire();
-			}
-		}));
+		this._store.add(
+			this._storageService.onDidChangeValue(
+				scope,
+				CHAT_MODEL_PINNED_STORAGE_KEY,
+				this._store
+			)(() => {
+				const pinnedModelIds = this._readPinnedModels();
+				if (!equals(pinnedModelIds, this._pinnedModelIds)) {
+					this._pinnedModelIds = pinnedModelIds;
+					this._onDidChangePinnedModels.fire();
+				}
+			})
+		);
+		this._store.add(
+			this._storageService.onDidChangeValue(
+				scope,
+				CHAT_MODEL_VISIBILITY_STORAGE_KEY,
+				this._store
+			)(() => {
+				const hiddenModelIds = this._readHiddenModelIds();
+				if (!equals(hiddenModelIds, Array.from(this._hiddenModelIds))) {
+					this._hiddenModelIds = new Set(hiddenModelIds);
+					this._onDidChangeModelVisibility.fire();
+				}
+			})
+		);
 	}
 
 	/**
@@ -2666,7 +2812,10 @@ export class LanguageModelsService implements ILanguageModelsService {
 	 * older builds.
 	 */
 	private _mergeAgentsWindowModelPreferences(profile: IUserDataProfile): void {
-		if (isProfileUsingDefaultStorage(profile) || this._storageService.getBoolean(CHAT_MODEL_PREFERENCES_AGENTS_WINDOW_MIGRATED_STORAGE_KEY, StorageScope.APPLICATION, false)) {
+		if (
+			isProfileUsingDefaultStorage(profile) ||
+			this._storageService.getBoolean(CHAT_MODEL_PREFERENCES_AGENTS_WINDOW_MIGRATED_STORAGE_KEY, StorageScope.APPLICATION, false)
+		) {
 			return;
 		}
 
@@ -2679,8 +2828,16 @@ export class LanguageModelsService implements ILanguageModelsService {
 			const merged = [...applicationIds, ...profileIds.filter(id => !applicationIds.includes(id))];
 			this._storageService.store(key, toStorageValue(merged), StorageScope.APPLICATION, StorageTarget.USER);
 		};
-		merge(CHAT_MODEL_PINNED_STORAGE_KEY, scope => this._readPinnedModels(scope), ids => ids);
-		merge(CHAT_MODEL_VISIBILITY_STORAGE_KEY, scope => this._readHiddenModelIds(scope), ids => ({ hiddenModels: ids }));
+		merge(
+			CHAT_MODEL_PINNED_STORAGE_KEY,
+			scope => this._readPinnedModels(scope),
+			ids => ids
+		);
+		merge(
+			CHAT_MODEL_VISIBILITY_STORAGE_KEY,
+			scope => this._readHiddenModelIds(scope),
+			ids => ({ hiddenModels: ids })
+		);
 
 		this._storageService.store(CHAT_MODEL_PREFERENCES_AGENTS_WINDOW_MIGRATED_STORAGE_KEY, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
@@ -2733,7 +2890,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 		for (const identifier of this._modelCache.keys()) {
 			if (identifier !== AUTO_MODEL_IDENTIFIER) {
 				const identity = this._getPinIdentity(identifier);
-				identifiersByIdentity.set(identity, [...identifiersByIdentity.get(identity) ?? [], identifier]);
+				identifiersByIdentity.set(identity, [...(identifiersByIdentity.get(identity) ?? []), identifier]);
 			}
 		}
 		return [...new Set(this._pinnedModelIds.flatMap(id => identifiersByIdentity.get(this._getPinIdentity(id)) ?? []))];
@@ -2770,15 +2927,28 @@ export class LanguageModelsService implements ILanguageModelsService {
 		type ChatModelPinChangeClassification = {
 			owner: 'lramos15';
 			comment: 'Reporting when a model is pinned or unpinned, from the model picker or the Models editor';
-			model: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The model that was pinned or unpinned; "unknown" for models the user brought or that are no longer available' };
-			pinned: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the model was pinned (true) or unpinned (false)' };
-			pickerSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The id of the model picker open this change was made in; empty when made elsewhere, such as the Models editor' };
+			model: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The model that was pinned or unpinned; "unknown" for models the user brought or that are no longer available';
+			};
+			pinned: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Whether the model was pinned (true) or unpinned (false)';
+			};
+			pickerSessionId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The id of the model picker open this change was made in; empty when made elsewhere, such as the Models editor';
+			};
 		};
 		const metadata = this.lookupLanguageModel(modelIdentifier);
 		this._telemetryService.publicLog2<ChatModelPinChangeEvent, ChatModelPinChangeClassification>('chat.modelPinChange', {
 			model: getTelemetryModelIdentifier(metadata && { identifier: modelIdentifier, metadata }, this),
 			pinned,
-			pickerSessionId: telemetry?.pickerSessionId,
+			pickerSessionId: telemetry?.pickerSessionId
 		});
 	}
 
@@ -2830,7 +3000,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 			CHAT_MODEL_VISIBILITY_STORAGE_KEY,
 			{ hiddenModels: Array.from(this._hiddenModelIds) },
 			this._modelPreferencesScope,
-			StorageTarget.USER,
+			StorageTarget.USER
 		);
 	}
 
@@ -2915,7 +3085,13 @@ export class LanguageModelsService implements ILanguageModelsService {
 				if (!entry || !isObject(entry)) {
 					continue;
 				}
-				paid[entry.id] = { label: entry.label, featured: entry.featured, demoted: entry.demoted, minVSCodeVersion: entry.minVSCodeVersion, exists: this._modelCache.has(`copilot/${entry.id}`) };
+				paid[entry.id] = {
+					label: entry.label,
+					featured: entry.featured,
+					demoted: entry.demoted,
+					minVSCodeVersion: entry.minVSCodeVersion,
+					exists: this._modelCache.has(`copilot/${entry.id}`)
+				};
 			}
 		}
 
@@ -2968,7 +3144,10 @@ export class LanguageModelsService implements ILanguageModelsService {
 
 		let context;
 		try {
-			context = await this._requestService.request({ type: 'GET', url: this._chatControlUrl!, callSite: 'languageModels.fetchChatControlData' }, CancellationToken.None);
+			context = await this._requestService.request(
+				{ type: 'GET', url: this._chatControlUrl!, callSite: 'languageModels.fetchChatControlData' },
+				CancellationToken.None
+			);
 		} catch (err) {
 			this._logService.warn('[LM] Failed to request chat control data', getErrorMessage(err));
 			return;
@@ -3001,7 +3180,10 @@ export class LanguageModelsService implements ILanguageModelsService {
 
 		// Update models control manifest
 		if (result.models) {
-			this._logService.trace('[LM] Updating models control manifest', { freeCount: Object.keys(result.models.free ?? {}).length, paidCount: Object.keys(result.models.paid ?? {}).length });
+			this._logService.trace('[LM] Updating models control manifest', {
+				freeCount: Object.keys(result.models.free ?? {}).length,
+				paidCount: Object.keys(result.models.paid ?? {}).length
+			});
 			this._setModelsControlManifest(result.models);
 			this._storageService.store(CHAT_MODELS_CONTROL_STORAGE_KEY, JSON.stringify(result.models), StorageScope.APPLICATION, StorageTarget.MACHINE);
 		}
@@ -3014,5 +3196,4 @@ export class LanguageModelsService implements ILanguageModelsService {
 		this._store.dispose();
 		this._providers.clear();
 	}
-
 }

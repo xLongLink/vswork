@@ -16,7 +16,6 @@ import { isRequestVM, isResponseVM } from '../../../../workbench/contrib/chat/co
 import { revive } from '../../../../base/common/marshalling.js';
 import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
 
-
 /**
  * Action ID for branching chat session to a new local session.
  */
@@ -28,30 +27,28 @@ export const ACTION_ID_BRANCH_CHAT_SESSION = 'workbench.action.chat.branchChatSe
  * to explore alternative paths from any point in the conversation.
  */
 export class BranchChatSessionAction extends Action2 {
-
 	static readonly ID = ACTION_ID_BRANCH_CHAT_SESSION;
 
 	constructor() {
 		super({
 			id: BranchChatSessionAction.ID,
-			title: localize2('branchChatSession', "Branch Chat"),
-			tooltip: localize2('branchChatSessionTooltip', "Branch to new session"),
+			title: localize2('branchChatSession', 'Branch Chat'),
+			tooltip: localize2('branchChatSessionTooltip', 'Branch to new session'),
 			icon: Codicon.reply,
 			f1: false,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ChatContextKeys.requestInProgress.negate(),
-			),
-			menu: [{
-				id: MenuId.ChatMessageCheckpoint,
-				group: 'navigation',
-				order: 3,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isRequest,
-					ChatContextKeys.lockedToCodingAgent.negate(),
-					ContextKeyExpr.false() // TODO: add support again for multi view scenario
-				),
-			}]
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.requestInProgress.negate()),
+			menu: [
+				{
+					id: MenuId.ChatMessageCheckpoint,
+					group: 'navigation',
+					order: 3,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.isRequest,
+						ChatContextKeys.lockedToCodingAgent.negate(),
+						ContextKeyExpr.false() // TODO: add support again for multi view scenario
+					)
+				}
+			]
 		});
 	}
 

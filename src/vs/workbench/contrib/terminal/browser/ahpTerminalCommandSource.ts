@@ -10,7 +10,13 @@ import type { IMarker } from '@xterm/xterm';
 import { TerminalCapability, type ITerminalCommand, type IMarkProperties } from '../../../../platform/terminal/common/capabilities/capabilities.js';
 import type { ITerminalOutputMatch, ITerminalOutputMatcher } from '../../../../platform/terminal/common/terminal.js';
 import type { IAhpTerminalCommandSource, ITerminalInstance } from './terminal.js';
-import { AhpCommandMarkKind, getAhpCommandMarkId, type AgentHostPty, type IAgentHostPtyCommandExecutedEvent, type IAgentHostPtyCommandFinishedEvent } from './agentHostPty.js';
+import {
+	AhpCommandMarkKind,
+	getAhpCommandMarkId,
+	type AgentHostPty,
+	type IAgentHostPtyCommandExecutedEvent,
+	type IAgentHostPtyCommandFinishedEvent
+} from './agentHostPty.js';
 
 /**
  * An implementation of {@link ITerminalCommand} backed by AHP protocol data
@@ -91,7 +97,7 @@ export class AhpTerminalCommand implements ITerminalCommand {
 			resolveMarker?: (kind: AhpCommandMarkKind) => IMarker | undefined;
 			storedOutput?: string;
 			wasReplayed?: boolean;
-		},
+		}
 	) {
 		this.id = commandId;
 		this.command = commandLine;
@@ -106,9 +112,7 @@ export class AhpTerminalCommand implements ITerminalCommand {
 	}
 
 	getOutput(): string | undefined {
-		return this._storedOutput !== undefined
-			? removeAnsiEscapeCodes(this._storedOutput)
-			: undefined;
+		return this._storedOutput !== undefined ? removeAnsiEscapeCodes(this._storedOutput) : undefined;
 	}
 
 	/**
@@ -186,20 +190,19 @@ export class AhpTerminalCommandSource extends Disposable implements IAhpTerminal
 		return this._executingCommand;
 	}
 
-	connect(
-		terminalInstance: ITerminalInstance,
-		pty: AgentHostPty,
-	) {
+	connect(terminalInstance: ITerminalInstance, pty: AgentHostPty) {
 		this._terminalInstance = terminalInstance;
 		this._register(pty.onCommandExecuted(e => this._handleCommandExecuted(e)));
 		this._register(pty.onCommandFinished(e => this._handleCommandFinished(e)));
 		// Track streaming data so we can append to the executing command's output.
 		// Skip for replayed commands (storedOutput already populated from snapshot).
-		this._register(terminalInstance.onWillData(data => {
-			if (this._executingCommand && !this._executingCommand.wasReplayed) {
-				this._executingCommand.appendOutput(data);
-			}
-		}));
+		this._register(
+			terminalInstance.onWillData(data => {
+				if (this._executingCommand && !this._executingCommand.wasReplayed) {
+					this._executingCommand.appendOutput(data);
+				}
+			})
+		);
 	}
 
 	getCommandById(id: string): ITerminalCommand | undefined {
@@ -223,24 +226,17 @@ export class AhpTerminalCommandSource extends Disposable implements IAhpTerminal
 	}
 
 	private _handleCommandExecuted(event: IAgentHostPtyCommandExecutedEvent): void {
-		const command = new AhpTerminalCommand(
-			event.commandId,
-			event.commandLine,
-			event.timestamp,
-			{
-				resolveMarker: (kind) => this._resolveMarkById(event.commandId, kind),
-				storedOutput: event.storedOutput,
-				wasReplayed: event.storedOutput !== undefined,
-			},
-		);
+		const command = new AhpTerminalCommand(event.commandId, event.commandLine, event.timestamp, {
+			resolveMarker: kind => this._resolveMarkById(event.commandId, kind),
+			storedOutput: event.storedOutput,
+			wasReplayed: event.storedOutput !== undefined
+		});
 		this._executingCommand = command;
 		this._onCommandExecuted.fire(command);
 	}
 
 	private _handleCommandFinished(event: IAgentHostPtyCommandFinishedEvent): void {
-		const command = this._executingCommand?.id === event.commandId
-			? this._executingCommand
-			: this._commands.find(c => c.id === event.commandId);
+		const command = this._executingCommand?.id === event.commandId ? this._executingCommand : this._commands.find(c => c.id === event.commandId);
 
 		if (!command) {
 			return;

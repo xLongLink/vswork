@@ -30,14 +30,13 @@ class StandaloneColorPickerResult {
 	constructor(
 		public readonly value: StandaloneColorPickerHover,
 		public readonly foundInEditor: boolean
-	) { }
+	) {}
 }
 
 const PADDING = 8;
 const CLOSE_BUTTON_WIDTH = 22;
 
 export class StandaloneColorPickerWidget extends Disposable implements IContentWidget {
-
 	static readonly ID = 'editor.contrib.standaloneColorPickerWidget';
 	readonly allowEditorOverflow = true;
 
@@ -71,39 +70,50 @@ export class StandaloneColorPickerWidget extends Disposable implements IContentW
 		this._position = this._editor._getViewModel()?.getPrimaryCursorState().modelState.position;
 		const editorSelection = this._editor.getSelection();
 		this._selections = this._editor.getSelections() ?? [];
-		const selection = editorSelection ?
-			{
-				startLineNumber: editorSelection.startLineNumber,
-				startColumn: editorSelection.startColumn,
-				endLineNumber: editorSelection.endLineNumber,
-				endColumn: editorSelection.endColumn
-			} : { startLineNumber: 0, endLineNumber: 0, endColumn: 0, startColumn: 0 };
+		const selection = editorSelection
+			? {
+					startLineNumber: editorSelection.startLineNumber,
+					startColumn: editorSelection.startColumn,
+					endLineNumber: editorSelection.endLineNumber,
+					endColumn: editorSelection.endColumn
+				}
+			: { startLineNumber: 0, endLineNumber: 0, endColumn: 0, startColumn: 0 };
 		const focusTracker = this._register(dom.trackFocus(this._body));
-		this._register(focusTracker.onDidBlur(_ => {
-			this.hide();
-		}));
-		this._register(focusTracker.onDidFocus(_ => {
-			this.focus();
-		}));
+		this._register(
+			focusTracker.onDidBlur(_ => {
+				this.hide();
+			})
+		);
+		this._register(
+			focusTracker.onDidFocus(_ => {
+				this.focus();
+			})
+		);
 		// When the cursor position changes, hide the color picker
-		this._register(this._editor.onDidChangeCursorPosition(() => {
-			// Do not hide the color picker when the cursor changes position due to the keybindings
-			if (!this._selectionSetInEditor) {
-				this.hide();
-			} else {
-				this._selectionSetInEditor = false;
-			}
-			this._selections = this._editor.getSelections() ?? [];
-		}));
-		this._register(this._editor.onMouseMove((e) => {
-			const classList = e.target.element?.classList;
-			if (classList && classList.contains('colorpicker-color-decoration')) {
-				this.hide();
-			}
-		}));
-		this._register(this.onResult((result) => {
-			this._render(result.value, result.foundInEditor);
-		}));
+		this._register(
+			this._editor.onDidChangeCursorPosition(() => {
+				// Do not hide the color picker when the cursor changes position due to the keybindings
+				if (!this._selectionSetInEditor) {
+					this.hide();
+				} else {
+					this._selectionSetInEditor = false;
+				}
+				this._selections = this._editor.getSelections() ?? [];
+			})
+		);
+		this._register(
+			this._editor.onMouseMove(e => {
+				const classList = e.target.element?.classList;
+				if (classList && classList.contains('colorpicker-color-decoration')) {
+					this.hide();
+				}
+			})
+		);
+		this._register(
+			this.onResult(result => {
+				this._render(result.value, result.foundInEditor);
+			})
+		);
 		this._start(selection);
 		this._body.style.zIndex = '50';
 		this._editor.addContentWidget(this);
@@ -131,7 +141,9 @@ export class StandaloneColorPickerWidget extends Disposable implements IContentW
 		return {
 			position: this._position,
 			secondaryPosition: this._position,
-			preference: positionPreference ? [ContentWidgetPositionPreference.ABOVE, ContentWidgetPositionPreference.BELOW] : [ContentWidgetPositionPreference.BELOW, ContentWidgetPositionPreference.ABOVE],
+			preference: positionPreference
+				? [ContentWidgetPositionPreference.ABOVE, ContentWidgetPositionPreference.BELOW]
+				: [ContentWidgetPositionPreference.BELOW, ContentWidgetPositionPreference.ABOVE],
 			positionAffinity: PositionAffinity.None
 		};
 	}
@@ -165,7 +177,12 @@ export class StandaloneColorPickerWidget extends Disposable implements IContentW
 			range: range,
 			color: { red: 0, green: 0, blue: 0, alpha: 1 }
 		};
-		const colorHoverResult: { colorHover: StandaloneColorPickerHover; foundInEditor: boolean } | null = await this._standaloneColorPickerParticipant.createColorHover(colorInfo, new DefaultDocumentColorProvider(this._editorWorkerService), this._languageFeaturesService.colorProvider);
+		const colorHoverResult: { colorHover: StandaloneColorPickerHover; foundInEditor: boolean } | null =
+			await this._standaloneColorPickerParticipant.createColorHover(
+				colorInfo,
+				new DefaultDocumentColorProvider(this._editorWorkerService),
+				this._languageFeaturesService.colorProvider
+			);
 		if (!colorHoverResult) {
 			return null;
 		}
@@ -179,8 +196,8 @@ export class StandaloneColorPickerWidget extends Disposable implements IContentW
 		const context: IEditorHoverRenderContext = {
 			fragment,
 			statusBar: this._renderedStatusBar.value,
-			onContentsChanged: () => { },
-			setMinimumDimensions: () => { },
+			onContentsChanged: () => {},
+			setMinimumDimensions: () => {},
 			hide: () => this.hide(),
 			focus: () => this.focus()
 		};

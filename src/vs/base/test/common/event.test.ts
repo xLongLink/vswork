@@ -7,7 +7,23 @@ import { stub } from 'sinon';
 import { timeout } from '../../common/async.js';
 import { CancellationToken } from '../../common/cancellation.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../common/errors.js';
-import { AsyncEmitter, DebounceEmitter, DynamicListEventMultiplexer, Emitter, Event, EventBufferer, EventMultiplexer, IWaitUntil, ListenerLeakError, ListenerRefusalError, MicrotaskEmitter, PauseableEmitter, Relay, createEventDeliveryQueue, setGlobalLeakWarningThreshold } from '../../common/event.js';
+import {
+	AsyncEmitter,
+	DebounceEmitter,
+	DynamicListEventMultiplexer,
+	Emitter,
+	Event,
+	EventBufferer,
+	EventMultiplexer,
+	IWaitUntil,
+	ListenerLeakError,
+	ListenerRefusalError,
+	MicrotaskEmitter,
+	PauseableEmitter,
+	Relay,
+	createEventDeliveryQueue,
+	setGlobalLeakWarningThreshold
+} from '../../common/event.js';
 import { DisposableStore, IDisposable, isDisposable, setDisposableTracker, DisposableTracker } from '../../common/lifecycle.js';
 import { observableValue, transaction } from '../../common/observable.js';
 import { MicrotaskDelay } from '../../common/symbols.js';
@@ -16,9 +32,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 import { tail } from '../../common/arrays.js';
 
 namespace Samples {
-
 	export class EventCounter {
-
 		count = 0;
 
 		reset() {
@@ -31,7 +45,6 @@ namespace Samples {
 	}
 
 	export class Document3 {
-
 		private readonly _onDidChange = new Emitter<string>();
 
 		readonly onDidChange: Event<string> = this._onDidChange.event;
@@ -44,12 +57,10 @@ namespace Samples {
 		dispose() {
 			this._onDidChange.dispose();
 		}
-
 	}
 }
 
 suite('Event utils dispose', function () {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let tracker = new DisposableTracker();
@@ -63,11 +74,9 @@ suite('Event utils dispose', function () {
 			for (const item of actualInstances) {
 				assert.ok(instances.has(item));
 			}
-
 		} else {
 			assert.strictEqual(tracker.getTrackedDisposables().length, expected);
 		}
-
 	}
 
 	setup(() => {
@@ -80,14 +89,13 @@ suite('Event utils dispose', function () {
 	});
 
 	test('no leak with snapshot-utils', function () {
-
 		const store = new DisposableStore();
 		const emitter = ds.add(new Emitter<number>());
 		const evens = Event.filter(emitter.event, n => n % 2 === 0, store);
 		assertDisposablesCount(1); // snapshot only listens when `evens` is being listened to
 
 		let all = 0;
-		const leaked = evens(n => all += n);
+		const leaked = evens(n => (all += n));
 		assert.ok(isDisposable(leaked));
 		assertDisposablesCount(3);
 
@@ -99,11 +107,11 @@ suite('Event utils dispose', function () {
 	test('no leak with debounce-util', function () {
 		const store = new DisposableStore();
 		const emitter = ds.add(new Emitter<number>());
-		const debounced = Event.debounce(emitter.event, (l) => 0, undefined, undefined, undefined, undefined, store);
+		const debounced = Event.debounce(emitter.event, l => 0, undefined, undefined, undefined, undefined, store);
 		assertDisposablesCount(1); // debounce only listens when `debounce` is being listened on
 
 		let all = 0;
-		const leaked = debounced(n => all += n);
+		const leaked = debounced(n => (all += n));
 		assert.ok(isDisposable(leaked));
 		assertDisposablesCount(3);
 
@@ -123,7 +131,6 @@ suite('Event utils dispose', function () {
 });
 
 suite('Event', function () {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const counter = new Samples.EventCounter();
@@ -131,7 +138,6 @@ suite('Event', function () {
 	setup(() => counter.reset());
 
 	test('Emitter plain', function () {
-
 		const doc = ds.add(new Samples.Document3());
 
 		const subscription = doc.onDidChange(counter.onEvent, counter);
@@ -169,31 +175,45 @@ suite('Event', function () {
 		for (let keepFirstMod = 1; keepFirstMod < 4; keepFirstMod++) {
 			const emitter = ds.add(new Emitter<void>());
 			const calls: number[] = [];
-			const disposables = Array.from({ length: 25 }, (_, n) => ds.add(emitter.event(() => {
-				if (n % keepFirstMod === 0) {
-					disposables[n].dispose();
-				}
-				calls.push(n);
-			})));
+			const disposables = Array.from({ length: 25 }, (_, n) =>
+				ds.add(
+					emitter.event(() => {
+						if (n % keepFirstMod === 0) {
+							disposables[n].dispose();
+						}
+						calls.push(n);
+					})
+				)
+			);
 
 			emitter.fire();
-			assert.deepStrictEqual(calls, Array.from({ length: 25 }, (_, n) => n));
+			assert.deepStrictEqual(
+				calls,
+				Array.from({ length: 25 }, (_, n) => n)
+			);
 		}
 	});
 
 	test('Emitter, dispose emitter during emission', () => {
 		const emitter = ds.add(new Emitter<void>());
 		const calls: number[] = [];
-		const disposables = Array.from({ length: 25 }, (_, n) => ds.add(emitter.event(() => {
-			if (n === 10) {
-				emitter.dispose();
-			}
-			calls.push(n);
-		})));
+		const disposables = Array.from({ length: 25 }, (_, n) =>
+			ds.add(
+				emitter.event(() => {
+					if (n === 10) {
+						emitter.dispose();
+					}
+					calls.push(n);
+				})
+			)
+		);
 
 		emitter.fire();
 		disposables.forEach(d => d.dispose());
-		assert.deepStrictEqual(calls, Array.from({ length: 11 }, (_, n) => n));
+		assert.deepStrictEqual(
+			calls,
+			Array.from({ length: 11 }, (_, n) => n)
+		);
 	});
 
 	test('Emitter, shared delivery queue', () => {
@@ -202,11 +222,31 @@ suite('Event', function () {
 		const emitter2 = ds.add(new Emitter<number>({ deliveryQueue }));
 
 		const calls: string[] = [];
-		ds.add(emitter1.event(d => { calls.push(`${d}a`); if (d === 1) { emitter2.fire(2); } }));
-		ds.add(emitter1.event(d => { calls.push(`${d}b`); }));
+		ds.add(
+			emitter1.event(d => {
+				calls.push(`${d}a`);
+				if (d === 1) {
+					emitter2.fire(2);
+				}
+			})
+		);
+		ds.add(
+			emitter1.event(d => {
+				calls.push(`${d}b`);
+			})
+		);
 
-		ds.add(emitter2.event(d => { calls.push(`${d}c`); emitter1.dispose(); }));
-		ds.add(emitter2.event(d => { calls.push(`${d}d`); }));
+		ds.add(
+			emitter2.event(d => {
+				calls.push(`${d}c`);
+				emitter1.dispose();
+			})
+		);
+		ds.add(
+			emitter2.event(d => {
+				calls.push(`${d}d`);
+			})
+		);
 
 		emitter1.fire(1);
 
@@ -245,7 +285,6 @@ suite('Event', function () {
 	});
 
 	test('Emitter, bucket', function () {
-
 		const bucket: IDisposable[] = [];
 		const doc = ds.add(new Samples.Document3());
 		const subscription = doc.onDidChange(counter.onEvent, counter, bucket);
@@ -267,7 +306,6 @@ suite('Event', function () {
 	});
 
 	test('Emitter, store', function () {
-
 		const bucket = ds.add(new DisposableStore());
 		const doc = ds.add(new Samples.Document3());
 		const subscription = doc.onDidChange(counter.onEvent, counter, bucket);
@@ -287,19 +325,24 @@ suite('Event', function () {
 	});
 
 	test('onFirstAdd|onLastRemove', () => {
-
 		let firstCount = 0;
 		let lastCount = 0;
-		const a = ds.add(new Emitter({
-			onWillAddFirstListener() { firstCount += 1; },
-			onDidRemoveLastListener() { lastCount += 1; }
-		}));
+		const a = ds.add(
+			new Emitter({
+				onWillAddFirstListener() {
+					firstCount += 1;
+				},
+				onDidRemoveLastListener() {
+					lastCount += 1;
+				}
+			})
+		);
 
 		assert.strictEqual(firstCount, 0);
 		assert.strictEqual(lastCount, 0);
 
-		let subscription1 = ds.add(a.event(function () { }));
-		const subscription2 = ds.add(a.event(function () { }));
+		let subscription1 = ds.add(a.event(function () {}));
+		const subscription2 = ds.add(a.event(function () {}));
 		assert.strictEqual(firstCount, 1);
 		assert.strictEqual(lastCount, 0);
 
@@ -311,26 +354,30 @@ suite('Event', function () {
 		assert.strictEqual(firstCount, 1);
 		assert.strictEqual(lastCount, 1);
 
-		subscription1 = ds.add(a.event(function () { }));
+		subscription1 = ds.add(a.event(function () {}));
 		assert.strictEqual(firstCount, 2);
 		assert.strictEqual(lastCount, 1);
 	});
 
 	test('onDidAddListener', () => {
 		let count = 0;
-		const a = ds.add(new Emitter({
-			onDidAddListener() { count += 1; }
-		}));
+		const a = ds.add(
+			new Emitter({
+				onDidAddListener() {
+					count += 1;
+				}
+			})
+		);
 
 		assert.strictEqual(count, 0);
 
-		let subscription = ds.add(a.event(function () { }));
+		let subscription = ds.add(a.event(function () {}));
 		assert.strictEqual(count, 1);
 
 		subscription.dispose();
 		assert.strictEqual(count, 1);
 
-		subscription = ds.add(a.event(function () { }));
+		subscription = ds.add(a.event(function () {}));
 		assert.strictEqual(count, 2);
 
 		subscription.dispose();
@@ -339,19 +386,23 @@ suite('Event', function () {
 
 	test('onWillRemoveListener', () => {
 		let count = 0;
-		const a = ds.add(new Emitter({
-			onWillRemoveListener() { count += 1; }
-		}));
+		const a = ds.add(
+			new Emitter({
+				onWillRemoveListener() {
+					count += 1;
+				}
+			})
+		);
 
 		assert.strictEqual(count, 0);
 
-		let subscription = ds.add(a.event(function () { }));
+		let subscription = ds.add(a.event(function () {}));
 		assert.strictEqual(count, 0);
 
 		subscription.dispose();
 		assert.strictEqual(count, 1);
 
-		subscription = ds.add(a.event(function () { }));
+		subscription = ds.add(a.event(function () {}));
 		assert.strictEqual(count, 1);
 	});
 
@@ -362,54 +413,66 @@ suite('Event', function () {
 		try {
 			const a = ds.add(new Emitter<undefined>());
 			let hit = false;
-			ds.add(a.event(function () {
-				// eslint-disable-next-line no-throw-literal
-				throw 9;
-			}));
-			ds.add(a.event(function () {
-				hit = true;
-			}));
+			ds.add(
+				a.event(function () {
+					// eslint-disable-next-line no-throw-literal
+					throw 9;
+				})
+			);
+			ds.add(
+				a.event(function () {
+					hit = true;
+				})
+			);
 			a.fire(undefined);
 			assert.strictEqual(hit, true);
-
 		} finally {
 			setUnexpectedErrorHandler(origErrorHandler);
 		}
 	});
 
 	test('throwingListener (custom handler)', () => {
-
 		const allError: any[] = [];
 
-		const a = ds.add(new Emitter<undefined>({
-			onListenerError(e) { allError.push(e); }
-		}));
+		const a = ds.add(
+			new Emitter<undefined>({
+				onListenerError(e) {
+					allError.push(e);
+				}
+			})
+		);
 		let hit = false;
-		ds.add(a.event(function () {
-			// eslint-disable-next-line no-throw-literal
-			throw 9;
-		}));
-		ds.add(a.event(function () {
-			hit = true;
-		}));
+		ds.add(
+			a.event(function () {
+				// eslint-disable-next-line no-throw-literal
+				throw 9;
+			})
+		);
+		ds.add(
+			a.event(function () {
+				hit = true;
+			})
+		);
 		a.fire(undefined);
 		assert.strictEqual(hit, true);
 		assert.deepStrictEqual(allError, [9]);
-
 	});
 
 	test('throw ListenerLeakError', () => {
-
 		const store = new DisposableStore();
 		const allError: any[] = [];
 
-		const a = ds.add(new Emitter<undefined>({
-			onListenerError(e) { allError.push(e); },
-			leakWarningThreshold: 3,
-		}));
+		const a = ds.add(
+			new Emitter<undefined>({
+				onListenerError(e) {
+					allError.push(e);
+				},
+				leakWarningThreshold: 3
+			})
+		);
 
 		for (let i = 0; i < 11; i++) {
-			a.event(() => { }, undefined, store);
+			a.event(() => {}, undefined, store);
 		}
 
 		assert.deepStrictEqual(allError.length, 5);
@@ -431,15 +494,17 @@ suite('Event', function () {
 				this._size = listenerCount;
 			}
 		}
-		const emitter = ds.add(new TestEmitter({
-			leakWarningThreshold: 3,
-			leakWarningName: 'test',
-			onListenerError: error => errors.push(error),
-		}));
+		const emitter = ds.add(
+			new TestEmitter({
+				leakWarningThreshold: 3,
+				leakWarningName: 'test',
+				onListenerError: error => errors.push(error)
+			})
+		);
 
-		const addStackAListener = () => emitter.event(() => { });
-		const addStackBListener = () => emitter.event(() => { });
-		const addStackCListener = () => emitter.event(() => { });
+		const addStackAListener = () => emitter.event(() => {});
+		const addStackBListener = () => emitter.event(() => {});
+		const addStackCListener = () => emitter.event(() => {});
 
 		try {
 			emitter.setListenerCount(2);
@@ -452,34 +517,38 @@ suite('Event', function () {
 			stackBListener.dispose();
 			stackCListener.dispose();
 			emitter.setListenerCount(10);
-			emitter.event(() => { });
+			emitter.event(() => {});
 
-			assert.deepStrictEqual(errors.map(error => ({
-				name: error.name,
-				details: error instanceof ListenerLeakError ? error.details : undefined,
-				hasUnknownStack: error.stack === 'UNKNOWN stack',
-			})), [
-				{
-					name: 'ListenerLeakError',
-					details: '[test] potential listener LEAK detected, having 3 listeners already. MOST frequent listener (1):',
-					hasUnknownStack: false,
-				},
-				{
-					name: 'ListenerLeakError',
-					details: '[test] potential listener LEAK detected, having 5 listeners already. MOST frequent listener (3):',
-					hasUnknownStack: false,
-				},
-				{
-					name: 'ListenerLeakError',
-					details: '[test] potential listener LEAK detected, having 6 listeners already. MOST frequent listener (2):',
-					hasUnknownStack: false,
-				},
-				{
-					name: 'ListenerRefusalError',
-					details: '[test] REFUSES to accept new listeners because it exceeded its threshold by far (10 vs 3). HINT: Stack shows most frequent listener (-1-times)',
-					hasUnknownStack: true,
-				},
-			]);
+			assert.deepStrictEqual(
+				errors.map(error => ({
+					name: error.name,
+					details: error instanceof ListenerLeakError ? error.details : undefined,
+					hasUnknownStack: error.stack === 'UNKNOWN stack'
+				})),
+				[
+					{
+						name: 'ListenerLeakError',
+						details: '[test] potential listener LEAK detected, having 3 listeners already. MOST frequent listener (1):',
+						hasUnknownStack: false
+					},
+					{
+						name: 'ListenerLeakError',
+						details: '[test] potential listener LEAK detected, having 5 listeners already. MOST frequent listener (3):',
+						hasUnknownStack: false
+					},
+					{
+						name: 'ListenerLeakError',
+						details: '[test] potential listener LEAK detected, having 6 listeners already. MOST frequent listener (2):',
+						hasUnknownStack: false
+					},
+					{
+						name: 'ListenerRefusalError',
+						details:
+							'[test] REFUSES to accept new listeners because it exceeded its threshold by far (10 vs 3). HINT: Stack shows most frequent listener (-1-times)',
+						hasUnknownStack: true
+					}
+				]
+			);
 		} finally {
 			consoleWarn.restore();
 		}
@@ -498,20 +567,23 @@ suite('Event', function () {
 			restoreThreshold = undefined;
 
 			for (let i = 0; i < 5; i++) {
-				first.event(() => { }, undefined, listeners);
+				first.event(() => {}, undefined, listeners);
 			}
 			for (let i = 0; i < 3; i++) {
-				second.event(() => { }, undefined, listeners);
+				second.event(() => {}, undefined, listeners);
 			}
 
-			const names = errors.map(error => error instanceof ListenerLeakError ? error.details.match(/^\[(?<id>[0-9a-f]{3,})\]/)?.groups?.id : undefined);
-			assert.deepStrictEqual({
-				warnings: errors.length,
-				allLeakErrors: errors.every(error => error instanceof ListenerLeakError),
-				allNamesGenerated: names.every(name => typeof name === 'string'),
-				firstNameStable: names[0] === names[1],
-				secondNameDistinct: names[0] !== names[2],
-			}, { warnings: 3, allLeakErrors: true, allNamesGenerated: true, firstNameStable: true, secondNameDistinct: true });
+			const names = errors.map(error => (error instanceof ListenerLeakError ? error.details.match(/^\[(?<id>[0-9a-f]{3,})\]/)?.groups?.id : undefined));
+			assert.deepStrictEqual(
+				{
+					warnings: errors.length,
+					allLeakErrors: errors.every(error => error instanceof ListenerLeakError),
+					allNamesGenerated: names.every(name => typeof name === 'string'),
+					firstNameStable: names[0] === names[1],
+					secondNameDistinct: names[0] !== names[2]
+				},
+				{ warnings: 3, allLeakErrors: true, allNamesGenerated: true, firstNameStable: true, secondNameDistinct: true }
+			);
 		} finally {
 			listeners.dispose();
 			restoreThreshold?.dispose();
@@ -524,36 +596,43 @@ suite('Event', function () {
 		const errors: Error[] = [];
 		let restoreThreshold: IDisposable | undefined = setGlobalLeakWarningThreshold(3);
 		try {
-			const monitoredEmitter = ds.add(new Emitter<void>({
-				leakWarningName: 'captured',
-				onListenerError: error => errors.push(error),
-			}));
+			const monitoredEmitter = ds.add(
+				new Emitter<void>({
+					leakWarningName: 'captured',
+					onListenerError: error => errors.push(error)
+				})
+			);
 			restoreThreshold.dispose();
 			restoreThreshold = undefined;
 
-			const unmonitoredEmitter = ds.add(new Emitter<void>({
-				onListenerError: error => errors.push(error),
-			}));
+			const unmonitoredEmitter = ds.add(
+				new Emitter<void>({
+					onListenerError: error => errors.push(error)
+				})
+			);
 			restoreThreshold = setGlobalLeakWarningThreshold(3);
 			const listeners = ds.add(new DisposableStore());
 			const monitorAllocation = [Object.hasOwn(monitoredEmitter, '_leakageMon')];
 			for (let i = 0; i < 3; i++) {
-				monitoredEmitter.event(() => { }, undefined, listeners);
-				unmonitoredEmitter.event(() => { }, undefined, listeners);
+				monitoredEmitter.event(() => {}, undefined, listeners);
+				unmonitoredEmitter.event(() => {}, undefined, listeners);
 				monitorAllocation.push(Object.hasOwn(monitoredEmitter, '_leakageMon'));
 			}
 			restoreThreshold.dispose();
 			restoreThreshold = undefined;
 
-			assert.deepStrictEqual({
-				errors: errors.map(error => error.message),
-				monitorAllocation,
-				unmonitoredEmitterHasMonitor: Object.hasOwn(unmonitoredEmitter, '_leakageMon'),
-			}, {
-				errors: ['[captured] potential listener LEAK detected, dominated'],
-				monitorAllocation: [false, false, true, true],
-				unmonitoredEmitterHasMonitor: false,
-			});
+			assert.deepStrictEqual(
+				{
+					errors: errors.map(error => error.message),
+					monitorAllocation,
+					unmonitoredEmitterHasMonitor: Object.hasOwn(unmonitoredEmitter, '_leakageMon')
+				},
+				{
+					errors: ['[captured] potential listener LEAK detected, dominated'],
+					monitorAllocation: [false, false, true, true],
+					unmonitoredEmitterHasMonitor: false
+				}
+			);
 		} finally {
 			restoreThreshold?.dispose();
 			consoleWarn.restore();
@@ -585,7 +664,6 @@ suite('Event', function () {
 
 	test('DebounceEmitter', async function () {
 		return runWithFakedTimers({}, async function () {
-
 			let callCount = 0;
 			let sum = 0;
 			const emitter = new DebounceEmitter<number>({
@@ -595,7 +673,11 @@ suite('Event', function () {
 				}
 			});
 
-			ds.add(emitter.event(e => { sum = e; }));
+			ds.add(
+				emitter.event(e => {
+					sum = e;
+				})
+			);
 
 			const p = Event.toPromise(emitter.event);
 
@@ -707,14 +789,14 @@ suite('Event', function () {
 
 			// Promise should not resolve after cancellation
 			let resolved = false;
-			promise.then(() => resolved = true);
+			promise.then(() => (resolved = true));
 
 			await timeout(10);
 			assert.strictEqual(resolved, false);
 		});
 	});
 
-	test('Microtask Emitter', (done) => {
+	test('Microtask Emitter', done => {
 		let count = 0;
 		assert.strictEqual(count, 0);
 		const emitter = new MicrotaskEmitter<void>();
@@ -740,16 +822,20 @@ suite('Event', function () {
 	test('Emitter - In Order Delivery', function () {
 		const a = ds.add(new Emitter<string>());
 		const listener2Events: string[] = [];
-		ds.add(a.event(function listener1(event) {
-			if (event === 'e1') {
-				a.fire('e2');
-				// assert that all events are delivered at this point
-				assert.deepStrictEqual(listener2Events, ['e1', 'e2']);
-			}
-		}));
-		ds.add(a.event(function listener2(event) {
-			listener2Events.push(event);
-		}));
+		ds.add(
+			a.event(function listener1(event) {
+				if (event === 'e1') {
+					a.fire('e2');
+					// assert that all events are delivered at this point
+					assert.deepStrictEqual(listener2Events, ['e1', 'e2']);
+				}
+			})
+		);
+		ds.add(
+			a.event(function listener2(event) {
+				listener2Events.push(event);
+			})
+		);
 		a.fire('e1');
 
 		// assert that all events are delivered in order
@@ -759,23 +845,29 @@ suite('Event', function () {
 	test('Emitter, - In Order Delivery 3x', function () {
 		const a = ds.add(new Emitter<string>());
 		const listener2Events: string[] = [];
-		ds.add(a.event(function listener1(event) {
-			if (event === 'e2') {
-				a.fire('e3');
-				// assert that all events are delivered at this point
-				assert.deepStrictEqual(listener2Events, ['e1', 'e2', 'e3']);
-			}
-		}));
-		ds.add(a.event(function listener1(event) {
-			if (event === 'e1') {
-				a.fire('e2');
-				// assert that all events are delivered at this point
-				assert.deepStrictEqual(listener2Events, ['e1', 'e2', 'e3']);
-			}
-		}));
-		ds.add(a.event(function listener2(event) {
-			listener2Events.push(event);
-		}));
+		ds.add(
+			a.event(function listener1(event) {
+				if (event === 'e2') {
+					a.fire('e3');
+					// assert that all events are delivered at this point
+					assert.deepStrictEqual(listener2Events, ['e1', 'e2', 'e3']);
+				}
+			})
+		);
+		ds.add(
+			a.event(function listener1(event) {
+				if (event === 'e1') {
+					a.fire('e2');
+					// assert that all events are delivered at this point
+					assert.deepStrictEqual(listener2Events, ['e1', 'e2', 'e3']);
+				}
+			})
+		);
+		ds.add(
+			a.event(function listener2(event) {
+				listener2Events.push(event);
+			})
+		);
 		a.fire('e1');
 
 		// assert that all events are delivered in order
@@ -784,11 +876,9 @@ suite('Event', function () {
 });
 
 suite('AsyncEmitter', function () {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('event has waitUntil-function', async function () {
-
 		interface E extends IWaitUntil {
 			foo: boolean;
 			bar: number;
@@ -796,19 +886,20 @@ suite('AsyncEmitter', function () {
 
 		const emitter = new AsyncEmitter<E>();
 
-		ds.add(emitter.event(e => {
-			assert.strictEqual(e.foo, true);
-			assert.strictEqual(e.bar, 1);
-			assert.strictEqual(typeof e.waitUntil, 'function');
-		}));
+		ds.add(
+			emitter.event(e => {
+				assert.strictEqual(e.foo, true);
+				assert.strictEqual(e.bar, 1);
+				assert.strictEqual(typeof e.waitUntil, 'function');
+			})
+		);
 
-		emitter.fireAsync({ foo: true, bar: 1, }, CancellationToken.None);
+		emitter.fireAsync({ foo: true, bar: 1 }, CancellationToken.None);
 		emitter.dispose();
 	});
 
 	test('sequential delivery', async function () {
 		return runWithFakedTimers({}, async function () {
-
 			interface E extends IWaitUntil {
 				foo: boolean;
 			}
@@ -816,19 +907,27 @@ suite('AsyncEmitter', function () {
 			let globalState = 0;
 			const emitter = new AsyncEmitter<E>();
 
-			ds.add(emitter.event(e => {
-				e.waitUntil(timeout(10).then(_ => {
-					assert.strictEqual(globalState, 0);
-					globalState += 1;
-				}));
-			}));
+			ds.add(
+				emitter.event(e => {
+					e.waitUntil(
+						timeout(10).then(_ => {
+							assert.strictEqual(globalState, 0);
+							globalState += 1;
+						})
+					);
+				})
+			);
 
-			ds.add(emitter.event(e => {
-				e.waitUntil(timeout(1).then(_ => {
-					assert.strictEqual(globalState, 1);
-					globalState += 1;
-				}));
-			}));
+			ds.add(
+				emitter.event(e => {
+					e.waitUntil(
+						timeout(1).then(_ => {
+							assert.strictEqual(globalState, 1);
+							globalState += 1;
+						})
+					);
+				})
+			);
 
 			await emitter.fireAsync({ foo: true }, CancellationToken.None);
 			assert.strictEqual(globalState, 2);
@@ -837,7 +936,6 @@ suite('AsyncEmitter', function () {
 
 	test('sequential, in-order delivery', async function () {
 		return runWithFakedTimers({}, async function () {
-
 			interface E extends IWaitUntil {
 				foo: number;
 			}
@@ -846,21 +944,27 @@ suite('AsyncEmitter', function () {
 			const emitter = new AsyncEmitter<E>();
 
 			// e1
-			ds.add(emitter.event(e => {
-				e.waitUntil(timeout(10).then(async _ => {
-					if (e.foo === 1) {
-						await emitter.fireAsync({ foo: 2 }, CancellationToken.None);
-						assert.deepStrictEqual(events, [1, 2]);
-						done = true;
-					}
-				}));
-			}));
+			ds.add(
+				emitter.event(e => {
+					e.waitUntil(
+						timeout(10).then(async _ => {
+							if (e.foo === 1) {
+								await emitter.fireAsync({ foo: 2 }, CancellationToken.None);
+								assert.deepStrictEqual(events, [1, 2]);
+								done = true;
+							}
+						})
+					);
+				})
+			);
 
 			// e2
-			ds.add(emitter.event(e => {
-				events.push(e.foo);
-				e.waitUntil(timeout(7));
-			}));
+			ds.add(
+				emitter.event(e => {
+					events.push(e.foo);
+					e.waitUntil(timeout(7));
+				})
+			);
 
 			await emitter.fireAsync({ foo: 1 }, CancellationToken.None);
 			assert.ok(done);
@@ -878,30 +982,36 @@ suite('AsyncEmitter', function () {
 		let globalState = 0;
 		const emitter = new AsyncEmitter<E>();
 
-		ds.add(emitter.event(e => {
-			globalState += 1;
-			e.waitUntil(new Promise((_r, reject) => reject(new Error())));
-		}));
+		ds.add(
+			emitter.event(e => {
+				globalState += 1;
+				e.waitUntil(new Promise((_r, reject) => reject(new Error())));
+			})
+		);
 
-		ds.add(emitter.event(e => {
-			globalState += 1;
-			e.waitUntil(timeout(10));
-			e.waitUntil(timeout(20).then(() => globalState++)); // multiple `waitUntil` are supported and awaited on
-		}));
+		ds.add(
+			emitter.event(e => {
+				globalState += 1;
+				e.waitUntil(timeout(10));
+				e.waitUntil(timeout(20).then(() => globalState++)); // multiple `waitUntil` are supported and awaited on
+			})
+		);
 
-		await emitter.fireAsync({ foo: true }, CancellationToken.None).then(() => {
-			assert.strictEqual(globalState, 3);
-		}).catch(e => {
-			console.log(e);
-			assert.ok(false);
-		});
+		await emitter
+			.fireAsync({ foo: true }, CancellationToken.None)
+			.then(() => {
+				assert.strictEqual(globalState, 3);
+			})
+			.catch(e => {
+				console.log(e);
+				assert.ok(false);
+			});
 
 		setUnexpectedErrorHandler(origErrorHandler);
 	});
 });
 
 suite('PausableEmitter', function () {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('basic', function () {
@@ -937,7 +1047,7 @@ suite('PausableEmitter', function () {
 
 	test('pause/resume - merge', function () {
 		const data: number[] = [];
-		const emitter = ds.add(new PauseableEmitter<number>({ merge: (a) => a.reduce((p, c) => p + c, 0) }));
+		const emitter = ds.add(new PauseableEmitter<number>({ merge: a => a.reduce((p, c) => p + c, 0) }));
 
 		ds.add(emitter.event(e => data.push(e)));
 		emitter.fire(1);
@@ -1000,17 +1110,21 @@ suite('PausableEmitter', function () {
 		const emitter = ds.add(new PauseableEmitter<number>());
 
 		let once = true;
-		ds.add(emitter.event(e => {
-			data.push(e);
+		ds.add(
+			emitter.event(e => {
+				data.push(e);
 
-			if (once) {
-				emitter.pause();
-				once = false;
-			}
-		}));
-		ds.add(emitter.event(e => {
-			data.push(e);
-		}));
+				if (once) {
+					emitter.pause();
+					once = false;
+				}
+			})
+		);
+		ds.add(
+			emitter.event(e => {
+				data.push(e);
+			})
+		);
 
 		emitter.pause();
 		emitter.fire(1);
@@ -1025,7 +1139,6 @@ suite('PausableEmitter', function () {
 
 		emitter.fire(3);
 		assert.deepStrictEqual(data, [1, 1, 2, 2, 3, 3]);
-
 	});
 
 	test('empty pause with merge', function () {
@@ -1037,19 +1150,19 @@ suite('PausableEmitter', function () {
 		emitter.resume();
 		assert.deepStrictEqual(data, []);
 	});
-
 });
 
 suite('Event utils - ensureNoDisposablesAreLeakedInTestSuite', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('fromObservable', function () {
-
 		const obs = observableValue('test', 12);
 		const event = Event.fromObservable(obs);
 
 		const values: number[] = [];
-		const d = event(n => { values.push(n); });
+		const d = event(n => {
+			values.push(n);
+		});
 
 		obs.set(3, undefined);
 		obs.set(13, undefined);
@@ -1062,17 +1175,15 @@ suite('Event utils - ensureNoDisposablesAreLeakedInTestSuite', function () {
 			obs.set(99, tx);
 		});
 
-		assert.deepStrictEqual(values, ([3, 13, 3, 33, 1, 99]));
+		assert.deepStrictEqual(values, [3, 13, 3, 33, 1, 99]);
 		d.dispose();
 	});
 });
 
 suite('Event utils', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('EventBufferer', () => {
-
 		test('should not buffer when not wrapped', () => {
 			const bufferer = new EventBufferer();
 			const counter = new Samples.EventCounter();
@@ -1119,7 +1230,9 @@ suite('Event utils', () => {
 		test('once', () => {
 			const emitter = ds.add(new Emitter<void>());
 
-			let counter1 = 0, counter2 = 0, counter3 = 0;
+			let counter1 = 0,
+				counter2 = 0,
+				counter3 = 0;
 
 			const listener1 = emitter.event(() => counter1++);
 			const listener2 = Event.once(emitter.event)(() => counter2++);
@@ -1146,7 +1259,6 @@ suite('Event utils', () => {
 	});
 
 	suite('buffer', () => {
-
 		test('should buffer events', () => {
 			const result: number[] = [];
 			const emitter = ds.add(new Emitter<number>());
@@ -1208,7 +1320,6 @@ suite('Event utils', () => {
 	});
 
 	suite('EventMultiplexer', () => {
-
 		test('works', () => {
 			const result: number[] = [];
 			const m = new EventMultiplexer<number>();
@@ -1455,11 +1566,13 @@ suite('Event utils', () => {
 	});
 
 	test('dispose is reentrant', () => {
-		const emitter = ds.add(new Emitter<number>({
-			onDidRemoveLastListener: () => {
-				emitter.dispose();
-			}
-		}));
+		const emitter = ds.add(
+			new Emitter<number>({
+				onDidRemoveLastListener: () => {
+					emitter.dispose();
+				}
+			})
+		);
 
 		const listener = emitter.event(() => undefined);
 		listener.dispose(); // should not crash
@@ -1529,8 +1642,8 @@ suite('Event utils', () => {
 
 			const calls1: number[][] = [];
 			const calls2: number[][] = [];
-			const listener1 = ds.add(accumulated((e) => calls1.push(e)));
-			ds.add(accumulated((e) => calls2.push(e)));
+			const listener1 = ds.add(accumulated(e => calls1.push(e)));
+			ds.add(accumulated(e => calls2.push(e)));
 
 			eventEmitter.fire(1);
 			await timeout(1);
@@ -1588,75 +1701,87 @@ suite('Event utils', () => {
 		test('simple', function (done: () => void) {
 			const doc = ds.add(new Samples.Document3());
 
-			const onDocDidChange = Event.debounce(doc.onDidChange, (prev: string[] | undefined, cur) => {
-				if (!prev) {
-					prev = [cur];
-				} else if (prev.indexOf(cur) < 0) {
-					prev.push(cur);
-				}
-				return prev;
-			}, 10);
+			const onDocDidChange = Event.debounce(
+				doc.onDidChange,
+				(prev: string[] | undefined, cur) => {
+					if (!prev) {
+						prev = [cur];
+					} else if (prev.indexOf(cur) < 0) {
+						prev.push(cur);
+					}
+					return prev;
+				},
+				10
+			);
 
 			let count = 0;
 
-			ds.add(onDocDidChange(keys => {
-				count++;
-				assert.ok(keys, 'was not expecting keys.');
-				if (count === 1) {
-					doc.setText('4');
-					assert.deepStrictEqual(keys, ['1', '2', '3']);
-				} else if (count === 2) {
-					assert.deepStrictEqual(keys, ['4']);
-					done();
-				}
-			}));
+			ds.add(
+				onDocDidChange(keys => {
+					count++;
+					assert.ok(keys, 'was not expecting keys.');
+					if (count === 1) {
+						doc.setText('4');
+						assert.deepStrictEqual(keys, ['1', '2', '3']);
+					} else if (count === 2) {
+						assert.deepStrictEqual(keys, ['4']);
+						done();
+					}
+				})
+			);
 
 			doc.setText('1');
 			doc.setText('2');
 			doc.setText('3');
 		});
-
 
 		test('microtask', function (done: () => void) {
 			const doc = ds.add(new Samples.Document3());
 
-			const onDocDidChange = Event.debounce(doc.onDidChange, (prev: string[] | undefined, cur) => {
-				if (!prev) {
-					prev = [cur];
-				} else if (prev.indexOf(cur) < 0) {
-					prev.push(cur);
-				}
-				return prev;
-			}, MicrotaskDelay);
+			const onDocDidChange = Event.debounce(
+				doc.onDidChange,
+				(prev: string[] | undefined, cur) => {
+					if (!prev) {
+						prev = [cur];
+					} else if (prev.indexOf(cur) < 0) {
+						prev.push(cur);
+					}
+					return prev;
+				},
+				MicrotaskDelay
+			);
 
 			let count = 0;
 
-			ds.add(onDocDidChange(keys => {
-				count++;
-				assert.ok(keys, 'was not expecting keys.');
-				if (count === 1) {
-					doc.setText('4');
-					assert.deepStrictEqual(keys, ['1', '2', '3']);
-				} else if (count === 2) {
-					assert.deepStrictEqual(keys, ['4']);
-					done();
-				}
-			}));
+			ds.add(
+				onDocDidChange(keys => {
+					count++;
+					assert.ok(keys, 'was not expecting keys.');
+					if (count === 1) {
+						doc.setText('4');
+						assert.deepStrictEqual(keys, ['1', '2', '3']);
+					} else if (count === 2) {
+						assert.deepStrictEqual(keys, ['4']);
+						done();
+					}
+				})
+			);
 
 			doc.setText('1');
 			doc.setText('2');
 			doc.setText('3');
 		});
 
-
 		test('leading', async function () {
 			const emitter = ds.add(new Emitter<void>());
-			const debounced = Event.debounce(emitter.event, (l, e) => e, 0, /*leading=*/true);
+			const debounced = Event.debounce(emitter.event, (l, e) => e, 0, /*leading=*/ true);
 
 			let calls = 0;
-			ds.add(debounced(() => {
-				calls++;
-			}));
+			ds.add(
+				debounced(() => {
+					calls++;
+				})
+			);
 
 			// If the source event is fired once, the debounced (on the leading edge) event should be fired only once
 			emitter.fire();
@@ -1667,12 +1792,14 @@ suite('Event utils', () => {
 
 		test('leading (2)', async function () {
 			const emitter = ds.add(new Emitter<void>());
-			const debounced = Event.debounce(emitter.event, (l, e) => e, 0, /*leading=*/true);
+			const debounced = Event.debounce(emitter.event, (l, e) => e, 0, /*leading=*/ true);
 
 			let calls = 0;
-			ds.add(debounced(() => {
-				calls++;
-			}));
+			ds.add(
+				debounced(() => {
+					calls++;
+				})
+			);
 
 			// If the source event is fired multiple times, the debounced (on the leading edge) event should be fired twice
 			emitter.fire();
@@ -1684,10 +1811,10 @@ suite('Event utils', () => {
 
 		test('leading reset', async function () {
 			const emitter = ds.add(new Emitter<number>());
-			const debounced = Event.debounce(emitter.event, (l, e) => l ? l + 1 : 1, 0, /*leading=*/true);
+			const debounced = Event.debounce(emitter.event, (l, e) => (l ? l + 1 : 1), 0, /*leading=*/ true);
 
 			const calls: number[] = [];
-			ds.add(debounced((e) => calls.push(e)));
+			ds.add(debounced(e => calls.push(e)));
 
 			emitter.fire(1);
 			emitter.fire(1);
@@ -1698,10 +1825,10 @@ suite('Event utils', () => {
 
 		test('should not flush events when a listener is disposed', async () => {
 			const emitter = ds.add(new Emitter<number>());
-			const debounced = Event.debounce(emitter.event, (l, e) => l ? l + 1 : 1, 0);
+			const debounced = Event.debounce(emitter.event, (l, e) => (l ? l + 1 : 1), 0);
 
 			const calls: number[] = [];
-			const listener = ds.add(debounced((e) => calls.push(e)));
+			const listener = ds.add(debounced(e => calls.push(e)));
 
 			emitter.fire(1);
 			listener.dispose();
@@ -1714,10 +1841,10 @@ suite('Event utils', () => {
 
 		test('flushOnListenerRemove - should flush events when a listener is disposed', async () => {
 			const emitter = ds.add(new Emitter<number>());
-			const debounced = Event.debounce(emitter.event, (l, e) => l ? l + 1 : 1, 0, undefined, true);
+			const debounced = Event.debounce(emitter.event, (l, e) => (l ? l + 1 : 1), 0, undefined, true);
 
 			const calls: number[] = [];
-			const listener = ds.add(debounced((e) => calls.push(e)));
+			const listener = ds.add(debounced(e => calls.push(e)));
 
 			emitter.fire(1);
 			listener.dispose();
@@ -1730,10 +1857,10 @@ suite('Event utils', () => {
 
 		test('should flush events when the emitter is disposed', async () => {
 			const emitter = ds.add(new Emitter<number>());
-			const debounced = Event.debounce(emitter.event, (l, e) => l ? l + 1 : 1, 0);
+			const debounced = Event.debounce(emitter.event, (l, e) => (l ? l + 1 : 1), 0);
 
 			const calls: number[] = [];
-			ds.add(debounced((e) => calls.push(e)));
+			ds.add(debounced(e => calls.push(e)));
 
 			emitter.fire(1);
 			emitter.dispose();
@@ -1747,10 +1874,10 @@ suite('Event utils', () => {
 		test('leading only', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => l ? l + 1 : 1, 10, /*leading=*/true, /*trailing=*/false);
+				const throttled = Event.throttle(emitter.event, (l, e) => (l ? l + 1 : 1), 10, /*leading=*/ true, /*trailing=*/ false);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				// First event fires immediately
 				emitter.fire(1);
@@ -1774,10 +1901,10 @@ suite('Event utils', () => {
 		test('trailing only', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => l ? l + 1 : 1, 10, /*leading=*/false, /*trailing=*/true);
+				const throttled = Event.throttle(emitter.event, (l, e) => (l ? l + 1 : 1), 10, /*leading=*/ false, /*trailing=*/ true);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				// First event does not fire immediately
 				emitter.fire(1);
@@ -1805,10 +1932,10 @@ suite('Event utils', () => {
 		test('both leading and trailing', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => l ? l + 1 : 1, 10, /*leading=*/true, /*trailing=*/true);
+				const throttled = Event.throttle(emitter.event, (l, e) => (l ? l + 1 : 1), 10, /*leading=*/ true, /*trailing=*/ true);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				// First event fires immediately (leading)
 				emitter.fire(1);
@@ -1828,10 +1955,10 @@ suite('Event utils', () => {
 		test('only leading edge if no subsequent events', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => l ? l + 1 : 1, 10, /*leading=*/true, /*trailing=*/true);
+				const throttled = Event.throttle(emitter.event, (l, e) => (l ? l + 1 : 1), 10, /*leading=*/ true, /*trailing=*/ true);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				// Single event fires immediately (leading)
 				emitter.fire(1);
@@ -1846,10 +1973,10 @@ suite('Event utils', () => {
 
 		test('microtask delay', function (done: () => void) {
 			const emitter = ds.add(new Emitter<number>());
-			const throttled = Event.throttle(emitter.event, (l, e) => l ? l + 1 : 1, MicrotaskDelay);
+			const throttled = Event.throttle(emitter.event, (l, e) => (l ? l + 1 : 1), MicrotaskDelay);
 
 			const calls: number[] = [];
-			ds.add(throttled((e) => calls.push(e)));
+			ds.add(throttled(e => calls.push(e)));
 
 			// First event fires immediately (leading by default)
 			emitter.fire(1);
@@ -1871,16 +1998,10 @@ suite('Event utils', () => {
 		test('merge function accumulates values', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(
-					emitter.event,
-					(last, cur) => (last || 0) + cur,
-					10,
-					/*leading=*/true,
-					/*trailing=*/true
-				);
+				const throttled = Event.throttle(emitter.event, (last, cur) => (last || 0) + cur, 10, /*leading=*/ true, /*trailing=*/ true);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				// First event fires immediately with value 1
 				emitter.fire(1);
@@ -1900,10 +2021,10 @@ suite('Event utils', () => {
 		test('rapid consecutive throttle periods', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => e, 10, /*leading=*/true, /*trailing=*/true);
+				const throttled = Event.throttle(emitter.event, (l, e) => e, 10, /*leading=*/ true, /*trailing=*/ true);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				// Period 1
 				emitter.fire(1);
@@ -1938,7 +2059,7 @@ suite('Event utils', () => {
 				const throttled = Event.throttle(emitter.event, (l, e) => e);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				emitter.fire(1);
 				assert.deepStrictEqual(calls, [1], 'should fire leading edge by default');
@@ -1955,7 +2076,7 @@ suite('Event utils', () => {
 				const throttled = Event.throttle(emitter.event, (l, e) => e, 10);
 
 				const calls: number[] = [];
-				const listener = throttled((e) => calls.push(e));
+				const listener = throttled(e => calls.push(e));
 
 				emitter.fire(1);
 				emitter.fire(2);
@@ -1973,10 +2094,10 @@ suite('Event utils', () => {
 		test('no events during throttle with trailing=false', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => l ? l + 1 : 1, 10, /*leading=*/true, /*trailing=*/false);
+				const throttled = Event.throttle(emitter.event, (l, e) => (l ? l + 1 : 1), 10, /*leading=*/ true, /*trailing=*/ false);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				emitter.fire(1);
 				assert.deepStrictEqual(calls, [1]);
@@ -1994,10 +2115,10 @@ suite('Event utils', () => {
 		test('neither leading nor trailing', async function () {
 			return runWithFakedTimers({}, async function () {
 				const emitter = ds.add(new Emitter<number>());
-				const throttled = Event.throttle(emitter.event, (l, e) => e, 10, /*leading=*/false, /*trailing=*/false);
+				const throttled = Event.throttle(emitter.event, (l, e) => e, 10, /*leading=*/ false, /*trailing=*/ false);
 
 				const calls: number[] = [];
-				ds.add(throttled((e) => calls.push(e)));
+				ds.add(throttled(e => calls.push(e)));
 
 				emitter.fire(1);
 				emitter.fire(2);
@@ -2014,19 +2135,27 @@ suite('Event utils', () => {
 		let count = 0;
 		const emitter = ds.add(new Emitter<void>());
 		const disposables = ds.add(new DisposableStore());
-		ds.add(emitter.event(() => {
-			count++;
-			disposables.add(emitter.event(() => {
+		ds.add(
+			emitter.event(() => {
 				count++;
-			}));
-			disposables.add(emitter.event(() => {
+				disposables.add(
+					emitter.event(() => {
+						count++;
+					})
+				);
+				disposables.add(
+					emitter.event(() => {
+						count++;
+					})
+				);
+				disposables.clear();
+			})
+		);
+		ds.add(
+			emitter.event(() => {
 				count++;
-			}));
-			disposables.clear();
-		}));
-		ds.add(emitter.event(() => {
-			count++;
-		}));
+			})
+		);
 		emitter.fire();
 		assert.deepStrictEqual(count, 2);
 	});
@@ -2083,11 +2212,11 @@ suite('Event utils', () => {
 		});
 
 		test('does everything', () => {
-			const ev = Event.chain(em.event, $ => $
-				.filter(v => v % 2 === 0)
-				.map(v => v * 2)
-				.reduce((acc, v) => acc + v, 0)
-				.latch()
+			const ev = Event.chain(em.event, $ =>
+				$.filter(v => v % 2 === 0)
+					.map(v => v * 2)
+					.reduce((acc, v) => acc + v, 0)
+					.latch()
 			);
 
 			ds.add(ev(v => calls.push(v)));

@@ -12,9 +12,35 @@ import { localize } from '../../../../nls.js';
 import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { COPILOT_ALLOWED_HARNESSES_KEY, INativeManagedSettingsService, IFileManagedSettingsService, IManagedSettingsPick, IManagedSettingsService, MANAGED_SETTINGS_CHANNELS, ManagedSettingsChannel, collectManagedSettingsDefinitions, hasManagedSettingsDefinitions, hasRawManagedSettings, isManagedSettingGovernanceActive, parseAllowedHarnesses, projectManagedSettings, pickManagedSettings } from '../../../../platform/policy/common/copilotManagedSettings.js';
-import { IManagedSettingsFreshness, isManagedSettingsFreshnessBlocking, ManagedSettingsFreshnessState } from '../../../../platform/policy/common/managedSettingsFreshness.js';
-import { AbstractPolicyService, getRestrictedPolicyValue, IPolicyService, PolicyDefinition, PolicyValue, PolicyValueSource } from '../../../../platform/policy/common/policy.js';
+import {
+	COPILOT_ALLOWED_HARNESSES_KEY,
+	INativeManagedSettingsService,
+	IFileManagedSettingsService,
+	IManagedSettingsPick,
+	IManagedSettingsService,
+	MANAGED_SETTINGS_CHANNELS,
+	ManagedSettingsChannel,
+	collectManagedSettingsDefinitions,
+	hasManagedSettingsDefinitions,
+	hasRawManagedSettings,
+	isManagedSettingGovernanceActive,
+	parseAllowedHarnesses,
+	projectManagedSettings,
+	pickManagedSettings
+} from '../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	IManagedSettingsFreshness,
+	isManagedSettingsFreshnessBlocking,
+	ManagedSettingsFreshnessState
+} from '../../../../platform/policy/common/managedSettingsFreshness.js';
+import {
+	AbstractPolicyService,
+	getRestrictedPolicyValue,
+	IPolicyService,
+	PolicyDefinition,
+	PolicyValue,
+	PolicyValueSource
+} from '../../../../platform/policy/common/policy.js';
 import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
 
 /**
@@ -27,7 +53,7 @@ export const enum AccountPolicyGateState {
 	Inactive = 'inactive',
 	Satisfied = 'satisfied',
 	/** Gate active and NOT satisfied — restricted values are applied to all gated policies. */
-	Restricted = 'restricted',
+	Restricted = 'restricted'
 }
 
 export const enum AccountPolicyGateUnsatisfiedReason {
@@ -35,7 +61,7 @@ export const enum AccountPolicyGateUnsatisfiedReason {
 	WrongProvider = 'wrongProvider',
 	OrgNotApproved = 'orgNotApproved',
 	PolicyNotResolved = 'policyNotResolved',
-	ManagedSettingsRefresh = 'managedSettingsRefresh',
+	ManagedSettingsRefresh = 'managedSettingsRefresh'
 }
 
 export interface IAccountPolicyGateInfo {
@@ -45,11 +71,13 @@ export interface IAccountPolicyGateInfo {
 	readonly managedSettingsFreshness?: IManagedSettingsFreshness;
 }
 
-export const ChatAccountPolicyGateActiveContext = new RawContextKey<boolean>(
-	'chatAccountPolicyGateActive',
-	false,
-	{ type: 'boolean', description: localize('chatAccountPolicyGateActive', "True when account policy or managed-settings enforcement prevents this client from using AI features.") }
-);
+export const ChatAccountPolicyGateActiveContext = new RawContextKey<boolean>('chatAccountPolicyGateActive', false, {
+	type: 'boolean',
+	description: localize(
+		'chatAccountPolicyGateActive',
+		'True when account policy or managed-settings enforcement prevents this client from using AI features.'
+	)
+});
 
 /**
  * Read-only accessor for the Account Policy gate state. Backed by the same
@@ -69,8 +97,10 @@ export interface IAccountPolicyGateService {
 /** Waits for authoritative policy, including settled fail-closed restrictions. */
 export async function whenAccountPolicySettled(gateService: IAccountPolicyGateService): Promise<void> {
 	await gateService.whenInitialized();
-	while (gateService.gateInfo.reason === AccountPolicyGateUnsatisfiedReason.PolicyNotResolved
-		|| gateService.gateInfo.managedSettingsFreshness?.state === ManagedSettingsFreshnessState.Pending) {
+	while (
+		gateService.gateInfo.reason === AccountPolicyGateUnsatisfiedReason.PolicyNotResolved ||
+		gateService.gateInfo.managedSettingsFreshness?.state === ManagedSettingsFreshnessState.Pending
+	) {
 		await Event.toPromise(gateService.onDidChangeGateInfo);
 	}
 }
@@ -82,11 +112,12 @@ interface IResolvedPolicyData {
 }
 
 export class AccountPolicyService extends AbstractPolicyService implements IPolicyService, IAccountPolicyGateService, IManagedSettingsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _gateInfo: IAccountPolicyGateInfo = { state: AccountPolicyGateState.Inactive };
-	get gateInfo(): IAccountPolicyGateInfo { return this._gateInfo; }
+	get gateInfo(): IAccountPolicyGateInfo {
+		return this._gateInfo;
+	}
 
 	private readonly _onDidChangeGateInfo = this._register(new Emitter<IAccountPolicyGateInfo>());
 	readonly onDidChangeGateInfo = this._onDidChangeGateInfo.event;
@@ -115,7 +146,7 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
 		managedPolicyService?: IPolicyService,
 		nativeManagedSettingsService?: INativeManagedSettingsService,
-		fileManagedSettingsService?: IFileManagedSettingsService,
+		fileManagedSettingsService?: IFileManagedSettingsService
 	) {
 		super();
 
@@ -124,31 +155,43 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 		this.fileManagedSettingsService = fileManagedSettingsService;
 
 		this._updatePolicyDefinitions(this.policyDefinitions);
-		this._register(this.defaultAccountService.onDidChangePolicyData(() => {
-			this._updatePolicyDefinitions(this.policyDefinitions);
-		}));
-		this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => {
-			this._updatePolicyDefinitions(this.policyDefinitions);
-		}));
-		this._register(this.defaultAccountService.onDidChangeManagedSettingsFreshness(() => {
-			this._updatePolicyDefinitions(this.policyDefinitions);
-		}));
+		this._register(
+			this.defaultAccountService.onDidChangePolicyData(() => {
+				this._updatePolicyDefinitions(this.policyDefinitions);
+			})
+		);
+		this._register(
+			this.defaultAccountService.onDidChangeDefaultAccount(() => {
+				this._updatePolicyDefinitions(this.policyDefinitions);
+			})
+		);
+		this._register(
+			this.defaultAccountService.onDidChangeManagedSettingsFreshness(() => {
+				this._updatePolicyDefinitions(this.policyDefinitions);
+			})
+		);
 		if (this.managedPolicyReader) {
-			this._register(this.managedPolicyReader.onDidChange(names => {
-				if (names.includes(APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME)) {
-					this._updatePolicyDefinitions(this.policyDefinitions);
-				}
-			}));
+			this._register(
+				this.managedPolicyReader.onDidChange(names => {
+					if (names.includes(APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME)) {
+						this._updatePolicyDefinitions(this.policyDefinitions);
+					}
+				})
+			);
 		}
 		if (this.nativeManagedSettingsService) {
-			this._register(this.nativeManagedSettingsService.onDidChangeManagedSettings(() => {
-				this._updatePolicyDefinitions(this.policyDefinitions);
-			}));
+			this._register(
+				this.nativeManagedSettingsService.onDidChangeManagedSettings(() => {
+					this._updatePolicyDefinitions(this.policyDefinitions);
+				})
+			);
 		}
 		if (this.fileManagedSettingsService) {
-			this._register(this.fileManagedSettingsService.onDidChangeRawManagedSettings(() => {
-				this._updatePolicyDefinitions(this.policyDefinitions);
-			}));
+			this._register(
+				this.fileManagedSettingsService.onDidChangeRawManagedSettings(() => {
+					this._updatePolicyDefinitions(this.policyDefinitions);
+				})
+			);
 		}
 
 		// The initial account load sets `currentDefaultAccount` but does NOT fire
@@ -184,8 +227,8 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 		// `policyData` is null, so no account overrides slip through. Forcing
 		// `restrictedValue` would transiently flip `chat.disableAIFeatures = true`,
 		// surfacing confusing "Unable to write" errors and a UI flash.
-		const gateRestricted = this._gateInfo.state === AccountPolicyGateState.Restricted
-			&& this._gateInfo.reason !== AccountPolicyGateUnsatisfiedReason.PolicyNotResolved;
+		const gateRestricted =
+			this._gateInfo.state === AccountPolicyGateState.Restricted && this._gateInfo.reason !== AccountPolicyGateUnsatisfiedReason.PolicyNotResolved;
 
 		for (const key in policyDefinitions) {
 			const resolvedPolicy = this.resolvePolicyValue(policyDefinitions[key], resolvedPolicyData, gateRestricted);
@@ -202,7 +245,11 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 		}
 	}
 
-	private resolvePolicyValue(policy: PolicyDefinition, resolvedPolicyData: IResolvedPolicyData | undefined, gateRestricted: boolean): { value: PolicyValue; source: PolicyValueSource } | undefined {
+	private resolvePolicyValue(
+		policy: PolicyDefinition,
+		resolvedPolicyData: IResolvedPolicyData | undefined,
+		gateRestricted: boolean
+	): { value: PolicyValue; source: PolicyValueSource } | undefined {
 		if (gateRestricted && (policy.value !== undefined || policy.restrictedValue !== undefined)) {
 			return { value: getRestrictedPolicyValue(policy), source: PolicyValueSource.AccountGate };
 		}
@@ -225,7 +272,7 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 			if (appliedKeys.length > 0) {
 				const withoutManagedSettingKeys = (keys: ReadonlySet<string>): IPolicyData => ({
 					...policyData,
-					managedSettings: Object.fromEntries(Object.entries(managedSettings).filter(([key]) => !keys.has(key))),
+					managedSettings: Object.fromEntries(Object.entries(managedSettings).filter(([key]) => !keys.has(key)))
 				});
 				const allAppliedKeys = new Set(appliedKeys);
 				if (valueProvider(withoutManagedSettingKeys(allAppliedKeys)) !== value) {
@@ -246,21 +293,23 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 					}
 
 					const channels = causalChannels.size > 0 ? causalChannels : contributingChannels;
-					source = channels.size === 1
-						? policyValueSourceForManagedSettingsChannel(Array.from(channels)[0])
-						: PolicyValueSource.MixedManagedSettings;
+					source = channels.size === 1 ? policyValueSourceForManagedSettingsChannel(Array.from(channels)[0]) : PolicyValueSource.MixedManagedSettings;
 				}
 			}
 		}
 
 		// A policy can also react to the mere *presence* of managed settings rather than to a
 		// declared key, so probe for that too and attribute it to the governing channels.
-		if (source === PolicyValueSource.Account && policyData.managedSettingsActive === true
-			&& valueProvider({ ...policyData, managedSettings: undefined, managedSettingsActive: false }) !== value) {
+		if (
+			source === PolicyValueSource.Account &&
+			policyData.managedSettingsActive === true &&
+			valueProvider({ ...policyData, managedSettings: undefined, managedSettingsActive: false }) !== value
+		) {
 			if (activeManagedSettingsSources.length > 0) {
-				source = activeManagedSettingsSources.length === 1
-					? policyValueSourceForManagedSettingsChannel(activeManagedSettingsSources[0])
-					: PolicyValueSource.MixedManagedSettings;
+				source =
+					activeManagedSettingsSources.length === 1
+						? policyValueSourceForManagedSettingsChannel(activeManagedSettingsSources[0])
+						: PolicyValueSource.MixedManagedSettings;
 			}
 		}
 
@@ -282,9 +331,11 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 
 		// Share channel resolution, including the force-on sandbox floor, with Policy Diagnostics.
 		const pick = pickManagedSettings(nativeManagedSettings, accountPolicyData?.managedSettings, fileManagedSettings);
-		const activeSources = new Set(Array.from(pick.resolutions)
-			.filter(([key]) => isManagedSettingGovernanceActive(key))
-			.map(([, resolution]) => resolution.source));
+		const activeSources = new Set(
+			Array.from(pick.resolutions)
+				.filter(([key]) => isManagedSettingGovernanceActive(key))
+				.map(([, resolution]) => resolution.source)
+		);
 		if (accountPolicyData?.managedSettingsActive === true) {
 			activeSources.add('server');
 		}
@@ -312,10 +363,10 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 			policyData: {
 				...accountPolicyData,
 				managedSettings: managedSettingsData,
-				managedSettingsActive: activeManagedSettingsSources.length > 0,
+				managedSettingsActive: activeManagedSettingsSources.length > 0
 			},
 			managedSettingResolutions: pick.resolutions,
-			activeManagedSettingsSources,
+			activeManagedSettingsSources
 		};
 	}
 
@@ -345,7 +396,7 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 			return {
 				state: AccountPolicyGateState.Restricted,
 				reason: AccountPolicyGateUnsatisfiedReason.ManagedSettingsRefresh,
-				managedSettingsFreshness: freshness,
+				managedSettingsFreshness: freshness
 			};
 		}
 
@@ -377,12 +428,20 @@ export class AccountPolicyService extends AbstractPolicyService implements IPoli
 			const accountOrgs = (account.entitlementsData?.organization_login_list ?? []).map(o => o.toLowerCase());
 			const intersects = accountOrgs.some(org => approvedOrgs.includes(org));
 			if (!intersects) {
-				return { state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.OrgNotApproved, approvedOrganizations: approvedOrgs };
+				return {
+					state: AccountPolicyGateState.Restricted,
+					reason: AccountPolicyGateUnsatisfiedReason.OrgNotApproved,
+					approvedOrganizations: approvedOrgs
+				};
 			}
 		}
 
 		if (this.defaultAccountService.policyData === null) {
-			return { state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.PolicyNotResolved, approvedOrganizations: approvedOrgs };
+			return {
+				state: AccountPolicyGateState.Restricted,
+				reason: AccountPolicyGateUnsatisfiedReason.PolicyNotResolved,
+				approvedOrganizations: approvedOrgs
+			};
 		}
 
 		return { state: AccountPolicyGateState.Satisfied, approvedOrganizations: approvedOrgs };
@@ -405,7 +464,11 @@ function parseApprovedOrganizations(raw: PolicyValue | undefined): string[] {
 	// `PolicyConfiguration.parse` for the same normalisation.
 	let value: unknown = raw;
 	if (typeof value === 'string') {
-		try { value = JSON.parse(value); } catch { /* not JSON */ }
+		try {
+			value = JSON.parse(value);
+		} catch {
+			/* not JSON */
+		}
 	}
 	if (!Array.isArray(value)) {
 		return [];

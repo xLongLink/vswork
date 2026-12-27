@@ -34,10 +34,12 @@ export interface IRenderValueOptions {
 	showChanged?: boolean;
 	maxValueLength?: number;
 	/** If set, a hover will be shown on the element. Requires a disposable store for usage. */
-	hover?: false | {
-		commands: { id: string; args: unknown[] }[];
-		commandService: ICommandService;
-	};
+	hover?:
+		| false
+		| {
+				commands: { id: string; args: unknown[] }[];
+				commandService: ICommandService;
+		  };
 	colorize?: boolean;
 	linkDetector?: LinkDetector;
 }
@@ -103,47 +105,47 @@ export const expressionAndScopeLabelProvider: IKeyboardNavigationLabelProvider<I
 	getKeyboardNavigationLabel(e) {
 		const stripAnsi = e.getSession()?.rememberedCapabilities?.supportsANSIStyling;
 		return `${e.name}: ${stripAnsi ? removeAnsiEscapeCodes(e.value) : e.value}`;
-	},
+	}
 };
 
 export abstract class AbstractExpressionDataSource<Input, Element extends IExpression> implements IAsyncDataSource<Input, Element> {
 	constructor(
 		@IDebugService protected debugService: IDebugService,
-		@IDebugVisualizerService protected debugVisualizer: IDebugVisualizerService,
-	) { }
+		@IDebugVisualizerService protected debugVisualizer: IDebugVisualizerService
+	) {}
 
 	public abstract hasChildren(element: Input | Element): boolean;
 
 	public async getChildren(element: Input | Element): Promise<Element[]> {
 		const vm = this.debugService.getViewModel();
 		const children = await this.doGetChildren(element);
-		return Promise.all(children.map(async r => {
-			const vizOrTree = vm.getVisualizedExpression(r as IExpression);
-			if (typeof vizOrTree === 'string') {
-				const viz = await this.debugVisualizer.getVisualizedNodeFor(vizOrTree, r);
-				if (viz) {
-					vm.setVisualizedExpression(r, viz);
-					return viz as IExpression as Element;
+		return Promise.all(
+			children.map(async r => {
+				const vizOrTree = vm.getVisualizedExpression(r as IExpression);
+				if (typeof vizOrTree === 'string') {
+					const viz = await this.debugVisualizer.getVisualizedNodeFor(vizOrTree, r);
+					if (viz) {
+						vm.setVisualizedExpression(r, viz);
+						return viz as IExpression as Element;
+					}
+				} else if (vizOrTree) {
+					return vizOrTree as Element;
 				}
-			} else if (vizOrTree) {
-				return vizOrTree as Element;
-			}
 
-
-			return r;
-		}));
+				return r;
+			})
+		);
 	}
 
 	protected abstract doGetChildren(element: Input | Element): Promise<Element[]>;
 }
 
 export abstract class AbstractExpressionsRenderer<T = IExpression> implements ITreeRenderer<T, FuzzyScore, IExpressionTemplateData> {
-
 	constructor(
 		@IDebugService protected debugService: IDebugService,
 		@IContextViewService private readonly contextViewService: IContextViewService,
-		@IHoverService protected readonly hoverService: IHoverService,
-	) { }
+		@IHoverService protected readonly hoverService: IHoverService
+	) {}
 
 	abstract get templateId(): string;
 
@@ -154,7 +156,9 @@ export abstract class AbstractExpressionsRenderer<T = IExpression> implements IT
 		const lazyButton = dom.append(expression, $('span.lazy-button'));
 		lazyButton.classList.add(...ThemeIcon.asClassNameArray(Codicon.eye));
 
-		templateDisposable.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), lazyButton, localize('debug.lazyButton.tooltip', "Click to expand")));
+		templateDisposable.add(
+			this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), lazyButton, localize('debug.lazyButton.tooltip', 'Click to expand'))
+		);
 		const type = dom.append(expression, $('span.type'));
 
 		const value = dom.append(expression, $('span.value'));
@@ -169,13 +173,27 @@ export abstract class AbstractExpressionsRenderer<T = IExpression> implements IT
 			actionBar = templateDisposable.add(new ActionBar(expression));
 		}
 
-		const template: IExpressionTemplateData = { expression, name, type, value, label, inputBoxContainer, actionBar, elementDisposable: new DisposableStore(), templateDisposable, lazyButton, currentElement: undefined };
+		const template: IExpressionTemplateData = {
+			expression,
+			name,
+			type,
+			value,
+			label,
+			inputBoxContainer,
+			actionBar,
+			elementDisposable: new DisposableStore(),
+			templateDisposable,
+			lazyButton,
+			currentElement: undefined
+		};
 
-		templateDisposable.add(dom.addDisposableListener(lazyButton, dom.EventType.CLICK, () => {
-			if (template.currentElement) {
-				this.debugService.getViewModel().evaluateLazyExpression(template.currentElement);
-			}
-		}));
+		templateDisposable.add(
+			dom.addDisposableListener(lazyButton, dom.EventType.CLICK, () => {
+				if (template.currentElement) {
+					this.debugService.getViewModel().evaluateLazyExpression(template.currentElement);
+				}
+			})
+		);
 
 		return template;
 	}

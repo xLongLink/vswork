@@ -36,7 +36,7 @@ export function getGridBottomCornerViews<T extends IView>(grid: Grid<T>): { read
 	const root = grid.getViews();
 	return {
 		bottomLeft: cornerView(root, grid.orientation, false),
-		bottomRight: cornerView(root, grid.orientation, true),
+		bottomRight: cornerView(root, grid.orientation, true)
 	};
 }
 
@@ -55,7 +55,7 @@ export function getGridEdgeInsets<T extends IView>(grid: Grid<T>, view: T, gap: 
 		top: hasNeighbor(Direction.Up) ? before : 0,
 		right: hasNeighbor(Direction.Right) ? after : 0,
 		bottom: hasNeighbor(Direction.Down) ? after : 0,
-		left: hasNeighbor(Direction.Left) ? before : 0,
+		left: hasNeighbor(Direction.Left) ? before : 0
 	};
 }
 
@@ -93,8 +93,9 @@ export function updateGridGapSashes<T extends IView>(grid: Grid<T>, enabled: boo
 				return first.position - second.position;
 			})
 			.map(({ sash }) => sash);
-		const views = Array.from(viewContainer.children)
-			.filter((child): child is HTMLElement => isHTMLElement(child) && child.classList.contains('split-view-view'));
+		const views = Array.from(viewContainer.children).filter(
+			(child): child is HTMLElement => isHTMLElement(child) && child.classList.contains('split-view-view')
+		);
 
 		for (const sash of sashes) {
 			sash.classList.toggle(GRID_GAP_SASH_CLASS, enabled);

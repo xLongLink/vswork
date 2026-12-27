@@ -5,11 +5,30 @@
 
 import { isAncestorOfActiveElement } from '../../../../../base/browser/dom.js';
 import { localize, localize2 } from '../../../../../nls.js';
-import { AgentSessionSection, IAgentSession, IAgentSessionSection, IMarshalledAgentSessionContext, isAgentHostAgentSessionItem, isAgentSessionChild, isAgentSessionSection, isLocalAgentSessionItem, isMarshalledAgentSessionContext, toAgentSessionContext } from './agentSessionsModel.js';
+import {
+	AgentSessionSection,
+	IAgentSession,
+	IAgentSessionSection,
+	IMarshalledAgentSessionContext,
+	isAgentHostAgentSessionItem,
+	isAgentSessionChild,
+	isAgentSessionSection,
+	isLocalAgentSessionItem,
+	isMarshalledAgentSessionContext,
+	toAgentSessionContext
+} from './agentSessionsModel.js';
 import { Action2, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { ServicesAccessor } from '../../../../../editor/browser/editorExtensions.js';
-import { AGENT_SESSION_DELETE_ACTION_ID, AGENT_SESSION_RENAME_ACTION_ID, AgentSessionChatContextMenu, AgentSessionChatToolbar, AgentSessionProviders, AgentSessionsViewerOrientation, IAgentSessionsControl } from './agentSessions.js';
+import {
+	AGENT_SESSION_DELETE_ACTION_ID,
+	AGENT_SESSION_RENAME_ACTION_ID,
+	AgentSessionChatContextMenu,
+	AgentSessionChatToolbar,
+	AgentSessionProviders,
+	AgentSessionsViewerOrientation,
+	IAgentSessionsControl
+} from './agentSessions.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
@@ -45,7 +64,7 @@ import { AGENT_SESSION_MARK_READ_ACTION_ID, AGENT_SESSION_MARK_UNREAD_ACTION_ID 
 import { AICustomizationManagementCommands } from '../../common/aiCustomizationWorkspaceService.js';
 import { AgentsModeActive } from './agentsModeActions.js';
 
-const AGENT_SESSIONS_CATEGORY = localize2('chatSessions', "Chat Agent Sessions");
+const AGENT_SESSIONS_CATEGORY = localize2('chatSessions', 'Chat Agent Sessions');
 
 /**
  * Whether the Chat view lays out its sessions itself: not while the Agents view replaces it, nor in Agents mode, which
@@ -56,11 +75,10 @@ const ChatViewSessionsLayoutConfigurable = ContextKeyExpr.and(ChatContextKeys.ag
 //#region Chat View
 
 export class ToggleShowAgentSessionsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.chat.toggleShowAgentSessions',
-			title: localize2('chat.showSessions', "Show Sessions"),
+			title: localize2('chat.showSessions', 'Show Sessions'),
 			// The sessions of the Chat view, which does not show while the Agents view replaces it
 			precondition: ChatContextKeys.agentsViewActive.negate(),
 			toggled: ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsEnabled}`, true),
@@ -83,20 +101,22 @@ export class ToggleShowAgentSessionsAction extends Action2 {
 export const agentSessionsOrientationSubmenu = new MenuId('chatAgentSessionsOrientationSubmenu');
 MenuRegistry.appendMenuItem(MenuId.ChatWelcomeContext, {
 	submenu: agentSessionsOrientationSubmenu,
-	title: localize2('chat.sessionsOrientation', "Sessions Orientation"),
+	title: localize2('chat.sessionsOrientation', 'Sessions Orientation'),
 	group: '0_sessions',
 	order: 1,
 	when: ContextKeyExpr.and(ChatContextKeys.inChatEditor.negate(), AgentsModeActive.negate())
 });
 
 export class SetAgentSessionsOrientationStackedAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.chat.setAgentSessionsOrientationStacked',
-			title: localize2('chat.sessionsOrientation.stacked', "Stacked"),
+			title: localize2('chat.sessionsOrientation.stacked', 'Stacked'),
 			toggled: ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsOrientation}`, 'stacked'),
-			precondition: ContextKeyExpr.and(ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsEnabled}`, true), ChatViewSessionsLayoutConfigurable),
+			precondition: ContextKeyExpr.and(
+				ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsEnabled}`, true),
+				ChatViewSessionsLayoutConfigurable
+			),
 			menu: {
 				id: agentSessionsOrientationSubmenu,
 				group: 'navigation',
@@ -113,13 +133,15 @@ export class SetAgentSessionsOrientationStackedAction extends Action2 {
 }
 
 export class SetAgentSessionsOrientationSideBySideAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.chat.setAgentSessionsOrientationSideBySide',
-			title: localize2('chat.sessionsOrientation.sideBySide', "Side by Side"),
+			title: localize2('chat.sessionsOrientation.sideBySide', 'Side by Side'),
 			toggled: ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsOrientation}`, 'sideBySide'),
-			precondition: ContextKeyExpr.and(ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsEnabled}`, true), ChatViewSessionsLayoutConfigurable),
+			precondition: ContextKeyExpr.and(
+				ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsEnabled}`, true),
+				ChatViewSessionsLayoutConfigurable
+			),
 			menu: {
 				id: agentSessionsOrientationSubmenu,
 				group: 'navigation',
@@ -136,7 +158,6 @@ export class SetAgentSessionsOrientationSideBySideAction extends Action2 {
 }
 
 abstract class BaseArchiveAllAgentSessionsAction extends Action2 {
-
 	constructor(private readonly wording: ChatSessionArchiveActionWording) {
 		const action = getChatSessionArchiveActionPresentation(wording).archiveAll;
 		super({
@@ -145,7 +166,7 @@ abstract class BaseArchiveAllAgentSessionsAction extends Action2 {
 			icon: action.icon,
 			precondition: ChatContextKeys.enabled,
 			category: AGENT_SESSIONS_CATEGORY,
-			f1: true,
+			f1: true
 		});
 	}
 	async run(accessor: ServicesAccessor) {
@@ -158,16 +179,18 @@ abstract class BaseArchiveAllAgentSessionsAction extends Action2 {
 		}
 
 		const confirmed = await dialogService.confirm({
-			message: this.wording === ChatSessionArchiveActionWording.MarkAsDone
-				? sessionsToArchive.length === 1
-					? localize('markAllSessionsDone.confirmSingle', "Are you sure you want to mark 1 agent session as done?")
-					: localize('markAllSessionsDone.confirm', "Are you sure you want to mark {0} agent sessions as done?", sessionsToArchive.length)
-				: sessionsToArchive.length === 1
-					? localize('archiveAllSessions.confirmSingle', "Are you sure you want to archive 1 agent session?")
-					: localize('archiveAllSessions.confirm', "Are you sure you want to archive {0} agent sessions?", sessionsToArchive.length),
-			detail: this.wording === ChatSessionArchiveActionWording.MarkAsDone
-				? localize('markAllSessionsDone.detail', "You can restore sessions later if needed from the sessions view.")
-				: localize('archiveAllSessions.detail', "You can unarchive sessions later if needed from the sessions view."),
+			message:
+				this.wording === ChatSessionArchiveActionWording.MarkAsDone
+					? sessionsToArchive.length === 1
+						? localize('markAllSessionsDone.confirmSingle', 'Are you sure you want to mark 1 agent session as done?')
+						: localize('markAllSessionsDone.confirm', 'Are you sure you want to mark {0} agent sessions as done?', sessionsToArchive.length)
+					: sessionsToArchive.length === 1
+						? localize('archiveAllSessions.confirmSingle', 'Are you sure you want to archive 1 agent session?')
+						: localize('archiveAllSessions.confirm', 'Are you sure you want to archive {0} agent sessions?', sessionsToArchive.length),
+			detail:
+				this.wording === ChatSessionArchiveActionWording.MarkAsDone
+					? localize('markAllSessionsDone.detail', 'You can restore sessions later if needed from the sessions view.')
+					: localize('archiveAllSessions.detail', 'You can unarchive sessions later if needed from the sessions view.'),
 			primaryButton: getChatSessionArchiveActionPresentation(this.wording).archiveAll.title.value
 		});
 
@@ -194,34 +217,37 @@ export class MarkAllAgentSessionsDoneAction extends BaseArchiveAllAgentSessionsA
 }
 
 export class MarkAllAgentSessionsReadAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.chat.markAllAgentSessionsRead',
-			title: localize2('markAllRead.label', "Mark All as Read"),
+			title: localize2('markAllRead.label', 'Mark All as Read'),
 			precondition: ChatContextKeys.enabled,
 			category: AGENT_SESSIONS_CATEGORY,
 			f1: true,
-			menu: [{
-				id: MenuId.AgentSessionsContext,
-				group: '0_read',
-				order: 2,
-				when: ChatContextKeys.isArchivedAgentSession.negate() // no read state for archived sessions
-			}, {
-				// The Agents window registers its own entry on this menu.
-				id: MenuId.SessionItemContextMenu,
-				group: '1_state',
-				order: 5,
-				when: IsSessionsWindowContext.negate()
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionsContext,
+					group: '0_read',
+					order: 2,
+					when: ChatContextKeys.isArchivedAgentSession.negate() // no read state for archived sessions
+				},
+				{
+					// The Agents window registers its own entry on this menu.
+					id: MenuId.SessionItemContextMenu,
+					group: '1_state',
+					order: 5,
+					when: IsSessionsWindowContext.negate()
+				}
+			]
 		});
 	}
 	async run(accessor: ServicesAccessor, context?: IMarshalledAgentSessionContext) {
 		const agentSessionsService = accessor.get(IAgentSessionsService);
 
-		const sessions = isMarshalledAgentSessionContext(context) && context.showAutomationRuns
-			? agentSessionsService.model.sessionsIncludingAutomationRuns ?? agentSessionsService.model.sessions
-			: agentSessionsService.model.sessions;
+		const sessions =
+			isMarshalledAgentSessionContext(context) && context.showAutomationRuns
+				? (agentSessionsService.model.sessionsIncludingAutomationRuns ?? agentSessionsService.model.sessions)
+				: agentSessionsService.model.sessions;
 		const sessionsToMarkRead = sessions.filter(session => !session.isArchived() && !session.isRead());
 		if (sessionsToMarkRead.length === 0) {
 			return;
@@ -236,24 +262,26 @@ export class MarkAllAgentSessionsReadAction extends Action2 {
 const ConfirmArchiveStorageKey = 'chat.sessions.confirmArchive';
 
 abstract class BaseArchiveAgentSessionSectionAction extends Action2 {
-
 	constructor(private readonly wording: ChatSessionArchiveActionWording) {
 		const action = getChatSessionArchiveActionPresentation(wording).archiveAll;
 		super({
 			id: 'agentSessionSection.archive',
 			title: action.title,
 			icon: action.icon,
-			menu: [{
-				id: MenuId.AgentSessionSectionToolbar,
-				group: 'navigation',
-				order: 1,
-				when: ChatContextKeys.agentSessionSection.notEqualsTo(AgentSessionSection.Archived),
-			}, {
-				id: MenuId.AgentSessionSectionContext,
-				group: '1_edit',
-				order: 2,
-				when: ChatContextKeys.agentSessionSection.notEqualsTo(AgentSessionSection.Archived),
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionSectionToolbar,
+					group: 'navigation',
+					order: 1,
+					when: ChatContextKeys.agentSessionSection.notEqualsTo(AgentSessionSection.Archived)
+				},
+				{
+					id: MenuId.AgentSessionSectionContext,
+					group: '1_edit',
+					order: 2,
+					when: ChatContextKeys.agentSessionSection.notEqualsTo(AgentSessionSection.Archived)
+				}
+			]
 		});
 	}
 
@@ -268,19 +296,35 @@ abstract class BaseArchiveAgentSessionSectionAction extends Action2 {
 		const skipConfirmation = storageService.getBoolean(ConfirmArchiveStorageKey, StorageScope.PROFILE, false);
 		if (!skipConfirmation) {
 			const confirmed = await dialogService.confirm({
-				message: this.wording === ChatSessionArchiveActionWording.MarkAsDone
-					? context.sessions.length === 1
-						? localize('markSectionSessionsDone.confirmSingle', "Are you sure you want to mark 1 agent session from '{0}' as done?", context.label)
-						: localize('markSectionSessionsDone.confirm', "Are you sure you want to mark {0} agent sessions from '{1}' as done?", context.sessions.length, context.label)
-					: context.sessions.length === 1
-						? localize('archiveSectionSessions.confirmSingle', "Are you sure you want to archive 1 agent session from '{0}'?", context.label)
-						: localize('archiveSectionSessions.confirm', "Are you sure you want to archive {0} agent sessions from '{1}'?", context.sessions.length, context.label),
-				detail: this.wording === ChatSessionArchiveActionWording.MarkAsDone
-					? localize('markSectionSessionsDone.detail', "You can restore sessions later if needed from the sessions view.")
-					: localize('archiveSectionSessions.detail', "You can unarchive sessions later if needed from the sessions view."),
+				message:
+					this.wording === ChatSessionArchiveActionWording.MarkAsDone
+						? context.sessions.length === 1
+							? localize(
+									'markSectionSessionsDone.confirmSingle',
+									"Are you sure you want to mark 1 agent session from '{0}' as done?",
+									context.label
+								)
+							: localize(
+									'markSectionSessionsDone.confirm',
+									"Are you sure you want to mark {0} agent sessions from '{1}' as done?",
+									context.sessions.length,
+									context.label
+								)
+						: context.sessions.length === 1
+							? localize('archiveSectionSessions.confirmSingle', "Are you sure you want to archive 1 agent session from '{0}'?", context.label)
+							: localize(
+									'archiveSectionSessions.confirm',
+									"Are you sure you want to archive {0} agent sessions from '{1}'?",
+									context.sessions.length,
+									context.label
+								),
+				detail:
+					this.wording === ChatSessionArchiveActionWording.MarkAsDone
+						? localize('markSectionSessionsDone.detail', 'You can restore sessions later if needed from the sessions view.')
+						: localize('archiveSectionSessions.detail', 'You can unarchive sessions later if needed from the sessions view.'),
 				primaryButton: getChatSessionArchiveActionPresentation(this.wording).archiveAll.title.value,
 				checkbox: {
-					label: localize('doNotAskAgain', "Do not ask me again")
+					label: localize('doNotAskAgain', 'Do not ask me again')
 				}
 			});
 
@@ -312,24 +356,26 @@ export class MarkAgentSessionSectionDoneAction extends BaseArchiveAgentSessionSe
 }
 
 abstract class BaseUnarchiveAgentSessionSectionAction extends Action2 {
-
 	constructor(private readonly wording: ChatSessionArchiveActionWording) {
 		const action = getChatSessionArchiveActionPresentation(wording).unarchiveAll;
 		super({
 			id: 'agentSessionSection.unarchive',
 			title: action.title,
 			icon: action.icon,
-			menu: [{
-				id: MenuId.AgentSessionSectionToolbar,
-				group: 'navigation',
-				order: 1,
-				when: ChatContextKeys.agentSessionSection.isEqualTo(AgentSessionSection.Archived),
-			}, {
-				id: MenuId.AgentSessionSectionContext,
-				group: '1_edit',
-				order: 2,
-				when: ChatContextKeys.agentSessionSection.isEqualTo(AgentSessionSection.Archived),
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionSectionToolbar,
+					group: 'navigation',
+					order: 1,
+					when: ChatContextKeys.agentSessionSection.isEqualTo(AgentSessionSection.Archived)
+				},
+				{
+					id: MenuId.AgentSessionSectionContext,
+					group: '1_edit',
+					order: 2,
+					when: ChatContextKeys.agentSessionSection.isEqualTo(AgentSessionSection.Archived)
+				}
+			]
 		});
 	}
 
@@ -345,12 +391,13 @@ abstract class BaseUnarchiveAgentSessionSectionAction extends Action2 {
 			const skipConfirmation = storageService.getBoolean(ConfirmArchiveStorageKey, StorageScope.PROFILE, false);
 			if (!skipConfirmation) {
 				const confirmed = await dialogService.confirm({
-					message: this.wording === ChatSessionArchiveActionWording.MarkAsDone
-						? localize('restoreSectionSessions.confirm', "Are you sure you want to restore {0} agent sessions?", context.sessions.length)
-						: localize('unarchiveSectionSessions.confirm', "Are you sure you want to unarchive {0} agent sessions?", context.sessions.length),
+					message:
+						this.wording === ChatSessionArchiveActionWording.MarkAsDone
+							? localize('restoreSectionSessions.confirm', 'Are you sure you want to restore {0} agent sessions?', context.sessions.length)
+							: localize('unarchiveSectionSessions.confirm', 'Are you sure you want to unarchive {0} agent sessions?', context.sessions.length),
 					primaryButton: getChatSessionArchiveActionPresentation(this.wording).unarchiveAll.title.value,
 					checkbox: {
-						label: localize('doNotAskAgain', "Do not ask me again")
+						label: localize('doNotAskAgain', 'Do not ask me again')
 					}
 				});
 
@@ -383,17 +430,18 @@ export class RestoreAgentSessionSectionAction extends BaseUnarchiveAgentSessionS
 }
 
 export class MarkAgentSessionSectionReadAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'agentSessionSection.markRead',
-			title: localize2('markSectionRead', "Mark All as Read"),
-			menu: [{
-				id: MenuId.AgentSessionSectionContext,
-				group: '1_edit',
-				order: 1,
-				when: ChatContextKeys.agentSessionSection.notEqualsTo(AgentSessionSection.Archived),
-			}]
+			title: localize2('markSectionRead', 'Mark All as Read'),
+			menu: [
+				{
+					id: MenuId.AgentSessionSectionContext,
+					group: '1_edit',
+					order: 1,
+					when: ChatContextKeys.agentSessionSection.notEqualsTo(AgentSessionSection.Archived)
+				}
+			]
 		});
 	}
 
@@ -409,16 +457,17 @@ export class MarkAgentSessionSectionReadAction extends Action2 {
 }
 
 export class CollapseAllAgentSessionSectionsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'agentSessionSection.collapseAll',
-			title: localize2('collapseAll', "Collapse All"),
-			menu: [{
-				id: MenuId.AgentSessionSectionContext,
-				group: '2_collapse',
-				order: 1,
-			}]
+			title: localize2('collapseAll', 'Collapse All'),
+			menu: [
+				{
+					id: MenuId.AgentSessionSectionContext,
+					group: '2_collapse',
+					order: 1
+				}
+			]
 		});
 	}
 
@@ -435,15 +484,17 @@ export class OpenAgentSessionCustomizationsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'agentSession.openCustomizations',
-			title: localize2('openSessionCustomizations', "Open Customizations"),
+			title: localize2('openSessionCustomizations', 'Open Customizations'),
 			icon: Codicon.extensions,
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.hasMultipleAgentSessionsSelected.negate()),
-			menu: [{
-				id: MenuId.AgentSessionsContext,
-				group: 'navigation',
-				order: 6,
-				when: ChatContextKeys.enabled,
-			}],
+			menu: [
+				{
+					id: MenuId.AgentSessionsContext,
+					group: 'navigation',
+					order: 6,
+					when: ChatContextKeys.enabled
+				}
+			]
 		});
 	}
 
@@ -461,16 +512,18 @@ export class OpenSessionsListItemCustomizationsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'agentSession.openCustomizations.sessionsList',
-			title: localize2('openSessionCustomizations', "Open Customizations"),
+			title: localize2('openSessionCustomizations', 'Open Customizations'),
 			icon: Codicon.extensions,
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.not('sessionItem.isMultiSelection')),
-			menu: [{
-				// The Agents window registers its own entry on this menu.
-				id: MenuId.SessionItemContextMenu,
-				group: 'navigation',
-				order: 6,
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
-			}],
+			menu: [
+				{
+					// The Agents window registers its own entry on this menu.
+					id: MenuId.SessionItemContextMenu,
+					group: 'navigation',
+					order: 6,
+					when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled)
+				}
+			]
 		});
 	}
 
@@ -479,20 +532,31 @@ export class OpenSessionsListItemCustomizationsAction extends Action2 {
 	}
 }
 
-async function openAgentSessionCustomizations(commandService: ICommandService, context?: IAgentSession | IMarshalledAgentSessionContext | readonly { readonly resource: URI }[]): Promise<void> {
-	const sessions = Array.isArray(context) ? context as readonly { readonly resource: URI }[] : isMarshalledAgentSessionContext(context) ? context.sessions ?? [context.session] : context ? [context as IAgentSession] : [];
+async function openAgentSessionCustomizations(
+	commandService: ICommandService,
+	context?: IAgentSession | IMarshalledAgentSessionContext | readonly { readonly resource: URI }[]
+): Promise<void> {
+	const sessions = Array.isArray(context)
+		? (context as readonly { readonly resource: URI }[])
+		: isMarshalledAgentSessionContext(context)
+			? (context.sessions ?? [context.session])
+			: context
+				? [context as IAgentSession]
+				: [];
 	if (sessions.length !== 1) {
-		throw new Error(localize('openSessionCustomizations.selectSingleSession', "Select a single session to open its customizations."));
+		throw new Error(localize('openSessionCustomizations.selectSingleSession', 'Select a single session to open its customizations.'));
 	}
 	await commandService.executeCommand(AICustomizationManagementCommands.OpenEditor, { sessionResource: sessions[0].resource });
 }
 
 abstract class BaseAgentSessionAction extends Action2 {
-
 	protected readonly supportsChildSessions: boolean = false;
 	protected readonly supportsMultiSelection: boolean = false;
 
-	async run(accessor: ServicesAccessor, sessionContext?: IAgentSession | IMarshalledAgentSessionContext | readonly { readonly resource: URI }[]): Promise<void> {
+	async run(
+		accessor: ServicesAccessor,
+		sessionContext?: IAgentSession | IMarshalledAgentSessionContext | readonly { readonly resource: URI }[]
+	): Promise<void> {
 		const agentSessionsService = accessor.get(IAgentSessionsService);
 		const viewsService = accessor.get(IViewsService);
 
@@ -514,9 +578,7 @@ abstract class BaseAgentSessionAction extends Action2 {
 			const focused = chatView?.getFocusedSessions().at(0);
 			if (focused) {
 				const selected = this.supportsMultiSelection ? chatView?.agentSessionsControl?.getSelectedSessions() : undefined;
-				sessions = selected?.includes(focused)
-					? selected.filter(session => isAgentSessionChild(session) === isAgentSessionChild(focused))
-					: [focused];
+				sessions = selected?.includes(focused) ? selected.filter(session => isAgentSessionChild(session) === isAgentSessionChild(focused)) : [focused];
 			}
 		}
 
@@ -533,18 +595,17 @@ abstract class BaseAgentSessionAction extends Action2 {
 }
 
 export class MarkAgentSessionUnreadAction extends BaseAgentSessionAction {
-
 	protected override readonly supportsChildSessions = true;
 	protected override readonly supportsMultiSelection = true;
 
 	constructor() {
 		super({
 			id: AGENT_SESSION_MARK_UNREAD_ACTION_ID,
-			title: localize2('markUnread', "Mark as Unread"),
+			title: localize2('markUnread', 'Mark as Unread'),
 			keybinding: {
 				primary: KeyMod.Shift | KeyCode.KeyU,
 				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.agentSessionsViewerFocused, WorkbenchListFocusContextKey),
+				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.agentSessionsViewerFocused, WorkbenchListFocusContextKey)
 			},
 			menu: {
 				id: MenuId.AgentSessionsContext,
@@ -553,7 +614,7 @@ export class MarkAgentSessionUnreadAction extends BaseAgentSessionAction {
 				when: ContextKeyExpr.and(
 					ChatContextKeys.isReadAgentSession,
 					ChatContextKeys.isArchivedAgentSession.negate() // no read state for archived sessions
-				),
+				)
 			}
 		});
 	}
@@ -566,18 +627,17 @@ export class MarkAgentSessionUnreadAction extends BaseAgentSessionAction {
 }
 
 export class MarkAgentSessionReadAction extends BaseAgentSessionAction {
-
 	protected override readonly supportsChildSessions = true;
 	protected override readonly supportsMultiSelection = true;
 
 	constructor() {
 		super({
 			id: AGENT_SESSION_MARK_READ_ACTION_ID,
-			title: localize2('markRead', "Mark as Read"),
+			title: localize2('markRead', 'Mark as Read'),
 			keybinding: {
 				primary: KeyMod.Shift | KeyCode.KeyI,
 				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.agentSessionsViewerFocused, WorkbenchListFocusContextKey),
+				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.agentSessionsViewerFocused, WorkbenchListFocusContextKey)
 			},
 			menu: {
 				id: MenuId.AgentSessionsContext,
@@ -586,7 +646,7 @@ export class MarkAgentSessionReadAction extends BaseAgentSessionAction {
 				when: ContextKeyExpr.and(
 					ChatContextKeys.isReadAgentSession.negate(),
 					ChatContextKeys.isArchivedAgentSession.negate() // no read state for archived sessions
-				),
+				)
 			}
 		});
 	}
@@ -599,7 +659,6 @@ export class MarkAgentSessionReadAction extends BaseAgentSessionAction {
 }
 
 abstract class BaseArchiveAgentSessionAction extends BaseAgentSessionAction {
-
 	protected override readonly supportsChildSessions = true;
 	protected override readonly supportsMultiSelection = true;
 
@@ -619,22 +678,30 @@ abstract class BaseArchiveAgentSessionAction extends BaseAgentSessionAction {
 					ChatContextKeys.isArchivedAgentSession.negate()
 				)
 			},
-			menu: [{
-				id: MenuId.AgentSessionItemToolbar,
-				group: 'navigation',
-				order: 1,
-				when: ChatContextKeys.isArchivedAgentSession.negate(),
-			}, {
-				id: MenuId.AgentSessionsContext,
-				group: '1_edit',
-				order: 2,
-				when: ChatContextKeys.isArchivedAgentSession.negate()
-			}, ...[AgentSessionChatContextMenu, AgentSessionChatToolbar].map(id => ({
-				id,
-				group: id === AgentSessionChatToolbar ? 'navigation' : '1_state',
-				order: 2,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.agentSessionChildCanArchive, ChatContextKeys.isArchivedAgentSession.negate()),
-			}))]
+			menu: [
+				{
+					id: MenuId.AgentSessionItemToolbar,
+					group: 'navigation',
+					order: 1,
+					when: ChatContextKeys.isArchivedAgentSession.negate()
+				},
+				{
+					id: MenuId.AgentSessionsContext,
+					group: '1_edit',
+					order: 2,
+					when: ChatContextKeys.isArchivedAgentSession.negate()
+				},
+				...[AgentSessionChatContextMenu, AgentSessionChatToolbar].map(id => ({
+					id,
+					group: id === AgentSessionChatToolbar ? 'navigation' : '1_state',
+					order: 2,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						ChatContextKeys.agentSessionChildCanArchive,
+						ChatContextKeys.isArchivedAgentSession.negate()
+					)
+				}))
+			]
 		});
 	}
 
@@ -647,13 +714,17 @@ abstract class BaseArchiveAgentSessionAction extends BaseAgentSessionAction {
 			const chatService = accessor.get(IChatService);
 			const dialogService = accessor.get(IDialogService);
 			const chatModel = chatService.getSession(session.resource);
-			if (chatModel && !await showClearEditingSessionConfirmation(chatModel, dialogService, {
-				isArchiveAction: true,
-				titleOverride: this.wording === ChatSessionArchiveActionWording.MarkAsDone
-					? localize('markSessionDone', "Mark chat as done with pending edits?")
-					: localize('archiveSession', "Archive chat with pending edits?"),
-				messageOverride: localize('archiveSessionDescription', "You have pending changes in this chat session.")
-			})) {
+			if (
+				chatModel &&
+				!(await showClearEditingSessionConfirmation(chatModel, dialogService, {
+					isArchiveAction: true,
+					titleOverride:
+						this.wording === ChatSessionArchiveActionWording.MarkAsDone
+							? localize('markSessionDone', 'Mark chat as done with pending edits?')
+							: localize('archiveSession', 'Archive chat with pending edits?'),
+					messageOverride: localize('archiveSessionDescription', 'You have pending changes in this chat session.')
+				}))
+			) {
 				return;
 			}
 
@@ -675,7 +746,6 @@ export class MarkAgentSessionDoneAction extends BaseArchiveAgentSessionAction {
 }
 
 abstract class BaseUnarchiveAgentSessionAction extends BaseAgentSessionAction {
-
 	protected override readonly supportsChildSessions = true;
 	protected override readonly supportsMultiSelection = true;
 
@@ -688,7 +758,7 @@ abstract class BaseUnarchiveAgentSessionAction extends BaseAgentSessionAction {
 			keybinding: {
 				primary: KeyMod.Shift | KeyCode.Delete,
 				mac: {
-					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backspace,
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backspace
 				},
 				weight: KeybindingWeight.WorkbenchContrib + 1,
 				when: ContextKeyExpr.and(
@@ -697,22 +767,26 @@ abstract class BaseUnarchiveAgentSessionAction extends BaseAgentSessionAction {
 					ChatContextKeys.isArchivedAgentSession
 				)
 			},
-			menu: [{
-				id: MenuId.AgentSessionItemToolbar,
-				group: 'navigation',
-				order: 1,
-				when: ChatContextKeys.isArchivedAgentSession,
-			}, {
-				id: MenuId.AgentSessionsContext,
-				group: '1_edit',
-				order: 2,
-				when: ChatContextKeys.isArchivedAgentSession,
-			}, ...[AgentSessionChatContextMenu, AgentSessionChatToolbar].map(id => ({
-				id,
-				group: id === AgentSessionChatToolbar ? 'navigation' : '1_state',
-				order: 2,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.agentSessionChildCanArchive, ChatContextKeys.isArchivedAgentSession),
-			}))]
+			menu: [
+				{
+					id: MenuId.AgentSessionItemToolbar,
+					group: 'navigation',
+					order: 1,
+					when: ChatContextKeys.isArchivedAgentSession
+				},
+				{
+					id: MenuId.AgentSessionsContext,
+					group: '1_edit',
+					order: 2,
+					when: ChatContextKeys.isArchivedAgentSession
+				},
+				...[AgentSessionChatContextMenu, AgentSessionChatToolbar].map(id => ({
+					id,
+					group: id === AgentSessionChatToolbar ? 'navigation' : '1_state',
+					order: 2,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.agentSessionChildCanArchive, ChatContextKeys.isArchivedAgentSession)
+				}))
+			]
 		});
 	}
 
@@ -737,48 +811,44 @@ export class RestoreAgentSessionAction extends BaseUnarchiveAgentSessionAction {
 	}
 }
 
-export function getAgentSessionArchiveActionConstructors(wording: ChatSessionArchiveActionWording): readonly { new(): Action2 }[] {
+export function getAgentSessionArchiveActionConstructors(wording: ChatSessionArchiveActionWording): readonly { new (): Action2 }[] {
 	return wording === ChatSessionArchiveActionWording.MarkAsDone
 		? [
-			MarkAllAgentSessionsDoneAction,
-			MarkAgentSessionSectionDoneAction,
-			RestoreAgentSessionSectionAction,
-			MarkAgentSessionDoneAction,
-			RestoreAgentSessionAction,
-		]
+				MarkAllAgentSessionsDoneAction,
+				MarkAgentSessionSectionDoneAction,
+				RestoreAgentSessionSectionAction,
+				MarkAgentSessionDoneAction,
+				RestoreAgentSessionAction
+			]
 		: [
-			ArchiveAllAgentSessionsAction,
-			ArchiveAgentSessionSectionAction,
-			UnarchiveAgentSessionSectionAction,
-			ArchiveAgentSessionAction,
-			UnarchiveAgentSessionAction,
-		];
+				ArchiveAllAgentSessionsAction,
+				ArchiveAgentSessionSectionAction,
+				UnarchiveAgentSessionSectionAction,
+				ArchiveAgentSessionAction,
+				UnarchiveAgentSessionAction
+			];
 }
 
 export class PinAgentSessionAction extends BaseAgentSessionAction {
-
 	constructor() {
 		super({
 			id: 'agentSession.pin',
-			title: localize2('pin', "Pin"),
+			title: localize2('pin', 'Pin'),
 			icon: Codicon.pin,
-			menu: [{
-				id: MenuId.AgentSessionItemToolbar,
-				group: 'navigation',
-				order: 2,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isPinnedAgentSession.negate(),
-					ChatContextKeys.isArchivedAgentSession.negate()
-				),
-			}, {
-				id: MenuId.AgentSessionsContext,
-				group: '0_pin',
-				order: 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isPinnedAgentSession.negate(),
-					ChatContextKeys.isArchivedAgentSession.negate()
-				),
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionItemToolbar,
+					group: 'navigation',
+					order: 2,
+					when: ContextKeyExpr.and(ChatContextKeys.isPinnedAgentSession.negate(), ChatContextKeys.isArchivedAgentSession.negate())
+				},
+				{
+					id: MenuId.AgentSessionsContext,
+					group: '0_pin',
+					order: 1,
+					when: ContextKeyExpr.and(ChatContextKeys.isPinnedAgentSession.negate(), ChatContextKeys.isArchivedAgentSession.negate())
+				}
+			]
 		});
 	}
 
@@ -790,29 +860,25 @@ export class PinAgentSessionAction extends BaseAgentSessionAction {
 }
 
 export class UnpinAgentSessionAction extends BaseAgentSessionAction {
-
 	constructor() {
 		super({
 			id: 'agentSession.unpin',
-			title: localize2('unpin', "Unpin"),
+			title: localize2('unpin', 'Unpin'),
 			icon: Codicon.pinned,
-			menu: [{
-				id: MenuId.AgentSessionItemToolbar,
-				group: 'navigation',
-				order: 2,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isPinnedAgentSession,
-					ChatContextKeys.isArchivedAgentSession.negate()
-				),
-			}, {
-				id: MenuId.AgentSessionsContext,
-				group: '0_pin',
-				order: 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.isPinnedAgentSession,
-					ChatContextKeys.isArchivedAgentSession.negate()
-				),
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionItemToolbar,
+					group: 'navigation',
+					order: 2,
+					when: ContextKeyExpr.and(ChatContextKeys.isPinnedAgentSession, ChatContextKeys.isArchivedAgentSession.negate())
+				},
+				{
+					id: MenuId.AgentSessionsContext,
+					group: '0_pin',
+					order: 1,
+					when: ContextKeyExpr.and(ChatContextKeys.isPinnedAgentSession, ChatContextKeys.isArchivedAgentSession.negate())
+				}
+			]
 		});
 	}
 
@@ -829,47 +895,46 @@ export class UnpinAgentSessionAction extends BaseAgentSessionAction {
  */
 const renameSupportedSessionTypes = ContextKeyExpr.or(
 	ChatContextKeys.agentSessionType.isEqualTo(AgentSessionProviders.Local),
-	ChatContextKeyExprs.isAgentHostSessionItem,
+	ChatContextKeyExprs.isAgentHostSessionItem
 );
 
 const renameFocusedChatSessionKeybindingWhen = ContextKeyExpr.and(
 	ChatContextKeys.inChatSession,
 	ChatContextKeys.inQuickChat.negate(),
 	IsSessionsWindowContext.negate(),
-	ChatContextKeys.chatSessionSupportsRename,
+	ChatContextKeys.chatSessionSupportsRename
 );
 
 export class RenameAgentSessionAction extends BaseAgentSessionAction {
-
 	constructor() {
 		super({
 			id: AGENT_SESSION_RENAME_ACTION_ID,
-			title: localize2('rename', "Rename..."),
-			keybinding: [{
-				primary: KeyCode.F2,
-				mac: {
-					primary: KeyCode.Enter
+			title: localize2('rename', 'Rename...'),
+			keybinding: [
+				{
+					primary: KeyCode.F2,
+					mac: {
+						primary: KeyCode.Enter
+					},
+					weight: KeybindingWeight.WorkbenchContrib + 1,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.agentSessionsViewerFocused,
+						ChatContextKeys.isAgentSessionChild.negate(),
+						renameSupportedSessionTypes,
+						ChatContextKeys.hasMultipleAgentSessionsSelected.negate()
+					)
 				},
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.agentSessionsViewerFocused,
-					ChatContextKeys.isAgentSessionChild.negate(),
-					renameSupportedSessionTypes,
-					ChatContextKeys.hasMultipleAgentSessionsSelected.negate(),
-				),
-			}, {
-				primary: KeyCode.F2,
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: renameFocusedChatSessionKeybindingWhen,
-			}],
+				{
+					primary: KeyCode.F2,
+					weight: KeybindingWeight.WorkbenchContrib + 1,
+					when: renameFocusedChatSessionKeybindingWhen
+				}
+			],
 			menu: {
 				id: MenuId.AgentSessionsContext,
 				group: '1_edit',
 				order: 3,
-				when: ContextKeyExpr.and(
-					renameSupportedSessionTypes,
-					ChatContextKeys.hasMultipleAgentSessionsSelected.negate(),
-				),
+				when: ContextKeyExpr.and(renameSupportedSessionTypes, ChatContextKeys.hasMultipleAgentSessionsSelected.negate())
 			}
 		});
 	}
@@ -905,7 +970,7 @@ export class RenameAgentSessionAction extends BaseAgentSessionAction {
 			? { type: 'contributed' as const, service: accessor.get(IChatSessionsService) }
 			: { type: 'local' as const, service: accessor.get(IChatService) };
 
-		const title = await quickInputService.input({ prompt: localize('newChatTitle', "New agent session title"), value: currentTitle });
+		const title = await quickInputService.input({ prompt: localize('newChatTitle', 'New agent session title'), value: currentTitle });
 		if (title) {
 			if (renameTarget.type === 'contributed') {
 				await renameTarget.service.renameChatSession(sessionResource, title, CancellationToken.None);
@@ -917,27 +982,26 @@ export class RenameAgentSessionAction extends BaseAgentSessionAction {
 }
 
 export class DeleteAgentSessionAction extends BaseAgentSessionAction {
-
 	protected override readonly supportsChildSessions: boolean = true;
 
 	constructor() {
 		super({
 			id: AGENT_SESSION_DELETE_ACTION_ID,
-			title: localize2('delete', "Delete..."),
-			menu: [{
-				id: MenuId.AgentSessionsContext,
-				group: '1_edit',
-				order: 4,
-				when: ContextKeyExpr.or(
-					ChatContextKeys.agentSessionType.isEqualTo(AgentSessionProviders.Local),
-					ChatContextKeyExprs.isAgentHostSessionItem,
-				)
-			}, {
-				id: AgentSessionChatContextMenu,
-				group: '1_edit',
-				order: 1,
-				when: ChatContextKeyExprs.isAgentHostSessionItem,
-			}]
+			title: localize2('delete', 'Delete...'),
+			menu: [
+				{
+					id: MenuId.AgentSessionsContext,
+					group: '1_edit',
+					order: 4,
+					when: ContextKeyExpr.or(ChatContextKeys.agentSessionType.isEqualTo(AgentSessionProviders.Local), ChatContextKeyExprs.isAgentHostSessionItem)
+				},
+				{
+					id: AgentSessionChatContextMenu,
+					group: '1_edit',
+					order: 1,
+					when: ChatContextKeyExprs.isAgentHostSessionItem
+				}
+			]
 		});
 	}
 
@@ -953,11 +1017,12 @@ export class DeleteAgentSessionAction extends BaseAgentSessionAction {
 		const commandService = accessor.get(ICommandService);
 
 		const confirmed = await dialogService.confirm({
-			message: sessions.length === 1
-				? localize('deleteSession.confirm', "Are you sure you want to delete this chat session?")
-				: localize('deleteSessions.confirm', "Are you sure you want to delete {0} chat sessions?", sessions.length),
-			detail: localize('deleteSession.detail', "This action cannot be undone."),
-			primaryButton: localize('deleteSession.delete', "Delete")
+			message:
+				sessions.length === 1
+					? localize('deleteSession.confirm', 'Are you sure you want to delete this chat session?')
+					: localize('deleteSessions.confirm', 'Are you sure you want to delete {0} chat sessions?', sessions.length),
+			detail: localize('deleteSession.detail', 'This action cannot be undone.'),
+			primaryButton: localize('deleteSession.delete', 'Delete')
 		});
 
 		if (!confirmed.confirmed) {
@@ -987,27 +1052,28 @@ export class DeleteAgentSessionAction extends BaseAgentSessionAction {
 					await chatSessionsService.deleteChatSessionItem(session.resource, CancellationToken.None);
 					await widgetService.getWidgetBySessionResource(session.resource)?.clear();
 				} catch (err) {
-					dialogService.error(localize('deleteSession.error', "Failed to delete chat session: {0}", toErrorMessage(err)));
+					dialogService.error(localize('deleteSession.error', 'Failed to delete chat session: {0}', toErrorMessage(err)));
 				}
 			}
 		}
 
 		// Notify extensions to clean up cloud data (best effort)
 		if (deletedSessionIds.length > 0) {
-			commandService.executeCommand('github.copilot.sessionSync.deleteSessionFromCloud', deletedSessionIds).catch(() => { /* best effort */ });
+			commandService.executeCommand('github.copilot.sessionSync.deleteSessionFromCloud', deletedSessionIds).catch(() => {
+				/* best effort */
+			});
 		}
 	}
 }
 
 export class DeleteAllLocalSessionsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.chat.clearHistory',
-			title: localize2('agentSessions.deleteAll', "Delete All Local Workspace Chat Sessions"),
+			title: localize2('agentSessions.deleteAll', 'Delete All Local Workspace Chat Sessions'),
 			precondition: ChatContextKeys.enabled,
 			category: AGENT_SESSIONS_CATEGORY,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -1023,11 +1089,12 @@ export class DeleteAllLocalSessionsAction extends Action2 {
 		}
 
 		const confirmed = await dialogService.confirm({
-			message: localSessionsCount === 1
-				? localize('deleteAllChats.confirmSingle', "Are you sure you want to delete 1 local workspace chat session?")
-				: localize('deleteAllChats.confirm', "Are you sure you want to delete {0} local workspace chat sessions?", localSessionsCount),
-			detail: localize('deleteAllChats.detail', "This action cannot be undone."),
-			primaryButton: localize('deleteAllChats.button', "Delete All")
+			message:
+				localSessionsCount === 1
+					? localize('deleteAllChats.confirmSingle', 'Are you sure you want to delete 1 local workspace chat session?')
+					: localize('deleteAllChats.confirm', 'Are you sure you want to delete {0} local workspace chat sessions?', localSessionsCount),
+			detail: localize('deleteAllChats.detail', 'This action cannot be undone.'),
+			primaryButton: localize('deleteAllChats.button', 'Delete All')
 		});
 
 		if (!confirmed.confirmed) {
@@ -1043,7 +1110,6 @@ export class DeleteAllLocalSessionsAction extends Action2 {
 }
 
 abstract class BaseOpenAgentSessionAction extends BaseAgentSessionAction {
-
 	protected override readonly supportsChildSessions: boolean = true;
 
 	async runWithSessions(sessions: IAgentSession[], accessor: ServicesAccessor): Promise<void> {
@@ -1066,37 +1132,40 @@ abstract class BaseOpenAgentSessionAction extends BaseAgentSessionAction {
 }
 
 export class OpenAgentSessionInEditorGroupAction extends BaseOpenAgentSessionAction {
-
 	static readonly id = 'workbench.action.chat.openSessionInEditorGroup';
 
 	constructor() {
 		super({
 			id: OpenAgentSessionInEditorGroupAction.id,
-			title: localize2('chat.openSessionInEditorGroup.label', "Open as Editor"),
+			title: localize2('chat.openSessionInEditorGroup.label', 'Open as Editor'),
 			keybinding: {
 				primary: KeyMod.CtrlCmd | KeyCode.Enter,
 				mac: {
 					primary: KeyMod.WinCtrl | KeyCode.Enter
 				},
 				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: ContextKeyExpr.and(ChatContextKeys.agentSessionsViewerFocused, IsSessionsWindowContext.negate()),
+				when: ContextKeyExpr.and(ChatContextKeys.agentSessionsViewerFocused, IsSessionsWindowContext.negate())
 			},
-			menu: [{
-				id: MenuId.AgentSessionsContext,
-				when: IsSessionsWindowContext.negate(),
-				order: 1,
-				group: 'navigation'
-			}, {
-				id: AgentSessionChatContextMenu,
-				when: IsSessionsWindowContext.negate(),
-				order: 1,
-				group: 'navigation'
-			}, {
-				id: MenuId.SessionItemContextMenu,
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
-				order: 2.1,
-				group: 'navigation'
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionsContext,
+					when: IsSessionsWindowContext.negate(),
+					order: 1,
+					group: 'navigation'
+				},
+				{
+					id: AgentSessionChatContextMenu,
+					when: IsSessionsWindowContext.negate(),
+					order: 1,
+					group: 'navigation'
+				},
+				{
+					id: MenuId.SessionItemContextMenu,
+					when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
+					order: 2.1,
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -1110,37 +1179,40 @@ export class OpenAgentSessionInEditorGroupAction extends BaseOpenAgentSessionAct
 }
 
 export class OpenAgentSessionInNewEditorGroupAction extends BaseOpenAgentSessionAction {
-
 	static readonly id = 'workbench.action.chat.openSessionInNewEditorGroup';
 
 	constructor() {
 		super({
 			id: OpenAgentSessionInNewEditorGroupAction.id,
-			title: localize2('chat.openSessionInNewEditorGroup.label', "Open to the Side"),
+			title: localize2('chat.openSessionInNewEditorGroup.label', 'Open to the Side'),
 			keybinding: {
 				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.Enter,
 				mac: {
 					primary: KeyMod.WinCtrl | KeyMod.Alt | KeyCode.Enter
 				},
 				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: ContextKeyExpr.and(ChatContextKeys.agentSessionsViewerFocused, IsSessionsWindowContext.negate()),
+				when: ContextKeyExpr.and(ChatContextKeys.agentSessionsViewerFocused, IsSessionsWindowContext.negate())
 			},
-			menu: [{
-				id: MenuId.AgentSessionsContext,
-				when: IsSessionsWindowContext.negate(),
-				order: 2,
-				group: 'navigation'
-			}, {
-				id: AgentSessionChatContextMenu,
-				when: IsSessionsWindowContext.negate(),
-				order: 2,
-				group: 'navigation'
-			}, {
-				id: MenuId.SessionItemContextMenu,
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
-				order: 2.2,
-				group: 'navigation'
-			}]
+			menu: [
+				{
+					id: MenuId.AgentSessionsContext,
+					when: IsSessionsWindowContext.negate(),
+					order: 2,
+					group: 'navigation'
+				},
+				{
+					id: AgentSessionChatContextMenu,
+					when: IsSessionsWindowContext.negate(),
+					order: 2,
+					group: 'navigation'
+				},
+				{
+					id: MenuId.SessionItemContextMenu,
+					when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
+					order: 2.2,
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -1154,7 +1226,6 @@ export class OpenAgentSessionInNewEditorGroupAction extends BaseOpenAgentSession
 }
 
 export class OpenAgentSessionInNewWindowAction extends BaseOpenAgentSessionAction {
-
 	protected override readonly supportsChildSessions: boolean = false;
 
 	static readonly id = 'workbench.action.chat.openSessionInNewWindow';
@@ -1162,18 +1233,21 @@ export class OpenAgentSessionInNewWindowAction extends BaseOpenAgentSessionActio
 	constructor() {
 		super({
 			id: OpenAgentSessionInNewWindowAction.id,
-			title: localize2('chat.openSessionInNewWindow.label', "Open in New Window"),
-			menu: [{
-				id: MenuId.AgentSessionsContext,
-				order: 3,
-				group: 'navigation'
-			}, {
-				// The Agents window opens a chat in a new window from the chat item menu.
-				id: MenuId.SessionItemContextMenu,
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
-				order: 2.3,
-				group: 'navigation'
-			}]
+			title: localize2('chat.openSessionInNewWindow.label', 'Open in New Window'),
+			menu: [
+				{
+					id: MenuId.AgentSessionsContext,
+					order: 3,
+					group: 'navigation'
+				},
+				{
+					// The Agents window opens a chat in a new window from the chat item menu.
+					id: MenuId.SessionItemContextMenu,
+					when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.enabled),
+					order: 2.3,
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -1193,17 +1267,16 @@ export class OpenAgentSessionInNewWindowAction extends BaseOpenAgentSessionActio
 //#region Agent Sessions Sidebar
 
 export class RefreshAgentSessionsViewerAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'agentSessionsViewer.refresh',
-			title: localize2('refresh', "Refresh Agent Sessions"),
+			title: localize2('refresh', 'Refresh Agent Sessions'),
 			icon: Codicon.refresh,
 			menu: {
 				id: MenuId.AgentSessionsToolbar,
 				group: 'navigation',
-				order: 1,
-			},
+				order: 1
+			}
 		});
 	}
 
@@ -1218,16 +1291,15 @@ export class RefreshAgentSessionsViewerAction extends Action2 {
 }
 
 export class FindAgentSessionInViewerAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'agentSessionsViewer.find',
-			title: localize2('find', "Find Agent Session"),
+			title: localize2('find', 'Find Agent Session'),
 			icon: Codicon.search,
 			menu: {
 				id: MenuId.AgentSessionsToolbar,
 				group: 'navigation',
-				order: 2,
+				order: 2
 			}
 		});
 	}
@@ -1243,7 +1315,6 @@ export class FindAgentSessionInViewerAction extends Action2 {
 }
 
 abstract class UpdateChatViewWidthAction extends Action2 {
-
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const layoutService = accessor.get(IWorkbenchLayoutService);
 		const viewDescriptorService = accessor.get(IViewDescriptorService);
@@ -1259,7 +1330,7 @@ abstract class UpdateChatViewWidthAction extends Action2 {
 		// Determine if we can resize the view: this is not possible
 		// for when the chat view is in the panel at the top or bottom
 		const panelPosition = layoutService.getPanelPosition();
-		const canResizeView = chatLocation !== ViewContainerLocation.Panel || (panelPosition === Position.LEFT || panelPosition === Position.RIGHT);
+		const canResizeView = chatLocation !== ViewContainerLocation.Panel || panelPosition === Position.LEFT || panelPosition === Position.RIGHT;
 
 		// Update configuration if needed
 		const chatViewSessionsEnabled = configurationService.getValue<boolean>(ChatConfiguration.ChatViewSessionsEnabled);
@@ -1309,8 +1380,10 @@ abstract class UpdateChatViewWidthAction extends Action2 {
 		const sideBySideMinWidth = chatViewDefaultWidth + sessionsViewDefaultWidth + chrome;
 
 		if (
-			(newOrientation === AgentSessionsViewerOrientation.SideBySide && currentSize.width >= sideBySideMinWidth) ||													// already wide enough to show side by side
-			(newOrientation === AgentSessionsViewerOrientation.Stacked && chatLocation === ViewContainerLocation.AuxiliaryBar && layoutService.isAuxiliaryBarMaximized()) 	// try to not leave maximized state if maximized
+			(newOrientation === AgentSessionsViewerOrientation.SideBySide && currentSize.width >= sideBySideMinWidth) || // already wide enough to show side by side
+			(newOrientation === AgentSessionsViewerOrientation.Stacked &&
+				chatLocation === ViewContainerLocation.AuxiliaryBar &&
+				layoutService.isAuxiliaryBarMaximized()) // try to not leave maximized state if maximized
 		) {
 			return;
 		}
@@ -1336,9 +1409,9 @@ abstract class UpdateChatViewWidthAction extends Action2 {
 		// we maximize the auxiliary bar to ensure the side by side experience is optimal
 		const actualSize = layoutService.getSize(part);
 		if (
-			chatLocation === ViewContainerLocation.AuxiliaryBar &&			// only applicable for auxiliary bar
-			newOrientation === AgentSessionsViewerOrientation.SideBySide &&	// only applicable when going to side by side
-			actualSize.width < sideBySideMinWidth							// width is still not enough for side by side
+			chatLocation === ViewContainerLocation.AuxiliaryBar && // only applicable for auxiliary bar
+			newOrientation === AgentSessionsViewerOrientation.SideBySide && // only applicable when going to side by side
+			actualSize.width < sideBySideMinWidth // width is still not enough for side by side
 		) {
 			layoutService.setAuxiliaryBarMaximized(true);
 		}
@@ -1348,9 +1421,8 @@ abstract class UpdateChatViewWidthAction extends Action2 {
 }
 
 export class ShowAgentSessionsSidebar extends UpdateChatViewWidthAction {
-
 	static readonly ID = 'agentSessions.showAgentSessionsSidebar';
-	static readonly TITLE = localize2('showAgentSessionsSidebar', "Show Agent Sessions Sidebar");
+	static readonly TITLE = localize2('showAgentSessionsSidebar', 'Show Agent Sessions Sidebar');
 
 	constructor() {
 		super({
@@ -1359,10 +1431,10 @@ export class ShowAgentSessionsSidebar extends UpdateChatViewWidthAction {
 			precondition: ContextKeyExpr.and(
 				ChatContextKeys.enabled,
 				ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked),
-				ChatViewSessionsLayoutConfigurable,
+				ChatViewSessionsLayoutConfigurable
 			),
 			f1: true,
-			category: AGENT_SESSIONS_CATEGORY,
+			category: AGENT_SESSIONS_CATEGORY
 		});
 	}
 
@@ -1372,9 +1444,8 @@ export class ShowAgentSessionsSidebar extends UpdateChatViewWidthAction {
 }
 
 export class HideAgentSessionsSidebar extends UpdateChatViewWidthAction {
-
 	static readonly ID = 'agentSessions.hideAgentSessionsSidebar';
-	static readonly TITLE = localize2('hideAgentSessionsSidebar', "Hide Agent Sessions Sidebar");
+	static readonly TITLE = localize2('hideAgentSessionsSidebar', 'Hide Agent Sessions Sidebar');
 
 	constructor() {
 		super({
@@ -1383,10 +1454,10 @@ export class HideAgentSessionsSidebar extends UpdateChatViewWidthAction {
 			precondition: ContextKeyExpr.and(
 				ChatContextKeys.enabled,
 				ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.SideBySide),
-				ChatViewSessionsLayoutConfigurable,
+				ChatViewSessionsLayoutConfigurable
 			),
 			f1: true,
-			category: AGENT_SESSIONS_CATEGORY,
+			category: AGENT_SESSIONS_CATEGORY
 		});
 	}
 
@@ -1396,9 +1467,8 @@ export class HideAgentSessionsSidebar extends UpdateChatViewWidthAction {
 }
 
 export class ToggleAgentSessionsSidebar extends Action2 {
-
 	static readonly ID = 'agentSessions.toggleAgentSessionsSidebar';
-	static readonly TITLE = localize2('toggleAgentSessionsSidebar', "Toggle Agent Sessions Sidebar");
+	static readonly TITLE = localize2('toggleAgentSessionsSidebar', 'Toggle Agent Sessions Sidebar');
 
 	constructor() {
 		super({
@@ -1406,7 +1476,7 @@ export class ToggleAgentSessionsSidebar extends Action2 {
 			title: ToggleAgentSessionsSidebar.TITLE,
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatViewSessionsLayoutConfigurable),
 			f1: true,
-			category: AGENT_SESSIONS_CATEGORY,
+			category: AGENT_SESSIONS_CATEGORY
 		});
 	}
 
@@ -1426,20 +1496,19 @@ export class ToggleAgentSessionsSidebar extends Action2 {
 }
 
 export class FocusAgentSessionsAction extends Action2 {
-
 	static readonly id = 'workbench.action.chat.focusAgentSessionsViewer';
 
 	constructor() {
 		super({
 			id: FocusAgentSessionsAction.id,
-			title: localize2('chat.focusAgentSessionsViewer.label', "Focus Agent Sessions"),
+			title: localize2('chat.focusAgentSessionsViewer.label', 'Focus Agent Sessions'),
 			precondition: ContextKeyExpr.and(
 				ChatContextKeys.enabled,
 				ContextKeyExpr.equals(`config.${ChatConfiguration.ChatViewSessionsEnabled}`, true),
-				ChatContextKeys.agentsViewActive.negate(),
+				ChatContextKeys.agentsViewActive.negate()
 			),
 			category: AGENT_SESSIONS_CATEGORY,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -1454,7 +1523,9 @@ export class FocusAgentSessionsAction extends Action2 {
 			return;
 		}
 
-		const configuredSessionsViewerOrientation = configurationService.getValue<'stacked' | 'sideBySide' | unknown>(ChatConfiguration.ChatViewSessionsOrientation);
+		const configuredSessionsViewerOrientation = configurationService.getValue<'stacked' | 'sideBySide' | unknown>(
+			ChatConfiguration.ChatViewSessionsOrientation
+		);
 		if (configuredSessionsViewerOrientation === 'stacked') {
 			await commandService.executeCommand(ACTION_ID_NEW_CHAT);
 		} else {

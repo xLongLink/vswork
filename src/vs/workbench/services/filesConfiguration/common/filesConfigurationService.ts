@@ -10,7 +10,18 @@ import { Event, Emitter } from '../../../../base/common/event.js';
 import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { RawContextKey, IContextKeyService, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { IFilesConfiguration, AutoSaveConfiguration, HotExitConfiguration, FILES_READONLY_INCLUDE_CONFIG, FILES_READONLY_EXCLUDE_CONFIG, IFileStatWithMetadata, IFileService, IBaseFileStat, hasReadonlyCapability, IFilesConfigurationNode } from '../../../../platform/files/common/files.js';
+import {
+	IFilesConfiguration,
+	AutoSaveConfiguration,
+	HotExitConfiguration,
+	FILES_READONLY_INCLUDE_CONFIG,
+	FILES_READONLY_EXCLUDE_CONFIG,
+	IFileStatWithMetadata,
+	IFileService,
+	IBaseFileStat,
+	hasReadonlyCapability,
+	IFilesConfigurationNode
+} from '../../../../platform/files/common/files.js';
 import { equals } from '../../../../base/common/objects.js';
 import { URI } from '../../../../base/common/uri.js';
 import { isWeb } from '../../../../base/common/platform.js';
@@ -37,7 +48,6 @@ export interface IAutoSaveConfiguration {
 }
 
 interface ICachedAutoSaveConfiguration extends IAutoSaveConfiguration {
-
 	// Some extra state that we cache to reduce the amount
 	// of lookup we have to do since auto save methods
 	// are being called very often, e.g. when content changes
@@ -75,7 +85,6 @@ export interface IDisabledAutoSaveMode {
 export const IFilesConfigurationService = createDecorator<IFilesConfigurationService>('filesConfigurationService');
 
 export interface IFilesConfigurationService {
-
 	readonly _serviceBrand: undefined;
 
 	//#region Auto Save
@@ -121,18 +130,57 @@ export interface IFilesConfigurationService {
 }
 
 export class FilesConfigurationService extends Disposable implements IFilesConfigurationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly DEFAULT_AUTO_SAVE_MODE = isWeb ? AutoSaveConfiguration.AFTER_DELAY : AutoSaveConfiguration.OFF;
 	private static readonly DEFAULT_AUTO_SAVE_DELAY = 1000;
 
 	private static readonly READONLY_MESSAGES = {
-		providerReadonly: { value: localize('providerReadonly', "Editor is read-only because the file system of the file is read-only."), isTrusted: true },
-		sessionReadonly: { value: localize({ key: 'sessionReadonly', comment: ['Please do not translate the word "command", it is part of our internal syntax which must not change', '{Locked="](command:{0})"}'] }, "Editor is read-only because the file was set read-only in this session. [Click here](command:{0}) to set writeable.", 'workbench.action.files.setActiveEditorWriteableInSession'), isTrusted: true },
-		configuredReadonly: { value: localize({ key: 'configuredReadonly', comment: ['Please do not translate the word "command", it is part of our internal syntax which must not change', '{Locked="](command:{0})"}'] }, "Editor is read-only because the file was set read-only via settings. [Click here](command:{0}) to configure or [toggle for this session](command:{1}).", `workbench.action.openSettings?${encodeURIComponent('["files.readonly"]')}`, 'workbench.action.files.toggleActiveEditorReadonlyInSession'), isTrusted: true },
-		fileLocked: { value: localize({ key: 'fileLocked', comment: ['Please do not translate the word "command", it is part of our internal syntax which must not change', '{Locked="](command:{0})"}'] }, "Editor is read-only because of file permissions. [Click here](command:{0}) to set writeable anyway.", 'workbench.action.files.setActiveEditorWriteableInSession'), isTrusted: true },
-		fileReadonly: { value: localize('fileReadonly', "Editor is read-only because the file is read-only."), isTrusted: true }
+		providerReadonly: { value: localize('providerReadonly', 'Editor is read-only because the file system of the file is read-only.'), isTrusted: true },
+		sessionReadonly: {
+			value: localize(
+				{
+					key: 'sessionReadonly',
+					comment: [
+						'Please do not translate the word "command", it is part of our internal syntax which must not change',
+						'{Locked="](command:{0})"}'
+					]
+				},
+				'Editor is read-only because the file was set read-only in this session. [Click here](command:{0}) to set writeable.',
+				'workbench.action.files.setActiveEditorWriteableInSession'
+			),
+			isTrusted: true
+		},
+		configuredReadonly: {
+			value: localize(
+				{
+					key: 'configuredReadonly',
+					comment: [
+						'Please do not translate the word "command", it is part of our internal syntax which must not change',
+						'{Locked="](command:{0})"}'
+					]
+				},
+				'Editor is read-only because the file was set read-only via settings. [Click here](command:{0}) to configure or [toggle for this session](command:{1}).',
+				`workbench.action.openSettings?${encodeURIComponent('["files.readonly"]')}`,
+				'workbench.action.files.toggleActiveEditorReadonlyInSession'
+			),
+			isTrusted: true
+		},
+		fileLocked: {
+			value: localize(
+				{
+					key: 'fileLocked',
+					comment: [
+						'Please do not translate the word "command", it is part of our internal syntax which must not change',
+						'{Locked="](command:{0})"}'
+					]
+				},
+				'Editor is read-only because of file permissions. [Click here](command:{0}) to set writeable anyway.',
+				'workbench.action.files.setActiveEditorWriteableInSession'
+			),
+			isTrusted: true
+		},
+		fileReadonly: { value: localize('fileReadonly', 'Editor is read-only because the file is read-only.'), isTrusted: true }
 	};
 
 	private readonly _onDidChangeAutoSaveConfiguration = this._register(new Emitter<void>());
@@ -144,7 +192,12 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 	private readonly _onDidChangeFilesAssociation = this._register(new Emitter<void>());
 	readonly onDidChangeFilesAssociation = this._onDidChangeFilesAssociation.event;
 
-	private readonly _onDidChangeReadonly = this._register(new Emitter<void>({ leakWarningThreshold: 500, leakWarningName: 'FilesConfigurationService._onDidChangeReadonly' /* increased for users with hundreds of inputs opened */ }));
+	private readonly _onDidChangeReadonly = this._register(
+		new Emitter<void>({
+			leakWarningThreshold: 500,
+			leakWarningName: 'FilesConfigurationService._onDidChangeReadonly' /* increased for users with hundreds of inputs opened */
+		})
+	);
 	readonly onDidChangeReadonly = this._onDidChangeReadonly.event;
 
 	private currentGlobalAutoSaveConfiguration: IAutoSaveConfiguration;
@@ -162,7 +215,9 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 	private readonly readonlyExcludeMatcher = this._register(new GlobalIdleValue(() => this.createReadonlyMatcher(FILES_READONLY_EXCLUDE_CONFIG)));
 	private configuredReadonlyFromPermissions: boolean | undefined;
 
-	private readonly sessionReadonlyOverrides = new ResourceMap<boolean | IMarkdownString>(resource => this.uriIdentityService.extUri.getComparisonKey(resource));
+	private readonly sessionReadonlyOverrides = new ResourceMap<boolean | IMarkdownString>(resource =>
+		this.uriIdentityService.extUri.getComparisonKey(resource)
+	);
 
 	constructor(
 		@IContextKeyService contextKeyService: IContextKeyService,
@@ -190,12 +245,14 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 	}
 
 	private createReadonlyMatcher(config: string) {
-		const matcher = this._register(new ResourceGlobMatcher(
-			resource => this.configurationService.getValue(config, { resource }),
-			event => event.affectsConfiguration(config),
-			this.contextService,
-			this.configurationService
-		));
+		const matcher = this._register(
+			new ResourceGlobMatcher(
+				resource => this.configurationService.getValue(config, { resource }),
+				event => event.affectsConfiguration(config),
+				this.contextService,
+				this.configurationService
+			)
+		);
 
 		this._register(matcher.onExpressionChange(() => this._onDidChangeReadonly.fire()));
 
@@ -203,7 +260,6 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 	}
 
 	isReadonly(resource: URI, stat?: IBaseFileStat): boolean | IMarkdownString {
-
 		// if the entire file system provider is readonly, we respect that
 		// and do not allow to change readonly. we take this as a hint that
 		// the provider has no capabilities of writing.
@@ -280,7 +336,7 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 		}
 
 		const current = this.sessionReadonlyOverrides.get(resource);
-		if (current === readonly || typeof current === 'object' && typeof readonly === 'object' && markdownStringEqual(current, readonly)) {
+		if (current === readonly || (typeof current === 'object' && typeof readonly === 'object' && markdownStringEqual(current, readonly))) {
 			return false;
 		}
 
@@ -289,17 +345,17 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 	}
 
 	private registerListeners(): void {
-
 		// Files configuration changes
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('files')) {
-				this.onFilesConfigurationChange(this.configurationService.getValue<IFilesConfiguration>(), true);
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('files')) {
+					this.onFilesConfigurationChange(this.configurationService.getValue<IFilesConfiguration>(), true);
+				}
+			})
+		);
 	}
 
 	protected onFilesConfigurationChange(configuration: IFilesConfiguration, fromEvent: boolean): void {
-
 		// Auto Save
 		this.currentGlobalAutoSaveConfiguration = this.computeAutoSaveConfiguration(undefined, configuration.files);
 		this.autoSaveConfigurationCache.clear();
@@ -340,7 +396,10 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 		if (resource) {
 			let resourceAutoSaveConfiguration = this.autoSaveConfigurationCache.get(resource);
 			if (!resourceAutoSaveConfiguration) {
-				resourceAutoSaveConfiguration = this.computeAutoSaveConfiguration(resource, this.textResourceConfigurationService.getValue<IFilesConfigurationNode>(resource, 'files'));
+				resourceAutoSaveConfiguration = this.computeAutoSaveConfiguration(
+					resource,
+					this.textResourceConfigurationService.getValue<IFilesConfigurationNode>(resource, 'files')
+				);
 				this.autoSaveConfigurationCache.set(resource, resourceAutoSaveConfiguration);
 			}
 
@@ -362,7 +421,10 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 		switch (filesConfiguration?.autoSave ?? FilesConfigurationService.DEFAULT_AUTO_SAVE_MODE) {
 			case AutoSaveConfiguration.AFTER_DELAY: {
 				autoSave = 'afterDelay';
-				autoSaveDelay = typeof filesConfiguration?.autoSaveDelay === 'number' && filesConfiguration.autoSaveDelay >= 0 ? filesConfiguration.autoSaveDelay : FilesConfigurationService.DEFAULT_AUTO_SAVE_DELAY;
+				autoSaveDelay =
+					typeof filesConfiguration?.autoSaveDelay === 'number' && filesConfiguration.autoSaveDelay >= 0
+						? filesConfiguration.autoSaveDelay
+						: FilesConfigurationService.DEFAULT_AUTO_SAVE_DELAY;
 				isShortAutoSaveDelay = autoSaveDelay <= FilesConfigurationService.DEFAULT_AUTO_SAVE_DELAY;
 				break;
 			}
@@ -459,7 +521,10 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 
 		switch (autoSaveConfiguration.autoSave) {
 			case 'afterDelay':
-				if (typeof autoSaveConfiguration.autoSaveDelay === 'number' && autoSaveConfiguration.autoSaveDelay <= FilesConfigurationService.DEFAULT_AUTO_SAVE_DELAY) {
+				if (
+					typeof autoSaveConfiguration.autoSaveDelay === 'number' &&
+					autoSaveConfiguration.autoSaveDelay <= FilesConfigurationService.DEFAULT_AUTO_SAVE_DELAY
+				) {
 					// Explicitly mark auto save configurations as long running
 					// if they are configured to not run when there are errors.
 					// The rationale here is that errors may come in after auto
@@ -479,7 +544,11 @@ export class FilesConfigurationService extends Disposable implements IFilesConfi
 		const currentSetting = this.configurationService.getValue('files.autoSave');
 
 		let newAutoSaveValue: string;
-		if ([AutoSaveConfiguration.AFTER_DELAY, AutoSaveConfiguration.ON_FOCUS_CHANGE, AutoSaveConfiguration.ON_WINDOW_CHANGE].some(setting => setting === currentSetting)) {
+		if (
+			[AutoSaveConfiguration.AFTER_DELAY, AutoSaveConfiguration.ON_FOCUS_CHANGE, AutoSaveConfiguration.ON_WINDOW_CHANGE].some(
+				setting => setting === currentSetting
+			)
+		) {
 			newAutoSaveValue = AutoSaveConfiguration.OFF;
 		} else {
 			newAutoSaveValue = AutoSaveConfiguration.AFTER_DELAY;

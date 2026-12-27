@@ -16,7 +16,6 @@ import { NewWorktreeChoice } from './newWorktreeChoice.js';
  * composer shows instead of the picker's New Worktree item where its folder has no worktrees to pick from.
  */
 export class NewWorktreeCheckbox extends Disposable {
-
 	readonly element: HTMLElement;
 
 	/**
@@ -29,22 +28,29 @@ export class NewWorktreeCheckbox extends Disposable {
 		visible: IObservable<boolean>,
 		track: (reader: IReader) => void,
 		hoverService: IHoverService,
-		hoverDelegate?: IHoverDelegate,
+		hoverDelegate?: IHoverDelegate
 	) {
 		super();
-		const label = localize('newSession.newWorktree', "New Worktree");
-		const chip = this._register(new CheckboxChip({
-			label,
-			ariaLabel: label,
-			hoverDelegate,
-			slotClassName: 'new-session-new-worktree',
-			onToggle: checked => choice.setSelected(checked),
-		}, hoverService));
+		const label = localize('newSession.newWorktree', 'New Worktree');
+		const chip = this._register(
+			new CheckboxChip(
+				{
+					label,
+					ariaLabel: label,
+					hoverDelegate,
+					slotClassName: 'new-session-new-worktree',
+					onToggle: checked => choice.setSelected(checked)
+				},
+				hoverService
+			)
+		);
 		this.element = chip.render(container);
-		this._register(autorun(reader => {
-			const shown = visible.read(reader);
-			track(reader);
-			chip.update({ checked: choice.isSelected(), state: shown ? 'enabled' : 'hidden' });
-		}));
+		this._register(
+			autorun(reader => {
+				const shown = visible.read(reader);
+				track(reader);
+				chip.update({ checked: choice.isSelected(), state: shown ? 'enabled' : 'hidden' });
+			})
+		);
 	}
 }

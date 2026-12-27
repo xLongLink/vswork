@@ -22,38 +22,48 @@ export interface IAgentsWindowInvitationScenario extends IAgentsWindowInvitation
 }
 
 /** Ordered by relevance; only select again after the current invitation is released. */
-export const agentsWindowInvitationScenarios: readonly IAgentsWindowInvitationScenario[] = [{
-	id: 'parallelWorkAllWindows',
-	source: AgentsWindowOpenSource.ParallelWorkAllWindows,
-	delaySeconds: 15,
-	enabled: true,
-	matches: activity => activity.acrossWindows,
-	title: localize('agentsWindowInvitation.allWindows.manageTitle', "Manage all your sessions in the Agents Window"),
-	description: localize('agentsWindowInvitation.allWindows.description', "Keep track of agent sessions from all your editor windows in one place."),
-	actionLabel: localize('agentsWindowInvitation.allWindows.manageAction', "Manage All in Agents Window"),
-}, {
-	id: 'parallelWorkSameWindow',
-	source: AgentsWindowOpenSource.ParallelWorkSameWindow,
-	delaySeconds: 15,
-	enabled: true,
-	matches: activity => activity.sameWindow >= 2,
-	title: localize('agentsWindowInvitation.sameWindow.manageTitle', "Manage all your sessions in the Agents Window"),
-	description: localize('agentsWindowInvitation.sameWindow.description', "Keep track of your parallel tasks and switch between agent sessions in one place."),
-	actionLabel: localize('agentsWindowInvitation.sameWindow.manageAction', "Manage in Agents Window"),
-}, {
-	id: 'continueInAgentsWindow',
-	source: AgentsWindowOpenSource.ContinueInAgentsWindow,
-	delaySeconds: 30,
-	enabled: false,
-	matches: () => true,
-	title: localize('agentsWindowInvitation.continue.title', "Continue in the Agents Window"),
-	description: localize('agentsWindowInvitation.continue.description', "View this and other agent sessions across your projects in the Agents Window."),
-	actionLabel: localize('agentsWindowInvitation.continue.action', "Continue in Agents Window"),
-}];
+export const agentsWindowInvitationScenarios: readonly IAgentsWindowInvitationScenario[] = [
+	{
+		id: 'parallelWorkAllWindows',
+		source: AgentsWindowOpenSource.ParallelWorkAllWindows,
+		delaySeconds: 15,
+		enabled: true,
+		matches: activity => activity.acrossWindows,
+		title: localize('agentsWindowInvitation.allWindows.manageTitle', 'Manage all your sessions in the Agents Window'),
+		description: localize('agentsWindowInvitation.allWindows.description', 'Keep track of agent sessions from all your editor windows in one place.'),
+		actionLabel: localize('agentsWindowInvitation.allWindows.manageAction', 'Manage All in Agents Window')
+	},
+	{
+		id: 'parallelWorkSameWindow',
+		source: AgentsWindowOpenSource.ParallelWorkSameWindow,
+		delaySeconds: 15,
+		enabled: true,
+		matches: activity => activity.sameWindow >= 2,
+		title: localize('agentsWindowInvitation.sameWindow.manageTitle', 'Manage all your sessions in the Agents Window'),
+		description: localize(
+			'agentsWindowInvitation.sameWindow.description',
+			'Keep track of your parallel tasks and switch between agent sessions in one place.'
+		),
+		actionLabel: localize('agentsWindowInvitation.sameWindow.manageAction', 'Manage in Agents Window')
+	},
+	{
+		id: 'continueInAgentsWindow',
+		source: AgentsWindowOpenSource.ContinueInAgentsWindow,
+		delaySeconds: 30,
+		enabled: false,
+		matches: () => true,
+		title: localize('agentsWindowInvitation.continue.title', 'Continue in the Agents Window'),
+		description: localize('agentsWindowInvitation.continue.description', 'View this and other agent sessions across your projects in the Agents Window.'),
+		actionLabel: localize('agentsWindowInvitation.continue.action', 'Continue in Agents Window')
+	}
+];
 
 export const agentsWindowInvitationTreatmentFields = ['enabled', 'delaySeconds', 'title', 'description', 'actionLabel'] as const;
 
-export function getAgentsWindowInvitationTreatment(scenario: IAgentsWindowInvitationScenario, field: typeof agentsWindowInvitationTreatmentFields[number]): string {
+export function getAgentsWindowInvitationTreatment(
+	scenario: IAgentsWindowInvitationScenario,
+	field: (typeof agentsWindowInvitationTreatmentFields)[number]
+): string {
 	return `chatAgentsWindowBanner.${scenario.id}.${field}`;
 }
 

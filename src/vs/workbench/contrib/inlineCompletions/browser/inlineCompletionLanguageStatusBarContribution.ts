@@ -28,10 +28,9 @@ export class InlineCompletionLanguageStatusBarContribution extends Disposable im
 	constructor(
 		@ILanguageStatusService private readonly _languageStatusService: ILanguageStatusService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService
 	) {
 		super();
-
 
 		this._activeEditor = observableFromEvent(this, _editorService.onDidActiveEditorChange, () => this._editorService.activeTextEditorControl);
 		this._sentiment = this._chatEntitlementService.sentimentObs;
@@ -49,43 +48,59 @@ export class InlineCompletionLanguageStatusBarContribution extends Disposable im
 
 			return {
 				model,
-				status: debouncedObservable(model.status, 300),
+				status: debouncedObservable(model.status, 300)
 			};
 		});
 
-		this._register(autorunWithStore((reader, store) => {
-			// Do not show the Copilot icon in the language status when AI features are disabled
-			const sentiment = this._sentiment.read(reader);
-			if (sentiment.hidden) {
-				return;
-			}
+		this._register(
+			autorunWithStore((reader, store) => {
+				// Do not show the Copilot icon in the language status when AI features are disabled
+				const sentiment = this._sentiment.read(reader);
+				if (sentiment.hidden) {
+					return;
+				}
 
-			const state = this._state.read(reader);
-			if (!state) {
-				return;
-			}
+				const state = this._state.read(reader);
+				if (!state) {
+					return;
+				}
 
-			const status = state.status.read(reader);
+				const status = state.status.read(reader);
 
-			const statusMap: Record<typeof status, { shortLabel: string; label: string; loading: boolean }> = {
-				loading: { shortLabel: '', label: localize('inlineSuggestionLoading', "Loading..."), loading: true, },
-				ghostText: { shortLabel: '$(lightbulb)', label: '$(copilot) ' + localize('inlineCompletionAvailable', "Inline completion available"), loading: false, },
-				inlineEdit: { shortLabel: '$(lightbulb-sparkle)', label: '$(copilot) ' + localize('inlineEditAvailable', "Inline edit available"), loading: false, },
-				noSuggestion: { shortLabel: '$(circle-slash)', label: '$(copilot) ' + localize('noInlineSuggestionAvailable', "No inline suggestion available"), loading: false, },
-			};
+				const statusMap: Record<typeof status, { shortLabel: string; label: string; loading: boolean }> = {
+					loading: { shortLabel: '', label: localize('inlineSuggestionLoading', 'Loading...'), loading: true },
+					ghostText: {
+						shortLabel: '$(lightbulb)',
+						label: '$(copilot) ' + localize('inlineCompletionAvailable', 'Inline completion available'),
+						loading: false
+					},
+					inlineEdit: {
+						shortLabel: '$(lightbulb-sparkle)',
+						label: '$(copilot) ' + localize('inlineEditAvailable', 'Inline edit available'),
+						loading: false
+					},
+					noSuggestion: {
+						shortLabel: '$(circle-slash)',
+						label: '$(copilot) ' + localize('noInlineSuggestionAvailable', 'No inline suggestion available'),
+						loading: false
+					}
+				};
 
-			store.add(this._languageStatusService.addStatus({
-				accessibilityInfo: undefined,
-				busy: statusMap[status].loading,
-				command: undefined,
-				detail: localize('inlineSuggestionsSmall', "Inline suggestions"),
-				id: 'inlineSuggestions',
-				label: { value: statusMap[status].label, shortValue: statusMap[status].shortLabel },
-				name: localize('inlineSuggestions', "Inline Suggestions"),
-				selector: { pattern: state.model.textModel.uri.fsPath },
-				severity: Severity.Info,
-				source: 'inlineSuggestions',
-			}));
-		}));
+				store.add(
+					this._languageStatusService.addStatus({
+						accessibilityInfo: undefined,
+						busy: statusMap[status].loading,
+						command: undefined,
+						detail: localize('inlineSuggestionsSmall', 'Inline suggestions'),
+						id: 'inlineSuggestions',
+						label: { value: statusMap[status].label, shortValue: statusMap[status].shortLabel },
+						name: localize('inlineSuggestions', 'Inline Suggestions'),
+						selector: { pattern: state.model.textModel.uri.fsPath },
+						severity: Severity.Info,
+						source: 'inlineSuggestions'
+					})
+				);
+			})
+		);
 	}
 }

@@ -74,9 +74,23 @@ type SessionComparisonModelOutcomeEvent = ISessionComparisonModelOutcomeTelemetr
 type SessionComparisonModelOutcomeClassification = {
 	owner: 'meganrogge';
 	comment: 'Tracks which provider, agent, and model combinations participate in judged comparisons and which combination the Judge recommends.';
-	comparisonId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A hashed identifier used to group model outcomes from the same comparison.' };
-	attemptIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The zero-based ordinal of this attempt among the attempts reviewed by the Judge.' };
-	attemptCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of attempts reviewed by the Judge.' };
+	comparisonId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A hashed identifier used to group model outcomes from the same comparison.';
+	};
+	attemptIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The zero-based ordinal of this attempt among the attempts reviewed by the Judge.';
+	};
+	attemptCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of attempts reviewed by the Judge.';
+	};
 	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded Sessions provider category used by this attempt.' };
 	agentId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The agent type identifier used by this attempt.' };
 	modelId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The resolved or configured model identifier used by this attempt.' };
@@ -105,17 +119,54 @@ type SessionComparisonAttemptCompletedEvent = ISessionComparisonAttemptCompleted
 type SessionComparisonAttemptCompletedClassification = {
 	owner: 'meganrogge';
 	comment: 'Tracks elapsed time and token usage of a comparison attempt when its first turn becomes terminal.';
-	comparisonId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A hashed identifier used to join this attempt with its Judge model outcome.' };
-	attemptIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The zero-based ordinal of this attempt among the attempts reviewed by the Judge.' };
-	elapsedMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Provider-reported elapsed milliseconds for the terminal first turn.' };
-	inputTokens?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Input tokens for the first turn, omitted when usage is unavailable.' };
-	cachedTokens?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Cached input tokens for the first turn, omitted when accounting is incomplete. Already included in inputTokens.' };
-	outputTokens?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Output tokens for the first turn, omitted when usage is unavailable.' };
-	tokenCountIsComplete: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether token accounting covers the complete first turn. False when usage is missing or partial.' };
+	comparisonId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A hashed identifier used to join this attempt with its Judge model outcome.';
+	};
+	attemptIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The zero-based ordinal of this attempt among the attempts reviewed by the Judge.';
+	};
+	elapsedMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Provider-reported elapsed milliseconds for the terminal first turn.';
+	};
+	inputTokens?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Input tokens for the first turn, omitted when usage is unavailable.';
+	};
+	cachedTokens?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Cached input tokens for the first turn, omitted when accounting is incomplete. Already included in inputTokens.';
+	};
+	outputTokens?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Output tokens for the first turn, omitted when usage is unavailable.';
+	};
+	tokenCountIsComplete: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether token accounting covers the complete first turn. False when usage is missing or partial.';
+	};
 };
 
 export function logSessionComparisonAttemptCompleted(telemetryService: ITelemetryService, data: ISessionComparisonAttemptCompletedTelemetry): void {
-	telemetryService.publicLog2<SessionComparisonAttemptCompletedEvent, SessionComparisonAttemptCompletedClassification>('agents/sessionComparisonAttemptCompleted', data);
+	telemetryService.publicLog2<SessionComparisonAttemptCompletedEvent, SessionComparisonAttemptCompletedClassification>(
+		'agents/sessionComparisonAttemptCompleted',
+		data
+	);
 }
 
 /** Counts non-archived, non-automation sessions shown in the primary Sessions list. */
@@ -135,7 +186,9 @@ type SessionsListCompactViewStateClassification = {
 
 /** Logs the profile-persisted compact Sessions list preference once when the Sessions view initializes. */
 export function logSessionsListCompactViewState(telemetryService: ITelemetryService, enabled: boolean): void {
-	telemetryService.publicLog2<SessionsListCompactViewStateEvent, SessionsListCompactViewStateClassification>('vscodeAgents.sessionsList/compactViewState', { enabled });
+	telemetryService.publicLog2<SessionsListCompactViewStateEvent, SessionsListCompactViewStateClassification>('vscodeAgents.sessionsList/compactViewState', {
+		enabled
+	});
 }
 
 type SessionsListSeparateGroupsAndWorkspacesToggledEvent = {
@@ -144,28 +197,36 @@ type SessionsListSeparateGroupsAndWorkspacesToggledEvent = {
 
 type SessionsListSeparateGroupsAndWorkspacesToggledClassification = {
 	owner: 'lszomoru';
-	comment: 'The user turned Separate Groups and Workspaces on or off in the sessions list (its overflow menu, or the phone\'s view sheet).';
-	enabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether groups and workspaces are separated after the toggle.' };
+	comment: `The user turned Separate Groups and Workspaces on or off in the sessions list (its overflow menu, or the phone's view sheet).`;
+	enabled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether groups and workspaces are separated after the toggle.';
+	};
 };
 
 /** Logs that the user turned Separate Groups and Workspaces on or off in the sessions list. */
 export function logSessionsListSeparateGroupsAndWorkspacesToggled(telemetryService: ITelemetryService, enabled: boolean): void {
-	telemetryService.publicLog2<SessionsListSeparateGroupsAndWorkspacesToggledEvent, SessionsListSeparateGroupsAndWorkspacesToggledClassification>('vscodeAgents.sessionsList/separateGroupsAndWorkspacesToggled', { enabled });
+	telemetryService.publicLog2<SessionsListSeparateGroupsAndWorkspacesToggledEvent, SessionsListSeparateGroupsAndWorkspacesToggledClassification>(
+		'vscodeAgents.sessionsList/separateGroupsAndWorkspacesToggled',
+		{ enabled }
+	);
 }
 
-export function logSessionArtifactOpen(telemetryService: ITelemetryService, sessionId: string, kind: SessionArtifactKind, isArtifact: boolean, source: SessionArtifactOpenSource = 'recorded'): void {
+export function logSessionArtifactOpen(
+	telemetryService: ITelemetryService,
+	sessionId: string,
+	kind: SessionArtifactKind,
+	isArtifact: boolean,
+	source: SessionArtifactOpenSource = 'recorded'
+): void {
 	reportSessionArtifactOpen(telemetryService, { surface: 'agentsWindow', agentSessionId: hashSessionIdForTelemetry(sessionId), kind, isArtifact, source });
 }
 
 // --- Titlebar button interactions ---
 
-export type SessionsInteractionButton =
-	| 'newSession'
-	| 'runPrimaryTask'
-	| 'addTask'
-	| 'generateNewTask'
-	| 'openTerminal'
-	| 'openInVSCode';
+export type SessionsInteractionButton = 'newSession' | 'runPrimaryTask' | 'addTask' | 'generateNewTask' | 'openTerminal' | 'openInVSCode';
 
 export type SessionsInteractionSource = 'menu' | 'actionWidget' | 'titleBar' | 'sidebar';
 
@@ -178,14 +239,21 @@ type SessionsInteractionClassification = {
 	owner: 'osortega';
 	comment: 'Tracks user interactions with buttons in the Agents window';
 	button: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the button that was clicked' };
-	source?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The UI surface that triggered the interaction (menu, actionWidget, titleBar or sidebar)' };
+	source?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The UI surface that triggered the interaction (menu, actionWidget, titleBar or sidebar)';
+	};
 };
 
 /**
  * Log a titlebar button interaction in the Agents window.
  */
 export function logSessionsInteraction(telemetryService: ITelemetryService, button: SessionsInteractionButton, source?: SessionsInteractionSource): void {
-	telemetryService.publicLog2<SessionsInteractionEvent, SessionsInteractionClassification>('vscodeAgents.interaction', source ? { button, source } : { button });
+	telemetryService.publicLog2<SessionsInteractionEvent, SessionsInteractionClassification>(
+		'vscodeAgents.interaction',
+		source ? { button, source } : { button }
+	);
 }
 
 /** Presentation shown for a response-text selection in the Agents window. */
@@ -202,12 +270,27 @@ type ResponseSelectionWidgetEvent = {
 type ResponseSelectionWidgetClassification = {
 	owner: 'ulugbekna';
 	comment: 'Measures exposure to and use of the response-text selection widget in the Agents window.';
-	variant: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The widget presentation shown: the existing ask-question input or the experimental action menu.' };
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The widget exposure or action: shown, question opened or submitted, quote, or copy.' };
+	variant: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The widget presentation shown: the existing ask-question input or the experimental action menu.';
+	};
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The widget exposure or action: shown, question opened or submitted, quote, or copy.';
+	};
 };
 
-export function logResponseSelectionWidgetAction(telemetryService: ITelemetryService, variant: ResponseSelectionWidgetVariant, action: ResponseSelectionWidgetAction): void {
-	telemetryService.publicLog2<ResponseSelectionWidgetEvent, ResponseSelectionWidgetClassification>('vscodeAgents.responseSelectionWidget/action', { variant, action });
+export function logResponseSelectionWidgetAction(
+	telemetryService: ITelemetryService,
+	variant: ResponseSelectionWidgetVariant,
+	action: ResponseSelectionWidgetAction
+): void {
+	telemetryService.publicLog2<ResponseSelectionWidgetEvent, ResponseSelectionWidgetClassification>('vscodeAgents.responseSelectionWidget/action', {
+		variant,
+		action
+	});
 }
 
 // --- Changes panel interactions ---
@@ -233,11 +316,17 @@ type ChangesViewVersionModeChangeEvent = {
 type ChangesViewVersionModeChangeClassification = {
 	owner: 'osortega';
 	comment: 'Tracks when the user switches the version mode in the Changes panel (Branch Changes, Session Changes, Last Turn).';
-	mode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The well-known id of the changeset selected by the user, or other for a provider-defined changeset.' };
+	mode: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The well-known id of the changeset selected by the user, or other for a provider-defined changeset.';
+	};
 };
 
 export function logChangesViewVersionModeChange(telemetryService: ITelemetryService, changesetId: string): void {
-	telemetryService.publicLog2<ChangesViewVersionModeChangeEvent, ChangesViewVersionModeChangeClassification>('vscodeAgents.changesView/versionModeChange', { mode: getWellKnownChangesetId(changesetId) });
+	telemetryService.publicLog2<ChangesViewVersionModeChangeEvent, ChangesViewVersionModeChangeClassification>('vscodeAgents.changesView/versionModeChange', {
+		mode: getWellKnownChangesetId(changesetId)
+	});
 }
 
 type ChangesViewFileSelectEvent = {
@@ -293,7 +382,7 @@ export function classifySessionWorkspaceTopology(folderCount: number, gitFolderC
 		folderCount: folderCount,
 		gitFolderCount,
 		nonGitFolderCount: folderCount - gitFolderCount,
-		isMultiRoot: folderCount > 1,
+		isMultiRoot: folderCount > 1
 	};
 }
 
@@ -333,7 +422,15 @@ export type SessionWorkspaceActionSource =
 	| 'commandPalette'
 	| 'unknown';
 
-const sessionWorkspaceActionSources: ReadonlySet<string> = new Set<SessionWorkspaceActionSource>(['sessionsList', 'picker', 'workspaceEditor', 'editorWindow', 'newMenuOrCommandPalette', 'commandPalette', 'unknown']);
+const sessionWorkspaceActionSources: ReadonlySet<string> = new Set<SessionWorkspaceActionSource>([
+	'sessionsList',
+	'picker',
+	'workspaceEditor',
+	'editorWindow',
+	'newMenuOrCommandPalette',
+	'commandPalette',
+	'unknown'
+]);
 
 /** Whether a command argument is a {@link SessionWorkspaceActionSource}. */
 export function isSessionWorkspaceActionSource(value: unknown): value is SessionWorkspaceActionSource {
@@ -391,17 +488,59 @@ type SessionWorkspaceActionEvent = {
 type SessionWorkspaceActionClassification = {
 	owner: 'lszomoru';
 	comment: 'One user act on a workspace or a custom group of sessions in the Agents window: creating, editing, removing, deleting or opening it, and how that ended. Measures whether people create, use and reuse workspaces.';
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What the user did: create, edit, remove (keeping its workspace file), delete (also moving its workspace file to the trash), openInEditor (in an editor window), or open (an editor window handed its workspace file to the Agents window, or the user picked one with Open Workspace from File...).' };
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What the user did: create, edit, remove (keeping its workspace file), delete (also moving its workspace file to the trash), openInEditor (in an editor window), or open (an editor window handed its workspace file to the Agents window, or the user picked one with Open Workspace from File...).';
+	};
 	kind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What the user acted on: workspace, or group (a custom group of sessions).' };
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Where the user started the action: sessionsList, picker (the New Session workspace picker), workspaceEditor, editorWindow, newMenuOrCommandPalette (New Workspace... or New Group... without arguments), commandPalette, or unknown.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Where the user started the action: sessionsList, picker (the New Session workspace picker), workspaceEditor, editorWindow, newMenuOrCommandPalette (New Workspace... or New Group... without arguments), commandPalette, or unknown.';
+	};
 	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the action ended: done, cancelled by the user, or failed.' };
-	errorCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Why a failed action failed: foldersUnknown, noTrash, folderNotWorkspaceFile, readOnly, removed (removed meanwhile), missing (workspace file missing), unavailable (not on this computer) or unknown; empty unless it failed.' };
-	folderCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of folders of the workspace acted on; 0 for a group or when no workspace was picked.' };
-	nameChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an edit changed the name; false for other actions.' };
-	iconChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an edit changed the icon; false for other actions.' };
-	colorChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an edit changed the color; false for other actions.' };
-	foldersChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an edit added or removed folders, whatever their order; false for other actions.' };
-	defaultFolderChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an edit changed the default folder, the first one; false for other actions.' };
+	errorCode: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Why a failed action failed: foldersUnknown, noTrash, folderNotWorkspaceFile, readOnly, removed (removed meanwhile), missing (workspace file missing), unavailable (not on this computer) or unknown; empty unless it failed.';
+	};
+	folderCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of folders of the workspace acted on; 0 for a group or when no workspace was picked.';
+	};
+	nameChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether an edit changed the name; false for other actions.';
+	};
+	iconChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether an edit changed the icon; false for other actions.';
+	};
+	colorChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether an edit changed the color; false for other actions.';
+	};
+	foldersChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether an edit added or removed folders, whatever their order; false for other actions.';
+	};
+	defaultFolderChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether an edit changed the default folder, the first one; false for other actions.';
+	};
 };
 
 /** Logs one user act on a workspace or a custom group, with no names, paths or URIs. */
@@ -417,7 +556,7 @@ export function logSessionWorkspaceAction(telemetryService: ITelemetryService, d
 		iconChanged: data.changes?.icon ?? false,
 		colorChanged: data.changes?.color ?? false,
 		foldersChanged: data.changes?.folders ?? false,
-		defaultFolderChanged: data.changes?.defaultFolder ?? false,
+		defaultFolderChanged: data.changes?.defaultFolder ?? false
 	});
 }
 
@@ -449,10 +588,23 @@ type SessionFoldersChangedEvent = {
 type SessionFoldersChangedClassification = {
 	owner: 'lszomoru';
 	comment: 'One user act that adds folders to, or removes a folder from, a session in the Agents window, and how that ended. Measures whether people work in several folders without a workspace.';
-	surface: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Where the user changed the folders: composer (the New Session composer) or runningChat (a running chat).' };
+	surface: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Where the user changed the folders: composer (the New Session composer) or runningChat (a running chat).';
+	};
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user added folders (add) or removed a folder (remove).' };
-	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How it ended: added, removed, trustDeclined (the user did not trust the folders), refused (the session could not change its folders), or cancelled (no folder picked, or the chat changed meanwhile).' };
-	folderCountAfter: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of folders the session or chat works in afterwards, its first folder included.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How it ended: added, removed, trustDeclined (the user did not trust the folders), refused (the session could not change its folders), or cancelled (no folder picked, or the chat changed meanwhile).';
+	};
+	folderCountAfter: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of folders the session or chat works in afterwards, its first folder included.';
+	};
 };
 
 /** Logs one user act that adds folders to, or removes a folder from, a session, with no paths or URIs. */
@@ -461,16 +613,13 @@ export function logSessionFoldersChanged(telemetryService: ITelemetryService, da
 		surface: data.surface,
 		action: data.action,
 		outcome: data.outcome,
-		folderCountAfter: data.folderCountAfter,
+		folderCountAfter: data.folderCountAfter
 	});
 }
 
 // --- Tunnel agent host discovery ---
 
-export type TunnelDiscoveryTrigger =
-	| 'startup'
-	| 'rediscover'
-	| 'sessionChange';
+export type TunnelDiscoveryTrigger = 'startup' | 'rediscover' | 'sessionChange';
 
 type TunnelDiscoveryResultEvent = {
 	trigger: string;
@@ -486,12 +635,31 @@ type TunnelDiscoveryResultClassification = {
 	owner: 'osortega';
 	comment: 'Tracks the outcome of agent-host tunnel discovery so we can diagnose stuck-after-discovery scenarios where tunnels are found but no providers ever appear.';
 	trigger: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What initiated the discovery (startup, rediscover, sessionChange).' };
-	totalFound: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of tunnels returned by the embedder after the protocol-version filter.' };
-	withActiveHost: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of discovered tunnels that have a host process currently connected (hostConnectionCount > 0).' };
-	cachedBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of tunnels in the local recent-tunnels cache before this discovery run.' };
+	totalFound: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of tunnels returned by the embedder after the protocol-version filter.';
+	};
+	withActiveHost: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of discovered tunnels that have a host process currently connected (hostConnectionCount > 0).';
+	};
+	cachedBefore: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of tunnels in the local recent-tunnels cache before this discovery run.';
+	};
 	autoConnectEnabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether chat.remoteAgentHostsAutoConnect is enabled.' };
 	hostsEnabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether chat.remoteAgentHostsEnabled is enabled.' };
-	success: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the discovery call itself completed (false when listTunnels threw).' };
+	success: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether the discovery call itself completed (false when listTunnels threw).';
+	};
 };
 
 export function logTunnelDiscoveryResult(
@@ -504,7 +672,7 @@ export function logTunnelDiscoveryResult(
 		autoConnectEnabled: boolean;
 		hostsEnabled: boolean;
 		success: boolean;
-	},
+	}
 ): void {
 	telemetryService.publicLog2<TunnelDiscoveryResultEvent, TunnelDiscoveryResultClassification>('vscodeAgents.tunnelDiscovery/result', {
 		trigger: data.trigger,
@@ -513,24 +681,15 @@ export function logTunnelDiscoveryResult(
 		cachedBefore: data.cachedBefore,
 		autoConnectEnabled: data.autoConnectEnabled,
 		hostsEnabled: data.hostsEnabled,
-		success: data.success,
+		success: data.success
 	});
 }
 
 // --- Tunnel agent host connect ---
 
-export type TunnelConnectErrorCategory =
-	| 'relayConnectionFailed'
-	| 'auth'
-	| 'authExpired'
-	| 'network'
-	| 'other';
+export type TunnelConnectErrorCategory = 'relayConnectionFailed' | 'auth' | 'authExpired' | 'network' | 'other';
 
-export type TunnelConnectFailureReason =
-	| 'hostOffline'
-	| 'maxAttemptsReached'
-	| 'auth'
-	| 'authExpired';
+export type TunnelConnectFailureReason = 'hostOffline' | 'maxAttemptsReached' | 'auth' | 'authExpired';
 
 type TunnelConnectAttemptEvent = {
 	isReconnect: boolean;
@@ -543,20 +702,41 @@ type TunnelConnectAttemptEvent = {
 type TunnelConnectAttemptClassification = {
 	owner: 'osortega';
 	comment: 'Tracks individual agent-host tunnel connect attempts for performance and reliability.';
-	isReconnect: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether this attempt was part of a reconnect cycle (true) or an initial connect (false).' };
-	attempt: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Attempt number within the current connect session (1-based).' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Duration of this individual attempt in milliseconds.' };
+	isReconnect: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether this attempt was part of a reconnect cycle (true) or an initial connect (false).';
+	};
+	attempt: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Attempt number within the current connect session (1-based).';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Duration of this individual attempt in milliseconds.';
+	};
 	success: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether this individual attempt succeeded.' };
-	errorCategory: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Category of error when the attempt failed (relayConnectionFailed, auth, authExpired, network, other); empty on success.' };
+	errorCategory: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Category of error when the attempt failed (relayConnectionFailed, auth, authExpired, network, other); empty on success.';
+	};
 };
 
-export function logTunnelConnectAttempt(telemetryService: ITelemetryService, data: { isReconnect: boolean; attempt: number; durationMs: number; success: boolean; errorCategory?: TunnelConnectErrorCategory }): void {
+export function logTunnelConnectAttempt(
+	telemetryService: ITelemetryService,
+	data: { isReconnect: boolean; attempt: number; durationMs: number; success: boolean; errorCategory?: TunnelConnectErrorCategory }
+): void {
 	telemetryService.publicLog2<TunnelConnectAttemptEvent, TunnelConnectAttemptClassification>('vscodeAgents.tunnelConnect/attempt', {
 		isReconnect: data.isReconnect,
 		attempt: data.attempt,
 		durationMs: data.durationMs,
 		success: data.success,
-		errorCategory: data.errorCategory ?? '',
+		errorCategory: data.errorCategory ?? ''
 	});
 }
 
@@ -571,19 +751,40 @@ type TunnelConnectResolvedEvent = {
 type TunnelConnectResolvedClassification = {
 	owner: 'osortega';
 	comment: 'Tracks overall agent-host tunnel connect session outcomes for reliability.';
-	isReconnect: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the resolved session was a reconnect cycle (true) or an initial connect (false).' };
-	totalAttempts: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total number of attempts made before resolution.' };
-	totalDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total elapsed time from session start to resolution in milliseconds.' };
+	isReconnect: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the resolved session was a reconnect cycle (true) or an initial connect (false).';
+	};
+	totalAttempts: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total number of attempts made before resolution.';
+	};
+	totalDurationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Total elapsed time from session start to resolution in milliseconds.';
+	};
 	success: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the connect session ultimately succeeded.' };
-	failureReason: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Reason the session terminated without connecting (hostOffline, maxAttemptsReached, auth, authExpired); empty on success.' };
+	failureReason: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Reason the session terminated without connecting (hostOffline, maxAttemptsReached, auth, authExpired); empty on success.';
+	};
 };
 
-export function logTunnelConnectResolved(telemetryService: ITelemetryService, data: { isReconnect: boolean; totalAttempts: number; totalDurationMs: number; success: boolean; failureReason?: TunnelConnectFailureReason }): void {
+export function logTunnelConnectResolved(
+	telemetryService: ITelemetryService,
+	data: { isReconnect: boolean; totalAttempts: number; totalDurationMs: number; success: boolean; failureReason?: TunnelConnectFailureReason }
+): void {
 	telemetryService.publicLog2<TunnelConnectResolvedEvent, TunnelConnectResolvedClassification>('vscodeAgents.tunnelConnect/resolved', {
 		isReconnect: data.isReconnect,
 		totalAttempts: data.totalAttempts,
 		totalDurationMs: data.totalDurationMs,
 		success: data.success,
-		failureReason: data.failureReason ?? '',
+		failureReason: data.failureReason ?? ''
 	});
 }

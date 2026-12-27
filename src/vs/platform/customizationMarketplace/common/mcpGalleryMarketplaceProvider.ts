@@ -11,11 +11,26 @@ import { generateUuid } from '../../../base/common/uuid.js';
 import { localize } from '../../../nls.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
-import { getConfiguredCustomMcpGalleryUrl, IGalleryMcpServer, IMcpGalleryService, isProductMcpGalleryEnabled, normalizeMcpGalleryUrl } from '../../mcp/common/mcpManagement.js';
+import {
+	getConfiguredCustomMcpGalleryUrl,
+	IGalleryMcpServer,
+	IMcpGalleryService,
+	isProductMcpGalleryEnabled,
+	normalizeMcpGalleryUrl
+} from '../../mcp/common/mcpManagement.js';
 import { getMcpGalleryServerCardUrl, McpGalleryInvalidCursorError } from '../../mcp/common/mcpGalleryService.js';
 import { IMcpGalleryManifest, IMcpGalleryManifestService, McpGalleryManifestStatus } from '../../mcp/common/mcpGalleryManifest.js';
 import { IProductService } from '../../product/common/productService.js';
-import { createLazyCustomizationMarketplaceProvider, CustomizationMarketplaceIcon, CustomizationMarketplaceMediaType, ICustomizationMarketplaceProvider, ICustomizationMarketplaceSourceEntry, ICustomizationMarketplaceSourceInfo, ICustomizationMarketplaceSourcePage, ICustomizationMarketplaceSourceQuery } from './customizationMarketplaceService.js';
+import {
+	createLazyCustomizationMarketplaceProvider,
+	CustomizationMarketplaceIcon,
+	CustomizationMarketplaceMediaType,
+	ICustomizationMarketplaceProvider,
+	ICustomizationMarketplaceSourceEntry,
+	ICustomizationMarketplaceSourceInfo,
+	ICustomizationMarketplaceSourcePage,
+	ICustomizationMarketplaceSourceQuery
+} from './customizationMarketplaceService.js';
 import { CustomizationMarketplaceSources } from './customizationMarketplaceSources.js';
 
 const maxMcpGalleryPageSize = 100;
@@ -42,12 +57,17 @@ function cloneContinuation(continuation: IMcpGalleryMarketplaceContinuation): IM
 	return {
 		...continuation,
 		buffered: [...continuation.buffered],
-		seenNames: new Set(continuation.seenNames),
+		seenNames: new Set(continuation.seenNames)
 	};
 }
 
-export function getCustomizationMarketplaceSourceInfos(status: McpGalleryManifestStatus, configurationService: IConfigurationService, productService: IProductService): readonly ICustomizationMarketplaceSourceInfo[] {
-	return status === McpGalleryManifestStatus.Available && (getConfiguredCustomMcpGalleryUrl(configurationService, productService) || isProductMcpGalleryEnabled(configurationService, productService))
+export function getCustomizationMarketplaceSourceInfos(
+	status: McpGalleryManifestStatus,
+	configurationService: IConfigurationService,
+	productService: IProductService
+): readonly ICustomizationMarketplaceSourceInfo[] {
+	return status === McpGalleryManifestStatus.Available &&
+		(getConfiguredCustomMcpGalleryUrl(configurationService, productService) || isProductMcpGalleryEnabled(configurationService, productService))
 		? getAllMcpGalleryMarketplaceSourceInfos()
 		: [];
 }
@@ -62,7 +82,7 @@ export function createMcpGalleryMarketplaceProviders(instantiationService: IInst
 		return createLazyCustomizationMarketplaceProvider(
 			id,
 			() => instantiationService.createInstance(McpGalleryMarketplaceProvider, registry),
-			CustomizationMarketplaceSources.McpGallery.id,
+			CustomizationMarketplaceSources.McpGallery.id
 		);
 	});
 }
@@ -82,7 +102,12 @@ function safeWebUri(value: string | undefined): URI | undefined {
 	}
 }
 
-function toMarketplaceEntry(server: IGalleryMcpServer, registry: 'custom' | 'default', registryUrl: string, manifest: IMcpGalleryManifest): ICustomizationMarketplaceSourceEntry {
+function toMarketplaceEntry(
+	server: IGalleryMcpServer,
+	registry: 'custom' | 'default',
+	registryUrl: string,
+	manifest: IMcpGalleryManifest
+): ICustomizationMarketplaceSourceEntry {
 	const webUrl = safeWebUri(server.webUrl);
 	const repository = safeWebUri(server.repositoryUrl);
 	const url = webUrl ?? repository;
@@ -90,9 +115,7 @@ function toMarketplaceEntry(server: IGalleryMcpServer, registry: 'custom' | 'def
 	const darkIcon = safeWebUri(server.icon?.dark);
 	const publisherUrl = safeWebUri(server.publisherUrl);
 	const cardUrl = getMcpGalleryServerCardUrl(server, manifest);
-	const icon: CustomizationMarketplaceIcon | undefined = lightIcon && darkIcon
-		? { light: lightIcon, dark: darkIcon }
-		: lightIcon ?? darkIcon;
+	const icon: CustomizationMarketplaceIcon | undefined = lightIcon && darkIcon ? { light: lightIcon, dark: darkIcon } : (lightIcon ?? darkIcon);
 	return {
 		identifier: `${registry}:${server.name}`,
 		displayName: server.displayName || server.name,
@@ -109,7 +132,7 @@ function toMarketplaceEntry(server: IGalleryMcpServer, registry: 'custom' | 'def
 		version: server.version,
 		stars: server.starsCount,
 		priority: registry === 'custom' ? 1 : 0,
-		installation: { kind: 'mcpGallery', name: server.name, registry, registryUrl, ...(cardUrl ? { cardUrl } : {}) },
+		installation: { kind: 'mcpGallery', name: server.name, registry, registryUrl, ...(cardUrl ? { cardUrl } : {}) }
 	};
 }
 
@@ -123,7 +146,7 @@ export class McpGalleryMarketplaceProvider implements ICustomizationMarketplaceP
 		@IMcpGalleryService private readonly galleryService: IMcpGalleryService,
 		@IMcpGalleryManifestService private readonly manifestService: IMcpGalleryManifestService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		this.id = `${this.sourceId}.${registry}`;
 	}
@@ -136,14 +159,19 @@ export class McpGalleryMarketplaceProvider implements ICustomizationMarketplaceP
 			return { items: [], total: 0 };
 		}
 		const configuredUrl = getConfiguredCustomMcpGalleryUrl(this.configurationService, this.productService);
-		const manifest = this.registry === 'default'
-			? this.productService.mcpGallery
-				? await this.manifestService.getDefaultMcpGalleryManifest()
-				: configuredUrl ? null : await this.manifestService.getMcpGalleryManifest()
-			: configuredUrl ? await this.manifestService.getMcpGalleryManifest() : null;
+		const manifest =
+			this.registry === 'default'
+				? this.productService.mcpGallery
+					? await this.manifestService.getDefaultMcpGalleryManifest()
+					: configuredUrl
+						? null
+						: await this.manifestService.getMcpGalleryManifest()
+				: configuredUrl
+					? await this.manifestService.getMcpGalleryManifest()
+					: null;
 		const registryUrl = normalizeMcpGalleryUrl(manifest?.url);
 		if (this.registry === 'custom' && configuredUrl && registryUrl !== configuredUrl) {
-			throw new Error(localize('mcpGalleryRegistryChanging', "The configured MCP gallery is changing. Try again."));
+			throw new Error(localize('mcpGalleryRegistryChanging', 'The configured MCP gallery is changing. Try again.'));
 		}
 		if (!manifest || !registryUrl) {
 			return { items: [], total: 0 };
@@ -156,22 +184,27 @@ export class McpGalleryMarketplaceProvider implements ICustomizationMarketplaceP
 			}
 		}
 		const continuation = options.cursor ? this.continuations.get(options.cursor) : undefined;
-		if (options.cursor && (!continuation || continuation.query !== options.query || continuation.pageSize !== pageSize || continuation.registryUrl !== registryUrl)) {
-			throw new Error(localize('mcpGalleryInvalidPage', "The MCP gallery page is invalid. Start a new search."));
+		if (
+			options.cursor &&
+			(!continuation || continuation.query !== options.query || continuation.pageSize !== pageSize || continuation.registryUrl !== registryUrl)
+		) {
+			throw new Error(localize('mcpGalleryInvalidPage', 'The MCP gallery page is invalid. Start a new search.'));
 		}
-		const state = continuation ? cloneContinuation(continuation) : {
-			query: options.query,
-			pageSize,
-			registryUrl,
-			buffered: [],
-			seenNames: new Set<string>(),
-			nativePageSize: maxMcpGalleryPageSize,
-			nativeCursor: undefined,
-			hasQueried: false,
-			recoveryAttempted: false,
-			total: undefined,
-			expiresAt: now + mcpGalleryContinuationLifetime,
-		};
+		const state = continuation
+			? cloneContinuation(continuation)
+			: {
+					query: options.query,
+					pageSize,
+					registryUrl,
+					buffered: [],
+					seenNames: new Set<string>(),
+					nativePageSize: maxMcpGalleryPageSize,
+					nativeCursor: undefined,
+					hasQueried: false,
+					recoveryAttempted: false,
+					total: undefined,
+					expiresAt: now + mcpGalleryContinuationLifetime
+				};
 
 		let cursorError: string | undefined;
 		let emptyPageCount = 0;
@@ -179,18 +212,22 @@ export class McpGalleryMarketplaceProvider implements ICustomizationMarketplaceP
 		let maxRecoveryPages = 0;
 		while (state.buffered.length < pageSize && (!state.hasQueried || state.nativeCursor)) {
 			if (state.recoveryAttempted && recoveryPageCount++ >= maxRecoveryPages) {
-				throw new Error(localize('mcpGalleryRecoveryPages', "The MCP gallery could not recover its pagination cursor. Try the search again."));
+				throw new Error(localize('mcpGalleryRecoveryPages', 'The MCP gallery could not recover its pagination cursor. Try the search again.'));
 			}
 			if (!state.recoveryAttempted && emptyPageCount >= maxMcpGalleryEmptyPages) {
-				throw new Error(localize('mcpGalleryEmptyPages', "The MCP gallery returned too many empty pages. Try the search again."));
+				throw new Error(localize('mcpGalleryEmptyPages', 'The MCP gallery returned too many empty pages. Try the search again.'));
 			}
 			const nativeCursor = state.nativeCursor;
 			try {
-				const page = await this.galleryService.queryPage({
-					text: state.query,
-					pageSize: state.nativePageSize,
-					cursor: nativeCursor,
-				}, token, manifest);
+				const page = await this.galleryService.queryPage(
+					{
+						text: state.query,
+						pageSize: state.nativePageSize,
+						cursor: nativeCursor
+					},
+					token,
+					manifest
+				);
 				const seenCount = state.seenNames.size;
 				state.hasQueried = true;
 				state.nativeCursor = page.nextCursor;
@@ -205,7 +242,7 @@ export class McpGalleryMarketplaceProvider implements ICustomizationMarketplaceP
 					emptyPageCount = state.seenNames.size === seenCount ? emptyPageCount + 1 : 0;
 				}
 				if (page.nextCursor && page.nextCursor === nativeCursor) {
-					throw new Error(localize('mcpGalleryRepeatedCursor', "The MCP gallery returned the same pagination cursor. Try the search again."));
+					throw new Error(localize('mcpGalleryRepeatedCursor', 'The MCP gallery returned the same pagination cursor. Try the search again.'));
 				}
 			} catch (error) {
 				if (!(error instanceof McpGalleryInvalidCursorError)) {
@@ -236,7 +273,7 @@ export class McpGalleryMarketplaceProvider implements ICustomizationMarketplaceP
 			items: servers.map(server => toMarketplaceEntry(server, this.registry, registryUrl, manifest)),
 			total: cursorError ? undefined : state.total,
 			nextCursor,
-			...(cursorError ? { error: cursorError } : {}),
+			...(cursorError ? { error: cursorError } : {})
 		};
 	}
 }

@@ -16,7 +16,7 @@ export class GitQuickDiffProvider implements QuickDiffProvider {
 		private readonly repository: Repository,
 		private readonly repositoryResolver: IRepositoryResolver,
 		private readonly logger: LogOutputChannel
-	) { }
+	) {}
 
 	async provideOriginalResource(uri: Uri): Promise<Uri | undefined> {
 		this.logger.trace(`[Repository][provideOriginalResource] Resource: ${uri.toString()}`);
@@ -52,8 +52,10 @@ export class GitQuickDiffProvider implements QuickDiffProvider {
 		}
 
 		// Ignore path that is untracked
-		if (this.repository.untrackedChanges.some(r => pathEquals(r.resourceUri.path, uri.path)) ||
-			this.repository.workingTreeChanges.some(r => pathEquals(r.resourceUri.path, uri.path) && r.type === Status.UNTRACKED)) {
+		if (
+			this.repository.untrackedChanges.some(r => pathEquals(r.resourceUri.path, uri.path)) ||
+			this.repository.workingTreeChanges.some(r => pathEquals(r.resourceUri.path, uri.path) && r.type === Status.UNTRACKED)
+		) {
 			this.logger.trace(`[Repository][provideOriginalResource] Resource is untracked: ${uri.toString()}`);
 			return undefined;
 		}
@@ -78,7 +80,7 @@ export class StagedResourceQuickDiffProvider implements QuickDiffProvider {
 	constructor(
 		private readonly _repository: Repository,
 		private readonly logger: LogOutputChannel
-	) { }
+	) {}
 
 	async provideOriginalResource(uri: Uri): Promise<Uri | undefined> {
 		this.logger.trace(`[StagedResourceQuickDiffProvider][provideOriginalResource] Resource: ${uri.toString()}`);

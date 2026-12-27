@@ -27,13 +27,23 @@ suite('Session Actions Host', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		const globalService = disposables.add(new ContextKeyService(new TestConfigurationService()));
 		instantiationService.stub(IContextKeyService, globalService);
-		instantiationService.stub(IGitHubService, upcastPartial<IGitHubService>({
-			getSessionPullRequest: () => upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({
-				pullRequestCIObs: constObservable(upcastPartial<GitHubPullRequestCIModel>({ checks: constObservable([]), requiredChecks: constObservable(undefined), fixRequested: observableValue('fixRequested', false) })),
-			}),
-		}));
+		instantiationService.stub(
+			IGitHubService,
+			upcastPartial<IGitHubService>({
+				getSessionPullRequest: () =>
+					upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({
+						pullRequestCIObs: constObservable(
+							upcastPartial<GitHubPullRequestCIModel>({
+								checks: constObservable([]),
+								requiredChecks: constObservable(undefined),
+								fixRequested: observableValue('fixRequested', false)
+							})
+						)
+					})
+			})
+		);
 		const changeset = upcastPartial<ISessionChangeset>({
-			operations: constObservable([upcastPartial<ISessionChangesetOperation>({ id: AgentHostPullRequestOperationId.Merge, scopes: [] })]),
+			operations: constObservable([upcastPartial<ISessionChangesetOperation>({ id: AgentHostPullRequestOperationId.Merge, scopes: [] })])
 		});
 		const scope = upcastPartial<IChangesSessionScope>({
 			session: constObservable(undefined),
@@ -47,29 +57,42 @@ suite('Session Actions Host', () => {
 				operationsChangesetObs: constObservable(changeset),
 				repositoriesObs: constObservable([]),
 				repositoryObs: constObservable(undefined),
-				stateObs: constObservable(upcastPartial<ActiveSessionState>({ hasOpenPullRequest: true })),
-			}),
+				stateObs: constObservable(upcastPartial<ActiveSessionState>({ hasOpenPullRequest: true }))
+			})
 		});
 
 		const host = createSessionActionsInstantiationService(instantiationService, document.createElement('div'), scope);
 		disposables.add(host.store);
 
 		const childService = host.instantiationService.invokeFunction(accessor => accessor.get(IContextKeyService));
-		assert.deepStrictEqual({
-			child: SessionPrimaryPullRequestOperationContext.getValue(childService),
-			global: SessionPrimaryPullRequestOperationContext.getValue(globalService),
-		}, { child: AgentHostPullRequestOperationId.Merge, global: undefined });
+		assert.deepStrictEqual(
+			{
+				child: SessionPrimaryPullRequestOperationContext.getValue(childService),
+				global: SessionPrimaryPullRequestOperationContext.getValue(globalService)
+			},
+			{ child: AgentHostPullRequestOperationId.Merge, global: undefined }
+		);
 	});
 
 	test('does not leak the active session context keys of the global service into the scoped one', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		const globalService = disposables.add(new ContextKeyService(new TestConfigurationService()));
 		instantiationService.stub(IContextKeyService, globalService);
-		instantiationService.stub(IGitHubService, upcastPartial<IGitHubService>({
-			getSessionPullRequest: () => upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({
-				pullRequestCIObs: constObservable(upcastPartial<GitHubPullRequestCIModel>({ checks: constObservable([]), requiredChecks: constObservable(undefined), fixRequested: observableValue('fixRequested', false) })),
-			}),
-		}));
+		instantiationService.stub(
+			IGitHubService,
+			upcastPartial<IGitHubService>({
+				getSessionPullRequest: () =>
+					upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({
+						pullRequestCIObs: constObservable(
+							upcastPartial<GitHubPullRequestCIModel>({
+								checks: constObservable([]),
+								requiredChecks: constObservable(undefined),
+								fixRequested: observableValue('fixRequested', false)
+							})
+						)
+					})
+			})
+		);
 		const scope = upcastPartial<IChangesSessionScope>({
 			session: constObservable(undefined),
 			chat: constObservable(undefined),
@@ -82,8 +105,8 @@ suite('Session Actions Host', () => {
 				operationsChangesetObs: constObservable(undefined),
 				repositoriesObs: constObservable([]),
 				repositoryObs: constObservable(undefined),
-				stateObs: constObservable(upcastPartial<ActiveSessionState>({})),
-			}),
+				stateObs: constObservable(upcastPartial<ActiveSessionState>({}))
+			})
 		});
 		globalService.createKey(hasWorktreeAndRepositoryContextKey.key, true);
 
@@ -91,9 +114,12 @@ suite('Session Actions Host', () => {
 		disposables.add(host.store);
 
 		const childService = host.instantiationService.invokeFunction(accessor => accessor.get(IContextKeyService));
-		assert.deepStrictEqual({
-			child: hasWorktreeAndRepositoryContextKey.getValue(childService),
-			global: hasWorktreeAndRepositoryContextKey.getValue(globalService),
-		}, { child: false, global: true });
+		assert.deepStrictEqual(
+			{
+				child: hasWorktreeAndRepositoryContextKey.getValue(childService),
+				global: hasWorktreeAndRepositoryContextKey.getValue(globalService)
+			},
+			{ child: false, global: true }
+		);
 	});
 });

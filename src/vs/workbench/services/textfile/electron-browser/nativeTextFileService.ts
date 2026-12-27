@@ -5,7 +5,14 @@
 
 import { localize } from '../../../../nls.js';
 import { AbstractTextFileService } from '../browser/textFileService.js';
-import { ITextFileService, ITextFileStreamContent, ITextFileContent, IReadTextFileOptions, TextFileEditorModelState, ITextFileEditorModel } from '../common/textfiles.js';
+import {
+	ITextFileService,
+	ITextFileStreamContent,
+	ITextFileContent,
+	IReadTextFileOptions,
+	TextFileEditorModelState,
+	ITextFileEditorModel
+} from '../common/textfiles.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IFileService, IFileReadLimits } from '../../../../platform/files/common/files.js';
@@ -28,7 +35,6 @@ import { Promises } from '../../../../base/common/async.js';
 import { IDecorationsService } from '../../decorations/common/decorations.js';
 
 export class NativeTextFileService extends AbstractTextFileService {
-
 	protected override readonly environmentService: INativeWorkbenchEnvironmentService;
 
 	constructor(
@@ -51,7 +57,26 @@ export class NativeTextFileService extends AbstractTextFileService {
 		@ILogService logService: ILogService,
 		@IDecorationsService decorationsService: IDecorationsService
 	) {
-		super(fileService, untitledTextEditorService, lifecycleService, instantiationService, modelService, environmentService, dialogService, fileDialogService, textResourceConfigurationService, filesConfigurationService, codeEditorService, pathService, workingCopyFileService, uriIdentityService, languageService, logService, elevatedFileService, decorationsService);
+		super(
+			fileService,
+			untitledTextEditorService,
+			lifecycleService,
+			instantiationService,
+			modelService,
+			environmentService,
+			dialogService,
+			fileDialogService,
+			textResourceConfigurationService,
+			filesConfigurationService,
+			codeEditorService,
+			pathService,
+			workingCopyFileService,
+			uriIdentityService,
+			languageService,
+			logService,
+			elevatedFileService,
+			decorationsService
+		);
 
 		this.environmentService = environmentService;
 
@@ -59,9 +84,12 @@ export class NativeTextFileService extends AbstractTextFileService {
 	}
 
 	private registerListeners(): void {
-
 		// Lifecycle
-		this._register(this.lifecycleService.onWillShutdown(event => event.join(this.onWillShutdown(), { id: 'join.textFiles', label: localize('join.textFiles', "Saving text files") })));
+		this._register(
+			this.lifecycleService.onWillShutdown(event =>
+				event.join(this.onWillShutdown(), { id: 'join.textFiles', label: localize('join.textFiles', 'Saving text files') })
+			)
+		);
 	}
 
 	private async onWillShutdown(): Promise<void> {
@@ -77,7 +105,6 @@ export class NativeTextFileService extends AbstractTextFileService {
 	}
 
 	override async read(resource: URI, options?: IReadTextFileOptions): Promise<ITextFileContent> {
-
 		// ensure platform limits are applied
 		options = this.ensureLimits(options);
 
@@ -85,7 +112,6 @@ export class NativeTextFileService extends AbstractTextFileService {
 	}
 
 	override async readStream(resource: URI, options?: IReadTextFileOptions): Promise<ITextFileStreamContent> {
-
 		// ensure platform limits are applied
 		options = this.ensureLimits(options);
 

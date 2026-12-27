@@ -39,7 +39,17 @@ import { INotebookService } from '../../../../notebook/common/notebookService.js
 import { ChatEditingMultiDiffSourceResolver, ChatEditingService } from '../../../browser/chatEditing/chatEditingServiceImpl.js';
 import { ChatSessionsService } from '../../../browser/chatSessions/chatSessions.contribution.js';
 import { ChatAgentService, IChatAgentData, IChatAgentImplementation, IChatAgentService } from '../../../common/participants/chatAgents.js';
-import { ChatEditingSessionState, emptySessionEntryDiff, getMultiDiffSourceUri, IChatEditReviewSession, IChatEditingService, IChatEditingSession, IEditSessionEntryDiff, IModifiedFileEntry, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
+import {
+	ChatEditingSessionState,
+	emptySessionEntryDiff,
+	getMultiDiffSourceUri,
+	IChatEditReviewSession,
+	IChatEditingService,
+	IChatEditingSession,
+	IEditSessionEntryDiff,
+	IModifiedFileEntry,
+	ModifiedFileEntryState
+} from '../../../common/editing/chatEditingService.js';
 import { ChatModel, IChatResponseModel } from '../../../common/model/chatModel.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { ChatService } from '../../../common/chatService/chatServiceImpl.js';
@@ -73,12 +83,11 @@ function getAgentData(id: string): IChatAgentData {
 		modes: [ChatModeKind.Ask],
 		metadata: {},
 		slashCommands: [],
-		disambiguation: [],
+		disambiguation: []
 	};
 }
 
 suite('ChatEditingService', function () {
-
 	const store = new DisposableStore();
 	let editingService: ChatEditingService;
 	let chatService: IChatService;
@@ -90,7 +99,7 @@ suite('ChatEditingService', function () {
 		collection.set(IWorkbenchAssignmentService, new NullWorkbenchAssignmentService());
 		collection.set(IChatAgentService, new SyncDescriptor(ChatAgentService));
 		collection.set(IChatVariablesService, new MockChatVariablesService());
-		collection.set(IChatSlashCommandService, new class extends mock<IChatSlashCommandService>() { });
+		collection.set(IChatSlashCommandService, new (class extends mock<IChatSlashCommandService>() {})());
 		collection.set(IChatTransferService, new SyncDescriptor(ChatTransferService));
 		collection.set(IChatSessionsService, new SyncDescriptor(ChatSessionsService));
 		collection.set(IChatEditingService, new SyncDescriptor(ChatEditingService));
@@ -99,28 +108,37 @@ suite('ChatEditingService', function () {
 		collection.set(IChatOpenDiagnosticsService, new SyncDescriptor(ChatOpenDiagnosticsService));
 		collection.set(IMcpService, new TestMcpService());
 		collection.set(IPromptsService, new MockPromptsService());
-		collection.set(ICustomizationMigrationService, new class extends mock<ICustomizationMigrationService>() { });
-		collection.set(ICustomizationMigrationTelemetryService, new class extends mock<ICustomizationMigrationTelemetryService>() { });
+		collection.set(ICustomizationMigrationService, new (class extends mock<ICustomizationMigrationService>() {})());
+		collection.set(ICustomizationMigrationTelemetryService, new (class extends mock<ICustomizationMigrationTelemetryService>() {})());
 		collection.set(ILanguageModelsService, new SyncDescriptor(NullLanguageModelsService));
 		const contextKeyService = store.add(new MockContextKeyService());
 		collection.set(IChatDebugService, store.add(new ChatDebugServiceImpl(new TestConfigurationService(), contextKeyService)));
-		collection.set(IMultiDiffSourceResolverService, new class extends mock<IMultiDiffSourceResolverService>() {
-			override registerResolver(_resolver: IMultiDiffSourceResolver): IDisposable {
-				return Disposable.None;
-			}
-		});
+		collection.set(
+			IMultiDiffSourceResolverService,
+			new (class extends mock<IMultiDiffSourceResolverService>() {
+				override registerResolver(_resolver: IMultiDiffSourceResolver): IDisposable {
+					return Disposable.None;
+				}
+			})()
+		);
 
-		collection.set(IWorkspaceEditingService, new class extends mock<IWorkspaceEditingService>() {
-			override readonly onDidEnterWorkspace = Event.None;
-		});
-		collection.set(INotebookService, new class extends mock<INotebookService>() {
-			override getNotebookTextModel(_uri: URI): NotebookTextModel | undefined {
-				return undefined;
-			}
-			override hasSupportedNotebooks(_resource: URI): boolean {
-				return false;
-			}
-		});
+		collection.set(
+			IWorkspaceEditingService,
+			new (class extends mock<IWorkspaceEditingService>() {
+				override readonly onDidEnterWorkspace = Event.None;
+			})()
+		);
+		collection.set(
+			INotebookService,
+			new (class extends mock<INotebookService>() {
+				override getNotebookTextModel(_uri: URI): NotebookTextModel | undefined {
+					return undefined;
+				}
+				override hasSupportedNotebooks(_resource: URI): boolean {
+					return false;
+				}
+			})()
+		);
 		const insta = store.add(store.add(workbenchInstantiationService(undefined, store)).createChild(collection));
 		store.add(insta.get(IEditorWorkerService) as TestWorkerService);
 		const value = insta.get(IChatEditingService);
@@ -138,7 +156,7 @@ suite('ChatEditingService', function () {
 		const agent: IChatAgentImplementation = {
 			async invoke(request, progress, history, token) {
 				return {};
-			},
+			}
 		};
 		store.add(chatAgentService.registerAgent('testAgent', { ...getAgentData('testAgent'), isDefault: true }));
 		store.add(chatAgentService.registerAgentImplementation('testAgent', agent));
@@ -147,11 +165,13 @@ suite('ChatEditingService', function () {
 
 		const modelService = insta.get(IModelService);
 
-		store.add(textModelService.registerTextModelContentProvider('test', {
-			async provideTextContent(resource) {
-				return store.add(modelService.createModel(resource.path.repeat(10), null, resource, false));
-			},
-		}));
+		store.add(
+			textModelService.registerTextModelContentProvider('test', {
+				async provideTextContent(resource) {
+					return store.add(modelService.createModel(resource.path.repeat(10), null, resource, false));
+				}
+			})
+		);
 	});
 
 	teardown(async () => {
@@ -161,39 +181,44 @@ suite('ChatEditingService', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createReviewSession(entry: IModifiedFileEntry): IChatEditReviewSession {
-		return store.add(new class extends Disposable implements IChatEditReviewSession {
-			private readonly onDidDisposeEmitter = this._register(new Emitter<void>());
+		return store.add(
+			new (class extends Disposable implements IChatEditReviewSession {
+				private readonly onDidDisposeEmitter = this._register(new Emitter<void>());
 
-			readonly isGlobalEditingSession = constObservable(false);
-			readonly chatSessionResource = URI.parse('test://review-session');
-			readonly onDidDispose = this.onDidDisposeEmitter.event;
-			readonly entries = observableValue<readonly IModifiedFileEntry[]>('entries', [entry]);
+				readonly isGlobalEditingSession = constObservable(false);
+				readonly chatSessionResource = URI.parse('test://review-session');
+				readonly onDidDispose = this.onDidDisposeEmitter.event;
+				readonly entries = observableValue<readonly IModifiedFileEntry[]>('entries', [entry]);
 
-			override dispose(): void {
-				this.onDidDisposeEmitter.fire();
-				super.dispose();
-			}
+				override dispose(): void {
+					this.onDidDisposeEmitter.fire();
+					super.dispose();
+				}
 
-			getEntry(uri: URI): IModifiedFileEntry | undefined {
-				return isEqual(uri, entry.modifiedURI) ? entry : undefined;
-			}
+				getEntry(uri: URI): IModifiedFileEntry | undefined {
+					return isEqual(uri, entry.modifiedURI) ? entry : undefined;
+				}
 
-			readEntry(uri: URI, _reader: IReader): IModifiedFileEntry | undefined {
-				return this.getEntry(uri);
-			}
+				readEntry(uri: URI, _reader: IReader): IModifiedFileEntry | undefined {
+					return this.getEntry(uri);
+				}
 
-			async accept(..._uris: URI[]): Promise<void> { }
+				async accept(..._uris: URI[]): Promise<void> {}
 
-			async reject(..._uris: URI[]): Promise<void> { }
-		});
+				async reject(..._uris: URI[]): Promise<void> {}
+			})()
+		);
 	}
 
 	function createReviewEntry(uri: URI): IModifiedFileEntry {
-		return new class extends mock<IModifiedFileEntry>() {
+		return new (class extends mock<IModifiedFileEntry>() {
 			override readonly modifiedURI = uri;
-			override readonly isCurrentlyBeingModifiedBy = observableValue<{ responseModel: IChatResponseModel; undoStopId: string | undefined } | undefined>('isCurrentlyBeingModifiedBy', undefined);
+			override readonly isCurrentlyBeingModifiedBy = observableValue<{ responseModel: IChatResponseModel; undoStopId: string | undefined } | undefined>(
+				'isCurrentlyBeingModifiedBy',
+				undefined
+			);
 			override readonly state = observableValue('state', ModifiedFileEntryState.Modified);
-		};
+		})();
 	}
 
 	test('create session', async function () {
@@ -239,11 +264,14 @@ suite('ChatEditingService', function () {
 		store.add(editingService.registerEditReviewSession(createReviewSession(entry)));
 
 		let discoveredEntry: IModifiedFileEntry | undefined;
-		store.add(autorun(reader => {
-			discoveredEntry = editingService.editingSessionsObs.read(reader)
-				.find(session => session.getEntry(entry.modifiedURI))
-				?.readEntry(entry.modifiedURI, reader);
-		}));
+		store.add(
+			autorun(reader => {
+				discoveredEntry = editingService.editingSessionsObs
+					.read(reader)
+					.find(session => session.getEntry(entry.modifiedURI))
+					?.readEntry(entry.modifiedURI, reader);
+			})
+		);
 
 		assert.strictEqual(discoveredEntry, entry);
 	});
@@ -283,7 +311,10 @@ suite('ChatEditingService', function () {
 	});
 
 	async function idleAfterEdit(session: IChatEditingSession, model: ChatModel, uri: URI, edits: TextEdit[]) {
-		const isStreaming = waitForState(session.state.map(s => s === ChatEditingSessionState.StreamingEdits), Boolean);
+		const isStreaming = waitForState(
+			session.state.map(s => s === ChatEditingSessionState.StreamingEdits),
+			Boolean
+		);
 
 		const chatRequest = model.addRequest({ text: '', parts: [] }, { variables: [] }, 0);
 		assertType(chatRequest.response);
@@ -298,7 +329,10 @@ suite('ChatEditingService', function () {
 
 		await isStreaming;
 
-		const isIdle = waitForState(session.state.map(s => s === ChatEditingSessionState.Idle), Boolean);
+		const isIdle = waitForState(
+			session.state.map(s => s === ChatEditingSessionState.Idle),
+			Boolean
+		);
 		await isIdle;
 
 		return entry;
@@ -313,34 +347,77 @@ suite('ChatEditingService', function () {
 			assertType(session);
 			const textModel = store.add(await textModelService.createModelReference(uri)).object.textEditorModel;
 			const sources: { source: string; modelId: string | undefined; requestId: string | undefined; autoTier: string | undefined }[] = [];
-			store.add(textModel.onDidChangeContent(event => {
-				for (const source of event.detailedReasons) {
-					if (source.metadata.source === 'Chat.applyEdits') {
-						sources.push({ source: source.metadata.source, modelId: source.props.$modelId, requestId: source.props.$$requestId, autoTier: source.props.$autoTier });
+			store.add(
+				textModel.onDidChangeContent(event => {
+					for (const source of event.detailedReasons) {
+						if (source.metadata.source === 'Chat.applyEdits') {
+							sources.push({
+								source: source.metadata.source,
+								modelId: source.props.$modelId,
+								requestId: source.props.$$requestId,
+								autoTier: source.props.$autoTier
+							});
+						}
 					}
-				}
-			}));
-			const request = model.addRequest(
-				{ text: 'edit', parts: [] }, { variables: [] }, 0, undefined, undefined, undefined, undefined,
-				undefined, undefined, undefined, 'copilot/auto',
+				})
 			);
-			const streaming = waitForState(session.state.map(state => state === ChatEditingSessionState.StreamingEdits), Boolean);
+			const request = model.addRequest(
+				{ text: 'edit', parts: [] },
+				{ variables: [] },
+				0,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				'copilot/auto'
+			);
+			const streaming = waitForState(
+				session.state.map(state => state === ChatEditingSessionState.StreamingEdits),
+				Boolean
+			);
 			for (const autoTier of ['efficiency', 'fast', undefined, 'intelligence', undefined] as const) {
-				model.acceptResponseProgress(request, { kind: 'textEdit', uri, edits: [{ range: new Range(1, 1, 1, 1), text: 'edit\n' }], done: false, autoTier });
+				model.acceptResponseProgress(request, {
+					kind: 'textEdit',
+					uri,
+					edits: [{ range: new Range(1, 1, 1, 1), text: 'edit\n' }],
+					done: false,
+					autoTier
+				});
 			}
 			request.response!.complete();
-			const later = model.addRequest({ text: 'later', parts: [] }, { variables: [] }, 0, undefined, undefined, undefined, undefined, undefined, undefined, undefined, 'copilot/another-model');
+			const later = model.addRequest(
+				{ text: 'later', parts: [] },
+				{ variables: [] },
+				0,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				'copilot/another-model'
+			);
 			later.response!.complete();
 
 			await streaming;
-			await waitForState(session.state.map(state => state === ChatEditingSessionState.Idle), Boolean);
+			await waitForState(
+				session.state.map(state => state === ChatEditingSessionState.Idle),
+				Boolean
+			);
 
-			assert.deepStrictEqual(sources, ['efficiency', 'fast', undefined, 'intelligence', undefined].map(autoTier => ({
-				source: 'Chat.applyEdits',
-				modelId: 'copilot|auto',
-				requestId: request.id,
-				autoTier,
-			})));
+			assert.deepStrictEqual(
+				sources,
+				['efficiency', 'fast', undefined, 'intelligence', undefined].map(autoTier => ({
+					source: 'Chat.applyEdits',
+					modelId: 'copilot|auto',
+					requestId: request.id,
+					autoTier
+				}))
+			);
 		});
 	});
 
@@ -446,7 +523,7 @@ suite('ChatEditingService', function () {
 		});
 	});
 
-	test('ChatEditingService merges text edits it shouldn\'t merge, #272679', async function () {
+	test(`ChatEditingService merges text edits it shouldn't merge, #272679`, async function () {
 		return runWithFakedTimers({}, async () => {
 			assert.ok(editingService);
 
@@ -460,7 +537,10 @@ suite('ChatEditingService', function () {
 			assertType(session, 'session not created');
 
 			modified.setValue('');
-			await idleAfterEdit(session, model, uri, [{ range: new Range(1, 1, 1, 1), text: 'a' }, { range: new Range(1, 1, 1, 1), text: 'b' }]);
+			await idleAfterEdit(session, model, uri, [
+				{ range: new Range(1, 1, 1, 1), text: 'a' },
+				{ range: new Range(1, 1, 1, 1), text: 'b' }
+			]);
 			assert.strictEqual(modified.getValue(), 'ab');
 
 			modified.setValue('');
@@ -469,7 +549,6 @@ suite('ChatEditingService', function () {
 			assert.strictEqual(modified.getValue(), 'ba');
 		});
 	});
-
 });
 
 suite('ChatEditingMultiDiffSourceResolver', () => {
@@ -477,22 +556,22 @@ suite('ChatEditingMultiDiffSourceResolver', () => {
 
 	test('live review takes precedence over snapshots and keeps unsupported files until their host change disappears', async () => {
 		const instantiation = workbenchInstantiationService(undefined, store);
-		const entry = new class extends mock<IModifiedFileEntry>() {
+		const entry = new (class extends mock<IModifiedFileEntry>() {
 			override readonly entryId = 'live';
 			override readonly originalURI = URI.parse('chat-editing:/original/file.ts');
 			override readonly modifiedURI = URI.file('/file.ts');
-		}();
+		})();
 		const entries = observableValue<readonly IModifiedFileEntry[]>('entries', [entry]);
 		const deleted = { ...emptySessionEntryDiff(URI.parse('snapshot:/deleted.bin'), URI.file('/deleted.bin')), isDeleted: true };
 		const extra = observableValue<readonly IEditSessionEntryDiff[]>('extra', [
 			{ ...emptySessionEntryDiff(URI.parse('snapshot:/before/file.ts'), entry.modifiedURI), modifiedSnapshotURI: URI.parse('snapshot:/after/file.ts') },
-			deleted,
+			deleted
 		]);
-		const session = new class extends mock<IChatEditingSession>() {
+		const session = new (class extends mock<IChatEditingSession>() {
 			override readonly chatSessionResource = URI.parse('agent-host-copilot:/session');
 			override readonly entries = entries;
 			override readonly additionalReviewFiles = extra;
-		}();
+		})();
 		const resolver = instantiation.createInstance(ChatEditingMultiDiffSourceResolver, constObservable([session]), () => session);
 		const source = await resolver.resolveDiffSource(getMultiDiffSourceUri(session));
 		const resources = () => source.resources.value.map(item => [item.originalUri?.toString(), item.modifiedUri?.toString()]);
@@ -501,10 +580,16 @@ suite('ChatEditingMultiDiffSourceResolver', () => {
 		extra.set([deleted], undefined);
 		const kept = resources();
 		extra.set([], undefined);
-		assert.deepStrictEqual({ initial, kept, empty: resources() }, {
-			initial: [['chat-editing:/original/file.ts', 'file:///file.ts'], ['snapshot:/deleted.bin', undefined]],
-			kept: [['snapshot:/deleted.bin', undefined]],
-			empty: [],
-		});
+		assert.deepStrictEqual(
+			{ initial, kept, empty: resources() },
+			{
+				initial: [
+					['chat-editing:/original/file.ts', 'file:///file.ts'],
+					['snapshot:/deleted.bin', undefined]
+				],
+				kept: [['snapshot:/deleted.bin', undefined]],
+				empty: []
+			}
+		);
 	});
 });

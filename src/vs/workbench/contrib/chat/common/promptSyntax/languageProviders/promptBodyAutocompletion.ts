@@ -39,15 +39,19 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
 		@IFileService private readonly fileService: IFileService,
 		@ILanguageModelToolsService private readonly languageModelToolsService: ILanguageModelToolsService,
 		@IPromptsService private readonly promptsService: IPromptsService,
-		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
-	) {
-	}
+		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService
+	) {}
 
 	/**
 	 * The main function of this provider that calculates
 	 * completion items based on the provided arguments.
 	 */
-	public async provideCompletionItems(model: ITextModel, position: Position, context: CompletionContext, token: CancellationToken): Promise<CompletionList | undefined> {
+	public async provideCompletionItems(
+		model: ITextModel,
+		position: Position,
+		context: CompletionContext,
+		token: CancellationToken
+	): Promise<CompletionList | undefined> {
 		const promptsType = getPromptsTypeForLanguageId(model.getLanguageId());
 		if (!promptsType) {
 			return undefined;
@@ -111,7 +115,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
 				documentation: description,
 				kind: CompletionItemKind.Variable,
 				insertText: `{{${name}}}`,
-				range,
+				range
 			}))
 		};
 	}
@@ -123,17 +127,17 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
 				kind: CompletionItemKind.Value,
 				filterText: toolName,
 				insertText: toolName,
-				range: toolRange,
+				range: toolRange
 			});
 		}
 	}
-
 
 	private async collectFilePathCompletions(model: ITextModel, position: Position, pathRange: Range, suggestions: CompletionItem[]): Promise<void> {
 		const pathUntilPosition = model.getValueInRange(pathRange.setEndPosition(position.lineNumber, position.column));
 		const pathSeparator = pathUntilPosition.includes('/') || !pathUntilPosition.includes('\\') ? '/' : '\\';
 		let parentFolderPath: string;
-		if (pathUntilPosition.match(/[^\/]\.\.$/i)) { // ends with `..`
+		if (pathUntilPosition.match(/[^\/]\.\.$/i)) {
+			// ends with `..`
 			parentFolderPath = pathUntilPosition + pathSeparator;
 		} else {
 			let i = pathUntilPosition.length - 1;
@@ -150,7 +154,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
 			const { children } = await this.fileService.resolve(currentFolder);
 			if (children) {
 				for (const child of children) {
-					const insertText = (parentFolderPath || ('.' + pathSeparator)) + child.name;
+					const insertText = (parentFolderPath || '.' + pathSeparator) + child.name;
 					suggestions.push({
 						label: child.name + (child.isDirectory ? pathSeparator : ''),
 						kind: child.isDirectory ? CompletionItemKind.Folder : CompletionItemKind.File,
@@ -178,7 +182,11 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
 	/**
 	 * Finds a file reference that suites the provided `position`.
 	 */
-	private async findVariableReference(model: ITextModel, position: Position, token: CancellationToken): Promise<{ contentRange: Range; type: string; range: Range } | undefined> {
+	private async findVariableReference(
+		model: ITextModel,
+		position: Position,
+		token: CancellationToken
+	): Promise<{ contentRange: Range; type: string; range: Range } | undefined> {
 		if (model.getLineContent(1).trimEnd() === '---') {
 			let i = 2;
 			while (i <= model.getLineCount() && model.getLineContent(i).trimEnd() !== '---') {

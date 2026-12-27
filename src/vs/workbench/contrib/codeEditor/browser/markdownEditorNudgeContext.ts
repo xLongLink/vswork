@@ -29,12 +29,40 @@ export interface IMarkdownEditorNudgeContext {
 export type MarkdownEditorNudgeContextClassification = {
 	owner: 'hediet';
 	comment: 'Sent once per profile when a Markdown Editor nudge would show (in every experiment arm), to compare how different kinds of Markdown users respond to the nudges.';
-	nudge: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The situation that reached the nudge: a Markdown file in the text editor, or a Markdown preview.' };
-	previewExtensionCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of enabled non-built-in extensions that extend the Markdown preview (markdown-it plugins, preview scripts or styles).' };
-	otherMarkdownEditorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of editors other than the built-in ones that can open Markdown files.' };
-	defaultBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The default editor for Markdown files: text, markdownPreview, or other.' };
-	editedMarkdownRecently: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether a Markdown file was edited in the last seven days.' };
-	untitledMarkdownEditorUsed: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the Markdown Editor was last chosen for an untitled file from the empty editor hint.' };
+	nudge: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The situation that reached the nudge: a Markdown file in the text editor, or a Markdown preview.';
+	};
+	previewExtensionCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of enabled non-built-in extensions that extend the Markdown preview (markdown-it plugins, preview scripts or styles).';
+	};
+	otherMarkdownEditorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of editors other than the built-in ones that can open Markdown files.';
+	};
+	defaultBefore: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The default editor for Markdown files: text, markdownPreview, or other.';
+	};
+	editedMarkdownRecently: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether a Markdown file was edited in the last seven days.';
+	};
+	untitledMarkdownEditorUsed: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the Markdown Editor was last chosen for an untitled file from the empty editor hint.';
+	};
 };
 
 export function countPreviewExtensions(extensions: readonly IExtensionDescription[]): number {
@@ -42,25 +70,32 @@ export function countPreviewExtensions(extensions: readonly IExtensionDescriptio
 	return extensions.filter(extension => {
 		// The Markdown contribution points are not part of the typed contributions.
 		const contributes = extension.contributes as Record<string, unknown> | undefined;
-		return !extension.isBuiltin && !!contributes && (
-			!!contributes['markdown.markdownItPlugins']
-			|| isNonEmptyArray(contributes['markdown.previewScripts'])
-			|| isNonEmptyArray(contributes['markdown.previewStyles'])
+		return (
+			!extension.isBuiltin &&
+			!!contributes &&
+			(!!contributes['markdown.markdownItPlugins'] ||
+				isNonEmptyArray(contributes['markdown.previewScripts']) ||
+				isNonEmptyArray(contributes['markdown.previewStyles']))
 		);
 	}).length;
 }
 
 /** Editors registered for a Markdown file that are not built in. Unconfigured editors for any file (`*`) are not counted. */
 export function countOtherMarkdownEditors(matches: EditorMatches): number {
-	return new Set(matches.matches
-		.filter(match => !isUnconfiguredUniversalOptionalEditorMatch(match) && !BUILTIN_MARKDOWN_EDITOR_IDS.has(match.editor.id))
-		.map(match => match.editor.id)).size;
+	return new Set(
+		matches.matches
+			.filter(match => !isUnconfiguredUniversalOptionalEditorMatch(match) && !BUILTIN_MARKDOWN_EDITOR_IDS.has(match.editor.id))
+			.map(match => match.editor.id)
+	).size;
 }
 
 export function defaultMarkdownEditorKind(matches: EditorMatches): IMarkdownEditorNudgeContext['defaultBefore'] {
 	switch (matches.defaultRule.editor.id) {
-		case DEFAULT_EDITOR_ASSOCIATION.id: return 'text';
-		case 'vscode.markdown.preview.editor': return 'markdownPreview';
-		default: return 'other';
+		case DEFAULT_EDITOR_ASSOCIATION.id:
+			return 'text';
+		case 'vscode.markdown.preview.editor':
+			return 'markdownPreview';
+		default:
+			return 'other';
 	}
 }

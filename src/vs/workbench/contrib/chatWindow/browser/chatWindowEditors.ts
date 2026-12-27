@@ -26,11 +26,14 @@ export interface ISerializedChatWindowEditor {
  */
 export function serializeChatWindowEditors(group: IEditorGroup, options?: { readonly onlyThoseThatClose?: boolean }): ISerializedChatWindowEditor[] {
 	const registry = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
-	return group.getEditors(EditorsOrder.SEQUENTIAL).filter(editor => !options?.onlyThoseThatClose || (!confirmsClose(editor) && editor.typeId !== TERMINAL_EDITOR_TYPE_ID)).flatMap(editor => {
-		const serializer = registry.getEditorSerializer(editor);
-		const value = serializer?.canSerialize(editor) ? serializer.serialize(editor) : undefined;
-		return value === undefined ? [] : [{ typeId: editor.typeId, value, active: editor === group.activeEditor }];
-	});
+	return group
+		.getEditors(EditorsOrder.SEQUENTIAL)
+		.filter(editor => !options?.onlyThoseThatClose || (!confirmsClose(editor) && editor.typeId !== TERMINAL_EDITOR_TYPE_ID))
+		.flatMap(editor => {
+			const serializer = registry.getEditorSerializer(editor);
+			const value = serializer?.canSerialize(editor) ? serializer.serialize(editor) : undefined;
+			return value === undefined ? [] : [{ typeId: editor.typeId, value, active: editor === group.activeEditor }];
+		});
 }
 
 /**
@@ -55,11 +58,17 @@ function confirmsClose(editor: EditorInput): boolean {
  */
 export function serializeChatWindowEditorsBesideChat(window: IChatWindow, createdParts: readonly IContentPart[]): ISerializedChatWindowEditor[] {
 	// Not those that ask before they close, such as dirty ones: closing the window merges them into the main window itself
-	return [...window.mainPart.groups, ...window.chatPart.groups, ...createdParts.flatMap(part => part.groups)].flatMap(group => serializeChatWindowEditors(group, { onlyThoseThatClose: true }));
+	return [...window.mainPart.groups, ...window.chatPart.groups, ...createdParts.flatMap(part => part.groups)].flatMap(group =>
+		serializeChatWindowEditors(group, { onlyThoseThatClose: true })
+	);
 }
 
 /** Deserializes what {@link serializeChatWindowEditors} serialized, skipping editors whose type is no longer available or that fail to deserialize. */
-export function deserializeChatWindowEditors(instantiationService: IInstantiationService, editors: readonly ISerializedChatWindowEditor[], onError?: (error: unknown) => void): { readonly editors: EditorInput[]; readonly activeEditor: EditorInput | undefined } {
+export function deserializeChatWindowEditors(
+	instantiationService: IInstantiationService,
+	editors: readonly ISerializedChatWindowEditor[],
+	onError?: (error: unknown) => void
+): { readonly editors: EditorInput[]; readonly activeEditor: EditorInput | undefined } {
 	const registry = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
 	const inputs: EditorInput[] = [];
 	let activeEditor: EditorInput | undefined;
@@ -85,7 +94,12 @@ export function deserializeChatWindowEditors(instantiationService: IInstantiatio
  * of its main part, the groups of its chat part, such as editors beside the chat, the parts it created, such as for
  * editors dropped on its edges, and its terminals.
  */
-export async function reopenChatWindow(window: IChatWindow, instantiationService: IInstantiationService, open: (chat: URI, options: IChatWindowOpenOptions) => Promise<unknown>, parts: { readonly chatPart: IChatWindowChatPart | undefined; readonly createdParts: readonly IContentPart[] }): Promise<void> {
+export async function reopenChatWindow(
+	window: IChatWindow,
+	instantiationService: IInstantiationService,
+	open: (chat: URI, options: IChatWindowOpenOptions) => Promise<unknown>,
+	parts: { readonly chatPart: IChatWindowChatPart | undefined; readonly createdParts: readonly IContentPart[] }
+): Promise<void> {
 	const [chat, ...chats] = window.chats.get();
 	// Serialized, as closing the window disposes them, and opened again in the new window.
 	// Not those that ask before they close, such as dirty ones: closing the window merges them into the main window itself.
@@ -93,8 +107,12 @@ export async function reopenChatWindow(window: IChatWindow, instantiationService
 	// that close go to the main part of the new window instead.
 	const chatPartConfirms = window.chatPart.groups.some(group => group.getEditors(EditorsOrder.SEQUENTIAL).some(confirmsClose));
 	const chatPart = chatPartConfirms ? undefined : parts.chatPart;
-	const editors = [...window.mainPart.groups, ...(chatPartConfirms ? window.chatPart.groups : [])].flatMap(group => serializeChatWindowEditors(group, { onlyThoseThatClose: true }));
-	const createdParts = parts.createdParts.map(part => part.groups.flatMap(group => serializeChatWindowEditors(group, { onlyThoseThatClose: true }))).filter(created => created.length > 0);
+	const editors = [...window.mainPart.groups, ...(chatPartConfirms ? window.chatPart.groups : [])].flatMap(group =>
+		serializeChatWindowEditors(group, { onlyThoseThatClose: true })
+	);
+	const createdParts = parts.createdParts
+		.map(part => part.groups.flatMap(group => serializeChatWindowEditors(group, { onlyThoseThatClose: true })))
+		.filter(created => created.length > 0);
 	const showTerminals = window.terminalsVisible.get();
 	if (window.close()) {
 		await open(chat, {
@@ -102,7 +120,7 @@ export async function reopenChatWindow(window: IChatWindow, instantiationService
 			editors: deserializeChatWindowEditors(instantiationService, editors),
 			showTerminals,
 			chatPart,
-			createdParts: createdParts.length ? createdParts.map(created => deserializeChatWindowEditors(instantiationService, created)) : undefined,
+			createdParts: createdParts.length ? createdParts.map(created => deserializeChatWindowEditors(instantiationService, created)) : undefined
 		});
 	}
 }
@@ -110,7 +128,11 @@ export async function reopenChatWindow(window: IChatWindow, instantiationService
 /** Whether `value`, read from storage, is a serialized chat window editor. */
 export function isSerializedChatWindowEditor(value: unknown): value is ISerializedChatWindowEditor {
 	const candidate = value as Partial<ISerializedChatWindowEditor> | undefined;
-	return typeof candidate?.typeId === 'string' && typeof candidate.value === 'string' && (candidate.active === undefined || typeof candidate.active === 'boolean');
+	return (
+		typeof candidate?.typeId === 'string' &&
+		typeof candidate.value === 'string' &&
+		(candidate.active === undefined || typeof candidate.active === 'boolean')
+	);
 }
 
 /**
@@ -129,7 +151,7 @@ export function captureChatPart(chatPart: IContentPart, chatInputs: readonly Edi
 		return undefined;
 	}
 	const state = chatPart.createState();
-	return chatGroups.length ? { state, chatGroup, chatGroups: chatGroups.map(index => index === -1 ? chatGroup : index) } : { state, chatGroup };
+	return chatGroups.length ? { state, chatGroup, chatGroups: chatGroups.map(index => (index === -1 ? chatGroup : index)) } : { state, chatGroup };
 }
 
 /**
@@ -137,13 +159,17 @@ export function captureChatPart(chatPart: IContentPart, chatInputs: readonly Edi
  * the window opens for, or with `index`, of that one of its other chats; else the active one.
  */
 export function getRestoredChatGroup(chatPart: IEditorPart, captured: IChatWindowChatPart | undefined, index?: number): IEditorGroup {
-	const groupIndex = index === undefined ? captured?.chatGroup : captured?.chatGroups?.[index] ?? captured?.chatGroup;
+	const groupIndex = index === undefined ? captured?.chatGroup : (captured?.chatGroups?.[index] ?? captured?.chatGroup);
 	return (groupIndex !== undefined && chatPart.getGroups(GroupsOrder.GRID_APPEARANCE)[groupIndex]) || chatPart.activeGroup;
 }
 
 /** Whether `value`, read from storage, is what {@link captureChatPart} captured. */
 export function isChatWindowChatPart(value: unknown): value is IChatWindowChatPart {
 	const candidate = value as Partial<IChatWindowChatPart> | undefined;
-	return typeof candidate?.state === 'object' && candidate.state !== null && typeof candidate.chatGroup === 'number'
-		&& (candidate.chatGroups === undefined || (Array.isArray(candidate.chatGroups) && candidate.chatGroups.every(index => typeof index === 'number')));
+	return (
+		typeof candidate?.state === 'object' &&
+		candidate.state !== null &&
+		typeof candidate.chatGroup === 'number' &&
+		(candidate.chatGroups === undefined || (Array.isArray(candidate.chatGroups) && candidate.chatGroups.every(index => typeof index === 'number')))
+	);
 }

@@ -22,7 +22,7 @@ suite('Chat session state indicator theming', () => {
 			const theme = ColorThemeData.createUnloadedThemeForThemeType(scheme, {
 				[chatSessionInProgressBorder]: '#123456',
 				[chatSessionUnvisitedBorder]: '#112233',
-				[chatSessionNeedsInputBorder]: '#445566',
+				[chatSessionNeedsInputBorder]: '#445566'
 			});
 			const workbench = $('.monaco-workbench.monaco-reduce-motion');
 			workbench.classList.add(...theme.classNames);
@@ -60,7 +60,7 @@ suite('Chat session state indicator theming', () => {
 			theme.setCustomColors({
 				[chatSessionInProgressBorder]: '#fedcba',
 				[chatSessionUnvisitedBorder]: '#778899',
-				[chatSessionNeedsInputBorder]: '#aabbcc',
+				[chatSessionNeedsInputBorder]: '#aabbcc'
 			});
 			applyColors();
 			const updatedInProgress = readState('chat-session-state-indicator chat-state-in-progress');
@@ -70,7 +70,7 @@ suite('Chat session state indicator theming', () => {
 				'chat-state-in-progress',
 				'chat-state-idle-unvisited',
 				'chat-state-needs-input',
-				'chat-session-state-indicator chat-state-idle',
+				'chat-session-state-indicator chat-state-idle'
 			].map(state => readState(state).content);
 			workbench.classList.remove('monaco-reduce-motion');
 			session.className = 'interactive-session chat-session-state-indicator chat-state-in-progress';
@@ -81,17 +81,30 @@ suite('Chat session state indicator theming', () => {
 			const inProgressWithoutReducedMotion = readState('chat-session-state-indicator chat-state-in-progress');
 			const inProgressAnimation = targetWindow.getComputedStyle(session, '::before').animationName;
 
-			assert.deepStrictEqual({ inProgress, unvisited, blocked, updatedInProgress, updatedUnvisited, updatedBlocked, hiddenStates, inProgressWithoutReducedMotion, inProgressAnimation }, {
-				inProgress: { content: '""', color: 'rgb(18, 52, 86)', width: '1px', stroke: 'solid', shadow: 'none' },
-				unvisited: { content: '""', color: 'rgb(17, 34, 51)', width: '1px', stroke: 'dotted', shadow: 'none' },
-				blocked: { content: '""', color: 'rgb(68, 85, 102)', width: '1px', stroke: 'dashed', shadow: expectedShadow('#445566') },
-				updatedInProgress: { content: '""', color: 'rgb(254, 220, 186)', width: '1px', stroke: 'solid', shadow: 'none' },
-				updatedUnvisited: { content: '""', color: 'rgb(119, 136, 153)', width: '1px', stroke: 'dotted', shadow: 'none' },
-				updatedBlocked: { content: '""', color: 'rgb(170, 187, 204)', width: '1px', stroke: 'dashed', shadow: expectedShadow('#aabbcc') },
-				hiddenStates: ['none', 'none', 'none', 'none'],
-				inProgressWithoutReducedMotion: { content: '""', color: 'rgb(254, 220, 186)', width: '1px', stroke: 'solid', shadow: 'none' },
-				inProgressAnimation: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					inProgress,
+					unvisited,
+					blocked,
+					updatedInProgress,
+					updatedUnvisited,
+					updatedBlocked,
+					hiddenStates,
+					inProgressWithoutReducedMotion,
+					inProgressAnimation
+				},
+				{
+					inProgress: { content: '""', color: 'rgb(18, 52, 86)', width: '1px', stroke: 'solid', shadow: 'none' },
+					unvisited: { content: '""', color: 'rgb(17, 34, 51)', width: '1px', stroke: 'dotted', shadow: 'none' },
+					blocked: { content: '""', color: 'rgb(68, 85, 102)', width: '1px', stroke: 'dashed', shadow: expectedShadow('#445566') },
+					updatedInProgress: { content: '""', color: 'rgb(254, 220, 186)', width: '1px', stroke: 'solid', shadow: 'none' },
+					updatedUnvisited: { content: '""', color: 'rgb(119, 136, 153)', width: '1px', stroke: 'dotted', shadow: 'none' },
+					updatedBlocked: { content: '""', color: 'rgb(170, 187, 204)', width: '1px', stroke: 'dashed', shadow: expectedShadow('#aabbcc') },
+					hiddenStates: ['none', 'none', 'none', 'none'],
+					inProgressWithoutReducedMotion: { content: '""', color: 'rgb(254, 220, 186)', width: '1px', stroke: 'solid', shadow: 'none' },
+					inProgressAnimation: 'none'
+				}
+			);
 		});
 	}
 });

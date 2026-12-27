@@ -25,12 +25,11 @@ export interface IChatModelSelectionDiagnostics {
 }
 
 export class ChatModelSelectionDiagnostics implements IChatModelSelectionDiagnostics {
-
 	constructor(
 		private readonly _logService: ILogService,
 		private readonly _storageService: IStorageService,
-		private readonly _getContext: () => IChatModelSelectionDiagnosticContext,
-	) { }
+		private readonly _getContext: () => IChatModelSelectionDiagnosticContext
+	) {}
 
 	report(event: string, details: Readonly<Record<string, ChatModelSelectionLogValue>>, level: ChatModelSelectionLogLevel = 'debug'): void {
 		const context = this._getContext();
@@ -41,7 +40,7 @@ export class ChatModelSelectionDiagnostics implements IChatModelSelectionDiagnos
 			modelTarget: context.modelTarget,
 			storageKey: getSelectedModelStorageKey(context.location, context.modelTarget),
 			...context.metadata,
-			...details,
+			...details
 		};
 		const message = `[ChatModelSelection] event=${event} ${Object.entries(fields)
 			.map(([key, value]) => `${key}=${value === undefined ? 'undefined' : JSON.stringify(value)}`)
@@ -68,17 +67,21 @@ export class ChatModelSelectionDiagnostics implements IChatModelSelectionDiagnos
 		const storedModel = this._storageService.get(event.key, StorageScope.PROFILE);
 		const matchesActiveKey = event.key === activeStorageKey;
 		const conflictsWithCurrentModel = matchesActiveKey && !!storedModel && !!currentModel && storedModel !== currentModel;
-		this.report('storage-change', {
-			changedKey: event.key,
-			external: event.external,
-			matchesActiveKey,
-			conflictsWithCurrentModel,
-			storedModel,
-			currentModel,
-		}, event.external || conflictsWithCurrentModel ? 'info' : 'debug');
+		this.report(
+			'storage-change',
+			{
+				changedKey: event.key,
+				external: event.external,
+				matchesActiveKey,
+				conflictsWithCurrentModel,
+				storedModel,
+				currentModel
+			},
+			event.external || conflictsWithCurrentModel ? 'info' : 'debug'
+		);
 	}
 }
 
 export const NullChatModelSelectionDiagnostics: IChatModelSelectionDiagnostics = {
-	report: () => { },
+	report: () => {}
 };

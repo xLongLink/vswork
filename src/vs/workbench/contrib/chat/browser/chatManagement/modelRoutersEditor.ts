@@ -25,7 +25,6 @@ const $ = DOM.$;
 
 /** Shows the model routers, in the frame of the Language Models editor it opens beside. */
 export class ModelRoutersEditor extends EditorPane {
-
 	static readonly ID: string = MODEL_ROUTERS_EDITOR_ID;
 
 	private bodyContainer: HTMLElement | undefined;
@@ -38,21 +37,28 @@ export class ModelRoutersEditor extends EditorPane {
 		@IStorageService storageService: IStorageService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
-		@IEditorService private readonly editorService: IEditorService,
+		@IEditorService private readonly editorService: IEditorService
 	) {
 		super(ModelRoutersEditor.ID, group, telemetryService, themeService, storageService);
 	}
 
 	protected override createEditor(parent: HTMLElement): void {
 		this.bodyContainer = DOM.append(parent, $('.ai-models-management-editor'));
-		this.widget = this._register(this.instantiationService.createInstance(ModelRoutersWidget, {
-			beforeNavigate: () => this.closeModal(),
-			openFile: file => this.openFile(file),
-		}));
+		this.widget = this._register(
+			this.instantiationService.createInstance(ModelRoutersWidget, {
+				beforeNavigate: () => this.closeModal(),
+				openFile: file => this.openFile(file)
+			})
+		);
 		this.bodyContainer.appendChild(this.widget.element);
 	}
 
-	override async setInput(input: ModelRoutersEditorInput, options: IModelRoutersEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ModelRoutersEditorInput,
+		options: IModelRoutersEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		this.openModelRouter(options);
 	}

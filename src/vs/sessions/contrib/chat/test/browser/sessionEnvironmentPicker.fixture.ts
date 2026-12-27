@@ -17,11 +17,29 @@ import { ILayoutService } from '../../../../../platform/layout/browser/layoutSer
 import { LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { ISessionCreationEnvironment, SessionEnvironmentPicker } from '../../../../../workbench/contrib/sessions/browser/chat/sessionEnvironmentPicker.js';
 import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import '../../../../../workbench/contrib/sessions/browser/chat/media/chatWidget.css';
 
-const local: ISessionCreationEnvironment = { id: 'local', kind: 'local', label: 'This Computer', icon: Codicon.deviceDesktop, providerIds: [LOCAL_AGENT_HOST_PROVIDER_ID] };
-const container: ISessionCreationEnvironment = { id: `container:${LOCAL_AGENT_HOST_PROVIDER_ID}`, kind: 'container', label: 'Dev Container for Folder', icon: Codicon.remote, providerIds: [LOCAL_AGENT_HOST_PROVIDER_ID] };
+const local: ISessionCreationEnvironment = {
+	id: 'local',
+	kind: 'local',
+	label: 'This Computer',
+	icon: Codicon.deviceDesktop,
+	providerIds: [LOCAL_AGENT_HOST_PROVIDER_ID]
+};
+const container: ISessionCreationEnvironment = {
+	id: `container:${LOCAL_AGENT_HOST_PROVIDER_ID}`,
+	kind: 'container',
+	label: 'Dev Container for Folder',
+	icon: Codicon.remote,
+	providerIds: [LOCAL_AGENT_HOST_PROVIDER_ID]
+};
 
 async function renderEnvironmentPicker({ container: host, disposableStore, theme }: ComponentFixtureContext, detail: string | undefined): Promise<void> {
 	host.style.width = '480px';
@@ -30,26 +48,43 @@ async function renderEnvironmentPicker({ container: host, disposableStore, theme
 	instantiationService.stub(ISessionsProvidersService, { onDidChangeProviders: Event.None, getProviders: () => [], getProvider: () => undefined });
 	instantiationService.stub(IMissionControlEnvironmentService, { enabled: false, hosts: constObservable([]) });
 	instantiationService.stub(IExtensionRemoteAgentHostsService, { hosts: constObservable([]) });
-	instantiationService.set(ILayoutService, new class extends mock<ILayoutService>() {
-		override readonly mainContainer = host;
-		override readonly activeContainer = host;
-		override readonly onDidLayoutContainer = Event.None;
-		override getContainer() { return host; }
-	}());
+	instantiationService.set(
+		ILayoutService,
+		new (class extends mock<ILayoutService>() {
+			override readonly mainContainer = host;
+			override readonly activeContainer = host;
+			override readonly onDidLayoutContainer = Event.None;
+			override getContainer() {
+				return host;
+			}
+		})()
+	);
 	instantiationService.set(IContextViewService, disposableStore.add(instantiationService.createInstance(ContextViewService)));
 	instantiationService.set(IActionWidgetService, disposableStore.add(instantiationService.createInstance(ActionWidgetService)));
-	const picker = disposableStore.add(instantiationService.createInstance(SessionEnvironmentPicker, constObservable([local, container]), constObservable<ISessionCreationEnvironment | undefined>(local), async () => { }, () => [], environment => environment === container ? detail : undefined));
+	const picker = disposableStore.add(
+		instantiationService.createInstance(
+			SessionEnvironmentPicker,
+			constObservable([local, container]),
+			constObservable<ISessionCreationEnvironment | undefined>(local),
+			async () => {},
+			() => [],
+			environment => (environment === container ? detail : undefined)
+		)
+	);
 	const row = dom.append(host, dom.$('.new-chat-session-options'));
 	disposableStore.add(picker.render(row));
 	picker.showPicker();
 	await new Promise<void>(resolve => dom.getWindow(host).requestAnimationFrame(() => resolve()));
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/chat/environmentPicker/' }, {
-	DevContainerForSeveralFolders: defineComponentFixture({
-		render: context => renderEnvironmentPicker(context, 'Uses one folder; the other folders of this workspace are not included'),
-	}),
-	DevContainerForOneFolder: defineComponentFixture({
-		render: context => renderEnvironmentPicker(context, undefined),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/chat/environmentPicker/' },
+	{
+		DevContainerForSeveralFolders: defineComponentFixture({
+			render: context => renderEnvironmentPicker(context, 'Uses one folder; the other folders of this workspace are not included')
+		}),
+		DevContainerForOneFolder: defineComponentFixture({
+			render: context => renderEnvironmentPicker(context, undefined)
+		})
+	}
+);

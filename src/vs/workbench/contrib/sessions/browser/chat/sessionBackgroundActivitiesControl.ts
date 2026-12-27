@@ -15,7 +15,6 @@ import type { ISessionChatPillsDebugData } from './sessionChatInputToolbarDebug.
 
 /** Supplies the viewed chat's direct subagents, grouped and filtered by their activity status. */
 export class SessionBackgroundActivitiesControl extends Disposable {
-
 	/** The pill's sections after applying the user's visibility and status filter. */
 	readonly sections: IObservable<readonly IChatPillSection[]>;
 	/** In-progress entries for the transcript status, independent of the pill's status filter. */
@@ -32,7 +31,7 @@ export class SessionBackgroundActivitiesControl extends Disposable {
 		enabled: IObservable<boolean>,
 		visible: IObservable<boolean>,
 		@ISessionsService private readonly _sessionsService: ISessionsService,
-		@ISessionChatPillVisibilityService visibility: ISessionChatPillVisibilityService,
+		@ISessionChatPillVisibilityService visibility: ISessionChatPillVisibilityService
 	) {
 		super();
 
@@ -41,7 +40,7 @@ export class SessionBackgroundActivitiesControl extends Disposable {
 			const currentSession = session.read(reader);
 			const currentChat = chat.read(reader);
 			if (debugData) {
-				return [...debugData.subagents].reverse().map(title => ({ id: title, title, isActive: true, open: () => { } }));
+				return [...debugData.subagents].reverse().map(title => ({ id: title, title, isActive: true, open: () => {} }));
 			}
 			if (!enabled.read(reader) || !currentSession || !currentChat) {
 				return [];
@@ -50,13 +49,13 @@ export class SessionBackgroundActivitiesControl extends Disposable {
 				id: subagent.resource.toString(),
 				title: subagent.title.read(reader),
 				isActive: isActiveSessionStatus(subagent.status.read(reader)),
-				open: () => this._sessionsService.openChatToSide(currentSession, subagent.resource, { referenceChatResource: currentChat.resource }),
+				open: () => this._sessionsService.openChatToSide(currentSession, subagent.resource, { referenceChatResource: currentChat.resource })
 			}));
 		});
 		this._pillData = createSessionSubagentsPillData(subagents, visibility.subagents);
 		this.hasData = this._pillData.hasData;
-		this.sections = derived(this, reader => visible.read(reader) ? this._pillData.sections.read(reader) : []);
-		this.inProgressSections = derived(this, reader => visible.read(reader) ? this._pillData.inProgressSections.read(reader) : []);
+		this.sections = derived(this, reader => (visible.read(reader) ? this._pillData.sections.read(reader) : []));
+		this.inProgressSections = derived(this, reader => (visible.read(reader) ? this._pillData.inProgressSections.read(reader) : []));
 	}
 
 	getContextMenuActions() {
@@ -68,10 +67,8 @@ export class SessionBackgroundActivitiesControl extends Disposable {
 	}
 
 	private _collectSubagents(session: ISession, parentChat: IChat, reader: IReader): IChat[] {
-		return session.chats.read(reader)
-			.filter(chat =>
-				chat.origin?.kind === ChatOriginKind.Tool &&
-				!!chat.origin.parentChat &&
-				isEqual(chat.origin.parentChat, parentChat.resource));
+		return session.chats
+			.read(reader)
+			.filter(chat => chat.origin?.kind === ChatOriginKind.Tool && !!chat.origin.parentChat && isEqual(chat.origin.parentChat, parentChat.resource));
 	}
 }

@@ -9,9 +9,10 @@ import type { API as GitAPI, Repository } from './typings/git.d.ts';
 import { getRepositoryFromUrl, repositoryHasGitHubRemote } from './util.js';
 
 export function isFileInRepo(repository: Repository, file: vscode.Uri): boolean {
-	return file.path.toLowerCase() === repository.rootUri.path.toLowerCase() ||
-		(file.path.toLowerCase().startsWith(repository.rootUri.path.toLowerCase()) &&
-			file.path.substring(repository.rootUri.path.length).startsWith('/'));
+	return (
+		file.path.toLowerCase() === repository.rootUri.path.toLowerCase() ||
+		(file.path.toLowerCase().startsWith(repository.rootUri.path.toLowerCase()) && file.path.substring(repository.rootUri.path.length).startsWith('/'))
+	);
 }
 
 const SUPPORTED_LINK_SCHEMES: ReadonlySet<string> = new Set(['file', 'vscode-remote', 'vscode-notebook-cell', 'git']);
@@ -125,7 +126,10 @@ function getFileAndPosition(context: LinkContext): IFilePosition | INotebookPosi
 }
 
 function getRangeOrSelection(lineNumber: number | undefined) {
-	return lineNumber !== undefined && (!vscode.window.activeTextEditor || vscode.window.activeTextEditor.selection.isEmpty || !vscode.window.activeTextEditor.selection.contains(new vscode.Position(lineNumber - 1, 0)))
+	return lineNumber !== undefined &&
+		(!vscode.window.activeTextEditor ||
+			vscode.window.activeTextEditor.selection.isEmpty ||
+			!vscode.window.activeTextEditor.selection.contains(new vscode.Position(lineNumber - 1, 0)))
 		? new vscode.Range(lineNumber - 1, 0, lineNumber - 1, 1)
 		: vscode.window.activeTextEditor?.selection;
 }
@@ -164,7 +168,10 @@ export function encodeURIComponentExceptSlashes(path: string) {
 	// Additonally, if we feed the full path into encodeURIComponent(),
 	// this will also encode the path separators, leading to an invalid path.
 	// Therefore, split on the path separator and encode each segment individually.
-	return path.split('/').map((segment) => encodeURIComponent(segment)).join('/');
+	return path
+		.split('/')
+		.map(segment => encodeURIComponent(segment))
+		.join('/');
 }
 
 /**
@@ -172,7 +179,16 @@ export function encodeURIComponentExceptSlashes(path: string) {
  * Returns `undefined` when that resource is not a file in a repository, unless `repositoryFallback` is set
  * and the resource is the active editor's: then it links to the repository, as it does when no editor is active.
  */
-export async function getLink(gitAPI: GitAPI, useSelection: boolean, shouldEnsurePublished: boolean, hostPrefix?: string, linkType: 'permalink' | 'headlink' = 'permalink', context?: LinkContext, useRange?: boolean, repositoryFallback = false): Promise<string | undefined> {
+export async function getLink(
+	gitAPI: GitAPI,
+	useSelection: boolean,
+	shouldEnsurePublished: boolean,
+	hostPrefix?: string,
+	linkType: 'permalink' | 'headlink' = 'permalink',
+	context?: LinkContext,
+	useRange?: boolean,
+	repositoryFallback = false
+): Promise<string | undefined> {
 	hostPrefix = hostPrefix ?? 'https://github.com';
 	const contextUri = extractContext(context).fileUri;
 	if (contextUri && !isSupportedLinkResource(contextUri)) {
@@ -202,7 +218,7 @@ export async function getLink(gitAPI: GitAPI, useSelection: boolean, shouldEnsur
 	gitRepo.state.remotes.find(remote => {
 		if (remote.fetchUrl) {
 			const foundRepo = getRepositoryFromUrl(remote.fetchUrl);
-			if (foundRepo && (remote.name === gitRepo.state.HEAD?.upstream?.remote)) {
+			if (foundRepo && remote.name === gitRepo.state.HEAD?.upstream?.remote) {
 				repo = foundRepo;
 				return;
 			} else if (foundRepo && !repo) {
@@ -215,16 +231,23 @@ export async function getLink(gitAPI: GitAPI, useSelection: boolean, shouldEnsur
 		return;
 	}
 
-	const blobSegment = gitRepo.state.HEAD ? (`/blob/${linkType === 'headlink' && gitRepo.state.HEAD.name ? encodeURIComponentExceptSlashes(gitRepo.state.HEAD.name) : gitRepo.state.HEAD?.commit}`) : '';
+	const blobSegment = gitRepo.state.HEAD
+		? `/blob/${linkType === 'headlink' && gitRepo.state.HEAD.name ? encodeURIComponentExceptSlashes(gitRepo.state.HEAD.name) : gitRepo.state.HEAD?.commit}`
+		: '';
 	const uriWithoutFileSegments = `${hostPrefix}/${repo.owner}/${repo.repo}${blobSegment}`;
 	if (!linkFileUri) {
 		return uriWithoutFileSegments;
 	}
 
 	const encodedFilePath = encodeURIComponentExceptSlashes(linkFileUri.path.substring(gitRepo.rootUri.path.length));
-	const fileSegments = fileAndPosition.type === LinkType.File
-		? (useSelection ? `${encodedFilePath}${useRange ? rangeString(fileAndPosition.range) : ''}` : '')
-		: (useSelection ? `${encodedFilePath}${useRange ? notebookCellRangeString(fileAndPosition.cellIndex, fileAndPosition.range) : ''}` : '');
+	const fileSegments =
+		fileAndPosition.type === LinkType.File
+			? useSelection
+				? `${encodedFilePath}${useRange ? rangeString(fileAndPosition.range) : ''}`
+				: ''
+			: useSelection
+				? `${encodedFilePath}${useRange ? notebookCellRangeString(fileAndPosition.cellIndex, fileAndPosition.range) : ''}`
+				: '';
 
 	return `${uriWithoutFileSegments}${fileSegments}`;
 }
@@ -259,9 +282,10 @@ export function getVscodeDevHost(): string {
 export async function ensurePublished(repository: Repository, file: vscode.Uri) {
 	await repository.status();
 
-	if ((repository.state.HEAD?.type === RefType.Head || repository.state.HEAD?.type === RefType.Tag)
+	if (
+		(repository.state.HEAD?.type === RefType.Head || repository.state.HEAD?.type === RefType.Tag) &&
 		// If HEAD is not published, make sure it is
-		&& !repository?.state.HEAD?.upstream
+		!repository?.state.HEAD?.upstream
 	) {
 		const publishBranch = vscode.l10n.t('Publish Branch & Copy Link');
 		const selection = await vscode.window.showInformationMessage(
@@ -277,7 +301,7 @@ export async function ensurePublished(repository: Repository, file: vscode.Uri) 
 	}
 
 	const uncommittedChanges = [...repository.state.workingTreeChanges, ...repository.state.indexChanges];
-	if (uncommittedChanges.find((c) => c.uri.toString() === file.toString()) && !repository.state.HEAD?.ahead && !repository.state.HEAD?.behind) {
+	if (uncommittedChanges.find(c => c.uri.toString() === file.toString()) && !repository.state.HEAD?.ahead && !repository.state.HEAD?.behind) {
 		const commitChanges = vscode.l10n.t('Commit Changes');
 		const copyAnyway = vscode.l10n.t('Copy Anyway');
 		const selection = await vscode.window.showWarningMessage(

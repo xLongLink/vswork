@@ -44,7 +44,7 @@ const knownEditorIds: ReadonlySet<string> = new Set([
 	'mainThreadWebview-simpleBrowser.view',
 
 	// Well-known first-party extensions
-	'hexEditor.hexedit',
+	'hexEditor.hexedit'
 ]);
 
 /**

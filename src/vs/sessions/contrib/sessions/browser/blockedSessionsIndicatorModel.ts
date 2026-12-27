@@ -11,12 +11,21 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { AgentSessionApprovalKind, AgentSessionApprovalModel, agentSessionApprovalId } from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
+import {
+	AgentSessionApprovalKind,
+	AgentSessionApprovalModel,
+	agentSessionApprovalId
+} from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
 import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { ISession, SessionStatus } from '../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { BlockedSessionReason, BlockedSessions, describeBlockedSessions, IBlockedSession } from '../../../../workbench/contrib/sessions/browser/blockedSessions.js';
+import {
+	BlockedSessionReason,
+	BlockedSessions,
+	describeBlockedSessions,
+	IBlockedSession
+} from '../../../../workbench/contrib/sessions/browser/blockedSessions.js';
 import { BlockedSessionsCIFixModel } from './blockedSessionsCIFixModel.js';
 import { IApprovedSession } from '../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
 import { getFirstApprovalAcrossChats } from '../../../../workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
@@ -28,7 +37,7 @@ const MAX_STORED_ACKNOWLEDGED_SESSIONS = 50;
 
 const enum AcknowledgementKind {
 	Ignored = 'ignored',
-	Viewed = 'viewed',
+	Viewed = 'viewed'
 }
 
 /**
@@ -42,7 +51,7 @@ export const enum RequiresInputKind {
 	/** All sessions are asking the user a question. */
 	Question,
 	/** All sessions have failing CI checks. */
-	FailingCI,
+	FailingCI
 }
 
 /**
@@ -75,7 +84,6 @@ interface IAcknowledgedOccurrence {
  * when the new-session view opens — and acknowledgements must survive that.
  */
 export class BlockedSessionsIndicatorModel extends Disposable {
-
 	/** Computes the raw set of blocked sessions (needs input / failing CI). */
 	private readonly _blockedSessionsModel: BlockedSessions;
 
@@ -161,7 +169,7 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 		@ILogService private readonly _logService: ILogService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
-		@IAgentHostFilterService agentHostFilterService: IAgentHostFilterService,
+		@IAgentHostFilterService agentHostFilterService: IAgentHostFilterService
 	) {
 		super();
 
@@ -179,12 +187,18 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 		this._acknowledgedBlockOccurrences.set(this._storedAcknowledgedOccurrences, undefined);
 		if (enabled) {
 			this._storeAcknowledgedOccurrences(this._storedAcknowledgedOccurrences);
-			this._register(this._storageService.onDidChangeValue(StorageScope.PROFILE, ACKNOWLEDGED_OCCURRENCES_STORAGE_KEY, this._store)(() => {
-				if (!this._writingAcknowledgedOccurrences) {
-					this._storedAcknowledgedOccurrences = this._loadAcknowledgedOccurrences();
-					this._acknowledgedBlockOccurrences.set(this._storedAcknowledgedOccurrences, undefined);
-				}
-			}));
+			this._register(
+				this._storageService.onDidChangeValue(
+					StorageScope.PROFILE,
+					ACKNOWLEDGED_OCCURRENCES_STORAGE_KEY,
+					this._store
+				)(() => {
+					if (!this._writingAcknowledgedOccurrences) {
+						this._storedAcknowledgedOccurrences = this._loadAcknowledgedOccurrences();
+						this._acknowledgedBlockOccurrences.set(this._storedAcknowledgedOccurrences, undefined);
+					}
+				})
+			);
 		}
 		const allSessions = observableFromEvent(this, sessionsManagementService.onDidChangeSessions, () => sessionsManagementService.getSessions());
 		const scopedProviderIds = observableFromEvent(this, agentHostFilterService.onDidChange, () => agentHostFilterService.selectedHost?.providerIds);
@@ -202,10 +216,14 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 			// immediately (before their status flips to in-progress) so the row
 			// disappears the moment the user clicks "Fix CI".
 			const ciFixHidden = this._ciFixModel.hiddenSessions.read(reader);
-			return this._blockedSessionsModel.blockedSessionsWithReasons.read(reader)
-				.filter(blocked => (!providerIds || providerIds.includes(blocked.session.providerId))
-					&& !ciFixHidden.has(blocked.session.sessionId)
-					&& !this._isBlockAcknowledgedAs(blocked, acknowledgedOccurrences, AcknowledgementKind.Ignored, reader));
+			return this._blockedSessionsModel.blockedSessionsWithReasons
+				.read(reader)
+				.filter(
+					blocked =>
+						(!providerIds || providerIds.includes(blocked.session.providerId)) &&
+						!ciFixHidden.has(blocked.session.sessionId) &&
+						!this._isBlockAcknowledgedAs(blocked, acknowledgedOccurrences, AcknowledgementKind.Ignored, reader)
+				);
 		});
 		const visibleSessionIds = derived(this, reader => new Set(readPaneSessions(this._sessionsService.slotPanes, reader).map(session => session.sessionId)));
 
@@ -252,137 +270,165 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 		// stale acknowledgements when a new blocked occurrence appears, and mark an
 		// occurrence as viewed while its session is visible.
 		let observedInputSessions = new Map<string, ISession>();
-		this._register(autorun(reader => {
-			if (!enabled) {
-				return;
-			}
-			const blockedSessions = this._blockedSessionsModel.blockedSessionsWithReasons.read(reader);
-			const blockedById = new Map(blockedSessions.map(entry => [entry.session.sessionId, entry] as const));
-			const visible = visibleSessionIds.read(reader);
-			const acknowledgedOccurrences = this._acknowledgedBlockOccurrences.read(reader);
-			const sessionsById = new Map(acknowledgedOccurrences.size > 0 ? allSessions.read(reader).map(session => [session.sessionId, session] as const) : []);
-			const next = new Map(acknowledgedOccurrences);
-			const nextObservedInputSessions = new Map<string, ISession>();
-			let changed = false;
+		this._register(
+			autorun(reader => {
+				if (!enabled) {
+					return;
+				}
+				const blockedSessions = this._blockedSessionsModel.blockedSessionsWithReasons.read(reader);
+				const blockedById = new Map(blockedSessions.map(entry => [entry.session.sessionId, entry] as const));
+				const visible = visibleSessionIds.read(reader);
+				const acknowledgedOccurrences = this._acknowledgedBlockOccurrences.read(reader);
+				const sessionsById = new Map(
+					acknowledgedOccurrences.size > 0 ? allSessions.read(reader).map(session => [session.sessionId, session] as const) : []
+				);
+				const next = new Map(acknowledgedOccurrences);
+				const nextObservedInputSessions = new Map<string, ISession>();
+				let changed = false;
 
-			for (const [sessionId, acknowledged] of acknowledgedOccurrences) {
-				const session = sessionsById.get(sessionId);
-				if (session?.isArchived.read(reader)) {
-					next.delete(sessionId);
-					changed = true;
-					this._logService.trace(`${LOG_PREFIX} releasing acknowledgement of ${sessionId}: archived`);
-					continue;
-				}
-				const connectionStatus = session?.remoteConnectionStatus?.read(reader);
-				const connected = !connectionStatus || connectionStatus.kind === 'connected';
-				if (session && connected && (session.status.read(reader) === SessionStatus.NeedsInput || observedInputSessions.get(sessionId) === session)) {
-					nextObservedInputSessions.set(sessionId, session);
-				}
-				const blockedSession = blockedById.get(sessionId);
-				if (blockedSession) {
-					const occurrenceId = this._getBlockOccurrenceId(blockedSession, reader, acknowledged.occurrenceId);
-					if (occurrenceId !== acknowledged.occurrenceId) {
-						// A genuinely new block on the same session (a later approval, a
-						// newer failing commit): surface it again.
+				for (const [sessionId, acknowledged] of acknowledgedOccurrences) {
+					const session = sessionsById.get(sessionId);
+					if (session?.isArchived.read(reader)) {
 						next.delete(sessionId);
 						changed = true;
-						this._logService.trace(`${LOG_PREFIX} releasing acknowledgement of ${sessionId}: new occurrence ${occurrenceId} replaces ${acknowledged.occurrenceId}`);
+						this._logService.trace(`${LOG_PREFIX} releasing acknowledgement of ${sessionId}: archived`);
+						continue;
 					}
-					continue;
-				}
+					const connectionStatus = session?.remoteConnectionStatus?.read(reader);
+					const connected = !connectionStatus || connectionStatus.kind === 'connected';
+					if (
+						session &&
+						connected &&
+						(session.status.read(reader) === SessionStatus.NeedsInput || observedInputSessions.get(sessionId) === session)
+					) {
+						nextObservedInputSessions.set(sessionId, session);
+					}
+					const blockedSession = blockedById.get(sessionId);
+					if (blockedSession) {
+						const occurrenceId = this._getBlockOccurrenceId(blockedSession, reader, acknowledged.occurrenceId);
+						if (occurrenceId !== acknowledged.occurrenceId) {
+							// A genuinely new block on the same session (a later approval, a
+							// newer failing commit): surface it again.
+							next.delete(sessionId);
+							changed = true;
+							this._logService.trace(
+								`${LOG_PREFIX} releasing acknowledgement of ${sessionId}: new occurrence ${occurrenceId} replaces ${acknowledged.occurrenceId}`
+							);
+						}
+						continue;
+					}
 
-				// Cached facades and disconnected hosts do not establish that an input request cleared.
-				if (!session || !connected || nextObservedInputSessions.get(sessionId) !== session || session.status.read(reader) === SessionStatus.NeedsInput) {
-					continue;
-				}
+					// Cached facades and disconnected hosts do not establish that an input request cleared.
+					if (
+						!session ||
+						!connected ||
+						nextObservedInputSessions.get(sessionId) !== session ||
+						session.status.read(reader) === SessionStatus.NeedsInput
+					) {
+						continue;
+					}
 
-				// The session is no longer reported as blocked. A CI acknowledgement is
-				// keyed by the failing commit, so it is kept: the session can drop out
-				// transiently (its pull request / CI models reload, the session goes
-				// in progress) and must not resurface for the very failure the user
-				// already dismissed — a new commit yields a new occurrence anyway. An
-				// input-needed acknowledgement has no such identity, so it is released
-				// here to let the next input request surface.
-				if (acknowledged.reason === BlockedSessionReason.FailingCI) {
-					this._logService.trace(`${LOG_PREFIX} keeping acknowledgement of ${sessionId} (${acknowledged.occurrenceId}) while it is not reported as blocked`);
-					continue;
-				}
-				next.delete(sessionId);
-				changed = true;
-				this._logService.trace(`${LOG_PREFIX} releasing acknowledgement of ${sessionId} (${acknowledged.occurrenceId}): no longer blocked`);
-			}
-
-			for (const blocked of blockedById.values()) {
-				const sessionId = blocked.session.sessionId;
-				if (!visible.has(sessionId)) {
-					continue;
-				}
-				const current = next.get(sessionId);
-				const occurrenceId = this._getBlockOccurrenceId(blocked, reader, current?.occurrenceId);
-				if (current?.occurrenceId === occurrenceId && current.kind === AcknowledgementKind.Ignored) {
-					continue;
-				}
-				if (current?.occurrenceId !== occurrenceId || current?.kind !== AcknowledgementKind.Viewed) {
+					// The session is no longer reported as blocked. A CI acknowledgement is
+					// keyed by the failing commit, so it is kept: the session can drop out
+					// transiently (its pull request / CI models reload, the session goes
+					// in progress) and must not resurface for the very failure the user
+					// already dismissed — a new commit yields a new occurrence anyway. An
+					// input-needed acknowledgement has no such identity, so it is released
+					// here to let the next input request surface.
+					if (acknowledged.reason === BlockedSessionReason.FailingCI) {
+						this._logService.trace(
+							`${LOG_PREFIX} keeping acknowledgement of ${sessionId} (${acknowledged.occurrenceId}) while it is not reported as blocked`
+						);
+						continue;
+					}
 					next.delete(sessionId);
-					next.set(sessionId, { occurrenceId, reason: blocked.reason, kind: AcknowledgementKind.Viewed });
 					changed = true;
-					this._logService.trace(`${LOG_PREFIX} dismissing initial notification for ${sessionId} (${occurrenceId}): the session is visible`);
+					this._logService.trace(`${LOG_PREFIX} releasing acknowledgement of ${sessionId} (${acknowledged.occurrenceId}): no longer blocked`);
 				}
-			}
 
-			observedInputSessions = nextObservedInputSessions;
-			if (changed) {
-				this._setAcknowledgedOccurrences(next);
-			}
-		}));
+				for (const blocked of blockedById.values()) {
+					const sessionId = blocked.session.sessionId;
+					if (!visible.has(sessionId)) {
+						continue;
+					}
+					const current = next.get(sessionId);
+					const occurrenceId = this._getBlockOccurrenceId(blocked, reader, current?.occurrenceId);
+					if (current?.occurrenceId === occurrenceId && current.kind === AcknowledgementKind.Ignored) {
+						continue;
+					}
+					if (current?.occurrenceId !== occurrenceId || current?.kind !== AcknowledgementKind.Viewed) {
+						next.delete(sessionId);
+						next.set(sessionId, { occurrenceId, reason: blocked.reason, kind: AcknowledgementKind.Viewed });
+						changed = true;
+						this._logService.trace(`${LOG_PREFIX} dismissing initial notification for ${sessionId} (${occurrenceId}): the session is visible`);
+					}
+				}
+
+				observedInputSessions = nextObservedInputSessions;
+				if (changed) {
+					this._setAcknowledgedOccurrences(next);
+				}
+			})
+		);
 
 		// Drive the attention blink. Gated on a blocked-set diff, so a visibility-only
 		// change can only ever drop a pending blink, never start one.
-		this._register(autorun(reader => {
-			if (!enabled) {
-				return;
-			}
-			const acknowledgedOccurrences = this._acknowledgedBlockOccurrences.read(reader);
-			const modelBlocked = this._blockedSessionsModel.blockedSessionsWithReasons.read(reader);
-			const currentOccurrences = new Map(modelBlocked.map(blocked => [
-				blocked.session.sessionId,
-				this._getBlockOccurrenceId(blocked, reader, acknowledgedOccurrences.get(blocked.session.sessionId)?.occurrenceId),
-			] as const));
-			const previousOccurrences = this._lastBlockedOccurrences;
-			this._lastBlockedOccurrences = currentOccurrences;
-
-			const surfacedSessionIds = new Set(this.unacknowledgedBlockedSessions.read(reader).map(blocked => blocked.session.sessionId));
-
-			// Scope changes may drop queued blinks, but never create new occurrences.
-			for (const [sessionId, occurrenceId] of this._pendingBlinkOccurrences) {
-				if (currentOccurrences.get(sessionId) !== occurrenceId || !surfacedSessionIds.has(sessionId)) {
-					this._pendingBlinkOccurrences.delete(sessionId);
+		this._register(
+			autorun(reader => {
+				if (!enabled) {
+					return;
 				}
-			}
+				const acknowledgedOccurrences = this._acknowledgedBlockOccurrences.read(reader);
+				const modelBlocked = this._blockedSessionsModel.blockedSessionsWithReasons.read(reader);
+				const currentOccurrences = new Map(
+					modelBlocked.map(
+						blocked =>
+							[
+								blocked.session.sessionId,
+								this._getBlockOccurrenceId(blocked, reader, acknowledgedOccurrences.get(blocked.session.sessionId)?.occurrenceId)
+							] as const
+					)
+				);
+				const previousOccurrences = this._lastBlockedOccurrences;
+				this._lastBlockedOccurrences = currentOccurrences;
 
-			// Only a genuinely new block the user cannot already see queues a blink.
-			let queued = false;
-			for (const blocked of modelBlocked) {
-				const sessionId = blocked.session.sessionId;
-				const occurrenceId = currentOccurrences.get(sessionId)!;
-				if (previousOccurrences.get(sessionId) !== occurrenceId && surfacedSessionIds.has(sessionId)) {
-					this._pendingBlinkOccurrences.set(sessionId, occurrenceId);
-					queued = true;
-					this._logService.trace(`${LOG_PREFIX} queued attention blink for ${sessionId} (${occurrenceId})`);
+				const surfacedSessionIds = new Set(this.unacknowledgedBlockedSessions.read(reader).map(blocked => blocked.session.sessionId));
+
+				// Scope changes may drop queued blinks, but never create new occurrences.
+				for (const [sessionId, occurrenceId] of this._pendingBlinkOccurrences) {
+					if (currentOccurrences.get(sessionId) !== occurrenceId || !surfacedSessionIds.has(sessionId)) {
+						this._pendingBlinkOccurrences.delete(sessionId);
+					}
 				}
-			}
-			if (queued) {
-				this._onDidRequestBlink.fire();
-			}
-		}));
+
+				// Only a genuinely new block the user cannot already see queues a blink.
+				let queued = false;
+				for (const blocked of modelBlocked) {
+					const sessionId = blocked.session.sessionId;
+					const occurrenceId = currentOccurrences.get(sessionId)!;
+					if (previousOccurrences.get(sessionId) !== occurrenceId && surfacedSessionIds.has(sessionId)) {
+						this._pendingBlinkOccurrences.set(sessionId, occurrenceId);
+						queued = true;
+						this._logService.trace(`${LOG_PREFIX} queued attention blink for ${sessionId} (${occurrenceId})`);
+					}
+				}
+				if (queued) {
+					this._onDidRequestBlink.fire();
+				}
+			})
+		);
 
 		// What the title bar actually surfaces after visibility, acknowledgement,
 		// explicit ignores, and in-progress fixes are applied.
-		this._register(autorun(reader => {
-			const fullAttention = this.unacknowledgedBlockedSessions.read(reader);
-			const reminders = this.reminderSessions.read(reader);
-			this._logService.trace(`${LOG_PREFIX} surfacing ${fullAttention.length} initial notification(s) and ${reminders.length} reminder(s): ${describeBlockedSessions([...fullAttention, ...reminders])}`);
-		}));
+		this._register(
+			autorun(reader => {
+				const fullAttention = this.unacknowledgedBlockedSessions.read(reader);
+				const reminders = this.reminderSessions.read(reader);
+				this._logService.trace(
+					`${LOG_PREFIX} surfacing ${fullAttention.length} initial notification(s) and ${reminders.length} reminder(s): ${describeBlockedSessions([...fullAttention, ...reminders])}`
+				);
+			})
+		);
 	}
 
 	/**
@@ -397,10 +443,17 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 			return false;
 		}
 		const acknowledgedOccurrences = this._acknowledgedBlockOccurrences.get();
-		const surfacedOccurrences = new Map(this.unacknowledgedBlockedSessions.get().map(blocked => [
-			blocked.session.sessionId,
-			this._getBlockOccurrenceId(blocked, undefined, acknowledgedOccurrences.get(blocked.session.sessionId)?.occurrenceId),
-		] as const));
+		const surfacedOccurrences = new Map(
+			this.unacknowledgedBlockedSessions
+				.get()
+				.map(
+					blocked =>
+						[
+							blocked.session.sessionId,
+							this._getBlockOccurrenceId(blocked, undefined, acknowledgedOccurrences.get(blocked.session.sessionId)?.occurrenceId)
+						] as const
+				)
+		);
 		let shouldBlink = false;
 		for (const [sessionId, occurrenceId] of this._pendingBlinkOccurrences) {
 			if (surfacedOccurrences.get(sessionId) === occurrenceId) {
@@ -419,7 +472,10 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 			this._logService.trace(`${LOG_PREFIX} ignore requested for ${session.sessionId}, but it is not reported as blocked`);
 			return;
 		}
-		this._ignoreOccurrence(blocked, this._getBlockOccurrenceId(blocked, undefined, this._acknowledgedBlockOccurrences.get().get(session.sessionId)?.occurrenceId));
+		this._ignoreOccurrence(
+			blocked,
+			this._getBlockOccurrenceId(blocked, undefined, this._acknowledgedBlockOccurrences.get().get(session.sessionId)?.occurrenceId)
+		);
 	}
 
 	/** Ignore every blocked occurrence currently surfaced by the indicator. */
@@ -460,20 +516,20 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 		switch (kind) {
 			case RequiresInputKind.TerminalApproval:
 				return count === 1
-					? localize('oneSessionTerminalApproval', "1 session requires terminal approval")
-					: localize('nSessionsTerminalApproval', "{0} sessions require terminal approval", count);
+					? localize('oneSessionTerminalApproval', '1 session requires terminal approval')
+					: localize('nSessionsTerminalApproval', '{0} sessions require terminal approval', count);
 			case RequiresInputKind.Question:
 				return count === 1
-					? localize('oneSessionQuestion', "1 session has a question")
-					: localize('nSessionsQuestion', "{0} sessions have questions", count);
+					? localize('oneSessionQuestion', '1 session has a question')
+					: localize('nSessionsQuestion', '{0} sessions have questions', count);
 			case RequiresInputKind.FailingCI:
 				return count === 1
-					? localize('oneSessionFailingCI', "1 session is failing CI")
-					: localize('nSessionsFailingCI', "{0} sessions are failing CI", count);
+					? localize('oneSessionFailingCI', '1 session is failing CI')
+					: localize('nSessionsFailingCI', '{0} sessions are failing CI', count);
 			default:
 				return count === 1
-					? localize('oneSessionRequiresInput', "1 session requires input")
-					: localize('nSessionsRequireInput', "{0} sessions require input", count);
+					? localize('oneSessionRequiresInput', '1 session requires input')
+					: localize('nSessionsRequireInput', '{0} sessions require input', count);
 		}
 	}
 
@@ -494,17 +550,20 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 					throw new Error('Invalid acknowledged blocked occurrence');
 				}
 				const occurrence: Partial<Record<keyof IAcknowledgedOccurrence, unknown>> | null = entry[1];
-				if (!occurrence || typeof occurrence !== 'object'
-					|| typeof occurrence.occurrenceId !== 'string'
-					|| (occurrence.reason !== BlockedSessionReason.NeedsInput && occurrence.reason !== BlockedSessionReason.FailingCI)
-					|| (occurrence.kind !== undefined && occurrence.kind !== AcknowledgementKind.Ignored && occurrence.kind !== AcknowledgementKind.Viewed)) {
+				if (
+					!occurrence ||
+					typeof occurrence !== 'object' ||
+					typeof occurrence.occurrenceId !== 'string' ||
+					(occurrence.reason !== BlockedSessionReason.NeedsInput && occurrence.reason !== BlockedSessionReason.FailingCI) ||
+					(occurrence.kind !== undefined && occurrence.kind !== AcknowledgementKind.Ignored && occurrence.kind !== AcknowledgementKind.Viewed)
+				) {
 					throw new Error('Invalid acknowledged blocked occurrence');
 				}
 				occurrences.delete(entry[0]);
 				occurrences.set(entry[0], {
 					occurrenceId: occurrence.occurrenceId,
 					reason: occurrence.reason,
-					kind: occurrence.kind === AcknowledgementKind.Viewed ? AcknowledgementKind.Viewed : AcknowledgementKind.Ignored,
+					kind: occurrence.kind === AcknowledgementKind.Viewed ? AcknowledgementKind.Viewed : AcknowledgementKind.Ignored
 				});
 			}
 			return new Map([...occurrences].slice(-MAX_STORED_ACKNOWLEDGED_SESSIONS));
@@ -525,9 +584,10 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 		for (const [sessionId, occurrence] of next) {
 			if (occurrence !== previous.get(sessionId)) {
 				const storedOccurrence = stored.get(sessionId);
-				const preserveStoredIgnore = occurrence.kind === AcknowledgementKind.Viewed
-					&& storedOccurrence?.kind === AcknowledgementKind.Ignored
-					&& storedOccurrence.occurrenceId === occurrence.occurrenceId;
+				const preserveStoredIgnore =
+					occurrence.kind === AcknowledgementKind.Viewed &&
+					storedOccurrence?.kind === AcknowledgementKind.Ignored &&
+					storedOccurrence.occurrenceId === occurrence.occurrenceId;
 				if (!preserveStoredIgnore) {
 					stored.delete(sessionId);
 					stored.set(sessionId, occurrence);
@@ -555,9 +615,7 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 			} else {
 				const serialized = [...this._storedAcknowledgedOccurrences].map(([sessionId, occurrence]) => [
 					sessionId,
-					occurrence.kind === AcknowledgementKind.Ignored
-						? { occurrenceId: occurrence.occurrenceId, reason: occurrence.reason }
-						: occurrence,
+					occurrence.kind === AcknowledgementKind.Ignored ? { occurrenceId: occurrence.occurrenceId, reason: occurrence.reason } : occurrence
 				]);
 				this._storageService.store(ACKNOWLEDGED_OCCURRENCES_STORAGE_KEY, JSON.stringify(serialized), StorageScope.PROFILE, StorageTarget.MACHINE);
 			}
@@ -574,7 +632,12 @@ export class BlockedSessionsIndicatorModel extends Disposable {
 		this._logService.trace(`${LOG_PREFIX} ignoring ${blocked.session.sessionId} (${occurrenceId})`);
 	}
 
-	private _isBlockAcknowledgedAs(blocked: IBlockedSession, acknowledgedOccurrences: ReadonlyMap<string, IAcknowledgedOccurrence>, kind: AcknowledgementKind, reader: IReader): boolean {
+	private _isBlockAcknowledgedAs(
+		blocked: IBlockedSession,
+		acknowledgedOccurrences: ReadonlyMap<string, IAcknowledgedOccurrence>,
+		kind: AcknowledgementKind,
+		reader: IReader
+	): boolean {
 		const acknowledged = acknowledgedOccurrences.get(blocked.session.sessionId);
 		return acknowledged?.kind === kind && this._getBlockOccurrenceId(blocked, reader, acknowledged.occurrenceId) === acknowledged.occurrenceId;
 	}

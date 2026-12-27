@@ -29,21 +29,40 @@ import { Event } from '../../../../../../base/common/event.js';
 import '../../../../../browser/media/part.css';
 
 suite('Sessions - Chat view sessions list New button', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const cmdN = new USLayoutResolvedKeybinding([new KeyCodeChord(true, false, false, false, KeyCode.KeyN)], OS);
 
 	function render(newChatId = ACTION_ID_NEW_CHAT, keybindings: Record<string, ResolvedKeybinding> = {}) {
 		const commands: { id: string; args: unknown[] }[] = [];
-		const commandService = upcastPartial<ICommandService>({ executeCommand: async (id: string, ...args: unknown[]) => { commands.push({ id, args }); return undefined; } });
+		const commandService = upcastPartial<ICommandService>({
+			executeCommand: async (id: string, ...args: unknown[]) => {
+				commands.push({ id, args });
+				return undefined;
+			}
+		});
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(ICommandService, commandService);
-		instantiationService.stub(IKeybindingService, upcastPartial<IKeybindingService>({ lookupKeybinding: id => keybindings[id], onDidUpdateKeybindings: Event.None }));
+		instantiationService.stub(
+			IKeybindingService,
+			upcastPartial<IKeybindingService>({ lookupKeybinding: id => keybindings[id], onDidUpdateKeybindings: Event.None })
+		);
 		const contextKeyService = new MockContextKeyService();
-		const newChat = new MenuItemAction({ id: newChatId, title: 'New Chat', icon: undefined, precondition: undefined }, undefined, { shouldForwardArgs: true }, undefined, undefined, contextKeyService, commandService);
+		const newChat = new MenuItemAction(
+			{ id: newChatId, title: 'New Chat', icon: undefined, precondition: undefined },
+			undefined,
+			{ shouldForwardArgs: true },
+			undefined,
+			undefined,
+			contextKeyService,
+			commandService
+		);
 		const actions = [newChat, new Separator(), store.add(new Action('newChatWindow', 'New Chat Window'))];
 		const submenu = new SubmenuItemAction({ submenu: MenuId.ChatNewMenu, title: 'New Chat', isSplitButton: true }, undefined, actions);
-		const control = instantiationService.createInstance(ChatViewSessionsListControl, upcastPartial<SessionsView>({ dispose: () => { }, createActionViewItem: () => undefined }), undefined);
+		const control = instantiationService.createInstance(
+			ChatViewSessionsListControl,
+			upcastPartial<SessionsView>({ dispose: () => {}, createActionViewItem: () => undefined }),
+			undefined
+		);
 		const item = store.add(control.createActionViewItem(submenu, undefined, true) as ActionWithDropdownActionViewItem);
 		const container = DOM.$('div');
 		item.setActionContext('titleContext');
@@ -56,20 +75,31 @@ suite('Sessions - Chat view sessions list New button', () => {
 		const variantId = ACTION_ID_NEW_CHAT + NEW_CHAT_ICON_VARIANTS[0].idSuffix;
 		const { primary, commands } = render(variantId, { [ACTION_ID_NEW_CHAT]: cmdN });
 		primary.click();
-		assert.deepStrictEqual({ ariaLabel: primary.getAttribute('aria-label'), commands: commands.map(command => command.id) }, { ariaLabel: `New Chat (${cmdN.getAriaLabel()})`, commands: [variantId] });
+		assert.deepStrictEqual(
+			{ ariaLabel: primary.getAttribute('aria-label'), commands: commands.map(command => command.id) },
+			{ ariaLabel: `New Chat (${cmdN.getAriaLabel()})`, commands: [variantId] }
+		);
 	});
 
 	test('leaves the New menu to the stock renderer in a title that does not fit its actions by their widths, or without New Chat', () => {
 		const { control, submenu } = render();
-		const withoutNewChat = new SubmenuItemAction({ submenu: MenuId.ChatNewMenu, title: 'New Chat', isSplitButton: true }, undefined, [store.add(new Action('newChatWindow2', 'New Chat Window'))]);
-		assert.deepStrictEqual([control.createActionViewItem(submenu, undefined, false), control.createActionViewItem(withoutNewChat, undefined, true)], [undefined, undefined]);
+		const withoutNewChat = new SubmenuItemAction({ submenu: MenuId.ChatNewMenu, title: 'New Chat', isSplitButton: true }, undefined, [
+			store.add(new Action('newChatWindow2', 'New Chat Window'))
+		]);
+		assert.deepStrictEqual(
+			[control.createActionViewItem(submenu, undefined, false), control.createActionViewItem(withoutNewChat, undefined, true)],
+			[undefined, undefined]
+		);
 	});
 
 	/**
 	 * Renders the Chat view's title actions, New and a next icon, in a real secondary side bar title attached to the document,
 	 * mounted at the given width, and with the stock split button for New if asked.
 	 */
-	function renderInSecondarySideBarTitle(root: HTMLElement, options?: { readonly width?: number; readonly stock?: boolean; readonly viewDescriptorService?: IViewDescriptorService }) {
+	function renderInSecondarySideBarTitle(
+		root: HTMLElement,
+		options?: { readonly width?: number; readonly stock?: boolean; readonly viewDescriptorService?: IViewDescriptorService }
+	) {
 		const rendered = render(ACTION_ID_NEW_CHAT, { [ACTION_ID_NEW_CHAT]: cmdN });
 		const { control, submenu } = rendered;
 		const container = DOM.append(root, DOM.$('.part.auxiliarybar'));
@@ -100,7 +130,9 @@ suite('Sessions - Chat view sessions list New button', () => {
 			const states: string[][] = [];
 			for (const width of widths) {
 				layout(width);
-				const shown = [previous, submenu, next, last].filter(action => indexOf(action) !== undefined).map(action => action === submenu ? 'New' : action.id);
+				const shown = [previous, submenu, next, last]
+					.filter(action => indexOf(action) !== undefined)
+					.map(action => (action === submenu ? 'New' : action.id));
 				if (states.at(-1)?.join() !== shown.join()) {
 					states.push(shown);
 				}
@@ -139,7 +171,8 @@ suite('Sessions - Chat view sessions list New button', () => {
 
 			layout(400);
 			const fullWidth = newButton()!.getBoundingClientRect().width;
-			const protrusions: { width: number; overTitle: boolean; overNextIcon: boolean; outOfToolbar: boolean; shrunk: boolean; dropdownMissed: boolean }[] = [];
+			const protrusions: { width: number; overTitle: boolean; overNextIcon: boolean; outOfToolbar: boolean; shrunk: boolean; dropdownMissed: boolean }[] =
+				[];
 			let overflowAt: number | undefined;
 			for (let width = 300; width >= 60; width--) {
 				layout(width);
@@ -162,7 +195,7 @@ suite('Sessions - Chat view sessions list New button', () => {
 					overNextIcon: !!nextRect && rect.right > nextRect.left + 0.5,
 					outOfToolbar: rect.left < toolbarRect.left - 0.5 || rect.right > toolbarRect.right + 0.5,
 					shrunk: rect.width < fullWidth - 0.5,
-					dropdownMissed: !hit || !dropdown.contains(hit),
+					dropdownMissed: !hit || !dropdown.contains(hit)
 				};
 				if (protrusion.overTitle || protrusion.overNextIcon || protrusion.outOfToolbar || protrusion.shrunk || protrusion.dropdownMissed) {
 					protrusions.push(protrusion);
@@ -182,7 +215,15 @@ suite('Sessions - Chat view sessions list New button', () => {
 		try {
 			const { part, submenu, next, last, recordShownActions } = renderInSecondarySideBarTitle(root);
 			part.setTitleActions('Chat', [submenu, next, last], []);
-			assert.deepStrictEqual(recordShownActions([...widths(400, 60), ...widths(60, 400)]), [['New', 'next', 'last'], ['New', 'last'], ['New'], [], ['New'], ['New', 'last'], ['New', 'next', 'last']]);
+			assert.deepStrictEqual(recordShownActions([...widths(400, 60), ...widths(60, 400)]), [
+				['New', 'next', 'last'],
+				['New', 'last'],
+				['New'],
+				[],
+				['New'],
+				['New', 'last'],
+				['New', 'next', 'last']
+			]);
 		} finally {
 			root.remove();
 		}
@@ -193,7 +234,15 @@ suite('Sessions - Chat view sessions list New button', () => {
 		try {
 			const { part, previous, submenu, next, recordShownActions } = renderInSecondarySideBarTitle(root);
 			part.setTitleActions('Chat', [previous, submenu, next], []);
-			assert.deepStrictEqual(recordShownActions([...widths(400, 60), ...widths(60, 400)]), [['previous', 'New', 'next'], ['New', 'next'], ['New'], [], ['New'], ['New', 'next'], ['previous', 'New', 'next']]);
+			assert.deepStrictEqual(recordShownActions([...widths(400, 60), ...widths(60, 400)]), [
+				['previous', 'New', 'next'],
+				['New', 'next'],
+				['New'],
+				[],
+				['New'],
+				['New', 'next'],
+				['previous', 'New', 'next']
+			]);
 		} finally {
 			root.remove();
 		}
@@ -205,7 +254,8 @@ suite('Sessions - Chat view sessions list New button', () => {
 			const { layout, newButton } = renderInSecondarySideBarTitle(root);
 			layout(400);
 			const wideGlyphs = DOM.append(root, DOM.$('style'));
-			wideGlyphs.textContent = '.monaco-workbench .monaco-action-bar .action-dropdown-item > .monaco-dropdown .action-label.filled-label::before { content: "WWWWWW"; }';
+			wideGlyphs.textContent =
+				'.monaco-workbench .monaco-action-bar .action-dropdown-item > .monaco-dropdown .action-label.filled-label::before { content: "WWWWWW"; }';
 			const paintsPast = () => {
 				const chevron = newButton()!.querySelector<HTMLElement>('.monaco-dropdown .action-label')!;
 				const rect = chevron.getBoundingClientRect();
@@ -240,7 +290,7 @@ suite('Sessions - Chat view sessions list New button', () => {
 			assert.ok(grown > needed, `grown ${grown}px, needed ${needed}px`);
 			assert.deepStrictEqual(
 				{ minWidth: title.part.getActionMinWidth(title.submenu), shown: title.recordShownActions([...widths(400, 60), ...widths(60, 400)]) },
-				{ minWidth: needed, shown: reference.recordShownActions([...widths(400, 60), ...widths(60, 400)]) },
+				{ minWidth: needed, shown: reference.recordShownActions([...widths(400, 60), ...widths(60, 400)]) }
 			);
 		} finally {
 			root.remove();
@@ -260,7 +310,7 @@ suite('Sessions - Chat view sessions list New button', () => {
 			const shown = title.recordShownActions(widths(60, 400));
 			assert.deepStrictEqual(
 				{ shown, width: title.newButton()?.getBoundingClientRect().width },
-				{ shown: reference.recordShownActions(widths(60, 400)), width: fullWidth },
+				{ shown: reference.recordShownActions(widths(60, 400)), width: fullWidth }
 			);
 		} finally {
 			root.remove();
@@ -285,7 +335,7 @@ suite('Sessions - Chat view sessions list New button', () => {
 			assert.ok(own! > 36, `${own}px`);
 			assert.deepStrictEqual(
 				{ minWidth: part.getActionMinWidth(submenu), shown: recordShownActions([...widths(300, 30), ...widths(30, 300)]) },
-				{ minWidth: 36, shown: stock.recordShownActions([...widths(300, 30), ...widths(30, 300)]) },
+				{ minWidth: 36, shown: stock.recordShownActions([...widths(300, 30), ...widths(30, 300)]) }
 			);
 		} finally {
 			root.remove();

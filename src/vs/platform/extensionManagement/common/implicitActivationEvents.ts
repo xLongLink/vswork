@@ -12,7 +12,6 @@ export interface IActivationEventsGenerator<T> {
 }
 
 export class ImplicitActivationEventsImpl {
-
 	private readonly _generators = new Map<string, IActivationEventsGenerator<unknown>>();
 	private readonly _cache = new WeakMap<IExtensionDescription, string[]>();
 
@@ -51,7 +50,7 @@ export class ImplicitActivationEventsImpl {
 			return [];
 		}
 
-		const activationEvents: string[] = (Array.isArray(desc.activationEvents) ? desc.activationEvents.slice(0) : []);
+		const activationEvents: string[] = Array.isArray(desc.activationEvents) ? desc.activationEvents.slice(0) : [];
 
 		for (let i = 0; i < activationEvents.length; i++) {
 			// TODO@joao: there's no easy way to contribute this

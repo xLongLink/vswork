@@ -9,7 +9,7 @@ import { IFileService, IFileStat } from '../../../../platform/files/common/files
 import { ITelemetryService, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { ITextFileService, } from '../../../services/textfile/common/textfiles.js';
+import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { IWorkspaceTagsService, Tags, getHashedRemotesFromConfig as baseGetHashedRemotesFromConfig } from '../common/workspaceTags.js';
 import { IDiagnosticsService, IWorkspaceInformation } from '../../../../platform/diagnostics/common/diagnostics.js';
 import { IRequestService } from '../../../../platform/request/common/request.js';
@@ -24,7 +24,6 @@ export async function getHashedRemotesFromConfig(text: string, stripEndingDotGit
 }
 
 export class WorkspaceTags implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.workspaceTags';
 
 	constructor(
@@ -48,8 +47,10 @@ export class WorkspaceTags implements IWorkbenchContribution {
 		this.reportWindowsEdition();
 
 		// Workspace Tags
-		this.workspaceTagsService.getTags()
-			.then(tags => this.reportWorkspaceTags(tags), error => onUnexpectedError(error));
+		this.workspaceTagsService.getTags().then(
+			tags => this.reportWorkspaceTags(tags),
+			error => onUnexpectedError(error)
+		);
 
 		// Cloud Stats
 		this.reportCloudStats();
@@ -69,7 +70,14 @@ export class WorkspaceTags implements IWorkbenchContribution {
 			value = 'Unknown';
 		}
 
-		this.telemetryService.publicLog2<{ edition: string }, { owner: 'sbatten'; comment: 'Information about the Windows edition.'; edition: { classification: 'SystemMetaData'; purpose: 'BusinessInsight'; comment: 'The Windows edition.' } }>('windowsEdition', { edition: value });
+		this.telemetryService.publicLog2<
+			{ edition: string },
+			{
+				owner: 'sbatten';
+				comment: 'Information about the Windows edition.';
+				edition: { classification: 'SystemMetaData'; purpose: 'BusinessInsight'; comment: 'The Windows edition.' };
+			}
+		>('windowsEdition', { edition: value });
 	}
 
 	private async getWorkspaceInformation(): Promise<IWorkspaceInformation> {
@@ -100,19 +108,21 @@ export class WorkspaceTags implements IWorkbenchContribution {
 	}
 
 	private reportRemoteDomains(workspaceUris: URI[]): void {
-		Promise.all<string[]>(workspaceUris.map(workspaceUri => {
-			const path = workspaceUri.path;
-			const uri = workspaceUri.with({ path: `${path !== '/' ? path : ''}/.git/config` });
-			return this.fileService.exists(uri).then(exists => {
-				if (!exists) {
-					return [];
-				}
-				return this.textFileService.read(uri, { acceptTextOnly: true }).then(
-					content => getDomainsOfRemotes(content.value, AllowedSecondLevelDomains),
-					err => [] // ignore missing or binary file
-				);
-			});
-		})).then(domains => {
+		Promise.all<string[]>(
+			workspaceUris.map(workspaceUri => {
+				const path = workspaceUri.path;
+				const uri = workspaceUri.with({ path: `${path !== '/' ? path : ''}/.git/config` });
+				return this.fileService.exists(uri).then(exists => {
+					if (!exists) {
+						return [];
+					}
+					return this.textFileService.read(uri, { acceptTextOnly: true }).then(
+						content => getDomainsOfRemotes(content.value, AllowedSecondLevelDomains),
+						err => [] // ignore missing or binary file
+					);
+				});
+			})
+		).then(domains => {
 			const set = domains.reduce((set, list) => list.reduce((set, item) => set.add(item), set), new Set<string>());
 			const list: string[] = [];
 			set.forEach(item => list.push(item));
@@ -127,9 +137,11 @@ export class WorkspaceTags implements IWorkbenchContribution {
 	}
 
 	private reportRemotes(workspaceUris: URI[]): void {
-		Promise.all<string[]>(workspaceUris.map(workspaceUri => {
-			return this.workspaceTagsService.getHashedRemotesFromUri(workspaceUri, true);
-		})).then(() => { }, onUnexpectedError);
+		Promise.all<string[]>(
+			workspaceUris.map(workspaceUri => {
+				return this.workspaceTagsService.getHashedRemotesFromUri(workspaceUri, true);
+			})
+		).then(() => {}, onUnexpectedError);
 	}
 
 	/* __GDPR__FRAGMENT__
@@ -145,7 +157,7 @@ export class WorkspaceTags implements IWorkbenchContribution {
 		});
 		return this.fileService.resolveAll(uris.map(resource => ({ resource }))).then(
 			results => {
-				const names = (<IFileStat[]>[]).concat(...results.map(result => result.success ? (result.stat!.children || []) : [])).map(c => c.name);
+				const names = (<IFileStat[]>[]).concat(...results.map(result => (result.success ? result.stat!.children || [] : []))).map(c => c.name);
 				const referencesAzure = WorkspaceTags.searchArray(names, /azure/i);
 				if (referencesAzure) {
 					tags.node = true;
@@ -154,7 +166,8 @@ export class WorkspaceTags implements IWorkbenchContribution {
 			},
 			err => {
 				return tags;
-			});
+			}
+		);
 	}
 
 	private static searchArray(arr: string[], regEx: RegExp): boolean | undefined {
@@ -167,19 +180,21 @@ export class WorkspaceTags implements IWorkbenchContribution {
 		}
 	*/
 	private reportAzureJava(workspaceUris: URI[], tags: Tags): Promise<Tags> {
-		return Promise.all(workspaceUris.map(workspaceUri => {
-			const path = workspaceUri.path;
-			const uri = workspaceUri.with({ path: `${path !== '/' ? path : ''}/pom.xml` });
-			return this.fileService.exists(uri).then(exists => {
-				if (!exists) {
-					return false;
-				}
-				return this.textFileService.read(uri, { acceptTextOnly: true }).then(
-					content => !!content.value.match(/azure/i),
-					err => false
-				);
-			});
-		})).then(javas => {
+		return Promise.all(
+			workspaceUris.map(workspaceUri => {
+				const path = workspaceUri.path;
+				const uri = workspaceUri.with({ path: `${path !== '/' ? path : ''}/pom.xml` });
+				return this.fileService.exists(uri).then(exists => {
+					if (!exists) {
+						return false;
+					}
+					return this.textFileService.read(uri, { acceptTextOnly: true }).then(
+						content => !!content.value.match(/azure/i),
+						err => false
+					);
+				});
+			})
+		).then(javas => {
 			if (javas.indexOf(true) !== -1) {
 				tags.java = true;
 			}
@@ -189,11 +204,13 @@ export class WorkspaceTags implements IWorkbenchContribution {
 
 	private reportAzure(uris: URI[]) {
 		const tags: Tags = Object.create(null);
-		this.reportAzureNode(uris, tags).then((tags) => {
-			return this.reportAzureJava(uris, tags);
-		}).then((tags) => {
-			if (Object.keys(tags).length) {
-				/* __GDPR__
+		this.reportAzureNode(uris, tags)
+			.then(tags => {
+				return this.reportAzureJava(uris, tags);
+			})
+			.then(tags => {
+				if (Object.keys(tags).length) {
+					/* __GDPR__
 					"workspace.azure" : {
 						"owner": "lramos15",
 						"${include}": [
@@ -201,9 +218,10 @@ export class WorkspaceTags implements IWorkbenchContribution {
 						]
 					}
 				*/
-				this.telemetryService.publicLog('workspace.azure', tags);
-			}
-		}).then(undefined, onUnexpectedError);
+					this.telemetryService.publicLog('workspace.azure', tags);
+				}
+			})
+			.then(undefined, onUnexpectedError);
 	}
 
 	private reportCloudStats(): void {
@@ -220,12 +238,14 @@ export class WorkspaceTags implements IWorkbenchContribution {
 		if (!downloadUrl) {
 			return;
 		}
-		this.requestService.resolveProxy(downloadUrl)
+		this.requestService
+			.resolveProxy(downloadUrl)
 			.then(proxy => {
 				let type = proxy ? String(proxy).trim().split(/\s+/, 1)[0] : 'EMPTY';
 				if (['DIRECT', 'PROXY', 'HTTPS', 'SOCKS', 'EMPTY'].indexOf(type) === -1) {
 					type = 'UNKNOWN';
 				}
-			}).then(undefined, onUnexpectedError);
+			})
+			.then(undefined, onUnexpectedError);
 	}
 }

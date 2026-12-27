@@ -13,7 +13,6 @@ import { EditorInput } from '../../../../common/editor/editorInput.js';
  * The input of the Level Up with Copilot editor. There is only one, and it has no resource.
  */
 export class LevelUpEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.input.chatLevelUp';
 
 	private static instance: LevelUpEditorInput | undefined;
@@ -36,7 +35,7 @@ export class LevelUpEditorInput extends EditorInput {
 	}
 
 	override getName(): string {
-		return localize('levelUpEditorName', "Level Up with Copilot");
+		return localize('levelUpEditorName', 'Level Up with Copilot');
 	}
 
 	override getIcon(): ThemeIcon {

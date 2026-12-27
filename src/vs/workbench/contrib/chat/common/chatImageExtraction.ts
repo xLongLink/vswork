@@ -18,8 +18,21 @@ import { isLocation } from '../../../../editor/common/languages.js';
 import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../../platform/agentHost/common/agentHostUri.js';
 import { IChatResponseViewModel, IChatRequestViewModel, isRequestVM } from './model/chatViewModel.js';
 import { ChatResponseResource, getAttachableImageExtension, IResponse } from './model/chatModel.js';
-import { IChatContentInlineReference, IChatMarkdownContent, IChatToolInvocation, IChatToolInvocationSerialized, IToolResultOutputDetailsSerialized, ToolConfirmKind } from './chatService/chatService.js';
-import { isToolResultInputOutputDetails, isToolResultOutputDetails, IToolResultInputOutputDetails, IToolResultOutputDetails, ToolInputOutputBase } from './tools/languageModelToolsService.js';
+import {
+	IChatContentInlineReference,
+	IChatMarkdownContent,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized,
+	IToolResultOutputDetailsSerialized,
+	ToolConfirmKind
+} from './chatService/chatService.js';
+import {
+	isToolResultInputOutputDetails,
+	isToolResultOutputDetails,
+	IToolResultInputOutputDetails,
+	IToolResultOutputDetails,
+	ToolInputOutputBase
+} from './tools/languageModelToolsService.js';
 import { getExplicitFileOrImageAttachmentSummary, type IChatRequestVariableEntry, isImageVariableEntry } from './attachments/chatVariableEntries.js';
 import { annotateSpecialMarkdownContent, contentRefUrl } from './widget/annotations.js';
 
@@ -51,14 +64,19 @@ interface IChatToolOutputImage {
 	readonly audience?: ToolInputOutputBase['audience'];
 }
 
-export function getToolResultImageResources(details: IToolResultInputOutputDetails | undefined, sessionResource: URI, toolCallId: string, name = 'file'): IChatToolOutputImage[] {
+export function getToolResultImageResources(
+	details: IToolResultInputOutputDetails | undefined,
+	sessionResource: URI,
+	toolCallId: string,
+	name = 'file'
+): IChatToolOutputImage[] {
 	const images: IChatToolOutputImage[] = [];
 	for (const [index, output] of details?.output.entries() ?? []) {
-		if (!output.mimeType?.startsWith('image/') || output.type === 'embed' && output.isText) {
+		if (!output.mimeType?.startsWith('image/') || (output.type === 'embed' && output.isText)) {
 			continue;
 		}
 		const imageExtension = getAttachableImageExtension(output.mimeType === 'image/jpg' ? 'image/jpeg' : output.mimeType);
-		const extension = imageExtension ? `.${imageExtension}` : getExtensionForMimeType(output.mimeType) ?? '';
+		const extension = imageExtension ? `.${imageExtension}` : (getExtensionForMimeType(output.mimeType) ?? '');
 		let fileName = `${name}${extension}`;
 		if (name === 'generated-image') {
 			const hash = new StringSHA1();
@@ -71,21 +89,32 @@ export function getToolResultImageResources(details: IToolResultInputOutputDetai
 			mimeType: output.mimeType,
 			index,
 			base64Value: output.type === 'embed' ? output.value : undefined,
-			byteLength: output.type === 'embed' ? Math.floor(output.value.length * 3 / 4) - (output.value.endsWith('==') ? 2 : output.value.endsWith('=') ? 1 : 0) : undefined,
-			audience: output.audience,
+			byteLength:
+				output.type === 'embed'
+					? Math.floor((output.value.length * 3) / 4) - (output.value.endsWith('==') ? 2 : output.value.endsWith('=') ? 1 : 0)
+					: undefined,
+			audience: output.audience
 		});
 	}
 	return images;
 }
 
 /** Lists successful generated images without loading or decoding their bytes. */
-export function getGeneratedImageResources(response: IResponse, sessionResource: URI, reader?: IReader): (IChatToolOutputImage & { readonly toolCallId: string })[] {
+export function getGeneratedImageResources(
+	response: IResponse,
+	sessionResource: URI,
+	reader?: IReader
+): (IChatToolOutputImage & { readonly toolCallId: string })[] {
 	const images: (IChatToolOutputImage & { readonly toolCallId: string })[] = [];
 	for (const part of response.value) {
 		if (part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') {
 			continue;
 		}
-		if (!IChatToolInvocation.isComplete(part, reader) || part.toolSpecificData?.kind !== 'generatedImage' || IChatToolInvocation.resultError(part, reader)) {
+		if (
+			!IChatToolInvocation.isComplete(part, reader) ||
+			part.toolSpecificData?.kind !== 'generatedImage' ||
+			IChatToolInvocation.resultError(part, reader)
+		) {
 			continue;
 		}
 		const confirmation = IChatToolInvocation.executionConfirmedOrDenied(part, reader);
@@ -94,7 +123,12 @@ export function getGeneratedImageResources(response: IResponse, sessionResource:
 		}
 		const details = IChatToolInvocation.resultDetails(part, reader);
 		if (isToolResultInputOutputDetails(details) && !details.isError) {
-			images.push(...getToolResultImageResources(details, sessionResource, part.toolCallId, 'generated-image').map(image => ({ ...image, toolCallId: part.toolCallId })));
+			images.push(
+				...getToolResultImageResources(details, sessionResource, part.toolCallId, 'generated-image').map(image => ({
+					...image,
+					toolCallId: part.toolCallId
+				}))
+			);
 		}
 	}
 	return images;
@@ -115,7 +149,7 @@ export function getChatImageResourceComparisonKey(resource: URI): string {
 export async function extractImagesFromChatResponse(
 	response: IChatResponseViewModel,
 	readFile: (uri: URI) => Promise<VSBuffer>,
-	resolveImageUri: (sessionResource: URI, href: string) => string = (_sessionResource, href) => href,
+	resolveImageUri: (sessionResource: URI, href: string) => string = (_sessionResource, href) => href
 ): Promise<IChatExtractedImageCollection> {
 	const allImages: IChatExtractedImage[] = [];
 
@@ -127,22 +161,27 @@ export async function extractImagesFromChatResponse(
 			const messageImages = await extractImagesFromToolInvocationMessages(item, readFile);
 			allImages.push(...messageImages);
 		} else if (item.kind === 'markdownContent') {
-			allImages.push(...await extractImagesFromMarkdown(response.id, item, readFile, href => resolveImageUri(response.sessionResource, href)));
+			allImages.push(...(await extractImagesFromMarkdown(response.id, item, readFile, href => resolveImageUri(response.sessionResource, href))));
 		}
 	}
 
 	// Use the corresponding user request as the carousel title
 	const request = response.session.getItems().find((item): item is IChatRequestViewModel => isRequestVM(item) && item.id === response.requestId);
-	const title = request ? request.messageText.trim() || getExplicitFileOrImageAttachmentSummary(request.variables) || localize('chatImageExtraction.defaultTitle', "Images") : localize('chatImageExtraction.defaultTitle', "Images");
+	const title = request
+		? request.messageText.trim() || getExplicitFileOrImageAttachmentSummary(request.variables) || localize('chatImageExtraction.defaultTitle', 'Images')
+		: localize('chatImageExtraction.defaultTitle', 'Images');
 
 	return {
 		id: response.sessionResource.toString() + '_' + response.id,
 		title,
-		images: allImages,
+		images: allImages
 	};
 }
 
-export function extractImagesFromToolInvocationOutputDetails(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, sessionResource: URI): IChatExtractedImage[] {
+export function extractImagesFromToolInvocationOutputDetails(
+	toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+	sessionResource: URI
+): IChatExtractedImage[] {
 	const images: IChatExtractedImage[] = [];
 
 	const resultDetails = IChatToolInvocation.resultDetails(toolInvocation);
@@ -156,20 +195,25 @@ export function extractImagesFromToolInvocationOutputDetails(toolInvocation: ICh
 		images.push({
 			id: `${toolInvocation.toolCallId}_${outputIndex}`,
 			uri,
-			name: name ?? localize('chatImageExtraction.imageName', "Image {0}", images.length + 1),
+			name: name ?? localize('chatImageExtraction.imageName', 'Image {0}', images.length + 1),
 			mimeType,
 			data,
-			source: localize('chatImageExtraction.toolSource', "Tool: {0}", toolInvocation.toolId),
-			caption,
+			source: localize('chatImageExtraction.toolSource', 'Tool: {0}', toolInvocation.toolId),
+			caption
 		});
 	};
 
 	if (isToolResultInputOutputDetails(resultDetails)) {
 		for (const image of getToolResultImageResources(resultDetails, sessionResource, toolInvocation.toolCallId, isGenerated ? 'generated-image' : 'file')) {
-			pushImage(image.mimeType, image.base64Value === undefined ? undefined : decodeBase64(image.base64Value), image.index, image.uri, isGenerated ? image.name : undefined);
+			pushImage(
+				image.mimeType,
+				image.base64Value === undefined ? undefined : decodeBase64(image.base64Value),
+				image.index,
+				image.uri,
+				isGenerated ? image.name : undefined
+			);
 		}
-	}
-	else if (isToolResultOutputDetails(resultDetails)) {
+	} else if (isToolResultOutputDetails(resultDetails)) {
 		const output = resultDetails.output;
 		if (output.mimeType?.startsWith('image/')) {
 			const data = getImageDataFromOutputDetails(resultDetails, toolInvocation);
@@ -212,15 +256,18 @@ export async function extractImagesFromToolInvocationMessages(
 				name,
 				mimeType,
 				data,
-				source: localize('chatImageExtraction.toolSource', "Tool: {0}", toolInvocation.toolId),
-				caption: message,
+				source: localize('chatImageExtraction.toolSource', 'Tool: {0}', toolInvocation.toolId),
+				caption: message
 			});
 		}
 	}
 	return images;
 }
 
-function getImageDataFromOutputDetails(resultDetails: IToolResultOutputDetails, toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): VSBuffer | undefined {
+function getImageDataFromOutputDetails(
+	resultDetails: IToolResultOutputDetails,
+	toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized
+): VSBuffer | undefined {
 	if (toolInvocation.kind === 'toolInvocationSerialized') {
 		const serializedDetails = resultDetails as unknown as IToolResultOutputDetailsSerialized;
 		if (serializedDetails.output.base64Data) {
@@ -234,7 +281,7 @@ function getImageDataFromOutputDetails(resultDetails: IToolResultOutputDetails, 
 
 async function extractImageFromInlineReference(
 	part: IChatContentInlineReference,
-	readFile: (uri: URI) => Promise<VSBuffer>,
+	readFile: (uri: URI) => Promise<VSBuffer>
 ): Promise<IChatExtractedImage | undefined> {
 	const ref = part.inlineReference;
 	const refUri = URI.isUri(ref) ? ref : isLocation(ref) ? ref.uri : ref.location.uri;
@@ -256,8 +303,8 @@ async function extractImageFromInlineReference(
 		name,
 		mimeType: mime,
 		data,
-		source: localize('chatImageExtraction.inlineReference', "File"),
-		caption: undefined,
+		source: localize('chatImageExtraction.inlineReference', 'File'),
+		caption: undefined
 	};
 }
 
@@ -269,7 +316,7 @@ async function extractImageFromInlineReference(
  */
 export function getChatMarkdownImageFile(markdown: IMarkdownString, source: string, resolve: (href: string) => string): URI | undefined {
 	const baseUri = markdown.baseUri && URI.from(markdown.baseUri);
-	if (!/^\w[\w\d+.-]*:/.test(source) && (!baseUri || baseUri.scheme === Schemas.file && !isLocalFile(baseUri))) {
+	if (!/^\w[\w\d+.-]*:/.test(source) && (!baseUri || (baseUri.scheme === Schemas.file && !isLocalFile(baseUri)))) {
 		// The renderer loads relative destinations only against a base URI that is not a network file
 		return undefined;
 	}
@@ -281,12 +328,16 @@ export function getChatMarkdownImageFile(markdown: IMarkdownString, source: stri
 		// eslint-disable-next-line local/code-agent-host-uri-mapping -- inspects a wrapped filesystem image and verifies it resolves back to the same session resource
 		const file = fromAgentHostUri(resource);
 		const mime = getMediaMime(file.path);
-		return isLocalFile(file) && mime && getAttachableImageExtension(mime === 'image/jpg' ? 'image/jpeg' : mime)
-			&& isEqual(resource, URI.parse(resolve(file.toString()))) ? resource : undefined;
+		return isLocalFile(file) &&
+			mime &&
+			getAttachableImageExtension(mime === 'image/jpg' ? 'image/jpeg' : mime) &&
+			isEqual(resource, URI.parse(resolve(file.toString())))
+			? resource
+			: undefined;
 	}
 	// A local file, which remote extension hosts map to the same file on their remote authority
-	const isRemoteFileMapping = resource.scheme === Schemas.vscodeRemote
-		&& resource.path === uri.path && resource.query === uri.query && resource.fragment === uri.fragment;
+	const isRemoteFileMapping =
+		resource.scheme === Schemas.vscodeRemote && resource.path === uri.path && resource.query === uri.query && resource.fragment === uri.fragment;
 	return isLocalFile(uri) && (isLocalFile(resource) || isRemoteFileMapping) && getMediaMime(resource.path)?.startsWith('image/') ? resource : undefined;
 }
 
@@ -302,7 +353,12 @@ function isLocalFile(resource: URI): boolean {
 	return resource.scheme === Schemas.file && !resource.authority && !isUNC(resource.fsPath);
 }
 
-async function extractImagesFromMarkdown(responseId: string, part: IChatMarkdownContent, readFile: (uri: URI) => Promise<VSBuffer>, resolve: (href: string) => string): Promise<IChatExtractedImage[]> {
+async function extractImagesFromMarkdown(
+	responseId: string,
+	part: IChatMarkdownContent,
+	readFile: (uri: URI) => Promise<VSBuffer>,
+	resolve: (href: string) => string
+): Promise<IChatExtractedImage[]> {
 	const tokens: (marked.Tokens.Image | marked.Tokens.Link)[] = [];
 	marked.walkTokens(marked.lexer(part.content.value), token => {
 		if (token.type === 'image' || token.type === 'link') {
@@ -314,7 +370,7 @@ async function extractImagesFromMarkdown(responseId: string, part: IChatMarkdown
 	for (const token of tokens) {
 		if (token.type === 'link') {
 			const inlineReference = token.href.startsWith(contentRefUrl) ? part.inlineReferences?.[URI.parse(token.href).path.slice(1)] : undefined;
-			const image = inlineReference && await extractImageFromInlineReference(inlineReference, readFile);
+			const image = inlineReference && (await extractImageFromInlineReference(inlineReference, readFile));
 			if (image) {
 				images.push(image);
 			}
@@ -328,9 +384,9 @@ async function extractImagesFromMarkdown(responseId: string, part: IChatMarkdown
 				uri,
 				name: basename(uri),
 				mimeType: getMediaMime(uri.path) ?? 'image/png',
-				source: localize('chatImageExtraction.response', "Response"),
+				source: localize('chatImageExtraction.response', 'Response'),
 				caption: token.text || undefined,
-				carouselId: id,
+				carouselId: id
 			});
 		}
 	}
@@ -368,15 +424,11 @@ export function coerceImageBuffer(value: unknown): Uint8Array | undefined {
 /**
  * Extract images from a chat request's variable attachments (user-attached images).
  */
-export function extractImagesFromChatRequest(
-	request: IChatRequestViewModel,
-): IChatExtractedImage[] {
+export function extractImagesFromChatRequest(request: IChatRequestViewModel): IChatExtractedImage[] {
 	return extractImagesFromChatVariables(request.variables);
 }
 
-export function extractImagesFromChatVariables(
-	variables: readonly IChatRequestVariableEntry[],
-): IChatExtractedImage[] {
+export function extractImagesFromChatVariables(variables: readonly IChatRequestVariableEntry[]): IChatExtractedImage[] {
 	const images: IChatExtractedImage[] = [];
 	for (const variable of variables) {
 		if (!isImageVariableEntry(variable)) {
@@ -396,8 +448,8 @@ export function extractImagesFromChatVariables(
 			name: variable.name,
 			mimeType,
 			data: buffer ? VSBuffer.wrap(buffer) : undefined,
-			source: localize('chatImageExtraction.userAttachment', "Attachment"),
-			caption: undefined,
+			source: localize('chatImageExtraction.userAttachment', 'Attachment'),
+			caption: undefined
 		});
 	}
 	return images;

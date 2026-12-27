@@ -13,7 +13,6 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 import { WebviewFindDelegate, WebviewFindWidget } from '../../browser/webviewFindWidget.js';
 
 suite('WebviewFindWidget', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let input: HTMLInputElement;
 	let nextButton: HTMLElement;
@@ -29,10 +28,12 @@ suite('WebviewFindWidget', () => {
 			hasFindResult: hasFindResult.event,
 			onDidStopFind: Event.None,
 			checkImeCompletionState: true,
-			find: () => { },
-			updateFind: value => { searches.push(value); },
-			stopFind: () => { },
-			focus: () => { },
+			find: () => {},
+			updateFind: value => {
+				searches.push(value);
+			},
+			stopFind: () => {},
+			focus: () => {}
 		};
 
 		const container = document.createElement('div');
@@ -75,19 +76,22 @@ suite('WebviewFindWidget', () => {
 		input.dispatchEvent(new InputEvent('input', { isComposing: true }));
 		input.dispatchEvent(new CompositionEvent('compositionend', { data: '안' }));
 
-		assert.deepStrictEqual({
-			searchesDuringComposition,
-			searches,
-			inputFocusCalls: inputFocusSpy.callCount,
-			nextButtonFocusCalls: nextButtonFocusSpy.callCount,
-			inputHasFocus: document.activeElement === input,
-		}, {
-			searchesDuringComposition: [],
-			searches: ['안'],
-			inputFocusCalls: 0,
-			nextButtonFocusCalls: 0,
-			inputHasFocus: true,
-		});
+		assert.deepStrictEqual(
+			{
+				searchesDuringComposition,
+				searches,
+				inputFocusCalls: inputFocusSpy.callCount,
+				nextButtonFocusCalls: nextButtonFocusSpy.callCount,
+				inputHasFocus: document.activeElement === input
+			},
+			{
+				searchesDuringComposition: [],
+				searches: ['안'],
+				inputFocusCalls: 0,
+				nextButtonFocusCalls: 0,
+				inputHasFocus: true
+			}
+		);
 	});
 
 	test('find results do not move focus after a new composition starts', () => {
@@ -104,37 +108,43 @@ suite('WebviewFindWidget', () => {
 		// Deliver the previous search result after the next syllable has started composing.
 		hasFindResult.fire(true);
 
-		assert.deepStrictEqual({
-			searches,
-			nextButtonEnabled: nextButton.getAttribute('aria-disabled') === 'false',
-			inputFocusCalls: inputFocusSpy.callCount,
-			nextButtonFocusCalls: nextButtonFocusSpy.callCount,
-			inputHasFocus: document.activeElement === input,
-		}, {
-			searches: ['안'],
-			nextButtonEnabled: true,
-			inputFocusCalls: 0,
-			nextButtonFocusCalls: 0,
-			inputHasFocus: true,
-		});
+		assert.deepStrictEqual(
+			{
+				searches,
+				nextButtonEnabled: nextButton.getAttribute('aria-disabled') === 'false',
+				inputFocusCalls: inputFocusSpy.callCount,
+				nextButtonFocusCalls: nextButtonFocusSpy.callCount,
+				inputHasFocus: document.activeElement === input
+			},
+			{
+				searches: ['안'],
+				nextButtonEnabled: true,
+				inputFocusCalls: 0,
+				nextButtonFocusCalls: 0,
+				inputHasFocus: true
+			}
+		);
 	});
 
 	test('normal input still updates search and restores focus', () => {
 		input.value = 'hello';
 		input.dispatchEvent(new InputEvent('input', { data: 'hello' }));
 
-		assert.deepStrictEqual({
-			searches,
-			inputFocusCalls: inputFocusSpy.callCount,
-			nextButtonFocusCalls: nextButtonFocusSpy.callCount,
-			inputFocusedAfterNextButton: inputFocusSpy.calledAfter(nextButtonFocusSpy),
-			inputHasFocus: document.activeElement === input,
-		}, {
-			searches: ['hello'],
-			inputFocusCalls: 1,
-			nextButtonFocusCalls: 1,
-			inputFocusedAfterNextButton: true,
-			inputHasFocus: true,
-		});
+		assert.deepStrictEqual(
+			{
+				searches,
+				inputFocusCalls: inputFocusSpy.callCount,
+				nextButtonFocusCalls: nextButtonFocusSpy.callCount,
+				inputFocusedAfterNextButton: inputFocusSpy.calledAfter(nextButtonFocusSpy),
+				inputHasFocus: document.activeElement === input
+			},
+			{
+				searches: ['hello'],
+				inputFocusCalls: 1,
+				nextButtonFocusCalls: 1,
+				inputFocusedAfterNextButton: true,
+				inputHasFocus: true
+			}
+		);
 	});
 });

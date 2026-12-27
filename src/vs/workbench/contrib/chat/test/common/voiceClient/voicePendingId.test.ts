@@ -9,7 +9,14 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { IChatToolInvocation, ToolConfirmKind } from '../../../common/chatService/chatService.js';
 import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chatToolInvocation.js';
 import { ToolDataSource } from '../../../common/tools/languageModelToolsService.js';
-import { derivePendingId, getVoiceToolApprovalCommand, isPendingIdResolved, markPendingIdResolved, peekPendingId, restoreResolvedPendingId } from '../../../common/voiceClient/voiceClientService.js';
+import {
+	derivePendingId,
+	getVoiceToolApprovalCommand,
+	isPendingIdResolved,
+	markPendingIdResolved,
+	peekPendingId,
+	restoreResolvedPendingId
+} from '../../../common/voiceClient/voiceClientService.js';
 
 suite('derivePendingId', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -28,10 +35,7 @@ suite('derivePendingId', () => {
 	});
 
 	test('distinguishes two pending parts in one response', () => {
-		assert.notStrictEqual(
-			derivePendingId('req-1', part('questionCarousel')),
-			derivePendingId('req-1', part('questionCarousel')),
-		);
+		assert.notStrictEqual(derivePendingId('req-1', part('questionCarousel')), derivePendingId('req-1', part('questionCarousel')));
 	});
 
 	test('distinguishes the same part in different requests', () => {
@@ -61,63 +65,81 @@ suite('derivePendingId', () => {
 	});
 
 	test('keys tool approvals by command and active lifetime rather than callbacks', () => {
-		const firstConfirm = () => { };
+		const firstConfirm = () => {};
 		const state = observableValue<IChatToolInvocation.State>('toolState', {
 			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 			parameters: { command: 'npm config get registry' },
-			confirm: firstConfirm,
+			confirm: firstConfirm
 		});
 		const tool = { kind: 'toolInvocation', toolCallId: 'tool-call', state } as unknown as IChatToolInvocation;
 		const first = derivePendingId('req-1', tool);
 
 		// Callback churn while the command stays pending is presentation noise.
-		state.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: { command: 'npm config get registry' },
-			confirmationMessages: { title: 'Updated title' },
-			confirm: () => { },
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				parameters: { command: 'npm config get registry' },
+				confirmationMessages: { title: 'Updated title' },
+				confirm: () => {}
+			},
+			undefined
+		);
 		const presentationUpdate = derivePendingId('req-1', tool);
 
 		// Agent Host can refresh the actionable command without leaving the
 		// pending status. That is a new occurrence even if the callback is kept.
-		state.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: { command: 'npm install --registry=https://registry.npmjs.org' },
-			confirmationMessages: { title: 'Updated title' },
-			confirm: firstConfirm,
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				parameters: { command: 'npm install --registry=https://registry.npmjs.org' },
+				confirmationMessages: { title: 'Updated title' },
+				confirm: firstConfirm
+			},
+			undefined
+		);
 		const changedCommand = derivePendingId('req-1', tool);
 
-		state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
-		state.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: { command: 'npm install --registry=https://registry.npmjs.org' },
-			confirm: () => { },
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				parameters: { command: 'npm install --registry=https://registry.npmjs.org' },
+				confirm: () => {}
+			},
+			undefined
+		);
 		const afterInteraction = derivePendingId('req-1', tool);
 
-		assert.deepStrictEqual({
-			presentationUpdateMatches: presentationUpdate === first,
-			changedCommandDiffers: changedCommand !== first,
-			afterInteractionDiffers: afterInteraction !== changedCommand,
-			currentPartNoLongerResolvesOldId: peekPendingId('req-1', tool) !== first,
-		}, {
-			presentationUpdateMatches: true,
-			changedCommandDiffers: true,
-			afterInteractionDiffers: true,
-			currentPartNoLongerResolvesOldId: true,
-		});
+		assert.deepStrictEqual(
+			{
+				presentationUpdateMatches: presentationUpdate === first,
+				changedCommandDiffers: changedCommand !== first,
+				afterInteractionDiffers: afterInteraction !== changedCommand,
+				currentPartNoLongerResolvesOldId: peekPendingId('req-1', tool) !== first
+			},
+			{
+				presentationUpdateMatches: true,
+				changedCommandDiffers: true,
+				afterInteractionDiffers: true,
+				currentPartNoLongerResolvesOldId: true
+			}
+		);
 
-		state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 	});
 
 	test('user-edited terminal commands replace the pending occurrence', () => {
@@ -125,62 +147,74 @@ suite('derivePendingId', () => {
 			kind: 'terminal' as const,
 			commandLine: {
 				original: 'npm install',
-				userEdited: undefined as string | undefined,
-			},
+				userEdited: undefined as string | undefined
+			}
 		};
 		const state = observableValue<IChatToolInvocation.State>('toolState', {
 			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 			parameters: { command: 'npm install' },
-			confirm: () => { },
+			confirm: () => {}
 		});
 		const tool = {
 			kind: 'toolInvocation',
 			toolCallId: 'tool-call',
 			toolSpecificData: terminalData,
-			state,
+			state
 		} as unknown as IChatToolInvocation;
 		const originalId = derivePendingId('req-edit', tool);
 
 		terminalData.commandLine.userEdited = 'npm install --ignore-scripts';
 		const editedId = derivePendingId('req-edit', tool);
 
-		assert.deepStrictEqual({
-			command: getVoiceToolApprovalCommand(tool),
-			editedIdDiffers: editedId !== originalId,
-		}, {
-			command: 'npm install --ignore-scripts',
-			editedIdDiffers: true,
-		});
+		assert.deepStrictEqual(
+			{
+				command: getVoiceToolApprovalCommand(tool),
+				editedIdDiffers: editedId !== originalId
+			},
+			{
+				command: 'npm install --ignore-scripts',
+				editedIdDiffers: true
+			}
+		);
 
-		state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 	});
 
 	test('preserves significant command whitespace in occurrence keys', () => {
 		const state = observableValue<IChatToolInvocation.State>('toolState', {
 			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 			parameters: { command: `printf 'a  b'` },
-			confirm: () => { },
+			confirm: () => {}
 		});
 		const tool = { kind: 'toolInvocation', toolCallId: 'tool-call', state } as unknown as IChatToolInvocation;
 		const first = derivePendingId('req-whitespace', tool);
 
-		state.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: { command: `printf 'a b'` },
-			confirm: () => { },
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				parameters: { command: `printf 'a b'` },
+				confirm: () => {}
+			},
+			undefined
+		);
 		const second = derivePendingId('req-whitespace', tool);
 
 		assert.notStrictEqual(second, first);
-		state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 	});
 
 	test('rehydrated copies share one active tool occurrence', () => {
@@ -188,7 +222,7 @@ suite('derivePendingId', () => {
 			const state = observableValue<IChatToolInvocation.State>('toolState', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: { command: 'npm install' },
-				confirm: () => { },
+				confirm: () => {}
 			});
 			return { part: { kind: 'toolInvocation', toolCallId: 'tool-call', state } as unknown as IChatToolInvocation, state };
 		};
@@ -199,11 +233,14 @@ suite('derivePendingId', () => {
 		assert.strictEqual(peekPendingId('req-1', rehydrated.part), pendingId);
 
 		for (const copy of [first, rehydrated]) {
-			copy.state.set({
-				type: IChatToolInvocation.StateKind.Cancelled,
-				reason: ToolConfirmKind.Skipped,
-				parameters: {},
-			}, undefined);
+			copy.state.set(
+				{
+					type: IChatToolInvocation.StateKind.Cancelled,
+					reason: ToolConfirmKind.Skipped,
+					parameters: {}
+				},
+				undefined
+			);
 		}
 	});
 
@@ -212,7 +249,7 @@ suite('derivePendingId', () => {
 			const state = observableValue<IChatToolInvocation.State>('toolState', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: { command: 'npm install' },
-				confirm: () => { },
+				confirm: () => {}
 			});
 			return { part: { kind: 'toolInvocation', toolCallId: 'tool-call', state } as unknown as IChatToolInvocation, state };
 		};
@@ -221,29 +258,38 @@ suite('derivePendingId', () => {
 		const originalId = derivePendingId('req-command-change', authoritative.part);
 		assert.strictEqual(derivePendingId('req-command-change', stale.part), originalId);
 
-		authoritative.state.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: { command: 'npm install --ignore-scripts' },
-			confirm: () => { },
-		}, undefined);
+		authoritative.state.set(
+			{
+				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				parameters: { command: 'npm install --ignore-scripts' },
+				confirm: () => {}
+			},
+			undefined
+		);
 		const refreshedId = derivePendingId('req-command-change', authoritative.part);
 
-		assert.deepStrictEqual({
-			refreshedIdDiffers: refreshedId !== originalId,
-			originalIdResolved: isPendingIdResolved(originalId),
-			staleCopyIsNotActionable: peekPendingId('req-command-change', stale.part),
-		}, {
-			refreshedIdDiffers: true,
-			originalIdResolved: true,
-			staleCopyIsNotActionable: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				refreshedIdDiffers: refreshedId !== originalId,
+				originalIdResolved: isPendingIdResolved(originalId),
+				staleCopyIsNotActionable: peekPendingId('req-command-change', stale.part)
+			},
+			{
+				refreshedIdDiffers: true,
+				originalIdResolved: true,
+				staleCopyIsNotActionable: undefined
+			}
+		);
 
 		for (const copy of [authoritative, stale]) {
-			copy.state.set({
-				type: IChatToolInvocation.StateKind.Cancelled,
-				reason: ToolConfirmKind.Skipped,
-				parameters: {},
-			}, undefined);
+			copy.state.set(
+				{
+					type: IChatToolInvocation.StateKind.Cancelled,
+					reason: ToolConfirmKind.Skipped,
+					parameters: {}
+				},
+				undefined
+			);
 		}
 	});
 
@@ -252,7 +298,7 @@ suite('derivePendingId', () => {
 			const state = observableValue<IChatToolInvocation.State>('toolState', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: { command: 'npm install' },
-				confirm: () => { },
+				confirm: () => {}
 			});
 			return { part: { kind: 'toolInvocation', toolCallId: 'tool-call', state } as unknown as IChatToolInvocation, state };
 		};
@@ -275,11 +321,14 @@ suite('derivePendingId', () => {
 		assert.strictEqual(peekPendingId('req-retire', rearmed.part), rearmedId);
 
 		for (const copy of [first, rehydrated, rearmed]) {
-			copy.state.set({
-				type: IChatToolInvocation.StateKind.Cancelled,
-				reason: ToolConfirmKind.Skipped,
-				parameters: {},
-			}, undefined);
+			copy.state.set(
+				{
+					type: IChatToolInvocation.StateKind.Cancelled,
+					reason: ToolConfirmKind.Skipped,
+					parameters: {}
+				},
+				undefined
+			);
 		}
 	});
 
@@ -288,29 +337,35 @@ suite('derivePendingId', () => {
 			const state = observableValue<IChatToolInvocation.State>('toolState', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: { command: 'echo high' },
-				confirm: () => { },
+				confirm: () => {}
 			});
 			return { part: { kind: 'toolInvocation', toolCallId: 'late-tool-call', state } as unknown as IChatToolInvocation, state };
 		};
 		const original = tool();
 		const pendingId = derivePendingId('req-late-copy', original.part);
 		assert.strictEqual(markPendingIdResolved(pendingId), true);
-		original.state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		original.state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 
 		const lateCopy = tool();
 		assert.strictEqual(restoreResolvedPendingId('req-late-copy', lateCopy.part), pendingId);
 		assert.strictEqual(derivePendingId('req-late-copy', lateCopy.part), pendingId);
 		assert.strictEqual(isPendingIdResolved(pendingId), true);
 
-		lateCopy.state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		lateCopy.state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 	});
 
 	test('one copy leaving pending retires the shared occurrence', () => {
@@ -318,7 +373,7 @@ suite('derivePendingId', () => {
 			const state = observableValue<IChatToolInvocation.State>('toolState', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: { command: 'npm install' },
-				confirm: () => { },
+				confirm: () => {}
 			});
 			return { part: { kind: 'toolInvocation', toolCallId: 'tool-call', state } as unknown as IChatToolInvocation, state };
 		};
@@ -327,32 +382,45 @@ suite('derivePendingId', () => {
 		const pendingId = derivePendingId('req-transition', authoritative.part);
 		assert.strictEqual(derivePendingId('req-transition', stale.part), pendingId);
 
-		authoritative.state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		authoritative.state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 
 		assert.strictEqual(isPendingIdResolved(pendingId), true);
 		assert.strictEqual(peekPendingId('req-transition', stale.part), undefined);
 
-		stale.state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		stale.state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 	});
 
 	test('keeps authentication identity stable until the tool leaves the pending state', () => {
-		const tool = new ChatToolInvocation(undefined, {
-			id: 'mcpTool',
-			displayName: 'MCP Tool',
-			modelDescription: 'Calls an MCP tool',
-			source: ToolDataSource.External,
-		}, 'tool-call', undefined, {}, {});
-		const firstCancel = () => { };
-		const refreshedCancel = () => { };
-		const nextCancel = () => { };
+		const tool = new ChatToolInvocation(
+			undefined,
+			{
+				id: 'mcpTool',
+				displayName: 'MCP Tool',
+				modelDescription: 'Calls an MCP tool',
+				source: ToolDataSource.External
+			},
+			'tool-call',
+			undefined,
+			{},
+			{}
+		);
+		const firstCancel = () => {};
+		const refreshedCancel = () => {};
+		const nextCancel = () => {};
 		const server = { id: 'server', name: 'MCP Server', resource: 'https://mcp.example.com' };
 
 		tool.setAuthenticationRequired(server, firstCancel);
@@ -368,19 +436,23 @@ suite('derivePendingId', () => {
 		const next = derivePendingId('req-1', tool);
 		const nextState = tool.state.get();
 
-		assert.deepStrictEqual({
-			refreshedMatches: refreshed === first,
-			refreshedUsesOriginalCancel: refreshedState.type === IChatToolInvocation.StateKind.WaitingForAuthentication && refreshedState.cancel === firstCancel,
-			changedResourceDiffers: changedResource !== first,
-			nextDiffers: next !== changedResource,
-			nextUsesNewCancel: nextState.type === IChatToolInvocation.StateKind.WaitingForAuthentication && nextState.cancel === nextCancel,
-		}, {
-			refreshedMatches: true,
-			refreshedUsesOriginalCancel: true,
-			changedResourceDiffers: true,
-			nextDiffers: true,
-			nextUsesNewCancel: true,
-		});
+		assert.deepStrictEqual(
+			{
+				refreshedMatches: refreshed === first,
+				refreshedUsesOriginalCancel:
+					refreshedState.type === IChatToolInvocation.StateKind.WaitingForAuthentication && refreshedState.cancel === firstCancel,
+				changedResourceDiffers: changedResource !== first,
+				nextDiffers: next !== changedResource,
+				nextUsesNewCancel: nextState.type === IChatToolInvocation.StateKind.WaitingForAuthentication && nextState.cancel === nextCancel
+			},
+			{
+				refreshedMatches: true,
+				refreshedUsesOriginalCancel: true,
+				changedResourceDiffers: true,
+				nextDiffers: true,
+				nextUsesNewCancel: true
+			}
+		);
 		tool.setAuthenticationResolved();
 	});
 });

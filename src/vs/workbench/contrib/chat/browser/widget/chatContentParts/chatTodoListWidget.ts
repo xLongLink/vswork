@@ -147,11 +147,13 @@ export class ChatTodoListWidget extends Disposable {
 		this._register(focusTracker.onDidBlur(() => this._inChatTodoListContextKey.set(false)));
 
 		// Listen to context key changes to update clear button state when request state changes
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(new Set([ChatContextKeys.requestInProgress.key]))) {
-				this.updateClearButtonState();
-			}
-		}));
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(new Set([ChatContextKeys.requestInProgress.key]))) {
+					this.updateClearButtonState();
+				}
+			})
+		);
 	}
 
 	public get height(): number {
@@ -181,9 +183,11 @@ export class ChatTodoListWidget extends Disposable {
 		container.style.display = 'none';
 
 		const expandoContainer = dom.$('.todo-list-expand');
-		this.expandoButton = this._register(new Button(expandoContainer, {
-			supportIcons: true
-		}));
+		this.expandoButton = this._register(
+			new Button(expandoContainer, {
+				supportIcons: true
+			})
+		);
 		this.expandoButton.element.setAttribute('aria-expanded', String(this._isExpanded));
 		this.expandoButton.element.setAttribute('aria-controls', 'todo-list-container');
 
@@ -217,9 +221,11 @@ export class ChatTodoListWidget extends Disposable {
 		container.appendChild(expandoContainer);
 		container.appendChild(this.todoListContainer);
 
-		this._register(this.expandoButton.onDidClick(() => {
-			this.toggleExpanded();
-		}));
+		this._register(
+			this.expandoButton.onDidClick(() => {
+				this.toggleExpanded();
+			})
+		);
 
 		return container;
 	}
@@ -227,23 +233,22 @@ export class ChatTodoListWidget extends Disposable {
 	private createClearButton(): void {
 		this.clearButton = new Button(this.clearButtonContainer, {
 			supportIcons: true,
-			ariaLabel: localize('chat.todoList.clearButton', 'Clear all todos'),
+			ariaLabel: localize('chat.todoList.clearButton', 'Clear all todos')
 		});
 		this.clearButton.element.tabIndex = 0;
 		this.clearButton.icon = Codicon.clearAll;
 		this._register(this.clearButton);
 
-		this._register(this.clearButton.onDidClick(() => {
-			const todoCount = this._currentSessionResource ? this.chatTodoListService.getTodos(this._currentSessionResource).length : 0;
-			this.telemetryService.publicLog2<ChatTodoListWidgetEvent, ChatTodoListWidgetClassification>(
-				'chatTodoListWidget',
-				{
+		this._register(
+			this.clearButton.onDidClick(() => {
+				const todoCount = this._currentSessionResource ? this.chatTodoListService.getTodos(this._currentSessionResource).length : 0;
+				this.telemetryService.publicLog2<ChatTodoListWidgetEvent, ChatTodoListWidgetClassification>('chatTodoListWidget', {
 					action: 'clear',
 					todoCount
-				}
-			);
-			this.clearAllTodos();
-		}));
+				});
+				this.clearAllTodos();
+			})
+		);
 	}
 
 	public render(sessionResource: URI | undefined): void {
@@ -323,23 +328,25 @@ export class ChatTodoListWidget extends Disposable {
 
 		// Create or update the WorkbenchList
 		if (!this._todoList) {
-			this._todoList = this._register(this.instantiationService.createInstance(
-				WorkbenchList<IChatTodo>,
-				'ChatTodoListRenderer',
-				this.todoListContainer,
-				new TodoListDelegate(),
-				[new TodoListRenderer()],
-				{
-					alwaysConsumeMouseWheel: false,
-					accessibilityProvider: {
-						getAriaLabel: (todo: IChatTodo) => {
-							const statusText = this.getStatusText(todo.status);
-							return localize('chat.todoList.item', '{0}, {1}', todo.title, statusText);
-						},
-						getWidgetAriaLabel: () => localize('chatTodoList', 'Chat Todo List')
+			this._todoList = this._register(
+				this.instantiationService.createInstance(
+					WorkbenchList<IChatTodo>,
+					'ChatTodoListRenderer',
+					this.todoListContainer,
+					new TodoListDelegate(),
+					[new TodoListRenderer()],
+					{
+						alwaysConsumeMouseWheel: false,
+						accessibilityProvider: {
+							getAriaLabel: (todo: IChatTodo) => {
+								const statusText = this.getStatusText(todo.status);
+								return localize('chat.todoList.item', '{0}, {1}', todo.title, statusText);
+							},
+							getWidgetAriaLabel: () => localize('chatTodoList', 'Chat Todo List')
+						}
 					}
-				}
-			));
+				)
+			);
 		}
 
 		// Update list contents
@@ -379,13 +386,10 @@ export class ChatTodoListWidget extends Disposable {
 		this.todoListContainer.style.display = this._isExpanded ? 'block' : 'none';
 
 		const todoCount = this._currentSessionResource ? this.chatTodoListService.getTodos(this._currentSessionResource).length : 0;
-		this.telemetryService.publicLog2<ChatTodoListWidgetEvent, ChatTodoListWidgetClassification>(
-			'chatTodoListWidget',
-			{
-				action: this._isExpanded ? 'expand' : 'collapse',
-				todoCount
-			}
-		);
+		this.telemetryService.publicLog2<ChatTodoListWidgetEvent, ChatTodoListWidgetClassification>('chatTodoListWidget', {
+			action: this._isExpanded ? 'expand' : 'collapse',
+			todoCount
+		});
 
 		if (this._currentSessionResource) {
 			const todoList = this.chatTodoListService.getTodos(this._currentSessionResource);
@@ -441,9 +445,10 @@ export class ChatTodoListWidget extends Disposable {
 
 		if (this._isExpanded) {
 			const titleText = dom.$('span');
-			titleText.textContent = totalCount > 0 ?
-				localize('chat.todoList.titleWithCount', 'Todos ({0}/{1})', currentTaskNumber, totalCount) :
-				localize('chat.todoList.title', 'Todos');
+			titleText.textContent =
+				totalCount > 0
+					? localize('chat.todoList.titleWithCount', 'Todos ({0}/{1})', currentTaskNumber, totalCount)
+					: localize('chat.todoList.title', 'Todos');
 			titleElement.appendChild(titleText);
 		} else {
 			// Show first in-progress todo, or if none, the first not-started todo

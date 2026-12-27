@@ -25,7 +25,14 @@ import { IContextKeyService } from '../../../../../platform/contextkey/common/co
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
 import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { getChatWindowMainPartOptions, IChatWindow, IChatWindowChat, IChatWindowOpenOptions, IChatWindowProvider, IChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import {
+	getChatWindowMainPartOptions,
+	IChatWindow,
+	IChatWindowChat,
+	IChatWindowOpenOptions,
+	IChatWindowProvider,
+	IChatWindowService
+} from '../../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
 import { ChatWindowsRestoration, OPEN_CHAT_WINDOWS_STORAGE_KEY } from '../../../../../workbench/contrib/chatWindow/browser/chatWindowsRestoration.js';
 import { ChatWindowLayoutMode } from '../../../../../workbench/contrib/chatWindow/common/chatWindowLayout.js';
 import { ChatWindow, ChatWindowService } from '../../../../../workbench/contrib/chatWindow/browser/chatWindowService.js';
@@ -36,7 +43,12 @@ import { ILifecycleService } from '../../../../../workbench/services/lifecycle/c
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
 import { IChatEntitlementService, IChatSentiment } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { AccountPolicyGateState, AccountPolicyGateUnsatisfiedReason, IAccountPolicyGateInfo, IAccountPolicyGateService } from '../../../../../workbench/services/policies/common/accountPolicyService.js';
+import {
+	AccountPolicyGateState,
+	AccountPolicyGateUnsatisfiedReason,
+	IAccountPolicyGateInfo,
+	IAccountPolicyGateService
+} from '../../../../../workbench/services/policies/common/accountPolicyService.js';
 import { IContentPart, IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { ChatWindowGrid, ChatWindowGridCell } from '../../../../../workbench/contrib/chatWindow/browser/chatWindowGrid.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
@@ -53,8 +65,26 @@ import { ISessionsListModelService } from '../../../../../workbench/contrib/sess
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { ChatHostOpenerService, IChatHostOpenerService } from '../../../../../workbench/services/sessions/browser/chatHostOpener.js';
-import { ChatInteractivity, IChat, ISession, ISessionChangeset, ISessionChangesetOperation, ISessionType, ISessionWorkspace, SessionChangesetOperationScope, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { IMarkSessionReadOptions, INewSessionDraftSlot, INewSessionRequestAcceptedEvent, INewSessionRequestEndedEvent, ISessionChange, ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetOperation,
+	ISessionType,
+	ISessionWorkspace,
+	SessionChangesetOperationScope,
+	SessionStatus
+} from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	IMarkSessionReadOptions,
+	INewSessionDraftSlot,
+	INewSessionRequestAcceptedEvent,
+	INewSessionRequestEndedEvent,
+	ISessionChange,
+	ISessionsChangeEvent,
+	ISessionsManagementService
+} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionReplacedEvent } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionPaneContent } from '../../../../../workbench/services/sessions/common/sessionPane.js';
 import { ISessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
@@ -66,12 +96,22 @@ import { SessionChangesetOperationsContext } from '../../../../../workbench/cont
 import { ActiveSessionState, IChangesSessionObservables, IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
 import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
 import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
-import { findSessionActivityBarExternalHost, getSessionActivityBarSize, SessionActivityBarColumn, setSessionActivityBarSize } from '../../../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
+import {
+	findSessionActivityBarExternalHost,
+	getSessionActivityBarSize,
+	SessionActivityBarColumn,
+	setSessionActivityBarSize
+} from '../../../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
 import { MenuActivityBar, MenuActivityBarSize } from '../../../../../workbench/browser/parts/activitybar/menuActivityBar.js';
 import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../../platform/storage/common/storage.js';
 import { TestStorageService } from '../../../../../workbench/test/common/workbenchTestServices.js';
 import { AGENTS_FLOATING_PANEL_GAP } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { AGENTS_CHAT_WINDOW_CLASS, CHAT_WINDOW_MAIN_PART_GROUP_VIEW_OPTIONS, focusChatWindowUnlessFocused, SessionsChatWindowProvider } from '../../browser/sessionsChatWindowProvider.js';
+import {
+	AGENTS_CHAT_WINDOW_CLASS,
+	CHAT_WINDOW_MAIN_PART_GROUP_VIEW_OPTIONS,
+	focusChatWindowUnlessFocused,
+	SessionsChatWindowProvider
+} from '../../browser/sessionsChatWindowProvider.js';
 import { DesktopMainEditorPart } from '../../../../browser/parts/desktopEditorPart.js';
 import { IEditorGroupViewOptions } from '../../../../../workbench/browser/parts/editor/editor.js';
 import { EditorInputCapabilities, GroupIdentifier, GroupModelChangeKind } from '../../../../../workbench/common/editor.js';
@@ -90,11 +130,10 @@ import { WorkbenchSizeService } from '../../../../../workbench/services/themes/b
 import { generateColorThemeCSS } from '../../../../../workbench/services/themes/browser/colorThemeCss.js';
 
 suite('Sessions chat window provider', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createChat(path: string, archived = false): IChat {
-		return new class extends mock<IChat>() {
+		return new (class extends mock<IChat>() {
 			override readonly resource = URI.parse(`test:/${path}`);
 			override readonly title = constObservable(path);
 			override readonly isArchived = observableValue('archived', archived);
@@ -104,11 +143,11 @@ suite('Sessions chat window provider', () => {
 			override readonly workspace = constObservable(undefined);
 			override readonly changes = constObservable([]);
 			override readonly changesets = constObservable(undefined);
-		}();
+		})();
 	}
 
 	function createSession(name: string, chats: IChat[]): ISession {
-		return new class extends mock<ISession>() {
+		return new (class extends mock<ISession>() {
 			override readonly sessionId = name;
 			override readonly resource = URI.parse(`test:/${name}`);
 			override readonly title = constObservable(name);
@@ -118,18 +157,37 @@ suite('Sessions chat window provider', () => {
 			override readonly status = constObservable(SessionStatus.Completed);
 			override readonly isArchived = constObservable(false);
 			override readonly workspace = constObservable(undefined);
-			override readonly capabilities = constObservable({ supportsMultipleChats: false, supportsFork: false, supportsSideChat: false, supportsRename: false, supportsDelete: false });
-		}();
+			override readonly capabilities = constObservable({
+				supportsMultipleChats: false,
+				supportsFork: false,
+				supportsSideChat: false,
+				supportsRename: false,
+				supportsDelete: false
+			});
+		})();
 	}
 
 	/** The chat window chat behind `chat`: what its editor shows of the provider's session. */
-	function asWindowChat(chat: IChatWindowChat): IChatWindowChat & { readonly session: IObservable<ISession | undefined>; readonly shownChat: IObservable<IChat | undefined>; readonly content: IObservable<ISessionPaneContent | undefined> } {
-		return chat as IChatWindowChat & { readonly session: IObservable<ISession | undefined>; readonly shownChat: IObservable<IChat | undefined>; readonly content: IObservable<ISessionPaneContent | undefined> };
+	function asWindowChat(chat: IChatWindowChat): IChatWindowChat & {
+		readonly session: IObservable<ISession | undefined>;
+		readonly shownChat: IObservable<IChat | undefined>;
+		readonly content: IObservable<ISessionPaneContent | undefined>;
+	} {
+		return chat as IChatWindowChat & {
+			readonly session: IObservable<ISession | undefined>;
+			readonly shownChat: IObservable<IChat | undefined>;
+			readonly content: IObservable<ISessionPaneContent | undefined>;
+		};
 	}
 
 	/** `beforeProvider` sets up what the provider starts with, such as what it stored as the window last closed. */
 	/** With `realChatWindowService`, the chat window service is the actual one, without windows until a test adds them. */
-	function createProvider(store: DisposableStore, sessions: ISession[], beforeProvider?: (storage: TestStorageService) => void, options?: { readonly realChatWindowService?: boolean; readonly sizes?: Record<string, number>; readonly gate?: IAccountPolicyGateInfo }) {
+	function createProvider(
+		store: DisposableStore,
+		sessions: ISession[],
+		beforeProvider?: (storage: TestStorageService) => void,
+		options?: { readonly realChatWindowService?: boolean; readonly sizes?: Record<string, number>; readonly gate?: IAccountPolicyGateInfo }
+	) {
 		const events: string[] = [];
 		// The main window shows another session than those that move into it, such as one whose opening was cancelled
 		const mainWindowActiveSession = constObservable<ITestSessionWithChat | undefined>(undefined);
@@ -147,106 +205,165 @@ suite('Sessions chat window provider', () => {
 		stubSessionHosts(instantiationService, store);
 		instantiationService.stub(IConfigurationService, configuration);
 		instantiationService.stub(ISizeService, store.add(new WorkbenchSizeService(configuration, store.add(new NullLogService()))));
-		instantiationService.stub(IThemeService, new class extends mock<IThemeService>() {
-			override readonly onDidColorThemeChange = Event.None;
-			override getColorTheme() { return new TestColorTheme(); }
-		}());
+		instantiationService.stub(
+			IThemeService,
+			new (class extends mock<IThemeService>() {
+				override readonly onDidColorThemeChange = Event.None;
+				override getColorTheme() {
+					return new TestColorTheme();
+				}
+			})()
+		);
 		const storage = store.add(new TestStorageService());
 		instantiationService.stub(IStorageService, storage);
 		const editorGroups: IEditorGroup[] = [];
 		const editorParts: IEditorPart[] = [];
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override get groups() { return editorGroups; }
-			override get parts() { return editorParts; }
-			override getGroup(id: GroupIdentifier) { return editorGroups.find(group => group.id === id); }
-			override readonly onDidAddGroup = Event.None;
-			override readonly onDidRemoveGroup = Event.None;
-			override readonly mainPart = upcastPartial<IEditorPart>({ activeGroup: upcastPartial<IEditorGroup>({ id: 1 }) });
-		}());
+		instantiationService.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override get groups() {
+					return editorGroups;
+				}
+				override get parts() {
+					return editorParts;
+				}
+				override getGroup(id: GroupIdentifier) {
+					return editorGroups.find(group => group.id === id);
+				}
+				override readonly onDidAddGroup = Event.None;
+				override readonly onDidRemoveGroup = Event.None;
+				override readonly mainPart = upcastPartial<IEditorPart>({ activeGroup: upcastPartial<IEditorGroup>({ id: 1 }) });
+			})()
+		);
 		const openEditors = async (editors: readonly { readonly editor: unknown; readonly options?: { readonly inactive?: boolean } }[]) => {
-			events.push(`open editors ${editors.map(({ editor, options }) => `${(editor as { name: string }).name}${options?.inactive ? '' : ' (active)'}`).join(', ')}`);
+			events.push(
+				`open editors ${editors.map(({ editor, options }) => `${(editor as { name: string }).name}${options?.inactive ? '' : ' (active)'}`).join(', ')}`
+			);
 			return [];
 		};
 		instantiationService.stub(IEditorService, upcastPartial<IEditorService>({ openEditors: openEditors as unknown as IEditorService['openEditors'] }));
-		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ setPartHidden: () => { } }));
-		instantiationService.stub(IChatEntitlementService, new class extends mock<IChatEntitlementService>() {
-			override readonly sentimentObs = sentiment as IObservable<IChatSentiment>;
-		}());
+		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ setPartHidden: () => {} }));
+		instantiationService.stub(
+			IChatEntitlementService,
+			new (class extends mock<IChatEntitlementService>() {
+				override readonly sentimentObs = sentiment as IObservable<IChatSentiment>;
+			})()
+		);
 		const onDidChangeGateInfo = store.add(new Emitter<IAccountPolicyGateInfo>());
-		const gate = new class extends mock<IAccountPolicyGateService>() {
+		const gate = new (class extends mock<IAccountPolicyGateService>() {
 			override gateInfo: IAccountPolicyGateInfo = options?.gate ?? { state: AccountPolicyGateState.Inactive };
 			override readonly onDidChangeGateInfo = onDidChangeGateInfo.event;
-			set(info: IAccountPolicyGateInfo) { this.gateInfo = info; onDidChangeGateInfo.fire(info); }
-		}();
+			set(info: IAccountPolicyGateInfo) {
+				this.gateInfo = info;
+				onDidChangeGateInfo.fire(info);
+			}
+		})();
 		instantiationService.stub(IAccountPolicyGateService, gate);
 		const onDidAcceptNewSessionRequest = store.add(new Emitter<INewSessionRequestAcceptedEvent>());
 		const onDidEndNewSessionRequest = store.add(new Emitter<INewSessionRequestEndedEvent>());
 		const slots: (INewSessionDraftSlot & { readonly newSession: ISettableObservable<ISession | undefined> })[] = [];
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			// The Agents window lists every session: its sessions change together as its listed ones do
-			override readonly onDidChangeSession: Event<readonly ISessionChange[]> = Event.map(onDidChangeSessions.event, e => [
-				...e.added.map(session => ({ session, kind: 'added' as const })),
-				...e.removed.map(session => ({ session, kind: 'removed' as const })),
-				...e.changed.map(session => ({ session, kind: 'changed' as const })),
-			]);
-			override readonly onDidAcceptNewSessionRequest = onDidAcceptNewSessionRequest.event;
-			override readonly onDidEndNewSessionRequest = onDidEndNewSessionRequest.event;
-			override readonly onDidReplaceNewDraftSession = Event.None;
-			override readonly onDidReplaceSession = onDidReplaceSession.event;
-			override getNewSessionTarget() { return undefined; }
-			override isNewSessionTargetAvailable() { return true; }
-			override getSessionTypesForFolder() { return [{ providerId: 'first-provider', sessionType: upcastPartial<ISessionType>({ id: 'first-type' }) }, { providerId: 'picked-provider', sessionType: upcastPartial<ISessionType>({ id: 'picked-type' }) }]; }
-			override createNewSessionSlot() {
-				const id = `slot${slots.length + 1}`;
-				const slot = new class extends mock<INewSessionDraftSlot & { readonly newSession: ISettableObservable<ISession | undefined>; dispose(): void }>() {
-					override readonly id = id;
-					override readonly newSession = observableValue<ISession | undefined>(this, undefined);
-					override dispose() { events.push(`dispose ${id}`); }
-				}();
-				slots.push(slot);
-				return slot;
-			}
-			override getSession(resource: URI) { return sessions.find(session => session.resource.toString() === resource.toString()); }
-			override getSessions() { return sessions; }
-			override getSessionForChatResource(resource: URI) {
-				lookups.count++;
-				for (const session of sessions) {
-					// A chat is also found by a previous identity of its session, such as before a migration
-					const chat = session.chats.get().find(candidate => candidate.resource.toString() === resource.toString() || (candidate as { readonly previousResource?: URI }).previousResource?.toString() === resource.toString());
-					if (chat) {
-						return { session, chat };
-					}
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				// The Agents window lists every session: its sessions change together as its listed ones do
+				override readonly onDidChangeSession: Event<readonly ISessionChange[]> = Event.map(onDidChangeSessions.event, e => [
+					...e.added.map(session => ({ session, kind: 'added' as const })),
+					...e.removed.map(session => ({ session, kind: 'removed' as const })),
+					...e.changed.map(session => ({ session, kind: 'changed' as const }))
+				]);
+				override readonly onDidAcceptNewSessionRequest = onDidAcceptNewSessionRequest.event;
+				override readonly onDidEndNewSessionRequest = onDidEndNewSessionRequest.event;
+				override readonly onDidReplaceNewDraftSession = Event.None;
+				override readonly onDidReplaceSession = onDidReplaceSession.event;
+				override getNewSessionTarget() {
+					return undefined;
 				}
-				return undefined;
-			}
-			override async markRead(session: ISession, options?: IMarkSessionReadOptions) {
-				events.push(`read ${session.sessionId} ${session.mainChat.get().resource.path}${options?.preserveExplicitUnread ? ' preserving explicit unread' : ''}`);
-				return true;
-			}
-			override async markChatRead(session: ISession, chat: IChat, options?: IMarkSessionReadOptions) {
-				events.push(`read ${session.sessionId} ${chat.resource.path}${options?.preserveExplicitUnread ? ' preserving explicit unread' : ''}`);
-				return true;
-			}
-		}());
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly gridShown = visibleSessions;
-			override readonly slotPanes = testGridPanes(this.gridShown);
-			override readonly initialRestoreComplete = constObservable(true);
-			readonly mainWindowActiveSession = mainWindowActiveSession;
-			override async openMovedChats(chats: readonly { readonly session: ISession; readonly chatResource: URI }[]) {
-				// A chat that a window still claims would open in that window again, not in the grid
-				events.push(`open moved ${chats.map(chat => `${chat.session.sessionId} ${chat.chatResource.path}${chatHostOpenerService.getOpenerOf(chat.chatResource) ? ' (claimed by a window)' : ''}`).join(', ')}`);
-			}
-			override hideChatFromGrid(session: ISession, chat: URI) {
-				events.push(`hide ${session.sessionId} ${chat.path}`);
-				return toDisposable(() => events.push(`show ${session.sessionId} ${chat.path}`));
-			}
-			override async openChat(session: ISession, chat: URI) { events.push(`open ${session.sessionId} ${chat.path}`); }
-			override async openChatToSide(session: ISession, chat: URI, options?: { preserveFocus?: boolean; referenceChatResource?: URI }) {
-				events.push(`open ${session.sessionId} ${chat.path} beside ${options?.referenceChatResource?.path}${options?.preserveFocus ? ' preserving focus' : ''}`);
-			}
-		}());
+				override isNewSessionTargetAvailable() {
+					return true;
+				}
+				override getSessionTypesForFolder() {
+					return [
+						{ providerId: 'first-provider', sessionType: upcastPartial<ISessionType>({ id: 'first-type' }) },
+						{ providerId: 'picked-provider', sessionType: upcastPartial<ISessionType>({ id: 'picked-type' }) }
+					];
+				}
+				override createNewSessionSlot() {
+					const id = `slot${slots.length + 1}`;
+					const slot = new (class extends mock<
+						INewSessionDraftSlot & { readonly newSession: ISettableObservable<ISession | undefined>; dispose(): void }
+					>() {
+						override readonly id = id;
+						override readonly newSession = observableValue<ISession | undefined>(this, undefined);
+						override dispose() {
+							events.push(`dispose ${id}`);
+						}
+					})();
+					slots.push(slot);
+					return slot;
+				}
+				override getSession(resource: URI) {
+					return sessions.find(session => session.resource.toString() === resource.toString());
+				}
+				override getSessions() {
+					return sessions;
+				}
+				override getSessionForChatResource(resource: URI) {
+					lookups.count++;
+					for (const session of sessions) {
+						// A chat is also found by a previous identity of its session, such as before a migration
+						const chat = session.chats
+							.get()
+							.find(
+								candidate =>
+									candidate.resource.toString() === resource.toString() ||
+									(candidate as { readonly previousResource?: URI }).previousResource?.toString() === resource.toString()
+							);
+						if (chat) {
+							return { session, chat };
+						}
+					}
+					return undefined;
+				}
+				override async markRead(session: ISession, options?: IMarkSessionReadOptions) {
+					events.push(
+						`read ${session.sessionId} ${session.mainChat.get().resource.path}${options?.preserveExplicitUnread ? ' preserving explicit unread' : ''}`
+					);
+					return true;
+				}
+				override async markChatRead(session: ISession, chat: IChat, options?: IMarkSessionReadOptions) {
+					events.push(`read ${session.sessionId} ${chat.resource.path}${options?.preserveExplicitUnread ? ' preserving explicit unread' : ''}`);
+					return true;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly gridShown = visibleSessions;
+				override readonly slotPanes = testGridPanes(this.gridShown);
+				override readonly initialRestoreComplete = constObservable(true);
+				readonly mainWindowActiveSession = mainWindowActiveSession;
+				override async openMovedChats(chats: readonly { readonly session: ISession; readonly chatResource: URI }[]) {
+					// A chat that a window still claims would open in that window again, not in the grid
+					events.push(
+						`open moved ${chats.map(chat => `${chat.session.sessionId} ${chat.chatResource.path}${chatHostOpenerService.getOpenerOf(chat.chatResource) ? ' (claimed by a window)' : ''}`).join(', ')}`
+					);
+				}
+				override hideChatFromGrid(session: ISession, chat: URI) {
+					events.push(`hide ${session.sessionId} ${chat.path}`);
+					return toDisposable(() => events.push(`show ${session.sessionId} ${chat.path}`));
+				}
+				override async openChat(session: ISession, chat: URI) {
+					events.push(`open ${session.sessionId} ${chat.path}`);
+				}
+				override async openChatToSide(session: ISession, chat: URI, options?: { preserveFocus?: boolean; referenceChatResource?: URI }) {
+					events.push(
+						`open ${session.sessionId} ${chat.path} beside ${options?.referenceChatResource?.path}${options?.preserveFocus ? ' preserving focus' : ''}`
+					);
+				}
+			})()
+		);
 		/** What opening a chat in a window does besides recording it, such as resolving it in the window's content. */
 		const opening: { onOpen?: (chat: URI) => Promise<void> } = {};
 		let chatWindowService: ChatWindowService | undefined;
@@ -259,96 +376,183 @@ suite('Sessions chat window provider', () => {
 			chatWindowService = store.add(instantiationService.createInstance(ChatWindowService));
 			instantiationService.stub(IChatWindowService, chatWindowService);
 		} else {
-			instantiationService.stub(IChatWindowService, new class extends mock<IChatWindowService>() {
-				override readonly windows = constObservable([window]);
-				// Another window has focus: the chat windows show in the background.
-				override readonly activeWindow = undefined;
-				override async open(chat: URI, options?: IChatWindowOpenOptions) {
-					events.push(`window open ${chat.scheme === 'test' ? chat.path : chat.scheme}${options?.window ? ` in ${options.window.windowId}` : ''}${options?.beside ? ` beside ${options.beside.path}` : ''}${options?.tabOf ? ` tab of ${options.tabOf.scheme === 'test' ? options.tabOf.path : options.tabOf.scheme}` : ''}${options?.preserveFocus ? ' preserving focus' : ''}`);
-					await opening.onOpen?.(chat);
-					return undefined;
-				}
-			}());
+			instantiationService.stub(
+				IChatWindowService,
+				new (class extends mock<IChatWindowService>() {
+					override readonly windows = constObservable([window]);
+					// Another window has focus: the chat windows show in the background.
+					override readonly activeWindow = undefined;
+					override async open(chat: URI, options?: IChatWindowOpenOptions) {
+						events.push(
+							`window open ${chat.scheme === 'test' ? chat.path : chat.scheme}${options?.window ? ` in ${options.window.windowId}` : ''}${options?.beside ? ` beside ${options.beside.path}` : ''}${options?.tabOf ? ` tab of ${options.tabOf.scheme === 'test' ? options.tabOf.path : options.tabOf.scheme}` : ''}${options?.preserveFocus ? ' preserving focus' : ''}`
+						);
+						await opening.onOpen?.(chat);
+						return undefined;
+					}
+				})()
+			);
 		}
-		instantiationService.stub(ISessionGroupsService, new class extends mock<ISessionGroupsService>() {
-			override getGroupOfSession(sessionId: string) { return sessionId === 'grouped' ? 'group' : undefined; }
-			override setDraftSlotGroup(slotId: string, groupId: string | undefined) {
-				events.push(`group ${slotId} ${groupId}`);
-				return toDisposable(() => events.push(`ungroup ${slotId}`));
-			}
-		}());
+		instantiationService.stub(
+			ISessionGroupsService,
+			new (class extends mock<ISessionGroupsService>() {
+				override getGroupOfSession(sessionId: string) {
+					return sessionId === 'grouped' ? 'group' : undefined;
+				}
+				override setDraftSlotGroup(slotId: string, groupId: string | undefined) {
+					events.push(`group ${slotId} ${groupId}`);
+					return toDisposable(() => events.push(`ungroup ${slotId}`));
+				}
+			})()
+		);
 		const chatHostOpenerService = new ChatHostOpenerService();
 		instantiationService.stub(IChatHostOpenerService, chatHostOpenerService);
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override readonly onDidChangeProviders = Event.None;
-			override getProvider() { return undefined; }
-		}());
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override readonly onDidChangeProviders = Event.None;
+				override getProvider() {
+					return undefined;
+				}
+			})()
+		);
 		instantiationService.stub(ISessionsListModelService, upcastPartial<ISessionsListModelService>({ getStatusIcon: () => Codicon.circleSmallFilled }));
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() {
-			override acquireExistingSession() { return undefined; }
-		}());
+		instantiationService.stub(
+			IChatService,
+			new (class extends mock<IChatService>() {
+				override acquireExistingSession() {
+					return undefined;
+				}
+			})()
+		);
 		// The changes of the session a window shows: a changeset with an operation on its files.
-		const operations = [upcastPartial<ISessionChangesetOperation>({ id: 'discard', label: 'Discard Changes', scopes: [SessionChangesetOperationScope.Resource] })];
+		const operations = [
+			upcastPartial<ISessionChangesetOperation>({ id: 'discard', label: 'Discard Changes', scopes: [SessionChangesetOperationScope.Resource] })
+		];
 		const changesetObs = constObservable(upcastPartial<ISessionChangeset>({ id: 'uncommitted', operations: constObservable(operations) }));
-		instantiationService.stub(IChangesViewService, upcastPartial<IChangesViewService>({
-			getSessionChanges: () => upcastPartial<IChangesSessionObservables>({
-				changesetObs: changesetObs,
-				operationsChangesetObs: changesetObs,
-				repositoriesObs: constObservable([]),
-				repositoryObs: constObservable(undefined),
-				changesetOperationsObs: constObservable(operations),
-				changesObs: constObservable([]),
-				changesetsLoadingObs: constObservable(false),
-				loadingObs: constObservable(false),
-				stateObs: constObservable(upcastPartial<ActiveSessionState>({})),
-			}),
-		}));
+		instantiationService.stub(
+			IChangesViewService,
+			upcastPartial<IChangesViewService>({
+				getSessionChanges: () =>
+					upcastPartial<IChangesSessionObservables>({
+						changesetObs: changesetObs,
+						operationsChangesetObs: changesetObs,
+						repositoriesObs: constObservable([]),
+						repositoryObs: constObservable(undefined),
+						changesetOperationsObs: constObservable(operations),
+						changesObs: constObservable([]),
+						changesetsLoadingObs: constObservable(false),
+						loadingObs: constObservable(false),
+						stateObs: constObservable(upcastPartial<ActiveSessionState>({}))
+					})
+			})
+		);
 		instantiationService.stub(ILogService, new NullLogService());
 		// The title bars it creates for its windows
-		const titleBars: { readonly container: HTMLElement; readonly editorGroupsContainer: unknown; readonly instantiationService: IInstantiationService; setHeight(height: number): void; readonly layouts: string[]; disposed: boolean }[] = [];
-		instantiationService.stub(ITitleService, upcastPartial<ITitleService>({
-			createAuxiliaryTitlebarPart: (container, editorGroupsContainer, partInstantiationService) => {
-				const onDidChange = store.add(new Emitter<undefined>());
-				let height = 44;
-				const titleBar = { container, editorGroupsContainer, instantiationService: partInstantiationService, setHeight: (value: number) => { height = value; onDidChange.fire(undefined); }, layouts: [] as string[], disposed: false };
-				titleBars.push(titleBar);
-				return upcastPartial<IAuxiliaryTitlebarPart>({
-					get height() { return height; },
-					onDidChange: onDidChange.event,
-					layout: (width: number, layoutHeight: number) => { titleBar.layouts.push(`${width}x${layoutHeight}`); },
-					dispose: () => { titleBar.disposed = true; },
-				});
-			},
-		}));
-		instantiationService.stub(IGitHubService, upcastPartial<IGitHubService>({
-			keepSessionPullRequestCurrent: () => Disposable.None,
-			getSessionPullRequest: () => upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({
-				pullRequestCIObs: constObservable(upcastPartial<GitHubPullRequestCIModel>({ checks: constObservable([]), requiredChecks: constObservable(undefined), fixRequested: observableValue('fixRequested', false) })),
-			}),
-		}));
+		const titleBars: {
+			readonly container: HTMLElement;
+			readonly editorGroupsContainer: unknown;
+			readonly instantiationService: IInstantiationService;
+			setHeight(height: number): void;
+			readonly layouts: string[];
+			disposed: boolean;
+		}[] = [];
+		instantiationService.stub(
+			ITitleService,
+			upcastPartial<ITitleService>({
+				createAuxiliaryTitlebarPart: (container, editorGroupsContainer, partInstantiationService) => {
+					const onDidChange = store.add(new Emitter<undefined>());
+					let height = 44;
+					const titleBar = {
+						container,
+						editorGroupsContainer,
+						instantiationService: partInstantiationService,
+						setHeight: (value: number) => {
+							height = value;
+							onDidChange.fire(undefined);
+						},
+						layouts: [] as string[],
+						disposed: false
+					};
+					titleBars.push(titleBar);
+					return upcastPartial<IAuxiliaryTitlebarPart>({
+						get height() {
+							return height;
+						},
+						onDidChange: onDidChange.event,
+						layout: (width: number, layoutHeight: number) => {
+							titleBar.layouts.push(`${width}x${layoutHeight}`);
+						},
+						dispose: () => {
+							titleBar.disposed = true;
+						}
+					});
+				}
+			})
+		);
+		instantiationService.stub(
+			IGitHubService,
+			upcastPartial<IGitHubService>({
+				keepSessionPullRequestCurrent: () => Disposable.None,
+				getSessionPullRequest: () =>
+					upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({
+						pullRequestCIObs: constObservable(
+							upcastPartial<GitHubPullRequestCIModel>({
+								checks: constObservable([]),
+								requiredChecks: constObservable(undefined),
+								fixRequested: observableValue('fixRequested', false)
+							})
+						)
+					})
+			})
+		);
 		beforeProvider?.(storage);
 		const provider = store.add(instantiationService.createInstance(SessionsChatWindowProvider));
-		return { provider, lookups, chatWindowService, editorParts, storage, events, window, titleBars, opening, slots, onDidAcceptNewSessionRequest, onDidEndNewSessionRequest, windowInstantiationService: store.add(instantiationService.createChild(new ServiceCollection([IContextKeyService, store.add(new ContextKeyService(configuration))]))), onDidChangeSessions, onDidReplaceSession, sentiment, gate, configuration, editorGroups, activeChat, chatHostOpenerService, visibleSessions };
+		return {
+			provider,
+			lookups,
+			chatWindowService,
+			editorParts,
+			storage,
+			events,
+			window,
+			titleBars,
+			opening,
+			slots,
+			onDidAcceptNewSessionRequest,
+			onDidEndNewSessionRequest,
+			windowInstantiationService: store.add(
+				instantiationService.createChild(new ServiceCollection([IContextKeyService, store.add(new ContextKeyService(configuration))]))
+			),
+			onDidChangeSessions,
+			onDidReplaceSession,
+			sentiment,
+			gate,
+			configuration,
+			editorGroups,
+			activeChat,
+			chatHostOpenerService,
+			visibleSessions
+		};
 	}
 
 	/** The window the chats show in: its active chat is `activeChat`. */
 	const activeChat = observableValue<URI>('activeChat', URI.parse('test:/main'));
-	const window = new class extends mock<IChatWindow>() {
+	const window = new (class extends mock<IChatWindow>() {
 		override readonly windowId = 42;
-		override readonly mainPart = new class extends mock<IContentPart>() {
+		override readonly mainPart = new (class extends mock<IContentPart>() {
 			override readonly groups = [];
 			override readonly onDidAddGroup = Event.None;
 			override readonly onDidRemoveGroup = Event.None;
 			override readonly onDidMoveGroup = Event.None;
-		}();
+		})();
 		override readonly layoutMode = constObservable(ChatWindowLayoutMode.SideBySide);
 		override readonly onDidClose = Event.None;
 		override readonly chat = activeChat;
 		override readonly chats = derived(reader => [activeChat.read(reader)]);
 		override readonly openedChats = this.chats;
-	}();
+	})();
 
-	test('a chat window shows each chat of the provider\'s session itself, also of a session by its main chat; it keeps the chat out of the main window\'s grid while it shows it, acts on its active chat and binds its keys, without making its session the active session', async () => {
+	test(`a chat window shows each chat of the provider's session itself, also of a session by its main chat; it keeps the chat out of the main window's grid while it shows it, acts on its active chat and binds its keys, without making its session the active session`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main'), createChat('second')]);
 		const { provider, events, windowInstantiationService } = createProvider(store, [session]);
@@ -357,7 +561,14 @@ suite('Sessions chat window provider', () => {
 		const content = (await provider.resolveContent(session.resource))!;
 		const ofSession = (await content.resolveChat(session.resource))!;
 		const second = (await content.resolveChat(URI.parse('test:/second')))!;
-		const shownOf = (chat: IChatWindowChat) => { const shown = asWindowChat(chat); return { session: shown.session.get()?.sessionId, providerSession: shown.session.get() === session, shownChat: shown.shownChat.get()?.resource.path }; };
+		const shownOf = (chat: IChatWindowChat) => {
+			const shown = asWindowChat(chat);
+			return {
+				session: shown.session.get()?.sessionId,
+				providerSession: shown.session.get() === session,
+				shownChat: shown.shownChat.get()?.resource.path
+			};
+		};
 		store.add(content.bind!(window, windowInstantiationService));
 		activeChat.set(URI.parse('test:/second'), undefined);
 		const host = content.services!.get(ISessionHost) as ISessionHost;
@@ -366,24 +577,30 @@ suite('Sessions chat window provider', () => {
 			chats: [ofSession, second].map(chat => ({ chat: chat.chat.get().path, title: chat.title.get(), ...shownOf(chat) })),
 			host: { session: host.session.get()?.sessionId, chat: host.chat.get()?.resource.path },
 			changesetOperations: contextKeyService.getContextKeyValue(SessionChangesetOperationsContext.key),
-			changesFileList: contextKeyService.getContextKeyValue(SessionChangesEditorFileListContext.key),
+			changesFileList: contextKeyService.getContextKeyValue(SessionChangesEditorFileListContext.key)
 		};
 		content.dispose();
 		activeChat.set(URI.parse('test:/main'), undefined);
 
-		assert.deepStrictEqual({ unknown, shown, events }, {
-			unknown: undefined,
-			shown: {
-				chats: [{ chat: '/main', title: 'main', session: 'session', providerSession: true, shownChat: '/main' }, { chat: '/second', title: 'second', session: 'session', providerSession: true, shownChat: '/second' }],
-				host: { session: 'session', chat: '/second' },
-				changesetOperations: ['resource:discard'],
-				changesFileList: true,
-			},
-			events: ['hide session /main', 'hide session /second', 'show session /main', 'show session /second'],
-		});
+		assert.deepStrictEqual(
+			{ unknown, shown, events },
+			{
+				unknown: undefined,
+				shown: {
+					chats: [
+						{ chat: '/main', title: 'main', session: 'session', providerSession: true, shownChat: '/main' },
+						{ chat: '/second', title: 'second', session: 'session', providerSession: true, shownChat: '/second' }
+					],
+					host: { session: 'session', chat: '/second' },
+					changesetOperations: ['resource:discard'],
+					changesFileList: true
+				},
+				events: ['hide session /main', 'hide session /second', 'show session /main', 'show session /second']
+			}
+		);
 	});
 
-	test('a chat stays in the main window\'s grid until its window binds it, so that the editors of its session are there to move into the window; its window then keeps it out', async () => {
+	test(`a chat stays in the main window's grid until its window binds it, so that the editors of its session are there to move into the window; its window then keeps it out`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main')]);
 		const { provider, events, windowInstantiationService } = createProvider(store, [session]);
@@ -397,10 +614,13 @@ suite('Sessions chat window provider', () => {
 		const afterUnbind = [...events];
 		content.dispose();
 
-		assert.deepStrictEqual({ beforeBind, afterBind, afterUnbind }, { beforeBind: [], afterBind: ['hide session /main'], afterUnbind: ['hide session /main'] });
+		assert.deepStrictEqual(
+			{ beforeBind, afterBind, afterUnbind },
+			{ beforeBind: [], afterBind: ['hide session /main'], afterUnbind: ['hide session /main'] }
+		);
 	});
 
-	test('another resource of a chat a window shows, such as its session\'s, resolves to the entry the window has of it, not to one of its own', async () => {
+	test(`another resource of a chat a window shows, such as its session's, resolves to the entry the window has of it, not to one of its own`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main')]);
 		const { provider } = createProvider(store, [session]);
@@ -440,13 +660,16 @@ suite('Sessions chat window provider', () => {
 		}
 
 		isArchived.set(true, undefined);
-		chats.set(chats.get().filter(chat => chat.resource.path !== '/deleted'), undefined);
+		chats.set(
+			chats.get().filter(chat => chat.resource.path !== '/deleted'),
+			undefined
+		);
 		onDidChangeSessions.fire({ added: [], changed: [session], removed: [] });
 
 		assert.deepStrictEqual(ended, ['/archived', '/deleted']);
 	});
 
-	test('a chat leaves its window once its session is removed, such as deleted, also while the session\'s last state still lists it; not as its provider goes away, which removes nothing', async () => {
+	test(`a chat leaves its window once its session is removed, such as deleted, also while the session's last state still lists it; not as its provider goes away, which removes nothing`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main')]);
 		const sessions = [session];
@@ -504,24 +727,36 @@ suite('Sessions chat window provider', () => {
 		// The management service announces a replacement before it removes the session that was replaced
 		const replace = (from: ISession, to: ISession, chats: [string, string][]) => {
 			sessions[0] = to;
-			onDidReplaceSession.fire({ from, to, chats: new ResourceMap<URI>(chats.map(([source, target]): [URI, URI] => [URI.parse(`test:/${source}`), URI.parse(`test:/${target}`)])) });
+			onDidReplaceSession.fire({
+				from,
+				to,
+				chats: new ResourceMap<URI>(chats.map(([source, target]): [URI, URI] => [URI.parse(`test:/${source}`), URI.parse(`test:/${target}`)]))
+			});
 			onDidChangeSessions.fire({ added: [], changed: [to], removed: [from] });
 		};
-		const shown = () => ({ peer: peer.chat.get().path, peerSession: peer.session.get()?.sessionId, main: main.chat.get().path, mainSession: main.session.get()?.sessionId });
+		const shown = () => ({
+			peer: peer.chat.get().path,
+			peerSession: peer.session.get()?.sessionId,
+			main: main.chat.get().path,
+			mainSession: main.session.get()?.sessionId
+		});
 
 		const relay = createSession('relay', [createChat('relay-main'), createChat('relay-peer')]);
 		replace(local, relay, [['local-peer', 'relay-peer']]);
 		const handedOff = shown();
-		const resolvesToEntry = await content.resolveChat(URI.parse('test:/relay-peer')) === peer;
+		const resolvesToEntry = (await content.resolveChat(URI.parse('test:/relay-peer'))) === peer;
 		const returned = createSession('local-again', [createChat('local-main'), createChat('local-peer')]);
 		replace(relay, returned, [['relay-peer', 'local-peer']]);
 
-		assert.deepStrictEqual({ handedOff, resolvesToEntry, returned: shown(), ended }, {
-			handedOff: { peer: '/relay-peer', peerSession: 'relay', main: '/relay-main', mainSession: 'relay' },
-			resolvesToEntry: true,
-			returned: { peer: '/local-peer', peerSession: 'local-again', main: '/local-main', mainSession: 'local-again' },
-			ended: [],
-		});
+		assert.deepStrictEqual(
+			{ handedOff, resolvesToEntry, returned: shown(), ended },
+			{
+				handedOff: { peer: '/relay-peer', peerSession: 'relay', main: '/relay-main', mainSession: 'relay' },
+				resolvesToEntry: true,
+				returned: { peer: '/local-peer', peerSession: 'local-again', main: '/local-main', mainSession: 'local-again' },
+				ended: []
+			}
+		);
 	});
 
 	test('a chat that knows its session looks it up again only as sessions are added or removed, not as sessions change, such as while they stream', async () => {
@@ -565,15 +800,23 @@ suite('Sessions chat window provider', () => {
 			return { before, after: chat.session.get() === committed };
 		};
 
-		assert.deepStrictEqual({ changed: await follows(false), announced: await follows(true) }, {
-			changed: { before: true, after: true },
-			announced: { before: true, after: true },
-		});
+		assert.deepStrictEqual(
+			{ changed: await follows(false), announced: await follows(true) },
+			{
+				changed: { before: true, after: true },
+				announced: { before: true, after: true }
+			}
+		);
 	});
 
 	test('a chat is read once it shows: while it is the active chat of its window, also of a window without focus, and its editor shows it; a chat marked unread stays unread until its next turn ends, which marks it read while it shows', async () => {
 		const store = disposables.add(new DisposableStore());
-		const unreadChat = (path: string) => Object.assign(createChat(path), { isRead: observableValue(`${path}.isRead`, false), lastTurnEnd: observableValue<Date | undefined>(`${path}.lastTurnEnd`, new Date(1)), updatedAt: constObservable(new Date(1)) });
+		const unreadChat = (path: string) =>
+			Object.assign(createChat(path), {
+				isRead: observableValue(`${path}.isRead`, false),
+				lastTurnEnd: observableValue<Date | undefined>(`${path}.lastTurnEnd`, new Date(1)),
+				updatedAt: constObservable(new Date(1))
+			});
 		const main = unreadChat('main');
 		const side = unreadChat('side');
 		const session = createSession('session', [main, side]);
@@ -582,7 +825,10 @@ suite('Sessions chat window provider', () => {
 		store.add(content.bind!(window, windowInstantiationService));
 		// The views of their editors: the side chat's shows, the main chat's while its layout shows the chat, not EditorOnly.
 		const mainVisible = observableValue('mainVisible', false);
-		for (const [resource, visible] of [['test:/main', mainVisible], ['test:/side', constObservable(true)]] as const) {
+		for (const [resource, visible] of [
+			['test:/main', mainVisible],
+			['test:/side', constObservable(true)]
+		] as const) {
 			const chat = (await content.resolveChat(URI.parse(resource)))! as IChatWindowChat & ISessionChatViewHost;
 			store.add(chat.attach(upcastPartial<ChatEditorContent>({ visible, primaryChatView: constObservable(undefined) })));
 		}
@@ -590,10 +836,11 @@ suite('Sessions chat window provider', () => {
 			events.push(name);
 			change();
 		};
-		const turnEnds = (chat: typeof main, time: number) => transaction(tx => {
-			chat.lastTurnEnd.set(new Date(time), tx);
-			chat.isRead.set(false, tx);
-		});
+		const turnEnds = (chat: typeof main, time: number) =>
+			transaction(tx => {
+				chat.lastTurnEnd.set(new Date(time), tx);
+				chat.isRead.set(false, tx);
+			});
 
 		step('main shows', () => mainVisible.set(true, undefined));
 		step('marked read', () => main.isRead.set(true, undefined));
@@ -607,20 +854,23 @@ suite('Sessions chat window provider', () => {
 		step('side active', () => activeChat.set(URI.parse('test:/side'), undefined));
 		activeChat.set(URI.parse('test:/main'), undefined);
 
-		assert.deepStrictEqual(events.filter(event => !event.startsWith('hide ')), [
-			'main shows',
-			'read session /main',
-			'marked read',
-			'marked unread',
-			'turn ends',
-			'read session /main preserving explicit unread',
-			'main hidden, turn ends',
-			'side active',
-			'read session /side',
-		]);
+		assert.deepStrictEqual(
+			events.filter(event => !event.startsWith('hide ')),
+			[
+				'main shows',
+				'read session /main',
+				'marked read',
+				'marked unread',
+				'turn ends',
+				'read session /main preserving explicit unread',
+				'main hidden, turn ends',
+				'side active',
+				'read session /side'
+			]
+		);
 	});
 
-	test('opening a chat a window shows reveals it there, and a chat opened beside one it shows opens beside it in that window; once the chat\'s editor closed, such as with its window, which is still going away, the window does not show it: it opens elsewhere, not in a new window', async () => {
+	test(`opening a chat a window shows reveals it there, and a chat opened beside one it shows opens beside it in that window; once the chat's editor closed, such as with its window, which is still going away, the window does not show it: it opens elsewhere, not in a new window`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main'), createChat('subagent')]);
 		const { provider, events, chatHostOpenerService, editorGroups } = createProvider(store, [session]);
@@ -637,12 +887,15 @@ suite('Sessions chat window provider', () => {
 		editorGroups.splice(editorGroups.indexOf(group), 1);
 		const afterEditorClosed = chatHostOpenerService.getOpenerOf(URI.parse('test:/main'));
 
-		assert.deepStrictEqual({ shown: !!opener, notShown, afterEditorClosed, events: events.filter(event => event.startsWith('window')) }, {
-			shown: true,
-			notShown: undefined,
-			afterEditorClosed: undefined,
-			events: ['window open /main', 'window open /subagent in 42 beside /main'],
-		});
+		assert.deepStrictEqual(
+			{ shown: !!opener, notShown, afterEditorClosed, events: events.filter(event => event.startsWith('window')) },
+			{
+				shown: true,
+				notShown: undefined,
+				afterEditorClosed: undefined,
+				events: ['window open /main', 'window open /subagent in 42 beside /main']
+			}
+		);
 	});
 
 	test('a chat its window closed for it to show elsewhere shows there again when restored: in that window, as long as it stays', async () => {
@@ -653,19 +906,24 @@ suite('Sessions chat window provider', () => {
 		store.add(content.bind!(window, windowInstantiationService));
 		const subagent = (await content.resolveChat(URI.parse('test:/subagent')))!;
 		let open = true;
-		editorGroups.push(upcastPartial<IEditorGroup>({
-			contains: editor => open && editor === subagent.input,
-			closeEditor: async () => {
-				open = false;
-				return true;
-			},
-		}));
+		editorGroups.push(
+			upcastPartial<IEditorGroup>({
+				contains: editor => open && editor === subagent.input,
+				closeEditor: async () => {
+					open = false;
+					return true;
+				}
+			})
+		);
 		const opener = chatHostOpenerService.getOpenerOf(URI.parse('test:/subagent'))!;
 
 		const closed = await opener.close(URI.parse('test:/subagent'));
 		await closed?.restore();
 
-		assert.deepStrictEqual({ closed: !!closed, events: events.filter(event => event.startsWith('window')) }, { closed: true, events: ['window open /subagent in 42 preserving focus'] });
+		assert.deepStrictEqual(
+			{ closed: !!closed, events: events.filter(event => event.startsWith('window')) },
+			{ closed: true, events: ['window open /subagent in 42 preserving focus'] }
+		);
 	});
 
 	test('a chat whose close its window vetoes is not closed: there is nothing to show it there again', async () => {
@@ -675,17 +933,19 @@ suite('Sessions chat window provider', () => {
 		const content = store.add((await provider.resolveContent(session.resource))!);
 		store.add(content.bind!(window, windowInstantiationService));
 		const subagent = (await content.resolveChat(URI.parse('test:/subagent')))!;
-		editorGroups.push(upcastPartial<IEditorGroup>({
-			contains: editor => editor === subagent.input,
-			closeEditor: async () => false,
-		}));
+		editorGroups.push(
+			upcastPartial<IEditorGroup>({
+				contains: editor => editor === subagent.input,
+				closeEditor: async () => false
+			})
+		);
 
 		const closed = await chatHostOpenerService.getOpenerOf(URI.parse('test:/subagent'))!.close(URI.parse('test:/subagent'));
 
 		assert.strictEqual(closed, undefined);
 	});
 
-	test('Move to Main Window, once the window closed its chats\' editors as it closes, opens every chat in the grid: no window, which is still going away, claims them, so none opens again', async () => {
+	test(`Move to Main Window, once the window closed its chats' editors as it closes, opens every chat in the grid: no window, which is still going away, claims them, so none opens again`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main'), createChat('subagent')]);
 		const other = createSession('other', [createChat('elsewhere')]);
@@ -700,10 +960,10 @@ suite('Sessions chat window provider', () => {
 		editorGroups.splice(editorGroups.indexOf(chatPart), 1);
 		await provider.moveToMainWindow([URI.parse('test:/elsewhere'), URI.parse('test:/main'), URI.parse('test:/subagent')], {});
 
-		assert.deepStrictEqual(events.filter(event => !event.startsWith('hide')), [
-			'open moved other /elsewhere (claimed by a window)',
-			'open moved other /elsewhere, session /main, session /subagent',
-		]);
+		assert.deepStrictEqual(
+			events.filter(event => !event.startsWith('hide')),
+			['open moved other /elsewhere (claimed by a window)', 'open moved other /elsewhere, session /main, session /subagent']
+		);
 	});
 
 	test('Move to Main Window shows the chats of the window in the main window, its active one first, also of other sessions; it then opens its other editors there, without waiting for a session that does not become active', async () => {
@@ -712,7 +972,9 @@ suite('Sessions chat window provider', () => {
 		const other = createSession('other', [createChat('elsewhere')]);
 		const { provider, events } = createProvider(store, [session, other]);
 
-		await provider.moveToMainWindow([URI.parse('test:/elsewhere'), URI.parse('test:/main'), URI.parse('test:/subagent')], { editors: [{ name: 'file.ts' } as unknown as EditorInput] });
+		await provider.moveToMainWindow([URI.parse('test:/elsewhere'), URI.parse('test:/main'), URI.parse('test:/subagent')], {
+			editors: [{ name: 'file.ts' } as unknown as EditorInput]
+		});
 
 		assert.deepStrictEqual(events, ['open moved other /elsewhere, session /main, session /subagent', 'open editors file.ts (active)']);
 	});
@@ -733,10 +995,13 @@ suite('Sessions chat window provider', () => {
 		const replacement = createChat('main');
 		chats.set([replacement], undefined);
 
-		assert.deepStrictEqual({ ended, before: before === main, after: shown.shownChat.get() === replacement }, { ended: ['/deleted'], before: true, after: true });
+		assert.deepStrictEqual(
+			{ ended, before: before === main, after: shown.shownChat.get() === replacement },
+			{ ended: ['/deleted'], before: true, after: true }
+		);
 	});
 
-	test('a chat window observes the provider\'s session without owning it: as its chat moves to another session, or its window closes, it disposes neither session, and moves its hold on the grid to the session the chat is in', async () => {
+	test(`a chat window observes the provider's session without owning it: as its chat moves to another session, or its window closes, it disposes neither session, and moves its hold on the grid to the session the chat is in`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const disposed: string[] = [];
 		const moved = createChat('moved');
@@ -759,10 +1024,13 @@ suite('Sessions chat window provider', () => {
 		const after = chat.session.get() === to;
 		content.dispose();
 
-		assert.deepStrictEqual({ before, after, disposed, events }, { before: true, after: true, disposed: [], events: ['hide from /moved', 'hide to /moved', 'show from /moved', 'show to /moved'] });
+		assert.deepStrictEqual(
+			{ before, after, disposed, events },
+			{ before: true, after: true, disposed: [], events: ['hide from /moved', 'hide to /moved', 'show from /moved', 'show to /moved'] }
+		);
 	});
 
-	test('a chat editor\'s pane closes its chat in its window, through the window\'s opener, only while its chat still shows that chat of that session: a content kept past the chat being replaced, or ending, closes nothing', async () => {
+	test(`a chat editor's pane closes its chat in its window, through the window's opener, only while its chat still shows that chat of that session: a content kept past the chat being replaced, or ending, closes nothing`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const isArchived = observableValue('archived', false);
 		const main = Object.assign(createChat('main'), { isArchived });
@@ -770,12 +1038,17 @@ suite('Sessions chat window provider', () => {
 		const session = Object.assign(createSession('session', chats.get()), { chats });
 		const { provider, onDidChangeSessions, chatHostOpenerService } = createProvider(store, [session]);
 		const closed: string[] = [];
-		store.add(chatHostOpenerService.register({
-			showsChat: shown => shown.path === '/main',
-			reveal: async () => { },
-			openBeside: async () => { },
-			close: async shown => { closed.push(shown.path); return undefined; },
-		}));
+		store.add(
+			chatHostOpenerService.register({
+				showsChat: shown => shown.path === '/main',
+				reveal: async () => {},
+				openBeside: async () => {},
+				close: async shown => {
+					closed.push(shown.path);
+					return undefined;
+				}
+			})
+		);
 		const content = store.add((await provider.resolveContent(session.resource))!);
 		const chat = asWindowChat((await content.resolveChat(URI.parse('test:/main')))!);
 		const first = chat.content.get()!;
@@ -793,22 +1066,35 @@ suite('Sessions chat window provider', () => {
 		onDidChangeSessions.fire({ added: [], changed: [session], removed: [] });
 		second.close();
 
-		assert.deepStrictEqual({ closedFirst, replaced: second !== first, detached: second.state.isDetached, afterStale, afterSecond, afterEnded: closed }, {
-			closedFirst: ['/main'], replaced: true, detached: true, afterStale: ['/main'], afterSecond: ['/main', '/main'], afterEnded: ['/main', '/main'],
-		});
+		assert.deepStrictEqual(
+			{ closedFirst, replaced: second !== first, detached: second.state.isDetached, afterStale, afterSecond, afterEnded: closed },
+			{
+				closedFirst: ['/main'],
+				replaced: true,
+				detached: true,
+				afterStale: ['/main'],
+				afterSecond: ['/main', '/main'],
+				afterEnded: ['/main', '/main']
+			}
+		);
 	});
 
-	test('a chat editor\'s pane kept past its window letting go of its chat, as the window closes or the chat moves to another window, closes nothing: not the chat that a window shows again', async () => {
+	test(`a chat editor's pane kept past its window letting go of its chat, as the window closes or the chat moves to another window, closes nothing: not the chat that a window shows again`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main')]);
 		const { provider, chatHostOpenerService } = createProvider(store, [session]);
 		const closed: string[] = [];
-		store.add(chatHostOpenerService.register({
-			showsChat: shown => shown.path === '/main',
-			reveal: async () => { },
-			openBeside: async () => { },
-			close: async shown => { closed.push(shown.path); return undefined; },
-		}));
+		store.add(
+			chatHostOpenerService.register({
+				showsChat: shown => shown.path === '/main',
+				reveal: async () => {},
+				openBeside: async () => {},
+				close: async shown => {
+					closed.push(shown.path);
+					return undefined;
+				}
+			})
+		);
 		const first = (await provider.resolveContent(session.resource))!;
 		const released = asWindowChat((await first.resolveChat(URI.parse('test:/main')))!);
 		const kept = released.content.get()!;
@@ -824,7 +1110,7 @@ suite('Sessions chat window provider', () => {
 		assert.deepStrictEqual({ afterKept, afterShownAgain: closed }, { afterKept: [], afterShownAgain: ['/main'] });
 	});
 
-	test('the tab of the last chat of a window, while another editor is beside it in its group, shows the chat\'s title and offers no close action; alone again, it closes as before', async () => {
+	test(`the tab of the last chat of a window, while another editor is beside it in its group, shows the chat's title and offers no close action; alone again, it closes as before`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const session = createSession('session', [createChat('main')]);
 		const { provider, windowInstantiationService, editorGroups } = createProvider(store, [session]);
@@ -833,12 +1119,16 @@ suite('Sessions chat window provider', () => {
 		const onModelChange = store.add(new Emitter<IGroupModelChangeEvent>());
 		const tab = upcastPartial<EditorInput>({});
 		const editors: EditorInput[] = [chat.input, tab];
-		editorGroups.push(upcastPartial<IEditorGroup>({
-			windowId: window.windowId,
-			get count() { return editors.length; },
-			contains: (editor: EditorInput) => editors.includes(editor),
-			onDidModelChange: onModelChange.event,
-		}));
+		editorGroups.push(
+			upcastPartial<IEditorGroup>({
+				windowId: window.windowId,
+				get count() {
+					return editors.length;
+				},
+				contains: (editor: EditorInput) => editors.includes(editor),
+				onDidModelChange: onModelChange.event
+			})
+		);
 
 		store.add(content.bind!(window, windowInstantiationService));
 		const withTab = { name: chat.input.getName(), cannotClose: chat.input.hasCapability(EditorInputCapabilities.CannotClose) };
@@ -864,38 +1154,59 @@ suite('Sessions chat window provider', () => {
 		const hidden = provider.restoreEnabled.get();
 		onDidChangeSessions.fire({ added: [], changed: [], removed: [session] });
 
-		assert.deepStrictEqual({ restores, enabled, hidden, removed }, {
-			restores: [true, false, true],
-			enabled: true,
-			hidden: false,
-			removed: [['/session', '/main', '/archived']],
-		});
+		assert.deepStrictEqual(
+			{ restores, enabled, hidden, removed },
+			{
+				restores: [true, false, true],
+				enabled: true,
+				hidden: false,
+				removed: [['/session', '/main', '/archived']]
+			}
+		);
 	});
 
 	test('a stored chat window stays stored, without opening, while the account policy gate restricts the Agents window, also while its policy resolves, and restores once the gate permits it', async () => {
 		const store = disposables.add(new DisposableStore());
-		const { provider, windowInstantiationService, gate } = createProvider(store, [createSession('session', [createChat('main')])], storage => {
-			storage.store(OPEN_CHAT_WINDOWS_STORAGE_KEY, JSON.stringify([{ chat: 'test:/main' }]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-		}, { gate: { state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.PolicyNotResolved } });
+		const { provider, windowInstantiationService, gate } = createProvider(
+			store,
+			[createSession('session', [createChat('main')])],
+			storage => {
+				storage.store(OPEN_CHAT_WINDOWS_STORAGE_KEY, JSON.stringify([{ chat: 'test:/main' }]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			},
+			{ gate: { state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.PolicyNotResolved } }
+		);
 		const opened: string[] = [];
 		const finished = new DeferredPromise<void>();
-		store.add(windowInstantiationService.createInstance(ChatWindowsRestoration, {
-			provider: constObservable(upcastPartial<IChatWindowProvider>({
-				restoreEnabled: provider.restoreEnabled,
-				onDidRemoveChats: provider.onDidRemoveChats,
-				canRestore: chat => provider.canRestore(chat),
-				canonicalChatOf: chat => provider.canonicalChatOf(chat),
-				didFinishRestore: claimed => { provider.didFinishRestore(claimed); finished.complete(); },
-			})),
-			windows: constObservable<readonly IChatWindow[]>([]),
-			open: async chat => { opened.push(chat.toString()); throw new Error('The window failed to open'); },
-			terminalsShown: () => false,
-			chatPart: () => undefined,
-			createdParts: () => [],
-		}));
+		store.add(
+			windowInstantiationService.createInstance(ChatWindowsRestoration, {
+				provider: constObservable(
+					upcastPartial<IChatWindowProvider>({
+						restoreEnabled: provider.restoreEnabled,
+						onDidRemoveChats: provider.onDidRemoveChats,
+						canRestore: chat => provider.canRestore(chat),
+						canonicalChatOf: chat => provider.canonicalChatOf(chat),
+						didFinishRestore: claimed => {
+							provider.didFinishRestore(claimed);
+							finished.complete();
+						}
+					})
+				),
+				windows: constObservable<readonly IChatWindow[]>([]),
+				open: async chat => {
+					opened.push(chat.toString());
+					throw new Error('The window failed to open');
+				},
+				terminalsShown: () => false,
+				chatPart: () => undefined,
+				createdParts: () => []
+			})
+		);
 
 		const states: { readonly enabled: boolean; readonly opened: string[] }[] = [];
-		for (const info of [{ state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.OrgNotApproved }, { state: AccountPolicyGateState.Satisfied }]) {
+		for (const info of [
+			{ state: AccountPolicyGateState.Restricted, reason: AccountPolicyGateUnsatisfiedReason.OrgNotApproved },
+			{ state: AccountPolicyGateState.Satisfied }
+		]) {
 			await timeout(0);
 			states.push({ enabled: provider.restoreEnabled.get(), opened: [...opened] });
 			gate.set(info);
@@ -906,7 +1217,7 @@ suite('Sessions chat window provider', () => {
 		assert.deepStrictEqual(states, [
 			{ enabled: false, opened: [] },
 			{ enabled: false, opened: [] },
-			{ enabled: true, opened: ['test:/main'] },
+			{ enabled: true, opened: ['test:/main'] }
 		]);
 	});
 
@@ -914,15 +1225,20 @@ suite('Sessions chat window provider', () => {
 		assert.deepStrictEqual(['multiple', 'single', 'none'].map(getChatWindowMainPartOptions), [
 			{ doubleClickTabToToggleEditorGroupSizes: 'off' },
 			{ doubleClickTabToToggleEditorGroupSizes: 'off' },
-			{ doubleClickTabToToggleEditorGroupSizes: 'off', showTabs: 'single' },
+			{ doubleClickTabToToggleEditorGroupSizes: 'off', showTabs: 'single' }
 		]);
 	});
 
 	for (const connected of [false, true]) {
 		test(`chat windows lay out initial and live semantic gaps without changing their exterior gutters with connected tabs ${connected}`, async () => {
 			const store = disposables.add(new DisposableStore());
-			const { provider, configuration, windowInstantiationService, storage } = createProvider(store, [], undefined, { sizes: { 'agentsWindow.panels.spacing': 16 } });
-			await configuration.setUserConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE, connected ? ModernUIEditorTabStyle.Connected : ModernUIEditorTabStyle.Pill);
+			const { provider, configuration, windowInstantiationService, storage } = createProvider(store, [], undefined, {
+				sizes: { 'agentsWindow.panels.spacing': 16 }
+			});
+			await configuration.setUserConfiguration(
+				LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE,
+				connected ? ModernUIEditorTabStyle.Connected : ModernUIEditorTabStyle.Pill
+			);
 			const workbench = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.chat-gap-test'));
 			store.add(toDisposable(() => workbench.remove()));
 			if (connected) {
@@ -930,47 +1246,71 @@ suite('Sessions chat window provider', () => {
 			}
 			const sizes = store.add(new WorkbenchSizeService(configuration, store.add(new NullLogService())));
 			const sheet = createStyleSheet(undefined, undefined, store);
-			const updateStyles = () => sheet.textContent = generateColorThemeCSS(new TestColorTheme(), '.chat-gap-test', undefined, undefined, sizes).code;
+			const updateStyles = () => (sheet.textContent = generateColorThemeCSS(new TestColorTheme(), '.chat-gap-test', undefined, undefined, sizes).code);
 			updateStyles();
 			store.add(sizes.onDidChangeSizes(updateStyles));
 			workbench.style.cssText = '--vscode-strokeThickness: 1px; --vscode-cornerRadius-large: 8px;';
 			const host = append(workbench, $(`.${AGENTS_CHAT_WINDOW_CLASS}`));
 			host.style.cssText = 'position: fixed; top: 0; left: 0; width: 1000px; height: 600px;';
-			const part = () => new class extends mock<IContentPart>() {
-				override readonly element = $(`.part.editor${connected ? '.editor-tabs-multiple' : ''}`);
-				readonly content = append(this.element, $('.content'));
-				readonly group = append(this.content, $('.editor-group-container'));
-				override readonly minimumWidth = 100;
-				override readonly maximumWidth = Number.POSITIVE_INFINITY;
-				override readonly minimumHeight = 50;
-				override readonly maximumHeight = Number.POSITIVE_INFINITY;
-				override readonly onDidChange = Event.None;
-				override readonly groups = [new class extends mock<IEditorGroup>() { override readonly isEmpty = false; override readonly onDidModelChange = Event.None; }()];
-				override getGroups() { return this.groups; }
-				override findGroup() { return undefined; }
-				override readonly onDidAddGroup = Event.None;
-				override readonly onDidRemoveGroup = Event.None;
-				override readonly onDidMoveGroup = Event.None;
-				override readonly onWillClose = Event.None;
-				override layout(width: number, height: number) {
-					this.element.style.width = `${width}px`;
-					this.element.style.height = `${height}px`;
-					this.content.style.cssText = 'position: relative; width: 100%; height: 100%;';
-					this.group.style.cssText = 'position: relative; width: 100%; height: 100%;';
+			const part = () =>
+				new (class extends mock<IContentPart>() {
+					override readonly element = $(`.part.editor${connected ? '.editor-tabs-multiple' : ''}`);
+					readonly content = append(this.element, $('.content'));
+					readonly group = append(this.content, $('.editor-group-container'));
+					override readonly minimumWidth = 100;
+					override readonly maximumWidth = Number.POSITIVE_INFINITY;
+					override readonly minimumHeight = 50;
+					override readonly maximumHeight = Number.POSITIVE_INFINITY;
+					override readonly onDidChange = Event.None;
+					override readonly groups = [
+						new (class extends mock<IEditorGroup>() {
+							override readonly isEmpty = false;
+							override readonly onDidModelChange = Event.None;
+						})()
+					];
+					override getGroups() {
+						return this.groups;
+					}
+					override findGroup() {
+						return undefined;
+					}
+					override readonly onDidAddGroup = Event.None;
+					override readonly onDidRemoveGroup = Event.None;
+					override readonly onDidMoveGroup = Event.None;
+					override readonly onWillClose = Event.None;
+					override layout(width: number, height: number) {
+						this.element.style.width = `${width}px`;
+						this.element.style.height = `${height}px`;
+						this.content.style.cssText = 'position: relative; width: 100%; height: 100%;';
+						this.group.style.cssText = 'position: relative; width: 100%; height: 100%;';
+					}
+					override setVisible() {}
+				})();
+			const groups = new (class extends mock<IEditorGroupsService>() {
+				override getScopedInstantiationService() {
+					return windowInstantiationService;
 				}
-				override setVisible() { }
-			}();
-			const groups = new class extends mock<IEditorGroupsService>() {
-				override getScopedInstantiationService() { return windowInstantiationService; }
-			}();
+			})();
 			const stripElement = append(host, $('.chat-window-strip'));
 			const strip = store.add(provider.chrome.createStrip!(window, stripElement, windowInstantiationService)!);
 			const activityBar = append(stripElement, $('.menu-activity-bar.session-activity-bar.docked'));
 			activityBar.classList.toggle('size-compact', getSessionActivityBarSize(storage) === MenuActivityBarSize.Compact);
-			const grid = store.add(new ChatWindowGrid(host, {
-				main: part(), chat: part(),
-				strip: { element: stripElement, visible: strip.visible, size: strip.size, layout: (width, height) => strip.layout(width, height) },
-			}, constObservable(ChatWindowLayoutMode.SideBySide), provider.look.gap, undefined, undefined, undefined, groups));
+			const grid = store.add(
+				new ChatWindowGrid(
+					host,
+					{
+						main: part(),
+						chat: part(),
+						strip: { element: stripElement, visible: strip.visible, size: strip.size, layout: (width, height) => strip.layout(width, height) }
+					},
+					constObservable(ChatWindowLayoutMode.SideBySide),
+					provider.look.gap,
+					undefined,
+					undefined,
+					undefined,
+					groups
+				)
+			);
 			const read = () => {
 				grid.setOuterInsets(provider.look.outerInsets!.get());
 				grid.layout(1000, 600);
@@ -980,16 +1320,20 @@ suite('Sessions chat window provider', () => {
 				const bar = activityBar.getBoundingClientRect();
 				const stripCard = stripElement.closest('.part-grid-card')!.getBoundingClientRect();
 				return {
-					gap: main.left - chat.right, insets: provider.look.outerInsets!.get(), strip: strip.size.get(),
-					activityBar: { width: bar.width, insideCard: bar.left >= stripCard.left && bar.right <= stripCard.right, gap: bar.left - main.right },
+					gap: main.left - chat.right,
+					insets: provider.look.outerInsets!.get(),
+					strip: strip.size.get(),
+					activityBar: { width: bar.width, insideCard: bar.left >= stripCard.left && bar.right <= stripCard.right, gap: bar.left - main.right }
 				};
 			};
 			const snapshots = [read()];
 			const update = async (key: string, value: unknown) => {
 				await configuration.setUserConfiguration(key, value);
 				configuration.onDidChangeConfigurationEmitter.fire({
-					affectsConfiguration: candidate => candidate === key, source: ConfigurationTarget.USER,
-					affectedKeys: new Set([key]), change: { keys: [key], overrides: [] },
+					affectsConfiguration: candidate => candidate === key,
+					source: ConfigurationTarget.USER,
+					affectedKeys: new Set([key]),
+					change: { keys: [key], overrides: [] }
 				});
 			};
 			for (const sizes of [{ 'agentsWindow.panels.spacing': 0 }, { 'agentsWindow.panels.spacing': 1 }, { 'panels.spacing': 7 }, {}]) {
@@ -1003,13 +1347,17 @@ suite('Sessions chat window provider', () => {
 			const compactStripWidth = MenuActivityBar.getWidth(true, getSessionActivityBarSize(storage));
 			assert.deepStrictEqual(snapshots, [
 				...[16, 0, 1, 7, 4].map(gap => ({
-					gap, insets: { top: 0, right: 4, bottom: 4, left: 4 }, strip: stripWidth + gap - (connected ? Math.min(1, Math.floor(gap / 2)) : 0),
-					activityBar: { width: stripWidth, insideCard: true, gap },
+					gap,
+					insets: { top: 0, right: 4, bottom: 4, left: 4 },
+					strip: stripWidth + gap - (connected ? Math.min(1, Math.floor(gap / 2)) : 0),
+					activityBar: { width: stripWidth, insideCard: true, gap }
 				})),
 				{
-					gap: 0, insets: { top: 0, right: 0, bottom: 0, left: 0 }, strip: compactStripWidth,
-					activityBar: { width: compactStripWidth, insideCard: true, gap: 0 },
-				},
+					gap: 0,
+					insets: { top: 0, right: 0, bottom: 0, left: 0 },
+					strip: compactStripWidth,
+					activityBar: { width: compactStripWidth, insideCard: true, gap: 0 }
+				}
 			]);
 		});
 	}
@@ -1019,10 +1367,15 @@ suite('Sessions chat window provider', () => {
 		const { configuration } = createProvider(store, []);
 		const sizes = store.add(new WorkbenchSizeService(configuration, store.add(new NullLogService())));
 		const sheet = createStyleSheet(undefined, undefined, store);
-		const updateStyles = () => sheet.textContent = generateColorThemeCSS(new TestColorTheme(), '.chat-radius-test', undefined, undefined, sizes).code;
+		const updateStyles = () => (sheet.textContent = generateColorThemeCSS(new TestColorTheme(), '.chat-radius-test', undefined, undefined, sizes).code);
 		updateStyles();
 		store.add(sizes.onDidChangeSizes(updateStyles));
-		const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.chat-radius-test.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel.agents-side-pane-multiple-tabs'));
+		const root = append(
+			mainWindow.document.body,
+			$(
+				'.monaco-workbench.agent-sessions-workbench.chat-radius-test.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel.agents-side-pane-multiple-tabs'
+			)
+		);
 		store.add(toDisposable(() => root.remove()));
 		const host = append(root, $(`.${AGENTS_CHAT_WINDOW_CLASS}`));
 		const grid = append(host, $('.monaco-grid-view'));
@@ -1037,43 +1390,51 @@ suite('Sessions chat window provider', () => {
 			const group = part && append(append(part, $('.content')), $('.editor-group-container'));
 			return { card, part, group };
 		});
-		const read = () => parts.map(({ card, part, group }) => ({
-			radius: mainWindow.getComputedStyle(card).borderRadius,
-			contentRadius: part ? mainWindow.getComputedStyle(part).borderTopLeftRadius : undefined,
-			frameRadius: group ? mainWindow.getComputedStyle(group, '::after').borderTopLeftRadius : undefined,
-		}));
+		const read = () =>
+			parts.map(({ card, part, group }) => ({
+				radius: mainWindow.getComputedStyle(card).borderRadius,
+				contentRadius: part ? mainWindow.getComputedStyle(part).borderTopLeftRadius : undefined,
+				frameRadius: group ? mainWindow.getComputedStyle(group, '::after').borderTopLeftRadius : undefined
+			}));
 		const baseline = read();
 		const snapshots = [];
 		for (const value of [
 			{ 'agentsWindow.panels.cornerRadius': 0 },
 			{ 'agentsWindow.chatPanels.cornerRadius': 2, 'agentsWindow.editorArea.cornerRadius': 6, 'agentsWindow.toolsPanel.cornerRadius': 4 },
-			{},
+			{}
 		]) {
 			await configuration.setUserConfiguration(SIZE_CUSTOMIZATIONS_SETTING, value);
 			configuration.onDidChangeConfigurationEmitter.fire({
-				affectsConfiguration: key => key === SIZE_CUSTOMIZATIONS_SETTING, source: ConfigurationTarget.USER,
-				affectedKeys: new Set([SIZE_CUSTOMIZATIONS_SETTING]), change: { keys: [SIZE_CUSTOMIZATIONS_SETTING], overrides: [] },
+				affectsConfiguration: key => key === SIZE_CUSTOMIZATIONS_SETTING,
+				source: ConfigurationTarget.USER,
+				affectedKeys: new Set([SIZE_CUSTOMIZATIONS_SETTING]),
+				change: { keys: [SIZE_CUSTOMIZATIONS_SETTING], overrides: [] }
 			});
 			snapshots.push(read());
 		}
 		root.classList.add('modern-ui-compact');
-		assert.deepStrictEqual({ snapshots, compact: read() }, {
-			snapshots: [
-				[0, 0, 0, 0, 0, 0].map((radius, index) => ({
-					radius: `${radius}px`, contentRadius: index < 4 ? `${radius}px` : undefined,
-					frameRadius: index < 4 ? `${Math.max(0, radius - 1)}px` : undefined,
-				})),
-				[2, 6, 4, 6, 0, 0].map((radius, index) => ({
-					radius: `${radius}px`, contentRadius: index < 4 ? `${radius}px` : undefined,
-					frameRadius: index < 4 ? `${Math.max(0, radius - 1)}px` : undefined,
-				})),
-				baseline,
-			],
-			compact: parts.map(({ part }) => ({ radius: '0px', contentRadius: part ? '0px' : undefined, frameRadius: part ? '0px' : undefined })),
-		});
+		assert.deepStrictEqual(
+			{ snapshots, compact: read() },
+			{
+				snapshots: [
+					[0, 0, 0, 0, 0, 0].map((radius, index) => ({
+						radius: `${radius}px`,
+						contentRadius: index < 4 ? `${radius}px` : undefined,
+						frameRadius: index < 4 ? `${Math.max(0, radius - 1)}px` : undefined
+					})),
+					[2, 6, 4, 6, 0, 0].map((radius, index) => ({
+						radius: `${radius}px`,
+						contentRadius: index < 4 ? `${radius}px` : undefined,
+						frameRadius: index < 4 ? `${Math.max(0, radius - 1)}px` : undefined
+					})),
+					baseline
+				],
+				compact: parts.map(({ part }) => ({ radius: '0px', contentRadius: part ? '0px' : undefined, frameRadius: part ? '0px' : undefined }))
+			}
+		);
 	});
 
-	test('the Session Activity Bar of a chat window shows in a column of its own at the right of the window, at the size chosen for it and as wide as the main window\'s, whatever the layout mode, never inside the chat', () => {
+	test(`the Session Activity Bar of a chat window shows in a column of its own at the right of the window, at the size chosen for it and as wide as the main window's, whatever the layout mode, never inside the chat`, () => {
 		const store = disposables.add(new DisposableStore());
 		const { provider, storage, windowInstantiationService } = createProvider(store, []);
 		const container = append(mainWindow.document.body, $('.chat-window-strip'));
@@ -1093,14 +1454,23 @@ suite('Sessions chat window provider', () => {
 			sizes[`${Object.keys(sizes).length ? 'then ' : 'initially '}${size}`] = { chatWindow: strip.size.get(), mainWindow: mainColumn.minimumWidth };
 		}
 
-		assert.deepStrictEqual({ hostedInStrip: host?.element === container, active: host?.active.get(), fullSize: host?.fullSize, classes: [...container.classList], visible: strip.visible.get() }, {
-			hostedInStrip: true,
-			active: true,
-			fullSize: true,
-			// Not the main window's column's: their rules follow the main window's state, whose classes a chat window mirrors
-			classes: ['chat-window-strip', 'session-activity-bar-host'],
-			visible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hostedInStrip: host?.element === container,
+				active: host?.active.get(),
+				fullSize: host?.fullSize,
+				classes: [...container.classList],
+				visible: strip.visible.get()
+			},
+			{
+				hostedInStrip: true,
+				active: true,
+				fullSize: true,
+				// Not the main window's column's: their rules follow the main window's state, whose classes a chat window mirrors
+				classes: ['chat-window-strip', 'session-activity-bar-host'],
+				visible: true
+			}
+		);
 		// Compact unless the normal size is chosen, from the context menu of either window's bar
 		assert.deepStrictEqual(Object.keys(sizes), ['initially compact', 'then normal', 'then compact']);
 		for (const [key, { chatWindow, mainWindow }] of Object.entries(sizes)) {
@@ -1108,38 +1478,54 @@ suite('Sessions chat window provider', () => {
 		}
 	});
 
-	test('the strip of a chat window aligns with the card frames and keeps the main window\'s distances, to the card beside it and to the right edge of the window, inside the card of its column, which clips what it shows, in Default and Compact density, whatever the main window\'s state', () => {
+	test(`the strip of a chat window aligns with the card frames and keeps the main window's distances, to the card beside it and to the right edge of the window, inside the card of its column, which clips what it shows, in Default and Compact density, whatever the main window's state`, () => {
 		const store = disposables.add(new DisposableStore());
 		const { provider, storage, windowInstantiationService, configuration } = createProvider(store, []);
-		const part = (name: string) => new class extends mock<IContentPart>() {
-			override readonly element = $(`.${name}`);
-			override readonly minimumWidth = 100;
-			override readonly maximumWidth = Number.POSITIVE_INFINITY;
-			override readonly minimumHeight = 50;
-			override readonly maximumHeight = Number.POSITIVE_INFINITY;
-			override readonly onDidChange = Event.None;
-			override readonly groups = [new class extends mock<IEditorGroup>() { override readonly isEmpty = false; override readonly onDidModelChange = Event.None; }()];
-			override getGroups() { return this.groups; }
-			override findGroup() { return undefined; }
-			override readonly onDidAddGroup = Event.None;
-			override readonly onDidRemoveGroup = Event.None;
-			override readonly onDidMoveGroup = Event.None;
-			override readonly onWillClose = Event.None;
-			override layout() { }
-			override setVisible() { }
-		}();
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+		const part = (name: string) =>
+			new (class extends mock<IContentPart>() {
+				override readonly element = $(`.${name}`);
+				override readonly minimumWidth = 100;
+				override readonly maximumWidth = Number.POSITIVE_INFINITY;
+				override readonly minimumHeight = 50;
+				override readonly maximumHeight = Number.POSITIVE_INFINITY;
+				override readonly onDidChange = Event.None;
+				override readonly groups = [
+					new (class extends mock<IEditorGroup>() {
+						override readonly isEmpty = false;
+						override readonly onDidModelChange = Event.None;
+					})()
+				];
+				override getGroups() {
+					return this.groups;
+				}
+				override findGroup() {
+					return undefined;
+				}
+				override readonly onDidAddGroup = Event.None;
+				override readonly onDidRemoveGroup = Event.None;
+				override readonly onDidMoveGroup = Event.None;
+				override readonly onWillClose = Event.None;
+				override layout() {}
+				override setVisible() {}
+			})();
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override getScopedInstantiationService(): IInstantiationService {
 				const contextKeyService = new MockContextKeyService();
-				return upcastPartial<IInstantiationService>({ invokeFunction: (<R>(fn: (accessor: ServicesAccessor) => R) => fn(upcastPartial<ServicesAccessor>({ get: <T>() => contextKeyService as T }))) as IInstantiationService['invokeFunction'] });
+				return upcastPartial<IInstantiationService>({
+					invokeFunction: (<R>(fn: (accessor: ServicesAccessor) => R) =>
+						fn(upcastPartial<ServicesAccessor>({ get: <T>() => contextKeyService as T }))) as IInstantiationService['invokeFunction']
+				});
 			}
-		}();
+		})();
 		const windowWidth = 1000;
 		const windowHeight = 600;
 		const rect = (element: Element) => element.getBoundingClientRect();
 		// The Agents window's workbench element, with the classes and the theme's tokens its cards and the strip are styled with
 		const createWorkbench = (store: DisposableStore, compact: boolean, mainWindowState: readonly string[]) => {
-			const workbench = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel.mac'));
+			const workbench = append(
+				mainWindow.document.body,
+				$('.monaco-workbench.agent-sessions-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel.mac')
+			);
 			store.add(toDisposable(() => workbench.remove()));
 			workbench.classList.toggle('modern-ui-compact', compact);
 			workbench.classList.add(...mainWindowState);
@@ -1156,7 +1542,13 @@ suite('Sessions chat window provider', () => {
 		const distances = (strip: HTMLElement, column: HTMLElement, card: HTMLElement, frameInset: number) => {
 			const stripRect = rect(strip);
 			// As wide as the bar says it is, in both windows
-			assert.strictEqual(stripRect.width, MenuActivityBar.getWidth(strip.closest('.modern-ui-compact') !== null, strip.classList.contains('size-compact') ? MenuActivityBarSize.Compact : MenuActivityBarSize.Normal));
+			assert.strictEqual(
+				stripRect.width,
+				MenuActivityBar.getWidth(
+					strip.closest('.modern-ui-compact') !== null,
+					strip.classList.contains('size-compact') ? MenuActivityBarSize.Compact : MenuActivityBarSize.Normal
+				)
+			);
 			const columnCard = column.closest('.part-grid-card') ?? column;
 			return {
 				width: stripRect.width,
@@ -1164,13 +1556,15 @@ suite('Sessions chat window provider', () => {
 				insideItsCard: stripRect.left >= rect(columnCard).left && stripRect.right <= rect(columnCard).right,
 				toCard: stripRect.left - rect(card).right,
 				visibleToCard: stripRect.left - rect(card).right + frameInset,
-				toEdge: windowWidth - stripRect.right,
+				toEdge: windowWidth - stripRect.right
 			};
 		};
 
 		const actual: Record<string, unknown> = {};
 		const expected: Record<string, unknown> = {};
-		for (const [compact, size] of [false, true].flatMap(compact => [MenuActivityBarSize.Normal, MenuActivityBarSize.Compact].map(size => [compact, size] as const))) {
+		for (const [compact, size] of [false, true].flatMap(compact =>
+			[MenuActivityBarSize.Normal, MenuActivityBarSize.Compact].map(size => [compact, size] as const)
+		)) {
 			const density = `${compact ? 'compact' : 'default'} density, ${size} size`;
 			setSessionActivityBarSize(storage, size);
 
@@ -1184,7 +1578,8 @@ suite('Sessions chat window provider', () => {
 			const columnLeft = windowWidth - gridGutter - mainColumn.minimumWidth;
 			const chatCard = append(main, $('div'));
 			chatCard.style.cssText = `position: fixed; top: 0; left: 0; width: ${columnLeft}px; height: ${windowHeight}px;`;
-			append(main, mainColumn.element).style.cssText = `position: fixed; top: 0; left: ${columnLeft}px; width: ${mainColumn.minimumWidth}px; height: ${windowHeight}px;`;
+			append(main, mainColumn.element).style.cssText =
+				`position: fixed; top: 0; left: ${columnLeft}px; width: ${mainColumn.minimumWidth}px; height: ${windowHeight}px;`;
 			// Its chat shows its frame inset within its card (`--agents-session-frame-inset`)
 			const frame = append(chatCard, $('div'));
 			frame.style.borderRight = 'var(--agents-session-frame-inset) solid transparent';
@@ -1196,7 +1591,10 @@ suite('Sessions chat window provider', () => {
 
 			// A chat window beside the chat, and beside its main part, whatever the state of the main window, whose classes it mirrors
 			configuration.setUserConfiguration('window.density.layout', compact ? 'compact' : 'default');
-			for (const [mode, neighbor] of [[ChatWindowLayoutMode.ChatOnly, ChatWindowGridCell.Chat], [ChatWindowLayoutMode.SideBySide, ChatWindowGridCell.Main]] as const) {
+			for (const [mode, neighbor] of [
+				[ChatWindowLayoutMode.ChatOnly, ChatWindowGridCell.Chat],
+				[ChatWindowLayoutMode.SideBySide, ChatWindowGridCell.Main]
+			] as const) {
 				for (const mainWindowState of [['noeditorpane'], ['session-activity-bar-column-visible']]) {
 					const windowStore = new DisposableStore();
 					const workbench = createWorkbench(windowStore, compact, mainWindowState);
@@ -1204,7 +1602,27 @@ suite('Sessions chat window provider', () => {
 					host.style.cssText = `position: fixed; top: 0; left: 0; width: ${windowWidth}px; height: ${windowHeight}px;`;
 					const stripElement = append(host, $('.chat-window-strip'));
 					const strip = windowStore.add(provider.chrome.createStrip!(window, stripElement, windowInstantiationService)!);
-					const grid = windowStore.add(new ChatWindowGrid(host, { main: part('main'), chat: part('chat'), strip: { element: stripElement, visible: strip.visible, size: strip.size, layout: (width, height) => strip.layout(width, height) } }, constObservable(mode), provider.look.gap, undefined, undefined, undefined, editorGroupsService));
+					const grid = windowStore.add(
+						new ChatWindowGrid(
+							host,
+							{
+								main: part('main'),
+								chat: part('chat'),
+								strip: {
+									element: stripElement,
+									visible: strip.visible,
+									size: strip.size,
+									layout: (width, height) => strip.layout(width, height)
+								}
+							},
+							constObservable(mode),
+							provider.look.gap,
+							undefined,
+							undefined,
+							undefined,
+							editorGroupsService
+						)
+					);
 					grid.setOuterInsets(provider.look.outerInsets!.get());
 					grid.layout(windowWidth, windowHeight);
 					const card = host.querySelector<HTMLElement>(`[data-part-grid-cell="${neighbor}"] > .part-grid-card`)!;
@@ -1213,9 +1631,15 @@ suite('Sessions chat window provider', () => {
 					const frameInset = cardStyle.borderRightColor === 'rgba(0, 0, 0, 0)' ? parseFloat(cardStyle.borderRightWidth) : 0;
 					const docked = dock(stripElement, size);
 					// Its corners are its own, as the other cards of a chat window keep theirs, not the main window's rounded corner
-					const corners = mainWindow.getComputedStyle(docked).borderBottomRightRadius === mainWindow.getComputedStyle(docked).borderTopRightRadius ? 'its own' : 'the main window\'s';
-					actual[`${density}, beside the ${neighbor}, main window ${mainWindowState}`] = { ...distances(docked, stripElement, card, frameInset), corners };
-					expected[`${density}, beside the ${neighbor}, main window ${mainWindowState}`] = { ...expected[density] as object, corners: 'its own' };
+					const corners =
+						mainWindow.getComputedStyle(docked).borderBottomRightRadius === mainWindow.getComputedStyle(docked).borderTopRightRadius
+							? 'its own'
+							: `the main window's`;
+					actual[`${density}, beside the ${neighbor}, main window ${mainWindowState}`] = {
+						...distances(docked, stripElement, card, frameInset),
+						corners
+					};
+					expected[`${density}, beside the ${neighbor}, main window ${mainWindowState}`] = { ...(expected[density] as object), corners: 'its own' };
 					windowStore.dispose();
 				}
 			}
@@ -1225,7 +1649,7 @@ suite('Sessions chat window provider', () => {
 		assert.deepStrictEqual(actual, expected);
 	});
 
-	test('the title row of a chat window is the title bar of the Agents window, created into it with the window\'s services, which its command center and actions act on, across its top in every layout: as tall as the title bar is, such as for its density', () => {
+	test(`the title row of a chat window is the title bar of the Agents window, created into it with the window's services, which its command center and actions act on, across its top in every layout: as tall as the title bar is, such as for its density`, () => {
 		const store = disposables.add(new DisposableStore());
 		const { provider, windowInstantiationService, titleBars } = createProvider(store, []);
 		const container = $('.chat-window-title-row');
@@ -1237,19 +1661,26 @@ suite('Sessions chat window provider', () => {
 		row.layout(1000, 35);
 		row.dispose();
 
-		assert.deepStrictEqual({
-			created: titleBars.map(titleBar => ({ container: titleBar.container === container, editorGroups: titleBar.editorGroupsContainer === window.mainPart, services: titleBar.instantiationService === windowInstantiationService })),
-			visible,
-			sizes,
-			layouts: titleBars[0].layouts,
-			disposed: titleBars[0].disposed,
-		}, {
-			created: [{ container: true, editorGroups: true, services: true }],
-			visible: true,
-			sizes: [44, 35],
-			layouts: ['1000x35'],
-			disposed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				created: titleBars.map(titleBar => ({
+					container: titleBar.container === container,
+					editorGroups: titleBar.editorGroupsContainer === window.mainPart,
+					services: titleBar.instantiationService === windowInstantiationService
+				})),
+				visible,
+				sizes,
+				layouts: titleBars[0].layouts,
+				disposed: titleBars[0].disposed
+			},
+			{
+				created: [{ container: true, editorGroups: true, services: true }],
+				visible: true,
+				sizes: [44, 35],
+				layouts: ['1000x35'],
+				disposed: true
+			}
+		);
 	});
 
 	test('focuses its window only while that window does not have focus, so that a focused chat window is not focused again', () => {
@@ -1260,22 +1691,27 @@ suite('Sessions chat window provider', () => {
 		assert.deepStrictEqual(focused, [false]);
 	});
 
-	test('the cards keep the main window\'s gaps: between them and to the edges of the window but its top, where the title row is, with the strip\'s column or without it', () => {
+	test(`the cards keep the main window's gaps: between them and to the edges of the window but its top, where the title row is, with the strip's column or without it`, () => {
 		const store = disposables.add(new DisposableStore());
 		const { provider, configuration } = createProvider(store, []);
 		const withStrip = provider.look.outerInsets?.get();
 		configuration.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, false);
 
-		assert.deepStrictEqual({ gap: provider.look.gap.get(), withStrip, withoutStrip: provider.look.outerInsets?.get() }, {
-			gap: 4,
-			withStrip: { top: 0, right: 4, bottom: 4, left: 4 },
-			withoutStrip: { top: 0, right: 4, bottom: 4, left: 4 },
-		});
+		assert.deepStrictEqual(
+			{ gap: provider.look.gap.get(), withStrip, withoutStrip: provider.look.outerInsets?.get() },
+			{
+				gap: 4,
+				withStrip: { top: 0, right: 4, bottom: 4, left: 4 },
+				withoutStrip: { top: 0, right: 4, bottom: 4, left: 4 }
+			}
+		);
 	});
 
-	test('the main part of a chat window shows the menus of the main window\'s editor area, such as the actions of the Changes editor in its header row', () => {
+	test(`the main part of a chat window shows the menus of the main window's editor area, such as the actions of the Changes editor in its header row`, () => {
 		// Its menus only: the main window's options read nothing of the part for them.
-		const mainWindowOptions = (DesktopMainEditorPart.prototype as unknown as { getGroupViewOptions(this: object): IEditorGroupViewOptions }).getGroupViewOptions.call({});
+		const mainWindowOptions = (
+			DesktopMainEditorPart.prototype as unknown as { getGroupViewOptions(this: object): IEditorGroupViewOptions }
+		).getGroupViewOptions.call({});
 
 		assert.deepStrictEqual(CHAT_WINDOW_MAIN_PART_GROUP_VIEW_OPTIONS.menuIds, mainWindowOptions.menuIds);
 	});
@@ -1300,44 +1736,80 @@ suite('Sessions chat window provider', () => {
 		return { ...services, content, opened };
 	}
 
-	test('New Session in a chat window opens a composer as a tab of its active chat, aimed at that chat\'s session and joining its custom group, in a draft slot of its own; while the active chat is that composer, it focuses it; closing it discards only its slot', async () => {
+	test(`New Session in a chat window opens a composer as a tab of its active chat, aimed at that chat's session and joining its custom group, in a draft slot of its own; while the active chat is that composer, it focuses it; closing it discards only its slot`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const main = Object.assign(createChat('main'), { modelId: constObservable('model'), mode: constObservable({ id: 'agent', kind: 'agent' }) });
-		const session = Object.assign(createSession('grouped', [main]), { providerId: 'provider', sessionType: 'type', workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })), isQuickChat: constObservable(false) });
+		const session = Object.assign(createSession('grouped', [main]), {
+			providerId: 'provider',
+			sessionType: 'type',
+			workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })),
+			isQuickChat: constObservable(false)
+		});
 		const { provider, events, opened, slots } = await openWindowWithComposers(store, [session]);
 
 		await provider.openNewChat(window);
 		const composer = asComposerChat(opened[0]);
 		const draftHost = composer.composer.get()!.draftHost;
-		const shown = { scheme: composer.chat.get().scheme, title: composer.title.get(), target: draftHost.requestedTarget?.get(), session: composer.session.get(), content: composer.content.get(), ownSlot: draftHost.slot === slots[0] };
+		const shown = {
+			scheme: composer.chat.get().scheme,
+			title: composer.title.get(),
+			target: draftHost.requestedTarget?.get(),
+			session: composer.session.get(),
+			content: composer.content.get(),
+			ownSlot: draftHost.slot === slots[0]
+		};
 		activeChat.set(composer.chat.get(), undefined);
 		await provider.openNewChat(window);
 		const again = { opened: opened.length, same: opened[1] === composer, slots: slots.length };
 		composer.dispose();
 		activeChat.set(URI.parse('test:/main'), undefined);
 
-		assert.deepStrictEqual({ shown, again, events }, {
-			shown: { scheme: 'vscode-agents-composer', title: 'New Session', target: { folderUri: URI.file('/repo'), providerId: 'provider', sessionTypeId: 'type', modelId: 'model', modeId: 'agent' }, session: undefined, content: undefined, ownSlot: true },
-			again: { opened: 2, same: true, slots: 1 },
-			events: ['hide grouped /main', 'group slot1 group', 'window open vscode-agents-composer in 42 tab of /main', 'window open vscode-agents-composer in 42', 'dispose slot1', 'ungroup slot1'],
-		});
+		assert.deepStrictEqual(
+			{ shown, again, events },
+			{
+				shown: {
+					scheme: 'vscode-agents-composer',
+					title: 'New Session',
+					target: { folderUri: URI.file('/repo'), providerId: 'provider', sessionTypeId: 'type', modelId: 'model', modeId: 'agent' },
+					session: undefined,
+					content: undefined,
+					ownSlot: true
+				},
+				again: { opened: 2, same: true, slots: 1 },
+				events: [
+					'hide grouped /main',
+					'group slot1 group',
+					'window open vscode-agents-composer in 42 tab of /main',
+					'window open vscode-agents-composer in 42',
+					'dispose slot1',
+					'ungroup slot1'
+				]
+			}
+		);
 	});
 
 	test('New Session in a chat window with a folder, such as one picked with New Session in Folder, opens a composer aimed at that folder, with the provider that resolved it and its first session type there, as a tab of the active chat; it replaces an active composer whose closing loses nothing, not one with input or a send under way', async () => {
 		const store = disposables.add(new DisposableStore());
 		const main = Object.assign(createChat('main'), { modelId: constObservable('model'), mode: constObservable({ id: 'agent', kind: 'agent' }) });
-		const session = Object.assign(createSession('session', [main]), { providerId: 'provider', sessionType: 'type', workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })), isQuickChat: constObservable(false) });
+		const session = Object.assign(createSession('session', [main]), {
+			providerId: 'provider',
+			sessionType: 'type',
+			workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })),
+			isQuickChat: constObservable(false)
+		});
 		const { provider, events, opened, slots, editorGroups, onDidAcceptNewSessionRequest, opening } = await openWindowWithComposers(store, [session]);
 		// The editors of the chats it opened show in a group, which closes them as the user would
-		editorGroups.push(upcastPartial<IEditorGroup>({
-			contains: (editor: unknown) => opened.some(chat => chat.input === editor),
-			closeEditor: async (editor: unknown) => {
-				const chat = opened.find(candidate => candidate.input === editor)!;
-				events.push(`close composer ${opened.indexOf(chat) + 1}`);
-				chat.dispose();
-				return true;
-			},
-		}));
+		editorGroups.push(
+			upcastPartial<IEditorGroup>({
+				contains: (editor: unknown) => opened.some(chat => chat.input === editor),
+				closeEditor: async (editor: unknown) => {
+					const chat = opened.find(candidate => candidate.input === editor)!;
+					events.push(`close composer ${opened.indexOf(chat) + 1}`);
+					chat.dispose();
+					return true;
+				}
+			})
+		);
 		const composerAt = (index: number) => asComposerChat(opened[index]);
 		const openFrom = async (index: number | undefined, folder: string, providerId?: string) => {
 			activeChat.set(index === undefined ? URI.parse('test:/main') : composerAt(index).chat.get(), undefined);
@@ -1369,25 +1841,39 @@ suite('Sessions chat window provider', () => {
 		}
 		activeChat.set(URI.parse('test:/main'), undefined);
 
-		assert.deepStrictEqual({ fromSentChat, pickedTarget, fromPristineComposer, fromComposerWithInput, fromSendingComposer, fromComposerTypedInWhileOpening, targets }, {
-			fromSentChat: ['group slot1 undefined', 'window open vscode-agents-composer in 42 tab of /main'],
-			pickedTarget: { folderUri: URI.file('/picked'), providerId: 'picked-provider', sessionTypeId: 'picked-type' },
-			fromPristineComposer: ['group slot2 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer', 'close composer 1', 'dispose slot1', 'ungroup slot1'],
-			fromComposerWithInput: ['group slot3 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer'],
-			fromSendingComposer: ['group slot4 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer'],
-			fromComposerTypedInWhileOpening: ['group slot5 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer'],
-			targets: [
-				{ folderUri: URI.file('/other') },
-				{ folderUri: URI.file('/third') },
-				{ folderUri: URI.file('/fourth') },
-				{ folderUri: URI.file('/fifth') },
-			],
-		});
+		assert.deepStrictEqual(
+			{ fromSentChat, pickedTarget, fromPristineComposer, fromComposerWithInput, fromSendingComposer, fromComposerTypedInWhileOpening, targets },
+			{
+				fromSentChat: ['group slot1 undefined', 'window open vscode-agents-composer in 42 tab of /main'],
+				pickedTarget: { folderUri: URI.file('/picked'), providerId: 'picked-provider', sessionTypeId: 'picked-type' },
+				fromPristineComposer: [
+					'group slot2 undefined',
+					'window open vscode-agents-composer in 42 tab of vscode-agents-composer',
+					'close composer 1',
+					'dispose slot1',
+					'ungroup slot1'
+				],
+				fromComposerWithInput: ['group slot3 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer'],
+				fromSendingComposer: ['group slot4 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer'],
+				fromComposerTypedInWhileOpening: ['group slot5 undefined', 'window open vscode-agents-composer in 42 tab of vscode-agents-composer'],
+				targets: [
+					{ folderUri: URI.file('/other') },
+					{ folderUri: URI.file('/third') },
+					{ folderUri: URI.file('/fourth') },
+					{ folderUri: URI.file('/fifth') }
+				]
+			}
+		);
 	});
 
-	test('a composer opened for a folder from a composer that has not sent its session joins the custom group that composer\'s sessions join, which its draft does not tell', async () => {
+	test(`a composer opened for a folder from a composer that has not sent its session joins the custom group that composer's sessions join, which its draft does not tell`, async () => {
 		const store = disposables.add(new DisposableStore());
-		const session = Object.assign(createSession('grouped', [createChat('main')]), { providerId: 'provider', sessionType: 'type', workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })), isQuickChat: constObservable(false) });
+		const session = Object.assign(createSession('grouped', [createChat('main')]), {
+			providerId: 'provider',
+			sessionType: 'type',
+			workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })),
+			isQuickChat: constObservable(false)
+		});
 		const { provider, events, opened } = await openWindowWithComposers(store, [session]);
 
 		await provider.openNewChat(window);
@@ -1408,7 +1894,12 @@ suite('Sessions chat window provider', () => {
 	test('New Session in a chat window opens its composer beside the active chat rather than as its tab when asked to, and without focus when asked to; while the active chat is that composer, it shows it, without focus too', async () => {
 		const store = disposables.add(new DisposableStore());
 		const main = Object.assign(createChat('main'), { modelId: constObservable('model'), mode: constObservable({ id: 'agent', kind: 'agent' }) });
-		const session = Object.assign(createSession('session', [main]), { providerId: 'provider', sessionType: 'type', workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })), isQuickChat: constObservable(false) });
+		const session = Object.assign(createSession('session', [main]), {
+			providerId: 'provider',
+			sessionType: 'type',
+			workspace: constObservable(upcastPartial<ISessionWorkspace>({ uri: URI.file('/repo'), folders: [] })),
+			isQuickChat: constObservable(false)
+		});
 		const { provider, events, opened } = await openWindowWithComposers(store, [session]);
 
 		await provider.openNewChat(window, { beside: true, preserveFocus: true });
@@ -1417,13 +1908,13 @@ suite('Sessions chat window provider', () => {
 		opened[0].dispose();
 		activeChat.set(URI.parse('test:/main'), undefined);
 
-		assert.deepStrictEqual(events.filter(event => event.startsWith('window open')), [
-			'window open vscode-agents-composer in 42 beside /main preserving focus',
-			'window open vscode-agents-composer in 42 preserving focus',
-		]);
+		assert.deepStrictEqual(
+			events.filter(event => event.startsWith('window open')),
+			['window open vscode-agents-composer in 42 beside /main preserving focus', 'window open vscode-agents-composer in 42 preserving focus']
+		);
 	});
 
-	test('a composer shows its draft without a chat, and the session of its foreground send once created; its chat becomes that session\'s main chat in the same editor once the send started it, only then held out of the grid, and the composer and its slot go', async () => {
+	test(`a composer shows its draft without a chat, and the session of its foreground send once created; its chat becomes that session's main chat in the same editor once the send started it, only then held out of the grid, and the composer and its slot go`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const status = observableValue('status', SessionStatus.Untitled);
 		const draft = Object.assign(createSession('draft', [createChat('draft-main')]), { status });
@@ -1440,7 +1931,7 @@ suite('Sessions chat window provider', () => {
 			composer: !!composer.composer.get(),
 			title: composer.title.get(),
 			// Its tab shows, with its close, until its session's chat shows.
-			rendersTitle: (composer.input as ViewEditorInput).rendersTitle,
+			rendersTitle: (composer.input as ViewEditorInput).rendersTitle
 		});
 
 		slots[0].newSession.set(draft, undefined);
@@ -1454,14 +1945,24 @@ suite('Sessions chat window provider', () => {
 		onDidEndNewSessionRequest.fire({ session: draft, owner: slots[0], started: true, readopted: false });
 		const started = read();
 
-		assert.deepStrictEqual({ drafting, sending, created, started, sameEditor: composer.input === input, events }, {
-			drafting: { chat: 'vscode-agents-composer', session: 'draft', content: undefined, composer: true, title: 'New Session', rendersTitle: false },
-			sending: { chat: 'vscode-agents-composer', session: 'draft', content: undefined, composer: true, title: 'New Session', rendersTitle: false },
-			created: { chat: 'vscode-agents-composer', session: 'draft', content: '/draft-main', composer: true, title: 'New Session', rendersTitle: false },
-			started: { chat: '/draft-main', session: 'draft', content: '/draft-main', composer: false, title: 'draft-main', rendersTitle: true },
-			sameEditor: true,
-			events: ['hide draft /draft-main', 'dispose slot1', 'ungroup slot1'],
-		});
+		assert.deepStrictEqual(
+			{ drafting, sending, created, started, sameEditor: composer.input === input, events },
+			{
+				drafting: { chat: 'vscode-agents-composer', session: 'draft', content: undefined, composer: true, title: 'New Session', rendersTitle: false },
+				sending: { chat: 'vscode-agents-composer', session: 'draft', content: undefined, composer: true, title: 'New Session', rendersTitle: false },
+				created: {
+					chat: 'vscode-agents-composer',
+					session: 'draft',
+					content: '/draft-main',
+					composer: true,
+					title: 'New Session',
+					rendersTitle: false
+				},
+				started: { chat: '/draft-main', session: 'draft', content: '/draft-main', composer: false, title: 'draft-main', rendersTitle: true },
+				sameEditor: true,
+				events: ['hide draft /draft-main', 'dispose slot1', 'ungroup slot1']
+			}
+		);
 	});
 
 	test('a composer that its window did not take, such as when the window went away meanwhile, discards its slot; a composer it does not know resolves to nothing, and is not restored', async () => {
@@ -1473,10 +1974,15 @@ suite('Sessions chat window provider', () => {
 		const unknown = await content.resolveChat(URI.parse('vscode-agents-composer:/unknown'));
 		const canRestore = await provider.canRestore(URI.parse('vscode-agents-composer:/unknown'));
 
-		assert.deepStrictEqual({ opened: opened.length, unknown, canRestore, events }, {
-			opened: 0, unknown: undefined, canRestore: false,
-			events: ['group slot1 undefined', 'window open vscode-agents-composer in 42 tab of /main', 'dispose slot1', 'ungroup slot1'],
-		});
+		assert.deepStrictEqual(
+			{ opened: opened.length, unknown, canRestore, events },
+			{
+				opened: 0,
+				unknown: undefined,
+				canRestore: false,
+				events: ['group slot1 undefined', 'window open vscode-agents-composer in 42 tab of /main', 'dispose slot1', 'ungroup slot1']
+			}
+		);
 	});
 
 	test('what a stored chat opens as: while restoring, what it resolved as, such as a session as the chat its grid slot shows; else from what is known, a session as its main chat, a stored composer as the main chat of the created session its send went out with; nothing for a chat, and nothing recorded once restoring finished', async () => {
@@ -1487,12 +1993,21 @@ suite('Sessions chat window provider', () => {
 		const composer = (name: string, session?: ISession) => ({
 			resource: URI.parse(`vscode-agents-composer:/${name}`),
 			input: { inputText: name, attachments: [] },
-			attempt: session && { id: name, input: { inputText: name, attachments: [] }, session: session.resource },
+			attempt: session && { id: name, input: { inputText: name, attachments: [] }, session: session.resource }
 		});
-		const { provider, visibleSessions } = createProvider(store, [session, started, notCreated], storage => storage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stringify([composer('sent', started), composer('unsent'), composer('sending', notCreated)]), StorageScope.WORKSPACE, StorageTarget.MACHINE));
+		const { provider, visibleSessions } = createProvider(store, [session, started, notCreated], storage =>
+			storage.store(
+				CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
+				stringify([composer('sent', started), composer('unsent'), composer('sending', notCreated)]),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			)
+		);
 		visibleSessions.set([upcastPartial<ITestSessionWithChat>({ sessionId: 'session', activeChat: constObservable(session.chats.get()[1]) })], undefined);
 		const canonical = (resource: string) => provider.canonicalChatOf(URI.parse(resource))?.path;
-		const known = ['test:/session', 'test:/peer', 'vscode-agents-composer:/sent', 'vscode-agents-composer:/unsent', 'vscode-agents-composer:/sending'].map(canonical);
+		const known = ['test:/session', 'test:/peer', 'vscode-agents-composer:/sent', 'vscode-agents-composer:/unsent', 'vscode-agents-composer:/sending'].map(
+			canonical
+		);
 		const content = store.add((await provider.resolveContent(session.resource))!);
 		await content.resolveChat(session.resource);
 		const whileRestoring = canonical('test:/session');
@@ -1500,12 +2015,15 @@ suite('Sessions chat window provider', () => {
 		const afterRestore = canonical('test:/session');
 		await content.resolveChat(session.resource);
 
-		assert.deepStrictEqual({ known, whileRestoring, afterRestore, resolvedAfterRestore: canonical('test:/session') }, {
-			known: ['/main', undefined, '/started-main', undefined, undefined],
-			whileRestoring: '/peer',
-			afterRestore: '/main',
-			resolvedAfterRestore: '/main',
-		});
+		assert.deepStrictEqual(
+			{ known, whileRestoring, afterRestore, resolvedAfterRestore: canonical('test:/session') },
+			{
+				known: ['/main', undefined, '/started-main', undefined, undefined],
+				whileRestoring: '/peer',
+				afterRestore: '/main',
+				resolvedAfterRestore: '/main'
+			}
+		);
 	});
 
 	test('a stored chat by a previous identity of its session opens as the chat by its current resource, also when its window failed before resolving it, so that restoration retires the stored alias', () => {
@@ -1515,26 +2033,44 @@ suite('Sessions chat window provider', () => {
 		const { provider } = createProvider(store, [session]);
 		const canonical = (resource: string) => provider.canonicalChatOf(URI.parse(resource))?.path;
 
-		assert.deepStrictEqual({ alias: canonical('test:/legacy-peer'), current: canonical('test:/peer'), session: canonical('test:/session') }, { alias: '/peer', current: undefined, session: '/main' });
+		assert.deepStrictEqual(
+			{ alias: canonical('test:/legacy-peer'), current: canonical('test:/peer'), session: canonical('test:/session') },
+			{ alias: '/peer', current: undefined, session: '/main' }
+		);
 	});
 
-	test('chat windows that failed to open are retired once the chats their stored chats open as show, a composer whose send started its session as that session\'s main chat and a session stored as such as its main chat, and closing those does not bring them back; an unsent composer beside them stays stored', async () => {
+	test(`chat windows that failed to open are retired once the chats their stored chats open as show, a composer whose send started its session as that session's main chat and a session stored as such as its main chat, and closing those does not bring them back; an unsent composer beside them stays stored`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const started = createSession('started', [createChat('started-main')]);
 		const legacy = createSession('legacy', [createChat('legacy-main')]);
 		const composer = (name: string, session?: ISession) => ({
 			resource: URI.parse(`vscode-agents-composer:/${name}`),
 			input: { inputText: name, attachments: [] },
-			attempt: session && { id: name, input: { inputText: name, attachments: [] }, session: session.resource },
+			attempt: session && { id: name, input: { inputText: name, attachments: [] }, session: session.resource }
 		});
 		const { provider, windowInstantiationService, storage } = createProvider(store, [started, legacy], beforeStorage => {
-			beforeStorage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stringify([composer('c', started), composer('b')]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-			beforeStorage.store(OPEN_CHAT_WINDOWS_STORAGE_KEY, JSON.stringify([{ chat: 'vscode-agents-composer:/c', chats: ['vscode-agents-composer:/b'] }, { session: 'test:/legacy' }]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			beforeStorage.store(
+				CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
+				stringify([composer('c', started), composer('b')]),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
+			beforeStorage.store(
+				OPEN_CHAT_WINDOWS_STORAGE_KEY,
+				JSON.stringify([{ chat: 'vscode-agents-composer:/c', chats: ['vscode-agents-composer:/b'] }, { session: 'test:/legacy' }]),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		});
 		const windows = observableValue<readonly IChatWindow[]>('windows', []);
 		const windowOf = (...chats: string[]) => {
 			const shown = constObservable(chats.map(chat => URI.parse(chat)));
-			return upcastPartial<IChatWindow>({ chat: constObservable(URI.parse(chats[0])), chats: shown, openedChats: shown, mainPart: upcastPartial<IContentPart>({ groups: [] }) });
+			return upcastPartial<IChatWindow>({
+				chat: constObservable(URI.parse(chats[0])),
+				chats: shown,
+				openedChats: shown,
+				mainPart: upcastPartial<IContentPart>({ groups: [] })
+			});
 		};
 		// The provider, as the restoration uses it, saying when the restoration finished
 		const finished = new DeferredPromise<void>();
@@ -1543,23 +2079,35 @@ suite('Sessions chat window provider', () => {
 			onDidRemoveChats: provider.onDidRemoveChats,
 			canRestore: chat => provider.canRestore(chat),
 			canonicalChatOf: chat => provider.canonicalChatOf(chat),
-			didFinishRestore: claimed => { provider.didFinishRestore(claimed); finished.complete(); },
+			didFinishRestore: claimed => {
+				provider.didFinishRestore(claimed);
+				finished.complete();
+			}
 		});
-		store.add(windowInstantiationService.createInstance(ChatWindowsRestoration, {
-			provider: constObservable(restoring),
-			windows,
-			// The windows fail to open, before they resolve their chats
-			open: async () => { throw new Error('The window failed to open'); },
-			terminalsShown: () => false,
-			chatPart: () => undefined,
-			createdParts: () => [],
-		}));
+		store.add(
+			windowInstantiationService.createInstance(ChatWindowsRestoration, {
+				provider: constObservable(restoring),
+				windows,
+				// The windows fail to open, before they resolve their chats
+				open: async () => {
+					throw new Error('The window failed to open');
+				},
+				terminalsShown: () => false,
+				chatPart: () => undefined,
+				createdParts: () => []
+			})
+		);
 		await finished.p;
 		windows.set([windowOf('test:/started-main', 'test:/legacy-main')], undefined);
 		windows.set([], undefined);
 		storage.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 
-		assert.deepStrictEqual(JSON.parse(storage.get(OPEN_CHAT_WINDOWS_STORAGE_KEY, StorageScope.WORKSPACE)!).map((entry: { chat?: string; session?: string; chats?: string[] }) => [entry.chat ?? entry.session, ...(entry.chats ?? [])]), [['vscode-agents-composer:/b']]);
+		assert.deepStrictEqual(
+			JSON.parse(storage.get(OPEN_CHAT_WINDOWS_STORAGE_KEY, StorageScope.WORKSPACE)!).map(
+				(entry: { chat?: string; session?: string; chats?: string[] }) => [entry.chat ?? entry.session, ...(entry.chats ?? [])]
+			),
+			[['vscode-agents-composer:/b']]
+		);
 	});
 
 	test('a stored composer whose window fails to open after it restored stays stored with its input, and restores with it after the next reload; once it shows in an open window, it is stored as it is then, and not once it is closed', async () => {
@@ -1580,7 +2128,9 @@ suite('Sessions chat window provider', () => {
 
 		// After a reload, its window fails to open once it resolved the composer.
 		const failing = disposables.add(new DisposableStore());
-		const failed = createProvider(failing, sessions, storage => storage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stored, StorageScope.WORKSPACE, StorageTarget.MACHINE));
+		const failed = createProvider(failing, sessions, storage =>
+			storage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stored, StorageScope.WORKSPACE, StorageTarget.MACHINE)
+		);
 		const failedContent = (await failed.provider.resolveContent(resource))!;
 		await failedContent.resolveChat(resource);
 		failedContent.dispose();
@@ -1590,7 +2140,9 @@ suite('Sessions chat window provider', () => {
 
 		// After the next reload, it opens.
 		const opened = disposables.add(new DisposableStore());
-		const reloaded = createProvider(opened, sessions, storage => storage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, storedAfterFailure, StorageScope.WORKSPACE, StorageTarget.MACHINE));
+		const reloaded = createProvider(opened, sessions, storage =>
+			storage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, storedAfterFailure, StorageScope.WORKSPACE, StorageTarget.MACHINE)
+		);
 		const content = opened.add((await reloaded.provider.resolveContent(resource))!);
 		const restored = asComposerChat((await content.resolveChat(resource))!);
 		const restoredInput = restored.composer.get()?.draftHost.input?.get().input.inputText;
@@ -1601,30 +2153,42 @@ suite('Sessions chat window provider', () => {
 		const afterClose = storedInputs(reloaded.storage);
 		activeChat.set(URI.parse('test:/main'), undefined);
 
-		assert.deepStrictEqual({ afterFailure, restoredInput, whileOpen, afterClose }, {
-			afterFailure: ['unsent'],
-			restoredInput: 'unsent',
-			whileOpen: ['edited'],
-			afterClose: [],
-		});
+		assert.deepStrictEqual(
+			{ afterFailure, restoredInput, whileOpen, afterClose },
+			{
+				afterFailure: ['unsent'],
+				restoredInput: 'unsent',
+				whileOpen: ['edited'],
+				afterClose: []
+			}
+		);
 	});
 
 	/**
 	 * A window of the actual chat window service, which shows `chat`, a main chat, in a group of its own; an editor opening
 	 * there opens behind the others, or not, as `openEditor` says, which may also fail.
 	 */
-	async function addChatWindowOfService(services: ReturnType<typeof createProvider>, store: DisposableStore, chat: URI, openEditor: (editor: EditorInput) => Promise<boolean>) {
+	async function addChatWindowOfService(
+		services: ReturnType<typeof createProvider>,
+		store: DisposableStore,
+		chat: URI,
+		openEditor: (editor: EditorInput) => Promise<boolean>
+	) {
 		const content = store.add((await services.provider.resolveContent(chat))!);
 		const firstChat = (await content.resolveChat(chat))!;
 		const editors: EditorInput[] = [firstChat.input];
 		const group = upcastPartial<IEditorGroup>({
 			id: 70,
 			windowId: 7,
-			get activeEditor() { return editors[0]; },
-			get isEmpty() { return editors.length === 0; },
+			get activeEditor() {
+				return editors[0];
+			},
+			get isEmpty() {
+				return editors.length === 0;
+			},
 			getEditors: () => [...editors],
 			getIndexOfEditor: editor => editors.indexOf(editor),
-			contains: (editor, options) => editors.some(candidate => options?.strictEquals ? candidate === editor : candidate.matches(editor)),
+			contains: (editor, options) => editors.some(candidate => (options?.strictEquals ? candidate === editor : candidate.matches(editor))),
 			openEditor: async (editor, options) => {
 				if (await openEditor(editor)) {
 					editors.splice(options?.index ?? editors.length, 0, editor);
@@ -1635,24 +2199,44 @@ suite('Sessions chat window provider', () => {
 			onDidCloseEditor: Event.None,
 			onDidActiveEditorChange: Event.None,
 			onWillCloseEditor: Event.None,
-			onWillMoveEditor: Event.None,
+			onWillMoveEditor: Event.None
 		});
-		const part = (groups: IEditorGroup[]) => upcastPartial<IContentPart>({ groups, activeGroup: groups[0], getGroups: () => groups, onDidAddGroup: Event.None, onDidRemoveGroup: Event.None, onDidMoveGroup: Event.None, onDidChangeActiveGroup: Event.None, onWillMoveGroupOut: Event.None });
+		const part = (groups: IEditorGroup[]) =>
+			upcastPartial<IContentPart>({
+				groups,
+				activeGroup: groups[0],
+				getGroups: () => groups,
+				onDidAddGroup: Event.None,
+				onDidRemoveGroup: Event.None,
+				onDidMoveGroup: Event.None,
+				onDidChangeActiveGroup: Event.None,
+				onWillMoveGroupOut: Event.None
+			});
 		const chatPart = part([group]);
 		const mainPart = part([]);
 		services.editorGroups.push(group);
 		services.editorParts.push(chatPart, mainPart);
-		const window = store.add(new ChatWindow(7, content, firstChat, new ChatWindowState(new ChatWindowDefaults(services.storage), { initial: undefined, set: () => { } }), mainPart, chatPart, {
-			focusWindow: () => { },
-			closeWindow: () => { },
-			isUnloading: () => false,
-			createTerminalsPart: () => mainPart,
-			terminalsVisible: constObservable(false),
-			resizing: constObservable(false),
-			didMoveChatOut: () => { },
-			findGroup: editor => editors.includes(editor) ? group : undefined,
-			resetLayout: () => { },
-		}));
+		const window = store.add(
+			new ChatWindow(
+				7,
+				content,
+				firstChat,
+				new ChatWindowState(new ChatWindowDefaults(services.storage), { initial: undefined, set: () => {} }),
+				mainPart,
+				chatPart,
+				{
+					focusWindow: () => {},
+					closeWindow: () => {},
+					isUnloading: () => false,
+					createTerminalsPart: () => mainPart,
+					terminalsVisible: constObservable(false),
+					resizing: constObservable(false),
+					didMoveChatOut: () => {},
+					findGroup: editor => (editors.includes(editor) ? group : undefined),
+					resetLayout: () => {}
+				}
+			)
+		);
 		(Reflect.get(services.chatWindowService!, '_windows') as ISettableObservable<readonly ChatWindow[]>).set([window], undefined);
 		return window;
 	}
@@ -1662,14 +2246,33 @@ suite('Sessions chat window provider', () => {
 		const sessions = [createSession('session', [createChat('main')])];
 		const restore = async (outcome: 'fails' | 'is refused' | 'opens') => {
 			const store = disposables.add(new DisposableStore());
-			const services = createProvider(store, sessions, storage => {
-				storage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stringify([{ resource: composer, input: { inputText: 'unsent', attachments: [] } }]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-				storage.store(OPEN_CHAT_WINDOWS_STORAGE_KEY, JSON.stringify([{ chat: 'test:/main', chats: [composer.toString()] }]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-			}, { realChatWindowService: true });
+			const services = createProvider(
+				store,
+				sessions,
+				storage => {
+					storage.store(
+						CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
+						stringify([{ resource: composer, input: { inputText: 'unsent', attachments: [] } }]),
+						StorageScope.WORKSPACE,
+						StorageTarget.MACHINE
+					);
+					storage.store(
+						OPEN_CHAT_WINDOWS_STORAGE_KEY,
+						JSON.stringify([{ chat: 'test:/main', chats: [composer.toString()] }]),
+						StorageScope.WORKSPACE,
+						StorageTarget.MACHINE
+					);
+				},
+				{ realChatWindowService: true }
+			);
 			const { provider, storage } = services;
 			let whileOpening: { readonly chats: string[]; readonly opened: string[]; readonly stored: boolean } | undefined;
 			const window = await addChatWindowOfService(services, store, URI.parse('test:/main'), async () => {
-				whileOpening = { chats: window.chats.get().map(chat => chat.toString()), opened: window.openedChats.get().map(chat => chat.toString()), stored: await provider.canRestore(composer) };
+				whileOpening = {
+					chats: window.chats.get().map(chat => chat.toString()),
+					opened: window.openedChats.get().map(chat => chat.toString()),
+					stored: await provider.canRestore(composer)
+				};
 				if (outcome === 'fails') {
 					throw new Error('The editor failed to open');
 				}
@@ -1681,14 +2284,21 @@ suite('Sessions chat window provider', () => {
 			const original = errorHandler.getUnexpectedErrorHandler();
 			setUnexpectedErrorHandler(error => reported.push(error instanceof Error ? error.message : String(error)));
 			try {
-				store.add(services.chatWindowService!.registerProvider(upcastPartial<IChatWindowProvider>({
-					restoreEnabled: provider.restoreEnabled,
-					onDidRemoveChats: provider.onDidRemoveChats,
-					resolveContent: chat => provider.resolveContent(chat),
-					canRestore: chat => provider.canRestore(chat),
-					canonicalChatOf: chat => provider.canonicalChatOf(chat),
-					didFinishRestore: claimed => { provider.didFinishRestore(claimed); finished.complete(); },
-				})));
+				store.add(
+					services.chatWindowService!.registerProvider(
+						upcastPartial<IChatWindowProvider>({
+							restoreEnabled: provider.restoreEnabled,
+							onDidRemoveChats: provider.onDidRemoveChats,
+							resolveContent: chat => provider.resolveContent(chat),
+							canRestore: chat => provider.canRestore(chat),
+							canonicalChatOf: chat => provider.canonicalChatOf(chat),
+							didFinishRestore: claimed => {
+								provider.didFinishRestore(claimed);
+								finished.complete();
+							}
+						})
+					)
+				);
 				await finished.p;
 				if (outcome !== 'opens') {
 					// Opening it in that window again, which does not open its editor there either, does not take it as shown
@@ -1701,13 +2311,17 @@ suite('Sessions chat window provider', () => {
 			const opened = window.openedChats.get().map(chat => chat.toString());
 			const storedAfter = await provider.canRestore(composer);
 			storage.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
-			const windows = (JSON.parse(storage.get(OPEN_CHAT_WINDOWS_STORAGE_KEY, StorageScope.WORKSPACE)!) as { chat?: string; session?: string; chats?: string[] }[]).map(entry => [entry.chat ?? entry.session, ...(entry.chats ?? [])]);
+			const windows = (
+				JSON.parse(storage.get(OPEN_CHAT_WINDOWS_STORAGE_KEY, StorageScope.WORKSPACE)!) as { chat?: string; session?: string; chats?: string[] }[]
+			).map(entry => [entry.chat ?? entry.session, ...(entry.chats ?? [])]);
 			const storedComposers = storage.get(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, StorageScope.WORKSPACE)!;
 			store.dispose();
 
 			// After a reload
 			const reloadStore = disposables.add(new DisposableStore());
-			const reloaded = createProvider(reloadStore, sessions, reloadedStorage => reloadedStorage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, storedComposers, StorageScope.WORKSPACE, StorageTarget.MACHINE));
+			const reloaded = createProvider(reloadStore, sessions, reloadedStorage =>
+				reloadedStorage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, storedComposers, StorageScope.WORKSPACE, StorageTarget.MACHINE)
+			);
 			const content = reloadStore.add((await reloaded.provider.resolveContent(composer))!);
 			const restored = asComposerChat((await content.resolveChat(composer))!);
 			const reloadedInput = restored.composer.get()?.draftHost.input?.get().input.inputText;
@@ -1715,11 +2329,38 @@ suite('Sessions chat window provider', () => {
 			return { whileOpening, chats, opened, storedAfter, windows, reported, reloadedInput };
 		};
 
-		assert.deepStrictEqual({ fails: await restore('fails'), refused: await restore('is refused'), opens: await restore('opens') }, {
-			fails: { whileOpening: { chats: ['test:/main', composer.toString()], opened: ['test:/main'], stored: true }, chats: ['test:/main'], opened: ['test:/main'], storedAfter: true, windows: [['test:/main'], [composer.toString()]], reported: ['The editor failed to open', 'The editor failed to open'], reloadedInput: 'unsent' },
-			refused: { whileOpening: { chats: ['test:/main', composer.toString()], opened: ['test:/main'], stored: true }, chats: ['test:/main'], opened: ['test:/main'], storedAfter: true, windows: [['test:/main'], [composer.toString()]], reported: [], reloadedInput: 'unsent' },
-			opens: { whileOpening: { chats: ['test:/main', composer.toString()], opened: ['test:/main'], stored: true }, chats: ['test:/main', composer.toString()], opened: ['test:/main', composer.toString()], storedAfter: false, windows: [['test:/main', composer.toString()]], reported: [], reloadedInput: 'unsent' },
-		});
+		assert.deepStrictEqual(
+			{ fails: await restore('fails'), refused: await restore('is refused'), opens: await restore('opens') },
+			{
+				fails: {
+					whileOpening: { chats: ['test:/main', composer.toString()], opened: ['test:/main'], stored: true },
+					chats: ['test:/main'],
+					opened: ['test:/main'],
+					storedAfter: true,
+					windows: [['test:/main'], [composer.toString()]],
+					reported: ['The editor failed to open', 'The editor failed to open'],
+					reloadedInput: 'unsent'
+				},
+				refused: {
+					whileOpening: { chats: ['test:/main', composer.toString()], opened: ['test:/main'], stored: true },
+					chats: ['test:/main'],
+					opened: ['test:/main'],
+					storedAfter: true,
+					windows: [['test:/main'], [composer.toString()]],
+					reported: [],
+					reloadedInput: 'unsent'
+				},
+				opens: {
+					whileOpening: { chats: ['test:/main', composer.toString()], opened: ['test:/main'], stored: true },
+					chats: ['test:/main', composer.toString()],
+					opened: ['test:/main', composer.toString()],
+					storedAfter: false,
+					windows: [['test:/main', composer.toString()]],
+					reported: [],
+					reloadedInput: 'unsent'
+				}
+			}
+		);
 	});
 
 	test('while the editor of a chat that a window of the chat window service takes opens, opening another chat beside it opens that chat in that window, as before', async () => {
@@ -1746,10 +2387,13 @@ suite('Sessions chat window provider', () => {
 		opening.complete();
 		await second;
 
-		assert.deepStrictEqual({ chats: window.chats.get().map(chat => chat.path), opened }, { chats: ['/main', '/second', '/third'], opened: ['/third', '/second'] });
+		assert.deepStrictEqual(
+			{ chats: window.chats.get().map(chat => chat.path), opened },
+			{ chats: ['/main', '/second', '/third'], opened: ['/third', '/second'] }
+		);
 	});
 
-	test('the composers of a window restore after a reload in a window opened for them: as a composer with its input and what it aims for, or, for one whose foreground send started its session, as that session\'s main chat', async () => {
+	test(`the composers of a window restore after a reload in a window opened for them: as a composer with its input and what it aims for, or, for one whose foreground send started its session, as that session's main chat`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const started = createSession('started', [createChat('started-main')]);
 		const sessions = [createSession('session', [createChat('main')]), started];
@@ -1765,21 +2409,32 @@ suite('Sessions chat window provider', () => {
 		const stored = storage.get(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, StorageScope.WORKSPACE)!;
 
 		const reloadStore = disposables.add(new DisposableStore());
-		const reloaded = createProvider(reloadStore, sessions, reloadedStorage => reloadedStorage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stored, StorageScope.WORKSPACE, StorageTarget.MACHINE));
-		const canRestore = await Promise.all([typingResource, sendingResource, URI.parse('vscode-agents-composer:/unknown')].map(resource => reloaded.provider.canRestore(resource)));
+		const reloaded = createProvider(reloadStore, sessions, reloadedStorage =>
+			reloadedStorage.store(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, stored, StorageScope.WORKSPACE, StorageTarget.MACHINE)
+		);
+		const canRestore = await Promise.all(
+			[typingResource, sendingResource, URI.parse('vscode-agents-composer:/unknown')].map(resource => reloaded.provider.canRestore(resource))
+		);
 		const content = reloadStore.add((await reloaded.provider.resolveContent(typingResource))!);
 		const restoredTyping = asComposerChat((await content.resolveChat(typingResource))!);
 		const restoredSending = asWindowChat((await content.resolveChat(sendingResource))!);
 
-		assert.deepStrictEqual({
-			canRestore,
-			typing: { title: restoredTyping.title.get(), input: restoredTyping.composer.get()?.draftHost.input?.get(), sameResource: restoredTyping.chat.get().toString() === typingResource.toString() },
-			sending: { chat: restoredSending.chat.get().path, session: restoredSending.session.get()?.sessionId },
-		}, {
-			canRestore: [true, true, false],
-			typing: { title: 'New Session', input: { input: { inputText: 'draft', attachments: [], references: undefined } }, sameResource: true },
-			sending: { chat: '/started-main', session: 'started' },
-		});
+		assert.deepStrictEqual(
+			{
+				canRestore,
+				typing: {
+					title: restoredTyping.title.get(),
+					input: restoredTyping.composer.get()?.draftHost.input?.get(),
+					sameResource: restoredTyping.chat.get().toString() === typingResource.toString()
+				},
+				sending: { chat: restoredSending.chat.get().path, session: restoredSending.session.get()?.sessionId }
+			},
+			{
+				canRestore: [true, true, false],
+				typing: { title: 'New Session', input: { input: { inputText: 'draft', attachments: [], references: undefined } }, sameResource: true },
+				sending: { chat: '/started-main', session: 'started' }
+			}
+		);
 	});
 
 	test('a composer that has not sent its session stays in its window: its editor refuses other windows and new windows, its window does not move to the main window and says so, and the window knows it holds one; once its send started its session, it moves as any chat', async () => {
@@ -1787,18 +2442,23 @@ suite('Sessions chat window provider', () => {
 		const status = observableValue('status', SessionStatus.Untitled);
 		const draft = Object.assign(createSession('draft', [createChat('draft-main')]), { status });
 		const sessions = [createSession('session', [createChat('main')])];
-		const { provider, opened, slots, editorGroups, windowInstantiationService, onDidAcceptNewSessionRequest, onDidEndNewSessionRequest } = await openWindowWithComposers(store, sessions);
-		editorGroups.push(upcastPartial<IEditorGroup>({ id: 7, windowId: window.windowId, contains: () => false }), upcastPartial<IEditorGroup>({ id: 8, windowId: window.windowId + 1, contains: () => false }));
+		const { provider, opened, slots, editorGroups, windowInstantiationService, onDidAcceptNewSessionRequest, onDidEndNewSessionRequest } =
+			await openWindowWithComposers(store, sessions);
+		editorGroups.push(
+			upcastPartial<IEditorGroup>({ id: 7, windowId: window.windowId, contains: () => false }),
+			upcastPartial<IEditorGroup>({ id: 8, windowId: window.windowId + 1, contains: () => false })
+		);
 		await provider.openNewChat(window);
 		const composer = asComposerChat(opened[0]);
 		const resource = composer.chat.get();
-		const hasUnsent = () => windowInstantiationService.invokeFunction(accessor => accessor.get(IContextKeyService)).getContextKeyValue('chatWindowHasUnsentComposer');
+		const hasUnsent = () =>
+			windowInstantiationService.invokeFunction(accessor => accessor.get(IContextKeyService)).getContextKeyValue('chatWindowHasUnsentComposer');
 		const read = () => ({
 			sameWindow: composer.input.canMove(7, 7),
 			otherWindow: composer.input.canMove(7, 8),
 			newWindow: composer.input.canMoveToNewWindow(7),
 			veto: provider.moveVeto([URI.parse('test:/main'), resource]),
-			hasUnsent: hasUnsent(),
+			hasUnsent: hasUnsent()
 		});
 
 		const unsent = read();
@@ -1809,10 +2469,13 @@ suite('Sessions chat window provider', () => {
 		onDidEndNewSessionRequest.fire({ session: draft, owner: slots[0], started: true, readopted: false });
 		const sent = read();
 
-		const reason = 'A new session can\'t leave its window until it\'s sent. Send it, or close it to discard it.';
-		assert.deepStrictEqual({ unsent, sent }, {
-			unsent: { sameWindow: true, otherWindow: reason, newWindow: reason, veto: reason, hasUnsent: true },
-			sent: { sameWindow: true, otherWindow: true, newWindow: true, veto: undefined, hasUnsent: false },
-		});
+		const reason = `A new session can't leave its window until it's sent. Send it, or close it to discard it.`;
+		assert.deepStrictEqual(
+			{ unsent, sent },
+			{
+				unsent: { sameWindow: true, otherWindow: reason, newWindow: reason, veto: reason, hasUnsent: true },
+				sent: { sameWindow: true, otherWindow: true, newWindow: true, veto: undefined, hasUnsent: false }
+			}
+		);
 	});
 });

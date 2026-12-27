@@ -24,18 +24,23 @@ suite('ChatModelStore', () => {
 	setup(() => {
 		createdModels = [];
 		willDisposePromises = [];
-		testObject = store.add(new ChatModelStore({
-			createModel: (props: IStartSessionProps) => {
-				const model = new MockChatModel(props.sessionResource);
-				createdModels.push(model);
-				return model as unknown as ChatModel;
-			},
-			willDisposeModel: async (model: ChatModel) => {
-				const p = new DeferredPromise<void>();
-				willDisposePromises.push(p);
-				await p.p;
-			}
-		}, new NullLogService()));
+		testObject = store.add(
+			new ChatModelStore(
+				{
+					createModel: (props: IStartSessionProps) => {
+						const model = new MockChatModel(props.sessionResource);
+						createdModels.push(model);
+						return model as unknown as ChatModel;
+					},
+					willDisposeModel: async (model: ChatModel) => {
+						const p = new DeferredPromise<void>();
+						willDisposePromises.push(p);
+						await p.p;
+					}
+				},
+				new NullLogService()
+			)
+		);
 	});
 
 	test('create and dispose', async () => {
@@ -77,12 +82,15 @@ suite('ChatModelStore', () => {
 			detached.dispose();
 			willDisposePromises[0].complete();
 			await testObject.waitForModelDisposals();
-			assert.deepStrictEqual({
-				modelRetained: testObject.has(uri),
-				referenceCount: testObject.getReferenceDebugSnapshot().totalReferences,
-				referencedObject: detached.object,
-				disposalCalls: willDisposePromises.length,
-			}, { modelRetained: false, referenceCount: 0, referencedObject: null, disposalCalls: 1 });
+			assert.deepStrictEqual(
+				{
+					modelRetained: testObject.has(uri),
+					referenceCount: testObject.getReferenceDebugSnapshot().totalReferences,
+					referencedObject: detached.object,
+					disposalCalls: willDisposePromises.length
+				},
+				{ modelRetained: false, referenceCount: 0, referencedObject: null, disposalCalls: 1 }
+			);
 		});
 	}
 
@@ -217,21 +225,23 @@ suite('ChatModelStore', () => {
 		assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
 			totalModels: 1,
 			totalReferences: 3,
-			models: [{
-				sessionResource: uri,
-				title: '',
-				createdBy: 'ChatModelStoreTest#create',
-				initialLocation: ChatAgentLocation.Chat,
-				isImported: false,
-				willKeepAlive: true,
-				hasPendingEdits: false,
-				pendingDisposal: false,
-				referenceCount: 3,
-				holders: [
-					{ holder: 'ChatModelStoreTest#existing', count: 2 },
-					{ holder: 'ChatModelStoreTest#create', count: 1 }
-				]
-			}]
+			models: [
+				{
+					sessionResource: uri,
+					title: '',
+					createdBy: 'ChatModelStoreTest#create',
+					initialLocation: ChatAgentLocation.Chat,
+					isImported: false,
+					willKeepAlive: true,
+					hasPendingEdits: false,
+					pendingDisposal: false,
+					referenceCount: 3,
+					holders: [
+						{ holder: 'ChatModelStoreTest#existing', count: 2 },
+						{ holder: 'ChatModelStoreTest#create', count: 1 }
+					]
+				}
+			]
 		});
 
 		ref1.dispose();
@@ -255,18 +265,20 @@ suite('ChatModelStore', () => {
 		assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
 			totalModels: 1,
 			totalReferences: 0,
-			models: [{
-				sessionResource: uri,
-				title: '',
-				createdBy: 'ChatModelStoreTest#create',
-				initialLocation: ChatAgentLocation.Chat,
-				isImported: false,
-				willKeepAlive: true,
-				hasPendingEdits: false,
-				pendingDisposal: true,
-				referenceCount: 0,
-				holders: []
-			}]
+			models: [
+				{
+					sessionResource: uri,
+					title: '',
+					createdBy: 'ChatModelStoreTest#create',
+					initialLocation: ChatAgentLocation.Chat,
+					isImported: false,
+					willKeepAlive: true,
+					hasPendingEdits: false,
+					pendingDisposal: true,
+					referenceCount: 0,
+					holders: []
+				}
+			]
 		});
 
 		willDisposePromises[0].complete();
@@ -294,18 +306,20 @@ suite('ChatModelStore', () => {
 		assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
 			totalModels: 1,
 			totalReferences: 1,
-			models: [{
-				sessionResource: uri,
-				title: '',
-				createdBy: 'OriginalCreator',
-				initialLocation: ChatAgentLocation.Chat,
-				isImported: false,
-				willKeepAlive: true,
-				hasPendingEdits: false,
-				pendingDisposal: false,
-				referenceCount: 1,
-				holders: [{ holder: 'Rescuer', count: 1 }]
-			}]
+			models: [
+				{
+					sessionResource: uri,
+					title: '',
+					createdBy: 'OriginalCreator',
+					initialLocation: ChatAgentLocation.Chat,
+					isImported: false,
+					willKeepAlive: true,
+					hasPendingEdits: false,
+					pendingDisposal: false,
+					referenceCount: 1,
+					holders: [{ holder: 'Rescuer', count: 1 }]
+				}
+			]
 		});
 
 		ref2.dispose();

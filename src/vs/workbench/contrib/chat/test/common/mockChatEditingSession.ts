@@ -8,7 +8,13 @@ import { constObservable, observableValue } from '../../../../../base/common/obs
 import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { mock } from '../../../../../base/test/common/mock.js';
-import { ChatEditingSessionState, IChatEditingSession, IEditSessionEntryDiff, IModifiedFileEntry, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	ChatEditingSessionState,
+	IChatEditingSession,
+	IEditSessionEntryDiff,
+	IModifiedFileEntry,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IChatRequestDisablement } from '../../common/model/chatModel.js';
 
 /** Prefilled editing state for rendering real edit pills in tests and fixtures. */
@@ -20,14 +26,22 @@ export class MockChatEditingSession extends mock<IChatEditingSession>() {
 	override readonly requestDisablement = constObservable<IChatRequestDisablement[]>([]);
 	override readonly entries;
 
-	constructor(private readonly diffs: readonly IEditSessionEntryDiff[], private readonly options: { readonly synchronousDiffs?: boolean } = {}) {
+	constructor(
+		private readonly diffs: readonly IEditSessionEntryDiff[],
+		private readonly options: { readonly synchronousDiffs?: boolean } = {}
+	) {
 		super();
-		this.entries = constObservable(diffs.map(diff => new class extends mock<IModifiedFileEntry>() {
-			override readonly modifiedURI = diff.modifiedURI;
-			override readonly originalURI = diff.originalURI;
-			override readonly state = constObservable(ModifiedFileEntryState.Accepted);
-			override readonly isCurrentlyBeingModifiedBy = constObservable(undefined);
-		}()));
+		this.entries = constObservable(
+			diffs.map(
+				diff =>
+					new (class extends mock<IModifiedFileEntry>() {
+						override readonly modifiedURI = diff.modifiedURI;
+						override readonly originalURI = diff.originalURI;
+						override readonly state = constObservable(ModifiedFileEntryState.Accepted);
+						override readonly isCurrentlyBeingModifiedBy = constObservable(undefined);
+					})()
+			)
+		);
 	}
 
 	override getEntry(uri: URI): IModifiedFileEntry | undefined {
@@ -57,5 +71,5 @@ export class MockChatEditingSession extends mock<IChatEditingSession>() {
 	}
 
 	// eslint-disable-next-line local/code-must-use-super-dispose -- The mock base has no disposal implementation.
-	override dispose(): void { }
+	override dispose(): void {}
 }

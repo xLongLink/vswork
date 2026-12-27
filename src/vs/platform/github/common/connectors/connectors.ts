@@ -11,12 +11,7 @@ import { ApiRequestOptions } from '../client/request.js';
 export const copilotConnectorsScope = 'write:plugin_gateway_connections';
 
 /** Public catalog names that do not use the `githubcopilot` prefix but may still be reported in telemetry. */
-const copilotConnectorTelemetryNames = new Set([
-	'kusto',
-	'microsoftlearndocsmcpserver',
-	'slack',
-	'workiqmcp',
-]);
+const copilotConnectorTelemetryNames = new Set(['kusto', 'microsoftlearndocsmcpserver', 'slack', 'workiqmcp']);
 
 /**
  * The Connector catalog name to report in telemetry: names with the public `githubcopilot` prefix or on the
@@ -33,8 +28,13 @@ export function toCopilotConnectorTelemetryName(name: string | undefined): strin
  * MCP server), so a Connector-authorized session replaces it only when it keeps all of these scopes. Returns
  * `undefined` when the account has no such session.
  */
-export function copilotCredentialBaselineScopes(sessions: readonly { readonly scopes: readonly string[] }[], copilotScopes: readonly string[]): readonly string[] | undefined {
-	const credentials = sessions.filter(session => !session.scopes.includes(copilotConnectorsScope) && copilotScopes.every(scope => session.scopes.includes(scope)));
+export function copilotCredentialBaselineScopes(
+	sessions: readonly { readonly scopes: readonly string[] }[],
+	copilotScopes: readonly string[]
+): readonly string[] | undefined {
+	const credentials = sessions.filter(
+		session => !session.scopes.includes(copilotConnectorsScope) && copilotScopes.every(scope => session.scopes.includes(scope))
+	);
 	if (!credentials.length) {
 		return undefined;
 	}
@@ -79,12 +79,17 @@ export interface ConnectorPlugin {
 	/** MCP configuration advertised for this plugin. */
 	readonly mcpServers: {
 		/** MCP server definitions keyed by their manifest names. */
-		readonly mcpServers: Readonly<Record<string, {
-			/** Catalog transport identifier; the service currently advertises `http`. */
-			readonly type: string;
-			/** Service-selected MCP endpoint; consume it unchanged rather than deriving it from the connector name. */
-			readonly url: string;
-		}>>;
+		readonly mcpServers: Readonly<
+			Record<
+				string,
+				{
+					/** Catalog transport identifier; the service currently advertises `http`. */
+					readonly type: string;
+					/** Service-selected MCP endpoint; consume it unchanged rather than deriving it from the connector name. */
+					readonly url: string;
+				}
+			>
+		>;
 	};
 	/** Connector presentation and capability metadata, separate from user-specific connection state. */
 	readonly metadata: {

@@ -19,7 +19,7 @@ suite('PromptTimeline independent tick updates', () => {
 		ariaLabel: `Prompt ${index} label`,
 		timestamp: index,
 		count: 1,
-		stat,
+		stat
 	}));
 	const changes = {
 		nothing: { allRequestIds: ['two'], stat: { ...stat } },
@@ -30,7 +30,7 @@ suite('PromptTimeline independent tick updates', () => {
 		membership: { allRequestIds: ['two', 'three'] },
 		added: { stat: { ...stat, added: 7 } },
 		removed: { stat: { ...stat, removed: 4 } },
-		fileCount: { stat: { ...stat, fileCount: 2 } },
+		fileCount: { stat: { ...stat, fileCount: 2 } }
 	} satisfies Record<string, Partial<PromptTick>>;
 
 	function attach(domNode: HTMLElement): void {
@@ -57,17 +57,20 @@ suite('PromptTimeline independent tick updates', () => {
 			rail.setTicks([ticks[0], updated]);
 			marks[1].dispatchEvent(new MouseEvent('mouseenter'));
 
-			assert.deepStrictEqual({
-				rerendered: marks.map((mark, index) => mark.querySelector('.seg-add') !== barNodes[index]),
-				ariaLabel: marks[1].getAttribute('aria-label'),
-				bar: [...marks[1].querySelectorAll<HTMLElement>('.prompt-timeline-ruler-bar > span')].map(segment => segment.style.flexGrow),
-				hovered,
-			}, {
-				rerendered: expectedRerender,
-				ariaLabel: updated.ariaLabel,
-				bar: [String(updated.stat!.added), String(updated.stat!.removed)],
-				hovered: [updated],
-			});
+			assert.deepStrictEqual(
+				{
+					rerendered: marks.map((mark, index) => mark.querySelector('.seg-add') !== barNodes[index]),
+					ariaLabel: marks[1].getAttribute('aria-label'),
+					bar: [...marks[1].querySelectorAll<HTMLElement>('.prompt-timeline-ruler-bar > span')].map(segment => segment.style.flexGrow),
+					hovered
+				},
+				{
+					rerendered: expectedRerender,
+					ariaLabel: updated.ariaLabel,
+					bar: [String(updated.stat!.added), String(updated.stat!.removed)],
+					hovered: [updated]
+				}
+			);
 		});
 	}
 });

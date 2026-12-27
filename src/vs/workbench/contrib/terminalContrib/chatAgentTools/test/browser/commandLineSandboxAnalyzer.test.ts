@@ -28,13 +28,16 @@ suite('CommandLineSandboxAnalyzer', () => {
 		configurationService = new TestConfigurationService();
 		sandboxEnabled = true;
 
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 		instantiationService.stub(ITerminalSandboxService, {
 			_serviceBrand: undefined,
 			isEnabled: async () => sandboxEnabled,
-			isSandboxAllowNetworkEnabled: async () => false,
+			isSandboxAllowNetworkEnabled: async () => false
 		} as unknown as ITerminalSandboxService);
 
 		analyzer = store.add(instantiationService.createInstance(CommandLineSandboxAnalyzer));
@@ -46,7 +49,7 @@ suite('CommandLineSandboxAnalyzer', () => {
 			affectsConfiguration: () => true,
 			affectedKeys: new Set([key]),
 			source: ConfigurationTarget.USER,
-			change: null!,
+			change: null!
 		});
 	}
 
@@ -59,7 +62,7 @@ suite('CommandLineSandboxAnalyzer', () => {
 			treeSitterLanguage: TreeSitterCommandParserLanguage.Bash,
 			terminalToolSessionId: 'test',
 			chatSessionResource: undefined,
-			...options,
+			...options
 		};
 	}
 

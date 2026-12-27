@@ -22,8 +22,8 @@ interface ScopedPackageNameValidationResult {
 }
 
 enum CharacterCodes {
-	_ = 0x5F,
-	dot = 0x2E,
+	_ = 0x5f,
+	dot = 0x2e
 }
 
 const maxPackageNameLength = 214;
@@ -74,5 +74,11 @@ export interface TypingResolutionHost {
 	directoryExists(path: string): boolean;
 	fileExists(fileName: string): boolean;
 	readFile(path: string, encoding?: string): string | undefined;
-	readDirectory(rootDir: string, extensions: readonly string[], excludes: readonly string[] | undefined, includes: readonly string[] | undefined, depth?: number): string[];
+	readDirectory(
+		rootDir: string,
+		extensions: readonly string[],
+		excludes: readonly string[] | undefined,
+		includes: readonly string[] | undefined,
+		depth?: number
+	): string[];
 }

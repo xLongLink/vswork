@@ -20,7 +20,12 @@ export interface IResolvedEditorCommandsContext {
 	readonly preserveFocus: boolean;
 }
 
-export function resolveCommandsContext(commandArgs: unknown[], editorService: IEditorService, editorGroupsService: IEditorGroupsService, listService: IListService): IResolvedEditorCommandsContext {
+export function resolveCommandsContext(
+	commandArgs: unknown[],
+	editorService: IEditorService,
+	editorGroupsService: IEditorGroupsService,
+	listService: IListService
+): IResolvedEditorCommandsContext {
 	const commandContext = getCommandsContext(commandArgs, editorService, editorGroupsService, listService);
 	const preserveFocus = commandContext.length ? commandContext[0].preserveFocus || false : false;
 	const resolvedContext: IResolvedEditorCommandsContext = { groupedEditors: [], preserveFocus };
@@ -57,8 +62,12 @@ export function resolveCommandsContext(commandArgs: unknown[], editorService: IE
 	return resolvedContext;
 }
 
-function getCommandsContext(commandArgs: unknown[], editorService: IEditorService, editorGroupsService: IEditorGroupsService, listService: IListService): IEditorCommandsContext[] {
-
+function getCommandsContext(
+	commandArgs: unknown[],
+	editorService: IEditorService,
+	editorGroupsService: IEditorGroupsService,
+	listService: IListService
+): IEditorCommandsContext[] {
 	// Figure out if command is executed from a list
 	const list = listService.lastFocusedList;
 	let isListAction = list instanceof List && list.getHTMLElement() === getActiveElement();
@@ -86,9 +95,8 @@ function moveCurrentEditorContextToFront(editorContext: IEditorCommandsContext, 
 		return multiEditorContext;
 	}
 
-	const editorContextIndex = multiEditorContext.findIndex(context =>
-		context.groupId === editorContext.groupId &&
-		context.editorIndex === editorContext.editorIndex
+	const editorContextIndex = multiEditorContext.findIndex(
+		context => context.groupId === editorContext.groupId && context.editorIndex === editorContext.editorIndex
 	);
 
 	if (editorContextIndex !== -1) {
@@ -103,8 +111,13 @@ function moveCurrentEditorContextToFront(editorContext: IEditorCommandsContext, 
 	return multiEditorContext;
 }
 
-function getEditorContextFromCommandArgs(commandArgs: unknown[], isListAction: boolean, editorService: IEditorService, editorGroupsService: IEditorGroupsService, listService: IListService): IEditorCommandsContext | undefined {
-
+function getEditorContextFromCommandArgs(
+	commandArgs: unknown[],
+	isListAction: boolean,
+	editorService: IEditorService,
+	editorGroupsService: IEditorGroupsService,
+	listService: IListService
+): IEditorCommandsContext | undefined {
 	// We only know how to extraxt the command context from URI and IEditorCommandsContext arguments
 	const filteredArgs = commandArgs.filter(arg => isEditorCommandsContext(arg) || URI.isUri(arg));
 
@@ -139,8 +152,13 @@ function getEditorContextFromCommandArgs(commandArgs: unknown[], isListAction: b
 	return undefined;
 }
 
-function getMultiSelectContext(editorContext: IEditorCommandsContext, isListAction: boolean, editorService: IEditorService, editorGroupsService: IEditorGroupsService, listService: IListService): IEditorCommandsContext[] {
-
+function getMultiSelectContext(
+	editorContext: IEditorCommandsContext,
+	isListAction: boolean,
+	editorService: IEditorService,
+	editorGroupsService: IEditorGroupsService,
+	listService: IListService
+): IEditorCommandsContext[] {
 	// If the action was executed from a list, return all selected editors
 	if (isListAction) {
 		const list = listService.lastFocusedList as List<unknown>;
@@ -165,7 +183,9 @@ function getMultiSelectContext(editorContext: IEditorCommandsContext, isListActi
 		const editor = editorContext.editorIndex !== undefined ? group?.getEditorByIndex(editorContext.editorIndex) : group?.activeEditor;
 		// If the editor is selected, return all selected editors otherwise only use the editors context
 		if (group && editor && group.isSelected(editor)) {
-			return group.selectedEditors.map(editor => groupOrEditorToEditorContext({ editor, groupId: group.id }, editorContext.preserveFocus, editorGroupsService));
+			return group.selectedEditors.map(editor =>
+				groupOrEditorToEditorContext({ editor, groupId: group.id }, editorContext.preserveFocus, editorGroupsService)
+			);
 		}
 	}
 
@@ -173,7 +193,11 @@ function getMultiSelectContext(editorContext: IEditorCommandsContext, isListActi
 	return [editorContext];
 }
 
-function groupOrEditorToEditorContext(element: IEditorIdentifier | IEditorGroup, preserveFocus: boolean | undefined, editorGroupsService: IEditorGroupsService): IEditorCommandsContext {
+function groupOrEditorToEditorContext(
+	element: IEditorIdentifier | IEditorGroup,
+	preserveFocus: boolean | undefined,
+	editorGroupsService: IEditorGroupsService
+): IEditorCommandsContext {
 	if (isEditorGroup(element)) {
 		return { groupId: element.id, editorIndex: undefined, preserveFocus };
 	}
@@ -186,7 +210,10 @@ function isGroupOrEditor(element: unknown): element is IEditorIdentifier | IEdit
 	return isEditorGroup(element) || isEditorIdentifier(element);
 }
 
-function getEditorAndGroupFromContext(commandContext: IEditorCommandsContext, editorGroupsService: IEditorGroupsService): { group: IEditorGroup; editor: EditorInput | undefined } | undefined {
+function getEditorAndGroupFromContext(
+	commandContext: IEditorCommandsContext,
+	editorGroupsService: IEditorGroupsService
+): { group: IEditorGroup; editor: EditorInput | undefined } | undefined {
 	const group = editorGroupsService.getGroup(commandContext.groupId);
 	if (!group) {
 		return undefined;

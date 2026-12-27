@@ -19,13 +19,12 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
  * on-device model downloads, so the wait reads as a determinate download.
  */
 export class DictationDownloadRing extends Disposable {
-
 	private readonly _ringElement: SVGSVGElement;
 	private readonly _progressCircle: SVGCircleElement;
 
 	constructor(
 		container: HTMLElement,
-		private readonly _speechToTextService: IChatSpeechToTextService,
+		private readonly _speechToTextService: IChatSpeechToTextService
 	) {
 		super();
 
@@ -82,14 +81,16 @@ export class DictationDownloadRing extends Disposable {
 export function getDictationDownloadHoverMarkdown(service: Pick<IChatSpeechToTextService, 'currentBackend'>): IMarkdownString {
 	const markdown = new MarkdownString('', { supportThemeIcons: true });
 	if (service.currentBackend === 'mai') {
-		markdown.appendMarkdown(localize('chatStt.hover.connectingTitle', "**Connecting to dictation service**"));
+		markdown.appendMarkdown(localize('chatStt.hover.connectingTitle', '**Connecting to dictation service**'));
 		markdown.appendMarkdown('\n\n');
-		markdown.appendMarkdown(localize('chatStt.hover.connecting', "Establishing a connection. This happens each time you start cloud dictation. Click to cancel."));
+		markdown.appendMarkdown(
+			localize('chatStt.hover.connecting', 'Establishing a connection. This happens each time you start cloud dictation. Click to cancel.')
+		);
 		return markdown;
 	}
-	markdown.appendMarkdown(localize('chatStt.hover.title', "**Downloading local model**"));
+	markdown.appendMarkdown(localize('chatStt.hover.title', '**Downloading local model**'));
 	markdown.appendMarkdown('\n\n');
-	markdown.appendMarkdown(localize('chatStt.hover.preparing', "This happens only the first time you dictate. Click to cancel."));
+	markdown.appendMarkdown(localize('chatStt.hover.preparing', 'This happens only the first time you dictate. Click to cancel.'));
 	return markdown;
 }
 
@@ -112,12 +113,12 @@ export function getDictationPreparingLabel(service: IChatSpeechToTextService): s
 	// The cloud backend connects rather than downloading a model, so describe it
 	// as connecting; there is no percentage to report.
 	if (service.currentBackend === 'mai') {
-		return localize('chatStt.preparing.connecting', "Connecting to dictation service…");
+		return localize('chatStt.preparing.connecting', 'Connecting to dictation service…');
 	}
 	const progress = service.modelDownloadProgress;
 	if (typeof progress === 'number') {
 		const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
-		return localize('chatStt.preparing.downloading', "Downloading speech-to-text model… {0}%", percent);
+		return localize('chatStt.preparing.downloading', 'Downloading speech-to-text model… {0}%', percent);
 	}
-	return localize('chatStt.preparing.preparing', "Preparing speech-to-text model…");
+	return localize('chatStt.preparing.preparing', 'Preparing speech-to-text model…');
 }

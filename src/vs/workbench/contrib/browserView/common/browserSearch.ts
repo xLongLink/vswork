@@ -24,11 +24,10 @@ export enum BrowserSearchEngineId {
 	Bing = 'bing',
 	Google = 'google',
 	Yahoo = 'yahoo',
-	DuckDuckGo = 'duckduckgo',
+	DuckDuckGo = 'duckduckgo'
 }
 
-export const BrowserSearchEngineSettingId =
-	'workbench.browser.searchEngine';
+export const BrowserSearchEngineSettingId = 'workbench.browser.searchEngine';
 
 /**
  * Value of {@link BrowserSearchEngineSettingId} when no search engine is
@@ -72,25 +71,24 @@ function encodeQuery(query: string): string {
 export const BROWSER_SEARCH_ENGINES: readonly IBrowserSearchEngine[] = [
 	{
 		id: BrowserSearchEngineId.Bing,
-		label: localize('browser.search.engine.bing', "Bing"),
-		buildSearchUrl: (q) => `https://www.bing.com/search?q=${encodeQuery(q)}`,
+		label: localize('browser.search.engine.bing', 'Bing'),
+		buildSearchUrl: q => `https://www.bing.com/search?q=${encodeQuery(q)}`
 	},
 	{
 		id: BrowserSearchEngineId.Google,
-		label: localize('browser.search.engine.google', "Google"),
-		buildSearchUrl: (q) => `https://www.google.com/search?q=${encodeQuery(q)}`,
+		label: localize('browser.search.engine.google', 'Google'),
+		buildSearchUrl: q => `https://www.google.com/search?q=${encodeQuery(q)}`
 	},
 	{
 		id: BrowserSearchEngineId.Yahoo,
-		label: localize('browser.search.engine.yahoo', "Yahoo!"),
-		buildSearchUrl: (q) =>
-			`https://search.yahoo.com/search?p=${encodeQuery(q)}`,
+		label: localize('browser.search.engine.yahoo', 'Yahoo!'),
+		buildSearchUrl: q => `https://search.yahoo.com/search?p=${encodeQuery(q)}`
 	},
 	{
 		id: BrowserSearchEngineId.DuckDuckGo,
-		label: localize('browser.search.engine.duckduckgo', "DuckDuckGo"),
-		buildSearchUrl: (q) => `https://duckduckgo.com/?q=${encodeQuery(q)}`,
-	},
+		label: localize('browser.search.engine.duckduckgo', 'DuckDuckGo'),
+		buildSearchUrl: q => `https://duckduckgo.com/?q=${encodeQuery(q)}`
+	}
 ];
 
 /**
@@ -110,19 +108,7 @@ export type AddressBarInputKind = 'empty' | 'url' | 'query' | 'unknown';
  * Known URL schemes other than http/https and javascript. Anything in this
  * set is classified as URL when typed as a leading `scheme:` prefix.
  */
-const KNOWN_URL_SCHEMES = new Set([
-	'file',
-	'ftp',
-	'ftps',
-	'about',
-	'data',
-	'view-source',
-	'mailto',
-	'chrome',
-	'edge',
-	'vscode',
-	'vscode-insiders',
-]);
+const KNOWN_URL_SCHEMES = new Set(['file', 'ftp', 'ftps', 'about', 'data', 'view-source', 'mailto', 'chrome', 'edge', 'vscode', 'vscode-insiders']);
 
 /**
  * All schemes that we recognize as actual URL schemes (used to disambiguate
@@ -290,9 +276,7 @@ export function resolveAddressBarInputType(rawInput: string): AddressBarInputKin
 	// or is followed by `//`. This avoids mis-parsing inputs like
 	// `localhost:3000` or `sub.example.com:8080/path`, which Chromium's
 	// URLFixerUpper resolves as host:port URLs rather than scheme operands.
-	const scheme = candidateScheme && (ALL_KNOWN_SCHEMES.has(candidateScheme) || hasSchemeSeparator)
-		? candidateScheme
-		: undefined;
+	const scheme = candidateScheme && (ALL_KNOWN_SCHEMES.has(candidateScheme) || hasSchemeSeparator) ? candidateScheme : undefined;
 	const isHttpScheme = scheme === 'http' || scheme === 'https';
 
 	if (scheme && !isHttpScheme) {
@@ -427,13 +411,8 @@ export function resolveAddressBarInputType(rawInput: string): AddressBarInputKin
  * Build a search URL for the given query using the specified engine. The
  * query is trimmed and collapses internal whitespace before encoding.
  */
-export function buildSearchUrl(
-	query: string,
-	engineId: BrowserSearchEngineId,
-): string {
-	const engine =
-		BROWSER_SEARCH_ENGINES.find((e) => e.id === engineId) ??
-		BROWSER_SEARCH_ENGINES[0];
+export function buildSearchUrl(query: string, engineId: BrowserSearchEngineId): string {
+	const engine = BROWSER_SEARCH_ENGINES.find(e => e.id === engineId) ?? BROWSER_SEARCH_ENGINES[0];
 	return engine.buildSearchUrl(query.trim().replace(/\s+/g, ' '));
 }
 
@@ -442,8 +421,6 @@ export function buildSearchUrl(
  * to the default engine's label for an unknown id.
  */
 export function getBrowserSearchEngineLabel(engineId: BrowserSearchEngineId): string {
-	const engine =
-		BROWSER_SEARCH_ENGINES.find((e) => e.id === engineId) ??
-		BROWSER_SEARCH_ENGINES[0];
+	const engine = BROWSER_SEARCH_ENGINES.find(e => e.id === engineId) ?? BROWSER_SEARCH_ENGINES[0];
 	return engine.label;
 }

@@ -18,7 +18,6 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 import { IHighlight } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
 
 suite('Debug - Link Detector', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let linkDetector: LinkDetector;
 
@@ -79,7 +78,9 @@ suite('Debug - Link Detector', () => {
 	test('singleLineLink', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.js:12:34' : '/Users/foo/bar.js:12:34';
-		const expectedOutput = isWindows ? '<span><a tabindex="0">C:\\foo\\bar.js:12:34<\/a><\/span>' : '<span><a tabindex="0">/Users/foo/bar.js:12:34<\/a><\/span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0">C:\\foo\\bar.js:12:34<\/a><\/span>'
+			: '<span><a tabindex="0">/Users/foo/bar.js:12:34<\/a><\/span>';
 		const output = linkDetector.linkify(input, hoverBehavior);
 
 		assert.strictEqual(1, output.children.length);
@@ -94,8 +95,10 @@ suite('Debug - Link Detector', () => {
 	test('allows links with @ (#282635)', () => {
 		if (!isWindows) {
 			const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
-			const input = '(/home/alexey_korepov/projects/dt2/playwright/node_modules/.pnpm/playwright-core@1.57.0/node_modules/playwright-core/lib/client/errors.js:56:16)';
-			const expectedOutput = '<span>(<a tabindex="0">/home/alexey_korepov/projects/dt2/playwright/node_modules/.pnpm/playwright-core@1.57.0/node_modules/playwright-core/lib/client/errors.js:56:16</a>)</span>';
+			const input =
+				'(/home/alexey_korepov/projects/dt2/playwright/node_modules/.pnpm/playwright-core@1.57.0/node_modules/playwright-core/lib/client/errors.js:56:16)';
+			const expectedOutput =
+				'<span>(<a tabindex="0">/home/alexey_korepov/projects/dt2/playwright/node_modules/.pnpm/playwright-core@1.57.0/node_modules/playwright-core/lib/client/errors.js:56:16</a>)</span>';
 			const output = linkDetector.linkify(input, hoverBehavior);
 
 			assert.strictEqual(expectedOutput, output.outerHTML);
@@ -142,9 +145,11 @@ suite('Debug - Link Detector', () => {
 
 	test('singleLineMultipleLinks', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
-		const input = isWindows ? 'Here is a link C:/foo/bar.js:12:34 and here is another D:/boo/far.js:56:78' :
-			'Here is a link /Users/foo/bar.js:12:34 and here is another /Users/boo/far.js:56:78';
-		const expectedOutput = /^<span>Here is a link <a tabindex="0">.*\/foo\/bar.js:12:34<\/a> and here is another <a tabindex="0">.*\/boo\/far.js:56:78<\/a><\/span>$/;
+		const input = isWindows
+			? 'Here is a link C:/foo/bar.js:12:34 and here is another D:/boo/far.js:56:78'
+			: 'Here is a link /Users/foo/bar.js:12:34 and here is another /Users/boo/far.js:56:78';
+		const expectedOutput =
+			/^<span>Here is a link <a tabindex="0">.*\/foo\/bar.js:12:34<\/a> and here is another <a tabindex="0">.*\/boo\/far.js:56:78<\/a><\/span>$/;
 		const output = linkDetector.linkify(input, hoverBehavior);
 
 		assert.strictEqual(2, output.children.length);
@@ -190,9 +195,11 @@ suite('Debug - Link Detector', () => {
 
 	test('multilineWithLinks', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
-		const input = isWindows ? 'I have a link for you\nHere it is: C:/foo/bar.js:12:34\nCool, huh?' :
-			'I have a link for you\nHere it is: /Users/foo/bar.js:12:34\nCool, huh?';
-		const expectedOutput = /^<span><span>I have a link for you\n<\/span><span>Here it is: <a tabindex="0">.*\/foo\/bar.js:12:34<\/a>\n<\/span><span>Cool, huh\?<\/span><\/span>$/;
+		const input = isWindows
+			? 'I have a link for you\nHere it is: C:/foo/bar.js:12:34\nCool, huh?'
+			: 'I have a link for you\nHere it is: /Users/foo/bar.js:12:34\nCool, huh?';
+		const expectedOutput =
+			/^<span><span>I have a link for you\n<\/span><span>Here it is: <a tabindex="0">.*\/foo\/bar.js:12:34<\/a>\n<\/span><span>Cool, huh\?<\/span><\/span>$/;
 		const output = linkDetector.linkify(input, hoverBehavior, true);
 
 		assert.strictEqual(3, output.children.length);
@@ -224,7 +231,9 @@ suite('Debug - Link Detector', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.js:12:34' : '/Users/foo/bar.js:12:34';
 		const highlights: IHighlight[] = [{ start: 0, end: 5 }];
-		const expectedOutput = isWindows ? '<span><a tabindex="0"><span class="highlight">C:\\fo</span>o\\bar.js:12:34</a></span>' : '<span><a tabindex="0"><span class="highlight">/User</span>s/foo/bar.js:12:34</a></span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0"><span class="highlight">C:\\fo</span>o\\bar.js:12:34</a></span>'
+			: '<span><a tabindex="0"><span class="highlight">/User</span>s/foo/bar.js:12:34</a></span>';
 		const output = linkDetector.linkify(input, hoverBehavior, false, undefined, false, highlights);
 
 		assert.strictEqual(1, output.children.length);
@@ -239,7 +248,9 @@ suite('Debug - Link Detector', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.js:12:34' : '/Users/foo/bar.js:12:34';
 		const highlights: IHighlight[] = [{ start: 0, end: 10 }];
-		const expectedOutput = isWindows ? '<span><a tabindex="0"><span class="highlight">C:\\foo\\bar</span>.js:12:34</a></span>' : '<span><a tabindex="0"><span class="highlight">/Users/foo</span>/bar.js:12:34</a></span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0"><span class="highlight">C:\\foo\\bar</span>.js:12:34</a></span>'
+			: '<span><a tabindex="0"><span class="highlight">/Users/foo</span>/bar.js:12:34</a></span>';
 		const output = linkDetector.linkify(input, hoverBehavior, false, undefined, false, highlights);
 
 		assert.strictEqual(1, output.children.length);
@@ -254,7 +265,9 @@ suite('Debug - Link Detector', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.js:12:34' : '/Users/foo/bar.js:12:34';
 		const highlights: IHighlight[] = [{ start: 10, end: 20 }];
-		const expectedOutput = isWindows ? '<span><a tabindex="0">C:\\foo\\bar<span class="highlight">.js:12:34</span></a></span>' : '<span><a tabindex="0">/Users/foo<span class="highlight">/bar.js:12</span>:34</a></span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0">C:\\foo\\bar<span class="highlight">.js:12:34</span></a></span>'
+			: '<span><a tabindex="0">/Users/foo<span class="highlight">/bar.js:12</span>:34</a></span>';
 		const output = linkDetector.linkify(input, hoverBehavior, false, undefined, false, highlights);
 
 		assert.strictEqual(1, output.children.length);
@@ -269,7 +282,9 @@ suite('Debug - Link Detector', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.js:12:34' : '/Users/foo/bar.js:12:34';
 		const highlights: IHighlight[] = [{ start: 5, end: 15 }];
-		const expectedOutput = isWindows ? '<span><a tabindex="0">C:\\fo<span class="highlight">o\\bar.js:1</span>2:34</a></span>' : '<span><a tabindex="0">/User<span class="highlight">s/foo/bar.</span>js:12:34</a></span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0">C:\\fo<span class="highlight">o\\bar.js:1</span>2:34</a></span>'
+			: '<span><a tabindex="0">/User<span class="highlight">s/foo/bar.</span>js:12:34</a></span>';
 		const output = linkDetector.linkify(input, hoverBehavior, false, undefined, false, highlights);
 
 		assert.strictEqual(1, output.children.length);
@@ -283,7 +298,9 @@ suite('Debug - Link Detector', () => {
 	test('csharpStackTraceFormatWithLine', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.cs:line 6' : '/Users/foo/bar.cs:line 6';
-		const expectedOutput = isWindows ? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6<\/a><\/span>' : '<span><a tabindex="0">/Users/foo/bar.cs:line 6<\/a><\/span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6<\/a><\/span>'
+			: '<span><a tabindex="0">/Users/foo/bar.cs:line 6<\/a><\/span>';
 		const output = linkDetector.linkify(input, hoverBehavior);
 
 		assert.strictEqual(1, output.children.length);
@@ -298,7 +315,9 @@ suite('Debug - Link Detector', () => {
 	test('csharpStackTraceFormatWithLineAndColumn', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
 		const input = isWindows ? 'C:\\foo\\bar.cs:line 6:10' : '/Users/foo/bar.cs:line 6:10';
-		const expectedOutput = isWindows ? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6:10<\/a><\/span>' : '<span><a tabindex="0">/Users/foo/bar.cs:line 6:10<\/a><\/span>';
+		const expectedOutput = isWindows
+			? '<span><a tabindex="0">C:\\foo\\bar.cs:line 6:10<\/a><\/span>'
+			: '<span><a tabindex="0">/Users/foo/bar.cs:line 6:10<\/a><\/span>';
 		const output = linkDetector.linkify(input, hoverBehavior);
 
 		assert.strictEqual(1, output.children.length);
@@ -312,12 +331,11 @@ suite('Debug - Link Detector', () => {
 
 	test('mixedStackTraceFormats', () => {
 		const hoverBehavior = { type: DebugLinkHoverBehavior.None, store: new DisposableStore() };
-		const input = isWindows ? 'C:\\foo\\bar.js:12:34 and C:\\baz\\qux.cs:line 6' :
-			'/Users/foo/bar.js:12:34 and /Users/baz/qux.cs:line 6';
+		const input = isWindows ? 'C:\\foo\\bar.js:12:34 and C:\\baz\\qux.cs:line 6' : '/Users/foo/bar.js:12:34 and /Users/baz/qux.cs:line 6';
 		// Use flexible path separator matching for cross-platform compatibility
-		const expectedOutput = isWindows ?
-			/^<span><a tabindex="0">.*\\foo\\bar\.js:12:34<\/a> and <a tabindex="0">.*\\baz\\qux\.cs:line 6<\/a><\/span>$/ :
-			/^<span><a tabindex="0">.*\/foo\/bar\.js:12:34<\/a> and <a tabindex="0">.*\/baz\/qux\.cs:line 6<\/a><\/span>$/;
+		const expectedOutput = isWindows
+			? /^<span><a tabindex="0">.*\\foo\\bar\.js:12:34<\/a> and <a tabindex="0">.*\\baz\\qux\.cs:line 6<\/a><\/span>$/
+			: /^<span><a tabindex="0">.*\/foo\/bar\.js:12:34<\/a> and <a tabindex="0">.*\/baz\/qux\.cs:line 6<\/a><\/span>$/;
 		const output = linkDetector.linkify(input, hoverBehavior);
 
 		assert.strictEqual(2, output.children.length);
@@ -358,7 +376,6 @@ suite('Debug - Link Detector', () => {
 });
 
 suite('Debug - Link Detector - fileLinkToUri', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const nativeSep = isWindows ? '\\' : '/';

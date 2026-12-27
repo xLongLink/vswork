@@ -85,7 +85,16 @@ Options:
 }
 
 // --runList: the listed test files as compiled modules relative to the output folder (src/vs/a.test.ts is vs/a.test.js)
-const runList = args.runList ? new Set(fs.readFileSync(args.runList, 'utf8').split(/\r?\n/).map(line => line.trim().replace(/\\/g, '/')).filter(line => line.length > 0).map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))) : undefined;
+const runList = args.runList
+	? new Set(
+			fs
+				.readFileSync(args.runList, 'utf8')
+				.split(/\r?\n/)
+				.map(line => line.trim().replace(/\\/g, '/'))
+				.filter(line => line.length > 0)
+				.map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))
+		)
+	: undefined;
 
 const TEST_GLOB = '**/test/**/*.test.js';
 const IS_CI = !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
@@ -103,16 +112,14 @@ const MAX_RERUN_TARGETS = 50;
 const RESULT_REPORT_ENV = 'VSCODE_TEST_RESULT_REPORT';
 
 const CHECK_LOADER_ENV = 'VSCODE_TEST_CHECK_LOADER';
-const checkLoader = process.env[CHECK_LOADER_ENV] === undefined
-	? !args.run && !args.runGlob
-	: process.env[CHECK_LOADER_ENV] === '1';
+const checkLoader = process.env[CHECK_LOADER_ENV] === undefined ? !args.run && !args.runGlob : process.env[CHECK_LOADER_ENV] === '1';
 
 const excludeGlobs = [
 	'**/{browser,electron-browser,electron-main,electron-utility}/**/*.test.js',
 	'**/vs/platform/environment/test/node/nativeModules.test.js', // native modules are compiled against Electron and this test would fail with node.js
 	'**/vs/base/parts/storage/test/node/storage.test.js', // same as above, due to direct dependency to sqlite native module
 	'**/vs/workbench/contrib/testing/test/**', // flaky (https://github.com/microsoft/vscode/issues/137853)
-	'**/vs/sessions/test/web.test.js', // web-only E2E test that imports CSS — cannot run in Node
+	'**/vs/sessions/test/web.test.js' // web-only E2E test that imports CSS — cannot run in Node
 ];
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -149,7 +156,9 @@ function findTestModules(): Promise<string[]> {
 				reject(err);
 				return;
 			}
-			const modules = files.filter(file => !excludeGlobs.some(excludeGlob => minimatch(file, excludeGlob)) && (!runList || runList.has(file))).map(file => file.replace(/\.js$/, ''));
+			const modules = files
+				.filter(file => !excludeGlobs.some(excludeGlob => minimatch(file, excludeGlob)) && (!runList || runList.has(file)))
+				.map(file => file.replace(/\.js$/, ''));
 			if (runList && !args.worker) {
 				console.log(`Running the ${modules.length} node.js test files of the ${runList.size} files listed in ${args.runList}`);
 			}
@@ -160,12 +169,11 @@ function findTestModules(): Promise<string[]> {
 }
 
 function main() {
-
 	// VSCODE_GLOBALS: package/product.json
 	const _require = module.createRequire(import.meta.url);
 	Object.assign(globalThis, {
 		_VSCODE_PRODUCT_JSON: _require(`${REPO_ROOT}/product.json`),
-		_VSCODE_PACKAGE_JSON: _require(`${REPO_ROOT}/package.json`),
+		_VSCODE_PACKAGE_JSON: _require(`${REPO_ROOT}/package.json`)
 	});
 
 	// VSCODE_GLOBALS: file root
@@ -185,7 +193,7 @@ function main() {
 		__writeFileInTests: (path: string, contents: string) => fs.promises.writeFile(path, contents),
 		__readDirInTests: (path: string) => fs.promises.readdir(path),
 		__unlinkInTests: (path: string) => fs.promises.unlink(path),
-		__mkdirPInTests: (path: string) => fs.promises.mkdir(path, { recursive: true }),
+		__mkdirPInTests: (path: string) => fs.promises.mkdir(path, { recursive: true })
 	});
 
 	// Configure Node.js diagnostic reports for crash investigation.
@@ -205,17 +213,18 @@ function main() {
 
 	process.on('unhandledRejection', function (reason) {
 		console.error('Unhandled promise rejection:');
-		console.error(reason && (reason as Error).stack || reason);
+		console.error((reason && (reason as Error).stack) || reason);
 	});
 
 	const loader = function (modules: string[], onLoad: (modules: unknown[]) => void, onError: (err: unknown) => void) {
-		const loads = modules.map(mod => import(`${baseUrl}/${mod}.js`).catch(err => {
-			console.error(`FAILED to load ${mod} as ${baseUrl}/${mod}.js`);
-			throw err;
-		}));
+		const loads = modules.map(mod =>
+			import(`${baseUrl}/${mod}.js`).catch(err => {
+				console.error(`FAILED to load ${mod} as ${baseUrl}/${mod}.js`);
+				throw err;
+			})
+		);
 		Promise.all(loads).then(onLoad, onError);
 	};
-
 
 	let didErr = false;
 	const write = process.stderr.write;
@@ -223,7 +232,6 @@ function main() {
 		didErr = didErr || !!args[0];
 		return Reflect.apply(write, process.stderr, args);
 	};
-
 
 	const runner = new Mocha({
 		ui: 'tdd',
@@ -247,7 +255,7 @@ function main() {
 
 	if (args.runGlob) {
 		const runGlob = args.runGlob;
-		loadFunc = (cb) => {
+		loadFunc = cb => {
 			const doRun = (tests: string[]) => {
 				const modulesToLoad = tests.map(test => {
 					if (path.isAbsolute(test)) {
@@ -259,21 +267,28 @@ function main() {
 				loadModules(modulesToLoad).then(() => cb(null), cb);
 			};
 
-			glob(runGlob, { cwd: src }, function (_err, files) { doRun(files); });
+			glob(runGlob, { cwd: src }, function (_err, files) {
+				doRun(files);
+			});
 		};
 	} else if (args.run) {
-		const tests = (typeof args.run === 'string') ? [args.run] : args.run;
+		const tests = typeof args.run === 'string' ? [args.run] : args.run;
 		const modulesToLoad = tests.map(function (test) {
 			test = test.replace(/^src/, 'out');
 			test = test.replace(/\.ts$/, '.js');
-			return path.relative(src, path.resolve(test)).replace(/(\.js)|(\.js\.map)$/, '').replace(/\\/g, '/');
+			return path
+				.relative(src, path.resolve(test))
+				.replace(/(\.js)|(\.js\.map)$/, '')
+				.replace(/\\/g, '/');
 		});
-		loadFunc = (cb) => {
+		loadFunc = cb => {
 			loadModules(modulesToLoad).then(() => cb(null), cb);
 		};
 	} else {
-		loadFunc = (cb) => {
-			findTestModules().then(loadModules).then(() => cb(null), cb);
+		loadFunc = cb => {
+			findTestModules()
+				.then(loadModules)
+				.then(() => cb(null), cb);
 		};
 	}
 
@@ -287,27 +302,31 @@ function main() {
 
 		if (checkLoader) {
 			// set up last test
-			detachFromTestFiles(Mocha.suite('Loader', function () {
-				test('should not explode while loading', function () {
-					assert.ok(!didErr, `should not explode while loading: ${didErr}`);
-				});
-			}));
+			detachFromTestFiles(
+				Mocha.suite('Loader', function () {
+					test('should not explode while loading', function () {
+						assert.ok(!didErr, `should not explode while loading: ${didErr}`);
+					});
+				})
+			);
 		}
 
 		// report failing test for every unexpected error during any of the tests
 		const unexpectedErrors: string[] = [];
-		detachFromTestFiles(Mocha.suite('Errors', function () {
-			test('should not have unexpected errors in tests', function () {
-				if (unexpectedErrors.length) {
-					unexpectedErrors.forEach(function (stack) {
-						console.error('');
-						console.error(stack);
-					});
+		detachFromTestFiles(
+			Mocha.suite('Errors', function () {
+				test('should not have unexpected errors in tests', function () {
+					if (unexpectedErrors.length) {
+						unexpectedErrors.forEach(function (stack) {
+							console.error('');
+							console.error(stack);
+						});
 
-					assert.ok(false);
-				}
-			});
-		}));
+						assert.ok(false);
+					}
+				});
+			})
+		);
 
 		if (runner.options.grep instanceof RegExp) {
 			runner.grep(includeOwnTests(runner.options.grep));
@@ -317,7 +336,7 @@ function main() {
 		import(`${baseUrl}/vs/base/common/errors.js`).then(errors => {
 			// the handler receives whatever was thrown, see setUnexpectedErrorHandler in src/vs/base/common/errors.ts
 			errors.setUnexpectedErrorHandler(function (err: any) {
-				const stack = (err && err.stack) || (new Error().stack);
+				const stack = (err && err.stack) || new Error().stack;
 				unexpectedErrors.push((err && err.message ? err.message : err) + '\n' + stack);
 			});
 
@@ -347,7 +366,7 @@ function main() {
 			});
 
 			mochaRunner.on('pass', test => passed.push({ title: test.fullTitle(), file: test.file }));
-			mochaRunner.on('fail', (runnable) => {
+			mochaRunner.on('fail', runnable => {
 				if (runnable.file) {
 					// a failed test is rerun by itself, a failed hook with the rest of its suite
 					failures.push({ title: runnable.fullTitle(), file: runnable.file, type: runnable.type, parentTitle: runnable.parent?.fullTitle() });
@@ -477,19 +496,25 @@ function rerunFailedTests(result: IAttemptResult): number {
 			}
 
 			if (current.unattributedFailures.length > 0 && maxReruns > 0) {
-				console.error(`\n${plan ? `Not counting attempt ${attempt}` : 'Not rerunning failed tests'}: ${current.unattributedFailures.length} failure(s) do not belong to a test file:\n${current.unattributedFailures.map(title => `  ${title}`).join('\n')}`);
+				console.error(
+					`\n${plan ? `Not counting attempt ${attempt}` : 'Not rerunning failed tests'}: ${current.unattributedFailures.length} failure(s) do not belong to a test file:\n${current.unattributedFailures.map(title => `  ${title}`).join('\n')}`
+				);
 			} else if (attempt <= maxReruns) {
 				plan = planRerun(targets);
-				console.log(plan.byTitle
-					? `\nRerunning ${targets.size} failed test(s) in a fresh process (attempt ${attempt + 1} of ${maxReruns + 1}):\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}\n`
-					: `\nRerunning the test files of ${targets.size} failed test(s) in a fresh process (attempt ${attempt + 1} of ${maxReruns + 1}):\n${plan.files.map(file => `  ${file}`).join('\n')}\n`);
+				console.log(
+					plan.byTitle
+						? `\nRerunning ${targets.size} failed test(s) in a fresh process (attempt ${attempt + 1} of ${maxReruns + 1}):\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}\n`
+						: `\nRerunning the test files of ${targets.size} failed test(s) in a fresh process (attempt ${attempt + 1} of ${maxReruns + 1}):\n${plan.files.map(file => `  ${file}`).join('\n')}\n`
+				);
 				current = runInFreshProcess(plan);
 				continue;
 			}
 		}
 
 		if (plan) {
-			console.error(`\n${targets.size} failed test(s) did not pass in ${attempt} attempts:\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}`);
+			console.error(
+				`\n${targets.size} failed test(s) did not pass in ${attempt} attempts:\n${[...targets.values()].map(target => `  ${describeTarget(target)}`).join('\n')}`
+			);
 		}
 		reportFlakyTests(records);
 		return 1;
@@ -506,18 +531,26 @@ function runInFreshProcess(plan: IRerunPlan): IAttemptResult | undefined {
 	const reportPath = path.join(reportDir, 'result.json');
 	try {
 		const mochaCli = module.createRequire(import.meta.url).resolve('mocha/bin/mocha.js');
-		const child = spawnSync(process.execPath, [
-			...process.execArgv,
-			mochaCli, fileURLToPath(import.meta.url), '--delay', '--ui=tdd', '--exit',
-			...(args.build ? ['--build'] : []),
-			...(args.timeout !== undefined ? ['--timeout', args.timeout] : []),
-			// the = form keeps a grep that starts with a dash from reading as an option
-			...(plan.grep !== undefined ? [`--grep=${plan.grep}`] : []),
-			...plan.files.flatMap(file => ['--run', path.join(src, `${file}.js`)]),
-		], {
-			stdio: 'inherit',
-			env: { ...process.env, [RESULT_REPORT_ENV]: reportPath, [CHECK_LOADER_ENV]: checkLoader ? '1' : '0' },
-		});
+		const child = spawnSync(
+			process.execPath,
+			[
+				...process.execArgv,
+				mochaCli,
+				fileURLToPath(import.meta.url),
+				'--delay',
+				'--ui=tdd',
+				'--exit',
+				...(args.build ? ['--build'] : []),
+				...(args.timeout !== undefined ? ['--timeout', args.timeout] : []),
+				// the = form keeps a grep that starts with a dash from reading as an option
+				...(plan.grep !== undefined ? [`--grep=${plan.grep}`] : []),
+				...plan.files.flatMap(file => ['--run', path.join(src, `${file}.js`)])
+			],
+			{
+				stdio: 'inherit',
+				env: { ...process.env, [RESULT_REPORT_ENV]: reportPath, [CHECK_LOADER_ENV]: checkLoader ? '1' : '0' }
+			}
+		);
 
 		if (child.error) {
 			console.error('\nFailed to start the rerun:', child.error);
@@ -573,13 +606,16 @@ function targetsFromFailures(failures: IFailure[]): Map<string, IRerunTarget> {
 function planRerun(targets: Map<string, IRerunTarget>): IRerunPlan {
 	const files = [...new Set([...targets.values()].map(target => target.file))];
 	// mocha reads a grep of the form /pattern/flags as a regular expression literal, which cannot be combined
-	const byTitle = targets.size <= MAX_RERUN_TARGETS && [...targets.values()].every(target => target.kind !== 'file') && !/^\/.*\/[gimy]{0,4}$/.test(args.grep ?? '');
+	const byTitle =
+		targets.size <= MAX_RERUN_TARGETS && [...targets.values()].every(target => target.kind !== 'file') && !/^\/.*\/[gimy]{0,4}$/.test(args.grep ?? '');
 	if (!byTitle) {
 		return { byTitle, files, grep: args.grep };
 	}
 
 	// mocha matches the grep against the full title of every test
-	const selection = [...targets.values()].map(target => target.kind === 'test' ? escapeRegExp(target.title) : `${escapeRegExp(target.title)} [\\s\\S]*`).join('|');
+	const selection = [...targets.values()]
+		.map(target => (target.kind === 'test' ? escapeRegExp(target.title) : `${escapeRegExp(target.title)} [\\s\\S]*`))
+		.join('|');
 	return { byTitle, files, grep: args.grep ? `^(?=[\\s\\S]*(?:${args.grep}))(?:${selection})$` : `^(?:${selection})$` };
 }
 
@@ -590,19 +626,21 @@ function planRerun(targets: Map<string, IRerunTarget>): IRerunPlan {
  * passes with its whole test file.
  */
 function findPassedTargets(targets: Map<string, IRerunTarget>, result: IAttemptResult): string[] {
-	return [...targets].filter(([, target]) => {
-		const failedTitles = new Set(result.failures.filter(failure => failure.file === target.file).map(failure => failure.title));
-		// A test that passes and then fails in teardown is reported both ways.
-		const passedTitles = result.passed.filter(test => test.file === target.file && !failedTitles.has(test.title)).map(test => test.title);
-		if (target.kind === 'file') {
-			return failedTitles.size === 0 && passedTitles.length > 0;
-		}
-		if (target.kind === 'test') {
-			return passedTitles.includes(target.title);
-		}
-		const prefix = `${target.title} `;
-		return passedTitles.some(title => title.startsWith(prefix)) && ![...failedTitles].some(title => title.startsWith(prefix));
-	}).map(([key]) => key);
+	return [...targets]
+		.filter(([, target]) => {
+			const failedTitles = new Set(result.failures.filter(failure => failure.file === target.file).map(failure => failure.title));
+			// A test that passes and then fails in teardown is reported both ways.
+			const passedTitles = result.passed.filter(test => test.file === target.file && !failedTitles.has(test.title)).map(test => test.title);
+			if (target.kind === 'file') {
+				return failedTitles.size === 0 && passedTitles.length > 0;
+			}
+			if (target.kind === 'test') {
+				return passedTitles.includes(target.title);
+			}
+			const prefix = `${target.title} `;
+			return passedTitles.some(title => title.startsWith(prefix)) && ![...failedTitles].some(title => title.startsWith(prefix));
+		})
+		.map(([key]) => key);
 }
 
 /**
@@ -632,7 +670,10 @@ function reportFlakyTests(records: Map<string, IRerunRecord>) {
 
 	console.log(`\n${flaky.length} failed test(s) passed when rerun in a fresh process. They are flaky:`);
 	for (const record of flaky) {
-		const failed = record.firstAttempt === record.lastAttempt ? `failed in attempt ${record.firstAttempt}` : `did not pass in attempts ${record.firstAttempt} to ${record.lastAttempt}`;
+		const failed =
+			record.firstAttempt === record.lastAttempt
+				? `failed in attempt ${record.firstAttempt}`
+				: `did not pass in attempts ${record.firstAttempt} to ${record.lastAttempt}`;
 		const message = `${describeTarget(record.target)} ${failed} and ${record.target.kind === 'file' ? 'its test file passed' : 'passed'} in attempt ${record.passedInAttempt}`;
 		console.log(`  ${message}`);
 		if (process.env.GITHUB_ACTIONS) {
@@ -656,7 +697,9 @@ function describeTarget(target: IRerunTarget) {
  * grep string only up to the first one.
  */
 function escapeRegExp(value: string) {
-	return value.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&').replace(/[\n\r\u2028\u2029]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
+	return value
+		.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+		.replace(/[\n\r\u2028\u2029]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 /**
@@ -668,15 +711,18 @@ function runFirstAttemptInWorkers(count: number) {
 		name: 'Node.js unit tests',
 		count,
 		command: process.execPath,
-		args: [...process.execArgv, ...removeArgument(removeArgument(process.argv.slice(1), 'workers'), 'rerun-failed-files')],
-	}).then(({ failures, unattributedFailures }) => {
-		const failureCount = failures.length + unattributedFailures.length;
-		// Only reruns check which tests passed
-		process.exit(failureCount ? rerunFailedTests({ failureCount, failures, passed: [], unattributedFailures }) : 0);
-	}, error => {
-		console.error(error);
-		process.exit(1);
-	});
+		args: [...process.execArgv, ...removeArgument(removeArgument(process.argv.slice(1), 'workers'), 'rerun-failed-files')]
+	}).then(
+		({ failures, unattributedFailures }) => {
+			const failureCount = failures.length + unattributedFailures.length;
+			// Only reruns check which tests passed
+			process.exit(failureCount ? rerunFailedTests({ failureCount, failures, passed: [], unattributedFailures }) : 0);
+		},
+		error => {
+			console.error(error);
+			process.exit(1);
+		}
+	);
 }
 
 // A run of all test files, or of those of --runList, is spread across worker processes, reruns of failed tests run in one process
@@ -690,22 +736,27 @@ try {
 const workersApply = workerCount > 1 && !args.run && !args.runGlob && !args.grep && !args.coverage;
 if (!workersApply) {
 	if (workerCount > 1) {
-		console.log('Running in a single process, because --workers only applies when all test files or those of --runList run, without --run, --runGlob, --grep or --coverage');
+		console.log(
+			'Running in a single process, because --workers only applies when all test files or those of --runList run, without --run, --runGlob, --grep or --coverage'
+		);
 	}
 	main();
 } else if (!runList) {
 	runFirstAttemptInWorkers(workerCount);
 } else {
 	// With --runList, only as many workers as the listed test files that run need, see getWorkerCountForFiles
-	findTestModules().then(modules => {
-		const count = getWorkerCountForFiles(workerCount, modules.length);
-		if (count > 1) {
-			runFirstAttemptInWorkers(count);
-		} else {
-			main();
+	findTestModules().then(
+		modules => {
+			const count = getWorkerCountForFiles(workerCount, modules.length);
+			if (count > 1) {
+				runFirstAttemptInWorkers(count);
+			} else {
+				main();
+			}
+		},
+		error => {
+			console.error(error);
+			process.exit(1);
 		}
-	}, error => {
-		console.error(error);
-		process.exit(1);
-	});
+	);
 }

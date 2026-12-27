@@ -18,7 +18,6 @@ import { IncrementalDOMMorpher } from '../../../../browser/widget/chatContentPar
 import { ChatConfiguration } from '../../../../common/constants.js';
 
 suite('lastBlockBoundary', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('returns -1 for empty string', () => {
@@ -133,7 +132,6 @@ suite('IncrementalDOMMorpher', () => {
 	}
 
 	suite('tryMorph', () => {
-
 		test('returns false for non-append edit', () => {
 			const morpher = createMorpher();
 			morpher.seed('hello');
@@ -219,7 +217,6 @@ suite('IncrementalDOMMorpher', () => {
 	});
 
 	suite('seed', () => {
-
 		test('sets baseline markdown', () => {
 			const morpher = createMorpher();
 			morpher.seed('initial content');
@@ -265,7 +262,6 @@ suite('IncrementalDOMMorpher', () => {
 	});
 
 	suite('animation style', () => {
-
 		test('defaults to fade for invalid config value', () => {
 			configService.setUserConfiguration(ChatConfiguration.IncrementalRenderingStyle, 'invalid-style');
 			const domNode = mainWindow.document.createElement('div');
@@ -297,21 +293,16 @@ suite('IncrementalDOMMorpher', () => {
 				morpher.seed('content', true);
 
 				const child = domNode.children[0] as HTMLElement;
-				assert.strictEqual(
-					child.classList.contains(`chat-smooth-animate-${style}`),
-					true,
-					`Should have chat-smooth-animate-${style} class`
-				);
+				assert.strictEqual(child.classList.contains(`chat-smooth-animate-${style}`), true, `Should have chat-smooth-animate-${style} class`);
 			});
 		}
 	});
 
 	suite('dispose', () => {
-
 		test('clears pending state on dispose', () => {
 			const morpher = createMorpher();
 			morpher.seed('');
-			morpher.setRenderCallback(() => { });
+			morpher.setRenderCallback(() => {});
 			morpher.tryMorph('hello\n\nworld');
 			// Dispose before rAF fires
 			morpher.dispose();
@@ -320,7 +311,6 @@ suite('IncrementalDOMMorpher', () => {
 	});
 
 	suite('updateStreamRate', () => {
-
 		test('flushes remaining buffered content on completion for paragraph buffer', async () => {
 			// Use paragraph buffer (default)
 			configService.setUserConfiguration(ChatConfiguration.IncrementalRenderingBuffering, 'paragraph');
@@ -352,7 +342,7 @@ suite('IncrementalDOMMorpher', () => {
 		test('signals when word-buffered content has drained to the DOM', async () => {
 			configService.setUserConfiguration(ChatConfiguration.IncrementalRenderingBuffering, 'word');
 			const morpher = createMorpher();
-			morpher.setRenderCallback(() => { });
+			morpher.setRenderCallback(() => {});
 			let drainCount = 0;
 			disposables.add(morpher.onDidDrain(() => drainCount++));
 			const didDrain = Event.toPromise(morpher.onDidDrain);
@@ -363,19 +353,21 @@ suite('IncrementalDOMMorpher', () => {
 
 			await didDrain;
 
-			assert.deepStrictEqual({
-				isDrained: morpher.isDrained,
-				drainCount,
-			}, {
-				isDrained: true,
-				drainCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					isDrained: morpher.isDrained,
+					drainCount
+				},
+				{
+					isDrained: true,
+					drainCount: 1
+				}
+			);
 		});
 	});
 });
 
 suite('BlockAnimation', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('applies animation class and custom properties to new children', () => {
@@ -404,11 +396,7 @@ suite('BlockAnimation', () => {
 		nested.dispatchEvent(bubbledEvent);
 
 		// Parent should still have the animation class
-		assert.strictEqual(
-			parent.classList.contains('chat-smooth-animate-rise'),
-			true,
-			'Animation class should not be removed by bubbled event'
-		);
+		assert.strictEqual(parent.classList.contains('chat-smooth-animate-rise'), true, 'Animation class should not be removed by bubbled event');
 		assert.strictEqual(
 			parent.style.getPropertyValue('--chat-smooth-duration'),
 			`${ANIMATION_DURATION_MS}ms`,
@@ -428,16 +416,8 @@ suite('BlockAnimation', () => {
 		const directEvent = new AnimationEvent('animationend', { bubbles: true });
 		child.dispatchEvent(directEvent);
 
-		assert.strictEqual(
-			child.classList.contains('chat-smooth-animate-blur'),
-			false,
-			'Animation class should be removed after direct animationend'
-		);
-		assert.strictEqual(
-			child.style.getPropertyValue('--chat-smooth-duration'),
-			'',
-			'Custom property should be removed after direct animationend'
-		);
+		assert.strictEqual(child.classList.contains('chat-smooth-animate-blur'), false, 'Animation class should be removed after direct animationend');
+		assert.strictEqual(child.style.getPropertyValue('--chat-smooth-duration'), '', 'Custom property should be removed after direct animationend');
 	});
 
 	test('staggers delay across multiple new children', () => {
@@ -449,9 +429,7 @@ suite('BlockAnimation', () => {
 
 		anim.animate(container.children, 0, 3, 0);
 
-		const delays = Array.from(container.children).map(
-			c => parseInt((c as HTMLElement).style.getPropertyValue('--chat-smooth-delay'))
-		);
+		const delays = Array.from(container.children).map(c => parseInt((c as HTMLElement).style.getPropertyValue('--chat-smooth-delay')));
 		// Each successive child should have a larger delay
 		assert.ok(delays[1] > delays[0], `Second delay ${delays[1]} should be greater than first ${delays[0]}`);
 		assert.ok(delays[2] > delays[1], `Third delay ${delays[2]} should be greater than second ${delays[1]}`);
@@ -459,7 +437,6 @@ suite('BlockAnimation', () => {
 });
 
 suite('WordBuffer', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('setRate with isComplete uses at least MIN_RATE_AFTER_COMPLETE', () => {

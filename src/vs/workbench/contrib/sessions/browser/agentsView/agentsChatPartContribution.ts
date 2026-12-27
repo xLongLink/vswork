@@ -23,7 +23,12 @@ import { SessionChangesEditorInput, SessionChangesEditorSerializer } from '../..
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { ISession } from '../../../../services/sessions/common/session.js';
 import { INewSessionTarget } from '../parts/chatView.js';
-import { IEditorWindowPresentedChat, IEditorWindowPresenterOpenOptions, IEditorWindowSessionsPresenter, IEditorWindowSessionsPresenterService } from '../editorWindow/editorWindowSessionsPresenter.js';
+import {
+	IEditorWindowPresentedChat,
+	IEditorWindowPresenterOpenOptions,
+	IEditorWindowSessionsPresenter,
+	IEditorWindowSessionsPresenterService
+} from '../editorWindow/editorWindowSessionsPresenter.js';
 import { IEditorWindowSessionsRuntime } from '../editorWindow/editorWindowSessionsRuntime.js';
 import { IAgentsChatPartService, restoreAgentsChatPart } from './agentsChatPart.js';
 import { AgentsChatPartVisibleContext, registerAgentsChatPartActions } from './agentsChatPartActions.js';
@@ -80,13 +85,14 @@ export interface IEditorWindowChatPartService {
 }
 
 export class EditorWindowChatPartService extends Disposable implements IEditorWindowChatPartService {
-
 	declare readonly _serviceBrand: undefined;
 
 	/** One per call of {@link enable}, also of the same options: each is removed by its own disposal only. */
 	private readonly _owners = observableValue<readonly { readonly options: IEditorWindowChatPartOptions }[]>(this, []);
 	readonly enabled: IObservable<boolean> = derived(this, reader => this._owners.read(reader).some(owner => owner.options.enabled.read(reader)));
-	private readonly _ownsNewChat: IObservable<boolean> = derived(this, reader => this._owners.read(reader).some(owner => owner.options.enabled.read(reader) && owner.options.ownsNewChat !== false));
+	private readonly _ownsNewChat: IObservable<boolean> = derived(this, reader =>
+		this._owners.read(reader).some(owner => owner.options.enabled.read(reader) && owner.options.ownsNewChat !== false)
+	);
 
 	/** What the chat part does while a feature enabled it. */
 	private readonly _active = this._register(new MutableDisposable<DisposableStore>());
@@ -99,7 +105,7 @@ export class EditorWindowChatPartService extends Disposable implements IEditorWi
 		@IChatViewHostService private readonly _chatViewHostService: IChatViewHostService,
 		@IEditorWindowSessionsPresenterService private readonly _presenterService: IEditorWindowSessionsPresenterService,
 		@IEditorWindowSessionsRuntime private readonly _sessionsRuntime: IEditorWindowSessionsRuntime,
-		@IAgentsChatPartFrame private readonly _frame: IAgentsChatPartFrame,
+		@IAgentsChatPartFrame private readonly _frame: IAgentsChatPartFrame
 	) {
 		super();
 	}
@@ -110,7 +116,10 @@ export class EditorWindowChatPartService extends Disposable implements IEditorWi
 		this._active.value ??= this._activate();
 		this._updateAnchor();
 		return toDisposable(() => {
-			this._owners.set(this._owners.get().filter(candidate => candidate !== owner), undefined);
+			this._owners.set(
+				this._owners.get().filter(candidate => candidate !== owner),
+				undefined
+			);
 			if (!this._owners.get().length) {
 				this._active.clear();
 			} else {
@@ -140,7 +149,11 @@ export class EditorWindowChatPartService extends Disposable implements IEditorWi
 	}
 
 	private _updateAnchor(): void {
-		const anchor = this._owners.get().map(owner => owner.options).sort((a, b) => b.anchorPriority - a.anchorPriority).at(0);
+		const anchor = this._owners
+			.get()
+			.map(owner => owner.options)
+			.sort((a, b) => b.anchorPriority - a.anchorPriority)
+			.at(0);
 		this._layoutService.setChatPartAnchor(anchor && { viewId: anchor.anchorViewId });
 	}
 
@@ -154,70 +167,86 @@ export class EditorWindowChatPartService extends Disposable implements IEditorWi
 		// What shows chats is provisioned as it is first needed, and stays, also once chats no longer open in it: before then,
 		// the window has only the empty part, hidden
 		let visible: IContextKey<boolean> | undefined;
-		const provision = () => visible ??= this._provision(store);
+		const provision = () => (visible ??= this._provision(store));
 
 		// The Changes editor that the pills of the chats open in the editor area, as the Agents window registers it: from the
 		// start, so that one the window restores, also while chats do not open in the chat part, is not dropped. Restoring one
 		// provisions what shows its changes, such as the sessions of its chats.
-		store.add(Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-			EditorPaneDescriptor.create(SessionChangesEditor, SessionChangesEditor.ID, localize('sessionChangesEditor.label', "Changes")),
-			[new SyncDescriptor(SessionChangesEditorInput)]
-		));
-		store.add(Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(SessionChangesEditorInput.ID, class extends SessionChangesEditorSerializer {
-			override deserialize(instantiationService: IInstantiationService, serializedEditor: string): EditorInput | undefined {
-				provision();
-				return super.deserialize(instantiationService, serializedEditor);
-			}
-		}));
+		store.add(
+			Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+				EditorPaneDescriptor.create(SessionChangesEditor, SessionChangesEditor.ID, localize('sessionChangesEditor.label', 'Changes')),
+				[new SyncDescriptor(SessionChangesEditorInput)]
+			)
+		);
+		store.add(
+			Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
+				SessionChangesEditorInput.ID,
+				class extends SessionChangesEditorSerializer {
+					override deserialize(instantiationService: IInstantiationService, serializedEditor: string): EditorInput | undefined {
+						provision();
+						return super.deserialize(instantiationService, serializedEditor);
+					}
+				}
+			)
+		);
 		// Its diffs, also of a Changes editor that the window restores
 		store.add(this._instantiationService.createInstance(ChangesMultiDiffSourceResolver));
 
-		store.add(autorun(reader => {
-			if (this.enabled.read(reader)) {
-				provision();
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				if (this.enabled.read(reader)) {
+					provision();
+				}
+			})
+		);
 
 		// While chats open in it, it replaces the Chat view, and shows the chats of the window's sessions. The host and the
 		// chat part's content are created as the first request comes, not as the window starts.
 		let presenter: AgentsChatPartPresenter | undefined;
-		store.add(autorun(reader => {
-			if (!this.enabled.read(reader)) {
-				return;
-			}
-			// Its actions, such as to close it, only while chats open in it
-			reader.store.add(registerAgentsChatPartActions());
-			const host = this._instantiationService.createInstance(AgentsChatViewHost, this._ownsNewChat);
-			reader.store.add(this._chatViewHostService.register({ host }));
-			// Unregistered, what the host is still doing does not open the chat part
-			reader.store.add(toDisposable(() => host.deactivate()));
-			// What needs the chat part's content takes it only from here on: its service, though delayed, is created as the
-			// window idles once something takes it
-			presenter = this._instantiationService.createInstance(AgentsChatPartPresenter);
-			reader.store.add(this._presenterService.registerPresenter(presenter));
-			reader.store.add(toDisposable(() => presenter = undefined));
-		}));
+		store.add(
+			autorun(reader => {
+				if (!this.enabled.read(reader)) {
+					return;
+				}
+				// Its actions, such as to close it, only while chats open in it
+				reader.store.add(registerAgentsChatPartActions());
+				const host = this._instantiationService.createInstance(AgentsChatViewHost, this._ownsNewChat);
+				reader.store.add(this._chatViewHostService.register({ host }));
+				// Unregistered, what the host is still doing does not open the chat part
+				reader.store.add(toDisposable(() => host.deactivate()));
+				// What needs the chat part's content takes it only from here on: its service, though delayed, is created as the
+				// window idles once something takes it
+				presenter = this._instantiationService.createInstance(AgentsChatPartPresenter);
+				reader.store.add(this._presenterService.registerPresenter(presenter));
+				reader.store.add(toDisposable(() => (presenter = undefined)));
+			})
+		);
 
 		// While chats do not open in it, it does not show, also not as the window restored it shown
 		void this._lifecycleService.when(LifecyclePhase.Ready).then(() => {
 			if (store.isDisposed) {
 				return;
 			}
-			store.add(autorun(reader => {
-				if (!this.enabled.read(reader) && this._layoutService.isVisible(Parts.CHAT_PART)) {
-					this._layoutService.setPartHidden(true, Parts.CHAT_PART);
-				}
-			}));
+			store.add(
+				autorun(reader => {
+					if (!this.enabled.read(reader) && this._layoutService.isVisible(Parts.CHAT_PART)) {
+						this._layoutService.setPartHidden(true, Parts.CHAT_PART);
+					}
+				})
+			);
 		});
 
-		void this._lifecycleService.when(LifecyclePhase.Restored).then(() => {
-			if (store.isDisposed) {
-				return;
-			}
-			const restored = this.enabled.get() ? presenter?.restore() : undefined;
-			visible?.set(this._layoutService.isVisible(Parts.CHAT_PART));
-			return restored;
-		}).catch(onUnexpectedError);
+		void this._lifecycleService
+			.when(LifecyclePhase.Restored)
+			.then(() => {
+				if (store.isDisposed) {
+					return;
+				}
+				const restored = this.enabled.get() ? presenter?.restore() : undefined;
+				visible?.set(this._layoutService.isVisible(Parts.CHAT_PART));
+				return restored;
+			})
+			.catch(onUnexpectedError);
 
 		return store;
 	}
@@ -228,41 +257,43 @@ export class EditorWindowChatPartService extends Disposable implements IEditorWi
 	 */
 	private _provision(store: DisposableStore): IContextKey<boolean> {
 		const visible = AgentsChatPartVisibleContext.bindTo(this._contextKeyService);
-		store.add(this._layoutService.onDidChangePartVisibility(({ partId }) => {
-			if (partId === Parts.CHAT_PART) {
-				visible.set(this._layoutService.isVisible(Parts.CHAT_PART));
-			}
-		}));
+		store.add(
+			this._layoutService.onDidChangePartVisibility(({ partId }) => {
+				if (partId === Parts.CHAT_PART) {
+					visible.set(this._layoutService.isVisible(Parts.CHAT_PART));
+				}
+			})
+		);
 		store.add(toDisposable(() => visible.reset()));
 
 		// The sessions of its chats are known while it shows, and while its composers hold drafts, also while chats no longer
 		// open in it
 		store.add(this._sessionsRuntime.enable({ viewIds: [] }));
-		const existing = () => this._frame.contentCreated.get() ? this._frame.content.get() : undefined;
-		store.add(this._presenterService.registerComposerHolder({
-			hasComposer: () => !!existing()?.hasComposer(),
-			closeIdleComposers: async () => existing()?.closeIdleComposers(),
-		}));
+		const existing = () => (this._frame.contentCreated.get() ? this._frame.content.get() : undefined);
+		store.add(
+			this._presenterService.registerComposerHolder({
+				hasComposer: () => !!existing()?.hasComposer(),
+				closeIdleComposers: async () => existing()?.closeIdleComposers()
+			})
+		);
 
 		return visible;
 	}
-
 }
 
 /** The chat part as the presenter of the window's sessions, while chats open in it; what reads it without needing it does not create it. */
 export class AgentsChatPartPresenter implements IEditorWindowSessionsPresenter {
-
 	readonly activeChat: IObservable<IEditorWindowPresentedChat | undefined>;
 
 	constructor(
 		@IAgentsChatPartFrame private readonly _frame: IAgentsChatPartFrame,
 		@IAgentsChatPartService private readonly _chatPart: IAgentsChatPartService,
 		@IWorkbenchLayoutService private readonly _layoutService: IWorkbenchLayoutService,
-		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly _contextKeyService: IContextKeyService
 	) {
 		// Of the frame: reading it as the chat part is being created does not create it again
 		const { content, contentCreated: created } = this._frame;
-		this.activeChat = derived(reader => created.read(reader) ? content.read(reader)?.activeChat.read(reader) : undefined);
+		this.activeChat = derived(reader => (created.read(reader) ? content.read(reader)?.activeChat.read(reader) : undefined));
 	}
 
 	private _existing(): IAgentsChatPartService | undefined {

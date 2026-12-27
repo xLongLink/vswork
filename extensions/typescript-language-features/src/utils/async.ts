@@ -10,7 +10,6 @@ export interface ITask<T> {
 }
 
 export class Delayer<T> {
-
 	public defaultDelay: number;
 	private timeout: any; // Timer
 	private completionPromise: Promise<T | undefined> | null;
@@ -32,7 +31,7 @@ export class Delayer<T> {
 		}
 
 		if (!this.completionPromise) {
-			this.completionPromise = new Promise<T | undefined>((resolve) => {
+			this.completionPromise = new Promise<T | undefined>(resolve => {
 				this.onSuccess = resolve;
 			}).then(() => {
 				this.completionPromise = null;
@@ -44,10 +43,13 @@ export class Delayer<T> {
 		}
 
 		if (delay >= 0 || this.timeout === null) {
-			this.timeout = setTimeout(() => {
-				this.timeout = null;
-				this.onSuccess?.(undefined);
-			}, delay >= 0 ? delay : this.defaultDelay);
+			this.timeout = setTimeout(
+				() => {
+					this.timeout = null;
+					this.onSuccess?.(undefined);
+				},
+				delay >= 0 ? delay : this.defaultDelay
+			);
 		}
 
 		return this.completionPromise;
@@ -70,7 +72,6 @@ export function setImmediate(callback: (...args: unknown[]) => void, ...args: un
 		return { dispose: () => clearTimeout(handle) };
 	}
 }
-
 
 /**
  * A helper to prevent accumulation of sequential async tasks.
@@ -99,7 +100,6 @@ export function setImmediate(callback: (...args: unknown[]) => void, ...args: un
  * 		}
  */
 export class Throttler {
-
 	private activePromise: Promise<any> | null;
 	private queuedPromise: Promise<any> | null;
 	private queuedPromiseFactory: ITask<Promise<any>> | null;
@@ -147,13 +147,16 @@ export class Throttler {
 		this.activePromise = promiseFactory();
 
 		return new Promise((resolve, reject) => {
-			this.activePromise!.then((result: T) => {
-				this.activePromise = null;
-				resolve(result);
-			}, (err: unknown) => {
-				this.activePromise = null;
-				reject(err);
-			});
+			this.activePromise!.then(
+				(result: T) => {
+					this.activePromise = null;
+					resolve(result);
+				},
+				(err: unknown) => {
+					this.activePromise = null;
+					reject(err);
+				}
+			);
 		});
 	}
 
@@ -170,8 +173,5 @@ export function raceTimeout<T>(promise: Promise<T>, timeout: number, onTimeout?:
 		onTimeout?.();
 	}, timeout);
 
-	return Promise.race([
-		promise.finally(() => clearTimeout(timer)),
-		new Promise<T | undefined>(resolve => promiseResolve = resolve)
-	]);
+	return Promise.race([promise.finally(() => clearTimeout(timer)), new Promise<T | undefined>(resolve => (promiseResolve = resolve))]);
 }

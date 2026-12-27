@@ -19,7 +19,7 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 export async function pruneRecentRemoteFolderIfMissing(
 	contextService: IWorkspaceContextService,
 	fileService: IFileService,
-	workspacesService: IWorkspacesService,
+	workspacesService: IWorkspacesService
 ): Promise<void> {
 	if (contextService.getWorkbenchState() !== WorkbenchState.FOLDER) {
 		return;
@@ -43,13 +43,12 @@ export async function pruneRecentRemoteFolderIfMissing(
 }
 
 class RecentRemoteFolderPrunerContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.recentRemoteFolderPruner';
 
 	constructor(
 		@IWorkspaceContextService contextService: IWorkspaceContextService,
 		@IFileService fileService: IFileService,
-		@IWorkspacesService workspacesService: IWorkspacesService,
+		@IWorkspacesService workspacesService: IWorkspacesService
 	) {
 		pruneRecentRemoteFolderIfMissing(contextService, fileService, workspacesService).catch(error => {
 			if (!isCancellationError(error)) {

@@ -31,9 +31,18 @@ import { ChatProgressAnimation } from '../../../../../workbench/contrib/chat/com
 import type { IChatRequestVariableEntry } from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
 import type { IChatWidgetFixtureHandle, IChatWidgetFixtureOptions } from '../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
 import { FixtureMotionAccessibilityService } from '../../../../../workbench/test/browser/componentFixtures/chat/chatFixtureUtils.js';
-import { assertChatPetInScreenshot, configureChatPetFixtureFileRoot, FixtureChatPetService } from '../../../../../workbench/test/browser/componentFixtures/chat/chatPetFixtureUtils.js';
+import {
+	assertChatPetInScreenshot,
+	configureChatPetFixtureFileRoot,
+	FixtureChatPetService
+} from '../../../../../workbench/test/browser/componentFixtures/chat/chatPetFixtureUtils.js';
 import { fixtureResourceUri, readFixtureBinaryResource } from '../../../../../workbench/test/browser/componentFixtures/fixtureResourceLoader.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup, waitForFixtureCondition } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	waitForFixtureCondition
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { activeSessionViewBackground } from '../../../../../workbench/contrib/sessions/common/theme.js';
 import { SessionsChatBackgroundRenderer, SessionsChatBackgroundReplica } from '../../../../../workbench/contrib/sessions/browser/chatBackgroundRenderer.js';
 import { getSessionChatItemHorizontalPadding } from '../../../../../workbench/contrib/sessions/browser/chat/chatView.js';
@@ -77,7 +86,7 @@ const assistantResponse = [
 	'};',
 	'```',
 	'',
-	'The wallpaper remains visible around the response.',
+	'The wallpaper remains visible around the response.'
 ].join('\n');
 
 const stickyAssistantResponse = [
@@ -104,7 +113,7 @@ const stickyAssistantResponse = [
 	'',
 	'## Final review',
 	'',
-	'Switch between image, Codicons, and no background without rebuilding the sticky row or changing its keyboard and pointer behavior.',
+	'Switch between image, Codicons, and no background without rebuilding the sticky row or changing its keyboard and pointer behavior.'
 ].join('\n');
 
 /**
@@ -114,7 +123,14 @@ const stickyAssistantResponse = [
  */
 type ChatViewHost = 'agentsWindow' | 'chatWindow' | 'editorWindow';
 
-async function renderChatView(context: ComponentFixtureContext, withBackground: boolean, options: IChatWidgetFixtureOptions, phoneLayout = false, experimentalComposerLayout = false, host: ChatViewHost = 'agentsWindow'): Promise<void> {
+async function renderChatView(
+	context: ComponentFixtureContext,
+	withBackground: boolean,
+	options: IChatWidgetFixtureOptions,
+	phoneLayout = false,
+	experimentalComposerLayout = false,
+	host: ChatViewHost = 'agentsWindow'
+): Promise<void> {
 	const { container, disposableStore } = context;
 	const { renderChatWidget } = await import('../../../../../workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js');
 	const width = options.width ?? fixtureWidth;
@@ -152,16 +168,19 @@ async function renderChatView(context: ComponentFixtureContext, withBackground: 
 	chatView.classList.toggle('experimental-session-composer', experimentalComposerLayout);
 	chatView.style.setProperty('--session-view-background', asCssVariable(activeSessionViewBackground));
 
-	await renderChatWidget({ ...context, container: chatView }, {
-		width,
-		height,
-		listHeight: 430,
-		contentHorizontalPadding: getSessionChatItemHorizontalPadding(withBackground),
-		hostLayoutMode: 'listOnly',
-		persistentContentHeight: withBackground ? 0 : CHAT_INPUT_PILLS_ROW_HEIGHT,
-		responseFooterAction: true,
-		...options,
-	});
+	await renderChatWidget(
+		{ ...context, container: chatView },
+		{
+			width,
+			height,
+			listHeight: 430,
+			contentHorizontalPadding: getSessionChatItemHorizontalPadding(withBackground),
+			hostLayoutMode: 'listOnly',
+			persistentContentHeight: withBackground ? 0 : CHAT_INPUT_PILLS_ROW_HEIGHT,
+			responseFooterAction: true,
+			...options
+		}
+	);
 
 	chatView.style.backgroundColor = 'transparent';
 	const auxiliaryBar = chatView.querySelector<HTMLElement>('.part.auxiliarybar');
@@ -169,49 +188,74 @@ async function renderChatView(context: ComponentFixtureContext, withBackground: 
 }
 
 async function renderPhoneChatComposer(context: ComponentFixtureContext): Promise<void> {
-	await renderChatView(context, false, {
-		width: 390,
-		height: 760,
-		listHeight: 570,
-		contentHorizontalPadding: 8,
-		hostLayoutMode: 'listOnly',
-		messages: [{
-			user: 'Keep the phone composer controls aligned.',
-			assistant: [{ kind: 'markdown', text: 'The submit arrow now shares the same baseline as the other input actions.' }],
-		}],
-	}, true, false);
+	await renderChatView(
+		context,
+		false,
+		{
+			width: 390,
+			height: 760,
+			listHeight: 570,
+			contentHorizontalPadding: 8,
+			hostLayoutMode: 'listOnly',
+			messages: [
+				{
+					user: 'Keep the phone composer controls aligned.',
+					assistant: [{ kind: 'markdown', text: 'The submit arrow now shares the same baseline as the other input actions.' }]
+				}
+			]
+		},
+		true,
+		false
+	);
 
 	const chatView = context.container.querySelector<HTMLElement>('.chat-view-chat.experimental-session-composer');
-	const secondaryControls = [...context.container.querySelectorAll<HTMLElement>('.chat-responsive-picker-container')]
-		.find(container => container.textContent?.includes('Default permissions'));
+	const secondaryControls = [...context.container.querySelectorAll<HTMLElement>('.chat-responsive-picker-container')].find(container =>
+		container.textContent?.includes('Default permissions')
+	);
 	const submitButton = context.container.querySelector<HTMLElement>('.chat-submit-button');
 	const inputAction = context.container.querySelector<HTMLElement>('.chat-input-toolbar .action-item');
 	const submitBounds = submitButton?.getBoundingClientRect();
 	const inputActionBounds = inputAction?.getBoundingClientRect();
-	if (chatView
-		|| !submitBounds || !inputActionBounds
-		|| Math.abs((submitBounds.top + submitBounds.bottom) / 2 - (inputActionBounds.top + inputActionBounds.bottom) / 2) > 1) {
+	if (
+		chatView ||
+		!submitBounds ||
+		!inputActionBounds ||
+		Math.abs((submitBounds.top + submitBounds.bottom) / 2 - (inputActionBounds.top + inputActionBounds.bottom) / 2) > 1
+	) {
 		throw new Error('The in-chat phone composer must use the standard phone layout and align its input actions.');
 	}
 	const secondaryBounds = secondaryControls?.getBoundingClientRect();
-	if (!secondaryBounds
-		|| secondaryBounds.top < submitBounds.bottom - 1
-		|| !secondaryControls?.checkVisibility()) {
+	if (!secondaryBounds || secondaryBounds.top < submitBounds.bottom - 1 || !secondaryControls?.checkVisibility()) {
 		throw new Error('The standard active-chat composer must keep its secondary controls below the input.');
 	}
 }
 
 function renderStatusPills(inputPart: ChatInputPart, instantiationService: IInstantiationService, disposableStore: DisposableStore): void {
-	const row = disposableStore.add(new ChatPillsRow('ChatView.fixture', {
-		compact: 'auto',
-		targetWindow: dom.getWindow(inputPart.element),
-	}));
-	const pills = disposableStore.add(instantiationService.createInstance(ChatPillsWidget, {
-		pills: constObservable([
-			{ action: toAction({ id: 'fixture.mode', label: 'Interactive', class: ThemeIcon.asClassName(Codicon.commentDiscussion), run: () => { } }) },
-			{ action: toAction({ id: 'fixture.permissions', label: 'Default Permissions', class: ThemeIcon.asClassName(Codicon.shield), run: () => { } }) },
-		]),
-	}, { ariaLabel: 'Session status' }));
+	const row = disposableStore.add(
+		new ChatPillsRow('ChatView.fixture', {
+			compact: 'auto',
+			targetWindow: dom.getWindow(inputPart.element)
+		})
+	);
+	const pills = disposableStore.add(
+		instantiationService.createInstance(
+			ChatPillsWidget,
+			{
+				pills: constObservable([
+					{ action: toAction({ id: 'fixture.mode', label: 'Interactive', class: ThemeIcon.asClassName(Codicon.commentDiscussion), run: () => {} }) },
+					{
+						action: toAction({
+							id: 'fixture.permissions',
+							label: 'Default Permissions',
+							class: ThemeIcon.asClassName(Codicon.shield),
+							run: () => {}
+						})
+					}
+				])
+			},
+			{ ariaLabel: 'Session status' }
+		)
+	);
 	const persistentContent = inputPart.persistentContentContainerElement;
 	persistentContent.appendChild(row.element);
 	persistentContent.classList.add('chat-persistent-content-visible');
@@ -222,22 +266,40 @@ function renderStatusPills(inputPart: ChatInputPart, instantiationService: IInst
 
 async function renderAssistantResponse(context: ComponentFixtureContext, withBackground: boolean, host?: ChatViewHost): Promise<void> {
 	const { disposableStore } = context;
-	await renderChatView(context, withBackground, {
-		messages: [{
-			user: 'Show how assistant responses read over a custom background.',
-			assistant: [{ kind: 'markdown', text: assistantResponse }],
-		}],
-		decorateInputPart: (inputPart, instantiationService) => renderStatusPills(inputPart, instantiationService, disposableStore),
-	}, false, false, host);
+	await renderChatView(
+		context,
+		withBackground,
+		{
+			messages: [
+				{
+					user: 'Show how assistant responses read over a custom background.',
+					assistant: [{ kind: 'markdown', text: assistantResponse }]
+				}
+			],
+			decorateInputPart: (inputPart, instantiationService) => renderStatusPills(inputPart, instantiationService, disposableStore)
+		},
+		false,
+		false,
+		host
+	);
 }
 
-async function renderStickyProgress(context: ComponentFixtureContext, options: { pills?: boolean; inline?: boolean; background?: boolean; image?: boolean; pet?: boolean }): Promise<void> {
+async function renderStickyProgress(
+	context: ComponentFixtureContext,
+	options: { pills?: boolean; inline?: boolean; background?: boolean; image?: boolean; pet?: boolean }
+): Promise<void> {
 	if (options.pet) {
 		context.container.classList.add('monaco-reduce-motion');
 		configureChatPetFixtureFileRoot(context.disposableStore);
 	}
 	const image = options.image
-		? encodeBase64(VSBuffer.wrap(new Uint8Array(await readFixtureBinaryResource(fixtureResourceUri('src/vs/workbench/test/browser/componentFixtures/chat/media/generated-image.png')))))
+		? encodeBase64(
+				VSBuffer.wrap(
+					new Uint8Array(
+						await readFixtureBinaryResource(fixtureResourceUri('src/vs/workbench/test/browser/componentFixtures/chat/media/generated-image.png'))
+					)
+				)
+			)
 		: undefined;
 	let handle: IChatWidgetFixtureHandle | undefined;
 	await renderChatView(context, !!options.background, {
@@ -245,51 +307,74 @@ async function renderStickyProgress(context: ComponentFixtureContext, options: {
 		stickyProgress: true,
 		persistentProgress: ChatProgressAnimation.Draw,
 		thinkingPhrases: ['Working'],
-		additionalServices: options.pet ? registration => {
-			registration.defineInstance(IChatPetService, context.disposableStore.add(new FixtureChatPetService({
-				enabled: true,
-				variant: 'insiders',
-				horizontalPosition: 0.5,
-				selectedAccessory: ChatPetAccessoryIds.CowboyHat,
-			})));
-			registration.defineInstance(IAccessibilityService, new FixtureMotionAccessibilityService(context.container, context.disposableStore));
-		} : undefined,
-		messages: [{
-			user: 'Review the earlier implementation while the agent keeps working.',
-			assistant: image ? [{
-				kind: 'tool',
-				toolId: 'image_generation',
-				displayName: 'Generate Image',
-				invocationMessage: 'Generating image',
-				pastTenseMessage: 'Generated image',
-				complete: true,
-				toolSpecificData: { kind: 'generatedImage' },
-				resultDetails: { input: '{}', output: [{ type: 'embed', value: image, mimeType: 'image/png' }] },
-			}] : [{ kind: 'markdown', text: stickyAssistantResponse }],
-		}, {
-			user: 'Check the remaining work and keep me updated.',
-			assistant: [{ kind: 'markdown', text: 'I am checking the remaining changes and their tests.' }],
-			responseComplete: false,
-		}],
-		decorateInputPart: options.pills || options.pet ? (inputPart, instantiationService) => {
-			if (options.pills) {
-				renderStatusPills(inputPart, instantiationService, context.disposableStore);
+		additionalServices: options.pet
+			? registration => {
+					registration.defineInstance(
+						IChatPetService,
+						context.disposableStore.add(
+							new FixtureChatPetService({
+								enabled: true,
+								variant: 'insiders',
+								horizontalPosition: 0.5,
+								selectedAccessory: ChatPetAccessoryIds.CowboyHat
+							})
+						)
+					);
+					registration.defineInstance(IAccessibilityService, new FixtureMotionAccessibilityService(context.container, context.disposableStore));
+				}
+			: undefined,
+		messages: [
+			{
+				user: 'Review the earlier implementation while the agent keeps working.',
+				assistant: image
+					? [
+							{
+								kind: 'tool',
+								toolId: 'image_generation',
+								displayName: 'Generate Image',
+								invocationMessage: 'Generating image',
+								pastTenseMessage: 'Generated image',
+								complete: true,
+								toolSpecificData: { kind: 'generatedImage' },
+								resultDetails: { input: '{}', output: [{ type: 'embed', value: image, mimeType: 'image/png' }] }
+							}
+						]
+					: [{ kind: 'markdown', text: stickyAssistantResponse }]
+			},
+			{
+				user: 'Check the remaining work and keep me updated.',
+				assistant: [{ kind: 'markdown', text: 'I am checking the remaining changes and their tests.' }],
+				responseComplete: false
 			}
-			if (options.pet) {
-				context.disposableStore.add(instantiationService.createInstance(ChatPetWidget, {
-					parent: inputPart.element,
-					dragBounds: inputPart.inputContainerElement ?? inputPart.element,
-					movementBounds: context.container,
-					model: constObservable(undefined),
-					hasInput: constObservable(false),
-					inputChanged: Event.None,
-					getPlatformTop: petCenterX => inputPart.getChatPetPlatformTop(petCenterX),
-					getPlatforms: () => inputPart.getChatPetPlatforms(),
-					onDidChangePlatform: inputPart.onDidChangeChatPetHorizontalPlatforms,
-				}, undefined));
-			}
-		} : undefined,
-		onRendered: value => handle = value,
+		],
+		decorateInputPart:
+			options.pills || options.pet
+				? (inputPart, instantiationService) => {
+						if (options.pills) {
+							renderStatusPills(inputPart, instantiationService, context.disposableStore);
+						}
+						if (options.pet) {
+							context.disposableStore.add(
+								instantiationService.createInstance(
+									ChatPetWidget,
+									{
+										parent: inputPart.element,
+										dragBounds: inputPart.inputContainerElement ?? inputPart.element,
+										movementBounds: context.container,
+										model: constObservable(undefined),
+										hasInput: constObservable(false),
+										inputChanged: Event.None,
+										getPlatformTop: petCenterX => inputPart.getChatPetPlatformTop(petCenterX),
+										getPlatforms: () => inputPart.getChatPetPlatforms(),
+										onDidChangePlatform: inputPart.onDidChangeChatPetHorizontalPlatforms
+									},
+									undefined
+								)
+							);
+						}
+					}
+				: undefined,
+		onRendered: value => (handle = value)
 	});
 	if (!handle) {
 		throw new Error('Sticky progress fixture did not create the chat');
@@ -322,8 +407,11 @@ async function renderStickyProgress(context: ComponentFixtureContext, options: {
 	await waitForFixtureCondition(() => {
 		const progress = context.container.querySelector<HTMLElement>('.chat-working-progress');
 		const host = progress?.parentElement;
-		return !!progress && progress.getBoundingClientRect().height > 0
-			&& !!host?.classList.contains(options.inline ? 'chat-working-progress-anchor' : 'chat-sticky-progress');
+		return (
+			!!progress &&
+			progress.getBoundingClientRect().height > 0 &&
+			!!host?.classList.contains(options.inline ? 'chat-working-progress-anchor' : 'chat-sticky-progress')
+		);
 	}, 'Sticky progress fixture did not reach its requested position');
 }
 
@@ -335,10 +423,12 @@ async function renderStickyBackgroundContinuity(context: ComponentFixtureContext
 		listHeight: 360,
 		inputVisible: false,
 		stickyScroll: true,
-		messages: [{
-			user: 'Implement sticky background continuity so this long request remains readable while the response scrolls beneath it, without restarting or independently repeating the configured Sessions wallpaper.',
-			assistant: [{ kind: 'markdown', text: stickyAssistantResponse }],
-		}],
+		messages: [
+			{
+				user: 'Implement sticky background continuity so this long request remains readable while the response scrolls beneath it, without restarting or independently repeating the configured Sessions wallpaper.',
+				assistant: [{ kind: 'markdown', text: stickyAssistantResponse }]
+			}
+		],
 		onRendered: ({ listWidget }) => {
 			stickyScrollDomNode = listWidget.stickyScrollDomNode;
 			scrollToStickyRequest = () => {
@@ -348,7 +438,7 @@ async function renderStickyBackgroundContinuity(context: ComponentFixtureContext
 				}
 				listWidget.scrollTop = Math.min(160, maximumScrollTop);
 			};
-		},
+		}
 	});
 
 	if (!stickyScrollDomNode || !scrollToStickyRequest) {
@@ -380,7 +470,7 @@ async function renderAgentMergeBackground(context: ComponentFixtureContext): Pro
 	const notification = systemNotificationToChatPart(
 		agentMergeEnabledNotice({ branchName, pullRequestUrl }, defaultAgentMergeConfiguration),
 		'fixture',
-		toAgentSystemNotificationMeta({ kind: AgentSystemNotificationKind.AgentMergeEnabled }),
+		toAgentSystemNotificationMeta({ kind: AgentSystemNotificationKind.AgentMergeEnabled })
 	);
 	if (notification?.kind !== 'systemNotification') {
 		throw new Error('Expected an Agent Merge enablement notification');
@@ -393,12 +483,12 @@ async function renderAgentMergeBackground(context: ComponentFixtureContext): Pro
 		messages: [
 			{
 				user: 'Enable Agent Merge for this pull request.',
-				assistant: [{ kind: 'markdown', text: 'I will monitor the checks.' }],
+				assistant: [{ kind: 'markdown', text: 'I will monitor the checks.' }]
 			},
 			{
 				user: 'Agent Merge enabled',
 				requestHidden: true,
-				assistant: [{ kind: 'systemNotification', notification }],
+				assistant: [{ kind: 'systemNotification', notification }]
 			},
 			{
 				user: buildAgentMergePrompt(['fixCI'], {
@@ -413,13 +503,13 @@ async function renderAgentMergeBackground(context: ComponentFixtureContext): Pro
 					failedChecks: ['Linux Unit Tests'],
 					behind: false,
 					conflicting: false,
-					commentWatermark: '2026-09-09T10:00:00.000Z',
+					commentWatermark: '2026-09-09T10:00:00.000Z'
 				}),
 				isSystemInitiated: true,
 				requestSource: 'agentMerge',
-				assistant: [{ kind: 'markdown', text: 'Fixed the failing test.' }],
-			},
-		],
+				assistant: [{ kind: 'markdown', text: 'Fixed the failing test.' }]
+			}
+		]
 	});
 	if (!context.container.querySelector('.chat-agent-merge')) {
 		throw new Error('Expected the Agent Merge request to render as a card');
@@ -431,13 +521,17 @@ async function renderRequestLinkKeyboardFocus(context: ComponentFixtureContext):
 		height: 320,
 		listHeight: 220,
 		inputVisible: false,
-		messages: [{
-			user: 'Review [microsoft/vscode#334596](https://github.com/microsoft/vscode/issues/334596) before continuing.',
-			assistant: [{ kind: 'markdown', text: 'The request link should have one clear keyboard focus indicator.' }],
-		}],
+		messages: [
+			{
+				user: 'Review [microsoft/vscode#334596](https://github.com/microsoft/vscode/issues/334596) before continuing.',
+				assistant: [{ kind: 'markdown', text: 'The request link should have one clear keyboard focus indicator.' }]
+			}
+		]
 	});
 
-	const focusTarget = context.container.querySelector<HTMLAnchorElement>('.interactive-request .chat-markdown-part.rendered-markdown a[data-href]:not(.chat-rich-link)');
+	const focusTarget = context.container.querySelector<HTMLAnchorElement>(
+		'.interactive-request .chat-markdown-part.rendered-markdown a[data-href]:not(.chat-rich-link)'
+	);
 	if (!focusTarget) {
 		throw new Error('Expected a plain request link');
 	}
@@ -453,17 +547,19 @@ async function renderRequestAttachmentBackground(context: ComponentFixtureContex
 		id: 'fixture-feedback',
 		name: 'This does not guarantee an opaque background.',
 		value: 'This does not guarantee an opaque background.',
-		icon: Codicon.comment,
+		icon: Codicon.comment
 	};
 	await renderChatView(context, true, {
 		height: 320,
 		listHeight: 300,
 		inputVisible: false,
-		messages: [{
-			user: '/act-on-feedback',
-			variables: [attachment],
-			assistant: [{ kind: 'markdown', text: 'Attachment treatment updated.' }],
-		}],
+		messages: [
+			{
+				user: '/act-on-feedback',
+				variables: [attachment],
+				assistant: [{ kind: 'markdown', text: 'Attachment treatment updated.' }]
+			}
+		]
 	});
 }
 
@@ -480,11 +576,11 @@ async function renderCheckpointControlsBackground(context: ComponentFixtureConte
 					command: {
 						id: RestoreCheckpointActionId,
 						title: 'Restore Checkpoint',
-						tooltip: 'Restores workspace and chat to this point',
+						tooltip: 'Restores workspace and chat to this point'
 					},
 					group: 'navigation',
-					order: 2,
-				},
+					order: 2
+				}
 			},
 			{
 				menuId: MenuId.ChatMessageCheckpoint,
@@ -493,17 +589,19 @@ async function renderCheckpointControlsBackground(context: ComponentFixtureConte
 						id: ForkConversationActionId,
 						title: 'Fork Conversation',
 						tooltip: 'Fork conversation from this point',
-						icon: Codicon.repoForked,
+						icon: Codicon.repoForked
 					},
 					group: 'navigation',
-					order: 3,
-				},
-			},
+					order: 3
+				}
+			}
 		],
-		messages: [{
-			user: 'Continue from this checkpoint.',
-			assistant: [{ kind: 'markdown', text: '2 files changed: +34 -1' }],
-		}],
+		messages: [
+			{
+				user: 'Continue from this checkpoint.',
+				assistant: [{ kind: 'markdown', text: '2 files changed: +34 -1' }]
+			}
+		]
 	});
 	const checkpoint = context.container.querySelector<HTMLElement>('.checkpoint-container');
 	if (!checkpoint) {
@@ -512,160 +610,210 @@ async function renderCheckpointControlsBackground(context: ComponentFixtureConte
 	checkpoint.classList.add('group-hovered');
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/chat/view/' }, {
-	StickyProgressWithPills: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		render: context => renderStickyProgress(context, { pills: true }),
-	}),
-	StickyProgressWithoutPills: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		render: context => renderStickyProgress(context, {}),
-	}),
-	StickyProgressInline: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		render: context => renderStickyProgress(context, { pills: true, inline: true }),
-	}),
-	StickyProgressWithBackground: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		expectedVisualDescriptions: ['The transcript ends above the status pills without text or code reappearing below the pinned progress row. Standard themes have a soft top-edge fade; high contrast keeps a solid boundary. The progress label stays crisp, the wallpaper remains visible around the controls, and the composer keeps its position.'],
-		render: context => renderStickyProgress(context, { pills: true, background: true }),
-	}),
-	StickyProgressInlineWithBackground: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		expectedVisualDescriptions: ['At the end of the transcript, progress stays inline with the response above the status pills. The wallpaper remains visible behind the pills without transcript content showing through.'],
-		render: context => renderStickyProgress(context, { pills: true, inline: true, background: true }),
-	}),
-	StickyProgressImageWithBackground: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		expectedVisualDescriptions: ['A generated image fades smoothly into the pinned progress backdrop without fading the progress label or reappearing beneath the row or behind the status pills. The wallpaper remains visible behind the pills.'],
-		render: context => renderStickyProgress(context, { pills: true, background: true, image: true }),
-	}),
-	StickyProgressWithPetAndBackground: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		expectedVisualDescriptions: ['The teal pet and its cowboy hat sit in front of the generated image and progress backdrop, with neither the pet nor progress label faded or cut off. Standard themes fade the backdrop at its top edge; high contrast keeps a solid boundary. The wallpaper remains visible behind the status pills.'],
-		render: context => renderStickyProgress(context, { pills: true, background: true, image: true, pet: true }),
-	}),
-	StickyProgressWithPet: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		expectedVisualDescriptions: ['Without a wallpaper, the teal pet and its cowboy hat remain above the pinned progress row and floating status controls.'],
-		render: context => renderStickyProgress(context, { pills: true, image: true, pet: true }),
-	}),
-	StickyProgressWithoutPillsWithBackground: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		deferPaint: true,
-		expectedVisualDescriptions: ['With no status pills, pinned progress sits immediately above the composer without reserving an empty pill row. Transcript content does not reappear beneath the progress row.'],
-		render: context => renderStickyProgress(context, { background: true }),
-	}),
-	ComparisonJudgeInstructions: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Judge Instructions is a compact collapsed disclosure, with the complete prompt hidden until expanded.'],
-		render: context => renderChatView(context, false, {
-			height: 240, listHeight: 220, inputVisible: false,
-			messages: [{ user: createSessionComparisonJudgePrompt('comparison-id'), assistant: [] }],
-			onRendered: ({ listWidget }) => {
-				listWidget.updateRendererOptions({ firstRequestSummary: 'Judge Instructions' });
-				if (!context.container.querySelector('details.chat-request-disclosure')) {
-					throw new Error('Judge instructions must render as a collapsed disclosure.');
-				}
-			},
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/chat/view/' },
+	{
+		StickyProgressWithPills: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			render: context => renderStickyProgress(context, { pills: true })
 		}),
-	}),
-	ComparisonSynthesisInstructions: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Synthesis Instructions is a compact collapsed disclosure rather than a full prompt or file attachment.'],
-		render: context => renderChatView(context, false, {
-			height: 240, listHeight: 220, inputVisible: false,
-			messages: [{ user: 'Synthesize the strongest parts of the comparison. Call #readAttemptComparison and inspect the authoritative worktrees.', assistant: [] }],
-			onRendered: ({ listWidget }) => {
-				listWidget.updateRendererOptions({ firstRequestSummary: 'Synthesis Instructions' });
-				if (!context.container.querySelector('details.chat-request-disclosure')) {
-					throw new Error('Synthesis instructions must render as a collapsed disclosure.');
-				}
-			},
+		StickyProgressWithoutPills: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			render: context => renderStickyProgress(context, {})
 		}),
-	}),
-	PhoneChatComposerSettingsDisabled: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['With neither setting enabled, a phone-sized active chat uses the standard bottom-pinned composer and keeps the send action aligned with the other input actions.'],
-		render: renderPhoneChatComposer,
-	}),
-	PhoneChatComposerUnifiedWorkspacePicker: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['With only the unified workspace picker enabled, a phone-sized active chat keeps the standard bottom-pinned composer because the experimental composer dependency is not enabled.'],
-		render: renderPhoneChatComposer,
-	}),
-	PhoneChatComposerExperimentalComposer: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['Even with both new-session settings enabled, a phone-sized active chat keeps the standard composer with permissions in the secondary toolbar below the input.'],
-		render: renderPhoneChatComposer,
-	}),
-	CheckpointControlsBackground: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['Restore Checkpoint and fork controls each have their own compact opaque surface over the Codicons wallpaper between faded separator lines, with no opaque rectangle behind their toolbar or spacing. Direct hover changes only the hovered control surface.'],
-		render: renderCheckpointControlsBackground,
-	}),
-	RequestAttachmentBackground: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['A comment attachment pill and its /act-on-feedback request sit on opaque tinted surfaces above a short assistant reply on the Codicons wallpaper; the wallpaper remains visible around the surfaces without showing through them.'],
-		render: renderRequestAttachmentBackground,
-	}),
-	AgentMergeBackground: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A compact conversation on the built-in Codicons wallpaper shows an opaque user message, a short assistant reply, the Agent Merge enablement notice, an opaque Agent Merge request card, and a short final reply. All messages are visible together without scrolling, and the wallpaper remains visible around their surfaces.'],
-		render: renderAgentMergeBackground,
-	}),
-	AssistantResponseBackground: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['The Agents chat shows a tinted user request above a distinct neutral assistant bubble on a Codicons wallpaper. The assistant heading, Markdown table, code editor, response footer, and persistent status controls are contained and aligned; the wallpaper remains visible around the response and behind the transparent status-row parent.'],
-		render: context => renderAssistantResponse(context, true),
-	}),
-	AssistantResponsePlain: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['The Agents chat without a wallpaper keeps the assistant response unboxed. The heading, Markdown table, code editor, and response footer use the normal transcript alignment, while the user request and composer retain their established surfaces.'],
-		render: context => renderAssistantResponse(context, false),
-	}),
-	AssistantResponseInChatWindow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The same chat as AssistantResponsePlain, shown in the chat part of a chat window: the chat styles itself, so its transcript, response and composer look exactly as in the Agents window.'],
-		render: context => renderAssistantResponse(context, false, 'chatWindow'),
-	}),
-	AssistantResponseInEditorWindow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The same chat as AssistantResponseInChatWindow, shown in the chat part of an editor window, without any class of the Agents window: it looks exactly as in a chat window.'],
-		render: context => renderAssistantResponse(context, false, 'editorWindow'),
-	}),
-	RequestLinkKeyboardFocus: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['A plain Markdown link in the Agents chat user request has exactly one solid, unclipped keyboard focus indicator in the themed focus color.'],
-		render: renderRequestLinkKeyboardFocus,
-	}),
-	StickyBackgroundContinuity: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A real scrolled Agents chat keeps its long user request pinned above a continuous, static layered Codicons canvas. The background stays fixed as the transcript scrolls, and the sticky viewport preserves the same depth, pattern, and alignment. Opaque session color fills the gaps between glyphs, and the request bubble remains opaque above the decorative replica.'],
-		render: renderStickyBackgroundContinuity,
-	}),
-});
+		StickyProgressInline: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			render: context => renderStickyProgress(context, { pills: true, inline: true })
+		}),
+		StickyProgressWithBackground: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'The transcript ends above the status pills without text or code reappearing below the pinned progress row. Standard themes have a soft top-edge fade; high contrast keeps a solid boundary. The progress label stays crisp, the wallpaper remains visible around the controls, and the composer keeps its position.'
+			],
+			render: context => renderStickyProgress(context, { pills: true, background: true })
+		}),
+		StickyProgressInlineWithBackground: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'At the end of the transcript, progress stays inline with the response above the status pills. The wallpaper remains visible behind the pills without transcript content showing through.'
+			],
+			render: context => renderStickyProgress(context, { pills: true, inline: true, background: true })
+		}),
+		StickyProgressImageWithBackground: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'A generated image fades smoothly into the pinned progress backdrop without fading the progress label or reappearing beneath the row or behind the status pills. The wallpaper remains visible behind the pills.'
+			],
+			render: context => renderStickyProgress(context, { pills: true, background: true, image: true })
+		}),
+		StickyProgressWithPetAndBackground: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'The teal pet and its cowboy hat sit in front of the generated image and progress backdrop, with neither the pet nor progress label faded or cut off. Standard themes fade the backdrop at its top edge; high contrast keeps a solid boundary. The wallpaper remains visible behind the status pills.'
+			],
+			render: context => renderStickyProgress(context, { pills: true, background: true, image: true, pet: true })
+		}),
+		StickyProgressWithPet: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'Without a wallpaper, the teal pet and its cowboy hat remain above the pinned progress row and floating status controls.'
+			],
+			render: context => renderStickyProgress(context, { pills: true, image: true, pet: true })
+		}),
+		StickyProgressWithoutPillsWithBackground: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			deferPaint: true,
+			expectedVisualDescriptions: [
+				'With no status pills, pinned progress sits immediately above the composer without reserving an empty pill row. Transcript content does not reappear beneath the progress row.'
+			],
+			render: context => renderStickyProgress(context, { background: true })
+		}),
+		ComparisonJudgeInstructions: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: ['Judge Instructions is a compact collapsed disclosure, with the complete prompt hidden until expanded.'],
+			render: context =>
+				renderChatView(context, false, {
+					height: 240,
+					listHeight: 220,
+					inputVisible: false,
+					messages: [{ user: createSessionComparisonJudgePrompt('comparison-id'), assistant: [] }],
+					onRendered: ({ listWidget }) => {
+						listWidget.updateRendererOptions({ firstRequestSummary: 'Judge Instructions' });
+						if (!context.container.querySelector('details.chat-request-disclosure')) {
+							throw new Error('Judge instructions must render as a collapsed disclosure.');
+						}
+					}
+				})
+		}),
+		ComparisonSynthesisInstructions: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: ['Synthesis Instructions is a compact collapsed disclosure rather than a full prompt or file attachment.'],
+			render: context =>
+				renderChatView(context, false, {
+					height: 240,
+					listHeight: 220,
+					inputVisible: false,
+					messages: [
+						{
+							user: 'Synthesize the strongest parts of the comparison. Call #readAttemptComparison and inspect the authoritative worktrees.',
+							assistant: []
+						}
+					],
+					onRendered: ({ listWidget }) => {
+						listWidget.updateRendererOptions({ firstRequestSummary: 'Synthesis Instructions' });
+						if (!context.container.querySelector('details.chat-request-disclosure')) {
+							throw new Error('Synthesis instructions must render as a collapsed disclosure.');
+						}
+					}
+				})
+		}),
+		PhoneChatComposerSettingsDisabled: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'With neither setting enabled, a phone-sized active chat uses the standard bottom-pinned composer and keeps the send action aligned with the other input actions.'
+			],
+			render: renderPhoneChatComposer
+		}),
+		PhoneChatComposerUnifiedWorkspacePicker: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'With only the unified workspace picker enabled, a phone-sized active chat keeps the standard bottom-pinned composer because the experimental composer dependency is not enabled.'
+			],
+			render: renderPhoneChatComposer
+		}),
+		PhoneChatComposerExperimentalComposer: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'Even with both new-session settings enabled, a phone-sized active chat keeps the standard composer with permissions in the secondary toolbar below the input.'
+			],
+			render: renderPhoneChatComposer
+		}),
+		CheckpointControlsBackground: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'Restore Checkpoint and fork controls each have their own compact opaque surface over the Codicons wallpaper between faded separator lines, with no opaque rectangle behind their toolbar or spacing. Direct hover changes only the hovered control surface.'
+			],
+			render: renderCheckpointControlsBackground
+		}),
+		RequestAttachmentBackground: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'A comment attachment pill and its /act-on-feedback request sit on opaque tinted surfaces above a short assistant reply on the Codicons wallpaper; the wallpaper remains visible around the surfaces without showing through them.'
+			],
+			render: renderRequestAttachmentBackground
+		}),
+		AgentMergeBackground: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A compact conversation on the built-in Codicons wallpaper shows an opaque user message, a short assistant reply, the Agent Merge enablement notice, an opaque Agent Merge request card, and a short final reply. All messages are visible together without scrolling, and the wallpaper remains visible around their surfaces.'
+			],
+			render: renderAgentMergeBackground
+		}),
+		AssistantResponseBackground: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'The Agents chat shows a tinted user request above a distinct neutral assistant bubble on a Codicons wallpaper. The assistant heading, Markdown table, code editor, response footer, and persistent status controls are contained and aligned; the wallpaper remains visible around the response and behind the transparent status-row parent.'
+			],
+			render: context => renderAssistantResponse(context, true)
+		}),
+		AssistantResponsePlain: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'The Agents chat without a wallpaper keeps the assistant response unboxed. The heading, Markdown table, code editor, and response footer use the normal transcript alignment, while the user request and composer retain their established surfaces.'
+			],
+			render: context => renderAssistantResponse(context, false)
+		}),
+		AssistantResponseInChatWindow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The same chat as AssistantResponsePlain, shown in the chat part of a chat window: the chat styles itself, so its transcript, response and composer look exactly as in the Agents window.'
+			],
+			render: context => renderAssistantResponse(context, false, 'chatWindow')
+		}),
+		AssistantResponseInEditorWindow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The same chat as AssistantResponseInChatWindow, shown in the chat part of an editor window, without any class of the Agents window: it looks exactly as in a chat window.'
+			],
+			render: context => renderAssistantResponse(context, false, 'editorWindow')
+		}),
+		RequestLinkKeyboardFocus: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'A plain Markdown link in the Agents chat user request has exactly one solid, unclipped keyboard focus indicator in the themed focus color.'
+			],
+			render: renderRequestLinkKeyboardFocus
+		}),
+		StickyBackgroundContinuity: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A real scrolled Agents chat keeps its long user request pinned above a continuous, static layered Codicons canvas. The background stays fixed as the transcript scrolls, and the sticky viewport preserves the same depth, pattern, and alignment. Opaque session color fills the gaps between glyphs, and the request bubble remains opaque above the decorative replica.'
+			],
+			render: renderStickyBackgroundContinuity
+		})
+	}
+);

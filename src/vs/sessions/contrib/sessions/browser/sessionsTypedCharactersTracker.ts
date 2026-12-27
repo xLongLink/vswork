@@ -57,7 +57,6 @@ export const MAX_TYPED_CHARACTERS_RETRIES = 3;
  * stays attributed to the session it was typed into.
  */
 export class SessionsTypedCharactersTracker extends Disposable {
-
 	private readonly _pending = new Map<string, IPendingEntry>();
 	private readonly _modelListeners = this._register(new DisposableMap<ITextModel>());
 	private readonly _reportScheduler: RunOnceScheduler;
@@ -69,7 +68,7 @@ export class SessionsTypedCharactersTracker extends Disposable {
 	constructor(
 		private readonly _getActiveSession: () => ISession | undefined,
 		private readonly _report: (entries: readonly ITypedCharactersEntry[]) => readonly ITypedCharactersEntry[],
-		@IModelService modelService: IModelService,
+		@IModelService modelService: IModelService
 	) {
 		super();
 
@@ -108,7 +107,10 @@ export class SessionsTypedCharactersTracker extends Disposable {
 	}
 
 	private _trackModel(model: ITextModel): void {
-		this._modelListeners.set(model, model.onDidChangeContent(e => this._handleContentChange(model, e)));
+		this._modelListeners.set(
+			model,
+			model.onDidChangeContent(e => this._handleContentChange(model, e))
+		);
 	}
 
 	private _handleContentChange(model: ITextModel, e: IModelContentChangedEvent): void {

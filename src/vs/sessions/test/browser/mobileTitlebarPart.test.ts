@@ -62,25 +62,25 @@ async function createHarness(store: Pick<DisposableStore, 'add'>, ctor: typeof M
 
 	const title = observableValue('title', 'First session');
 	const changes = observableValue<readonly ISessionFileChange[]>('changes', []);
-	const chat = new class extends mock<IChat>() {
+	const chat = new (class extends mock<IChat>() {
 		override readonly changes = changes;
-	}();
-	const session = new class extends mock<ISession>() {
+	})();
+	const session = new (class extends mock<ISession>() {
 		override readonly title = title;
 		override readonly status = constObservable(SessionStatus.Completed);
-	}();
+	})();
 	const activeSession = observableValue<ISession | undefined>('activeSession', undefined);
 	stubSessionHosts(instantiationService, store, {
-		session: activeSession.map(session => session && { session, chat }),
+		session: activeSession.map(session => session && { session, chat })
 	});
 	instantiationService.stub(IDefaultAccountService, {
 		onDidChangeDefaultAccount: Event.None,
 		currentDefaultAccount: defaultAccount,
-		getDefaultAccount: async () => defaultAccount,
+		getDefaultAccount: async () => defaultAccount
 	});
 	instantiationService.stub(IAuthenticationService, {
 		onDidChangeSessions: Event.None,
-		getSessions: async () => [{ id: 'test-session', accessToken: '', scopes: [], account: { id: 'test-account', label: 'Test Account' } }],
+		getSessions: async () => [{ id: 'test-session', accessToken: '', scopes: [], account: { id: 'test-account', label: 'Test Account' } }]
 	});
 	instantiationService.stub(IChatEntitlementService, {
 		onDidChangeEntitlement: Event.None,
@@ -89,49 +89,79 @@ async function createHarness(store: Pick<DisposableStore, 'add'>, ctor: typeof M
 		onDidChangeQuotaRemaining: Event.None,
 		entitlement: ChatEntitlement.Pro,
 		sentiment: {},
-		quotas: {},
+		quotas: {}
 	});
 	let dashboardDisposals = 0;
 	instantiationService.stub(IChatDashboardService, {
 		createDashboardElement: dashboardStore => {
 			dashboardStore.add(toDisposable(() => dashboardDisposals++));
 			return dom.$('div', undefined, 'Account status');
-		},
+		}
 	});
 	const commands: string[] = [];
 	instantiationService.stub(ICommandService, {
-		executeCommand: async id => { commands.push(id); return undefined; },
+		executeCommand: async id => {
+			commands.push(id);
+			return undefined;
+		}
 	});
-	const actions = ['First', 'Last', 'Disabled'].map(label => instantiationService.createInstance(MenuItemAction, {
-		id: `test.${label}`,
-		title: label,
-		precondition: label === 'Disabled' ? ContextKeyExpr.false() : undefined,
-	}, undefined, undefined, undefined, undefined));
+	const actions = ['First', 'Last', 'Disabled'].map(label =>
+		instantiationService.createInstance(
+			MenuItemAction,
+			{
+				id: `test.${label}`,
+				title: label,
+				precondition: label === 'Disabled' ? ContextKeyExpr.false() : undefined
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		)
+	);
 	instantiationService.stub(IMenuService, {
 		createMenu: () => ({
 			onDidChange: Event.None,
 			getActions: () => [['navigation', actions]],
-			dispose: () => { },
-		}),
+			dispose: () => {}
+		})
 	});
 	let itemCount = 0;
 	let toolbarFocusCount = 0;
 	const menuChanged = store.add(new Emitter<MenuWorkbenchToolBar>());
-	const toolbar = new class extends mock<MenuWorkbenchToolBar>() {
-		override getItemsLength(): number { return itemCount; }
-		override get onDidChangeMenuItems(): Event<this> { return Event.map(menuChanged.event, () => this); }
-		override focus(): void { toolbarFocusCount++; }
-		override dispose(): void { }
-	}();
+	const toolbar = new (class extends mock<MenuWorkbenchToolBar>() {
+		override getItemsLength(): number {
+			return itemCount;
+		}
+		override get onDidChangeMenuItems(): Event<this> {
+			return Event.map(menuChanged.event, () => this);
+		}
+		override focus(): void {
+			toolbarFocusCount++;
+		}
+		override dispose(): void {}
+	})();
 	instantiationService.stubInstance(MenuWorkbenchToolBar, toolbar);
 
 	const bar = store.add(instantiationService.createInstance(ctor, container));
 	await timeout(0);
 	return {
-		bar, container, title, changes, session, activeSession, isNewChat, sidebarVisible, customViewVisible, commands,
+		bar,
+		container,
+		title,
+		changes,
+		session,
+		activeSession,
+		isNewChat,
+		sidebarVisible,
+		customViewVisible,
+		commands,
 		getDashboardDisposals: () => dashboardDisposals,
 		getToolbarFocusCount: () => toolbarFocusCount,
-		setToolbarItems: (count: number) => { itemCount = count; menuChanged.fire(toolbar); },
+		setToolbarItems: (count: number) => {
+			itemCount = count;
+			menuChanged.fire(toolbar);
+		}
 	};
 }
 
@@ -169,9 +199,23 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 			h.sidebarVisible.set(true);
 			titles.push(titleElement.textContent);
 
-			assert.deepStrictEqual(titles, mobileWorkbench
-				? ['Agents', 'Agents', 'First session', 'Sessions', 'Sessions', 'Renamed session', 'New Session', '<hidden>', 'Override', 'Override']
-				: ['New Session', 'First session', 'First session', 'First session', 'Renamed session', 'Renamed session', 'New Session', 'New Session', 'Override', 'Override']);
+			assert.deepStrictEqual(
+				titles,
+				mobileWorkbench
+					? ['Agents', 'Agents', 'First session', 'Sessions', 'Sessions', 'Renamed session', 'New Session', '<hidden>', 'Override', 'Override']
+					: [
+							'New Session',
+							'First session',
+							'First session',
+							'First session',
+							'Renamed session',
+							'Renamed session',
+							'New Session',
+							'New Session',
+							'Override',
+							'Override'
+						]
+			);
 		});
 
 		test(`${titlebar} preserves the shared toolbar, changes pill and navigation actions`, async () => {
@@ -193,17 +237,21 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 			h.bar.focus();
 			const welcome = {
 				showActions: h.bar.element.classList.contains('show-actions'),
-				newSession: newSession.style.display, account: account.style.display, changes: changes.style.display,
-				toolbarFocusCount: h.getToolbarFocusCount(),
+				newSession: newSession.style.display,
+				account: account.style.display,
+				changes: changes.style.display,
+				toolbarFocusCount: h.getToolbarFocusCount()
 			};
 			h.isNewChat.set(false);
 			h.bar.focus();
 			const inChat = {
 				showActions: h.bar.element.classList.contains('show-actions'),
-				newSession: newSession.style.display, account: account.style.display, changes: changes.style.display,
+				newSession: newSession.style.display,
+				account: account.style.display,
+				changes: changes.style.display,
 				titleFocused: dom.getActiveElement() === titleElement,
 				added: query(h.container, '.mobile-changes-pill-added').textContent,
-				removed: query(h.container, '.mobile-changes-pill-removed').textContent,
+				removed: query(h.container, '.mobile-changes-pill-removed').textContent
 			};
 			changes.click();
 			newSession.click();
@@ -213,22 +261,36 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 			h.customViewVisible.set(true);
 			const customView = {
 				showActions: h.bar.element.classList.contains('show-actions'),
-				newSession: newSession.style.display, account: account.style.display,
+				newSession: newSession.style.display,
+				account: account.style.display
 			};
 			h.customViewVisible.set(false);
 			h.setToolbarItems(0);
 			h.bar.focus();
-			assert.deepStrictEqual({
-				welcome, inChat, customView, newSessionClicks, titleClicks, sidebarClicks, commands: h.commands,
-				emptyToolbar: !h.bar.element.classList.contains('show-actions') && dom.getActiveElement() === titleElement,
-				changesHidden: changes.style.display,
-			}, {
-				welcome: { showActions: true, newSession: 'none', account: '', changes: 'none', toolbarFocusCount: 1 },
-				inChat: { showActions: false, newSession: '', account: '', changes: '', titleFocused: true, added: '+3', removed: '-1' },
-				customView: { showActions: false, newSession: '', account: '' },
-				newSessionClicks: 1, titleClicks: 1, sidebarClicks: 1, commands: [MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID],
-				emptyToolbar: true, changesHidden: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					welcome,
+					inChat,
+					customView,
+					newSessionClicks,
+					titleClicks,
+					sidebarClicks,
+					commands: h.commands,
+					emptyToolbar: !h.bar.element.classList.contains('show-actions') && dom.getActiveElement() === titleElement,
+					changesHidden: changes.style.display
+				},
+				{
+					welcome: { showActions: true, newSession: 'none', account: '', changes: 'none', toolbarFocusCount: 1 },
+					inChat: { showActions: false, newSession: '', account: '', changes: '', titleFocused: true, added: '+3', removed: '-1' },
+					customView: { showActions: false, newSession: '', account: '' },
+					newSessionClicks: 1,
+					titleClicks: 1,
+					sidebarClicks: 1,
+					commands: [MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID],
+					emptyToolbar: true,
+					changesHidden: 'none'
+				}
+			);
 		});
 
 		test(`${titlebar} shows the account dashboard only for an account with a GitHub credential`, async () => {
@@ -237,20 +299,23 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 					authenticationProvider: { id: providerId, name: providerName, enterprise: false },
 					accountName: 'Alex',
 					sessionId: 'test-session',
-					enterprise: false,
+					enterprise: false
 				});
 				query<HTMLButtonElement>(h.container, '.mobile-account-indicator').click();
 				const sheet = query(h.container, '.mobile-account-sheet');
 				return { provider: query(sheet, '.mobile-account-sheet-provider').textContent, dashboard: !!sheet.textContent?.includes('Account status') };
 			};
 
-			assert.deepStrictEqual({
-				microsoft: await sheetShowsDashboard('microsoft', 'Microsoft'),
-				github: await sheetShowsDashboard('github', 'GitHub'),
-			}, {
-				microsoft: { provider: 'Microsoft', dashboard: false },
-				github: { provider: 'GitHub', dashboard: true },
-			});
+			assert.deepStrictEqual(
+				{
+					microsoft: await sheetShowsDashboard('microsoft', 'Microsoft'),
+					github: await sheetShowsDashboard('github', 'GitHub')
+				},
+				{
+					microsoft: { provider: 'Microsoft', dashboard: false },
+					github: { provider: 'GitHub', dashboard: true }
+				}
+			);
 		});
 
 		test(`${titlebar} keeps account presentation defaults and cleans up repeated sheets`, async () => {
@@ -261,16 +326,18 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 			const sheet = query(h.container, '.mobile-account-sheet');
 			const close = query<HTMLButtonElement>(sheet, '.mobile-account-sheet-close');
 			const initial = {
-				role: sheet.getAttribute('role'), modal: sheet.getAttribute('aria-modal'),
-				label: sheet.getAttribute('aria-label'), tabIndex: sheet.getAttribute('tabindex'),
+				role: sheet.getAttribute('role'),
+				modal: sheet.getAttribute('aria-modal'),
+				label: sheet.getAttribute('aria-label'),
+				tabIndex: sheet.getAttribute('tabindex'),
 				focus: dom.getActiveElement() === close ? 'close' : dom.getActiveElement() === account ? 'account' : 'other',
-				profile: query(sheet, '.mobile-account-sheet-name').textContent,
+				profile: query(sheet, '.mobile-account-sheet-name').textContent
 			};
 			close.click();
 			const closed = {
 				sheetRemoved: !sheet.isConnected,
 				accountFocused: dom.getActiveElement() === account,
-				dashboardDisposals: h.getDashboardDisposals(),
+				dashboardDisposals: h.getDashboardDisposals()
 			};
 			account.click();
 			account.click();
@@ -278,18 +345,29 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 			h.bar.dispose();
 			const staleEscape = new mainWindow.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 			sheet.dispatchEvent(staleEscape);
-			assert.deepStrictEqual({
-				initial, closed, remaining: h.container.childElementCount,
-				dashboardDisposals: h.getDashboardDisposals(), staleEscapeHandled: staleEscape.defaultPrevented,
-			}, {
-				initial: {
-					role: mobileWorkbench ? 'dialog' : null, modal: mobileWorkbench ? 'true' : null,
-					label: mobileWorkbench ? 'Account' : null, tabIndex: mobileWorkbench ? '-1' : null,
-					focus: mobileWorkbench ? 'close' : 'account', profile: 'Test Account',
+			assert.deepStrictEqual(
+				{
+					initial,
+					closed,
+					remaining: h.container.childElementCount,
+					dashboardDisposals: h.getDashboardDisposals(),
+					staleEscapeHandled: staleEscape.defaultPrevented
 				},
-				closed: { sheetRemoved: true, accountFocused: true, dashboardDisposals: 1 },
-				remaining: 0, dashboardDisposals: 3, staleEscapeHandled: false,
-			});
+				{
+					initial: {
+						role: mobileWorkbench ? 'dialog' : null,
+						modal: mobileWorkbench ? 'true' : null,
+						label: mobileWorkbench ? 'Account' : null,
+						tabIndex: mobileWorkbench ? '-1' : null,
+						focus: mobileWorkbench ? 'close' : 'account',
+						profile: 'Test Account'
+					},
+					closed: { sheetRemoved: true, accountFocused: true, dashboardDisposals: 1 },
+					remaining: 0,
+					dashboardDisposals: 3,
+					staleEscapeHandled: false
+				}
+			);
 		});
 	}
 
@@ -313,15 +391,27 @@ suite('Sessions - MobileTitlebarPart isolation', () => {
 		account.click();
 		query<HTMLButtonElement>(h.container, '[aria-label="First"]').click();
 
-		assert.deepStrictEqual({
-			wrappedBackward, wrappedForward, handled: [backward.defaultPrevented, forward.defaultPrevented, escape.defaultPrevented],
-			dismissed, accountFocused: dom.getActiveElement() === account,
-			sheetRemoved: !h.container.querySelector('.mobile-account-sheet'),
-			commands: h.commands, dashboardDisposals: h.getDashboardDisposals(),
-		}, {
-			wrappedBackward: true, wrappedForward: true, handled: [true, true, true],
-			dismissed: true, accountFocused: true, sheetRemoved: true,
-			commands: ['test.First'], dashboardDisposals: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				wrappedBackward,
+				wrappedForward,
+				handled: [backward.defaultPrevented, forward.defaultPrevented, escape.defaultPrevented],
+				dismissed,
+				accountFocused: dom.getActiveElement() === account,
+				sheetRemoved: !h.container.querySelector('.mobile-account-sheet'),
+				commands: h.commands,
+				dashboardDisposals: h.getDashboardDisposals()
+			},
+			{
+				wrappedBackward: true,
+				wrappedForward: true,
+				handled: [true, true, true],
+				dismissed: true,
+				accountFocused: true,
+				sheetRemoved: true,
+				commands: ['test.First'],
+				dashboardDisposals: 2
+			}
+		);
 	});
 });

@@ -13,13 +13,12 @@ import { ExtensionIdentifier } from '../../../platform/extensions/common/extensi
 import { ITrustedDomainService } from '../../contrib/url/browser/trustedDomainService.js';
 
 class ExtensionUrlHandler implements IExtensionContributedURLHandler {
-
 	constructor(
 		private readonly proxy: ExtHostUrlsShape,
 		private readonly handle: number,
 		readonly extensionId: ExtensionIdentifier,
 		readonly extensionDisplayName: string
-	) { }
+	) {}
 
 	async handleURL(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
 		if (!ExtensionIdentifier.equals(this.extensionId, uri.authority)) {
@@ -33,7 +32,6 @@ class ExtensionUrlHandler implements IExtensionContributedURLHandler {
 
 @extHostNamedCustomer(MainContext.MainThreadUrls)
 export class MainThreadUrls extends Disposable implements MainThreadUrlsShape {
-
 	private readonly proxy: ExtHostUrlsShape;
 	private readonly handlers = new Map<number, { extensionId: ExtensionIdentifier; disposable: IDisposable }>();
 

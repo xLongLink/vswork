@@ -36,10 +36,18 @@ import { ChatContextKeys } from '../../../../chat/common/actions/chatContextKeys
 import { IChatService } from '../../../../chat/common/chatService/chatService.js';
 import { AgentsChatPartService, IAgentsChatPartService, restoreAgentsChatPart } from '../../../browser/agentsView/agentsChatPart.js';
 import { IAgentsChatPartFrame } from '../../../browser/agentsView/agentsChatPartFrame.js';
-import { EditorWindowMainSessionHost, EditorWindowShownChatService, IEditorWindowShownChatService } from '../../../browser/agentsView/editorWindowMainSessionHost.js';
+import {
+	EditorWindowMainSessionHost,
+	EditorWindowShownChatService,
+	IEditorWindowShownChatService
+} from '../../../browser/agentsView/editorWindowMainSessionHost.js';
 import { ChatEditorInput, getSessionChatViewHost } from '../../../browser/chatEditor/chatEditor.js';
 import { fillSessionChatDragData } from '../../../browser/dnd.js';
-import { CHAT_WINDOW_COMPOSERS_STORAGE_KEY, createChatWindowComposerResource, isChatWindowComposerResource } from '../../../browser/chatEditor/chatWindowComposer.js';
+import {
+	CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
+	createChatWindowComposerResource,
+	isChatWindowComposerResource
+} from '../../../browser/chatEditor/chatWindowComposer.js';
 import { INewSessionTarget } from '../../../browser/parts/chatView.js';
 import { fromStoredChatDraft, toStoredChatDraft } from '../../../common/newChatDraftState.js';
 import { IChatViewFactory } from '../../../browser/chatViewFactory.js';
@@ -72,8 +80,12 @@ class FakeGroup {
 	readonly onWillCloseEditor = this.onWillCloseEditorEmitter.event;
 	readonly onDidCloseEditorEmitter = new Emitter<{ readonly editor: EditorInput; readonly context?: EditorCloseContext }>();
 	readonly onDidCloseEditor = this.onDidCloseEditorEmitter.event;
-	get isEmpty() { return this.editors.length === 0; }
-	contains(editor: EditorInput) { return this.editors.includes(editor); }
+	get isEmpty() {
+		return this.editors.length === 0;
+	}
+	contains(editor: EditorInput) {
+		return this.editors.includes(editor);
+	}
 	/** Opens `editor`, which becomes active unless it opens inactive in a group that has an active editor, as in a real group. */
 	open(editor: EditorInput, inactive?: boolean): void {
 		if (!this.editors.includes(editor)) {
@@ -121,7 +133,7 @@ class FakeGroup {
 		}
 		return true;
 	}
-	focus(): void { }
+	focus(): void {}
 	dispose(): void {
 		this.onDidActiveEditorChangeEmitter.dispose();
 		this.onWillCloseEditorEmitter.dispose();
@@ -177,10 +189,10 @@ class FakePart {
 	}
 	enforcePartOptions(options: unknown): IDisposable {
 		this.options = options;
-		return toDisposable(() => { });
+		return toDisposable(() => {});
 	}
-	setVisible(): void { }
-	forceClose(): void { }
+	setVisible(): void {}
+	forceClose(): void {}
 	dispose(): void {
 		this.groups.forEach(group => group.dispose());
 		this.onDidAddGroupEmitter.dispose();
@@ -191,7 +203,9 @@ class FakePart {
 /** A context key service whose keys change as a test sets them, such as chat turning off. */
 class ChangingContextKeyService extends MockContextKeyService {
 	private readonly onDidChangeContextEmitter = new Emitter<IContextKeyChangeEvent>();
-	override get onDidChangeContext() { return this.onDidChangeContextEmitter.event; }
+	override get onDidChangeContext() {
+		return this.onDidChangeContextEmitter.event;
+	}
 	setValue(key: string, value: boolean): void {
 		this.createKey(key, value);
 		this.onDidChangeContextEmitter.fire(upcastPartial<IContextKeyChangeEvent>({ affectsSome: keys => keys.has(key) }));
@@ -208,10 +222,19 @@ const chatB = URI.parse('test:/b');
 const chatC = URI.parse('test:/c');
 
 suite('AgentsChatPartService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createService(options?: { readonly stored?: string; readonly storedComposers?: string; readonly visible?: boolean; readonly chatEnabled?: boolean; readonly sessions?: () => readonly ISession[]; readonly newSession?: IObservable<ISession | undefined>; readonly holdOpen?: () => Promise<void>; readonly delayed?: boolean; readonly chatTabs?: SessionsChatTabsMode | null }) {
+	function createService(options?: {
+		readonly stored?: string;
+		readonly storedComposers?: string;
+		readonly visible?: boolean;
+		readonly chatEnabled?: boolean;
+		readonly sessions?: () => readonly ISession[];
+		readonly newSession?: IObservable<ISession | undefined>;
+		readonly holdOpen?: () => Promise<void>;
+		readonly delayed?: boolean;
+		readonly chatTabs?: SessionsChatTabsMode | null;
+	}) {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const contextKeyService = store.add(new ChangingContextKeyService());
@@ -238,109 +261,183 @@ suite('AgentsChatPartService', () => {
 		store.add(part);
 		let partVisible = !!options?.visible;
 		const onDidChangePartVisibility = store.add(new Emitter<IPartVisibilityChangeEvent>());
-		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({
-			onDidChangePartVisibility: onDidChangePartVisibility.event,
-			isVisible: (candidate: Parts) => candidate === Parts.CHAT_PART && partVisible,
-			setPartHidden: (hidden: boolean, candidate: Parts) => {
-				if (candidate === Parts.CHAT_PART && partVisible === hidden) {
-					partVisible = !hidden;
-					onDidChangePartVisibility.fire({ partId: Parts.CHAT_PART, visible: partVisible });
-				}
-			},
-			hasFocus: (candidate: Parts) => candidate === Parts.CHAT_PART && focus.chatPart,
-		}));
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({
+				onDidChangePartVisibility: onDidChangePartVisibility.event,
+				isVisible: (candidate: Parts) => candidate === Parts.CHAT_PART && partVisible,
+				setPartHidden: (hidden: boolean, candidate: Parts) => {
+					if (candidate === Parts.CHAT_PART && partVisible === hidden) {
+						partVisible = !hidden;
+						onDidChangePartVisibility.fire({ partId: Parts.CHAT_PART, visible: partVisible });
+					}
+				},
+				hasFocus: (candidate: Parts) => candidate === Parts.CHAT_PART && focus.chatPart
+			})
+		);
 		// The frame has the chat part once it is created, as the real frame does
 		const content = observableValue<IAgentsChatPartService | undefined>('content', undefined);
-		instantiationService.stub(IAgentsChatPartFrame, upcastPartial<IAgentsChatPartFrame>({ part: upcastPartial<IAgentsChatPartFrame['part']>({ setContent: () => toDisposable(() => { }) }), content, contentCreated: derived(reader => !!content.read(reader)), didCreateContent: created => content.set(created, undefined) }));
-		instantiationService.stub(IEditorGroupsService, upcastPartial<IEditorGroupsService>({ createEditorPart: createOptions => { part.createOptions = createOptions; return part as unknown as IContentPart; }, mainPart: undefined }));
+		instantiationService.stub(
+			IAgentsChatPartFrame,
+			upcastPartial<IAgentsChatPartFrame>({
+				part: upcastPartial<IAgentsChatPartFrame['part']>({ setContent: () => toDisposable(() => {}) }),
+				content,
+				contentCreated: derived(reader => !!content.read(reader)),
+				didCreateContent: created => content.set(created, undefined)
+			})
+		);
+		instantiationService.stub(
+			IEditorGroupsService,
+			upcastPartial<IEditorGroupsService>({
+				createEditorPart: createOptions => {
+					part.createOptions = createOptions;
+					return part as unknown as IContentPart;
+				},
+				mainPart: undefined
+			})
+		);
 		// The editors of the editor area that show
 		const editorArea = { panes: [] as IVisibleEditorPane[], onDidChange: store.add(new Emitter<IVisibleEditorsChangeEvent>()) };
 		// The editors it opens in its groups, and whether each takes focus
 		const opens: { readonly tab: string | null; readonly focuses: boolean }[] = [];
-		instantiationService.stub(IEditorService, upcastPartial<IEditorService>({
-			get visibleEditorPanes() { return editorArea.panes; },
-			onDidVisibleEditorsChange: editorArea.onDidChange.event,
-			openEditor: (async (editor: EditorInput, editorOptions: IEditorOptions | undefined, group: FakeGroup) => {
-				opens.push({ tab: name(editor), focuses: !editorOptions?.preserveFocus });
-				group.open(editor, editorOptions?.inactive);
-				if (!editorOptions?.inactive) {
-					part.activate(group);
+		instantiationService.stub(
+			IEditorService,
+			upcastPartial<IEditorService>({
+				get visibleEditorPanes() {
+					return editorArea.panes;
+				},
+				onDidVisibleEditorsChange: editorArea.onDidChange.event,
+				openEditor: (async (editor: EditorInput, editorOptions: IEditorOptions | undefined, group: FakeGroup) => {
+					opens.push({ tab: name(editor), focuses: !editorOptions?.preserveFocus });
+					group.open(editor, editorOptions?.inactive);
+					if (!editorOptions?.inactive) {
+						part.activate(group);
+					}
+					// An open may complete only after its editor activates, as the editor part resolves it, with the pane that shows it
+					await options?.holdOpen?.();
+					return upcastPartial<IEditorPane>({ input: editor });
+				}) as IEditorService['openEditor'],
+				openEditors: async (editors: EditorInputWithOptions[], group?: PreferredGroup) => {
+					const target = group as unknown as FakeGroup;
+					editors.forEach(({ editor, options: editorOptions }) => target.open(editor, editorOptions?.inactive));
+					return [];
 				}
-				// An open may complete only after its editor activates, as the editor part resolves it, with the pane that shows it
-				await options?.holdOpen?.();
-				return upcastPartial<IEditorPane>({ input: editor });
-			}) as IEditorService['openEditor'],
-			openEditors: async (editors: EditorInputWithOptions[], group?: PreferredGroup) => {
-				const target = group as unknown as FakeGroup;
-				editors.forEach(({ editor, options: editorOptions }) => target.open(editor, editorOptions?.inactive));
-				return [];
-			},
-		}));
+			})
+		);
 		instantiationService.stub(IChatService, upcastPartial<IChatService>({ acquireExistingSession: () => undefined }));
 		instantiationService.stub(IChatViewFactory, upcastPartial<IChatViewFactory>({}));
-		instantiationService.stub(IWorkspaceContextService, upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, onDidChangeWorkbenchScope: Event.None, onDidChangeWorkbenchMode: Event.None, getWorkbenchMode: () => WorkbenchMode.Editor, getWorkbenchScope: () => URI.file('/workspace'), getWorkspace: () => upcastPartial<IWorkspace>({ folders: [] }) }));
+		instantiationService.stub(
+			IWorkspaceContextService,
+			upcastPartial<IWorkspaceContextService>({
+				onDidChangeWorkspaceFolders: Event.None,
+				onDidChangeWorkbenchScope: Event.None,
+				onDidChangeWorkbenchMode: Event.None,
+				getWorkbenchMode: () => WorkbenchMode.Editor,
+				getWorkbenchScope: () => URI.file('/workspace'),
+				getWorkspace: () => upcastPartial<IWorkspace>({ folders: [] })
+			})
+		);
 		instantiationService.stub(IEditorWindowComposerFoldersService, instantiationService.createInstance(EditorWindowComposerFoldersService));
 
 		// The sessions, of which each composer holds a slot for the session it creates; the listeners on their events count
 		// The changes of the listed sessions, and of each session, also of those the providers' listing scope hides
-		const toSessionChanges = (added: readonly ISession[], removed: readonly ISession[]): readonly ISessionChange[] => [...added.map(session => ({ session, kind: 'added' as const })), ...removed.map(session => ({ session, kind: 'removed' as const }))];
+		const toSessionChanges = (added: readonly ISession[], removed: readonly ISession[]): readonly ISessionChange[] => [
+			...added.map(session => ({ session, kind: 'added' as const })),
+			...removed.map(session => ({ session, kind: 'removed' as const }))
+		];
 		const sessionsChanged = store.add(new Emitter<never>());
 		const allSessionsChanged = store.add(new Emitter<never>());
 		let sessionListeners = 0;
-		const counted = (emitter: Emitter<never>): Event<never> => (listener, thisArgs, listenerStore) => {
-			sessionListeners++;
-			const subscription = emitter.event(listener, thisArgs);
-			const countedSubscription = toDisposable(() => { sessionListeners--; subscription.dispose(); });
-			if (listenerStore instanceof DisposableStore) {
-				listenerStore.add(countedSubscription);
-			} else if (Array.isArray(listenerStore)) {
-				listenerStore.push(countedSubscription);
-			}
-			return countedSubscription;
-		};
+		const counted =
+			(emitter: Emitter<never>): Event<never> =>
+			(listener, thisArgs, listenerStore) => {
+				sessionListeners++;
+				const subscription = emitter.event(listener, thisArgs);
+				const countedSubscription = toDisposable(() => {
+					sessionListeners--;
+					subscription.dispose();
+				});
+				if (listenerStore instanceof DisposableStore) {
+					listenerStore.add(countedSubscription);
+				} else if (Array.isArray(listenerStore)) {
+					listenerStore.push(countedSubscription);
+				}
+				return countedSubscription;
+			};
 		let liveSlots = 0;
 		let nextSlot = 0;
 		const slots: INewSessionDraftSlot[] = [];
 		const acceptedRequests = store.add(new Emitter<INewSessionRequestAcceptedEvent>());
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			onDidChangeSessions: counted(sessionsChanged),
-			onDidChangeSession: counted(allSessionsChanged),
-			onDidAcceptNewSessionRequest: acceptedRequests.event,
-			onDidEndNewSessionRequest: Event.None,
-			onDidReplaceSession: Event.None,
-			onDidReplaceNewDraftSession: Event.None,
-			getSessions: () => [],
-			getSession: resource => options?.sessions?.().find(candidate => isEqual(candidate.resource, resource)),
-			getSessionForChatResource: resource => {
-				for (const candidate of options?.sessions?.() ?? []) {
-					const chat = candidate.chats.get().find(chat => isEqual(chat.resource, resource));
-					if (chat) {
-						return { session: candidate, chat };
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				onDidChangeSessions: counted(sessionsChanged),
+				onDidChangeSession: counted(allSessionsChanged),
+				onDidAcceptNewSessionRequest: acceptedRequests.event,
+				onDidEndNewSessionRequest: Event.None,
+				onDidReplaceSession: Event.None,
+				onDidReplaceNewDraftSession: Event.None,
+				getSessions: () => [],
+				getSession: resource => options?.sessions?.().find(candidate => isEqual(candidate.resource, resource)),
+				getSessionForChatResource: resource => {
+					for (const candidate of options?.sessions?.() ?? []) {
+						const chat = candidate.chats.get().find(chat => isEqual(chat.resource, resource));
+						if (chat) {
+							return { session: candidate, chat };
+						}
 					}
+					return undefined;
+				},
+				createNewSessionSlot: () => {
+					liveSlots++;
+					const slot = upcastPartial<INewSessionDraftSlot & IDisposable>({
+						id: `slot-${nextSlot++}`,
+						newSession: options?.newSession ?? constObservable(undefined),
+						dispose: () => {
+							liveSlots--;
+						}
+					});
+					slots.push(slot);
+					return slot;
 				}
-				return undefined;
-			},
-			createNewSessionSlot: () => {
-				liveSlots++;
-				const slot = upcastPartial<INewSessionDraftSlot & IDisposable>({ id: `slot-${nextSlot++}`, newSession: options?.newSession ?? constObservable(undefined), dispose: () => { liveSlots--; } });
-				slots.push(slot);
-				return slot;
-			},
-		}));
+			})
+		);
 		instantiationService.stub(ISessionsListModelService, upcastPartial<ISessionsListModelService>({ getStatusIcon: () => Codicon.circle }));
-		instantiationService.stub(ISessionGroupsService, upcastPartial<ISessionGroupsService>({ setDraftSlotGroup: () => toDisposable(() => { }), getGroupOfSession: () => undefined }));
+		instantiationService.stub(
+			ISessionGroupsService,
+			upcastPartial<ISessionGroupsService>({ setDraftSlotGroup: () => toDisposable(() => {}), getGroupOfSession: () => undefined })
+		);
 
 		const shownChatService = new EditorWindowShownChatService();
 		// The Chat view, as it shows a chat while no host replaces it
-		const chatView = { shown: observableValue<IChatViewHostShownSession | undefined>('chatViewShown', undefined), hosts: observableValue('chatViewHosts', true), replaced: observableValue('replaced', false) };
+		const chatView = {
+			shown: observableValue<IChatViewHostShownSession | undefined>('chatViewShown', undefined),
+			hosts: observableValue('chatViewHosts', true),
+			replaced: observableValue('replaced', false)
+		};
 		instantiationService.stub(IEditorWindowShownChatService, shownChatService);
-		instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({ shownSession: chatView.shown, chatViewHosts: chatView.hosts, replaced: chatView.replaced }));
+		instantiationService.stub(
+			IChatViewHostService,
+			upcastPartial<IChatViewHostService>({ shownSession: chatView.shown, chatViewHosts: chatView.hosts, replaced: chatView.replaced })
+		);
 		const host = new EditorWindowMainSessionHost(contextKeyService, shownChatService);
 		instantiationService.stub(ISessionHost, host);
 		// Delayed, as the editor window registers it: created as something first uses it, such as an open
-		const scoped = options?.delayed ? store.add(new TestInstantiationService(new ServiceCollection([IAgentsChatPartService, new SyncDescriptor(AgentsChatPartService, [], true)]), false, instantiationService, true)) : undefined;
-		const service: IAgentsChatPartService = scoped ? scoped.invokeFunction(accessor => accessor.get(IAgentsChatPartService)) : store.add(instantiationService.createInstance(AgentsChatPartService));
-		const name = (input: EditorInput | null) => input instanceof ChatEditorInput ? (isChatWindowComposerResource(input.chatResource) ? 'composer' : input.chatResource.path) : null;
+		const scoped = options?.delayed
+			? store.add(
+					new TestInstantiationService(
+						new ServiceCollection([IAgentsChatPartService, new SyncDescriptor(AgentsChatPartService, [], true)]),
+						false,
+						instantiationService,
+						true
+					)
+				)
+			: undefined;
+		const service: IAgentsChatPartService = scoped
+			? scoped.invokeFunction(accessor => accessor.get(IAgentsChatPartService))
+			: store.add(instantiationService.createInstance(AgentsChatPartService));
+		const name = (input: EditorInput | null) =>
+			input instanceof ChatEditorInput ? (isChatWindowComposerResource(input.chatResource) ? 'composer' : input.chatResource.path) : null;
 		return {
 			service,
 			part,
@@ -370,21 +467,38 @@ suite('AgentsChatPartService', () => {
 			composerDrafts: () => {
 				storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
 				const raw = storageService.get(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, StorageScope.WORKSPACE);
-				return raw ? (parse(raw) as { readonly input?: unknown }[]).map(composer => fromStoredChatDraft(composer.input)).map(draft => ({ input: draft.inputText, attachments: draft.attachments.map(attachment => attachment.name) })) : [];
+				return raw
+					? (parse(raw) as { readonly input?: unknown }[])
+							.map(composer => fromStoredChatDraft(composer.input))
+							.map(draft => ({ input: draft.inputText, attachments: draft.attachments.map(attachment => attachment.name) }))
+					: [];
 			},
 			/** The attachments of the chat part's composers, as they store them: their resources. */
 			composerAttachments: () => {
 				storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
 				const raw = storageService.get(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, StorageScope.WORKSPACE);
-				return raw ? (parse(raw) as { readonly input?: unknown }[]).flatMap(composer => fromStoredChatDraft(composer.input).attachments.map(attachment => URI.isUri(attachment.value) ? attachment.value.toString() : String(attachment.value))) : [];
+				return raw
+					? (parse(raw) as { readonly input?: unknown }[]).flatMap(composer =>
+							fromStoredChatDraft(composer.input).attachments.map(attachment =>
+								URI.isUri(attachment.value) ? attachment.value.toString() : String(attachment.value)
+							)
+						)
+					: [];
 			},
 			/** Restores the chat part as the editor window does as it starts: not while the layout hides it. */
-			startWindow: () => restoreAgentsChatPart(instantiationService.get(IWorkbenchLayoutService), instantiationService.get(IContextKeyService), () => service),
+			startWindow: () =>
+				restoreAgentsChatPart(instantiationService.get(IWorkbenchLayoutService), instantiationService.get(IContextKeyService), () => service),
 			/** What the chat part's composers aim at, and what was typed in them, as they store them. */
 			composerStates: () => {
 				storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
 				const raw = storageService.get(CHAT_WINDOW_COMPOSERS_STORAGE_KEY, StorageScope.WORKSPACE);
-				return raw ? (parse(raw) as { readonly target?: INewSessionTarget; readonly input?: unknown }[]).map(composer => ({ ...composer.target, folderUri: composer.target?.folderUri?.path, input: fromStoredChatDraft(composer.input).inputText })) : [];
+				return raw
+					? (parse(raw) as { readonly target?: INewSessionTarget; readonly input?: unknown }[]).map(composer => ({
+							...composer.target,
+							folderUri: composer.target?.folderUri?.path,
+							input: fromStoredChatDraft(composer.input).inputText
+						}))
+					: [];
 			},
 			/** The folders the chat part's composers aim at, as they store them. */
 			composerFolders: () => {
@@ -394,7 +508,9 @@ suite('AgentsChatPartService', () => {
 			},
 			setSetting: (key: string, value: string) => {
 				configurationService.setUserConfiguration(key, value);
-				configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (candidate: string) => candidate === key }));
+				configurationService.onDidChangeConfigurationEmitter.fire(
+					upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (candidate: string) => candidate === key })
+				);
 			},
 			setChatEnabled: (enabled: boolean) => contextKeyService.setValue(ChatContextKeys.enabled.key, enabled),
 			/** Accepts the foreground send of the composer created last, whose session is then still being created. */
@@ -404,14 +520,15 @@ suite('AgentsChatPartService', () => {
 				allSessionsChanged.fire(toSessionChanges(added, removed) as never);
 			},
 			/** Changes of sessions that the providers' listing scope hides, such as of another folder: they are not listed. */
-			fireHiddenSessionsChanged: (added: readonly ISession[], removed: readonly ISession[] = []) => allSessionsChanged.fire(toSessionChanges(added, removed) as never),
+			fireHiddenSessionsChanged: (added: readonly ISession[], removed: readonly ISession[] = []) =>
+				allSessionsChanged.fire(toSessionChanges(added, removed) as never),
 			state: () => ({ tabs: part.groups.reduce((count, group) => count + group.editors.length, 0), liveSlots, sessionListeners, visible: partVisible }),
 			/** The tabs of each group, the active one of each, and whether the layout shows the chat part. */
 			layout: () => ({
 				groups: part.groups.map(group => ({ tabs: group.editors.map(name), active: name(group.activeEditor) })),
 				activeGroup: part.groups.indexOf(part.activeGroup),
-				visible: partVisible,
-			}),
+				visible: partVisible
+			})
 		};
 	}
 
@@ -426,10 +543,13 @@ suite('AgentsChatPartService', () => {
 			await service.openComposer(undefined);
 		}
 
-		assert.deepStrictEqual({ afterFirst, afterCycles: state() }, {
-			afterFirst: { tabs: 1, liveSlots: 1, sessionListeners: afterFirst.sessionListeners, visible: true },
-			afterCycles: { tabs: 1, liveSlots: 1, sessionListeners: afterFirst.sessionListeners, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ afterFirst, afterCycles: state() },
+			{
+				afterFirst: { tabs: 1, liveSlots: 1, sessionListeners: afterFirst.sessionListeners, visible: true },
+				afterCycles: { tabs: 1, liveSlots: 1, sessionListeners: afterFirst.sessionListeners, visible: true }
+			}
+		);
 	});
 
 	test('the active chat is the session a composer created from its first send on, before that first turn ends; a draft has none', async () => {
@@ -438,7 +558,10 @@ suite('AgentsChatPartService', () => {
 		const created = upcastPartial<ISession>({ status, mainChat: constObservable(mainChat) });
 		const newSession = observableValue<ISession | undefined>('newSession', undefined);
 		const { service } = createService({ newSession });
-		const active = () => { const chat = service.activeChat.get(); return chat ? { session: chat.session === created, chat: chat.chat === mainChat } : 'none'; };
+		const active = () => {
+			const chat = service.activeChat.get();
+			return chat ? { session: chat.session === created, chat: chat.chat === mainChat } : 'none';
+		};
 
 		await service.openComposer(undefined);
 		const draft = active();
@@ -459,13 +582,16 @@ suite('AgentsChatPartService', () => {
 		assert.deepStrictEqual({ empty, sending: service.hasDraftComposer() }, { empty: false, sending: true });
 	});
 
-	test('the session a composer\'s first send made shows as committed, until the user picks its tab again', async () => {
+	test(`the session a composer's first send made shows as committed, until the user picks its tab again`, async () => {
 		const status = observableValue<SessionStatus>('status', SessionStatus.Untitled);
 		const mainChat = upcastPartial<IChat>({ resource: chatA });
 		const created = upcastPartial<ISession>({ status, mainChat: constObservable(mainChat) });
 		const newSession = observableValue<ISession | undefined>('newSession', undefined);
 		const { service, part } = createService({ newSession });
-		const shown = () => { const value = service.shownSession.get(); return value ? `${value.resource.path} ${value.reason}` : 'none'; };
+		const shown = () => {
+			const value = service.shownSession.get();
+			return value ? `${value.resource.path} ${value.reason}` : 'none';
+		};
 
 		await service.openComposer(undefined);
 		const composerTab = part.activeGroup.activeEditor!;
@@ -480,14 +606,18 @@ suite('AgentsChatPartService', () => {
 		assert.deepStrictEqual({ draft, committed, picked: shown() }, { draft: 'none', committed: '/a commit', picked: '/a open' });
 	});
 
-	test('the window\'s host shows the draft of the active composer until it sends, as the Agents window\'s do, while the chat part shows no chat for it; it follows tab switches, the first send and close', async () => {
+	test(`the window's host shows the draft of the active composer until it sends, as the Agents window's do, while the chat part shows no chat for it; it follows tab switches, the first send and close`, async () => {
 		const status = observableValue<SessionStatus>('status', SessionStatus.Untitled);
 		const draftChat = upcastPartial<IChat>({ resource: URI.parse('test:/draft') });
 		const draft = upcastPartial<ISession>({ resource: URI.parse('test:/draftSession'), status, mainChat: constObservable(draftChat) });
 		const newSession = observableValue<ISession | undefined>('newSession', undefined);
 		const other = buildTestSession({ id: 'other', title: 'Other' });
 		const { service, part, host } = createService({ newSession, sessions: () => [other.session] });
-		const hostShows = () => ({ session: host.session.get()?.resource.path ?? 'none', chat: host.chat.get()?.resource.path ?? 'none', active: service.activeChat.get() ? 'chat' : 'none' });
+		const hostShows = () => ({
+			session: host.session.get()?.resource.path ?? 'none',
+			chat: host.chat.get()?.resource.path ?? 'none',
+			active: service.activeChat.get() ? 'chat' : 'none'
+		});
 
 		await service.openComposer(undefined);
 		const composerTab = part.activeGroup.activeEditor!;
@@ -503,19 +633,26 @@ suite('AgentsChatPartService', () => {
 		await part.activeGroup.closeEditor(part.activeGroup.activeEditor!);
 		await service.closeChat(other.mainChat.chat.resource);
 
-		assert.deepStrictEqual({ noDraftYet, composing, otherTab, backToComposer, sent, closed: hostShows() }, {
-			noDraftYet: { session: 'none', chat: 'none', active: 'none' },
-			composing: { session: '/draftSession', chat: '/draft', active: 'none' },
-			otherTab: { session: other.session.resource.path, chat: other.mainChat.chat.resource.path, active: 'chat' },
-			backToComposer: { session: '/draftSession', chat: '/draft', active: 'none' },
-			sent: { session: '/draftSession', chat: '/draft', active: 'chat' },
-			closed: { session: 'none', chat: 'none', active: 'none' },
-		});
+		assert.deepStrictEqual(
+			{ noDraftYet, composing, otherTab, backToComposer, sent, closed: hostShows() },
+			{
+				noDraftYet: { session: 'none', chat: 'none', active: 'none' },
+				composing: { session: '/draftSession', chat: '/draft', active: 'none' },
+				otherTab: { session: other.session.resource.path, chat: other.mainChat.chat.resource.path, active: 'chat' },
+				backToComposer: { session: '/draftSession', chat: '/draft', active: 'none' },
+				sent: { session: '/draftSession', chat: '/draft', active: 'chat' },
+				closed: { session: 'none', chat: 'none', active: 'none' }
+			}
+		);
 	});
 
-	test('a composer\'s tab gives its title to its pane, as a chat\'s does, whose session header shows for the composer: Close there, on the main chat of its session not sent yet, closes the tab', async () => {
+	test(`a composer's tab gives its title to its pane, as a chat's does, whose session header shows for the composer: Close there, on the main chat of its session not sent yet, closes the tab`, async () => {
 		const draftChat = upcastPartial<IChat>({ resource: URI.parse('test:/draft') });
-		const draft = upcastPartial<ISession>({ resource: URI.parse('test:/draftSession'), status: constObservable(SessionStatus.Untitled), mainChat: constObservable(draftChat) });
+		const draft = upcastPartial<ISession>({
+			resource: URI.parse('test:/draftSession'),
+			status: constObservable(SessionStatus.Untitled),
+			mainChat: constObservable(draftChat)
+		});
 		const { service, part, layout } = createService({ newSession: constObservable(draft) });
 
 		await service.openComposer(undefined);
@@ -523,10 +660,13 @@ suite('AgentsChatPartService', () => {
 		const composing = { rendersTitle: input instanceof ChatEditorInput && input.rendersTitle, showing: service.isShowing(draftChat.resource) };
 		await service.closeChat(draftChat.resource);
 
-		assert.deepStrictEqual({ composing, closed: layout() }, {
-			composing: { rendersTitle: true, showing: false },
-			closed: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false },
-		});
+		assert.deepStrictEqual(
+			{ composing, closed: layout() },
+			{
+				composing: { rendersTitle: true, showing: false },
+				closed: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false }
+			}
+		);
 	});
 
 	test('each explicit open of the active chat reports it again, as where its session works may matter again', async () => {
@@ -534,7 +674,12 @@ suite('AgentsChatPartService', () => {
 		const main = openedSession.mainChat.chat.resource;
 		const { service } = createService({ sessions: () => [openedSession.session] });
 		const reports: string[] = [];
-		const listener = autorun(reader => { const value = service.shownSession.read(reader); if (value) { reports.push(value.reason); } });
+		const listener = autorun(reader => {
+			const value = service.shownSession.read(reader);
+			if (value) {
+				reports.push(value.reason);
+			}
+		});
 
 		await service.openChat(openedSession.session, main);
 		await timeout(0);
@@ -549,7 +694,11 @@ suite('AgentsChatPartService', () => {
 		const restoredSession = buildTestSession({ id: 'restored', title: 'Restored' });
 		const main = restoredSession.mainChat.chat.resource;
 		const { service } = createService({ sessions: () => [restoredSession.session] });
-		const shown = async () => { await timeout(0); const value = service.shownSession.get(); return value && `${isEqual(value.resource, main) ? 'main' : value.resource.toString()} ${value.reason}`; };
+		const shown = async () => {
+			await timeout(0);
+			const value = service.shownSession.get();
+			return value && `${isEqual(value.resource, main) ? 'main' : value.resource.toString()} ${value.reason}`;
+		};
 
 		await service.openChat(restoredSession.session, main, { restore: true });
 		const restored = await shown();
@@ -560,7 +709,10 @@ suite('AgentsChatPartService', () => {
 		// The chat it shows already, opened to restore, such as where the user moved the window's folder: restored, not opened
 		await service.openChat(restoredSession.session, main, { restore: true });
 
-		assert.deepStrictEqual({ restored, committed, opened, restoredAgain: await shown() }, { restored: 'main restore', committed: 'main commit', opened: 'main open', restoredAgain: 'main restore' });
+		assert.deepStrictEqual(
+			{ restored, committed, opened, restoredAgain: await shown() },
+			{ restored: 'main restore', committed: 'main commit', opened: 'main open', restoredAgain: 'main restore' }
+		);
 	});
 
 	test('a tab recalled as restored that activates before its open completes shows as restored, never as opened in between', async () => {
@@ -574,7 +726,12 @@ suite('AgentsChatPartService', () => {
 		await service.openChat(other.session, otherChat);
 		await timeout(0);
 		const reports: string[] = [];
-		const listener = autorun(reader => { const value = service.shownSession.read(reader); if (value) { reports.push(`${isEqual(value.resource, recalledChat) ? 'recalled' : 'other'} ${value.reason}`); } });
+		const listener = autorun(reader => {
+			const value = service.shownSession.read(reader);
+			if (value) {
+				reports.push(`${isEqual(value.resource, recalledChat) ? 'recalled' : 'other'} ${value.reason}`);
+			}
+		});
 
 		held = new DeferredPromise<void>();
 		const recall = service.openChat(recalled.session, recalledChat, { restore: true });
@@ -588,7 +745,7 @@ suite('AgentsChatPartService', () => {
 		assert.deepStrictEqual({ whileHeld, reports }, { whileHeld: ['other open', 'recalled restore'], reports: ['other open', 'recalled restore'] });
 	});
 
-	test('the Chat view\'s hosts report the chat of the active tab as the user opens and picks tabs, also as the chat part is created as its first chat opens, rather than as the host first reads it', async () => {
+	test(`the Chat view's hosts report the chat of the active tab as the user opens and picks tabs, also as the chat part is created as its first chat opens, rather than as the host first reads it`, async () => {
 		const first = buildTestSession({ id: 'first', title: 'First' });
 		const second = buildTestSession({ id: 'second', title: 'Second' });
 		const firstChat = first.mainChat.chat.resource;
@@ -602,12 +759,16 @@ suite('AgentsChatPartService', () => {
 		// As the editor window registers its host, before the chat part exists
 		store.add(hosts.register({ host: scoped!.createInstance(AgentsChatViewHost, constObservable(true)) }));
 		const reports: string[] = [];
-		store.add(autorun(reader => {
-			const value = hosts.shownSession.read(reader);
-			if (value) {
-				reports.push(`${isEqual(value.resource, firstChat) ? 'first' : isEqual(value.resource, secondChat) ? 'second' : value.resource.toString()} ${value.reason}`);
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const value = hosts.shownSession.read(reader);
+				if (value) {
+					reports.push(
+						`${isEqual(value.resource, firstChat) ? 'first' : isEqual(value.resource, secondChat) ? 'second' : value.resource.toString()} ${value.reason}`
+					);
+				}
+			})
+		);
 
 		await service.openChat(first.session, firstChat);
 		await service.openChat(second.session, secondChat);
@@ -630,10 +791,13 @@ suite('AgentsChatPartService', () => {
 		// A new session in the active composer, which has not sent its session, aims it at the new session's folder
 		await service.openComposer({ folderUri: URI.file('/repo.worktrees/b') });
 
-		assert.deepStrictEqual({ afterMove, afterReuse: composerFolders() }, {
-			afterMove: ['/repo.worktrees/a', '/other'],
-			afterReuse: ['/repo.worktrees/a', '/repo.worktrees/b'],
-		});
+		assert.deepStrictEqual(
+			{ afterMove, afterReuse: composerFolders() },
+			{
+				afterMove: ['/repo.worktrees/a', '/other'],
+				afterReuse: ['/repo.worktrees/a', '/repo.worktrees/b']
+			}
+		);
 	});
 
 	test('closing the tab of a composer releases it: opening and closing composers keeps nothing', async () => {
@@ -651,7 +815,11 @@ suite('AgentsChatPartService', () => {
 	/** A session that a new-session composer sent, as its slot reports it: what was typed in that composer is no draft then. */
 	function sentSession(name: string): ISession {
 		const resource = URI.parse(`test:/${name}`);
-		return upcastPartial<ISession>({ resource, status: constObservable(SessionStatus.Completed), mainChat: constObservable(upcastPartial<IChat>({ resource })) });
+		return upcastPartial<ISession>({
+			resource,
+			status: constObservable(SessionStatus.Completed),
+			mainChat: constObservable(upcastPartial<IChat>({ resource }))
+		});
 	}
 
 	function replacedPeerChat() {
@@ -673,7 +841,11 @@ suite('AgentsChatPartService', () => {
 		await service.openChat(original.session, peer);
 		const shown = () => {
 			const active = service.activeChat.get();
-			return { session: active?.session === original.session ? 'original' : active?.session === replacement ? 'replacement' : 'none', chat: active?.chat === original.chats.get('peer')!.chat ? 'original' : active?.chat === replacing.chats.get('peer')!.chat ? 'replacement' : 'none' };
+			return {
+				session: active?.session === original.session ? 'original' : active?.session === replacement ? 'replacement' : 'none',
+				chat:
+					active?.chat === original.chats.get('peer')!.chat ? 'original' : active?.chat === replacing.chats.get('peer')!.chat ? 'replacement' : 'none'
+			};
 		};
 
 		// Its provider goes, which hides its sessions without removing them
@@ -689,11 +861,14 @@ suite('AgentsChatPartService', () => {
 			replacementLoading.set(false, tx);
 		});
 
-		assert.deepStrictEqual({ whileGone, beforePeer, afterPeer: shown() }, {
-			whileGone: { session: 'original', chat: 'original' },
-			beforePeer: { session: 'original', chat: 'original', showing: true },
-			afterPeer: { session: 'replacement', chat: 'replacement' },
-		});
+		assert.deepStrictEqual(
+			{ whileGone, beforePeer, afterPeer: shown() },
+			{
+				whileGone: { session: 'original', chat: 'original' },
+				beforePeer: { session: 'original', chat: 'original', showing: true },
+				afterPeer: { session: 'replacement', chat: 'replacement' }
+			}
+		);
 	});
 
 	test('a chat of a session that the listing scope hides, such as of another folder, follows the session that replaces it', async () => {
@@ -701,7 +876,8 @@ suite('AgentsChatPartService', () => {
 		let sessions: readonly ISession[] = [original.session];
 		const { service, fireHiddenSessionsChanged } = createService({ sessions: () => sessions });
 		await service.openChat(original.session, peer);
-		const shown = () => service.activeChat.get()?.session === replacement ? 'replacement' : service.activeChat.get()?.session === original.session ? 'original' : 'none';
+		const shown = () =>
+			service.activeChat.get()?.session === replacement ? 'replacement' : service.activeChat.get()?.session === original.session ? 'original' : 'none';
 
 		// Its provider goes and returns, without its sessions being listed
 		sessions = [];
@@ -776,7 +952,12 @@ suite('AgentsChatPartService', () => {
 		const [a, b, c] = ['a', 'b', 'c'].map(id => buildTestSession({ id, title: id.toUpperCase() }));
 		const chatOf = (built: typeof a) => built.mainChat.chat.resource;
 		let sessions: readonly ISession[] = [];
-		const fixture = createService({ chatTabs: SessionsChatTabsMode.Single, visible: true, sessions: () => sessions, stored: JSON.stringify({ chats: [a, b, c].map(built => chatOf(built).toString()), active: 0 }) });
+		const fixture = createService({
+			chatTabs: SessionsChatTabsMode.Single,
+			visible: true,
+			sessions: () => sessions,
+			stored: JSON.stringify({ chats: [a, b, c].map(built => chatOf(built).toString()), active: 0 })
+		});
 		await fixture.service.restore();
 		// Not known yet, as their provider has not loaded them: they stay
 		await timeout(0);
@@ -788,11 +969,14 @@ suite('AgentsChatPartService', () => {
 		fixture.fireSessionsChanged([], [b.session]);
 		await timeout(0);
 
-		assert.deepStrictEqual({ unknown, afterRemoved: JSON.parse(fixture.save()!).chats, showingB: fixture.service.isShowing(chatOf(b)) }, {
-			unknown: [a, b, c].map(built => chatOf(built).toString()),
-			afterRemoved: [a, c].map(built => chatOf(built).toString()),
-			showingB: false,
-		});
+		assert.deepStrictEqual(
+			{ unknown, afterRemoved: JSON.parse(fixture.save()!).chats, showingB: fixture.service.isShowing(chatOf(b)) },
+			{
+				unknown: [a, b, c].map(built => chatOf(built).toString()),
+				afterRemoved: [a, c].map(built => chatOf(built).toString()),
+				showingB: false
+			}
+		);
 	});
 
 	test('restoring the chat part shown restores its chats, unless chat is hidden or disabled as the window starts, which hides it', async () => {
@@ -800,17 +984,31 @@ suite('AgentsChatPartService', () => {
 			const calls: string[] = [];
 			let visible = true;
 			await restoreAgentsChatPart(
-				upcastPartial<IWorkbenchLayoutService>({ isVisible: () => visible, setPartHidden: hidden => { visible = !hidden; calls.push(`hidden=${hidden}`); } }),
+				upcastPartial<IWorkbenchLayoutService>({
+					isVisible: () => visible,
+					setPartHidden: hidden => {
+						visible = !hidden;
+						calls.push(`hidden=${hidden}`);
+					}
+				}),
 				upcastPartial<IContextKeyService>({ contextMatchesRules: () => available }),
-				() => upcastPartial<IAgentsChatPartService>({ restore: async () => { calls.push('restore chats'); } }),
+				() =>
+					upcastPartial<IAgentsChatPartService>({
+						restore: async () => {
+							calls.push('restore chats');
+						}
+					})
 			);
 			return { calls, visible };
 		};
 
-		assert.deepStrictEqual({ available: await restore(true), aiOff: await restore(false) }, {
-			available: { calls: ['restore chats'], visible: true },
-			aiOff: { calls: ['hidden=true'], visible: false },
-		});
+		assert.deepStrictEqual(
+			{ available: await restore(true), aiOff: await restore(false) },
+			{
+				available: { calls: ['restore chats'], visible: true },
+				aiOff: { calls: ['hidden=true'], visible: false }
+			}
+		);
 	});
 
 	test('opening a chat shows the chat part with the chat in a tab of its own; opening it again shows its tab', async () => {
@@ -820,10 +1018,13 @@ suite('AgentsChatPartService', () => {
 		await service.openChat(session, chatB);
 		await service.openChat(session, chatA);
 
-		assert.deepStrictEqual({ layout: layout(), showing: [service.isShowing(chatA), service.isShowing(chatC)] }, {
-			layout: { groups: [{ tabs: ['/a', '/b'], active: '/a' }], activeGroup: 0, visible: true },
-			showing: [true, false],
-		});
+		assert.deepStrictEqual(
+			{ layout: layout(), showing: [service.isShowing(chatA), service.isShowing(chatC)] },
+			{
+				layout: { groups: [{ tabs: ['/a', '/b'], active: '/a' }], activeGroup: 0, visible: true },
+				showing: [true, false]
+			}
+		);
 	});
 
 	test('a chat opened to the side opens in a group beside the active one, and a chat it shows already stays in its group', async () => {
@@ -835,11 +1036,28 @@ suite('AgentsChatPartService', () => {
 		const beside = layout();
 		await service.openChat(session, chatA, { sideBySide: true });
 
-		assert.deepStrictEqual({ first, beside, again: layout() }, {
-			first: { groups: [{ tabs: ['/a'], active: '/a' }], activeGroup: 0, visible: true },
-			beside: { groups: [{ tabs: ['/a'], active: '/a' }, { tabs: ['/b'], active: '/b' }], activeGroup: 1, visible: true },
-			again: { groups: [{ tabs: ['/a'], active: '/a' }, { tabs: ['/b'], active: '/b' }], activeGroup: 0, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ first, beside, again: layout() },
+			{
+				first: { groups: [{ tabs: ['/a'], active: '/a' }], activeGroup: 0, visible: true },
+				beside: {
+					groups: [
+						{ tabs: ['/a'], active: '/a' },
+						{ tabs: ['/b'], active: '/b' }
+					],
+					activeGroup: 1,
+					visible: true
+				},
+				again: {
+					groups: [
+						{ tabs: ['/a'], active: '/a' },
+						{ tabs: ['/b'], active: '/b' }
+					],
+					activeGroup: 0,
+					visible: true
+				}
+			}
+		);
 	});
 
 	test('a session dropped on a chat opens its chat in the group of that chat, also while another group is active', async () => {
@@ -858,7 +1076,14 @@ suite('AgentsChatPartService', () => {
 		await timeout(0);
 
 		const droppedTab = dropped.mainChat.chat.resource.path;
-		assert.deepStrictEqual(layout(), { groups: [{ tabs: ['/a', droppedTab], active: droppedTab }, { tabs: ['/b'], active: '/b' }], activeGroup: 0, visible: true });
+		assert.deepStrictEqual(layout(), {
+			groups: [
+				{ tabs: ['/a', droppedTab], active: droppedTab },
+				{ tabs: ['/b'], active: '/b' }
+			],
+			activeGroup: 0,
+			visible: true
+		});
 	});
 
 	test('closing a chat while its provider is released, which removes its session as its tab disposes, disposes its tab once, not from within its own dispose', async () => {
@@ -888,7 +1113,10 @@ suite('AgentsChatPartService', () => {
 		await service.closeChat(built.mainChat.chat.resource);
 		await timeout(0);
 
-		assert.deepStrictEqual({ reentered, showing: service.isShowing(built.mainChat.chat.resource), disposed: input.isDisposed() }, { reentered: 0, showing: false, disposed: true });
+		assert.deepStrictEqual(
+			{ reentered, showing: service.isShowing(built.mainChat.chat.resource), disposed: input.isDisposed() },
+			{ reentered: 0, showing: false, disposed: true }
+		);
 	});
 
 	test('closing a tab disposes its chat, and the composer it owns, as the tab disposes, without disposing the tab again from within its dispose', async () => {
@@ -927,10 +1155,13 @@ suite('AgentsChatPartService', () => {
 		await service.closeChat(chatB);
 		await timeout(0);
 
-		assert.deepStrictEqual({ oneLeft, none: layout() }, {
-			oneLeft: { groups: [{ tabs: ['/b'], active: '/b' }], activeGroup: 0, visible: true },
-			none: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false },
-		});
+		assert.deepStrictEqual(
+			{ oneLeft, none: layout() },
+			{
+				oneLeft: { groups: [{ tabs: ['/b'], active: '/b' }], activeGroup: 0, visible: true },
+				none: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false }
+			}
+		);
 	});
 
 	test('closing its last chat while it is hidden, such as as that chat moves to the Chat view, leaves it hidden and empty', async () => {
@@ -958,12 +1189,15 @@ suite('AgentsChatPartService', () => {
 			await part.activeGroup.closeEditor(part.activeGroup.activeEditor!);
 			await timeout(0);
 
-			assert.deepStrictEqual({ bothOpen, closedB, closedA, closedComposer: layout() }, {
-				bothOpen: { groups: [{ tabs: ['/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
-				closedB: { groups: [{ tabs: ['/a'], active: '/a' }], activeGroup: 0, visible: true },
-				closedA: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true },
-				closedComposer: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false },
-			});
+			assert.deepStrictEqual(
+				{ bothOpen, closedB, closedA, closedComposer: layout() },
+				{
+					bothOpen: { groups: [{ tabs: ['/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
+					closedB: { groups: [{ tabs: ['/a'], active: '/a' }], activeGroup: 0, visible: true },
+					closedA: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true },
+					closedComposer: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false }
+				}
+			);
 		});
 	}
 
@@ -977,10 +1211,20 @@ suite('AgentsChatPartService', () => {
 		await service.closeAllChats();
 		const closed = layout();
 
-		assert.deepStrictEqual({ open, closed: { tabs: closed.groups.flatMap(group => group.tabs), visible: closed.visible } }, {
-			open: { groups: [{ tabs: ['/a'], active: '/a' }, { tabs: ['/b', '/c'], active: '/c' }], activeGroup: 1, visible: true },
-			closed: { tabs: [], visible: false },
-		});
+		assert.deepStrictEqual(
+			{ open, closed: { tabs: closed.groups.flatMap(group => group.tabs), visible: closed.visible } },
+			{
+				open: {
+					groups: [
+						{ tabs: ['/a'], active: '/a' },
+						{ tabs: ['/b', '/c'], active: '/c' }
+					],
+					activeGroup: 1,
+					visible: true
+				},
+				closed: { tabs: [], visible: false }
+			}
+		);
 	});
 
 	test('in Single, it shows one chat at a time and keeps the others it opened, as an editor group does: a chat it opens replaces only an untouched composer', async () => {
@@ -992,11 +1236,14 @@ suite('AgentsChatPartService', () => {
 		const composer = layout();
 		await service.openChat(session, chatC);
 
-		assert.deepStrictEqual({ kept, composer, untouchedComposerReplaced: layout() }, {
-			kept: { groups: [{ tabs: ['/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
-			composer: { groups: [{ tabs: ['/a', '/b', 'composer'], active: 'composer' }], activeGroup: 0, visible: true },
-			untouchedComposerReplaced: { groups: [{ tabs: ['/a', '/b', '/c'], active: '/c' }], activeGroup: 0, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ kept, composer, untouchedComposerReplaced: layout() },
+			{
+				kept: { groups: [{ tabs: ['/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
+				composer: { groups: [{ tabs: ['/a', '/b', 'composer'], active: 'composer' }], activeGroup: 0, visible: true },
+				untouchedComposerReplaced: { groups: [{ tabs: ['/a', '/b', '/c'], active: '/c' }], activeGroup: 0, visible: true }
+			}
+		);
 	});
 
 	test('in Single, an open that a later one superseded shows nothing as it resolves after that one: the later chat stays the one it shows', async () => {
@@ -1004,7 +1251,7 @@ suite('AgentsChatPartService', () => {
 		const { service, layout } = createService({ chatTabs: SessionsChatTabsMode.Single, holdOpen: () => held?.p ?? Promise.resolve() });
 		await service.openChat(session, chatC);
 		// A slow open of a, which the editor part resolves only after b showed
-		const slow = held = new DeferredPromise<void>();
+		const slow = (held = new DeferredPromise<void>());
 		const openA = service.openChat(session, chatA);
 		await timeout(0);
 		held = undefined;
@@ -1014,10 +1261,13 @@ suite('AgentsChatPartService', () => {
 		await openA;
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterB, afterA: layout() }, {
-			afterB: { groups: [{ tabs: ['/c', '/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
-			afterA: { groups: [{ tabs: ['/c', '/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ afterB, afterA: layout() },
+			{
+				afterB: { groups: [{ tabs: ['/c', '/a', '/b'], active: '/b' }], activeGroup: 0, visible: true },
+				afterA: { groups: [{ tabs: ['/c', '/a', '/b'], active: '/b' }], activeGroup: 0, visible: true }
+			}
+		);
 	});
 
 	test('in Single, closing the chat it shows shows a new-session composer, and closing that closes the chat part; closing all its chats closes it at once', async () => {
@@ -1032,11 +1282,14 @@ suite('AgentsChatPartService', () => {
 		await service.closeAllChats();
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterChat, afterComposer, afterCloseAll: layout() }, {
-			afterChat: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true },
-			afterComposer: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false },
-			afterCloseAll: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false },
-		});
+		assert.deepStrictEqual(
+			{ afterChat, afterComposer, afterCloseAll: layout() },
+			{
+				afterChat: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true },
+				afterComposer: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false },
+				afterCloseAll: { groups: [{ tabs: [], active: null }], activeGroup: 0, visible: false }
+			}
+		);
 	});
 
 	test('in Single, it stores its chats most recent first, and restoring shows them again in that order as it closes them', async () => {
@@ -1065,7 +1318,10 @@ suite('AgentsChatPartService', () => {
 		const first = part.activeGroup.activeEditor;
 		await service.openComposer(undefined, { newComposer: true });
 
-		assert.deepStrictEqual({ layout: layout(), reused: part.activeGroup.activeEditor === first }, { layout: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true }, reused: true });
+		assert.deepStrictEqual(
+			{ layout: layout(), reused: part.activeGroup.activeEditor === first },
+			{ layout: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true }, reused: true }
+		);
 	});
 
 	test('in Single, a new session reuses its unsent composer while a parked draft waits; the parked draft comes back with the next new composer, once that one sent its session, or after the text of that one as it closes', async () => {
@@ -1074,9 +1330,11 @@ suite('AgentsChatPartService', () => {
 			const composerE = createChatWindowComposerResource();
 			const newSession = observableValue<ISession | undefined>('newSession', undefined);
 			const fixture = createService({
-				chatTabs: SessionsChatTabsMode.Single, visible: true, newSession,
+				chatTabs: SessionsChatTabsMode.Single,
+				visible: true,
+				newSession,
 				stored: stringify({ ...parse(parkedD), chats: [composerE.toString()] }),
-				storedComposers: stringify([{ resource: composerE, input: toStoredChatDraft({ inputText: 'E', attachments: [] }) }]),
+				storedComposers: stringify([{ resource: composerE, input: toStoredChatDraft({ inputText: 'E', attachments: [] }) }])
 			});
 			await fixture.service.restore();
 			// New Chat, as the user asks for it
@@ -1096,23 +1354,37 @@ suite('AgentsChatPartService', () => {
 			return { reused, next };
 		};
 
-		assert.deepStrictEqual({ sent: await run('sent'), closed: await run('closed') }, {
-			sent: { reused: { tabs: ['composer'], drafts: ['E'] }, next: ['D', ''] },
-			closed: { reused: { tabs: ['composer'], drafts: ['E'] }, next: ['E', 'D'] },
-		});
+		assert.deepStrictEqual(
+			{ sent: await run('sent'), closed: await run('closed') },
+			{
+				sent: { reused: { tabs: ['composer'], drafts: ['E'] }, next: ['D', ''] },
+				closed: { reused: { tabs: ['composer'], drafts: ['E'] }, next: ['E', 'D'] }
+			}
+		);
 	});
 
 	test('in Single, a kept draft comes back with the first new composer after a reload that starts with the chat part hidden, with its attachments, and only once', async () => {
 		const attachments = [
-			upcastPartial<IChatRequestVariableEntry>({ id: 'drive', name: 'a.ts', kind: 'file', value: URI.from({ scheme: 'file', path: '/c:/Users/me/a.ts' }) }),
-			upcastPartial<IChatRequestVariableEntry>({ id: 'unc', name: 'b.ts', kind: 'file', value: URI.from({ scheme: 'file', authority: 'server', path: '/share/b.ts' }) }),
+			upcastPartial<IChatRequestVariableEntry>({
+				id: 'drive',
+				name: 'a.ts',
+				kind: 'file',
+				value: URI.from({ scheme: 'file', path: '/c:/Users/me/a.ts' })
+			}),
+			upcastPartial<IChatRequestVariableEntry>({
+				id: 'unc',
+				name: 'b.ts',
+				kind: 'file',
+				value: URI.from({ scheme: 'file', authority: 'server', path: '/share/b.ts' })
+			})
 		];
 		const run = async (keep: 'closed' | 'parked') => {
 			const composer = createChatWindowComposerResource();
 			const first = createService({
-				chatTabs: SessionsChatTabsMode.Single, visible: true,
+				chatTabs: SessionsChatTabsMode.Single,
+				visible: true,
 				stored: JSON.stringify({ chats: [composer.toString()], active: 0 }),
-				storedComposers: stringify([{ resource: composer, input: toStoredChatDraft({ inputText: 'D', attachments }) }]),
+				storedComposers: stringify([{ resource: composer, input: toStoredChatDraft({ inputText: 'D', attachments }) }])
 			});
 			await first.service.restore();
 			if (keep === 'closed') {
@@ -1137,7 +1409,11 @@ suite('AgentsChatPartService', () => {
 			await third.service.openComposer(undefined, { newComposer: true });
 			return { hiddenAfterFirst, restored, afterAnotherReload: third.composerDrafts().map(draft => draft.input) };
 		};
-		const expected = { hiddenAfterFirst: true, restored: { drafts: ['D'], attachments: ['file:///c%3A/Users/me/a.ts', 'file://server/share/b.ts'] }, afterAnotherReload: [''] };
+		const expected = {
+			hiddenAfterFirst: true,
+			restored: { drafts: ['D'], attachments: ['file:///c%3A/Users/me/a.ts', 'file://server/share/b.ts'] },
+			afterAnotherReload: ['']
+		};
 
 		assert.deepStrictEqual({ closed: await run('closed'), parked: await run('parked') }, { closed: expected, parked: expected });
 	});
@@ -1156,29 +1432,41 @@ suite('AgentsChatPartService', () => {
 			const second = createService({ chatTabs: SessionsChatTabsMode.Single, stored: saved });
 			await second.startWindow();
 			await second.service.openComposer(undefined, { newComposer: true });
-			const value = saved && parse(saved) as { readonly chats: readonly string[]; readonly active: number; readonly kept?: unknown };
-			return { stored: value && { chats: value.chats, active: value.active, kept: !!value.kept }, newChat: second.composerDrafts().map(draft => draft.input) };
+			const value = saved && (parse(saved) as { readonly chats: readonly string[]; readonly active: number; readonly kept?: unknown });
+			return {
+				stored: value && { chats: value.chats, active: value.active, kept: !!value.kept },
+				newChat: second.composerDrafts().map(draft => draft.input)
+			};
 		};
 
-		assert.deepStrictEqual({
-			untouched: await run(SessionsChatTabsMode.Single, []),
-			leftSingle: await run(SessionsChatTabsMode.Single, [SessionsChatTabsMode.Multiple, SessionsChatTabsMode.Single]),
-			leftSingleWithTabs: await run(SessionsChatTabsMode.Single, [SessionsChatTabsMode.Multiple, SessionsChatTabsMode.Single], storedTabs),
-			startedInMultiple: await run(SessionsChatTabsMode.Multiple, []),
-		}, {
-			untouched: { stored: { chats: [], active: 0, kept: true }, newChat: ['D'] },
-			leftSingle: { stored: undefined, newChat: [''] },
-			leftSingleWithTabs: { stored: { chats: storedTabs, active: 1, kept: false }, newChat: [''] },
-			startedInMultiple: { stored: undefined, newChat: [''] },
-		});
+		assert.deepStrictEqual(
+			{
+				untouched: await run(SessionsChatTabsMode.Single, []),
+				leftSingle: await run(SessionsChatTabsMode.Single, [SessionsChatTabsMode.Multiple, SessionsChatTabsMode.Single]),
+				leftSingleWithTabs: await run(SessionsChatTabsMode.Single, [SessionsChatTabsMode.Multiple, SessionsChatTabsMode.Single], storedTabs),
+				startedInMultiple: await run(SessionsChatTabsMode.Multiple, [])
+			},
+			{
+				untouched: { stored: { chats: [], active: 0, kept: true }, newChat: ['D'] },
+				leftSingle: { stored: undefined, newChat: [''] },
+				leftSingleWithTabs: { stored: { chats: storedTabs, active: 1, kept: false }, newChat: [''] },
+				startedInMultiple: { stored: undefined, newChat: [''] }
+			}
+		);
 	});
 
 	test('in Single, the kept drafts it stored that are no drafts are skipped, and the others come back', async () => {
-		const { service, startWindow, composerDrafts } = createService({ chatTabs: SessionsChatTabsMode.Single, stored: stringify({ chats: [], active: 0, kept: [toStoredChatDraft({ inputText: 'D', attachments: [] }), { bogus: true }, 42] }) });
+		const { service, startWindow, composerDrafts } = createService({
+			chatTabs: SessionsChatTabsMode.Single,
+			stored: stringify({ chats: [], active: 0, kept: [toStoredChatDraft({ inputText: 'D', attachments: [] }), { bogus: true }, 42] })
+		});
 		await startWindow();
 		await service.openComposer(undefined, { newComposer: true });
 
-		assert.deepStrictEqual(composerDrafts().map(draft => draft.input), ['D']);
+		assert.deepStrictEqual(
+			composerDrafts().map(draft => draft.input),
+			['D']
+		);
 	});
 
 	test('in Single, a parked draft is stored with the chat part and restored once after a reload, with its attachments', async () => {
@@ -1186,9 +1474,11 @@ suite('AgentsChatPartService', () => {
 		const attachment = upcastPartial<IChatRequestVariableEntry>({ id: 'file-a', name: 'a.ts', kind: 'file', value: URI.file('/a.ts') });
 		const firstSending = observableValue<ISession | undefined>('newSession', undefined);
 		const first = createService({
-			chatTabs: SessionsChatTabsMode.Single, visible: true, newSession: firstSending,
+			chatTabs: SessionsChatTabsMode.Single,
+			visible: true,
+			newSession: firstSending,
 			stored: JSON.stringify({ chats: [composer.toString()], active: 0 }),
-			storedComposers: stringify([{ resource: composer, input: toStoredChatDraft({ inputText: 'D', attachments: [attachment] }) }]),
+			storedComposers: stringify([{ resource: composer, input: toStoredChatDraft({ inputText: 'D', attachments: [attachment] }) }])
 		});
 		await first.service.restore();
 		first.service.parkComposerInput();
@@ -1203,16 +1493,23 @@ suite('AgentsChatPartService', () => {
 		secondSending.set(sentSession('sentD'), undefined);
 		await second.service.openComposer(undefined, { newComposer: true });
 
-		assert.deepStrictEqual({ restored, again: second.composerDrafts().at(-1) }, { restored: [{ input: 'D', attachments: ['a.ts'] }], again: { input: '', attachments: [] } });
+		assert.deepStrictEqual(
+			{ restored, again: second.composerDrafts().at(-1) },
+			{ restored: [{ input: 'D', attachments: ['a.ts'] }], again: { input: '', attachments: [] } }
+		);
 	});
 
 	test('in Single, its composer parks what was typed in it for a newer draft to take the composer; each new composer then takes the latest kept one, so none is lost', async () => {
 		const [older, newer] = [createChatWindowComposerResource(), createChatWindowComposerResource()];
 		const sending = observableValue<ISession | undefined>('newSession', undefined);
 		const { service, part, composerStates } = createService({
-			chatTabs: SessionsChatTabsMode.Single, visible: true, newSession: sending,
+			chatTabs: SessionsChatTabsMode.Single,
+			visible: true,
+			newSession: sending,
 			stored: JSON.stringify({ chats: [older.toString(), newer.toString()], active: 0 }),
-			storedComposers: stringify([older, newer].map((resource, index) => ({ resource, input: toStoredChatDraft({ inputText: index === 0 ? 'D' : 'E', attachments: [] }) }))),
+			storedComposers: stringify(
+				[older, newer].map((resource, index) => ({ resource, input: toStoredChatDraft({ inputText: index === 0 ? 'D' : 'E', attachments: [] }) }))
+			)
 		});
 		await service.restore();
 		let sent = 0;
@@ -1227,19 +1524,32 @@ suite('AgentsChatPartService', () => {
 		const parked = service.parkComposerInput();
 		await part.activeGroup.closeEditor(part.activeGroup.editors.find(editor => editor !== part.activeGroup.activeEditor)!);
 
-		assert.deepStrictEqual({ parked, first: await nextNewChat(), second: await nextNewChat(), third: await nextNewChat() }, { parked: true, first: 'E', second: 'D', third: '' });
+		assert.deepStrictEqual(
+			{ parked, first: await nextNewChat(), second: await nextNewChat(), third: await nextNewChat() },
+			{ parked: true, first: 'E', second: 'D', third: '' }
+		);
 	});
 
 	test('in Single, closing its new-session composer keeps what was typed in it for its next one, without asking, also as it closes all its chats; not an empty one, not as the window shuts down, nor one that sent its session; leaving Single forgets it', async () => {
 		const composer = createChatWindowComposerResource();
 		const sentChat = upcastPartial<IChat>({ resource: URI.parse('test:/sent') });
-		const sent = upcastPartial<ISession>({ resource: URI.parse('test:/sentSession'), status: constObservable(SessionStatus.Completed), mainChat: constObservable(sentChat) });
+		const sent = upcastPartial<ISession>({
+			resource: URI.parse('test:/sentSession'),
+			status: constObservable(SessionStatus.Completed),
+			mainChat: constObservable(sentChat)
+		});
 		/** Restores a composer with `typed` in it, as after a reload, closes it as `close` does, and opens a new session. */
-		const run = async (typed: string, close: (fixture: ReturnType<typeof createService>) => Promise<void>, options?: { readonly newSession?: IObservable<ISession | undefined> }) => {
+		const run = async (
+			typed: string,
+			close: (fixture: ReturnType<typeof createService>) => Promise<void>,
+			options?: { readonly newSession?: IObservable<ISession | undefined> }
+		) => {
 			const fixture = createService({
-				chatTabs: SessionsChatTabsMode.Single, visible: true, newSession: options?.newSession,
+				chatTabs: SessionsChatTabsMode.Single,
+				visible: true,
+				newSession: options?.newSession,
 				stored: JSON.stringify({ chats: [composer.toString()], active: 0 }),
-				storedComposers: stringify([{ resource: composer, input: toStoredChatDraft({ inputText: typed, attachments: [] }) }]),
+				storedComposers: stringify([{ resource: composer, input: toStoredChatDraft({ inputText: typed, attachments: [] }) }])
 			});
 			await fixture.service.restore();
 			await close(fixture);
@@ -1248,30 +1558,49 @@ suite('AgentsChatPartService', () => {
 			await fixture.service.openComposer(undefined, { newComposer: true });
 			return fixture.composerInputs();
 		};
-		const closeTab = async ({ part }: ReturnType<typeof createService>) => { await part.activeGroup.closeEditor(part.activeGroup.activeEditor!); };
+		const closeTab = async ({ part }: ReturnType<typeof createService>) => {
+			await part.activeGroup.closeEditor(part.activeGroup.activeEditor!);
+		};
 
-		assert.deepStrictEqual({
-			typed: await run('my draft', closeTab),
-			empty: await run('', closeTab),
-			closeAll: await run('my draft', ({ service }) => service.closeAllChats()),
-			shutdown: await run('my draft', async fixture => { fixture.lifecycle.willShutdown = true; await closeTab(fixture); }),
-			sentSession: await run('my draft', closeTab, { newSession: constObservable(sent) }),
-			leftSingle: await run('my draft', async fixture => {
-				await closeTab(fixture);
-				fixture.setSetting(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Multiple);
-				fixture.setSetting(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
-			}),
-		}, { typed: ['my draft'], empty: [''], closeAll: ['my draft'], shutdown: [''], sentSession: [''], leftSingle: [''] });
+		assert.deepStrictEqual(
+			{
+				typed: await run('my draft', closeTab),
+				empty: await run('', closeTab),
+				closeAll: await run('my draft', ({ service }) => service.closeAllChats()),
+				shutdown: await run('my draft', async fixture => {
+					fixture.lifecycle.willShutdown = true;
+					await closeTab(fixture);
+				}),
+				sentSession: await run('my draft', closeTab, { newSession: constObservable(sent) }),
+				leftSingle: await run('my draft', async fixture => {
+					await closeTab(fixture);
+					fixture.setSetting(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Multiple);
+					fixture.setSetting(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
+				})
+			},
+			{ typed: ['my draft'], empty: [''], closeAll: ['my draft'], shutdown: [''], sentSession: [''], leftSingle: [''] }
+		);
 	});
 
 	test('Close All closes all its chats and hides the chat part, showing them as tabs or one at a time; in Single, what was typed in its unsent composers is kept and stored, each coming back once with a new composer after a reload', async () => {
-		const attachment = upcastPartial<IChatRequestVariableEntry>({ id: 'drive', name: 'a.ts', kind: 'file', value: URI.from({ scheme: 'file', path: '/c:/Users/me/a.ts' }) });
+		const attachment = upcastPartial<IChatRequestVariableEntry>({
+			id: 'drive',
+			name: 'a.ts',
+			kind: 'file',
+			value: URI.from({ scheme: 'file', path: '/c:/Users/me/a.ts' })
+		});
 		const run = async (chatTabs: SessionsChatTabsMode) => {
 			const [d, e] = [createChatWindowComposerResource(), createChatWindowComposerResource()];
 			const first = createService({
-				chatTabs, visible: true,
+				chatTabs,
+				visible: true,
 				stored: JSON.stringify({ chats: [e.toString(), d.toString()], active: 1 }),
-				storedComposers: stringify([d, e].map((resource, index) => ({ resource, input: toStoredChatDraft({ inputText: index === 0 ? 'D' : 'E', attachments: index === 0 ? [attachment] : [] }) }))),
+				storedComposers: stringify(
+					[d, e].map((resource, index) => ({
+						resource,
+						input: toStoredChatDraft({ inputText: index === 0 ? 'D' : 'E', attachments: index === 0 ? [attachment] : [] })
+					}))
+				)
 			});
 			await first.service.restore();
 			await first.service.openChat(session, chatA);
@@ -1291,10 +1620,13 @@ suite('AgentsChatPartService', () => {
 			return { closed, next: next.map(draft => `${draft.input}${draft.attachments.map(name => ` +${name}`).join('')}`) };
 		};
 
-		assert.deepStrictEqual({ single: await run(SessionsChatTabsMode.Single), multiple: await run(SessionsChatTabsMode.Multiple) }, {
-			single: { closed: { tabs: [], visible: false }, next: ['D +a.ts', 'E', ''] },
-			multiple: { closed: { tabs: [], visible: false }, next: ['', '', ''] },
-		});
+		assert.deepStrictEqual(
+			{ single: await run(SessionsChatTabsMode.Single), multiple: await run(SessionsChatTabsMode.Multiple) },
+			{
+				single: { closed: { tabs: [], visible: false }, next: ['D +a.ts', 'E', ''] },
+				multiple: { closed: { tabs: [], visible: false }, next: ['', '', ''] }
+			}
+		);
 	});
 
 	test('in Single, Close All keeps the draft of the composer used last for the next to take first, also across groups side by side, when a chat shows in front of it, or after it moved to another group', async () => {
@@ -1302,9 +1634,10 @@ suite('AgentsChatPartService', () => {
 		const run = async (then: (fixture: ReturnType<typeof createService>) => Promise<void>) => {
 			const d = createChatWindowComposerResource();
 			const first = createService({
-				chatTabs: SessionsChatTabsMode.Single, visible: true,
+				chatTabs: SessionsChatTabsMode.Single,
+				visible: true,
 				stored: stringify({ chats: [d.toString()], active: 0, kept: [toStoredChatDraft({ inputText: 'E', attachments: [] })] }),
-				storedComposers: stringify([{ resource: d, input: toStoredChatDraft({ inputText: 'D', attachments: [] }) }]),
+				storedComposers: stringify([{ resource: d, input: toStoredChatDraft({ inputText: 'D', attachments: [] }) }])
 			});
 			await first.service.restore();
 			await then(first);
@@ -1323,29 +1656,32 @@ suite('AgentsChatPartService', () => {
 			return { groups, next };
 		};
 
-		assert.deepStrictEqual({
-			// The user goes back to D, in the first group
-			backToD: await run(async ({ service, part }) => {
-				await service.openComposer(undefined, { sideBySide: true });
-				part.activate(part.groups[0]);
-			}),
-			// A sent chat shows in front of D; E, beside it, is used after D; then the user picks that chat again, in front of D
-			chatInFrontOfD: await run(async ({ service }) => {
-				await service.openChat(session, chatA);
-				await service.openComposer(undefined, { sideBySide: true });
-				await service.openChat(session, chatA);
-			}),
-			// The user goes back to D and moves it beside E: it stays the composer used last, and its draft is kept once
-			movedD: await run(async ({ service, part }) => {
-				await service.openComposer(undefined, { sideBySide: true });
-				part.activate(part.groups[0]);
-				await part.moveEditor(part.groups[0].activeEditor!, part.groups[0], part.groups[1]);
-			}),
-		}, {
-			backToD: { groups: [1, 1], next: ['D', 'E', ''] },
-			chatInFrontOfD: { groups: [2, 1], next: ['E', 'D', ''] },
-			movedD: { groups: [0, 2], next: ['D', 'E', ''] },
-		});
+		assert.deepStrictEqual(
+			{
+				// The user goes back to D, in the first group
+				backToD: await run(async ({ service, part }) => {
+					await service.openComposer(undefined, { sideBySide: true });
+					part.activate(part.groups[0]);
+				}),
+				// A sent chat shows in front of D; E, beside it, is used after D; then the user picks that chat again, in front of D
+				chatInFrontOfD: await run(async ({ service }) => {
+					await service.openChat(session, chatA);
+					await service.openComposer(undefined, { sideBySide: true });
+					await service.openChat(session, chatA);
+				}),
+				// The user goes back to D and moves it beside E: it stays the composer used last, and its draft is kept once
+				movedD: await run(async ({ service, part }) => {
+					await service.openComposer(undefined, { sideBySide: true });
+					part.activate(part.groups[0]);
+					await part.moveEditor(part.groups[0].activeEditor!, part.groups[0], part.groups[1]);
+				})
+			},
+			{
+				backToD: { groups: [1, 1], next: ['D', 'E', ''] },
+				chatInFrontOfD: { groups: [2, 1], next: ['E', 'D', ''] },
+				movedD: { groups: [0, 2], next: ['D', 'E', ''] }
+			}
+		);
 	});
 
 	test('a chat that the user opens in the Chat view while no host replaces it, or in an editor, leaves the chats it keeps; not one the Chat view restores, nor one it shows while a host replaces it', async () => {
@@ -1363,34 +1699,53 @@ suite('AgentsChatPartService', () => {
 		chatView.shown.set({ resource: chatA, reason: 'open' }, undefined);
 		await timeout(0);
 		const openedInChatView = tabs();
-		editorArea.panes = [upcastPartial<IVisibleEditorPane>({ input: upcastPartial<EditorInput>({ resource: chatB }), group: upcastPartial<IVisibleEditorPane['group']>({}) })];
+		editorArea.panes = [
+			upcastPartial<IVisibleEditorPane>({ input: upcastPartial<EditorInput>({ resource: chatB }), group: upcastPartial<IVisibleEditorPane['group']>({}) })
+		];
 		editorArea.onDidChange.fire(upcastPartial<IVisibleEditorsChangeEvent>({}));
 		await timeout(0);
 
-		assert.deepStrictEqual({ replacedShows, restored, openedInChatView, openedInEditor: tabs() }, {
-			replacedShows: ['/a', '/b', '/c'],
-			restored: ['/a', '/b', '/c'],
-			openedInChatView: ['/b', '/c'],
-			openedInEditor: ['/c'],
-		});
+		assert.deepStrictEqual(
+			{ replacedShows, restored, openedInChatView, openedInEditor: tabs() },
+			{
+				replacedShows: ['/a', '/b', '/c'],
+				restored: ['/a', '/b', '/c'],
+				openedInChatView: ['/b', '/c'],
+				openedInEditor: ['/c']
+			}
+		);
 	});
 
 	test('in Single, a new session that reuses its composer aims it at all it asks for, also from a folder the user picked, keeping what was typed', async () => {
 		const composer = createChatWindowComposerResource();
 		const { service, layout, composerStates } = createService({
-			chatTabs: SessionsChatTabsMode.Single, visible: true,
+			chatTabs: SessionsChatTabsMode.Single,
+			visible: true,
 			stored: JSON.stringify({ chats: [composer.toString()], active: 0 }),
 			// The user picked its folder and its session type
-			storedComposers: stringify([{ resource: composer, target: { folderUri: URI.file('/picked'), providerId: 'claude', sessionTypeId: 'claude' }, hostFolder: null, input: toStoredChatDraft({ inputText: 'typed', attachments: [] }) }]),
+			storedComposers: stringify([
+				{
+					resource: composer,
+					target: { folderUri: URI.file('/picked'), providerId: 'claude', sessionTypeId: 'claude' },
+					hostFolder: null,
+					input: toStoredChatDraft({ inputText: 'typed', attachments: [] })
+				}
+			])
 		});
 		await service.restore();
 
-		await service.openComposer({ folderUri: URI.file('/repo'), providerId: 'copilot', sessionTypeId: 'copilotcli', placement: 'worktree' }, { newComposer: true });
+		await service.openComposer(
+			{ folderUri: URI.file('/repo'), providerId: 'copilot', sessionTypeId: 'copilotcli', placement: 'worktree' },
+			{ newComposer: true }
+		);
 
-		assert.deepStrictEqual({ tabs: layout().groups[0].tabs, composers: composerStates() }, {
-			tabs: ['composer'],
-			composers: [{ folderUri: '/repo', providerId: 'copilot', sessionTypeId: 'copilotcli', placement: 'worktree', input: 'typed' }],
-		});
+		assert.deepStrictEqual(
+			{ tabs: layout().groups[0].tabs, composers: composerStates() },
+			{
+				tabs: ['composer'],
+				composers: [{ folderUri: '/repo', providerId: 'copilot', sessionTypeId: 'copilotcli', placement: 'worktree', input: 'typed' }]
+			}
+		);
 	});
 
 	test('in Single, the composer that shows as its last chat leaves takes focus only when the chat part had it: not as the chat opens elsewhere', async () => {
@@ -1405,21 +1760,33 @@ suite('AgentsChatPartService', () => {
 			return { tabs: fixture.layout().groups[0].tabs, opens: fixture.opens };
 		};
 		const openedInEditor = async ({ editorArea }: ReturnType<typeof createService>) => {
-			editorArea.panes = [upcastPartial<IVisibleEditorPane>({ input: upcastPartial<EditorInput>({ resource: chatA }), group: upcastPartial<IVisibleEditorPane['group']>({}) })];
+			editorArea.panes = [
+				upcastPartial<IVisibleEditorPane>({
+					input: upcastPartial<EditorInput>({ resource: chatA }),
+					group: upcastPartial<IVisibleEditorPane['group']>({})
+				})
+			];
 			editorArea.onDidChange.fire(upcastPartial<IVisibleEditorsChangeEvent>({}));
 		};
 
-		assert.deepStrictEqual({
-			openedInEditor: await run(openedInEditor, false),
-			closedInChatPart: await run(({ service }) => service.closeChat(chatA), true),
-		}, {
-			openedInEditor: { tabs: ['composer'], opens: [{ tab: 'composer', focuses: false }] },
-			closedInChatPart: { tabs: ['composer'], opens: [{ tab: 'composer', focuses: true }] },
-		});
+		assert.deepStrictEqual(
+			{
+				openedInEditor: await run(openedInEditor, false),
+				closedInChatPart: await run(({ service }) => service.closeChat(chatA), true)
+			},
+			{
+				openedInEditor: { tabs: ['composer'], opens: [{ tab: 'composer', focuses: false }] },
+				closedInChatPart: { tabs: ['composer'], opens: [{ tab: 'composer', focuses: true }] }
+			}
+		);
 	});
 
 	test('in Single, restoring shows the chat it showed and keeps the others it stored, to show again as it closes', async () => {
-		const { service, layout } = createService({ chatTabs: SessionsChatTabsMode.Single, visible: true, stored: JSON.stringify({ chats: [chatA.toString(), chatB.toString(), chatC.toString()], active: 1 }) });
+		const { service, layout } = createService({
+			chatTabs: SessionsChatTabsMode.Single,
+			visible: true,
+			stored: JSON.stringify({ chats: [chatA.toString(), chatB.toString(), chatC.toString()], active: 1 })
+		});
 
 		await service.restore();
 
@@ -1438,17 +1805,24 @@ suite('AgentsChatPartService', () => {
 		const second = createService({ stored, visible: true });
 		await second.service.restore();
 
-		assert.deepStrictEqual({ stored: JSON.parse(stored!), restored: second.layout() }, {
-			stored: { chats: ['test:/a', 'test:/b', 'test:/c'], active: 1 },
-			restored: { groups: [{ tabs: ['/a', '/b', '/c'], active: '/b' }], activeGroup: 0, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ stored: JSON.parse(stored!), restored: second.layout() },
+			{
+				stored: { chats: ['test:/a', 'test:/b', 'test:/c'], active: 1 },
+				restored: { groups: [{ tabs: ['/a', '/b', '/c'], active: '/b' }], activeGroup: 0, visible: true }
+			}
+		);
 	});
 
 	test('the chat of the active tab shows as restored while the chat part restored it, and as opened once the user opens a chat, also the restored one', async () => {
 		const shownSession = buildTestSession({ id: 'shown', title: 'Shown', chats: [{ id: 'peer', title: 'Peer' }] });
 		const main = shownSession.mainChat.chat.resource;
 		const peer = shownSession.chats.get('peer')!.chat.resource;
-		const { service } = createService({ stored: JSON.stringify({ chats: [main.toString(), peer.toString()], active: 1 }), visible: true, sessions: () => [shownSession.session] });
+		const { service } = createService({
+			stored: JSON.stringify({ chats: [main.toString(), peer.toString()], active: 1 }),
+			visible: true,
+			sessions: () => [shownSession.session]
+		});
 		const shown = async () => {
 			await timeout(0);
 			const value = service.shownSession.get();
@@ -1468,8 +1842,15 @@ suite('AgentsChatPartService', () => {
 		const shownSession = buildTestSession({ id: 'overlap', title: 'Overlap', chats: [{ id: 'peer', title: 'Peer' }] });
 		const main = shownSession.mainChat.chat.resource;
 		const peer = shownSession.chats.get('peer')!.chat.resource;
-		const { service } = createService({ stored: JSON.stringify({ chats: [main.toString(), peer.toString()], active: 1 }), visible: true, sessions: () => [shownSession.session] });
-		const shown = () => { const value = service.shownSession.get(); return value && `${isEqual(value.resource, main) ? 'main' : isEqual(value.resource, peer) ? 'peer' : value.resource.toString()} ${value.reason}`; };
+		const { service } = createService({
+			stored: JSON.stringify({ chats: [main.toString(), peer.toString()], active: 1 }),
+			visible: true,
+			sessions: () => [shownSession.session]
+		});
+		const shown = () => {
+			const value = service.shownSession.get();
+			return value && `${isEqual(value.resource, main) ? 'main' : isEqual(value.resource, peer) ? 'peer' : value.resource.toString()} ${value.reason}`;
+		};
 
 		const restoring = service.restore();
 		// The user opens the restored tab that the restore activates, while it is under way
@@ -1483,9 +1864,13 @@ suite('AgentsChatPartService', () => {
 		assert.deepStrictEqual({ afterRestore, afterOpen: shown() }, { afterRestore: 'peer open', afterOpen: 'main open' });
 	});
 
-	test('its composers offer the window\'s folders, or those a feature provides while it does', () => {
+	test(`its composers offer the window's folders, or those a feature provides while it does`, () => {
 		const { service } = createService();
-		const folders = () => service.getComposerFolderOptions().allowedFolders?.get().map(folder => folder.toString());
+		const folders = () =>
+			service
+				.getComposerFolderOptions()
+				.allowedFolders?.get()
+				.map(folder => folder.toString());
 
 		const windowFolders = folders();
 		const provided = service.setComposerFolderOptions(() => ({ allowedFolders: constObservable([URI.file('/worktree')]) }));
@@ -1525,10 +1910,13 @@ suite('AgentsChatPartService', () => {
 		const empty = createService();
 		await empty.service.show(undefined);
 
-		assert.deepStrictEqual({ withChats: withChats.layout(), empty: empty.layout() }, {
-			withChats: { groups: [{ tabs: ['/a'], active: '/a' }], activeGroup: 0, visible: true },
-			empty: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ withChats: withChats.layout(), empty: empty.layout() },
+			{
+				withChats: { groups: [{ tabs: ['/a'], active: '/a' }], activeGroup: 0, visible: true },
+				empty: { groups: [{ tabs: ['composer'], active: 'composer' }], activeGroup: 0, visible: true }
+			}
+		);
 	});
 
 	test('chat turning off, such as as AI features are disabled, closes the chat part', async () => {
@@ -1555,10 +1943,25 @@ suite('AgentsChatPartService', () => {
 		setSetting('workbench.editor.showTabs', 'multiple');
 		shown.singleWithEditorTabsMultiple = showTabs();
 
-		assert.deepStrictEqual({ shown, options: part.options, singleTabTitleProvidedByEditor: part.createOptions?.singleTabTitleProvidedByEditor }, {
-			shown: { default: 'single', multiple: 'multiple', multipleWithEditorTabsNone: 'multiple', single: 'single', singleWithEditorTabsMultiple: 'single' },
-			options: { doubleClickTabToToggleEditorGroupSizes: 'off', showTabs: 'single', tabSizing: 'fixed', tabSizingFixedMinWidth: 80, tabSizingFixedMaxWidth: 160 },
-			singleTabTitleProvidedByEditor: true,
-		});
+		assert.deepStrictEqual(
+			{ shown, options: part.options, singleTabTitleProvidedByEditor: part.createOptions?.singleTabTitleProvidedByEditor },
+			{
+				shown: {
+					default: 'single',
+					multiple: 'multiple',
+					multipleWithEditorTabsNone: 'multiple',
+					single: 'single',
+					singleWithEditorTabsMultiple: 'single'
+				},
+				options: {
+					doubleClickTabToToggleEditorGroupSizes: 'off',
+					showTabs: 'single',
+					tabSizing: 'fixed',
+					tabSizingFixedMinWidth: 80,
+					tabSizingFixedMaxWidth: 160
+				},
+				singleTabTitleProvidedByEditor: true
+			}
+		);
 	});
 });

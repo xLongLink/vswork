@@ -37,7 +37,6 @@ function dispatchKeydown(element: HTMLElement, key: string, code: string, keyCod
 }
 
 suite('ObjectTree', function () {
-
 	suite('TreeNavigator', function () {
 		let tree: ObjectTree<number>;
 		let filter = (_: number) => true;
@@ -54,12 +53,16 @@ suite('ObjectTree', function () {
 			container.style.width = '200px';
 			container.style.height = '200px';
 
-			const delegate = new class implements IListVirtualDelegate<number> {
-				getHeight() { return 20; }
-				getTemplateId(): string { return 'default'; }
-			};
+			const delegate = new (class implements IListVirtualDelegate<number> {
+				getHeight() {
+					return 20;
+				}
+				getTemplateId(): string {
+					return 'default';
+				}
+			})();
 
-			const renderer = new class implements ITreeRenderer<number, void, HTMLElement> {
+			const renderer = new (class implements ITreeRenderer<number, void, HTMLElement> {
 				readonly templateId = 'default';
 				renderTemplate(container: HTMLElement): HTMLElement {
 					return container;
@@ -67,21 +70,18 @@ suite('ObjectTree', function () {
 				renderElement(element: ITreeNode<number, void>, index: number, templateData: HTMLElement): void {
 					templateData.textContent = `${element.element}`;
 				}
-				disposeTemplate(): void { }
-			};
+				disposeTemplate(): void {}
+			})();
 
-			tree = new ObjectTree<number>('test', container, delegate, [renderer], { filter: { filter: (el) => filter(el) } });
+			tree = new ObjectTree<number>('test', container, delegate, [renderer], { filter: { filter: el => filter(el) } });
 			tree.layout(200);
 		});
 
 		test('should be able to navigate', () => {
 			tree.setChildren(null, [
 				{
-					element: 0, children: [
-						{ element: 10 },
-						{ element: 11 },
-						{ element: 12 },
-					]
+					element: 0,
+					children: [{ element: 10 }, { element: 11 }, { element: 12 }]
 				},
 				{ element: 1 },
 				{ element: 2 }
@@ -118,11 +118,9 @@ suite('ObjectTree', function () {
 		test('should skip collapsed nodes', () => {
 			tree.setChildren(null, [
 				{
-					element: 0, collapsed: true, children: [
-						{ element: 10 },
-						{ element: 11 },
-						{ element: 12 },
-					]
+					element: 0,
+					collapsed: true,
+					children: [{ element: 10 }, { element: 11 }, { element: 12 }]
 				},
 				{ element: 1 },
 				{ element: 2 }
@@ -150,18 +148,13 @@ suite('ObjectTree', function () {
 					element: 0,
 					collapsible: true,
 					collapsed: false,
-					children: [
-						{ element: 10 },
-						{ element: 11 },
-					]
+					children: [{ element: 10 }, { element: 11 }]
 				},
 				{
 					element: 1,
 					collapsible: true,
 					collapsed: true,
-					children: [
-						{ element: 20 },
-					]
+					children: [{ element: 20 }]
 				},
 				{ element: 2 }
 			]);
@@ -170,17 +163,20 @@ suite('ObjectTree', function () {
 			const expandedSubtree = tree.getListRenderCount(0);
 			tree.collapse(0);
 
-			assert.deepStrictEqual({
-				expandedRoot,
-				expandedSubtree,
-				collapsedRoot: tree.getListRenderCount(null),
-				collapsedSubtree: tree.getListRenderCount(0),
-			}, {
-				expandedRoot: 5,
-				expandedSubtree: 3,
-				collapsedRoot: 3,
-				collapsedSubtree: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					expandedRoot,
+					expandedSubtree,
+					collapsedRoot: tree.getListRenderCount(null),
+					collapsedSubtree: tree.getListRenderCount(0)
+				},
+				{
+					expandedRoot: 5,
+					expandedSubtree: 3,
+					collapsedRoot: 3,
+					collapsedSubtree: 1
+				}
+			);
 		});
 
 		test('should skip filtered elements', () => {
@@ -188,11 +184,8 @@ suite('ObjectTree', function () {
 
 			tree.setChildren(null, [
 				{
-					element: 0, children: [
-						{ element: 10 },
-						{ element: 11 },
-						{ element: 12 },
-					]
+					element: 0,
+					children: [{ element: 10 }, { element: 11 }, { element: 12 }]
 				},
 				{ element: 1 },
 				{ element: 2 }
@@ -220,11 +213,8 @@ suite('ObjectTree', function () {
 		test('should be able to start from node', () => {
 			tree.setChildren(null, [
 				{
-					element: 0, children: [
-						{ element: 10 },
-						{ element: 11 },
-						{ element: 12 },
-					]
+					element: 0,
+					children: [{ element: 10 }, { element: 11 }, { element: 12 }]
 				},
 				{ element: 1 },
 				{ element: 2 }
@@ -250,8 +240,12 @@ suite('ObjectTree', function () {
 	});
 
 	class Delegate implements IListVirtualDelegate<number> {
-		getHeight() { return 20; }
-		getTemplateId(): string { return 'default'; }
+		getHeight() {
+			return 20;
+		}
+		getTemplateId(): string {
+			return 'default';
+		}
 	}
 
 	class Renderer implements ITreeRenderer<number, void, HTMLElement> {
@@ -262,7 +256,7 @@ suite('ObjectTree', function () {
 		renderElement(element: ITreeNode<number, void>, index: number, templateData: HTMLElement): void {
 			templateData.textContent = `${element.element}`;
 		}
-		disposeTemplate(): void { }
+		disposeTemplate(): void {}
 	}
 
 	suite('Lifecycle', () => {
@@ -288,9 +282,9 @@ suite('ObjectTree', function () {
 		container.style.width = '200px';
 		container.style.height = '200px';
 
-		const renderer = new class extends Renderer {
+		const renderer = new (class extends Renderer {
 			readonly rowClassName = 'test-tree-row';
-		};
+		})();
 		const tree = new ObjectTree<number>('test', container, new Delegate(), [renderer]);
 		try {
 			tree.layout(200);
@@ -313,24 +307,19 @@ suite('ObjectTree', function () {
 		const disabledTree = new ObjectTree<number>('disabled', disabledContainer, new Delegate(), [new Renderer()]);
 		const enabledTree = new ObjectTree<number>('enabled', enabledContainer, new Delegate(), [new Renderer()], {
 			enableStickyScroll: true,
-			stickyScrollMaxItemCount: 1,
+			stickyScrollMaxItemCount: 1
 		});
 		const stickyScrollDomNodeChanges: Array<HTMLElement | undefined> = [];
 		const stickyScrollDomNodeListener = enabledTree.onDidChangeStickyScrollDomNode(node => stickyScrollDomNodeChanges.push(node));
 		try {
 			disabledTree.layout(100);
 			enabledTree.layout(100);
-			enabledTree.setChildren(null, [{
-				element: 0,
-				children: [
-					{ element: 1 },
-					{ element: 2 },
-					{ element: 3 },
-					{ element: 4 },
-					{ element: 5 },
-					{ element: 6 },
-				]
-			}]);
+			enabledTree.setChildren(null, [
+				{
+					element: 0,
+					children: [{ element: 1 }, { element: 2 }, { element: 3 }, { element: 4 }, { element: 5 }, { element: 6 }]
+				}
+			]);
 
 			const stickyScrollDomNode = enabledTree.stickyScrollDomNode;
 			const stickyRowsBeforeScroll = stickyScrollDomNode?.querySelectorAll('.monaco-tree-sticky-row').length;
@@ -344,31 +333,34 @@ suite('ObjectTree', function () {
 			enabledTree.updateOptions({ enableStickyScroll: true });
 			const replacementStickyScrollDomNode = enabledTree.stickyScrollDomNode;
 
-			assert.deepStrictEqual({
-				disabled: disabledTree.stickyScrollDomNode,
-				isRealContainer,
-				stableBeforeToggle,
-				stickyRowsBeforeScroll,
-				stickyRowsAfterScroll,
-				stickyScrollDomNodeWhenDisabled,
-				oldDomNodeRemoved,
-				replacementIsRealContainer: enabledContainer.querySelector('.monaco-tree-sticky-container') === replacementStickyScrollDomNode,
-				replacementIsNew: replacementStickyScrollDomNode !== stickyScrollDomNode,
-				replacementStickyRows: replacementStickyScrollDomNode?.querySelectorAll('.monaco-tree-sticky-row').length,
-				changeKinds: stickyScrollDomNodeChanges.map(node => node ? 'enabled' : 'disabled'),
-			}, {
-				disabled: undefined,
-				isRealContainer: true,
-				stableBeforeToggle: true,
-				stickyRowsBeforeScroll: 0,
-				stickyRowsAfterScroll: 1,
-				stickyScrollDomNodeWhenDisabled: undefined,
-				oldDomNodeRemoved: true,
-				replacementIsRealContainer: true,
-				replacementIsNew: true,
-				replacementStickyRows: 1,
-				changeKinds: ['disabled', 'enabled'],
-			});
+			assert.deepStrictEqual(
+				{
+					disabled: disabledTree.stickyScrollDomNode,
+					isRealContainer,
+					stableBeforeToggle,
+					stickyRowsBeforeScroll,
+					stickyRowsAfterScroll,
+					stickyScrollDomNodeWhenDisabled,
+					oldDomNodeRemoved,
+					replacementIsRealContainer: enabledContainer.querySelector('.monaco-tree-sticky-container') === replacementStickyScrollDomNode,
+					replacementIsNew: replacementStickyScrollDomNode !== stickyScrollDomNode,
+					replacementStickyRows: replacementStickyScrollDomNode?.querySelectorAll('.monaco-tree-sticky-row').length,
+					changeKinds: stickyScrollDomNodeChanges.map(node => (node ? 'enabled' : 'disabled'))
+				},
+				{
+					disabled: undefined,
+					isRealContainer: true,
+					stableBeforeToggle: true,
+					stickyRowsBeforeScroll: 0,
+					stickyRowsAfterScroll: 1,
+					stickyScrollDomNodeWhenDisabled: undefined,
+					oldDomNodeRemoved: true,
+					replacementIsRealContainer: true,
+					replacementIsNew: true,
+					replacementStickyRows: 1,
+					changeKinds: ['disabled', 'enabled']
+				}
+			);
 		} finally {
 			stickyScrollDomNodeListener.dispose();
 			disabledTree.dispose();
@@ -383,21 +375,16 @@ suite('ObjectTree', function () {
 
 		const tree = new ObjectTree<number>('test', container, new Delegate(), [new Renderer()], {
 			enableStickyScroll: true,
-			stickyScrollMaxItemCount: 1,
+			stickyScrollMaxItemCount: 1
 		});
 		try {
 			tree.layout(100);
-			tree.setChildren(null, [{
-				element: 0,
-				children: [
-					{ element: 1 },
-					{ element: 2 },
-					{ element: 3 },
-					{ element: 4 },
-					{ element: 5 },
-					{ element: 6 },
-				]
-			}]);
+			tree.setChildren(null, [
+				{
+					element: 0,
+					children: [{ element: 1 }, { element: 2 }, { element: 3 }, { element: 4 }, { element: 5 }, { element: 6 }]
+				}
+			]);
 
 			const stickyText = () => container.querySelector<HTMLElement>('.monaco-tree-sticky-row')?.textContent;
 			const states = [stickyText()];
@@ -422,39 +409,37 @@ suite('ObjectTree', function () {
 			stickyScrollNodeSourceRangeProvider: (element, defaultRange) => {
 				providerCalls.push({ element, defaultRange });
 				return { start: 5, end: 15 };
-			},
+			}
 		});
 		try {
 			tree.layout(100);
-			tree.setChildren(null, [{
-				element: 0,
-				children: [
-					{ element: 1 },
-					{ element: 2 },
-					{ element: 3 },
-					{ element: 4 },
-					{ element: 5 },
-					{ element: 6 },
-				]
-			}]);
+			tree.setChildren(null, [
+				{
+					element: 0,
+					children: [{ element: 1 }, { element: 2 }, { element: 3 }, { element: 4 }, { element: 5 }, { element: 6 }]
+				}
+			]);
 
 			tree.scrollTop = 5;
 			const stickyAtRangeStart = container.querySelector('.monaco-tree-sticky-row')?.textContent;
 			tree.scrollTop = 6;
 			const stickyAfterRangeStart = container.querySelector('.monaco-tree-sticky-row')?.textContent;
 
-			assert.deepStrictEqual({
-				stickyAtRangeStart,
-				stickyAfterRangeStart,
-				providerCalls,
-			}, {
-				stickyAtRangeStart: undefined,
-				stickyAfterRangeStart: '0',
-				providerCalls: [
-					{ element: 0, defaultRange: { start: 0, end: 20 } },
-					{ element: 0, defaultRange: { start: 0, end: 20 } },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					stickyAtRangeStart,
+					stickyAfterRangeStart,
+					providerCalls
+				},
+				{
+					stickyAtRangeStart: undefined,
+					stickyAfterRangeStart: '0',
+					providerCalls: [
+						{ element: 0, defaultRange: { start: 0, end: 20 } },
+						{ element: 0, defaultRange: { start: 0, end: 20 } }
+					]
+				}
+			);
 		} finally {
 			tree.dispose();
 		}
@@ -467,7 +452,7 @@ suite('ObjectTree', function () {
 
 		const tree = new ObjectTree<number>('test', container, new Delegate(), [new Renderer()], {
 			enableStickyScroll: true,
-			stickyScrollMaxItemCount: 1,
+			stickyScrollMaxItemCount: 1
 		});
 		try {
 			tree.layout(100);
@@ -477,7 +462,7 @@ suite('ObjectTree', function () {
 				{ element: 3 },
 				{ element: 4 },
 				{ element: 5 },
-				{ element: 6 },
+				{ element: 6 }
 			]);
 
 			tree.scrollTop = 1;
@@ -486,23 +471,28 @@ suite('ObjectTree', function () {
 			await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 			const stickyBeforeBoundary = container.querySelector<HTMLElement>('.monaco-tree-sticky-row');
 			const positionBeforeBoundary = stickyBeforeBoundary?.style.top;
-			const visibleHeightBeforeBoundary = stickyBeforeBoundary ? Number.parseFloat(stickyBeforeBoundary.style.top) + Number.parseFloat(stickyBeforeBoundary.style.height) : undefined;
+			const visibleHeightBeforeBoundary = stickyBeforeBoundary
+				? Number.parseFloat(stickyBeforeBoundary.style.top) + Number.parseFloat(stickyBeforeBoundary.style.height)
+				: undefined;
 			tree.scrollTop = 60;
 			const positionAtBoundary = container.querySelector<HTMLElement>('.monaco-tree-sticky-row')?.style.top;
 			await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 			const stickyAfterBoundary = container.querySelector('.monaco-tree-sticky-row');
 
-			assert.deepStrictEqual({
-				positionBeforeBoundary,
-				visibleHeightBeforeBoundary,
-				positionAtBoundary,
-				stickyAfterBoundary: !!stickyAfterBoundary,
-			}, {
-				positionBeforeBoundary: '-19px',
-				visibleHeightBeforeBoundary: 1,
-				positionAtBoundary: undefined,
-				stickyAfterBoundary: false,
-			});
+			assert.deepStrictEqual(
+				{
+					positionBeforeBoundary,
+					visibleHeightBeforeBoundary,
+					positionAtBoundary,
+					stickyAfterBoundary: !!stickyAfterBoundary
+				},
+				{
+					positionBeforeBoundary: '-19px',
+					visibleHeightBeforeBoundary: 1,
+					positionAtBoundary: undefined,
+					stickyAfterBoundary: false
+				}
+			);
 		} finally {
 			tree.dispose();
 		}
@@ -513,13 +503,13 @@ suite('ObjectTree', function () {
 		const renderer: ITreeRenderer<number, void, void> = {
 			templateId: 'default',
 			onDidChangeTwistieState: onDidChangeTwistieState.event,
-			renderTemplate() { },
-			renderElement() { },
+			renderTemplate() {},
+			renderElement() {},
 			renderTwistie(_element, twistieElement) {
 				twistieElement.dataset.renderCount = String(Number(twistieElement.dataset.renderCount ?? 0) + 1);
 				return true;
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 		const model = new ObjectTreeModel<number>('test');
 		model.setChildren(null, [{ element: 1 }]);
@@ -541,13 +531,16 @@ suite('ObjectTree', function () {
 			treeRenderer.disposeElement(node, 0, firstTemplate, { height: 100 });
 			onDidChangeTwistieState.fire(1);
 
-			assert.deepStrictEqual({
-				firstRenderCount: firstTemplate.twistie.dataset.renderCount,
-				secondRenderCount: secondTemplate.twistie.dataset.renderCount
-			}, {
-				firstRenderCount: '1',
-				secondRenderCount: '2'
-			});
+			assert.deepStrictEqual(
+				{
+					firstRenderCount: firstTemplate.twistie.dataset.renderCount,
+					secondRenderCount: secondTemplate.twistie.dataset.renderCount
+				},
+				{
+					firstRenderCount: '1',
+					secondRenderCount: '2'
+				}
+			);
 		} finally {
 			treeRenderer.dispose();
 			onDidChangeTwistieState.dispose();
@@ -585,7 +578,10 @@ suite('ObjectTree', function () {
 		container.style.width = '200px';
 		container.style.height = '400px';
 
-		const tree = new ObjectTree<number>('test', container, new Delegate(), [new Renderer()], { identityProvider: new IdentityProvider(), multipleSelectionSupport: true });
+		const tree = new ObjectTree<number>('test', container, new Delegate(), [new Renderer()], {
+			identityProvider: new IdentityProvider(),
+			multipleSelectionSupport: true
+		});
 		const getState = () => ({
 			selection: tree.getSelection(),
 			renderedSelection: [...container.querySelectorAll('.monaco-list-row.selected')]
@@ -598,7 +594,7 @@ suite('ObjectTree', function () {
 			tree.setChildren(null, [
 				{ element: 1, children: [{ element: 11 }, { element: 12 }] },
 				{ element: 2, children: [{ element: 21 }, { element: 22 }] },
-				{ element: 3, children: [{ element: 31 }, { element: 32 }] },
+				{ element: 3, children: [{ element: 31 }, { element: 32 }] }
 			]);
 			tree.setSelection([11, 21, 31]);
 
@@ -613,11 +609,14 @@ suite('ObjectTree', function () {
 			clickElement(container.querySelector('.monaco-list-row[data-index="0"]') as HTMLElement);
 			const afterClick = getState();
 
-			assert.deepStrictEqual({ afterSetChildren, afterRerender, afterClick }, {
-				afterSetChildren: { selection: [11, 21, 31], renderedSelection: [11, 21, 31] },
-				afterRerender: { selection: [11, 21, 31], renderedSelection: [11, 21, 31] },
-				afterClick: { selection: [1], renderedSelection: [1] }
-			});
+			assert.deepStrictEqual(
+				{ afterSetChildren, afterRerender, afterClick },
+				{
+					afterSetChildren: { selection: [11, 21, 31], renderedSelection: [11, 21, 31] },
+					afterRerender: { selection: [11, 21, 31], renderedSelection: [11, 21, 31] },
+					afterClick: { selection: [1], renderedSelection: [1] }
+				}
+			);
 		} finally {
 			tree.dispose();
 		}
@@ -628,34 +627,50 @@ suite('ObjectTree', function () {
 		container.style.width = '200px';
 		container.style.height = '400px';
 
-		const tree = new ObjectTree<number>('test', container, new Delegate(), [new Renderer()], { identityProvider: new IdentityProvider(), renderIndentGuides: RenderIndentGuides.OnHover });
-		const getRowsWithActiveGuide = () => [...container.querySelectorAll('.monaco-list-row')]
-			.filter(row => row.querySelector('.indent-guide.active'))
-			.sort((a, b) => parseInt(a.getAttribute('data-index')!) - parseInt(b.getAttribute('data-index')!))
-			.map(row => Number(row.querySelector('.monaco-tl-contents')!.textContent));
+		const tree = new ObjectTree<number>('test', container, new Delegate(), [new Renderer()], {
+			identityProvider: new IdentityProvider(),
+			renderIndentGuides: RenderIndentGuides.OnHover
+		});
+		const getRowsWithActiveGuide = () =>
+			[...container.querySelectorAll('.monaco-list-row')]
+				.filter(row => row.querySelector('.indent-guide.active'))
+				.sort((a, b) => parseInt(a.getAttribute('data-index')!) - parseInt(b.getAttribute('data-index')!))
+				.map(row => Number(row.querySelector('.monaco-tl-contents')!.textContent));
 
 		try {
 			tree.layout(400);
-			tree.setChildren(null, [{ element: 1, children: [{ element: 11 }, { element: 12 }] }, { element: 2, children: [{ element: 21 }] }]);
+			tree.setChildren(null, [
+				{ element: 1, children: [{ element: 11 }, { element: 12 }] },
+				{ element: 2, children: [{ element: 21 }] }
+			]);
 			tree.setSelection([11]);
 			await timeout(0);
 			const selected = getRowsWithActiveGuide();
 
-			tree.setChildren(null, [{ element: 101, children: [{ element: 111 }, { element: 112 }] }, { element: 102, children: [{ element: 121 }] }]);
+			tree.setChildren(null, [
+				{ element: 101, children: [{ element: 111 }, { element: 112 }] },
+				{ element: 102, children: [{ element: 121 }] }
+			]);
 			const replaced = getRowsWithActiveGuide();
 			await timeout(0);
 			const replacedSettled = getRowsWithActiveGuide();
 
-			tree.setChildren(null, [{ element: 201, children: [{ element: 212 }] }, { element: 202, children: [{ element: 221 }] }]);
+			tree.setChildren(null, [
+				{ element: 201, children: [{ element: 212 }] },
+				{ element: 202, children: [{ element: 221 }] }
+			]);
 			await timeout(0);
 			const selectionRemovedSettled = getRowsWithActiveGuide();
 
-			assert.deepStrictEqual({ selected, replaced, replacedSettled, selectionRemovedSettled }, {
-				selected: [11, 12],
-				replaced: [111, 112],
-				replacedSettled: [111, 112],
-				selectionRemovedSettled: [],
-			});
+			assert.deepStrictEqual(
+				{ selected, replaced, replacedSettled, selectionRemovedSettled },
+				{
+					selected: [11, 12],
+					replaced: [111, 112],
+					replacedSettled: [111, 112],
+					selectionRemovedSettled: []
+				}
+			);
 		} finally {
 			tree.dispose();
 		}
@@ -698,52 +713,56 @@ suite('ObjectTree', function () {
 		}
 	});
 
-	test('updateOptions preserves wrapped accessibility provider for type navigation re-announce', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const container = document.createElement('div');
-		container.style.width = '200px';
-		container.style.height = '200px';
+	test('updateOptions preserves wrapped accessibility provider for type navigation re-announce', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const container = document.createElement('div');
+			container.style.width = '200px';
+			container.style.height = '200px';
 
-		const delegate = new Delegate();
-		const renderer = new Renderer();
-		const accessibilityProvider = {
-			getAriaLabel(element: number): string {
-				assert.strictEqual(typeof element, 'number');
-				return `aria ${element}`;
-			},
-			getWidgetAriaLabel(): string {
-				return 'tree';
+			const delegate = new Delegate();
+			const renderer = new Renderer();
+			const accessibilityProvider = {
+				getAriaLabel(element: number): string {
+					assert.strictEqual(typeof element, 'number');
+					return `aria ${element}`;
+				},
+				getWidgetAriaLabel(): string {
+					return 'tree';
+				}
+			};
+
+			const tree = new ObjectTree<number>('test', container, delegate, [renderer], {
+				accessibilityProvider,
+				keyboardNavigationLabelProvider: {
+					getKeyboardNavigationLabel: () => 'a'
+				}
+			});
+
+			try {
+				tree.layout(200);
+				tree.setChildren(null, [{ element: 0 }]);
+				tree.setFocus([0]);
+				tree.domFocus();
+
+				tree.updateOptions({ indent: 12 });
+
+				dispatchKeydown(tree.getHTMLElement(), 'a', 'KeyA', 65);
+				// Let the type navigation clear debounce re-announce the focused element before disposing
+				await timeout(800);
+			} finally {
+				tree.dispose();
 			}
-		};
-
-		const tree = new ObjectTree<number>('test', container, delegate, [renderer], {
-			accessibilityProvider,
-			keyboardNavigationLabelProvider: {
-				getKeyboardNavigationLabel: () => 'a'
-			}
-		});
-
-		try {
-			tree.layout(200);
-			tree.setChildren(null, [{ element: 0 }]);
-			tree.setFocus([0]);
-			tree.domFocus();
-
-			tree.updateOptions({ indent: 12 });
-
-			dispatchKeydown(tree.getHTMLElement(), 'a', 'KeyA', 65);
-			// Let the type navigation clear debounce re-announce the focused element before disposing
-			await timeout(800);
-		} finally {
-			tree.dispose();
-		}
-	}));
+		}));
 });
 
 suite('CompressibleObjectTree', function () {
-
 	class Delegate implements IListVirtualDelegate<number> {
-		getHeight() { return 20; }
-		getTemplateId(): string { return 'default'; }
+		getHeight() {
+			return 20;
+		}
+		getTemplateId(): string {
+			return 'default';
+		}
 	}
 
 	class Renderer implements ICompressibleTreeRenderer<number, void, HTMLElement> {
@@ -757,7 +776,7 @@ suite('CompressibleObjectTree', function () {
 		renderCompressedElements(node: ITreeNode<ICompressedTreeNode<number>, void>, _: number, templateData: HTMLElement): void {
 			templateData.textContent = `${node.element.elements.join('/')}`;
 		}
-		disposeTemplate(): void { }
+		disposeTemplate(): void {}
 	}
 
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
@@ -783,11 +802,8 @@ suite('CompressibleObjectTree', function () {
 
 		tree.setChildren(null, [
 			{
-				element: 0, children: [
-					{ element: 10 },
-					{ element: 11 },
-					{ element: 12 },
-				]
+				element: 0,
+				children: [{ element: 10 }, { element: 11 }, { element: 12 }]
 			},
 			{ element: 1 },
 			{ element: 2 }
@@ -805,22 +821,19 @@ suite('CompressibleObjectTree', function () {
 		const previousHandler = errorHandler.getUnexpectedErrorHandler();
 		setUnexpectedErrorHandler(e => unexpectedErrors.push(e));
 
-		const tree = ds.add(new CompressibleObjectTree<number>('test', container, new Delegate(), [new Renderer()], {
-			enableStickyScroll: true,
-		}));
+		const tree = ds.add(
+			new CompressibleObjectTree<number>('test', container, new Delegate(), [new Renderer()], {
+				enableStickyScroll: true
+			})
+		);
 		try {
 			tree.layout(100);
-			tree.setChildren(null, [{
-				element: 0,
-				children: [
-					{ element: 1 },
-					{ element: 2 },
-					{ element: 3 },
-					{ element: 4 },
-					{ element: 5 },
-					{ element: 6 },
-				]
-			}]);
+			tree.setChildren(null, [
+				{
+					element: 0,
+					children: [{ element: 1 }, { element: 2 }, { element: 3 }, { element: 4 }, { element: 5 }, { element: 6 }]
+				}
+			]);
 
 			const stickyText = () => container.querySelector<HTMLElement>('.monaco-tree-sticky-row')?.textContent;
 			tree.scrollTop = 1;
@@ -829,11 +842,14 @@ suite('CompressibleObjectTree', function () {
 			tree.layout(40);
 			const stickyInShortTree = stickyText();
 
-			assert.deepStrictEqual({ stickyInTallTree, stickyInShortTree, unexpectedErrors }, {
-				stickyInTallTree: '0',
-				stickyInShortTree: undefined,
-				unexpectedErrors: [],
-			});
+			assert.deepStrictEqual(
+				{ stickyInTallTree, stickyInShortTree, unexpectedErrors },
+				{
+					stickyInTallTree: '0',
+					stickyInShortTree: undefined,
+					unexpectedErrors: []
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(previousHandler);
 		}
@@ -849,44 +865,36 @@ suite('CompressibleObjectTree', function () {
 
 		tree.setChildren(null, [
 			{
-				element: 1, children: [{
-					element: 11, children: [{
-						element: 111, children: [
-							{ element: 1111 },
-							{ element: 1112 },
-							{ element: 1113 },
+				element: 1,
+				children: [
+					{
+						element: 11,
+						children: [
+							{
+								element: 111,
+								children: [{ element: 1111 }, { element: 1112 }, { element: 1113 }]
+							}
 						]
-					}]
-				}]
+					}
+				]
 			}
 		]);
 
 		assert.deepStrictEqual(getRowsTextContent(container), ['1/11/111', '1111', '1112', '1113']);
 
-		tree.setChildren(11, [
-			{ element: 111 },
-			{ element: 112 },
-			{ element: 113 },
-		]);
+		tree.setChildren(11, [{ element: 111 }, { element: 112 }, { element: 113 }]);
 
 		assert.deepStrictEqual(getRowsTextContent(container), ['1/11', '111', '112', '113']);
 
-		tree.setChildren(113, [
-			{ element: 1131 }
-		]);
+		tree.setChildren(113, [{ element: 1131 }]);
 
 		assert.deepStrictEqual(getRowsTextContent(container), ['1/11', '111', '112', '113/1131']);
 
-		tree.setChildren(1131, [
-			{ element: 1132 }
-		]);
+		tree.setChildren(1131, [{ element: 1132 }]);
 
 		assert.deepStrictEqual(getRowsTextContent(container), ['1/11', '111', '112', '113/1131/1132']);
 
-		tree.setChildren(1131, [
-			{ element: 1132 },
-			{ element: 1133 },
-		]);
+		tree.setChildren(1131, [{ element: 1132 }, { element: 1133 }]);
 
 		assert.deepStrictEqual(getRowsTextContent(container), ['1/11', '111', '112', '113/1131', '1132', '1133']);
 	});
@@ -901,15 +909,18 @@ suite('CompressibleObjectTree', function () {
 
 		tree.setChildren(null, [
 			{
-				element: 1, children: [{
-					element: 11, children: [{
-						element: 111, children: [
-							{ element: 1111 },
-							{ element: 1112 },
-							{ element: 1113 },
+				element: 1,
+				children: [
+					{
+						element: 11,
+						children: [
+							{
+								element: 111,
+								children: [{ element: 1111 }, { element: 1112 }, { element: 1113 }]
+							}
 						]
-					}]
-				}]
+					}
+				]
 			}
 		]);
 

@@ -34,7 +34,6 @@ export interface ISymbolQuickPickItem extends IPickerQuickAccessItem, IQuickPick
 }
 
 export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbolQuickPickItem> {
-
 	static PREFIX = '#';
 
 	private static readonly TYPING_SEARCH_DELAY = 200; // this delay accommodates for the user typing a word and then stops typing to start searching
@@ -52,7 +51,6 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 	private delayer = this._register(new ThrottledDelayer<ISymbolQuickPickItem[]>(SymbolsQuickAccessProvider.TYPING_SEARCH_DELAY));
 
 	get defaultFilterValue(): string | undefined {
-
 		// Prefer the word under the cursor in the active editor as default filter
 		const editor = this.codeEditorService.getFocusedCodeEditor();
 		if (editor) {
@@ -74,7 +72,7 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 		super(SymbolsQuickAccessProvider.PREFIX, {
 			canAcceptInBackground: true,
 			noResultsPick: {
-				label: localize('noSymbolResults', "No matching workspace symbols")
+				label: localize('noSymbolResults', 'No matching workspace symbols')
 			}
 		});
 	}
@@ -92,7 +90,11 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 		return this.getSymbolPicks(filter, undefined, token);
 	}
 
-	async getSymbolPicks(filter: string, options: { skipLocal?: boolean; skipSorting?: boolean; delay?: number } | undefined, token: CancellationToken): Promise<Array<ISymbolQuickPickItem>> {
+	async getSymbolPicks(
+		filter: string,
+		options: { skipLocal?: boolean; skipSorting?: boolean; delay?: number } | undefined,
+		token: CancellationToken
+	): Promise<Array<ISymbolQuickPickItem>> {
 		return this.delayer.trigger(async () => {
 			if (token.isCancellationRequested) {
 				return [];
@@ -102,13 +104,16 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 		}, options?.delay);
 	}
 
-	private async doGetSymbolPicks(query: IPreparedQuery, options: { skipLocal?: boolean; skipSorting?: boolean } | undefined, token: CancellationToken): Promise<Array<ISymbolQuickPickItem>> {
-
+	private async doGetSymbolPicks(
+		query: IPreparedQuery,
+		options: { skipLocal?: boolean; skipSorting?: boolean } | undefined,
+		token: CancellationToken
+	): Promise<Array<ISymbolQuickPickItem>> {
 		// Split between symbol and container query
 		let symbolQuery: IPreparedQuery;
 		let containerQuery: IPreparedQuery | undefined;
 		if (query.values && query.values.length > 1) {
-			symbolQuery = pieceToQuery(query.values[0]); 		  // symbol: only match on first part
+			symbolQuery = pieceToQuery(query.values[0]); // symbol: only match on first part
 			containerQuery = pieceToQuery(query.values.slice(1)); // container: match on all but first parts
 		} else {
 			symbolQuery = query;
@@ -125,7 +130,6 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 		// Convert to symbol picks and apply filtering
 		const openSideBySideDirection = this.configuration.openSideBySideDirection;
 		for (const { symbol, provider } of workspaceSymbols) {
-
 			// Depending on the workspace symbols filter setting, skip over symbols that:
 			// - do not have a container
 			// - and are not treated explicitly as global symbols (e.g. classes)
@@ -140,7 +144,6 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 			let symbolMatches: IMatch[] | undefined = undefined;
 			let skipContainerQuery = false;
 			if (symbolQuery.original.length > 0) {
-
 				// First: try to score on the entire query, it is possible that
 				// the symbol matches perfectly (e.g. searching for "change log"
 				// can be a match on a markdown symbol "change log"). In that
@@ -198,24 +201,35 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 				iconClass: ThemeIcon.asClassName(SymbolKinds.toIcon(symbol.kind)),
 				label: symbolLabel,
 				ariaLabel: symbolLabel,
-				highlights: deprecated ? undefined : {
-					label: symbolMatches,
-					description: containerMatches
-				},
+				highlights: deprecated
+					? undefined
+					: {
+							label: symbolMatches,
+							description: containerMatches
+						},
 				description: containerLabel,
 				strikethrough: deprecated,
-				buttons: this.editorGroupService.supportsSplitting ? [
-					{
-						iconClass: openSideBySideDirection === 'right' ? ThemeIcon.asClassName(Codicon.splitHorizontal) : ThemeIcon.asClassName(Codicon.splitVertical),
-						tooltip: openSideBySideDirection === 'right' ? localize('openToSide', "Open to the Side") : localize('openToBottom', "Open to the Bottom")
-					}
-				] : undefined,
+				buttons: this.editorGroupService.supportsSplitting
+					? [
+							{
+								iconClass:
+									openSideBySideDirection === 'right'
+										? ThemeIcon.asClassName(Codicon.splitHorizontal)
+										: ThemeIcon.asClassName(Codicon.splitVertical),
+								tooltip:
+									openSideBySideDirection === 'right'
+										? localize('openToSide', 'Open to the Side')
+										: localize('openToBottom', 'Open to the Bottom')
+							}
+						]
+					: undefined,
 				trigger: (buttonIndex, keyMods) => {
 					this.openSymbol(provider, symbol, token, { keyMods, forceOpenSideBySide: true });
 
 					return TriggerAction.CLOSE_PICKER;
 				},
-				accept: async (keyMods, event) => this.openSymbol(provider, symbol, token, { keyMods, preserveFocus: event.inBackground, forcePinned: event.inBackground }),
+				accept: async (keyMods, event) =>
+					this.openSymbol(provider, symbol, token, { keyMods, preserveFocus: event.inBackground, forcePinned: event.inBackground }),
 				attach: (keyMods, event) => {
 					// Only support adding context to chat when shift is pressed
 					if (keyMods.shift) {
@@ -226,7 +240,7 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 								id: JSON.stringify({ uri: symbolUri.toString(), range: symbol.location.range }),
 								name: symbol.name,
 								value: symbol.location,
-								symbolKind: symbol.kind,
+								symbolKind: symbol.kind
 							};
 							widget.attachmentModel.addContext(entry);
 						}
@@ -235,9 +249,8 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 
 					// Fallback to accept behavior.
 					this.openSymbol(provider, symbol, token, { keyMods, preserveFocus: event.inBackground, forcePinned: event.inBackground });
-				},
+				}
 			});
-
 		}
 
 		// Sort picks (unless disabled)
@@ -248,12 +261,16 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 		return symbolPicks;
 	}
 
-	private async openSymbol(provider: IWorkspaceSymbolProvider, symbol: IWorkspaceSymbol, token: CancellationToken, options: { keyMods: IKeyMods; forceOpenSideBySide?: boolean; preserveFocus?: boolean; forcePinned?: boolean }): Promise<void> {
-
+	private async openSymbol(
+		provider: IWorkspaceSymbolProvider,
+		symbol: IWorkspaceSymbol,
+		token: CancellationToken,
+		options: { keyMods: IKeyMods; forceOpenSideBySide?: boolean; preserveFocus?: boolean; forcePinned?: boolean }
+	): Promise<void> {
 		// Resolve actual symbol to open for providers that can resolve
 		let symbolToOpen = symbol;
 		if (typeof provider.resolveWorkspaceSymbol === 'function') {
-			symbolToOpen = await provider.resolveWorkspaceSymbol(symbol, token) || symbol;
+			symbolToOpen = (await provider.resolveWorkspaceSymbol(symbol, token)) || symbol;
 
 			if (token.isCancellationRequested) {
 				return;
@@ -267,20 +284,24 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
 
 		// Otherwise open as editor
 		else {
-			const openToSide = this.editorGroupService.supportsSplitting && (options.keyMods.alt || (this.configuration.openEditorPinned && options.keyMods.ctrlCmd) || options?.forceOpenSideBySide);
-			await this.editorService.openEditor({
-				resource: symbolToOpen.location.uri,
-				options: {
-					preserveFocus: options?.preserveFocus,
-					pinned: options.keyMods.ctrlCmd || options.forcePinned || this.configuration.openEditorPinned,
-					selection: symbolToOpen.location.range ? Range.collapseToStart(symbolToOpen.location.range) : undefined
-				}
-			}, openToSide ? SIDE_GROUP : ACTIVE_GROUP);
+			const openToSide =
+				this.editorGroupService.supportsSplitting &&
+				(options.keyMods.alt || (this.configuration.openEditorPinned && options.keyMods.ctrlCmd) || options?.forceOpenSideBySide);
+			await this.editorService.openEditor(
+				{
+					resource: symbolToOpen.location.uri,
+					options: {
+						preserveFocus: options?.preserveFocus,
+						pinned: options.keyMods.ctrlCmd || options.forcePinned || this.configuration.openEditorPinned,
+						selection: symbolToOpen.location.range ? Range.collapseToStart(symbolToOpen.location.range) : undefined
+					}
+				},
+				openToSide ? SIDE_GROUP : ACTIVE_GROUP
+			);
 		}
 	}
 
 	private compareSymbols(symbolA: ISymbolQuickPickItem, symbolB: ISymbolQuickPickItem): number {
-
 		// By score
 		if (typeof symbolA.score === 'number' && typeof symbolB.score === 'number') {
 			if (symbolA.score > symbolB.score) {

@@ -11,7 +11,6 @@ import { CooldownState } from '../../common/cooldownState.js';
 import { BootstrapAccount } from '../../common/types.js';
 import { FakeScheduler } from './fakeScheduler.js';
 
-
 suite('Cooldown state', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const account = { host: 'api.example.test', accountId: 'first' };
@@ -22,10 +21,14 @@ suite('Cooldown state', () => {
 		state.updateCooldown(account, 'core', 2000);
 		state.updateCooldown(account, 'core', 1000);
 		scheduler.advanceBy(500);
-		assert.deepStrictEqual({
-			core: state.getDelay(account, 'core'), search: state.getDelay(account, 'search'),
-			other: state.getDelay({ ...account, accountId: 'second' }, 'core'),
-		}, { core: 1500, search: 0, other: 0 });
+		assert.deepStrictEqual(
+			{
+				core: state.getDelay(account, 'core'),
+				search: state.getDelay(account, 'search'),
+				other: state.getDelay({ ...account, accountId: 'second' }, 'core')
+			},
+			{ core: 1500, search: 0, other: 0 }
+		);
 	});
 
 	test('the last owner schedules cleanup after all resource waits expire', () => {
@@ -44,9 +47,14 @@ suite('Cooldown state', () => {
 		scheduler.advanceBy(1999);
 		assert.strictEqual(state.getDelay(account, 'search'), 1);
 		scheduler.advanceBy(1);
-		assert.deepStrictEqual({
-			core: state.getState(account, 'core'), search: state.getState(account, 'search'), timers: scheduler.pendingCount,
-		}, { core: undefined, search: undefined, timers: 0 });
+		assert.deepStrictEqual(
+			{
+				core: state.getState(account, 'core'),
+				search: state.getState(account, 'search'),
+				timers: scheduler.pendingCount
+			},
+			{ core: undefined, search: undefined, timers: 0 }
+		);
 	});
 
 	test('retaining an inactive account cancels cleanup without erasing its cooldown', () => {
@@ -80,11 +88,14 @@ suite('Cooldown state', () => {
 		const unknown: BootstrapAccount = { kind: 'bootstrap', host: account.host, origin: 'https://api.example.test' };
 		state.updateCooldown(unknown, 'core', 2000);
 		state.updateCooldown({ ...unknown, accountId: account.accountId }, 'core', 1000);
-		assert.deepStrictEqual({
-			known: state.getDelay({ ...unknown, accountId: account.accountId }, 'core'),
-			otherOrigin: state.getDelay({ ...unknown, origin: 'https://other.example.test', host: 'other.example.test' }, 'core'),
-			anonymous: state.getDelay({ ...unknown, kind: 'anonymous' }, 'core'),
-		}, { known: 2000, otherOrigin: 0, anonymous: 0 });
+		assert.deepStrictEqual(
+			{
+				known: state.getDelay({ ...unknown, accountId: account.accountId }, 'core'),
+				otherOrigin: state.getDelay({ ...unknown, origin: 'https://other.example.test', host: 'other.example.test' }, 'core'),
+				anonymous: state.getDelay({ ...unknown, kind: 'anonymous' }, 'core')
+			},
+			{ known: 2000, otherOrigin: 0, anonymous: 0 }
+		);
 	});
 
 	test('cancelling a waiter releases its timer without clearing the server wait', async () => {
@@ -108,11 +119,14 @@ suite('Cooldown state', () => {
 		}
 		const cleanupTimers = scheduler.pendingCount;
 		scheduler.advanceBy(1000);
-		assert.deepStrictEqual({
-			cleanupTimers,
-			retained: accounts.filter(inactive => state.getState(inactive, 'core') !== undefined).length,
-			timers: scheduler.pendingCount,
-		}, { cleanupTimers: 1, retained: 0, timers: 0 });
+		assert.deepStrictEqual(
+			{
+				cleanupTimers,
+				retained: accounts.filter(inactive => state.getState(inactive, 'core') !== undefined).length,
+				timers: scheduler.pendingCount
+			},
+			{ cleanupTimers: 1, retained: 0, timers: 0 }
+		);
 	});
 
 	test('explicit clearing and disposal reclaim state and scheduled cleanup', () => {
@@ -122,9 +136,14 @@ suite('Cooldown state', () => {
 		store.add(state.onDidChange(() => changes++));
 		state.preserveCooldown(account, 'core', 1000);
 		state.clearAccount(account);
-		assert.deepStrictEqual({ changes, state: state.getState(account, 'core'), timers: scheduler.pendingCount }, {
-			changes: 2, state: undefined, timers: 0,
-		});
+		assert.deepStrictEqual(
+			{ changes, state: state.getState(account, 'core'), timers: scheduler.pendingCount },
+			{
+				changes: 2,
+				state: undefined,
+				timers: 0
+			}
+		);
 		state.preserveCooldown(account, 'core', 1000);
 		state.dispose();
 		assert.deepStrictEqual({ state: state.getState(account, 'core'), timers: scheduler.pendingCount }, { state: undefined, timers: 0 });

@@ -246,7 +246,7 @@ export const defaultTerminalAutoApproveRules: Readonly<Record<string, boolean | 
 	xargs: false,
 	eval: false,
 	'Invoke-Expression': false,
-	iex: false,
+	iex: false
 
 	// #endregion
 };

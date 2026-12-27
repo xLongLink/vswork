@@ -55,13 +55,15 @@ suite('ChatInputPickerResponsiveLayout', () => {
 					compact = value;
 					picker.style.width = value ? '20px' : `${expandedWidth}px`;
 					label.style.display = value ? 'none' : 'block';
-				},
+				}
 			};
 		});
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.measuredPickerLane', lane, {
-			getItems: () => items,
-			usePreferredWidth,
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.measuredPickerLane', lane, {
+				getItems: () => items,
+				usePreferredWidth
+			})
+		);
 		return { lane, items, layout };
 	}
 
@@ -80,11 +82,14 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		const narrow = items.map(item => item.isCompact());
 		lane.style.width = '260px';
 		layout.layout();
-		assert.deepStrictEqual({ wide, narrow, restored: items.map(item => item.isCompact()) }, {
-			wide: [false, false, false],
-			narrow: [false, false, true],
-			restored: [false, false, false],
-		});
+		assert.deepStrictEqual(
+			{ wide, narrow, restored: items.map(item => item.isCompact()) },
+			{
+				wide: [false, false, false],
+				narrow: [false, false, true],
+				restored: [false, false, false]
+			}
+		);
 	});
 
 	test('uses the rendered picker width instead of a viewport threshold', () => {
@@ -99,16 +104,20 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		let compact = false;
 		let expandedWidth = 240;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.pickerLane', lane, {
-			getItems: () => [{
-				element: picker,
-				isCompact: () => compact,
-				setCompact: value => {
-					compact = value;
-					picker.style.width = value ? '20px' : `${expandedWidth}px`;
-				},
-			}],
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.pickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker,
+						isCompact: () => compact,
+						setCompact: value => {
+							compact = value;
+							picker.style.width = value ? '20px' : `${expandedWidth}px`;
+						}
+					}
+				]
+			})
+		);
 
 		layout.layout();
 		const narrow = compact;
@@ -122,11 +131,14 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		layout.layout();
 		const wideEnoughForCurrentItems = compact;
 
-		assert.deepStrictEqual({ narrow, expandedAfterLaneGrows, wideEnoughForCurrentItems }, {
-			narrow: true,
-			expandedAfterLaneGrows: false,
-			wideEnoughForCurrentItems: false,
-		});
+		assert.deepStrictEqual(
+			{ narrow, expandedAfterLaneGrows, wideEnoughForCurrentItems },
+			{
+				narrow: true,
+				expandedAfterLaneGrows: false,
+				wideEnoughForCurrentItems: false
+			}
+		);
 	});
 
 	test('compacts picker items from right to left until the lane fits', () => {
@@ -142,16 +154,19 @@ suite('ChatInputPickerResponsiveLayout', () => {
 			picker.style.width = '80px';
 			return picker;
 		});
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.progressivePickerLane', lane, {
-			getItems: () => pickers.map((picker, index) => ({
-				element: picker,
-				isCompact: () => compact[index],
-				setCompact: value => {
-					compact[index] = value;
-					picker.style.width = value ? '20px' : '80px';
-				},
-			})),
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.progressivePickerLane', lane, {
+				getItems: () =>
+					pickers.map((picker, index) => ({
+						element: picker,
+						isCompact: () => compact[index],
+						setCompact: value => {
+							compact[index] = value;
+							picker.style.width = value ? '20px' : '80px';
+						}
+					}))
+			})
+		);
 
 		layout.layout();
 		const firstCollision = [...compact];
@@ -164,11 +179,14 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		layout.layout();
 		const expanded = [...compact];
 
-		assert.deepStrictEqual({ firstCollision, secondCollision, expanded }, {
-			firstCollision: [false, false, true],
-			secondCollision: [false, true, true],
-			expanded: [false, false, false],
-		});
+		assert.deepStrictEqual(
+			{ firstCollision, secondCollision, expanded },
+			{
+				firstCollision: [false, false, true],
+				secondCollision: [false, true, true],
+				expanded: [false, false, false]
+			}
+		);
 	});
 
 	test('restores expanded items when compaction is disabled', () => {
@@ -181,27 +199,34 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		let compactionEnabled = false;
 		const picker = dom.append(lane, dom.$('.picker'));
 		picker.style.flex = '0 0 auto';
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.scrollablePickerLane', lane, {
-			isCompactionEnabled: () => compactionEnabled,
-			getItems: () => [{
-				element: picker,
-				isCompact: () => compact,
-				setCompact: value => {
-					compact = value;
-					picker.style.width = value ? '20px' : '120px';
-				},
-			}],
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.scrollablePickerLane', lane, {
+				isCompactionEnabled: () => compactionEnabled,
+				getItems: () => [
+					{
+						element: picker,
+						isCompact: () => compact,
+						setCompact: value => {
+							compact = value;
+							picker.style.width = value ? '20px' : '120px';
+						}
+					}
+				]
+			})
+		);
 
 		layout.layout();
 		const expandedForScrolling = compact;
 		compactionEnabled = true;
 		layout.layout();
 
-		assert.deepStrictEqual({ expandedForScrolling, compactAfterEnabling: compact }, {
-			expandedForScrolling: false,
-			compactAfterEnabling: true,
-		});
+		assert.deepStrictEqual(
+			{ expandedForScrolling, compactAfterEnabling: compact },
+			{
+				expandedForScrolling: false,
+				compactAfterEnabling: true
+			}
+		);
 	});
 
 	test('skips preferred-width measurement while rendered pickers overflow', () => {
@@ -210,45 +235,53 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		layout.layout();
 
-		assert.deepStrictEqual({
-			compact: items.map(item => item.isCompact()),
-			measurements: clone.callCount,
-		}, {
-			compact: [false, true, true],
-			measurements: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				compact: items.map(item => item.isCompact()),
+				measurements: clone.callCount
+			},
+			{
+				compact: [false, true, true],
+				measurements: 1
+			}
+		);
 	});
 
 	test('prepares all preferred-width measurement styles before attaching the clone', () => {
 		const { items, layout } = createPickerLane(300, [80, 80, 80]);
-		const observer = new (dom.getWindow(host).MutationObserver)(() => { });
+		const observer = new (dom.getWindow(host).MutationObserver)(() => {});
 		store.add(toDisposable(() => observer.disconnect()));
 		observer.observe(host, { attributes: true, childList: true, subtree: true });
 
 		layout.layout();
 
 		const mutations = observer.takeRecords();
-		const measurementHosts = mutations.flatMap(mutation => Array.from(mutation.addedNodes))
+		const measurementHosts = mutations
+			.flatMap(mutation => Array.from(mutation.addedNodes))
 			.filter((node): node is HTMLElement => dom.isHTMLElement(node) && node.classList.contains('chat-input-picker-measurement-host'));
-		const measurementWrites = mutations.filter(mutation =>
-			mutation.type === 'attributes' && dom.isHTMLElement(mutation.target) && mutation.target.closest('.chat-input-picker-measurement-host'));
+		const measurementWrites = mutations.filter(
+			mutation => mutation.type === 'attributes' && dom.isHTMLElement(mutation.target) && mutation.target.closest('.chat-input-picker-measurement-host')
+		);
 		const measurement = measurementHosts[0]?.firstElementChild;
 
-		assert.deepStrictEqual({
-			compact: items.map(item => item.isCompact()),
-			measurements: measurementHosts.length,
-			measurementWrites: measurementWrites.length,
-			ariaHidden: measurement?.getAttribute('aria-hidden'),
-			inert: measurement?.hasAttribute('inert'),
-			remainingHosts: host.querySelectorAll('.chat-input-picker-measurement-host').length,
-		}, {
-			compact: [false, false, false],
-			measurements: 1,
-			measurementWrites: 0,
-			ariaHidden: 'true',
-			inert: true,
-			remainingHosts: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				compact: items.map(item => item.isCompact()),
+				measurements: measurementHosts.length,
+				measurementWrites: measurementWrites.length,
+				ariaHidden: measurement?.getAttribute('aria-hidden'),
+				inert: measurement?.hasAttribute('inert'),
+				remainingHosts: host.querySelectorAll('.chat-input-picker-measurement-host').length
+			},
+			{
+				compact: [false, false, false],
+				measurements: 1,
+				measurementWrites: 0,
+				ariaHidden: 'true',
+				inert: true,
+				remainingHosts: 0
+			}
+		);
 	});
 
 	test('preserves visual compaction order for reversed picker lanes', () => {
@@ -257,7 +290,10 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		layout.layout();
 
-		assert.deepStrictEqual(items.map(item => item.isCompact()), [true, false, false]);
+		assert.deepStrictEqual(
+			items.map(item => item.isCompact()),
+			[true, false, false]
+		);
 	});
 
 	test('excludes hidden picker bounds from fit checks', () => {
@@ -266,7 +302,10 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		layout.layout();
 
-		assert.deepStrictEqual(items.map(item => item.isCompact()), [false, false, false]);
+		assert.deepStrictEqual(
+			items.map(item => item.isCompact()),
+			[false, false, false]
+		);
 	});
 
 	test('still measures non-picker contents when picker bounds fit', () => {
@@ -279,14 +318,19 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		layout.layout();
 
-		assert.deepStrictEqual(items.map(item => item.isCompact()), [true]);
+		assert.deepStrictEqual(
+			items.map(item => item.isCompact()),
+			[true]
+		);
 	});
 
 	test('treats an empty picker set as fully compact', () => {
 		const lane = dom.append(host, dom.$('.picker-lane'));
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.emptyPickerLane', lane, {
-			getItems: () => [],
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.emptyPickerLane', lane, {
+				getItems: () => []
+			})
+		);
 
 		assert.strictEqual(layout.areAllItemsCompact(), true);
 	});
@@ -300,14 +344,18 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		lane.style.height = '20px';
 		let compact = false;
 		let passes = 0;
-		store.add(new ChatInputPickerResponsiveLayout('test.isolatedPickerLane', lane, {
-			getItems: () => [{
-				element: picker,
-				isCompact: () => compact,
-				setCompact: value => compact = value,
-			}],
-			relayout: () => passes++,
-		}));
+		store.add(
+			new ChatInputPickerResponsiveLayout('test.isolatedPickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker,
+						isCompact: () => compact,
+						setCompact: value => (compact = value)
+					}
+				],
+				relayout: () => passes++
+			})
+		);
 
 		await waitForAnimationFrames(lane, 3);
 		passes = 0;
@@ -322,15 +370,18 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		picker.textContent = 'picker changed';
 		await waitForAnimationFrames(lane, 2);
 
-		assert.deepStrictEqual({
-			afterUnrelatedMutation,
-			afterVisualStateMutation,
-			afterContentMutation: passes > 0,
-		}, {
-			afterUnrelatedMutation: 0,
-			afterVisualStateMutation: 0,
-			afterContentMutation: true,
-		});
+		assert.deepStrictEqual(
+			{
+				afterUnrelatedMutation,
+				afterVisualStateMutation,
+				afterContentMutation: passes > 0
+			},
+			{
+				afterUnrelatedMutation: 0,
+				afterVisualStateMutation: 0,
+				afterContentMutation: true
+			}
+		);
 	});
 
 	test('lays out once per frame for picker mutations and skips passes with nothing to change', async () => {
@@ -343,10 +394,12 @@ suite('ChatInputPickerResponsiveLayout', () => {
 			return picker;
 		});
 		let passes = 0;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.coalescedPickerLane', lane, {
-			getItems: () => pickers.map(picker => ({ element: picker, isCompact: () => false, setCompact: () => { } })),
-			relayout: () => passes++,
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.coalescedPickerLane', lane, {
+				getItems: () => pickers.map(picker => ({ element: picker, isCompact: () => false, setCompact: () => {} })),
+				relayout: () => passes++
+			})
+		);
 
 		await waitForAnimationFrames(lane, 3);
 		passes = 0;
@@ -365,11 +418,14 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		layout.layout();
 
-		assert.deepStrictEqual({ afterMutationBurst, afterRevertedMutation, afterExplicitLayout: passes }, {
-			afterMutationBurst: 1,
-			afterRevertedMutation: 1,
-			afterExplicitLayout: 2,
-		});
+		assert.deepStrictEqual(
+			{ afterMutationBurst, afterRevertedMutation, afterExplicitLayout: passes },
+			{
+				afterMutationBurst: 1,
+				afterRevertedMutation: 1,
+				afterExplicitLayout: 2
+			}
+		);
 	});
 
 	test('lays out again when the lane itself changes without changing its width', async () => {
@@ -380,10 +436,13 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		lane.style.gap = '30px';
 		await waitForAnimationFrames(lane, 2);
 
-		assert.deepStrictEqual({ beforeGap, afterGap: items.map(item => item.isCompact()) }, {
-			beforeGap: [false, false],
-			afterGap: [false, true],
-		});
+		assert.deepStrictEqual(
+			{ beforeGap, afterGap: items.map(item => item.isCompact()) },
+			{
+				beforeGap: [false, false],
+				afterGap: [false, true]
+			}
+		);
 	});
 
 	test('restores overflowed actions in compact form before considering expanded labels', () => {
@@ -396,23 +455,27 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		const picker = dom.$('.picker');
 		let compact = false;
 		let overflow = true;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.overflowedPickerLane', lane, {
-			getItems: () => [{
-				element: picker.isConnected ? picker : undefined,
-				isCompact: () => compact,
-				setCompact: value => {
-					compact = value;
-					picker.style.width = value ? '60px' : '150px';
-				},
-			}],
-			hasOverflow: () => overflow,
-			relayout: () => {
-				if (!picker.isConnected && compact && Number.parseFloat(picker.style.width) <= lane.getBoundingClientRect().width) {
-					actionBar.appendChild(picker);
-					overflow = false;
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.overflowedPickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker.isConnected ? picker : undefined,
+						isCompact: () => compact,
+						setCompact: value => {
+							compact = value;
+							picker.style.width = value ? '60px' : '150px';
+						}
+					}
+				],
+				hasOverflow: () => overflow,
+				relayout: () => {
+					if (!picker.isConnected && compact && Number.parseFloat(picker.style.width) <= lane.getBoundingClientRect().width) {
+						actionBar.appendChild(picker);
+						overflow = false;
+					}
 				}
-			},
-		}));
+			})
+		);
 
 		layout.layout();
 		const tooNarrowForCompact = { compact, overflow };
@@ -425,11 +488,14 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		layout.layout();
 		const expanded = { compact, overflow };
 
-		assert.deepStrictEqual({ tooNarrowForCompact, compactItemsRestored, expanded }, {
-			tooNarrowForCompact: { compact: true, overflow: true },
-			compactItemsRestored: { compact: true, overflow: false },
-			expanded: { compact: false, overflow: false },
-		});
+		assert.deepStrictEqual(
+			{ tooNarrowForCompact, compactItemsRestored, expanded },
+			{
+				tooNarrowForCompact: { compact: true, overflow: true },
+				compactItemsRestored: { compact: true, overflow: false },
+				expanded: { compact: false, overflow: false }
+			}
+		);
 	});
 
 	test('restores every hidden picker across repeated overflow cycles', () => {
@@ -454,23 +520,26 @@ suite('ChatInputPickerResponsiveLayout', () => {
 			visibleItemCount = 1;
 			overflow = true;
 		};
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.restoreAllPickerLane', lane, {
-			getItems: () => pickers.map((picker, index) => ({
-				element: picker,
-				isCompact: () => compact[index],
-				setCompact: value => {
-					compact[index] = value;
-					picker.style.width = value ? '20px' : '80px';
-				},
-			})),
-			hasOverflow: () => overflow,
-			relayout: () => {
-				if (visibleItemCount < pickers.length && compact.slice(visibleItemCount).every(Boolean)) {
-					lane.appendChild(pickers[visibleItemCount++]);
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.restoreAllPickerLane', lane, {
+				getItems: () =>
+					pickers.map((picker, index) => ({
+						element: picker,
+						isCompact: () => compact[index],
+						setCompact: value => {
+							compact[index] = value;
+							picker.style.width = value ? '20px' : '80px';
+						}
+					})),
+				hasOverflow: () => overflow,
+				relayout: () => {
+					if (visibleItemCount < pickers.length && compact.slice(visibleItemCount).every(Boolean)) {
+						lane.appendChild(pickers[visibleItemCount++]);
+					}
+					overflow = visibleItemCount < pickers.length;
 				}
-				overflow = visibleItemCount < pickers.length;
-			},
-		}));
+			})
+		);
 
 		layout.layout();
 		const firstRestore = { visibleItemCount, compact: [...compact], overflow };
@@ -479,10 +548,13 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		layout.layout();
 		const secondRestore = { visibleItemCount, compact: [...compact], overflow };
 
-		assert.deepStrictEqual({ firstRestore, secondRestore }, {
-			firstRestore: { visibleItemCount: 4, compact: [false, false, false, false], overflow: false },
-			secondRestore: { visibleItemCount: 4, compact: [false, false, false, false], overflow: false },
-		});
+		assert.deepStrictEqual(
+			{ firstRestore, secondRestore },
+			{
+				firstRestore: { visibleItemCount: 4, compact: [false, false, false, false], overflow: false },
+				secondRestore: { visibleItemCount: 4, compact: [false, false, false, false], overflow: false }
+			}
+		);
 	});
 
 	test('compacts a picker whose rendered bounds escape the lane', () => {
@@ -496,26 +568,33 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		picker.style.width = '80px';
 		picker.style.transform = 'translateX(50px)';
 		let compact = false;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.visuallyOverflowedPickerLane', lane, {
-			getItems: () => [{
-				element: picker,
-				isCompact: () => compact,
-				setCompact: value => {
-					compact = value;
-					picker.style.width = value ? '20px' : '80px';
-				},
-			}],
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.visuallyOverflowedPickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker,
+						isCompact: () => compact,
+						setCompact: value => {
+							compact = value;
+							picker.style.width = value ? '20px' : '80px';
+						}
+					}
+				]
+			})
+		);
 
 		layout.layout();
 
-		assert.deepStrictEqual({
-			compact,
-			measurementHosts: host.querySelectorAll('.chat-input-picker-measurement-host').length,
-		}, {
-			compact: true,
-			measurementHosts: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				compact,
+				measurementHosts: host.querySelectorAll('.chat-input-picker-measurement-host').length
+			},
+			{
+				compact: true,
+				measurementHosts: 0
+			}
+		);
 	});
 
 	test('compacts an expanded picker before its label truncates', () => {
@@ -533,17 +612,21 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		label.textContent = 'A picker label that would otherwise ellipsize';
 
 		let compact = false;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.truncatedPickerLane', lane, {
-			getItems: () => [{
-				element: picker,
-				isCompact: () => compact,
-				setCompact: value => {
-					compact = value;
-					picker.style.width = value ? '20px' : '80px';
-					label.style.display = value ? 'none' : '';
-				},
-			}],
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.truncatedPickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker,
+						isCompact: () => compact,
+						setCompact: value => {
+							compact = value;
+							picker.style.width = value ? '20px' : '80px';
+							label.style.display = value ? 'none' : '';
+						}
+					}
+				]
+			})
+		);
 
 		layout.layout();
 
@@ -568,23 +651,27 @@ suite('ChatInputPickerResponsiveLayout', () => {
 
 		let compact = false;
 		let overflow = false;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.shrinkablePickerLane', lane, {
-			getItems: () => [{
-				element: picker,
-				canShrink: true,
-				isCompact: () => compact,
-				setCompact: value => {
-					compact = value;
-				},
-			}],
-			hasOverflow: () => overflow,
-			relayout: () => {
-				picker.style.flexBasis = compact ? '20px' : '160px';
-				picker.style.width = compact ? '20px' : '160px';
-				picker.style.minWidth = compact ? '20px' : '60px';
-				overflow = picker.getBoundingClientRect().width > lane.getBoundingClientRect().width;
-			},
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.shrinkablePickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker,
+						canShrink: true,
+						isCompact: () => compact,
+						setCompact: value => {
+							compact = value;
+						}
+					}
+				],
+				hasOverflow: () => overflow,
+				relayout: () => {
+					picker.style.flexBasis = compact ? '20px' : '160px';
+					picker.style.width = compact ? '20px' : '160px';
+					picker.style.minWidth = compact ? '20px' : '60px';
+					overflow = picker.getBoundingClientRect().width > lane.getBoundingClientRect().width;
+				}
+			})
+		);
 
 		layout.layout();
 		const truncated = { compact, overflow, width: picker.getBoundingClientRect().width };
@@ -597,11 +684,14 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		layout.layout();
 		const overflowed = { compact, overflow };
 
-		assert.deepStrictEqual({ truncated, collapsed, overflowed }, {
-			truncated: { compact: false, overflow: false, width: 100 },
-			collapsed: { compact: true, overflow: false, width: 20 },
-			overflowed: { compact: true, overflow: true },
-		});
+		assert.deepStrictEqual(
+			{ truncated, collapsed, overflowed },
+			{
+				truncated: { compact: false, overflow: false, width: 100 },
+				collapsed: { compact: true, overflow: false, width: 20 },
+				overflowed: { compact: true, overflow: true }
+			}
+		);
 	});
 
 	test('uses a minimal picker state before overflowing', () => {
@@ -613,31 +703,38 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		let compact = false;
 		let minimal = false;
 		let overflow = false;
-		const layout = store.add(new ChatInputPickerResponsiveLayout('test.minimalPickerLane', lane, {
-			getItems: () => [{
-				element: picker,
-				canShrink: true,
-				isCompact: () => compact,
-				isMinimal: () => minimal,
-				setCompact: value => compact = value,
-				setMinimal: value => minimal = value,
-			}],
-			hasOverflow: () => overflow,
-			relayout: () => {
-				picker.style.width = minimal ? '20px' : compact ? '60px' : '120px';
-				picker.style.minWidth = minimal ? '20px' : '60px';
-				overflow = picker.getBoundingClientRect().width > lane.getBoundingClientRect().width;
-			},
-		}));
+		const layout = store.add(
+			new ChatInputPickerResponsiveLayout('test.minimalPickerLane', lane, {
+				getItems: () => [
+					{
+						element: picker,
+						canShrink: true,
+						isCompact: () => compact,
+						isMinimal: () => minimal,
+						setCompact: value => (compact = value),
+						setMinimal: value => (minimal = value)
+					}
+				],
+				hasOverflow: () => overflow,
+				relayout: () => {
+					picker.style.width = minimal ? '20px' : compact ? '60px' : '120px';
+					picker.style.minWidth = minimal ? '20px' : '60px';
+					overflow = picker.getBoundingClientRect().width > lane.getBoundingClientRect().width;
+				}
+			})
+		);
 
 		layout.layout();
 
-		assert.deepStrictEqual({ compact, minimal, overflow, width: picker.getBoundingClientRect().width }, {
-			compact: true,
-			minimal: true,
-			overflow: false,
-			width: 20,
-		});
+		assert.deepStrictEqual(
+			{ compact, minimal, overflow, width: picker.getBoundingClientRect().width },
+			{
+				compact: true,
+				minimal: true,
+				overflow: false,
+				width: 20
+			}
+		);
 	});
 
 	test('keeps the toolbar row height stable when the model picker overflows', () => {
@@ -680,27 +777,30 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		overflowItem.style.display = '';
 		const withOverflow = row.getBoundingClientRect().height;
 
-		assert.deepStrictEqual({
-			withModelPicker,
-			withOverflow,
-			expandedModelNameFlexShrink,
-			expandedLabelTextOverflow,
-			expandedModelPickerWidth,
-			expandedModelNameWidth,
-			expandedLabelTruncated,
-			expandedIconOffset,
-			compactIconOffset,
-		}, {
-			withModelPicker: 22,
-			withOverflow: 22,
-			expandedModelNameFlexShrink: '1',
-			expandedLabelTextOverflow: 'ellipsis',
-			expandedModelPickerWidth: 100,
-			expandedModelNameWidth: 90,
-			expandedLabelTruncated: true,
-			expandedIconOffset: 0,
-			compactIconOffset: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				withModelPicker,
+				withOverflow,
+				expandedModelNameFlexShrink,
+				expandedLabelTextOverflow,
+				expandedModelPickerWidth,
+				expandedModelNameWidth,
+				expandedLabelTruncated,
+				expandedIconOffset,
+				compactIconOffset
+			},
+			{
+				withModelPicker: 22,
+				withOverflow: 22,
+				expandedModelNameFlexShrink: '1',
+				expandedLabelTextOverflow: 'ellipsis',
+				expandedModelPickerWidth: 100,
+				expandedModelNameWidth: 90,
+				expandedLabelTruncated: true,
+				expandedIconOffset: 0,
+				compactIconOffset: 0
+			}
+		);
 	});
 
 	test('centers compact primary and secondary picker icons', () => {
@@ -729,26 +829,29 @@ suite('ChatInputPickerResponsiveLayout', () => {
 					width: iconBounds.width,
 					height: iconBounds.height,
 					x: iconBounds.left - actionBounds.left,
-					y: iconBounds.top - actionBounds.top,
-				},
+					y: iconBounds.top - actionBounds.top
+				}
 			};
 		};
 
-		assert.deepStrictEqual({
-			primary: renderPicker('chat-input-toolbar', 'chat-input-picker-item'),
-			secondary: renderPicker('chat-secondary-input-toolbar', 'chat-sessionPicker-item'),
-		}, {
-			primary: {
-				expandedOffset: 6,
-				action: { width: 22, height: 22 },
-				icon: { width: 12, height: 12, x: 5, y: 5 },
+		assert.deepStrictEqual(
+			{
+				primary: renderPicker('chat-input-toolbar', 'chat-input-picker-item'),
+				secondary: renderPicker('chat-secondary-input-toolbar', 'chat-sessionPicker-item')
 			},
-			secondary: {
-				expandedOffset: 6,
-				action: { width: 22, height: 22 },
-				icon: { width: 12, height: 12, x: 5, y: 5 },
-			},
-		});
+			{
+				primary: {
+					expandedOffset: 6,
+					action: { width: 22, height: 22 },
+					icon: { width: 12, height: 12, x: 5, y: 5 }
+				},
+				secondary: {
+					expandedOffset: 6,
+					action: { width: 22, height: 22 },
+					icon: { width: 12, height: 12, x: 5, y: 5 }
+				}
+			}
+		);
 	});
 
 	test('keeps icon-only model pickers at the toolbar control size regardless of stylesheet order', async () => {
@@ -759,8 +862,12 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		await timeout(0);
 		const splitPickerRule = [...document.styleSheets, ...document.adoptedStyleSheets]
 			.flatMap(sheet => Array.from(sheet.cssRules))
-			.flatMap(rule => rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule])
-			.find(rule => rule instanceof CSSStyleRule && rule.selectorText === '.interactive-session .chat-input-toolbar .chat-input-picker-item .action-label.model-picker-split');
+			.flatMap(rule => (rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule]))
+			.find(
+				rule =>
+					rule instanceof CSSStyleRule &&
+					rule.selectorText === '.interactive-session .chat-input-toolbar .chat-input-picker-item .action-label.model-picker-split'
+			);
 		assert.ok(splitPickerRule);
 		// Load the real split-picker rule last to exercise the conflicting stylesheet order.
 		dom.append(host, dom.$('style')).textContent = splitPickerRule.cssText;
@@ -786,8 +893,8 @@ suite('ChatInputPickerResponsiveLayout', () => {
 					width: iconBounds.width,
 					height: iconBounds.height,
 					x: iconBounds.left - buttonBounds.left,
-					y: iconBounds.top - buttonBounds.top,
-				},
+					y: iconBounds.top - buttonBounds.top
+				}
 			};
 		};
 
@@ -797,9 +904,8 @@ suite('ChatInputPickerResponsiveLayout', () => {
 		const expected = {
 			action: { width: 22, height: 22 },
 			button: { width: 22, height: 22 },
-			icon: { width: 12, height: 12, x: 5, y: 5 },
+			icon: { width: 12, height: 12, x: 5, y: 5 }
 		};
 		assert.deepStrictEqual({ compact, minimal }, { compact: expected, minimal: expected });
 	});
-
 });

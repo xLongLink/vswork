@@ -10,7 +10,11 @@ import { splitLines } from '../../../../base/common/strings.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { NullLogService } from '../../../../platform/log/common/log.js';
-import { createClipboardCopyEvent, createClipboardPasteEvent, InMemoryClipboardMetadataManager } from '../../../browser/controller/editContext/clipboardUtils.js';
+import {
+	createClipboardCopyEvent,
+	createClipboardPasteEvent,
+	InMemoryClipboardMetadataManager
+} from '../../../browser/controller/editContext/clipboardUtils.js';
 import { CoreNavigationCommands } from '../../../browser/coreCommands.js';
 import { ICodeEditor, IPasteEvent, PastePayload } from '../../../browser/editorBrowser.js';
 import { EditorOption, EditorOptions, IEditorOptions } from '../../../common/config/editorOptions.js';
@@ -383,11 +387,14 @@ suite('Column selection paste', () => {
 				text: ['xAx', 'yBCy', 'zDz'],
 				selections: [new Selection(1, 3, 1, 3), new Selection(2, 4, 2, 4), new Selection(3, 3, 3, 3)]
 			};
-			assert.deepStrictEqual({ after, undone, redone: { text: model.getLinesContent(), selections: editor.getSelections() } }, {
-				after: expected,
-				undone: { text, selections },
-				redone: expected
-			});
+			assert.deepStrictEqual(
+				{ after, undone, redone: { text: model.getLinesContent(), selections: editor.getSelections() } },
+				{
+					after: expected,
+					undone: { text, selections },
+					redone: expected
+				}
+			);
 		});
 	});
 
@@ -407,11 +414,14 @@ suite('Column selection paste', () => {
 				text: ['\t  suffix', 'x   BC', '      '],
 				selections: [new Selection(3, 7, 3, 7)]
 			};
-			assert.deepStrictEqual({ after, undone, redone: { text: model.getLinesContent(), selections: editor.getSelections() } }, {
-				after: expected,
-				undone: { text, selections: [selection] },
-				redone: expected
-			});
+			assert.deepStrictEqual(
+				{ after, undone, redone: { text: model.getLinesContent(), selections: editor.getSelections() } },
+				{
+					after: expected,
+					undone: { text, selections: [selection] },
+					redone: expected
+				}
+			);
 		});
 	});
 
@@ -428,10 +438,13 @@ suite('Column selection paste', () => {
 		withTestCodeEditor(['left', 'left', 'left'], { multiCursorPaste: 'spread' }, editor => {
 			editor.setPosition(new Position(1, 5));
 			paste(editor, 'A\nBC\n');
-			assert.deepStrictEqual({ text: editor.getModel().getLinesContent(), selections: editor.getSelections() }, {
-				text: ['leftA ', 'leftBC', 'left  '],
-				selections: [new Selection(3, 7, 3, 7)]
-			});
+			assert.deepStrictEqual(
+				{ text: editor.getModel().getLinesContent(), selections: editor.getSelections() },
+				{
+					text: ['leftA ', 'leftBC', 'left  '],
+					selections: [new Selection(3, 7, 3, 7)]
+				}
+			);
 		});
 	});
 
@@ -439,10 +452,13 @@ suite('Column selection paste', () => {
 		withTestCodeEditor(['left', 'x', ''], { multiCursorPaste: 'spread' }, editor => {
 			editor.setPosition(new Position(1, 5));
 			paste(editor, 'A\nBC\n');
-			assert.deepStrictEqual({ text: editor.getModel().getLinesContent(), selections: editor.getSelections() }, {
-				text: ['leftA ', 'x   BC', '      '],
-				selections: [new Selection(3, 7, 3, 7)]
-			});
+			assert.deepStrictEqual(
+				{ text: editor.getModel().getLinesContent(), selections: editor.getSelections() },
+				{
+					text: ['leftA ', 'x   BC', '      '],
+					selections: [new Selection(3, 7, 3, 7)]
+				}
+			);
 		});
 	});
 
@@ -450,10 +466,13 @@ suite('Column selection paste', () => {
 		withTestCodeEditor(['left'], { multiCursorPaste: 'spread' }, editor => {
 			editor.setPosition(new Position(1, 5));
 			paste(editor, 'A\nBC\n');
-			assert.deepStrictEqual({ text: editor.getModel().getLinesContent(), selections: editor.getSelections() }, {
-				text: ['leftA ', '    BC', '      '],
-				selections: [new Selection(3, 7, 3, 7)]
-			});
+			assert.deepStrictEqual(
+				{ text: editor.getModel().getLinesContent(), selections: editor.getSelections() },
+				{
+					text: ['leftA ', '    BC', '      '],
+					selections: [new Selection(3, 7, 3, 7)]
+				}
+			);
 		});
 	});
 
@@ -467,25 +486,32 @@ suite('Column selection paste', () => {
 			model.undo();
 			const undone = { text: model.getLinesContent(), selections: editor.getSelections() };
 			model.redo();
-			assert.deepStrictEqual({ after, undone, redone: { text: model.getLinesContent(), selections: editor.getSelections() } }, {
-				after: { text: ['leftA right', 'x   BC', '    D '], selections: [new Selection(3, 7, 3, 7)] },
-				undone: { text: ['left--right', 'x'], selections: [selection] },
-				redone: { text: ['leftA right', 'x   BC', '    D '], selections: [new Selection(3, 7, 3, 7)] }
-			});
+			assert.deepStrictEqual(
+				{ after, undone, redone: { text: model.getLinesContent(), selections: editor.getSelections() } },
+				{
+					after: { text: ['leftA right', 'x   BC', '    D '], selections: [new Selection(3, 7, 3, 7)] },
+					undone: { text: ['left--right', 'x'], selections: [selection] },
+					redone: { text: ['leftA right', 'x   BC', '    D '], selections: [new Selection(3, 7, 3, 7)] }
+				}
+			);
 		});
 	});
 
 	test('changes only the row ranges in one content change', () => {
 		withTestCodeEditor(['left--right', 'x', ''], { multiCursorPaste: 'spread' }, editor => {
 			const changes: { range: Range; text: string }[][] = [];
-			editor.registerDisposable(editor.onDidChangeModelContent(e => changes.push(e.changes.map(change => ({ range: Range.lift(change.range), text: change.text })))));
+			editor.registerDisposable(
+				editor.onDidChangeModelContent(e => changes.push(e.changes.map(change => ({ range: Range.lift(change.range), text: change.text }))))
+			);
 			editor.setPosition(new Position(1, 5));
 			paste(editor);
-			assert.deepStrictEqual(changes, [[
-				{ range: new Range(3, 1, 3, 1), text: '    D ' },
-				{ range: new Range(2, 2, 2, 2), text: '   BC' },
-				{ range: new Range(1, 5, 1, 5), text: 'A ' }
-			]]);
+			assert.deepStrictEqual(changes, [
+				[
+					{ range: new Range(3, 1, 3, 1), text: '    D ' },
+					{ range: new Range(2, 2, 2, 2), text: '   BC' },
+					{ range: new Range(1, 5, 1, 5), text: 'A ' }
+				]
+			]);
 		});
 	});
 
@@ -498,10 +524,7 @@ suite('Column selection paste', () => {
 			editor.getModel().undo();
 			editor.setSelection(new Selection(1, 5, 2, 7));
 			paste(editor);
-			assert.deepStrictEqual(events, [
-				{ range: new Range(1, 5, 3, 7) },
-				{ range: new Range(1, 5, 3, 7) }
-			]);
+			assert.deepStrictEqual(events, [{ range: new Range(1, 5, 3, 7) }, { range: new Range(1, 5, 3, 7) }]);
 		});
 	});
 
@@ -516,15 +539,18 @@ suite('Column selection paste', () => {
 				results.push(editor.getModel().getLinesContent());
 				editor.getModel().undo();
 			}
-			assert.deepStrictEqual({ defaultValue, invalidValue: EditorOptions.multiCursorPaste.validate('invalid'), results }, {
-				defaultValue: 'spread',
-				invalidValue: 'spread',
-				results: [
-					['leftA ', 'x   BC', '    D '],
-					['leftA', 'BC', 'D', 'x', ''],
-					['leftA ', 'x   BC', '    D ']
-				]
-			});
+			assert.deepStrictEqual(
+				{ defaultValue, invalidValue: EditorOptions.multiCursorPaste.validate('invalid'), results },
+				{
+					defaultValue: 'spread',
+					invalidValue: 'spread',
+					results: [
+						['leftA ', 'x   BC', '    D '],
+						['leftA', 'BC', 'D', 'x', ''],
+						['leftA ', 'x   BC', '    D ']
+					]
+				}
+			);
 		});
 	});
 
@@ -552,10 +578,16 @@ suite('Column selection paste', () => {
 
 		function copy(viewModel: ViewModel, isCut: boolean = false): DataTransfer {
 			const clipboardData = new DataTransfer();
-			const context = new class extends mock<ViewContext>() {
+			const context = new (class extends mock<ViewContext>() {
 				override readonly viewModel = viewModel;
-			};
-			const event = createClipboardCopyEvent(new ClipboardEvent(isCut ? 'cut' : 'copy', { clipboardData }), isCut, context, store.add(new NullLogService()), false);
+			})();
+			const event = createClipboardCopyEvent(
+				new ClipboardEvent(isCut ? 'cut' : 'copy', { clipboardData }),
+				isCut,
+				context,
+				store.add(new NullLogService()),
+				false
+			);
 			event.ensureClipboardGetsEditorData();
 			if (isCut) {
 				viewModel.cut('keyboard');
@@ -568,19 +600,22 @@ suite('Column selection paste', () => {
 				selectColumn(viewModel, new Position(1, 2), new Position(3, 4));
 				const clipboardData = copy(viewModel, isCut);
 				const event = createClipboardPasteEvent(new ClipboardEvent('paste', { clipboardData }));
-				assert.deepStrictEqual({
-					text: event.text,
-					isBlock: event.metadata?.isBlock,
-					multicursorText: event.metadata?.multicursorText,
-					isFromEmptySelection: event.metadata?.isFromEmptySelection,
-					document: editor.getModel().getLinesContent()
-				}, {
-					text: 'AA\nBB\nCC',
-					isBlock: true,
-					multicursorText: ['AA', 'BB', 'CC'],
-					isFromEmptySelection: false,
-					document: isCut ? ['<>', '<>', '<>'] : ['<AA>', '<BB>', '<CC>']
-				});
+				assert.deepStrictEqual(
+					{
+						text: event.text,
+						isBlock: event.metadata?.isBlock,
+						multicursorText: event.metadata?.multicursorText,
+						isFromEmptySelection: event.metadata?.isFromEmptySelection,
+						document: editor.getModel().getLinesContent()
+					},
+					{
+						text: 'AA\nBB\nCC',
+						isBlock: true,
+						multicursorText: ['AA', 'BB', 'CC'],
+						isFromEmptySelection: false,
+						document: isCut ? ['<>', '<>', '<>'] : ['<AA>', '<BB>', '<CC>']
+					}
+				);
 			});
 		}
 
@@ -604,9 +639,14 @@ suite('Column selection paste', () => {
 			withTestCodeEditor(['<AA>'], {}, (editor, viewModel) => {
 				selectColumn(viewModel, new Position(1, 2), new Position(1, 4));
 				const event = createClipboardPasteEvent(new ClipboardEvent('paste', { clipboardData: copy(viewModel) }));
-				assert.deepStrictEqual({ text: event.text, rows: event.metadata?.multicursorText, isBlock: event.metadata?.isBlock }, {
-					text: 'AA', rows: null, isBlock: true
-				});
+				assert.deepStrictEqual(
+					{ text: event.text, rows: event.metadata?.multicursorText, isBlock: event.metadata?.isBlock },
+					{
+						text: 'AA',
+						rows: null,
+						isBlock: true
+					}
+				);
 			});
 		});
 
@@ -622,9 +662,13 @@ suite('Column selection paste', () => {
 			withTestCodeEditor(['AA', 'BB', 'CC'], { emptySelectionClipboard: true }, (editor, viewModel) => {
 				selectColumn(viewModel, new Position(1, 2), new Position(3, 2));
 				const event = createClipboardPasteEvent(new ClipboardEvent('paste', { clipboardData: copy(viewModel) }));
-				assert.deepStrictEqual({ rows: event.metadata?.multicursorText, isBlock: event.metadata?.isBlock }, {
-					rows: ['AA', 'BB', 'CC'].map(line => line + (isWindows ? '\r\n' : '\n')), isBlock: true
-				});
+				assert.deepStrictEqual(
+					{ rows: event.metadata?.multicursorText, isBlock: event.metadata?.isBlock },
+					{
+						rows: ['AA', 'BB', 'CC'].map(line => line + (isWindows ? '\r\n' : '\n')),
+						isBlock: true
+					}
+				);
 			});
 		});
 
@@ -668,9 +712,15 @@ suite('Column selection paste', () => {
 		test('older clipboard metadata without a block flag uses normal paste', () => {
 			const clipboardData = new DataTransfer();
 			clipboardData.setData('text/plain', block);
-			clipboardData.setData('vscode-editor-data', JSON.stringify({
-				version: 1, isFromEmptySelection: false, multicursorText: ['A', 'BC', 'D'], mode: null
-			}));
+			clipboardData.setData(
+				'vscode-editor-data',
+				JSON.stringify({
+					version: 1,
+					isFromEmptySelection: false,
+					multicursorText: ['A', 'BC', 'D'],
+					mode: null
+				})
+			);
 			withTestCodeEditor(['left--right'], {}, editor => {
 				editor.setPosition(new Position(1, 5));
 				const event = createClipboardPasteEvent(new ClipboardEvent('paste', { clipboardData }));

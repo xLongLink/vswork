@@ -178,7 +178,7 @@ export function gitHubMalformedJsonResponse(options: Omit<IMalformedJsonGitHubRe
 	return {
 		kind: 'malformedJson',
 		body: options.body ?? '{"malformed": true',
-		...options,
+		...options
 	};
 }
 
@@ -189,19 +189,21 @@ export function gitHubRateLimitResponse(options: Omit<IRateLimitGitHubResponse, 
 export function gitHubGraphQLResponse<T>(
 	data: T | undefined,
 	errors: readonly IGitHubGraphQLError[] = [],
-	options: Omit<IJsonGitHubResponse, 'kind' | 'body'> = {},
+	options: Omit<IJsonGitHubResponse, 'kind' | 'body'> = {}
 ): IJsonGitHubResponse {
-	return gitHubJsonResponse({
-		data,
-		...(errors.length > 0 ? { errors } : {}),
-	}, options);
+	return gitHubJsonResponse(
+		{
+			data,
+			...(errors.length > 0 ? { errors } : {})
+		},
+		options
+	);
 }
 
 /**
  * A loopback-only GitHub test server with an ordered request script.
  */
 export class ProgrammableGitHubServer extends Disposable {
-
 	static async start(): Promise<ProgrammableGitHubServer> {
 		const http = await import('http');
 		const server = new ProgrammableGitHubServer(http.createServer);
@@ -263,7 +265,7 @@ export class ProgrammableGitHubServer extends Disposable {
 		return {
 			onDidChange: Event.None,
 			getApiBaseUri: () => this.apiBaseUrl,
-			getGraphQlUri: () => this.graphQlUrl,
+			getGraphQlUri: () => this.graphQlUrl
 		};
 	}
 
@@ -403,7 +405,7 @@ export class ProgrammableGitHubServer extends Disposable {
 			bodyText,
 			bodyJson,
 			bodyJsonError,
-			graphQl: readGraphQlRequest(bodyJson),
+			graphQl: readGraphQlRequest(bodyJson)
 		};
 	}
 
@@ -445,7 +447,7 @@ export class ProgrammableGitHubServer extends Disposable {
 	private async _waitForRelease(waitFor: PromiseLike<void>): Promise<void> {
 		await Promise.race([
 			Promise.resolve(waitFor),
-			this._disposeRequested.p.then(() => Promise.reject(new Error('GitHub server was disposed before the response was released'))),
+			this._disposeRequested.p.then(() => Promise.reject(new Error('GitHub server was disposed before the response was released')))
 		]);
 	}
 
@@ -468,7 +470,7 @@ export class ProgrammableGitHubServer extends Disposable {
 			case 'redirect':
 				response.writeHead(step.status ?? 302, {
 					...step.headers,
-					Location: step.location,
+					Location: step.location
 				});
 				response.end();
 				return;
@@ -498,9 +500,15 @@ export class ProgrammableGitHubServer extends Disposable {
 				if (step.resource) {
 					headers['x-ratelimit-resource'] = step.resource;
 				}
-				this._writeBodyResponse(response, step.status ?? 403, JSON.stringify({
-					message: step.message ?? 'You have exceeded a secondary rate limit.',
-				}), 'application/json', { ...step, headers: { ...headers, ...step.headers } });
+				this._writeBodyResponse(
+					response,
+					step.status ?? 403,
+					JSON.stringify({
+						message: step.message ?? 'You have exceeded a secondary rate limit.'
+					}),
+					'application/json',
+					{ ...step, headers: { ...headers, ...step.headers } }
+				);
 				return;
 			}
 		}
@@ -511,7 +519,7 @@ export class ProgrammableGitHubServer extends Disposable {
 		status: number,
 		body: string | Uint8Array,
 		contentType: string,
-		metadata: IGitHubResponseBase,
+		metadata: IGitHubResponseBase
 	): void {
 		const rawBody = typeof body === 'string' ? Buffer.from(body, 'utf8') : Buffer.from(body);
 		this._applyHeaders(response, {
@@ -519,8 +527,8 @@ export class ProgrammableGitHubServer extends Disposable {
 			headers: {
 				'Content-Length': String(rawBody.byteLength),
 				'Content-Type': contentType,
-				...metadata.headers,
-			},
+				...metadata.headers
+			}
 		});
 		response.writeHead(status);
 		response.end(rawBody);
@@ -530,7 +538,7 @@ export class ProgrammableGitHubServer extends Disposable {
 		const headers = {
 			...metadata.headers,
 			...(metadata.etag ? { ETag: metadata.etag } : undefined),
-			...(metadata.link ? { Link: metadata.link } : undefined),
+			...(metadata.link ? { Link: metadata.link } : undefined)
 		};
 		for (const [name, value] of Object.entries(headers)) {
 			response.setHeader(name, value);
@@ -579,15 +587,20 @@ function assertGraphQlRootSelections(request: IRecordedGraphQLRequest | undefine
 	const operations = parseGraphQlOperations(request.query);
 	// A document with several operations requires `operationName` to select one, so anything left
 	// ambiguous is skipped rather than guessed at.
-	const selected = request.operationName !== undefined
-		? operations.find(operation => operation.name === request.operationName)
-		: operations.length === 1 ? operations[0] : undefined;
+	const selected =
+		request.operationName !== undefined
+			? operations.find(operation => operation.name === request.operationName)
+			: operations.length === 1
+				? operations[0]
+				: undefined;
 	if (selected?.type !== 'mutation') {
 		return;
 	}
 	const invalid = selected.rootFields.filter(field => queryOnlyRootFields.includes(field));
 	if (invalid.length > 0) {
-		throw new Error(`GraphQL mutation ${selected.name ?? '<anonymous>'} selected ${invalid.join(', ')} on the Mutation root, which GitHub only exposes on Query`);
+		throw new Error(
+			`GraphQL mutation ${selected.name ?? '<anonymous>'} selected ${invalid.join(', ')} on the Mutation root, which GitHub only exposes on Query`
+		);
 	}
 }
 
@@ -647,17 +660,27 @@ function graphQlSelectedFieldNames(selectionSet: string): readonly string[] {
 			index = matchGraphQlParen(selectionSet, index);
 			continue;
 		}
-		if (char === '{') { depth++; continue; }
-		if (char === '}') { depth--; continue; }
+		if (char === '{') {
+			depth++;
+			continue;
+		}
+		if (char === '}') {
+			depth--;
+			continue;
+		}
 		if (char === '.') {
 			// Skip a fragment spread or the `on Type` header of an inline fragment.
-			while (index < selectionSet.length && selectionSet[index] === '.') { index++; }
+			while (index < selectionSet.length && selectionSet[index] === '.') {
+				index++;
+			}
 			const first = readGraphQlName(selectionSet, skipGraphQlIgnored(selectionSet, index));
 			index = first.value === 'on' ? readGraphQlName(selectionSet, skipGraphQlIgnored(selectionSet, first.next)).next : first.next;
 			index--;
 			continue;
 		}
-		if (depth !== 0 || !/[_A-Za-z]/.test(char)) { continue; }
+		if (depth !== 0 || !/[_A-Za-z]/.test(char)) {
+			continue;
+		}
 		const field = readGraphQlName(selectionSet, index);
 		index = field.next - 1;
 		// `alias: field` selects `field`, so the alias is dropped and the field read on the next pass.
@@ -673,18 +696,30 @@ function blankGraphQlLiterals(document: string): string {
 	const chars = [...document];
 	for (let index = 0; index < chars.length; index++) {
 		if (chars[index] === '#') {
-			while (index < chars.length && chars[index] !== '\n') { chars[index++] = ' '; }
+			while (index < chars.length && chars[index] !== '\n') {
+				chars[index++] = ' ';
+			}
 			continue;
 		}
-		if (chars[index] !== '"') { continue; }
+		if (chars[index] !== '"') {
+			continue;
+		}
 		const terminator = document.startsWith('"""', index) ? '"""' : '"';
 		let cursor = index + terminator.length;
 		while (cursor < chars.length) {
-			if (chars[cursor] === '\\') { cursor += 2; continue; }
-			if (document.startsWith(terminator, cursor)) { cursor += terminator.length; break; }
+			if (chars[cursor] === '\\') {
+				cursor += 2;
+				continue;
+			}
+			if (document.startsWith(terminator, cursor)) {
+				cursor += terminator.length;
+				break;
+			}
 			cursor++;
 		}
-		for (let position = index; position < Math.min(cursor, chars.length); position++) { chars[position] = ' '; }
+		for (let position = index; position < Math.min(cursor, chars.length); position++) {
+			chars[position] = ' ';
+		}
 		index = cursor - 1;
 	}
 	return chars.join('');
@@ -692,13 +727,17 @@ function blankGraphQlLiterals(document: string): string {
 
 function readGraphQlName(source: string, from: number): { readonly value: string; readonly next: number } {
 	let index = from;
-	while (index < source.length && /[_0-9A-Za-z]/.test(source[index])) { index++; }
+	while (index < source.length && /[_0-9A-Za-z]/.test(source[index])) {
+		index++;
+	}
 	return { value: source.substring(from, index), next: index };
 }
 
 function skipGraphQlIgnored(source: string, from: number): number {
 	let index = from;
-	while (index < source.length && /[\s,]/.test(source[index])) { index++; }
+	while (index < source.length && /[\s,]/.test(source[index])) {
+		index++;
+	}
 	return index;
 }
 
@@ -708,7 +747,9 @@ function findGraphQlSelectionSet(source: string, from: number): number {
 			index = matchGraphQlParen(source, index);
 			continue;
 		}
-		if (source[index] === '{') { return index; }
+		if (source[index] === '{') {
+			return index;
+		}
 	}
 	return -1;
 }
@@ -716,8 +757,11 @@ function findGraphQlSelectionSet(source: string, from: number): number {
 function matchGraphQlParen(source: string, open: number): number {
 	let depth = 0;
 	for (let index = open; index < source.length; index++) {
-		if (source[index] === '(') { depth++; }
-		else if (source[index] === ')' && --depth === 0) { return index; }
+		if (source[index] === '(') {
+			depth++;
+		} else if (source[index] === ')' && --depth === 0) {
+			return index;
+		}
 	}
 	return source.length;
 }
@@ -725,8 +769,11 @@ function matchGraphQlParen(source: string, open: number): number {
 function matchGraphQlBrace(source: string, open: number): number {
 	let depth = 0;
 	for (let index = open; index < source.length; index++) {
-		if (source[index] === '{') { depth++; }
-		else if (source[index] === '}' && --depth === 0) { return index; }
+		if (source[index] === '{') {
+			depth++;
+		} else if (source[index] === '}' && --depth === 0) {
+			return index;
+		}
 	}
 	return source.length;
 }
@@ -741,7 +788,7 @@ function readGraphQlRequest(bodyJson: unknown): IRecordedGraphQLRequest | undefi
 	return {
 		query: typeof query === 'string' ? query : undefined,
 		variables,
-		operationName: typeof operationName === 'string' ? operationName : undefined,
+		operationName: typeof operationName === 'string' ? operationName : undefined
 	};
 }
 
@@ -806,9 +853,7 @@ function formatExpectedQuery(query: string | GitHubQuery): string {
 
 function describeStep(step: GitHubServerStep): string {
 	const label = step.label ? ` (${step.label})` : '';
-	return step.kind === 'rest'
-		? `REST ${step.method ?? 'ANY'} ${normalizePath(step.path)}${label}`
-		: `GraphQL ${step.operationName ?? '<anonymous>'}${label}`;
+	return step.kind === 'rest' ? `REST ${step.method ?? 'ANY'} ${normalizePath(step.path)}${label}` : `GraphQL ${step.operationName ?? '<anonymous>'}${label}`;
 }
 
 function asError(error: unknown): Error {

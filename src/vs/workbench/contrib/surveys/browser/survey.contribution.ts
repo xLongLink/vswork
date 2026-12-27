@@ -27,11 +27,7 @@ import { CopilotPMFSurvey } from './surveyQuestions.js';
 
 // Register editor pane
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		SurveyEditorPane,
-		SurveyEditorPane.ID,
-		localize('surveyEditorPaneTitle', "Survey")
-	),
+	EditorPaneDescriptor.create(SurveyEditorPane, SurveyEditorPane.ID, localize('surveyEditorPaneTitle', 'Survey')),
 	[new SyncDescriptor(SurveyEditorInput)]
 );
 
@@ -42,10 +38,10 @@ class OpenSurveyAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenSurveyAction.ID,
-			title: localize2('openSurvey', "Open Survey"),
+			title: localize2('openSurvey', 'Open Survey'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: IsDevelopmentContext,
+			precondition: IsDevelopmentContext
 		});
 	}
 
@@ -61,10 +57,7 @@ class OpenSurveyAction extends Action2 {
 registerAction2(OpenSurveyAction);
 
 // Known survey source prefixes (validated for telemetry safety)
-const KNOWN_SOURCE_PREFIXES = [
-	'completions', 'panel.', 'inline.', 'terminal',
-	'agent.', 'agents', 'sessions', 'nps', 'churn', 'dev-command',
-];
+const KNOWN_SOURCE_PREFIXES = ['completions', 'panel.', 'inline.', 'terminal', 'agent.', 'agents', 'sessions', 'nps', 'churn', 'dev-command'];
 
 function sanitizeSurveySource(source: unknown): string {
 	if (typeof source !== 'string') {
@@ -100,9 +93,7 @@ function openSurveyEditor(accessor: ServicesAccessor, source?: string): Promise<
 	}
 
 	// In the sessions window, open in the main editor part (not modal)
-	const preferredGroup = environmentService.isSessionsWindow
-		? editorGroupsService.mainPart.activeGroup
-		: undefined;
+	const preferredGroup = environmentService.isSessionsWindow ? editorGroupsService.mainPart.activeGroup : undefined;
 
 	return editorService.openEditor(input, { pinned: true }, preferredGroup).then(() => undefined);
 }
@@ -117,16 +108,21 @@ class SurveyAccessibilityHelp implements IAccessibleViewImplementation {
 	getProvider(accessor: ServicesAccessor) {
 		const editorService = accessor.get(IEditorService);
 		const helpText = [
-			localize('survey.help.overview', "You are in a survey form. Use Tab to move between questions and options."),
-			localize('survey.help.select', "Use arrow keys within a question to navigate between options, and Space or Enter to select."),
-			localize('survey.help.submit', "Tab to the Submit button and press Enter once the required question is answered. Additional questions are optional."),
+			localize('survey.help.overview', 'You are in a survey form. Use Tab to move between questions and options.'),
+			localize('survey.help.select', 'Use arrow keys within a question to navigate between options, and Space or Enter to select.'),
+			localize(
+				'survey.help.submit',
+				'Tab to the Submit button and press Enter once the required question is answered. Additional questions are optional.'
+			)
 		].join('\n');
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.Survey,
 			{ type: AccessibleViewType.Help },
 			() => helpText,
-			() => { editorService.activeEditorPane?.focus(); },
-			AccessibilityVerbositySettingId.Survey,
+			() => {
+				editorService.activeEditorPane?.focus();
+			},
+			AccessibilityVerbositySettingId.Survey
 		);
 	}
 }

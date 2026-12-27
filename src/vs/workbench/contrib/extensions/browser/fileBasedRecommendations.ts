@@ -5,7 +5,10 @@
 
 import { ExtensionRecommendations, GalleryExtensionRecommendation } from './extensionRecommendations.js';
 import { EnablementState } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { ExtensionRecommendationReason, IExtensionIgnoredRecommendationsService } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
+import {
+	ExtensionRecommendationReason,
+	IExtensionIgnoredRecommendationsService
+} from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
 import { IExtensionsWorkbenchService, IExtension } from '../common/extensions.js';
 import { localize } from '../../../../nls.js';
 import { StorageScope, IStorageService, StorageTarget } from '../../../../platform/storage/common/storage.js';
@@ -19,7 +22,11 @@ import { match } from '../../../../base/common/glob.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IModelService } from '../../../../editor/common/services/model.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
-import { IExtensionRecommendationNotificationService, RecommendationsNotificationResult, RecommendationSource } from '../../../../platform/extensionRecommendations/common/extensionRecommendations.js';
+import {
+	IExtensionRecommendationNotificationService,
+	RecommendationsNotificationResult,
+	RecommendationSource
+} from '../../../../platform/extensionRecommendations/common/extensionRecommendations.js';
 import { distinct } from '../../../../base/common/arrays.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { CellUri } from '../../notebook/common/notebookCommon.js';
@@ -38,7 +45,6 @@ const milliSecondsInADay = 1000 * 60 * 60 * 24;
 const untitledFileRecommendationsMinLength = 1000;
 
 export class FileBasedRecommendations extends ExtensionRecommendations {
-
 	private readonly fileOpenRecommendations: IStringDictionary<IFileOpenCondition[]>;
 	private readonly recommendationsByPattern = new Map<string, IStringDictionary<IFileOpenCondition[]>>();
 	private readonly fileBasedRecommendations = new Map<string, { recommendedTime: number }>();
@@ -63,7 +69,7 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 					extension: extensionId,
 					reason: {
 						reasonId: ExtensionRecommendationReason.File,
-						reasonText: localize('fileBasedRecommendation', "This extension is recommended based on the files you recently opened.")
+						reasonText: localize('fileBasedRecommendation', 'This extension is recommended based on the files you recently opened.')
 					}
 				});
 			});
@@ -87,7 +93,7 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 		@IExtensionRecommendationNotificationService private readonly extensionRecommendationNotificationService: IExtensionRecommendationNotificationService,
 		@IExtensionIgnoredRecommendationsService private readonly extensionIgnoredRecommendationsService: IExtensionIgnoredRecommendationsService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IUntitledTextEditorService private readonly untitledTextEditorService: IUntitledTextEditorService,
+		@IUntitledTextEditorService private readonly untitledTextEditorService: IUntitledTextEditorService
 	) {
 		super();
 		this.fileOpenRecommendations = {};
@@ -127,7 +133,12 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 			return;
 		}
 
-		const supportedSchemes = distinct([Schemas.untitled, Schemas.file, Schemas.vscodeRemote, ...this.workspaceContextService.getWorkspace().folders.map(folder => folder.uri.scheme)]);
+		const supportedSchemes = distinct([
+			Schemas.untitled,
+			Schemas.file,
+			Schemas.vscodeRemote,
+			...this.workspaceContextService.getWorkspace().folders.map(folder => folder.uri.scheme)
+		]);
 		if (!uri || !supportedSchemes.includes(uri.scheme)) {
 			return;
 		}
@@ -162,10 +173,7 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 
 		// Allow language-specific recommendations for untitled files when language is auto-detected only when the file is large.
 		const untitledModel = this.untitledTextEditorService.get(uri);
-		const allowLanguageMatch =
-			!untitledModel ||
-			untitledModel.hasLanguageSetExplicitly ||
-			model.getValueLength() > untitledFileRecommendationsMinLength;
+		const allowLanguageMatch = !untitledModel || untitledModel.hasLanguageSetExplicitly || model.getValueLength() > untitledFileRecommendationsMinLength;
 
 		for (const [extensionId, conditions] of extensionRecommendationEntries) {
 			const conditionsByPattern: IFileOpenCondition[] = [];
@@ -231,7 +239,6 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 						}
 					}
 				}
-
 			}
 			if (matchedConditions.length) {
 				matchedRecommendations[extensionId] = matchedConditions;
@@ -250,15 +257,21 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 		if (Object.keys(unmatchedRecommendations).length) {
 			if (listenOnLanguageChange) {
 				const disposables = new DisposableStore();
-				disposables.add(model.onDidChangeLanguage(() => {
-					// re-schedule this bit of the operation to be off the critical path - in case glob-match is slow
-					disposableTimeout(() => {
-						if (!disposables.isDisposed) {
-							this.promptImportantRecommendations(uri, model, unmatchedRecommendations);
-							disposables.dispose();
-						}
-					}, 0, disposables);
-				}));
+				disposables.add(
+					model.onDidChangeLanguage(() => {
+						// re-schedule this bit of the operation to be off the critical path - in case glob-match is slow
+						disposableTimeout(
+							() => {
+								if (!disposables.isDisposed) {
+									this.promptImportantRecommendations(uri, model, unmatchedRecommendations);
+									disposables.dispose();
+								}
+							},
+							0,
+							disposables
+						);
+					})
+				);
 				disposables.add(model.onWillDispose(() => disposables.dispose()));
 			}
 		}
@@ -300,8 +313,16 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 
 		const language = model.getLanguageId();
 		const languageName = this.languageService.getLanguageName(language);
-		if (importantRecommendations.size &&
-			this.promptRecommendedExtensionForFileType(languageName && isImportantRecommendationForLanguage && language !== PLAINTEXT_LANGUAGE_ID ? localize('languageName', "the {0} language", languageName) : basename(uri), language, [...importantRecommendations])) {
+		if (
+			importantRecommendations.size &&
+			this.promptRecommendedExtensionForFileType(
+				languageName && isImportantRecommendationForLanguage && language !== PLAINTEXT_LANGUAGE_ID
+					? localize('languageName', 'the {0} language', languageName)
+					: basename(uri),
+				language,
+				[...importantRecommendations]
+			)
+		) {
 			return;
 		}
 	}
@@ -312,8 +333,9 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 			return false;
 		}
 
-		recommendations = this.filterInstalled(recommendations, this.extensionsWorkbenchService.local)
-			.filter(extensionId => this.fileBasedImportantRecommendations.has(extensionId));
+		recommendations = this.filterInstalled(recommendations, this.extensionsWorkbenchService.local).filter(extensionId =>
+			this.fileBasedImportantRecommendations.has(extensionId)
+		);
 
 		const promptedRecommendations = language !== PLAINTEXT_LANGUAGE_ID ? this.getPromptedRecommendations()[language] : undefined;
 		if (promptedRecommendations) {
@@ -330,11 +352,17 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 
 	private async promptImportantExtensionsInstallNotification(extensions: string[], name: string, language: string): Promise<void> {
 		try {
-			const result = await this.extensionRecommendationNotificationService.promptImportantExtensionsInstallNotification({ extensions, name, source: RecommendationSource.FILE });
+			const result = await this.extensionRecommendationNotificationService.promptImportantExtensionsInstallNotification({
+				extensions,
+				name,
+				source: RecommendationSource.FILE
+			});
 			if (result === RecommendationsNotificationResult.Accepted) {
 				this.addToPromptedRecommendations(language, extensions);
 			}
-		} catch (error) { /* Ignore */ }
+		} catch (error) {
+			/* Ignore */
+		}
 	}
 
 	private getPromptedRecommendations(): IStringDictionary<string[]> {
@@ -348,7 +376,10 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 	}
 
 	private filterIgnoredOrNotAllowed(recommendationsToSuggest: string[]): string[] {
-		const ignoredRecommendations = [...this.extensionIgnoredRecommendationsService.ignoredRecommendations, ...this.extensionRecommendationNotificationService.ignoredRecommendations];
+		const ignoredRecommendations = [
+			...this.extensionIgnoredRecommendationsService.ignoredRecommendations,
+			...this.extensionRecommendationNotificationService.ignoredRecommendations
+		];
 		return recommendationsToSuggest.filter(id => !ignoredRecommendations.includes(id));
 	}
 
@@ -365,7 +396,10 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 	private getCachedRecommendations(): IStringDictionary<number> {
 		let storedRecommendations = JSON.parse(this.storageService.get(recommendationsStorageKey, StorageScope.PROFILE, '[]'));
 		if (Array.isArray(storedRecommendations)) {
-			storedRecommendations = storedRecommendations.reduce<IStringDictionary<number>>((result, id) => { result[id] = Date.now(); return result; }, {});
+			storedRecommendations = storedRecommendations.reduce<IStringDictionary<number>>((result, id) => {
+				result[id] = Date.now();
+				return result;
+			}, {});
 		}
 		const result: IStringDictionary<number> = {};
 		Object.entries(storedRecommendations).forEach(([key, value]) => {
@@ -378,7 +412,7 @@ export class FileBasedRecommendations extends ExtensionRecommendations {
 
 	private storeCachedRecommendations(): void {
 		const storedRecommendations: IStringDictionary<number> = {};
-		this.fileBasedRecommendations.forEach((value, key) => storedRecommendations[key] = value.recommendedTime);
+		this.fileBasedRecommendations.forEach((value, key) => (storedRecommendations[key] = value.recommendedTime));
 		this.storageService.store(recommendationsStorageKey, JSON.stringify(storedRecommendations), StorageScope.PROFILE, StorageTarget.MACHINE);
 	}
 }

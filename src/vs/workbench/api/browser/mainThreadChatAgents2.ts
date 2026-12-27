@@ -30,24 +30,68 @@ import { IChatWidget, IChatWidgetService } from '../../contrib/chat/browser/chat
 import { AgentSessionProviders, getAgentSessionProvider } from '../../contrib/chat/browser/agentSessions/agentSessions.js';
 import { AddDynamicVariableAction, IAddDynamicVariableContext } from '../../contrib/chat/browser/attachments/chatDynamicVariables.js';
 import { IChatAgentHistoryEntry, IChatAgentImplementation, IChatAgentRequest, IChatAgentService } from '../../contrib/chat/common/participants/chatAgents.js';
-import { IAgentSkill, IChatPromptSlashCommand, ICustomAgent, IInstructionFile, IPromptFileContext, IPromptPath, IPromptsService, PromptsStorage } from '../../contrib/chat/common/promptSyntax/service/promptsService.js';
+import {
+	IAgentSkill,
+	IChatPromptSlashCommand,
+	ICustomAgent,
+	IInstructionFile,
+	IPromptFileContext,
+	IPromptPath,
+	IPromptsService,
+	PromptsStorage
+} from '../../contrib/chat/common/promptSyntax/service/promptsService.js';
 import { IChatExtensionCustomizationsService } from '../../contrib/chat/common/promptSyntax/service/chatExtensionCustomizationsService.js';
 import { isValidPromptType, PromptsType } from '../../contrib/chat/common/promptSyntax/promptTypes.js';
 import { IChatModel, IChatResponseModel } from '../../contrib/chat/common/model/chatModel.js';
 import { ChatRequestAgentPart } from '../../contrib/chat/common/requestParser/chatParserTypes.js';
 import { ChatRequestParser, IChatParserContext } from '../../contrib/chat/common/requestParser/chatRequestParser.js';
 import { getDynamicVariablesForWidget, getSelectedToolAndToolSetsForWidget } from '../../contrib/chat/browser/attachments/chatVariables.js';
-import { IChatContentInlineReference, IChatContentReference, IChatFollowup, IChatNotebookEdit, IChatProgress, IChatService, IChatTask, IChatTaskSerialized, IChatWarningMessage } from '../../contrib/chat/common/chatService/chatService.js';
+import {
+	IChatContentInlineReference,
+	IChatContentReference,
+	IChatFollowup,
+	IChatNotebookEdit,
+	IChatProgress,
+	IChatService,
+	IChatTask,
+	IChatTaskSerialized,
+	IChatWarningMessage
+} from '../../contrib/chat/common/chatService/chatService.js';
 import { ChatSessionOptionsMap, IChatSessionsService } from '../../contrib/chat/common/chatSessionsService.js';
 import { ChatAgentLocation, ChatModeKind } from '../../contrib/chat/common/constants.js';
 import { ILanguageModelToolsService } from '../../contrib/chat/common/tools/languageModelToolsService.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
 import { Dto } from '../../services/extensions/common/proxyIdentifier.js';
-import { ExtHostChatAgentsShape2, ExtHostContext, IChatAgentInvokeResult, IChatSessionCustomizationItemDto, IChatSessionCustomizationProviderMetadataDto, IChatNotebookEditDto, IChatParticipantMetadata, IChatProgressDto, IChatSessionContextDto, ICustomAgentDto, IDynamicChatAgentProps, IExtensionChatAgentMetadata, IHookDto, IInstructionDto, IPluginDto, ISkillDto, ISlashCommandDto, MainContext, MainThreadChatAgentsShape2 } from '../common/extHost.protocol.js';
+import {
+	ExtHostChatAgentsShape2,
+	ExtHostContext,
+	IChatAgentInvokeResult,
+	IChatSessionCustomizationItemDto,
+	IChatSessionCustomizationProviderMetadataDto,
+	IChatNotebookEditDto,
+	IChatParticipantMetadata,
+	IChatProgressDto,
+	IChatSessionContextDto,
+	ICustomAgentDto,
+	IDynamicChatAgentProps,
+	IExtensionChatAgentMetadata,
+	IHookDto,
+	IInstructionDto,
+	IPluginDto,
+	ISkillDto,
+	ISlashCommandDto,
+	MainContext,
+	MainThreadChatAgentsShape2
+} from '../common/extHost.protocol.js';
 import { NotebookDto } from './mainThreadNotebookDto.js';
 import { getChatSessionType, isUntitledChatSession } from '../../contrib/chat/common/model/chatUri.js';
-import { ICustomizationHarnessService, ICustomizationItem, ICustomizationItemProvider, IHarnessDescriptor } from '../../contrib/chat/common/customizationHarnessService.js';
+import {
+	ICustomizationHarnessService,
+	ICustomizationItem,
+	ICustomizationItemProvider,
+	IHarnessDescriptor
+} from '../../contrib/chat/common/customizationHarnessService.js';
 import { AICustomizationManagementSection } from '../../contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { IAgentPlugin, IAgentPluginService } from '../../contrib/chat/common/plugins/agentPluginService.js';
 import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
@@ -69,11 +113,13 @@ export class MainThreadChatTask implements IChatTask {
 	public readonly deferred = new DeferredPromise<string | void>();
 
 	private readonly _onDidAddProgress = new Emitter<IChatWarningMessage | IChatContentReference>();
-	public get onDidAddProgress(): Event<IChatWarningMessage | IChatContentReference> { return this._onDidAddProgress.event; }
+	public get onDidAddProgress(): Event<IChatWarningMessage | IChatContentReference> {
+		return this._onDidAddProgress.event;
+	}
 
 	public readonly progress: (IChatWarningMessage | IChatContentReference)[] = [];
 
-	constructor(public content: IMarkdownString) { }
+	constructor(public content: IMarkdownString) {}
 
 	task() {
 		return this.deferred.p;
@@ -103,10 +149,9 @@ export class MainThreadChatTask implements IChatTask {
 
 @extHostNamedCustomer(MainContext.MainThreadChatAgents2)
 export class MainThreadChatAgents2 extends Disposable implements MainThreadChatAgentsShape2 {
-
 	private readonly _agents = this._register(new DisposableMap<number, AgentData>());
 	private readonly _agentCompletionProviders = this._register(new DisposableMap<number, IDisposable>());
-	private readonly _agentIdsToCompletionProviders = this._register(new DisposableMap<string, IDisposable>);
+	private readonly _agentIdsToCompletionProviders = this._register(new DisposableMap<string, IDisposable>());
 
 	private readonly _chatParticipantDetectionProviders = this._register(new DisposableMap<number, IDisposable>());
 
@@ -117,12 +162,15 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 	private readonly _customizationProviders = this._register(new DisposableMap<number, IDisposable>());
 	private readonly _customizationProviderEmitters = this._register(new DisposableMap<number, Emitter<void>>());
 
-	private readonly _pendingProgress = new Map<string, { progress: (parts: IChatProgress[]) => void; chatSession: IChatModel | undefined; isSubagent: boolean }>();
+	private readonly _pendingProgress = new Map<
+		string,
+		{ progress: (parts: IChatProgress[]) => void; chatSession: IChatModel | undefined; isSubagent: boolean }
+	>();
 	private readonly _proxy: ExtHostChatAgentsShape2;
 
 	private readonly _activeTasks = new Map<string, IChatTask>();
 
-	private readonly _unresolvedAnchors = new Map</* requestId */string, Map</* id */ string, UnresolvedAnchor>>();
+	private readonly _unresolvedAnchors = new Map</* requestId */ string, Map</* id */ string, UnresolvedAnchor>>();
 
 	constructor(
 		extHostContext: IExtHostContext,
@@ -141,60 +189,80 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 		@ICustomizationHarnessService private readonly _customizationHarnessService: ICustomizationHarnessService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IAgentPluginService private readonly _agentPluginService: IAgentPluginService,
-		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatAgents2);
 
-		this._register(this._chatService.onDidDisposeSession(e => {
-			for (const resource of e.sessionResources) {
-				this._proxy.$releaseSession(resource);
-			}
-		}));
-		this._register(this._chatService.onDidPerformUserAction(e => {
-			if (typeof e.agentId === 'string') {
-				for (const [handle, agent] of this._agents) {
-					if (agent.id === e.agentId) {
-						if (e.action.kind === 'vote') {
-							this._proxy.$acceptFeedback(handle, e.result ?? {}, e.action);
-						} else {
-							this._proxy.$acceptAction(handle, e.result || {}, e);
+		this._register(
+			this._chatService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					this._proxy.$releaseSession(resource);
+				}
+			})
+		);
+		this._register(
+			this._chatService.onDidPerformUserAction(e => {
+				if (typeof e.agentId === 'string') {
+					for (const [handle, agent] of this._agents) {
+						if (agent.id === e.agentId) {
+							if (e.action.kind === 'vote') {
+								this._proxy.$acceptFeedback(handle, e.result ?? {}, e.action);
+							} else {
+								this._proxy.$acceptAction(handle, e.result || {}, e);
+							}
+							break;
 						}
-						break;
 					}
 				}
-			}
-		}));
-		this._register(this._chatService.onDidReceiveQuestionCarouselAnswer(e => {
-			this._proxy.$handleQuestionCarouselAnswer(e.requestId, e.resolveId, e.answers);
-		}));
-		this._register(this._chatWidgetService.onDidChangeFocusedSession(() => {
-			this._acceptActiveChatSession(this._chatWidgetService.lastFocusedWidget);
-		}));
+			})
+		);
+		this._register(
+			this._chatService.onDidReceiveQuestionCarouselAnswer(e => {
+				this._proxy.$handleQuestionCarouselAnswer(e.requestId, e.resolveId, e.answers);
+			})
+		);
+		this._register(
+			this._chatWidgetService.onDidChangeFocusedSession(() => {
+				this._acceptActiveChatSession(this._chatWidgetService.lastFocusedWidget);
+			})
+		);
 
 		// Push the initial active session if there is already a focused widget
 		this._acceptActiveChatSession(this._chatWidgetService.lastFocusedWidget);
 
-		this._register(this._promptsService.onDidChangeCustomAgents(() => {
-			this._proxy.$onDidChangeCustomAgents();
-		}));
-		this._register(this._promptsService.onDidChangeInstructions(() => {
-			this._proxy.$onDidChangeInstructions();
-		}));
-		this._register(this._promptsService.onDidChangeSkills(() => {
-			this._proxy.$onDidChangeSkills();
-		}));
-		this._register(this._promptsService.onDidChangeSlashCommands(() => {
-			this._proxy.$onDidChangeSlashCommands();
-		}));
-		this._register(this._promptsService.onDidChangeHooks(() => {
-			this._proxy.$onDidChangeHooks();
-		}));
+		this._register(
+			this._promptsService.onDidChangeCustomAgents(() => {
+				this._proxy.$onDidChangeCustomAgents();
+			})
+		);
+		this._register(
+			this._promptsService.onDidChangeInstructions(() => {
+				this._proxy.$onDidChangeInstructions();
+			})
+		);
+		this._register(
+			this._promptsService.onDidChangeSkills(() => {
+				this._proxy.$onDidChangeSkills();
+			})
+		);
+		this._register(
+			this._promptsService.onDidChangeSlashCommands(() => {
+				this._proxy.$onDidChangeSlashCommands();
+			})
+		);
+		this._register(
+			this._promptsService.onDidChangeHooks(() => {
+				this._proxy.$onDidChangeHooks();
+			})
+		);
 
-		this._register(autorun(reader => {
-			this._agentPluginService.plugins.read(reader);
-			this._proxy.$onDidChangePlugins();
-		}));
+		this._register(
+			autorun(reader => {
+				this._agentPluginService.plugins.read(reader);
+				this._proxy.$onDidChangePlugins();
+			})
+		);
 	}
 
 	private _acceptActiveChatSession(widget: IChatWidget | undefined): void {
@@ -232,7 +300,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			model: agent.model,
 			userInvocable: agent.visibility.userInvocable,
 			disableModelInvocation: !agent.visibility.agentInvocable,
-			enabled: agent.enabled,
+			enabled: agent.enabled
 		};
 	}
 
@@ -245,7 +313,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			extensionId: instruction.extension?.identifier.value,
 			pluginUri: instruction.pluginUri,
 			sessionTypes: instruction.sessionTypes,
-			pattern: instruction.pattern,
+			pattern: instruction.pattern
 		};
 	}
 
@@ -259,7 +327,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			pluginUri: skill.pluginUri,
 			sessionTypes: skill.sessionTypes,
 			userInvocable: skill.userInvocable,
-			disableModelInvocation: skill.disableModelInvocation,
+			disableModelInvocation: skill.disableModelInvocation
 		};
 	}
 
@@ -273,7 +341,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			pluginUri: slashCommand.pluginUri,
 			sessionTypes: slashCommand.sessionTypes,
 			argumentHint: slashCommand.argumentHint,
-			userInvocable: slashCommand.userInvocable,
+			userInvocable: slashCommand.userInvocable
 		};
 	}
 
@@ -283,13 +351,13 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			sessionTypes: hookFile.sessionTypes,
 			source: this._toChatResourceSource(hookFile.storage),
 			extensionId: hookFile.extension?.identifier.value,
-			pluginUri: hookFile.pluginUri,
+			pluginUri: hookFile.pluginUri
 		};
 	}
 
 	private _toPluginDto(plugin: IAgentPlugin): IPluginDto {
 		return {
-			uri: plugin.uri,
+			uri: plugin.uri
 		};
 	}
 
@@ -304,7 +372,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 	}
 
 	async $provideSkills(token: CancellationToken): Promise<ISkillDto[]> {
-		const skills = await this._promptsService.findAgentSkills(token) ?? [];
+		const skills = (await this._promptsService.findAgentSkills(token)) ?? [];
 		return skills.map(skill => this._toSkillDto(skill));
 	}
 
@@ -323,7 +391,6 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 		return plugins.map(plugin => this._toPluginDto(plugin));
 	}
 
-
 	$unregisterAgent(handle: number): void {
 		this._agents.deleteAndDispose(handle);
 	}
@@ -339,7 +406,13 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 		await this._chatService.transferChatSession(model.sessionResource, URI.revive(toWorkspace));
 	}
 
-	async $registerAgent(handle: number, extension: ExtensionIdentifier, id: string, metadata: IExtensionChatAgentMetadata, dynamicProps: IDynamicChatAgentProps | undefined): Promise<void> {
+	async $registerAgent(
+		handle: number,
+		extension: ExtensionIdentifier,
+		id: string,
+		metadata: IExtensionChatAgentMetadata,
+		dynamicProps: IDynamicChatAgentProps | undefined
+	): Promise<void> {
 		await this._extensionService.whenInstalledExtensionsRegistered();
 		const staticAgentRegistration = this._chatAgentService.getAgent(id, true);
 		const chatSessionRegistration = this._chatSessionService.getAllChatSessionContributions().find(c => c.type === id || c.alternativeIds?.includes(id));
@@ -362,13 +435,18 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 					const chatSessionContext: IChatSessionContextDto = {
 						chatSessionResource,
 						isUntitled: isUntitledChatSession(chatSessionResource),
-						initialSessionOptions: ChatSessionOptionsMap.toStrValueArray(this._chatSessionService.getSessionOptions(chatSessionResource)),
+						initialSessionOptions: ChatSessionOptionsMap.toStrValueArray(this._chatSessionService.getSessionOptions(chatSessionResource))
 					};
 
-					const rpcResult: IChatAgentInvokeResult | undefined = await this._proxy.$invokeAgent(handle, request, {
-						history,
-						chatSessionContext,
-					}, token);
+					const rpcResult: IChatAgentInvokeResult | undefined = await this._proxy.$invokeAgent(
+						handle,
+						request,
+						{
+							history,
+							chatSessionContext
+						},
+						token
+					);
 
 					// Suppress expected operational errors (rate limiting, quota exceeded, and other
 					// user-actionable conditions flagged via `isExpectedError`) from error telemetry
@@ -379,23 +457,36 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 					// https://github.com/microsoft/vscode/issues/311585 (EPERM/permission errors),
 					// https://github.com/microsoft/vscode/issues/311586 (UNC host access),
 					// https://github.com/microsoft/vscode/issues/311587 (cloud agent not enabled).
-					if (rpcResult?.errorCallstack && !rpcResult.errorDetails?.isRateLimited && !rpcResult.errorDetails?.isQuotaExceeded && !rpcResult.errorDetails?.isExpectedError) {
+					if (
+						rpcResult?.errorCallstack &&
+						!rpcResult.errorDetails?.isRateLimited &&
+						!rpcResult.errorDetails?.isQuotaExceeded &&
+						!rpcResult.errorDetails?.isExpectedError
+					) {
 						type ChatAgentErrorEvent = { callstack: string; msg: string; errorName: string; agent: string; agentExtensionId: string };
 						type ChatAgentErrorClassification = {
 							owner: 'bryanchen-d';
 							comment: 'Logged when a chat agent handler throws an error with a callstack.';
 							callstack: { classification: 'CallstackOrException'; purpose: 'PerformanceAndHealth'; comment: 'The callstack of the error.' };
 							msg: { classification: 'CallstackOrException'; purpose: 'PerformanceAndHealth'; comment: 'The error message.' };
-							errorName: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The error name (e.g. TypeError, ChatQuotaExceeded).' };
+							errorName: {
+								classification: 'SystemMetaData';
+								purpose: 'PerformanceAndHealth';
+								comment: 'The error name (e.g. TypeError, ChatQuotaExceeded).';
+							};
 							agent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The agent that threw the error.' };
-							agentExtensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension that contributed the agent.' };
+							agentExtensionId: {
+								classification: 'SystemMetaData';
+								purpose: 'FeatureInsight';
+								comment: 'The extension that contributed the agent.';
+							};
 						};
 						this._telemetryService.publicLogError2<ChatAgentErrorEvent, ChatAgentErrorClassification>('chatAgentError', {
 							callstack: rpcResult.errorCallstack,
 							msg: rpcResult.errorDetails?.message ?? '',
 							errorName: rpcResult.errorName ?? '',
 							agent: id,
-							agentExtensionId: extension.value,
+							agentExtensionId: extension.value
 						});
 					}
 
@@ -427,7 +518,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			},
 			provideChatSummary: (history, token) => {
 				return this._proxy.$provideChatSummary(handle, history, token);
-			},
+			}
 		};
 
 		// Do not attempt to register migrated chatSession providers
@@ -453,9 +544,10 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 					slashCommands: [],
 					disambiguation: [],
 					locations: [ChatAgentLocation.Chat],
-					modes: [ChatModeKind.Ask, ChatModeKind.Agent, ChatModeKind.Edit],
+					modes: [ChatModeKind.Ask, ChatModeKind.Agent, ChatModeKind.Edit]
 				},
-				impl);
+				impl
+			);
 		} else {
 			disposable = this._chatAgentService.registerAgentImplementation(id, impl);
 		}
@@ -512,7 +604,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 						toolId: progress.toolName,
 						chatRequestId: requestId,
 						sessionResource: chatSession?.sessionResource,
-						subagentInvocationId: progress.subagentInvocationId,
+						subagentInvocationId: progress.subagentInvocationId
 					});
 				} catch (error) {
 					this._logService.error(`MainThreadChatAgents2#$handleProgressChunk: Failed to begin tool invocation ${progress.toolCallId}`, error);
@@ -522,9 +614,11 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 
 			if (progress.kind === 'updateToolInvocation') {
 				// Update the streaming data for an existing tool invocation
-				this._languageModelToolsService.updateToolStream(progress.toolCallId, progress.streamData?.partialInput, CancellationToken.None).catch(error => {
-					this._logService.error(`MainThreadChatAgents2#$handleProgressChunk: Failed to update tool invocation ${progress.toolCallId}`, error);
-				});
+				this._languageModelToolsService
+					.updateToolStream(progress.toolCallId, progress.streamData?.partialInput, CancellationToken.None)
+					.catch(error => {
+						this._logService.error(`MainThreadChatAgents2#$handleProgressChunk: Failed to update tool invocation ${progress.toolCallId}`, error);
+					});
 				continue;
 			}
 
@@ -555,25 +649,21 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 				} else {
 					// Non-subagent request with no response model: unexpected. Drop the
 					// usage rather than forwarding it as a progress part.
-					this._logService.warn(`MainThreadChatAgents2#$handleProgressChunk: No response model for usage of non-subagent request ${requestId}; dropping usage.`);
+					this._logService.warn(
+						`MainThreadChatAgents2#$handleProgressChunk: No response model for usage of non-subagent request ${requestId}; dropping usage.`
+					);
 				}
 				continue;
 			}
 
-			const revivedProgress = progress.kind === 'notebookEdit'
-				? ChatNotebookEdit.fromChatEdit(progress)
-				: revive(progress) as IChatProgress;
+			const revivedProgress = progress.kind === 'notebookEdit' ? ChatNotebookEdit.fromChatEdit(progress) : (revive(progress) as IChatProgress);
 
-			if (revivedProgress.kind === 'notebookEdit'
-				|| revivedProgress.kind === 'textEdit'
-				|| revivedProgress.kind === 'codeblockUri'
-			) {
+			if (revivedProgress.kind === 'notebookEdit' || revivedProgress.kind === 'textEdit' || revivedProgress.kind === 'codeblockUri') {
 				// make sure to use the canonical uri
 				revivedProgress.uri = this._uriIdentityService.asCanonicalUri(revivedProgress.uri);
 			}
 
 			if (responsePartHandle !== undefined) {
-
 				if (revivedProgress.kind === 'progressTask') {
 					const handle = responsePartHandle;
 					const responsePartId = `${requestId}_${handle}`;
@@ -639,62 +729,93 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 	$registerAgentCompletionsProvider(handle: number, id: string, triggerCharacters: string[]): void {
 		const provide = async (query: string, token: CancellationToken) => {
 			const completions = await this._proxy.$invokeCompletionProvider(handle, query, token);
-			return completions.map((c) => ({ ...c, icon: c.icon ? ThemeIcon.fromId(c.icon) : undefined }));
+			return completions.map(c => ({ ...c, icon: c.icon ? ThemeIcon.fromId(c.icon) : undefined }));
 		};
 		this._agentIdsToCompletionProviders.set(id, this._chatAgentService.registerAgentCompletionProvider(id, provide));
 
-		this._agentCompletionProviders.set(handle, this._languageFeaturesService.completionProvider.register({ scheme: Schemas.vscodeChatInput, hasAccessToAllModels: true }, {
-			_debugDisplayName: 'chatAgentCompletions:' + handle,
-			triggerCharacters,
-			provideCompletionItems: async (model: ITextModel, position: Position, _context: CompletionContext, token: CancellationToken) => {
-				const widget = this._chatWidgetService.getWidgetByInputUri(model.uri);
-				if (!widget || !widget.viewModel) {
-					return;
+		this._agentCompletionProviders.set(
+			handle,
+			this._languageFeaturesService.completionProvider.register(
+				{ scheme: Schemas.vscodeChatInput, hasAccessToAllModels: true },
+				{
+					_debugDisplayName: 'chatAgentCompletions:' + handle,
+					triggerCharacters,
+					provideCompletionItems: async (model: ITextModel, position: Position, _context: CompletionContext, token: CancellationToken) => {
+						const widget = this._chatWidgetService.getWidgetByInputUri(model.uri);
+						if (!widget || !widget.viewModel) {
+							return;
+						}
+
+						const triggerCharsPart = triggerCharacters.map(c => escapeRegExpCharacters(c)).join('');
+						const wordRegex = new RegExp(`[${triggerCharsPart}]\\S*`, 'g');
+						const query = getWordAtText(position.column, wordRegex, model.getLineContent(position.lineNumber), 0)?.word ?? '';
+
+						if (query && !triggerCharacters.some(c => query.startsWith(c))) {
+							return;
+						}
+
+						const context = {
+							sessionType: getChatSessionType(widget.viewModel.model.sessionResource)
+						} satisfies IChatParserContext;
+						const parsedRequest = this._instantiationService
+							.createInstance(ChatRequestParser)
+							.parseChatRequestWithReferences(
+								getDynamicVariablesForWidget(widget),
+								getSelectedToolAndToolSetsForWidget(widget),
+								model.getValue(),
+								ChatAgentLocation.Chat,
+								context
+							).parts;
+						const agentPart = parsedRequest.find((part): part is ChatRequestAgentPart => part instanceof ChatRequestAgentPart);
+						const thisAgentId = this._agents.get(handle)?.id;
+						if (agentPart?.agent.id !== thisAgentId) {
+							return;
+						}
+
+						const range = computeCompletionRanges(model, position, wordRegex);
+						if (!range) {
+							return null;
+						}
+
+						const result = await provide(query, token);
+						const variableItems = result.map(v => {
+							const insertText = v.insertText ?? (typeof v.label === 'string' ? v.label : v.label.label);
+							const rangeAfterInsert = new Range(
+								range.insert.startLineNumber,
+								range.insert.startColumn,
+								range.insert.endLineNumber,
+								range.insert.startColumn + insertText.length
+							);
+							return {
+								label: v.label,
+								range,
+								insertText: insertText + ' ',
+								kind: CompletionItemKind.Text,
+								detail: v.detail,
+								documentation: v.documentation,
+								command: {
+									id: AddDynamicVariableAction.ID,
+									title: '',
+									arguments: [
+										{
+											id: v.id,
+											widget,
+											range: rangeAfterInsert,
+											variableData: revive(v.value),
+											command: v.command
+										} satisfies IAddDynamicVariableContext
+									]
+								}
+							} satisfies CompletionItem;
+						});
+
+						return {
+							suggestions: variableItems
+						} satisfies CompletionList;
+					}
 				}
-
-				const triggerCharsPart = triggerCharacters.map(c => escapeRegExpCharacters(c)).join('');
-				const wordRegex = new RegExp(`[${triggerCharsPart}]\\S*`, 'g');
-				const query = getWordAtText(position.column, wordRegex, model.getLineContent(position.lineNumber), 0)?.word ?? '';
-
-				if (query && !triggerCharacters.some(c => query.startsWith(c))) {
-					return;
-				}
-
-				const context = {
-					sessionType: getChatSessionType(widget.viewModel.model.sessionResource),
-				} satisfies IChatParserContext;
-				const parsedRequest = this._instantiationService.createInstance(ChatRequestParser).parseChatRequestWithReferences(getDynamicVariablesForWidget(widget), getSelectedToolAndToolSetsForWidget(widget), model.getValue(), ChatAgentLocation.Chat, context).parts;
-				const agentPart = parsedRequest.find((part): part is ChatRequestAgentPart => part instanceof ChatRequestAgentPart);
-				const thisAgentId = this._agents.get(handle)?.id;
-				if (agentPart?.agent.id !== thisAgentId) {
-					return;
-				}
-
-				const range = computeCompletionRanges(model, position, wordRegex);
-				if (!range) {
-					return null;
-				}
-
-				const result = await provide(query, token);
-				const variableItems = result.map(v => {
-					const insertText = v.insertText ?? (typeof v.label === 'string' ? v.label : v.label.label);
-					const rangeAfterInsert = new Range(range.insert.startLineNumber, range.insert.startColumn, range.insert.endLineNumber, range.insert.startColumn + insertText.length);
-					return {
-						label: v.label,
-						range,
-						insertText: insertText + ' ',
-						kind: CompletionItemKind.Text,
-						detail: v.detail,
-						documentation: v.documentation,
-						command: { id: AddDynamicVariableAction.ID, title: '', arguments: [{ id: v.id, widget, range: rangeAfterInsert, variableData: revive(v.value), command: v.command } satisfies IAddDynamicVariableContext] }
-					} satisfies CompletionItem;
-				});
-
-				return {
-					suggestions: variableItems
-				} satisfies CompletionList;
-			}
-		}));
+			)
+		);
 	}
 
 	$unregisterAgentCompletionsProvider(handle: number, id: string): void {
@@ -703,13 +824,19 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 	}
 
 	$registerChatParticipantDetectionProvider(handle: number): void {
-		this._chatParticipantDetectionProviders.set(handle, this._chatAgentService.registerChatParticipantDetectionProvider(handle,
-			{
-				provideParticipantDetection: async (request: IChatAgentRequest, history: IChatAgentHistoryEntry[], options: { location: ChatAgentLocation; participants: IChatParticipantMetadata[] }, token: CancellationToken) => {
+		this._chatParticipantDetectionProviders.set(
+			handle,
+			this._chatAgentService.registerChatParticipantDetectionProvider(handle, {
+				provideParticipantDetection: async (
+					request: IChatAgentRequest,
+					history: IChatAgentHistoryEntry[],
+					options: { location: ChatAgentLocation; participants: IChatParticipantMetadata[] },
+					token: CancellationToken
+				) => {
 					return await this._proxy.$detectChatParticipant(handle, request, { history }, options, token);
 				}
-			}
-		));
+			})
+		);
 	}
 
 	$unregisterChatParticipantDetectionProvider(handle: number): void {
@@ -749,7 +876,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 						description: c.description,
 						sessionTypes: c.sessionTypes,
 						when: c.when,
-						uri: URI.revive(c.uri),
+						uri: URI.revive(c.uri)
 					};
 				});
 			}
@@ -771,7 +898,12 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 		}
 	}
 
-	async $registerChatSessionCustomizationProvider(handle: number, chatSessionType: string, metadata: IChatSessionCustomizationProviderMetadataDto, extensionId: ExtensionIdentifier): Promise<void> {
+	async $registerChatSessionCustomizationProvider(
+		handle: number,
+		chatSessionType: string,
+		metadata: IChatSessionCustomizationProviderMetadataDto,
+		extensionId: ExtensionIdentifier
+	): Promise<void> {
 		// In the sessions window, only accept harnesses for session types that
 		// have a registered content provider (i.e., can actually run sessions).
 		// AHP remote servers register directly via registerExternalHarness.
@@ -808,7 +940,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 					extensionId: item.extensionId,
 					pluginUri: item.pluginUri ? URI.revive(item.pluginUri) : undefined,
 					pluginLabel: item.pluginLabel,
-					userInvocable: item.userInvocable,
+					userInvocable: item.userInvocable
 				}));
 			},
 			provideSourceFolders: async (sessionResource, type, token) => {
@@ -820,9 +952,9 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 					uri: URI.revive(folder.uri),
 					label: folder.label,
 					source: folder.source,
-					destinationGroupId: folder.destinationGroupId,
+					destinationGroupId: folder.destinationGroupId
 				}));
-			},
+			}
 		};
 
 		// Convert supportedTypes whitelist to hiddenSections blacklist.
@@ -834,7 +966,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			'instructions': AICustomizationManagementSection.Instructions,
 			'prompt': AICustomizationManagementSection.Prompts,
 			'hook': AICustomizationManagementSection.Hooks,
-			'plugins': AICustomizationManagementSection.Plugins,
+			'plugins': AICustomizationManagementSection.Plugins
 		};
 		let hiddenSections: string[] | undefined;
 		if (metadata.supportedTypes) {
@@ -853,7 +985,7 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 			label: metadata.label,
 			icon: metadata.iconId ? ThemeIcon.fromId(metadata.iconId) : ThemeIcon.fromId(Codicon.extensions.id),
 			hiddenSections,
-			itemProvider,
+			itemProvider
 		};
 
 		const registration = this._customizationHarnessService.registerExternalHarness(descriptor);
@@ -872,7 +1004,6 @@ export class MainThreadChatAgents2 extends Disposable implements MainThreadChatA
 		}
 	}
 }
-
 
 function computeCompletionRanges(model: ITextModel, position: Position, reg: RegExp): { insert: Range; replace: Range } | undefined {
 	const varWord = getWordAtText(position.column, reg, model.getLineContent(position.lineNumber), 0);

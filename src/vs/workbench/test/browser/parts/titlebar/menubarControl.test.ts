@@ -30,7 +30,7 @@ class TestMenubarMenuService extends TestMenuService {
 	override createMenu(): IMenu {
 		return {
 			onDidChange: Event.None,
-			dispose: () => { },
+			dispose: () => {},
 			getActions: () => [['', []]]
 		};
 	}
@@ -53,10 +53,25 @@ class TestMenubarControl extends MenubarControl {
 		@IHostService hostService: IHostService,
 		@ICommandService commandService: ICommandService
 	) {
-		super(menuService, workspacesService, contextKeyService, keybindingService, configurationService, labelService, updateService, storageService, notificationService, preferencesService, environmentService, accessibilityService, hostService, commandService);
+		super(
+			menuService,
+			workspacesService,
+			contextKeyService,
+			keybindingService,
+			configurationService,
+			labelService,
+			updateService,
+			storageService,
+			notificationService,
+			preferencesService,
+			environmentService,
+			accessibilityService,
+			hostService,
+			commandService
+		);
 	}
 
-	protected override doUpdateMenubar(_firstTime: boolean): void { }
+	protected override doUpdateMenubar(_firstTime: boolean): void {}
 
 	getOpenRecentActionsForTest(recentlyOpened: IRecentlyOpened): IOpenRecentAction[] {
 		this.recentlyOpened = recentlyOpened;
@@ -71,12 +86,15 @@ suite('MenubarControl', () => {
 	test('bounds open recent menu labels without splitting surrogate pairs', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IMenuService, new TestMenubarMenuService());
-		instantiationService.stub(IUpdateService, new class extends mock<IUpdateService>() {
-			override readonly onStateChange = Event.None;
-			override readonly state = State.Uninitialized;
-		});
-		instantiationService.stub(IPreferencesService, new class extends mock<IPreferencesService>() { });
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { });
+		instantiationService.stub(
+			IUpdateService,
+			new (class extends mock<IUpdateService>() {
+				override readonly onStateChange = Event.None;
+				override readonly state = State.Uninitialized;
+			})()
+		);
+		instantiationService.stub(IPreferencesService, new (class extends mock<IPreferencesService>() {})());
+		instantiationService.stub(ICommandService, new (class extends mock<ICommandService>() {})());
 
 		const control = disposables.add(instantiationService.createInstance(TestMenubarControl));
 		const folderUri = URI.file('folder');
@@ -94,15 +112,18 @@ suite('MenubarControl', () => {
 			files: [{ fileUri, label: fileLabel, remoteAuthority: 'remote' }]
 		});
 
-		assert.deepStrictEqual(actions.map(action => ({
-			label: action.label,
-			labelLength: action.label.length,
-			uri: action.uri,
-			remoteAuthority: action.remoteAuthority
-		})), [
-			{ label: `${'a'.repeat(58)}…${'b'.repeat(60)}`, labelLength: 119, uri: folderUri, remoteAuthority: undefined },
-			{ label: workspaceLabel, labelLength: workspaceLabel.length, uri: workspaceUri, remoteAuthority: undefined },
-			{ label: `${'a'.repeat(59)}…${'b'.repeat(59)}`, labelLength: 119, uri: fileUri, remoteAuthority: 'remote' }
-		]);
+		assert.deepStrictEqual(
+			actions.map(action => ({
+				label: action.label,
+				labelLength: action.label.length,
+				uri: action.uri,
+				remoteAuthority: action.remoteAuthority
+			})),
+			[
+				{ label: `${'a'.repeat(58)}…${'b'.repeat(60)}`, labelLength: 119, uri: folderUri, remoteAuthority: undefined },
+				{ label: workspaceLabel, labelLength: workspaceLabel.length, uri: workspaceUri, remoteAuthority: undefined },
+				{ label: `${'a'.repeat(59)}…${'b'.repeat(59)}`, labelLength: 119, uri: fileUri, remoteAuthority: 'remote' }
+			]
+		);
 	});
 });

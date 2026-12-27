@@ -22,7 +22,6 @@ import { SessionChangesEditorInput } from '../../browser/sessionChangesEditorInp
 import '../../browser/changesEditorActions.js';
 
 suite('Changes editor actions', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createContext(keys: Record<string, string | boolean>): ContextKeyService {
@@ -45,7 +44,7 @@ suite('Changes editor actions', () => {
 		[MultiDiffEditorFileListAvailableContext.key]: true,
 		[MultiDiffEditorFileListEnabledContext.key]: true,
 		[SessionsDiffViewModeContext.key]: 'inline',
-		'resourceScheme': 'changes-multi-diff-source',
+		'resourceScheme': 'changes-multi-diff-source'
 	};
 
 	test('the header row that the Changes editor of an editor window draws offers Toggle Files with its list views and positions, and the diff actions of the Agents window in its More Actions menu', () => {
@@ -54,46 +53,67 @@ suite('Changes editor actions', () => {
 			const contextKeyService = createContext(keys);
 			const header = getLabels(menuService, Menus.SessionsEditorHeaderSecondary, contextKeyService);
 			const submenu = (label: string) => {
-				const item = menuService.getMenuActions(Menus.SessionsEditorHeaderSecondary, contextKeyService).flatMap(([, actions]) => actions).find(action => action.label === label);
+				const item = menuService
+					.getMenuActions(Menus.SessionsEditorHeaderSecondary, contextKeyService)
+					.flatMap(([, actions]) => actions)
+					.find(action => action.label === label);
 				return item instanceof SubmenuItemAction ? getLabels(menuService, item.item.submenu, contextKeyService) : undefined;
 			};
 			return { header, filesView: submenu('Files View & Position'), diffView: submenu('Diff View') };
 		};
 
-		assert.deepStrictEqual({
-			editorWindow: render(editorWindowHeader),
-			aiDisabled: render({ ...editorWindowHeader, [ChatContextKeys.enabled.key]: false }),
-			withoutFileList: render({ ...editorWindowHeader, [MultiDiffEditorFileListAvailableContext.key]: false }).header,
-		}, {
-			editorWindow: {
-				header: [
-					['navigation', ['Files View & Position']],
-					['secondary/1_diff', ['Collapse All Diffs', 'Word Wrap', 'Diff View']],
-				],
-				filesView: [
-					['navigation', ['Toggle Files']],
-					['1_view', ['View as List', 'View as Tree']],
-					['2_organize', ['Left', 'Right']],
-				],
-				diffView: [['1_view', ['Inline', 'Side by Side', 'Automatic (Currently Inline)']]],
+		assert.deepStrictEqual(
+			{
+				editorWindow: render(editorWindowHeader),
+				aiDisabled: render({ ...editorWindowHeader, [ChatContextKeys.enabled.key]: false }),
+				withoutFileList: render({ ...editorWindowHeader, [MultiDiffEditorFileListAvailableContext.key]: false }).header
 			},
-			aiDisabled: { header: [], filesView: undefined, diffView: undefined },
-			withoutFileList: [['secondary/1_diff', ['Collapse All Diffs', 'Word Wrap', 'Diff View']]],
-		});
+			{
+				editorWindow: {
+					header: [
+						['navigation', ['Files View & Position']],
+						['secondary/1_diff', ['Collapse All Diffs', 'Word Wrap', 'Diff View']]
+					],
+					filesView: [
+						['navigation', ['Toggle Files']],
+						['1_view', ['View as List', 'View as Tree']],
+						['2_organize', ['Left', 'Right']]
+					],
+					diffView: [['1_view', ['Inline', 'Side by Side', 'Automatic (Currently Inline)']]]
+				},
+				aiDisabled: { header: [], filesView: undefined, diffView: undefined },
+				withoutFileList: [['secondary/1_diff', ['Collapse All Diffs', 'Word Wrap', 'Diff View']]]
+			}
+		);
 	});
 
 	test('the files of the Changes editor of an editor window offer to expand the full file and to open it, and nothing while chat is disabled', () => {
 		const menuService = disposables.add(new MenuService(NullCommandService, new MockKeybindingService(), disposables.add(new TestStorageService())));
 
-		assert.deepStrictEqual({
-			editorWindow: getLabels(menuService, MenuId.MultiDiffEditorFileToolbar, createContext(editorWindowHeader)),
-			aiDisabled: getLabels(menuService, MenuId.MultiDiffEditorFileToolbar, createContext({ ...editorWindowHeader, [ChatContextKeys.enabled.key]: false })),
-			agentsWindowAiDisabled: getLabels(menuService, MenuId.MultiDiffEditorFileToolbar, createContext({ ...editorWindowHeader, [IsSessionsWindowContext.key]: true, [SessionChangesEditorDrawsHeaderContext.key]: false, [ChatContextKeys.enabled.key]: false })),
-		}, {
-			editorWindow: [['navigation', ['Expand Full File', 'Open File']]],
-			aiDisabled: [],
-			agentsWindowAiDisabled: [['navigation', ['Expand Full File', 'Open File']]],
-		});
+		assert.deepStrictEqual(
+			{
+				editorWindow: getLabels(menuService, MenuId.MultiDiffEditorFileToolbar, createContext(editorWindowHeader)),
+				aiDisabled: getLabels(
+					menuService,
+					MenuId.MultiDiffEditorFileToolbar,
+					createContext({ ...editorWindowHeader, [ChatContextKeys.enabled.key]: false })
+				),
+				agentsWindowAiDisabled: getLabels(
+					menuService,
+					MenuId.MultiDiffEditorFileToolbar,
+					createContext({
+						...editorWindowHeader,
+						[IsSessionsWindowContext.key]: true,
+						[SessionChangesEditorDrawsHeaderContext.key]: false,
+						[ChatContextKeys.enabled.key]: false
+					})
+				)
+			},
+			{
+				editorWindow: [['navigation', ['Expand Full File', 'Open File']]],
+				aiDisabled: [],
+				agentsWindowAiDisabled: [['navigation', ['Expand Full File', 'Open File']]]
+			}
+		);
 	});
-
 });

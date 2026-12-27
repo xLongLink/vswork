@@ -35,13 +35,11 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { extUri } from '../../../../../base/common/resources.js';
 import { constObservable } from '../../../../../base/common/observable.js';
 
-const getSessionForResource = Reflect.get(SelectAgentsFolderContribution.prototype, 'getSessionForResource') as (
-	chatResource: URI,
-) => ISession | undefined;
+const getSessionForResource = Reflect.get(SelectAgentsFolderContribution.prototype, 'getSessionForResource') as (chatResource: URI) => ISession | undefined;
 
 const startWindowOpenTelemetry = Reflect.get(SelectAgentsFolderContribution.prototype, '_startWindowOpenTelemetry') as (
 	source: AgentsWindowOpenSource,
-	context: ISessionsWindowOpenContext,
+	context: ISessionsWindowOpenContext
 ) => SessionsWindowOpenTelemetry | undefined;
 
 suite('Agents Window workspace handoff telemetry', () => {
@@ -50,11 +48,18 @@ suite('Agents Window workspace handoff telemetry', () => {
 	test('reports accepted Agents Window requests without editor status or usage initialization', async () => {
 		const accepted = disposables.add(new Emitter<IChatRequestAcceptedEvent>());
 		const updates: AgentHostEditorUpdate[] = [];
-		disposables.add(new AgentsWindowRequestActivity(
-			upcastPartial<IChatService>({ onDidAcceptRequest: accepted.event }),
-			upcastPartial<INativeHostService>({ updateAgentHostEditorState: async update => { updates.push(update); } }),
-			disposables.add(new TestLifecycleService()), new NullLogService(),
-		));
+		disposables.add(
+			new AgentsWindowRequestActivity(
+				upcastPartial<IChatService>({ onDidAcceptRequest: accepted.event }),
+				upcastPartial<INativeHostService>({
+					updateAgentHostEditorState: async update => {
+						updates.push(update);
+					}
+				}),
+				disposables.add(new TestLifecycleService()),
+				new NullLogService()
+			)
+		);
 		const resource = URI.parse('agent-host-copilotcli:/session');
 		accepted.fire({ chatSessionResource: resource, isNewSession: false });
 		accepted.fire({ chatSessionResource: URI.parse('vscode-local-chat:/session'), isNewSession: true });
@@ -73,21 +78,37 @@ suite('Agents Window workspace handoff telemetry', () => {
 			getInFlightNewSessionRequests: () => [],
 			uriIdentityService: { extUri },
 			getSession: () => undefined,
-			getSessionForChatResource: Reflect.get(SessionsManagementService.prototype, 'getSessionForChatResource') as (resource: URI) => { session: ISession } | undefined,
+			getSessionForChatResource: Reflect.get(SessionsManagementService.prototype, 'getSessionForChatResource') as (
+				resource: URI
+			) => { session: ISession } | undefined
 		};
 		const opens: { resource: URI; chatResource?: URI }[] = [];
 		const harness = {
 			sessionsManagementService: management,
 			getSessionForResource,
-			waitForSessionAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionAvailable') as (resource: URI, token: CancellationToken) => Promise<boolean>,
-			resolveAndOpenSession: Reflect.get(SelectAgentsFolderContribution.prototype, 'resolveAndOpenSession') as (resource: URI, token: CancellationToken) => Promise<void>,
-			sessionsService: { openChat: async (session: ISession, chatResource: URI) => { opens.push({ resource: session.resource, chatResource }); } },
-			logService: new NullLogService(),
+			waitForSessionAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionAvailable') as (
+				resource: URI,
+				token: CancellationToken
+			) => Promise<boolean>,
+			resolveAndOpenSession: Reflect.get(SelectAgentsFolderContribution.prototype, 'resolveAndOpenSession') as (
+				resource: URI,
+				token: CancellationToken
+			) => Promise<void>,
+			sessionsService: {
+				openChat: async (session: ISession, chatResource: URI) => {
+					opens.push({ resource: session.resource, chatResource });
+				}
+			},
+			logService: new NullLogService()
 		};
 		await harness.resolveAndOpenSession(chatResource, CancellationToken.None);
-		assert.deepStrictEqual({ parent: harness.getSessionForResource(chatResource)?.resource, opens }, {
-			parent: session.resource, opens: [{ resource: session.resource, chatResource }],
-		});
+		assert.deepStrictEqual(
+			{ parent: harness.getSessionForResource(chatResource)?.resource, opens },
+			{
+				parent: session.resource,
+				opens: [{ resource: session.resource, chatResource }]
+			}
+		);
 	});
 
 	test('routes a typed draft without a workspace and preserves existing-session precedence', async () => {
@@ -95,23 +116,39 @@ suite('Agents Window workspace handoff telemetry', () => {
 		const drafts: IAgentsWindowWorkspaceHandoff[] = [];
 		const sessions: URI[] = [];
 		const handleOpenIntent = Reflect.get(SelectAgentsFolderContribution.prototype, 'handleOpenIntent') as (
-			this: typeof harness, folder: URI | undefined, session: URI | undefined,
-			isDefault: boolean, token: CancellationToken, telemetry: undefined, draft: IAgentsWindowDraft, noWorkspace?: boolean, showNewSession?: boolean
+			this: typeof harness,
+			folder: URI | undefined,
+			session: URI | undefined,
+			isDefault: boolean,
+			token: CancellationToken,
+			telemetry: undefined,
+			draft: IAgentsWindowDraft,
+			noWorkspace?: boolean,
+			showNewSession?: boolean
 		) => Promise<void>;
 		const configurationService = new TestConfigurationService();
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const harness = {
 			configurationService,
-			_workspaceHandoff: { selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => { drafts.push(intent); } },
-			openExistingSession: async (resource: URI) => { sessions.push(resource); },
+			_workspaceHandoff: {
+				selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => {
+					drafts.push(intent);
+				}
+			},
+			openExistingSession: async (resource: URI) => {
+				sessions.push(resource);
+			}
 		};
 		await handleOpenIntent.call(harness, undefined, undefined, true, CancellationToken.None, undefined, draft);
 		const persisted = URI.parse('agent-host-copilot:/persisted');
 		await handleOpenIntent.call(harness, URI.file('/source'), persisted, false, CancellationToken.None, undefined, draft, false, true);
-		assert.deepStrictEqual({ drafts, sessions }, {
-			drafts: [{ folderUri: undefined, preferDevContainer: false, isDefault: true, draft, noWorkspace: false, revealNewSession: false }],
-			sessions: [persisted],
-		});
+		assert.deepStrictEqual(
+			{ drafts, sessions },
+			{
+				drafts: [{ folderUri: undefined, preferDevContainer: false, isDefault: true, draft, noWorkspace: false, revealNewSession: false }],
+				sessions: [persisted]
+			}
+		);
 	});
 
 	for (const cancelBeforeRestore of [false, true]) {
@@ -128,14 +165,21 @@ suite('Agents Window workspace handoff telemetry', () => {
 					openNewSession: async (options: IOpenNewSessionOptions, token: CancellationToken) => {
 						events.push('newSession');
 						calls.push({ options, usesHandoffToken: token === cancellation.token });
-					},
+					}
 				},
 				_workspaceHandoff: { selectWorkspace: () => assert.fail('The invitation must preserve the pending draft, not select a workspace') },
-				openExistingSession: () => assert.fail('A spotlight-only invitation must not open the invited chat'),
+				openExistingSession: () => assert.fail('A spotlight-only invitation must not open the invited chat')
 			};
 			const handleOpenIntent = Reflect.get(SelectAgentsFolderContribution.prototype, 'handleOpenIntent') as (
-				this: typeof harness, workspace: URI | undefined, session: URI | undefined, isDefault: boolean,
-				token: CancellationToken, telemetry: undefined, draft: undefined, noWorkspace: boolean, showNewSession: boolean
+				this: typeof harness,
+				workspace: URI | undefined,
+				session: URI | undefined,
+				isDefault: boolean,
+				token: CancellationToken,
+				telemetry: undefined,
+				draft: undefined,
+				noWorkspace: boolean,
+				showNewSession: boolean
 			) => Promise<void>;
 			const running = handleOpenIntent.call(harness, undefined, undefined, false, cancellation.token, undefined, undefined, false, true);
 			await timeout(0);
@@ -146,11 +190,14 @@ suite('Agents Window workspace handoff telemetry', () => {
 				lifecycleService.phase = LifecyclePhase.Restored;
 			}
 			await running;
-			assert.deepStrictEqual({ beforeRestore, events, calls }, {
-				beforeRestore: [],
-				events: cancelBeforeRestore ? [] : ['navigation', 'newSession'],
-				calls: cancelBeforeRestore ? [] : [{ options: { cancelRestore: true }, usesHandoffToken: true }],
-			});
+			assert.deepStrictEqual(
+				{ beforeRestore, events, calls },
+				{
+					beforeRestore: [],
+					events: cancelBeforeRestore ? [] : ['navigation', 'newSession'],
+					calls: cancelBeforeRestore ? [] : [{ options: { cancelRestore: true }, usesHandoffToken: true }]
+				}
+			);
 		});
 	}
 
@@ -162,37 +209,64 @@ suite('Agents Window workspace handoff telemetry', () => {
 		const harness = {
 			configurationService,
 			newSessionComposerService: { notifyUserNavigation: () => navigations++ },
-			_workspaceHandoff: { selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => { intents.push(intent); } },
+			_workspaceHandoff: {
+				selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => {
+					intents.push(intent);
+				}
+			},
 			handleOpenIntent: Reflect.get(SelectAgentsFolderContribution.prototype, 'handleOpenIntent') as (
-				workspace: URI | undefined, session: URI | undefined, isDefault: boolean,
-				token: CancellationToken, telemetry: undefined, draft: IAgentsWindowDraft | undefined, noWorkspace: boolean, showNewSession: boolean
-			) => Promise<void>,
+				workspace: URI | undefined,
+				session: URI | undefined,
+				isDefault: boolean,
+				token: CancellationToken,
+				telemetry: undefined,
+				draft: IAgentsWindowDraft | undefined,
+				noWorkspace: boolean,
+				showNewSession: boolean
+			) => Promise<void>
 		};
 		const folder = URI.file('/source');
 		const draft = { inputText: 'Incoming', attachments: '[]' };
 		await harness.handleOpenIntent(folder, undefined, true, CancellationToken.None, undefined, undefined, false, true);
 		await harness.handleOpenIntent(undefined, undefined, false, CancellationToken.None, undefined, draft, false, true);
-		assert.deepStrictEqual({ navigations, intents }, {
-			navigations: 2,
-			intents: [
-				{ folderUri: folder, preferDevContainer: false, isDefault: true, draft: undefined, noWorkspace: false, revealNewSession: true },
-				{ folderUri: undefined, preferDevContainer: false, isDefault: false, draft, noWorkspace: false, revealNewSession: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{ navigations, intents },
+			{
+				navigations: 2,
+				intents: [
+					{ folderUri: folder, preferDevContainer: false, isDefault: true, draft: undefined, noWorkspace: false, revealNewSession: true },
+					{ folderUri: undefined, preferDevContainer: false, isDefault: false, draft, noWorkspace: false, revealNewSession: true }
+				]
+			}
+		);
 	});
 
-	test('revives the editor window\'s multi-root workspace and hands it to the handoff, rejecting a malformed one', async () => {
+	test(`revives the editor window's multi-root workspace and hands it to the handoff, rejecting a malformed one`, async () => {
 		const configurationService = new TestConfigurationService();
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const intents: IAgentsWindowWorkspaceHandoff[] = [];
 		const harness = {
 			configurationService,
-			_workspaceHandoff: { selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => { intents.push(intent); } },
+			_workspaceHandoff: {
+				selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => {
+					intents.push(intent);
+				}
+			},
 			handleOpenIntent: Reflect.get(SelectAgentsFolderContribution.prototype, 'handleOpenIntent') as (
-				workspace: URI | undefined, session: URI | undefined, isDefault: boolean, token: CancellationToken, telemetry: undefined,
-				draft: IAgentsWindowDraft | undefined, noWorkspace: boolean, showNewSession: boolean, revealRemoteAuthority: string | undefined, handedOff: IAgentsWindowWorkspaceFolders | undefined
+				workspace: URI | undefined,
+				session: URI | undefined,
+				isDefault: boolean,
+				token: CancellationToken,
+				telemetry: undefined,
+				draft: IAgentsWindowDraft | undefined,
+				noWorkspace: boolean,
+				showNewSession: boolean,
+				revealRemoteAuthority: string | undefined,
+				handedOff: IAgentsWindowWorkspaceFolders | undefined
 			) => Promise<void>,
-			reviveWorkspace: Reflect.get(SelectAgentsFolderContribution.prototype, '_reviveWorkspace') as (value: unknown) => IAgentsWindowWorkspaceFolders | undefined,
+			reviveWorkspace: Reflect.get(SelectAgentsFolderContribution.prototype, '_reviveWorkspace') as (
+				value: unknown
+			) => IAgentsWindowWorkspaceFolders | undefined
 		};
 		const file = URI.file('/work/app.code-workspace');
 		const folders = [URI.file('/work/client'), URI.file('/work/server')];
@@ -201,22 +275,27 @@ suite('Agents Window workspace handoff telemetry', () => {
 			harness.reviveWorkspace({ folders: folders.map(folder => folder.toJSON()) }),
 			harness.reviveWorkspace({ file: file.toJSON(), folders: [] }),
 			harness.reviveWorkspace({ file: 'app.code-workspace', folders: folders.map(folder => folder.toJSON()) }),
-			harness.reviveWorkspace(undefined),
+			harness.reviveWorkspace(undefined)
 		];
 		await harness.handleOpenIntent(folders[0], undefined, true, CancellationToken.None, undefined, undefined, false, false, undefined, revived[0]);
-		assert.deepStrictEqual({
-			revived: revived.map(workspace => workspace && { file: workspace.file?.toString(), folders: workspace.folders.map(folder => folder.toString()) }),
-			workspace: intents.map(intent => intent.workspace?.file?.toString()),
-		}, {
-			revived: [
-				{ file: file.toString(), folders: folders.map(folder => folder.toString()) },
-				{ file: undefined, folders: folders.map(folder => folder.toString()) },
-				undefined,
-				undefined,
-				undefined,
-			],
-			workspace: [file.toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				revived: revived.map(
+					workspace => workspace && { file: workspace.file?.toString(), folders: workspace.folders.map(folder => folder.toString()) }
+				),
+				workspace: intents.map(intent => intent.workspace?.file?.toString())
+			},
+			{
+				revived: [
+					{ file: file.toString(), folders: folders.map(folder => folder.toString()) },
+					{ file: undefined, folders: folders.map(folder => folder.toString()) },
+					undefined,
+					undefined,
+					undefined
+				],
+				workspace: [file.toString()]
+			}
+		);
 	});
 
 	test('hands remote workspaces to the handoff instead of treating them as absent', async () => {
@@ -225,45 +304,88 @@ suite('Agents Window workspace handoff telemetry', () => {
 		const calls: IAgentsWindowWorkspaceHandoff[] = [];
 		const harness = {
 			configurationService,
-			_workspaceHandoff: { selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => { calls.push(intent); } },
-			openExistingSession: async () => assert.fail('A draft must not open an existing session'),
+			_workspaceHandoff: {
+				selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => {
+					calls.push(intent);
+				}
+			},
+			openExistingSession: async () => assert.fail('A draft must not open an existing session')
 		};
 		const handleOpenIntent = Reflect.get(SelectAgentsFolderContribution.prototype, 'handleOpenIntent') as (
-			this: typeof harness, workspace: URI | undefined, session: URI | undefined, isDefault: boolean,
-			token: CancellationToken, telemetry: undefined, draft?: IAgentsWindowDraft
+			this: typeof harness,
+			workspace: URI | undefined,
+			session: URI | undefined,
+			isDefault: boolean,
+			token: CancellationToken,
+			telemetry: undefined,
+			draft?: IAgentsWindowDraft
 		) => Promise<void>;
 		const hostFolder = URI.file('/host/project');
 		const remoteWorkspaces = [
 			URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/project' }),
 			URI.from({ scheme: Schemas.vscodeRemote, authority: 'tunnel+host', path: '/project' }),
-			URI.from({ scheme: Schemas.vscodeRemote, authority: `dev-container+${encodeHex(VSBuffer.fromString('/host/project'))}@ssh-remote+host`, path: '/project' }),
+			URI.from({
+				scheme: Schemas.vscodeRemote,
+				authority: `dev-container+${encodeHex(VSBuffer.fromString('/host/project'))}@ssh-remote+host`,
+				path: '/project'
+			}),
 			URI.from({ scheme: AGENT_HOST_SCHEME, authority: 'remote-host', path: '/project' }),
-			URI.from({ scheme: 'unavailable-workspace', path: '/project' }),
+			URI.from({ scheme: 'unavailable-workspace', path: '/project' })
 		];
 		const draft = { inputText: 'Work in the source project', attachments: '[]' };
 		for (const workspace of remoteWorkspaces) {
 			await handleOpenIntent.call(harness, workspace, undefined, false, CancellationToken.None, undefined, draft);
 		}
-		const localContainer = URI.from({ scheme: Schemas.vscodeRemote, authority: `dev-container+${encodeHex(VSBuffer.fromString(hostFolder.fsPath))}`, path: '/project' });
+		const localContainer = URI.from({
+			scheme: Schemas.vscodeRemote,
+			authority: `dev-container+${encodeHex(VSBuffer.fromString(hostFolder.fsPath))}`,
+			path: '/project'
+		});
 		await handleOpenIntent.call(harness, localContainer, undefined, false, CancellationToken.None, undefined, draft);
 		await handleOpenIntent.call(harness, remoteWorkspaces[0], undefined, false, CancellationToken.None, undefined);
-		await handleOpenIntent.call(harness, URI.from({ scheme: Schemas.vscodeRemote, authority: 'codespaces+name', path: '/workspaces/project' }), undefined, true, CancellationToken.None, undefined);
+		await handleOpenIntent.call(
+			harness,
+			URI.from({ scheme: Schemas.vscodeRemote, authority: 'codespaces+name', path: '/workspaces/project' }),
+			undefined,
+			true,
+			CancellationToken.None,
+			undefined
+		);
 		const sshRemote = { kind: 'ssh', folder: { remoteAuthority: 'ssh-remote+host', path: '/project' } };
-		assert.deepStrictEqual(calls.map(intent => ({
-			folder: intent.folderUri?.toString(), remote: intent.remote, preferDevContainer: intent.preferDevContainer, isDefault: intent.isDefault, draft: intent.draft,
-		})), [
-			{ folder: remoteWorkspaces[0].toString(), remote: sshRemote, preferDevContainer: false, isDefault: false, draft },
-			{ folder: remoteWorkspaces[1].toString(), remote: { kind: 'tunnel', folder: { remoteAuthority: 'tunnel+host', path: '/project' } }, preferDevContainer: false, isDefault: false, draft },
-			{ folder: remoteWorkspaces[2].toString(), remote: { kind: 'ssh', folder: { remoteAuthority: 'ssh-remote+host', path: '/host/project' } }, preferDevContainer: true, isDefault: false, draft },
-			{ folder: remoteWorkspaces[3].toString(), remote: undefined, preferDevContainer: false, isDefault: false, draft },
-			{ folder: remoteWorkspaces[4].toString(), remote: undefined, preferDevContainer: false, isDefault: false, draft },
-			{ folder: hostFolder.toString(), remote: undefined, preferDevContainer: true, isDefault: false, draft },
-			{ folder: undefined, remote: sshRemote, preferDevContainer: false, isDefault: false, draft: undefined },
-			{ folder: undefined, remote: { kind: 'codespaces', folder: undefined }, preferDevContainer: false, isDefault: true, draft: undefined },
-		]);
+		assert.deepStrictEqual(
+			calls.map(intent => ({
+				folder: intent.folderUri?.toString(),
+				remote: intent.remote,
+				preferDevContainer: intent.preferDevContainer,
+				isDefault: intent.isDefault,
+				draft: intent.draft
+			})),
+			[
+				{ folder: remoteWorkspaces[0].toString(), remote: sshRemote, preferDevContainer: false, isDefault: false, draft },
+				{
+					folder: remoteWorkspaces[1].toString(),
+					remote: { kind: 'tunnel', folder: { remoteAuthority: 'tunnel+host', path: '/project' } },
+					preferDevContainer: false,
+					isDefault: false,
+					draft
+				},
+				{
+					folder: remoteWorkspaces[2].toString(),
+					remote: { kind: 'ssh', folder: { remoteAuthority: 'ssh-remote+host', path: '/host/project' } },
+					preferDevContainer: true,
+					isDefault: false,
+					draft
+				},
+				{ folder: remoteWorkspaces[3].toString(), remote: undefined, preferDevContainer: false, isDefault: false, draft },
+				{ folder: remoteWorkspaces[4].toString(), remote: undefined, preferDevContainer: false, isDefault: false, draft },
+				{ folder: hostFolder.toString(), remote: undefined, preferDevContainer: true, isDefault: false, draft },
+				{ folder: undefined, remote: sshRemote, preferDevContainer: false, isDefault: false, draft: undefined },
+				{ folder: undefined, remote: { kind: 'codespaces', folder: undefined }, preferDevContainer: false, isDefault: true, draft: undefined }
+			]
+		);
 	});
 
-	test('opens sessions of a remote editor window\'s own agent host on its machine, or else its folder', async () => {
+	test(`opens sessions of a remote editor window's own agent host on its machine, or else its folder`, async () => {
 		const configurationService = new TestConfigurationService();
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const sessions: { resource: string; remoteAuthority: string | undefined }[] = [];
@@ -271,15 +393,31 @@ suite('Agents Window workspace handoff telemetry', () => {
 		const harness = {
 			configurationService,
 			logService: new NullLogService(),
-			_workspaceHandoff: { selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => { folders.push(intent.remote); } },
+			_workspaceHandoff: {
+				selectWorkspace: async (intent: IAgentsWindowWorkspaceHandoff) => {
+					folders.push(intent.remote);
+				}
+			},
 			openExistingSession: async (resource: URI, _token: CancellationToken, remoteAuthority?: string) => {
 				sessions.push({ resource: resource.toString(), remoteAuthority });
-				return remoteAuthority?.startsWith('ssh-remote+') ? 'unsupported' as const : remoteAuthority ? resource.with({ scheme: 'remote-session' }) : undefined;
-			},
+				return remoteAuthority?.startsWith('ssh-remote+')
+					? ('unsupported' as const)
+					: remoteAuthority
+						? resource.with({ scheme: 'remote-session' })
+						: undefined;
+			}
 		};
 		const handleOpenIntent = Reflect.get(SelectAgentsFolderContribution.prototype, 'handleOpenIntent') as (
-			this: typeof harness, workspace: URI | undefined, session: URI | undefined, isDefault: boolean, token: CancellationToken, telemetry: undefined,
-			draft: undefined, noWorkspace: boolean, showNewSession: boolean, revealRemoteAuthority: string | undefined
+			this: typeof harness,
+			workspace: URI | undefined,
+			session: URI | undefined,
+			isDefault: boolean,
+			token: CancellationToken,
+			telemetry: undefined,
+			draft: undefined,
+			noWorkspace: boolean,
+			showNewSession: boolean,
+			revealRemoteAuthority: string | undefined
 		) => Promise<URI | undefined>;
 		const opened: (string | undefined)[] = [];
 		const tunnelFolder = URI.from({ scheme: Schemas.vscodeRemote, authority: 'tunnel+box', path: '/project' });
@@ -289,21 +427,39 @@ suite('Agents Window workspace handoff telemetry', () => {
 			[URI.file('/project'), 'agent-host-copilotcli:/session', undefined],
 			[tunnelFolder, 'copilotcli:/session', 'tunnel+box'],
 			[sshFolder, 'agent-host-copilotcli:/session', 'ssh-remote+host'],
-			[undefined, 'agent-host-copilotcli:/session', 'ssh-remote+host'],
+			[undefined, 'agent-host-copilotcli:/session', 'ssh-remote+host']
 		] as const) {
-			opened.push((await handleOpenIntent.call(harness, workspace, URI.parse(session), false, CancellationToken.None, undefined, undefined, false, false, remoteAuthority))?.toString());
+			opened.push(
+				(
+					await handleOpenIntent.call(
+						harness,
+						workspace,
+						URI.parse(session),
+						false,
+						CancellationToken.None,
+						undefined,
+						undefined,
+						false,
+						false,
+						remoteAuthority
+					)
+				)?.toString()
+			);
 		}
-		assert.deepStrictEqual({ sessions, folders, opened }, {
-			sessions: [
-				{ resource: 'agent-host-copilotcli:/session', remoteAuthority: 'tunnel+box' },
-				{ resource: 'agent-host-copilotcli:/session', remoteAuthority: undefined },
-				{ resource: 'copilotcli:/session', remoteAuthority: undefined },
-				{ resource: 'agent-host-copilotcli:/session', remoteAuthority: 'ssh-remote+host' },
-				{ resource: 'agent-host-copilotcli:/session', remoteAuthority: 'ssh-remote+host' },
-			],
-			folders: [{ kind: 'ssh', folder: { remoteAuthority: 'ssh-remote+host', path: '/project' } }],
-			opened: ['remote-session:/session', undefined, undefined, undefined, undefined],
-		});
+		assert.deepStrictEqual(
+			{ sessions, folders, opened },
+			{
+				sessions: [
+					{ resource: 'agent-host-copilotcli:/session', remoteAuthority: 'tunnel+box' },
+					{ resource: 'agent-host-copilotcli:/session', remoteAuthority: undefined },
+					{ resource: 'copilotcli:/session', remoteAuthority: undefined },
+					{ resource: 'agent-host-copilotcli:/session', remoteAuthority: 'ssh-remote+host' },
+					{ resource: 'agent-host-copilotcli:/session', remoteAuthority: 'ssh-remote+host' }
+				],
+				folders: [{ kind: 'ssh', folder: { remoteAuthority: 'ssh-remote+host', path: '/project' } }],
+				opened: ['remote-session:/session', undefined, undefined, undefined, undefined]
+			}
+		);
 	});
 
 	test('later opening requests cannot change the initial opening context or handoff tracker', () => {
@@ -316,40 +472,54 @@ suite('Agents Window workspace handoff telemetry', () => {
 			_workspaceSelectionTelemetry: disposables.add(new MutableDisposable()),
 			instantiationService: { createInstance: () => Disposable.None },
 			storageService: disposables.add(new InMemoryStorageService()),
-			telemetryService: upcastPartial<ITelemetryService>({ publicLog2: (name, data) => { events.push({ name, data }); } }),
+			telemetryService: upcastPartial<ITelemetryService>({
+				publicLog2: (name, data) => {
+					events.push({ name, data });
+				}
+			}),
 			sessionsManagementService: { getSessions: () => [] },
 			sessionsSetUpService: { initialSignInDialogShown: false },
 			_getWindowOpenViewState: () => ({ workspacePreselected: false, workspacePreselectionSource: 'none', viewKind: 'noComposer' }),
-			lifecycleService,
+			lifecycleService
 		};
-		const initialTracker = harness.startWindowOpenTelemetry(AgentsWindowOpenSource.TitleBar, { workspaceArgumentKind: 'local', hasSessionArgument: false, workspaceArgumentIsDefault: true });
+		const initialTracker = harness.startWindowOpenTelemetry(AgentsWindowOpenSource.TitleBar, {
+			workspaceArgumentKind: 'local',
+			hasSessionArgument: false,
+			workspaceArgumentIsDefault: true
+		});
 		initialTracker?.recordWorkspaceHandoffState('waitingForProvider');
-		const subsequentTracker = harness.startWindowOpenTelemetry(AgentsWindowOpenSource.CommandPalette, { workspaceArgumentKind: 'none', hasSessionArgument: true });
+		const subsequentTracker = harness.startWindowOpenTelemetry(AgentsWindowOpenSource.CommandPalette, {
+			workspaceArgumentKind: 'none',
+			hasSessionArgument: true
+		});
 		subsequentTracker?.recordWorkspaceHandoffState('applied');
 		lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
 		const data = events.find(event => event.name === 'agents/firstTimeWindowOpen')?.data;
-		assert.deepStrictEqual({
-			eventNames: events.map(event => event.name),
-			hasInitialTracker: initialTracker !== undefined,
-			hasSubsequentTracker: subsequentTracker !== undefined,
-			source: data?.source,
-			argument: data?.workspaceArgumentKind,
-			isDefault: data?.workspaceArgumentIsDefault,
-			hasSessionArgument: data?.hasSessionArgument,
-			handoff: data?.workspaceHandoffStateAtEmission,
-			nonArchivedSessionListCount: data?.nonArchivedSessionListCount,
-		}, {
-			eventNames: ['agents/windowSessionStart', 'agents/firstTimeWindowOpen'],
-			hasInitialTracker: true,
-			hasSubsequentTracker: false,
-			source: 'titleBar',
-			argument: 'local',
-			isDefault: true,
-			hasSessionArgument: false,
-			handoff: 'waitingForProvider',
-			nonArchivedSessionListCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				eventNames: events.map(event => event.name),
+				hasInitialTracker: initialTracker !== undefined,
+				hasSubsequentTracker: subsequentTracker !== undefined,
+				source: data?.source,
+				argument: data?.workspaceArgumentKind,
+				isDefault: data?.workspaceArgumentIsDefault,
+				hasSessionArgument: data?.hasSessionArgument,
+				handoff: data?.workspaceHandoffStateAtEmission,
+				nonArchivedSessionListCount: data?.nonArchivedSessionListCount
+			},
+			{
+				eventNames: ['agents/windowSessionStart', 'agents/firstTimeWindowOpen'],
+				hasInitialTracker: true,
+				hasSubsequentTracker: false,
+				source: 'titleBar',
+				argument: 'local',
+				isDefault: true,
+				hasSessionArgument: false,
+				handoff: 'waitingForProvider',
+				nonArchivedSessionListCount: 0
+			}
+		);
 	});
 
 	test('a superseded existing-session lookup cannot navigate after a newer opening', async () => {
@@ -357,10 +527,17 @@ suite('Agents Window workspace handoff telemetry', () => {
 		const cancellation = disposables.add(new CancellationTokenSource());
 		let opened = false;
 		const harness = {
-			resolveAndOpenSession: Reflect.get(SelectAgentsFolderContribution.prototype, 'resolveAndOpenSession') as (resource: URI, token: CancellationTokenSource['token']) => Promise<void>,
+			resolveAndOpenSession: Reflect.get(SelectAgentsFolderContribution.prototype, 'resolveAndOpenSession') as (
+				resource: URI,
+				token: CancellationTokenSource['token']
+			) => Promise<void>,
 			waitForSessionAvailable: () => found.p,
-			sessionsService: { openSession: async () => { opened = true; } },
-			logService: { info: () => { }, warn: () => { } },
+			sessionsService: {
+				openSession: async () => {
+					opened = true;
+				}
+			},
+			logService: { info: () => {}, warn: () => {} }
 		};
 		const opening = harness.resolveAndOpenSession(URI.file('/private/session'), cancellation.token);
 		cancellation.cancel();
@@ -374,9 +551,17 @@ suite('Agents Window workspace handoff telemetry', () => {
 			const changed = disposables.add(new Emitter<void>());
 			const cancellation = disposables.add(new CancellationTokenSource());
 			const harness = {
-				waitForSessionAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionAvailable') as (resource: URI, token: CancellationToken) => Promise<boolean>,
+				waitForSessionAvailable: Reflect.get(SelectAgentsFolderContribution.prototype, 'waitForSessionAvailable') as (
+					resource: URI,
+					token: CancellationToken
+				) => Promise<boolean>,
 				getSessionForResource,
-				sessionsManagementService: { getSession: () => undefined, getSessionForChatResource: () => undefined, getSessions: () => [], onDidChangeSessions: changed.event },
+				sessionsManagementService: {
+					getSession: () => undefined,
+					getSessionForChatResource: () => undefined,
+					getSessions: () => [],
+					onDidChangeSessions: changed.event
+				}
 			};
 			if (alreadyCancelled) {
 				cancellation.cancel();
@@ -386,9 +571,14 @@ suite('Agents Window workspace handoff telemetry', () => {
 			const listening = changed.hasListeners();
 			cancellation.cancel();
 			const result = await opening;
-			assert.deepStrictEqual({ listening, result, listenersRemain: changed.hasListeners() }, {
-				listening: !alreadyCancelled, result: false, listenersRemain: false,
-			});
+			assert.deepStrictEqual(
+				{ listening, result, listenersRemain: changed.hasListeners() },
+				{
+					listening: !alreadyCancelled,
+					result: false,
+					listenersRemain: false
+				}
+			);
 		});
 	}
 });

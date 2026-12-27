@@ -27,25 +27,27 @@ suite('ChatModeTelemetry', () => {
 			target: Target.Undefined,
 			visibility: { userInvocable: true, agentInvocable: true },
 			enabled: true,
-			tools: ['read', 'search'],
+			tools: ['read', 'search']
 		});
 
 		reportChatModeChange(telemetryService, ChatMode.Agent, targetMode, 4, 'claude');
 
-		assert.deepStrictEqual(telemetryService.events, [{
-			name: 'chat.modeChange',
-			data: {
-				provider: 'claude',
-				fromMode: 'agent',
-				mode: String(hash('Reviewer')),
-				requestCount: 4,
-				storage: 'local',
-				extensionId: undefined,
-				toolsCount: 2,
-				handoffsCount: 0,
-				isClaudeAgent: true,
-			},
-		}]);
+		assert.deepStrictEqual(telemetryService.events, [
+			{
+				name: 'chat.modeChange',
+				data: {
+					provider: 'claude',
+					fromMode: 'agent',
+					mode: String(hash('Reviewer')),
+					requestCount: 4,
+					storage: 'local',
+					extensionId: undefined,
+					toolsCount: 2,
+					handoffsCount: 0,
+					isClaudeAgent: true
+				}
+			}
+		]);
 	});
 
 	test('does not report selecting the current mode', () => {
@@ -55,5 +57,4 @@ suite('ChatModeTelemetry', () => {
 
 		assert.deepStrictEqual(telemetryService.events, []);
 	});
-
 });

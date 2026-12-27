@@ -5,7 +5,18 @@
 
 import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../base/common/map.js';
-import { IObservable, IReader, ISettableObservable, ITransaction, autorun, constObservable, derived, observableValue, subtransaction, transaction } from '../../../../base/common/observable.js';
+import {
+	IObservable,
+	IReader,
+	ISettableObservable,
+	ITransaction,
+	autorun,
+	constObservable,
+	derived,
+	observableValue,
+	subtransaction,
+	transaction
+} from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { ChatInteractivity, ChatOriginKind, IChat, ISession } from '../common/session.js';
@@ -46,7 +57,6 @@ interface IPaneState {
  * is not active retains its chat selection.
  */
 class SessionSlotState extends Disposable implements IPaneState {
-
 	private readonly _sticky = observableValue<boolean>('activeSessionSticky', false);
 	readonly sticky: IObservable<boolean> = this._sticky;
 
@@ -75,7 +85,7 @@ class SessionSlotState extends Disposable implements IPaneState {
 		private readonly _session: ISession,
 		initialChat: IChat,
 		initialClosedChatUris?: Iterable<string>,
-		initialShownRelatedChatUris?: Iterable<string>,
+		initialShownRelatedChatUris?: Iterable<string>
 	) {
 		super();
 		this._activeChat = observableValue<IChat>(`activeChat-${_session.sessionId}`, initialChat);
@@ -105,10 +115,13 @@ class SessionSlotState extends Disposable implements IPaneState {
 			const inWindow = this._windowChats.read(reader);
 			// Hidden chats are internal workers that must never be surfaced in the
 			// conversation tab strip; closed chats are user-dismissed.
-			return chats.filter(c =>
-				!detached.has(c.resource.toString()) && !inWindow.has(c.resource.toString()) &&
-				c.interactivity.read(reader) !== ChatInteractivity.Hidden &&
-				!closed.has(c.resource.toString()));
+			return chats.filter(
+				c =>
+					!detached.has(c.resource.toString()) &&
+					!inWindow.has(c.resource.toString()) &&
+					c.interactivity.read(reader) !== ChatInteractivity.Hidden &&
+					!closed.has(c.resource.toString())
+			);
 		});
 		this.closedChats = derived(this, reader => {
 			const closed = this._closedChatUris.read(reader);
@@ -123,9 +136,7 @@ class SessionSlotState extends Disposable implements IPaneState {
 		// `_shownRelatedChatUris`. Hidden and closed chats are excluded by `openChats`.
 		this.visibleChatTabs = derived(this, reader => {
 			const shownRelatedChats = this._shownRelatedChatUris.read(reader);
-			return this.openChats.read(reader).filter(c =>
-				c.origin?.kind !== ChatOriginKind.Tool ||
-				shownRelatedChats.has(c.resource.toString()));
+			return this.openChats.read(reader).filter(c => c.origin?.kind !== ChatOriginKind.Tool || shownRelatedChats.has(c.resource.toString()));
 		});
 		// Detached chats keep the parent's tab strip available as a reattachment target.
 		// Otherwise shown only when there is more than one chat actually showing as a tab.
@@ -154,7 +165,14 @@ class SessionSlotState extends Disposable implements IPaneState {
 			const activeChat = this._activeChat.get();
 			const active = activeChat.resource.toString();
 			if (resources.has(active)) {
-				this._selectChat(this._defaultActiveChat(this._closedChatUris.get(), this._shownRelatedChatUris.get(), showAncestorInstead.has(active) ? activeChat : undefined), tx);
+				this._selectChat(
+					this._defaultActiveChat(
+						this._closedChatUris.get(),
+						this._shownRelatedChatUris.get(),
+						showAncestorInstead.has(active) ? activeChat : undefined
+					),
+					tx
+				);
 			}
 		});
 	}
@@ -279,12 +297,16 @@ class SessionSlotState extends Disposable implements IPaneState {
 	 * window of their own, not hidden, not closed, and a subagent (tool-origin) chat only once shown.
 	 */
 	private _tabChats(closed: ReadonlySet<string>, shownRelatedChats: ReadonlySet<string>): IChat[] {
-		return this._session.chats.get().filter(c =>
-			!this._detachedChats.get().has(c.resource.toString()) &&
-			!this._windowChats.get().has(c.resource.toString()) &&
-			c.interactivity.get() !== ChatInteractivity.Hidden &&
-			!closed.has(c.resource.toString()) &&
-			(c.origin?.kind !== ChatOriginKind.Tool || shownRelatedChats.has(c.resource.toString())));
+		return this._session.chats
+			.get()
+			.filter(
+				c =>
+					!this._detachedChats.get().has(c.resource.toString()) &&
+					!this._windowChats.get().has(c.resource.toString()) &&
+					c.interactivity.get() !== ChatInteractivity.Hidden &&
+					!closed.has(c.resource.toString()) &&
+					(c.origin?.kind !== ChatOriginKind.Tool || shownRelatedChats.has(c.resource.toString()))
+			);
 	}
 
 	/**
@@ -296,7 +318,11 @@ class SessionSlotState extends Disposable implements IPaneState {
 		const candidates = this._tabChats(closed, shownRelatedChats);
 		const chats = this._session.chats.get();
 		const visited = new Set<string>();
-		for (let ancestor = descendant?.origin?.parentChat?.toString(); ancestor && !visited.has(ancestor); ancestor = chats.find(c => c.resource.toString() === ancestor)?.origin?.parentChat?.toString()) {
+		for (
+			let ancestor = descendant?.origin?.parentChat?.toString();
+			ancestor && !visited.has(ancestor);
+			ancestor = chats.find(c => c.resource.toString() === ancestor)?.origin?.parentChat?.toString()
+		) {
 			visited.add(ancestor);
 			const candidate = candidates.find(c => c.resource.toString() === ancestor);
 			if (candidate) {
@@ -329,10 +355,14 @@ class SessionSlotState extends Disposable implements IPaneState {
 		return this._register(disposable);
 	}
 
-	get sessionId(): string { return this._session.sessionId; }
+	get sessionId(): string {
+		return this._session.sessionId;
+	}
 
 	/** The session of the slot, which outlives this state. */
-	get session(): ISession { return this._session; }
+	get session(): ISession {
+		return this._session;
+	}
 }
 
 /**
@@ -340,7 +370,6 @@ class SessionSlotState extends Disposable implements IPaneState {
  * chat while the session lists it and it is not hidden. Nothing closes, opens or selects another chat in it.
  */
 class DetachedChatState implements IPaneState {
-
 	readonly activeChat: IObservable<IChat>;
 	readonly sticky: IObservable<boolean> = constObservable(false);
 	readonly openChats: IObservable<readonly IChat[]>;
@@ -351,16 +380,21 @@ class DetachedChatState implements IPaneState {
 
 	constructor(
 		readonly session: ISession,
-		readonly chat: IChat,
+		readonly chat: IChat
 	) {
 		this.activeChat = constObservable(chat);
 		const key = chat.resource.toString();
-		this.openChats = derived(this, reader => session.chats.read(reader).filter(candidate =>
-			candidate.resource.toString() === key && candidate.interactivity.read(reader) !== ChatInteractivity.Hidden));
+		this.openChats = derived(this, reader =>
+			session.chats
+				.read(reader)
+				.filter(candidate => candidate.resource.toString() === key && candidate.interactivity.read(reader) !== ChatInteractivity.Hidden)
+		);
 		this.visibleChatTabs = this.openChats;
 	}
 
-	get sessionId(): string { return this.session.sessionId; }
+	get sessionId(): string {
+		return this.session.sessionId;
+	}
 }
 
 /** The chat `state` shows apart from its session's slot: a detached pane's chat; `undefined` for a slot. */
@@ -374,7 +408,6 @@ function detachedChatOf(state: IPaneState | undefined): URI | undefined {
  * id.
  */
 class SessionGridPane implements ISessionGridPane {
-
 	private readonly _state = observableValue<IPaneState | undefined>(this, undefined);
 	/** The state of the session incarnation the pane shows; `undefined` for the new-session slot. */
 	readonly state: IObservable<IPaneState | undefined> = this._state;
@@ -386,7 +419,7 @@ class SessionGridPane implements ISessionGridPane {
 
 	constructor(
 		readonly id: string,
-		readonly kind: SessionGridPaneKind,
+		readonly kind: SessionGridPaneKind
 	) {
 		const state = this._state;
 		this.session = derived(this, reader => state.read(reader)?.session);
@@ -395,9 +428,11 @@ class SessionGridPane implements ISessionGridPane {
 		this.tabs = {
 			openChats: derived(this, reader => state.read(reader)?.openChats.read(reader) ?? []),
 			closedChats: derived(this, reader => state.read(reader)?.closedChats.read(reader) ?? []),
-			get lastClosedChat() { return state.get()?.lastClosedChat; },
+			get lastClosedChat() {
+				return state.get()?.lastClosedChat;
+			},
 			visibleChatTabs: derived(this, reader => state.read(reader)?.visibleChatTabs.read(reader) ?? []),
-			shouldShowChatTabs: derived(this, reader => state.read(reader)?.shouldShowChatTabs.read(reader) ?? false),
+			shouldShowChatTabs: derived(this, reader => state.read(reader)?.shouldShowChatTabs.read(reader) ?? false)
 		};
 	}
 
@@ -443,7 +478,9 @@ export class VisibleSessions extends Disposable {
 	/** The panes of the grid, in the order of {@link getRenderedGridSlots}: its slots, then its detached panes. */
 	readonly panes: IObservable<readonly ISessionGridPane[]> = this._panes;
 	/** The slots of {@link panes}, without its detached panes. */
-	readonly slotPanes: IObservable<readonly ISessionGridPane[]> = derived(this, reader => this._panes.read(reader).filter(pane => pane.kind === SessionGridPaneKind.Slot));
+	readonly slotPanes: IObservable<readonly ISessionGridPane[]> = derived(this, reader =>
+		this._panes.read(reader).filter(pane => pane.kind === SessionGridPaneKind.Slot)
+	);
 
 	getRenderedGridSlots(): readonly ISessionGridSlot[] {
 		return [...this.getGridSlots(), ...[...this._detached.values()].map(entry => entry.slot)];
@@ -455,7 +492,13 @@ export class VisibleSessions extends Disposable {
 		return entry?.state.sessionId === sessionId ? this._panesById.get(entry.slot.id) : undefined;
 	}
 
-	insertAtGridSlot(session: ISession | undefined, reference: string, side: 'left' | 'right' | 'up' | 'down', activate: boolean, transaction?: ITransaction): void {
+	insertAtGridSlot(
+		session: ISession | undefined,
+		reference: string,
+		side: 'left' | 'right' | 'up' | 'down',
+		activate: boolean,
+		transaction?: ITransaction
+	): void {
 		const sessionId = session?.sessionId;
 		const slots = this.getRenderedGridSlots();
 		const index = slots.findIndex(slot => slot.id === reference);
@@ -480,7 +523,10 @@ export class VisibleSessions extends Disposable {
 			const previous = this._gridSlots.get(sessionId);
 			this._gridSlots.set(sessionId, {
 				id: previous?.id ?? generateUuid(),
-				placement: { reference, direction: side === 'left' ? Direction.Left : side === 'right' ? Direction.Right : side === 'up' ? Direction.Up : Direction.Down },
+				placement: {
+					reference,
+					direction: side === 'left' ? Direction.Left : side === 'right' ? Direction.Right : side === 'up' ? Direction.Up : Direction.Down
+				}
 			});
 			if (activate) {
 				this._setActiveSession(sessionId ? this._wrappers.get(sessionId) : undefined, false, tx);
@@ -502,7 +548,7 @@ export class VisibleSessions extends Disposable {
 		const wrapper = existing?.state ?? new DetachedChatState(session, chat);
 		const slot: ISessionGridSlot = {
 			id: existing?.slot.id ?? gridId ?? generateUuid(),
-			placement: { reference, direction },
+			placement: { reference, direction }
 		};
 		subtransaction(transaction, tx => {
 			this._detached.set(key, { slot, state: wrapper });
@@ -510,11 +556,13 @@ export class VisibleSessions extends Disposable {
 			this._setActiveSession(wrapper, false, tx);
 			this._refresh(tx);
 		});
-		store?.add(autorun(reader => {
-			if (!session.loading.read(reader) && !session.chats.read(reader).some(candidate => candidate.resource.toString() === key)) {
-				this.attachChat(session, chat.resource);
-			}
-		}));
+		store?.add(
+			autorun(reader => {
+				if (!session.loading.read(reader) && !session.chats.read(reader).some(candidate => candidate.resource.toString() === key)) {
+					this.attachChat(session, chat.resource);
+				}
+			})
+		);
 	}
 
 	attachChat(session: ISession, resource: URI, transaction?: ITransaction): boolean {
@@ -531,7 +579,9 @@ export class VisibleSessions extends Disposable {
 				const sibling = [...this._detached.values()].find(entry => entry.state.sessionId === session.sessionId)?.state;
 				const lastRoot = this._visibleList.at(-1);
 				const fallback = this._visibleList.length
-					? lastRoot === undefined ? undefined : this._wrappers.get(lastRoot)
+					? lastRoot === undefined
+						? undefined
+						: this._wrappers.get(lastRoot)
 					: this._detached.values().next().value?.state;
 				this._setActiveSession(this._wrappers.get(session.sessionId) ?? sibling ?? fallback, false, tx);
 			}
@@ -542,11 +592,13 @@ export class VisibleSessions extends Disposable {
 
 	private _updateWindowChats(sessionId: string, transaction?: ITransaction): void {
 		const hidden = [...this._hiddenChats].filter(([, chat]) => chat.sessionId === sessionId);
-		this._wrappers.get(sessionId)?.setWindowChats(
-			new Set(hidden.map(([key]) => key)),
-			new Set(hidden.filter(([, chat]) => chat.showAncestorInstead > 0).map(([key]) => key)),
-			transaction,
-		);
+		this._wrappers
+			.get(sessionId)
+			?.setWindowChats(
+				new Set(hidden.map(([key]) => key)),
+				new Set(hidden.filter(([, chat]) => chat.showAncestorInstead > 0).map(([key]) => key)),
+				transaction
+			);
 	}
 
 	/**
@@ -591,9 +643,9 @@ export class VisibleSessions extends Disposable {
 	}
 
 	private _updateDetachedChats(sessionId: string, transaction?: ITransaction): void {
-		this._wrappers.get(sessionId)?.setDetachedChats(new Set(
-			[...this._detached].filter(([, entry]) => entry.state.sessionId === sessionId).map(([key]) => key)
-		), transaction);
+		this._wrappers
+			.get(sessionId)
+			?.setDetachedChats(new Set([...this._detached].filter(([, entry]) => entry.state.sessionId === sessionId).map(([key]) => key)), transaction);
 	}
 
 	private readonly _gridSlots = new Map<string | undefined, ISessionGridSlot>([[undefined, { id: 'initial' }]]);
@@ -626,9 +678,9 @@ export class VisibleSessions extends Disposable {
 	/** The active pane: the new-session slot's while that is active; `undefined` while no pane is. */
 	readonly activePane: IObservable<ISessionGridPane | undefined> = derived(this, reader => {
 		const active = this._activeSession.read(reader);
-		return this._panes.read(reader).find(pane => active
-			? pane.state.read(reader) === active
-			: pane.kind === SessionGridPaneKind.Slot && !pane.state.read(reader));
+		return this._panes
+			.read(reader)
+			.find(pane => (active ? pane.state.read(reader) === active : pane.kind === SessionGridPaneKind.Slot && !pane.state.read(reader)));
 	});
 
 	/**
@@ -677,7 +729,7 @@ export class VisibleSessions extends Disposable {
 		private readonly _resolveInitialClosedChats: (session: ISession) => Iterable<string>,
 		private readonly _resolveInitialShownRelatedChats: (session: ISession) => Iterable<string>,
 		private readonly _onSlotReplaced: (replaced: ISession, index: number, sticky: boolean, replacedBySessionId: string | undefined) => void,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this._updatePanes(undefined);
@@ -736,9 +788,11 @@ export class VisibleSessions extends Disposable {
 			let replaceSlot: string | undefined | typeof NO_RECENT;
 			if (activeIsNonSticky) {
 				replaceSlot = activeSlot;
-			} else if (this._mostRecentNonStickySlot !== NO_RECENT
-				&& this._visibleList.includes(this._mostRecentNonStickySlot)
-				&& !this._isStickySlot(this._mostRecentNonStickySlot)) {
+			} else if (
+				this._mostRecentNonStickySlot !== NO_RECENT &&
+				this._visibleList.includes(this._mostRecentNonStickySlot) &&
+				!this._isStickySlot(this._mostRecentNonStickySlot)
+			) {
 				replaceSlot = this._mostRecentNonStickySlot;
 			} else {
 				replaceSlot = this._findLastNonSticky();
@@ -766,7 +820,7 @@ export class VisibleSessions extends Disposable {
 		}
 
 		const visibleSession = session ? this._getOrCreateVisibleSession(session) : undefined;
-		transaction((tsx) => {
+		transaction(tsx => {
 			this._setActiveSession(visibleSession, preserveFocus, tsx);
 			if (!targetHasVisibleSlot) {
 				this._refresh(tsx);
@@ -809,7 +863,10 @@ export class VisibleSessions extends Disposable {
 		const previous = this._gridSlots.get(id);
 		this._gridSlots.set(id, {
 			id: previous?.id ?? generateUuid(),
-			placement: { reference, direction: side === 'left' ? Direction.Left : side === 'right' ? Direction.Right : side === 'up' ? Direction.Up : Direction.Down }
+			placement: {
+				reference,
+				direction: side === 'left' ? Direction.Left : side === 'right' ? Direction.Right : side === 'up' ? Direction.Up : Direction.Down
+			}
 		});
 		let destIdx = side === 'left' || side === 'up' ? targetIdx : targetIdx + 1;
 
@@ -836,7 +893,7 @@ export class VisibleSessions extends Disposable {
 			this._mostRecentNonStickySlot = id;
 		}
 
-		transaction((tsx) => {
+		transaction(tsx => {
 			if (activate) {
 				const wrapper = id !== undefined ? this._wrappers.get(id) : undefined;
 				this._setActiveSession(wrapper, false, tsx);
@@ -860,7 +917,11 @@ export class VisibleSessions extends Disposable {
 	 * @param activeIndex Index into `slots` of the slot that should be active,
 	 * or `-1` for none.
 	 */
-	restoreGrid(slots: ReadonlyArray<{ readonly session: ISession | undefined; readonly sticky: boolean; readonly gridId?: string; readonly chatResource?: URI }>, activeIndex: number, transaction?: ITransaction): void {
+	restoreGrid(
+		slots: ReadonlyArray<{ readonly session: ISession | undefined; readonly sticky: boolean; readonly gridId?: string; readonly chatResource?: URI }>,
+		activeIndex: number,
+		transaction?: ITransaction
+	): void {
 		this._visibleList = [];
 		this._stickyIds.clear();
 
@@ -905,12 +966,10 @@ export class VisibleSessions extends Disposable {
 		// Mirror the slot-replacement bookkeeping used elsewhere: prefer the
 		// active slot when it is non-sticky, otherwise the last non-sticky slot.
 		const activeId = activeWrapper?.sessionId;
-		this._mostRecentNonStickySlot = (activeId !== undefined && !this._isStickySlot(activeId))
-			? activeId
-			: lastNonStickySlot;
+		this._mostRecentNonStickySlot = activeId !== undefined && !this._isStickySlot(activeId) ? activeId : lastNonStickySlot;
 
 		subtransaction(transaction, tsx => {
-			const restoredChats = new Set(slots.flatMap(slot => slot.chatResource ? [slot.chatResource.toString()] : []));
+			const restoredChats = new Set(slots.flatMap(slot => (slot.chatResource ? [slot.chatResource.toString()] : [])));
 			for (const [key, entry] of this._detached) {
 				if (!restoredChats.has(key)) {
 					this.attachChat(entry.state.session, URI.parse(key), tsx);
@@ -982,7 +1041,7 @@ export class VisibleSessions extends Disposable {
 			this._mostRecentNonStickySlot = id;
 		}
 
-		transaction((tsx) => {
+		transaction(tsx => {
 			this._setActiveSession(wrapper, false, tsx);
 			this._refresh(tsx);
 		});
@@ -1016,7 +1075,7 @@ export class VisibleSessions extends Disposable {
 		}
 
 		const wrapper = this._getOrCreateVisibleSession(session);
-		transaction((tsx) => {
+		transaction(tsx => {
 			this._setActiveSession(wrapper, false, tsx);
 			this._refresh(tsx);
 		});
@@ -1063,7 +1122,7 @@ export class VisibleSessions extends Disposable {
 		}
 
 		const wrapper = this._getOrCreateVisibleSession(session);
-		transaction((tsx) => {
+		transaction(tsx => {
 			this._setActiveSession(wrapper, false, tsx);
 			this._refresh(tsx);
 		});
@@ -1116,7 +1175,7 @@ export class VisibleSessions extends Disposable {
 	 * With `preserveFocus`, the surviving pane becomes active without taking keyboard focus, such as when the pane left for another window.
 	 */
 	removeMany(sessionIds: Iterable<string | undefined>, preserveDetached = false, preserveFocus = false): void {
-		transaction((tsx) => {
+		transaction(tsx => {
 			let changed = false;
 			const active = this._activeSession.get();
 			const activeId = active?.sessionId;
@@ -1124,9 +1183,7 @@ export class VisibleSessions extends Disposable {
 			// and when no slot is active; disambiguate via the visible list.
 			const emptySlotIsActive = activeId === undefined && this._visibleList.includes(undefined);
 			const activeSlotId = emptySlotIsActive ? undefined : activeId;
-			const activeIdx = activeId !== undefined || emptySlotIsActive
-				? this._visibleList.indexOf(activeSlotId)
-				: -1;
+			const activeIdx = activeId !== undefined || emptySlotIsActive ? this._visibleList.indexOf(activeSlotId) : -1;
 			let activeRemoved = false;
 			for (const id of sessionIds) {
 				if (this._removeFromModel(id, preserveDetached)) {
@@ -1169,9 +1226,7 @@ export class VisibleSessions extends Disposable {
 			let wrapper = this._wrappers.get(session.sessionId);
 			const active = this._activeSession.get();
 			const activeChat = detachedChatOf(active);
-			const activeChild = active && activeChat && active.sessionId === session.sessionId
-				? this._detached.get(activeChat.toString())
-				: undefined;
+			const activeChild = active && activeChat && active.sessionId === session.sessionId ? this._detached.get(activeChat.toString()) : undefined;
 			if (!wrapper && activeChild) {
 				this.insertAtGridSlot(session, activeChild.slot.id, 'right', false, tx);
 				wrapper = this._wrappers.get(session.sessionId);
@@ -1234,10 +1289,11 @@ export class VisibleSessions extends Disposable {
 			this._wrappers.deleteAndDispose(fromId);
 		}
 
-		transaction((tsx) => {
+		transaction(tsx => {
 			const visibleSession = rootVisible ? this._getOrCreateVisibleSession(updatedSession) : undefined;
 			const continuedResource = rootChat && chats?.get(rootChat);
-			const continuedChat = continuedResource && updatedSession.chats.get().find(chat => this._uriIdentityService.extUri.isEqual(chat.resource, continuedResource));
+			const continuedChat =
+				continuedResource && updatedSession.chats.get().find(chat => this._uriIdentityService.extUri.isEqual(chat.resource, continuedResource));
 			if (visibleSession && continuedChat) {
 				visibleSession.openChat(continuedChat);
 				visibleSession.setActiveChat(continuedChat);
@@ -1248,8 +1304,14 @@ export class VisibleSessions extends Disposable {
 				const resource = chats?.get(entry.state.chat.resource)?.toString() ?? key;
 				const chat = updatedSession.chats.get().find(chat => chat.resource.toString() === resource);
 				if (chat) {
-					this.moveChatToGrid(updatedSession, chat, entry.slot.placement?.reference ?? this.getRenderedGridSlots()[0]?.id ?? entry.slot.id,
-						entry.slot.placement?.direction ?? Direction.Right, entry.slot.id, tsx);
+					this.moveChatToGrid(
+						updatedSession,
+						chat,
+						entry.slot.placement?.reference ?? this.getRenderedGridSlots()[0]?.id ?? entry.slot.id,
+						entry.slot.placement?.direction ?? Direction.Right,
+						entry.slot.id,
+						tsx
+					);
 				}
 			}
 			this._updateDetachedChats(updatedSession.sessionId, tsx);
@@ -1258,8 +1320,14 @@ export class VisibleSessions extends Disposable {
 				const activeChat = previousChat && (chats?.get(previousChat) ?? previousChat);
 				const activePane = activeChat && this._detached.get(activeChat.toString())?.state;
 				const firstRoot = this._visibleList[0];
-				this._setActiveSession(activePane || visibleSession || this._detached.values().next().value?.state
-					|| (firstRoot === undefined ? undefined : this._wrappers.get(firstRoot)), preserveFocus, tsx);
+				this._setActiveSession(
+					activePane ||
+						visibleSession ||
+						this._detached.values().next().value?.state ||
+						(firstRoot === undefined ? undefined : this._wrappers.get(firstRoot)),
+					preserveFocus,
+					tsx
+				);
 			} else if (detached.length) {
 				this._setActiveSession(previousActive, preserveFocus, tsx);
 			}
@@ -1374,7 +1442,10 @@ export class VisibleSessions extends Disposable {
 				wrappers.push(visibleSession);
 			}
 		}
-		this._slotSessions.set(wrappers.map(wrapper => wrapper?.session), tsx);
+		this._slotSessions.set(
+			wrappers.map(wrapper => wrapper?.session),
+			tsx
+		);
 		this._gridSessions.set([...wrappers, ...[...this._detached.values()].map(entry => entry.state)], tsx);
 		this._updatePanes(tsx);
 	}
@@ -1387,8 +1458,12 @@ export class VisibleSessions extends Disposable {
 		// The session ids of the slots of `getGridSlots`, in order.
 		const roots = !this._visibleList.length && this._detached.size ? [] : this._visibleList.length ? this._visibleList : [undefined];
 		const entries: { readonly id: string; readonly kind: SessionGridPaneKind; readonly state: IPaneState | undefined }[] = [
-			...this.getGridSlots().map((slot, index) => ({ id: slot.id, kind: SessionGridPaneKind.Slot, state: roots[index] === undefined ? undefined : this._wrappers.get(roots[index]) })),
-			...[...this._detached.values()].map(entry => ({ id: entry.slot.id, kind: SessionGridPaneKind.Detached, state: entry.state })),
+			...this.getGridSlots().map((slot, index) => ({
+				id: slot.id,
+				kind: SessionGridPaneKind.Slot,
+				state: roots[index] === undefined ? undefined : this._wrappers.get(roots[index])
+			})),
+			...[...this._detached.values()].map(entry => ({ id: entry.slot.id, kind: SessionGridPaneKind.Detached, state: entry.state }))
 		];
 		const panes = entries.map(({ id, kind, state }) => {
 			let pane = this._panesById.get(id);
@@ -1419,26 +1494,23 @@ export class VisibleSessions extends Disposable {
 		}
 
 		const initialChat = this._resolveInitialChat(session);
-		visibleSession = new SessionSlotState(
-			session,
-			initialChat,
-			this._resolveInitialClosedChats(session),
-			this._resolveInitialShownRelatedChats(session),
-		);
+		visibleSession = new SessionSlotState(session, initialChat, this._resolveInitialClosedChats(session), this._resolveInitialShownRelatedChats(session));
 		const visibleSessionRef = visibleSession;
 
 		// Track chat list changes — if the active chat is removed, fall back to the last visible tab.
-		visibleSession.addDisposable(autorun(reader => {
-			const chats = session.chats.read(reader);
-			const activeChat = visibleSessionRef.activeChat.read(reader);
-			if (activeChat && !chats.some(c => this._uriIdentityService.extUri.isEqual(c.resource, activeChat.resource))) {
-				const visibleChatTabs = visibleSessionRef.visibleChatTabs.read(reader);
-				const fallback = visibleChatTabs[visibleChatTabs.length - 1] ?? session.mainChat.read(reader);
-				if (fallback) {
-					visibleSessionRef.fallBack(activeChat.resource, fallback);
+		visibleSession.addDisposable(
+			autorun(reader => {
+				const chats = session.chats.read(reader);
+				const activeChat = visibleSessionRef.activeChat.read(reader);
+				if (activeChat && !chats.some(c => this._uriIdentityService.extUri.isEqual(c.resource, activeChat.resource))) {
+					const visibleChatTabs = visibleSessionRef.visibleChatTabs.read(reader);
+					const fallback = visibleChatTabs[visibleChatTabs.length - 1] ?? session.mainChat.read(reader);
+					if (fallback) {
+						visibleSessionRef.fallBack(activeChat.resource, fallback);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		this._wrappers.set(session.sessionId, visibleSession);
 		this._updateDetachedChats(session.sessionId);

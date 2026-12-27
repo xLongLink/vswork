@@ -53,7 +53,6 @@ function readStoredChoices(storageService: IStorageService): ReadonlyMap<string,
 
 /** Remembers per-profile choices to collapse new-session pickers to their icon from their context menu. */
 export class IconOnlySessionPickers extends Disposable implements ISessionOptionsIconOnlyPickers {
-
 	private readonly _choices: ISettableObservable<ReadonlyMap<string, boolean>>;
 	readonly iconOnlyPickerIds: IObservable<ReadonlySet<string>>;
 	readonly showOptionsToggle: IObservable<boolean>;
@@ -64,15 +63,24 @@ export class IconOnlySessionPickers extends Disposable implements ISessionOption
 		@IStorageService private readonly _storageService: IStorageService,
 		@IContextMenuService private readonly _contextMenuService: IContextMenuService,
 		@ICommandService private readonly _commandService: ICommandService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super();
-		this.showOptionsToggle = observableFromEvent(this, _storageService.onDidChangeValue(StorageScope.PROFILE, SHOW_OPTIONS_TOGGLE_STORAGE_KEY, this._store),
-			() => _storageService.getBoolean(SHOW_OPTIONS_TOGGLE_STORAGE_KEY, StorageScope.PROFILE, true));
+		this.showOptionsToggle = observableFromEvent(
+			this,
+			_storageService.onDidChangeValue(StorageScope.PROFILE, SHOW_OPTIONS_TOGGLE_STORAGE_KEY, this._store),
+			() => _storageService.getBoolean(SHOW_OPTIONS_TOGGLE_STORAGE_KEY, StorageScope.PROFILE, true)
+		);
 		this._choices = observableValue<ReadonlyMap<string, boolean>>(this, readStoredChoices(_storageService));
-		this._register(_storageService.onDidChangeValue(StorageScope.PROFILE, ICON_ONLY_PICKERS_STORAGE_KEY, this._store)(() => {
-			this._choices.set(readStoredChoices(_storageService), undefined);
-		}));
+		this._register(
+			_storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				ICON_ONLY_PICKERS_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._choices.set(readStoredChoices(_storageService), undefined);
+			})
+		);
 		this.iconOnlyPickerIds = derived(this, reader => {
 			const choices = this._choices.read(reader);
 			const ids = new Set<string>();
@@ -100,26 +108,30 @@ export class IconOnlySessionPickers extends Disposable implements ISessionOption
 		const actions: IAction[] = [];
 		if (pickerId) {
 			const iconOnly = this.iconOnlyPickerIds.get().has(pickerId);
-			actions.push(toAction({
-				id: 'sessions.newSession.togglePickerIconOnly',
-				label: localize('sessionPicker.collapseToIcon', "Collapse to Icon"),
-				checked: iconOnly,
-				run: () => this.setIconOnly(pickerId, !iconOnly),
-			}));
+			actions.push(
+				toAction({
+					id: 'sessions.newSession.togglePickerIconOnly',
+					label: localize('sessionPicker.collapseToIcon', 'Collapse to Icon'),
+					checked: iconOnly,
+					run: () => this.setIconOnly(pickerId, !iconOnly)
+				})
+			);
 		}
-		actions.push(toAction({
-			id: 'sessions.newSession.showOptionsToggle',
-			label: localize('sessionPicker.showOptionsToggle', "Show Session Options Toggle"),
-			checked: this.showOptionsToggle.get(),
-			run: () => this._storageService.store(SHOW_OPTIONS_TOGGLE_STORAGE_KEY, !this.showOptionsToggle.get(), StorageScope.PROFILE, StorageTarget.USER),
-		}));
+		actions.push(
+			toAction({
+				id: 'sessions.newSession.showOptionsToggle',
+				label: localize('sessionPicker.showOptionsToggle', 'Show Session Options Toggle'),
+				checked: this.showOptionsToggle.get(),
+				run: () => this._storageService.store(SHOW_OPTIONS_TOGGLE_STORAGE_KEY, !this.showOptionsToggle.get(), StorageScope.PROFILE, StorageTarget.USER)
+			})
+		);
 		// Keep the keybinding entry the picker's own context menu offers.
 		if (pickerId && this._keybindingService.lookupKeybinding(pickerId)) {
 			actions.push(new Separator(), createConfigureKeybindingAction(this._commandService, this._keybindingService, pickerId));
 		}
 		this._contextMenuService.showContextMenu({
 			getAnchor: () => anchor,
-			getActions: () => actions,
+			getActions: () => actions
 		});
 	}
 }

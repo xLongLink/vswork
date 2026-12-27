@@ -20,8 +20,28 @@ import { IInstantiationService } from '../../../../../platform/instantiation/com
 import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
 import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { ChatInteractivity, getChatCapabilities, IChat, ISession, isSessionCreated, isSideChatOf, SessionStatus } from '../../../../services/sessions/common/session.js';
-import { SessionActiveChatCanArchiveContext, SessionActiveChatHasSideChatsContext, SessionActiveChatIsClosableContext, SessionActiveChatIsDeletableContext, SessionActiveChatIsUntitledContext, SessionActiveChatResourceContext, SessionFocusedChatIsRenameTargetContext, SessionHeaderActiveChatIsPinnedContext, SessionHeaderShowsChatContext, SessionHeaderTargetsChatContext, SessionToolbarShowsSessionContext } from '../../common/contextkeys.js';
+import {
+	ChatInteractivity,
+	getChatCapabilities,
+	IChat,
+	ISession,
+	isSessionCreated,
+	isSideChatOf,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
+import {
+	SessionActiveChatCanArchiveContext,
+	SessionActiveChatHasSideChatsContext,
+	SessionActiveChatIsClosableContext,
+	SessionActiveChatIsDeletableContext,
+	SessionActiveChatIsUntitledContext,
+	SessionActiveChatResourceContext,
+	SessionFocusedChatIsRenameTargetContext,
+	SessionHeaderActiveChatIsPinnedContext,
+	SessionHeaderShowsChatContext,
+	SessionHeaderTargetsChatContext,
+	SessionToolbarShowsSessionContext
+} from '../../common/contextkeys.js';
 import { IChatViewFactory } from '../chatViewFactory.js';
 import { ChatCompositeBar, IChatCompositeBarDelegate } from './chatCompositeBar.js';
 import { type IRemoteHostUnavailableEmptyStateContent, RemoteHostUnavailableEmptyState } from './remoteHostUnavailableEmptyState.js';
@@ -41,7 +61,6 @@ import { IGridEdgeInsets, NO_GRID_EDGE_INSETS } from '../../../../browser/parts/
  * {@link ChatGroupsView}. Each group renders a subset of the session's chats.
  */
 export interface IChatGroupContext {
-
 	/** The session whose chats are partitioned across groups. */
 	readonly session: ISession;
 
@@ -101,21 +120,26 @@ interface IChatGroupSurface {
  * the group's active chat.
  */
 export class ChatGroupView extends Disposable implements ISerializableView {
-
 	static readonly TYPE = 'sessions.chatGroupView';
 	private static readonly MINIMUM_WIDTH = 200;
 	private static readonly MINIMUM_HEIGHT = 200;
 
 	readonly element: HTMLElement = $('.chat-group-view');
 
-	get tabsElement(): HTMLElement { return this._compositeBar.element; }
+	get tabsElement(): HTMLElement {
+		return this._compositeBar.element;
+	}
 
 	private _insets = NO_GRID_EDGE_INSETS;
 
 	// In a chat window, which sizes its chat itself, down to only its input, the grid of its one group sets no minimum.
-	get minimumWidth() { return this._hostOptions ? 0 : ChatGroupView.MINIMUM_WIDTH + this._insets.left + this._insets.right; }
+	get minimumWidth() {
+		return this._hostOptions ? 0 : ChatGroupView.MINIMUM_WIDTH + this._insets.left + this._insets.right;
+	}
 	readonly maximumWidth = Number.POSITIVE_INFINITY;
-	get minimumHeight() { return this._hostOptions ? 0 : ChatGroupView.MINIMUM_HEIGHT + this._insets.top + this._insets.bottom; }
+	get minimumHeight() {
+		return this._hostOptions ? 0 : ChatGroupView.MINIMUM_HEIGHT + this._insets.top + this._insets.bottom;
+	}
 	readonly maximumHeight = Number.POSITIVE_INFINITY;
 
 	private readonly _onDidChange = this._register(new Emitter<IViewSize | undefined>());
@@ -194,19 +218,26 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 		@ICommandService private readonly _commandService: ICommandService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ISessionHost private readonly _sessionHost: ISessionHost,
+		@ISessionHost private readonly _sessionHost: ISessionHost
 	) {
 		super();
 		const scopedContextKeyService = this._register(contextKeyService.createScoped(this.element));
-		this._scopedInstantiationService = this._register(this._instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
+		this._scopedInstantiationService = this._register(
+			this._instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
 		// The group's chat for its chat view, such as its input's pickers. Unregistered, so commands still find the pane.
-		this._chatViewInstantiationService = this._scopedInstantiationService.createChild(new ServiceCollection([ISessionHost, new SessionHost({
-			kind: SessionHostKind.Pane,
-			parent: _sessionHost,
-			session: derived(reader => this._context.read(reader)?.session),
-			chat: this._activeChat,
-			contextKeyService: _sessionHost.contextKeyService,
-		})]));
+		this._chatViewInstantiationService = this._scopedInstantiationService.createChild(
+			new ServiceCollection([
+				ISessionHost,
+				new SessionHost({
+					kind: SessionHostKind.Pane,
+					parent: _sessionHost,
+					session: derived(reader => this._context.read(reader)?.session),
+					chat: this._activeChat,
+					contextKeyService: _sessionHost.contextKeyService
+				})
+			])
+		);
 		this._activeChatIsClosableKey = SessionActiveChatIsClosableContext.bindTo(scopedContextKeyService);
 		this._activeChatCanArchiveKey = SessionActiveChatCanArchiveContext.bindTo(scopedContextKeyService);
 		this._activeChatIsDeletableKey = SessionActiveChatIsDeletableContext.bindTo(scopedContextKeyService);
@@ -224,10 +255,8 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 		// initialize after the field initializers run.
 		this._connection = this._register(this._instantiationService.createInstance(SessionRemoteConnection));
 
-		this._archiveActionWording = observableFromEvent(
-			this,
-			configurationService.onDidChangeConfiguration,
-			() => getChatSessionArchiveActionWording(configurationService),
+		this._archiveActionWording = observableFromEvent(this, configurationService.onDidChangeConfiguration, () =>
+			getChatSessionArchiveActionWording(configurationService)
 		);
 
 		this._surface = append(this.element, $('.chat-group-view-surface'));
@@ -256,10 +285,12 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 
 		this._register(this._chatHeader.onDidChangeVisibility(() => this._layoutChildren()));
 		this._register(this._chatHeader.onDidChangeHeight(() => this._layoutChildren()));
-		this._register(this._compositeBar.onDidChangeVisibility(() => {
-			this._contentContainer.classList.toggle('modern-ui-editor-tab-content', this._compositeBar.visible);
-			this._layoutChildren();
-		}));
+		this._register(
+			this._compositeBar.onDidChangeVisibility(() => {
+				this._contentContainer.classList.toggle('modern-ui-editor-tab-content', this._compositeBar.visible);
+				this._layoutChildren();
+			})
+		);
 		this._register(this._compositeBar.onDidChangeHeight(() => this._layoutChildren()));
 
 		const focusTracker = this._register(trackFocus(this.element));
@@ -274,13 +305,13 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 		if (count <= 1) {
 			this.element.removeAttribute('role');
 			this.element.removeAttribute('aria-label');
-			this._compositeBar.setAriaLabel(localize('chatTabsAriaLabel', "Chats"));
+			this._compositeBar.setAriaLabel(localize('chatTabsAriaLabel', 'Chats'));
 			return;
 		}
 
 		this.element.setAttribute('role', 'region');
-		this.element.setAttribute('aria-label', localize('chatGroupAriaLabel', "Chat Group {0} of {1}", index + 1, count));
-		this._compositeBar.setAriaLabel(localize('chatGroupTabsAriaLabel', "Chats, Group {0} of {1}", index + 1, count));
+		this.element.setAttribute('aria-label', localize('chatGroupAriaLabel', 'Chat Group {0} of {1}', index + 1, count));
+		this._compositeBar.setAriaLabel(localize('chatGroupTabsAriaLabel', 'Chats, Group {0} of {1}', index + 1, count));
 	}
 
 	startFocusedChatTitleEditing(): boolean {
@@ -329,18 +360,24 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 			close: () => {
 				const chat = activeChat.get();
 				if (chat) {
-					void this._commandService.executeCommand(CLOSE_CHAT_COMMAND_ID, ...sessionMenuArgs(context.session, chat, this._sessionHost)).catch(onUnexpectedError);
+					void this._commandService
+						.executeCommand(CLOSE_CHAT_COMMAND_ID, ...sessionMenuArgs(context.session, chat, this._sessionHost))
+						.catch(onUnexpectedError);
 				}
-			},
+			}
 		});
-		this._contextDisposables.add(autorun(reader => {
-			const visible = context.chatHeaderVisible.read(reader);
-			this._chatHeader.setVisible(visible);
-			this._headerShowsChatKey.set(visible);
-		}));
-		this._contextDisposables.add(autorun(reader => {
-			this._toolbarShowsSessionKey.set(context.showSessionActions.read(reader));
-		}));
+		this._contextDisposables.add(
+			autorun(reader => {
+				const visible = context.chatHeaderVisible.read(reader);
+				this._chatHeader.setVisible(visible);
+				this._headerShowsChatKey.set(visible);
+			})
+		);
+		this._contextDisposables.add(
+			autorun(reader => {
+				this._toolbarShowsSessionKey.set(context.showSessionActions.read(reader));
+			})
+		);
 
 		const delegate: IChatCompositeBarDelegate = {
 			session: context.session,
@@ -354,26 +391,28 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 			showParentContext: context.showParentContext,
 			openChat: resource => context.openChat(resource),
 			onTabDragStart: resource => context.onTabDragStart(resource),
-			onTabDragEnd: () => context.onTabDragEnd(),
+			onTabDragEnd: () => context.onTabDragEnd()
 		};
 		this._compositeBar.setGroup(delegate);
 
-		this._contextDisposables.add(autorun(reader => {
-			const activeResource = context.activeChatResource.read(reader);
-			const mainResource = context.mainChatResource.read(reader);
-			const chat = activeChat.read(reader);
-			const isNonMainChat = activeResource !== mainResource;
-			this._activeChatIsClosableKey.set(isNonMainChat || context.chatHeaderVisible.read(reader));
-			const capabilities = chat && getChatCapabilities(chat, context.session, reader);
-			this._activeChatCanArchiveKey.set(!!capabilities?.canArchive && !(chat?.isArchived?.read(reader) ?? false));
-			this._activeChatIsDeletableKey.set(capabilities?.canDelete ?? false);
-			this._activeChatIsUntitledKey.set(chat?.status.read(reader) === SessionStatus.Untitled);
-			this._activeChatIsPinnedKey.set(context.activeChatIsPinned.read(reader));
-			this._activeChatResourceKey.set(chat?.resource.toString() ?? '');
-			this._activeChatHasSideChatsKey.set(!!chat && context.session.chats.read(reader).some(candidate => isSideChatOf(candidate, chat.resource)));
-			this._headerTargetsChatKey.set(context.chatHeaderVisible.read(reader) && isNonMainChat);
-			this._focusedChatIsRenameTargetKey.set(isNonMainChat);
-		}));
+		this._contextDisposables.add(
+			autorun(reader => {
+				const activeResource = context.activeChatResource.read(reader);
+				const mainResource = context.mainChatResource.read(reader);
+				const chat = activeChat.read(reader);
+				const isNonMainChat = activeResource !== mainResource;
+				this._activeChatIsClosableKey.set(isNonMainChat || context.chatHeaderVisible.read(reader));
+				const capabilities = chat && getChatCapabilities(chat, context.session, reader);
+				this._activeChatCanArchiveKey.set(!!capabilities?.canArchive && !(chat?.isArchived?.read(reader) ?? false));
+				this._activeChatIsDeletableKey.set(capabilities?.canDelete ?? false);
+				this._activeChatIsUntitledKey.set(chat?.status.read(reader) === SessionStatus.Untitled);
+				this._activeChatIsPinnedKey.set(context.activeChatIsPinned.read(reader));
+				this._activeChatResourceKey.set(chat?.resource.toString() ?? '');
+				this._activeChatHasSideChatsKey.set(!!chat && context.session.chats.read(reader).some(candidate => isSideChatOf(candidate, chat.resource)));
+				this._headerTargetsChatKey.set(context.chatHeaderVisible.read(reader) && isNonMainChat);
+				this._focusedChatIsRenameTargetKey.set(isNonMainChat);
+			})
+		);
 		const currentView = observableValue<AbstractChatView | undefined>(this._contextDisposables, this._currentView.value);
 
 		const readOnlyContent = derived(reader => {
@@ -386,7 +425,7 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 			if (archivedContent) {
 				return { archived: true, content: archivedContent };
 			}
-			return { archived: false, content: { message: localize('sessionReadOnlyBanner.message', "This chat is read-only") } };
+			return { archived: false, content: { message: localize('sessionReadOnlyBanner.message', 'This chat is read-only') } };
 		});
 
 		const surface = derived<IChatGroupSurface>(reader => {
@@ -395,86 +434,113 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 			const readOnly = readOnlyContent.read(reader);
 			if (readOnly?.archived) {
 				return {
-					banner: historyStatus?.kind === 'history' ? {
-						message: localize('sessionHistoryStatus.archived', "{0} {1}", historyStatus.message, readOnly.content.message),
-						action: historyStatus.action,
-						secondaryAction: readOnly.content.action,
-					} : readOnly.content,
-					recovery: undefined,
+					banner:
+						historyStatus?.kind === 'history'
+							? {
+									message: localize('sessionHistoryStatus.archived', '{0} {1}', historyStatus.message, readOnly.content.message),
+									action: historyStatus.action,
+									secondaryAction: readOnly.content.action
+								}
+							: readOnly.content,
+					recovery: undefined
 				};
 			}
 
 			// Keep the banner while history loads to avoid flashing the centered recovery state.
 			const transcriptSettled = view === undefined || !view.isLoadingTranscript.read(reader);
-			const recovery = !transcriptSettled || view?.hasVisibleTranscriptContent.read(reader) || activeChat.read(reader)?.interactivity.read(reader) === ChatInteractivity.DraftOnly
-				? undefined
-				: this._connection.recoveryContent.read(reader);
+			const recovery =
+				!transcriptSettled ||
+				view?.hasVisibleTranscriptContent.read(reader) ||
+				activeChat.read(reader)?.interactivity.read(reader) === ChatInteractivity.DraftOnly
+					? undefined
+					: this._connection.recoveryContent.read(reader);
 			if (recovery) {
 				return { banner: undefined, recovery };
 			}
 			// Explain connection-related read-only state before falling back to the generic notice.
 			const connectionBanner = this._connection.bannerContent.read(reader);
-			const quietDraft = activeChat.read(reader)?.interactivity.read(reader) === ChatInteractivity.DraftOnly
-				&& this._connection.isQuiet.read(reader);
+			const quietDraft = activeChat.read(reader)?.interactivity.read(reader) === ChatInteractivity.DraftOnly && this._connection.isQuiet.read(reader);
 			if (connectionBanner && !quietDraft) {
 				return { banner: connectionBanner, recovery: undefined };
 			}
 			if (historyStatus && (historyStatus.kind === 'history' || !this._connection.isQuiet.read(reader))) {
-				return { banner: { icon: historyStatus.isLoading ? Codicon.sync : Codicon.warning, message: historyStatus.message, action: historyStatus.action }, recovery: undefined };
+				return {
+					banner: { icon: historyStatus.isLoading ? Codicon.sync : Codicon.warning, message: historyStatus.message, action: historyStatus.action },
+					recovery: undefined
+				};
 			}
-			if (!quietDraft && activeChat.read(reader)?.interactivity.read(reader) === ChatInteractivity.DraftOnly && context.session.remoteConnectionStatus?.read(reader)?.kind === 'connected') {
-				return { banner: { icon: Codicon.sync, message: localize('sessionReadOnlyBanner.preparing', "Preparing the session...") }, recovery: undefined };
+			if (
+				!quietDraft &&
+				activeChat.read(reader)?.interactivity.read(reader) === ChatInteractivity.DraftOnly &&
+				context.session.remoteConnectionStatus?.read(reader)?.kind === 'connected'
+			) {
+				return {
+					banner: { icon: Codicon.sync, message: localize('sessionReadOnlyBanner.preparing', 'Preparing the session...') },
+					recovery: undefined
+				};
 			}
 
 			return { banner: !transcriptSettled || view?.isInputBlocked.read(reader) ? undefined : readOnly?.content, recovery: undefined };
 		});
 
-		this._contextDisposables.add(autorun(reader => {
-			const session = context.session;
-			const chat = activeChat.read(reader);
-			if (!isEqual(this._draftChatResource, chat?.resource)) {
-				this._draftChatResource = undefined;
-			}
-			if (chat?.interactivity.read(reader) === ChatInteractivity.DraftOnly) {
-				this._draftChatResource = chat.resource;
-			}
+		this._contextDisposables.add(
+			autorun(reader => {
+				const session = context.session;
+				const chat = activeChat.read(reader);
+				if (!isEqual(this._draftChatResource, chat?.resource)) {
+					this._draftChatResource = undefined;
+				}
+				if (chat?.interactivity.read(reader) === ChatInteractivity.DraftOnly) {
+					this._draftChatResource = chat.resource;
+				}
 
-			let desiredKind: ChatViewKind;
-			if (!isSessionCreated(session, reader)) {
-				desiredKind = session.isNewSessionRequestInProgress?.read(reader) === true || chat?.interactivity.read(reader) === ChatInteractivity.ReadOnly
-					? 'chat'
-					: 'newSession';
-			} else if (!chat || (chat.status.read(reader) === SessionStatus.Untitled && chat.interactivity.read(reader) === ChatInteractivity.Full && !isEqual(this._draftChatResource, chat.resource))) {
-				desiredKind = 'newChatInSession';
-			} else {
-				desiredKind = 'chat';
-			}
+				let desiredKind: ChatViewKind;
+				if (!isSessionCreated(session, reader)) {
+					desiredKind =
+						session.isNewSessionRequestInProgress?.read(reader) === true || chat?.interactivity.read(reader) === ChatInteractivity.ReadOnly
+							? 'chat'
+							: 'newSession';
+				} else if (
+					!chat ||
+					(chat.status.read(reader) === SessionStatus.Untitled &&
+						chat.interactivity.read(reader) === ChatInteractivity.Full &&
+						!isEqual(this._draftChatResource, chat.resource))
+				) {
+					desiredKind = 'newChatInSession';
+				} else {
+					desiredKind = 'chat';
+				}
 
-			let view = this._currentView.value;
-			if (!view || view.kind !== desiredKind) {
-				view = desiredKind === 'chat'
-					? this._chatViewFactory.createChatView(this._chatViewInstantiationService, { input: this._hostOptions?.input, session: context.options.session })
-					: this._chatViewFactory.createNewChatView(desiredKind === 'newChatInSession', context.options, this._scopedInstantiationService);
-				this._contentContainer.replaceChildren(view.element, this._remoteHostUnavailableEmptyState.domNode);
-				this._currentView.value = view;
-				currentView.set(view, undefined);
-				this._chatView.set(desiredKind === 'chat' ? view : undefined, undefined);
-				this._sessionActivityBar?.setChatActions(view.activityBarActions);
-				view.setPrimary(this._primary, this._split);
-				view.setActive(this._sessionActive && this._groupActive);
-				view.setVisible(this._sessionVisible);
-				this._layoutChildren();
-			}
+				let view = this._currentView.value;
+				if (!view || view.kind !== desiredKind) {
+					view =
+						desiredKind === 'chat'
+							? this._chatViewFactory.createChatView(this._chatViewInstantiationService, {
+									input: this._hostOptions?.input,
+									session: context.options.session
+								})
+							: this._chatViewFactory.createNewChatView(desiredKind === 'newChatInSession', context.options, this._scopedInstantiationService);
+					this._contentContainer.replaceChildren(view.element, this._remoteHostUnavailableEmptyState.domNode);
+					this._currentView.value = view;
+					currentView.set(view, undefined);
+					this._chatView.set(desiredKind === 'chat' ? view : undefined, undefined);
+					this._sessionActivityBar?.setChatActions(view.activityBarActions);
+					view.setPrimary(this._primary, this._split);
+					view.setActive(this._sessionActive && this._groupActive);
+					view.setVisible(this._sessionVisible);
+					this._layoutChildren();
+				}
 
-			if (chat) {
-				const needsConnectionFeedback = chat.interactivity.read(reader) === ChatInteractivity.DraftOnly || view.isInputBlocked.read(reader);
-				view.setChat(chat, session.sessionId, session, needsConnectionFeedback ? () => this._connection.connectOnInput() : undefined);
-			}
+				if (chat) {
+					const needsConnectionFeedback = chat.interactivity.read(reader) === ChatInteractivity.DraftOnly || view.isInputBlocked.read(reader);
+					view.setChat(chat, session.sessionId, session, needsConnectionFeedback ? () => this._connection.connectOnInput() : undefined);
+				}
 
-			const surfaceContent = surface.read(reader);
-			this._setRemoteHostUnavailableEmptyState(surfaceContent.recovery);
-			this._setReadOnlyBanner(surfaceContent.banner);
-		}));
+				const surfaceContent = surface.read(reader);
+				this._setRemoteHostUnavailableEmptyState(surfaceContent.recovery);
+				this._setReadOnlyBanner(surfaceContent.banner);
+			})
+		);
 	}
 
 	private _setReadOnlyBanner(content: IChatReadOnlyBannerContent | undefined): void {
@@ -576,10 +642,12 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 	}
 
 	setInsets(insets: IGridEdgeInsets): boolean {
-		if (this._insets.top === insets.top
-			&& this._insets.right === insets.right
-			&& this._insets.bottom === insets.bottom
-			&& this._insets.left === insets.left) {
+		if (
+			this._insets.top === insets.top &&
+			this._insets.right === insets.right &&
+			this._insets.bottom === insets.bottom &&
+			this._insets.left === insets.left
+		) {
 			return false;
 		}
 		this._insets = insets;
@@ -606,7 +674,7 @@ export class ChatGroupView extends Disposable implements ISerializableView {
 			width: Math.max(0, width - insets.left - insets.right),
 			height: Math.max(0, height - insets.top - insets.bottom),
 			top: top + insets.top,
-			left: left + insets.left,
+			left: left + insets.left
 		};
 		this._layoutChildren();
 	}

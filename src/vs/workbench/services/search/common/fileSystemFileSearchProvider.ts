@@ -26,12 +26,9 @@ interface IFileSearchCache extends IDisposable {
  * file systems that have no native search, such as remote or virtual ones.
  */
 export class FileSystemFileSearchProvider extends Disposable implements ISearchResultProvider {
-
 	private readonly caches = this._register(new DisposableMap<string, IFileSearchCache>());
 
-	constructor(
-		@IFileService private readonly fileService: IFileService,
-	) {
+	constructor(@IFileService private readonly fileService: IFileService) {
 		super();
 	}
 
@@ -49,22 +46,28 @@ export class FileSystemFileSearchProvider extends Disposable implements ISearchR
 			}
 		}
 
-		const folders = await Promise.all(query.folderQueries.map(folderQuery => {
-			const key = JSON.stringify([folderQuery, query.includePattern, query.excludePattern, query.ignoreGlobCase]);
-			let files = cache?.folders.get(key);
-			if (!files) {
-				files = this.collectFiles(query, folderQuery, cache?.cancellation.token ?? token).catch(error => {
-					cache?.folders.delete(key);
-					throw error;
-				});
-				cache?.folders.set(key, files);
-			}
-			return raceCancellationError(files, token);
-		}));
+		const folders = await Promise.all(
+			query.folderQueries.map(folderQuery => {
+				const key = JSON.stringify([folderQuery, query.includePattern, query.excludePattern, query.ignoreGlobCase]);
+				let files = cache?.folders.get(key);
+				if (!files) {
+					files = this.collectFiles(query, folderQuery, cache?.cancellation.token ?? token).catch(error => {
+						cache?.folders.delete(key);
+						throw error;
+					});
+					cache?.folders.set(key, files);
+				}
+				return raceCancellationError(files, token);
+			})
+		);
 		const seen = new ResourceSet();
 		const matches: { resource: URI; relativePath: string }[] = [];
 		const add = (resource: URI, relativePath: string) => {
-			if (!seen.has(resource) && (!query.filePattern || isFilePatternMatch({ relativePath, searchPath: relativePath }, query.filePattern, !query.shouldGlobMatchFilePattern, query.ignoreGlobCase))) {
+			if (
+				!seen.has(resource) &&
+				(!query.filePattern ||
+					isFilePatternMatch({ relativePath, searchPath: relativePath }, query.filePattern, !query.shouldGlobMatchFilePattern, query.ignoreGlobCase))
+			) {
 				seen.add(resource);
 				matches.push({ resource, relativePath });
 			}
@@ -86,7 +89,7 @@ export class FileSystemFileSearchProvider extends Disposable implements ISearchR
 			const accessor: IItemAccessor<{ resource: URI; relativePath: string }> = {
 				getItemLabel: item => basename(item.resource),
 				getItemDescription: item => item.relativePath,
-				getItemPath: item => item.relativePath,
+				getItemPath: item => item.relativePath
 			};
 			matches.sort(createItemsByFuzzyScoreComparator(prepared, true, accessor, scorerCache));
 		}
@@ -94,7 +97,7 @@ export class FileSystemFileSearchProvider extends Disposable implements ISearchR
 		return {
 			results: matches.slice(0, limit).map(({ resource }) => ({ resource })),
 			limitHit: matches.length > limit,
-			messages: [],
+			messages: []
 		};
 	}
 
@@ -135,7 +138,7 @@ export class FileSystemFileSearchProvider extends Disposable implements ISearchR
 				}
 				const relativePath = relativeDirectory + name;
 				const isDirectory = !!(type & FileType.Directory);
-				if (folderQuery.ignoreSymlinks && (type & FileType.SymbolicLink)) {
+				if (folderQuery.ignoreSymlinks && type & FileType.SymbolicLink) {
 					continue;
 				}
 				const { isExcluded, isVisited } = glob.evaluateExcludeTreeEntry(tester, {
@@ -144,7 +147,7 @@ export class FileSystemFileSearchProvider extends Disposable implements ISearchR
 					isDirectory,
 					isParentExcluded,
 					isHidden: () => !!ignore && !ignore.isPathIncludedInTraversal(`/${relativePath}`, isDirectory),
-					hasSibling: sibling => siblings.has(sibling),
+					hasSibling: sibling => siblings.has(sibling)
 				});
 				if (!isVisited) {
 					continue;
@@ -152,7 +155,7 @@ export class FileSystemFileSearchProvider extends Disposable implements ISearchR
 				const resource = joinPath(directory, name);
 				if (isDirectory) {
 					directories.push(visit(resource, `${relativePath}/`, ignore, isExcluded));
-				} else if ((type & FileType.File) && !isExcluded && tester.includedInQuerySync(relativePath, name, sibling => siblings.has(sibling))) {
+				} else if (type & FileType.File && !isExcluded && tester.includedInQuerySync(relativePath, name, sibling => siblings.has(sibling))) {
 					files.push(resource);
 				}
 			}

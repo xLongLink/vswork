@@ -32,8 +32,19 @@ import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
-import { getScreenshotToolImageData, IScreenshotToolImage, IScreenshotToolService, ScreenshotToolEntryPoint, ScreenshotToolOutcome } from '../../../screenshotTool/browser/screenshotTool.js';
-import { AppWindowScreenshotPermission, AppWindowScreenshotResult, getAppWindowLabel, IAppWindowScreenshotService } from '../../../screenshotTool/electron-browser/appWindowScreenshot.js';
+import {
+	getScreenshotToolImageData,
+	IScreenshotToolImage,
+	IScreenshotToolService,
+	ScreenshotToolEntryPoint,
+	ScreenshotToolOutcome
+} from '../../../screenshotTool/browser/screenshotTool.js';
+import {
+	AppWindowScreenshotPermission,
+	AppWindowScreenshotResult,
+	getAppWindowLabel,
+	IAppWindowScreenshotService
+} from '../../../screenshotTool/electron-browser/appWindowScreenshot.js';
 import { CHAT_CATEGORY } from '../../browser/actions/chatActions.js';
 import { IChatContextPickService, IChatContextValueItem } from '../../browser/attachments/chatContextPickService.js';
 import { IChatWidget, IChatWidgetService, IQuickChatService } from '../../browser/chat.js';
@@ -46,17 +57,20 @@ import { AppWindowScreenshotHint } from './chatAppWindowScreenshotHint.js';
 import { AppWindowScreenshotKeybindingTip } from './chatAppWindowScreenshotKeybindingTip.js';
 import { AppWindowScreenshotSetupDialog } from './chatAppWindowScreenshotSetup.js';
 
-const ATTACH_APP_WINDOW_SCREENSHOT_TITLE = localize2('chat.attachAppWindowScreenshot', "Attach Screenshot of App Window");
+const ATTACH_APP_WINDOW_SCREENSHOT_TITLE = localize2('chat.attachAppWindowScreenshot', 'Attach Screenshot of App Window');
 const PICK_APP_WINDOW_SCREENSHOT_COMMAND_ID = 'workbench.action.chat.pickAppWindowScreenshot';
 
 /** How long a capture waits for the chat input to load its session before it gives up attaching the screenshot. */
 const VIEW_MODEL_TIMEOUT = 10000;
 
-const AppWindowScreenshotsEnabled = ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${ChatConfiguration.AppWindowScreenshotsEnabled}`, true));
+const AppWindowScreenshotsEnabled = ContextKeyExpr.and(
+	ChatContextKeys.enabled,
+	ContextKeyExpr.equals(`config.${ChatConfiguration.AppWindowScreenshotsEnabled}`, true)
+);
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
 	id: 'chatSidebar',
-	title: localize('chatConfigurationTitle', "Chat"),
+	title: localize('chatConfigurationTitle', 'Chat'),
 	type: 'object',
 	properties: {
 		[ChatConfiguration.AppWindowScreenshotsEnabled]: {
@@ -64,9 +78,12 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			default: product.quality !== 'stable',
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			markdownDescription: localize('chat.appWindowScreenshots.enabled', "Controls whether chat can attach a screenshot of the window of another app, such as the browser or simulator that runs the app that you are building. **Attach Screenshot of App Window** captures the window that you are using or just left, and you can mark up the screenshot before you send it. After you use it, a chat tip offers to enable its keybinding in all apps."),
-		},
-	},
+			markdownDescription: localize(
+				'chat.appWindowScreenshots.enabled',
+				'Controls whether chat can attach a screenshot of the window of another app, such as the browser or simulator that runs the app that you are building. **Attach Screenshot of App Window** captures the window that you are using or just left, and you can mark up the screenshot before you send it. After you use it, a chat tip offers to enable its keybinding in all apps.'
+			)
+		}
+	}
 });
 
 /** What started a capture, as reported in telemetry. */
@@ -83,11 +100,32 @@ type AppWindowScreenshotEvent = {
 type AppWindowScreenshotClassification = {
 	owner: 'Giuspepe';
 	comment: 'Reports how attaching a screenshot of the window of another app to chat ended, to learn how the window is found and why captures fail.';
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What started the capture: a command, such as from its keybinding, or the Add Context item.' };
-	target: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the window was found: the frontmost window of another app, picked by the user in a list or in the system picker, or none when the setup showed instead.' };
-	result: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How it ended: captured, cancelled, no window of another app, missing Screen Recording permission (the setup showed), or failed.' };
-	permission: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether capturing had the permission that it needs when it started: granted, not granted or restricted on macOS, or not required on other platforms.' };
-	inBackground: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether VS Code was in the background when the capture started, as with a system-wide keybinding.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What started the capture: a command, such as from its keybinding, or the Add Context item.';
+	};
+	target: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How the window was found: the frontmost window of another app, picked by the user in a list or in the system picker, or none when the setup showed instead.';
+	};
+	result: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How it ended: captured, cancelled, no window of another app, missing Screen Recording permission (the setup showed), or failed.';
+	};
+	permission: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether capturing had the permission that it needs when it started: granted, not granted or restricted on macOS, or not required on other platforms.';
+	};
+	inBackground: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether VS Code was in the background when the capture started, as with a system-wide keybinding.';
+	};
 };
 
 interface IAppWindowScreenshotRequest {
@@ -138,8 +176,19 @@ async function captureAppWindowScreenshot(accessor: ServicesAccessor, request: I
 	const inBackground = !hostService.hasFocus;
 	const permission = await appWindowScreenshotService.getPermission();
 	const log = (target: string, result: string, outcome: ScreenshotToolOutcome) => {
-		screenshotToolService.logCapture({ entryPoint: ScreenshotToolEntryPoint.ChatAppWindow, outcome, mode: outcome === 'attached' ? 'appWindow' : 'none', durationMs: stopWatch.elapsed() });
-		telemetryService.publicLog2<AppWindowScreenshotEvent, AppWindowScreenshotClassification>('screenshotTool.appWindow', { source: request.source, target, result, permission, inBackground });
+		screenshotToolService.logCapture({
+			entryPoint: ScreenshotToolEntryPoint.ChatAppWindow,
+			outcome,
+			mode: outcome === 'attached' ? 'appWindow' : 'none',
+			durationMs: stopWatch.elapsed()
+		});
+		telemetryService.publicLog2<AppWindowScreenshotEvent, AppWindowScreenshotClassification>('screenshotTool.appWindow', {
+			source: request.source,
+			target,
+			result,
+			permission,
+			inBackground
+		});
 	};
 
 	if (permission === 'notGranted' || permission === 'restricted') {
@@ -156,9 +205,9 @@ async function captureAppWindowScreenshot(accessor: ServicesAccessor, request: I
 			id: generateUuid(),
 			kind: 'image',
 			name: label,
-			fullName: localize('appWindowScreenshot.fullName', "Screenshot of {0}", label),
+			fullName: localize('appWindowScreenshot.fullName', 'Screenshot of {0}', label),
 			value: data.buffer,
-			mimeType,
+			mimeType
 		};
 		screenshotToolService.registerEditableAttachment(entry, { original: result.image, annotationState: undefined });
 		log(result.target, result.kind, 'attached');
@@ -168,7 +217,7 @@ async function captureAppWindowScreenshot(accessor: ServicesAccessor, request: I
 	void appWindowScreenshotService.endCaptureFeedback();
 	log(result.target, result.kind, result.kind === 'cancelled' ? 'cancelled' : 'failed');
 	if (result.kind === 'noWindow') {
-		notificationService.info(localize('appWindowScreenshot.noWindow', "No other app shows a window to capture. Open the app, then try again."));
+		notificationService.info(localize('appWindowScreenshot.noWindow', 'No other app shows a window to capture. Open the app, then try again.'));
 	} else if (result.kind === 'permissionRequired') {
 		// macOS revoked the permission after it was checked.
 		const current = await appWindowScreenshotService.getPermission();
@@ -177,12 +226,16 @@ async function captureAppWindowScreenshot(accessor: ServicesAccessor, request: I
 		notificationService.prompt(
 			Severity.Error,
 			result.window
-				? localize('appWindowScreenshot.failedWindow', "The window \"{0}\" could not be captured.", getAppWindowLabel(result.window))
-				: localize('appWindowScreenshot.failed', "The windows of other apps could not be listed."),
-			[{
-				label: localize('appWindowScreenshot.pickWindow', "Pick a Window..."),
-				run: () => { void commandService.executeCommand(PICK_APP_WINDOW_SCREENSHOT_COMMAND_ID); },
-			}],
+				? localize('appWindowScreenshot.failedWindow', 'The window "{0}" could not be captured.', getAppWindowLabel(result.window))
+				: localize('appWindowScreenshot.failed', 'The windows of other apps could not be listed.'),
+			[
+				{
+					label: localize('appWindowScreenshot.pickWindow', 'Pick a Window...'),
+					run: () => {
+						void commandService.executeCommand(PICK_APP_WINDOW_SCREENSHOT_COMMAND_ID);
+					}
+				}
+			]
 		);
 	}
 	return undefined;
@@ -236,7 +289,7 @@ async function attachAppWindowScreenshot(accessor: ServicesAccessor, request: IA
 	const inBackground = !hostService.hasFocus;
 	const chatInUse = request.sessionResource ? chatWidgetService.getWidgetBySessionResource(request.sessionResource) : chatWidgetService.lastFocusedWidget;
 	if (chatInUse && !chatInUse.attachmentCapabilities.supportsImageAttachments) {
-		notificationService.info(localize('appWindowScreenshot.noImages', "This chat does not accept images."));
+		notificationService.info(localize('appWindowScreenshot.noImages', 'This chat does not accept images.'));
 		return;
 	}
 	const sessionInUse = request.sessionResource ?? chatInUse?.viewModel?.sessionResource;
@@ -269,7 +322,7 @@ async function attachAppWindowScreenshot(accessor: ServicesAccessor, request: IA
 			if (widget && isEqual(widget.viewModel?.sessionResource, sessionInUse)) {
 				await chatWidgetService.reveal(widget);
 			} else {
-				widget = await chatWidgetService.revealWidget() ?? chatWidgetService.lastFocusedWidget;
+				widget = (await chatWidgetService.revealWidget()) ?? chatWidgetService.lastFocusedWidget;
 			}
 			// The chat input drops the attachments that it got before its session loaded.
 			if (widget && !widget.viewModel) {
@@ -290,26 +343,31 @@ async function attachAppWindowScreenshot(accessor: ServicesAccessor, request: IA
 		const attachment = widget.inputPart.getAttachmentElement(screenshot.entry.id);
 		attachment?.style.setProperty('visibility', 'hidden');
 		try {
-			await appWindowScreenshotService.endCaptureFeedback({ element: attachment ?? widget.inputPart.inputContainerElement ?? widget.inputPart.element, image: screenshot.image });
+			await appWindowScreenshotService.endCaptureFeedback({
+				element: attachment ?? widget.inputPart.inputContainerElement ?? widget.inputPart.element,
+				image: screenshot.image
+			});
 		} finally {
 			attachment?.style.removeProperty('visibility');
 		}
 		await focused;
 		widget.focusInput();
-		status(localize('appWindowScreenshot.attached', "Attached a screenshot of {0}.", screenshot.entry.name));
+		status(localize('appWindowScreenshot.attached', 'Attached a screenshot of {0}.', screenshot.entry.name));
 	} finally {
 		void appWindowScreenshotService.endCaptureFeedback();
 	}
 }
 
 class AttachAppWindowScreenshotAction extends Action2 {
-
 	constructor() {
 		super({
 			id: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
 			title: ATTACH_APP_WINDOW_SCREENSHOT_TITLE,
 			metadata: {
-				description: localize2('chat.attachAppWindowScreenshot.description', "Attaches a screenshot of the window of another app to chat: the window that you are using, or the one that you just left."),
+				description: localize2(
+					'chat.attachAppWindowScreenshot.description',
+					'Attaches a screenshot of the window of another app to chat: the window that you are using, or the one that you just left.'
+				)
 			},
 			category: CHAT_CATEGORY,
 			f1: true,
@@ -317,25 +375,27 @@ class AttachAppWindowScreenshotAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyS,
-				mac: { primary: KeyMod.WinCtrl | KeyMod.CtrlCmd | KeyCode.KeyS },
-			},
+				mac: { primary: KeyMod.WinCtrl | KeyMod.CtrlCmd | KeyCode.KeyS }
+			}
 		});
 	}
 
 	run(accessor: ServicesAccessor, args?: unknown): Promise<void> {
-		return attachAppWindowScreenshot(accessor, { source: 'command', sessionResource: isAttachAppWindowScreenshotArgs(args) ? args.sessionResource : undefined });
+		return attachAppWindowScreenshot(accessor, {
+			source: 'command',
+			sessionResource: isAttachAppWindowScreenshotArgs(args) ? args.sessionResource : undefined
+		});
 	}
 }
 
 class PickAppWindowScreenshotAction extends Action2 {
-
 	constructor() {
 		super({
 			id: PICK_APP_WINDOW_SCREENSHOT_COMMAND_ID,
-			title: localize2('chat.pickAppWindowScreenshot', "Pick App Window to Screenshot..."),
+			title: localize2('chat.pickAppWindowScreenshot', 'Pick App Window to Screenshot...'),
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: AppWindowScreenshotsEnabled,
+			precondition: AppWindowScreenshotsEnabled
 		});
 	}
 
@@ -346,15 +406,12 @@ class PickAppWindowScreenshotAction extends Action2 {
 
 /** The Add Context item, which lets the user pick the window to capture, as Pick App Window to Screenshot does. */
 class AppWindowScreenshotContextValuePick implements IChatContextValueItem {
-
 	readonly type = 'valuePick';
 	readonly icon = Codicon.deviceCamera;
-	readonly label = localize('chatContext.appWindowScreenshot', "Screenshot App Window...");
+	readonly label = localize('chatContext.appWindowScreenshot', 'Screenshot App Window...');
 	readonly commandId = PICK_APP_WINDOW_SCREENSHOT_COMMAND_ID;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	async isEnabled(widget: IChatWidget): Promise<boolean> {
 		const model = widget.input.selectedLanguageModel.get();
@@ -364,35 +421,39 @@ class AppWindowScreenshotContextValuePick implements IChatContextValueItem {
 
 	/** Attaches the screenshot to this chat itself, so that it shrinks into its attachment, and returns nothing to attach. */
 	async asAttachment(widget: IChatWidget): Promise<undefined> {
-		await this.instantiationService.invokeFunction(attachAppWindowScreenshot, { source: 'addContext', pick: true, sessionResource: widget.viewModel?.sessionResource });
+		await this.instantiationService.invokeFunction(attachAppWindowScreenshot, {
+			source: 'addContext',
+			pick: true,
+			sessionResource: widget.viewModel?.sessionResource
+		});
 		return undefined;
 	}
 }
 
 /** Offers the Add Context item, and the tip that enables the keybinding in all apps, while the feature is on. */
 class AppWindowScreenshotContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chat.appWindowScreenshot';
 
 	constructor(
 		@IChatContextPickService contextPickService: IChatContextPickService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 		const enabled = observableConfigValue(ChatConfiguration.AppWindowScreenshotsEnabled, false, configurationService);
-		this._register(autorun(reader => {
-			if (enabled.read(reader)) {
-				reader.store.add(contextPickService.registerChatContextItem(instantiationService.createInstance(AppWindowScreenshotContextValuePick)));
-				reader.store.add(instantiationService.createInstance(AppWindowScreenshotKeybindingTip));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (enabled.read(reader)) {
+					reader.store.add(contextPickService.registerChatContextItem(instantiationService.createInstance(AppWindowScreenshotContextValuePick)));
+					reader.store.add(instantiationService.createInstance(AppWindowScreenshotKeybindingTip));
+				}
+			})
+		);
 	}
 }
 
 /** Shows {@link AppWindowScreenshotHint} above the main input of a chat widget, while the feature is on. */
 class AppWindowScreenshotHintContribution extends Disposable implements IChatWidgetContrib {
-
 	static readonly ID = 'chatAppWindowScreenshotHint';
 
 	readonly id = AppWindowScreenshotHintContribution.ID;
@@ -402,40 +463,53 @@ class AppWindowScreenshotHintContribution extends Disposable implements IChatWid
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ICommandService commandService: ICommandService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 
 		const input = widget.inputPart;
 		const enabled = observableConfigValue(ChatConfiguration.AppWindowScreenshotsEnabled, false, configurationService);
-		this._register(autorun(reader => {
-			if (!enabled.read(reader)) {
-				return;
-			}
-			reader.store.add(instantiationService.createInstance(AppWindowScreenshotHint, {
-				inputUri: input.inputUri,
-				noticeHost: input.noticeHost,
-				container: input.attachmentHintContainerElement,
-				getAttachmentIds: () => input.attachmentModel.attachments.map(attachment => attachment.id),
-				onDidChangeAttachments: input.attachmentModel.onDidChange,
-				onDidChangeDraft: Event.any<unknown>(widget.onDidAcceptInput, widget.onDidChangeViewModel),
-				canAttachScreenshots: () => {
-					const model = input.selectedLanguageModel.read(undefined);
-					return widget.location === ChatAgentLocation.Chat
-						&& !!widget.attachmentCapabilities.supportsImageAttachments
-						&& (isAutoLanguageModel(model) || !!model?.metadata.capabilities?.vision)
-						&& contextKeyService.contextMatchesRules(ChatContextKeys.enabled);
-				},
-			}, {
-				id: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
-				title: ATTACH_APP_WINDOW_SCREENSHOT_TITLE.value,
-				// Attaches to the chat that shows the hint, which need not be the chat that had focus last.
-				run: () => {
-					const sessionResource = widget.viewModel?.sessionResource;
-					void commandService.executeCommand(ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID, sessionResource ? { sessionResource } satisfies IAttachAppWindowScreenshotArgs : undefined);
-				},
-			}));
-		}));
+		this._register(
+			autorun(reader => {
+				if (!enabled.read(reader)) {
+					return;
+				}
+				reader.store.add(
+					instantiationService.createInstance(
+						AppWindowScreenshotHint,
+						{
+							inputUri: input.inputUri,
+							noticeHost: input.noticeHost,
+							container: input.attachmentHintContainerElement,
+							getAttachmentIds: () => input.attachmentModel.attachments.map(attachment => attachment.id),
+							onDidChangeAttachments: input.attachmentModel.onDidChange,
+							onDidChangeDraft: Event.any<unknown>(widget.onDidAcceptInput, widget.onDidChangeViewModel),
+							canAttachScreenshots: () => {
+								const model = input.selectedLanguageModel.read(undefined);
+								return (
+									widget.location === ChatAgentLocation.Chat &&
+									!!widget.attachmentCapabilities.supportsImageAttachments &&
+									(isAutoLanguageModel(model) || !!model?.metadata.capabilities?.vision) &&
+									contextKeyService.contextMatchesRules(ChatContextKeys.enabled)
+								);
+							}
+						},
+						{
+							id: ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
+							title: ATTACH_APP_WINDOW_SCREENSHOT_TITLE.value,
+							// Attaches to the chat that shows the hint, which need not be the chat that had focus last.
+							run: () => {
+								const sessionResource = widget.viewModel?.sessionResource;
+								void commandService.executeCommand(
+									ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
+									sessionResource ? ({ sessionResource } satisfies IAttachAppWindowScreenshotArgs) : undefined
+								);
+							}
+						}
+					)
+				);
+			})
+		);
 	}
 }
 

@@ -7,7 +7,13 @@ import { IWorkspaceFolderLocationService } from '../../../../platform/workspace/
 import { localize } from '../../../../nls.js';
 import { IWorkspaceEditingService } from '../common/workspaceEditing.js';
 import { URI } from '../../../../base/common/uri.js';
-import { hasWorkspaceFileExtension, isUntitledWorkspace, isWorkspaceIdentifier, IWorkspaceContextService, toWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
+import {
+	hasWorkspaceFileExtension,
+	isUntitledWorkspace,
+	isWorkspaceIdentifier,
+	IWorkspaceContextService,
+	toWorkspaceIdentifier
+} from '../../../../platform/workspace/common/workspace.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
 import { IWorkspacesService } from '../../../../platform/workspaces/common/workspaces.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
@@ -38,7 +44,6 @@ import { ConfigurationTarget } from '../../../../platform/configuration/common/c
 import { ILogService } from '../../../../platform/log/common/log.js';
 
 export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingService {
-
 	constructor(
 		@IJSONEditingService jsonEditingService: IJSONEditingService,
 		@IWorkspaceContextService contextService: IEditableWorkspaceContextService,
@@ -65,18 +70,40 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 		@ILogService logService: ILogService,
 		@IWorkspaceFolderLocationService workspaceFolderLocationService: IWorkspaceFolderLocationService,
 		@IWorkspaceTrustEnablementService workspaceTrustEnablementService: IWorkspaceTrustEnablementService,
-		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
+		@IAgentsModeService private readonly agentsModeService: IAgentsModeService
 	) {
-		super(jsonEditingService, contextService, configurationService, notificationService, commandService, fileService, textFileService, workspacesService, environmentService, fileDialogService, dialogService, hostService, uriIdentityService, workspaceTrustManagementService, userDataProfilesService, userDataProfileService, logService, workspaceFolderLocationService, workspaceTrustEnablementService);
+		super(
+			jsonEditingService,
+			contextService,
+			configurationService,
+			notificationService,
+			commandService,
+			fileService,
+			textFileService,
+			workspacesService,
+			environmentService,
+			fileDialogService,
+			dialogService,
+			hostService,
+			uriIdentityService,
+			workspaceTrustManagementService,
+			userDataProfilesService,
+			userDataProfileService,
+			logService,
+			workspaceFolderLocationService,
+			workspaceTrustEnablementService
+		);
 
 		this.registerListeners();
 	}
 
 	private registerListeners(): void {
-		this._register(this.lifecycleService.onBeforeShutdown(e => {
-			const saveOperation = this.saveUntitledBeforeShutdown(e.reason);
-			e.veto(saveOperation, 'veto.untitledWorkspace');
-		}));
+		this._register(
+			this.lifecycleService.onBeforeShutdown(e => {
+				const saveOperation = this.saveUntitledBeforeShutdown(e.reason);
+				e.veto(saveOperation, 'veto.untitledWorkspace');
+			})
+		);
 	}
 
 	private async saveUntitledBeforeShutdown(reason: ShutdownReason): Promise<boolean> {
@@ -104,11 +131,11 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 		let canceled = false;
 		const { result, checkboxChecked } = await this.dialogService.prompt<boolean>({
 			type: Severity.Warning,
-			message: localize('saveWorkspaceMessage', "Do you want to save your workspace configuration as a file?"),
-			detail: localize('saveWorkspaceDetail', "Save your workspace if you plan to open it again."),
+			message: localize('saveWorkspaceMessage', 'Do you want to save your workspace configuration as a file?'),
+			detail: localize('saveWorkspaceDetail', 'Save your workspace if you plan to open it again.'),
 			buttons: [
 				{
-					label: localize({ key: 'save', comment: ['&& denotes a mnemonic'] }, "&&Save"),
+					label: localize({ key: 'save', comment: ['&& denotes a mnemonic'] }, '&&Save'),
 					run: async () => {
 						const newWorkspacePath = await this.pickNewWorkspacePath();
 						if (!newWorkspacePath || !hasWorkspaceFileExtension(newWorkspacePath)) {
@@ -120,11 +147,13 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 
 							// Make sure to add the new workspace to the history to find it again
 							const newWorkspaceIdentifier = await this.workspacesService.getWorkspaceIdentifier(newWorkspacePath);
-							await this.workspacesService.addRecentlyOpened([{
-								label: this.labelService.getWorkspaceLabel(newWorkspaceIdentifier, { verbose: Verbosity.LONG }),
-								workspace: newWorkspaceIdentifier,
-								remoteAuthority: this.environmentService.remoteAuthority // remember whether this was a remote window
-							}]);
+							await this.workspacesService.addRecentlyOpened([
+								{
+									label: this.labelService.getWorkspaceLabel(newWorkspaceIdentifier, { verbose: Verbosity.LONG }),
+									workspace: newWorkspaceIdentifier,
+									remoteAuthority: this.environmentService.remoteAuthority // remember whether this was a remote window
+								}
+							]);
 
 							// Delete the untitled one
 							await this.workspacesService.deleteUntitledWorkspace(workspaceIdentifier);
@@ -152,7 +181,7 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 				}
 			},
 			checkbox: {
-				label: localize('doNotAskAgain', "Always discard untitled workspaces without asking")
+				label: localize('doNotAskAgain', 'Always discard untitled workspaces without asking')
 			}
 		});
 
@@ -167,10 +196,12 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 		const windows = await this.nativeHostService.getWindows({ includeAuxiliaryWindows: false });
 
 		// Prevent overwriting a workspace that is currently opened in another window
-		if (windows.some(window => isWorkspaceIdentifier(window.workspace) && this.uriIdentityService.extUri.isEqual(window.workspace.configPath, workspaceUri))) {
+		if (
+			windows.some(window => isWorkspaceIdentifier(window.workspace) && this.uriIdentityService.extUri.isEqual(window.workspace.configPath, workspaceUri))
+		) {
 			await this.dialogService.info(
 				localize('workspaceOpenedMessage', "Unable to save workspace '{0}'", basename(workspaceUri)),
-				localize('workspaceOpenedDetail', "The workspace is already opened in another window. Please close that window first and then try again.")
+				localize('workspaceOpenedDetail', 'The workspace is already opened in another window. Please close that window first and then try again.')
 			);
 
 			return false;
@@ -186,7 +217,7 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 	 */
 	private async leaveAgentsMode(): Promise<() => Promise<void>> {
 		if (!this.agentsModeService.isActive) {
-			return async () => { };
+			return async () => {};
 		}
 		await this.agentsModeService.setActive(false);
 		return async () => {
@@ -199,7 +230,7 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 	}
 
 	async enterWorkspace(workspaceUri: URI): Promise<void> {
-		const stopped = await this.extensionService.stopExtensionHosts(localize('restartExtensionHost.reason', "Opening a multi-root workspace"));
+		const stopped = await this.extensionService.stopExtensionHosts(localize('restartExtensionHost.reason', 'Opening a multi-root workspace'));
 		if (!stopped) {
 			return;
 		}
@@ -221,16 +252,19 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 
 					// Reinitialize backup service
 					if (this.workingCopyBackupService instanceof WorkingCopyBackupService) {
-						const newBackupWorkspaceHome = result.backupPath ? URI.file(result.backupPath).with({ scheme: this.environmentService.userRoamingDataHome.scheme }) : undefined;
+						const newBackupWorkspaceHome = result.backupPath
+							? URI.file(result.backupPath).with({ scheme: this.environmentService.userRoamingDataHome.scheme })
+							: undefined;
 						this.workingCopyBackupService.reinitialize(newBackupWorkspaceHome);
 					}
 				}
 
 				return result;
 			};
-			const result = this.workingCopyBackupService instanceof WorkingCopyBackupService
-				? await this.workingCopyBackupService.withBackupPathTransition(enterWorkspace)
-				: await enterWorkspace();
+			const result =
+				this.workingCopyBackupService instanceof WorkingCopyBackupService
+					? await this.workingCopyBackupService.withBackupPathTransition(enterWorkspace)
+					: await enterWorkspace();
 			if (result) {
 				// Fire event to allow participants to join
 				await this.fireDidEnterWorkspace(oldWorkspace, result.workspace);

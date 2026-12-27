@@ -11,33 +11,43 @@ import { IButtonConfigProvider, WorkbenchButtonBar } from '../../../../platform/
 import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from './fixtureUtils.js';
 
-export default defineThemedFixtureGroup({ path: 'platform/' }, {
-	Buttons: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['Nine captioned rows each show one button: a plain label, an icon with a label, that same button with the pixel spinner in place of its icon, a square icon-only button, that same button showing only the spinner, secondary label and icon-only variants, a custom label reading "Commit and Sync 2↑", and a dimmed disabled button. No button shows an icon and the spinner at once.'],
-		render: renderButtons,
-	}),
+export default defineThemedFixtureGroup(
+	{ path: 'platform/' },
+	{
+		Buttons: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'Nine captioned rows each show one button: a plain label, an icon with a label, that same button with the pixel spinner in place of its icon, a square icon-only button, that same button showing only the spinner, secondary label and icon-only variants, a custom label reading "Commit and Sync 2↑", and a dimmed disabled button. No button shows an icon and the spinner at once.'
+			],
+			render: renderButtons
+		}),
 
-	ButtonBars: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['Four captioned rows each show a bar: a labelled primary button followed by two secondary icon-only buttons, a split button with a chevron half, that same split button with the pixel spinner in place of the icon on its primary half, and a primary button beside a chevron-only overflow button. Each split-button divider is visible without leaking through the outer border at its top or bottom edge.'],
-		render: renderButtonBars,
-	}),
+		ButtonBars: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Four captioned rows each show a bar: a labelled primary button followed by two secondary icon-only buttons, a split button with a chevron half, that same split button with the pixel spinner in place of the icon on its primary half, and a primary button beside a chevron-only overflow button. Each split-button divider is visible without leaking through the outer border at its top or bottom edge.'
+			],
+			render: renderButtonBars
+		}),
 
-	IconToSpinnerWidth: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['Each scenario stacks a button showing an icon over the same button showing the pixel spinner. Both buttons of a pair are exactly as wide, so their right edges meet the same vertical guide line, and each verdict below reads "same width".'],
-		render: context => renderWidthComparison(context, { showLabel: true }),
-	}),
+		IconToSpinnerWidth: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'Each scenario stacks a button showing an icon over the same button showing the pixel spinner. Both buttons of a pair are exactly as wide, so their right edges meet the same vertical guide line, and each verdict below reads "same width".'
+			],
+			render: context => renderWidthComparison(context, { showLabel: true })
+		}),
 
-	IconOnlyToSpinnerWidth: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['Each scenario stacks a square icon-only button over the same button showing only the pixel spinner. Neither shows a label, both buttons of a pair are exactly as wide, so their right edges meet the same vertical guide line, and each verdict below reads "same width".'],
-		render: context => renderWidthComparison(context, { showLabel: false }),
-	}),
-});
-
+		IconOnlyToSpinnerWidth: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'Each scenario stacks a square icon-only button over the same button showing only the pixel spinner. Neither shows a label, both buttons of a pair are exactly as wide, so their right edges meet the same vertical guide line, and each verdict below reads "same width".'
+			],
+			render: context => renderWidthComparison(context, { showLabel: false })
+		})
+	}
+);
 
 // ============================================================================
 // Harness
@@ -46,7 +56,7 @@ export default defineThemedFixtureGroup({ path: 'platform/' }, {
 function createServices(context: ComponentFixtureContext): TestInstantiationService {
 	return createEditorServices(context.disposableStore, {
 		colorTheme: context.theme,
-		additionalServices: registerWorkbenchServices,
+		additionalServices: registerWorkbenchServices
 	});
 }
 
@@ -61,13 +71,9 @@ function addButtonBar(
 	container: HTMLElement,
 	actions: IAction[],
 	buttonConfigProvider: IButtonConfigProvider,
-	secondary: IAction[] = [],
+	secondary: IAction[] = []
 ): WorkbenchButtonBar {
-	const bar = context.disposableStore.add(instantiationService.createInstance(
-		WorkbenchButtonBar,
-		container,
-		{ buttonConfigProvider },
-	));
+	const bar = context.disposableStore.add(instantiationService.createInstance(WorkbenchButtonBar, container, { buttonConfigProvider }));
 	bar.update(actions, secondary);
 	for (const button of bar.buttons) {
 		// Buttons are `width: 100%`, so in a bare row each one would claim the
@@ -88,7 +94,7 @@ function action(id: string, label: string, icon?: ThemeIcon, enabled = true): IA
 		// button bar picks it up (see `MenuItemAction.class`).
 		class: icon ? ThemeIcon.asClassName(icon) : undefined,
 		enabled,
-		run: () => { },
+		run: () => {}
 	});
 }
 
@@ -131,7 +137,6 @@ function addBarHost(parent: HTMLElement): HTMLElement {
 	return host;
 }
 
-
 // ============================================================================
 // Single buttons
 // ============================================================================
@@ -154,7 +159,7 @@ function renderButtons(context: ComponentFixtureContext): void {
 		['Secondary', commit, { showIcon: true, showLabel: true, isSecondary: true }],
 		['Secondary icon only', commit, { showIcon: true, showLabel: false, isSecondary: true }],
 		['Custom label', commit, { showIcon: true, showLabel: true, customLabel: 'Commit and Sync 2↑' }],
-		['Disabled', disabled, { showIcon: true, showLabel: true }],
+		['Disabled', disabled, { showIcon: true, showLabel: true }]
 	];
 
 	for (const [caption, buttonAction, config] of scenarios) {
@@ -162,7 +167,6 @@ function renderButtons(context: ComponentFixtureContext): void {
 		addButtonBar(context, instantiationService, host, [buttonAction], () => config);
 	}
 }
-
 
 // ============================================================================
 // Button bars
@@ -180,24 +184,25 @@ function renderButtonBars(context: ComponentFixtureContext): void {
 
 	// The shape the changes title bar uses: a labelled primary followed by
 	// icon-only trailing actions.
-	const titleBarConfig: IButtonConfigProvider = (_action, index) => index === 0
-		? { showIcon: true, showLabel: true }
-		: { showIcon: true, showLabel: false };
+	const titleBarConfig: IButtonConfigProvider = (_action, index) =>
+		index === 0 ? { showIcon: true, showLabel: true } : { showIcon: true, showLabel: false };
 
 	const withDropdown = new SubmenuAction('fixture.dropdown', 'Create Pull Request', [
 		createPullRequest,
 		new Separator(),
 		action('fixture.createDraft', 'Create Draft Pull Request', Codicon.gitPullRequestDraft),
-		action('fixture.push', 'Push Branch', Codicon.repoPush),
+		action('fixture.push', 'Push Branch', Codicon.repoPush)
 	]);
 
 	const bars: readonly [caption: string, actions: IAction[], config: IButtonConfigProvider, secondary?: IAction[]][] = [
 		['Primary and trailing', [createPullRequest, viewChanges, openPullRequest], titleBarConfig],
 		['Split button', [withDropdown], titleBarConfig],
-		['Split button, busy', [withDropdown], (_action, index) => index === 0
-			? { showIcon: true, showLabel: true, showSpinner: true }
-			: { showIcon: true, showLabel: false }],
-		['Secondary overflow', [createPullRequest], titleBarConfig, [runCodeReview, openPullRequest]],
+		[
+			'Split button, busy',
+			[withDropdown],
+			(_action, index) => (index === 0 ? { showIcon: true, showLabel: true, showSpinner: true } : { showIcon: true, showLabel: false })
+		],
+		['Secondary overflow', [createPullRequest], titleBarConfig, [runCodeReview, openPullRequest]]
 	];
 
 	for (const [caption, actions, config, secondary] of bars) {
@@ -206,7 +211,6 @@ function renderButtonBars(context: ComponentFixtureContext): void {
 	}
 }
 
-
 // ============================================================================
 // Icon ⇄ spinner width comparison
 // ============================================================================
@@ -214,7 +218,7 @@ function renderButtonBars(context: ComponentFixtureContext): void {
 const widthComparisonScenarios: readonly { readonly label: string; readonly icon: ThemeIcon }[] = [
 	{ label: 'Create Pull Request', icon: Codicon.gitPullRequest },
 	{ label: 'Commit', icon: Codicon.gitCommit },
-	{ label: 'Merge', icon: Codicon.gitMerge },
+	{ label: 'Merge', icon: Codicon.gitMerge }
 ];
 
 interface IWidthComparisonRow {
@@ -259,10 +263,13 @@ async function renderWidthComparison(context: ComponentFixtureContext, options: 
 		const buttonAction = action(`fixture.width.${scenario.label}`, scenario.label, scenario.icon);
 		const withIconHost = addBarHost(stack);
 		const withSpinnerHost = addBarHost(stack);
-		const withIcon = addButtonBar(context, instantiationService, withIconHost, [buttonAction],
-			() => ({ showIcon: true, showLabel: options.showLabel })).buttons[0].element;
-		const withSpinner = addButtonBar(context, instantiationService, withSpinnerHost, [buttonAction],
-			() => ({ showIcon: true, showLabel: options.showLabel, showSpinner: true })).buttons[0].element;
+		const withIcon = addButtonBar(context, instantiationService, withIconHost, [buttonAction], () => ({ showIcon: true, showLabel: options.showLabel }))
+			.buttons[0].element;
+		const withSpinner = addButtonBar(context, instantiationService, withSpinnerHost, [buttonAction], () => ({
+			showIcon: true,
+			showLabel: options.showLabel,
+			showSpinner: true
+		})).buttons[0].element;
 
 		// Marks the right edge of the resting button across both rows: when the
 		// spinner changes the width, the lower button stops meeting the line.
@@ -289,15 +296,15 @@ async function renderWidthComparison(context: ComponentFixtureContext, options: 
 		const matches = Math.abs(delta) < 0.5;
 
 		row.guide.style.left = `${iconWidth}px`;
-		row.verdict.textContent = matches
-			? 'same width'
-			: `width changes by ${delta > 0 ? '+' : ''}${delta.toFixed(1)}px`;
+		row.verdict.textContent = matches ? 'same width' : `width changes by ${delta > 0 ? '+' : ''}${delta.toFixed(1)}px`;
 		row.verdict.style.color = matches ? 'var(--vscode-charts-green)' : 'var(--vscode-errorForeground)';
 
 		if (!matches) {
 			// Fails the fixture, so the regression is reported rather than only
 			// being visible to whoever reviews the screenshot.
-			console.error(`[buttonBar fixture] "${row.scenario.label}" (${options.showLabel ? 'icon and label' : 'icon only'}) changes width when the spinner replaces the icon: ${iconWidth}px at rest, ${spinnerWidth}px busy.`);
+			console.error(
+				`[buttonBar fixture] "${row.scenario.label}" (${options.showLabel ? 'icon and label' : 'icon only'}) changes width when the spinner replaces the icon: ${iconWidth}px at rest, ${spinnerWidth}px busy.`
+			);
 		}
 	}
 }

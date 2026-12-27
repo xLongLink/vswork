@@ -29,9 +29,25 @@ import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/
 import { IFileQuery, ISearchComplete, ISearchService } from '../../../../../workbench/services/search/common/search.js';
 import { IAgentFeedbackService } from '../../../../../workbench/contrib/sessions/browser/agentFeedback.js';
 import { ISessionsTasksService } from '../../../chat/browser/sessionsTasksService.js';
-import { ChatInteractivity, IChat, ISession, ISessionFolder, ISessionWorkspace, SessionRepositoryKind, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISendRequestSentEvent, ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ISessionChangeEvent, ISessionChangesetOperationInvokedEvent, ISessionsProvider } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionFolder,
+	ISessionWorkspace,
+	SessionRepositoryKind,
+	SessionStatus
+} from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	ISendRequestSentEvent,
+	ISessionsChangeEvent,
+	ISessionsManagementService
+} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import {
+	ISessionChangeEvent,
+	ISessionChangesetOperationInvokedEvent,
+	ISessionsProvider
+} from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsProvidersService, SessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
@@ -43,7 +59,11 @@ import { IWorkbenchAssignmentService } from '../../../../../workbench/services/a
 import { EditorChatUsage } from '../../../../../workbench/contrib/chat/common/editorChatUsage.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestLifecycleService } from '../../../../../workbench/test/common/workbenchTestServices.js';
-import { focusedSessionHostServiceOf, ITestSessionWithChat, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	focusedSessionHostServiceOf,
+	ITestSessionWithChat,
+	testGridPanes
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 interface IRequestSentTelemetry {
 	readonly isNewSession: boolean;
@@ -67,15 +87,17 @@ interface ISessionCountsTelemetry {
 }
 
 function isRequestSentTelemetry(data: unknown): data is IRequestSentTelemetry & ISessionCountsTelemetry {
-	return typeof data === 'object'
-		&& data !== null
-		&& typeof Reflect.get(data, 'isNewSession') === 'boolean'
-		&& typeof Reflect.get(data, 'isNewChat') === 'boolean'
-		&& typeof Reflect.get(data, 'visibleSessionsCount') === 'number'
-		&& typeof Reflect.get(data, 'nonArchivedSessionListCount') === 'number'
-		&& (Reflect.get(data, 'isolationKind') === 'worktree' || Reflect.get(data, 'isolationKind') === 'folder')
-		&& typeof Reflect.get(data, 'totalAttachementCount') === 'number'
-		&& typeof Reflect.get(data, 'attachmentKinds') === 'string';
+	return (
+		typeof data === 'object' &&
+		data !== null &&
+		typeof Reflect.get(data, 'isNewSession') === 'boolean' &&
+		typeof Reflect.get(data, 'isNewChat') === 'boolean' &&
+		typeof Reflect.get(data, 'visibleSessionsCount') === 'number' &&
+		typeof Reflect.get(data, 'nonArchivedSessionListCount') === 'number' &&
+		(Reflect.get(data, 'isolationKind') === 'worktree' || Reflect.get(data, 'isolationKind') === 'folder') &&
+		typeof Reflect.get(data, 'totalAttachementCount') === 'number' &&
+		typeof Reflect.get(data, 'attachmentKinds') === 'string'
+	);
 }
 
 /** Records the treatment of each `experimentTrigger` event with the assignment context the event carries. */
@@ -131,7 +153,7 @@ class TestTelemetryService extends NullTelemetryServiceShape {
 				nonArchivedSessionListCount: data.nonArchivedSessionListCount,
 				isolationKind: data.isolationKind,
 				totalAttachementCount: data.totalAttachementCount,
-				attachmentKinds: data.attachmentKinds,
+				attachmentKinds: data.attachmentKinds
 			});
 			this.sessionCounts.push({
 				currentWorkspaceInProgress: data.currentWorkspaceInProgress,
@@ -141,7 +163,7 @@ class TestTelemetryService extends NullTelemetryServiceShape {
 				allWorkspacesInProgress: data.allWorkspacesInProgress,
 				allWorkspacesUnread: data.allWorkspacesUnread,
 				allWorkspacesWaitingForInput: data.allWorkspacesWaitingForInput,
-				allWorkspacesNotDone: data.allWorkspacesNotDone,
+				allWorkspacesNotDone: data.allWorkspacesNotDone
 			});
 		}
 	}
@@ -164,7 +186,7 @@ const chat = {
 	isRead: constObservable(true),
 	interactivity: constObservable(ChatInteractivity.Full),
 	description: constObservable(undefined),
-	lastTurnEnd: constObservable(undefined),
+	lastTurnEnd: constObservable(undefined)
 } satisfies IChat;
 
 const session = {
@@ -190,7 +212,7 @@ const session = {
 	lastTurnEnd: constObservable(undefined),
 	chats: constObservable([chat]),
 	mainChat: constObservable(chat),
-	capabilities: constObservable({ supportsMultipleChats: true }),
+	capabilities: constObservable({ supportsMultipleChats: true })
 } satisfies ISession;
 
 function createWorkspace(uri: URI, folders: ISessionFolder[] = []): ISessionWorkspace {
@@ -200,7 +222,7 @@ function createWorkspace(uri: URI, folders: ISessionFolder[] = []): ISessionWork
 		icon: ThemeIcon.fromId('folder'),
 		folders,
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 }
 
@@ -221,8 +243,8 @@ function gitActionTelemetry(telemetryService: TestTelemetryService) {
 			mergePullRequest: summary.mergePullRequest,
 			createPullRequest: summary.createPullRequest,
 			createDraftPullRequest: summary.createDraftPullRequest,
-			hasUpdatePullRequest: Object.hasOwn(summary, 'updatePullRequest'),
-		},
+			hasUpdatePullRequest: Object.hasOwn(summary, 'updatePullRequest')
+		}
 	};
 }
 
@@ -247,7 +269,29 @@ class TestFileCountSearchService extends mock<ISearchService>() {
 suite('SessionsTelemetryContribution', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function setup(sessions: readonly ISession[], activeSession?: IObservable<ITestSessionWithChat | undefined>, visibleSessions: readonly (ITestSessionWithChat | undefined)[] = [], options: { searchService?: ISearchService; telemetryLevel?: TelemetryLevel; chatEntitlementService?: IChatEntitlementService; providersService?: ISessionsProvidersService } = {}): { telemetryService: TestTelemetryService; storageService: InMemoryStorageService; onWillSendRequest: Emitter<ISession>; onDidSendRequest: Emitter<ISendRequestSentEvent>; onDidArchiveSession: Emitter<ISession>; onModelAdded: Emitter<ITextModel>; contribution: SessionsTelemetryContribution; onDidChangeSessions: Emitter<ISessionsChangeEvent>; onDidDeleteSession: Emitter<ISession>; onDidInvokeChangesetOperation: Emitter<ISessionChangesetOperationInvokedEvent>; onDidExecuteCommand: Emitter<ICommandEvent> } {
+	function setup(
+		sessions: readonly ISession[],
+		activeSession?: IObservable<ITestSessionWithChat | undefined>,
+		visibleSessions: readonly (ITestSessionWithChat | undefined)[] = [],
+		options: {
+			searchService?: ISearchService;
+			telemetryLevel?: TelemetryLevel;
+			chatEntitlementService?: IChatEntitlementService;
+			providersService?: ISessionsProvidersService;
+		} = {}
+	): {
+		telemetryService: TestTelemetryService;
+		storageService: InMemoryStorageService;
+		onWillSendRequest: Emitter<ISession>;
+		onDidSendRequest: Emitter<ISendRequestSentEvent>;
+		onDidArchiveSession: Emitter<ISession>;
+		onModelAdded: Emitter<ITextModel>;
+		contribution: SessionsTelemetryContribution;
+		onDidChangeSessions: Emitter<ISessionsChangeEvent>;
+		onDidDeleteSession: Emitter<ISession>;
+		onDidInvokeChangesetOperation: Emitter<ISessionChangesetOperationInvokedEvent>;
+		onDidExecuteCommand: Emitter<ICommandEvent>;
+	} {
 		const onWillSendRequest = disposables.add(new Emitter<ISession>());
 		const onDidSendRequest = disposables.add(new Emitter<ISendRequestSentEvent>());
 		const onDidArchiveSession = disposables.add(new Emitter<ISession>());
@@ -256,7 +300,7 @@ suite('SessionsTelemetryContribution', () => {
 		const onDidDeleteSession = disposables.add(new Emitter<ISession>());
 		const onDidInvokeChangesetOperation = disposables.add(new Emitter<ISessionChangesetOperationInvokedEvent>());
 		const onDidExecuteCommand = disposables.add(new Emitter<ICommandEvent>());
-		const sessionsManagementService = new class extends mock<ISessionsManagementService>() {
+		const sessionsManagementService = new (class extends mock<ISessionsManagementService>() {
 			override readonly onWillSendRequest = onWillSendRequest.event;
 			override readonly onDidSendRequest = onDidSendRequest.event;
 			override readonly onDidArchiveSession = onDidArchiveSession.event;
@@ -267,70 +311,99 @@ suite('SessionsTelemetryContribution', () => {
 			override readonly onDidRenameSession = Event.None;
 			override readonly onDidChangeSessions = onDidChangeSessions.event;
 			override readonly onDidInvokeChangesetOperation = onDidInvokeChangesetOperation.event;
-			override getSessions(): ISession[] { return [...sessions]; }
-			override getSession(resource: URI): ISession | undefined { return sessions.find(s => s.resource.toString() === resource.toString()); }
-		}();
-		const sessionsService = new class extends mock<ISessionsService>() {
+			override getSessions(): ISession[] {
+				return [...sessions];
+			}
+			override getSession(resource: URI): ISession | undefined {
+				return sessions.find(s => s.resource.toString() === resource.toString());
+			}
+		})();
+		const sessionsService = new (class extends mock<ISessionsService>() {
 			readonly gridShown = constObservable(visibleSessions);
 			override readonly slotPanes = testGridPanes(this.gridShown);
 			readonly activeSession = activeSession ?? constObservable(undefined);
 			override readonly onDidToggleSessionStickiness = Event.None;
-		}();
+		})();
 		const telemetryService = new TestTelemetryService(options.telemetryLevel ?? TelemetryLevel.NONE);
 		const storageService = disposables.add(new InMemoryStorageService());
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override readonly onDidExecuteCommand = onDidExecuteCommand.event;
-		}();
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		})();
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidAddFeedback = Event.None;
 			override readonly onDidConvertFeedback = Event.None;
 			override readonly onDidAddReply = Event.None;
 			override readonly onDidSubmitFeedback = Event.None;
-		}();
-		const sessionsPartService = new class extends mock<ISessionsPartService>() {
+		})();
+		const sessionsPartService = new (class extends mock<ISessionsPartService>() {
 			override readonly onDidToggleMaximizeSession = Event.None;
-		}();
-		const providersService = options.providersService ?? new class extends mock<ISessionsProvidersService>() {
-			override readonly onDidChangeProviders = Event.None;
-			override getProviders() { return []; }
-		}();
-		const tasksService = new class extends mock<ISessionsTasksService>() {
+		})();
+		const providersService =
+			options.providersService ??
+			new (class extends mock<ISessionsProvidersService>() {
+				override readonly onDidChangeProviders = Event.None;
+				override getProviders() {
+					return [];
+				}
+			})();
+		const tasksService = new (class extends mock<ISessionsTasksService>() {
 			override readonly onDidRunTask = Event.None;
-			override async getAllTasks() { return []; }
-		}();
-		const modelService = new class extends mock<IModelService>() {
+			override async getAllTasks() {
+				return [];
+			}
+		})();
+		const modelService = new (class extends mock<IModelService>() {
 			override readonly onModelAdded = onModelAdded.event;
 			override readonly onModelRemoved = Event.None;
-			override getModels() { return []; }
-		}();
+			override getModels() {
+				return [];
+			}
+		})();
 
-		const contribution = disposables.add(new SessionsTelemetryContribution(
-			sessionsManagementService,
-			sessionsService,
-			focusedSessionHostServiceOf(sessionsService.activeSession),
+		const contribution = disposables.add(
+			new SessionsTelemetryContribution(
+				sessionsManagementService,
+				sessionsService,
+				focusedSessionHostServiceOf(sessionsService.activeSession),
+				telemetryService,
+				new (class extends mock<IUriIdentityService>() {
+					override readonly extUri = extUri;
+				})(),
+				storageService,
+				options.searchService ??
+					new (class extends mock<ISearchService>() {
+						override async fileSearch() {
+							return { results: [], messages: [], limitHit: false };
+						}
+					})(),
+				new TestConfigurationService(),
+				commandService,
+				feedbackService,
+				sessionsPartService,
+				providersService,
+				tasksService,
+				modelService,
+				new (class extends mock<ISessionsWindowUsageService>() {
+					override readonly hadPriorWindowOpen = false;
+					override readonly windowOpenCount = 1;
+				})(),
+				options.chatEntitlementService ?? new TestChatEntitlementService()
+			)
+		);
+
+		return {
 			telemetryService,
-			new class extends mock<IUriIdentityService>() {
-				override readonly extUri = extUri;
-			}(),
 			storageService,
-			options.searchService ?? new class extends mock<ISearchService>() {
-				override async fileSearch() { return { results: [], messages: [], limitHit: false }; }
-			}(),
-			new TestConfigurationService(),
-			commandService,
-			feedbackService,
-			sessionsPartService,
-			providersService,
-			tasksService,
-			modelService,
-			new class extends mock<ISessionsWindowUsageService>() {
-				override readonly hadPriorWindowOpen = false;
-				override readonly windowOpenCount = 1;
-			}(),
-			options.chatEntitlementService ?? new TestChatEntitlementService(),
-		));
-
-		return { telemetryService, storageService, onWillSendRequest, onDidSendRequest, onDidArchiveSession, onModelAdded, onDidInvokeChangesetOperation, onDidExecuteCommand, contribution, onDidChangeSessions, onDidDeleteSession };
+			onWillSendRequest,
+			onDidSendRequest,
+			onDidArchiveSession,
+			onModelAdded,
+			onDidInvokeChangesetOperation,
+			onDidExecuteCommand,
+			contribution,
+			onDidChangeSessions,
+			onDidDeleteSession
+		};
 	}
 
 	function registeredDisposableCount(contribution: SessionsTelemetryContribution): number {
@@ -338,72 +411,91 @@ suite('SessionsTelemetryContribution', () => {
 	}
 
 	for (const doneReason of ['deletedRemotely', 'archivedRemotely'] as const) {
-		test(`releases completed ${doneReason} timers while the window remains open`, () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-			const { contribution, onDidSendRequest, onDidChangeSessions, telemetryService } = setup([]);
-			const initial = registeredDisposableCount(contribution);
+		test(`releases completed ${doneReason} timers while the window remains open`, () =>
+			runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+				const { contribution, onDidSendRequest, onDidChangeSessions, telemetryService } = setup([]);
+				const initial = registeredDisposableCount(contribution);
 
-			for (let i = 0; i < 3; i++) {
-				const current = { ...session, sessionId: `remote-${i}`, resource: URI.parse(`test:///remote-${i}`), isArchived: constObservable(doneReason === 'archivedRemotely') };
-				onDidSendRequest.fire({ session: current, chat, isNewSession: true, isNewChat: true, options: { query: 'request' } });
-				onDidChangeSessions.fire({
-					added: [], removed: doneReason === 'deletedRemotely' ? [current] : [],
-					changed: doneReason === 'archivedRemotely' ? [current] : [],
-				});
-				await timeout(101);
+				for (let i = 0; i < 3; i++) {
+					const current = {
+						...session,
+						sessionId: `remote-${i}`,
+						resource: URI.parse(`test:///remote-${i}`),
+						isArchived: constObservable(doneReason === 'archivedRemotely')
+					};
+					onDidSendRequest.fire({ session: current, chat, isNewSession: true, isNewChat: true, options: { query: 'request' } });
+					onDidChangeSessions.fire({
+						added: [],
+						removed: doneReason === 'deletedRemotely' ? [current] : [],
+						changed: doneReason === 'archivedRemotely' ? [current] : []
+					});
+					await timeout(101);
 
-				assert.strictEqual(registeredDisposableCount(contribution), initial);
-			}
+					assert.strictEqual(registeredDisposableCount(contribution), initial);
+				}
 
-			assert.deepStrictEqual(telemetryService.sessionSummaries.map(summary => Reflect.get(summary as object, 'doneReason')), [doneReason, doneReason, doneReason]);
-		}));
+				assert.deepStrictEqual(
+					telemetryService.sessionSummaries.map(summary => Reflect.get(summary as object, 'doneReason')),
+					[doneReason, doneReason, doneReason]
+				);
+			}));
 	}
 
-	test('releases the deferred timer after local deletion claims the summary', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const { contribution, onDidSendRequest, onDidChangeSessions, onDidDeleteSession, telemetryService } = setup([session]);
-		const initial = registeredDisposableCount(contribution);
-		onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'request' } });
-		onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
-		onDidDeleteSession.fire(session);
+	test('releases the deferred timer after local deletion claims the summary', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const { contribution, onDidSendRequest, onDidChangeSessions, onDidDeleteSession, telemetryService } = setup([session]);
+			const initial = registeredDisposableCount(contribution);
+			onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'request' } });
+			onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
+			onDidDeleteSession.fire(session);
 
-		await timeout(101);
+			await timeout(101);
 
-		assert.deepStrictEqual({
-			registrations: registeredDisposableCount(contribution),
-			reasons: telemetryService.sessionSummaries.map(summary => Reflect.get(summary as object, 'doneReason')),
-		}, { registrations: initial, reasons: ['deleted'] });
-	}));
+			assert.deepStrictEqual(
+				{
+					registrations: registeredDisposableCount(contribution),
+					reasons: telemetryService.sessionSummaries.map(summary => Reflect.get(summary as object, 'doneReason'))
+				},
+				{ registrations: initial, reasons: ['deleted'] }
+			);
+		}));
 
-	test('cancels pending remote summaries when the telemetry contribution is disposed', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const { contribution, onDidSendRequest, onDidChangeSessions, telemetryService } = setup([session]);
-		onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'request' } });
-		onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
+	test('cancels pending remote summaries when the telemetry contribution is disposed', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const { contribution, onDidSendRequest, onDidChangeSessions, telemetryService } = setup([session]);
+			onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'request' } });
+			onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
 
-		contribution.dispose();
-		await timeout(101);
+			contribution.dispose();
+			await timeout(101);
 
-		assert.deepStrictEqual(telemetryService.sessionSummaries, []);
-	}));
+			assert.deepStrictEqual(telemetryService.sessionSummaries, []);
+		}));
 
 	test('reconciles delayed sessions after a same-ID provider replacement', async () => {
 		const providers = disposables.add(new SessionsProvidersService(disposables.add(new TestLifecycleService())));
-		const original = new class extends mock<ISessionsProvider>() {
+		const original = new (class extends mock<ISessionsProvider>() {
 			override readonly id = session.providerId;
 			override readonly order = 0;
 			override readonly onDidChangeSessions = Event.None;
-			override getSessions(): ISession[] { return []; }
-		}();
+			override getSessions(): ISession[] {
+				return [];
+			}
+		})();
 		const registration = disposables.add(providers.registerProvider(original));
 		const { telemetryService, onDidSendRequest } = setup([session], undefined, [], { providersService: providers });
 		onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'new session' } });
 		await timeout(0);
 		const changed = disposables.add(new Emitter<ISessionChangeEvent>());
 		let listed: ISession[] = [];
-		const replacement = new class extends mock<ISessionsProvider>() {
+		const replacement = new (class extends mock<ISessionsProvider>() {
 			override readonly id = session.providerId;
 			override readonly order = 0;
 			override readonly onDidChangeSessions = changed.event;
-			override getSessions(): ISession[] { return listed; }
-		}();
+			override getSessions(): ISession[] {
+				return listed;
+			}
+		})();
 		providers.batchProviderChanges(() => {
 			registration.dispose();
 			disposables.add(providers.registerProvider(replacement));
@@ -411,14 +503,17 @@ suite('SessionsTelemetryContribution', () => {
 		listed = [{ ...session, isArchived: constObservable(true) }];
 		changed.fire({ added: listed, removed: [], changed: [] });
 		await timeout(0);
-		assert.deepStrictEqual(telemetryService.events.map(event => event.name), ['agents/requestSent', 'agents/sessionSummary']);
+		assert.deepStrictEqual(
+			telemetryService.events.map(event => event.name),
+			['agents/requestSent', 'agents/sessionSummary']
+		);
 	});
 
 	test('adds the action-time SKU to requests and the current SKU to lifecycle actions and summaries', async () => {
-		const chatEntitlementService = new class extends mock<IChatEntitlementService>() {
+		const chatEntitlementService = new (class extends mock<IChatEntitlementService>() {
 			override entitlement = ChatEntitlement.Pro;
 			override sku = 'copilot_for_individual_user';
-		};
+		})();
 		const { telemetryService, onDidSendRequest, onDidArchiveSession } = setup([session], undefined, [], { chatEntitlementService });
 
 		onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'new session' } });
@@ -438,7 +533,7 @@ suite('SessionsTelemetryContribution', () => {
 			{ name: 'agents/sessionSummary', copilotSku: 'copilot_for_individual_user_pro' },
 			{ name: 'agents/sessionArchived', copilotSku: 'copilot_for_individual_user_pro' },
 			{ name: 'agents/requestSent', copilotSku: 'signedOut' },
-			{ name: 'agents/requestSent', copilotSku: 'unknown' },
+			{ name: 'agents/requestSent', copilotSku: 'unknown' }
 		]);
 	});
 
@@ -454,24 +549,48 @@ suite('SessionsTelemetryContribution', () => {
 			isNewChat: false,
 			options: {
 				query: 'follow up',
-				attachedContext: [{ kind: 'generic', id: 'context', name: 'Context', value: 'value' }],
-			},
+				attachedContext: [{ kind: 'generic', id: 'context', name: 'Context', value: 'value' }]
+			}
 		});
 		await Promise.resolve();
 
 		assert.deepStrictEqual(telemetryService.requestSentEvents, [
-			{ isNewSession: true, isNewChat: true, visibleSessionsCount: 0, nonArchivedSessionListCount: 1, isolationKind: 'folder', totalAttachementCount: 0, attachmentKinds: '{}' },
-			{ isNewSession: false, isNewChat: true, visibleSessionsCount: 0, nonArchivedSessionListCount: 1, isolationKind: 'folder', totalAttachementCount: 0, attachmentKinds: '{}' },
-			{ isNewSession: false, isNewChat: false, visibleSessionsCount: 0, nonArchivedSessionListCount: 1, isolationKind: 'folder', totalAttachementCount: 1, attachmentKinds: '{"generic":1}' },
+			{
+				isNewSession: true,
+				isNewChat: true,
+				visibleSessionsCount: 0,
+				nonArchivedSessionListCount: 1,
+				isolationKind: 'folder',
+				totalAttachementCount: 0,
+				attachmentKinds: '{}'
+			},
+			{
+				isNewSession: false,
+				isNewChat: true,
+				visibleSessionsCount: 0,
+				nonArchivedSessionListCount: 1,
+				isolationKind: 'folder',
+				totalAttachementCount: 0,
+				attachmentKinds: '{}'
+			},
+			{
+				isNewSession: false,
+				isNewChat: false,
+				visibleSessionsCount: 0,
+				nonArchivedSessionListCount: 1,
+				isolationKind: 'folder',
+				totalAttachementCount: 1,
+				attachmentKinds: '{"generic":1}'
+			}
 		]);
 	});
 
 	test('preserves the anonymous SKU on requests, lifecycle actions, and summaries', async () => {
-		const chatEntitlementService = new class extends mock<IChatEntitlementService>() {
+		const chatEntitlementService = new (class extends mock<IChatEntitlementService>() {
 			override entitlement = ChatEntitlement.Unknown;
 			override anonymous = true;
 			override sku = 'no_auth_limited_copilot';
-		};
+		})();
 		const { telemetryService, onDidSendRequest, onDidArchiveSession } = setup([session], undefined, [], { chatEntitlementService });
 
 		onDidSendRequest.fire({ session, chat, isNewSession: true, isNewChat: true, options: { query: 'anonymous session' } });
@@ -486,7 +605,7 @@ suite('SessionsTelemetryContribution', () => {
 			{ name: 'agents/requestSent', copilotSku: 'no_auth_limited_copilot' },
 			{ name: 'agents/sessionSummary', copilotSku: 'no_auth_limited_copilot' },
 			{ name: 'agents/sessionArchived', copilotSku: 'no_auth_limited_copilot' },
-			{ name: 'agents/requestSent', copilotSku: 'signedOut' },
+			{ name: 'agents/requestSent', copilotSku: 'signedOut' }
 		]);
 	});
 
@@ -496,7 +615,10 @@ suite('SessionsTelemetryContribution', () => {
 			none: undefined,
 			folder: createWorkspace(URI.file('/app'), [folder('/app')]),
 			folders: createWorkspace(URI.file('/app'), [folder('/app'), folder('/docs')]),
-			workspaceFile: { ...createWorkspace(URI.file('/app'), [folder('/app'), folder('/docs')]), workspaceConfig: { uri: URI.file('/ws/app.code-workspace'), name: 'app', folders: [URI.file('/app'), URI.file('/docs')] } },
+			workspaceFile: {
+				...createWorkspace(URI.file('/app'), [folder('/app'), folder('/docs')]),
+				workspaceConfig: { uri: URI.file('/ws/app.code-workspace'), name: 'app', folders: [URI.file('/app'), URI.file('/docs')] }
+			}
 		};
 		const kinds: Record<string, unknown[]> = {};
 		for (const [name, workspace] of Object.entries(workspaces)) {
@@ -516,10 +638,16 @@ suite('SessionsTelemetryContribution', () => {
 			const onDidRefetchAssignments = disposables.add(new Emitter<void>());
 			let experiments = cached ? ['flight'] : [];
 			telemetryService.assignmentContext = experiments.join(';');
-			disposables.add(new SessionWorkspacesExperimentTriggerContribution(telemetryService, configurationService, upcastPartial<IWorkbenchAssignmentService>({
-				getCurrentExperiments: async () => experiments,
-				onDidRefetchAssignments: onDidRefetchAssignments.event,
-			})));
+			disposables.add(
+				new SessionWorkspacesExperimentTriggerContribution(
+					telemetryService,
+					configurationService,
+					upcastPartial<IWorkbenchAssignmentService>({
+						getCurrentExperiments: async () => experiments,
+						onDidRefetchAssignments: onDidRefetchAssignments.event
+					})
+				)
+			);
 			// As the assignment service, which tells about fetched assignments before their context reaches telemetry
 			const fetch = async (fetched: string[]) => {
 				experiments = fetched;
@@ -533,22 +661,25 @@ suite('SessionsTelemetryContribution', () => {
 				atStart: [...telemetryService.sent],
 				fetchedNone: await fetch([]),
 				fetched: await fetch(['flight']),
-				fetchedAgain: await fetch(['flight']),
+				fetchedAgain: await fetch(['flight'])
 			};
 		};
 
-		const logged = ['config.sessions.workspaces.enabled with \'flight\''];
-		assert.deepStrictEqual({
-			on: await trigger(new TestExperimentConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: true }), true),
-			off: await trigger(new TestExperimentConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: false }), true),
-			notYetFetched: await trigger(new TestExperimentConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: false }), false),
-			configured: await trigger(new TestExperimentConfigurationService({}, { [SESSIONS_WORKSPACES_ENABLED_SETTING]: true }), true),
-		}, {
-			on: { atStart: logged, fetchedNone: logged, fetched: logged, fetchedAgain: logged },
-			off: { atStart: logged, fetchedNone: logged, fetched: logged, fetchedAgain: logged },
-			notYetFetched: { atStart: [], fetchedNone: [], fetched: logged, fetchedAgain: logged },
-			configured: { atStart: [], fetchedNone: [], fetched: [], fetchedAgain: [] },
-		});
+		const logged = [`config.sessions.workspaces.enabled with 'flight'`];
+		assert.deepStrictEqual(
+			{
+				on: await trigger(new TestExperimentConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: true }), true),
+				off: await trigger(new TestExperimentConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: false }), true),
+				notYetFetched: await trigger(new TestExperimentConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: false }), false),
+				configured: await trigger(new TestExperimentConfigurationService({}, { [SESSIONS_WORKSPACES_ENABLED_SETTING]: true }), true)
+			},
+			{
+				on: { atStart: logged, fetchedNone: logged, fetched: logged, fetchedAgain: logged },
+				off: { atStart: logged, fetchedNone: logged, fetched: logged, fetchedAgain: logged },
+				notYetFetched: { atStart: [], fetchedNone: [], fetched: logged, fetchedAgain: logged },
+				configured: { atStart: [], fetchedNone: [], fetched: [], fetchedAgain: [] }
+			}
+		);
 	});
 
 	test('requestSent includes editor usage without incrementing it for Agents messages', async () => {
@@ -564,7 +695,7 @@ suite('SessionsTelemetryContribution', () => {
 			editorMessages: 1,
 			editorMessagesWithOtherSessionInProgress: 1,
 			editorMessagesWithOtherSessionInProgressAcrossWindows: 1,
-			editorLastMessageSecondsAgo: 5,
+			editorLastMessageSecondsAgo: 5
 		});
 	});
 
@@ -580,26 +711,38 @@ suite('SessionsTelemetryContribution', () => {
 		secondSessionArchived.set(true, undefined);
 		await Promise.resolve();
 
-		assert.deepStrictEqual(telemetryService.requestSentEvents, [{
-			isNewSession: true,
-			isNewChat: true,
-			visibleSessionsCount: 1,
-			nonArchivedSessionListCount: 2,
-			isolationKind: 'folder',
-			totalAttachementCount: 0,
-			attachmentKinds: '{}',
-		}]);
+		assert.deepStrictEqual(telemetryService.requestSentEvents, [
+			{
+				isNewSession: true,
+				isNewChat: true,
+				visibleSessionsCount: 1,
+				nonArchivedSessionListCount: 2,
+				isolationKind: 'folder',
+				totalAttachementCount: 0,
+				attachmentKinds: '{}'
+			}
+		]);
 	});
 
 	test('requestSent uses the selected isolation for new sessions and workspace state otherwise', async () => {
 		const root = URI.file('/repo');
 		const workTreeUri = URI.file('/repo-worktree');
-		const worktreeWorkspace = createWorkspace(root, [{
-			root, workingDirectory: workTreeUri, name: 'repo', description: undefined,
-			gitRepository: { uri: root, workTreeUri, baseBranchName: 'main', gitHubInfo: constObservable(undefined) },
-		}]);
+		const worktreeWorkspace = createWorkspace(root, [
+			{
+				root,
+				workingDirectory: workTreeUri,
+				name: 'repo',
+				description: undefined,
+				gitRepository: { uri: root, workTreeUri, baseBranchName: 'main', gitHubInfo: constObservable(undefined) }
+			}
+		]);
 		const { telemetryService, onDidSendRequest } = setup([]);
-		const cases: { workspace: ISessionWorkspace | undefined; newSessionConfig?: ISendRequestSentEvent['newSessionConfig']; isNewSession: boolean; isNewChat: boolean }[] = [
+		const cases: {
+			workspace: ISessionWorkspace | undefined;
+			newSessionConfig?: ISendRequestSentEvent['newSessionConfig'];
+			isNewSession: boolean;
+			isNewChat: boolean;
+		}[] = [
 			{ workspace: undefined, newSessionConfig: { isolation: 'worktree', providerConfig: {} }, isNewSession: true, isNewChat: true },
 			{ workspace, newSessionConfig: { isolation: 'worktree', providerConfig: {} }, isNewSession: true, isNewChat: true },
 			{ workspace: worktreeWorkspace, newSessionConfig: { isolation: 'folder', providerConfig: {} }, isNewSession: true, isNewChat: true },
@@ -608,38 +751,51 @@ suite('SessionsTelemetryContribution', () => {
 			{ workspace, newSessionConfig: { isolation: 'worktree', providerConfig: {} }, isNewSession: false, isNewChat: true },
 			{ workspace: worktreeWorkspace, newSessionConfig: { isolation: 'folder', providerConfig: {} }, isNewSession: false, isNewChat: false },
 			{ workspace: worktreeWorkspace, newSessionConfig: { providerConfig: {} }, isNewSession: true, isNewChat: true },
-			{ workspace, newSessionConfig: { isolation: 'worktree', providerConfig: { isolation: 'folder', useWorktree: true } }, isNewSession: true, isNewChat: true },
-			{ workspace, newSessionConfig: { providerConfig: { isolation: 'worktree' } }, isNewSession: true, isNewChat: true },
+			{
+				workspace,
+				newSessionConfig: { isolation: 'worktree', providerConfig: { isolation: 'folder', useWorktree: true } },
+				isNewSession: true,
+				isNewChat: true
+			},
+			{ workspace, newSessionConfig: { providerConfig: { isolation: 'worktree' } }, isNewSession: true, isNewChat: true }
 		];
 		for (const [index, entry] of cases.entries()) {
 			onDidSendRequest.fire({
 				...entry,
 				session: { ...session, sessionId: `session-${index}`, workspace: constObservable(entry.workspace) },
 				chat,
-				options: { query: 'hi' },
+				options: { query: 'hi' }
 			});
 			await timeout(0);
 		}
 
-		assert.deepStrictEqual(telemetryService.requestSentEvents.map(e => e.isolationKind), [
-			'worktree', 'worktree', 'folder', 'folder', 'worktree', 'folder', 'worktree', 'worktree', 'worktree', 'folder',
-		]);
+		assert.deepStrictEqual(
+			telemetryService.requestSentEvents.map(e => e.isolationKind),
+			['worktree', 'worktree', 'folder', 'folder', 'worktree', 'folder', 'worktree', 'worktree', 'worktree', 'folder']
+		);
 	});
 
 	test('requestSent does not emit raw configuration values', async () => {
 		const withPrivateValues = setup([session]);
 		const withoutPrivateValues = setup([session]);
 		const event = { session, chat, isNewSession: true, isNewChat: true, options: { query: 'hi' } };
-		withPrivateValues.onDidSendRequest.fire({ ...event, newSessionConfig: { isolation: 'worktree', providerConfig: { branch: 'private-branch', providerOption: { privateValue: 'secret' } } } });
+		withPrivateValues.onDidSendRequest.fire({
+			...event,
+			newSessionConfig: { isolation: 'worktree', providerConfig: { branch: 'private-branch', providerOption: { privateValue: 'secret' } } }
+		});
 		withoutPrivateValues.onDidSendRequest.fire({ ...event, newSessionConfig: { isolation: 'worktree', providerConfig: {} } });
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			payloads: withPrivateValues.telemetryService.requestSentPayloads,
-			count: withPrivateValues.telemetryService.requestSentPayloads.length,
-		}, {
-			payloads: withoutPrivateValues.telemetryService.requestSentPayloads, count: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				payloads: withPrivateValues.telemetryService.requestSentPayloads,
+				count: withPrivateValues.telemetryService.requestSentPayloads.length
+			},
+			{
+				payloads: withoutPrivateValues.telemetryService.requestSentPayloads,
+				count: 1
+			}
+		);
 	});
 
 	test('requestSent session counts exclude the session the request was sent to', async () => {
@@ -648,22 +804,29 @@ suite('SessionsTelemetryContribution', () => {
 		const anchor = { ...session, status: constObservable(SessionStatus.InProgress), isRead: constObservable(false), workspace: constObservable(workspace) };
 		const listedAnchor = { ...anchor };
 		const otherInSameWorkspace = { ...anchor, sessionId: 'other', resource: URI.parse('test:///other') };
-		const otherWorkspaceSession = { ...anchor, sessionId: 'elsewhere', resource: URI.parse('test:///elsewhere'), workspace: constObservable(createWorkspace(URI.parse('file:///other-repo'))) };
+		const otherWorkspaceSession = {
+			...anchor,
+			sessionId: 'elsewhere',
+			resource: URI.parse('test:///elsewhere'),
+			workspace: constObservable(createWorkspace(URI.parse('file:///other-repo')))
+		};
 		const { telemetryService, onDidSendRequest } = setup([listedAnchor, otherInSameWorkspace, otherWorkspaceSession]);
 
 		onDidSendRequest.fire({ session: anchor, chat, isNewSession: false, isNewChat: false, options: { query: 'hi' } });
 		await Promise.resolve();
 
-		assert.deepStrictEqual(telemetryService.sessionCounts, [{
-			currentWorkspaceInProgress: 1,
-			currentWorkspaceUnread: 1,
-			currentWorkspaceWaitingForInput: 0,
-			currentWorkspaceNotDone: 1,
-			allWorkspacesInProgress: 2,
-			allWorkspacesUnread: 2,
-			allWorkspacesWaitingForInput: 0,
-			allWorkspacesNotDone: 2,
-		}]);
+		assert.deepStrictEqual(telemetryService.sessionCounts, [
+			{
+				currentWorkspaceInProgress: 1,
+				currentWorkspaceUnread: 1,
+				currentWorkspaceWaitingForInput: 0,
+				currentWorkspaceNotDone: 1,
+				allWorkspacesInProgress: 2,
+				allWorkspacesUnread: 2,
+				allWorkspacesWaitingForInput: 0,
+				allWorkspacesNotDone: 2
+			}
+		]);
 	});
 
 	test('workspace file count search is bounded and runs once per set of workspace folders', async () => {
@@ -672,10 +835,18 @@ suite('SessionsTelemetryContribution', () => {
 		const projectFolder: ISessionFolder = { root: URI.file('/project'), workingDirectory: URI.file('/project'), name: 'project', description: undefined };
 		const home = { ...session, workspace: constObservable(createWorkspace(URI.file('/home'), [homeFolder])) };
 		const otherHome = { ...home, sessionId: 'other-home', resource: URI.parse('test:///other-home') };
-		const project = { ...session, sessionId: 'project', resource: URI.parse('test:///project'), workspace: constObservable(createWorkspace(URI.file('/project'), [projectFolder])) };
+		const project = {
+			...session,
+			sessionId: 'project',
+			resource: URI.parse('test:///project'),
+			workspace: constObservable(createWorkspace(URI.file('/project'), [projectFolder]))
+		};
 		// Same workspace URI after the session gained an additional folder.
 		const projectAndHome = { ...project, workspace: constObservable(createWorkspace(URI.file('/project'), [projectFolder, homeFolder])) };
-		const { telemetryService, onWillSendRequest, onDidSendRequest } = setup([home, otherHome, project], undefined, [], { searchService, telemetryLevel: TelemetryLevel.USAGE });
+		const { telemetryService, onWillSendRequest, onDidSendRequest } = setup([home, otherHome, project], undefined, [], {
+			searchService,
+			telemetryLevel: TelemetryLevel.USAGE
+		});
 
 		for (const target of [home, home, otherHome, project, projectAndHome]) {
 			onWillSendRequest.fire(target);
@@ -683,31 +854,40 @@ suite('SessionsTelemetryContribution', () => {
 			await timeout(0);
 		}
 
-		assert.deepStrictEqual({ requests: searchService.requests, workspaceFileCounts: telemetryService.workspaceFileCounts }, {
-			requests: [
-				{ folders: ['/home'], maxResults: 20_000 },
-				{ folders: ['/project'], maxResults: 20_000 },
-				{ folders: ['/project'], maxResults: 20_000 },
-				{ folders: ['/home'], maxResults: 19_995 },
-			],
-			workspaceFileCounts: [20_000, 20_000, 20_000, 5, 20_000],
-		});
+		assert.deepStrictEqual(
+			{ requests: searchService.requests, workspaceFileCounts: telemetryService.workspaceFileCounts },
+			{
+				requests: [
+					{ folders: ['/home'], maxResults: 20_000 },
+					{ folders: ['/project'], maxResults: 20_000 },
+					{ folders: ['/project'], maxResults: 20_000 },
+					{ folders: ['/home'], maxResults: 19_995 }
+				],
+				workspaceFileCounts: [20_000, 20_000, 20_000, 5, 20_000]
+			}
+		);
 	});
 
 	test('workspace file count is not computed without usage telemetry', async () => {
 		const searchService = new TestFileCountSearchService();
 		const homeFolder: ISessionFolder = { root: URI.file('/home'), workingDirectory: URI.file('/home'), name: 'home', description: undefined };
 		const target = { ...session, workspace: constObservable(createWorkspace(URI.file('/home'), [homeFolder])) };
-		const { telemetryService, onWillSendRequest, onDidSendRequest } = setup([target], undefined, [], { searchService, telemetryLevel: TelemetryLevel.ERROR });
+		const { telemetryService, onWillSendRequest, onDidSendRequest } = setup([target], undefined, [], {
+			searchService,
+			telemetryLevel: TelemetryLevel.ERROR
+		});
 
 		onWillSendRequest.fire(target);
 		onDidSendRequest.fire({ session: target, chat, isNewSession: false, isNewChat: false, options: { query: 'hi' } });
 		await timeout(0);
 
-		assert.deepStrictEqual({ requests: searchService.requests, workspaceFileCounts: telemetryService.workspaceFileCounts }, {
-			requests: [],
-			workspaceFileCounts: [-1],
-		});
+		assert.deepStrictEqual(
+			{ requests: searchService.requests, workspaceFileCounts: telemetryService.workspaceFileCounts },
+			{
+				requests: [],
+				workspaceFileCounts: [-1]
+			}
+		);
 	});
 
 	test('sessionSummary counts characters and distinct files typed in the active session working directory only', () => {
@@ -716,7 +896,10 @@ suite('SessionsTelemetryContribution', () => {
 		const worktree = URI.file('/repo/worktree');
 		const folder: ISessionFolder = { root: URI.file('/repo'), workingDirectory: worktree, name: 'repo', description: undefined };
 		const tracked = { ...session, workspace: constObservable(createWorkspace(worktree, [folder])) };
-		const { telemetryService, onDidSendRequest, onDidArchiveSession, onModelAdded } = setup([tracked], constObservable(upcastPartial<ITestSessionWithChat>(tracked)));
+		const { telemetryService, onDidSendRequest, onDidArchiveSession, onModelAdded } = setup(
+			[tracked],
+			constObservable(upcastPartial<ITestSessionWithChat>(tracked))
+		);
 		onDidSendRequest.fire({ session: tracked, chat, isNewSession: true, isNewChat: true, options: { query: 'hi' } });
 
 		const inWorktree = disposables.add(createTextModel('', null, undefined, URI.file('/repo/worktree/file.ts')));
@@ -739,7 +922,7 @@ suite('SessionsTelemetryContribution', () => {
 				const { typedCharacters, typedFileCount, folderCount } = s as { typedCharacters: number; typedFileCount: number; folderCount: number };
 				return { typedCharacters, typedFileCount, folderCount };
 			}),
-			[{ typedCharacters: 8, typedFileCount: 2, folderCount: 1 }],
+			[{ typedCharacters: 8, typedFileCount: 2, folderCount: 1 }]
 		);
 	});
 
@@ -748,7 +931,7 @@ suite('SessionsTelemetryContribution', () => {
 			...session,
 			sessionId: id,
 			resource: URI.parse(`test:///${id}`),
-			workspace: constObservable(createWorkspace(worktree, [{ root: URI.file('/repo'), workingDirectory: worktree, name: id, description: undefined }])),
+			workspace: constObservable(createWorkspace(worktree, [{ root: URI.file('/repo'), workingDirectory: worktree, name: id, description: undefined }]))
 		});
 		const first = makeSession('first', URI.file('/repo/wt-first'));
 		const second = makeSession('second', URI.file('/repo/wt-second'));
@@ -772,7 +955,10 @@ suite('SessionsTelemetryContribution', () => {
 		onDidArchiveSession.fire(first);
 		onDidArchiveSession.fire(second);
 
-		assert.deepStrictEqual(telemetryService.sessionSummaries.map(s => (s as { typedCharacters: number }).typedCharacters), [5, 3]);
+		assert.deepStrictEqual(
+			telemetryService.sessionSummaries.map(s => (s as { typedCharacters: number }).typedCharacters),
+			[5, 3]
+		);
 	});
 
 	test('typing survives a flush while the session workspace is still hydrating', () => {
@@ -781,7 +967,10 @@ suite('SessionsTelemetryContribution', () => {
 		const worktree = URI.file('/repo/worktree');
 		const workspace = observableValue<ISessionWorkspace | undefined>('workspace', undefined);
 		const tracked = { ...session, workspace };
-		const { telemetryService, storageService, onDidSendRequest, onDidArchiveSession, onModelAdded } = setup([tracked], constObservable(upcastPartial<ITestSessionWithChat>(tracked)));
+		const { telemetryService, storageService, onDidSendRequest, onDidArchiveSession, onModelAdded } = setup(
+			[tracked],
+			constObservable(upcastPartial<ITestSessionWithChat>(tracked))
+		);
 		onDidSendRequest.fire({ session: tracked, chat, isNewSession: true, isNewChat: true, options: { query: 'hi' } });
 
 		const file = disposables.add(createTextModel('', null, undefined, URI.file('/repo/worktree/file.ts')));
@@ -794,7 +983,10 @@ suite('SessionsTelemetryContribution', () => {
 
 		onDidArchiveSession.fire(tracked);
 
-		assert.deepStrictEqual(telemetryService.sessionSummaries.map(s => (s as { typedCharacters: number }).typedCharacters), [5]);
+		assert.deepStrictEqual(
+			telemetryService.sessionSummaries.map(s => (s as { typedCharacters: number }).typedCharacters),
+			[5]
+		);
 	});
 
 	test('counts invoked changeset operations by what they do: local merge apart from pull request merge, draft from ready pull requests', async () => {
@@ -834,15 +1026,25 @@ suite('SessionsTelemetryContribution', () => {
 				'agents/createPullRequest',
 				'agents/createPullRequest',
 				'agents/createDraftPullRequest',
-				'agents/createDraftPullRequest',
+				'agents/createDraftPullRequest'
 			],
-			summary: { commit: 1, commitAndSync: 0, syncChanges: 1, mergeChanges: 1, mergePullRequest: 1, createPullRequest: 4, createDraftPullRequest: 3, hasUpdatePullRequest: false },
+			summary: {
+				commit: 1,
+				commitAndSync: 0,
+				syncChanges: 1,
+				mergeChanges: 1,
+				mergePullRequest: 1,
+				createPullRequest: 4,
+				createDraftPullRequest: 3,
+				hasUpdatePullRequest: false
+			}
 		});
 	});
 
 	test('counts the Create PR form sent to chat as creating a ready or draft pull request', async () => {
 		const { telemetryService, onDidSendRequest, onDidArchiveSession } = setup([session]);
-		const send = (metadata?: Record<string, unknown>) => onDidSendRequest.fire({ session, chat, isNewSession: false, isNewChat: false, options: { query: 'Create a pull request', metadata } });
+		const send = (metadata?: Record<string, unknown>) =>
+			onDidSendRequest.fire({ session, chat, isNewSession: false, isNewChat: false, options: { query: 'Create a pull request', metadata } });
 
 		send(createPullRequestChatMeta({ draft: false, agentMerge: false }));
 		send(createPullRequestChatMeta({ draft: true, agentMerge: false }));
@@ -854,7 +1056,16 @@ suite('SessionsTelemetryContribution', () => {
 
 		assert.deepStrictEqual(gitActionTelemetry(telemetryService), {
 			events: ['agents/createPullRequest', 'agents/createDraftPullRequest'],
-			summary: { commit: 0, commitAndSync: 0, syncChanges: 0, mergeChanges: 0, mergePullRequest: 0, createPullRequest: 1, createDraftPullRequest: 1, hasUpdatePullRequest: false },
+			summary: {
+				commit: 0,
+				commitAndSync: 0,
+				syncChanges: 0,
+				mergeChanges: 0,
+				mergePullRequest: 0,
+				createPullRequest: 1,
+				createDraftPullRequest: 1,
+				hasUpdatePullRequest: false
+			}
 		});
 	});
 
@@ -872,7 +1083,7 @@ suite('SessionsTelemetryContribution', () => {
 			'workbench.action.agentSessions.runSkill.createPR',
 			'workbench.action.agentSessions.runSkill.createDraftPR',
 			'workbench.action.agentSessions.runSkill.updatePR',
-			'workbench.action.agentSessions.runSkill.merge',
+			'workbench.action.agentSessions.runSkill.merge'
 		]) {
 			onDidExecuteCommand.fire({ commandId, args: [session.resource] });
 		}
@@ -888,19 +1099,30 @@ suite('SessionsTelemetryContribution', () => {
 				'agents/mergeChanges',
 				'agents/mergeChanges',
 				'agents/createPullRequest',
-				'agents/createDraftPullRequest',
+				'agents/createDraftPullRequest'
 			],
-			summary: { commit: 1, commitAndSync: 1, syncChanges: 1, mergeChanges: 2, mergePullRequest: 0, createPullRequest: 1, createDraftPullRequest: 1, hasUpdatePullRequest: false },
+			summary: {
+				commit: 1,
+				commitAndSync: 1,
+				syncChanges: 1,
+				mergeChanges: 2,
+				mergePullRequest: 0,
+				createPullRequest: 1,
+				createDraftPullRequest: 1,
+				hasUpdatePullRequest: false
+			}
 		});
 	});
 
-	test('reports which changes a Changes action ran on, and the session\'s number of repositories', async () => {
+	test(`reports which changes a Changes action ran on, and the session's number of repositories`, async () => {
 		const folder = (path: string, isRepository: boolean): ISessionFolder => ({
 			root: URI.file(path),
 			workingDirectory: URI.file(path),
 			name: path,
 			description: undefined,
-			gitRepository: isRepository ? { uri: URI.file(path), workTreeUri: undefined, baseBranchName: 'main', gitHubInfo: constObservable(undefined) } : undefined,
+			gitRepository: isRepository
+				? { uri: URI.file(path), workTreeUri: undefined, baseBranchName: 'main', gitHubInfo: constObservable(undefined) }
+				: undefined
 		});
 		// An agent host session reports its repositories: its folder's own and one in a subfolder
 		const agentHostSession = {
@@ -911,9 +1133,9 @@ suite('SessionsTelemetryContribution', () => {
 				...createWorkspace(URI.file('/mono'), [folder('/mono', true)]),
 				repositories: [
 					{ root: URI.file('/mono'), folder: URI.file('/mono'), kind: SessionRepositoryKind.Folder },
-					{ root: URI.file('/mono/lib'), folder: URI.file('/mono'), kind: SessionRepositoryKind.Nested },
-				],
-			}),
+					{ root: URI.file('/mono/lib'), folder: URI.file('/mono'), kind: SessionRepositoryKind.Nested }
+				]
+			})
 		};
 		// A folder whose Git information says it is not a repository
 		const notARepository = (path: string): ISessionFolder => {
@@ -921,20 +1143,31 @@ suite('SessionsTelemetryContribution', () => {
 			return { ...base, gitRepository: { ...base.gitRepository!, isRepository: constObservable(false) } };
 		};
 		// A Copilot CLI session does not: its folders that are a repository count
-		const cliSession = { ...session, sessionId: 'cli', resource: URI.parse('test:///cli'), workspace: constObservable(createWorkspace(URI.file('/app'), [folder('/app', true), folder('/notes', false), notARepository('/scratch')])) };
+		const cliSession = {
+			...session,
+			sessionId: 'cli',
+			resource: URI.parse('test:///cli'),
+			workspace: constObservable(createWorkspace(URI.file('/app'), [folder('/app', true), folder('/notes', false), notARepository('/scratch')]))
+		};
 		const { telemetryService, onDidInvokeChangesetOperation, onDidExecuteCommand, onDidSendRequest } = setup([agentHostSession, cliSession]);
 
 		onDidInvokeChangesetOperation.fire({ session: agentHostSession, operationId: 'commit', isRepositoryChangeset: true });
 		onDidInvokeChangesetOperation.fire({ session: agentHostSession, operationId: 'sync' });
 		onDidExecuteCommand.fire({ commandId: 'github.copilot.sessions.commit', args: [cliSession.resource] });
-		onDidSendRequest.fire({ session: agentHostSession, chat, isNewSession: false, isNewChat: false, options: { query: 'Create a pull request', metadata: createPullRequestChatMeta({ draft: false, agentMerge: false }) } });
+		onDidSendRequest.fire({
+			session: agentHostSession,
+			chat,
+			isNewSession: false,
+			isNewChat: false,
+			options: { query: 'Create a pull request', metadata: createPullRequestChatMeta({ draft: false, agentMerge: false }) }
+		});
 		await timeout(0);
 
 		assert.deepStrictEqual(telemetryService.changesActions, [
 			{ name: 'agents/commit', scope: 'oneRepository', repositoryCount: 2 },
 			{ name: 'agents/syncChanges', scope: 'allRepositories', repositoryCount: 2 },
 			{ name: 'agents/commit', scope: 'allRepositories', repositoryCount: 1 },
-			{ name: 'agents/createPullRequest', scope: 'unknown', repositoryCount: 2 },
+			{ name: 'agents/createPullRequest', scope: 'unknown', repositoryCount: 2 }
 		]);
 	});
 });

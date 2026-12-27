@@ -51,9 +51,11 @@ suite('linked editing', () => {
 		languageFeaturesService = instantiationService.get(ILanguageFeaturesService);
 		languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 
-		disposables.add(languageConfigurationService.register(languageId, {
-			wordPattern: /[a-zA-Z]+/
-		}));
+		disposables.add(
+			languageConfigurationService.register(languageId, {
+				wordPattern: /[a-zA-Z]+/
+			})
+		);
 	});
 
 	teardown(() => {
@@ -63,7 +65,9 @@ suite('linked editing', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createMockEditor(text: string | string[]): ITestCodeEditor {
-		const model = disposables.add(instantiateTextModel(instantiationService, typeof text === 'string' ? text : text.join('\n'), languageId, undefined, mockFile));
+		const model = disposables.add(
+			instantiateTextModel(instantiationService, typeof text === 'string' ? text : text.join('\n'), languageId, undefined, mockFile)
+		);
 		const editor = disposables.add(instantiateTestCodeEditor(instantiationService, model));
 		return editor;
 	}
@@ -76,24 +80,24 @@ suite('linked editing', () => {
 	) {
 		test(name, async () => {
 			await runWithFakedTimers({}, async () => {
-
-				disposables.add(languageFeaturesService.linkedEditingRangeProvider.register(mockFileSelector, {
-					provideLinkedEditingRanges(model: ITextModel, pos: IPosition) {
-						const wordAtPos = model.getWordAtPosition(pos);
-						if (wordAtPos) {
-							const matches = model.findMatches(wordAtPos.word, false, false, true, USUAL_WORD_SEPARATORS, false);
-							return { ranges: matches.map(m => m.range), wordPattern: initialState.responseWordPattern };
+				disposables.add(
+					languageFeaturesService.linkedEditingRangeProvider.register(mockFileSelector, {
+						provideLinkedEditingRanges(model: ITextModel, pos: IPosition) {
+							const wordAtPos = model.getWordAtPosition(pos);
+							if (wordAtPos) {
+								const matches = model.findMatches(wordAtPos.word, false, false, true, USUAL_WORD_SEPARATORS, false);
+								return { ranges: matches.map(m => m.range), wordPattern: initialState.responseWordPattern };
+							}
+							return { ranges: [], wordPattern: initialState.responseWordPattern };
 						}
-						return { ranges: [], wordPattern: initialState.responseWordPattern };
-					}
-				}));
+					})
+				);
 
 				const editor = createMockEditor(initialState.text);
 				editor.updateOptions({ linkedEditing: true });
-				const linkedEditingContribution = disposables.add(editor.registerAndInstantiateContribution(
-					LinkedEditingContribution.ID,
-					LinkedEditingContribution,
-				));
+				const linkedEditingContribution = disposables.add(
+					editor.registerAndInstantiateContribution(LinkedEditingContribution.ID, LinkedEditingContribution)
+				);
 				linkedEditingContribution.setDebounceDuration(0);
 
 				const testEditor: TestEditor = {
@@ -115,9 +119,9 @@ suite('linked editing', () => {
 						} else if (handlerId === 'deleteLeft') {
 							editor.runCommand(CoreEditingCommands.DeleteLeft, payload);
 						} else if (handlerId === 'deleteWordLeft') {
-							instantiationService.invokeFunction((accessor) => (new DeleteWordLeft()).runEditorCommand(accessor, editor, payload));
+							instantiationService.invokeFunction(accessor => new DeleteWordLeft().runEditorCommand(accessor, editor, payload));
 						} else if (handlerId === 'deleteAllLeft') {
-							instantiationService.invokeFunction((accessor) => (new DeleteAllLeftAction()).runEditorCommand(accessor, editor, payload));
+							instantiationService.invokeFunction(accessor => new DeleteAllLeftAction().runEditorCommand(accessor, editor, payload));
 						} else {
 							throw new Error(`Unknown handler ${handlerId}!`);
 						}
@@ -133,7 +137,7 @@ suite('linked editing', () => {
 
 				await operations(testEditor, linkedEditingContribution);
 
-				return new Promise<void>((resolve) => {
+				return new Promise<void>(resolve => {
 					setTimeout(() => {
 						if (typeof expectedEndText === 'string') {
 							assert.strictEqual(editor.getModel()!.getValue(), expectedEndText);
@@ -154,145 +158,240 @@ suite('linked editing', () => {
 	/**
 	 * Simple insertion
 	 */
-	testCase('Simple insert - initial', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iooo></iooo>');
+	testCase(
+		'Simple insert - initial',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iooo></iooo>'
+	);
 
-	testCase('Simple insert - middle', state, async (editor) => {
-		const pos = new Position(1, 3);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<oioo></oioo>');
+	testCase(
+		'Simple insert - middle',
+		state,
+		async editor => {
+			const pos = new Position(1, 3);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<oioo></oioo>'
+	);
 
-	testCase('Simple insert - end', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<oooi></oooi>');
+	testCase(
+		'Simple insert - end',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<oooi></oooi>'
+	);
 
 	/**
 	 * Simple insertion - end
 	 */
-	testCase('Simple insert end - initial', state, async (editor) => {
-		const pos = new Position(1, 8);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iooo></iooo>');
+	testCase(
+		'Simple insert end - initial',
+		state,
+		async editor => {
+			const pos = new Position(1, 8);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iooo></iooo>'
+	);
 
-	testCase('Simple insert end - middle', state, async (editor) => {
-		const pos = new Position(1, 9);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<oioo></oioo>');
+	testCase(
+		'Simple insert end - middle',
+		state,
+		async editor => {
+			const pos = new Position(1, 9);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<oioo></oioo>'
+	);
 
-	testCase('Simple insert end - end', state, async (editor) => {
-		const pos = new Position(1, 11);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<oooi></oooi>');
+	testCase(
+		'Simple insert end - end',
+		state,
+		async editor => {
+			const pos = new Position(1, 11);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<oooi></oooi>'
+	);
 
 	/**
 	 * Boundary insertion
 	 */
-	testCase('Simple insert - out of boundary', state, async (editor) => {
-		const pos = new Position(1, 1);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, 'i<ooo></ooo>');
+	testCase(
+		'Simple insert - out of boundary',
+		state,
+		async editor => {
+			const pos = new Position(1, 1);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'i<ooo></ooo>'
+	);
 
-	testCase('Simple insert - out of boundary 2', state, async (editor) => {
-		const pos = new Position(1, 6);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<ooo>i</ooo>');
+	testCase(
+		'Simple insert - out of boundary 2',
+		state,
+		async editor => {
+			const pos = new Position(1, 6);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<ooo>i</ooo>'
+	);
 
-	testCase('Simple insert - out of boundary 3', state, async (editor) => {
-		const pos = new Position(1, 7);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<ooo><i/ooo>');
+	testCase(
+		'Simple insert - out of boundary 3',
+		state,
+		async editor => {
+			const pos = new Position(1, 7);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<ooo><i/ooo>'
+	);
 
-	testCase('Simple insert - out of boundary 4', state, async (editor) => {
-		const pos = new Position(1, 12);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<ooo></ooo>i');
+	testCase(
+		'Simple insert - out of boundary 4',
+		state,
+		async editor => {
+			const pos = new Position(1, 12);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<ooo></ooo>i'
+	);
 
 	/**
 	 * Insert + Move
 	 */
-	testCase('Continuous insert', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iiooo></iiooo>');
+	testCase(
+		'Continuous insert',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iiooo></iiooo>'
+	);
 
-	testCase('Quick inserts with a range update before synchronization', state, async (editor, contribution) => {
-		await editor.setPosition(new Position(1, 2));
-		const firstSync = editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		const secondSync = editor.trigger('keyboard', Handler.Type, { text: 'j' });
-		await contribution.updateRanges();
-		await Promise.all([firstSync, secondSync]);
-		await editor.trigger('keyboard', Handler.Type, { text: 'k' });
-	}, '<ijkooo></ijkooo>');
+	testCase(
+		'Quick inserts with a range update before synchronization',
+		state,
+		async (editor, contribution) => {
+			await editor.setPosition(new Position(1, 2));
+			const firstSync = editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			const secondSync = editor.trigger('keyboard', Handler.Type, { text: 'j' });
+			await contribution.updateRanges();
+			await Promise.all([firstSync, secondSync]);
+			await editor.trigger('keyboard', Handler.Type, { text: 'k' });
+		},
+		'<ijkooo></ijkooo>'
+	);
 
-	testCase('Quick inserts in closing tag with a range update before synchronization', state, async (editor, contribution) => {
-		await editor.setPosition(new Position(1, 8));
-		const firstSync = editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		const secondSync = editor.trigger('keyboard', Handler.Type, { text: 'j' });
-		await contribution.updateRanges();
-		await Promise.all([firstSync, secondSync]);
-		await editor.trigger('keyboard', Handler.Type, { text: 'k' });
-	}, '<ijkooo></ijkooo>');
+	testCase(
+		'Quick inserts in closing tag with a range update before synchronization',
+		state,
+		async (editor, contribution) => {
+			await editor.setPosition(new Position(1, 8));
+			const firstSync = editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			const secondSync = editor.trigger('keyboard', Handler.Type, { text: 'j' });
+			await contribution.updateRanges();
+			await Promise.all([firstSync, secondSync]);
+			await editor.trigger('keyboard', Handler.Type, { text: 'k' });
+		},
+		'<ijkooo></ijkooo>'
+	);
 
-	testCase('Insert - move - insert', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		await editor.setPosition(new Position(1, 4));
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<ioioo></ioioo>');
+	testCase(
+		'Insert - move - insert',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			await editor.setPosition(new Position(1, 4));
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<ioioo></ioioo>'
+	);
 
-	testCase('Insert - move - insert outside region', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		await editor.setPosition(new Position(1, 7));
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iooo>i</iooo>');
+	testCase(
+		'Insert - move - insert outside region',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			await editor.setPosition(new Position(1, 7));
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iooo>i</iooo>'
+	);
 
-	testCase('Edits outside the reference range refresh linked editing', state, async (editor) => {
-		await editor.setPosition(new Position(1, 2));
-		await editor.executeEdits([{ range: new Range(1, 8, 1, 11), text: 'other' }]);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iooo></other>');
+	testCase(
+		'Edits outside the reference range refresh linked editing',
+		state,
+		async editor => {
+			await editor.setPosition(new Position(1, 2));
+			await editor.executeEdits([{ range: new Range(1, 8, 1, 11), text: 'other' }]);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iooo></other>'
+	);
 
 	/**
 	 * Selection insert
 	 */
-	testCase('Selection insert - simple', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.setSelection(new Range(1, 2, 1, 3));
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<ioo></ioo>');
+	testCase(
+		'Selection insert - simple',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.setSelection(new Range(1, 2, 1, 3));
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<ioo></ioo>'
+	);
 
-	testCase('Selection insert - whole', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.setSelection(new Range(1, 2, 1, 5));
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<i></i>');
+	testCase(
+		'Selection insert - whole',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.setSelection(new Range(1, 2, 1, 5));
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<i></i>'
+	);
 
-	testCase('Selection insert - across boundary', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.setSelection(new Range(1, 1, 1, 3));
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, 'ioo></oo>');
+	testCase(
+		'Selection insert - across boundary',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.setSelection(new Range(1, 1, 1, 3));
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'ioo></oo>'
+	);
 
 	/**
 	 * @todo
@@ -309,43 +408,73 @@ suite('linked editing', () => {
 	/**
 	 * Break out behavior
 	 */
-	testCase('Breakout - type space', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: ' ' });
-	}, '<ooo ></ooo>');
+	testCase(
+		'Breakout - type space',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: ' ' });
+		},
+		'<ooo ></ooo>'
+	);
 
-	testCase('Breakout - type space then undo', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: ' ' });
-		editor.undo();
-	}, '<ooo></ooo>');
+	testCase(
+		'Breakout - type space then undo',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: ' ' });
+			editor.undo();
+		},
+		'<ooo></ooo>'
+	);
 
-	testCase('Breakout - type space in middle', state, async (editor) => {
-		const pos = new Position(1, 4);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: ' ' });
-	}, '<oo o></ooo>');
+	testCase(
+		'Breakout - type space in middle',
+		state,
+		async editor => {
+			const pos = new Position(1, 4);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: ' ' });
+		},
+		'<oo o></ooo>'
+	);
 
-	testCase('Breakout - paste content starting with space', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Paste, { text: ' i="i"' });
-	}, '<ooo i="i"></ooo>');
+	testCase(
+		'Breakout - paste content starting with space',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Paste, { text: ' i="i"' });
+		},
+		'<ooo i="i"></ooo>'
+	);
 
-	testCase('Breakout - paste content starting with space then undo', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Paste, { text: ' i="i"' });
-		editor.undo();
-	}, '<ooo></ooo>');
+	testCase(
+		'Breakout - paste content starting with space then undo',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Paste, { text: ' i="i"' });
+			editor.undo();
+		},
+		'<ooo></ooo>'
+	);
 
-	testCase('Breakout - paste content starting with space in middle', state, async (editor) => {
-		const pos = new Position(1, 4);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Paste, { text: ' i' });
-	}, '<oo io></ooo>');
+	testCase(
+		'Breakout - paste content starting with space in middle',
+		state,
+		async editor => {
+			const pos = new Position(1, 4);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Paste, { text: ' i' });
+		},
+		'<oo io></ooo>'
+	);
 
 	/**
 	 * Break out with custom provider wordPattern
@@ -356,85 +485,140 @@ suite('linked editing', () => {
 		responseWordPattern: /[a-yA-Y]+/
 	};
 
-	testCase('Breakout with stop pattern - insert', state3, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iooo></iooo>');
+	testCase(
+		'Breakout with stop pattern - insert',
+		state3,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iooo></iooo>'
+	);
 
-	testCase('Breakout with stop pattern - insert stop char', state3, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'z' });
-	}, '<zooo></ooo>');
+	testCase(
+		'Breakout with stop pattern - insert stop char',
+		state3,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'z' });
+		},
+		'<zooo></ooo>'
+	);
 
-	testCase('Breakout with stop pattern - paste char', state3, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Paste, { text: 'z' });
-	}, '<zooo></ooo>');
+	testCase(
+		'Breakout with stop pattern - paste char',
+		state3,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Paste, { text: 'z' });
+		},
+		'<zooo></ooo>'
+	);
 
-	testCase('Breakout with stop pattern - paste string', state3, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Paste, { text: 'zo' });
-	}, '<zoooo></ooo>');
+	testCase(
+		'Breakout with stop pattern - paste string',
+		state3,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Paste, { text: 'zo' });
+		},
+		'<zoooo></ooo>'
+	);
 
-	testCase('Breakout with stop pattern - insert at end', state3, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'z' });
-	}, '<oooz></ooo>');
+	testCase(
+		'Breakout with stop pattern - insert at end',
+		state3,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'z' });
+		},
+		'<oooz></ooo>'
+	);
 
 	const state4 = {
 		...state,
 		responseWordPattern: /[a-eA-E]+/
 	};
 
-	testCase('Breakout with stop pattern - insert stop char, respos', state4, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, '<iooo></ooo>');
+	testCase(
+		'Breakout with stop pattern - insert stop char, respos',
+		state4,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		'<iooo></ooo>'
+	);
 
 	/**
 	 * Delete
 	 */
-	testCase('Delete - left char', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', 'deleteLeft', {});
-	}, '<oo></oo>');
+	testCase(
+		'Delete - left char',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', 'deleteLeft', {});
+		},
+		'<oo></oo>'
+	);
 
-	testCase('Quick deletes with a range update before synchronization', state, async (editor, contribution) => {
-		await editor.setPosition(new Position(1, 5));
-		const firstSync = editor.trigger('keyboard', 'deleteLeft', {});
-		const secondSync = editor.trigger('keyboard', 'deleteLeft', {});
-		await contribution.updateRanges();
-		await Promise.all([firstSync, secondSync]);
-		await editor.trigger('keyboard', 'deleteLeft', {});
-	}, '<></>');
+	testCase(
+		'Quick deletes with a range update before synchronization',
+		state,
+		async (editor, contribution) => {
+			await editor.setPosition(new Position(1, 5));
+			const firstSync = editor.trigger('keyboard', 'deleteLeft', {});
+			const secondSync = editor.trigger('keyboard', 'deleteLeft', {});
+			await contribution.updateRanges();
+			await Promise.all([firstSync, secondSync]);
+			await editor.trigger('keyboard', 'deleteLeft', {});
+		},
+		'<></>'
+	);
 
-	testCase('Delete - left char then undo', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', 'deleteLeft', {});
-		editor.undo();
-	}, '<ooo></ooo>');
+	testCase(
+		'Delete - left char then undo',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', 'deleteLeft', {});
+			editor.undo();
+		},
+		'<ooo></ooo>'
+	);
 
-	testCase('Delete - left word', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', 'deleteWordLeft', {});
-	}, '<></>');
+	testCase(
+		'Delete - left word',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', 'deleteWordLeft', {});
+		},
+		'<></>'
+	);
 
-	testCase('Delete - left word then undo', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', 'deleteWordLeft', {});
-		editor.undo();
-		editor.undo();
-	}, '<ooo></ooo>');
+	testCase(
+		'Delete - left word then undo',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', 'deleteWordLeft', {});
+			editor.undo();
+			editor.undo();
+		},
+		'<ooo></ooo>'
+	);
 
 	/**
 	 * Todo: Fix test
@@ -457,63 +641,87 @@ suite('linked editing', () => {
 	// 	editor.undo();
 	// }, '></ooo>');
 
-	testCase('Delete - left all then undo twice', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', 'deleteAllLeft', {});
-		editor.undo();
-		editor.undo();
-	}, '<ooo></ooo>');
+	testCase(
+		'Delete - left all then undo twice',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', 'deleteAllLeft', {});
+			editor.undo();
+			editor.undo();
+		},
+		'<ooo></ooo>'
+	);
 
-	testCase('Delete - selection', state, async (editor) => {
-		const pos = new Position(1, 5);
-		await editor.setPosition(pos);
-		await editor.setSelection(new Range(1, 2, 1, 3));
-		await editor.trigger('keyboard', 'deleteLeft', {});
-	}, '<oo></oo>');
+	testCase(
+		'Delete - selection',
+		state,
+		async editor => {
+			const pos = new Position(1, 5);
+			await editor.setPosition(pos);
+			await editor.setSelection(new Range(1, 2, 1, 3));
+			await editor.trigger('keyboard', 'deleteLeft', {});
+		},
+		'<oo></oo>'
+	);
 
-	testCase('Delete - selection across boundary', state, async (editor) => {
-		const pos = new Position(1, 3);
-		await editor.setPosition(pos);
-		await editor.setSelection(new Range(1, 1, 1, 3));
-		await editor.trigger('keyboard', 'deleteLeft', {});
-	}, 'oo></oo>');
+	testCase(
+		'Delete - selection across boundary',
+		state,
+		async editor => {
+			const pos = new Position(1, 3);
+			await editor.setPosition(pos);
+			await editor.setSelection(new Range(1, 1, 1, 3));
+			await editor.trigger('keyboard', 'deleteLeft', {});
+		},
+		'oo></oo>'
+	);
 
 	/**
 	 * Undo / redo
 	 */
-	testCase('Undo/redo - simple undo', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		editor.undo();
-		editor.undo();
-	}, '<ooo></ooo>');
+	testCase(
+		'Undo/redo - simple undo',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			editor.undo();
+			editor.undo();
+		},
+		'<ooo></ooo>'
+	);
 
-	testCase('Undo/redo - simple undo/redo', state, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-		editor.undo();
-		editor.redo();
-	}, '<iooo></iooo>');
+	testCase(
+		'Undo/redo - simple undo/redo',
+		state,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+			editor.undo();
+			editor.redo();
+		},
+		'<iooo></iooo>'
+	);
 
 	/**
 	 * Multi line
 	 */
 	const state2 = {
-		text: [
-			'<ooo>',
-			'</ooo>'
-		]
+		text: ['<ooo>', '</ooo>']
 	};
 
-	testCase('Multiline insert', state2, async (editor) => {
-		const pos = new Position(1, 2);
-		await editor.setPosition(pos);
-		await editor.trigger('keyboard', Handler.Type, { text: 'i' });
-	}, [
-		'<iooo>',
-		'</iooo>'
-	]);
+	testCase(
+		'Multiline insert',
+		state2,
+		async editor => {
+			const pos = new Position(1, 2);
+			await editor.setPosition(pos);
+			await editor.trigger('keyboard', Handler.Type, { text: 'i' });
+		},
+		['<iooo>', '</iooo>']
+	);
 });

@@ -9,7 +9,6 @@ import { renderLabelWithIcons } from '../../browser/ui/iconLabel/iconLabels.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 
 suite('renderLabelWithIcons', () => {
-
 	test('no icons', () => {
 		const result = renderLabelWithIcons(' hello World .');
 
@@ -47,9 +46,7 @@ suite('renderLabelWithIcons', () => {
 	});
 
 	const elementsToString = (elements: Array<HTMLElement | string>): string => {
-		return elements
-			.map(elem => isHTMLElement(elem) ? elem.outerHTML : elem)
-			.reduce((a, b) => a + b, '');
+		return elements.map(elem => (isHTMLElement(elem) ? elem.outerHTML : elem)).reduce((a, b) => a + b, '');
 	};
 
 	ensureNoDisposablesAreLeakedInTestSuite();

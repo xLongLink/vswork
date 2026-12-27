@@ -139,20 +139,10 @@ async function generateCodeChallenge(codeVerifier: string): Promise<string> {
 
 	// Base64url encode the digest
 	const base64String = btoa(String.fromCharCode(...new Uint8Array(digest)));
-	return base64String
-		.replace(/\+/g, '-')
-		.replace(/\//g, '_')
-		.replace(/=+$/, '');
+	return base64String.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-async function exchangeCodeForToken(
-	logger: Log,
-	endpointUri: Uri,
-	redirectUri: Uri,
-	code: string,
-	codeVerifier: string,
-	enterpriseUri?: Uri
-): Promise<string> {
+async function exchangeCodeForToken(logger: Log, endpointUri: Uri, redirectUri: Uri, code: string, codeVerifier: string, enterpriseUri?: Uri): Promise<string> {
 	logger.info('Exchanging code for token...');
 
 	const clientSecret = Config.gitHubClientSecret;
@@ -177,7 +167,7 @@ async function exchangeCodeForToken(
 		method: 'POST',
 		headers: {
 			Accept: 'application/json',
-			'Content-Type': 'application/x-www-form-urlencoded',
+			'Content-Type': 'application/x-www-form-urlencoded'
 		},
 		body: body.toString()
 	});
@@ -223,65 +213,72 @@ class UrlHandlerFlow implements IFlow {
 		extraAuthorizeParameters,
 		uriHandler,
 		existingLogin,
-		logger,
+		logger
 	}: IFlowTriggerOptions): Promise<string> {
 		logger.info(`Trying without local server... (${scopes})`);
-		return await window.withProgress<string>({
-			location: ProgressLocation.Notification,
-			notificationId: 'githubAuthentication.signIn.browser',
-			title: l10n.t({
-				message: 'Signing in to {0}...',
-				args: [baseUri.authority],
-				comment: ['The {0} will be a url, e.g. github.com']
-			}),
-			cancellable: true
-		}, async (_, token) => {
-			// Generate PKCE parameters
-			const codeVerifier = generateRandomString(64);
-			const codeChallenge = await generateCodeChallenge(codeVerifier);
+		return await window.withProgress<string>(
+			{
+				location: ProgressLocation.Notification,
+				notificationId: 'githubAuthentication.signIn.browser',
+				title: l10n.t({
+					message: 'Signing in to {0}...',
+					args: [baseUri.authority],
+					comment: ['The {0} will be a url, e.g. github.com']
+				}),
+				cancellable: true
+			},
+			async (_, token) => {
+				// Generate PKCE parameters
+				const codeVerifier = generateRandomString(64);
+				const codeChallenge = await generateCodeChallenge(codeVerifier);
 
-			const promise = uriHandler.waitForCode(logger, scopes, nonce, token, baseUri);
+				const promise = uriHandler.waitForCode(logger, scopes, nonce, token, baseUri);
 
-			const searchParams = new URLSearchParams([
-				['client_id', Config.gitHubClientId],
-				['redirect_uri', redirectUri.toString(true)],
-				['scope', scopes],
-				['state', encodeURIComponent(callbackUri.toString(true))],
-				['code_challenge', codeChallenge],
-				['code_challenge_method', 'S256']
-			]);
-			if (existingLogin) {
-				searchParams.append('login', existingLogin);
-			} else {
-				searchParams.append('prompt', 'select_account');
-			}
-			if (signInProvider) {
-				searchParams.append('provider', signInProvider);
-			}
-			if (extraAuthorizeParameters) {
-				for (const [key, value] of Object.entries(extraAuthorizeParameters)) {
-					searchParams.append(key, value);
+				const searchParams = new URLSearchParams([
+					['client_id', Config.gitHubClientId],
+					['redirect_uri', redirectUri.toString(true)],
+					['scope', scopes],
+					['state', encodeURIComponent(callbackUri.toString(true))],
+					['code_challenge', codeChallenge],
+					['code_challenge_method', 'S256']
+				]);
+				if (existingLogin) {
+					searchParams.append('login', existingLogin);
+				} else {
+					searchParams.append('prompt', 'select_account');
 				}
+				if (signInProvider) {
+					searchParams.append('provider', signInProvider);
+				}
+				if (extraAuthorizeParameters) {
+					for (const [key, value] of Object.entries(extraAuthorizeParameters)) {
+						searchParams.append(key, value);
+					}
+				}
+
+				// The extra toString, parse is apparently needed for env.openExternal
+				// to open the correct URL.
+				const uri = Uri.parse(
+					baseUri
+						.with({
+							path: '/login/oauth/authorize',
+							query: searchParams.toString()
+						})
+						.toString(true)
+				);
+				await env.openExternal(uri);
+
+				const code = await promise;
+
+				const proxyEndpoints: { [providerId: string]: string } | undefined = await commands.executeCommand('workbench.getCodeExchangeProxyEndpoints');
+				const endpointUrl = proxyEndpoints?.github
+					? Uri.parse(`${proxyEndpoints.github}login/oauth/access_token`)
+					: baseUri.with({ path: '/login/oauth/access_token' });
+
+				const accessToken = await exchangeCodeForToken(logger, endpointUrl, redirectUri, code, codeVerifier, enterpriseUri);
+				return accessToken;
 			}
-
-			// The extra toString, parse is apparently needed for env.openExternal
-			// to open the correct URL.
-			const uri = Uri.parse(baseUri.with({
-				path: '/login/oauth/authorize',
-				query: searchParams.toString()
-			}).toString(true));
-			await env.openExternal(uri);
-
-			const code = await promise;
-
-			const proxyEndpoints: { [providerId: string]: string } | undefined = await commands.executeCommand('workbench.getCodeExchangeProxyEndpoints');
-			const endpointUrl = proxyEndpoints?.github
-				? Uri.parse(`${proxyEndpoints.github}login/oauth/access_token`)
-				: baseUri.with({ path: '/login/oauth/access_token' });
-
-			const accessToken = await exchangeCodeForToken(logger, endpointUrl, redirectUri, code, codeVerifier, enterpriseUri);
-			return accessToken;
-		});
+		);
 	}
 }
 
@@ -317,72 +314,78 @@ class LocalServerFlow implements IFlow {
 		logger
 	}: IFlowTriggerOptions): Promise<string> {
 		logger.info(`Trying with local server... (${scopes})`);
-		return await window.withProgress<string>({
-			location: ProgressLocation.Notification,
-			notificationId: 'githubAuthentication.signIn.browser',
-			title: l10n.t({
-				message: 'Signing in to {0}...',
-				args: [baseUri.authority],
-				comment: ['The {0} will be a url, e.g. github.com']
-			}),
-			cancellable: true
-		}, async (_, token) => {
-			// Generate PKCE parameters
-			const codeVerifier = generateRandomString(64);
-			const codeChallenge = await generateCodeChallenge(codeVerifier);
+		return await window.withProgress<string>(
+			{
+				location: ProgressLocation.Notification,
+				notificationId: 'githubAuthentication.signIn.browser',
+				title: l10n.t({
+					message: 'Signing in to {0}...',
+					args: [baseUri.authority],
+					comment: ['The {0} will be a url, e.g. github.com']
+				}),
+				cancellable: true
+			},
+			async (_, token) => {
+				// Generate PKCE parameters
+				const codeVerifier = generateRandomString(64);
+				const codeChallenge = await generateCodeChallenge(codeVerifier);
 
-			const searchParams = new URLSearchParams([
-				['client_id', Config.gitHubClientId],
-				['redirect_uri', redirectUri.toString(true)],
-				['scope', scopes],
-				['code_challenge', codeChallenge],
-				['code_challenge_method', 'S256']
-			]);
-			if (existingLogin) {
-				searchParams.append('login', existingLogin);
-			} else {
-				searchParams.append('prompt', 'select_account');
-			}
-			if (signInProvider) {
-				searchParams.append('provider', signInProvider);
-			}
-			if (extraAuthorizeParameters) {
-				for (const [key, value] of Object.entries(extraAuthorizeParameters)) {
-					searchParams.append(key, value);
-				}
-			}
-
-			const loginUrl = baseUri.with({
-				path: '/login/oauth/authorize',
-				query: searchParams.toString()
-			});
-			const server = new LoopbackAuthServer(path.join(__dirname, '../media'), loginUrl.toString(true), callbackUri.toString(true), env.isAppPortable);
-			const port = await server.start();
-
-			let codeToExchange;
-			try {
-				env.openExternal(Uri.parse(`http://127.0.0.1:${port}/signin?nonce=${encodeURIComponent(server.nonce)}`));
-				const { code } = await Promise.race([
-					server.waitForOAuthResponse(),
-					new Promise<any>((_, reject) => setTimeout(() => reject(TIMED_OUT_ERROR), 300_000)), // 5min timeout
-					promiseFromEvent<any, any>(token.onCancellationRequested, (_, __, reject) => { reject(USER_CANCELLATION_ERROR); }).promise
+				const searchParams = new URLSearchParams([
+					['client_id', Config.gitHubClientId],
+					['redirect_uri', redirectUri.toString(true)],
+					['scope', scopes],
+					['code_challenge', codeChallenge],
+					['code_challenge_method', 'S256']
 				]);
-				codeToExchange = code;
-			} finally {
-				setTimeout(() => {
-					void server.stop();
-				}, 5000);
-			}
+				if (existingLogin) {
+					searchParams.append('login', existingLogin);
+				} else {
+					searchParams.append('prompt', 'select_account');
+				}
+				if (signInProvider) {
+					searchParams.append('provider', signInProvider);
+				}
+				if (extraAuthorizeParameters) {
+					for (const [key, value] of Object.entries(extraAuthorizeParameters)) {
+						searchParams.append(key, value);
+					}
+				}
 
-			const accessToken = await exchangeCodeForToken(
-				logger,
-				baseUri.with({ path: '/login/oauth/access_token' }),
-				redirectUri,
-				codeToExchange,
-				codeVerifier,
-				enterpriseUri);
-			return accessToken;
-		});
+				const loginUrl = baseUri.with({
+					path: '/login/oauth/authorize',
+					query: searchParams.toString()
+				});
+				const server = new LoopbackAuthServer(path.join(__dirname, '../media'), loginUrl.toString(true), callbackUri.toString(true), env.isAppPortable);
+				const port = await server.start();
+
+				let codeToExchange;
+				try {
+					env.openExternal(Uri.parse(`http://127.0.0.1:${port}/signin?nonce=${encodeURIComponent(server.nonce)}`));
+					const { code } = await Promise.race([
+						server.waitForOAuthResponse(),
+						new Promise<any>((_, reject) => setTimeout(() => reject(TIMED_OUT_ERROR), 300_000)), // 5min timeout
+						promiseFromEvent<any, any>(token.onCancellationRequested, (_, __, reject) => {
+							reject(USER_CANCELLATION_ERROR);
+						}).promise
+					]);
+					codeToExchange = code;
+				} finally {
+					setTimeout(() => {
+						void server.stop();
+					}, 5000);
+				}
+
+				const accessToken = await exchangeCodeForToken(
+					logger,
+					baseUri.with({ path: '/login/oauth/access_token' }),
+					redirectUri,
+					codeToExchange,
+					codeVerifier,
+					enterpriseUri
+				);
+				return accessToken;
+			}
+		);
 	}
 }
 
@@ -420,7 +423,7 @@ class DeviceCodeFlow implements IFlow {
 			throw new Error(`Failed to get one-time code: ${await result.text()}`);
 		}
 
-		const json = await result.json() as IGitHubDeviceCodeResponse;
+		const json = (await result.json()) as IGitHubDeviceCodeResponse;
 
 		const button = l10n.t('Copy & Continue to Browser');
 		const modalResult = await window.showInformationMessage(
@@ -428,7 +431,9 @@ class DeviceCodeFlow implements IFlow {
 			{
 				modal: true,
 				detail: l10n.t('To finish authenticating, navigate to GitHub and paste in the above one-time code.')
-			}, button);
+			},
+			button
+		);
 
 		if (modalResult !== button) {
 			throw new Error(USER_CANCELLATION_ERROR);
@@ -455,70 +460,66 @@ class DeviceCodeFlow implements IFlow {
 		return await this.waitForDeviceCodeAccessToken(logger, baseUri, json);
 	}
 
-	private async waitForDeviceCodeAccessToken(
-		logger: Log,
-		baseUri: Uri,
-		json: IGitHubDeviceCodeResponse,
-	): Promise<string> {
-		return await window.withProgress<string>({
-			location: ProgressLocation.Notification,
-			notificationId: 'githubAuthentication.signIn.deviceCode',
-			cancellable: true,
-			title: l10n.t({
-				message: 'Open [{0}]({0}) in a new tab and paste your one-time code: {1}',
-				args: [json.verification_uri, json.user_code],
-				comment: [
-					'The [{0}]({0}) will be a url and the {1} will be a code, e.g. 123-456',
-					'{Locked="[{0}]({0})"}'
-				]
-			})
-		}, async (_, token) => {
-			const refreshTokenUri = baseUri.with({
-				path: '/login/oauth/access_token',
-				query: `client_id=${Config.gitHubClientId}&device_code=${json.device_code}&grant_type=urn:ietf:params:oauth:grant-type:device_code`
-			});
+	private async waitForDeviceCodeAccessToken(logger: Log, baseUri: Uri, json: IGitHubDeviceCodeResponse): Promise<string> {
+		return await window.withProgress<string>(
+			{
+				location: ProgressLocation.Notification,
+				notificationId: 'githubAuthentication.signIn.deviceCode',
+				cancellable: true,
+				title: l10n.t({
+					message: 'Open [{0}]({0}) in a new tab and paste your one-time code: {1}',
+					args: [json.verification_uri, json.user_code],
+					comment: ['The [{0}]({0}) will be a url and the {1} will be a code, e.g. 123-456', '{Locked="[{0}]({0})"}']
+				})
+			},
+			async (_, token) => {
+				const refreshTokenUri = baseUri.with({
+					path: '/login/oauth/access_token',
+					query: `client_id=${Config.gitHubClientId}&device_code=${json.device_code}&grant_type=urn:ietf:params:oauth:grant-type:device_code`
+				});
 
-			// Try for 2 minutes
-			const attempts = 120 / json.interval;
-			for (let i = 0; i < attempts; i++) {
-				await new Promise(resolve => setTimeout(resolve, json.interval * 1000));
-				if (token.isCancellationRequested) {
-					throw new Error(USER_CANCELLATION_ERROR);
-				}
-				let accessTokenResult;
-				try {
-					accessTokenResult = await fetching(refreshTokenUri.toString(true), {
-						logger,
-						retryFallbacks: true,
-						expectJSON: true,
-						method: 'POST',
-						headers: {
-							Accept: 'application/json'
-						}
-					});
-				} catch {
-					continue;
-				}
+				// Try for 2 minutes
+				const attempts = 120 / json.interval;
+				for (let i = 0; i < attempts; i++) {
+					await new Promise(resolve => setTimeout(resolve, json.interval * 1000));
+					if (token.isCancellationRequested) {
+						throw new Error(USER_CANCELLATION_ERROR);
+					}
+					let accessTokenResult;
+					try {
+						accessTokenResult = await fetching(refreshTokenUri.toString(true), {
+							logger,
+							retryFallbacks: true,
+							expectJSON: true,
+							method: 'POST',
+							headers: {
+								Accept: 'application/json'
+							}
+						});
+					} catch {
+						continue;
+					}
 
-				if (!accessTokenResult.ok) {
-					continue;
-				}
+					if (!accessTokenResult.ok) {
+						continue;
+					}
 
-				const accessTokenJson = await accessTokenResult.json();
+					const accessTokenJson = await accessTokenResult.json();
 
-				if (accessTokenJson.error === 'authorization_pending') {
-					continue;
-				}
+					if (accessTokenJson.error === 'authorization_pending') {
+						continue;
+					}
 
-				if (accessTokenJson.error) {
-					throw new Error(accessTokenJson.error_description);
+					if (accessTokenJson.error) {
+						throw new Error(accessTokenJson.error_description);
+					}
+
+					return accessTokenJson.access_token;
 				}
 
-				return accessTokenJson.access_token;
+				throw new Error(TIMED_OUT_ERROR);
 			}
-
-			throw new Error(TIMED_OUT_ERROR);
-		});
+		);
 	}
 }
 
@@ -546,34 +547,43 @@ class PatFlow implements IFlow {
 			{
 				modal: true,
 				detail: l10n.t('To finish authenticating, navigate to GitHub to create a PAT then paste the PAT into the input box.')
-			}, button);
+			},
+			button
+		);
 
 		if (modalResult !== button) {
 			throw new Error(USER_CANCELLATION_ERROR);
 		}
 
 		const description = `${env.appName} (${scopes})`;
-		const uriToOpen = await env.asExternalUri(baseUri.with({ path: '/settings/tokens/new', query: `description=${description}&scopes=${scopes.split(' ').join(',')}` }));
+		const uriToOpen = await env.asExternalUri(
+			baseUri.with({ path: '/settings/tokens/new', query: `description=${description}&scopes=${scopes.split(' ').join(',')}` })
+		);
 		await env.openExternal(uriToOpen);
 		const token = await window.showInputBox({ placeHolder: `ghp_1a2b3c4...`, prompt: `GitHub Personal Access Token - ${scopes}`, ignoreFocusOut: true });
-		if (!token) { throw new Error(USER_CANCELLATION_ERROR); }
+		if (!token) {
+			throw new Error(USER_CANCELLATION_ERROR);
+		}
 
-		const appUri = !enterpriseUri || isHostedGitHubEnterprise(enterpriseUri)
-			? Uri.parse(`${baseUri.scheme}://api.${baseUri.authority}`)
-			: Uri.parse(`${baseUri.scheme}://${baseUri.authority}/api/v3`);
+		const appUri =
+			!enterpriseUri || isHostedGitHubEnterprise(enterpriseUri)
+				? Uri.parse(`${baseUri.scheme}://api.${baseUri.authority}`)
+				: Uri.parse(`${baseUri.scheme}://${baseUri.authority}/api/v3`);
 
 		const tokenScopes = await this.getScopes(token, appUri, logger); // Example: ['repo', 'user']
 		const scopesList = scopes.split(' '); // Example: 'read:user repo user:email'
-		if (!scopesList.every(scope => {
-			const included = tokenScopes.includes(scope);
-			if (included || !scope.includes(':')) {
-				return included;
-			}
+		if (
+			!scopesList.every(scope => {
+				const included = tokenScopes.includes(scope);
+				if (included || !scope.includes(':')) {
+					return included;
+				}
 
-			return scope.split(':').some(splitScopes => {
-				return tokenScopes.includes(splitScopes);
-			});
-		})) {
+				return scope.split(':').some(splitScopes => {
+					return tokenScopes.includes(splitScopes);
+				});
+			})
+		) {
 			throw new Error(`The provided token does not match the requested scopes: ${scopes}`);
 		}
 
@@ -607,12 +617,7 @@ class PatFlow implements IFlow {
 	}
 }
 
-const allFlows: IFlow[] = [
-	new LocalServerFlow(),
-	new UrlHandlerFlow(),
-	new DeviceCodeFlow(),
-	new PatFlow()
-];
+const allFlows: IFlow[] = [new LocalServerFlow(), new UrlHandlerFlow(), new DeviceCodeFlow(), new PatFlow()];
 
 export function getFlows(query: IFlowQuery) {
 	const validFlows = allFlows.filter(flow => {
@@ -645,7 +650,7 @@ export function getFlows(query: IFlowQuery) {
 		if (query.isSupportedClient) {
 			// TODO: revisit how we support PAT in GHES but not DotCom... but this works for now since
 			// there isn't another flow that has supportsSupportedClients = false
-			useFlow &&= (flow.options.supportsSupportedClients || query.target !== GitHubTarget.DotCom);
+			useFlow &&= flow.options.supportsSupportedClients || query.target !== GitHubTarget.DotCom;
 		} else {
 			useFlow &&= flow.options.supportsUnsupportedClients;
 		}
@@ -654,10 +659,7 @@ export function getFlows(query: IFlowQuery) {
 
 	const preferDeviceCodeFlow = workspace.getConfiguration('github-authentication').get<boolean>('preferDeviceCodeFlow', false);
 	if (preferDeviceCodeFlow) {
-		return [
-			...validFlows.filter(flow => flow instanceof DeviceCodeFlow),
-			...validFlows.filter(flow => !(flow instanceof DeviceCodeFlow))
-		];
+		return [...validFlows.filter(flow => flow instanceof DeviceCodeFlow), ...validFlows.filter(flow => !(flow instanceof DeviceCodeFlow))];
 	}
 
 	return validFlows;
@@ -669,7 +671,7 @@ export function getFlows(query: IFlowQuery) {
 export const enum GitHubSignInProvider {
 	Google = 'google',
 	Apple = 'apple',
-	Microsoft = 'microsoft',
+	Microsoft = 'microsoft'
 }
 
 /**

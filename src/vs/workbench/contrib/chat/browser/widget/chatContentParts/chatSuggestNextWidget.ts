@@ -46,7 +46,7 @@ export class ChatSuggestNextWidget extends Disposable {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 		this.domNode = this.createSuggestNextWidget();
@@ -133,10 +133,12 @@ export class ChatSuggestNextWidget extends Disposable {
 
 		const titleElement = dom.append(button, dom.$('.chat-welcome-view-suggested-prompt-title'));
 		titleElement.textContent = handoff.label;
-		disposables.add(this.hoverService.setupDelayedHover(button, {
-			content: handoff.label,
-			style: HoverStyle.Pointer,
-		}));
+		disposables.add(
+			this.hoverService.setupDelayedHover(button, {
+				content: handoff.label,
+				style: HoverStyle.Pointer
+			})
+		);
 
 		// Optional showContinueOn behaves like send: only present if specified
 		const showContinueOn = handoff.showContinueOn ?? true;
@@ -181,7 +183,7 @@ export class ChatSuggestNextWidget extends Disposable {
 					const name = getAgentSessionProviderName(provider);
 					return new Action(
 						contrib.type,
-						localize('continueIn', "Continue in {0}", name),
+						localize('continueIn', 'Continue in {0}', name),
 						ThemeIcon.isThemeIcon(icon) ? ThemeIcon.asClassName(icon) : undefined,
 						true,
 						() => {
@@ -196,46 +198,56 @@ export class ChatSuggestNextWidget extends Disposable {
 				this.contextMenuService.showContextMenu({
 					getAnchor: () => anchor || dropdownContainer,
 					getActions: () => actions,
-					autoSelectItem: true,
+					autoSelectItem: true
 				});
 			};
 
-			disposables.add(dom.addDisposableListener(dropdownContainer, 'click', (e: MouseEvent) => {
-				showContextMenu(e, dropdownContainer);
-			}));
-
-			disposables.add(dom.addDisposableListener(dropdownContainer, 'keydown', (e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
+			disposables.add(
+				dom.addDisposableListener(dropdownContainer, 'click', (e: MouseEvent) => {
 					showContextMenu(e, dropdownContainer);
-				}
-			}));
-			disposables.add(dom.addDisposableListener(button, 'click', (e: MouseEvent) => {
-				if (dom.isHTMLElement(e.target) && e.target.closest('.chat-suggest-next-dropdown')) {
-					return;
-				}
-				const currentHandoff = getCurrentHandoff();
-				if (currentHandoff) {
-					this._onDidSelectPrompt.fire({ handoff: currentHandoff });
-				}
-			}));
+				})
+			);
+
+			disposables.add(
+				dom.addDisposableListener(dropdownContainer, 'keydown', e => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						showContextMenu(e, dropdownContainer);
+					}
+				})
+			);
+			disposables.add(
+				dom.addDisposableListener(button, 'click', (e: MouseEvent) => {
+					if (dom.isHTMLElement(e.target) && e.target.closest('.chat-suggest-next-dropdown')) {
+						return;
+					}
+					const currentHandoff = getCurrentHandoff();
+					if (currentHandoff) {
+						this._onDidSelectPrompt.fire({ handoff: currentHandoff });
+					}
+				})
+			);
 		} else {
-			disposables.add(dom.addDisposableListener(button, 'click', () => {
-				const currentHandoff = getCurrentHandoff();
-				if (currentHandoff) {
-					this._onDidSelectPrompt.fire({ handoff: currentHandoff });
-				}
-			}));
+			disposables.add(
+				dom.addDisposableListener(button, 'click', () => {
+					const currentHandoff = getCurrentHandoff();
+					if (currentHandoff) {
+						this._onDidSelectPrompt.fire({ handoff: currentHandoff });
+					}
+				})
+			);
 		}
 
-		disposables.add(dom.addDisposableListener(button, 'keydown', (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				const currentHandoff = getCurrentHandoff();
-				if (currentHandoff) {
-					this._onDidSelectPrompt.fire({ handoff: currentHandoff });
+		disposables.add(
+			dom.addDisposableListener(button, 'keydown', e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					const currentHandoff = getCurrentHandoff();
+					if (currentHandoff) {
+						this._onDidSelectPrompt.fire({ handoff: currentHandoff });
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Store disposables for this button so they can be disposed when the button is removed
 		this.buttonDisposables.set(button, disposables);
@@ -252,7 +264,7 @@ export class ChatSuggestNextWidget extends Disposable {
 			return currentHandoffs?.find(h => h.label === handoffLabel) ?? handoff;
 		};
 
-		const label = localize('chat.suggestNext.startWithAutopilot', "Start with Autopilot");
+		const label = localize('chat.suggestNext.startWithAutopilot', 'Start with Autopilot');
 		const button = dom.$('.chat-welcome-view-suggested-prompt');
 		button.setAttribute('tabindex', '0');
 		button.setAttribute('role', 'button');
@@ -260,27 +272,33 @@ export class ChatSuggestNextWidget extends Disposable {
 
 		const titleElement = dom.append(button, dom.$('.chat-welcome-view-suggested-prompt-title'));
 		titleElement.textContent = label;
-		disposables.add(this.hoverService.setupDelayedHover(button, {
-			content: label,
-			style: HoverStyle.Pointer,
-		}));
+		disposables.add(
+			this.hoverService.setupDelayedHover(button, {
+				content: label,
+				style: HoverStyle.Pointer
+			})
+		);
 
-		disposables.add(dom.addDisposableListener(button, 'click', () => {
-			const currentHandoff = getCurrentHandoff();
-			if (currentHandoff) {
-				this._onDidSelectPrompt.fire({ handoff: currentHandoff, withAutopilot: true });
-			}
-		}));
-
-		disposables.add(dom.addDisposableListener(button, 'keydown', e => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
+		disposables.add(
+			dom.addDisposableListener(button, 'click', () => {
 				const currentHandoff = getCurrentHandoff();
 				if (currentHandoff) {
 					this._onDidSelectPrompt.fire({ handoff: currentHandoff, withAutopilot: true });
 				}
-			}
-		}));
+			})
+		);
+
+		disposables.add(
+			dom.addDisposableListener(button, 'keydown', e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					const currentHandoff = getCurrentHandoff();
+					if (currentHandoff) {
+						this._onDidSelectPrompt.fire({ handoff: currentHandoff, withAutopilot: true });
+					}
+				}
+			})
+		);
 
 		this.buttonDisposables.set(button, disposables);
 

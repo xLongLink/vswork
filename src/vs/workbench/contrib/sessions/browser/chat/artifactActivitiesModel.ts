@@ -13,7 +13,14 @@ import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
 import { getArtifactThemeIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
-import { ArtifactRun, ArtifactRunState, ArtifactSnapshot, getArtifactRunInitiator, IArtifactModel, isArtifactRunSettled } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
+import {
+	ArtifactRun,
+	ArtifactRunState,
+	ArtifactSnapshot,
+	getArtifactRunInitiator,
+	IArtifactModel,
+	isArtifactRunSettled
+} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { IChatRequestViewModel, IChatResponseViewModel, isRequestVM, isResponseVM } from '../../../chat/common/model/chatViewModel.js';
 import { ISessionsService } from '../sessionsService.js';
@@ -46,7 +53,7 @@ export class ArtifactActivitiesModel extends Disposable {
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ISessionsService private readonly sessionsService: ISessionsService,
 		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super();
 		this.data = derived(this, reader => {
@@ -57,38 +64,51 @@ export class ArtifactActivitiesModel extends Disposable {
 				expanded: state.activitiesExpanded,
 				loading: this.loading,
 				items,
-				summary: localize('artifactActivitiesLoadedCount', "{0} loaded", items.length),
+				summary: localize('artifactActivitiesLoadedCount', '{0} loaded', items.length),
 				message: this.error,
-				more: this.error ? {
-					id: 'retry', label: localize('artifactActivitiesRetry', "Retry Loading Activities"),
-					enabled: !this.loading, run: () => { void this.loadPage(this.retryPage); },
-				} : this.pages.at(-1)?.next ? {
-					id: 'earlier', label: localize('artifactEarlierActivities', "Earlier Activities"),
-					enabled: !this.loading, run: () => { void this.loadPage(this.pages.length); },
-				} : undefined,
+				more: this.error
+					? {
+							id: 'retry',
+							label: localize('artifactActivitiesRetry', 'Retry Loading Activities'),
+							enabled: !this.loading,
+							run: () => {
+								void this.loadPage(this.retryPage);
+							}
+						}
+					: this.pages.at(-1)?.next
+						? {
+								id: 'earlier',
+								label: localize('artifactEarlierActivities', 'Earlier Activities'),
+								enabled: !this.loading,
+								run: () => {
+									void this.loadPage(this.pages.length);
+								}
+							}
+						: undefined,
 				setExpanded: expanded => {
 					state.activitiesExpanded = expanded;
 					this.changed.trigger(undefined);
 					if (expanded && !this.pages.length && !this.loading) {
 						void this.loadPage(0);
 					}
-				},
+				}
 			};
 		});
-		this._register(autorun(reader => {
-			const snapshot = this.snapshot.read(reader);
-			if (!snapshot.runs.length) {
-				this.pages.length = 0;
-				this.generation++;
-				this.loading = false;
-				this.error = '';
-				this.changed.trigger(undefined);
-			} else if (!this.pages.length && !this.loading && !this.error
-				&& (state.activitiesExpanded || !snapshot.runs.some(isVisibleActivity))) {
-				// Recent runs that were all hidden would hide the card, so discover older visible history first.
-				void this.loadPage(0);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const snapshot = this.snapshot.read(reader);
+				if (!snapshot.runs.length) {
+					this.pages.length = 0;
+					this.generation++;
+					this.loading = false;
+					this.error = '';
+					this.changed.trigger(undefined);
+				} else if (!this.pages.length && !this.loading && !this.error && (state.activitiesExpanded || !snapshot.runs.some(isVisibleActivity))) {
+					// Recent runs that were all hidden would hide the card, so discover older visible history first.
+					void this.loadPage(0);
+				}
+			})
+		);
 	}
 
 	private runs(snapshot: ArtifactSnapshot): readonly ArtifactRun[] {
@@ -107,22 +127,44 @@ export class ArtifactActivitiesModel extends Disposable {
 	private item(run: ArtifactRun, snapshot: ArtifactSnapshot): IArtifactActivityViewData {
 		const actions = snapshot.contributions.flatMap(contribution => contribution.actions).filter(action => action.id === run.actionId);
 		const name = run.presentation?.action.label ?? (actions.length === 1 ? actions[0].label : run.actionId);
-		const label = localize('artifactActivityLabel', "{0}: {1}", name, artifactRunStateLabel(run.state));
+		const label = localize('artifactActivityLabel', '{0}: {1}', name, artifactRunStateLabel(run.state));
 		const revealable = !!run.chat && !!run.receipt;
 		// The icon identifies the kind of action; state icons would be mistaken for check results.
 		const iconId = (actions.length === 1 ? actions[0].iconId : undefined) ?? run.presentation?.action.iconId;
 		return {
-			id: run.id, label, icon: iconId ? getArtifactThemeIcon({ id: iconId }) : Codicon.history,
-			description: localize('artifactActivityDescription', "{0}\n{1}\n{2}\n{3}{4}", label, run.reason,
-				run.source === 'automation' ? localize('artifactAutomaticActivity', "Automatic action") : localize('artifactManualActivity', "Manual action"),
-				new Date(run.createdAt).toLocaleString(), revealable ? localize('artifactRevealActivityHint', "\nSelect to reveal in chat.") : ''),
-			reveal: revealable ? () => { void this.run(() => this.reveal(run)); } : undefined,
-			action: !run.indeterminate && isArtifactRunSettled(run) ? undefined : {
-				id: run.id, label: run.indeterminate ? localize('artifactReconcileOutcome', "Reconcile Outcome") : localize('artifactCancelRun', "Cancel Action"),
-				ariaLabel: run.indeterminate ? localize('artifactReconcileActivity', "Reconcile {0}", label) : localize('artifactCancelActivity', "Cancel {0}", label),
-				icon: run.indeterminate ? Codicon.refresh : Codicon.closeCompact, iconOnly: true, enabled: !this.pending.has(run.id),
-				run: () => this.operate(run),
-			},
+			id: run.id,
+			label,
+			icon: iconId ? getArtifactThemeIcon({ id: iconId }) : Codicon.history,
+			description: localize(
+				'artifactActivityDescription',
+				'{0}\n{1}\n{2}\n{3}{4}',
+				label,
+				run.reason,
+				run.source === 'automation' ? localize('artifactAutomaticActivity', 'Automatic action') : localize('artifactManualActivity', 'Manual action'),
+				new Date(run.createdAt).toLocaleString(),
+				revealable ? localize('artifactRevealActivityHint', '\nSelect to reveal in chat.') : ''
+			),
+			reveal: revealable
+				? () => {
+						void this.run(() => this.reveal(run));
+					}
+				: undefined,
+			action:
+				!run.indeterminate && isArtifactRunSettled(run)
+					? undefined
+					: {
+							id: run.id,
+							label: run.indeterminate
+								? localize('artifactReconcileOutcome', 'Reconcile Outcome')
+								: localize('artifactCancelRun', 'Cancel Action'),
+							ariaLabel: run.indeterminate
+								? localize('artifactReconcileActivity', 'Reconcile {0}', label)
+								: localize('artifactCancelActivity', 'Cancel {0}', label),
+							icon: run.indeterminate ? Codicon.refresh : Codicon.closeCompact,
+							iconOnly: true,
+							enabled: !this.pending.has(run.id),
+							run: () => this.operate(run)
+						}
 		};
 	}
 
@@ -140,7 +182,12 @@ export class ArtifactActivitiesModel extends Disposable {
 				const before = index === 0 ? undefined : this.pages[index - 1]?.next;
 				this.retryPage = index;
 				if (index > 0 && !before) {
-					throw new Error(localize('artifactActivityCursorUnavailable', "Earlier activity is no longer available. Reopen the artifact details to refresh its history."));
+					throw new Error(
+						localize(
+							'artifactActivityCursorUnavailable',
+							'Earlier activity is no longer available. Reopen the artifact details to refresh its history.'
+						)
+					);
 				}
 				page = await this.model.getRuns(before, 50);
 				if (this._store.isDisposed || generation !== this.generation) {
@@ -153,7 +200,7 @@ export class ArtifactActivitiesModel extends Disposable {
 			}
 		} catch (error) {
 			if (!this._store.isDisposed && generation === this.generation) {
-				this.error = localize('artifactActivitiesLoadError', "Could not load activities: {0}", toErrorMessage(error));
+				this.error = localize('artifactActivitiesLoadError', 'Could not load activities: {0}', toErrorMessage(error));
 			}
 		} finally {
 			if (!this._store.isDisposed && generation === this.generation) {
@@ -167,7 +214,10 @@ export class ArtifactActivitiesModel extends Disposable {
 		if (this._store.isDisposed || this.pending.has(run.id)) {
 			return;
 		}
-		const pageIndex = Math.max(0, this.pages.findIndex(page => page.runs.some(item => item.id === run.id)));
+		const pageIndex = Math.max(
+			0,
+			this.pages.findIndex(page => page.runs.some(item => item.id === run.id))
+		);
 		this.pending.add(run.id);
 		this.changed.trigger(undefined);
 		void this.run(async () => {
@@ -185,12 +235,12 @@ export class ArtifactActivitiesModel extends Disposable {
 
 	private async reveal(run: ArtifactRun): Promise<void> {
 		if (!run.chat || !run.receipt) {
-			throw new Error(localize('artifactActivityNoChat', "This activity has no chat destination."));
+			throw new Error(localize('artifactActivityNoChat', 'This activity has no chat destination.'));
 		}
 		const resource = URI.parse(run.chat, true);
 		const owner = this.sessionsManagementService.getSessionForChatResource(resource);
 		if (!owner) {
-			throw new Error(localize('artifactActivityChatUnavailable', "The chat for this activity is no longer available."));
+			throw new Error(localize('artifactActivityChatUnavailable', 'The chat for this activity is no longer available.'));
 		}
 		const id = run.receipt.kind === 'turn' ? run.receipt.turnId : run.receipt.queuedMessageId;
 		const ready = new DeferredPromise<{ widget: IChatWidget; item: IChatRequestViewModel | IChatResponseViewModel } | undefined>();
@@ -205,8 +255,7 @@ export class ArtifactActivitiesModel extends Disposable {
 				}
 				const widget = this.chatWidgetService.getWidgetBySessionResource(resource);
 				const items = widget?.viewModel?.getItems() ?? [];
-				const item = items.find(item => isRequestVM(item) && item.id === id)
-					?? items.find(item => isResponseVM(item) && item.requestId === id);
+				const item = items.find(item => isRequestVM(item) && item.id === id) ?? items.find(item => isResponseVM(item) && item.requestId === id);
 				if (!ready.isSettled && widget && (isRequestVM(item) || isResponseVM(item))) {
 					void ready.complete({ widget, item });
 				}
@@ -228,14 +277,16 @@ export class ArtifactActivitiesModel extends Disposable {
 			this.dismiss();
 			await this.sessionsService.openChat(owner.session, resource, { source: 'link' });
 			opened = true;
-			store.add(autorun(reader => {
-				if (!isEqual(this._focusedSessionHostService.focusedHost.read(reader).chat.read(reader)?.resource, resource)) {
-					cancelled = true;
-					if (!ready.isSettled) {
-						void ready.complete(undefined);
+			store.add(
+				autorun(reader => {
+					if (!isEqual(this._focusedSessionHostService.focusedHost.read(reader).chat.read(reader)?.resource, resource)) {
+						cancelled = true;
+						if (!ready.isSettled) {
+							void ready.complete(undefined);
+						}
 					}
-				}
-			}));
+				})
+			);
 			check();
 			const target = await raceTimeout(ready.p, 10_000);
 			if (cancelled) {
@@ -262,15 +313,25 @@ function isVisibleActivity(run: ArtifactRun): boolean {
 
 export function artifactRunStateLabel(state: ArtifactRunState): string {
 	switch (state) {
-		case 'queued': return localize('artifactQueued', "Queued");
-		case 'preparing': return localize('artifactPreparing', "Preparing");
-		case 'blocked': return localize('artifactBlocked', "Waiting");
-		case 'submitted': return localize('artifactSubmitted', "Submitted");
-		case 'running': return localize('artifactRunning', "Running");
-		case 'completed': return localize('artifactCompleted', "Completed");
-		case 'skipped': return localize('artifactSkipped', "Skipped");
-		case 'failed': return localize('artifactFailed', "Failed");
-		case 'cancelled': return localize('artifactCancelled', "Cancelled");
-		case 'interrupted': return localize('artifactInterrupted', "Interrupted");
+		case 'queued':
+			return localize('artifactQueued', 'Queued');
+		case 'preparing':
+			return localize('artifactPreparing', 'Preparing');
+		case 'blocked':
+			return localize('artifactBlocked', 'Waiting');
+		case 'submitted':
+			return localize('artifactSubmitted', 'Submitted');
+		case 'running':
+			return localize('artifactRunning', 'Running');
+		case 'completed':
+			return localize('artifactCompleted', 'Completed');
+		case 'skipped':
+			return localize('artifactSkipped', 'Skipped');
+		case 'failed':
+			return localize('artifactFailed', 'Failed');
+		case 'cancelled':
+			return localize('artifactCancelled', 'Cancelled');
+		case 'interrupted':
+			return localize('artifactInterrupted', 'Interrupted');
 	}
 }

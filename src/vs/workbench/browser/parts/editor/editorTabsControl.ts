@@ -23,11 +23,42 @@ import { IQuickInputService } from '../../../../platform/quickinput/common/quick
 import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
 import { DraggedEditorGroupIdentifier, DraggedEditorIdentifier, fillEditorsDragData, getNewWindowBoundsAtDragEnd, isWindowDraggedOver } from '../../dnd.js';
 import { EditorPane } from './editorPane.js';
-import { CONNECTED_EDITOR_TABS_SELECTOR, IEditorGroupMenuIds, IEditorGroupsView, IEditorGroupView, IEditorPartsView, IInternalEditorOpenOptions } from './editor.js';
-import { IEditorCommandsContext, EditorResourceAccessor, IEditorPartOptions, SideBySideEditor, EditorsOrder, EditorInputCapabilities, IToolbarActions, GroupIdentifier, Verbosity } from '../../../common/editor.js';
+import {
+	CONNECTED_EDITOR_TABS_SELECTOR,
+	IEditorGroupMenuIds,
+	IEditorGroupsView,
+	IEditorGroupView,
+	IEditorPartsView,
+	IInternalEditorOpenOptions
+} from './editor.js';
+import {
+	IEditorCommandsContext,
+	EditorResourceAccessor,
+	IEditorPartOptions,
+	SideBySideEditor,
+	EditorsOrder,
+	EditorInputCapabilities,
+	IToolbarActions,
+	GroupIdentifier,
+	Verbosity
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { resolveModalEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { EditorTitleContextEditorIdContext, ResourceContextKey, ActiveEditorPinnedContext, ActiveEditorStickyContext, ActiveEditorDirtyContext, ActiveEditorGroupLockedContext, ActiveEditorCanSplitInGroupContext, SideBySideEditorActiveContext, ActiveEditorFirstInGroupContext, ActiveEditorAvailableEditorIdsContext, applyAvailableEditorIds, ActiveEditorLastInGroupContext, ActiveEditorCannotCloseContext } from '../../../common/contextkeys.js';
+import {
+	EditorTitleContextEditorIdContext,
+	ResourceContextKey,
+	ActiveEditorPinnedContext,
+	ActiveEditorStickyContext,
+	ActiveEditorDirtyContext,
+	ActiveEditorGroupLockedContext,
+	ActiveEditorCanSplitInGroupContext,
+	SideBySideEditorActiveContext,
+	ActiveEditorFirstInGroupContext,
+	ActiveEditorAvailableEditorIdsContext,
+	applyAvailableEditorIds,
+	ActiveEditorLastInGroupContext,
+	ActiveEditorCannotCloseContext
+} from '../../../common/contextkeys.js';
 import { AnchorAlignment } from '../../../../base/browser/ui/contextview/contextview.js';
 import { assertReturnsDefined } from '../../../../base/common/types.js';
 import { isFirefox } from '../../../../base/browser/browser.js';
@@ -54,15 +85,11 @@ import { getEditorTabContextMenuAdapter } from './editorTabContextMenu.js';
 import { EditorTransferTarget, getGroupTransferVeto, IEditorTransferVeto, transferToNewWindow } from './editorTransferVeto.js';
 
 export class EditorCommandsContextActionRunner extends ActionRunner {
-
-	constructor(
-		private context: IEditorCommandsContext
-	) {
+	constructor(private context: IEditorCommandsContext) {
 		super();
 	}
 
 	override run(action: IAction, context?: { preserveFocus?: boolean }): Promise<void> {
-
 		// Even though we have a fixed context for editor commands,
 		// allow to preserve the context that is given to us in case
 		// it applies.
@@ -101,7 +128,6 @@ export interface IEditorTabsControl extends IDisposable {
 }
 
 export abstract class EditorTabsControl extends Themable implements IEditorTabsControl {
-
 	protected readonly editorTransfer = LocalSelectionTransfer.getInstance<DraggedEditorIdentifier>();
 	protected readonly groupTransfer = LocalSelectionTransfer.getInstance<DraggedEditorGroupIdentifier>();
 	protected readonly treeItemsTransfer = LocalSelectionTransfer.getInstance<DraggedTreeItemsIdentifier>();
@@ -112,10 +138,10 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		// Modern UI multi-tab mode adds 4px top + 4px bottom padding to
 		// the tabs-and-actions-container (tabs.css), so the total title-bar height is the
 		// --editor-group-tab-height CSS value (24px / 20px) plus that 8px padding.
-		modernUI: 32 as const,        // 24px tab  + 4px top + 4px bottom padding
+		modernUI: 32 as const, // 24px tab  + 4px top + 4px bottom padding
 		modernUICompact: 28 as const, // 20px tab  + 4px top + 4px bottom padding (20px = minimum to fit 16px icon + 2px padding)
 		connected: 28 as const,
-		connectedCompact: 24 as const,
+		connectedCompact: 24 as const
 	};
 
 	/**
@@ -177,7 +203,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		@IEditorResolverService private readonly editorResolverService: IEditorResolverService,
 		@IHostService protected readonly hostService: IHostService,
 		@IMenuService protected readonly menuService: IMenuService,
-		@IModelService private readonly modelService: IModelService,
+		@IModelService private readonly modelService: IModelService
 	) {
 		super(themeService);
 
@@ -187,9 +213,9 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 
 		// Context Keys
 		this.contextMenuContextKeyService = this._register(this.contextKeyService.createScoped(container));
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection(
-			[IContextKeyService, this.contextMenuContextKeyService],
-		)));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.contextMenuContextKeyService]))
+		);
 
 		this.resourceContext = this._register(scopedInstantiationService.createInstance(ResourceContextKey));
 
@@ -238,13 +264,15 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	protected createAddTabControl(parent: HTMLElement, menuId: MenuId, before?: HTMLElement, onDidChangeVisibility?: () => void): EditorAddTabControl {
 		const context: IEditorCommandsContext = { groupId: this.groupView.id };
 		const recentFirst = this.menuIds?.tabsBarAddTabRecentFirst === true;
-		const control = this._register(this.instantiationService.createInstance(EditorAddTabControl, parent, menuId, this.contextKeyService, {
-			before,
-			keybindingProvider: action => this.getKeybinding(action),
-			context,
-			recentFirst,
-			defaultEntry: recentFirst
-		}));
+		const control = this._register(
+			this.instantiationService.createInstance(EditorAddTabControl, parent, menuId, this.contextKeyService, {
+				before,
+				keybindingProvider: action => this.getKeybinding(action),
+				context,
+				recentFirst,
+				defaultEntry: recentFirst
+			})
+		);
 		if (onDidChangeVisibility) {
 			this._register(control.onDidChangeVisibility(onDidChangeVisibility));
 		}
@@ -255,8 +283,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	private updateEditorLayoutActionsSeparator(): void {
 		const hasLayoutActions = (this.editorLayoutActionsToolbar?.getItemsLength() ?? 0) > 0;
 		if (this.editorLayoutActionsSeparator) {
-			setVisibility(hasLayoutActions
-				&& this.editorActionsToolbarHasActions, this.editorLayoutActionsSeparator);
+			setVisibility(hasLayoutActions && this.editorActionsToolbarHasActions, this.editorLayoutActionsSeparator);
 		}
 	}
 
@@ -310,31 +337,34 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		const editorActionsMenuId = this.menuIds?.editorActions ?? MenuId.EditorTitle;
 
 		// Toolbar Widget
-		this.editorActionsToolbar = this.editorActionsToolbarDisposables.add(this.instantiationService.createInstance(WorkbenchToolBar, container, {
-			actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
-			orientation: ActionsOrientation.HORIZONTAL,
-			ariaLabel: localize('ariaLabelEditorActions', "Editor actions"),
-			getKeyBinding: action => this.getKeybinding(action),
-			actionRunner: this.editorActionsToolbarDisposables.add(new EditorCommandsContextActionRunner(context)),
-			anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
-			renderDropdownAsChildElement: this.renderDropdownAsChildElement,
-			telemetrySource: 'editorPart',
-			resetMenu: editorActionsMenuId,
-			overflowBehavior: { maxItems: 9, exempted: EDITOR_CORE_NAVIGATION_COMMANDS },
-			highlightToggledItems: true
-		}));
+		this.editorActionsToolbar = this.editorActionsToolbarDisposables.add(
+			this.instantiationService.createInstance(WorkbenchToolBar, container, {
+				actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
+				orientation: ActionsOrientation.HORIZONTAL,
+				ariaLabel: localize('ariaLabelEditorActions', 'Editor actions'),
+				getKeyBinding: action => this.getKeybinding(action),
+				actionRunner: this.editorActionsToolbarDisposables.add(new EditorCommandsContextActionRunner(context)),
+				anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
+				renderDropdownAsChildElement: this.renderDropdownAsChildElement,
+				telemetrySource: 'editorPart',
+				resetMenu: editorActionsMenuId,
+				overflowBehavior: { maxItems: 9, exempted: EDITOR_CORE_NAVIGATION_COMMANDS },
+				highlightToggledItems: true
+			})
+		);
 
 		// Context
 		this.editorActionsToolbar.context = context;
 
 		// Action Run Handling
-		this.editorActionsToolbarDisposables.add(this.editorActionsToolbar.actionRunner.onDidRun(e => {
-
-			// Notify for Error
-			if (e.error && !isCancellationError(e.error)) {
-				this.notificationService.error(e.error);
-			}
-		}));
+		this.editorActionsToolbarDisposables.add(
+			this.editorActionsToolbar.actionRunner.onDidRun(e => {
+				// Notify for Error
+				if (e.error && !isCancellationError(e.error)) {
+					this.notificationService.error(e.error);
+				}
+			})
+		);
 	}
 
 	private doCreateEditorLayoutActionsToolBar(container: HTMLElement): void {
@@ -342,31 +372,34 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 
 		// Toolbar Widget (no overflow, no hidden-item "..." button so layout actions
 		// are always rendered inline after the primary toolbar's own overflow).
-		this.editorLayoutActionsToolbar = this.editorLayoutActionsToolbarDisposables.add(this.instantiationService.createInstance(WorkbenchToolBar, container, {
-			actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
-			orientation: ActionsOrientation.HORIZONTAL,
-			ariaLabel: localize('ariaLabelEditorActionsLayout', "Editor layout actions"),
-			getKeyBinding: action => this.getKeybinding(action),
-			actionRunner: this.editorLayoutActionsToolbarDisposables.add(new EditorCommandsContextActionRunner(context)),
-			anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
-			renderDropdownAsChildElement: this.renderDropdownAsChildElement,
-			telemetrySource: 'editorPartTrailing',
-			resetMenu: MenuId.EditorTitleLayout,
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			highlightToggledItems: true
-		}));
+		this.editorLayoutActionsToolbar = this.editorLayoutActionsToolbarDisposables.add(
+			this.instantiationService.createInstance(WorkbenchToolBar, container, {
+				actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
+				orientation: ActionsOrientation.HORIZONTAL,
+				ariaLabel: localize('ariaLabelEditorActionsLayout', 'Editor layout actions'),
+				getKeyBinding: action => this.getKeybinding(action),
+				actionRunner: this.editorLayoutActionsToolbarDisposables.add(new EditorCommandsContextActionRunner(context)),
+				anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
+				renderDropdownAsChildElement: this.renderDropdownAsChildElement,
+				telemetrySource: 'editorPartTrailing',
+				resetMenu: MenuId.EditorTitleLayout,
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				highlightToggledItems: true
+			})
+		);
 
 		// Context
 		this.editorLayoutActionsToolbar.context = context;
 
 		// Action Run Handling
-		this.editorLayoutActionsToolbarDisposables.add(this.editorLayoutActionsToolbar.actionRunner.onDidRun(e => {
-
-			// Notify for Error
-			if (e.error && !isCancellationError(e.error)) {
-				this.notificationService.error(e.error);
-			}
-		}));
+		this.editorLayoutActionsToolbarDisposables.add(
+			this.editorLayoutActionsToolbar.actionRunner.onDidRun(e => {
+				// Notify for Error
+				if (e.error && !isCancellationError(e.error)) {
+					this.notificationService.error(e.error);
+				}
+			})
+		);
 	}
 
 	private actionViewItemProvider(action: IAction, options: IBaseActionViewItemOptions): IActionViewItem | undefined {
@@ -406,7 +439,9 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 
 		this.editorActionsDisposables.clear();
 
-		const editorActions = this.groupView.createEditorActions(this.editorActionsDisposables, this.menuIds?.editorActions ?? MenuId.EditorTitle, { useEditorTitleMenu: true });
+		const editorActions = this.groupView.createEditorActions(this.editorActionsDisposables, this.menuIds?.editorActions ?? MenuId.EditorTitle, {
+			useEditorTitleMenu: true
+		});
 		this.editorActionsDisposables.add(editorActions.onDidChange(() => this.updateEditorActionsToolbar()));
 
 		const editorActionsToolbar = assertReturnsDefined(this.editorActionsToolbar);
@@ -418,12 +453,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	}
 
 	protected updateEditorLayoutActionsToolbar(): void {
-		if (
-			!this.editorActionsEnabled ||
-			this.groupView.isOpeningEditor ||
-			!this.editorLayoutActionsToolbarContainer ||
-			!this.editorLayoutActionsToolbar
-		) {
+		if (!this.editorActionsEnabled || this.groupView.isOpeningEditor || !this.editorLayoutActionsToolbarContainer || !this.editorLayoutActionsToolbar) {
 			return;
 		}
 
@@ -522,7 +552,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		if (this.groupView.activeEditor) {
 			let label = this.groupView.activeEditor.getName();
 			if (this.groupsView.partOptions.showTabs === 'multiple' && this.groupView.count > 1) {
-				label = localize('draggedEditorGroup', "{0} (+{1})", label, this.groupView.count - 1);
+				label = localize('draggedEditorGroup', '{0} (+{1})', label, this.groupView.count - 1);
 			}
 
 			applyDragImage(e, element, label);
@@ -534,22 +564,23 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	protected async onGroupDragEnd(e: DragEvent, previousDragEvent: DragEvent | undefined, element: HTMLElement, isNewWindowOperation: boolean): Promise<void> {
 		this.groupTransfer.clearData(DraggedEditorGroupIdentifier.prototype);
 
-		if (
-			e.target !== element ||
-			!isNewWindowOperation ||
-			isWindowDraggedOver()
-		) {
+		if (e.target !== element || !isNewWindowOperation || isWindowDraggedOver()) {
 			return; // drag to open in new window is disabled
 		}
 
 		const copy = this.isCopyIntoOtherGroup(previousDragEvent ?? e);
-		await this.transferToNewWindowAt(e, element, target => getGroupTransferVeto(this.groupView, target, { copy }), targetGroup => {
-			this.groupsView.mergeGroup(this.groupView, targetGroup.id, {
-				mode: copy ? MergeGroupMode.COPY_EDITORS : MergeGroupMode.MOVE_EDITORS
-			});
+		await this.transferToNewWindowAt(
+			e,
+			element,
+			target => getGroupTransferVeto(this.groupView, target, { copy }),
+			targetGroup => {
+				this.groupsView.mergeGroup(this.groupView, targetGroup.id, {
+					mode: copy ? MergeGroupMode.COPY_EDITORS : MergeGroupMode.MOVE_EDITORS
+				});
 
-			targetGroup.focus();
-		});
+				targetGroup.focus();
+			}
+		);
 	}
 
 	/**
@@ -557,7 +588,12 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	 * there, which `getVeto` tells (see {@link transferToNewWindow}): then no window opens, or the one that opened
 	 * closes again while empty.
 	 */
-	protected async transferToNewWindowAt(e: DragEvent, offsetElement: HTMLElement, getVeto: (target: EditorTransferTarget) => IEditorTransferVeto | undefined, transfer: (targetGroup: IEditorGroup) => void): Promise<void> {
+	protected async transferToNewWindowAt(
+		e: DragEvent,
+		offsetElement: HTMLElement,
+		getVeto: (target: EditorTransferTarget) => IEditorTransferVeto | undefined,
+		transfer: (targetGroup: IEditorGroup) => void
+	): Promise<void> {
 		const bounds = await getNewWindowBoundsAtDragEnd(this.hostService, e, offsetElement);
 		if (!bounds) {
 			return;
@@ -568,7 +604,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 			showVeto: veto => this.editorPartsView.showTransferVeto(veto),
 			createPart: () => this.editorPartsView.createAuxiliaryEditorPart({ bounds }),
 			isSourceAlive: () => !this.groupView.disposed,
-			transfer: part => transfer(part.activeGroup),
+			transfer: part => transfer(part.activeGroup)
 		});
 	}
 
@@ -595,7 +631,12 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 
 	protected doFillResourceDataTransfers(editors: readonly EditorInput[], e: DragEvent, disableStandardTransfer: boolean): boolean {
 		if (editors.length) {
-			this.instantiationService.invokeFunction(fillEditorsDragData, editors.map(editor => ({ editor, groupId: this.groupView.id })), e, { disableStandardTransfer });
+			this.instantiationService.invokeFunction(
+				fillEditorsDragData,
+				editors.map(editor => ({ editor, groupId: this.groupView.id })),
+				e,
+				{ disableStandardTransfer }
+			);
 
 			return true;
 		}
@@ -604,7 +645,6 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	}
 
 	protected onTabContextMenu(editor: EditorInput, e: Event, node: HTMLElement): void {
-
 		// Update contexts based on editor picked and remember previous to restore
 		this.editorTitleContextEditorId.set(editor.editorId ?? '');
 		this.resourceContext.set(EditorResourceAccessor.getOriginalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY }));
@@ -628,13 +668,17 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		// Let the editor's type adapt the menu for the clicked editor
 		const menuActionOptions = { shouldForwardArgs: true, arg: this.resourceContext.get() };
 		const adapterCtor = getEditorTabContextMenuAdapter(editor.typeId);
-		const adapted = adapterCtor && this.instantiationService.createInstance(adapterCtor).adapt({
-			editor,
-			actions: getFlatContextMenuActions(this.menuService.getMenuActions(MenuId.EditorTitleContext, this.contextMenuContextKeyService, menuActionOptions)),
-			tab: node,
-			anchor,
-			fromKeyboard: isKeyboardEvent(e) || (isMouseEvent(e) && e.button !== 2 && e.detail === 0),
-		});
+		const adapted =
+			adapterCtor &&
+			this.instantiationService.createInstance(adapterCtor).adapt({
+				editor,
+				actions: getFlatContextMenuActions(
+					this.menuService.getMenuActions(MenuId.EditorTitleContext, this.contextMenuContextKeyService, menuActionOptions)
+				),
+				tab: node,
+				anchor,
+				fromKeyboard: isKeyboardEvent(e) || (isMouseEvent(e) && e.button !== 2 && e.detail === 0)
+			});
 
 		// Show it
 		this.contextMenuService.showContextMenu({
@@ -657,7 +701,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	protected getKeybindingLabel(action: IAction): string | undefined {
 		const keybinding = this.getKeybinding(action);
 
-		return keybinding ? keybinding.getLabel() ?? undefined : undefined;
+		return keybinding ? (keybinding.getLabel() ?? undefined) : undefined;
 	}
 
 	protected get tabHeight() {
@@ -680,9 +724,11 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		const title = editor.getTitle(Verbosity.LONG);
 		if (!this.tabsModel.isPinned(editor)) {
 			return {
-				markdown: new MarkdownString('', { supportThemeIcons: true, isTrusted: true }).
-					appendText(title).
-					appendMarkdown(' (_preview_ [$(gear)](command:workbench.action.openSettings?%5B%22workbench.editor.enablePreview%22%5D "Configure Preview Mode"))'),
+				markdown: new MarkdownString('', { supportThemeIcons: true, isTrusted: true })
+					.appendText(title)
+					.appendMarkdown(
+						' (_preview_ [$(gear)](command:workbench.action.openSettings?%5B%22workbench.editor.enablePreview%22%5D "Configure Preview Mode"))'
+					),
 				markdownNotSupportedFallback: title + ' (preview)'
 			};
 		}
@@ -703,7 +749,6 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 	}
 
 	updateOptions(oldOptions: IEditorPartOptions, newOptions: IEditorPartOptions): void {
-
 		// Update tab height
 		if (oldOptions.tabHeight !== newOptions.tabHeight) {
 			this.updateTabHeight();
@@ -714,10 +759,7 @@ export abstract class EditorTabsControl extends Themable implements IEditorTabsC
 		}
 
 		// Update Editor Actions Toolbar
-		if (
-			oldOptions.editorActionsLocation !== newOptions.editorActionsLocation ||
-			oldOptions.showTabs !== newOptions.showTabs
-		) {
+		if (oldOptions.editorActionsLocation !== newOptions.editorActionsLocation || oldOptions.showTabs !== newOptions.showTabs) {
 			if (this.editorActionsToolbarContainer) {
 				this.handleEditorActionToolBarVisibility(this.editorActionsToolbarContainer);
 				this.updateEditorActionsToolbar();

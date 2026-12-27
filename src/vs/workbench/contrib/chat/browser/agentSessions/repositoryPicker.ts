@@ -30,12 +30,11 @@ type RepositoryQuickPickItem = IQuickPickItem & IRepositoryPickResult;
 
 /** The repository picker shared by extension-backed cloud sessions and browser session creation. */
 export class RepositoryPicker extends Disposable {
-
 	private readonly _currentPick = this._register(new MutableDisposable<DisposableStore>());
 
 	constructor(
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 	}
@@ -43,7 +42,7 @@ export class RepositoryPicker extends Disposable {
 	async pickRepository(
 		getRepositories: (query: string, token: CancellationToken) => Promise<readonly string[]>,
 		options: IRepositoryPickerOptions = {},
-		token: CancellationToken = CancellationToken.None,
+		token: CancellationToken = CancellationToken.None
 	): Promise<IRepositoryPickResult | undefined> {
 		if (this._store.isDisposed || token.isCancellationRequested) {
 			return undefined;
@@ -54,9 +53,11 @@ export class RepositoryPicker extends Disposable {
 		const pickToken = cancelOnDispose(store);
 		const requests = store.add(new DisposableStore());
 		const quickPick = store.add(this.quickInputService.createQuickPick<RepositoryQuickPickItem>());
-		quickPick.placeholder = options.placeholder ?? (options.allowRepositoryUrl
-			? localize('repositoryPicker.searchOrUrl', "Search for a repository or paste a repository URL...")
-			: localize('repositoryPicker.search', "Search for a repository..."));
+		quickPick.placeholder =
+			options.placeholder ??
+			(options.allowRepositoryUrl
+				? localize('repositoryPicker.searchOrUrl', 'Search for a repository or paste a repository URL...')
+				: localize('repositoryPicker.search', 'Search for a repository...'));
 		quickPick.ariaLabel = quickPick.placeholder;
 		quickPick.matchOnDescription = true;
 		quickPick.matchOnDetail = true;
@@ -78,7 +79,10 @@ export class RepositoryPicker extends Disposable {
 				if (!requestToken.isCancellationRequested && !isCancellationError(error)) {
 					this.logService.error('Error fetching repositories', error);
 					quickPick.items = getRepositoryQuickPickItems([], query, options.allowRepositoryUrl === true);
-					quickPick.validationMessage = localize('repositoryPicker.loadFailed', "Could not load repositories. Check your GitHub sign-in and connection, then try searching again.");
+					quickPick.validationMessage = localize(
+						'repositoryPicker.loadFailed',
+						'Could not load repositories. Check your GitHub sign-in and connection, then try searching again.'
+					);
 					quickPick.severity = Severity.Error;
 				}
 			} finally {
@@ -105,21 +109,25 @@ export class RepositoryPicker extends Disposable {
 				store.add(token.onCancellationRequested(() => finish()));
 				store.add(pickToken.onCancellationRequested(() => finish()));
 				store.add(quickPick.onDidHide(() => finish()));
-				store.add(quickPick.onDidChangeValue(() => {
-					requests.clear();
-					quickPick.items = [];
-					quickPick.selectedItems = [];
-					quickPick.validationMessage = undefined;
-					quickPick.severity = Severity.Ignore;
-					quickPick.busy = true;
-					search.schedule();
-				}));
-				store.add(quickPick.onDidAccept(() => {
-					const selected = quickPick.selectedItems[0];
-					if (!quickPick.busy && selected && quickPick.items.includes(selected)) {
-						finish(selected.cloneUrl ? { cloneUrl: selected.cloneUrl } : { repository: selected.repository });
-					}
-				}));
+				store.add(
+					quickPick.onDidChangeValue(() => {
+						requests.clear();
+						quickPick.items = [];
+						quickPick.selectedItems = [];
+						quickPick.validationMessage = undefined;
+						quickPick.severity = Severity.Ignore;
+						quickPick.busy = true;
+						search.schedule();
+					})
+				);
+				store.add(
+					quickPick.onDidAccept(() => {
+						const selected = quickPick.selectedItems[0];
+						if (!quickPick.busy && selected && quickPick.items.includes(selected)) {
+							finish(selected.cloneUrl ? { cloneUrl: selected.cloneUrl } : { repository: selected.repository });
+						}
+					})
+				);
 				quickPick.show();
 				if (!finished) {
 					void updateItems();
@@ -136,14 +144,17 @@ export class RepositoryPicker extends Disposable {
 
 function getRepositoryQuickPickItems(repositories: readonly string[], value: string, allowRepositoryUrl: boolean): RepositoryQuickPickItem[] {
 	const repositoryUrl = value.trim();
-	const canCloneUrl = allowRepositoryUrl
-		&& (/^(?:https?|ssh|git):\/\/\S+$/i.test(repositoryUrl) || /^[^@\s]+@[^:\s]+:\S+$/.test(repositoryUrl));
+	const canCloneUrl = allowRepositoryUrl && (/^(?:https?|ssh|git):\/\/\S+$/i.test(repositoryUrl) || /^[^@\s]+@[^:\s]+:\S+$/.test(repositoryUrl));
 	return [
-		...(canCloneUrl ? [{
-			label: localize('repositoryPicker.clone', "Clone from URL"),
-			description: repositoryUrl,
-			cloneUrl: repositoryUrl,
-		}] : []),
-		...[...repositories].sort((a, b) => a.localeCompare(b)).map(repository => ({ label: repository, repository })),
+		...(canCloneUrl
+			? [
+					{
+						label: localize('repositoryPicker.clone', 'Clone from URL'),
+						description: repositoryUrl,
+						cloneUrl: repositoryUrl
+					}
+				]
+			: []),
+		...[...repositories].sort((a, b) => a.localeCompare(b)).map(repository => ({ label: repository, repository }))
 	];
 }

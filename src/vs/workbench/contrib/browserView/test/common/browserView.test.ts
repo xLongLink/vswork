@@ -8,83 +8,106 @@ import { Event } from '../../../../../base/common/event.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { browserZoomDefaultIndex, BrowserViewStorageScope, IBrowserViewAudience, IBrowserViewService, IBrowserViewState } from '../../../../../platform/browserView/common/browserView.js';
+import {
+	browserZoomDefaultIndex,
+	BrowserViewStorageScope,
+	IBrowserViewAudience,
+	IBrowserViewService,
+	IBrowserViewState
+} from '../../../../../platform/browserView/common/browserView.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
 import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IBrowserZoomService } from '../../common/browserZoomService.js';
-import { BrowserViewModel, BrowserViewSharingState, createBrowserViewEventEmitters, IBrowserViewWorkbenchService, normalizeBrowserViewUrl } from '../../common/browserView.js';
+import {
+	BrowserViewModel,
+	BrowserViewSharingState,
+	createBrowserViewEventEmitters,
+	IBrowserViewWorkbenchService,
+	normalizeBrowserViewUrl
+} from '../../common/browserView.js';
 
 suite('BrowserViewModel', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('only blocks disallowed pages that cannot be shared directly', () => {
 		const browserViewService = upcastPartial<IBrowserViewService>({
-			destroyBrowserView: async () => { },
+			destroyBrowserView: async () => {}
 		});
 		const browserViewWorkbenchService = upcastPartial<IBrowserViewWorkbenchService>({
 			isSharingAvailable: true,
-			onDidChangeSharingAvailable: Event.None,
+			onDidChangeSharingAvailable: Event.None
 		});
 		const agentNetworkFilterService = upcastPartial<IAgentNetworkFilterService>({
 			isEnabled: () => true,
 			isUriAllowed: () => false,
-			onDidChange: Event.None,
+			onDidChange: Event.None
 		});
 		const zoomService = upcastPartial<IBrowserZoomService>({
 			getEffectiveZoomIndex: () => browserZoomDefaultIndex,
-			onDidChangeZoom: Event.None,
+			onDidChangeZoom: Event.None
 		});
 
-		const createModel = (storageScope: BrowserViewStorageScope, audiences: IBrowserViewAudience[]) => store.add(new BrowserViewModel(
-			`browser-${storageScope}-${audiences.length}`,
-			{ windowId: 1 },
-			{ type: 'user' },
-			undefined,
-			createInitialState(storageScope, audiences),
-			browserViewService,
-			createBrowserViewEventEmitters(store.add(new DisposableStore())),
-			browserViewWorkbenchService,
-			upcastPartial<ITelemetryService>({}),
-			upcastPartial<IDialogService>({}),
-			upcastPartial<IStorageService>({}),
-			zoomService,
-			agentNetworkFilterService,
-			upcastPartial<ILogService>({}),
-		));
+		const createModel = (storageScope: BrowserViewStorageScope, audiences: IBrowserViewAudience[]) =>
+			store.add(
+				new BrowserViewModel(
+					`browser-${storageScope}-${audiences.length}`,
+					{ windowId: 1 },
+					{ type: 'user' },
+					undefined,
+					createInitialState(storageScope, audiences),
+					browserViewService,
+					createBrowserViewEventEmitters(store.add(new DisposableStore())),
+					browserViewWorkbenchService,
+					upcastPartial<ITelemetryService>({}),
+					upcastPartial<IDialogService>({}),
+					upcastPartial<IStorageService>({}),
+					zoomService,
+					agentNetworkFilterService,
+					upcastPartial<ILogService>({})
+				)
+			);
 
-		assert.deepStrictEqual({
-			sharedWorkspace: createModel(BrowserViewStorageScope.Workspace, [{ type: 'agent' }]).sharingState,
-			unsharedWorkspace: createModel(BrowserViewStorageScope.Workspace, []).sharingState,
-			unsharedAgent: createModel(BrowserViewStorageScope.Agent, []).sharingState,
-		}, {
-			sharedWorkspace: BrowserViewSharingState.Shared,
-			unsharedWorkspace: BrowserViewSharingState.BlockedByNetworkPolicy,
-			unsharedAgent: BrowserViewSharingState.Available,
-		});
+		assert.deepStrictEqual(
+			{
+				sharedWorkspace: createModel(BrowserViewStorageScope.Workspace, [{ type: 'agent' }]).sharingState,
+				unsharedWorkspace: createModel(BrowserViewStorageScope.Workspace, []).sharingState,
+				unsharedAgent: createModel(BrowserViewStorageScope.Agent, []).sharingState
+			},
+			{
+				sharedWorkspace: BrowserViewSharingState.Shared,
+				unsharedWorkspace: BrowserViewSharingState.BlockedByNetworkPolicy,
+				unsharedAgent: BrowserViewSharingState.Available
+			}
+		);
 	});
 
 	test('mirrors workbench-owned events before notifying local consumers without subscribing to IPC', () => {
 		const eventStore = store.add(new DisposableStore());
 		const emitters = createBrowserViewEventEmitters(eventStore);
-		const model = store.add(new BrowserViewModel(
-			'page', { windowId: 1 }, { type: 'user' }, undefined,
-			createInitialState(BrowserViewStorageScope.Global, []),
-			upcastPartial<IBrowserViewService>({
-				destroyBrowserView: async () => { },
-				setBrowserZoomIndex: async () => { },
-			}),
-			emitters,
-			upcastPartial<IBrowserViewWorkbenchService>({ isSharingAvailable: true, onDidChangeSharingAvailable: Event.None }),
-			upcastPartial<ITelemetryService>({}),
-			upcastPartial<IDialogService>({}),
-			upcastPartial<IStorageService>({}),
-			upcastPartial<IBrowserZoomService>({ getEffectiveZoomIndex: () => browserZoomDefaultIndex, onDidChangeZoom: Event.None }),
-			upcastPartial<IAgentNetworkFilterService>({ isEnabled: () => false, onDidChange: Event.None }),
-			upcastPartial<ILogService>({}),
-		));
+		const model = store.add(
+			new BrowserViewModel(
+				'page',
+				{ windowId: 1 },
+				{ type: 'user' },
+				undefined,
+				createInitialState(BrowserViewStorageScope.Global, []),
+				upcastPartial<IBrowserViewService>({
+					destroyBrowserView: async () => {},
+					setBrowserZoomIndex: async () => {}
+				}),
+				emitters,
+				upcastPartial<IBrowserViewWorkbenchService>({ isSharingAvailable: true, onDidChangeSharingAvailable: Event.None }),
+				upcastPartial<ITelemetryService>({}),
+				upcastPartial<IDialogService>({}),
+				upcastPartial<IStorageService>({}),
+				upcastPartial<IBrowserZoomService>({ getEffectiveZoomIndex: () => browserZoomDefaultIndex, onDidChangeZoom: Event.None }),
+				upcastPartial<IAgentNetworkFilterService>({ isEnabled: () => false, onDidChange: Event.None }),
+				upcastPartial<ILogService>({})
+			)
+		);
 		eventStore.add(Event.once(model.onWillDispose)(() => eventStore.dispose()));
 		const received: string[] = [];
 		const removed = store.add(model.onDidChangeTitle(() => received.push('removed')));
@@ -96,18 +119,25 @@ suite('BrowserViewModel', () => {
 		store.add(model.onDidChangeFocus(() => received.push('unexpected focus')));
 		store.add(model.onDidPickArea(() => received.push('unexpected area')));
 		emitters.onDidNavigate.fire({
-			url: 'https://example.com/', title: 'initial', canGoBack: true, canGoForward: false, certificateError: undefined
+			url: 'https://example.com/',
+			title: 'initial',
+			canGoBack: true,
+			canGoForward: false,
+			certificateError: undefined
 		});
 		emitters.onDidChangeTitle.fire({ title: 'Example' });
 		emitters.onDidChangeLoadingState.fire({ loading: false });
 		emitters.onDidClose.fire();
 		model.dispose();
 		emitters.onDidChangeTitle.fire({ title: 'after model disposal' });
-		assert.deepStrictEqual({ received, canGoBack: model.canGoBack, titleAfterDisposal: model.title }, {
-			received: ['https://example.com/', 'Example', 'loading:false', 'closed'],
-			canGoBack: true,
-			titleAfterDisposal: 'Example'
-		});
+		assert.deepStrictEqual(
+			{ received, canGoBack: model.canGoBack, titleAfterDisposal: model.title },
+			{
+				received: ['https://example.com/', 'Example', 'loading:false', 'closed'],
+				canGoBack: true,
+				titleAfterDisposal: 'Example'
+			}
+		);
 	});
 });
 
@@ -132,7 +162,7 @@ function createInitialState(storageScope: BrowserViewStorageScope, audiences: IB
 		elementSelectionState: { active: false, options: {} },
 		isAreaSelectionActive: false,
 		device: undefined,
-		audiences,
+		audiences
 	};
 }
 
@@ -149,7 +179,7 @@ suite('normalizeBrowserViewUrl', () => {
 				'file:///c%3A/docs/dir%3Afile.html',
 				'file:///c:/docs/x.html',
 				'file:///home/u/c%3A/x.html',
-				'file:///home/u/x.html',
+				'file:///home/u/x.html'
 			].map(url => normalizeBrowserViewUrl(url, true)),
 			[
 				'file:///c:/docs/x.html',
@@ -159,19 +189,22 @@ suite('normalizeBrowserViewUrl', () => {
 				'file:///c:/docs/dir%3Afile.html',
 				'file:///c:/docs/x.html',
 				'file:///home/u/c%3A/x.html',
-				'file:///home/u/x.html',
-			]);
+				'file:///home/u/x.html'
+			]
+		);
 	});
 
 	test('leaves file URLs unchanged outside Windows', () => {
 		assert.deepStrictEqual(
 			['file:///c%3A/docs/x.html', 'file:///c:/docs/x.html'].map(url => normalizeBrowserViewUrl(url, false)),
-			['file:///c%3A/docs/x.html', 'file:///c:/docs/x.html']);
+			['file:///c%3A/docs/x.html', 'file:///c:/docs/x.html']
+		);
 	});
 
 	test('keeps defaulting the scheme', () => {
 		assert.deepStrictEqual(
 			['localhost:3000', 'example.com', 'https://example.com'].map(url => normalizeBrowserViewUrl(url)),
-			['http://localhost:3000', 'http://example.com', 'https://example.com']);
+			['http://localhost:3000', 'http://example.com', 'https://example.com']
+		);
 	});
 });

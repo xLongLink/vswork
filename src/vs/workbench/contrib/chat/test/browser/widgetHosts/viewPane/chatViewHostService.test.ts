@@ -21,13 +21,17 @@ import { IViewsService } from '../../../../../../services/views/common/viewsServ
 import { ChatViewId } from '../../../../browser/chat.js';
 import { ChatWidget } from '../../../../browser/widget/chatWidget.js';
 import { IChatViewHost, IChatViewHostNewChatOptions, IChatViewHostShownSession, IChatViewNewChatTarget } from '../../../../browser/chatViewHost.js';
-import { ChatViewHostEvent, ChatViewHostService, IChatViewHostState, stepChatViewHostState } from '../../../../browser/widgetHosts/viewPane/chatViewHostService.js';
+import {
+	ChatViewHostEvent,
+	ChatViewHostService,
+	IChatViewHostState,
+	stepChatViewHostState
+} from '../../../../browser/widgetHosts/viewPane/chatViewHostService.js';
 import { ChatViewPane } from '../../../../browser/widgetHosts/viewPane/chatViewPane.js';
 import { NewChatAction } from '../../../../browser/actions/chatNewActions.js';
 import { IChatViewSessionsListProvider } from '../../../../browser/widgetHosts/viewPane/chatViewSessionsList.js';
 
 suite('ChatViewHostService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** Registers a contribution of only `host`. */
@@ -47,37 +51,87 @@ suite('ChatViewHostService', () => {
 		const view = upcastPartial<ChatViewPane>({
 			shownSession,
 			widget: options.widgetCreatedLater ? undefined : widget,
-			get whenWidget() { accesses++; return created.p; },
-			loadSession: async (resource: URI, reason?: string, showReason?: string) => { calls.push(`loadSession ${resource.toString()} reason=${reason}${showReason && showReason !== 'open' ? ` ${showReason}` : ''}`); return undefined; },
-			startNewLocalSession: async () => { calls.push('startNewLocalSession'); return undefined; },
-			focus: () => { calls.push('focus'); },
-			focusInput: () => { calls.push('focusInput'); },
-			reportShown: (resource: URI, reason: string) => { calls.push(`reportShown ${resource.toString()} ${reason}`); },
-			beginSessionsListSuppression: () => { calls.push('suppress'); return toDisposable(() => calls.push('unsuppress')); },
+			get whenWidget() {
+				accesses++;
+				return created.p;
+			},
+			loadSession: async (resource: URI, reason?: string, showReason?: string) => {
+				calls.push(`loadSession ${resource.toString()} reason=${reason}${showReason && showReason !== 'open' ? ` ${showReason}` : ''}`);
+				return undefined;
+			},
+			startNewLocalSession: async () => {
+				calls.push('startNewLocalSession');
+				return undefined;
+			},
+			focus: () => {
+				calls.push('focus');
+			},
+			focusInput: () => {
+				calls.push('focusInput');
+			},
+			reportShown: (resource: URI, reason: string) => {
+				calls.push(`reportShown ${resource.toString()} ${reason}`);
+			},
+			beginSessionsListSuppression: () => {
+				calls.push('suppress');
+				return toDisposable(() => calls.push('unsuppress'));
+			}
 		});
 		// The first open of the view waits for it, such as a view that is slow to create
 		let firstOpenView = options.firstOpenView;
 		const instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(IViewsService, upcastPartial<IViewsService>({
-			openView: (async (id: string, focus?: boolean) => {
-				calls.push(`openView ${id} focus=${focus}`);
-				const opening = firstOpenView;
-				firstOpenView = undefined;
-				await opening;
-				return view;
-			}) as IViewsService['openView'],
-			isViewVisible: () => !!options.chatVisible,
-			onDidChangeViewVisibility: viewVisibility.event,
-			getViewWithId: (<T>() => (viewCreated ? view : undefined) as T | null) as IViewsService['getViewWithId'],
-		}));
-		instantiationService.stub(IViewDescriptorService, upcastPartial<IViewDescriptorService>({ getViewLocationById: () => ViewContainerLocation.AuxiliaryBar }));
-		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ setPartHidden: (hidden, part) => { calls.push(`setPartHidden ${hidden} ${part}`); } }));
-		instantiationService.stub(IProgressService, upcastPartial<IProgressService>({
-			withProgress: (async (_options: unknown, task: () => Promise<void>) => { calls.push('progress'); await task(); calls.push('progress done'); }) as IProgressService['withProgress'],
-		}));
+		instantiationService.stub(
+			IViewsService,
+			upcastPartial<IViewsService>({
+				openView: (async (id: string, focus?: boolean) => {
+					calls.push(`openView ${id} focus=${focus}`);
+					const opening = firstOpenView;
+					firstOpenView = undefined;
+					await opening;
+					return view;
+				}) as IViewsService['openView'],
+				isViewVisible: () => !!options.chatVisible,
+				onDidChangeViewVisibility: viewVisibility.event,
+				getViewWithId: (<T>() => (viewCreated ? view : undefined) as T | null) as IViewsService['getViewWithId']
+			})
+		);
+		instantiationService.stub(
+			IViewDescriptorService,
+			upcastPartial<IViewDescriptorService>({ getViewLocationById: () => ViewContainerLocation.AuxiliaryBar })
+		);
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({
+				setPartHidden: (hidden, part) => {
+					calls.push(`setPartHidden ${hidden} ${part}`);
+				}
+			})
+		);
+		instantiationService.stub(
+			IProgressService,
+			upcastPartial<IProgressService>({
+				withProgress: (async (_options: unknown, task: () => Promise<void>) => {
+					calls.push('progress');
+					await task();
+					calls.push('progress done');
+				}) as IProgressService['withProgress']
+			})
+		);
 		stubChatViewHostServiceDependencies(instantiationService);
-		const showView = () => { viewCreated = true; viewVisibility.fire({ id: ChatViewId, visible: true }); };
-		return { service: disposables.add(instantiationService.createInstance(ChatViewHostService)), widget, view, created, calls, accesses: () => accesses, shownSession, showView };
+		const showView = () => {
+			viewCreated = true;
+			viewVisibility.fire({ id: ChatViewId, visible: true });
+		};
+		return {
+			service: disposables.add(instantiationService.createInstance(ChatViewHostService)),
+			widget,
+			view,
+			created,
+			calls,
+			accesses: () => accesses,
+			shownSession,
+			showView
+		};
 	}
 
 	test('without a host that replaces it, the Chat view shows the chats as before', async () => {
@@ -85,9 +139,9 @@ suite('ChatViewHostService', () => {
 		const resource = URI.parse('test:/session');
 		const results: Record<string, unknown> = {};
 
-		results.reveal = await service.reveal(false) === widget;
-		results.revealPreservingFocus = await service.reveal(true) === widget;
-		results.openSession = await service.openSession(resource, { sessionTypeSelectionReason: 'explicitOverride' }) === widget;
+		results.reveal = (await service.reveal(false)) === widget;
+		results.revealPreservingFocus = (await service.reveal(true)) === widget;
+		results.openSession = (await service.openSession(resource, { sessionTypeSelectionReason: 'explicitOverride' })) === widget;
 		// One to restore is not reported as opened
 		await service.openSession(resource, { preserveFocus: true, restore: true });
 		// The session that the first request of the chat it shows made is reported as such
@@ -101,21 +155,37 @@ suite('ChatViewHostService', () => {
 		const local = await service.startSession(resource, { local: true, importingConversation: false });
 		local.dispose();
 
-		assert.deepStrictEqual({ results, calls }, {
-			results: { reveal: true, revealPreservingFocus: true, openSession: true, toggle: true, shown: true, composer: undefined },
-			calls: [
-				`openView ${ChatViewId} focus=true`,
-				`openView ${ChatViewId} focus=false`,
-				`openView ${ChatViewId} focus=true`, 'loadSession test:/session reason=explicitOverride', 'focusInput',
-				`openView ${ChatViewId} focus=false`, 'loadSession test:/session reason=undefined restore',
-				`openView ${ChatViewId} focus=false`, 'loadSession test:/session reason=undefined commit',
-				`setPartHidden false ${Parts.AUXILIARYBAR_PART}`,
-				`openView ${ChatViewId} focus=undefined`, 'beforeOpen', 'suppress', 'progress', 'loadSession test:/session reason=explicitOverride', 'focus',
-				`openView ${ChatViewId} focus=undefined`, 'loadSession test:/moved reason=undefined commit',
-				'unsuppress', 'progress done',
-				`openView ${ChatViewId} focus=undefined`, 'startNewLocalSession', 'focus',
-			],
-		});
+		assert.deepStrictEqual(
+			{ results, calls },
+			{
+				results: { reveal: true, revealPreservingFocus: true, openSession: true, toggle: true, shown: true, composer: undefined },
+				calls: [
+					`openView ${ChatViewId} focus=true`,
+					`openView ${ChatViewId} focus=false`,
+					`openView ${ChatViewId} focus=true`,
+					'loadSession test:/session reason=explicitOverride',
+					'focusInput',
+					`openView ${ChatViewId} focus=false`,
+					'loadSession test:/session reason=undefined restore',
+					`openView ${ChatViewId} focus=false`,
+					'loadSession test:/session reason=undefined commit',
+					`setPartHidden false ${Parts.AUXILIARYBAR_PART}`,
+					`openView ${ChatViewId} focus=undefined`,
+					'beforeOpen',
+					'suppress',
+					'progress',
+					'loadSession test:/session reason=explicitOverride',
+					'focus',
+					`openView ${ChatViewId} focus=undefined`,
+					'loadSession test:/moved reason=undefined commit',
+					'unsuppress',
+					'progress done',
+					`openView ${ChatViewId} focus=undefined`,
+					'startNewLocalSession',
+					'focus'
+				]
+			}
+		);
 	});
 
 	test('toggle hides a visible Chat view', async () => {
@@ -126,7 +196,13 @@ suite('ChatViewHostService', () => {
 	test('the host registered last shows the chats, each registration on its own, also of the same host, until it is disposed, in any order', async () => {
 		const { service, calls } = createService();
 		const reveals: string[] = [];
-		const host = (name: string) => upcastPartial<IChatViewHost>({ reveal: async () => { reveals.push(name); return undefined; } });
+		const host = (name: string) =>
+			upcastPartial<IChatViewHost>({
+				reveal: async () => {
+					reveals.push(name);
+					return undefined;
+				}
+			});
 		const active = async () => {
 			reveals.length = 0;
 			calls.length = 0;
@@ -162,10 +238,16 @@ suite('ChatViewHostService', () => {
 		const opened: string[] = [];
 		const replacedBefore = service.replaced.get();
 		const chatViewHosts = [service.chatViewHosts.get()];
-		const registration = registerHost(service, upcastPartial<IChatViewHost>({
-			canShow: resource => resource.scheme !== left.scheme,
-			openSession: async resource => { opened.push(resource.toString()); return undefined; },
-		}));
+		const registration = registerHost(
+			service,
+			upcastPartial<IChatViewHost>({
+				canShow: resource => resource.scheme !== left.scheme,
+				openSession: async resource => {
+					opened.push(resource.toString());
+					return undefined;
+				}
+			})
+		);
 		const replacedWhile = service.replaced.get();
 		chatViewHosts.push(service.chatViewHosts.get());
 		await service.openSession(shown);
@@ -178,15 +260,25 @@ suite('ChatViewHostService', () => {
 		registration.dispose();
 		chatViewHosts.push(service.chatViewHosts.get());
 
-		assert.deepStrictEqual({ replacedBefore, replacedWhile, replacedAfter: service.replaced.get(), opened, leftToChatView: calls.some(call => call.startsWith('loadSession')) && chatViewWidget === view.widget, chatViewHosts }, {
-			replacedBefore: false,
-			replacedWhile: true,
-			replacedAfter: false,
-			opened: ['agent-host-copilot:/session', 'agent-host-copilot:/session'],
-			leftToChatView: true,
-			// Before, the left chat, and after; not the host's
-			chatViewHosts: [true, false, false, true, false, true],
-		});
+		assert.deepStrictEqual(
+			{
+				replacedBefore,
+				replacedWhile,
+				replacedAfter: service.replaced.get(),
+				opened,
+				leftToChatView: calls.some(call => call.startsWith('loadSession')) && chatViewWidget === view.widget,
+				chatViewHosts
+			},
+			{
+				replacedBefore: false,
+				replacedWhile: true,
+				replacedAfter: false,
+				opened: ['agent-host-copilot:/session', 'agent-host-copilot:/session'],
+				leftToChatView: true,
+				// Before, the left chat, and after; not the host's
+				chatViewHosts: [true, false, false, true, false, true]
+			}
+		);
 	});
 
 	test('New Chat is left to the chat widget, unless the host that replaces the Chat view starts it', async () => {
@@ -194,7 +286,15 @@ suite('ChatViewHostService', () => {
 		let started = 0;
 		const withoutNewChat = registerHost(service, upcastPartial<IChatViewHost>({}));
 		const results = [await service.newChat()];
-		const withNewChat = registerHost(service, upcastPartial<IChatViewHost>({ newChat: async () => { started++; return true; } }));
+		const withNewChat = registerHost(
+			service,
+			upcastPartial<IChatViewHost>({
+				newChat: async () => {
+					started++;
+					return true;
+				}
+			})
+		);
 		results.push(await service.newChat());
 		withNewChat.dispose();
 		withoutNewChat.dispose();
@@ -205,30 +305,52 @@ suite('ChatViewHostService', () => {
 
 	test('a new chat of its own that the host in use leaves to the Chat view starts in the Chat view, which it shows', async () => {
 		const { service, view, calls } = createService();
-		Object.assign(view, { newChat: async (target: IChatViewNewChatTarget | undefined, options: IChatViewHostNewChatOptions | undefined) => { calls.push(`view.newChat ${target?.folder?.path} ownChat=${options?.ownChat}`); return true; } });
-		const registration = registerHost(service, upcastPartial<IChatViewHost>({ newChat: async () => { calls.push('host.newChat'); return false; } }));
+		Object.assign(view, {
+			newChat: async (target: IChatViewNewChatTarget | undefined, options: IChatViewHostNewChatOptions | undefined) => {
+				calls.push(`view.newChat ${target?.folder?.path} ownChat=${options?.ownChat}`);
+				return true;
+			}
+		});
+		const registration = registerHost(
+			service,
+			upcastPartial<IChatViewHost>({
+				newChat: async () => {
+					calls.push('host.newChat');
+					return false;
+				}
+			})
+		);
 
 		const taken = await service.newChat({ folder: URI.file('/repo') }, { ownChat: true, preserveFocus: true });
 		registration.dispose();
 
-		assert.deepStrictEqual({ taken, calls }, { taken: true, calls: ['host.newChat', `openView ${ChatViewId} focus=false`, 'view.newChat /repo ownChat=true'] });
+		assert.deepStrictEqual(
+			{ taken, calls },
+			{ taken: true, calls: ['host.newChat', `openView ${ChatViewId} focus=false`, 'view.newChat /repo ownChat=true'] }
+		);
 	});
 
-	test('reveal waits for the Chat view\'s widget, which its body creates as it first renders, only when asked to', async () => {
+	test(`reveal waits for the Chat view's widget, which its body creates as it first renders, only when asked to`, async () => {
 		const { service, view, created, accesses } = createService({ widgetCreatedLater: true });
 		const unchanged = await service.reveal(false);
 		let settled = false;
-		const pending = service.reveal(false, { waitForWidget: true }).then(widget => { settled = true; return widget; });
+		const pending = service.reveal(false, { waitForWidget: true }).then(widget => {
+			settled = true;
+			return widget;
+		});
 		await timeout(0);
 		// It waits for the widget it asked the view for, which the view has not created yet
 		const waiting = { accesses: accesses(), settled };
 		const widget = upcastPartial<ChatWidget>({});
 		Object.assign(view, { widget });
 		created.complete(widget);
-		assert.deepStrictEqual({ unchanged, waiting, revealed: await pending === widget }, { unchanged: undefined, waiting: { accesses: 1, settled: false }, revealed: true });
+		assert.deepStrictEqual(
+			{ unchanged, waiting, revealed: (await pending) === widget },
+			{ unchanged: undefined, waiting: { accesses: 1, settled: false }, revealed: true }
+		);
 	});
 
-	test('the shown chat is the one of the host in use: the Chat view\'s once it exists, a registered host\'s while it is registered, if it reports one', () => {
+	test(`the shown chat is the one of the host in use: the Chat view's once it exists, a registered host's while it is registered, if it reports one`, () => {
 		const { service, shownSession, showView } = createService();
 		const shown = () => service.shownSession.get()?.resource.path ?? service.shownSession.get();
 		const steps: Record<string, unknown> = {};
@@ -253,7 +375,7 @@ suite('ChatViewHostService', () => {
 			view: { resource: chat, reason: 'restore' },
 			registeredHost: '/other',
 			hostWithoutOne: undefined,
-			backToTheView: '/chat',
+			backToTheView: '/chat'
 		});
 	});
 
@@ -295,7 +417,10 @@ suite('ChatViewHostService', () => {
 		await service.newChat(undefined, { ownChat: true });
 		const committed = URI.parse('agent-host-copilot:/committed');
 		shownSession.set({ resource: committed, reason: 'commit' }, undefined);
-		const result = { chatViewHosts: service.chatViewHosts.get(), shown: service.shownSession.get() && `${service.shownSession.get()!.resource.toString()} ${service.shownSession.get()!.reason}` };
+		const result = {
+			chatViewHosts: service.chatViewHosts.get(),
+			shown: service.shownSession.get() && `${service.shownSession.get()!.resource.toString()} ${service.shownSession.get()!.reason}`
+		};
 		registration.dispose();
 
 		assert.deepStrictEqual(result, { chatViewHosts: true, shown: `${committed.toString()} commit` });
@@ -306,10 +431,19 @@ suite('ChatViewHostService', () => {
 		showView();
 		const localDraft = URI.parse('vscode-chat-session://local/draft');
 		// The Chat view starts a new chat of its own, such as New Session of a sessions list, and shows it
-		Object.assign(view, { newChat: async () => { shownSession.set({ resource: localDraft, reason: 'open' }, undefined); return true; } });
+		Object.assign(view, {
+			newChat: async () => {
+				shownSession.set({ resource: localDraft, reason: 'open' }, undefined);
+				return true;
+			}
+		});
 		await service.newChat(undefined, { ownChat: true });
 		const steps = [service.chatViewHosts.get()];
-		const registration = registerHost(service, { ...upcastPartial<IChatViewHost>({}), canShow: resource => resource.scheme !== localDraft.scheme, openSession: async () => undefined });
+		const registration = registerHost(service, {
+			...upcastPartial<IChatViewHost>({}),
+			canShow: resource => resource.scheme !== localDraft.scheme,
+			openSession: async () => undefined
+		});
 		steps.push(service.chatViewHosts.get());
 		await service.openSession(URI.parse('agent-host-copilot:/session'));
 		steps.push(service.chatViewHosts.get());
@@ -318,9 +452,12 @@ suite('ChatViewHostService', () => {
 		assert.deepStrictEqual(steps, [true, true, false]);
 	});
 
-	test('the shown chat is the one of the host that shows the chat: the Chat view\'s for the chats a registered host leaves to it, until a host restores another', async () => {
+	test(`the shown chat is the one of the host that shows the chat: the Chat view's for the chats a registered host leaves to it, until a host restores another`, async () => {
 		const { service, widget, shownSession, showView } = createService();
-		const shown = () => { const value = service.shownSession.get(); return value && `${value.resource.scheme} ${value.reason}`; };
+		const shown = () => {
+			const value = service.shownSession.get();
+			return value && `${value.resource.scheme} ${value.reason}`;
+		};
 		const agentHostChat = URI.parse('agent-host-copilot:/session');
 		const localChat = URI.parse('vscode-chat-session://local/session');
 		Object.assign(widget, { viewModel: { sessionResource: localChat } });
@@ -331,7 +468,7 @@ suite('ChatViewHostService', () => {
 			...upcastPartial<IChatViewHost>({}),
 			shownSession: hostShown,
 			canShow: resource => resource.scheme !== localChat.scheme,
-			openSession: async () => undefined,
+			openSession: async () => undefined
 		});
 		const steps: Record<string, string | undefined> = {};
 		steps.registered = shown();
@@ -357,7 +494,7 @@ suite('ChatViewHostService', () => {
 			startLeft: 'vscode-chat-session open',
 			revealLeft: 'vscode-chat-session open',
 			hostRestores: 'agent-host-copilot restore',
-			chatViewRestores: 'vscode-chat-session restore',
+			chatViewRestores: 'vscode-chat-session restore'
 		});
 	});
 
@@ -376,7 +513,7 @@ suite('ChatViewHostService', () => {
 			canShow: resource => resource.scheme !== localChat.scheme,
 			openSession: async () => undefined,
 			reveal: async () => undefined,
-			newChat: async () => takesNewChat,
+			newChat: async () => takesNewChat
 		});
 		const steps: string[] = [];
 		await service.openSession(localChat);
@@ -409,7 +546,7 @@ suite('ChatViewHostService', () => {
 			...upcastPartial<IChatViewHost>({}),
 			shownSession: constObservable({ resource: URI.parse(`agent-host-copilot:/${name}`), reason: 'open' as const }),
 			canShow: (resource: URI) => resource.scheme !== localChat.scheme,
-			openSession: async () => undefined,
+			openSession: async () => undefined
 		});
 		const a = registerHost(service, createHost('a'));
 		const b = registerHost(service, createHost('b'));
@@ -435,20 +572,28 @@ suite('ChatViewHostService', () => {
 		const registration = registerHost(service, {
 			...upcastPartial<IChatViewHost>({}),
 			shownSession: constObservable({ resource: URI.parse('agent-host-copilot:/removed'), reason: 'open' as const }),
-			reveal: () => revealed.p,
+			reveal: () => revealed.p
 		});
 		const revealing = service.reveal();
 		registration.dispose();
 		await revealed.complete(undefined);
 		await revealing;
 
-		assert.deepStrictEqual({ shown: service.shownSession.get()?.resource.path, replaced: service.replaced.get() }, { shown: '/chat-view', replaced: false });
+		assert.deepStrictEqual(
+			{ shown: service.shownSession.get()?.resource.path, replaced: service.replaced.get() },
+			{ shown: '/chat-view', replaced: false }
+		);
 	});
 
 	test('a new chat of its own that the host in use declines after a later open does not fall back to the Chat view, which would replace the opened chat', async () => {
 		const { service, view, calls, showView } = createService();
 		showView();
-		Object.assign(view, { newChat: async () => { calls.push('chat view newChat'); return true; } });
+		Object.assign(view, {
+			newChat: async () => {
+				calls.push('chat view newChat');
+				return true;
+			}
+		});
 		const declined = new DeferredPromise<boolean>();
 		const registration = registerHost(service, { ...upcastPartial<IChatViewHost>({}), newChat: () => declined.p, openSession: async () => undefined });
 		const newChat = service.newChat(undefined, { ownChat: true });
@@ -506,7 +651,7 @@ suite('ChatViewHostService', () => {
 		const registration = registerHost(service, {
 			...upcastPartial<IChatViewHost>({}),
 			shownSession: constObservable({ resource: URI.parse('agent-host-copilot:/before'), reason: 'open' as const }),
-			newChat: () => newChatShown.p,
+			newChat: () => newChatShown.p
 		});
 		const newChat = service.newChat();
 		await revealed.complete(undefined);
@@ -521,7 +666,12 @@ suite('ChatViewHostService', () => {
 
 	test('the Chat view shows the sessions list of the contribution registered last that gives one, and its own once none does', () => {
 		const { service } = createService();
-		const provider = (name: string) => upcastPartial<IChatViewSessionsListProvider>({ create: () => { throw new Error(name); } });
+		const provider = (name: string) =>
+			upcastPartial<IChatViewSessionsListProvider>({
+				create: () => {
+					throw new Error(name);
+				}
+			});
 		const a = provider('a');
 		const b = provider('b');
 		const changes: (IChatViewSessionsListProvider | undefined)[] = [];
@@ -596,15 +746,28 @@ suite('ChatViewHostService', () => {
 		assert.deepStrictEqual([before, inEditorArea, service.sessionsOnly.get()], [false, true, false]);
 	});
 
-	test('while the chats open elsewhere, consecutive New Chats each start the Chat view\'s own new chat, which keeps showing its composer', async () => {
+	test(`while the chats open elsewhere, consecutive New Chats each start the Chat view's own new chat, which keeps showing its composer`, async () => {
 		const { service, view, shownSession, showView } = createService();
 		showView();
 		const steps: string[] = [];
 		let drafts = 0;
 		// As the Chat view does: its new chat shows an untitled chat
-		Object.assign(view, { newChat: async (_target: unknown, options?: IChatViewHostNewChatOptions) => { steps.push(`view.newChat ownChat=${options?.ownChat}`); shownSession.set({ resource: URI.parse(`agent-host-copilot:/untitled-${++drafts}`), reason: 'open' }, undefined); return true; } });
+		Object.assign(view, {
+			newChat: async (_target: unknown, options?: IChatViewHostNewChatOptions) => {
+				steps.push(`view.newChat ownChat=${options?.ownChat}`);
+				shownSession.set({ resource: URI.parse(`agent-host-copilot:/untitled-${++drafts}`), reason: 'open' }, undefined);
+				return true;
+			}
+		});
 		const accessor = upcastPartial<ServicesAccessor>({
-			get: (<T>(id: unknown) => (id === IInstantiationService ? { invokeFunction: () => { steps.push('chat widget New Chat'); } } : service) as T) as ServicesAccessor['get'],
+			get: (<T>(id: unknown) =>
+				(id === IInstantiationService
+					? {
+							invokeFunction: () => {
+								steps.push('chat widget New Chat');
+							}
+						}
+					: service) as T) as ServicesAccessor['get']
 		});
 		const elsewhere = service.register({ chatsOpenElsewhere: true });
 
@@ -617,10 +780,15 @@ suite('ChatViewHostService', () => {
 		assert.deepStrictEqual(steps, ['view.newChat ownChat=true', 'sessionsOnly=false', 'view.newChat ownChat=true', 'sessionsOnly=false']);
 	});
 
-	test('while the chats open elsewhere, the commit of a new chat that was revealed before its request is reported as the Chat view\'s shown chat', async () => {
+	test(`while the chats open elsewhere, the commit of a new chat that was revealed before its request is reported as the Chat view's shown chat`, async () => {
 		const { service, view, shownSession, showView } = createService({ chatVisible: true });
 		showView();
-		Object.assign(view, { newChat: async () => { shownSession.set({ resource: URI.parse('agent-host-copilot:/untitled-1'), reason: 'open' }, undefined); return true; } });
+		Object.assign(view, {
+			newChat: async () => {
+				shownSession.set({ resource: URI.parse('agent-host-copilot:/untitled-1'), reason: 'open' }, undefined);
+				return true;
+			}
+		});
 		const elsewhere = service.register({ chatsOpenElsewhere: true });
 		const reported: string[] = [];
 		const listener = runOnChange(service.shownSession, shown => reported.push(`${shown?.resource.path} ${shown?.reason}`));
@@ -633,11 +801,14 @@ suite('ChatViewHostService', () => {
 		listener.dispose();
 		elsewhere.dispose();
 
-		assert.deepStrictEqual({ sessionsOnlyRevealed, reported: reported.at(-1), chatViewHosts: service.chatViewHosts.get() }, {
-			sessionsOnlyRevealed: true,
-			reported: '/session-1 commit',
-			chatViewHosts: true,
-		});
+		assert.deepStrictEqual(
+			{ sessionsOnlyRevealed, reported: reported.at(-1), chatViewHosts: service.chatViewHosts.get() },
+			{
+				sessionsOnlyRevealed: true,
+				reported: '/session-1 commit',
+				chatViewHosts: true
+			}
+		);
 	});
 
 	test('the Chat view shows only its sessions while the chats open elsewhere, even with no host, unless it hosts the chat shown last of a host that replaces it', () => {
@@ -664,7 +835,7 @@ suite('ChatViewHostService', () => {
 		const a = { ...upcastPartial<IChatViewHost>({}), canShow: (resource: URI) => resource.scheme !== 'vscode-chat-session' };
 		const gone = upcastPartial<IChatViewHost>({});
 		const context = { chatViewHost: chatView, hostInUse: a, isRegistered: (host: IChatViewHost) => host === a };
-		const name = (host: IChatViewHost) => host === chatView ? 'chat view' : 'a';
+		const name = (host: IChatViewHost) => (host === chatView ? 'chat view' : 'a');
 		let state: IChatViewHostState = { host: chatView, newChat: false, request: 0 };
 		const steps: string[] = [];
 		const step = (label: string, event: ChatViewHostEvent) => {
@@ -697,22 +868,30 @@ suite('ChatViewHostService', () => {
 			'a shows it again: unchanged',
 			'the Chat view shows a chat that a can show: unchanged',
 			'the Chat view shows a chat that a leaves to it: chat view #4',
-			'a host that went asks: unchanged',
+			'a host that went asks: unchanged'
 		]);
 	});
 
 	test('a New Chat of its own waiting for the Chat view to open does not start its new chat once a newer open superseded it', async () => {
 		const opening = new DeferredPromise<void>();
 		const { service, view, calls } = createService({ firstOpenView: opening.p });
-		Object.assign(view, { newChat: async () => { calls.push('view.newChat'); return true; } });
+		Object.assign(view, {
+			newChat: async () => {
+				calls.push('view.newChat');
+				return true;
+			}
+		});
 		const newChat = service.newChat(undefined, { ownChat: true });
 		await service.openSession(URI.parse('test:/newer'));
 		opening.complete();
 		const handled = await newChat;
 
-		assert.deepStrictEqual({ handled, calls: calls.filter(call => call === 'view.newChat' || call.startsWith('loadSession')) }, {
-			handled: true,
-			calls: ['loadSession test:/newer reason=undefined'],
-		});
+		assert.deepStrictEqual(
+			{ handled, calls: calls.filter(call => call === 'view.newChat' || call.startsWith('loadSession')) },
+			{
+				handled: true,
+				calls: ['loadSession test:/newer reason=undefined']
+			}
+		);
 	});
 });

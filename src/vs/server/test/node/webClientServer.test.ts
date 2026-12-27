@@ -18,11 +18,16 @@ import { createNlsUrl, createScriptNonce, createWorkbenchContentSecurityPolicy, 
 function decodeHtmlAttribute(value: string): string {
 	return value.replace(/&(lt|gt|quot|apos|amp);/g, (_, entity) => {
 		switch (entity) {
-			case 'lt': return '<';
-			case 'gt': return '>';
-			case 'quot': return '"';
-			case 'apos': return '\'';
-			case 'amp': return '&';
+			case 'lt':
+				return '<';
+			case 'gt':
+				return '>';
+			case 'quot':
+				return '"';
+			case 'apos':
+				return `'`;
+			case 'amp':
+				return '&';
 		}
 		return _;
 	});
@@ -57,21 +62,24 @@ suite('WebClientServer', () => {
 
 		const rendered = renderWorkbenchTemplate(template, values);
 
-		assert.deepStrictEqual({
-			scriptElementCount: rendered.match(/<script(?:\s|>)/g)?.length,
-			inlineScriptWithoutNonceCount: rendered.match(/<script(?![^>]*\bsrc=)(?![^>]*\bnonce=)[^>]*>/g)?.length ?? 0,
-			containsRawForwardedPrefix: rendered.includes(forwardedPrefix),
-			containsRawLocaleUrl: rendered.includes(localeUrl),
-			containsEncodedForwardedPrefix: rendered.includes(htmlAttributeEncodeValue(forwardedPrefix)),
-			containsEncodedLocaleUrl: rendered.includes(htmlAttributeEncodeValue(localeUrl))
-		}, {
-			scriptElementCount: 6,
-			inlineScriptWithoutNonceCount: 0,
-			containsRawForwardedPrefix: false,
-			containsRawLocaleUrl: false,
-			containsEncodedForwardedPrefix: true,
-			containsEncodedLocaleUrl: true
-		});
+		assert.deepStrictEqual(
+			{
+				scriptElementCount: rendered.match(/<script(?:\s|>)/g)?.length,
+				inlineScriptWithoutNonceCount: rendered.match(/<script(?![^>]*\bsrc=)(?![^>]*\bnonce=)[^>]*>/g)?.length ?? 0,
+				containsRawForwardedPrefix: rendered.includes(forwardedPrefix),
+				containsRawLocaleUrl: rendered.includes(localeUrl),
+				containsEncodedForwardedPrefix: rendered.includes(htmlAttributeEncodeValue(forwardedPrefix)),
+				containsEncodedLocaleUrl: rendered.includes(htmlAttributeEncodeValue(localeUrl))
+			},
+			{
+				scriptElementCount: 6,
+				inlineScriptWithoutNonceCount: 0,
+				containsRawForwardedPrefix: false,
+				containsRawLocaleUrl: false,
+				containsEncodedForwardedPrefix: true,
+				containsEncodedLocaleUrl: true
+			}
+		);
 	});
 
 	test('round-trips the workbench configuration through attribute encoding', async () => {
@@ -92,13 +100,16 @@ suite('WebClientServer', () => {
 			WORKBENCH_SCRIPT_NONCE: createScriptNonce()
 		});
 
-		assert.deepStrictEqual({
-			configuration: JSON.parse(decodeHtmlAttribute(getAttributeValue(rendered, 'vscode-workbench-web-configuration'))),
-			baseUrl: decodeHtmlAttribute(getAttributeValue(rendered, 'vscode-workbench-web-base-url'))
-		}, {
-			configuration,
-			baseUrl
-		});
+		assert.deepStrictEqual(
+			{
+				configuration: JSON.parse(decodeHtmlAttribute(getAttributeValue(rendered, 'vscode-workbench-web-configuration'))),
+				baseUrl: decodeHtmlAttribute(getAttributeValue(rendered, 'vscode-workbench-web-base-url'))
+			},
+			{
+				configuration,
+				baseUrl
+			}
+		);
 	});
 
 	test('authorizes exactly the rendered inline scripts via the request nonce', async () => {
@@ -115,13 +126,16 @@ suite('WebClientServer', () => {
 		});
 		const policy = createWorkbenchContentSecurityPolicy(scriptNonce, undefined, 'localhost:3000', false);
 
-		assert.deepStrictEqual({
-			renderedNonces: [...new Set(Array.from(rendered.matchAll(/nonce="([^"]*)"/g), match => match[1]))],
-			policyAuthorizesRenderedNonce: policy.includes(`'nonce-${scriptNonce}'`)
-		}, {
-			renderedNonces: [scriptNonce],
-			policyAuthorizesRenderedNonce: true
-		});
+		assert.deepStrictEqual(
+			{
+				renderedNonces: [...new Set(Array.from(rendered.matchAll(/nonce="([^"]*)"/g), match => match[1]))],
+				policyAuthorizesRenderedNonce: policy.includes(`'nonce-${scriptNonce}'`)
+			},
+			{
+				renderedNonces: [scriptNonce],
+				policyAuthorizesRenderedNonce: true
+			}
+		);
 	});
 
 	test('uses a unique nonce without hashing rendered scripts', () => {
@@ -130,17 +144,20 @@ suite('WebClientServer', () => {
 		const injectedScriptHash = `'sha256-${createHash('sha256').update('alert(document.cookie)').digest('base64')}'`;
 		const policy = createWorkbenchContentSecurityPolicy(firstNonce, 'https://example.com/nls/', 'localhost:3000', false);
 
-		assert.deepStrictEqual({
-			noncesDiffer: firstNonce !== secondNonce,
-			hasRequestNonce: policy.includes(`'nonce-${firstNonce}'`),
-			hasStaticNonce: policy.includes('nonce-1nline-m4p'),
-			hasInjectedScriptHash: policy.includes(injectedScriptHash)
-		}, {
-			noncesDiffer: true,
-			hasRequestNonce: true,
-			hasStaticNonce: false,
-			hasInjectedScriptHash: false
-		});
+		assert.deepStrictEqual(
+			{
+				noncesDiffer: firstNonce !== secondNonce,
+				hasRequestNonce: policy.includes(`'nonce-${firstNonce}'`),
+				hasStaticNonce: policy.includes('nonce-1nline-m4p'),
+				hasInjectedScriptHash: policy.includes(injectedScriptHash)
+			},
+			{
+				noncesDiffer: true,
+				hasRequestNonce: true,
+				hasStaticNonce: false,
+				hasInjectedScriptHash: false
+			}
+		);
 	});
 
 	test('encodes the locale as one NLS URL path segment', () => {
@@ -166,17 +183,6 @@ suite('WebClientServer', () => {
 			'/proxy\r\nLocation: https://evil.com'
 		];
 
-		assert.deepStrictEqual(basePaths.map(isSafeBasePath), [
-			true,
-			true,
-			true,
-			false,
-			false,
-			false,
-			false,
-			false,
-			false,
-			false
-		]);
+		assert.deepStrictEqual(basePaths.map(isSafeBasePath), [true, true, true, false, false, false, false, false, false, false]);
 	});
 });

@@ -7,42 +7,105 @@ import type { Sequencer } from '../../../base/common/async.js';
 import type { IAgentProviderSendStageRecorder } from './agentHostTelemetry.js';
 
 export const agentHostProviderOperations = [
-	'attachments', 'command', 'mode', 'permission', 'permissionOptions', 'permissionRpc', 'managedSettings',
-	'sandbox', 'sandboxRpc', 'sandboxDiagnostics', 'shell', 'shellFile', 'shellRpc',
-	'mcp', 'mcpList', 'mcpEnable', 'mcpDisable', 'execution', 'executionMarker', 'sdkSend',
-	'permissionRequest', 'userInputRequest', 'elicitationRequest', 'mcpAuthRequest', 'exitPlanModeRequest', 'unsandboxedConfirmation',
+	'attachments',
+	'command',
+	'mode',
+	'permission',
+	'permissionOptions',
+	'permissionRpc',
+	'managedSettings',
+	'sandbox',
+	'sandboxRpc',
+	'sandboxDiagnostics',
+	'shell',
+	'shellFile',
+	'shellRpc',
+	'mcp',
+	'mcpList',
+	'mcpEnable',
+	'mcpDisable',
+	'execution',
+	'executionMarker',
+	'sdkSend',
+	'permissionRequest',
+	'userInputRequest',
+	'elicitationRequest',
+	'mcpAuthRequest',
+	'exitPlanModeRequest',
+	'unsandboxedConfirmation'
 ] as const;
-export type AgentHostProviderOperation = typeof agentHostProviderOperations[number];
+export type AgentHostProviderOperation = (typeof agentHostProviderOperations)[number];
 
 export const agentHostProviderMilestones = [
-	'sdkSend', 'sdkSendReturned', 'sdkSendRejected', 'sdkFirstEvent', 'sdkUserMessage',
-	'sdkAssistantTurnStart', 'sdkText', 'sdkReasoning', 'sdkTool', 'sdkError', 'sdkIdle',
-	'permissionRequest', 'userInputRequest', 'elicitationRequest', 'mcpAuthRequest', 'promptHook',
-	'exitPlanModeRequest', 'unsandboxedConfirmation',
-	'hostProgress', 'hostSubstantiveProgress', 'modelCallFinished',
+	'sdkSend',
+	'sdkSendReturned',
+	'sdkSendRejected',
+	'sdkFirstEvent',
+	'sdkUserMessage',
+	'sdkAssistantTurnStart',
+	'sdkText',
+	'sdkReasoning',
+	'sdkTool',
+	'sdkError',
+	'sdkIdle',
+	'permissionRequest',
+	'userInputRequest',
+	'elicitationRequest',
+	'mcpAuthRequest',
+	'promptHook',
+	'exitPlanModeRequest',
+	'unsandboxedConfirmation',
+	'hostProgress',
+	'hostSubstantiveProgress',
+	'modelCallFinished'
 ] as const;
-export type AgentHostProviderMilestone = typeof agentHostProviderMilestones[number];
+export type AgentHostProviderMilestone = (typeof agentHostProviderMilestones)[number];
 
 export const agentHostProviderTimingMeasurements = [
-	'startMs', 'endMs', 'queueMs', 'executionMs', 'queueBeforeProgressMs', 'executionBeforeProgressMs',
-	'count', 'errorCount', 'incompleteCount',
+	'startMs',
+	'endMs',
+	'queueMs',
+	'executionMs',
+	'queueBeforeProgressMs',
+	'executionBeforeProgressMs',
+	'count',
+	'errorCount',
+	'incompleteCount'
 ] as const;
 
-type ProviderOperationMeasurement = `${AgentHostProviderOperation}.${typeof agentHostProviderTimingMeasurements[number]}`;
+type ProviderOperationMeasurement = `${AgentHostProviderOperation}.${(typeof agentHostProviderTimingMeasurements)[number]}`;
 type ProviderMilestoneMeasurement = `milestone.${AgentHostProviderMilestone}`;
 export type AgentHostProviderTimingMeasurement = ProviderOperationMeasurement | ProviderMilestoneMeasurement;
 export type AgentHostProviderTimingMeasurements = Partial<Record<AgentHostProviderTimingMeasurement, number>>;
 type ProviderTimingGroup = 'input' | 'permissions' | 'sandboxShell' | 'mcp' | 'execution' | 'interactions' | 'milestones';
 
 const operationGroups: Record<AgentHostProviderOperation, Exclude<ProviderTimingGroup, 'milestones'>> = {
-	attachments: 'input', command: 'input', mode: 'input',
-	permission: 'permissions', permissionOptions: 'permissions', permissionRpc: 'permissions', managedSettings: 'permissions',
-	sandbox: 'sandboxShell', sandboxRpc: 'sandboxShell', sandboxDiagnostics: 'sandboxShell',
-	shell: 'sandboxShell', shellFile: 'sandboxShell', shellRpc: 'sandboxShell',
-	mcp: 'mcp', mcpList: 'mcp', mcpEnable: 'mcp', mcpDisable: 'mcp',
-	execution: 'execution', executionMarker: 'execution', sdkSend: 'execution',
-	permissionRequest: 'interactions', userInputRequest: 'interactions', elicitationRequest: 'interactions',
-	mcpAuthRequest: 'interactions', exitPlanModeRequest: 'interactions', unsandboxedConfirmation: 'interactions',
+	attachments: 'input',
+	command: 'input',
+	mode: 'input',
+	permission: 'permissions',
+	permissionOptions: 'permissions',
+	permissionRpc: 'permissions',
+	managedSettings: 'permissions',
+	sandbox: 'sandboxShell',
+	sandboxRpc: 'sandboxShell',
+	sandboxDiagnostics: 'sandboxShell',
+	shell: 'sandboxShell',
+	shellFile: 'sandboxShell',
+	shellRpc: 'sandboxShell',
+	mcp: 'mcp',
+	mcpList: 'mcp',
+	mcpEnable: 'mcp',
+	mcpDisable: 'mcp',
+	execution: 'execution',
+	executionMarker: 'execution',
+	sdkSend: 'execution',
+	permissionRequest: 'interactions',
+	userInputRequest: 'interactions',
+	elicitationRequest: 'interactions',
+	mcpAuthRequest: 'interactions',
+	exitPlanModeRequest: 'interactions',
+	unsandboxedConfirmation: 'interactions'
 };
 
 /** Packs sanitized timings into at most seven events, with at most 54 timing measurements per event. */
@@ -91,10 +154,17 @@ export function sanitizeAgentHostProviderTiming(timing: IAgentHostProviderTiming
 		return undefined;
 	}
 	return {
-		kind: timing.kind, name: timing.name, startMs: timing.startMs, endMs: timing.endMs,
-		queueMs: timing.queueMs, executionMs: timing.executionMs,
-		queueBeforeProgressMs: timing.queueBeforeProgressMs, executionBeforeProgressMs: timing.executionBeforeProgressMs,
-		count: timing.count, errorCount: timing.errorCount, incompleteCount: timing.incompleteCount,
+		kind: timing.kind,
+		name: timing.name,
+		startMs: timing.startMs,
+		endMs: timing.endMs,
+		queueMs: timing.queueMs,
+		executionMs: timing.executionMs,
+		queueBeforeProgressMs: timing.queueBeforeProgressMs,
+		executionBeforeProgressMs: timing.executionBeforeProgressMs,
+		count: timing.count,
+		errorCount: timing.errorCount,
+		incompleteCount: timing.incompleteCount
 	};
 }
 
@@ -114,7 +184,7 @@ export class AgentHostProviderTiming {
 	private firstProgress: number | undefined;
 	private finished = false;
 
-	constructor(private readonly now: () => number) { }
+	constructor(private readonly now: () => number) {}
 
 	get hasTimings(): boolean {
 		return this.operations.size > 0 || this.pending.size > 0 || this.milestones.size > 0;
@@ -146,7 +216,7 @@ export class AgentHostProviderTiming {
 				if (!this.finished && this.pending.delete(operation)) {
 					this.record(operation, this.now(), failed, false);
 				}
-			},
+			}
 		};
 	}
 
@@ -162,9 +232,18 @@ export class AgentHostProviderTiming {
 		return [
 			...this.operations.values(),
 			...[...this.milestones].map(([name, time]): IAgentHostProviderTiming => ({
-				kind: 'milestone', name, startMs: time, endMs: time, queueMs: 0, executionMs: 0,
-				queueBeforeProgressMs: 0, executionBeforeProgressMs: 0, count: 1, errorCount: 0, incompleteCount: 0,
-			})),
+				kind: 'milestone',
+				name,
+				startMs: time,
+				endMs: time,
+				queueMs: 0,
+				executionMs: 0,
+				queueBeforeProgressMs: 0,
+				executionBeforeProgressMs: 0,
+				count: 1,
+				errorCount: 0,
+				incompleteCount: 0
+			}))
 		];
 	}
 
@@ -172,9 +251,17 @@ export class AgentHostProviderTiming {
 		const start = Math.min(operation.started ?? end, end);
 		const cutoff = this.firstProgress ?? end;
 		const timing = this.operations.get(operation.name) ?? {
-			kind: 'operation', name: operation.name, startMs: operation.queued, endMs: end,
-			queueMs: 0, executionMs: 0, queueBeforeProgressMs: 0, executionBeforeProgressMs: 0,
-			count: 0, errorCount: 0, incompleteCount: 0,
+			kind: 'operation',
+			name: operation.name,
+			startMs: operation.queued,
+			endMs: end,
+			queueMs: 0,
+			executionMs: 0,
+			queueBeforeProgressMs: 0,
+			executionBeforeProgressMs: 0,
+			count: 0,
+			errorCount: 0,
+			incompleteCount: 0
 		};
 		timing.startMs = Math.min(timing.startMs, operation.queued);
 		timing.endMs = Math.max(timing.endMs, end);
@@ -190,7 +277,12 @@ export class AgentHostProviderTiming {
 }
 
 /** Measures queue admission separately from execution, retaining the operation's result or rejection. */
-export function measureAgentProviderOperation<T>(recorder: IAgentProviderSendStageRecorder | undefined, name: AgentHostProviderOperation, operation: () => Promise<T>, sequencer?: Sequencer): Promise<T> {
+export function measureAgentProviderOperation<T>(
+	recorder: IAgentProviderSendStageRecorder | undefined,
+	name: AgentHostProviderOperation,
+	operation: () => Promise<T>,
+	sequencer?: Sequencer
+): Promise<T> {
 	const timing = recorder?.startOperation?.(name);
 	if (!timing) {
 		return sequencer ? sequencer.queue(operation) : operation();

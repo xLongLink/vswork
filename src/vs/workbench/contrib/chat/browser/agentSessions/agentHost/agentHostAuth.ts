@@ -17,16 +17,34 @@ import { isObject } from '../../../../../../base/common/types.js';
 import type { AuthenticateResult } from '../../../../../../platform/agentHost/common/agent.js';
 import { readAgentModelByokIdentifier } from '../../../../../../platform/agentHost/common/agentModelByokMeta.js';
 import { IAgentHostMcpOAuthMetadataService } from '../../../../../../platform/agentHost/common/agentHostMcpOAuthMetadataService.js';
-import { copilotEntraDiscoveryResource, copilotEntraResources, copilotServiceForResource } from '../../../../../../platform/agentHost/common/copilotEntraAuthentication.js';
+import {
+	copilotEntraDiscoveryResource,
+	copilotEntraResources,
+	copilotServiceForResource
+} from '../../../../../../platform/agentHost/common/copilotEntraAuthentication.js';
 import { AgentHostAuthenticationPendingError } from '../../../../../../platform/agentHost/common/agentHostAdvertisedAuthentication.js';
-import { agentEntitlementHintMeta, readAgentEntitlementHint, type IAgentEntitlementHint } from '../../../../../../platform/agentHost/common/meta/agentEntitlementHintMeta.js';
+import {
+	agentEntitlementHintMeta,
+	readAgentEntitlementHint,
+	type IAgentEntitlementHint
+} from '../../../../../../platform/agentHost/common/meta/agentEntitlementHintMeta.js';
 import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, type IDefaultAccount } from '../../../../../../base/common/defaultAccount.js';
 import { deriveGitHubEndpoints } from '../../../../../../platform/github/common/githubEndpoints.js';
 import { gitHubCopilotResource } from '../../../../../../platform/agentHost/common/githubEndpoints.js';
 import { MODEL_ROUTER_MODEL_SOURCE_FORMAT } from '../../../../../../platform/agentHost/common/modelRouter.js';
-import { type McpAuthRequirement, type McpOAuthClient, type ModelSelection, type ModelSource, type ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { getAuthenticateTargetIdentity, type AuthenticateTarget, type McpServerAuthenticateTarget } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
+import {
+	type McpAuthRequirement,
+	type McpOAuthClient,
+	type ModelSelection,
+	type ModelSource,
+	type ProtectedResourceMetadata
+} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import {
+	getAuthenticateTargetIdentity,
+	type AuthenticateTarget,
+	type McpServerAuthenticateTarget
+} from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
 import { AuthRequiredReason } from '../../../../../../platform/agentHost/common/state/sessionActions.js';
 import type { IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
@@ -42,11 +60,20 @@ import { localize } from '../../../../../../nls.js';
 import { IAuthenticationMcpAccessService } from '../../../../../services/authentication/browser/authenticationMcpAccessService.js';
 import { IAuthenticationMcpService } from '../../../../../services/authentication/browser/authenticationMcpService.js';
 import { IAuthenticationMcpUsageService } from '../../../../../services/authentication/browser/authenticationMcpUsageService.js';
-import { AuthenticationSession, getDynamicAuthenticationProviderId, IAuthenticationService } from '../../../../../services/authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	getDynamicAuthenticationProviderId,
+	IAuthenticationService
+} from '../../../../../services/authentication/common/authentication.js';
 import { IDynamicAuthenticationProviderStorageService } from '../../../../../services/authentication/common/dynamicAuthenticationProviderStorage.js';
 import { CHAT_SETUP_ACTION_ID } from '../../actions/chatActions.js';
 import { ChatSetupSource, IChatSetupCommandOptions, IChatSetupResult } from '../../chatSetup/chatSetup.js';
-import { reportAgentHostAuthRecovery, reportAgentHostAuthSignInResult, type AgentHostAuthSignInData, type AgentHostAuthTrigger } from './agentHostAuthTelemetry.js';
+import {
+	reportAgentHostAuthRecovery,
+	reportAgentHostAuthSignInResult,
+	type AgentHostAuthSignInData,
+	type AgentHostAuthTrigger
+} from './agentHostAuthTelemetry.js';
 
 /**
  * Stable identity for an agent-host MCP server, used as the key for
@@ -67,15 +94,26 @@ export function agentHostMcpServerId(authority: string, serverName: string, reso
  * @param registered The host's registered model sources. Their models are called with the user's own credential,
  * except a model router's: it has no credential of its own, and both its routing decision and the models it routes to are the agent's.
  */
-export function modelRequiresAgentAuthentication(agent: AgentInfo | undefined, model: ModelSelection | undefined, registered: readonly ModelSource[] = []): boolean {
+export function modelRequiresAgentAuthentication(
+	agent: AgentInfo | undefined,
+	model: ModelSelection | undefined,
+	registered: readonly ModelSource[] = []
+): boolean {
 	if (!agent?.protectedResources?.length) {
 		return false;
 	}
 	const requiresAuthentication = agent.protectedResources.some(resource => resource.required !== false);
 	// Only a registered source's models are the user's own: a registered source has a registration, and the agent's own sources don't.
-	const isUserProvided = (candidate: SessionModelInfo) => readAgentModelByokIdentifier(candidate) !== undefined
-		|| (candidate.modelSourceId !== undefined && registered.some(source => source.id === candidate.modelSourceId && source.provider === agent.provider
-			&& source.registration !== undefined && source.registration.format !== MODEL_ROUTER_MODEL_SOURCE_FORMAT));
+	const isUserProvided = (candidate: SessionModelInfo) =>
+		readAgentModelByokIdentifier(candidate) !== undefined ||
+		(candidate.modelSourceId !== undefined &&
+			registered.some(
+				source =>
+					source.id === candidate.modelSourceId &&
+					source.provider === agent.provider &&
+					source.registration !== undefined &&
+					source.registration.format !== MODEL_ROUTER_MODEL_SOURCE_FORMAT
+			));
 	if (!agent.models.some(isUserProvided)) {
 		return requiresAuthentication;
 	}
@@ -88,7 +126,7 @@ export function modelRequiresAgentAuthentication(agent: AgentInfo | undefined, m
 
 function assertAuthenticationAccepted(result: unknown): void {
 	if (isObject(result) && (result as Partial<AuthenticateResult>).authenticated === false) {
-		throw new Error(localize('agentHost.credentialRejected', "The agent host did not accept the authentication credential."));
+		throw new Error(localize('agentHost.credentialRejected', 'The agent host did not accept the authentication credential.'));
 	}
 }
 
@@ -108,7 +146,10 @@ interface IForwardedAuthenticationIdentity {
  */
 export class AgentHostAuthTokenCache {
 	private readonly _completedTokens = new Map<string, { readonly credentialKey?: string; readonly identity?: IForwardedAuthenticationIdentity }>();
-	private readonly _pendingAuthentications = new Map<string, { readonly credentialKey: string; readonly promise: Promise<void>; readonly identity?: IForwardedAuthenticationIdentity }>();
+	private readonly _pendingAuthentications = new Map<
+		string,
+		{ readonly credentialKey: string; readonly promise: Promise<void>; readonly identity?: IForwardedAuthenticationIdentity }
+	>();
 	private readonly _keyGenerations = new Map<string, number>();
 	private readonly _rejectedSessions = new Map<string, RejectedAuthenticationSession>();
 	private _globalGeneration = 0;
@@ -117,7 +158,17 @@ export class AgentHostAuthTokenCache {
 	 * Forwards a token once per resource/scope/target combination. Same-token callers share
 	 * and await an in-flight authentication.
 	 */
-	async authenticate(resource: string, scopes: readonly string[] | undefined, token: string, authenticate: () => Promise<unknown>, accountId?: string, entitlement?: IAgentEntitlementHint, target?: AuthenticateTarget, identity?: IForwardedAuthenticationIdentity, idToken?: string): Promise<boolean> {
+	async authenticate(
+		resource: string,
+		scopes: readonly string[] | undefined,
+		token: string,
+		authenticate: () => Promise<unknown>,
+		accountId?: string,
+		entitlement?: IAgentEntitlementHint,
+		target?: AuthenticateTarget,
+		identity?: IForwardedAuthenticationIdentity,
+		idToken?: string
+	): Promise<boolean> {
 		const credentialKey = JSON.stringify([token, accountId, entitlement?.trackingId, entitlement?.sku, idToken]);
 		const key = this._key(resource, scopes, target);
 		const globalGeneration = this._globalGeneration;
@@ -249,7 +300,13 @@ export class AgentHostAuthTokenCache {
 }
 
 type AuthenticationSessionResolution =
-	| { readonly kind: 'resolved'; readonly providerId: string; readonly session: AuthenticationSession; readonly match: 'exact' | 'superset'; readonly entitlement?: IAgentEntitlementHint }
+	| {
+			readonly kind: 'resolved';
+			readonly providerId: string;
+			readonly session: AuthenticationSession;
+			readonly match: 'exact' | 'superset';
+			readonly entitlement?: IAgentEntitlementHint;
+	  }
 	/** `accountMismatch` is set when the preferred account cannot satisfy the resource but other accounts are signed in. */
 	| { readonly kind: 'signedOut'; readonly accountMismatch?: true }
 	| { readonly kind: 'unavailable'; readonly reason: 'provider' | 'sessions' };
@@ -268,24 +325,36 @@ function authenticationTokenHash(token: string): string {
 }
 
 function isAuthenticationSessionCandidate(session: AuthenticationSession, rejectedSession: RejectedAuthenticationSession | null): boolean {
-	return rejectedSession === null || (session.account.id === rejectedSession.accountId && !rejectedSession.tokenHashes.has(authenticationTokenHash(session.accessToken)));
+	return (
+		rejectedSession === null ||
+		(session.account.id === rejectedSession.accountId && !rejectedSession.tokenHashes.has(authenticationTokenHash(session.accessToken)))
+	);
 }
 
 /**
  * The default account's entitlement hint when the session belongs to the default account. Matched by
  * account rather than session id, because a refreshed session replaces the default account's session.
  */
-function defaultAccountEntitlement(defaultAccount: IDefaultAccount | null | undefined, providerId: string, session: AuthenticationSession): IAgentEntitlementHint | undefined {
+function defaultAccountEntitlement(
+	defaultAccount: IDefaultAccount | null | undefined,
+	providerId: string,
+	session: AuthenticationSession
+): IAgentEntitlementHint | undefined {
 	if (defaultAccount?.authenticationProvider.id !== providerId || session.account.label !== defaultAccount.accountName) {
 		return undefined;
 	}
 	const data = defaultAccount.entitlementsData;
-	return data?.analytics_tracking_id?.trim() && data.access_type_sku?.trim() ? { trackingId: data.analytics_tracking_id, sku: data.access_type_sku } : undefined;
+	return data?.analytics_tracking_id?.trim() && data.access_type_sku?.trim()
+		? { trackingId: data.analytics_tracking_id, sku: data.access_type_sku }
+		: undefined;
 }
 
 function throwIfDefaultAccountChanged(service: IDefaultAccountService | undefined, account: IDefaultAccount | null | undefined): void {
-	if (service && (service.currentDefaultAccount?.sessionId !== account?.sessionId
-		|| service.currentDefaultAccount?.authenticationProvider.id !== account?.authenticationProvider.id)) {
+	if (
+		service &&
+		(service.currentDefaultAccount?.sessionId !== account?.sessionId ||
+			service.currentDefaultAccount?.authenticationProvider.id !== account?.authenticationProvider.id)
+	) {
 		throw new CancellationError();
 	}
 }
@@ -311,7 +380,7 @@ export interface IAuthenticationAccountPreference {
 export function selectAuthenticationSession(
 	sessions: readonly AuthenticationSession[],
 	requestedScopes: readonly string[],
-	preference?: IAuthenticationAccountPreference,
+	preference?: IAuthenticationAccountPreference
 ): AuthenticationSessionSelection {
 	const selected = selectNarrowestSession(preference ? sessions.filter(session => session.account.id === preference.accountId) : sessions, requestedScopes);
 	if (selected || !preference?.fallbackToSoleAccount) {
@@ -323,27 +392,31 @@ export function selectAuthenticationSession(
 	return selectNarrowestSession(sessions, requestedScopes) ?? { kind: 'none' };
 }
 
-function selectNarrowestSession(sessions: readonly AuthenticationSession[], requestedScopes: readonly string[]): Extract<AuthenticationSessionSelection, { kind: 'selected' }> | undefined {
+function selectNarrowestSession(
+	sessions: readonly AuthenticationSession[],
+	requestedScopes: readonly string[]
+): Extract<AuthenticationSessionSelection, { kind: 'selected' }> | undefined {
 	const supersets = sessions
 		.filter(session => requestedScopes.every(scope => session.scopes.includes(scope)))
 		.map(session => ({ session, scopeCount: new Set(session.scopes).size }));
-	const narrowest = findFirstMin(supersets, compareBy(candidate => candidate.scopeCount, numberComparator));
-	return narrowest && {
-		kind: 'selected',
-		session: narrowest.session,
-		match: narrowest.scopeCount === new Set(requestedScopes).size ? 'exact' : 'superset',
-	};
+	const narrowest = findFirstMin(
+		supersets,
+		compareBy(candidate => candidate.scopeCount, numberComparator)
+	);
+	return (
+		narrowest && {
+			kind: 'selected',
+			session: narrowest.session,
+			match: narrowest.scopeCount === new Set(requestedScopes).size ? 'exact' : 'superset'
+		}
+	);
 }
 
 /**
  * Returns a stable identity for an authentication challenge.
  */
 function protectedResourceAuthenticationKey(resource: ProtectedResourceMetadata): string {
-	return JSON.stringify([
-		resource.resource,
-		[...new Set(resource.scopes_supported ?? [])].sort(),
-		resource.authorization_servers ?? [],
-	]);
+	return JSON.stringify([resource.resource, [...new Set(resource.scopes_supported ?? [])].sort(), resource.authorization_servers ?? []]);
 }
 
 /**
@@ -360,9 +433,7 @@ export class AgentHostAuthenticationRecovery {
 	private _dismissedToken: string | undefined;
 	private readonly _pendingRecoveries = new Map<string, Promise<void>>();
 
-	constructor(
-		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-	) { }
+	constructor(@ITelemetryService private readonly _telemetryService: ITelemetryService) {}
 
 	clear(): void {
 		this._resentTokens.clear();
@@ -373,32 +444,45 @@ export class AgentHostAuthenticationRecovery {
 	/**
 	 * @param reason Why the host challenged the resource, when it said.
 	 */
-	recover(accessor: ServicesAccessor, resource: ProtectedResourceMetadata, options: IAgentHostAuthenticationOptions, reason?: AuthRequiredReason): Promise<void> {
+	recover(
+		accessor: ServicesAccessor,
+		resource: ProtectedResourceMetadata,
+		options: IAgentHostAuthenticationOptions,
+		reason?: AuthRequiredReason
+	): Promise<void> {
 		const key = protectedResourceAuthenticationKey(resource);
 		const pendingRecovery = this._pendingRecoveries.get(key);
 		if (pendingRecovery) {
 			return pendingRecovery;
 		}
 
-		const recovery = this._recover(accessor, key, resource, resolveAuthenticationOptions(accessor, options), reason)
-			.finally(() => {
-				if (this._pendingRecoveries.get(key) === recovery) {
-					this._pendingRecoveries.delete(key);
-				}
-			});
+		const recovery = this._recover(accessor, key, resource, resolveAuthenticationOptions(accessor, options), reason).finally(() => {
+			if (this._pendingRecoveries.get(key) === recovery) {
+				this._pendingRecoveries.delete(key);
+			}
+		});
 		this._pendingRecoveries.set(key, recovery);
 		return recovery;
 	}
 
-	private async _recover(accessor: ServicesAccessor, key: string, resource: ProtectedResourceMetadata, options: IResolvedAgentHostAuthenticationOptions, reason: AuthRequiredReason | undefined): Promise<void> {
+	private async _recover(
+		accessor: ServicesAccessor,
+		key: string,
+		resource: ProtectedResourceMetadata,
+		options: IResolvedAgentHostAuthenticationOptions,
+		reason: AuthRequiredReason | undefined
+	): Promise<void> {
 		throwIfAuthenticationStale(options);
 		const logService = accessor.get(ILogService);
 		const authenticationService = accessor.get(IAuthenticationService);
 		const defaultAccountService = accessor.get(IDefaultAccountService);
 		const commandService = accessor.get(ICommandService);
 		// Copilot's optional Microsoft requirements are answered only by a window whose account is Microsoft; other windows leave the choice to the one that is.
-		if (resource.required === false && (resource.resource === copilotEntraDiscoveryResource || isCopilotEntraServiceResource(resource))
-			&& defaultAccountService.currentDefaultAccount?.authenticationProvider.id !== MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID) {
+		if (
+			resource.required === false &&
+			(resource.resource === copilotEntraDiscoveryResource || isCopilotEntraServiceResource(resource)) &&
+			defaultAccountService.currentDefaultAccount?.authenticationProvider.id !== MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID
+		) {
 			return;
 		}
 		if (await options.renewAuthentication?.(resource)) {
@@ -421,7 +505,7 @@ export class AgentHostAuthenticationRecovery {
 				trigger: 'hostChallenge',
 				action: resolution.kind === 'signedOut' ? 'noSession' : 'defer',
 				initialSessionMatch: resolution.kind === 'signedOut' ? 'none' : 'unavailable',
-				quarantinePresent,
+				quarantinePresent
 			});
 			return;
 		}
@@ -437,7 +521,14 @@ export class AgentHostAuthenticationRecovery {
 				logService,
 				resource,
 				options,
-				isQuarantined ? rejectedSession : { id: currentSession.id, accessToken: currentSession.accessToken, accountId: currentSession.account.id, tokenHashes: new Set([authenticationTokenHash(currentSession.accessToken)]) },
+				isQuarantined
+					? rejectedSession
+					: {
+							id: currentSession.id,
+							accessToken: currentSession.accessToken,
+							accountId: currentSession.account.id,
+							tokenHashes: new Set([authenticationTokenHash(currentSession.accessToken)])
+						}
 			);
 			throwIfAuthenticationStale(options);
 		}
@@ -447,7 +538,7 @@ export class AgentHostAuthenticationRecovery {
 				trigger: 'hostChallenge',
 				action: 'defer',
 				initialSessionMatch: resolution.match,
-				quarantinePresent,
+				quarantinePresent
 			});
 			return;
 		}
@@ -459,14 +550,16 @@ export class AgentHostAuthenticationRecovery {
 				options.authTokenCache?.rejectSession(resource.resource, scopes, currentSession);
 			}
 			options.authTokenCache?.invalidate(resource.resource, scopes);
-			if (await forwardAuthenticationToken(options, resource.resource, scopes, session, candidateResolution.providerId, candidateResolution.entitlement)) {
+			if (
+				await forwardAuthenticationToken(options, resource.resource, scopes, session, candidateResolution.providerId, candidateResolution.entitlement)
+			) {
 				this._resentTokens.set(key, session.accessToken);
 				logService.info(`${options.logPrefix} Authenticating for resource: ${resource.resource}`);
 				reportAgentHostAuthRecovery(this._telemetryService, {
 					trigger: 'hostChallenge',
 					action: session === currentSession ? 'forwardCurrent' : 'forwardAlternative',
 					initialSessionMatch: resolution.match,
-					quarantinePresent,
+					quarantinePresent
 				});
 			}
 			return;
@@ -478,7 +571,7 @@ export class AgentHostAuthenticationRecovery {
 				trigger: 'hostChallenge',
 				action: 'defer',
 				initialSessionMatch: resolution.match,
-				quarantinePresent,
+				quarantinePresent
 			});
 			return;
 		}
@@ -490,7 +583,7 @@ export class AgentHostAuthenticationRecovery {
 				trigger: 'hostChallenge',
 				action: 'defer',
 				initialSessionMatch: resolution.match,
-				quarantinePresent,
+				quarantinePresent
 			});
 		};
 		// A challenge is never something the user started. A resource the host only needs on demand is signed in to
@@ -509,7 +602,11 @@ export class AgentHostAuthenticationRecovery {
 		// is not asking for renewal then needs something signing in cannot grant, such as an organization's approval,
 		// so prompting again would only repeat the dialog; the host's `expired` challenges still prompt.
 		const signedInToken = this._signedInTokens.get(key);
-		if (reason === AuthRequiredReason.Required && signedInToken !== undefined && (signedInToken === challengedToken || signedInToken === currentSession.accessToken)) {
+		if (
+			reason === AuthRequiredReason.Required &&
+			signedInToken !== undefined &&
+			(signedInToken === challengedToken || signedInToken === currentSession.accessToken)
+		) {
 			deferPrompt('the host still requires authentication after sign-in provided its credential');
 			return;
 		}
@@ -519,13 +616,25 @@ export class AgentHostAuthenticationRecovery {
 			trigger: 'hostChallenge',
 			action: 'prompt',
 			initialSessionMatch: resolution.match,
-			quarantinePresent,
+			quarantinePresent
 		});
-		const result = await forceAuthenticationInteractively(authenticationService, defaultAccountService, commandService, logService, this._telemetryService, resource, options, 'hostChallenge', challengedToken);
+		const result = await forceAuthenticationInteractively(
+			authenticationService,
+			defaultAccountService,
+			commandService,
+			logService,
+			this._telemetryService,
+			resource,
+			options,
+			'hostChallenge',
+			challengedToken
+		);
 		throwIfAuthenticationStale(options);
 		if (result.kind === 'dismissed') {
 			this._dismissedToken = challengedToken;
-			logService.info(`${options.logPrefix} Sign-in for ${resource.resource} was dismissed; challenges for its credential stay silent until a sign-in replaces it`);
+			logService.info(
+				`${options.logPrefix} Sign-in for ${resource.resource} was dismissed; challenges for its credential stay silent until a sign-in replaces it`
+			);
 			return;
 		}
 		if (result.kind !== 'signedIn') {
@@ -552,7 +661,7 @@ export async function resolveSessionForResource(
 	scopes: readonly string[],
 	authenticationService: IAuthenticationService,
 	logService: ILogService,
-	logPrefix: string,
+	logPrefix: string
 ): Promise<AuthenticationSession | undefined> {
 	const resolution = await resolveAuthenticationSessionForResource(
 		resourceServer,
@@ -560,7 +669,7 @@ export async function resolveSessionForResource(
 		scopes,
 		authenticationService,
 		logService,
-		logPrefix,
+		logPrefix
 	);
 	return resolution.kind === 'resolved' ? resolution.session : undefined;
 }
@@ -575,7 +684,7 @@ async function resolveAuthenticationSessionForResource(
 	logPrefix: string,
 	rejectedSession: RejectedAuthenticationSession | null = null,
 	preferredSessionId?: string,
-	defaultAccountService?: IDefaultAccountService,
+	defaultAccountService?: IDefaultAccountService
 ): Promise<AuthenticationSessionResolution> {
 	const defaultAccount = defaultAccountService?.currentDefaultAccount;
 	let hasUnavailableProvider = false;
@@ -596,9 +705,10 @@ async function resolveAuthenticationSessionForResource(
 		}
 		throwIfDefaultAccountChanged(defaultAccountService, defaultAccount);
 		if (!providerId) {
-			const declaredProvider = authenticationService.declaredProviders.find(provider =>
-				!authenticationService.isAuthenticationProviderRegistered(provider.id)
-				&& provider.authorizationServerGlobs?.some(glob => match(glob, serverUri.toString(true), { ignoreCase: true }))
+			const declaredProvider = authenticationService.declaredProviders.find(
+				provider =>
+					!authenticationService.isAuthenticationProviderRegistered(provider.id) &&
+					provider.authorizationServerGlobs?.some(glob => match(glob, serverUri.toString(true), { ignoreCase: true }))
 			);
 			if (declaredProvider) {
 				hasUnavailableProvider = true;
@@ -627,10 +737,13 @@ async function resolveAuthenticationSessionForResource(
 				continue;
 			}
 			throwIfDefaultAccountChanged(defaultAccountService, defaultAccount);
-			const exactSession = sessions.find(session => scopes.every(scope => session.scopes.includes(scope))
-				&& (!session.authorizationServer || isEqual(session.authorizationServer, serverUri))
-				&& isAuthenticationSessionCandidate(session, rejectedSession) &&
-				(!preferredSessionId || session.id === preferredSessionId));
+			const exactSession = sessions.find(
+				session =>
+					scopes.every(scope => session.scopes.includes(scope)) &&
+					(!session.authorizationServer || isEqual(session.authorizationServer, serverUri)) &&
+					isAuthenticationSessionCandidate(session, rejectedSession) &&
+					(!preferredSessionId || session.id === preferredSessionId)
+			);
 			if (exactSession) {
 				const entitlement = defaultAccountEntitlement(defaultAccount, providerId, exactSession);
 				return {
@@ -638,7 +751,7 @@ async function resolveAuthenticationSessionForResource(
 					providerId,
 					session: exactSession,
 					match: exactSession.scopes.every(scope => requestedSet.has(scope)) ? 'exact' : 'superset',
-					...(entitlement ? { entitlement } : {}),
+					...(entitlement ? { entitlement } : {})
 				};
 			}
 		}
@@ -654,11 +767,13 @@ async function resolveAuthenticationSessionForResource(
 			continue;
 		}
 		throwIfDefaultAccountChanged(defaultAccountService, defaultAccount);
-		const preferredIdentity = preferredSessionId || usesDefaultAccount
-			? allSessions.find(session => session.id === (preferredSessionId ?? defaultAccount?.sessionId))
-			: undefined;
-		const preferredAccount = preferredIdentity?.account
-			?? (usesDefaultAccount ? allSessions.find(session => session.account.label === defaultAccount.accountName)?.account : undefined);
+		const preferredIdentity =
+			preferredSessionId || usesDefaultAccount
+				? allSessions.find(session => session.id === (preferredSessionId ?? defaultAccount?.sessionId))
+				: undefined;
+		const preferredAccount =
+			preferredIdentity?.account ??
+			(usesDefaultAccount ? allSessions.find(session => session.account.label === defaultAccount.accountName)?.account : undefined);
 		const preferredAccountId = preferredAccount?.id;
 		if (preferredSessionId && !preferredAccountId) {
 			logService.trace(`${logPrefix} Preferred authentication session '${preferredSessionId}' is unavailable for server: ${server}`);
@@ -667,18 +782,25 @@ async function resolveAuthenticationSessionForResource(
 		const selection = selectAuthenticationSession(
 			// With a default account, its preference picks the account, so a rejected session only excludes itself.
 			// When no scopes are requested, a session without scopes is an account placeholder rather than a credential.
-			allSessions.filter(session => (scopes.length > 0 || session.scopes.length > 0) && (!session.authorizationServer || isEqual(session.authorizationServer, serverUri))
-				&& (usesDefaultAccount
-					? rejectedSession === null || !rejectedSession.tokenHashes.has(authenticationTokenHash(session.accessToken))
-					: isAuthenticationSessionCandidate(session, rejectedSession))),
+			allSessions.filter(
+				session =>
+					(scopes.length > 0 || session.scopes.length > 0) &&
+					(!session.authorizationServer || isEqual(session.authorizationServer, serverUri)) &&
+					(usesDefaultAccount
+						? rejectedSession === null || !rejectedSession.tokenHashes.has(authenticationTokenHash(session.accessToken))
+						: isAuthenticationSessionCandidate(session, rejectedSession))
+			),
 			scopes,
-			preferredSessionId || usesDefaultAccount ? { accountId: preferredAccountId, fallbackToSoleAccount: usesDefaultAccount } : undefined,
+			preferredSessionId || usesDefaultAccount ? { accountId: preferredAccountId, fallbackToSoleAccount: usesDefaultAccount } : undefined
 		);
 		if (selection.kind === 'selected') {
 			const entitlement = defaultAccountEntitlement(defaultAccount, providerId, selection.session);
 			return {
-				kind: 'resolved', providerId, session: selection.session, match: selection.match,
-				...(entitlement ? { entitlement } : {}),
+				kind: 'resolved',
+				providerId,
+				session: selection.session,
+				match: selection.match,
+				...(entitlement ? { entitlement } : {})
 			};
 		}
 		if (preferredIdentity) {
@@ -686,9 +808,16 @@ async function resolveAuthenticationSessionForResource(
 			const account = preferredIdentity.account;
 			let sessions: readonly AuthenticationSession[];
 			try {
-				sessions = await authenticationService.getSessions(providerId, [...scopes], {
-					account, authorizationServer: serverUri, silent: true,
-				}, true);
+				sessions = await authenticationService.getSessions(
+					providerId,
+					[...scopes],
+					{
+						account,
+						authorizationServer: serverUri,
+						silent: true
+					},
+					true
+				);
 			} catch (error) {
 				// Another authorization server may still satisfy the resource; the first failure is rethrown if none does.
 				scopedAcquisitionFailure ??= { error };
@@ -696,9 +825,15 @@ async function resolveAuthenticationSessionForResource(
 				continue;
 			}
 			throwIfDefaultAccountChanged(defaultAccountService, defaultAccount);
-			const acquired = selectAuthenticationSession(sessions.filter(session => session.account.id === account.id
-				&& (!session.authorizationServer || isEqual(session.authorizationServer, serverUri))
-				&& (rejectedSession === null || !rejectedSession.tokenHashes.has(authenticationTokenHash(session.accessToken)))), scopes);
+			const acquired = selectAuthenticationSession(
+				sessions.filter(
+					session =>
+						session.account.id === account.id &&
+						(!session.authorizationServer || isEqual(session.authorizationServer, serverUri)) &&
+						(rejectedSession === null || !rejectedSession.tokenHashes.has(authenticationTokenHash(session.accessToken)))
+				),
+				scopes
+			);
 			if (acquired.kind === 'selected') {
 				const entitlement = defaultAccountEntitlement(defaultAccount, providerId, acquired.session);
 				return { kind: 'resolved', providerId, session: acquired.session, match: acquired.match, ...(entitlement ? { entitlement } : {}) };
@@ -706,7 +841,9 @@ async function resolveAuthenticationSessionForResource(
 		}
 		if (selection.kind === 'accountMismatch' && allSessions.some(session => scopes.every(scope => session.scopes.includes(scope)))) {
 			accountMismatch = true;
-			logService.trace(`${logPrefix} Default account cannot satisfy ${resourceServer.toString(true)} and other accounts are signed in for server: ${server}`);
+			logService.trace(
+				`${logPrefix} Default account cannot satisfy ${resourceServer.toString(true)} and other accounts are signed in for server: ${server}`
+			);
 		}
 	}
 	if (scopedAcquisitionFailure) {
@@ -763,7 +900,8 @@ interface IForwardedAuthenticationSession {
 function resolveAuthenticationOptions(accessor: ServicesAccessor, options: IAgentHostAuthenticationOptions): IResolvedAgentHostAuthenticationOptions {
 	return {
 		...options,
-		preferConnectorScopedSession: accessor.get(IConfigurationService).getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true,
+		preferConnectorScopedSession:
+			accessor.get(IConfigurationService).getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true
 	};
 }
 
@@ -796,7 +934,7 @@ async function forwardAuthenticationToken(
 	scopes: readonly string[] | undefined,
 	session: IForwardedAuthenticationSession | undefined,
 	providerId?: string,
-	entitlement?: IAgentEntitlementHint,
+	entitlement?: IAgentEntitlementHint
 ): Promise<boolean> {
 	throwIfAuthenticationStale(options);
 	const token = session?.accessToken ?? '';
@@ -807,11 +945,21 @@ async function forwardAuthenticationToken(
 	}
 	const request = {
 		...toAuthenticateRequest(resource, scopes, session, providerId, entitlement),
-		...(options.target ? { target: options.target } : {}),
+		...(options.target ? { target: options.target } : {})
 	};
 	if (options.authTokenCache) {
 		const identity = session?.id && session.account ? { sessionId: session.id, accountId: session.account.id } : undefined;
-		return options.authTokenCache.authenticate(resource, scopes ?? [], token, () => options.authenticate(request), request.accountId, readAgentEntitlementHint(request), options.target, identity, request.idToken);
+		return options.authTokenCache.authenticate(
+			resource,
+			scopes ?? [],
+			token,
+			() => options.authenticate(request),
+			request.accountId,
+			readAgentEntitlementHint(request),
+			options.target,
+			identity,
+			request.idToken
+		);
 	}
 	assertAuthenticationAccepted(await options.authenticate(request));
 	return true;
@@ -822,12 +970,11 @@ export function toAuthenticateRequest(
 	scopes: readonly string[] | undefined,
 	session: IForwardedAuthenticationSession | undefined,
 	providerId?: string,
-	entitlement?: IAgentEntitlementHint,
+	entitlement?: IAgentEntitlementHint
 ): IAgentHostAuthenticateRequest {
 	const expiresAfter = session?.expiresAfter;
-	const accountId = providerId && session?.account?.id
-		? JSON.stringify([providerId, session.account.id, session.authorizationServer?.toString()])
-		: undefined;
+	const accountId =
+		providerId && session?.account?.id ? JSON.stringify([providerId, session.account.id, session.authorizationServer?.toString()]) : undefined;
 	return {
 		resource,
 		scopes,
@@ -835,7 +982,7 @@ export function toAuthenticateRequest(
 		...(expiresAfter !== undefined && Number.isInteger(expiresAfter) && expiresAfter > 0 ? { expiresIn: Math.ceil(expiresAfter / 1000) } : {}),
 		...(accountId !== undefined ? { accountId } : {}),
 		...(session?.idToken ? { idToken: session.idToken } : {}),
-		...(entitlement ? { _meta: agentEntitlementHintMeta(entitlement) } : {}),
+		...(entitlement ? { _meta: agentEntitlementHintMeta(entitlement) } : {})
 	};
 }
 
@@ -843,7 +990,7 @@ export function toAuthenticateRequest(
 export async function resolveProtectedResourceAuthentication(
 	accessor: ServicesAccessor,
 	resource: ProtectedResourceMetadata,
-	logPrefix: string,
+	logPrefix: string
 ): Promise<IAgentHostAuthenticateRequest | undefined> {
 	const logService = accessor.get(ILogService);
 	const resolution = await resolveExistingProtectedResourceSession(accessor, resource, logPrefix);
@@ -862,14 +1009,23 @@ export async function resolveProtectedResourceAuthentication(
 }
 
 /** Resolves existing authentication state without treating unavailable providers or session lookups as signed out. */
-export async function resolveProtectedResourceAuthenticationState(accessor: ServicesAccessor, resource: ProtectedResourceMetadata, logPrefix: string): Promise<AuthenticationSessionResolution['kind']> {
+export async function resolveProtectedResourceAuthenticationState(
+	accessor: ServicesAccessor,
+	resource: ProtectedResourceMetadata,
+	logPrefix: string
+): Promise<AuthenticationSessionResolution['kind']> {
 	return (await resolveExistingProtectedResourceSession(accessor, resource, logPrefix)).kind;
 }
 
-function resolveExistingProtectedResourceSession(accessor: ServicesAccessor, resource: ProtectedResourceMetadata, logPrefix: string): Promise<AuthenticationSessionResolution> {
+function resolveExistingProtectedResourceSession(
+	accessor: ServicesAccessor,
+	resource: ProtectedResourceMetadata,
+	logPrefix: string
+): Promise<AuthenticationSessionResolution> {
 	return resolveSessionForProtectedResource(accessor.get(IAuthenticationService), accessor.get(IDefaultAccountService), accessor.get(ILogService), resource, {
 		logPrefix,
-		preferConnectorScopedSession: accessor.get(IConfigurationService).getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true,
+		preferConnectorScopedSession:
+			accessor.get(IConfigurationService).getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true
 	});
 }
 
@@ -886,7 +1042,7 @@ function throwIfAuthenticationStale(options: Pick<IAgentHostAuthenticationOption
 export async function authenticateProtectedResources(
 	accessor: ServicesAccessor,
 	agents: readonly AgentInfo[],
-	options: IAgentHostAuthenticationOptions,
+	options: IAgentHostAuthenticationOptions
 ): Promise<void> {
 	const authenticationService = accessor.get(IAuthenticationService);
 	const defaultAccountService = accessor.get(IDefaultAccountService);
@@ -919,7 +1075,7 @@ function isCopilotEntraServiceResource(resource: ProtectedResourceMetadata): boo
 export async function authenticateAgentProtectedResourcesWithToken(
 	agents: readonly AgentInfo[],
 	token: string,
-	options: Pick<IAgentHostAuthenticationOptions, 'authTokenCache' | 'authenticate' | 'isCurrent'>,
+	options: Pick<IAgentHostAuthenticationOptions, 'authTokenCache' | 'authenticate' | 'isCurrent'>
 ): Promise<void> {
 	for (const agent of agents) {
 		await authenticateProtectedResourcesWithToken(agent.protectedResources ?? [], token, options);
@@ -929,7 +1085,7 @@ export async function authenticateAgentProtectedResourcesWithToken(
 export async function authenticateProtectedResourcesWithToken(
 	protectedResources: readonly ProtectedResourceMetadata[],
 	token: string,
-	options: Pick<IAgentHostAuthenticationOptions, 'authTokenCache' | 'authenticate' | 'isCurrent'>,
+	options: Pick<IAgentHostAuthenticationOptions, 'authTokenCache' | 'authenticate' | 'isCurrent'>
 ): Promise<void> {
 	for (const resource of protectedResources) {
 		await forwardAuthenticationToken(options, resource.resource, resource.scopes_supported, { accessToken: token });
@@ -959,7 +1115,7 @@ export async function revokeAuthenticationForRemovedSessions(
 	agents: readonly AgentInfo[],
 	providerId: string,
 	removedSessions: readonly Pick<AuthenticationSession, 'id' | 'scopes'>[],
-	options: IAgentHostAuthenticationOptions,
+	options: IAgentHostAuthenticationOptions
 ): Promise<void> {
 	const authenticationService = accessor.get(IAuthenticationService);
 	const defaultAccountService = accessor.get(IDefaultAccountService);
@@ -974,8 +1130,11 @@ export async function revokeAuthenticationForRemovedSessions(
 				continue;
 			}
 			const forwardedSession = options.authTokenCache?.getSessionId(resource.resource, scopes);
-			if (forwardedSession && removedSessions.some(session => session.id === forwardedSession && session.scopes.length === 0)
-				&& await resourceMatchesAuthenticationProvider(authenticationService, resource, providerId, logService, options.logPrefix)) {
+			if (
+				forwardedSession &&
+				removedSessions.some(session => session.id === forwardedSession && session.scopes.length === 0) &&
+				(await resourceMatchesAuthenticationProvider(authenticationService, resource, providerId, logService, options.logPrefix))
+			) {
 				throwIfAuthenticationStale(options);
 				options.authTokenCache?.clear(resource.resource, scopes);
 				options.authTokenCache?.clearRejectedSession(resource.resource, scopes);
@@ -986,7 +1145,7 @@ export async function revokeAuthenticationForRemovedSessions(
 			if (!removedSessionsCouldSatisfyResource(removedSessions, scopes)) {
 				continue;
 			}
-			if (!await resourceMatchesAuthenticationProvider(authenticationService, resource, providerId, logService, options.logPrefix)) {
+			if (!(await resourceMatchesAuthenticationProvider(authenticationService, resource, providerId, logService, options.logPrefix))) {
 				continue;
 			}
 			throwIfAuthenticationStale(options);
@@ -1006,7 +1165,16 @@ export async function revokeAuthenticationForRemovedSessions(
 				// Another account still covers this resource; forward it so the host
 				// swaps credentials instead of losing them. Unchanged tokens are
 				// deduped by the cache.
-				if (await forwardAuthenticationToken(resolvedOptions, resource.resource, scopes, resolution.session, resolution.providerId, resolution.entitlement)) {
+				if (
+					await forwardAuthenticationToken(
+						resolvedOptions,
+						resource.resource,
+						scopes,
+						resolution.session,
+						resolution.providerId,
+						resolution.entitlement
+					)
+				) {
 					logService.info(`${options.logPrefix} Authenticating for resource after session removal: ${resource.resource}`);
 				}
 				continue;
@@ -1036,11 +1204,11 @@ async function resourceMatchesAuthenticationProvider(
 	resource: ProtectedResourceMetadata,
 	providerId: string,
 	logService: ILogService,
-	logPrefix: string,
+	logPrefix: string
 ): Promise<boolean> {
 	for (const authorizationServer of resource.authorization_servers ?? []) {
 		try {
-			if (await authenticationService.getOrActivateProviderIdForServer(URI.parse(authorizationServer), URI.parse(resource.resource)) === providerId) {
+			if ((await authenticationService.getOrActivateProviderIdForServer(URI.parse(authorizationServer), URI.parse(resource.resource))) === providerId) {
 				return true;
 			}
 		} catch (error) {
@@ -1056,9 +1224,15 @@ async function resourceMatchesAuthenticationProvider(
 export async function authenticateProtectedResource(
 	accessor: ServicesAccessor,
 	resource: ProtectedResourceMetadata,
-	options: IAgentHostAuthenticationOptions,
+	options: IAgentHostAuthenticationOptions
 ): Promise<boolean> {
-	return authenticateProtectedResourceWithServices(accessor.get(IAuthenticationService), accessor.get(IDefaultAccountService), accessor.get(ILogService), resource, resolveAuthenticationOptions(accessor, options));
+	return authenticateProtectedResourceWithServices(
+		accessor.get(IAuthenticationService),
+		accessor.get(IDefaultAccountService),
+		accessor.get(ILogService),
+		resource,
+		resolveAuthenticationOptions(accessor, options)
+	);
 }
 
 async function authenticateProtectedResourceWithServices(
@@ -1066,7 +1240,7 @@ async function authenticateProtectedResourceWithServices(
 	defaultAccountService: IDefaultAccountService,
 	logService: ILogService,
 	resource: ProtectedResourceMetadata,
-	options: IResolvedAgentHostAuthenticationOptions,
+	options: IResolvedAgentHostAuthenticationOptions
 ): Promise<boolean> {
 	throwIfAuthenticationStale(options);
 	const resolution = await resolveSessionForProtectedResource(authenticationService, defaultAccountService, logService, resource, options);
@@ -1085,11 +1259,21 @@ async function authenticateProtectedResourceWithServices(
 		logAuthenticationSessionResolution(logService, options.logPrefix, resource.resource, resolution);
 		return false;
 	}
-	if (resource.required === false && !await isGrantedByDefaultSignIn(authenticationService, defaultAccountService, logService, resource, resolution, options)) {
+	if (
+		resource.required === false &&
+		!(await isGrantedByDefaultSignIn(authenticationService, defaultAccountService, logService, resource, resolution, options))
+	) {
 		return false;
 	}
 
-	const authenticated = await forwardAuthenticationToken(options, resource.resource, resource.scopes_supported ?? [], resolution.session, resolution.providerId, resolution.entitlement);
+	const authenticated = await forwardAuthenticationToken(
+		options,
+		resource.resource,
+		resource.scopes_supported ?? [],
+		resolution.session,
+		resolution.providerId,
+		resolution.entitlement
+	);
 	if (!authenticated) {
 		logService.trace(`${options.logPrefix} Authentication state for ${resource.resource} unchanged; skipping authenticate RPC`);
 		return false;
@@ -1105,7 +1289,7 @@ async function isGrantedByDefaultSignIn(
 	logService: ILogService,
 	resource: ProtectedResourceMetadata,
 	resolution: Extract<AuthenticationSessionResolution, { readonly kind: 'resolved' }>,
-	options: IResolvedAgentHostAuthenticationOptions,
+	options: IResolvedAgentHostAuthenticationOptions
 ): Promise<boolean> {
 	const account = defaultAccountService.currentDefaultAccount;
 	if (!account || account.authenticationProvider.id !== resolution.providerId) {
@@ -1114,13 +1298,16 @@ async function isGrantedByDefaultSignIn(
 	}
 	const server = resource.authorization_servers?.[0];
 	const sessionOptions = {
-		account: resolution.session.account, silent: true,
-		authorizationServer: resolution.session.authorizationServer ?? (server ? URI.parse(server) : undefined),
+		account: resolution.session.account,
+		silent: true,
+		authorizationServer: resolution.session.authorizationServer ?? (server ? URI.parse(server) : undefined)
 	};
-	const isGranted = (sessions: readonly AuthenticationSession[]) => sessions.some(session => session.id === account.sessionId && resource.scopes_supported?.every(scope => session.scopes.includes(scope)) !== false);
+	const isGranted = (sessions: readonly AuthenticationSession[]) =>
+		sessions.some(session => session.id === account.sessionId && resource.scopes_supported?.every(scope => session.scopes.includes(scope)) !== false);
 	// A scoped query may only match exactly and an unscoped one may omit grants, so the primary sign-in is checked both ways.
-	const granted = isGranted(await authenticationService.getSessions(resolution.providerId, resource.scopes_supported ?? [], sessionOptions, true))
-		|| isGranted(await authenticationService.getSessions(resolution.providerId, undefined, sessionOptions, true));
+	const granted =
+		isGranted(await authenticationService.getSessions(resolution.providerId, resource.scopes_supported ?? [], sessionOptions, true)) ||
+		isGranted(await authenticationService.getSessions(resolution.providerId, undefined, sessionOptions, true));
 	throwIfAuthenticationStale(options);
 	throwIfDefaultAccountChanged(defaultAccountService, account);
 	if (!granted) {
@@ -1138,7 +1325,7 @@ async function resolveSessionForProtectedResource(
 	logService: ILogService,
 	resource: ProtectedResourceMetadata,
 	options: Pick<IResolvedAgentHostAuthenticationOptions, 'logPrefix' | 'authTokenCache' | 'preferredSessionId' | 'preferConnectorScopedSession'>,
-	rejectedSession: RejectedAuthenticationSession | null = options.authTokenCache?.getRejectedSession(resource.resource, resource.scopes_supported) ?? null,
+	rejectedSession: RejectedAuthenticationSession | null = options.authTokenCache?.getRejectedSession(resource.resource, resource.scopes_supported) ?? null
 ): Promise<AuthenticationSessionResolution> {
 	const defaultAccount = defaultAccountService.currentDefaultAccount;
 	const resolution = await resolveAuthenticationSessionForResource(
@@ -1150,11 +1337,14 @@ async function resolveSessionForProtectedResource(
 		options.logPrefix,
 		rejectedSession,
 		options.preferredSessionId,
-		defaultAccountService,
+		defaultAccountService
 	);
 	throwIfDefaultAccountChanged(defaultAccountService, defaultAccount);
-	if (resource.resource !== deriveGitHubEndpoints(undefined).apiBaseUri || resolution.kind !== 'resolved' ||
-		!options.preferConnectorScopedSession && !resolution.session.scopes.includes(copilotConnectorsScope)) {
+	if (
+		resource.resource !== deriveGitHubEndpoints(undefined).apiBaseUri ||
+		resolution.kind !== 'resolved' ||
+		(!options.preferConnectorScopedSession && !resolution.session.scopes.includes(copilotConnectorsScope))
+	) {
 		return resolution;
 	}
 
@@ -1167,41 +1357,55 @@ async function resolveSessionForProtectedResource(
 	}
 	throwIfDefaultAccountChanged(defaultAccountService, defaultAccount);
 	const requiredScopes = resource.scopes_supported ?? [];
-	const candidates = sessions.filter(session => session.account.id === resolution.session.account.id &&
-		isAuthenticationSessionCandidate(session, rejectedSession) &&
-		requiredScopes.every(scope => session.scopes.includes(scope)));
+	const candidates = sessions.filter(
+		session =>
+			session.account.id === resolution.session.account.id &&
+			isAuthenticationSessionCandidate(session, rejectedSession) &&
+			requiredScopes.every(scope => session.scopes.includes(scope))
+	);
 	// The forwarded credential is also used for GitHub requests beyond Copilot (for example, the GitHub MCP server),
 	// so a Connector-scoped session must never replace it with fewer scopes. The baseline is the credential the
 	// account would use without Connector authorization; Connector authorization keeps the same baseline's scopes.
 	const isConnectorScoped = (session: AuthenticationSession) => session.scopes.includes(copilotConnectorsScope);
 	const baselineScopes = copilotCredentialBaselineScopes(candidates, requiredScopes) ?? resolution.session.scopes;
 	const fallback = isConnectorScoped(resolution.session)
-		? selectFewestScopes(candidates.filter(session => !isConnectorScoped(session))) ?? resolution.session
+		? (selectFewestScopes(candidates.filter(session => !isConnectorScoped(session))) ?? resolution.session)
 		: resolution.session;
 	const retainsBaseline = (session: AuthenticationSession) => baselineScopes.every(scope => session.scopes.includes(scope));
-	const preferred = isConnectorScoped(resolution.session) && retainsBaseline(resolution.session)
-		? resolution.session
-		: options.preferConnectorScopedSession
-			? selectFewestScopes(candidates.filter(session => isConnectorScoped(session) && retainsBaseline(session))) ?? fallback
-			: fallback;
+	const preferred =
+		isConnectorScoped(resolution.session) && retainsBaseline(resolution.session)
+			? resolution.session
+			: options.preferConnectorScopedSession
+				? (selectFewestScopes(candidates.filter(session => isConnectorScoped(session) && retainsBaseline(session))) ?? fallback)
+				: fallback;
 	if (preferred === fallback && fallback !== resolution.session) {
 		logService.info(`${options.logPrefix} Forwarding the account's GitHub credential instead of a Copilot Connector session that lacks some of its scopes`);
 	}
-	return preferred === resolution.session ? resolution : {
-		kind: 'resolved', providerId: resolution.providerId, session: preferred, match: 'superset',
-		...(isEqual(preferred.authorizationServer, resolution.session.authorizationServer) && resolution.entitlement ? { entitlement: resolution.entitlement } : {}),
-	};
+	return preferred === resolution.session
+		? resolution
+		: {
+				kind: 'resolved',
+				providerId: resolution.providerId,
+				session: preferred,
+				match: 'superset',
+				...(isEqual(preferred.authorizationServer, resolution.session.authorizationServer) && resolution.entitlement
+					? { entitlement: resolution.entitlement }
+					: {})
+			};
 }
 
 function selectFewestScopes(sessions: readonly AuthenticationSession[]): AuthenticationSession | undefined {
-	return findFirstMin(sessions, compareBy(session => new Set(session.scopes).size, numberComparator));
+	return findFirstMin(
+		sessions,
+		compareBy(session => new Set(session.scopes).size, numberComparator)
+	);
 }
 
 function logAuthenticationSessionResolution(
 	logService: ILogService,
 	logPrefix: string,
 	resource: string,
-	resolution: Exclude<AuthenticationSessionResolution, { readonly kind: 'resolved' }>,
+	resolution: Exclude<AuthenticationSessionResolution, { readonly kind: 'resolved' }>
 ): void {
 	if (resolution.kind === 'unavailable') {
 		logService.info(`${logPrefix} Authentication provider is not ready for resource: ${resource}; deferring authentication`);
@@ -1221,15 +1425,25 @@ export class AgentHostInteractiveAuthentication {
 		@ILogService private readonly logService: ILogService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
-	) { }
+		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService
+	) {}
 
 	/** Signs in for `resource` and forwards its credential, and reports how the sign-in ended. */
 	async request(resource: ProtectedResourceMetadata, options: IAgentHostAuthenticationOptions): Promise<InteractiveAuthenticationResult['kind']> {
-		const result = await forceAuthenticationInteractively(this.authenticationService, this.defaultAccountService, this.commandService, this.logService, this.telemetryService, resource, {
-			...options,
-			preferConnectorScopedSession: this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true,
-		}, 'hostChallenge');
+		const result = await forceAuthenticationInteractively(
+			this.authenticationService,
+			this.defaultAccountService,
+			this.commandService,
+			this.logService,
+			this.telemetryService,
+			resource,
+			{
+				...options,
+				preferConnectorScopedSession:
+					this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true
+			},
+			'hostChallenge'
+		);
 		return result.kind;
 	}
 }
@@ -1237,7 +1451,7 @@ export class AgentHostInteractiveAuthentication {
 export async function resolveAuthenticationInteractively(
 	accessor: ServicesAccessor,
 	protectedResources: readonly ProtectedResourceMetadata[],
-	options: IAgentHostAuthenticationOptions,
+	options: IAgentHostAuthenticationOptions
 ): Promise<boolean> {
 	const authenticationService = accessor.get(IAuthenticationService);
 	const defaultAccountService = accessor.get(IDefaultAccountService);
@@ -1249,16 +1463,31 @@ export async function resolveAuthenticationInteractively(
 		throwIfAuthenticationStale(options);
 		const scopes = resource.scopes_supported ?? [];
 		const rejectedSession = options.authTokenCache?.getRejectedSession(resource.resource, scopes);
-		const existingSessionResolution = await resolveSessionForProtectedResource(authenticationService, defaultAccountService, logService, resource, resolvedOptions);
+		const existingSessionResolution = await resolveSessionForProtectedResource(
+			authenticationService,
+			defaultAccountService,
+			logService,
+			resource,
+			resolvedOptions
+		);
 		throwIfAuthenticationStale(options);
 		if (existingSessionResolution.kind === 'resolved') {
 			const existingSession = existingSessionResolution.session;
-			if (await forwardAuthenticationToken(resolvedOptions, resource.resource, scopes, existingSession, existingSessionResolution.providerId, existingSessionResolution.entitlement)) {
+			if (
+				await forwardAuthenticationToken(
+					resolvedOptions,
+					resource.resource,
+					scopes,
+					existingSession,
+					existingSessionResolution.providerId,
+					existingSessionResolution.entitlement
+				)
+			) {
 				reportAgentHostAuthRecovery(telemetryService, {
 					trigger: 'sessionCreation',
 					action: 'forwardCurrent',
 					initialSessionMatch: existingSessionResolution.match,
-					quarantinePresent: rejectedSession !== undefined,
+					quarantinePresent: rejectedSession !== undefined
 				});
 			}
 			logService.info(`${options.logPrefix} Interactive authentication succeeded for ${resource.resource}`);
@@ -1269,9 +1498,23 @@ export async function resolveAuthenticationInteractively(
 			trigger: 'sessionCreation',
 			action: 'prompt',
 			initialSessionMatch: existingSessionResolution.kind === 'signedOut' ? 'none' : 'unavailable',
-			quarantinePresent: rejectedSession !== undefined,
+			quarantinePresent: rejectedSession !== undefined
 		});
-		return (await forceAuthenticationInteractively(authenticationService, defaultAccountService, commandService, logService, telemetryService, resource, resolvedOptions, 'sessionCreation', rejectedSession?.accessToken)).kind === 'signedIn';
+		return (
+			(
+				await forceAuthenticationInteractively(
+					authenticationService,
+					defaultAccountService,
+					commandService,
+					logService,
+					telemetryService,
+					resource,
+					resolvedOptions,
+					'sessionCreation',
+					rejectedSession?.accessToken
+				)
+			).kind === 'signedIn'
+		);
 	}
 
 	return false;
@@ -1287,8 +1530,8 @@ export function getAgentHostSignInOptions(scopes: readonly string[]): IChatSetup
 		telemetrySource: ChatSetupSource.AgentHost,
 		forceSignInDialog: true,
 		additionalScopes: scopes,
-		dialogTitle: localize('agentHost.signInDialogTitle', "Sign in to use GitHub Copilot"),
-		disableChatViewReveal: true,
+		dialogTitle: localize('agentHost.signInDialogTitle', 'Sign in to use GitHub Copilot'),
+		disableChatViewReveal: true
 	};
 }
 
@@ -1309,7 +1552,7 @@ async function forceAuthenticationInteractively(
 	resource: ProtectedResourceMetadata,
 	options: IResolvedAgentHostAuthenticationOptions,
 	trigger: AgentHostAuthTrigger,
-	challengedToken?: string,
+	challengedToken?: string
 ): Promise<InteractiveAuthenticationResult> {
 	throwIfAuthenticationStale(options);
 	const defaultAccount = defaultAccountService.currentDefaultAccount;
@@ -1317,7 +1560,10 @@ async function forceAuthenticationInteractively(
 	const data: AgentHostAuthSignInData = { trigger, result: 'failed', credentialChanged: undefined, sessionMatch: undefined };
 	try {
 		const scopes = resource.scopes_supported ?? [];
-		const setupResult = await commandService.executeCommand<IChatSetupResult>(CHAT_SETUP_ACTION_ID, undefined, { ...getAgentHostSignInOptions(scopes), returnResult: true });
+		const setupResult = await commandService.executeCommand<IChatSetupResult>(CHAT_SETUP_ACTION_ID, undefined, {
+			...getAgentHostSignInOptions(scopes),
+			returnResult: true
+		});
 		throwIfAuthenticationStale(options);
 		// Signing in replaces the default session, so only a sign-out or provider change is stale here.
 		if (defaultAccount && defaultAccountService.currentDefaultAccount?.authenticationProvider.id !== defaultAccount.authenticationProvider.id) {
@@ -1328,7 +1574,7 @@ async function forceAuthenticationInteractively(
 			return { kind: 'dismissed' };
 		}
 		if (!setupResult.success) {
-			throw setupResult.error ?? new Error(localize('agentHost.signInFailed', "Failed to sign in to use GitHub Copilot."));
+			throw setupResult.error ?? new Error(localize('agentHost.signInFailed', 'Failed to sign in to use GitHub Copilot.'));
 		}
 		let sessionResolution = await resolveSessionForProtectedResource(authenticationService, defaultAccountService, logService, resource, options);
 		if (sessionResolution.kind === 'signedOut' && options.authTokenCache?.getRejectedSession(resource.resource, scopes)) {
@@ -1345,7 +1591,7 @@ async function forceAuthenticationInteractively(
 		data.sessionMatch = sessionResolution.match;
 		data.credentialChanged = challengedToken === undefined ? undefined : session.accessToken !== challengedToken;
 		options.authTokenCache?.clear(resource.resource, scopes);
-		if (!await forwardAuthenticationToken(options, resource.resource, scopes, session, sessionResolution.providerId, sessionResolution.entitlement)) {
+		if (!(await forwardAuthenticationToken(options, resource.resource, scopes, session, sessionResolution.providerId, sessionResolution.entitlement))) {
 			data.result = 'deduplicated';
 			return { kind: 'noCredential' };
 		}
@@ -1368,12 +1614,12 @@ async function forceAuthenticationInteractively(
 export function authenticateCopilotConnectorCredential(
 	accessor: ServicesAccessor,
 	authorizedSessionId: string,
-	authenticate: (request: IAgentHostAuthenticateRequest) => Promise<unknown>,
+	authenticate: (request: IAgentHostAuthenticateRequest) => Promise<unknown>
 ): Promise<boolean> {
 	return authenticateProtectedResource(accessor, gitHubCopilotResource(deriveGitHubEndpoints(undefined)), {
 		logPrefix: '[AgentHost]',
 		preferredSessionId: authorizedSessionId,
-		authenticate,
+		authenticate
 	});
 }
 
@@ -1384,7 +1630,7 @@ export function autoAuthenticateMcpServer(
 	agentHost: { readonly scheme: string; readonly authority: string },
 	serverName: string,
 	auth: Pick<McpAuthRequirement, 'resource' | 'oauthClient' | 'requiredScopes'>,
-	target: McpServerAuthenticateTarget | undefined,
+	target: McpServerAuthenticateTarget | undefined
 ): Promise<boolean> {
 	return resolveMcpServerAuthentication(accessor, auth.resource, {
 		target,
@@ -1396,7 +1642,7 @@ export function autoAuthenticateMcpServer(
 		oauthClient: auth.oauthClient,
 		scopes: auth.requiredScopes ?? [],
 		agentHost,
-		authenticate: request => connection.authenticate(request),
+		authenticate: request => connection.authenticate(request)
 	});
 }
 
@@ -1404,7 +1650,7 @@ export function autoAuthenticateMcpServer(
 export async function resolveMcpServerAuthentication(
 	accessor: ServicesAccessor,
 	protectedResource: ProtectedResourceMetadata,
-	options: IAgentHostMcpAuthenticationOptionsBase,
+	options: IAgentHostMcpAuthenticationOptionsBase
 ): Promise<boolean> {
 	const authenticationService = accessor.get(IAuthenticationService);
 	const authenticationMcpAccessService = accessor.get(IAuthenticationMcpAccessService);
@@ -1436,79 +1682,118 @@ export async function resolveMcpServerAuthentication(
 		}
 	}
 	// GitHub MCP supports demand-driven step-up auth, while other servers may reject authorization requests with no scopes.
-	const scopes = options.scopes.length > 0 || isGitHubMcpResource(protectedResource)
-		? options.scopes
-		: protectedResource.scopes_supported ?? [];
+	const scopes = options.scopes.length > 0 || isGitHubMcpResource(protectedResource) ? options.scopes : (protectedResource.scopes_supported ?? []);
 	const authenticationOperations = getMcpAuthenticationOperations(authenticationService);
 	let providerError: unknown;
 	for (const authorizationServer of protectedResource.authorization_servers ?? []) {
 		const authorizationServerUri = URI.parse(authorizationServer);
-		const providerOperationId = await getMcpAuthenticationProviderId(authorizationServerUri, protectedResource, options.oauthClient, dynamicAuthenticationProviderStorageService);
-		const authenticated = await authenticationOperations.queue(providerOperationId, async () => {
-			let providerId: string | undefined;
-			try {
-				providerId = await getOrCreateProviderForMcpResource(
-					authorizationServerUri,
-					protectedResource,
-					options.oauthClient,
-					providerOperationId,
-					authenticationService,
-					dynamicAuthenticationProviderStorageService,
-					logService,
-					options.logPrefix,
-					options.allowInteraction,
-					authorizationServerMetadataFetcher,
-				);
-			} catch (error) {
-				if (!options.allowInteraction || isCancellationError(error)) {
-					throw error;
+		const providerOperationId = await getMcpAuthenticationProviderId(
+			authorizationServerUri,
+			protectedResource,
+			options.oauthClient,
+			dynamicAuthenticationProviderStorageService
+		);
+		const authenticated = await authenticationOperations
+			.queue(providerOperationId, async () => {
+				let providerId: string | undefined;
+				try {
+					providerId = await getOrCreateProviderForMcpResource(
+						authorizationServerUri,
+						protectedResource,
+						options.oauthClient,
+						providerOperationId,
+						authenticationService,
+						dynamicAuthenticationProviderStorageService,
+						logService,
+						options.logPrefix,
+						options.allowInteraction,
+						authorizationServerMetadataFetcher
+					);
+				} catch (error) {
+					if (!options.allowInteraction || isCancellationError(error)) {
+						throw error;
+					}
+					providerError = error;
+					return false;
 				}
-				providerError = error;
-				return false;
-			}
-			if (!providerId) {
-				return false;
-			}
+				if (!providerId) {
+					return false;
+				}
 
-			const oauthClientOptions = options.oauthClient
-				? { clientId: options.oauthClient.clientId, clientSecret: options.oauthClient.clientSecret }
-				: {};
-			const providerOptions = {
-				authorizationServer: authorizationServerUri,
-				resource: protectedResource.resource,
-				...oauthClientOptions,
-			};
-			const sessions = await authenticationService.getSessions(providerId, [...scopes], {
-				...providerOptions,
-				silent: !options.allowInteraction,
-			}, true);
-			const allowedSession = getAllowedMcpSession(providerId, sessions, authenticationMcpAccessService, authenticationMcpService, options);
-			if (allowedSession) {
-				await authenticateMcpSession(providerId, allowedSession, scopes, authenticationMcpAccessService, authenticationMcpService, authenticationMcpUsageService, logService, options, false, agentHostMeta);
+				const oauthClientOptions = options.oauthClient
+					? { clientId: options.oauthClient.clientId, clientSecret: options.oauthClient.clientSecret }
+					: {};
+				const providerOptions = {
+					authorizationServer: authorizationServerUri,
+					resource: protectedResource.resource,
+					...oauthClientOptions
+				};
+				const sessions = await authenticationService.getSessions(
+					providerId,
+					[...scopes],
+					{
+						...providerOptions,
+						silent: !options.allowInteraction
+					},
+					true
+				);
+				const allowedSession = getAllowedMcpSession(providerId, sessions, authenticationMcpAccessService, authenticationMcpService, options);
+				if (allowedSession) {
+					await authenticateMcpSession(
+						providerId,
+						allowedSession,
+						scopes,
+						authenticationMcpAccessService,
+						authenticationMcpService,
+						authenticationMcpUsageService,
+						logService,
+						options,
+						false,
+						agentHostMeta
+					);
+					return true;
+				}
+
+				if (!options.allowInteraction) {
+					return false;
+				}
+
+				const provider = authenticationService.getProvider(providerId);
+				const session = sessions.length
+					? provider.supportsMultipleAccounts
+						? await authenticationMcpService.selectSession(
+								providerId,
+								options.mcpServerId,
+								options.mcpServerName,
+								[...scopes],
+								sessions,
+								providerOptions
+							)
+						: sessions[0]
+					: await authenticationService.createSession(providerId, [...scopes], {
+							...providerOptions,
+							activateImmediate: true
+						});
+				await authenticateMcpSession(
+					providerId,
+					session,
+					scopes,
+					authenticationMcpAccessService,
+					authenticationMcpService,
+					authenticationMcpUsageService,
+					logService,
+					options,
+					true,
+					agentHostMeta
+				);
 				return true;
-			}
-
-			if (!options.allowInteraction) {
-				return false;
-			}
-
-			const provider = authenticationService.getProvider(providerId);
-			const session = sessions.length
-				? provider.supportsMultipleAccounts
-					? await authenticationMcpService.selectSession(providerId, options.mcpServerId, options.mcpServerName, [...scopes], sessions, providerOptions)
-					: sessions[0]
-				: await authenticationService.createSession(providerId, [...scopes], {
-					...providerOptions,
-					activateImmediate: true,
-				});
-			await authenticateMcpSession(providerId, session, scopes, authenticationMcpAccessService, authenticationMcpService, authenticationMcpUsageService, logService, options, true, agentHostMeta);
-			return true;
-		}).catch(error => {
-			if (error === 'Cancelled' || (error instanceof Error && error.message === 'Cancelled')) {
-				throw new CancellationError();
-			}
-			throw error;
-		});
+			})
+			.catch(error => {
+				if (error === 'Cancelled' || (error instanceof Error && error.message === 'Cancelled')) {
+					throw new CancellationError();
+				}
+				throw error;
+			});
 		if (authenticated) {
 			return true;
 		}
@@ -1539,7 +1824,7 @@ async function getMcpAuthenticationProviderId(
 	authorizationServer: URI,
 	protectedResource: ProtectedResourceMetadata,
 	oauthClient: McpOAuthClient | undefined,
-	dynamicAuthenticationProviderStorageService: IDynamicAuthenticationProviderStorageService,
+	dynamicAuthenticationProviderStorageService: IDynamicAuthenticationProviderStorageService
 ): Promise<string> {
 	const legacyProviderId = getDynamicAuthenticationProviderId(authorizationServer, protectedResource);
 	if (!oauthClient) {
@@ -1562,7 +1847,7 @@ async function getOrCreateProviderForMcpResource(
 	logService: ILogService,
 	logPrefix: string,
 	allowCreation: boolean,
-	authorizationServerMetadataFetcher: typeof fetchAuthorizationServerMetadata,
+	authorizationServerMetadataFetcher: typeof fetchAuthorizationServerMetadata
 ): Promise<string | undefined> {
 	const resourceUri = URI.parse(protectedResource.resource);
 	let clientId = oauthClient?.clientId;
@@ -1601,7 +1886,14 @@ async function getOrCreateProviderForMcpResource(
 
 	try {
 		const { metadata } = await authorizationServerMetadataFetcher(authorizationServer.toString(true));
-		const provider = await authenticationService.createDynamicAuthenticationProvider(authorizationServer, metadata, protectedResource, clientId, clientSecret, oauthClient ? dynamicProviderId : undefined);
+		const provider = await authenticationService.createDynamicAuthenticationProvider(
+			authorizationServer,
+			metadata,
+			protectedResource,
+			clientId,
+			clientSecret,
+			oauthClient ? dynamicProviderId : undefined
+		);
 		return provider?.id;
 	} catch (err) {
 		logService.warn(`${logPrefix} Failed to create MCP auth provider for ${authorizationServer.toString(true)}`, err);
@@ -1617,7 +1909,7 @@ function getAllowedMcpSession(
 	sessions: readonly AuthenticationSession[],
 	authenticationMcpAccessService: IAuthenticationMcpAccessService,
 	authenticationMcpService: IAuthenticationMcpService,
-	options: IAgentHostMcpAuthenticationOptionsBase,
+	options: IAgentHostMcpAuthenticationOptionsBase
 ): AuthenticationSession | undefined {
 	const accountNamePreference = authenticationMcpService.getAccountPreference(options.mcpServerId, providerId);
 	if (accountNamePreference) {
@@ -1627,7 +1919,10 @@ function getAllowedMcpSession(
 		}
 	}
 
-	if (sessions.length === 1 && authenticationMcpAccessService.isAccessAllowedForUrl(providerId, sessions[0].account.label, options.mcpServerId, options.mcpServerUrl)) {
+	if (
+		sessions.length === 1 &&
+		authenticationMcpAccessService.isAccessAllowedForUrl(providerId, sessions[0].account.label, options.mcpServerId, options.mcpServerUrl)
+	) {
 		return sessions[0];
 	}
 
@@ -1644,11 +1939,13 @@ async function authenticateMcpSession(
 	logService: ILogService,
 	options: IAgentHostMcpAuthenticationOptionsBase,
 	updateAccess: boolean,
-	agentHost: { readonly authority: string; readonly label: string } | undefined,
+	agentHost: { readonly authority: string; readonly label: string } | undefined
 ): Promise<void> {
 	await forwardAuthenticationToken(options, options.mcpServerUrl, scopes, session);
 	if (updateAccess) {
-		authenticationMcpAccessService.updateAllowedMcpServers(providerId, session.account.label, [{ id: options.mcpServerId, name: options.mcpServerName, allowed: true, url: options.mcpServerUrl, agentHost }]);
+		authenticationMcpAccessService.updateAllowedMcpServers(providerId, session.account.label, [
+			{ id: options.mcpServerId, name: options.mcpServerName, allowed: true, url: options.mcpServerUrl, agentHost }
+		]);
 		authenticationMcpService.updateAccountPreference(options.mcpServerId, providerId, session.account);
 	}
 	authenticationMcpUsageService.addAccountUsage(providerId, session.account.label, scopes, options.mcpServerId, options.mcpServerName);

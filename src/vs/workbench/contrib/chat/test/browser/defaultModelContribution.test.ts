@@ -48,21 +48,17 @@ class TestLanguageModelsService implements Partial<ILanguageModelsService> {
 }
 
 class TestContribution extends DefaultModelContribution {
-	constructor(
-		arrays: DefaultModelArrays,
-		storageFormat: 'qualifiedName' | 'vendorAndId' | undefined,
-		languageModelsService: ILanguageModelsService,
-	) {
+	constructor(arrays: DefaultModelArrays, storageFormat: 'qualifiedName' | 'vendorAndId' | undefined, languageModelsService: ILanguageModelsService) {
 		super(
 			arrays,
 			{
 				configKey: 'test.utilityModel',
 				configSectionId: undefined,
 				logPrefix: '[Test]',
-				storageFormat,
+				storageFormat
 			},
 			languageModelsService,
-			new NullLogService(),
+			new NullLogService()
 		);
 	}
 }
@@ -77,14 +73,18 @@ function makeMetadata(overrides: Partial<ILanguageModelChatMetadata> & Pick<ILan
 		maxOutputTokens: 1024,
 		capabilities: { toolCalling: true },
 		isDefaultForLocation: {},
-		...overrides,
+		...overrides
 	} satisfies ILanguageModelChatMetadata;
 }
 
 suite('DefaultModelContribution', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function setup(opts?: { models?: ILanguageModelChatMetadata[]; vendors?: ILanguageModelProviderDescriptor[]; storageFormat?: 'qualifiedName' | 'vendorAndId' }) {
+	function setup(opts?: {
+		models?: ILanguageModelChatMetadata[];
+		vendors?: ILanguageModelProviderDescriptor[];
+		storageFormat?: 'qualifiedName' | 'vendorAndId';
+	}) {
 		const service = new TestLanguageModelsService();
 		store.add({ dispose: () => service.dispose() });
 
@@ -103,24 +103,21 @@ suite('DefaultModelContribution', () => {
 	test('default state — no models registered yields only the empty/auto entry', () => {
 		const { arrays } = setup();
 
-		assert.deepStrictEqual(
-			{ ids: arrays.modelIds, labels: arrays.modelLabels },
-			{ ids: [''], labels: ['Auto (Vendor Default)'] },
-		);
+		assert.deepStrictEqual({ ids: arrays.modelIds, labels: arrays.modelLabels }, { ids: [''], labels: ['Auto (Vendor Default)'] });
 	});
 
 	test('copilot vendor model — stored as vendor/id with vendor display name in the label', () => {
 		const { arrays } = setup({
 			storageFormat: 'vendorAndId',
 			vendors: [{ vendor: 'copilot', displayName: 'Copilot', isDefault: true, configuration: undefined, managementCommand: undefined, when: undefined }],
-			models: [makeMetadata({ id: 'gpt-4o-mini', name: 'GPT 4o mini', vendor: 'copilot' })],
+			models: [makeMetadata({ id: 'gpt-4o-mini', name: 'GPT 4o mini', vendor: 'copilot' })]
 		});
 		assert.deepStrictEqual(
 			{ ids: arrays.modelIds, labels: arrays.modelLabels },
 			{
 				ids: ['', 'copilot/gpt-4o-mini'],
-				labels: ['Auto (Vendor Default)', 'GPT 4o mini (Copilot)'],
-			},
+				labels: ['Auto (Vendor Default)', 'GPT 4o mini (Copilot)']
+			}
 		);
 	});
 
@@ -129,22 +126,22 @@ suite('DefaultModelContribution', () => {
 			storageFormat: 'vendorAndId',
 			vendors: [
 				{ vendor: 'copilot', displayName: 'Copilot', isDefault: true, configuration: undefined, managementCommand: undefined, when: undefined },
-				{ vendor: 'anthropic', displayName: 'Anthropic', isDefault: false, configuration: undefined, managementCommand: undefined, when: undefined },
+				{ vendor: 'anthropic', displayName: 'Anthropic', isDefault: false, configuration: undefined, managementCommand: undefined, when: undefined }
 			],
 			models: [
 				makeMetadata({ id: 'gpt-4o-mini', name: 'GPT 4o mini', vendor: 'copilot' }),
 				// BYOK providers may omit `isUserSelectable` — must still be included.
 				makeMetadata({ id: 'claude-haiku-4.5', name: 'Claude Haiku 4.5', vendor: 'anthropic', isUserSelectable: undefined }),
 				// Internal alias models opt out via explicit false — must be excluded.
-				makeMetadata({ id: 'copilot-utility', name: 'Utility', vendor: 'copilot', isUserSelectable: false }),
-			],
+				makeMetadata({ id: 'copilot-utility', name: 'Utility', vendor: 'copilot', isUserSelectable: false })
+			]
 		});
 		assert.deepStrictEqual(
 			{ ids: arrays.modelIds, labels: arrays.modelLabels },
 			{
 				ids: ['', 'anthropic/claude-haiku-4.5', 'copilot/gpt-4o-mini'],
-				labels: ['Auto (Vendor Default)', 'Claude Haiku 4.5 (Anthropic)', 'GPT 4o mini (Copilot)'],
-			},
+				labels: ['Auto (Vendor Default)', 'Claude Haiku 4.5 (Anthropic)', 'GPT 4o mini (Copilot)']
+			}
 		);
 	});
 
@@ -154,22 +151,24 @@ suite('DefaultModelContribution', () => {
 			vendors: [{ vendor: 'copilot', displayName: 'Copilot', isDefault: true, configuration: undefined, managementCommand: undefined, when: undefined }],
 			models: [
 				makeMetadata({ id: 'gpt-4o-mini', name: 'GPT 4o mini', vendor: 'copilot' }),
-				makeMetadata({ id: 'hidden-model', name: 'Hidden Model', vendor: 'hidden-vendor' }),
-			],
+				makeMetadata({ id: 'hidden-model', name: 'Hidden Model', vendor: 'hidden-vendor' })
+			]
 		});
 		assert.deepStrictEqual(
 			{ ids: arrays.modelIds, labels: arrays.modelLabels },
 			{
 				ids: ['', 'copilot/gpt-4o-mini'],
-				labels: ['Auto (Vendor Default)', 'GPT 4o mini (Copilot)'],
-			},
+				labels: ['Auto (Vendor Default)', 'GPT 4o mini (Copilot)']
+			}
 		);
 	});
 
 	test('ambiguous vendor/id — duplicate keys (e.g. same id in two provider groups) are excluded from the picker', () => {
 		const { arrays } = setup({
 			storageFormat: 'vendorAndId',
-			vendors: [{ vendor: 'anthropic', displayName: 'Anthropic', isDefault: false, configuration: undefined, managementCommand: undefined, when: undefined }],
+			vendors: [
+				{ vendor: 'anthropic', displayName: 'Anthropic', isDefault: false, configuration: undefined, managementCommand: undefined, when: undefined }
+			],
 			models: [
 				// Two distinct configured groups for the same vendor expose
 				// the same model id. The setting value would be ambiguous,
@@ -177,35 +176,52 @@ suite('DefaultModelContribution', () => {
 				makeMetadata({ id: 'claude-haiku-4.5', name: 'Claude Haiku 4.5', vendor: 'anthropic' }),
 				makeMetadata({ id: 'claude-haiku-4.5', name: 'Claude Haiku 4.5', vendor: 'anthropic' }),
 				// A non-conflicting model from the same vendor must remain.
-				makeMetadata({ id: 'claude-sonnet-4.5', name: 'Claude Sonnet 4.5', vendor: 'anthropic' }),
-			],
+				makeMetadata({ id: 'claude-sonnet-4.5', name: 'Claude Sonnet 4.5', vendor: 'anthropic' })
+			]
 		});
 		assert.deepStrictEqual(
 			{ ids: arrays.modelIds, labels: arrays.modelLabels },
 			{
 				ids: ['', 'anthropic/claude-sonnet-4.5'],
-				labels: ['Auto (Vendor Default)', 'Claude Sonnet 4.5 (Anthropic)'],
-			},
+				labels: ['Auto (Vendor Default)', 'Claude Sonnet 4.5 (Anthropic)']
+			}
 		);
 	});
 
 	test('utility model settings exclude Copilot vendor models', () => {
 		const service = new TestLanguageModelsService();
 		store.add({ dispose: () => service.dispose() });
-		service.addVendor({ vendor: 'copilot', displayName: 'Copilot', isDefault: true, configuration: undefined, managementCommand: undefined, when: undefined });
-		service.addVendor({ vendor: 'anthropic', displayName: 'Anthropic', isDefault: false, configuration: undefined, managementCommand: undefined, when: undefined });
+		service.addVendor({
+			vendor: 'copilot',
+			displayName: 'Copilot',
+			isDefault: true,
+			configuration: undefined,
+			managementCommand: undefined,
+			when: undefined
+		});
+		service.addVendor({
+			vendor: 'anthropic',
+			displayName: 'Anthropic',
+			isDefault: false,
+			configuration: undefined,
+			managementCommand: undefined,
+			when: undefined
+		});
 		service.addModel(makeMetadata({ id: 'gpt-4o-mini', name: 'GPT 4o mini', vendor: 'copilot' }));
 		service.addModel(makeMetadata({ id: 'claude-haiku-4.5', name: 'Claude Haiku 4.5', vendor: 'anthropic' }));
 
 		store.add(new UtilityModelContribution(service as unknown as ILanguageModelsService, new NullLogService()));
 		store.add(new UtilitySmallModelContribution(service as unknown as ILanguageModelsService, new NullLogService()));
 
-		assert.deepStrictEqual({
-			utility: { ids: UtilityModelContribution.modelIds, labels: UtilityModelContribution.modelLabels },
-			utilitySmall: { ids: UtilitySmallModelContribution.modelIds, labels: UtilitySmallModelContribution.modelLabels },
-		}, {
-			utility: { ids: ['', 'anthropic/claude-haiku-4.5'], labels: ['Default', 'Claude Haiku 4.5 (Anthropic)'] },
-			utilitySmall: { ids: ['', 'anthropic/claude-haiku-4.5'], labels: ['Default', 'Claude Haiku 4.5 (Anthropic)'] },
-		});
+		assert.deepStrictEqual(
+			{
+				utility: { ids: UtilityModelContribution.modelIds, labels: UtilityModelContribution.modelLabels },
+				utilitySmall: { ids: UtilitySmallModelContribution.modelIds, labels: UtilitySmallModelContribution.modelLabels }
+			},
+			{
+				utility: { ids: ['', 'anthropic/claude-haiku-4.5'], labels: ['Default', 'Claude Haiku 4.5 (Anthropic)'] },
+				utilitySmall: { ids: ['', 'anthropic/claude-haiku-4.5'], labels: ['Default', 'Claude Haiku 4.5 (Anthropic)'] }
+			}
+		);
 	});
 });

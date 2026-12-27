@@ -27,7 +27,6 @@ import { ErrorNoTelemetry, onUnexpectedError } from '../../../base/common/errors
 import { ISerializedModelContentChangedEvent } from '../../../editor/common/textModelEvents.js';
 
 export class BoundModelReferenceCollection {
-
 	private _data = new Array<{ uri: URI; length: number; dispose(): void }>();
 	private _length = 0;
 
@@ -85,47 +84,47 @@ export class BoundModelReferenceCollection {
 }
 
 class ModelTracker extends Disposable {
-
 	private _knownVersionId: number;
 
 	constructor(
 		private readonly _model: ITextModel,
 		private readonly _onIsCaughtUpWithContentChanges: Emitter<URI>,
 		private readonly _proxy: ExtHostDocumentsShape,
-		private readonly _textFileService: ITextFileService,
+		private readonly _textFileService: ITextFileService
 	) {
 		super();
 		this._knownVersionId = this._model.getVersionId();
-		this._store.add(this._model.onDidChangeContent((e) => {
-			this._knownVersionId = e.versionId;
-			if (e.detailedReasonsChangeLengths.length !== 1) {
-				onUnexpectedError(new Error(`Unexpected reasons: ${e.detailedReasons.map(r => r.toString())}`));
-			}
+		this._store.add(
+			this._model.onDidChangeContent(e => {
+				this._knownVersionId = e.versionId;
+				if (e.detailedReasonsChangeLengths.length !== 1) {
+					onUnexpectedError(new Error(`Unexpected reasons: ${e.detailedReasons.map(r => r.toString())}`));
+				}
 
-			const evt: ISerializedModelContentChangedEvent = {
-				changes: e.changes,
-				isEolChange: e.isEolChange,
-				isUndoing: e.isUndoing,
-				isRedoing: e.isRedoing,
-				isFlush: e.isFlush,
-				eol: e.eol,
-				versionId: e.versionId,
-				detailedReason: e.detailedReasons[0].metadata,
-			};
-			this._proxy.$acceptModelChanged(this._model.uri, evt, this._textFileService.isDirty(this._model.uri));
-			if (this.isCaughtUpWithContentChanges()) {
-				this._onIsCaughtUpWithContentChanges.fire(this._model.uri);
-			}
-		}));
+				const evt: ISerializedModelContentChangedEvent = {
+					changes: e.changes,
+					isEolChange: e.isEolChange,
+					isUndoing: e.isUndoing,
+					isRedoing: e.isRedoing,
+					isFlush: e.isFlush,
+					eol: e.eol,
+					versionId: e.versionId,
+					detailedReason: e.detailedReasons[0].metadata
+				};
+				this._proxy.$acceptModelChanged(this._model.uri, evt, this._textFileService.isDirty(this._model.uri));
+				if (this.isCaughtUpWithContentChanges()) {
+					this._onIsCaughtUpWithContentChanges.fire(this._model.uri);
+				}
+			})
+		);
 	}
 
 	isCaughtUpWithContentChanges(): boolean {
-		return (this._model.getVersionId() === this._knownVersionId);
+		return this._model.getVersionId() === this._knownVersionId;
 	}
 }
 
 export class MainThreadDocuments extends Disposable implements MainThreadDocumentsShape {
-
 	private _onIsCaughtUpWithContentChanges = this._store.add(new Emitter<URI>());
 	readonly onIsCaughtUpWithContentChanges = this._onIsCaughtUpWithContentChanges.event;
 
@@ -154,50 +153,69 @@ export class MainThreadDocuments extends Disposable implements MainThreadDocumen
 
 		this._store.add(_modelService.onModelLanguageChanged(this._onModelModeChanged, this));
 
-		this._store.add(_textFileService.files.onDidSave(e => {
-			if (this._shouldHandleFileEvent(e.model.resource)) {
-				this._proxy.$acceptModelSaved(e.model.resource);
-			}
-		}));
-		this._store.add(_textFileService.files.onDidChangeDirty(m => {
-			if (this._shouldHandleFileEvent(m.resource)) {
-				this._proxy.$acceptDirtyStateChanged(m.resource, m.isDirty());
-			}
-		}));
-		this._store.add(_textFileService.files.onDidChangeReadonly(m => {
-			this._updateReadonlyState(m.resource);
-		}));
-		this._store.add(_filesConfigurationService.onDidChangeReadonly(() => {
-			for (const uri of this._modelReadonlyStates.keys()) {
-				this._updateReadonlyState(uri);
-			}
-		}));
-		this._store.add(_fileService.onDidChangeFileSystemProviderCapabilities(e => {
-			this._updateReadonlyStatesForScheme(e.scheme);
-		}));
-		this._store.add(_fileService.onDidChangeFileSystemProviderRegistrations(e => {
-			this._updateReadonlyStatesForScheme(e.scheme);
-		}));
-		this._store.add(Event.any<ITextFileEditorModel | IUntitledTextEditorModel>(_textFileService.files.onDidChangeEncoding, _textFileService.untitled.onDidChangeEncoding)(m => {
-			if (this._shouldHandleFileEvent(m.resource)) {
-				const encoding = m.getEncoding();
-				if (encoding) {
-					this._proxy.$acceptEncodingChanged(m.resource, encoding);
+		this._store.add(
+			_textFileService.files.onDidSave(e => {
+				if (this._shouldHandleFileEvent(e.model.resource)) {
+					this._proxy.$acceptModelSaved(e.model.resource);
 				}
-			}
-		}));
-
-		this._store.add(workingCopyFileService.onDidRunWorkingCopyFileOperation(e => {
-			const isMove = e.operation === FileOperation.MOVE;
-			if (isMove || e.operation === FileOperation.DELETE) {
-				for (const pair of e.files) {
-					const removed = isMove ? pair.source : pair.target;
-					if (removed) {
-						this._modelReferenceCollection.remove(removed);
+			})
+		);
+		this._store.add(
+			_textFileService.files.onDidChangeDirty(m => {
+				if (this._shouldHandleFileEvent(m.resource)) {
+					this._proxy.$acceptDirtyStateChanged(m.resource, m.isDirty());
+				}
+			})
+		);
+		this._store.add(
+			_textFileService.files.onDidChangeReadonly(m => {
+				this._updateReadonlyState(m.resource);
+			})
+		);
+		this._store.add(
+			_filesConfigurationService.onDidChangeReadonly(() => {
+				for (const uri of this._modelReadonlyStates.keys()) {
+					this._updateReadonlyState(uri);
+				}
+			})
+		);
+		this._store.add(
+			_fileService.onDidChangeFileSystemProviderCapabilities(e => {
+				this._updateReadonlyStatesForScheme(e.scheme);
+			})
+		);
+		this._store.add(
+			_fileService.onDidChangeFileSystemProviderRegistrations(e => {
+				this._updateReadonlyStatesForScheme(e.scheme);
+			})
+		);
+		this._store.add(
+			Event.any<ITextFileEditorModel | IUntitledTextEditorModel>(
+				_textFileService.files.onDidChangeEncoding,
+				_textFileService.untitled.onDidChangeEncoding
+			)(m => {
+				if (this._shouldHandleFileEvent(m.resource)) {
+					const encoding = m.getEncoding();
+					if (encoding) {
+						this._proxy.$acceptEncodingChanged(m.resource, encoding);
 					}
 				}
-			}
-		}));
+			})
+		);
+
+		this._store.add(
+			workingCopyFileService.onDidRunWorkingCopyFileOperation(e => {
+				const isMove = e.operation === FileOperation.MOVE;
+				if (isMove || e.operation === FileOperation.DELETE) {
+					for (const pair of e.files) {
+						const removed = isMove ? pair.source : pair.target;
+						if (removed) {
+							this._modelReferenceCollection.remove(removed);
+						}
+					}
+				}
+			})
+		);
 	}
 
 	override dispose(): void {

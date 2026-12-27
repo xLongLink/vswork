@@ -12,7 +12,14 @@ import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextke
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
-import { formatDocumentRangesWithProvider, formatDocumentWithProvider, getRealAndSyntheticDocumentFormattersOrdered, FormattingConflicts, FormattingMode, FormattingKind } from '../../../../editor/contrib/format/browser/format.js';
+import {
+	formatDocumentRangesWithProvider,
+	formatDocumentWithProvider,
+	getRealAndSyntheticDocumentFormattersOrdered,
+	FormattingConflicts,
+	FormattingMode,
+	FormattingKind
+} from '../../../../editor/contrib/format/browser/format.js';
 import { Range } from '../../../../editor/common/core/range.js';
 import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -36,7 +43,6 @@ import { generateUuid } from '../../../../base/common/uuid.js';
 type FormattingEditProvider = DocumentFormattingEditProvider | DocumentRangeFormattingEditProvider;
 
 export class DefaultFormatter extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.defaultFormatter';
 
 	static readonly configName = 'editor.defaultFormatter';
@@ -57,7 +63,7 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 		@ILanguageService private readonly _languageService: ILanguageService,
 		@ILanguageFeaturesService private readonly _languageFeaturesService: ILanguageFeaturesService,
 		@ILanguageStatusService private readonly _languageStatusService: ILanguageStatusService,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super();
 		this._store.add(this._extensionService.onDidChangeExtensions(this._updateConfigValues, this));
@@ -121,7 +127,7 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 
 		DefaultFormatter.extensionIds.push(null);
 		DefaultFormatter.extensionItemLabels.push(nls.localize('null', 'None'));
-		DefaultFormatter.extensionDescriptions.push(nls.localize('nullFormatterDescription', "None"));
+		DefaultFormatter.extensionDescriptions.push(nls.localize('nullFormatterDescription', 'None'));
 
 		for (const extension of extensions) {
 			if (extension.main || extension.browser) {
@@ -155,12 +161,22 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 			if (extension && this._extensionEnablementService.isEnabled(toExtension(extension))) {
 				// formatter does not target this file
 				const langName = this._languageService.getLanguageName(document.getLanguageId()) || document.getLanguageId();
-				const detail = kind === FormattingKind.File
-					? nls.localize('miss.1', "Extension '{0}' is configured as formatter but it cannot format '{1}'-files", extension.displayName || extension.name, langName)
-					: nls.localize('miss.2', "Extension '{0}' is configured as formatter but it can only format '{1}'-files as a whole, not selections or parts of it.", extension.displayName || extension.name, langName);
+				const detail =
+					kind === FormattingKind.File
+						? nls.localize(
+								'miss.1',
+								"Extension '{0}' is configured as formatter but it cannot format '{1}'-files",
+								extension.displayName || extension.name,
+								langName
+							)
+						: nls.localize(
+								'miss.2',
+								"Extension '{0}' is configured as formatter but it can only format '{1}'-files as a whole, not selections or parts of it.",
+								extension.displayName || extension.name,
+								langName
+							);
 				return detail;
 			}
-
 		} else if (formatter.length === 1) {
 			// ok -> nothing configured but only one formatter available
 			return formatter[0];
@@ -168,13 +184,26 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 
 		const langName = this._languageService.getLanguageName(document.getLanguageId()) || document.getLanguageId();
 		const message = !defaultFormatterId
-			? nls.localize('config.needed', "There are multiple formatters for '{0}' files. One of them should be configured as default formatter.", DefaultFormatter._maybeQuotes(langName))
-			: nls.localize('config.bad', "Extension '{0}' is configured as formatter but not available. Select a different default formatter to continue.", defaultFormatterId);
+			? nls.localize(
+					'config.needed',
+					"There are multiple formatters for '{0}' files. One of them should be configured as default formatter.",
+					DefaultFormatter._maybeQuotes(langName)
+				)
+			: nls.localize(
+					'config.bad',
+					"Extension '{0}' is configured as formatter but not available. Select a different default formatter to continue.",
+					defaultFormatterId
+				);
 
 		return message;
 	}
 
-	private async _selectFormatter<T extends FormattingEditProvider>(formatter: T[], document: ITextModel, mode: FormattingMode, kind: FormattingKind): Promise<T | undefined> {
+	private async _selectFormatter<T extends FormattingEditProvider>(
+		formatter: T[],
+		document: ITextModel,
+		mode: FormattingMode,
+		kind: FormattingKind
+	): Promise<T | undefined> {
 		const formatterOrMessage = await this._analyzeFormatter(kind, formatter, document);
 		if (typeof formatterOrMessage !== 'string') {
 			return formatterOrMessage;
@@ -184,9 +213,9 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 			// running from a user action -> show modal dialog so that users configure
 			// a default formatter
 			const { confirmed } = await this._dialogService.confirm({
-				message: nls.localize('miss', "Configure Default Formatter"),
+				message: nls.localize('miss', 'Configure Default Formatter'),
 				detail: formatterOrMessage,
-				primaryButton: nls.localize({ key: 'do.config', comment: ['&& denotes a mnemonic'] }, "&&Configure...")
+				primaryButton: nls.localize({ key: 'do.config', comment: ['&& denotes a mnemonic'] }, '&&Configure...')
 			});
 			if (confirmed) {
 				return this._pickAndPersistDefaultFormatter(formatter, document);
@@ -196,7 +225,7 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 			this._notificationService.prompt(
 				Severity.Info,
 				formatterOrMessage,
-				[{ label: nls.localize('do.config.notification', "Configure..."), run: () => this._pickAndPersistDefaultFormatter(formatter, document) }],
+				[{ label: nls.localize('do.config.notification', 'Configure...'), run: () => this._pickAndPersistDefaultFormatter(formatter, document) }],
 				{ priority: NotificationPriority.SILENT }
 			);
 		}
@@ -212,7 +241,9 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 			};
 		});
 		const langName = this._languageService.getLanguageName(document.getLanguageId()) || document.getLanguageId();
-		const pick = await this._quickInputService.pick(picks, { placeHolder: nls.localize('select', "Select a default formatter for '{0}' files", DefaultFormatter._maybeQuotes(langName)) });
+		const pick = await this._quickInputService.pick(picks, {
+			placeHolder: nls.localize('select', "Select a default formatter for '{0}' files", DefaultFormatter._maybeQuotes(langName))
+		});
 		if (!pick || !formatter[pick.index].extensionId) {
 			return undefined;
 		}
@@ -233,9 +264,12 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 			return;
 		}
 
-
 		const document = editor.getModel();
-		const formatter = getRealAndSyntheticDocumentFormattersOrdered(this._languageFeaturesService.documentFormattingEditProvider, this._languageFeaturesService.documentRangeFormattingEditProvider, document);
+		const formatter = getRealAndSyntheticDocumentFormattersOrdered(
+			this._languageFeaturesService.documentFormattingEditProvider,
+			this._languageFeaturesService.documentRangeFormattingEditProvider,
+			document
+		);
 
 		if (formatter.length === 0) {
 			return;
@@ -251,20 +285,22 @@ export class DefaultFormatter extends Disposable implements IWorkbenchContributi
 			if (typeof result !== 'string') {
 				return;
 			}
-			const command = { id: `formatter/configure/dfl/${generateUuid()}`, title: nls.localize('do.config.command', "Configure...") };
+			const command = { id: `formatter/configure/dfl/${generateUuid()}`, title: nls.localize('do.config.command', 'Configure...') };
 			this._languageStatusStore.add(CommandsRegistry.registerCommand(command.id, () => this._pickAndPersistDefaultFormatter(formatter, document)));
-			this._languageStatusStore.add(this._languageStatusService.addStatus({
-				id: 'formatter.conflict',
-				name: nls.localize('summary', "Formatter Conflicts"),
-				selector: { language: document.getLanguageId(), pattern: document.uri.fsPath },
-				severity: Severity.Error,
-				label: nls.localize('formatter', "Formatting"),
-				detail: result,
-				busy: false,
-				source: '',
-				command,
-				accessibilityInfo: undefined
-			}));
+			this._languageStatusStore.add(
+				this._languageStatusService.addStatus({
+					id: 'formatter.conflict',
+					name: nls.localize('summary', 'Formatter Conflicts'),
+					selector: { language: document.getLanguageId(), pattern: document.uri.fsPath },
+					severity: Severity.Error,
+					label: nls.localize('formatter', 'Formatting'),
+					detail: result,
+					busy: false,
+					source: '',
+					command,
+					accessibilityInfo: undefined
+				})
+			);
 		});
 	}
 }
@@ -275,7 +311,10 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 	...editorConfigurationBaseNode,
 	properties: {
 		[DefaultFormatter.configName]: {
-			description: nls.localize('formatter.default', "Defines a default formatter which takes precedence over all other formatter settings. Must be the identifier of an extension contributing a formatter."),
+			description: nls.localize(
+				'formatter.default',
+				'Defines a default formatter which takes precedence over all other formatter settings. Must be the identifier of an extension contributing a formatter.'
+			),
 			type: ['string', 'null'],
 			default: null,
 			enum: DefaultFormatter.extensionIds,
@@ -288,7 +327,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 interface IIndexedPick extends IQuickPickItem {
 	index: number;
 }
-
 
 async function showFormatterPick(accessor: ServicesAccessor, model: ITextModel, formatters: FormattingEditProvider[]): Promise<number | undefined> {
 	const quickPickService = accessor.get(IQuickInputService);
@@ -305,7 +343,7 @@ async function showFormatterPick(accessor: ServicesAccessor, model: ITextModel, 
 		const pick: IIndexedPick = {
 			index,
 			label: provider.displayName || '',
-			description: isDefault ? nls.localize('def', "(default)") : undefined,
+			description: isDefault ? nls.localize('def', '(default)') : undefined
 		};
 
 		if (isDefault) {
@@ -317,35 +355,31 @@ async function showFormatterPick(accessor: ServicesAccessor, model: ITextModel, 
 	});
 
 	const configurePick: IQuickPickItem = {
-		label: nls.localize('config', "Configure Default Formatter...")
+		label: nls.localize('config', 'Configure Default Formatter...')
 	};
 
-	const pick = await quickPickService.pick([...picks, { type: 'separator' }, configurePick],
-		{
-			placeHolder: nls.localize('format.placeHolder', "Select a formatter"),
-			activeItem: defaultFormatterPick
-		}
-	);
+	const pick = await quickPickService.pick([...picks, { type: 'separator' }, configurePick], {
+		placeHolder: nls.localize('format.placeHolder', 'Select a formatter'),
+		activeItem: defaultFormatterPick
+	});
 	if (!pick) {
 		// dismissed
 		return undefined;
-
 	} else if (pick === configurePick) {
 		// config default
 		const langName = languageService.getLanguageName(model.getLanguageId()) || model.getLanguageId();
-		const pick = await quickPickService.pick(picks, { placeHolder: nls.localize('select', "Select a default formatter for '{0}' files", DefaultFormatter._maybeQuotes(langName)) });
+		const pick = await quickPickService.pick(picks, {
+			placeHolder: nls.localize('select', "Select a default formatter for '{0}' files", DefaultFormatter._maybeQuotes(langName))
+		});
 		if (pick && formatters[pick.index].extensionId) {
 			configService.updateValue(DefaultFormatter.configName, formatters[pick.index].extensionId!.value, overrides);
 		}
 		return undefined;
-
 	} else {
 		// picked one
 		return (<IIndexedPick>pick).index;
 	}
-
 }
-
 
 interface FormatDocumentMultipleArgs {
 	formatter: string;
@@ -355,81 +389,90 @@ function isFormatDocumentMultipleArgs(args: unknown): args is FormatDocumentMult
 	return typeof args === 'object' && args !== null && 'formatter' in args && typeof args.formatter === 'string';
 }
 
-registerEditorAction(class FormatDocumentMultipleAction extends EditorAction {
-
-	constructor() {
-		super({
-			id: 'editor.action.formatDocument.multiple',
-			label: nls.localize('formatDocument.label.multiple', "Format Document With..."),
-			alias: 'Format Document...',
-			precondition: ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.hasMultipleDocumentFormattingProvider),
-			contextMenuOpts: {
-				group: '1_modification',
-				order: 1.3
-			}
-		});
-	}
-
-	async run(accessor: ServicesAccessor, editor: ICodeEditor, args: unknown): Promise<void> {
-		if (!editor.hasModel()) {
-			return;
+registerEditorAction(
+	class FormatDocumentMultipleAction extends EditorAction {
+		constructor() {
+			super({
+				id: 'editor.action.formatDocument.multiple',
+				label: nls.localize('formatDocument.label.multiple', 'Format Document With...'),
+				alias: 'Format Document...',
+				precondition: ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.hasMultipleDocumentFormattingProvider),
+				contextMenuOpts: {
+					group: '1_modification',
+					order: 1.3
+				}
+			});
 		}
-		const instaService = accessor.get(IInstantiationService);
-		const languageFeaturesService = accessor.get(ILanguageFeaturesService);
-		const model = editor.getModel();
-		const providers = getRealAndSyntheticDocumentFormattersOrdered(languageFeaturesService.documentFormattingEditProvider, languageFeaturesService.documentRangeFormattingEditProvider, model);
 
-		let provider;
-		if (isFormatDocumentMultipleArgs(args)) {
-			provider = providers.find(provider => ExtensionIdentifier.equals(provider.extensionId, args.formatter));
-			if (!provider) {
+		async run(accessor: ServicesAccessor, editor: ICodeEditor, args: unknown): Promise<void> {
+			if (!editor.hasModel()) {
 				return;
 			}
-		} else {
-			const pick = await instaService.invokeFunction(showFormatterPick, model, providers);
-			if (typeof pick !== 'number') {
+			const instaService = accessor.get(IInstantiationService);
+			const languageFeaturesService = accessor.get(ILanguageFeaturesService);
+			const model = editor.getModel();
+			const providers = getRealAndSyntheticDocumentFormattersOrdered(
+				languageFeaturesService.documentFormattingEditProvider,
+				languageFeaturesService.documentRangeFormattingEditProvider,
+				model
+			);
+
+			let provider;
+			if (isFormatDocumentMultipleArgs(args)) {
+				provider = providers.find(provider => ExtensionIdentifier.equals(provider.extensionId, args.formatter));
+				if (!provider) {
+					return;
+				}
+			} else {
+				const pick = await instaService.invokeFunction(showFormatterPick, model, providers);
+				if (typeof pick !== 'number') {
+					return;
+				}
+				provider = providers[pick];
+			}
+
+			await instaService.invokeFunction(formatDocumentWithProvider, provider, editor, FormattingMode.Explicit, CancellationToken.None);
+		}
+	}
+);
+
+registerEditorAction(
+	class FormatSelectionMultipleAction extends EditorAction {
+		constructor() {
+			super({
+				id: 'editor.action.formatSelection.multiple',
+				label: nls.localize('formatSelection.label.multiple', 'Format Selection With...'),
+				alias: 'Format Code...',
+				precondition: ContextKeyExpr.and(
+					ContextKeyExpr.and(EditorContextKeys.writable),
+					EditorContextKeys.hasMultipleDocumentSelectionFormattingProvider
+				),
+				contextMenuOpts: {
+					when: ContextKeyExpr.and(EditorContextKeys.hasNonEmptySelection),
+					group: '1_modification',
+					order: 1.31
+				}
+			});
+		}
+
+		async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+			if (!editor.hasModel()) {
 				return;
 			}
-			provider = providers[pick];
-		}
+			const instaService = accessor.get(IInstantiationService);
+			const languageFeaturesService = accessor.get(ILanguageFeaturesService);
 
-		await instaService.invokeFunction(formatDocumentWithProvider, provider, editor, FormattingMode.Explicit, CancellationToken.None);
-	}
-});
-
-registerEditorAction(class FormatSelectionMultipleAction extends EditorAction {
-
-	constructor() {
-		super({
-			id: 'editor.action.formatSelection.multiple',
-			label: nls.localize('formatSelection.label.multiple', "Format Selection With..."),
-			alias: 'Format Code...',
-			precondition: ContextKeyExpr.and(ContextKeyExpr.and(EditorContextKeys.writable), EditorContextKeys.hasMultipleDocumentSelectionFormattingProvider),
-			contextMenuOpts: {
-				when: ContextKeyExpr.and(EditorContextKeys.hasNonEmptySelection),
-				group: '1_modification',
-				order: 1.31
+			const model = editor.getModel();
+			let range: Range = editor.getSelection();
+			if (range.isEmpty()) {
+				range = new Range(range.startLineNumber, 1, range.startLineNumber, model.getLineMaxColumn(range.startLineNumber));
 			}
-		});
-	}
 
-	async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
-		if (!editor.hasModel()) {
-			return;
-		}
-		const instaService = accessor.get(IInstantiationService);
-		const languageFeaturesService = accessor.get(ILanguageFeaturesService);
-
-		const model = editor.getModel();
-		let range: Range = editor.getSelection();
-		if (range.isEmpty()) {
-			range = new Range(range.startLineNumber, 1, range.startLineNumber, model.getLineMaxColumn(range.startLineNumber));
-		}
-
-		const provider = languageFeaturesService.documentRangeFormattingEditProvider.ordered(model);
-		const pick = await instaService.invokeFunction(showFormatterPick, model, provider);
-		if (typeof pick === 'number') {
-			await instaService.invokeFunction(formatDocumentRangesWithProvider, provider[pick], editor, range, CancellationToken.None, true);
+			const provider = languageFeaturesService.documentRangeFormattingEditProvider.ordered(model);
+			const pick = await instaService.invokeFunction(showFormatterPick, model, provider);
+			if (typeof pick === 'number') {
+				await instaService.invokeFunction(formatDocumentRangesWithProvider, provider[pick], editor, range, CancellationToken.None, true);
+			}
 		}
 	}
-});
+);

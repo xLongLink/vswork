@@ -27,12 +27,13 @@ import { ISessionsPartContent, ISessionsPartContentHost, ISessionsPartContentLay
  * and disposes it with itself.
  */
 export class SessionsPart extends Part implements ISessionsPartContentHost {
-
 	override readonly minimumWidth: number = 300;
 	override readonly maximumWidth: number = Number.POSITIVE_INFINITY;
 	override readonly minimumHeight: number = 0;
 	override readonly maximumHeight: number = Number.POSITIVE_INFINITY;
-	get snap(): boolean { return false; }
+	get snap(): boolean {
+		return false;
+	}
 
 	/** Border width on the card (1px each side) */
 	static readonly BORDER_WIDTH = 1;
@@ -71,15 +72,9 @@ export class SessionsPart extends Part implements ISessionsPartContentHost {
 		@IStorageService storageService: IStorageService,
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@ISessionsHostLayoutService private readonly hostLayoutService: ISessionsHostLayoutService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
-		super(
-			Parts.SESSIONS_PART,
-			{ hasTitle: false, borderWidth: () => 0 },
-			themeService,
-			storageService,
-			layoutService
-		);
+		super(Parts.SESSIONS_PART, { hasTitle: false, borderWidth: () => 0 }, themeService, storageService, layoutService);
 
 		const descriptor = SessionsPartContentRegistry.get(contentId);
 		if (!descriptor) {
@@ -139,12 +134,14 @@ export class SessionsPart extends Part implements ISessionsPartContentHost {
 			const scopeId = Parts.SESSIONS_PART;
 			const isVisible = this.layoutService.isVisible(scopeId);
 			const onDidVisibilityChange = this.onDidVisibilityChange;
-			const scope = this._register(new class extends AbstractProgressScope {
-				constructor() {
-					super(scopeId, isVisible);
-					this._register(onDidVisibilityChange(visible => visible ? this.onScopeOpened(scopeId) : this.onScopeClosed(scopeId)));
-				}
-			}());
+			const scope = this._register(
+				new (class extends AbstractProgressScope {
+					constructor() {
+						super(scopeId, isVisible);
+						this._register(onDidVisibilityChange(visible => (visible ? this.onScopeOpened(scopeId) : this.onScopeClosed(scopeId))));
+					}
+				})()
+			);
 			this._progressIndicator = this._register(new ScopedProgressIndicator(progressBar, scope));
 		}
 		return this._progressIndicator;
@@ -190,13 +187,11 @@ export class SessionsPart extends Part implements ISessionsPartContentHost {
 		const compactLayout = this.layoutService.isModernUICompact();
 		const spacing = this.layoutService.getPanelSpacing();
 		const container = this.layoutService.mainContainer;
-		const borderWidth = !phoneLayout && container.classList.contains('modern-ui-tabs')
-			? getSessionsPartFrameInset(container, spacing)
-			: 1;
+		const borderWidth = !phoneLayout && container.classList.contains('modern-ui-tabs') ? getSessionsPartFrameInset(container, spacing) : 1;
 		const cardSize = getAgentsPartCardContentSize(
 			width,
 			height,
-			(this.hostLayoutService.sidePane?.isEditorPaneVisible() ?? false),
+			this.hostLayoutService.sidePane?.isEditorPaneVisible() ?? false,
 			this.layoutService.isVisible(Parts.SIDEBAR_PART),
 			phoneLayout,
 			compactLayout,

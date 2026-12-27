@@ -41,7 +41,6 @@ import { Position } from '../../../common/core/position.js';
 // --- hint caching service (per session)
 
 class InlayHintsCache {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _entries = new LRUCache<string, InlayHintItem[]>(50);
@@ -61,14 +60,17 @@ class InlayHintsCache {
 	}
 }
 
-interface IInlayHintsCache extends InlayHintsCache { }
+interface IInlayHintsCache extends InlayHintsCache {}
 const IInlayHintsCache = createDecorator<IInlayHintsCache>('IInlayHintsCache');
 registerSingleton(IInlayHintsCache, InlayHintsCache, InstantiationType.Delayed);
 
 // --- rendered label
 
 export class RenderedInlayHintLabelPart {
-	constructor(readonly item: InlayHintItem, readonly index: number) { }
+	constructor(
+		readonly item: InlayHintItem,
+		readonly index: number
+	) {}
 
 	get part() {
 		const label = this.item.hint.label;
@@ -81,7 +83,10 @@ export class RenderedInlayHintLabelPart {
 }
 
 class ActiveInlayHintInfo {
-	constructor(readonly part: RenderedInlayHintLabelPart, readonly hasTriggerModifier: boolean) { }
+	constructor(
+		readonly part: RenderedInlayHintLabelPart,
+		readonly hasTriggerModifier: boolean
+	) {}
 }
 
 type InlayHintDecorationRenderInfo = {
@@ -95,13 +100,10 @@ const enum RenderMode {
 	Invisible
 }
 
-
-
 /**
  *  Mix of CancellationTokenSource, DisposableStore and MutableDisposable
  */
 class CancellationStore implements IDisposable {
-
 	private readonly _store = new MutableDisposable<DisposableStore>();
 	private _tokenSource = new CancellationTokenSource();
 
@@ -122,12 +124,9 @@ class CancellationStore implements IDisposable {
 	}
 }
 
-
 // --- controller
 
-
 export class InlayHintsController implements IEditorContribution {
-
 	static readonly ID: string = 'editor.contrib.InlayHints';
 
 	private static readonly _MAX_DECORATORS = 1500;
@@ -154,20 +153,21 @@ export class InlayHintsController implements IEditorContribution {
 		@IInlayHintsCache private readonly _inlayHintsCache: IInlayHintsCache,
 		@ICommandService private readonly _commandService: ICommandService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IInstantiationService private readonly _instaService: IInstantiationService,
+		@IInstantiationService private readonly _instaService: IInstantiationService
 	) {
 		this._ruleFactory = this._disposables.add(new DynamicCssRules(this._editor));
 		this._debounceInfo = _featureDebounce.for(_languageFeaturesService.inlayHintsProvider, 'InlayHint', { min: 25 });
 		this._disposables.add(_languageFeaturesService.inlayHintsProvider.onDidChange(() => this._update()));
 		this._disposables.add(_editor.onDidChangeModel(() => this._update()));
 		this._disposables.add(_editor.onDidChangeModelLanguage(() => this._update()));
-		this._disposables.add(_editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.inlayHints)) {
-				this._update();
-			}
-		}));
+		this._disposables.add(
+			_editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.inlayHints)) {
+					this._update();
+				}
+			})
+		);
 		this._update();
-
 	}
 
 	dispose(): void {
@@ -206,19 +206,21 @@ export class InlayHintsController implements IEditorContribution {
 			}
 			this._activeRenderMode = defaultMode;
 
-			this._sessionDisposables.add(ModifierKeyEmitter.getInstance().event(e => {
-				if (!this._editor.hasModel()) {
-					return;
-				}
-				const newRenderMode = e.altKey && e.ctrlKey && !(e.shiftKey || e.metaKey) ? altMode : defaultMode;
-				if (newRenderMode !== this._activeRenderMode) {
-					this._activeRenderMode = newRenderMode;
-					const model = this._editor.getModel();
-					const copies = this._copyInlayHintsWithCurrentAnchor(model);
-					this._updateHintsDecorators([model.getFullModelRange()], copies);
-					scheduler.schedule(0);
-				}
-			}));
+			this._sessionDisposables.add(
+				ModifierKeyEmitter.getInstance().event(e => {
+					if (!this._editor.hasModel()) {
+						return;
+					}
+					const newRenderMode = e.altKey && e.ctrlKey && !(e.shiftKey || e.metaKey) ? altMode : defaultMode;
+					if (newRenderMode !== this._activeRenderMode) {
+						this._activeRenderMode = newRenderMode;
+						const model = this._editor.getModel();
+						const copies = this._copyInlayHintsWithCurrentAnchor(model);
+						this._updateHintsDecorators([model.getFullModelRange()], copies);
+						scheduler.schedule(0);
+					}
+				})
+			);
 		}
 
 		// iff possible, quickly update from cache
@@ -226,12 +228,14 @@ export class InlayHintsController implements IEditorContribution {
 		if (cached) {
 			this._updateHintsDecorators([model.getFullModelRange()], cached);
 		}
-		this._sessionDisposables.add(toDisposable(() => {
-			// cache items when switching files etc
-			if (!model.isDisposed()) {
-				this._cacheHintsForFastRestore(model);
-			}
-		}));
+		this._sessionDisposables.add(
+			toDisposable(() => {
+				// cache items when switching files etc
+				if (!model.isDisposed()) {
+					this._cacheHintsForFastRestore(model);
+				}
+			})
+		);
 
 		let cts: CancellationTokenSource | undefined;
 		const watchedProviders = new Set<languages.InlayHintsProvider>();
@@ -257,11 +261,14 @@ export class InlayHintsController implements IEditorContribution {
 				for (const provider of inlayHints.provider) {
 					if (typeof provider.onDidChangeInlayHints === 'function' && !watchedProviders.has(provider)) {
 						watchedProviders.add(provider);
-						store.add(provider.onDidChangeInlayHints(() => {
-							if (!scheduler.isScheduled()) { // ignore event when request is already scheduled
-								scheduler.schedule();
-							}
-						}));
+						store.add(
+							provider.onDidChangeInlayHints(() => {
+								if (!scheduler.isScheduled()) {
+									// ignore event when request is already scheduled
+									scheduler.schedule();
+								}
+							})
+						);
 					}
 				}
 
@@ -269,7 +276,6 @@ export class InlayHintsController implements IEditorContribution {
 				store.add(toDisposable(() => watchedProviders.clear()));
 				this._updateHintsDecorators(inlayHints.ranges, inlayHints.items);
 				this._cacheHintsForFastRestore(model);
-
 			} catch (err) {
 				onUnexpectedError(err);
 			}
@@ -278,32 +284,38 @@ export class InlayHintsController implements IEditorContribution {
 		this._sessionDisposables.add(scheduler);
 		scheduler.schedule(0);
 
-		this._sessionDisposables.add(this._editor.onDidScrollChange((e) => {
-			// update when scroll position changes
-			// uses scrollTopChanged has weak heuristic to differenatiate between scrolling due to
-			// typing or due to "actual" scrolling
-			if (e.scrollTopChanged || !scheduler.isScheduled()) {
-				scheduler.schedule();
-			}
-		}));
+		this._sessionDisposables.add(
+			this._editor.onDidScrollChange(e => {
+				// update when scroll position changes
+				// uses scrollTopChanged has weak heuristic to differenatiate between scrolling due to
+				// typing or due to "actual" scrolling
+				if (e.scrollTopChanged || !scheduler.isScheduled()) {
+					scheduler.schedule();
+				}
+			})
+		);
 
 		const cursor = this._sessionDisposables.add(new MutableDisposable());
-		this._sessionDisposables.add(this._editor.onDidChangeModelContent((e) => {
-			cts?.cancel();
+		this._sessionDisposables.add(
+			this._editor.onDidChangeModelContent(e => {
+				cts?.cancel();
 
-			// mark current cursor position and time after which the whole can be updated/redrawn
-			const delay = Math.max(scheduler.delay, 800);
-			this._cursorInfo = { position: this._editor.getPosition()!, notEarlierThan: Date.now() + delay };
-			cursor.value = disposableTimeout(() => scheduler.schedule(0), delay);
+				// mark current cursor position and time after which the whole can be updated/redrawn
+				const delay = Math.max(scheduler.delay, 800);
+				this._cursorInfo = { position: this._editor.getPosition()!, notEarlierThan: Date.now() + delay };
+				cursor.value = disposableTimeout(() => scheduler.schedule(0), delay);
 
-			scheduler.schedule();
-		}));
-
-		this._sessionDisposables.add(this._editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.inlayHints)) {
 				scheduler.schedule();
-			}
-		}));
+			})
+		);
+
+		this._sessionDisposables.add(
+			this._editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.inlayHints)) {
+					scheduler.schedule();
+				}
+			})
+		);
 
 		// mouse gestures
 		this._sessionDisposables.add(this._installDblClickGesture(() => scheduler.schedule(0)));
@@ -312,7 +324,6 @@ export class InlayHintsController implements IEditorContribution {
 	}
 
 	private _installLinkGesture(): IDisposable {
-
 		const store = new DisposableStore();
 		const gesture = store.add(new ClickLinkGesture(this._editor));
 
@@ -321,49 +332,54 @@ export class InlayHintsController implements IEditorContribution {
 		const sessionStore = new DisposableStore();
 		store.add(sessionStore);
 
-		store.add(gesture.onMouseMoveOrRelevantKeyDown(e => {
-			const [mouseEvent] = e;
-			const labelPart = this._getInlayHintLabelPart(mouseEvent);
-			const model = this._editor.getModel();
+		store.add(
+			gesture.onMouseMoveOrRelevantKeyDown(e => {
+				const [mouseEvent] = e;
+				const labelPart = this._getInlayHintLabelPart(mouseEvent);
+				const model = this._editor.getModel();
 
-			if (!labelPart || !model) {
-				sessionStore.clear();
-				return;
-			}
-
-			// resolve the item
-			const cts = new CancellationTokenSource();
-			sessionStore.add(toDisposable(() => cts.dispose(true)));
-			labelPart.item.resolve(cts.token);
-
-			// render link => when the modifier is pressed and when there is a command or location
-			this._activeInlayHintPart = labelPart.part.command || labelPart.part.location
-				? new ActiveInlayHintInfo(labelPart, mouseEvent.hasTriggerModifier)
-				: undefined;
-
-			const lineNumber = model.validatePosition(labelPart.item.hint.position).lineNumber;
-			const range = new Range(lineNumber, 1, lineNumber, model.getLineMaxColumn(lineNumber));
-			const lineHints = this._getInlineHintsForRange(range);
-			this._updateHintsDecorators([range], lineHints);
-			sessionStore.add(toDisposable(() => {
-				this._activeInlayHintPart = undefined;
-				this._updateHintsDecorators([range], lineHints);
-			}));
-		}));
-		store.add(gesture.onCancel(() => sessionStore.clear()));
-		store.add(gesture.onExecute(async e => {
-			const label = this._getInlayHintLabelPart(e);
-			if (label) {
-				const part = label.part;
-				if (part.location) {
-					// location -> execute go to def
-					this._instaService.invokeFunction(goToDefinitionWithLocation, e, this._editor as IActiveCodeEditor, part.location);
-				} else if (languages.Command.is(part.command)) {
-					// command -> execute it
-					await this._invokeCommand(part.command, label.item);
+				if (!labelPart || !model) {
+					sessionStore.clear();
+					return;
 				}
-			}
-		}));
+
+				// resolve the item
+				const cts = new CancellationTokenSource();
+				sessionStore.add(toDisposable(() => cts.dispose(true)));
+				labelPart.item.resolve(cts.token);
+
+				// render link => when the modifier is pressed and when there is a command or location
+				this._activeInlayHintPart =
+					labelPart.part.command || labelPart.part.location ? new ActiveInlayHintInfo(labelPart, mouseEvent.hasTriggerModifier) : undefined;
+
+				const lineNumber = model.validatePosition(labelPart.item.hint.position).lineNumber;
+				const range = new Range(lineNumber, 1, lineNumber, model.getLineMaxColumn(lineNumber));
+				const lineHints = this._getInlineHintsForRange(range);
+				this._updateHintsDecorators([range], lineHints);
+				sessionStore.add(
+					toDisposable(() => {
+						this._activeInlayHintPart = undefined;
+						this._updateHintsDecorators([range], lineHints);
+					})
+				);
+			})
+		);
+		store.add(gesture.onCancel(() => sessionStore.clear()));
+		store.add(
+			gesture.onExecute(async e => {
+				const label = this._getInlayHintLabelPart(e);
+				if (label) {
+					const part = label.part;
+					if (part.location) {
+						// location -> execute go to def
+						this._instaService.invokeFunction(goToDefinitionWithLocation, e, this._editor as IActiveCodeEditor, part.location);
+					} else if (languages.Command.is(part.command)) {
+						// command -> execute it
+						await this._invokeCommand(part.command, label.item);
+					}
+				}
+			})
+		);
 		return store;
 	}
 
@@ -398,7 +414,7 @@ export class InlayHintsController implements IEditorContribution {
 
 	private _installContextMenu(): IDisposable {
 		return this._editor.onContextMenu(async e => {
-			if (!(isHTMLElement(e.event.target))) {
+			if (!isHTMLElement(e.event.target)) {
 				return;
 			}
 			const part = this._getInlayHintLabelPart(e);
@@ -463,7 +479,9 @@ export class InlayHintsController implements IEditorContribution {
 		const visibleRanges = this._editor.getVisibleRangesPlusViewportAboveBelow();
 		const result: Range[] = [];
 		for (const range of visibleRanges.sort(Range.compareRangesUsingStarts)) {
-			const extendedRange = model.validateRange(new Range(range.startLineNumber - extra, range.startColumn, range.endLineNumber + extra, range.endColumn));
+			const extendedRange = model.validateRange(
+				new Range(range.startLineNumber - extra, range.startColumn, range.endLineNumber + extra, range.endColumn)
+			);
 			if (result.length === 0 || !Range.areIntersectingOrTouching(result[result.length - 1], extendedRange)) {
 				result.push(extendedRange);
 			} else {
@@ -474,13 +492,9 @@ export class InlayHintsController implements IEditorContribution {
 	}
 
 	private _updateHintsDecorators(ranges: readonly Range[], items: readonly InlayHintItem[]): void {
-
 		const itemFixedLengths = new Map<InlayHintItem, number>();
 
-		if (this._cursorInfo
-			&& this._cursorInfo.notEarlierThan > Date.now()
-			&& ranges.some(range => range.containsPosition(this._cursorInfo!.position))
-		) {
+		if (this._cursorInfo && this._cursorInfo.notEarlierThan > Date.now() && ranges.some(range => range.containsPosition(this._cursorInfo!.position))) {
 			// collect inlay hints that are on the same line and before the cursor. Those "old" hints
 			// define fixed lengths so that the cursor does not jump back and worth while typing.
 			const { position } = this._cursorInfo;
@@ -489,7 +503,6 @@ export class InlayHintsController implements IEditorContribution {
 			const lengths = new Map<InlayHintItem, number>();
 
 			for (const deco of this._editor.getLineDecorations(position.lineNumber) ?? []) {
-
 				const data = this._decorationsMetadata.get(deco.id);
 				if (deco.range.startColumn > position.column) {
 					continue;
@@ -501,9 +514,10 @@ export class InlayHintsController implements IEditorContribution {
 				}
 			}
 
-
 			// on the cursor line and before the cursor-column
-			const newItemsWithFixedLength = items.filter(item => item.anchor.range.startLineNumber === position.lineNumber && item.anchor.range.endColumn <= position.column);
+			const newItemsWithFixedLength = items.filter(
+				item => item.anchor.range.startLineNumber === position.lineNumber && item.anchor.range.endColumn <= position.column
+			);
 			const fixedLengths = Array.from(lengths.values());
 
 			// match up fixed lengths with items and distribute the remaining lengths to the last item
@@ -519,7 +533,6 @@ export class InlayHintsController implements IEditorContribution {
 				if (targetItem) {
 					itemFixedLengths.set(targetItem, fixedLength ?? 0);
 					lastItem = targetItem;
-
 				} else if (lastItem && fixedLength) {
 					// still lengths but no more item. give it all to the last
 					let len = itemFixedLengths.get(lastItem)!;
@@ -535,7 +548,14 @@ export class InlayHintsController implements IEditorContribution {
 		const { fontSize, fontFamily, padding, isUniform } = this._getLayoutInfo();
 		const editorFontSize = this._editor.getOption(EditorOption.fontSize);
 		const newDecorationsData: InlayHintDecorationRenderInfo[] = [];
-		const addInjectedText = (item: InlayHintItem, ref: ClassNameReference, content: string, cursorStops: InjectedTextCursorStops, attachedData?: RenderedInlayHintLabelPart | object, widthInEm?: number): void => {
+		const addInjectedText = (
+			item: InlayHintItem,
+			ref: ClassNameReference,
+			content: string,
+			cursorStops: InjectedTextCursorStops,
+			attachedData?: RenderedInlayHintLabelPart | object,
+			widthInEm?: number
+		): void => {
 			const opts: InjectedTextOptions = {
 				content,
 				inlineClassNameAffectsLetterSpacing: true,
@@ -568,15 +588,20 @@ export class InlayHintsController implements IEditorContribution {
 				width: `${widthInPixels}px`,
 				display: 'inline-block'
 			});
-			addInjectedText(item, marginRule, '', isLast ? InjectedTextCursorStops.Right : InjectedTextCursorStops.None, InlayHintsController._whitespaceData, widthInEm);
+			addInjectedText(
+				item,
+				marginRule,
+				'',
+				isLast ? InjectedTextCursorStops.Right : InjectedTextCursorStops.None,
+				InlayHintsController._whitespaceData,
+				widthInEm
+			);
 		};
-
 
 		//
 		const maxLength = this._editor.getOption(EditorOption.inlayHints).maximumLength;
 		const fontFamilyVar = '--code-editorInlayHintsFontFamily';
 		this._editor.getContainerDomNode().style.setProperty(fontFamilyVar, fontFamily);
-
 
 		type ILineInfo = { line: number; totalLen: number };
 		let currentLineInfo: ILineInfo = { line: 0, totalLen: 0 };
@@ -598,9 +623,7 @@ export class InlayHintsController implements IEditorContribution {
 			}
 
 			// the label with its parts
-			const parts: languages.InlayHintLabelPart[] = typeof item.hint.label === 'string'
-				? [{ label: item.hint.label }]
-				: item.hint.label;
+			const parts: languages.InlayHintLabelPart[] = typeof item.hint.label === 'string' ? [{ label: item.hint.label }] : item.hint.label;
 
 			const itemFixedLength = itemFixedLengths.get(item);
 			let itemActualLength = 0;
@@ -636,7 +659,7 @@ export class InlayHintsController implements IEditorContribution {
 				let textlabel = part.label;
 				currentLineInfo.totalLen += textlabel.length;
 				let tooLong = false;
-				const over = maxLength !== 0 ? (currentLineInfo.totalLen - maxLength) : 0;
+				const over = maxLength !== 0 ? currentLineInfo.totalLen - maxLength : 0;
 				if (over > 0) {
 					textlabel = textlabel.slice(0, -over) + '…';
 					tooLong = true;
@@ -663,7 +686,7 @@ export class InlayHintsController implements IEditorContribution {
 						// first element
 						cssProperties.padding = `1px 0 1px ${Math.max(1, fontSize / 4) | 0}px`;
 						cssProperties.borderRadius = `${(fontSize / 4) | 0}px 0 0 ${(fontSize / 4) | 0}px`;
-					} else if ((isLast || tooLong)) {
+					} else if (isLast || tooLong) {
 						// last element
 						cssProperties.padding = `1px ${Math.max(1, fontSize / 4) | 0}px 1px 0`;
 						cssProperties.borderRadius = `0 ${(fontSize / 4) | 0}px ${(fontSize / 4) | 0}px 0`;
@@ -687,13 +710,8 @@ export class InlayHintsController implements IEditorContribution {
 
 			if (itemFixedLength !== undefined && itemActualLength < itemFixedLength) {
 				// shorter than fixed length, pad
-				const pad = (itemFixedLength - itemActualLength);
-				addInjectedText(
-					item,
-					this._ruleFactory.createClassNameRef({}),
-					'\u200a'.repeat(pad),
-					InjectedTextCursorStops.None
-				);
+				const pad = itemFixedLength - itemActualLength;
+				addInjectedText(item, this._ruleFactory.createClassNameRef({}), '\u200a'.repeat(pad), InjectedTextCursorStops.None);
 			}
 
 			// whitespace trailing the actual label
@@ -721,7 +739,10 @@ export class InlayHintsController implements IEditorContribution {
 		const scrollState = StableEditorScrollState.capture(this._editor);
 
 		this._editor.changeDecorations(accessor => {
-			const newDecorationIds = accessor.deltaDecorations(decorationIdsToReplace, newDecorationsData.map(d => d.decoration));
+			const newDecorationIds = accessor.deltaDecorations(
+				decorationIdsToReplace,
+				newDecorationsData.map(d => d.decoration)
+			);
 			for (let i = 0; i < newDecorationIds.length; i++) {
 				const data = newDecorationsData[i];
 				this._decorationsMetadata.set(newDecorationIds[i], data);
@@ -758,9 +779,7 @@ export class InlayHintsController implements IEditorContribution {
 
 		const fontFamily = options.fontFamily || editorFontFamily;
 
-		const isUniform = !padding
-			&& fontFamily === editorFontFamily
-			&& fontSize === editorFontSize;
+		const isUniform = !padding && fontFamily === editorFontFamily && fontSize === editorFontSize;
 
 		return { fontSize, fontFamily, padding, isUniform };
 	}
@@ -772,7 +791,6 @@ export class InlayHintsController implements IEditorContribution {
 		}
 		this._decorationsMetadata.clear();
 	}
-
 
 	// --- accessibility
 
@@ -793,7 +811,6 @@ export class InlayHintsController implements IEditorContribution {
 	}
 }
 
-
 // Prevents the view from potentially visible whitespace
 function fixSpace(str: string): string {
 	const noBreakWhitespace = '\xa0';
@@ -801,7 +818,6 @@ function fixSpace(str: string): string {
 }
 
 CommandsRegistry.registerCommand('_executeInlayHintProvider', async (accessor, ...args: [URI, IRange]): Promise<languages.InlayHint[]> => {
-
 	const [uri, range] = args;
 	assertType(URI.isUri(uri));
 	assertType(Range.isIRange(range));

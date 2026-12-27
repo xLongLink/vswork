@@ -38,7 +38,10 @@ export function registerSessionsListNotice(factory: NoticeFactory, placement: Se
 	factories.push({ factory, placement });
 }
 
-export function createSessionsListNotices(instantiation: IInstantiationService, hosts: Record<SessionsListNoticePlacement, ISessionsListNoticeHost>): IDisposable[] {
+export function createSessionsListNotices(
+	instantiation: IInstantiationService,
+	hosts: Record<SessionsListNoticePlacement, ISessionsListNoticeHost>
+): IDisposable[] {
 	return factories.map(({ factory, placement }) => factory(instantiation, hosts[placement]));
 }
 
@@ -60,11 +63,14 @@ export class SessionsListNotice extends Disposable {
 		this.domNode = DOM.$('.agent-sessions-list-notice', { role: 'region', 'aria-label': options.label });
 		const content = DOM.append(this.domNode, DOM.$('.agent-sessions-list-notice-content'));
 		DOM.append(content, DOM.$('.agent-sessions-list-notice-description')).textContent = options.description;
-		const dismissLabel = localize('sessionsListNotice.dismiss', "Dismiss Suggestion");
+		const dismissLabel = localize('sessionsListNotice.dismiss', 'Dismiss Suggestion');
 		const dismiss = this._register(new Button(content, { ...defaultButtonStyles, secondary: true, title: dismissLabel, ariaLabel: dismissLabel }));
 		dismiss.element.classList.add('agent-sessions-list-notice-dismiss');
 		dismiss.icon = Codicon.close;
-		const close = () => { options.dismiss(); options.focusSessionsList(); };
+		const close = () => {
+			options.dismiss();
+			options.focusSessionsList();
+		};
 		this._register(dismiss.onDidClick(close));
 		this._register(dismiss.onDidEscape(close));
 		const actions = DOM.append(this.domNode, DOM.$('.agent-sessions-list-notice-actions'));
@@ -74,10 +80,20 @@ export class SessionsListNotice extends Disposable {
 		this._register(primary.onDidEscape(close));
 		const secondary = this._register(new Button(actions, { ...defaultButtonStyles, secondary: true }));
 		secondary.label = options.disableLabel;
-		this._register(secondary.onDidClick(() => { options.disable(); options.focusSessionsList(); }));
+		this._register(
+			secondary.onDidClick(() => {
+				options.disable();
+				options.focusSessionsList();
+			})
+		);
 		this._register(secondary.onDidEscape(close));
-		this._register(DOM.addDisposableListener(this.domNode, DOM.EventType.KEY_DOWN, event => {
-			if (event.key === 'Escape') { DOM.EventHelper.stop(event, true); close(); }
-		}));
+		this._register(
+			DOM.addDisposableListener(this.domNode, DOM.EventType.KEY_DOWN, event => {
+				if (event.key === 'Escape') {
+					DOM.EventHelper.stop(event, true);
+					close();
+				}
+			})
+		);
 	}
 }

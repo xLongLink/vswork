@@ -38,7 +38,15 @@ export function getAutomationActivity(automation: IAutomationDescriptor, now = D
 
 const shortDateTime = safeIntl.DateTimeFormat(language, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const shortDateTimeWithYear = safeIntl.DateTimeFormat(language, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const fullDateTime = safeIntl.DateTimeFormat(language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+const fullDateTime = safeIntl.DateTimeFormat(language, {
+	weekday: 'long',
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+	hour: 'numeric',
+	minute: '2-digit',
+	timeZoneName: 'short'
+});
 const shortDate = safeIntl.DateTimeFormat(language, { year: 'numeric', month: 'short', day: 'numeric' });
 const clock = safeIntl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 const collator = safeIntl.Collator(language, { numeric: true, sensitivity: 'base' });
@@ -80,9 +88,10 @@ function computeNextRun(schedule: IAutomationSchedule, now: number): number | un
 	for (let offset = 0; offset <= 7; offset++) {
 		const candidate = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset, schedule.scheduleHour, schedule.scheduleMinute);
 		const weekday = new Date(candidate).getUTCDay();
-		const matches = schedule.interval === 'daily'
-			|| schedule.interval === 'weekdays' && weekday >= 1 && weekday <= 5
-			|| schedule.interval === 'weekly' && weekday === ((schedule.scheduleDay % 7) + 7) % 7;
+		const matches =
+			schedule.interval === 'daily' ||
+			(schedule.interval === 'weekdays' && weekday >= 1 && weekday <= 5) ||
+			(schedule.interval === 'weekly' && weekday === ((schedule.scheduleDay % 7) + 7) % 7);
 		if (candidate > now && matches) {
 			return candidate;
 		}
@@ -99,37 +108,76 @@ export interface IAutomationScheduleSummary {
 	readonly nextRun: number | undefined;
 }
 
-function describeCadence(automation: IAutomationDescriptor, oneTimeRun: IAutomationRun | undefined, now: number): { readonly label: string; readonly sentence: string } {
+function describeCadence(
+	automation: IAutomationDescriptor,
+	oneTimeRun: IAutomationRun | undefined,
+	now: number
+): { readonly label: string; readonly sentence: string } {
 	const schedule = automation.schedule;
 	const events = automationTriggerSummary(automation.cloudTrigger?.triggers ?? {}, true);
 	if (events !== undefined) {
-		return { label: events, sentence: localize('automations.modal.schedule.eventsSentence', "Runs on these GitHub events: {0}.", automationTriggerSummary(automation.cloudTrigger?.triggers ?? {}) ?? events) };
+		return {
+			label: events,
+			sentence: localize(
+				'automations.modal.schedule.eventsSentence',
+				'Runs on these GitHub events: {0}.',
+				automationTriggerSummary(automation.cloudTrigger?.triggers ?? {}) ?? events
+			)
+		};
 	}
 	const local = automationScheduleToLocal(schedule);
 	const time = formatClock(local.scheduleHour, local.scheduleMinute);
 	switch (schedule.interval) {
 		case 'manual':
-			return { label: localize('automations.modal.schedule.manual', "Manual"), sentence: localize('automations.modal.schedule.manualSentence', "Runs only when you select Run now.") };
+			return {
+				label: localize('automations.modal.schedule.manual', 'Manual'),
+				sentence: localize('automations.modal.schedule.manualSentence', 'Runs only when you select Run now.')
+			};
 		case 'once': {
 			const runAt = parseTime(oneTimeRun?.startedAt) ?? parseTime(schedule.runAt);
 			if (isConsumedOneTimeAutomation(automation)) {
 				return runAt === undefined
-					? { label: localize('automations.modal.schedule.ranOnce', "Ran once"), sentence: localize('automations.modal.schedule.ranOnceSentence', "Already ran. One-time automations run only once.") }
-					: { label: localize('automations.modal.schedule.ranOnceAt', "Ran once on {0}", formatAutomationShortDateTime(runAt, now)), sentence: localize('automations.modal.schedule.ranOnceAtSentence', "Already ran on {0}. One-time automations run only once.", formatAutomationFullDateTime(runAt)) };
+					? {
+							label: localize('automations.modal.schedule.ranOnce', 'Ran once'),
+							sentence: localize('automations.modal.schedule.ranOnceSentence', 'Already ran. One-time automations run only once.')
+						}
+					: {
+							label: localize('automations.modal.schedule.ranOnceAt', 'Ran once on {0}', formatAutomationShortDateTime(runAt, now)),
+							sentence: localize(
+								'automations.modal.schedule.ranOnceAtSentence',
+								'Already ran on {0}. One-time automations run only once.',
+								formatAutomationFullDateTime(runAt)
+							)
+						};
 			}
 			return runAt === undefined
-				? { label: localize('automations.modal.schedule.once', "Once"), sentence: localize('automations.modal.schedule.onceSentence', "Runs once.") }
-				: { label: localize('automations.modal.schedule.onceAt', "Once on {0}", formatAutomationShortDateTime(runAt, now)), sentence: localize('automations.modal.schedule.onceAtSentence', "Runs once on {0}.", formatAutomationFullDateTime(runAt)) };
+				? { label: localize('automations.modal.schedule.once', 'Once'), sentence: localize('automations.modal.schedule.onceSentence', 'Runs once.') }
+				: {
+						label: localize('automations.modal.schedule.onceAt', 'Once on {0}', formatAutomationShortDateTime(runAt, now)),
+						sentence: localize('automations.modal.schedule.onceAtSentence', 'Runs once on {0}.', formatAutomationFullDateTime(runAt))
+					};
 		}
 		case 'hourly':
-			return { label: localize('automations.modal.schedule.hourly', "Every hour"), sentence: localize('automations.modal.schedule.hourlySentence', "Runs every hour.") };
+			return {
+				label: localize('automations.modal.schedule.hourly', 'Every hour'),
+				sentence: localize('automations.modal.schedule.hourlySentence', 'Runs every hour.')
+			};
 		case 'daily':
-			return { label: localize('automations.modal.schedule.daily', "Every day at {0}", time), sentence: localize('automations.modal.schedule.dailySentence', "Runs every day at {0}.", time) };
+			return {
+				label: localize('automations.modal.schedule.daily', 'Every day at {0}', time),
+				sentence: localize('automations.modal.schedule.dailySentence', 'Runs every day at {0}.', time)
+			};
 		case 'weekdays':
-			return { label: localize('automations.modal.schedule.weekdays', "Weekdays at {0}", time), sentence: localize('automations.modal.schedule.weekdaysSentence', "Runs Monday through Friday at {0}.", time) };
+			return {
+				label: localize('automations.modal.schedule.weekdays', 'Weekdays at {0}', time),
+				sentence: localize('automations.modal.schedule.weekdaysSentence', 'Runs Monday through Friday at {0}.', time)
+			};
 		case 'weekly': {
 			const day = DAYS_OF_WEEK[((local.scheduleDay % 7) + 7) % 7];
-			return { label: localize('automations.modal.schedule.weekly', "Every {0} at {1}", day, time), sentence: localize('automations.modal.schedule.weeklySentence', "Runs every {0} at {1}.", day, time) };
+			return {
+				label: localize('automations.modal.schedule.weekly', 'Every {0} at {1}', day, time),
+				sentence: localize('automations.modal.schedule.weeklySentence', 'Runs every {0} at {1}.', day, time)
+			};
 		}
 		case 'cron': {
 			let description: string | undefined;
@@ -140,45 +188,78 @@ function describeCadence(automation: IAutomationDescriptor, oneTimeRun: IAutomat
 			}
 			// The column reads as a label, so it drops the sentence's final full stop.
 			return description === undefined
-				? { label: localize('automations.modal.schedule.cron', "Cron: {0}", schedule.cronExpression ?? ''), sentence: localize('automations.modal.schedule.cronUnknown', "Uses a cron expression that VS Code cannot describe.") }
+				? {
+						label: localize('automations.modal.schedule.cron', 'Cron: {0}', schedule.cronExpression ?? ''),
+						sentence: localize('automations.modal.schedule.cronUnknown', 'Uses a cron expression that VS Code cannot describe.')
+					}
 				: { label: description.replace(/[.\u3002]$/u, ''), sentence: description };
 		}
 		case 'custom':
 		default:
-			return { label: localize('automations.modal.schedule.custom', "Custom schedule"), sentence: localize('automations.modal.schedule.customSentence', "Uses a schedule that VS Code cannot show.") };
+			return {
+				label: localize('automations.modal.schedule.custom', 'Custom schedule'),
+				sentence: localize('automations.modal.schedule.customSentence', 'Uses a schedule that VS Code cannot show.')
+			};
 	}
 }
 
-export function getAutomationScheduleSummary(automation: IAutomationDescriptor, oneTimeRun: IAutomationRun | undefined, now = Date.now()): IAutomationScheduleSummary {
+export function getAutomationScheduleSummary(
+	automation: IAutomationDescriptor,
+	oneTimeRun: IAutomationRun | undefined,
+	now = Date.now()
+): IAutomationScheduleSummary {
 	const schedule = automation.schedule;
 	const { label, sentence } = describeCadence(automation, oneTimeRun, now);
 	const activity = getAutomationActivity(automation, now);
 	const endDate = parseTime(getAutomationAfterDate(automation.disableConditions));
 	// When it next runs on its own: the host's reported time, the one-time instant, or, for schedules with an explicit
 	// time zone, the computed occurrence. None when it isn't active, runs only manually, or would run at or after its end date.
-	const next = activity !== 'active' ? undefined : schedule.interval === 'once' ? parseTime(schedule.runAt) : parseTime(automation.nextRunAt) ?? computeNextRun(schedule, now);
+	const next =
+		activity !== 'active'
+			? undefined
+			: schedule.interval === 'once'
+				? parseTime(schedule.runAt)
+				: (parseTime(automation.nextRunAt) ?? computeNextRun(schedule, now));
 	const nextRun = next !== undefined && (endDate === undefined || next < endDate) ? next : undefined;
 	const lines = [sentence];
 	if (schedule.interval === 'cron' && automationTriggerSummary(automation.cloudTrigger?.triggers ?? {}) === undefined) {
-		lines.push(localize('automations.modal.schedule.cronExpression', "Cron expression: {0}", schedule.cronExpression ?? ''));
-		lines.push(localize('automations.modal.schedule.cronTimeZone', "Time zone: {0}", schedule.cronTimeZone ?? localize('automations.modal.schedule.localTimeZone', "local time")));
+		lines.push(localize('automations.modal.schedule.cronExpression', 'Cron expression: {0}', schedule.cronExpression ?? ''));
+		lines.push(
+			localize(
+				'automations.modal.schedule.cronTimeZone',
+				'Time zone: {0}',
+				schedule.cronTimeZone ?? localize('automations.modal.schedule.localTimeZone', 'local time')
+			)
+		);
 	} else if (schedule.timeZone === 'UTC' && (schedule.interval === 'daily' || schedule.interval === 'weekdays' || schedule.interval === 'weekly')) {
-		lines.push(localize('automations.modal.schedule.utc', "Runs at {0} UTC on GitHub. Times here are in your time zone.", formatClock(schedule.scheduleHour, schedule.scheduleMinute)));
+		lines.push(
+			localize(
+				'automations.modal.schedule.utc',
+				'Runs at {0} UTC on GitHub. Times here are in your time zone.',
+				formatClock(schedule.scheduleHour, schedule.scheduleMinute)
+			)
+		);
 	} else if (schedule.interval === 'daily' || schedule.interval === 'weekdays' || schedule.interval === 'weekly') {
-		lines.push(localize('automations.modal.schedule.hostLocal', "Uses the time zone of the computer that runs it."));
+		lines.push(localize('automations.modal.schedule.hostLocal', 'Uses the time zone of the computer that runs it.'));
 	}
 	if (activity === 'ended' && endDate !== undefined) {
-		lines.push(schedule.interval === 'manual'
-			? localize('automations.modal.schedule.ended', "Its end date passed on {0}.", shortDate.value.format(endDate))
-			: localize('automations.modal.schedule.endedNoRuns', "Its end date passed on {0}, so it won't run on its schedule.", shortDate.value.format(endDate)));
+		lines.push(
+			schedule.interval === 'manual'
+				? localize('automations.modal.schedule.ended', 'Its end date passed on {0}.', shortDate.value.format(endDate))
+				: localize(
+						'automations.modal.schedule.endedNoRuns',
+						"Its end date passed on {0}, so it won't run on its schedule.",
+						shortDate.value.format(endDate)
+					)
+		);
 	} else {
 		if (activity === 'inactive' && schedule.interval !== 'manual') {
 			lines.push(localize('automations.modal.schedule.off', "Off, so it won't run on its schedule."));
 		} else if (nextRun !== undefined && schedule.interval !== 'once') {
-			lines.push(localize('automations.modal.schedule.next', "Next run: {0}", formatAutomationFullDateTime(nextRun)));
+			lines.push(localize('automations.modal.schedule.next', 'Next run: {0}', formatAutomationFullDateTime(nextRun)));
 		}
 		if (endDate !== undefined) {
-			lines.push(localize('automations.modal.schedule.ends', "Turns off after {0}.", shortDate.value.format(endDate)));
+			lines.push(localize('automations.modal.schedule.ends', 'Turns off after {0}.', shortDate.value.format(endDate)));
 		}
 	}
 	return { label, details: lines.join('\n'), nextRun };
@@ -214,26 +295,37 @@ function describeUnavailableProvider(provider: IAutomationProviderDescriptor, ac
 	switch (provider.unavailableReasonCode) {
 		case 'disconnected':
 			return activity === 'active'
-				? localize('automations.modal.lock.disconnectedOn', "It is still enabled on {0}. Reconnect to see its current state or change it.", host)
+				? localize('automations.modal.lock.disconnectedOn', 'It is still enabled on {0}. Reconnect to see its current state or change it.', host)
 				: activity === 'inactive'
-					? localize('automations.modal.lock.disconnectedOff', "Reconnect to {0} to see its current state or turn it on.", host)
-					: localize('automations.modal.lock.disconnectedEnded', "Reconnect to {0} to see its current state or change it.", host);
+					? localize('automations.modal.lock.disconnectedOff', 'Reconnect to {0} to see its current state or turn it on.', host)
+					: localize('automations.modal.lock.disconnectedEnded', 'Reconnect to {0} to see its current state or change it.', host);
 		case 'initializing':
 			return activity === 'active'
-				? localize('automations.modal.lock.connectingOn', "It is still enabled on {0}. You can see its current state or change it once {0} finishes connecting.", host)
+				? localize(
+						'automations.modal.lock.connectingOn',
+						'It is still enabled on {0}. You can see its current state or change it once {0} finishes connecting.',
+						host
+					)
 				: activity === 'inactive'
-					? localize('automations.modal.lock.connectingOff', "You can see its current state or turn it on once {0} finishes connecting.", host)
-					: localize('automations.modal.lock.connectingEnded', "You can see its current state or change it once {0} finishes connecting.", host);
+					? localize('automations.modal.lock.connectingOff', 'You can see its current state or turn it on once {0} finishes connecting.', host)
+					: localize('automations.modal.lock.connectingEnded', 'You can see its current state or change it once {0} finishes connecting.', host);
 		case 'disabled':
-			return localize('automations.modal.lock.disabled', "Automations are turned off on {0}, so it doesn't run there until they're turned back on.", host);
+			return localize(
+				'automations.modal.lock.disabled',
+				"Automations are turned off on {0}, so it doesn't run there until they're turned back on.",
+				host
+			);
 		case 'unsupported':
 			return localize('automations.modal.lock.unsupported', "{0} doesn't support automations.", host);
 		case 'incompatible':
-			return localize('automations.modal.lock.incompatible', "Update the agent host on {0} to change it.", host);
+			return localize('automations.modal.lock.incompatible', 'Update the agent host on {0} to change it.', host);
 		default:
-			return provider.unavailableMessage ?? (provider.unavailableReason !== undefined
-				? localize('automations.modal.lock.unavailableReason', "{0} is unavailable. {1}", host, provider.unavailableReason)
-				: localize('automations.modal.lock.unavailable', "You can change it when {0} is available again.", host));
+			return (
+				provider.unavailableMessage ??
+				(provider.unavailableReason !== undefined
+					? localize('automations.modal.lock.unavailableReason', '{0} is unavailable. {1}', host, provider.unavailableReason)
+					: localize('automations.modal.lock.unavailable', 'You can change it when {0} is available again.', host))
+			);
 	}
 }
 
@@ -248,25 +340,51 @@ export function getAutomationEnablement(automation: IAutomationDescriptor, conte
 	if (activity === 'completed') {
 		const ranAt = parseTime(context.oneTimeRun?.startedAt) ?? parseTime(automation.schedule.runAt);
 		return {
-			activity, locked: true,
-			state: localize('automations.modal.state.ranOnce', "Ran once"),
-			reason: ranAt === undefined
-				? localize('automations.modal.enablement.completed', "This one-time automation already ran and won't run again, so there's nothing to turn on or off.")
-				: localize('automations.modal.enablement.completedAt', "This one-time automation already ran on {0} and won't run again, so there's nothing to turn on or off.", formatAutomationShortDateTime(ranAt, now)),
+			activity,
+			locked: true,
+			state: localize('automations.modal.state.ranOnce', 'Ran once'),
+			reason:
+				ranAt === undefined
+					? localize(
+							'automations.modal.enablement.completed',
+							"This one-time automation already ran and won't run again, so there's nothing to turn on or off."
+						)
+					: localize(
+							'automations.modal.enablement.completedAt',
+							"This one-time automation already ran on {0} and won't run again, so there's nothing to turn on or off.",
+							formatAutomationShortDateTime(ranAt, now)
+						)
 		};
 	}
-	const state = activity === 'active' ? localize('automations.modal.state.on', "On")
-		: activity === 'ended' ? localize('automations.modal.state.ended', "Ended")
-			: localize('automations.modal.state.off', "Off");
+	const state =
+		activity === 'active'
+			? localize('automations.modal.state.on', 'On')
+			: activity === 'ended'
+				? localize('automations.modal.state.ended', 'Ended')
+				: localize('automations.modal.state.off', 'Off');
 	const endDate = parseTime(getAutomationAfterDate(automation.disableConditions));
 	const endedOn = activity === 'ended' ? endDate : undefined;
-	const ended = endedOn !== undefined
-		? localize('automations.modal.enablement.endedOn', "Its end date passed on {0}, so it no longer runs on its schedule.", shortDate.value.format(endedOn))
-		: undefined;
+	const ended =
+		endedOn !== undefined
+			? localize(
+					'automations.modal.enablement.endedOn',
+					'Its end date passed on {0}, so it no longer runs on its schedule.',
+					shortDate.value.format(endedOn)
+				)
+			: undefined;
 	if (context.canUpdate) {
-		const reason = endedOn !== undefined
-			? (automation.enabled ? ended : localize('automations.modal.enablement.ended', "It turned off when its end date passed on {0}. Turning it on removes the end date.", shortDate.value.format(endedOn)))
-			: endDate !== undefined ? localize('automations.modal.enablement.ends', "Turns off after {0}.", shortDate.value.format(endDate)) : undefined;
+		const reason =
+			endedOn !== undefined
+				? automation.enabled
+					? ended
+					: localize(
+							'automations.modal.enablement.ended',
+							'It turned off when its end date passed on {0}. Turning it on removes the end date.',
+							shortDate.value.format(endedOn)
+						)
+				: endDate !== undefined
+					? localize('automations.modal.enablement.ends', 'Turns off after {0}.', shortDate.value.format(endDate))
+					: undefined;
 		return { activity, locked: false, state, reason };
 	}
 	let reason: string;
@@ -275,7 +393,7 @@ export function getAutomationEnablement(automation: IAutomationDescriptor, conte
 	} else if (context.unavailableProvider) {
 		reason = describeUnavailableProvider(context.unavailableProvider, activity);
 	} else if (context.catalogueState === 'loading') {
-		reason = localize('automations.modal.lock.loading', "You can change it when automations finish loading.");
+		reason = localize('automations.modal.lock.loading', 'You can change it when automations finish loading.');
 	} else if (context.catalogueState === 'error') {
 		reason = localize('automations.modal.lock.error', "Automations couldn't be loaded completely. Select Refresh to try again.");
 	} else if (automation.ownership !== undefined) {
@@ -283,7 +401,12 @@ export function getAutomationEnablement(automation: IAutomationDescriptor, conte
 	} else {
 		reason = localize('automations.modal.lock.other', "It can't be changed right now.");
 	}
-	return { activity, locked: true, state, reason: ended !== undefined ? localize('automations.modal.enablement.endedLocked', "{0} {1}", ended, reason) : reason };
+	return {
+		activity,
+		locked: true,
+		state,
+		reason: ended !== undefined ? localize('automations.modal.enablement.endedLocked', '{0} {1}', ended, reason) : reason
+	};
 }
 
 export type AutomationSortColumn = 'name' | 'schedule' | 'target' | 'lastRun';
@@ -335,12 +458,18 @@ export function getAutomationRerunState(automation: IAutomationDescriptor, conte
 /** Why a failed session's automation can't run again, for hovers and accessible text. */
 export function getAutomationRerunBlockedReason(state: AutomationRerunBlockedState): string {
 	switch (state) {
-		case 'oneTime': return localize('automations.modal.runAgainOneTime', "One-time automations run only once, so this one can't run again.");
-		case 'eventTriggered': return localize('automations.modal.runAgainEvents', "This automation runs when its GitHub events happen, so it can't be run on request.");
-		case 'hostUnavailable': return localize('automations.modal.runAgainHost', "Its host is unavailable. Try again when the host is back.");
-		case 'turnedOff': return localize('automations.modal.runAgainOff', "Turn this cloud automation on to run it again.");
-		case 'noPermission': return localize('automations.modal.runAgainPermission', "Your GitHub account can't run automations in this repository.");
-		case 'unavailable': return localize('automations.modal.runAgainUnavailable', "This automation can't run right now.");
+		case 'oneTime':
+			return localize('automations.modal.runAgainOneTime', "One-time automations run only once, so this one can't run again.");
+		case 'eventTriggered':
+			return localize('automations.modal.runAgainEvents', "This automation runs when its GitHub events happen, so it can't be run on request.");
+		case 'hostUnavailable':
+			return localize('automations.modal.runAgainHost', 'Its host is unavailable. Try again when the host is back.');
+		case 'turnedOff':
+			return localize('automations.modal.runAgainOff', 'Turn this cloud automation on to run it again.');
+		case 'noPermission':
+			return localize('automations.modal.runAgainPermission', "Your GitHub account can't run automations in this repository.");
+		case 'unavailable':
+			return localize('automations.modal.runAgainUnavailable', "This automation can't run right now.");
 	}
 }
 

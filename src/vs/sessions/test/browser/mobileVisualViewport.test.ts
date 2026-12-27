@@ -14,14 +14,13 @@ suite('Sessions - Mobile Visual Viewport', () => {
 	test('constrains phone layout to the visible viewport height', () => {
 		const layoutViewport = new Dimension(412, 915);
 
-		assert.deepStrictEqual([
-			getMobileViewportDimension(layoutViewport, { height: 515 }),
-			getMobileViewportDimension(layoutViewport, { height: 980 }),
-			getMobileViewportDimension(layoutViewport, undefined),
-		], [
-			new Dimension(412, 515),
-			new Dimension(412, 915),
-			layoutViewport,
-		]);
+		assert.deepStrictEqual(
+			[
+				getMobileViewportDimension(layoutViewport, { height: 515 }),
+				getMobileViewportDimension(layoutViewport, { height: 980 }),
+				getMobileViewportDimension(layoutViewport, undefined)
+			],
+			[new Dimension(412, 515), new Dimension(412, 915), layoutViewport]
+		);
 	});
 });

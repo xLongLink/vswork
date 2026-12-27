@@ -82,10 +82,7 @@ export interface ILoadResult<M, T> {
 }
 
 export interface IBootstrapWindow {
-	load<M, T extends ISandboxConfiguration = ISandboxConfiguration>(
-		esModule: string,
-		options: ILoadOptions<T>
-	): Promise<ILoadResult<M, T>>;
+	load<M, T extends ISandboxConfiguration = ISandboxConfiguration>(esModule: string, options: ILoadOptions<T>): Promise<ILoadResult<M, T>>;
 }
 
 //#endregion

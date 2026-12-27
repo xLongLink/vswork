@@ -57,17 +57,23 @@ function getMessageText(content: unknown): string {
 	if (!Array.isArray(content)) {
 		return '';
 	}
-	return content.map((part: unknown) => {
-		const text = part && typeof part === 'object' ? (part as Record<string, unknown>).text : undefined;
-		return typeof text === 'string' ? text : '';
-	}).join('');
+	return content
+		.map((part: unknown) => {
+			const text = part && typeof part === 'object' ? (part as Record<string, unknown>).text : undefined;
+			return typeof text === 'string' ? text : '';
+		})
+		.join('');
 }
 
 function isTextOnly(content: unknown): boolean {
-	return typeof content === 'string' || (Array.isArray(content) && content.every((part: unknown) => {
-		const record = part && typeof part === 'object' ? part as Record<string, unknown> : undefined;
-		return (record?.type === 'input_text' || record?.type === 'text') && typeof record.text === 'string';
-	}));
+	return (
+		typeof content === 'string' ||
+		(Array.isArray(content) &&
+			content.every((part: unknown) => {
+				const record = part && typeof part === 'object' ? (part as Record<string, unknown>) : undefined;
+				return (record?.type === 'input_text' || record?.type === 'text') && typeof record.text === 'string';
+			}))
+	);
 }
 
 /**
@@ -95,16 +101,16 @@ export const MOCK_CONFIG_MODEL_DEFAULT_SECTIONS: readonly IModelConfigSection[] 
 		options: [
 			{ label: 'Low', checked: false },
 			{ label: 'Medium', checked: true },
-			{ label: 'High', checked: false },
-		],
+			{ label: 'High', checked: false }
+		]
 	},
 	{
 		header: 'Context Size',
 		options: [
 			{ label: '272K', checked: true },
-			{ label: '1M', checked: false },
-		],
-	},
+			{ label: '1M', checked: false }
+		]
+	}
 ];
 
 export function describeRepeat(n: number, description: string, callback: (this: Suite) => void): void {
@@ -119,14 +125,17 @@ export function itRepeat(n: number, description: string, callback: (this: Contex
 	}
 }
 
-export function installAllHandlers(logger: Logger, optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions, beforeStart?: (app: Application) => Promise<void> | void) {
+export function installAllHandlers(
+	logger: Logger,
+	optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions,
+	beforeStart?: (app: Application) => Promise<void> | void
+) {
 	installDiagnosticsHandler(logger);
 	installAppBeforeHandler(optionsTransform, beforeStart);
 	installAppAfterHandler();
 }
 
 export function installDiagnosticsHandler(logger: Logger, appFn?: () => Application | undefined) {
-
 	// Before each suite
 	before(async function () {
 		const suiteTitle = this.currentTest?.parent?.title;
@@ -164,7 +173,7 @@ export function installDiagnosticsHandler(logger: Logger, appFn?: () => Applicat
 		logger.log('');
 
 		const app: Application = appFn?.() ?? this.app;
-		await app?.stopTracing(testTitle.replace(/[^a-z0-9\-]/ig, '_'), failed);
+		await app?.stopTracing(testTitle.replace(/[^a-z0-9\-]/gi, '_'), failed);
 	});
 }
 
@@ -172,22 +181,28 @@ let logsCounter = 1;
 let crashCounter = 1;
 
 export function suiteLogsPath(options: ApplicationOptions, suiteName: string): string {
-	return join(dirname(options.logsPath), `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/ig, '_')}`);
+	return join(dirname(options.logsPath), `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, '_')}`);
 }
 
 export function suiteCrashPath(options: ApplicationOptions, suiteName: string): string {
-	return join(dirname(options.crashesPath), `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/ig, '_')}`);
+	return join(dirname(options.crashesPath), `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, '_')}`);
 }
 
-function installAppBeforeHandler(optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions, beforeStart?: (app: Application) => Promise<void> | void) {
+function installAppBeforeHandler(
+	optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions,
+	beforeStart?: (app: Application) => Promise<void> | void
+) {
 	before(async function () {
 		const suiteName = this.test?.parent?.title ?? 'unknown';
 
-		this.app = createApp({
-			...this.defaultOptions,
-			logsPath: suiteLogsPath(this.defaultOptions, suiteName),
-			crashesPath: suiteCrashPath(this.defaultOptions, suiteName)
-		}, optionsTransform);
+		this.app = createApp(
+			{
+				...this.defaultOptions,
+				logsPath: suiteLogsPath(this.defaultOptions, suiteName),
+				crashesPath: suiteCrashPath(this.defaultOptions, suiteName)
+			},
+			optionsTransform
+		);
 		await beforeStart?.(this.app);
 		await this.app.start();
 	});
@@ -241,15 +256,20 @@ export async function preseedChatExtensionEnablement(userDataDir: string | undef
 	fs.mkdirSync(globalStorageDir, { recursive: true });
 	const dbPath = join(globalStorageDir, 'state.vscdb');
 	const database = await new Promise<sqlite3.Database>((resolve, reject) => {
-		const instance = new sqlite3.Database(dbPath, error => error ? reject(error) : resolve(instance));
+		const instance = new sqlite3.Database(dbPath, error => (error ? reject(error) : resolve(instance)));
 	});
 	try {
-		await new Promise<void>((resolve, reject) => database.exec([
-			'CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);',
-			'INSERT INTO ItemTable (key, value) VALUES (\'builtinChatExtensionEnablementMigration\', \'true\');',
-		].join(' '), error => error ? reject(error) : resolve()));
+		await new Promise<void>((resolve, reject) =>
+			database.exec(
+				[
+					'CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);',
+					`INSERT INTO ItemTable (key, value) VALUES ('builtinChatExtensionEnablementMigration', 'true');`
+				].join(' '),
+				error => (error ? reject(error) : resolve())
+			)
+		);
 	} finally {
-		await new Promise<void>((resolve, reject) => database.close(error => error ? reject(error) : resolve()));
+		await new Promise<void>((resolve, reject) => database.close(error => (error ? reject(error) : resolve())));
 	}
 }
 
@@ -269,17 +289,19 @@ export function getMockLlmServerUrl(mockServer: MockLlmServer): string {
 }
 
 export function buildCopilotChatToken(mockUrl: string): string {
-	return Buffer.from(JSON.stringify({
-		token: 'smoketest-fake-token',
-		expires_at: Math.floor(Date.now() / 1000) + 3600,
-		refresh_in: 1800,
-		sku: 'free_limited_copilot',
-		individual: true,
-		isNoAuthUser: true,
-		copilot_plan: 'free',
-		organization_login_list: [],
-		endpoints: { api: mockUrl, proxy: mockUrl },
-	})).toString('base64');
+	return Buffer.from(
+		JSON.stringify({
+			token: 'smoketest-fake-token',
+			expires_at: Math.floor(Date.now() / 1000) + 3600,
+			refresh_in: 1800,
+			sku: 'free_limited_copilot',
+			individual: true,
+			isNoAuthUser: true,
+			copilot_plan: 'free',
+			organization_login_list: [],
+			endpoints: { api: mockUrl, proxy: mockUrl }
+		})
+	).toString('base64');
 }
 
 export function getCopilotSmokeTestEnv(mockServer?: MockLlmServer, opts?: { userDataDir?: string }): Readonly<Record<string, string | undefined>> {
@@ -333,7 +355,7 @@ export function getCopilotSmokeTestEnv(mockServer?: MockLlmServer, opts?: { user
 		VSCODE_COPILOT_CHAT_TOKEN: mockServer ? buildCopilotChatToken(getMockLlmServerUrl(mockServer)) : undefined,
 		XDG_STATE_HOME: xdgStateHome,
 		COPILOT_HOME: copilotHome,
-		CODEX_HOME: codexHome,
+		CODEX_HOME: codexHome
 	};
 }
 
@@ -355,7 +377,6 @@ export function getCopilotRuntimeLogDir(copilotHome: string | undefined): string
 }
 
 export function getRandomUserDataDir(baseUserDataDir: string): string {
-
 	// Pick a random user data dir suffix that is not
 	// too long to not run into max path length issues
 	// https://github.com/microsoft/vscode/issues/34988
@@ -376,10 +397,13 @@ export async function retryWithRestart(app: Application, testFn: () => Promise<u
 	let lastError: Error | undefined = undefined;
 	for (let i = 0; i < retries; i++) {
 		const result = await Promise.race([
-			testFn().then(() => true, error => {
-				lastError = error;
-				return false;
-			}),
+			testFn().then(
+				() => true,
+				error => {
+					lastError = error;
+					return false;
+				}
+			),
 			timeout(timeoutMs).then(() => false)
 		]);
 
@@ -481,12 +505,7 @@ export async function retry<T>(task: ITask<Promise<T>>, delay: number, retries: 
  * it runs inside a test's `catch` block right before re-throwing the
  * original error.
  */
-export async function dumpFailureDiagnostics(
-	app: Application,
-	logger: Logger,
-	label: string,
-	options?: { sendButtonSelector?: string }
-): Promise<void> {
+export async function dumpFailureDiagnostics(app: Application, logger: Logger, label: string, options?: { sendButtonSelector?: string }): Promise<void> {
 	const logsPath = app.logsPath;
 	logger.log(`[${label}] dumping failure diagnostics; logsPath=${logsPath}`);
 
@@ -515,7 +534,9 @@ export async function dumpFailureDiagnostics(
 				logger.log(`[${label}] send-button selector matched 0 elements: ${sendButtonSelector}`);
 			} else {
 				for (const el of elements) {
-					logger.log(`[${label}] send button: tag=${el.tagName} class='${el.className}' attrs=${JSON.stringify(el.attributes)} text='${(el.textContent ?? '').slice(0, 80)}'`);
+					logger.log(
+						`[${label}] send button: tag=${el.tagName} class='${el.className}' attrs=${JSON.stringify(el.attributes)} text='${(el.textContent ?? '').slice(0, 80)}'`
+					);
 				}
 			}
 		} catch (err) {
@@ -526,7 +547,10 @@ export async function dumpFailureDiagnostics(
 	// 3. Tail the Copilot Chat extension log for every window in this suite.
 	try {
 		const entries = await fs.promises.readdir(logsPath, { withFileTypes: true });
-		const windowDirs = entries.filter(e => e.isDirectory() && /^window\d+$/.test(e.name)).map(e => e.name).sort();
+		const windowDirs = entries
+			.filter(e => e.isDirectory() && /^window\d+$/.test(e.name))
+			.map(e => e.name)
+			.sort();
 		if (windowDirs.length === 0) {
 			logger.log(`[${label}] no window* directories found under ${logsPath}`);
 		}
@@ -616,7 +640,9 @@ export async function dumpFailureDiagnostics(
 					try {
 						await fs.promises.copyFile(logPath, join(runtimeLogsDest, destName));
 					} catch (copyErr) {
-						logger.log(`[${label}] failed to copy ${logPath} into ${runtimeLogsDest}: ${copyErr instanceof Error ? copyErr.message : String(copyErr)}`);
+						logger.log(
+							`[${label}] failed to copy ${logPath} into ${runtimeLogsDest}: ${copyErr instanceof Error ? copyErr.message : String(copyErr)}`
+						);
 					}
 					// Tail into the runner log for immediate triage.
 					const lines = content.split(/\r?\n/);

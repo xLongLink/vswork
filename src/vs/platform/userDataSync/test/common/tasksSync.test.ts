@@ -15,7 +15,6 @@ import { Change, IUserDataSyncStoreService, MergeState, SyncResource, SyncStatus
 import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
 
 suite('TasksSync', () => {
-
 	const server = new UserDataSyncTestServer();
 	let client: UserDataSyncClient;
 
@@ -44,7 +43,7 @@ suite('TasksSync', () => {
 			await testObject.sync(manifest);
 
 			assert.deepStrictEqual(server.requests, []);
-			assert.ok(!await fileService.exists(tasksResource));
+			assert.ok(!(await fileService.exists(tasksResource)));
 
 			const lastSyncUserData = await testObject.getLastSyncUserData();
 			const remoteUserData = await testObject.getRemoteUserData(null);
@@ -70,11 +69,13 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			await client2.instantiationService.get(IFileService).writeFile(tasksResource2, VSBuffer.fromString(content));
@@ -100,11 +101,13 @@ suite('TasksSync', () => {
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			fileService.writeFile(tasksResource, VSBuffer.fromString(content));
 
@@ -124,11 +127,13 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			await client2.instantiationService.get(IFileService).writeFile(tasksResource2, VSBuffer.fromString(content));
@@ -153,20 +158,27 @@ suite('TasksSync', () => {
 		await runWithFakedTimers<void>({}, async () => {
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
-			fileService.writeFile(tasksResource, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			fileService.writeFile(
+				tasksResource,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			fileService.writeFile(tasksResource, VSBuffer.fromString(content));
 
@@ -186,10 +198,15 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const fileService2 = client2.instantiationService.get(IFileService);
-			await fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
@@ -199,11 +216,13 @@ suite('TasksSync', () => {
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			fileService2.writeFile(tasksResource2, VSBuffer.fromString(content));
 
@@ -225,10 +244,15 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const fileService2 = client2.instantiationService.get(IFileService);
-			await fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
@@ -238,11 +262,13 @@ suite('TasksSync', () => {
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			fileService2.writeFile(tasksResource2, VSBuffer.fromString(content));
 			await client2.sync();
@@ -265,10 +291,15 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const fileService2 = client2.instantiationService.get(IFileService);
-			await fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
@@ -276,22 +307,31 @@ suite('TasksSync', () => {
 			await client2.sync();
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
-			fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-				}]
-			})));
+			fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': [
+							{
+								'type': 'npm',
+								'script': 'watch'
+							}
+						]
+					})
+				)
+			);
 			await client2.sync();
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			fileService.writeFile(tasksResource, VSBuffer.fromString(content));
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
@@ -308,7 +348,10 @@ suite('TasksSync', () => {
 			assert.deepStrictEqual(testObject.status, SyncStatus.Idle);
 			const lastSyncUserData = await testObject.getLastSyncUserData();
 			const remoteUserData = await testObject.getRemoteUserData(null);
-			assert.strictEqual(getTasksContentFromSyncContent(lastSyncUserData!.syncData!.content, client.instantiationService.get(ILogService)), previewContent);
+			assert.strictEqual(
+				getTasksContentFromSyncContent(lastSyncUserData!.syncData!.content, client.instantiationService.get(ILogService)),
+				previewContent
+			);
 			assert.strictEqual(getTasksContentFromSyncContent(remoteUserData.syncData!.content, client.instantiationService.get(ILogService)), previewContent);
 			assert.strictEqual((await fileService.readFile(tasksResource)).value.toString(), previewContent);
 		});
@@ -320,10 +363,15 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const fileService2 = client2.instantiationService.get(IFileService);
-			await fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
@@ -331,32 +379,48 @@ suite('TasksSync', () => {
 			await client2.sync();
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
-			fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-				}]
-			})));
+			fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': [
+							{
+								'type': 'npm',
+								'script': 'watch'
+							}
+						]
+					})
+				)
+			);
 			await client2.sync();
 
-			fileService.writeFile(tasksResource, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
-			})));
+			fileService.writeFile(
+				tasksResource,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': [
+							{
+								'type': 'npm',
+								'script': 'watch',
+								'label': 'Watch'
+							}
+						]
+					})
+				)
+			);
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch 2'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch 2'
+					}
+				]
 			});
 			await testObject.accept(testObject.conflicts.conflicts[0].previewResource, content);
 			await testObject.apply(false);
@@ -375,10 +439,15 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const fileService2 = client2.instantiationService.get(IFileService);
-			await fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
@@ -388,22 +457,31 @@ suite('TasksSync', () => {
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch'
+					}
+				]
 			});
 			fileService2.writeFile(tasksResource2, VSBuffer.fromString(content));
 			await client2.sync();
 
-			fileService.writeFile(tasksResource, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
-			})));
+			fileService.writeFile(
+				tasksResource,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': [
+							{
+								'type': 'npm',
+								'script': 'watch',
+								'label': 'Watch'
+							}
+						]
+					})
+				)
+			);
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 			assert.deepStrictEqual(testObject.status, SyncStatus.HasConflicts);
 
@@ -424,10 +502,15 @@ suite('TasksSync', () => {
 			await client2.setUp(true);
 			const tasksResource2 = client2.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
 			const fileService2 = client2.instantiationService.get(IFileService);
-			await fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
@@ -435,22 +518,31 @@ suite('TasksSync', () => {
 			await client2.sync();
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
-			fileService2.writeFile(tasksResource2, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-				}]
-			})));
+			fileService2.writeFile(
+				tasksResource2,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': [
+							{
+								'type': 'npm',
+								'script': 'watch'
+							}
+						]
+					})
+				)
+			);
 			await client2.sync();
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			fileService.writeFile(tasksResource, VSBuffer.fromString(content));
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
@@ -471,10 +563,15 @@ suite('TasksSync', () => {
 		await runWithFakedTimers<void>({}, async () => {
 			const fileService = client.instantiationService.get(IFileService);
 			const tasksResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.tasksResource;
-			await fileService.writeFile(tasksResource, VSBuffer.fromString(JSON.stringify({
-				'version': '2.0.0',
-				'tasks': []
-			})));
+			await fileService.writeFile(
+				tasksResource,
+				VSBuffer.fromString(
+					JSON.stringify({
+						'version': '2.0.0',
+						'tasks': []
+					})
+				)
+			);
 			await testObject.sync(await client.getLatestRef(SyncResource.Tasks));
 
 			const client2 = disposableStore.add(new UserDataSyncClient(server));
@@ -505,11 +602,13 @@ suite('TasksSync', () => {
 
 			const content = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			await fileService.createFile(tasksResource, VSBuffer.fromString(content));
 
@@ -519,7 +618,7 @@ suite('TasksSync', () => {
 			await testObject.sync(manifest);
 
 			assert.deepStrictEqual(server.requests, [
-				{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } },
+				{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } }
 			]);
 
 			lastSyncUserData = await testObject.getLastSyncUserData();
@@ -555,11 +654,13 @@ suite('TasksSync', () => {
 			const profile = await client2.instantiationService.get(IUserDataProfilesService).createNamedProfile('profile1');
 			const expected = JSON.stringify({
 				'version': '2.0.0',
-				'tasks': [{
-					'type': 'npm',
-					'script': 'watch',
-					'label': 'Watch'
-				}]
+				'tasks': [
+					{
+						'type': 'npm',
+						'script': 'watch',
+						'label': 'Watch'
+					}
+				]
 			});
 			await client2.instantiationService.get(IFileService).createFile(profile.tasksResource, VSBuffer.fromString(expected));
 			await client2.sync();
@@ -571,5 +672,4 @@ suite('TasksSync', () => {
 			assert.strictEqual(actual, expected);
 		});
 	});
-
 });

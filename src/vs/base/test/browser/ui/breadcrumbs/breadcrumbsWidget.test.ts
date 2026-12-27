@@ -10,12 +10,11 @@ import { IDisposable, toDisposable } from '../../../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 class TestBreadcrumbsItem extends BreadcrumbsItem {
-
 	constructor(private readonly label: string) {
 		super();
 	}
 
-	override dispose(): void { }
+	override dispose(): void {}
 
 	override equals(other: BreadcrumbsItem): boolean {
 		return other instanceof TestBreadcrumbsItem && other.label === this.label;
@@ -31,7 +30,7 @@ const styles: IBreadcrumbsWidgetStyles = {
 	breadcrumbsForeground: undefined,
 	breadcrumbsFocusForeground: undefined,
 	breadcrumbsFocusAndSelectionForeground: undefined,
-	breadcrumbsHoverForeground: undefined,
+	breadcrumbsHoverForeground: undefined
 };
 
 suite('BreadcrumbsWidget', () => {

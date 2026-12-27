@@ -12,7 +12,7 @@ export const ChatTipStorageKeys = {
 	/** The ID of the last tip that was shown, for round-robin selection. */
 	LastTipId: 'chat.tip.lastTipId',
 	/** Whether the user has ever modified the thinking phrases setting. */
-	ThinkingPhrasesEverModified: 'chat.tip.thinkingPhrasesEverModified',
+	ThinkingPhrasesEverModified: 'chat.tip.thinkingPhrasesEverModified'
 };
 
 /**
@@ -24,7 +24,7 @@ export const TipEligibilityStorageKeys = {
 	/** Chat modes that have been used (for excludeWhenModesUsed). */
 	UsedModes: 'chat.tips.usedModes',
 	/** Tool IDs that have been invoked (for excludeWhenToolsInvoked). */
-	InvokedTools: 'chat.tips.invokedTools',
+	InvokedTools: 'chat.tips.invokedTools'
 };
 
 /**
@@ -46,5 +46,5 @@ export const TipTrackingCommands = {
 	/** Tracked when user executes /fork. */
 	ForkConversationUsed: 'chat.tips.forkConversation.commandUsed',
 	/** Tracked when user executes /btw. */
-	BtwUsed: 'chat.tips.btw.commandUsed',
+	BtwUsed: 'chat.tips.btw.commandUsed'
 } as const;

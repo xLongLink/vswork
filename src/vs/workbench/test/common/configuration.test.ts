@@ -12,11 +12,16 @@ import { Registry } from '../../../platform/registry/common/platform.js';
 import { IWorkspaceContextService, WorkbenchState } from '../../../platform/workspace/common/workspace.js';
 import { mock } from '../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { ConfigurationKeyValuePairs, ConfigurationMigration, ConfigurationMigrationWorkbenchContribution, Extensions, IConfigurationMigrationRegistry } from '../../common/configuration.js';
+import {
+	ConfigurationKeyValuePairs,
+	ConfigurationMigration,
+	ConfigurationMigrationWorkbenchContribution,
+	Extensions,
+	IConfigurationMigrationRegistry
+} from '../../common/configuration.js';
 import { testIWorkspace } from '../../../platform/workspace/test/common/testWorkspace.js';
 
 suite('ConfigurationMigrationWorkbenchContribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	async function migrate(includeApplication: boolean | undefined): Promise<ConfigurationTarget[]> {
@@ -24,18 +29,20 @@ suite('ConfigurationMigrationWorkbenchContribution', () => {
 		const migration = {
 			key,
 			includeApplication,
-			migrateFn: value => ({ value }),
+			migrateFn: value => ({ value })
 		} satisfies ConfigurationMigration;
 		Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).registerConfigurationMigrations([migration]);
 
 		const targets: ConfigurationTarget[] = [];
 		const completed = new DeferredPromise<void>();
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(inspectKey: string): IConfigurationValue<T> {
-				return inspectKey === key ? {
-					application: { value: 'application' as T },
-					user: { value: 'user' as T },
-				} : {};
+				return inspectKey === key
+					? {
+							application: { value: 'application' as T },
+							user: { value: 'user' as T }
+						}
+					: {};
 			}
 
 			override updateValue(_key: string, _value: unknown, _overrides?: unknown, target?: ConfigurationTarget): Promise<void> {
@@ -46,12 +53,16 @@ suite('ConfigurationMigrationWorkbenchContribution', () => {
 				}
 				return Promise.resolve();
 			}
-		}();
-		const workspaceService = new class extends mock<IWorkspaceContextService>() {
+		})();
+		const workspaceService = new (class extends mock<IWorkspaceContextService>() {
 			override readonly onDidChangeWorkspaceFolders = Event.None;
-			override getWorkbenchState(): WorkbenchState { return WorkbenchState.EMPTY; }
-			override getWorkspace() { return testIWorkspace({ id: 'test', folders: [] }); }
-		}();
+			override getWorkbenchState(): WorkbenchState {
+				return WorkbenchState.EMPTY;
+			}
+			override getWorkspace() {
+				return testIWorkspace({ id: 'test', folders: [] });
+			}
+		})();
 
 		disposables.add(new ConfigurationMigrationWorkbenchContribution(configurationService, workspaceService));
 		await completed.p;
@@ -68,20 +79,27 @@ suite('ConfigurationMigrationWorkbenchContribution', () => {
 
 	test('migrates a value of the remote user settings in the remote user settings when the migration migrates user settings separately', async () => {
 		const key = 'configurationMigration.test.remoteUser';
-		Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).registerConfigurationMigrations([{
-			key,
-			migrateUserSettingsSeparately: true,
-			migrateFn: value => [[key, { value: undefined }], [`${key}.new`, { value }]],
-		}]);
+		Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).registerConfigurationMigrations([
+			{
+				key,
+				migrateUserSettingsSeparately: true,
+				migrateFn: value => [
+					[key, { value: undefined }],
+					[`${key}.new`, { value }]
+				]
+			}
+		]);
 
 		const updates: { key: string; value: unknown; target: ConfigurationTarget | undefined }[] = [];
 		const completed = new DeferredPromise<void>();
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(inspectKey: string): IConfigurationValue<T> {
-				return inspectKey === key ? {
-					user: { value: 'remote' as T },
-					userRemote: { value: 'remote' as T },
-				} : {};
+				return inspectKey === key
+					? {
+							user: { value: 'remote' as T },
+							userRemote: { value: 'remote' as T }
+						}
+					: {};
 			}
 
 			override updateValue(updateKey: string, value: unknown, _overrides?: unknown, target?: ConfigurationTarget): Promise<void> {
@@ -91,39 +109,45 @@ suite('ConfigurationMigrationWorkbenchContribution', () => {
 				}
 				return Promise.resolve();
 			}
-		}();
-		const workspaceService = new class extends mock<IWorkspaceContextService>() {
+		})();
+		const workspaceService = new (class extends mock<IWorkspaceContextService>() {
 			override readonly onDidChangeWorkspaceFolders = Event.None;
-			override getWorkbenchState(): WorkbenchState { return WorkbenchState.EMPTY; }
-			override getWorkspace() { return testIWorkspace({ id: 'test', folders: [] }); }
-		}();
+			override getWorkbenchState(): WorkbenchState {
+				return WorkbenchState.EMPTY;
+			}
+			override getWorkspace() {
+				return testIWorkspace({ id: 'test', folders: [] });
+			}
+		})();
 
 		disposables.add(new ConfigurationMigrationWorkbenchContribution(configurationService, workspaceService));
 		await completed.p;
 
 		assert.deepStrictEqual(updates, [
 			{ key, value: undefined, target: ConfigurationTarget.USER_REMOTE },
-			{ key: `${key}.new`, value: 'remote', target: ConfigurationTarget.USER_REMOTE },
+			{ key: `${key}.new`, value: 'remote', target: ConfigurationTarget.USER_REMOTE }
 		]);
 	});
 
 	test('allows migrations to check a different configuration target', async () => {
 		const legacyKey = 'configurationMigration.test.profileLegacy';
 		const newKey = 'configurationMigration.test.applicationDestination';
-		Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).registerConfigurationMigrations([{
-			key: legacyKey,
-			migrateFn: (value, accessor): ConfigurationKeyValuePairs => {
-				const result: ConfigurationKeyValuePairs = [[legacyKey, { value: undefined }]];
-				if (accessor(newKey, ConfigurationTarget.APPLICATION) === undefined) {
-					result.push([newKey, { value }]);
+		Registry.as<IConfigurationMigrationRegistry>(Extensions.ConfigurationMigration).registerConfigurationMigrations([
+			{
+				key: legacyKey,
+				migrateFn: (value, accessor): ConfigurationKeyValuePairs => {
+					const result: ConfigurationKeyValuePairs = [[legacyKey, { value: undefined }]];
+					if (accessor(newKey, ConfigurationTarget.APPLICATION) === undefined) {
+						result.push([newKey, { value }]);
+					}
+					return result;
 				}
-				return result;
-			},
-		}]);
+			}
+		]);
 
 		const updates: { key: string; value: unknown; target: ConfigurationTarget | undefined }[] = [];
 		const completed = new DeferredPromise<void>();
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(inspectKey: string): IConfigurationValue<T> {
 				if (inspectKey === legacyKey) {
 					return { user: { value: 'sidebar' as T } };
@@ -139,18 +163,20 @@ suite('ConfigurationMigrationWorkbenchContribution', () => {
 				completed.complete();
 				return Promise.resolve();
 			}
-		}();
-		const workspaceService = new class extends mock<IWorkspaceContextService>() {
+		})();
+		const workspaceService = new (class extends mock<IWorkspaceContextService>() {
 			override readonly onDidChangeWorkspaceFolders = Event.None;
-			override getWorkbenchState(): WorkbenchState { return WorkbenchState.EMPTY; }
-			override getWorkspace() { return testIWorkspace({ id: 'test', folders: [] }); }
-		}();
+			override getWorkbenchState(): WorkbenchState {
+				return WorkbenchState.EMPTY;
+			}
+			override getWorkspace() {
+				return testIWorkspace({ id: 'test', folders: [] });
+			}
+		})();
 
 		disposables.add(new ConfigurationMigrationWorkbenchContribution(configurationService, workspaceService));
 		await completed.p;
 
-		assert.deepStrictEqual(updates, [
-			{ key: legacyKey, value: undefined, target: ConfigurationTarget.USER },
-		]);
+		assert.deepStrictEqual(updates, [{ key: legacyKey, value: undefined, target: ConfigurationTarget.USER }]);
 	});
 });

@@ -7,7 +7,12 @@ import assert from 'assert';
 import type { ExperimentationService as TASClient } from 'tas-client';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { cleanData, NullTelemetryService, NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
-import { resolveScopedTreatment, resolveTreatmentWithAssignment, toExperimentTelemetryData, WorkbenchAssignmentService } from '../../common/assignmentService.js';
+import {
+	resolveScopedTreatment,
+	resolveTreatmentWithAssignment,
+	toExperimentTelemetryData,
+	WorkbenchAssignmentService
+} from '../../common/assignmentService.js';
 import { DeferredPromise } from '../../../../../base/common/async.js';
 import { isCancellationError } from '../../../../../base/common/errors.js';
 import { mock } from '../../../../../base/test/common/mock.js';
@@ -22,7 +27,6 @@ import { ITelemetryData } from '../../../../../base/common/actions.js';
 import { Event } from '../../../../../base/common/event.js';
 
 suite('resolveScopedTreatment', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const BARE = 'config.chat.agentHost.copilot.multiTurnContextRouting.enabled';
@@ -73,13 +77,16 @@ suite('resolveTreatmentWithAssignment', () => {
 				results.push({ value: result.value, assigned: await result.hasAssignment, reads });
 			}
 		}
-		assert.deepStrictEqual(results, [undefined, false, 0, '', 'treatment'].flatMap(assignment =>
-			[undefined, false, 0, '', 'override'].map(override => ({
-				value: override !== undefined ? override : assignment,
-				assigned: assignment !== undefined,
-				reads: 1,
-			}))
-		));
+		assert.deepStrictEqual(
+			results,
+			[undefined, false, 0, '', 'treatment'].flatMap(assignment =>
+				[undefined, false, 0, '', 'override'].map(override => ({
+					value: override !== undefined ? override : assignment,
+					assigned: assignment !== undefined,
+					reads: 1
+				}))
+			)
+		);
 	});
 
 	suite('WorkbenchAssignmentService treatment lifetime', () => {
@@ -99,7 +106,7 @@ suite('resolveTreatmentWithAssignment', () => {
 
 		function createClient(value: string, fetch: () => Promise<void>) {
 			let reads = 0;
-			const client = new class extends mock<TASClient>() {
+			const client = new (class extends mock<TASClient>() {
 				override async getTreatmentVariableAsync<T extends string | number | boolean>(): Promise<T | undefined> {
 					await fetch();
 					return undefined;
@@ -108,7 +115,7 @@ suite('resolveTreatmentWithAssignment', () => {
 					reads++;
 					return value as T;
 				}
-			}();
+			})();
 			return { client, reads: () => reads };
 		}
 
@@ -138,19 +145,27 @@ suite('resolveTreatmentWithAssignment', () => {
 
 		test('retries a replaced client once without reading its stale treatment', async () => {
 			const service = createService();
-			const current = createClient('current', async () => { });
-			const stale = createClient('stale', async () => { service['tasClient'] = Promise.resolve(current.client); });
+			const current = createClient('current', async () => {});
+			const stale = createClient('stale', async () => {
+				service['tasClient'] = Promise.resolve(current.client);
+			});
 			service['tasClient'] = Promise.resolve(stale.client);
 			const result = await service.getTreatmentWithAssignment('test');
-			assert.deepStrictEqual({ value: result.value, assigned: await result.hasAssignment, staleReads: stale.reads(), currentReads: current.reads() },
-				{ value: 'current', assigned: true, staleReads: 0, currentReads: 1 });
+			assert.deepStrictEqual(
+				{ value: result.value, assigned: await result.hasAssignment, staleReads: stale.reads(), currentReads: current.reads() },
+				{ value: 'current', assigned: true, staleReads: 0, currentReads: 1 }
+			);
 		});
 
 		test('cancels after a second replacement instead of retrying indefinitely', async () => {
 			const service = createService();
-			const third = createClient('third', async () => { });
-			const second = createClient('second', async () => { service['tasClient'] = Promise.resolve(third.client); });
-			const first = createClient('first', async () => { service['tasClient'] = Promise.resolve(second.client); });
+			const third = createClient('third', async () => {});
+			const second = createClient('second', async () => {
+				service['tasClient'] = Promise.resolve(third.client);
+			});
+			const first = createClient('first', async () => {
+				service['tasClient'] = Promise.resolve(second.client);
+			});
 			service['tasClient'] = Promise.resolve(first.client);
 			await assert.rejects(service.getTreatmentWithAssignment('test'), isCancellationError);
 			assert.deepStrictEqual([first.reads(), second.reads(), third.reads()], [0, 0, 0]);
@@ -168,9 +183,16 @@ suite('resolveTreatmentWithAssignment', () => {
 
 	test('does not disguise assignment errors as absence', async () => {
 		const error = new Error('assignment unavailable');
-		const result = await resolveTreatmentWithAssignment('override', async () => { throw error; });
+		const result = await resolveTreatmentWithAssignment('override', async () => {
+			throw error;
+		});
 		await assert.rejects(result.hasAssignment, error);
-		await assert.rejects(resolveTreatmentWithAssignment(undefined, async () => { throw error; }), error);
+		await assert.rejects(
+			resolveTreatmentWithAssignment(undefined, async () => {
+				throw error;
+			}),
+			error
+		);
 	});
 });
 
@@ -181,7 +203,7 @@ suite('WorkbenchAssignmentService telemetry', () => {
 	async function createService() {
 		const events: { eventName: string; data: ITelemetryData | undefined; assignmentContext: string | undefined }[] = [];
 		let assignmentContext: string | undefined;
-		const telemetryService = new class extends NullTelemetryServiceShape {
+		const telemetryService = new (class extends NullTelemetryServiceShape {
 			override setExperimentProperty(name?: string, value?: string): void {
 				if (name === contextProperty) {
 					assignmentContext = value;
@@ -195,7 +217,7 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			override publicLog2(eventName?: string, data?: ITelemetryData): void {
 				this.publicLog(eventName, data);
 			}
-		}();
+		})();
 		const instantiationService = store.add(new TestInstantiationService());
 		const configuration = new TestConfigurationService();
 		store.add(configuration.onDidChangeConfigurationEmitter);
@@ -211,7 +233,7 @@ suite('WorkbenchAssignmentService telemetry', () => {
 
 		let value: string | number | boolean | undefined;
 		let reads = 0;
-		const client = new class extends mock<TASClient>() {
+		const client = new (class extends mock<TASClient>() {
 			override async getTreatmentVariableAsync<T extends string | number | boolean>(): Promise<T | undefined> {
 				reads++;
 				return undefined;
@@ -219,7 +241,7 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			override getTreatmentVariable<T extends string | number | boolean>(): T | undefined {
 				return value as T | undefined;
 			}
-		}();
+		})();
 		/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Inject TAS state without starting real network requests. */
 		service['tasClient'] = Promise.resolve(client);
 		// Let the initialization timer dispose its cancellation listeners before test teardown.
@@ -227,7 +249,17 @@ suite('WorkbenchAssignmentService telemetry', () => {
 		const setContext = (context: string) => service['telemetry'].setSharedProperty(contextProperty, context);
 		const postEvent = (eventName: string, props: Map<string, string>) => service['telemetry'].postEvent(eventName, props);
 		/* eslint-enable local/code-no-bracket-notation-for-identifiers */
-		return { service, events, configuration, setContext, postEvent, setValue: (next: typeof value) => { value = next; }, reads: () => reads };
+		return {
+			service,
+			events,
+			configuration,
+			setContext,
+			postEvent,
+			setValue: (next: typeof value) => {
+				value = next;
+			},
+			reads: () => reads
+		};
 	}
 
 	function expectedEvent(value: string | number | boolean | undefined, assignmentContext?: string, treatmentName = 'test') {
@@ -240,17 +272,16 @@ suite('WorkbenchAssignmentService telemetry', () => {
 
 	test('deduplicates concurrent reads across both APIs without skipping assignment reads', async () => {
 		const { service, events, reads } = await createService();
-		const results = await Promise.all([
-			service.getTreatment('test'),
-			service.getTreatmentWithAssignment('test'),
-			service.getTreatment('test'),
-		]);
-		assert.deepStrictEqual({ results, assigned: await results[1].hasAssignment, reads: reads(), events }, {
-			results: [undefined, { value: undefined, hasAssignment: results[1].hasAssignment }, undefined],
-			assigned: false,
-			reads: 3,
-			events: [expectedEvent(undefined)],
-		});
+		const results = await Promise.all([service.getTreatment('test'), service.getTreatmentWithAssignment('test'), service.getTreatment('test')]);
+		assert.deepStrictEqual(
+			{ results, assigned: await results[1].hasAssignment, reads: reads(), events },
+			{
+				results: [undefined, { value: undefined, hasAssignment: results[1].hasAssignment }, undefined],
+				assigned: false,
+				reads: 3,
+				events: [expectedEvent(undefined)]
+			}
+		);
 	});
 
 	test('preserves value transitions, falsy values and returning to earlier values', async () => {
@@ -263,10 +294,13 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			const result = await service.getTreatmentWithAssignment('test');
 			results.push({ value: result.value, assigned: await result.hasAssignment });
 		}
-		assert.deepStrictEqual({ results, events }, {
-			results: values.flatMap(value => [value, { value, assigned: value !== undefined }]),
-			events: values.map(value => expectedEvent(value)),
-		});
+		assert.deepStrictEqual(
+			{ results, events },
+			{
+				results: values.flatMap(value => [value, { value, assigned: value !== undefined }]),
+				events: values.map(value => expectedEvent(value))
+			}
+		);
 	});
 
 	test('preserves context transitions without changing refresh notifications', async () => {
@@ -279,10 +313,13 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			setContext(context);
 			await service.getTreatment('test');
 		}
-		assert.deepStrictEqual({ events, refreshes }, {
-			events: [undefined, 'A', 'B', 'A', ''].map(context => expectedEvent('value', context)),
-			refreshes: 7,
-		});
+		assert.deepStrictEqual(
+			{ events, refreshes },
+			{
+				events: [undefined, 'A', 'B', 'A', ''].map(context => expectedEvent('value', context)),
+				refreshes: 7
+			}
+		);
 	});
 
 	test('deduplicates using the filtered telemetry context', async () => {
@@ -302,10 +339,10 @@ suite('WorkbenchAssignmentService telemetry', () => {
 		await first.service.getTreatment('another');
 		await first.service.getTreatment('test');
 		await second.service.getTreatment('test');
-		assert.deepStrictEqual([first.events, second.events], [
-			[expectedEvent(undefined), expectedEvent(undefined, undefined, 'another')],
-			[expectedEvent(undefined)],
-		]);
+		assert.deepStrictEqual(
+			[first.events, second.events],
+			[[expectedEvent(undefined), expectedEvent(undefined, undefined, 'another')], [expectedEvent(undefined)]]
+		);
 	});
 
 	test('preserves developer override transitions without changing assignment metadata', async () => {
@@ -321,13 +358,15 @@ suite('WorkbenchAssignmentService telemetry', () => {
 
 	suite('assignments-validation', () => {
 		function validationProperties(overrides: Record<string, string> = {}): Map<string, string> {
-			return new Map(Object.entries({
-				FeatureVariableCount: '0',
-				AssignedVariantCount: '0',
-				DataVersion: '1',
-				AssignmentContext: '',
-				...overrides,
-			}));
+			return new Map(
+				Object.entries({
+					FeatureVariableCount: '0',
+					AssignedVariantCount: '0',
+					DataVersion: '1',
+					AssignmentContext: '',
+					...overrides
+				})
+			);
 		}
 
 		function expectedValidation(props: Map<string, string>, assignmentContext?: string) {
@@ -347,7 +386,7 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			FeatureVariableCount: '1',
 			AssignedVariantCount: '1',
 			DataVersion: '2',
-			AssignmentContext: 'B',
+			AssignmentContext: 'B'
 		})) {
 			test(`preserves ${property} transitions including returning to an earlier value`, async () => {
 				const { postEvent, events } = await createService();
@@ -356,7 +395,10 @@ suite('WorkbenchAssignmentService telemetry', () => {
 				for (const props of [original, original, changed, changed, original]) {
 					postEvent('assignments-validation', props);
 				}
-				assert.deepStrictEqual(events, [original, changed, original].map(props => expectedValidation(props)));
+				assert.deepStrictEqual(
+					events,
+					[original, changed, original].map(props => expectedValidation(props))
+				);
 			});
 		}
 
@@ -385,7 +427,10 @@ suite('WorkbenchAssignmentService telemetry', () => {
 				setContext(context);
 				postEvent('assignments-validation', props);
 			}
-			assert.deepStrictEqual(events, [undefined, 'A', 'B', 'A', ''].map(context => expectedValidation(props, context)));
+			assert.deepStrictEqual(
+				events,
+				[undefined, 'A', 'B', 'A', ''].map(context => expectedValidation(props, context))
+			);
 		});
 
 		test('tracks service instances independently', async () => {
@@ -395,10 +440,7 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			first.postEvent('assignments-validation', props);
 			first.postEvent('assignments-validation', props);
 			second.postEvent('assignments-validation', props);
-			assert.deepStrictEqual([first.events, second.events], [
-				[expectedValidation(props)],
-				[expectedValidation(props)],
-			]);
+			assert.deepStrictEqual([first.events, second.events], [[expectedValidation(props)], [expectedValidation(props)]]);
 		});
 
 		test('does not suppress other SDK events or reset validation deduplication', async () => {
@@ -406,10 +448,26 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			const props = validationProperties();
 			postEvent('assignments-validation', props);
 			const otherEvents: [string, Map<string, string>][] = [
-				['tas-call', new Map([['callType', 'assignments'], ['outcome', 'Success'], ['extensionName', 'vscode-core'], ['assignmentContext', 'A']])],
-				['tas-call', new Map([['callType', 'assignments'], ['outcome', 'ServerError'], ['extensionName', 'vscode-core'], ['assignmentContext', '']])],
+				[
+					'tas-call',
+					new Map([
+						['callType', 'assignments'],
+						['outcome', 'Success'],
+						['extensionName', 'vscode-core'],
+						['assignmentContext', 'A']
+					])
+				],
+				[
+					'tas-call',
+					new Map([
+						['callType', 'assignments'],
+						['outcome', 'ServerError'],
+						['extensionName', 'vscode-core'],
+						['assignmentContext', '']
+					])
+				],
 				['call-assignments-error', new Map([['ErrorType', 'ServerError']])],
-				['query-expfeature', new Map([['ABExp.queriedFeature', 'vscode.test']])],
+				['query-expfeature', new Map([['ABExp.queriedFeature', 'vscode.test']])]
 			];
 			for (const [name, properties] of otherEvents) {
 				postEvent(name, properties);
@@ -418,16 +476,19 @@ suite('WorkbenchAssignmentService telemetry', () => {
 			postEvent('assignments-validation', props);
 			assert.deepStrictEqual(events, [
 				expectedValidation(props),
-				...otherEvents.flatMap(([eventName, properties]) => Array.from({ length: 2 }, () => ({
-					eventName, data: toExperimentTelemetryData(properties), assignmentContext: undefined
-				}))),
+				...otherEvents.flatMap(([eventName, properties]) =>
+					Array.from({ length: 2 }, () => ({
+						eventName,
+						data: toExperimentTelemetryData(properties),
+						assignmentContext: undefined
+					}))
+				)
 			]);
 		});
 	});
 });
 
 suite('toExperimentTelemetryData', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('marks the queried feature name trusted so a /vscode/-scoped key survives telemetry cleaning', () => {

@@ -16,11 +16,21 @@ import { DefaultDocumentColorProvider } from './defaultDocumentColorProvider.js'
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ServicesAccessor } from '../../../browser/editorExtensions.js';
 
-export async function getColors(colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>, model: ITextModel, token: CancellationToken, defaultColorDecoratorsEnablement: 'auto' | 'always' | 'never' = 'auto'): Promise<IColorData[]> {
+export async function getColors(
+	colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>,
+	model: ITextModel,
+	token: CancellationToken,
+	defaultColorDecoratorsEnablement: 'auto' | 'always' | 'never' = 'auto'
+): Promise<IColorData[]> {
 	return _findColorData<IColorData>(new ColorDataCollector(), colorProviderRegistry, model, token, defaultColorDecoratorsEnablement);
 }
 
-export function getColorPresentations(model: ITextModel, colorInfo: IColorInformation, provider: DocumentColorProvider, token: CancellationToken): Promise<IColorPresentation[] | null | undefined> {
+export function getColorPresentations(
+	model: ITextModel,
+	colorInfo: IColorInformation,
+	provider: DocumentColorProvider,
+	token: CancellationToken
+): Promise<IColorPresentation[] | null | undefined> {
 	return Promise.resolve(provider.provideColorPresentations(model, colorInfo, token));
 }
 
@@ -29,14 +39,17 @@ export interface IColorData {
 	provider: DocumentColorProvider;
 }
 
-export interface IExtColorData { range: IRange; color: [number, number, number, number] }
+export interface IExtColorData {
+	range: IRange;
+	color: [number, number, number, number];
+}
 
 interface DataCollector<T> {
 	compute(provider: DocumentColorProvider, model: ITextModel, token: CancellationToken, result: T[]): Promise<boolean>;
 }
 
 class ColorDataCollector implements DataCollector<IColorData> {
-	constructor() { }
+	constructor() {}
 	async compute(provider: DocumentColorProvider, model: ITextModel, token: CancellationToken, colors: IColorData[]): Promise<boolean> {
 		const documentColors = await provider.provideDocumentColors(model, token);
 		if (Array.isArray(documentColors)) {
@@ -49,7 +62,7 @@ class ColorDataCollector implements DataCollector<IColorData> {
 }
 
 export class ExtColorDataCollector implements DataCollector<IExtColorData> {
-	constructor() { }
+	constructor() {}
 	async compute(provider: DocumentColorProvider, model: ITextModel, token: CancellationToken, colors: IExtColorData[]): Promise<boolean> {
 		const documentColors = await provider.provideDocumentColors(model, token);
 		if (Array.isArray(documentColors)) {
@@ -59,11 +72,10 @@ export class ExtColorDataCollector implements DataCollector<IExtColorData> {
 		}
 		return Array.isArray(documentColors);
 	}
-
 }
 
 export class ColorPresentationsCollector implements DataCollector<IColorPresentation> {
-	constructor(private colorInfo: IColorInformation) { }
+	constructor(private colorInfo: IColorInformation) {}
 	async compute(provider: DocumentColorProvider, model: ITextModel, _token: CancellationToken, colors: IColorPresentation[]): Promise<boolean> {
 		const documentColors = await provider.provideColorPresentations(model, this.colorInfo, CancellationToken.None);
 		if (Array.isArray(documentColors)) {
@@ -73,7 +85,13 @@ export class ColorPresentationsCollector implements DataCollector<IColorPresenta
 	}
 }
 
-export async function _findColorData<T extends IColorPresentation | IExtColorData | IColorData>(collector: DataCollector<T>, colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>, model: ITextModel, token: CancellationToken, defaultColorDecoratorsEnablement: 'auto' | 'always' | 'never'): Promise<T[]> {
+export async function _findColorData<T extends IColorPresentation | IExtColorData | IColorData>(
+	collector: DataCollector<T>,
+	colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>,
+	model: ITextModel,
+	token: CancellationToken,
+	defaultColorDecoratorsEnablement: 'auto' | 'always' | 'never'
+): Promise<T[]> {
 	let validDocumentColorProviderFound = false;
 	let defaultProvider: DefaultDocumentColorProvider | undefined;
 	const colorData: T[] = [];
@@ -102,13 +120,17 @@ export async function _findColorData<T extends IColorPresentation | IExtColorDat
 	return [];
 }
 
-export function _setupColorCommand(accessor: ServicesAccessor, resource: URI): { model: ITextModel; colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>; defaultColorDecoratorsEnablement: 'auto' | 'always' | 'never' } {
+export function _setupColorCommand(
+	accessor: ServicesAccessor,
+	resource: URI
+): { model: ITextModel; colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>; defaultColorDecoratorsEnablement: 'auto' | 'always' | 'never' } {
 	const { colorProvider: colorProviderRegistry } = accessor.get(ILanguageFeaturesService);
 	const model = accessor.get(IModelService).getModel(resource);
 	if (!model) {
 		throw illegalArgument();
 	}
-	const defaultColorDecoratorsEnablement = accessor.get(IConfigurationService).getValue<'auto' | 'always' | 'never'>('editor.defaultColorDecorators', { resource });
+	const defaultColorDecoratorsEnablement = accessor
+		.get(IConfigurationService)
+		.getValue<'auto' | 'always' | 'never'>('editor.defaultColorDecorators', { resource });
 	return { model, colorProviderRegistry, defaultColorDecoratorsEnablement };
 }
-

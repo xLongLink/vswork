@@ -6,7 +6,17 @@
 import assert from 'assert';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { fixRegexNewline, IRgMatch, IRgMessage, RipgrepParser, unicodeEscapesToPCRE2, fixNewline, getRgArgs, performBraceExpansionForRipgrep, getExcludeExceptionGlobs } from '../../node/ripgrepTextSearchEngine.js';
+import {
+	fixRegexNewline,
+	IRgMatch,
+	IRgMessage,
+	RipgrepParser,
+	unicodeEscapesToPCRE2,
+	fixNewline,
+	getRgArgs,
+	performBraceExpansionForRipgrep,
+	getExcludeExceptionGlobs
+} from '../../node/ripgrepTextSearchEngine.js';
 import { Range, TextSearchMatch2, TextSearchQuery2, TextSearchResult2 } from '../../common/searchExtTypes.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { RipgrepTextSearchOptions } from '../../common/searchExtTypesInternal.js';
@@ -49,7 +59,7 @@ suite('RipgrepTextSearchEngine', () => {
 			['foo[^\\nzq]+o', 'foo[^zq]+o'],
 			// preserves quantifies, #137899
 			['fo[^\\S\\n]*o', 'fo[^\\S]*o'],
-			['fo[^\\S\\n]{3,}o', 'fo[^\\S]{3,}o'],
+			['fo[^\\S\\n]{3,}o', 'fo[^\\S]{3,}o']
 		];
 
 		for (const [input, expected] of ttable) {
@@ -64,22 +74,24 @@ suite('RipgrepTextSearchEngine', () => {
 			assert.strictEqual(reg.test(testStr), shouldMatch, `${inputReg} => ${reg}, ${testStr}, ${shouldMatch}`);
 		}
 
-		([
-			['foo', 'foo', true],
+		(
+			[
+				['foo', 'foo', true],
 
-			['foo\\n', 'foo\r\n', true],
-			['foo\\n\\n', 'foo\n\n', true],
-			['foo\\n\\n', 'foo\r\n\r\n', true],
-			['foo\\n', 'foo\n', true],
-			['foo\\nabc', 'foo\r\nabc', true],
-			['foo\\nabc', 'foo\nabc', true],
-			['foo\\r\\n', 'foo\r\n', true],
+				['foo\\n', 'foo\r\n', true],
+				['foo\\n\\n', 'foo\n\n', true],
+				['foo\\n\\n', 'foo\r\n\r\n', true],
+				['foo\\n', 'foo\n', true],
+				['foo\\nabc', 'foo\r\nabc', true],
+				['foo\\nabc', 'foo\nabc', true],
+				['foo\\r\\n', 'foo\r\n', true],
 
-			['foo\\n+abc', 'foo\r\nabc', true],
-			['foo\\n+abc', 'foo\n\n\nabc', true],
-			['foo\\n+abc', 'foo\r\n\r\n\r\nabc', true],
-			['foo[\\n-9]+abc', 'foo1abc', true],
-		] as const).forEach(testFixRegexNewline);
+				['foo\\n+abc', 'foo\r\nabc', true],
+				['foo\\n+abc', 'foo\n\n\nabc', true],
+				['foo\\n+abc', 'foo\r\n\r\n\r\nabc', true],
+				['foo[\\n-9]+abc', 'foo1abc', true]
+			] as const
+		).forEach(testFixRegexNewline);
 	});
 
 	test('fixNewline - matching', () => {
@@ -89,18 +101,20 @@ suite('RipgrepTextSearchEngine', () => {
 			assert.strictEqual(reg.test(testStr), shouldMatch, `${inputReg} => ${reg}, ${testStr}, ${shouldMatch}`);
 		}
 
-		([
-			['foo', 'foo'],
+		(
+			[
+				['foo', 'foo'],
 
-			['foo\n', 'foo\r\n'],
-			['foo\n', 'foo\n'],
-			['foo\nabc', 'foo\r\nabc'],
-			['foo\nabc', 'foo\nabc'],
-			['foo\r\n', 'foo\r\n'],
+				['foo\n', 'foo\r\n'],
+				['foo\n', 'foo\n'],
+				['foo\nabc', 'foo\r\nabc'],
+				['foo\nabc', 'foo\nabc'],
+				['foo\r\n', 'foo\r\n'],
 
-			['foo\nbarc', 'foobar', false],
-			['foobar', 'foo\nbar', false],
-		] as const).forEach(testFixNewline);
+				['foo\nbarc', 'foobar', false],
+				['foobar', 'foo\nbar', false]
+			] as const
+		).forEach(testFixNewline);
 	});
 
 	suite('RipgrepParser', () => {
@@ -121,42 +135,45 @@ suite('RipgrepTextSearchEngine', () => {
 		}
 
 		function makeRgMatch(relativePath: string, text: string, lineNumber: number, matchRanges: { start: number; end: number }[]): string {
-			return JSON.stringify(<IRgMessage>{
-				type: 'match',
-				data: <IRgMatch>{
-					path: {
-						text: relativePath
-					},
-					lines: {
-						text
-					},
-					line_number: lineNumber,
-					absolute_offset: 0, // unused
-					submatches: matchRanges.map(mr => {
-						return {
-							...mr,
-							match: { text: text.substring(mr.start, mr.end) }
-						};
-					})
-				}
-			}) + '\n';
+			return (
+				JSON.stringify(<IRgMessage>{
+					type: 'match',
+					data: <IRgMatch>{
+						path: {
+							text: relativePath
+						},
+						lines: {
+							text
+						},
+						line_number: lineNumber,
+						absolute_offset: 0, // unused
+						submatches: matchRanges.map(mr => {
+							return {
+								...mr,
+								match: { text: text.substring(mr.start, mr.end) }
+							};
+						})
+					}
+				}) + '\n'
+			);
 		}
 
 		test('single result', () => {
 			testParser(
-				[
-					makeRgMatch('file1.js', 'foobar', 4, [{ start: 3, end: 6 }])
-				],
+				[makeRgMatch('file1.js', 'foobar', 4, [{ start: 3, end: 6 }])],
 				[
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'file1.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 6),
-							sourceRange: new Range(3, 3, 3, 6),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 6),
+								sourceRange: new Range(3, 3, 3, 6)
+							}
+						],
 						'foobar'
 					)
-				]);
+				]
+			);
 		});
 
 		test('multiple results', () => {
@@ -164,41 +181,48 @@ suite('RipgrepTextSearchEngine', () => {
 				[
 					makeRgMatch('file1.js', 'foobar', 4, [{ start: 3, end: 6 }]),
 					makeRgMatch('app/file2.js', 'foobar', 4, [{ start: 3, end: 6 }]),
-					makeRgMatch('app2/file3.js', 'foobar', 4, [{ start: 3, end: 6 }]),
+					makeRgMatch('app2/file3.js', 'foobar', 4, [{ start: 3, end: 6 }])
 				],
 				[
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'file1.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 6),
-							sourceRange: new Range(3, 3, 3, 6),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 6),
+								sourceRange: new Range(3, 3, 3, 6)
+							}
+						],
 						'foobar'
 					),
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'app/file2.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 6),
-							sourceRange: new Range(3, 3, 3, 6),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 6),
+								sourceRange: new Range(3, 3, 3, 6)
+							}
+						],
 						'foobar'
 					),
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'app2/file3.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 6),
-							sourceRange: new Range(3, 3, 3, 6),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 6),
+								sourceRange: new Range(3, 3, 3, 6)
+							}
+						],
 						'foobar'
 					)
-				]);
+				]
+			);
 		});
 
 		test('chopped-up input chunks', () => {
 			const dataStrs = [
 				makeRgMatch('file1.js', 'foo bar', 4, [{ start: 3, end: 7 }]),
 				makeRgMatch('app/file2.js', 'foobar', 4, [{ start: 3, end: 6 }]),
-				makeRgMatch('app2/file3.js', 'foobar', 4, [{ start: 3, end: 6 }]),
+				makeRgMatch('app2/file3.js', 'foobar', 4, [{ start: 3, end: 6 }])
 			];
 
 			const dataStr0Space = dataStrs[0].indexOf(' ');
@@ -214,45 +238,48 @@ suite('RipgrepTextSearchEngine', () => {
 				[
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'file1.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 7),
-							sourceRange: new Range(3, 3, 3, 7),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 7),
+								sourceRange: new Range(3, 3, 3, 7)
+							}
+						],
 						'foo bar'
 					),
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'app/file2.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 6),
-							sourceRange: new Range(3, 3, 3, 6),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 6),
+								sourceRange: new Range(3, 3, 3, 6)
+							}
+						],
 						'foobar'
 					),
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'app2/file3.js'),
-						[{
-							previewRange: new Range(0, 3, 0, 6),
-							sourceRange: new Range(3, 3, 3, 6),
-						}],
+						[
+							{
+								previewRange: new Range(0, 3, 0, 6),
+								sourceRange: new Range(3, 3, 3, 6)
+							}
+						],
 						'foobar'
 					)
-				]);
+				]
+			);
 		});
-
 
 		test('empty result (#100569)', () => {
 			testParser(
-				[
-					makeRgMatch('file1.js', 'foobar', 4, []),
-					makeRgMatch('file1.js', '', 5, []),
-				],
+				[makeRgMatch('file1.js', 'foobar', 4, []), makeRgMatch('file1.js', '', 5, [])],
 				[
 					new TextSearchMatch2(
 						joinPath(TEST_FOLDER, 'file1.js'),
 						[
 							{
 								previewRange: new Range(0, 0, 0, 1),
-								sourceRange: new Range(3, 0, 3, 1),
+								sourceRange: new Range(3, 0, 3, 1)
 							}
 						],
 						'foobar'
@@ -262,18 +289,22 @@ suite('RipgrepTextSearchEngine', () => {
 						[
 							{
 								previewRange: new Range(0, 0, 0, 0),
-								sourceRange: new Range(4, 0, 4, 0),
+								sourceRange: new Range(4, 0, 4, 0)
 							}
 						],
 						''
 					)
-				]);
+				]
+			);
 		});
 
 		test('multiple submatches without newline in between (#131507)', () => {
 			testParser(
 				[
-					makeRgMatch('file1.js', 'foobarbazquux', 4, [{ start: 0, end: 4 }, { start: 6, end: 10 }]),
+					makeRgMatch('file1.js', 'foobarbazquux', 4, [
+						{ start: 0, end: 4 },
+						{ start: 6, end: 10 }
+					])
 				],
 				[
 					new TextSearchMatch2(
@@ -281,22 +312,26 @@ suite('RipgrepTextSearchEngine', () => {
 						[
 							{
 								previewRange: new Range(0, 0, 0, 4),
-								sourceRange: new Range(3, 0, 3, 4),
+								sourceRange: new Range(3, 0, 3, 4)
 							},
 							{
 								previewRange: new Range(0, 6, 0, 10),
-								sourceRange: new Range(3, 6, 3, 10),
+								sourceRange: new Range(3, 6, 3, 10)
 							}
 						],
 						'foobarbazquux'
 					)
-				]);
+				]
+			);
 		});
 
 		test('multiple submatches with newline in between (#131507)', () => {
 			testParser(
 				[
-					makeRgMatch('file1.js', 'foo\nbar\nbaz\nquux', 4, [{ start: 0, end: 5 }, { start: 8, end: 13 }]),
+					makeRgMatch('file1.js', 'foo\nbar\nbaz\nquux', 4, [
+						{ start: 0, end: 5 },
+						{ start: 8, end: 13 }
+					])
 				],
 				[
 					new TextSearchMatch2(
@@ -304,16 +339,17 @@ suite('RipgrepTextSearchEngine', () => {
 						[
 							{
 								previewRange: new Range(0, 0, 1, 1),
-								sourceRange: new Range(3, 0, 4, 1),
+								sourceRange: new Range(3, 0, 4, 1)
 							},
 							{
 								previewRange: new Range(2, 0, 3, 1),
-								sourceRange: new Range(5, 0, 6, 1),
+								sourceRange: new Range(5, 0, 6, 1)
 							}
 						],
 						'foo\nbar\nbaz\nquux'
 					)
-				]);
+				]
+			);
 		});
 	});
 
@@ -336,9 +372,9 @@ suite('RipgrepTextSearchEngine', () => {
 						},
 						followSymlinks: false,
 						folder: URI.file('/some/folder'),
-						encoding: 'utf8',
+						encoding: 'utf8'
 					},
-					maxResults: 1000,
+					maxResults: 1000
 				};
 				const expected = [
 					'--hidden',
@@ -353,17 +389,27 @@ suite('RipgrepTextSearchEngine', () => {
 					'--json',
 					'--',
 					'test',
-					'.'];
+					'.'
+				];
 				const result = getRgArgs(query, options);
 				assert.deepStrictEqual(result, expected);
 			}
 
-			([
-				[['a/*', 'b/*'], ['-g', '!*', '-g', '/a', '-g', '/a/*', '-g', '/b', '-g', '/b/*']],
-				[['**/a/*', 'b/*'], ['-g', '!*', '-g', '/b', '-g', '/b/*', '-g', '**/a/*']],
-				[['**/a/*', '**/b/*'], ['-g', '**/a/*', '-g', '**/b/*']],
-				[['foo/*bar/something/**'], ['-g', '!*', '-g', '/foo', '-g', '/foo/*bar', '-g', '/foo/*bar/something', '-g', '/foo/*bar/something/**']],
-			].forEach(([includes, expectedFromIncludes]) => testGetRgArgs(<string[]>includes, <string[]>expectedFromIncludes)));
+			[
+				[
+					['a/*', 'b/*'],
+					['-g', '!*', '-g', '/a', '-g', '/a/*', '-g', '/b', '-g', '/b/*']
+				],
+				[
+					['**/a/*', 'b/*'],
+					['-g', '!*', '-g', '/b', '-g', '/b/*', '-g', '**/a/*']
+				],
+				[
+					['**/a/*', '**/b/*'],
+					['-g', '**/a/*', '-g', '**/b/*']
+				],
+				[['foo/*bar/something/**'], ['-g', '!*', '-g', '/foo', '-g', '/foo/*bar', '-g', '/foo/*bar/something', '-g', '/foo/*bar/something/**']]
+			].forEach(([includes, expectedFromIncludes]) => testGetRgArgs(<string[]>includes, <string[]>expectedFromIncludes));
 		});
 
 		test('exclude exception run', () => {
@@ -379,9 +425,9 @@ suite('RipgrepTextSearchEngine', () => {
 					},
 					followSymlinks: false,
 					folder: URI.file('/some/folder'),
-					encoding: 'utf8',
+					encoding: 'utf8'
 				},
-				maxResults: 1000,
+				maxResults: 1000
 			};
 
 			assert.deepStrictEqual(getRgArgs({ pattern: 'test' }, options, ['.GIT/hooks']), [
@@ -390,13 +436,20 @@ suite('RipgrepTextSearchEngine', () => {
 				'--ignore-case',
 				'--glob-case-insensitive',
 				'--ignore-file-case-insensitive',
-				'-g', '!*',
-				'-g', '/.GIT/',
-				'-g', '/.GIT/hooks',
-				'-g', '/.GIT/hooks/**',
-				'-g', '!**/.svn',
-				'-g', '!**/.hg',
-				'-g', '!**/.jj',
+				'-g',
+				'!*',
+				'-g',
+				'/.GIT/',
+				'-g',
+				'/.GIT/hooks',
+				'-g',
+				'/.GIT/hooks/**',
+				'-g',
+				'!**/.svn',
+				'-g',
+				'!**/.hg',
+				'-g',
+				'!**/.jj',
 				'--no-ignore',
 				'--crlf',
 				'--fixed-strings',
@@ -410,15 +463,44 @@ suite('RipgrepTextSearchEngine', () => {
 		});
 
 		test('exclude exception globs', () => {
-			assert.deepStrictEqual({
-				anchored: getExcludeExceptionGlobs(['node_modules/{@types,typescript}', 'src/**/keep.js', 'gulpfile.js']),
-				unanchored: getExcludeExceptionGlobs(['node_modules/@types', '**/Scripts']),
-				versionControl: getExcludeExceptionGlobs(['{.git,.hg}/hooks']),
-			}, {
-				anchored: ['!*', '/node_modules/', '/src/', '/src/**/', '/node_modules/@types', '/node_modules/@types/**', '/node_modules/typescript', '/node_modules/typescript/**', '/src/**/keep.js', '/src/**/keep.js/**', '/gulpfile.js', '/gulpfile.js/**', '!**/.git', '!**/.svn', '!**/.hg', '!**/.jj'],
-				unanchored: ['/node_modules/@types', '/node_modules/@types/**', '**/Scripts', '**/Scripts/**', '!**/.git', '!**/.svn', '!**/.hg', '!**/.jj'],
-				versionControl: ['!*', '/.git/', '/.hg/', '/.git/hooks', '/.git/hooks/**', '/.hg/hooks', '/.hg/hooks/**', '!**/.svn', '!**/.jj'],
-			});
+			assert.deepStrictEqual(
+				{
+					anchored: getExcludeExceptionGlobs(['node_modules/{@types,typescript}', 'src/**/keep.js', 'gulpfile.js']),
+					unanchored: getExcludeExceptionGlobs(['node_modules/@types', '**/Scripts']),
+					versionControl: getExcludeExceptionGlobs(['{.git,.hg}/hooks'])
+				},
+				{
+					anchored: [
+						'!*',
+						'/node_modules/',
+						'/src/',
+						'/src/**/',
+						'/node_modules/@types',
+						'/node_modules/@types/**',
+						'/node_modules/typescript',
+						'/node_modules/typescript/**',
+						'/src/**/keep.js',
+						'/src/**/keep.js/**',
+						'/gulpfile.js',
+						'/gulpfile.js/**',
+						'!**/.git',
+						'!**/.svn',
+						'!**/.hg',
+						'!**/.jj'
+					],
+					unanchored: [
+						'/node_modules/@types',
+						'/node_modules/@types/**',
+						'**/Scripts',
+						'**/Scripts/**',
+						'!**/.git',
+						'!**/.svn',
+						'!**/.hg',
+						'!**/.jj'
+					],
+					versionControl: ['!*', '/.git/', '/.hg/', '/.git/hooks', '/.git/hooks/**', '/.hg/hooks', '/.hg/hooks/**', '!**/.svn', '!**/.jj']
+				}
+			);
 		});
 	});
 
@@ -446,7 +528,7 @@ suite('RipgrepTextSearchEngine', () => {
 			['\\{{}}', ['{}']],
 			['{}foo', ['foo']],
 			['bar{ }foo', ['bar foo']],
-			['{}', ['']],
+			['{}', ['']]
 		].forEach(([includePattern, expectedPatterns]) => testBraceExpansion(<string>includePattern, <string[]>expectedPatterns));
 	});
 });

@@ -14,26 +14,37 @@ import { KeybindingWeight } from '../../../../../platform/keybinding/common/keyb
 import { BrowserViewCommandId } from '../../../../../platform/browserView/common/browserView.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
-import { BrowserEditor, BrowserEditorContribution, BROWSER_EDITOR_ACTIVE, BrowserActionCategory, CONTEXT_BROWSER_HAS_ERROR, CONTEXT_BROWSER_HAS_URL, BrowserActionGroup } from '../browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BROWSER_EDITOR_ACTIVE,
+	BrowserActionCategory,
+	CONTEXT_BROWSER_HAS_ERROR,
+	CONTEXT_BROWSER_HAS_URL,
+	BrowserActionGroup
+} from '../browserEditor.js';
 
-const CONTEXT_BROWSER_DEVTOOLS_OPEN = new RawContextKey<boolean>('browserDevToolsOpen', false, localize('browser.devToolsOpen', "Whether developer tools are open for the current browser view"));
+const CONTEXT_BROWSER_DEVTOOLS_OPEN = new RawContextKey<boolean>(
+	'browserDevToolsOpen',
+	false,
+	localize('browser.devToolsOpen', 'Whether developer tools are open for the current browser view')
+);
 
 class BrowserEditorDevToolsContribution extends BrowserEditorContribution {
 	private readonly _devToolsOpenContext: IContextKey<boolean>;
 
-	constructor(
-		editor: BrowserEditor,
-		@IContextKeyService contextKeyService: IContextKeyService,
-	) {
+	constructor(editor: BrowserEditor, @IContextKeyService contextKeyService: IContextKeyService) {
 		super(editor);
 		this._devToolsOpenContext = CONTEXT_BROWSER_DEVTOOLS_OPEN.bindTo(contextKeyService);
 	}
 
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		this._devToolsOpenContext.set(model.isDevToolsOpen);
-		store.add(model.onDidChangeDevToolsState(e => {
-			this._devToolsOpenContext.set(e.isDevToolsOpen);
-		}));
+		store.add(
+			model.onDidChangeDevToolsState(e => {
+				this._devToolsOpenContext.set(e.isDevToolsOpen);
+			})
+		);
 	}
 
 	override onModelDetached(): void {
@@ -58,7 +69,7 @@ class ToggleDevToolsAction extends Action2 {
 			menu: {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Tools,
-				order: 2,
+				order: 2
 			},
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,

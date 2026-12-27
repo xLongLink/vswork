@@ -17,10 +17,23 @@ import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contex
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { IStorageService } from '../../../../../platform/storage/common/storage.js';
-import { ActiveEditorContext, AuxiliaryBarVisibleContext, IsAuxiliaryWindowContext, IsSessionsWindowContext, IsTopRightEditorGroupContext, MainEditorAreaVisibleContext } from '../../../../../workbench/common/contextkeys.js';
+import {
+	ActiveEditorContext,
+	AuxiliaryBarVisibleContext,
+	IsAuxiliaryWindowContext,
+	IsSessionsWindowContext,
+	IsTopRightEditorGroupContext,
+	MainEditorAreaVisibleContext
+} from '../../../../../workbench/common/contextkeys.js';
 import { GroupModelChangeKind, isEditorCommandsContext } from '../../../../../workbench/common/editor.js';
 import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { ActiveMultiDiffEditorHasFileListContext, MultiDiffEditorFileListEnabledContext, MultiDiffEditorFileListPositionContext, MultiDiffEditorFileListViewModeContext, toggleMultiDiffEditorFileList } from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import {
+	ActiveMultiDiffEditorHasFileListContext,
+	MultiDiffEditorFileListEnabledContext,
+	MultiDiffEditorFileListPositionContext,
+	MultiDiffEditorFileListViewModeContext,
+	toggleMultiDiffEditorFileList
+} from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
 import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
 import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
@@ -36,7 +49,16 @@ import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.j
 import { ChatEditorInput } from '../../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
 import { DetailPanelTarget, DesktopDetailPanelCoordinator } from './desktopDetailPanelCoordinator.js';
 import { DesktopDockedTabsCoordinator } from './desktopDockedTabsCoordinator.js';
-import { FilesDetailsState, getFilesDetailsState, getFloatingMarkdownDetailsState, getLayoutWorkspace, isChangesEditorInput, isEditorWithoutDockedDetails, isMainPartEmpty, isQuickChatShown } from './desktopSharedHelpers.js';
+import {
+	FilesDetailsState,
+	getFilesDetailsState,
+	getFloatingMarkdownDetailsState,
+	getLayoutWorkspace,
+	isChangesEditorInput,
+	isEditorWithoutDockedDetails,
+	isMainPartEmpty,
+	isQuickChatShown
+} from './desktopSharedHelpers.js';
 import { IDesktopLayoutContext, DesktopLayoutStrategy } from './desktopLayoutStrategy.js';
 import { ISidePaneVisibilityState, SessionVisibilityProfile, DesktopVisibilityProfileStore } from './desktopVisibilityProfileStore.js';
 import { ISessionEditorWorkingSetService } from '../../common/sessionEditorWorkingSet.js';
@@ -51,9 +73,7 @@ const desktopHeaderToggleDetailsOrder = 10;
  * the editor area instead of the detail panel. Evaluated against an editor group's context.
  * The detail panel is hidden while a multi diff editor is active, whether docked or floating.
  */
-const toggleMultiDiffEditorFileListContext = ContextKeyExpr.and(
-	MainEditorAreaVisibleContext,
-	ActiveMultiDiffEditorHasFileListContext)!;
+const toggleMultiDiffEditorFileListContext = ContextKeyExpr.and(MainEditorAreaVisibleContext, ActiveMultiDiffEditorHasFileListContext)!;
 
 /**
  * Behaviour for the **Existing Session** lifecycle stage — a created, workspace-backed
@@ -70,7 +90,6 @@ const toggleMultiDiffEditorFileListContext = ContextKeyExpr.and(
  *    single-instance across the New→Existing submit transition — see its doc comment.
  */
 export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
-
 	private _managedTabs: DesktopDockedTabsCoordinator | undefined;
 	/** Whether Details are hidden for a side chat tab of a Quick Chat; see {@link _syncSideChatDetailVisibility}. */
 	private _detailsHiddenForSideChat = false;
@@ -83,7 +102,7 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		@IEditorService private readonly _editorService: IEditorService,
 		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
 		@ISessionChangesService private readonly _sessionChangesService: ISessionChangesService,
-		@ISessionEditorWorkingSetService private readonly _editorWorkingSetService: ISessionEditorWorkingSetService,
+		@ISessionEditorWorkingSetService private readonly _editorWorkingSetService: ISessionEditorWorkingSetService
 	) {
 		super(ctx);
 
@@ -97,9 +116,13 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 	toggleDetails(): boolean {
 		const nowVisible = !this._layoutService.isVisible(Parts.AUXILIARYBAR_PART);
 		const activeEditor = this._editorService.activeEditor;
-		if (nowVisible && this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
-			&& activeEditor && isChangesEditorInput(activeEditor, this._sessionChangesService)
-			&& !this._detailPanel.hasChangesDetails.get()) {
+		if (
+			nowVisible &&
+			this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow) &&
+			activeEditor &&
+			isChangesEditorInput(activeEditor, this._sessionChangesService) &&
+			!this._detailPanel.hasChangesDetails.get()
+		) {
 			return false;
 		}
 		this._layoutService.setPartHidden(!nowVisible, Parts.AUXILIARYBAR_PART);
@@ -108,25 +131,29 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 
 	private _registerEmptyGroupClose(): void {
 		// Close the whole pane before detail synchronization can persist its combined width as Editor-only.
-		this._register(this._editorService.onDidEditorsChange(event => {
-			if (!event || event.event.kind !== GroupModelChangeKind.EDITOR_CLOSE) {
-				return;
-			}
+		this._register(
+			this._editorService.onDidEditorsChange(event => {
+				if (!event || event.event.kind !== GroupModelChangeKind.EDITOR_CLOSE) {
+					return;
+				}
 
-			const shown = this._ctx.shownByMainWindow();
-			if (this._ctx.isRestoringSessionLayout
-				|| this._otherSessionShown()
-				|| this._layoutService.isEditorPartAutoVisibilitySuppressed()
-				|| !shown
-				|| isQuickChatShown(shown)
-				|| !isSessionCreated(shown.session)
-				|| !getLayoutWorkspace(shown)
-				|| !isMainPartEmpty(this._editorGroupsService)) {
-				return;
-			}
+				const shown = this._ctx.shownByMainWindow();
+				if (
+					this._ctx.isRestoringSessionLayout ||
+					this._otherSessionShown() ||
+					this._layoutService.isEditorPartAutoVisibilitySuppressed() ||
+					!shown ||
+					isQuickChatShown(shown) ||
+					!isSessionCreated(shown.session) ||
+					!getLayoutWorkspace(shown) ||
+					!isMainPartEmpty(this._editorGroupsService)
+				) {
+					return;
+				}
 
-			this._layoutService.hideSidePane();
-		}));
+				this._layoutService.hideSidePane();
+			})
+		);
 	}
 
 	/**
@@ -160,135 +187,148 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		let togglingSidePane = false;
 		let draftCompositionChosen = false;
 		let pendingComposition: { readonly ownerKey: URI; readonly state: ISidePaneVisibilityState; readonly reveal: boolean } | undefined;
-		this._register(autorun(reader => {
-			const multipleLayoutOwnersVisible = this._multipleLayoutOwnersVisible(reader);
-			const shown = this._ctx.shownByMainWindow(reader);
-			const activeSession = shown?.session;
-			const isQuickChat = isQuickChatShown(shown, reader);
-			const perChatLayout = this._ctx.chatLayoutActive(reader) && !this._ctx.sharedChatLayout;
-			const restoringWorkingSet = perChatLayout && this._editorWorkingSetService.restoreState.read(reader).restoring;
+		this._register(
+			autorun(reader => {
+				const multipleLayoutOwnersVisible = this._multipleLayoutOwnersVisible(reader);
+				const shown = this._ctx.shownByMainWindow(reader);
+				const activeSession = shown?.session;
+				const isQuickChat = isQuickChatShown(shown, reader);
+				const perChatLayout = this._ctx.chatLayoutActive(reader) && !this._ctx.sharedChatLayout;
+				const restoringWorkingSet = perChatLayout && this._editorWorkingSetService.restoreState.read(reader).restoring;
 
-			if (this._ctx.chatLayoutSuspended(reader)) {
-				pendingComposition = undefined;
-				wasSuspended = true;
-				return;
-			}
-			const resuming = wasSuspended;
-			wasSuspended = false;
-
-			const wasQuickChatActive = previousQuickChatResource !== undefined;
-			const isWorkspaceConversion = !isQuickChat && !!shown && isEqual(previousQuickChatResource, shown.chat.resource);
-			previousQuickChatResource = isQuickChat ? shown?.chat.resource : undefined;
-			if (isWorkspaceConversion && !this._ctx.sharedChatLayout) {
-				this._captureExistingProfile();
-			}
-
-			const ownerKey = this._ctx.chatLayoutActive(reader) && shown ? this._ctx.ownerKeyFor(shown, reader) : undefined;
-
-			if (multipleLayoutOwnersVisible) {
-				pendingComposition = undefined;
-				if (!this._ctx.chatLayoutActive(reader) || this._ctx.sharedChatLayout) {
-					const workspace = shown?.chat.workspace.read(reader);
-					const isCreated = isSessionCreated(activeSession, reader);
-					if ((!isWorkspaceConversion || this._ctx.sharedChatLayout) && shown && !isQuickChat && workspace && isCreated === true) {
-						const resolved = this._resolveComposition(shown, ownerKey);
-						this._ctx.withSessionLayoutRestore(() => this._apply(resolved, !ownerKey));
-					}
+				if (this._ctx.chatLayoutSuspended(reader)) {
+					pendingComposition = undefined;
+					wasSuspended = true;
+					return;
 				}
-				wasExistingActive = false;
-				previousOwnerKey = ownerKey;
-				return;
-			}
+				const resuming = wasSuspended;
+				wasSuspended = false;
 
-			if (!shown || !activeSession) {
-				pendingComposition = undefined;
-				previousOwnerKey = ownerKey;
-				return;
-			}
+				const wasQuickChatActive = previousQuickChatResource !== undefined;
+				const isWorkspaceConversion = !isQuickChat && !!shown && isEqual(previousQuickChatResource, shown.chat.resource);
+				previousQuickChatResource = isQuickChat ? shown?.chat.resource : undefined;
+				if (isWorkspaceConversion && !this._ctx.sharedChatLayout) {
+					this._captureExistingProfile();
+				}
 
-			if (isQuickChat) {
-				pendingComposition = undefined;
-				wasExistingActive = false;
-				previousOwnerKey = ownerKey;
-				return;
-			}
+				const ownerKey = this._ctx.chatLayoutActive(reader) && shown ? this._ctx.ownerKeyFor(shown, reader) : undefined;
 
-			const isCreated = isSessionCreated(activeSession, reader);
-			const sessionChanged = previousSession !== undefined && !isEqual(previousSession.resource, activeSession.resource);
-			const ownerChanged = !sessionChanged && ownerKey !== undefined && (resuming || !isEqual(previousOwnerKey, ownerKey));
-			const isSubmit = !wasQuickChatActive && previousIsCreated === false && isCreated
-				&& (previousSession === activeSession || isSessionCreated(previousSession));
-			if (isSubmit && !this._ctx.sharedChatLayout && (this._ctx.chatLayoutActive(reader) || draftCompositionChosen)) {
-				this._captureExistingProfile();
-			}
-
-			if (isCreated) {
-				if ((this._ctx.sharedChatLayout && (isSubmit || isWorkspaceConversion))
-					|| (!isSubmit && !isWorkspaceConversion && (!initialized || !wasExistingActive || wasQuickChatActive || sessionChanged || ownerChanged))) {
-					const compositionKey = this._ctx.chatLayoutActive(reader) ? this._ctx.compositionKeyFor(shown, reader) : undefined;
-					const revealSavedComposition = !this._ctx.sharedChatLayout && initialized && !!compositionKey && this._ctx.compositionStore.get(compositionKey) !== undefined;
-					const state = this._resolveComposition(shown, ownerKey);
-					if (perChatLayout && ownerKey) {
-						pendingComposition = { ownerKey, state, reveal: revealSavedComposition || this._layoutService.isSidePaneVisible() };
-						if (restoringWorkingSet && shown.chat.status.read(reader) !== SessionStatus.Untitled) {
-							this._ctx.withSessionLayoutRestore(() => this._apply({ editorVisible: false, auxiliaryBarVisible: false }));
+				if (multipleLayoutOwnersVisible) {
+					pendingComposition = undefined;
+					if (!this._ctx.chatLayoutActive(reader) || this._ctx.sharedChatLayout) {
+						const workspace = shown?.chat.workspace.read(reader);
+						const isCreated = isSessionCreated(activeSession, reader);
+						if ((!isWorkspaceConversion || this._ctx.sharedChatLayout) && shown && !isQuickChat && workspace && isCreated === true) {
+							const resolved = this._resolveComposition(shown, ownerKey);
+							this._ctx.withSessionLayoutRestore(() => this._apply(resolved, !ownerKey));
 						}
-					} else {
-						this._ctx.withSessionLayoutRestore(() => this._apply(state, false, revealSavedComposition));
 					}
+					wasExistingActive = false;
+					previousOwnerKey = ownerKey;
+					return;
 				}
-				wasExistingActive = true;
-			} else {
-				pendingComposition = undefined;
-				wasExistingActive = false;
-			}
 
-			if (pendingComposition && !restoringWorkingSet && isEqual(pendingComposition.ownerKey, ownerKey)) {
-				const { state, reveal } = pendingComposition;
-				pendingComposition = undefined;
-				this._ctx.withSessionLayoutRestore(() => this._apply(state, false, reveal));
-			}
+				if (!shown || !activeSession) {
+					pendingComposition = undefined;
+					previousOwnerKey = ownerKey;
+					return;
+				}
 
-			if (isCreated !== false || !isEqual(previousSession?.resource, activeSession.resource)) {
-				draftCompositionChosen = false;
-			}
-			previousIsCreated = isCreated;
-			previousSession = activeSession;
-			previousOwnerKey = ownerKey;
-			initialized = true;
-		}));
+				if (isQuickChat) {
+					pendingComposition = undefined;
+					wasExistingActive = false;
+					previousOwnerKey = ownerKey;
+					return;
+				}
 
-		this._register(this._layoutService.onDidChangePartVisibility(e => {
-			if (e.partId !== Parts.EDITOR_PART && e.partId !== Parts.AUXILIARYBAR_PART) {
-				return;
-			}
-			if (togglingSidePane || (e.partId === Parts.AUXILIARYBAR_PART && this._detailPanel.changingVisibility)) {
-				return;
-			}
-			if (!this._ctx.isRestoringSessionLayout && !this._layoutService.isEditorPartAutoVisibilitySuppressed() && this._isDraftActive()) {
-				draftCompositionChosen = true;
-			}
-			this._captureExistingProfileIfApplicable();
-		}));
-		this._register(this._layoutService.onWillToggleSidePane(() => {
-			pendingComposition = undefined;
-			togglingSidePane = true;
-			this._capturePreHideComposition();
-		}));
-		this._register(this._layoutService.onDidRevealSidePane(() => {
-			pendingComposition = undefined;
-		}));
-		this._register(this._layoutService.onDidToggleSidePane(e => {
-			try {
-				if (this._isDraftActive()) {
+				const isCreated = isSessionCreated(activeSession, reader);
+				const sessionChanged = previousSession !== undefined && !isEqual(previousSession.resource, activeSession.resource);
+				const ownerChanged = !sessionChanged && ownerKey !== undefined && (resuming || !isEqual(previousOwnerKey, ownerKey));
+				const isSubmit =
+					!wasQuickChatActive && previousIsCreated === false && isCreated && (previousSession === activeSession || isSessionCreated(previousSession));
+				if (isSubmit && !this._ctx.sharedChatLayout && (this._ctx.chatLayoutActive(reader) || draftCompositionChosen)) {
+					this._captureExistingProfile();
+				}
+
+				if (isCreated) {
+					if (
+						(this._ctx.sharedChatLayout && (isSubmit || isWorkspaceConversion)) ||
+						(!isSubmit && !isWorkspaceConversion && (!initialized || !wasExistingActive || wasQuickChatActive || sessionChanged || ownerChanged))
+					) {
+						const compositionKey = this._ctx.chatLayoutActive(reader) ? this._ctx.compositionKeyFor(shown, reader) : undefined;
+						const revealSavedComposition =
+							!this._ctx.sharedChatLayout && initialized && !!compositionKey && this._ctx.compositionStore.get(compositionKey) !== undefined;
+						const state = this._resolveComposition(shown, ownerKey);
+						if (perChatLayout && ownerKey) {
+							pendingComposition = { ownerKey, state, reveal: revealSavedComposition || this._layoutService.isSidePaneVisible() };
+							if (restoringWorkingSet && shown.chat.status.read(reader) !== SessionStatus.Untitled) {
+								this._ctx.withSessionLayoutRestore(() => this._apply({ editorVisible: false, auxiliaryBarVisible: false }));
+							}
+						} else {
+							this._ctx.withSessionLayoutRestore(() => this._apply(state, false, revealSavedComposition));
+						}
+					}
+					wasExistingActive = true;
+				} else {
+					pendingComposition = undefined;
+					wasExistingActive = false;
+				}
+
+				if (pendingComposition && !restoringWorkingSet && isEqual(pendingComposition.ownerKey, ownerKey)) {
+					const { state, reveal } = pendingComposition;
+					pendingComposition = undefined;
+					this._ctx.withSessionLayoutRestore(() => this._apply(state, false, reveal));
+				}
+
+				if (isCreated !== false || !isEqual(previousSession?.resource, activeSession.resource)) {
+					draftCompositionChosen = false;
+				}
+				previousIsCreated = isCreated;
+				previousSession = activeSession;
+				previousOwnerKey = ownerKey;
+				initialized = true;
+			})
+		);
+
+		this._register(
+			this._layoutService.onDidChangePartVisibility(e => {
+				if (e.partId !== Parts.EDITOR_PART && e.partId !== Parts.AUXILIARYBAR_PART) {
+					return;
+				}
+				if (togglingSidePane || (e.partId === Parts.AUXILIARYBAR_PART && this._detailPanel.changingVisibility)) {
+					return;
+				}
+				if (!this._ctx.isRestoringSessionLayout && !this._layoutService.isEditorPartAutoVisibilitySuppressed() && this._isDraftActive()) {
 					draftCompositionChosen = true;
 				}
-				this._correctToggleReopen(e);
 				this._captureExistingProfileIfApplicable();
-			} finally {
-				togglingSidePane = false;
-			}
-		}));
+			})
+		);
+		this._register(
+			this._layoutService.onWillToggleSidePane(() => {
+				pendingComposition = undefined;
+				togglingSidePane = true;
+				this._capturePreHideComposition();
+			})
+		);
+		this._register(
+			this._layoutService.onDidRevealSidePane(() => {
+				pendingComposition = undefined;
+			})
+		);
+		this._register(
+			this._layoutService.onDidToggleSidePane(e => {
+				try {
+					if (this._isDraftActive()) {
+						draftCompositionChosen = true;
+					}
+					this._correctToggleReopen(e);
+					this._captureExistingProfileIfApplicable();
+				} finally {
+					togglingSidePane = false;
+				}
+			})
+		);
 	}
 
 	private _isDraftActive(): boolean {
@@ -297,9 +337,12 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 	}
 
 	private _capturePreHideComposition(): void {
-		if (!this._ctx.chatLayoutActive() || this._ctx.chatLayoutSuspended()
-			|| (this._ctx.multipleChatsVisibleObs.get() && !this._ctx.sharedChatLayout)
-			|| !this._layoutService.isSidePaneVisible()) {
+		if (
+			!this._ctx.chatLayoutActive() ||
+			this._ctx.chatLayoutSuspended() ||
+			(this._ctx.multipleChatsVisibleObs.get() && !this._ctx.sharedChatLayout) ||
+			!this._layoutService.isSidePaneVisible()
+		) {
 			return;
 		}
 		const ownerKey = this._activeOwnerKey();
@@ -308,15 +351,14 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		}
 		this._ctx.compositionStore.setPreHide(ownerKey, {
 			editor: this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-			auxiliaryBar: this._detailPanel.intendedVisible,
+			auxiliaryBar: this._detailPanel.intendedVisible
 		});
 	}
 
 	private _correctToggleReopen(e: ISidePaneToggleEvent): void {
 		const wasFullyHidden = !e.before.editor && !e.before.auxiliaryBar;
 		const nowVisible = e.after.editor || e.after.auxiliaryBar;
-		if (!wasFullyHidden || !nowVisible || this._ctx.chatLayoutSuspended()
-			|| (this._ctx.multipleChatsVisibleObs.get() && !this._ctx.sharedChatLayout)) {
+		if (!wasFullyHidden || !nowVisible || this._ctx.chatLayoutSuspended() || (this._ctx.multipleChatsVisibleObs.get() && !this._ctx.sharedChatLayout)) {
 			return;
 		}
 		let composition = this._getToggleReopenComposition();
@@ -324,10 +366,15 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 			return;
 		}
 		const shown = this._ctx.shownByMainWindow();
-		if (this._ctx.chatLayoutActive() && !this._ctx.sharedChatLayout
-			&& shown && isSessionCreated(shown.session)
-			&& shown.chat.status.get() !== SessionStatus.Untitled
-			&& !composition.editor && composition.auxiliaryBar) {
+		if (
+			this._ctx.chatLayoutActive() &&
+			!this._ctx.sharedChatLayout &&
+			shown &&
+			isSessionCreated(shown.session) &&
+			shown.chat.status.get() !== SessionStatus.Untitled &&
+			!composition.editor &&
+			composition.auxiliaryBar
+		) {
 			composition = { editor: true, auxiliaryBar: true };
 		}
 		if (composition.editor !== e.after.editor || composition.auxiliaryBar !== e.after.auxiliaryBar) {
@@ -390,9 +437,15 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 				return;
 			}
 		}
-		if (!shown || !activeSession || isQuickChatShown(shown) || !isSessionCreated(activeSession)
-			|| (this._ctx.sharedChatLayout && !shown.chat.workspace.get())
-			|| this._layoutService.isEditorMaximized() || this._layoutService.isVisible(Parts.CUSTOM_VIEW_GRID_PART)) {
+		if (
+			!shown ||
+			!activeSession ||
+			isQuickChatShown(shown) ||
+			!isSessionCreated(activeSession) ||
+			(this._ctx.sharedChatLayout && !shown.chat.workspace.get()) ||
+			this._layoutService.isEditorMaximized() ||
+			this._layoutService.isVisible(Parts.CUSTOM_VIEW_GRID_PART)
+		) {
 			return;
 		}
 		this._captureExistingProfile();
@@ -404,7 +457,7 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		}
 		const state = {
 			editorVisible: this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-			auxiliaryBarVisible: this._detailPanel.intendedVisible,
+			auxiliaryBarVisible: this._detailPanel.intendedVisible
 		};
 
 		if (this._ctx.chatLayoutActive()) {
@@ -418,12 +471,20 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		this._visibilityStore.set(SessionVisibilityProfile.Existing, state);
 	}
 
-	private _apply(state: { readonly editorVisible: boolean; readonly auxiliaryBarVisible: boolean }, revealOnly = false, revealSavedComposition = false): void {
-		const draftDetailsOnly = !state.editorVisible && state.auxiliaryBarVisible
-			&& this._ctx.shownByMainWindow()?.chat.status.get() === SessionStatus.Untitled;
-		if (this._ctx.chatLayoutActive() && !this._ctx.sharedChatLayout
-			&& !draftDetailsOnly
-			&& (!state.editorVisible || !this._editorGroupsService.mainPart.groups.some(group => group.editors.some(editor => !(editor instanceof DockedEditorInput))))) {
+	private _apply(
+		state: { readonly editorVisible: boolean; readonly auxiliaryBarVisible: boolean },
+		revealOnly = false,
+		revealSavedComposition = false
+	): void {
+		const draftDetailsOnly =
+			!state.editorVisible && state.auxiliaryBarVisible && this._ctx.shownByMainWindow()?.chat.status.get() === SessionStatus.Untitled;
+		if (
+			this._ctx.chatLayoutActive() &&
+			!this._ctx.sharedChatLayout &&
+			!draftDetailsOnly &&
+			(!state.editorVisible ||
+				!this._editorGroupsService.mainPart.groups.some(group => group.editors.some(editor => !(editor instanceof DockedEditorInput))))
+		) {
 			state = { editorVisible: false, auxiliaryBarVisible: false };
 		}
 		this._detailPanel.resetTransientVisibility();
@@ -452,11 +513,21 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 	private _registerDetailPanel(): void {
 		const layoutRestored = observableSignal(this);
 		const activeEditorObs = observableFromEvent(this, this._editorService.onDidActiveEditorChange, () => this._editorService.activeEditor);
-		const mainPartEmptyObs = observableFromEvent(this, Event.any(this._editorService.onDidActiveEditorChange, this._editorService.onDidEditorsChange, this._editorService.onDidCloseEditor), () => isMainPartEmpty(this._editorGroupsService));
-		const editorPartVisibleObs = observableFromEvent(this, this._layoutService.onDidChangePartVisibility, () => this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
+		const mainPartEmptyObs = observableFromEvent(
+			this,
+			Event.any(this._editorService.onDidActiveEditorChange, this._editorService.onDidEditorsChange, this._editorService.onDidCloseEditor),
+			() => isMainPartEmpty(this._editorGroupsService)
+		);
+		const editorPartVisibleObs = observableFromEvent(this, this._layoutService.onDidChangePartVisibility, () =>
+			this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
+		);
 		const editorMaximizedObs = observableFromEvent(this, this._layoutService.onDidChangeEditorMaximized, () => this._layoutService.isEditorMaximized());
-		const detailVisibleObs = observableFromEvent(this, this._layoutService.onDidChangePartVisibility, () => this._layoutService.isVisible(Parts.AUXILIARYBAR_PART));
-		const floatingDetailsObs = observableFromEvent(this, this._layoutService.onDidChangeAuxiliaryBarFloating, () => this._layoutService.isAuxiliaryBarFloating());
+		const detailVisibleObs = observableFromEvent(this, this._layoutService.onDidChangePartVisibility, () =>
+			this._layoutService.isVisible(Parts.AUXILIARYBAR_PART)
+		);
+		const floatingDetailsObs = observableFromEvent(this, this._layoutService.onDidChangeAuxiliaryBarFloating, () =>
+			this._layoutService.isAuxiliaryBarFloating()
+		);
 		let initialized = false;
 		let wasExistingActive = false;
 		let activeSessionKey: string | undefined;
@@ -480,10 +551,7 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 				previousQuickChatResource = isQuickChat ? shown?.chat.resource : undefined;
 			}
 			const workspace = shown?.chat.workspace.read(reader);
-			if (!shown || !activeSession
-				|| isQuickChat
-				|| !workspace
-				|| !isSessionCreated(activeSession, reader)) {
+			if (!shown || !activeSession || isQuickChat || !workspace || !isSessionCreated(activeSession, reader)) {
 				wasExistingActive = false;
 				previousActiveEditor = undefined;
 				previousEditorPartVisible = false;
@@ -529,13 +597,22 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 				return;
 			}
 
-			const emptyFilesShown = activeEditor instanceof EmptyFileEditorInput
-				&& editorPartVisible
-				&& (activeEditor !== previousActiveEditor || !previousEditorPartVisible || sessionKey !== previousEditorSessionKey);
+			const emptyFilesShown =
+				activeEditor instanceof EmptyFileEditorInput &&
+				editorPartVisible &&
+				(activeEditor !== previousActiveEditor || !previousEditorPartVisible || sessionKey !== previousEditorSessionKey);
 			previousActiveEditor = activeEditor;
 			previousEditorPartVisible = editorPartVisible;
 			previousEditorSessionKey = sessionKey;
-			const target = this._computeTarget(reader, activeEditor, mainPartEmpty, editorMaximized, editorPartVisible, workspace, floatingDetailsObs.read(reader));
+			const target = this._computeTarget(
+				reader,
+				activeEditor,
+				mainPartEmpty,
+				editorMaximized,
+				editorPartVisible,
+				workspace,
+				floatingDetailsObs.read(reader)
+			);
 			if (target === DetailPanelTarget.EditorHidden && activeEditor && isChangesEditorInput(activeEditor, this._sessionChangesService)) {
 				detailVisibleObs.read(reader);
 			} else if (target === DetailPanelTarget.EditorHidden) {
@@ -549,15 +626,17 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		};
 
 		this._register(autorun(sync));
-		this._register(this._ctx.onDidEndSessionLayoutRestore(() => {
-			const shown = this._ctx.shownByMainWindow();
-			if (pendingSessionKey && (!shown || this._ctx.ownerKeyFor(shown)?.toString() !== pendingSessionKey)) {
-				return;
-			}
-			pendingSessionKey = undefined;
-			pendingOutgoingEditor = undefined;
-			layoutRestored.trigger(undefined);
-		}));
+		this._register(
+			this._ctx.onDidEndSessionLayoutRestore(() => {
+				const shown = this._ctx.shownByMainWindow();
+				if (pendingSessionKey && (!shown || this._ctx.ownerKeyFor(shown)?.toString() !== pendingSessionKey)) {
+					return;
+				}
+				pendingSessionKey = undefined;
+				pendingOutgoingEditor = undefined;
+				layoutRestored.trigger(undefined);
+			})
+		);
 	}
 
 	/**
@@ -601,13 +680,25 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 			return;
 		}
 
-		if (!this._detailPanel.hiddenTransiently || (revealOnly && !this._detailPanel.hiddenByEditor) || !this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {
+		if (
+			!this._detailPanel.hiddenTransiently ||
+			(revealOnly && !this._detailPanel.hiddenByEditor) ||
+			!this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
+		) {
 			return;
 		}
 		this._detailPanel.setHiddenTransiently(false);
 	}
 
-	private _computeTarget(reader: IReader | undefined, activeEditor: EditorInput | undefined, mainPartEmpty: boolean, editorMaximized: boolean, editorPartVisible: boolean, workspace: ISessionWorkspace, floatingDetails: boolean): DetailPanelTarget {
+	private _computeTarget(
+		reader: IReader | undefined,
+		activeEditor: EditorInput | undefined,
+		mainPartEmpty: boolean,
+		editorMaximized: boolean,
+		editorPartVisible: boolean,
+		workspace: ISessionWorkspace,
+		floatingDetails: boolean
+	): DetailPanelTarget {
 		if (mainPartEmpty) {
 			return this._ctx.isRestoringSessionLayout ? DetailPanelTarget.Preserve : DetailPanelTarget.Hidden;
 		}
@@ -634,9 +725,7 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		}
 
 		if (isChangesEditorInput(activeEditor, this._sessionChangesService)) {
-			return editorPartVisible && !this._detailPanel.hasChangesDetails.read(reader)
-				? DetailPanelTarget.EditorHidden
-				: DetailPanelTarget.ChangesForced;
+			return editorPartVisible && !this._detailPanel.hasChangesDetails.read(reader) ? DetailPanelTarget.EditorHidden : DetailPanelTarget.ChangesForced;
 		}
 
 		switch (getFilesDetailsState(activeEditor, workspace)) {
@@ -657,101 +746,102 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 		let previousSession: ISession | undefined;
 		let changesActivationPendingForSession: string | undefined;
 
-		this._register(autorun(reader => {
-			const shown = this._ctx.shownByMainWindow(reader);
-			const session = shown?.session;
-			const isQuickChat = isQuickChatShown(shown, reader);
-			const isCreated = session && !isQuickChat ? isSessionCreated(session, reader) : false;
-			const sessionKey = shown && this._ctx.ownerKeyFor(shown, reader)?.toString();
+		this._register(
+			autorun(reader => {
+				const shown = this._ctx.shownByMainWindow(reader);
+				const session = shown?.session;
+				const isQuickChat = isQuickChatShown(shown, reader);
+				const isCreated = session && !isQuickChat ? isSessionCreated(session, reader) : false;
+				const sessionKey = shown && this._ctx.ownerKeyFor(shown, reader)?.toString();
 
-			const isSubmit = !isQuickChat && previousIsCreated === false && isCreated
-				&& (previousSession === session || isSessionCreated(previousSession));
-			if (isSubmit) {
-				changesActivationPendingForSession = sessionKey;
-			} else if (sessionKey !== previousSessionKey) {
-				changesActivationPendingForSession = undefined;
-			}
-
-			if (shown && !isQuickChat && isCreated) {
-				const target = this.managedTabs.readTarget(reader);
-				const hasChanges = shown.chat.changes.read(reader).length > 0;
-				const ensureChangesActive = changesActivationPendingForSession === sessionKey && hasChanges;
-				if (ensureChangesActive) {
+				const isSubmit = !isQuickChat && previousIsCreated === false && isCreated && (previousSession === session || isSessionCreated(previousSession));
+				if (isSubmit) {
+					changesActivationPendingForSession = sessionKey;
+				} else if (sessionKey !== previousSessionKey) {
 					changesActivationPendingForSession = undefined;
 				}
-				if (isSubmit || ensureChangesActive) {
-					this.managedTabs.queueReconcile(target, {
-						openDefaultsIfEmpty: isSubmit && this._layoutService.isSidePaneVisible(),
-						ensureChangesActive,
-					});
-				}
-			}
 
-			previousIsCreated = session && !isQuickChat ? isCreated : undefined;
-			previousSession = session;
-			previousSessionKey = sessionKey;
-		}));
+				if (shown && !isQuickChat && isCreated) {
+					const target = this.managedTabs.readTarget(reader);
+					const hasChanges = shown.chat.changes.read(reader).length > 0;
+					const ensureChangesActive = changesActivationPendingForSession === sessionKey && hasChanges;
+					if (ensureChangesActive) {
+						changesActivationPendingForSession = undefined;
+					}
+					if (isSubmit || ensureChangesActive) {
+						this.managedTabs.queueReconcile(target, {
+							openDefaultsIfEmpty: isSubmit && this._layoutService.isSidePaneVisible(),
+							ensureChangesActive
+						});
+					}
+				}
+
+				previousIsCreated = session && !isQuickChat ? isCreated : undefined;
+				previousSession = session;
+				previousSessionKey = sessionKey;
+			})
+		);
 	}
 
 	private _registerToggleDetailsAction(): IDisposable {
 		const that = this;
-		const action = registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: TOGGLE_DETAILS_COMMAND_ID,
-					title: localize2('toggleDetails', "Toggle Details"),
-					icon: Codicon.listSelection,
-					f1: false,
-					toggled: ContextKeyExpr.or(
-						ContextKeyExpr.and(toggleMultiDiffEditorFileListContext, MultiDiffEditorFileListEnabledContext),
-						ContextKeyExpr.and(toggleMultiDiffEditorFileListContext.negate(), AuxiliaryBarVisibleContext)),
-					keybinding: {
-						weight: KeybindingWeight.SessionsContrib,
-						primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyL,
-						when: ContextKeyExpr.and(
-							IsSessionsWindowContext,
-							IsAuxiliaryWindowContext.toNegated(),
-							DesktopLayoutContext)
-					},
-					// The primary action of both split buttons below.
-					menu: [Menus.DetailsToggle, Menus.MultiDiffFileListToggle].map(id => ({
-						id,
-						group: 'navigation',
-						order: 1,
-					}))
-				});
-			}
-
-			run(accessor: ServicesAccessor, ...args: unknown[]): void {
-				// The editor title toolbar passes the group it renders in; the keybinding targets the active editor.
-				const context = args.find(isEditorCommandsContext);
-				const group = context
-					? accessor.get(IEditorGroupsService).getGroup(context.groupId)
-					: accessor.get(IEditorService).activeEditorPane?.group;
-				if (group?.scopedContextKeyService.contextMatchesRules(toggleMultiDiffEditorFileListContext)) {
-					toggleMultiDiffEditorFileList(accessor.get(IStorageService));
-					return;
+		const action = registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: TOGGLE_DETAILS_COMMAND_ID,
+						title: localize2('toggleDetails', 'Toggle Details'),
+						icon: Codicon.listSelection,
+						f1: false,
+						toggled: ContextKeyExpr.or(
+							ContextKeyExpr.and(toggleMultiDiffEditorFileListContext, MultiDiffEditorFileListEnabledContext),
+							ContextKeyExpr.and(toggleMultiDiffEditorFileListContext.negate(), AuxiliaryBarVisibleContext)
+						),
+						keybinding: {
+							weight: KeybindingWeight.SessionsContrib,
+							primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyL,
+							when: ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), DesktopLayoutContext)
+						},
+						// The primary action of both split buttons below.
+						menu: [Menus.DetailsToggle, Menus.MultiDiffFileListToggle].map(id => ({
+							id,
+							group: 'navigation',
+							order: 1
+						}))
+					});
 				}
 
-				that.toggleDetails();
+				run(accessor: ServicesAccessor, ...args: unknown[]): void {
+					// The editor title toolbar passes the group it renders in; the keybinding targets the active editor.
+					const context = args.find(isEditorCommandsContext);
+					const group = context ? accessor.get(IEditorGroupsService).getGroup(context.groupId) : accessor.get(IEditorService).activeEditorPane?.group;
+					if (group?.scopedContextKeyService.contextMatchesRules(toggleMultiDiffEditorFileListContext)) {
+						toggleMultiDiffEditorFileList(accessor.get(IStorageService));
+						return;
+					}
+
+					that.toggleDetails();
+				}
 			}
-		});
+		);
 
 		const splitButtonWhen = ContextKeyExpr.and(
 			IsSessionsWindowContext,
 			IsAuxiliaryWindowContext.toNegated(),
 			IsTopRightEditorGroupContext,
 			DesktopLayoutContext,
-			MainEditorAreaVisibleContext);
+			MainEditorAreaVisibleContext
+		);
 
 		return combinedDisposable(
 			action,
 			MenuRegistry.appendMenuItems([
 				// Toggle Details with a dropdown of the details positions, also while the details float.
 				{
-					id: MenuId.EditorTitleLayout, item: {
+					id: MenuId.EditorTitleLayout,
+					item: {
 						submenu: Menus.DetailsToggle,
-						title: localize2('detailsPosition', "Details Position"),
+						title: localize2('detailsPosition', 'Details Position'),
 						icon: Codicon.listSelection,
 						isSplitButton: { excludePrimaryActionFromDropdown: true },
 						group: 'navigation',
@@ -766,42 +856,52 @@ export class DesktopExistingSessionStrategy extends DesktopLayoutStrategy {
 								// The Changes tab also keeps the toggle while a session switch replaces the
 								// Changes editor, matching the changeset picker in the header.
 								ActiveEditorContext.isEqualTo(SessionChangesEditorInput.EDITOR_ID),
-								DesktopChangesEditorTransitionContext))
+								DesktopChangesEditorTransitionContext
+							)
+						)
 					}
 				},
 				// In a multi diff editor with a changed files list, Toggle Details shows or hides that list instead, with a dropdown
 				// that switches the list between a list and a tree, and puts it on either side of the diffs.
 				{
-					id: MenuId.EditorTitleLayout, item: {
+					id: MenuId.EditorTitleLayout,
+					item: {
 						submenu: Menus.MultiDiffFileListToggle,
-						title: localize2('filesViewAndPosition', "Files View & Position"),
+						title: localize2('filesViewAndPosition', 'Files View & Position'),
 						icon: Codicon.listSelection,
 						isSplitButton: { excludePrimaryActionFromDropdown: true },
 						group: 'navigation',
 						order: desktopHeaderToggleDetailsOrder,
-						when: ContextKeyExpr.and(splitButtonWhen, toggleMultiDiffEditorFileListContext),
+						when: ContextKeyExpr.and(splitButtonWhen, toggleMultiDiffEditorFileListContext)
 					}
 				},
-				...([
-					['multiDiffEditor.viewFileListAsList', localize2('fileListViewAsList', "View as List"), 'list', 1],
-					['multiDiffEditor.viewFileListAsTree', localize2('fileListViewAsTree', "View as Tree"), 'tree', 2],
-				] as const).map(([id, title, viewMode, order]) => ({
-					id: Menus.MultiDiffFileListToggle, item: {
+				...(
+					[
+						['multiDiffEditor.viewFileListAsList', localize2('fileListViewAsList', 'View as List'), 'list', 1],
+						['multiDiffEditor.viewFileListAsTree', localize2('fileListViewAsTree', 'View as Tree'), 'tree', 2]
+					] as const
+				).map(([id, title, viewMode, order]) => ({
+					id: Menus.MultiDiffFileListToggle,
+					item: {
 						command: { id, title, toggled: MultiDiffEditorFileListViewModeContext.isEqualTo(viewMode) },
 						group: '1_view',
-						order,
+						order
 					}
 				})),
-				...([
-					['multiDiffEditor.positionFileListLeft', localize2('fileListPositionLeft', "Left"), 'left', 1],
-					['multiDiffEditor.positionFileListRight', localize2('fileListPositionRight', "Right"), 'right', 2],
-				] as const).map(([id, title, position, order]) => ({
-					id: Menus.MultiDiffFileListToggle, item: {
+				...(
+					[
+						['multiDiffEditor.positionFileListLeft', localize2('fileListPositionLeft', 'Left'), 'left', 1],
+						['multiDiffEditor.positionFileListRight', localize2('fileListPositionRight', 'Right'), 'right', 2]
+					] as const
+				).map(([id, title, position, order]) => ({
+					id: Menus.MultiDiffFileListToggle,
+					item: {
 						command: { id, title, toggled: MultiDiffEditorFileListPositionContext.isEqualTo(position) },
 						group: '2_organize',
-						order,
+						order
 					}
-				})),
-			]));
+				}))
+			])
+		);
 	}
 }

@@ -18,7 +18,6 @@ import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../
 import { ISessionsProvider } from '../../../common/sessionsProvider.js';
 
 suite('NewWorktreeChoice', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -34,10 +33,24 @@ suite('NewWorktreeChoice', () => {
 		const provider = upcastPartial<IAgentHostSessionsProvider>({
 			id: LOCAL_AGENT_HOST_PROVIDER_ID,
 			getCreateSessionConfig: sessionId => values.get(sessionId),
-			getSessionConfig: sessionId => resolved.has(sessionId) ? {
-				schema: { type: 'object', properties: { isolation: { type: 'string', title: 'Isolation', enum: ['folder', 'worktree'], default: 'folder', readOnly: options?.readOnly } } },
-				values: values.get(sessionId) ?? {},
-			} : undefined,
+			getSessionConfig: sessionId =>
+				resolved.has(sessionId)
+					? {
+							schema: {
+								type: 'object',
+								properties: {
+									isolation: {
+										type: 'string',
+										title: 'Isolation',
+										enum: ['folder', 'worktree'],
+										default: 'folder',
+										readOnly: options?.readOnly
+									}
+								}
+							},
+							values: values.get(sessionId) ?? {}
+						}
+					: undefined,
 			setSessionConfigValue: async (sessionId, _chat, property, value) => {
 				writes.push(`${sessionId}=${value}`);
 				const apply = () => values.set(sessionId, { ...values.get(sessionId), [property]: value });
@@ -58,10 +71,13 @@ suite('NewWorktreeChoice', () => {
 					pending.push(apply);
 				}
 			},
-			trackSessionConfigOperation: () => { },
+			trackSessionConfigOperation: () => {}
 		});
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ISessionsProvidersService, upcastPartial<ISessionsProvidersService>({ getProvider: <T extends ISessionsProvider>() => provider as unknown as T }));
+		instantiationService.stub(
+			ISessionsProvidersService,
+			upcastPartial<ISessionsProvidersService>({ getProvider: <T extends ISessionsProvider>() => provider as unknown as T })
+		);
 		const session = observableValue<ISession | undefined>('session', undefined);
 		const enabled = observableValue('enabled', true);
 		const choice = instantiationService.createInstance(NewWorktreeChoice, session, enabled);
@@ -73,7 +89,7 @@ suite('NewWorktreeChoice', () => {
 				sessionId,
 				providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
 				status: constObservable(SessionStatus.Untitled),
-				mainChat: constObservable(upcastPartial<IChat>({ resource: URI.parse(`test:/${sessionId}`) })),
+				mainChat: constObservable(upcastPartial<IChat>({ resource: URI.parse(`test:/${sessionId}`) }))
 			});
 		};
 		return {
@@ -93,7 +109,7 @@ suite('NewWorktreeChoice', () => {
 			writes,
 			rejects,
 			remember: (sessionId: string, isolation: string) => values.set(sessionId, { isolation }),
-			state: () => ({ available: choice.isAvailable(), selected: choice.isSelected() }),
+			state: () => ({ available: choice.isAvailable(), selected: choice.isSelected() })
 		};
 	}
 
@@ -112,15 +128,18 @@ suite('NewWorktreeChoice', () => {
 		// As its configuration changes again, the user's choice stays
 		choice.applyDefault();
 
-		assert.deepStrictEqual({ unresolved, byDefault, chosen: state(), writes }, {
-			unresolved: { available: false, selected: false },
-			byDefault: { available: true, selected: false },
-			chosen: { available: true, selected: true },
-			writes: ['a=folder', 'a=worktree'],
-		});
+		assert.deepStrictEqual(
+			{ unresolved, byDefault, chosen: state(), writes },
+			{
+				unresolved: { available: false, selected: false },
+				byDefault: { available: true, selected: false },
+				chosen: { available: true, selected: true },
+				writes: ['a=folder', 'a=worktree']
+			}
+		);
 	});
 
-	test('the user\'s New Worktree stays where its agent takes it, and tells of the change, at once', () => {
+	test(`the user's New Worktree stays where its agent takes it, and tells of the change, at once`, () => {
 		const { choice, show, resolve, writes, state } = create({ synchronous: true });
 		show('a');
 		resolve('a');
@@ -130,7 +149,7 @@ suite('NewWorktreeChoice', () => {
 		assert.deepStrictEqual({ state: state(), writes }, { state: { available: true, selected: true }, writes: ['a=folder', 'a=worktree'] });
 	});
 
-	test('picking another folder after New Worktree: the folder\'s new draft works in it, as its configuration resolves after the pick', () => {
+	test(`picking another folder after New Worktree: the folder's new draft works in it, as its configuration resolves after the pick`, () => {
 		const { choice, show, resolve, applyWrites, writes, state } = create();
 		show('a');
 		resolve('a');
@@ -146,11 +165,14 @@ suite('NewWorktreeChoice', () => {
 		choice.applyDefault();
 		applyWrites();
 
-		assert.deepStrictEqual({ beforeResolved, afterResolved: state(), writes }, {
-			beforeResolved: { available: false, selected: false },
-			afterResolved: { available: true, selected: false },
-			writes: ['a=folder', 'b=folder'],
-		});
+		assert.deepStrictEqual(
+			{ beforeResolved, afterResolved: state(), writes },
+			{
+				beforeResolved: { available: false, selected: false },
+				afterResolved: { available: true, selected: false },
+				writes: ['a=folder', 'b=folder']
+			}
+		);
 	});
 
 	test('offers nothing and writes nothing where the isolation is read-only, also from a menu that showed it before', () => {
@@ -188,7 +210,7 @@ suite('NewWorktreeChoice', () => {
 		assert.deepStrictEqual({ before, shown, after: state().selected }, { before: false, shown: [true], after: true });
 	});
 
-	test('tells whether the agent took the user\'s choice: not where it rejects it, nor where the isolation is read-only', async () => {
+	test(`tells whether the agent took the user's choice: not where it rejects it, nor where the isolation is read-only`, async () => {
 		const taken = create({ initial: 'folder' });
 		taken.show('a');
 		taken.resolve('a');
@@ -201,14 +223,17 @@ suite('NewWorktreeChoice', () => {
 		readOnly.show('c');
 		readOnly.resolve('c');
 
-		assert.deepStrictEqual({
-			taken: await taken.choice.setSelected(true),
-			rejected: await rejecting,
-			readOnly: await readOnly.choice.setSelected(true),
-		}, { taken: true, rejected: false, readOnly: false });
+		assert.deepStrictEqual(
+			{
+				taken: await taken.choice.setSelected(true),
+				rejected: await rejecting,
+				readOnly: await readOnly.choice.setSelected(true)
+			},
+			{ taken: true, rejected: false, readOnly: false }
+		);
 	});
 
-	test('undoes only the user\'s latest choice as its agent rejects it', async () => {
+	test(`undoes only the user's latest choice as its agent rejects it`, async () => {
 		const { choice, show, resolve, writes, rejects, remember } = create({ deferred: true, initial: 'folder' });
 		show('a');
 		resolve('a');
@@ -232,10 +257,13 @@ suite('NewWorktreeChoice', () => {
 		remember('b', 'worktree');
 		choice.applyDefault();
 
-		assert.deepStrictEqual({ afterStaleRejection, writes }, {
-			afterStaleRejection: ['a=worktree', 'a=folder', 'a=worktree'],
-			writes: ['a=worktree', 'a=folder', 'a=worktree', 'b=worktree', 'b=folder'],
-		});
+		assert.deepStrictEqual(
+			{ afterStaleRejection, writes },
+			{
+				afterStaleRejection: ['a=worktree', 'a=folder', 'a=worktree'],
+				writes: ['a=worktree', 'a=folder', 'a=worktree', 'b=worktree', 'b=folder']
+			}
+		);
 	});
 
 	test('keeps what it knows of each draft only as long as the draft: a new draft defaults, also under a known ID, a stale rejection leaves the current draft, and a draft shown again keeps its choice', async () => {
@@ -265,13 +293,16 @@ suite('NewWorktreeChoice', () => {
 		showAgain(second);
 		choice.applyDefault();
 
-		assert.deepStrictEqual({ afterStaleRejection, writes }, {
-			afterStaleRejection: ['a=worktree', 'b=worktree'],
-			writes: ['a=worktree', 'b=worktree', 'a=folder', 'a=folder'],
-		});
+		assert.deepStrictEqual(
+			{ afterStaleRejection, writes },
+			{
+				afterStaleRejection: ['a=worktree', 'b=worktree'],
+				writes: ['a=worktree', 'b=worktree', 'a=folder', 'a=folder']
+			}
+		);
 	});
 
-	test('the user\'s final choice wins where the agent has not taken the earlier ones yet', () => {
+	test(`the user's final choice wins where the agent has not taken the earlier ones yet`, () => {
 		const { choice, show, resolve, applyWrites, writes, state } = create({ initial: 'folder' });
 		show('a');
 		resolve('a');
@@ -281,11 +312,14 @@ suite('NewWorktreeChoice', () => {
 		const beforeTaken = state();
 		applyWrites();
 
-		assert.deepStrictEqual({ beforeTaken, taken: state(), writes }, {
-			beforeTaken: { available: true, selected: true },
-			taken: { available: true, selected: true },
-			writes: ['a=worktree', 'a=folder', 'a=worktree'],
-		});
+		assert.deepStrictEqual(
+			{ beforeTaken, taken: state(), writes },
+			{
+				beforeTaken: { available: true, selected: true },
+				taken: { available: true, selected: true },
+				writes: ['a=worktree', 'a=folder', 'a=worktree']
+			}
+		);
 	});
 
 	test('offers nothing and defaults nothing where the composer is not restricted to folders, and does as it becomes restricted', () => {
@@ -299,14 +333,17 @@ suite('NewWorktreeChoice', () => {
 		choice.applyDefault();
 		applyWrites();
 
-		assert.deepStrictEqual({ unrestricted, restricted: state(), writes }, {
-			unrestricted: { available: false, selected: false },
-			restricted: { available: true, selected: false },
-			writes: ['a=folder'],
-		});
+		assert.deepStrictEqual(
+			{ unrestricted, restricted: state(), writes },
+			{
+				unrestricted: { available: false, selected: false },
+				restricted: { available: true, selected: false },
+				writes: ['a=folder']
+			}
+		);
 	});
 
-	test('a composer that shows the draft again keeps the user\'s choice, and its default, as another composer', () => {
+	test(`a composer that shows the draft again keeps the user's choice, and its default, as another composer`, () => {
 		const { choice, another, show, resolve, applyWrites, writes } = create();
 		show('a');
 		resolve('a');
